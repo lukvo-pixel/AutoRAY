@@ -58,18 +58,11 @@ export function generateRetailerLinks(params: PartsSearchParams): RetailerLink[]
 
   return [
     {
-      retailer: 'amazon',
-      name: 'Amazon',
-      url: `https://www.amazon.com/s?k=${encodedQuery}&i=automotive`,
-      icon: 'ShoppingCart',
-      description: 'Wide selection, fast shipping, customer reviews'
-    },
-    {
       retailer: 'autozone',
       name: 'AutoZone',
       url: `https://www.autozone.com/search?searchText=${encodedQuery}`,
       icon: 'Wrench',
-      description: 'Same-day pickup, expert advice, commercial accounts'
+      description: 'Same-day pickup, expert advice, lifetime warranties'
     },
     {
       retailer: 'oreilly',
@@ -79,25 +72,46 @@ export function generateRetailerLinks(params: PartsSearchParams): RetailerLink[]
       description: 'Local stores, professional-grade parts, free testing'
     },
     {
-      retailer: 'offerup',
-      name: 'OfferUp',
-      url: `https://offerup.com/search/?q=${encodedPartOnly}%20auto%20parts&search_source=suggested_query`,
-      icon: 'DollarSign',
-      description: 'Used/new parts from local sellers, great deals'
+      retailer: 'napa',
+      name: 'NAPA Auto Parts',
+      url: `https://www.napaonline.com/en/search?text=${encodedQuery}`,
+      icon: 'Star',
+      description: 'Quality parts, expert advice, 6,000+ locations'
     },
     {
-      retailer: 'ebay',
-      name: 'eBay Motors',
-      url: `https://www.ebay.com/sch/i.html?_nkw=${encodedQuery}&_sacat=6000`,
-      icon: 'Store',
-      description: 'OEM and aftermarket parts, auctions and buy-it-now'
+      retailer: 'advance',
+      name: 'Advance Auto Parts',
+      url: `https://shop.advanceautoparts.com/find/${encodedQuery}`,
+      icon: 'Car',
+      description: 'Speed Perks rewards, free store pickup, pro discounts'
+    },
+    {
+      retailer: 'pepboys',
+      name: 'Pep Boys',
+      url: `https://www.pepboys.com/search?searchTerm=${encodedQuery}`,
+      icon: 'Tool',
+      description: 'Service & parts, 1,000+ locations, tires & installation'
     },
     {
       retailer: 'rockauto',
       name: 'RockAuto',
       url: rockAutoUrl,
-      icon: 'Car',
-      description: 'Huge catalog, competitive prices, detailed diagrams'
+      icon: 'TrendingUp',
+      description: 'Lowest prices, huge catalog, parts since 1920s'
+    },
+    {
+      retailer: 'amazon',
+      name: 'Amazon Automotive',
+      url: `https://www.amazon.com/s?k=${encodedQuery}&i=automotive`,
+      icon: 'ShoppingCart',
+      description: 'Wide selection, fast shipping, customer reviews'
+    },
+    {
+      retailer: 'ebay',
+      name: 'eBay Motors',
+      url: `https://www.ebay.com/sch/i.html?_nkw=${encodedQuery}&_sacat=6000`,
+      icon: 'Globe',
+      description: 'Used & new parts, rare finds, auction format'
     }
   ];
 }
