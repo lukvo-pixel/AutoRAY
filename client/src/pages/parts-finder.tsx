@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { Badge } from "@/components/ui/badge";
 import { 
   MapPin, 
   Navigation, 
@@ -22,8 +23,18 @@ import {
   Star,
   Book,
   Phone,
-  MapPinned
+  MapPinned,
+  Sparkles,
+  TrendingUp,
+  Globe,
+  Zap
 } from "lucide-react";
+import autoZoneImage from "@assets/stock_images/autozone_auto_parts__3c8ce0a2.jpg";
+import oReillyImage from "@assets/stock_images/o'reilly_auto_parts__f74c926d.jpg";
+import warehouseImage from "@assets/stock_images/automotive_parts_war_36ed4890.jpg";
+import onlineShoppingImage from "@assets/stock_images/car_parts_catalog_we_b2b6f484.jpg";
+import mechanicImage from "@assets/stock_images/auto_mechanic_shop_g_41662502.jpg";
+import partsImage from "@assets/stock_images/car_engine_parts_com_ee7c5011.jpg";
 
 interface RetailerLink {
   retailer: string;
@@ -69,6 +80,203 @@ const iconMap: Record<string, any> = {
   Star,
   Book
 };
+
+interface TrustedRetailer {
+  id: string;
+  name: string;
+  type: 'physical' | 'online' | 'hybrid';
+  priceTier: 'low' | 'mid' | 'competitive';
+  features: string[];
+  evoEndorsed: boolean;
+  ctaUrl: string;
+  image: string;
+  icon: any;
+}
+
+const trustedRetailers: TrustedRetailer[] = [
+  {
+    id: 'autozone',
+    name: 'AutoZone',
+    type: 'hybrid',
+    priceTier: 'mid',
+    features: ['Lifetime Warranties', 'Same-Day Pickup', 'Free Testing'],
+    evoEndorsed: true,
+    ctaUrl: 'https://www.autozone.com',
+    image: autoZoneImage,
+    icon: Store
+  },
+  {
+    id: 'oreilly',
+    name: "O'Reilly Auto Parts",
+    type: 'hybrid',
+    priceTier: 'mid',
+    features: ['5,800+ Stores', 'Expert Staff', 'Price Match'],
+    evoEndorsed: true,
+    ctaUrl: 'https://www.oreillyauto.com',
+    image: oReillyImage,
+    icon: Wrench
+  },
+  {
+    id: 'rockauto',
+    name: 'RockAuto',
+    type: 'online',
+    priceTier: 'low',
+    features: ['Lowest Prices', 'Huge Catalog', 'Parts Since 1920s'],
+    evoEndorsed: true,
+    ctaUrl: 'https://www.rockauto.com',
+    image: warehouseImage,
+    icon: TrendingUp
+  },
+  {
+    id: 'amazon',
+    name: 'Amazon Automotive',
+    type: 'online',
+    priceTier: 'competitive',
+    features: ['Prime Shipping', 'Easy Returns', 'Confirmed Fit'],
+    evoEndorsed: true,
+    ctaUrl: 'https://www.amazon.com/automotive',
+    image: onlineShoppingImage,
+    icon: ShoppingCart
+  },
+  {
+    id: 'ebay',
+    name: 'eBay Motors',
+    type: 'online',
+    priceTier: 'competitive',
+    features: ['Used & New Parts', 'Rare Finds', 'Auction Format'],
+    evoEndorsed: false,
+    ctaUrl: 'https://www.ebay.com/motors',
+    image: partsImage,
+    icon: Globe
+  },
+  {
+    id: 'mechanics',
+    name: 'Local Mechanics',
+    type: 'physical',
+    priceTier: 'mid',
+    features: ['Professional Install', 'Expert Service', 'Warranty Support'],
+    evoEndorsed: true,
+    ctaUrl: '#mechanics',
+    image: mechanicImage,
+    icon: Settings
+  }
+];
+
+function RetailerShowcaseSection({ onQuickSearch }: { onQuickSearch?: (partName: string) => void }) {
+  return (
+    <div className="space-y-6 mb-8">
+      {/* Hero Header */}
+      <div className="relative overflow-hidden rounded-xl border border-primary/20 bg-gradient-to-br from-accent/10 via-background to-primary/5 p-8">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgwLDIxMiwyNTUsMC4wNSkiIHN0cm9rZS13aWR0aD0iMSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNncmlkKSIvPjwvc3ZnPg==')] opacity-30" />
+        
+        <div className="relative z-10 text-center max-w-3xl mx-auto">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/30 bg-accent/10 backdrop-blur-sm mb-4">
+            <Sparkles className="h-4 w-4 text-accent animate-pulse-glow" />
+            <span className="text-sm font-medium text-accent">EVO AI Curated</span>
+          </div>
+          
+          <h2 className="text-3xl md:text-4xl font-bold mb-3">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-accent to-primary animate-gradient-x">
+              Trusted Retailers
+            </span>
+          </h2>
+          
+          <p className="text-muted-foreground text-lg">
+            Premium automotive parts sources recommended by EVO AI for quality, pricing, and reliability
+          </p>
+        </div>
+      </div>
+
+      {/* Retailers Grid */}
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {trustedRetailers.map((retailer) => (
+          <Card 
+            key={retailer.id}
+            className={`hover-elevate group relative overflow-hidden ${
+              retailer.evoEndorsed 
+                ? "border-l-4 border-l-accent bg-gradient-to-br from-accent/5 to-transparent" 
+                : "border-primary/10"
+            }`}
+            data-testid={`card-retailer-${retailer.id}`}
+          >
+            {/* Hover overlay */}
+            <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            
+            {/* EVO Badge */}
+            {retailer.evoEndorsed && (
+              <div className="absolute top-3 right-3 z-20">
+                <Badge className="bg-accent/20 text-accent border-accent/30 animate-pulse-glow">
+                  <Zap className="h-3 w-3 mr-1" />
+                  EVO Pick
+                </Badge>
+              </div>
+            )}
+
+            {/* Image */}
+            <div className="relative h-40 overflow-hidden">
+              <img 
+                src={retailer.image} 
+                alt={retailer.name}
+                className="w-full h-full object-cover transition-transform group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
+            </div>
+
+            <CardHeader className="relative z-10 pb-3">
+              <div className="flex items-start justify-between gap-2 mb-2">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 rounded-lg bg-primary/10">
+                    <retailer.icon className="h-4 w-4 text-primary" />
+                  </div>
+                  <CardTitle className="text-lg">{retailer.name}</CardTitle>
+                </div>
+              </div>
+              
+              <div className="flex flex-wrap gap-2">
+                <Badge variant="secondary" className="text-xs">
+                  {retailer.type === 'hybrid' ? 'Online + Store' : retailer.type === 'online' ? 'Online Only' : 'Physical Store'}
+                </Badge>
+                <Badge 
+                  variant="outline" 
+                  className={`text-xs ${
+                    retailer.priceTier === 'low' 
+                      ? 'border-chart-2/50 text-chart-2' 
+                      : 'border-primary/50'
+                  }`}
+                >
+                  {retailer.priceTier === 'low' ? 'Best Price' : retailer.priceTier === 'mid' ? 'Mid-Range' : 'Competitive'}
+                </Badge>
+              </div>
+            </CardHeader>
+
+            <CardContent className="relative z-10 space-y-4">
+              <ul className="space-y-1 text-sm text-muted-foreground">
+                {retailer.features.map((feature, idx) => (
+                  <li key={idx} className="flex items-center gap-2">
+                    <div className="h-1 w-1 rounded-full bg-primary" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+
+              <Button 
+                asChild 
+                className="w-full glow-hover"
+                size="sm"
+                data-testid={`button-visit-${retailer.id}`}
+              >
+                <a href={retailer.ctaUrl} target={retailer.id === 'mechanics' ? undefined : "_blank"} rel={retailer.id === 'mechanics' ? undefined : "noopener noreferrer"}>
+                  {retailer.id === 'mechanics' ? 'Find Nearby' : 'Visit Site'}
+                  <ExternalLink className="h-3 w-3 ml-2" />
+                </a>
+              </Button>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function PartsFinder() {
   const { user } = useAuth();
@@ -331,6 +539,9 @@ export default function PartsFinder() {
         </p>
       </div>
 
+      {/* Trusted Retailers Showcase */}
+      <RetailerShowcaseSection onQuickSearch={setPartName} />
+
       <div className="grid gap-6 md:grid-cols-2">
         {/* Location Section */}
         <Card data-testid="card-location">
@@ -496,7 +707,7 @@ export default function PartsFinder() {
       )}
 
       {/* Mechanics Section */}
-      <Card data-testid="card-mechanics">
+      <Card id="mechanics" data-testid="card-mechanics">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Wrench className="h-5 w-5" />
