@@ -3,7 +3,7 @@
 // Reference: blueprint:javascript_openai_ai_integrations
 
 import OpenAI from "openai";
-import pRetry from "p-retry";
+import pRetry, { AbortError } from "p-retry";
 import { storage } from "./storage";
 import type { Vehicle, MaintenanceRecord, MaintenanceTemplate } from "@shared/schema";
 
@@ -213,7 +213,7 @@ Format your response as JSON with this structure:
         factor: 2,
         onFailedAttempt: (error) => {
           if (!isRateLimitError(error)) {
-            throw new pRetry.AbortError(error);
+            throw new AbortError(error);
           }
         },
       }
@@ -256,59 +256,71 @@ export async function chatWithAI(userId: string, message: string) {
     // Get chat history
     const chatHistory = await storage.getAiChatMessages(userId, 10);
     
-    // Define functions the AI can call
-    const functions: OpenAI.Chat.ChatCompletionCreateParams.Function[] = [
+    // Define tools the AI can call (new tools API format)
+    const tools: OpenAI.Chat.ChatCompletionTool[] = [
       {
-        name: "get_vehicles",
-        description: "Get all vehicles owned by the user",
-        parameters: {
-          type: "object",
-          properties: {},
+        type: "function",
+        function: {
+          name: "get_vehicles",
+          description: "Get all vehicles owned by the user",
+          parameters: {
+            type: "object",
+            properties: {},
+          },
         },
       },
       {
-        name: "get_maintenance_records",
-        description: "Get maintenance records for a vehicle or all vehicles",
-        parameters: {
-          type: "object",
-          properties: {
-            vehicleId: {
-              type: "string",
-              description: "Optional vehicle ID to filter by specific vehicle",
-            },
-            limit: {
-              type: "number",
-              description: "Maximum number of records to return (default 20)",
+        type: "function",
+        function: {
+          name: "get_maintenance_records",
+          description: "Get maintenance records for a vehicle or all vehicles",
+          parameters: {
+            type: "object",
+            properties: {
+              vehicleId: {
+                type: "string",
+                description: "Optional vehicle ID to filter by specific vehicle",
+              },
+              limit: {
+                type: "number",
+                description: "Maximum number of records to return (default 20)",
+              },
             },
           },
         },
       },
       {
-        name: "get_maintenance_stats",
-        description: "Get statistical summary of maintenance history",
-        parameters: {
-          type: "object",
-          properties: {
-            vehicleId: {
-              type: "string",
-              description: "Optional vehicle ID to filter by specific vehicle",
+        type: "function",
+        function: {
+          name: "get_maintenance_stats",
+          description: "Get statistical summary of maintenance history",
+          parameters: {
+            type: "object",
+            properties: {
+              vehicleId: {
+                type: "string",
+                description: "Optional vehicle ID to filter by specific vehicle",
+              },
             },
           },
         },
       },
       {
-        name: "get_total_costs",
-        description: "Calculate total maintenance costs",
-        parameters: {
-          type: "object",
-          properties: {
-            vehicleId: {
-              type: "string",
-              description: "Optional vehicle ID to filter by specific vehicle",
-            },
-            category: {
-              type: "string",
-              description: "Optional category to filter by",
+        type: "function",
+        function: {
+          name: "get_total_costs",
+          description: "Calculate total maintenance costs",
+          parameters: {
+            type: "object",
+            properties: {
+              vehicleId: {
+                type: "string",
+                description: "Optional vehicle ID to filter by specific vehicle",
+              },
+              category: {
+                type: "string",
+                description: "Optional category to filter by",
+              },
             },
           },
         },
@@ -336,8 +348,8 @@ export async function chatWithAI(userId: string, message: string) {
         return await openai.chat.completions.create({
           model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
           messages,
-          functions,
-          function_call: "auto",
+          tools,
+          tool_choice: "auto",
           max_completion_tokens: 8192,
         });
       },
@@ -348,7 +360,7 @@ export async function chatWithAI(userId: string, message: string) {
         factor: 2,
         onFailedAttempt: (error) => {
           if (!isRateLimitError(error)) {
-            throw new pRetry.AbortError(error);
+            throw new AbortError(error);
           }
         },
       }
@@ -356,10 +368,11 @@ export async function chatWithAI(userId: string, message: string) {
 
     let assistantMessage = response.choices[0]?.message;
 
-    // Handle function calls
-    if (assistantMessage?.function_call) {
-      const functionName = assistantMessage.function_call.name;
-      const functionArgs = JSON.parse(assistantMessage.function_call.arguments || "{}");
+    // Handle tool calls (new tools API format)
+    if (assistantMessage?.tool_calls && assistantMessage.tool_calls.length > 0) {
+      const toolCall = assistantMessage.tool_calls[0];
+      const functionName = toolCall.function.name;
+      const functionArgs = JSON.parse(toolCall.function.arguments || "{}");
 
       let functionResult;
 
@@ -396,11 +409,11 @@ export async function chatWithAI(userId: string, message: string) {
           functionResult = { error: "Unknown function" };
       }
 
-      // Call AI again with function result
+      // Call AI again with tool result (new tools API format)
       messages.push(assistantMessage);
       messages.push({
-        role: "function" as any,
-        name: functionName,
+        role: "tool",
+        tool_call_id: toolCall.id,
         content: JSON.stringify(functionResult),
       });
 
@@ -419,7 +432,7 @@ export async function chatWithAI(userId: string, message: string) {
           factor: 2,
           onFailedAttempt: (error) => {
             if (!isRateLimitError(error)) {
-              throw new pRetry.AbortError(error);
+              throw new AbortError(error);
             }
           },
         }
@@ -439,8 +452,8 @@ export async function chatWithAI(userId: string, message: string) {
     await storage.createAiChatMessage({
       role: "assistant",
       content: responseContent,
-      metadata: assistantMessage?.function_call ? { 
-        function_call: assistantMessage.function_call 
+      metadata: assistantMessage?.tool_calls ? { 
+        tool_calls: assistantMessage.tool_calls 
       } : null,
     }, userId);
 
@@ -540,7 +553,7 @@ Provide analysis in JSON format:
         factor: 2,
         onFailedAttempt: (error) => {
           if (!isRateLimitError(error)) {
-            throw new pRetry.AbortError(error);
+            throw new AbortError(error);
           }
         },
       }
