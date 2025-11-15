@@ -502,19 +502,24 @@ export default function PartsFinder() {
 
   // Search for parts
   const searchPartsMutation = useMutation({
-    mutationFn: async (): Promise<{ retailers: RetailerLink[] }> => {
-      const selectedVehicle = vehicles.find(v => v.id === selectedVehicleId);
-      
-      const result = await apiRequest("/api/parts/search", "POST", {
+    mutationFn: async (params?: { partName: string; vehicleMake?: string; vehicleModel?: string; vehicleYear?: number; zipCode?: string }) => {
+      // Use provided params or fall back to state values
+      const searchParams = params || {
         partName,
-        vehicleMake: selectedVehicle?.make,
-        vehicleModel: selectedVehicle?.model,
-        vehicleYear: selectedVehicle?.year,
+        vehicleMake: vehicles.find(v => v.id === selectedVehicleId)?.make,
+        vehicleModel: vehicles.find(v => v.id === selectedVehicleId)?.model,
+        vehicleYear: vehicles.find(v => v.id === selectedVehicleId)?.year,
         zipCode
-      }) as { retailers: RetailerLink[] };
+      };
+      
+      console.log("[searchPartsMutation] Calling API with params:", searchParams);
+      const response = await apiRequest("POST", "/api/parts/search", searchParams);
+      const result = await response.json();
+      console.log("[searchPartsMutation] API result:", result);
       return result;
     },
     onSuccess: (data: { retailers: RetailerLink[] }) => {
+      console.log("[searchPartsMutation] Success! Data:", data);
       setRetailers(data.retailers);
       toast({
         title: "Search complete",
@@ -525,7 +530,8 @@ export default function PartsFinder() {
         document.getElementById('retailer-results')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }, 300);
     },
-    onError: () => {
+    onError: (error) => {
+      console.error("[searchPartsMutation] Error:", error);
       toast({
         title: "Search failed",
         description: "Could not search for parts",
@@ -593,7 +599,7 @@ export default function PartsFinder() {
       });
       return;
     }
-    searchPartsMutation.mutate();
+    searchPartsMutation.mutate(undefined);
   };
 
   const handleFindMechanics = () => {
@@ -648,11 +654,21 @@ export default function PartsFinder() {
   };
 
   const handleTriggerSearch = (suggestedPart: string) => {
+    console.log("[handleTriggerSearch] Called with part:", suggestedPart);
     setPartName(suggestedPart);
-    // Trigger search after state updates
-    setTimeout(() => {
-      searchPartsMutation.mutate();
-    }, 100);
+    // Trigger search with the suggested part name directly
+    const selectedVehicle = vehicles.find(v => v.id === selectedVehicleId);
+    
+    const searchParams = {
+      partName: suggestedPart,
+      vehicleMake: selectedVehicle?.make,
+      vehicleModel: selectedVehicle?.model,
+      vehicleYear: selectedVehicle?.year,
+      zipCode
+    };
+    console.log("[handleTriggerSearch] Search params:", searchParams);
+    
+    searchPartsMutation.mutate(searchParams);
   };
 
   return (

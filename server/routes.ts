@@ -500,7 +500,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Parts recommendation routes
-  app.post("/api/parts/search", isAuthenticated, async (req: any, res) => {
+  // Public endpoint - no authentication required since it just generates search links
+  app.post("/api/parts/search", async (req: any, res) => {
     try {
       const { partName, vehicleMake, vehicleModel, vehicleYear, zipCode } = req.body;
       
