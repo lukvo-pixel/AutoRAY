@@ -1,0 +1,346 @@
+Gas and Electric 
+App tracking for car maintenance 
+🚗 Exterior Car Parts (Full List)
+Body & Panels
+Hood
+Front bumper
+Rear bumper
+Grille
+Fenders
+Quarter panels
+Roof
+Trunk lid / Tailgate
+Doors
+Side skirts
+Rocker panels
+Glass & Mirrors
+Windshield
+Rear windshield
+Side windows
+Sunroof / Moonroof
+Side mirrors
+Mirror turn signal lenses
+Lights
+Headlights
+LED / HID bulbs
+Fog lights
+Daytime running lights (DRLs)
+Turn signals
+Tail lights
+Brake lights
+Third brake light
+Reverse lights
+Marker lights
+License plate lights
+Wheels & Tires
+Tires
+Rims / Wheels
+Wheel caps
+Lug nuts
+Wheel bearings
+Brake calipers (visible through wheels)
+Brake rotors
+Front-End / Fascia Components
+Front valance
+Front lip
+Air dam
+Radiator support
+Splash shields
+Mud flaps
+Rear-End Components
+Rear valance
+Rear lip / diffuser
+Spoiler / Wing
+Underbody & Protection
+Skid plate
+Underbody shield
+Fuel tank shield
+Trim & Molding
+Door handles
+Window trim
+Fender trim
+Body molding
+Bumper trim
+Emblems & badges
+Other Exterior Parts
+Antenna / Shark fin antenna
+Wipers
+Wiper arms
+Wiper nozzles (washer jets)
+Fuel door
+Tow hook covers
+Side markers
+
+🚘 Interior Car Parts (Full List)
+Dashboard & Controls
+Dashboard
+Instrument cluster / Gauge cluster
+Speedometer
+Tachometer
+Fuel gauge
+Dashboard trim
+Steering wheel
+Steering column
+Gear shifter / Shift knob
+Handbrake / Electronic parking brake switch
+Seats & Comfort
+Front seats
+Rear seats
+Seat belts
+Seat tracks
+Headrests
+Armrests
+Center console
+Cup holders
+Doors & Panels
+Door panels
+Door handles
+Door locks
+Window switches
+Window regulators
+Tweeters/speakers in doors
+Interior lighting on doors
+Controls & Electronics
+Infotainment screen
+Radio
+Speakers
+Subwoofer
+Amplifier
+Navigation unit
+Backup camera screen
+Climate control panel
+AC vents
+Hazard light switch
+Cruise control buttons
+Steering wheel buttons
+Interior Lighting
+Dome light
+Map lights
+Footwell lights
+Trunk light
+Glove box light
+Flooring & Storage
+Carpet
+Floor mats
+Trunk carpet
+Cargo cover
+Glove box
+Center console storage
+Door pocket storage
+Safety Systems
+Airbags (driver, passenger, side, curtain)
+Seat belt tensioners
+Airbag sensors
+HVAC System (Inside Cabin)
+Cabin air filter
+Blower motor
+Heater core
+AC evaporator
+Air ducts
+Pedals
+Gas pedal
+Brake pedal
+Clutch pedal (manual)
+Pedal pads
+Other Interior Parts
+Headliner
+Sun visors
+Sun visor mirrors
+Rearview mirror
+Grab handles
+Fuse box (interior)
+
+
+🔧 1. Engine Components (Internal)
+Engine Block & Internals
+Engine block
+Pistons
+Piston rings
+Connecting rods
+Crankshaft
+Crankshaft bearings
+Camshaft
+Camshaft bearings
+Timing chain / Timing belt
+Timing gears
+Cylinder head
+Cylinder head gasket
+Valves (intake & exhaust)
+Valve springs
+Valve guides
+Valve seals
+Rocker arms
+Lifters / Tappets
+Pushrods (in pushrod engines)
+Oil pan
+Oil pump
+Water jacket (engine cooling passages)
+
+🔥 2. Fuel System
+Fuel tank
+Fuel pump
+Fuel lines
+Fuel injectors
+Fuel rail
+Carburetor (older engines)
+Fuel filter
+Throttle body
+Mass airflow sensor (MAF)
+Manifold absolute pressure sensor (MAP)
+Intake manifold
+
+🌬️ 3. Air Intake System
+Air filter
+Air filter box
+Intake hose
+Throttle body
+Intake manifold
+
+♨️ 4. Cooling System
+Radiator
+Radiator fan
+Fan clutch (older vehicles)
+Coolant reservoir
+Water pump
+Thermostat
+Coolant hoses
+Heater core (inside cabin but part of cooling system)
+
+🛢️ 5. Lubrication System
+Engine oil
+Oil pump
+Oil filter
+Oil cooler
+Oil pan
+Oil pressure sensor
+
+🫧 6. Exhaust & Emissions System
+Exhaust manifold
+Catalytic converter
+Muffler
+Resonator
+Exhaust pipes
+Oxygen sensors (O2 sensors)
+EGR valve (exhaust gas recirculation)
+PCV valve
+DPF (diesel particulate filter, diesel engines)
+SCR system (diesel emissions)
+
+⚡ 7. Ignition System
+Spark plugs
+Ignition coils
+Coil packs
+Distributor (older cars)
+Ignition module
+Spark plug wires
+
+🔋 8. Electrical System
+Battery
+Alternator
+Starter motor
+Fuse box
+Relays
+Wiring harness
+ECU / ECM (engine control unit)
+TCM (transmission control module)
+BCM (body control module)
+Sensors (50+ types, main ones below)
+Main Sensors
+O2 sensor
+MAF sensor
+MAP sensor
+Crankshaft position sensor
+Camshaft position sensor
+Knock sensor
+Coolant temperature sensor
+Oil pressure sensor
+ABS wheel speed sensors
+Airbag sensors
+Tire pressure sensors (TPMS)
+
+🏎️ 9. Transmission & Drivetrain
+Transmission (Automatic or Manual)
+Transmission case
+Torque converter (automatic)
+Clutch (manual)
+Flywheel
+Pressure plate
+Clutch disc
+Gear sets
+Valve body
+Transmission fluid lines
+Transmission filter
+Driveshaft & Axles
+Driveshaft
+CV axles
+CV joints
+U-joints
+Differential
+Axle shafts
+Transfer case (4x4/AWD)
+
+🛑 10. Braking System
+Brake pedal
+Brake master cylinder
+Brake booster
+Brake lines
+Brake fluid reservoir
+Brake calipers
+Brake pads
+Brake rotors
+Drum brakes
+Brake shoes
+ABS module
+ABS sensors
+
+🚗 11. Steering System
+Steering wheel
+Steering column
+Steering rack / Rack & pinion
+Tie rods
+Power steering pump
+Power steering fluid reservoir
+Electric power steering motor (EPS systems)
+
+🚙 12. Suspension System
+Control arms
+Ball joints
+Sway bar
+Sway bar links
+Shock absorbers
+Struts
+Coil springs
+Leaf springs (trucks)
+Bushings
+Subframe
+
+🛢️ 13. Fluid Systems
+Engine oil
+Coolant
+Transmission fluid
+Brake fluid
+Power steering fluid
+Windshield washer fluid
+Differential fluid
+Transfer case fluid
+
+🔌 14. HVAC (Heating & AC)
+AC compressor
+AC condenser
+AC lines
+Evaporator core
+Blower motor
+Blend door actuator
+Heater core
+
+🧠 15. Body Control & Safety Systems
+Body control module (BCM)
+Airbags
+Airbag control unit
+Seat belt tensioners
+Parking sensors
+Backup camera hardware
+Blind-spot sensors
+Radar module (for adaptive cruise control)
+LIDAR module (some vehicles)
+
