@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -8,6 +8,8 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useAuth } from "@/hooks/useAuth";
 import { PartsSearchHeader } from "@/components/parts-search-header";
+import { PageTransition } from "@/components/page-transition";
+import { AnimatePresence } from "framer-motion";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
@@ -19,30 +21,42 @@ import AIAssistant from "@/pages/ai-assistant";
 import PartsFinder from "@/pages/parts-finder";
 import CarHologram from "@/pages/car-hologram";
 
+// Wrap components with PageTransition
+const withTransition = (Component: any) => () => (
+  <PageTransition>
+    <Component />
+  </PageTransition>
+);
+
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
+  const [location] = useLocation();
 
   return (
-    <Switch>
-      {/* Public routes */}
-      <Route path="/parts-finder" component={PartsFinder} />
-      
-      {isLoading || !isAuthenticated ? (
-        <Route path="/" component={Landing} />
-      ) : (
-        <>
-          <Route path="/" component={Dashboard} />
-          <Route path="/vehicles" component={Vehicles} />
-          <Route path="/vehicles/new" component={VehicleForm} />
-          <Route path="/vehicles/:id/edit" component={VehicleForm} />
-          <Route path="/maintenance/new" component={MaintenanceForm} />
-          <Route path="/history" component={ServiceHistory} />
-          <Route path="/ai-assistant" component={AIAssistant} />
-          <Route path="/car-hologram" component={CarHologram} />
-        </>
-      )}
-      <Route component={NotFound} />
-    </Switch>
+    <div key={location}>
+      <AnimatePresence mode="wait">
+        <Switch>
+          {/* Public routes */}
+          <Route path="/parts-finder" component={withTransition(PartsFinder)} />
+          
+          {isLoading || !isAuthenticated ? (
+            <Route path="/" component={withTransition(Landing)} />
+          ) : (
+            <>
+              <Route path="/" component={withTransition(Dashboard)} />
+              <Route path="/vehicles" component={withTransition(Vehicles)} />
+              <Route path="/vehicles/new" component={withTransition(VehicleForm)} />
+              <Route path="/vehicles/:id/edit" component={withTransition(VehicleForm)} />
+              <Route path="/maintenance/new" component={withTransition(MaintenanceForm)} />
+              <Route path="/history" component={withTransition(ServiceHistory)} />
+              <Route path="/ai-assistant" component={withTransition(AIAssistant)} />
+              <Route path="/car-hologram" component={withTransition(CarHologram)} />
+            </>
+          )}
+          <Route component={withTransition(NotFound)} />
+        </Switch>
+      </AnimatePresence>
+    </div>
   );
 }
 
