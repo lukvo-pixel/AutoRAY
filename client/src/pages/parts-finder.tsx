@@ -27,18 +27,20 @@ import {
   Sparkles,
   TrendingUp,
   Globe,
-  Zap
+  Zap,
+  Package
 } from "lucide-react";
 import { CostCalculator } from "@/components/cost-calculator";
-import autoZoneImage from "@assets/stock_images/autozone_auto_parts__3c8ce0a2.jpg";
-import oReillyImage from "@assets/stock_images/o'reilly_auto_parts__f74c926d.jpg";
-import warehouseImage from "@assets/stock_images/automotive_parts_war_36ed4890.jpg";
-import onlineShoppingImage from "@assets/stock_images/car_parts_catalog_we_b2b6f484.jpg";
+import autoZoneImage from "@assets/stock_images/autozone_auto_parts__bf062f66.jpg";
+import oReillyImage from "@assets/stock_images/o'reilly_auto_parts__a7c5b1b2.jpg";
+import napaImage from "@assets/stock_images/napa_auto_parts_stor_43216400.jpg";
+import advanceImage from "@assets/stock_images/advance_auto_parts_s_6d4194e5.jpg";
+import pepBoysImage from "@assets/stock_images/pep_boys_auto_parts__01e21441.jpg";
+import rockAutoImage from "@assets/stock_images/rockauto_auto_parts__763a5a0b.jpg";
+import amazonImage from "@assets/stock_images/amazon_logo_brand_11a38aed.jpg";
+import ebayImage from "@assets/stock_images/ebay_motors_logo_bra_5be41fe8.jpg";
+import offerUpImage from "@assets/stock_images/offerup_logo_marketp_7bb9fa91.jpg";
 import mechanicImage from "@assets/stock_images/auto_mechanic_shop_g_41662502.jpg";
-import partsImage from "@assets/stock_images/car_engine_parts_com_ee7c5011.jpg";
-import napaImage from "@assets/stock_images/napa_auto_parts_auto_e3025c24.jpg";
-import advanceImage from "@assets/stock_images/advance_auto_parts_a_80a84ffc.jpg";
-import pepBoysImage from "@assets/stock_images/pep_boys_automotive__9d7e7056.jpg";
 
 interface RetailerLink {
   retailer: string;
@@ -82,7 +84,10 @@ const iconMap: Record<string, any> = {
   Car,
   MapPin,
   Star,
-  Book
+  Book,
+  Package,
+  TrendingUp,
+  Globe
 };
 
 interface TrustedRetailer {
@@ -161,7 +166,7 @@ const trustedRetailers: TrustedRetailer[] = [
     features: ['Lowest Prices', 'Huge Catalog', 'Parts Since 1920s'],
     evoEndorsed: true,
     ctaUrl: 'https://www.rockauto.com',
-    image: warehouseImage,
+    image: rockAutoImage,
     icon: TrendingUp
   },
   {
@@ -172,7 +177,7 @@ const trustedRetailers: TrustedRetailer[] = [
     features: ['Prime Shipping', 'Easy Returns', 'Confirmed Fit'],
     evoEndorsed: true,
     ctaUrl: 'https://www.amazon.com/automotive',
-    image: onlineShoppingImage,
+    image: amazonImage,
     icon: ShoppingCart
   },
   {
@@ -183,8 +188,19 @@ const trustedRetailers: TrustedRetailer[] = [
     features: ['Used & New Parts', 'Rare Finds', 'Auction Format'],
     evoEndorsed: false,
     ctaUrl: 'https://www.ebay.com/motors',
-    image: partsImage,
+    image: ebayImage,
     icon: Globe
+  },
+  {
+    id: 'offerup',
+    name: 'OfferUp',
+    type: 'online',
+    priceTier: 'low',
+    features: ['Local Marketplace', 'Meet Locally', 'Great Deals on Used Parts'],
+    evoEndorsed: false,
+    ctaUrl: 'https://offerup.com',
+    image: offerUpImage,
+    icon: Package
   },
   {
     id: 'mechanics',

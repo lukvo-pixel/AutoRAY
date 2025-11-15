@@ -112,6 +112,13 @@ export function generateRetailerLinks(params: PartsSearchParams): RetailerLink[]
       url: `https://www.ebay.com/sch/i.html?_nkw=${encodedQuery}&_sacat=6000`,
       icon: 'Globe',
       description: 'Used & new parts, rare finds, auction format'
+    },
+    {
+      retailer: 'offerup',
+      name: 'OfferUp',
+      url: `https://offerup.com/search/?q=${encodedQuery}`,
+      icon: 'Package',
+      description: 'Local marketplace, meet locally, great deals on used parts'
     }
   ];
 }
