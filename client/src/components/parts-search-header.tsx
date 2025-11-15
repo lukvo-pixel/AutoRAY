@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Search, ExternalLink } from "lucide-react";
+import { Search, ExternalLink, Wrench, Car, Settings, Package, ShoppingCart } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,34 +15,34 @@ import {
 interface Retailer {
   name: string;
   url: string;
-  icon: string;
+  icon: LucideIcon;
 }
 
 const retailers: Retailer[] = [
   {
     name: "AutoZone",
     url: "https://www.autozone.com/searchresult?searchText=",
-    icon: "🔧"
+    icon: Wrench
   },
   {
     name: "O'Reilly Auto Parts",
     url: "https://www.oreillyauto.com/search?q=",
-    icon: "🚗"
+    icon: Car
   },
   {
     name: "RockAuto",
     url: "https://www.rockauto.com/en/catalog/",
-    icon: "⚙️"
+    icon: Settings
   },
   {
     name: "Amazon Automotive",
     url: "https://www.amazon.com/s?k=",
-    icon: "📦"
+    icon: Package
   },
   {
     name: "eBay Motors",
     url: "https://www.ebay.com/sch/i.html?_nkw=",
-    icon: "🛒"
+    icon: ShoppingCart
   }
 ];
 
@@ -93,18 +94,21 @@ export function PartsSearchHeader() {
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuLabel>Search on Retailer</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {retailers.map((retailer) => (
-            <DropdownMenuItem
-              key={retailer.name}
-              onClick={() => openRetailerSearch(retailer)}
-              data-testid={`menuitem-${retailer.name.toLowerCase().replace(/['\s]/g, '-')}`}
-              className="cursor-pointer"
-            >
-              <span className="mr-2">{retailer.icon}</span>
-              <span className="flex-1">{retailer.name}</span>
-              <ExternalLink className="h-3 w-3 ml-2 text-muted-foreground" />
-            </DropdownMenuItem>
-          ))}
+          {retailers.map((retailer) => {
+            const IconComponent = retailer.icon;
+            return (
+              <DropdownMenuItem
+                key={retailer.name}
+                onClick={() => openRetailerSearch(retailer)}
+                data-testid={`menuitem-${retailer.name.toLowerCase().replace(/['\s]/g, '-')}`}
+                className="cursor-pointer"
+              >
+                <IconComponent className="h-4 w-4 mr-2 text-primary" />
+                <span className="flex-1">{retailer.name}</span>
+                <ExternalLink className="h-3 w-3 ml-2 text-muted-foreground" />
+              </DropdownMenuItem>
+            );
+          })}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
