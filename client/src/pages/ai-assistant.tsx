@@ -1,11 +1,11 @@
-// AI Assistant Page - EVE-powered maintenance insights, chat, and analytics
+// AI Assistant Page - EVO-powered maintenance insights, chat, and analytics
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { EveAvatar } from "@/components/eve-avatar";
+import { EvoAvatar } from "@/components/evo-avatar";
 import { Loader2, Send, Sparkles, TrendingUp, AlertTriangle, DollarSign, Clock, Wrench, Info } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -149,9 +149,9 @@ export default function AIAssistant() {
     <div className="container max-width-7xl mx-auto p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <EveAvatar size="lg" animated={chatMutation.isPending || predictMutation.isPending || analyzeMutation.isPending} />
+        <EvoAvatar size="lg" animated={chatMutation.isPending || predictMutation.isPending || analyzeMutation.isPending} />
         <div>
-          <h1 className="text-3xl font-bold">EVE AI Assistant</h1>
+          <h1 className="text-3xl font-bold">EVO AI Assistant</h1>
           <p className="text-muted-foreground">
             Your intelligent automotive maintenance companion
           </p>
@@ -181,7 +181,7 @@ export default function AIAssistant() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-primary" />
-                Chat with EVE
+                Chat with EVO
               </CardTitle>
               <CardDescription>
                 Ask questions about your maintenance history, costs, and schedules
@@ -196,9 +196,9 @@ export default function AIAssistant() {
                   </div>
                 ) : chatHistory.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-full text-center space-y-4">
-                    <EveAvatar size="md" />
+                    <EvoAvatar size="md" />
                     <div className="space-y-2">
-                      <p className="font-medium">Hello! I'm EVE</p>
+                      <p className="font-medium">Hello! I'm EVO</p>
                       <p className="text-sm text-muted-foreground max-w-md">
                         Ask me anything about your vehicle maintenance! For example:
                       </p>
@@ -217,7 +217,7 @@ export default function AIAssistant() {
                         className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                         data-testid={`message-${msg.role}-${msg.id}`}
                       >
-                        {msg.role === "assistant" && <EveAvatar size="sm" />}
+                        {msg.role === "assistant" && <EvoAvatar size="sm" />}
                         <div
                           className={`rounded-lg px-4 py-2 max-w-[80%] ${
                             msg.role === "user"
@@ -231,7 +231,7 @@ export default function AIAssistant() {
                     ))}
                     {chatMutation.isPending && (
                       <div className="flex gap-3 justify-start">
-                        <EveAvatar size="sm" animated />
+                        <EvoAvatar size="sm" animated />
                         <div className="rounded-lg px-4 py-2 bg-muted">
                           <Loader2 className="h-4 w-4 animate-spin" />
                         </div>
@@ -244,7 +244,7 @@ export default function AIAssistant() {
               {/* Chat Input */}
               <form onSubmit={handleSendMessage} className="flex gap-2">
                 <Input
-                  placeholder="Ask EVE about your vehicle maintenance..."
+                  placeholder="Ask EVO about your vehicle maintenance..."
                   value={chatMessage}
                   onChange={(e) => setChatMessage(e.target.value)}
                   disabled={chatMutation.isPending}

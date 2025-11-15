@@ -430,7 +430,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // AI routes - EVE assistant with predictive maintenance, chatbot, and analytics
+  // AI routes - EVO assistant with predictive maintenance, chatbot, and analytics
   app.post("/api/ai/predict", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;

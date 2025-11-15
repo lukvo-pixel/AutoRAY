@@ -155,7 +155,7 @@ export async function predictMaintenance(userId: string, vehicleId?: string) {
     // Prepare data for AI
     const sanitizedVehicles = validVehicles.map(sanitizeVehicle);
     
-    const prompt = `You are an automotive maintenance expert AI assistant named EVE. Analyze the following vehicle maintenance data and predict upcoming maintenance needs.
+    const prompt = `You are an automotive maintenance expert AI assistant named EVO. Analyze the following vehicle maintenance data and predict upcoming maintenance needs.
 
 Vehicle(s): ${JSON.stringify(sanitizedVehicles, null, 2)}
 
@@ -331,7 +331,7 @@ export async function chatWithAI(userId: string, message: string) {
     const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
       {
         role: "system",
-        content: "You are EVE, a friendly and helpful automotive maintenance assistant. You help users track and understand their vehicle maintenance. You can query their maintenance data to answer questions. Be concise, helpful, and use automotive terminology when appropriate. When displaying costs, always format as currency (e.g., $45.00)."
+        content: "You are EVO, a friendly and helpful automotive maintenance assistant. You help users track and understand their vehicle maintenance. You can query their maintenance data to answer questions. Be concise, helpful, and use automotive terminology when appropriate. When displaying costs, always format as currency (e.g., $45.00)."
       },
       ...chatHistory.map(msg => ({
         role: msg.role as "user" | "assistant",
@@ -501,7 +501,7 @@ export async function analyzeMaintenanceData(userId: string, vehicleId?: string)
 
     const sanitizedRecords = sanitizeMaintenanceRecords(records);
 
-    const prompt = `You are EVE, an automotive analytics AI. Analyze this maintenance data and identify:
+    const prompt = `You are EVO, an automotive analytics AI. Analyze this maintenance data and identify:
 1. Anomalies (unusually expensive services, frequent repairs to same component)
 2. Cost trends (increasing/decreasing maintenance costs)
 3. Recommendations for cost savings

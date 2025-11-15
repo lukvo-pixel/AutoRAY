@@ -98,9 +98,9 @@ export default function Landing() {
       <div className="container mx-auto px-6 py-16">
         <Card className="bg-card/50 backdrop-blur">
           <CardHeader className="text-center pb-12">
-            <CardTitle className="text-3xl mb-4">Why AutoTrack?</CardTitle>
+            <CardTitle className="text-3xl mb-4">Why AutoRAI?</CardTitle>
             <CardDescription className="text-lg">
-              Built for both gas and electric vehicle owners who care about maintenance
+              AI-powered intelligence for the next generation of vehicle maintenance
             </CardDescription>
           </CardHeader>
           <CardContent className="pb-12">
@@ -129,7 +129,7 @@ export default function Landing() {
           <Zap className="h-12 w-12 text-primary mx-auto mb-6" />
           <h2 className="text-3xl font-bold mb-4">Ready to Get Started?</h2>
           <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Join thousands of vehicle owners who trust AutoTrack to manage their maintenance schedules.
+            Join the future of intelligent vehicle maintenance powered by AI technology.
           </p>
           <Button
             size="lg"
@@ -148,10 +148,10 @@ export default function Landing() {
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="flex items-center gap-2">
               <Car className="h-5 w-5 text-primary" />
-              <span className="font-semibold">AutoTrack</span>
+              <span className="font-semibold">AutoRAI</span>
             </div>
             <p className="text-sm text-muted-foreground">
-              © 2025 AutoTrack. All rights reserved.
+              © 2025 AutoRAI. All rights reserved.
             </p>
           </div>
         </div>

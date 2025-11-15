@@ -48,7 +48,7 @@ const menuItems = [
     testId: "link-parts-finder",
   },
   {
-    title: "EVE AI Assistant",
+    title: "EVO AI Assistant",
     url: "/ai-assistant",
     icon: Sparkles,
     testId: "link-ai-assistant",
@@ -70,8 +70,8 @@ export function AppSidebar() {
             <div className="flex items-center gap-3">
               <Car className="h-8 w-8 text-primary" />
               <div>
-                <h1 className="text-xl font-semibold">AutoTrack</h1>
-                <p className="text-xs text-muted-foreground">Vehicle Maintenance</p>
+                <h1 className="text-xl font-semibold">AutoRAI</h1>
+                <p className="text-xs text-muted-foreground">AI-Powered Fleet</p>
               </div>
             </div>
           </div>
