@@ -13,17 +13,34 @@ import {
   ZoomOut,
   Info,
   Sparkles,
-  ChevronLeft,
-  ChevronRight,
   Layers,
-  Cog
+  Cog,
+  Cpu
 } from "lucide-react";
 import type { Vehicle, CarComponent } from "@shared/schema";
 import * as THREE from "three";
 
-// Comprehensive car parts with detailed descriptions
+// Comprehensive car parts positioned to form an actual car shape
 const DEFAULT_COMPONENTS: CarComponent[] = [
-  // Engine & Powertrain
+  // Car Body/Frame - Center
+  {
+    id: "chassis",
+    make: "Generic",
+    model: "Car",
+    year: 2024,
+    componentName: "Chassis & Frame",
+    category: "Body",
+    description: "The structural backbone of your vehicle. Provides rigidity and safety, connects all components together. Made from high-strength steel or aluminum alloys.",
+    position: { x: 0, y: -0.5, z: 0 } as any,
+    scale: { x: 4, y: 0.3, z: 8 } as any,
+    color: "#1e293b",
+    isSystem: 1,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    rotation: null,
+    meshUrl: null,
+  },
+  // Engine Bay - Front Center
   {
     id: "engine",
     make: "Generic",
@@ -31,10 +48,10 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     year: 2024,
     componentName: "Engine Block",
     category: "Engine",
-    description: "The core of the powertrain. Contains cylinders where fuel combustion occurs, converting chemical energy into mechanical power. Modern engines use advanced materials and precision engineering for efficiency and longevity.",
-    position: { x: 0, y: 0, z: 2 } as any,
-    scale: { x: 1.8, y: 1.5, z: 2 } as any,
-    color: "#00d4ff",
+    description: "The heart of your vehicle. Multi-cylinder powerplant converting fuel into mechanical energy. Contains pistons, crankshaft, and combustion chambers working in harmony.",
+    position: { x: 0, y: 0.5, z: -3 } as any,
+    scale: { x: 2, y: 1.8, z: 2.5 } as any,
+    color: "#ef4444",
     isSystem: 1,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -47,10 +64,10 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     model: "Car",
     year: 2024,
     componentName: "Transmission",
-    category: "Engine",
-    description: "Manages power delivery from the engine to the wheels through gear ratios. Automatic transmissions use hydraulic systems, while manual units require driver input. Critical for fuel efficiency and performance.",
-    position: { x: 0, y: -1, z: 0.5 } as any,
-    scale: { x: 1.2, y: 1, z: 1.5 } as any,
+    category: "Drivetrain",
+    description: "Power delivery system managing gear ratios. Transfers engine power to the wheels efficiently across all speed ranges. Critical for acceleration and fuel economy.",
+    position: { x: 0, y: 0, z: -0.5 } as any,
+    scale: { x: 1.5, y: 1.2, z: 1.8 } as any,
     color: "#a855f7",
     isSystem: 1,
     createdAt: new Date(),
@@ -58,17 +75,87 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     rotation: null,
     meshUrl: null,
   },
+  // Cooling System - Front
   {
-    id: "alternator",
+    id: "radiator",
     make: "Generic",
     model: "Car",
     year: 2024,
-    componentName: "Alternator",
-    category: "Electrical",
-    description: "Generates electrical power while the engine runs, charging the battery and powering all electrical systems. A failing alternator causes battery drain and electrical failures.",
-    position: { x: 1.5, y: 0.5, z: 2 } as any,
-    scale: { x: 0.6, y: 0.6, z: 0.6 } as any,
-    color: "#fbbf24",
+    componentName: "Radiator",
+    category: "Cooling",
+    description: "Heat exchanger keeping your engine at optimal temperature. Coolant flows through aluminum fins, dissipating heat into the air. Essential for preventing engine damage.",
+    position: { x: 0, y: 0.8, z: -4.5 } as any,
+    scale: { x: 2.5, y: 2, z: 0.4 } as any,
+    color: "#10b981",
+    isSystem: 1,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    rotation: null,
+    meshUrl: null,
+  },
+  // Wheels - All 4 Corners
+  {
+    id: "wheel-fl",
+    make: "Generic",
+    model: "Car",
+    year: 2024,
+    componentName: "Front Left Wheel",
+    category: "Wheels",
+    description: "Tire and wheel assembly providing traction and steering control. Contains brake rotor, caliper, and wheel bearing. Check tire pressure monthly.",
+    position: { x: -1.8, y: -0.8, z: -2.5 } as any,
+    scale: { x: 1, y: 1, z: 0.5 } as any,
+    color: "#1f2937",
+    isSystem: 1,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    rotation: null,
+    meshUrl: null,
+  },
+  {
+    id: "wheel-fr",
+    make: "Generic",
+    model: "Car",
+    year: 2024,
+    componentName: "Front Right Wheel",
+    category: "Wheels",
+    description: "Front right tire and wheel assembly. Mirrors the left side for balanced handling and braking. Rotate every 5,000-7,500 miles for even wear.",
+    position: { x: 1.8, y: -0.8, z: -2.5 } as any,
+    scale: { x: 1, y: 1, z: 0.5 } as any,
+    color: "#1f2937",
+    isSystem: 1,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    rotation: null,
+    meshUrl: null,
+  },
+  {
+    id: "wheel-rl",
+    make: "Generic",
+    model: "Car",
+    year: 2024,
+    componentName: "Rear Left Wheel",
+    category: "Wheels",
+    description: "Rear driver side wheel assembly. May have different brake design than front. Critical for vehicle stability and straight-line tracking.",
+    position: { x: -1.8, y: -0.8, z: 2.5 } as any,
+    scale: { x: 1, y: 1, z: 0.5 } as any,
+    color: "#1f2937",
+    isSystem: 1,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    rotation: null,
+    meshUrl: null,
+  },
+  {
+    id: "wheel-rr",
+    make: "Generic",
+    model: "Car",
+    year: 2024,
+    componentName: "Rear Right Wheel",
+    category: "Wheels",
+    description: "Rear passenger wheel assembly completing the four-wheel system. Essential for balanced braking and cornering performance.",
+    position: { x: 1.8, y: -0.8, z: 2.5 } as any,
+    scale: { x: 1, y: 1, z: 0.5 } as any,
+    color: "#1f2937",
     isSystem: 1,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -77,49 +164,15 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
   },
   // Brake System
   {
-    id: "brake-front-left",
+    id: "brake-fl",
     make: "Generic",
     model: "Car",
     year: 2024,
-    componentName: "Front Left Brake Assembly",
+    componentName: "Front Left Brake",
     category: "Brakes",
-    description: "Hydraulic disc brake system with caliper, rotor, and pads. Provides primary stopping power through friction. Front brakes handle 70% of braking force due to weight transfer.",
-    position: { x: -2.5, y: 0, z: -3 } as any,
-    scale: { x: 0.8, y: 0.8, z: 0.3 } as any,
-    color: "#ef4444",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "brake-front-right",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Front Right Brake Assembly",
-    category: "Brakes",
-    description: "Mirror of the left side brake assembly. Works in tandem to provide balanced braking. Contains brake pads that should be replaced every 25,000-50,000 miles depending on driving style.",
-    position: { x: 2.5, y: 0, z: -3 } as any,
-    scale: { x: 0.8, y: 0.8, z: 0.3 } as any,
-    color: "#ef4444",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "brake-rear-left",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Rear Left Brake Assembly",
-    category: "Brakes",
-    description: "Rear brake providing supplementary stopping power. May use disc or drum design. Includes parking brake mechanism on many vehicles.",
-    position: { x: -2.5, y: 0, z: 3 } as any,
-    scale: { x: 0.7, y: 0.7, z: 0.3 } as any,
+    description: "Disc brake assembly with caliper and rotor. Hydraulic pressure forces pads against rotor to create friction. Replace pads every 25,000-50,000 miles.",
+    position: { x: -1.8, y: -0.6, z: -2.5 } as any,
+    scale: { x: 0.6, y: 0.6, z: 0.3 } as any,
     color: "#dc2626",
     isSystem: 1,
     createdAt: new Date(),
@@ -128,15 +181,15 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     meshUrl: null,
   },
   {
-    id: "brake-rear-right",
+    id: "brake-fr",
     make: "Generic",
     model: "Car",
     year: 2024,
-    componentName: "Rear Right Brake Assembly",
+    componentName: "Front Right Brake",
     category: "Brakes",
-    description: "Rear brake system completing the four-wheel braking setup. Critical for stable, safe stops under all conditions.",
-    position: { x: 2.5, y: 0, z: 3 } as any,
-    scale: { x: 0.7, y: 0.7, z: 0.3 } as any,
+    description: "Front passenger brake assembly. Works with left side to provide balanced stopping power. Front brakes handle 70% of braking force.",
+    position: { x: 1.8, y: -0.6, z: -2.5 } as any,
+    scale: { x: 0.6, y: 0.6, z: 0.3 } as any,
     color: "#dc2626",
     isSystem: 1,
     createdAt: new Date(),
@@ -144,7 +197,41 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     rotation: null,
     meshUrl: null,
   },
-  // Suspension
+  {
+    id: "brake-rl",
+    make: "Generic",
+    model: "Car",
+    year: 2024,
+    componentName: "Rear Left Brake",
+    category: "Brakes",
+    description: "Rear brake system providing supplementary stopping power. May include parking brake mechanism. Critical for vehicle stability during braking.",
+    position: { x: -1.8, y: -0.6, z: 2.5 } as any,
+    scale: { x: 0.5, y: 0.5, z: 0.3 } as any,
+    color: "#b91c1c",
+    isSystem: 1,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    rotation: null,
+    meshUrl: null,
+  },
+  {
+    id: "brake-rr",
+    make: "Generic",
+    model: "Car",
+    year: 2024,
+    componentName: "Rear Right Brake",
+    category: "Brakes",
+    description: "Rear passenger brake completing the four-wheel braking system. Essential for safe, controlled stops under all conditions.",
+    position: { x: 1.8, y: -0.6, z: 2.5 } as any,
+    scale: { x: 0.5, y: 0.5, z: 0.3 } as any,
+    color: "#b91c1c",
+    isSystem: 1,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    rotation: null,
+    meshUrl: null,
+  },
+  // Suspension - All 4 Corners
   {
     id: "suspension-fl",
     make: "Generic",
@@ -152,9 +239,9 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     year: 2024,
     componentName: "Front Left Suspension",
     category: "Suspension",
-    description: "MacPherson strut or control arm assembly providing ride comfort and handling. Includes shock absorber, coil spring, and control arms. Worn suspension causes poor handling and uneven tire wear.",
-    position: { x: -2.5, y: -0.5, z: -3 } as any,
-    scale: { x: 0.5, y: 1.2, z: 0.5 } as any,
+    description: "MacPherson strut or control arm assembly. Shock absorber and spring work together to absorb bumps while maintaining tire contact with road.",
+    position: { x: -1.8, y: -0.2, z: -2.5 } as any,
+    scale: { x: 0.4, y: 1.5, z: 0.4 } as any,
     color: "#6366f1",
     isSystem: 1,
     createdAt: new Date(),
@@ -169,9 +256,9 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     year: 2024,
     componentName: "Front Right Suspension",
     category: "Suspension",
-    description: "Front suspension system matching the left side. Critical for vehicle stability and tire contact with the road surface. Should be inspected annually or every 12,000 miles.",
-    position: { x: 2.5, y: -0.5, z: -3 } as any,
-    scale: { x: 0.5, y: 1.2, z: 0.5 } as any,
+    description: "Front passenger suspension assembly matching the driver side. Crucial for handling, comfort, and tire wear. Inspect annually.",
+    position: { x: 1.8, y: -0.2, z: -2.5 } as any,
+    scale: { x: 0.4, y: 1.5, z: 0.4 } as any,
     color: "#6366f1",
     isSystem: 1,
     createdAt: new Date(),
@@ -186,10 +273,10 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     year: 2024,
     componentName: "Rear Left Suspension",
     category: "Suspension",
-    description: "Rear suspension assembly with shock absorber and spring system. May use different design than front (multi-link, torsion beam, etc.). Provides smooth ride over bumps.",
-    position: { x: -2.5, y: -0.5, z: 3 } as any,
-    scale: { x: 0.5, y: 1.2, z: 0.5 } as any,
-    color: "#6366f1",
+    description: "Rear suspension using shocks and springs or struts. May use different design than front. Maintains proper vehicle posture and ride quality.",
+    position: { x: -1.8, y: -0.2, z: 2.5 } as any,
+    scale: { x: 0.4, y: 1.5, z: 0.4 } as any,
+    color: "#4f46e5",
     isSystem: 1,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -203,132 +290,10 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     year: 2024,
     componentName: "Rear Right Suspension",
     category: "Suspension",
-    description: "Completes the four-corner suspension system. Works with the left side to maintain proper vehicle posture and handling dynamics.",
-    position: { x: 2.5, y: -0.5, z: 3 } as any,
-    scale: { x: 0.5, y: 1.2, z: 0.5 } as any,
-    color: "#6366f1",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  // Cooling System
-  {
-    id: "radiator",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Radiator",
-    category: "Cooling",
-    description: "Heat exchanger that dissipates engine heat into the atmosphere. Coolant flows through tubes while air passes through fins. Crucial for preventing engine overheating and damage.",
-    position: { x: 0, y: 0.5, z: -3.5 } as any,
-    scale: { x: 2, y: 1.5, z: 0.3 } as any,
-    color: "#10b981",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "water-pump",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Water Pump",
-    category: "Cooling",
-    description: "Circulates coolant through the engine and radiator. Belt or chain-driven from the engine. Failure causes overheating and potential catastrophic engine damage.",
-    position: { x: 0.8, y: 0, z: 1.5 } as any,
-    scale: { x: 0.5, y: 0.5, z: 0.5 } as any,
-    color: "#14b8a6",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  // Fuel System
-  {
-    id: "fuel-tank",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Fuel Tank",
-    category: "Fuel System",
-    description: "Stores fuel safely with built-in vapor recovery and anti-slosh baffles. Includes fuel pump and sending unit for gauge. Typically located under rear seats or trunk for safety.",
-    position: { x: 0, y: -0.8, z: 4 } as any,
-    scale: { x: 1.5, y: 0.8, z: 1 } as any,
-    color: "#f97316",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "fuel-injectors",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Fuel Injectors",
-    category: "Fuel System",
-    description: "Precisely spray atomized fuel into engine cylinders. Computer-controlled for optimal fuel delivery at all engine speeds. Clean injectors improve fuel economy and performance.",
-    position: { x: 0, y: 0.5, z: 2 } as any,
-    scale: { x: 0.4, y: 0.4, z: 0.4 } as any,
-    color: "#fb923c",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  // Exhaust System
-  {
-    id: "exhaust-manifold",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Exhaust Manifold",
-    category: "Exhaust",
-    description: "Collects exhaust gases from engine cylinders and routes them to the catalytic converter. Made from cast iron or stainless steel to withstand extreme heat.",
-    position: { x: -1.2, y: -0.3, z: 1.5 } as any,
-    scale: { x: 0.6, y: 0.5, z: 1 } as any,
-    color: "#92400e",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "catalytic-converter",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Catalytic Converter",
-    category: "Exhaust",
-    description: "Reduces harmful emissions by converting toxic gases into less harmful substances through chemical reactions. Contains precious metals (platinum, palladium, rhodium). Required by emissions regulations.",
-    position: { x: 0, y: -0.5, z: 1 } as any,
-    scale: { x: 0.5, y: 0.4, z: 0.8 } as any,
-    color: "#78350f",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "muffler",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Muffler",
-    category: "Exhaust",
-    description: "Reduces exhaust noise through sound-dampening chambers and baffles. Also affects engine back pressure and performance. Rust and corrosion are common failure points.",
-    position: { x: 0, y: -0.6, z: 3.5 } as any,
-    scale: { x: 0.6, y: 0.5, z: 1 } as any,
-    color: "#57534e",
+    description: "Rear passenger suspension completing the four-corner system. Works with other three to provide balanced ride and handling.",
+    position: { x: 1.8, y: -0.2, z: 2.5 } as any,
+    scale: { x: 0.4, y: 1.5, z: 0.4 } as any,
+    color: "#4f46e5",
     isSystem: 1,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -343,9 +308,9 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     year: 2024,
     componentName: "12V Battery",
     category: "Electrical",
-    description: "Provides electrical power to start the engine and run accessories when engine is off. Lead-acid or AGM technology. Typical lifespan is 3-5 years. Cold weather reduces capacity significantly.",
-    position: { x: 1.8, y: 0.2, z: -2 } as any,
-    scale: { x: 0.6, y: 0.5, z: 0.4 } as any,
+    description: "Stores electrical energy for starting and powering accessories. Lead-acid or AGM technology. Typical lifespan 3-5 years. Cold weather reduces capacity.",
+    position: { x: 1.5, y: 0.3, z: -3.5 } as any,
+    scale: { x: 0.8, y: 0.6, z: 0.5 } as any,
     color: "#eab308",
     isSystem: 1,
     createdAt: new Date(),
@@ -354,33 +319,120 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     meshUrl: null,
   },
   {
-    id: "starter-motor",
+    id: "alternator",
     make: "Generic",
     model: "Car",
     year: 2024,
-    componentName: "Starter Motor",
+    componentName: "Alternator",
     category: "Electrical",
-    description: "High-torque electric motor that cranks the engine to start it. Engages flywheel through a gear mechanism. Draws heavy current from battery during cranking.",
-    position: { x: -0.8, y: -0.2, z: 1.5 } as any,
-    scale: { x: 0.5, y: 0.5, z: 0.7 } as any,
-    color: "#ca8a04",
+    description: "Generates electricity while engine runs, charging battery and powering all electrical systems. Belt-driven from engine crankshaft.",
+    position: { x: -1.2, y: 0.8, z: -3 } as any,
+    scale: { x: 0.6, y: 0.6, z: 0.6 } as any,
+    color: "#f59e0b",
     isSystem: 1,
     createdAt: new Date(),
     updatedAt: new Date(),
     rotation: null,
     meshUrl: null,
   },
-  // Steering System
+  {
+    id: "starter",
+    make: "Generic",
+    model: "Car",
+    year: 2024,
+    componentName: "Starter Motor",
+    category: "Electrical",
+    description: "High-torque electric motor cranking the engine to start it. Engages flywheel through pinion gear. Draws heavy current during cranking.",
+    position: { x: 0.8, y: 0.2, z: -2.5 } as any,
+    scale: { x: 0.5, y: 0.5, z: 0.8 } as any,
+    color: "#d97706",
+    isSystem: 1,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    rotation: null,
+    meshUrl: null,
+  },
+  // Fuel System - Rear
+  {
+    id: "fuel-tank",
+    make: "Generic",
+    model: "Car",
+    year: 2024,
+    componentName: "Fuel Tank",
+    category: "Fuel",
+    description: "Stores gasoline safely with anti-slosh baffles and vapor recovery. Includes fuel pump and sending unit. Located away from engine for safety.",
+    position: { x: 0, y: -0.6, z: 3 } as any,
+    scale: { x: 1.8, y: 0.8, z: 1.2 } as any,
+    color: "#f97316",
+    isSystem: 1,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    rotation: null,
+    meshUrl: null,
+  },
+  // Exhaust System
+  {
+    id: "exhaust-manifold",
+    make: "Generic",
+    model: "Car",
+    year: 2024,
+    componentName: "Exhaust Manifold",
+    category: "Exhaust",
+    description: "Collects exhaust gases from cylinders and routes to catalytic converter. Made from cast iron or stainless steel to withstand extreme heat.",
+    position: { x: -1, y: 0.1, z: -2.8 } as any,
+    scale: { x: 0.6, y: 0.5, z: 1 } as any,
+    color: "#78350f",
+    isSystem: 1,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    rotation: null,
+    meshUrl: null,
+  },
+  {
+    id: "catalytic-converter",
+    make: "Generic",
+    model: "Car",
+    year: 2024,
+    componentName: "Catalytic Converter",
+    category: "Exhaust",
+    description: "Reduces harmful emissions using precious metal catalysts (platinum, palladium, rhodium). Converts toxic gases to less harmful compounds. Required by law.",
+    position: { x: 0, y: -0.4, z: -1 } as any,
+    scale: { x: 0.6, y: 0.5, z: 1 } as any,
+    color: "#92400e",
+    isSystem: 1,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    rotation: null,
+    meshUrl: null,
+  },
+  {
+    id: "muffler",
+    make: "Generic",
+    model: "Car",
+    year: 2024,
+    componentName: "Muffler",
+    category: "Exhaust",
+    description: "Reduces exhaust noise through sound-dampening chambers. Affects engine back pressure and performance. Rust and corrosion are common failures.",
+    position: { x: 0.5, y: -0.5, z: 2 } as any,
+    scale: { x: 0.7, y: 0.5, z: 1.2 } as any,
+    color: "#57534e",
+    isSystem: 1,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    rotation: null,
+    meshUrl: null,
+  },
+  // Steering System - Front Center
   {
     id: "steering-rack",
     make: "Generic",
     model: "Car",
     year: 2024,
-    componentName: "Steering Rack & Pinion",
+    componentName: "Steering Rack",
     category: "Steering",
-    description: "Converts steering wheel rotation into lateral wheel movement. Power steering assistance (hydraulic or electric) reduces effort needed to turn wheels. Critical for vehicle control.",
-    position: { x: 0, y: -0.3, z: -2 } as any,
-    scale: { x: 2, y: 0.4, z: 0.4 } as any,
+    description: "Rack and pinion system converting steering wheel rotation to lateral wheel movement. Power assist (hydraulic or electric) reduces effort.",
+    position: { x: 0, y: -0.3, z: -3 } as any,
+    scale: { x: 2.5, y: 0.3, z: 0.4 } as any,
     color: "#818cf8",
     isSystem: 1,
     createdAt: new Date(),
@@ -388,24 +440,7 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     rotation: null,
     meshUrl: null,
   },
-  {
-    id: "power-steering-pump",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Power Steering Pump",
-    category: "Steering",
-    description: "Provides hydraulic pressure for power steering assist. Belt-driven from engine. Low fluid or pump failure makes steering extremely difficult. Electric systems use motor instead of pump.",
-    position: { x: 1.5, y: 0.2, z: 1 } as any,
-    scale: { x: 0.5, y: 0.5, z: 0.5 } as any,
-    color: "#6366f1",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  // HVAC System
+  // HVAC
   {
     id: "ac-compressor",
     make: "Generic",
@@ -413,9 +448,9 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     year: 2024,
     componentName: "A/C Compressor",
     category: "HVAC",
-    description: "Pressurizes refrigerant to enable air conditioning. Belt-driven from engine. Most expensive component of the A/C system. Regular use actually extends component life.",
-    position: { x: 1.2, y: -0.2, z: -1 } as any,
-    scale: { x: 0.7, y: 0.6, z: 0.6 } as any,
+    description: "Pressurizes refrigerant enabling air conditioning. Belt-driven from engine. Most expensive A/C component. Regular use extends component life.",
+    position: { x: 1.2, y: 0, z: -3.8 } as any,
+    scale: { x: 0.7, y: 0.7, z: 0.7 } as any,
     color: "#60a5fa",
     isSystem: 1,
     createdAt: new Date(),
@@ -423,86 +458,36 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     rotation: null,
     meshUrl: null,
   },
+  // Dashboard/Interior - Front Center Top
   {
-    id: "heater-core",
+    id: "dashboard",
     make: "Generic",
     model: "Car",
     year: 2024,
-    componentName: "Heater Core",
-    category: "HVAC",
-    description: "Miniature radiator that heats cabin air using engine coolant. Located in dashboard. Failures cause coolant leaks inside cabin and sweet smell.",
-    position: { x: 0, y: 0.8, z: -1.5 } as any,
-    scale: { x: 0.8, y: 0.5, z: 0.3 } as any,
-    color: "#f87171",
+    componentName: "Dashboard & Instruments",
+    category: "Interior",
+    description: "Command center containing gauges, controls, and infotainment. Displays vital information: speed, RPM, fuel, temperature, warnings.",
+    position: { x: 0, y: 1, z: -1.5 } as any,
+    scale: { x: 2.5, y: 0.3, z: 0.8 } as any,
+    color: "#3b82f6",
     isSystem: 1,
     createdAt: new Date(),
     updatedAt: new Date(),
     rotation: null,
     meshUrl: null,
   },
-  // Wheels & Tires
+  // Cooling Additional
   {
-    id: "wheel-fl",
+    id: "water-pump",
     make: "Generic",
     model: "Car",
     year: 2024,
-    componentName: "Front Left Wheel & Tire",
-    category: "Wheels",
-    description: "Tire mounted on alloy or steel wheel. Provides traction, cushioning, and steering control. Tire pressure, tread depth, and alignment critical for safety and fuel economy.",
-    position: { x: -2.8, y: -0.8, z: -3 } as any,
-    scale: { x: 0.8, y: 0.8, z: 0.4 } as any,
-    color: "#1f2937",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "wheel-fr",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Front Right Wheel & Tire",
-    category: "Wheels",
-    description: "Front passenger side wheel and tire assembly. Should match driver side specifications exactly. Rotate tires every 5,000-7,500 miles for even wear.",
-    position: { x: 2.8, y: -0.8, z: -3 } as any,
-    scale: { x: 0.8, y: 0.8, z: 0.4 } as any,
-    color: "#1f2937",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "wheel-rl",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Rear Left Wheel & Tire",
-    category: "Wheels",
-    description: "Rear driver side wheel and tire. May have different size than front on some vehicles. Check tire pressure monthly for optimal performance and safety.",
-    position: { x: -2.8, y: -0.8, z: 3 } as any,
-    scale: { x: 0.8, y: 0.8, z: 0.4 } as any,
-    color: "#1f2937",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "wheel-rr",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Rear Right Wheel & Tire",
-    category: "Wheels",
-    description: "Rear passenger side wheel and tire assembly. Complete four-wheel system critical for balanced handling and braking.",
-    position: { x: 2.8, y: -0.8, z: 3 } as any,
-    scale: { x: 0.8, y: 0.8, z: 0.4 } as any,
-    color: "#1f2937",
+    componentName: "Water Pump",
+    category: "Cooling",
+    description: "Circulates coolant through engine and radiator. Belt or chain-driven. Failure causes overheating and potential catastrophic engine damage.",
+    position: { x: 0.7, y: 0.3, z: -3.5 } as any,
+    scale: { x: 0.5, y: 0.5, z: 0.5 } as any,
+    color: "#14b8a6",
     isSystem: 1,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -553,46 +538,122 @@ export default function CarHologramPage() {
     try {
       // Setup scene
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x0a0a0a);
-      scene.fog = new THREE.Fog(0x0a0a0a, 10, 50);
+      scene.background = new THREE.Color(0x000000);
+      scene.fog = new THREE.FogExp2(0x000000, 0.02);
 
       // Setup camera
       const camera = new THREE.PerspectiveCamera(
-        60,
+        45,
         canvasRef.current.clientWidth / canvasRef.current.clientHeight,
         0.1,
         1000
       );
-      camera.position.set(8, 6, 8);
+      camera.position.set(15, 7, 15);
       camera.lookAt(0, 0, 0);
 
       // Setup renderer with error handling
       const renderer = new THREE.WebGLRenderer({
         canvas: canvasRef.current,
         antialias: true,
-        alpha: true,
+        alpha: false,
       });
       renderer.setSize(canvasRef.current.clientWidth, canvasRef.current.clientHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-      // Add ambient light
-      const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+      // Add strong ambient light
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
       scene.add(ambientLight);
 
-      // Add point light (cyan glow)
-      const cyanLight = new THREE.PointLight(0x00d4ff, 1.5, 30);
-      cyanLight.position.set(5, 5, -5);
-      scene.add(cyanLight);
+      // Add directional light from top
+      const topLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      topLight.position.set(0, 10, 0);
+      scene.add(topLight);
 
-      // Add purple light
-      const purpleLight = new THREE.PointLight(0xa855f7, 1, 25);
-      purpleLight.position.set(-5, 5, 5);
+      // Add cyan point lights (futuristic glow)
+      const cyanLight1 = new THREE.PointLight(0x00d4ff, 2, 50);
+      cyanLight1.position.set(10, 5, -10);
+      scene.add(cyanLight1);
+
+      const cyanLight2 = new THREE.PointLight(0x00d4ff, 1.5, 40);
+      cyanLight2.position.set(-10, 5, 10);
+      scene.add(cyanLight2);
+
+      // Add purple accent light
+      const purpleLight = new THREE.PointLight(0xa855f7, 1.5, 45);
+      purpleLight.position.set(0, 8, 0);
       scene.add(purpleLight);
 
-      // Add grid helper for reference
-      const gridHelper = new THREE.GridHelper(20, 20, 0x00d4ff, 0x333333);
-      gridHelper.position.y = -2;
+      // Add grid helper for ground reference
+      const gridHelper = new THREE.GridHelper(30, 30, 0x00d4ff, 0x1a1a1a);
+      gridHelper.position.y = -1.5;
       scene.add(gridHelper);
+
+      // Create detailed car body wireframe
+      const carBodyGroup = new THREE.Group();
+      
+      // Main body/cabin
+      const cabinGeometry = new THREE.BoxGeometry(3.5, 1.5, 4);
+      const cabinEdges = new THREE.EdgesGeometry(cabinGeometry);
+      const cabinWireframe = new THREE.LineSegments(
+        cabinEdges,
+        new THREE.LineBasicMaterial({ color: 0x00d4ff, opacity: 0.6, transparent: true })
+      );
+      cabinWireframe.position.set(0, 0.7, -0.5);
+      carBodyGroup.add(cabinWireframe);
+      
+      // Hood
+      const hoodGeometry = new THREE.BoxGeometry(3, 0.5, 2.5);
+      const hoodEdges = new THREE.EdgesGeometry(hoodGeometry);
+      const hoodWireframe = new THREE.LineSegments(
+        hoodEdges,
+        new THREE.LineBasicMaterial({ color: 0x00d4ff, opacity: 0.6, transparent: true })
+      );
+      hoodWireframe.position.set(0, 0.3, -3.2);
+      carBodyGroup.add(hoodWireframe);
+      
+      // Trunk
+      const trunkGeometry = new THREE.BoxGeometry(3, 0.6, 2);
+      const trunkEdges = new THREE.EdgesGeometry(trunkGeometry);
+      const trunkWireframe = new THREE.LineSegments(
+        trunkEdges,
+        new THREE.LineBasicMaterial({ color: 0x00d4ff, opacity: 0.6, transparent: true })
+      );
+      trunkWireframe.position.set(0, 0.4, 2.8);
+      carBodyGroup.add(trunkWireframe);
+      
+      // Roof
+      const roofGeometry = new THREE.BoxGeometry(3, 0.1, 3.5);
+      const roofEdges = new THREE.EdgesGeometry(roofGeometry);
+      const roofWireframe = new THREE.LineSegments(
+        roofEdges,
+        new THREE.LineBasicMaterial({ color: 0x00d4ff, opacity: 0.7, transparent: true })
+      );
+      roofWireframe.position.set(0, 1.5, -0.5);
+      carBodyGroup.add(roofWireframe);
+      
+      // Windshield (angled)
+      const windshieldGeometry = new THREE.PlaneGeometry(3, 1.2);
+      const windshieldEdges = new THREE.EdgesGeometry(windshieldGeometry);
+      const windshieldWireframe = new THREE.LineSegments(
+        windshieldEdges,
+        new THREE.LineBasicMaterial({ color: 0x60a5fa, opacity: 0.8, transparent: true })
+      );
+      windshieldWireframe.position.set(0, 1.2, -2);
+      windshieldWireframe.rotation.x = -0.3;
+      carBodyGroup.add(windshieldWireframe);
+      
+      // Rear window (angled)
+      const rearWindowGeometry = new THREE.PlaneGeometry(3, 1);
+      const rearWindowEdges = new THREE.EdgesGeometry(rearWindowGeometry);
+      const rearWindowWireframe = new THREE.LineSegments(
+        rearWindowEdges,
+        new THREE.LineBasicMaterial({ color: 0x60a5fa, opacity: 0.8, transparent: true })
+      );
+      rearWindowWireframe.position.set(0, 1.2, 1.2);
+      rearWindowWireframe.rotation.x = 0.3;
+      carBodyGroup.add(rearWindowWireframe);
+      
+      scene.add(carBodyGroup);
 
       // Raycaster for mouse interactions
       const raycaster = new THREE.Raycaster();
@@ -615,10 +676,18 @@ export default function CarHologramPage() {
         animationId = requestAnimationFrame(animate);
 
         if (autoRotate) {
-          rotation += 0.005;
-          camera.position.x = Math.cos(rotation) * 10;
-          camera.position.z = Math.sin(rotation) * 10;
-          camera.lookAt(0, 0, 0);
+          rotation += 0.003;
+          // Keep camera at fixed height and distance, rotate around car
+          const radius = 15;
+          camera.position.x = Math.cos(rotation) * radius;
+          camera.position.y = 7; // Fixed height
+          camera.position.z = Math.sin(rotation) * radius;
+          camera.lookAt(0, 0, 0); // Always look at center of car
+        }
+
+        // Pulse the purple light
+        if (purpleLight) {
+          purpleLight.intensity = 1.5 + Math.sin(Date.now() * 0.001) * 0.3;
         }
 
         renderer.render(scene, camera);
@@ -641,7 +710,7 @@ export default function CarHologramPage() {
       };
     } catch (error) {
       console.error('WebGL initialization error:', error);
-      setWebglError('WebGL is not available in this environment. The 3D visualization requires WebGL support.');
+      setWebglError('WebGL is not available. The 3D visualization requires WebGL support.');
     }
   }, [autoRotate]);
 
@@ -671,35 +740,45 @@ export default function CarHologramPage() {
       // Create geometry based on component type
       let geometry: THREE.BufferGeometry;
       
-      // Use different shapes for different component types
-      if (component.category === "Engine" || component.category === "Electrical") {
-        geometry = new THREE.BoxGeometry(scale.x, scale.y, scale.z);
-      } else if (component.category === "Wheels") {
+      if (component.category === "Wheels") {
+        // Cylinders for wheels
         geometry = new THREE.CylinderGeometry(scale.x / 2, scale.x / 2, scale.z, 32);
-      } else if (component.category === "Brakes" || component.category === "Suspension") {
-        geometry = new THREE.CylinderGeometry(scale.x / 3, scale.x / 2, scale.y, 16);
+      } else if (component.category === "Suspension") {
+        // Thin cylinders for suspension
+        geometry = new THREE.CylinderGeometry(scale.x / 3, scale.x / 2.5, scale.y, 16);
       } else {
+        // Boxes for everything else
         geometry = new THREE.BoxGeometry(scale.x, scale.y, scale.z);
       }
 
-      // Create material with glow effect
+      // Create material with strong glow effect
       const color = new THREE.Color(component.color || "#00d4ff");
       const material = new THREE.MeshPhongMaterial({
         color: color,
         emissive: color,
-        emissiveIntensity: 0.3,
+        emissiveIntensity: 0.6,
         shininess: 100,
         transparent: true,
-        opacity: 0.85,
+        opacity: 0.9,
       });
 
       const mesh = new THREE.Mesh(geometry, material);
       mesh.position.set(pos.x, pos.y, pos.z);
       
-      // Special rotation for wheels
+      // Rotate wheels to correct orientation
       if (component.category === "Wheels") {
-        mesh.rotation.z = Math.PI / 2;
+        mesh.rotation.x = Math.PI / 2;
       }
+
+      // Add wireframe edges for holographic effect
+      const edges = new THREE.EdgesGeometry(geometry);
+      const lineMaterial = new THREE.LineBasicMaterial({ 
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.3
+      });
+      const wireframe = new THREE.LineSegments(edges, lineMaterial);
+      mesh.add(wireframe);
 
       mesh.userData = { component };
       scene.add(mesh);
@@ -728,12 +807,13 @@ export default function CarHologramPage() {
         const component = clickedMesh.userData.component as CarComponent;
         setSelectedComponent(component);
         
-        // Highlight effect
+        // Pulse effect on click
         if (clickedMesh.material instanceof THREE.MeshPhongMaterial) {
-          clickedMesh.material.emissiveIntensity = 0.8;
+          const originalIntensity = clickedMesh.material.emissiveIntensity;
+          clickedMesh.material.emissiveIntensity = 1.2;
           setTimeout(() => {
             if (clickedMesh.material instanceof THREE.MeshPhongMaterial) {
-              clickedMesh.material.emissiveIntensity = 0.3;
+              clickedMesh.material.emissiveIntensity = originalIntensity;
             }
           }, 300);
         }
@@ -750,7 +830,7 @@ export default function CarHologramPage() {
 
   const handleReset = () => {
     if (sceneRef.current) {
-      sceneRef.current.camera.position.set(8, 6, 8);
+      sceneRef.current.camera.position.set(15, 7, 15);
       sceneRef.current.camera.lookAt(0, 0, 0);
     }
   };
@@ -767,7 +847,7 @@ export default function CarHologramPage() {
             3D Car Hologram
           </h1>
           <p className="text-muted-foreground">
-            Explore your vehicle's components in an interactive 3D visualization
+            Interactive holographic visualization of your vehicle's components
           </p>
         </div>
 
@@ -799,6 +879,7 @@ export default function CarHologramPage() {
                 </CardTitle>
               </div>
               <Badge variant="outline" className="border-primary/30">
+                <Cpu className="h-3 w-3 mr-1" />
                 {components.length} Components
               </Badge>
             </div>
@@ -813,7 +894,7 @@ export default function CarHologramPage() {
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2">
                 <Layers className="h-5 w-5" />
-                Interactive 3D Model
+                Holographic Car Model
               </CardTitle>
               <div className="flex gap-2">
                 <Button
@@ -835,29 +916,46 @@ export default function CarHologramPage() {
               </div>
             </div>
             <CardDescription>
-              Click any component to view detailed information • {autoRotate ? 'Auto-rotating' : 'Paused'}
+              Click any glowing component to view detailed information • {autoRotate ? 'Auto-rotating' : 'Rotation paused'}
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-primary/10 bg-gradient-to-br from-black to-primary/5">
-              <canvas
-                ref={canvasRef}
-                className="h-full w-full"
-                data-testid="canvas-3d-hologram"
-              />
-              <div className="absolute bottom-4 left-4 flex gap-2 flex-wrap">
-                {categories.slice(0, 5).map((category) => (
-                  <Badge key={category} variant="outline" className="backdrop-blur-sm bg-background/50">
-                    {category}
-                  </Badge>
-                ))}
-                {categories.length > 5 && (
-                  <Badge variant="outline" className="backdrop-blur-sm bg-background/50">
-                    +{categories.length - 5} more
-                  </Badge>
-                )}
+            {webglError ? (
+              <div className="aspect-[4/3] w-full flex items-center justify-center bg-gradient-to-br from-black to-primary/5 rounded-lg border border-destructive/20 p-8">
+                <div className="text-center space-y-4">
+                  <div className="h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto">
+                    <Info className="h-8 w-8 text-destructive" />
+                  </div>
+                  <p className="text-sm text-muted-foreground max-w-md">{webglError}</p>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-primary/20">
+                <canvas
+                  ref={canvasRef}
+                  className="h-full w-full"
+                  data-testid="canvas-3d-hologram"
+                />
+                <div className="absolute top-4 left-4 flex gap-2 flex-wrap">
+                  {categories.slice(0, 6).map((category) => (
+                    <Badge key={category} variant="outline" className="backdrop-blur-sm bg-background/60 border-primary/30">
+                      {category}
+                    </Badge>
+                  ))}
+                  {categories.length > 6 && (
+                    <Badge variant="outline" className="backdrop-blur-sm bg-background/60 border-primary/30">
+                      +{categories.length - 6} more
+                    </Badge>
+                  )}
+                </div>
+                <div className="absolute bottom-4 right-4">
+                  <Badge variant="outline" className="backdrop-blur-sm bg-primary/20 border-primary/50 text-primary-foreground">
+                    <Sparkles className="h-3 w-3 mr-1" />
+                    Holographic Mode
+                  </Badge>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -866,7 +964,7 @@ export default function CarHologramPage() {
           <CardHeader className="gap-1 space-y-0 pb-3">
             <CardTitle className="flex items-center gap-2">
               <Info className="h-5 w-5" />
-              {selectedComponent ? 'Component Details' : 'Component Analysis'}
+              {selectedComponent ? 'Component Analysis' : 'System Scan'}
             </CardTitle>
             <CardDescription>
               {selectedComponent ? 'Detailed specifications' : 'Click a component to analyze'}
@@ -878,7 +976,7 @@ export default function CarHologramPage() {
                 <div>
                   <div className="flex items-center gap-2 mb-2">
                     <div 
-                      className="h-4 w-4 rounded-full border-2 border-primary/50"
+                      className="h-4 w-4 rounded-full border-2 border-primary/50 animate-pulse"
                       style={{ backgroundColor: selectedComponent.color || "#00d4ff" }}
                     />
                     <h3 className="font-mono font-semibold text-lg">
@@ -897,17 +995,18 @@ export default function CarHologramPage() {
                   </p>
 
                   <div className="mt-4 space-y-2 border-t border-border/50 pt-4">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Position X:</span>
-                      <span className="font-mono">{(selectedComponent.position as any).x.toFixed(2)}</span>
+                    <div className="text-xs font-semibold text-primary mb-2">3D POSITION COORDINATES</div>
+                    <div className="flex justify-between text-sm font-mono">
+                      <span className="text-muted-foreground">X-AXIS:</span>
+                      <span className="text-primary">{(selectedComponent.position as any).x.toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Position Y:</span>
-                      <span className="font-mono">{(selectedComponent.position as any).y.toFixed(2)}</span>
+                    <div className="flex justify-between text-sm font-mono">
+                      <span className="text-muted-foreground">Y-AXIS:</span>
+                      <span className="text-primary">{(selectedComponent.position as any).y.toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Position Z:</span>
-                      <span className="font-mono">{(selectedComponent.position as any).z.toFixed(2)}</span>
+                    <div className="flex justify-between text-sm font-mono">
+                      <span className="text-muted-foreground">Z-AXIS:</span>
+                      <span className="text-primary">{(selectedComponent.position as any).z.toFixed(2)}</span>
                     </div>
                   </div>
                 </ScrollArea>
@@ -918,18 +1017,19 @@ export default function CarHologramPage() {
                   onClick={() => setSelectedComponent(null)}
                   data-testid="button-close-details"
                 >
-                  Close Details
+                  Close Analysis
                 </Button>
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center h-[400px] text-center space-y-4">
-                <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Sparkles className="h-8 w-8 text-primary" />
+                <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center relative">
+                  <Sparkles className="h-8 w-8 text-primary animate-pulse" />
+                  <div className="absolute inset-0 rounded-full border-2 border-primary/30 animate-ping" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium mb-1">No Component Selected</p>
+                  <p className="text-sm font-medium mb-1">Awaiting Component Selection</p>
                   <p className="text-xs text-muted-foreground max-w-[200px]">
-                    Click any glowing component in the 3D model to view its detailed analysis and specifications
+                    Click any glowing component in the 3D hologram to initiate detailed system analysis
                   </p>
                 </div>
               </div>
@@ -938,14 +1038,17 @@ export default function CarHologramPage() {
         </Card>
       </div>
 
-      {/* Components List */}
+      {/* Components Grid */}
       <Card>
         <CardHeader>
-          <CardTitle>All Components ({components.length})</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            <Layers className="h-5 w-5" />
+            All Components ({components.length})
+          </CardTitle>
           <CardDescription>Complete parts inventory for this vehicle</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {components.map((component) => (
               <Button
                 key={component.id}
