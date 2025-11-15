@@ -637,6 +637,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Car component routes
+  app.get("/api/car-components", isAuthenticated, async (req: any, res) => {
+    try {
+      const { make, model, year } = req.query;
+      
+      // If specific vehicle requested, fetch for that vehicle
+      if (make && model && year) {
+        const components = await storage.getCarComponents(
+          make as string,
+          model as string,
+          parseInt(year as string)
+        );
+        return res.json(components);
+      }
+      
+      // Otherwise return all system components
+      const components = await storage.getAllSystemCarComponents();
+      res.json(components);
+    } catch (error) {
+      console.error("Error fetching car components:", error);
+      res.status(500).json({ message: "Failed to fetch car components" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

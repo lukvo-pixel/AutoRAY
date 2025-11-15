@@ -7,6 +7,7 @@ import {
   maintenanceTemplates,
   aiChatMessages,
   aiInsights,
+  carComponents,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -21,6 +22,8 @@ import {
   type InsertAiChatMessage,
   type AiInsight,
   type InsertAiInsight,
+  type CarComponent,
+  type InsertCarComponent,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or } from "drizzle-orm";
@@ -73,6 +76,11 @@ export interface IStorage {
   getVehicleMileageLogs(vehicleId: string): Promise<VehicleMileageLog[]>;
   createAiInsight(insight: InsertAiInsight, userId: string): Promise<AiInsight>;
   deleteExpiredInsights(): Promise<void>;
+
+  // Car component operations
+  getCarComponents(make: string, model: string, year: number): Promise<CarComponent[]>;
+  getAllSystemCarComponents(): Promise<CarComponent[]>;
+  createCarComponent(component: InsertCarComponent): Promise<CarComponent>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -413,6 +421,34 @@ export class DatabaseStorage implements IStorage {
       .where(and(
         eq(aiInsights.expiresAt, now), // This should be a comparison, not equality
       ));
+  }
+
+  // Car component operations
+  async getCarComponents(make: string, model: string, year: number): Promise<CarComponent[]> {
+    return await db
+      .select()
+      .from(carComponents)
+      .where(
+        and(
+          eq(carComponents.make, make),
+          eq(carComponents.model, model),
+          eq(carComponents.year, year)
+        )
+      );
+  }
+
+  async getAllSystemCarComponents(): Promise<CarComponent[]> {
+    return await db
+      .select()
+      .from(carComponents);
+  }
+
+  async createCarComponent(componentData: InsertCarComponent): Promise<CarComponent> {
+    const [component] = await db
+      .insert(carComponents)
+      .values(componentData)
+      .returning();
+    return component;
   }
 }
 

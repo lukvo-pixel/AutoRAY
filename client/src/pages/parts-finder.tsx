@@ -201,17 +201,6 @@ const trustedRetailers: TrustedRetailer[] = [
     ctaUrl: 'https://offerup.com',
     image: offerUpImage,
     icon: Package
-  },
-  {
-    id: 'mechanics',
-    name: 'Local Mechanics',
-    type: 'physical',
-    priceTier: 'mid',
-    features: ['Professional Install', 'Expert Service', 'Warranty Support'],
-    evoEndorsed: true,
-    ctaUrl: '#mechanics',
-    image: mechanicImage,
-    icon: Wrench
   }
 ];
 
@@ -219,7 +208,10 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
   const [filterType, setFilterType] = useState<'all' | 'online' | 'physical' | 'hybrid'>('all');
   const [sortBy, setSortBy] = useState<'name' | 'price' | 'evo'>('evo');
 
-  const filteredRetailers = trustedRetailers
+  // Filter out mechanics - it's handled in a separate section
+  const retailersOnly = trustedRetailers.filter(r => r.id !== 'mechanics');
+
+  const filteredRetailers = retailersOnly
     .filter(r => filterType === 'all' || r.type === filterType)
     .sort((a, b) => {
       if (sortBy === 'evo') {
@@ -266,7 +258,7 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
             onClick={() => setFilterType('all')}
             data-testid="filter-all"
           >
-            All ({trustedRetailers.length})
+            All ({retailersOnly.length})
           </Badge>
           <Badge 
             variant={filterType === 'hybrid' ? 'default' : 'outline'}

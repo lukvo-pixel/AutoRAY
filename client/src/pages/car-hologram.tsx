@@ -175,8 +175,34 @@ export default function CarHologram() {
 
   const selectedVehicle = vehicles.find(v => v.id === selectedVehicleId);
 
-  // For now, use default components - later can fetch from DB based on vehicle
-  const components = DEFAULT_COMPONENTS;
+  // Fetch car components from API based on selected vehicle
+  const { data: fetchedComponents = [] } = useQuery<CarComponent[]>({
+    queryKey: selectedVehicle 
+      ? ['/api/car-components', selectedVehicle.make, selectedVehicle.model, selectedVehicle.year]
+      : ['/api/car-components'],
+    queryFn: async () => {
+      if (!selectedVehicle) {
+        // Fetch all system components
+        const response = await fetch('/api/car-components', {
+          credentials: 'include'
+        });
+        if (!response.ok) throw new Error('Failed to fetch components');
+        return response.json();
+      }
+      
+      // Fetch components for specific vehicle
+      const response = await fetch(
+        `/api/car-components?make=${encodeURIComponent(selectedVehicle.make)}&model=${encodeURIComponent(selectedVehicle.model)}&year=${selectedVehicle.year}`,
+        { credentials: 'include' }
+      );
+      if (!response.ok) throw new Error('Failed to fetch components');
+      return response.json();
+    },
+    enabled: !!user,
+  });
+
+  // Use fetched components or fall back to defaults if empty
+  const components = fetchedComponents.length > 0 ? fetchedComponents : DEFAULT_COMPONENTS;
 
   const handleMouseDown = (e: React.MouseEvent) => {
     setIsDragging(true);
