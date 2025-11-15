@@ -6,6 +6,7 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema } from "@shared/schema";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, analyzeMaintenanceData } from "./ai-service";
+import { generateRetailerLinks, findNearbyMechanics, getMechanicSearchLinks } from "./parts-service";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication middleware
@@ -495,6 +496,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error clearing chat history:", error);
       res.status(500).json({ message: "Failed to clear chat history" });
+    }
+  });
+
+  // Parts recommendation routes
+  app.post("/api/parts/search", isAuthenticated, async (req: any, res) => {
+    try {
+      const { partName, vehicleMake, vehicleModel, vehicleYear, zipCode } = req.body;
+      
+      if (!partName) {
+        return res.status(400).json({ message: "Part name is required" });
+      }
+
+      const retailerLinks = generateRetailerLinks({
+        partName,
+        vehicleMake,
+        vehicleModel,
+        vehicleYear,
+        zipCode
+      });
+
+      res.json({ retailers: retailerLinks });
+    } catch (error) {
+      console.error("Error searching for parts:", error);
+      res.status(500).json({ message: "Failed to search for parts" });
+    }
+  });
+
+  app.get("/api/parts/nearby-mechanics", isAuthenticated, async (req: any, res) => {
+    try {
+      const { latitude, longitude, zipCode, radius } = req.query;
+      
+      if (!latitude || !longitude) {
+        return res.status(400).json({ message: "Latitude and longitude are required" });
+      }
+
+      const radiusMeters = radius ? parseInt(radius as string) : 8000;
+      const result = await findNearbyMechanics(
+        latitude as string,
+        longitude as string,
+        zipCode as string,
+        radiusMeters
+      );
+
+      res.json(result);
+    } catch (error) {
+      console.error("Error finding nearby mechanics:", error);
+      res.status(500).json({ message: "Failed to find nearby mechanics" });
+    }
+  });
+
+  app.patch("/api/users/location", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { latitude, longitude, locationName, zipCode } = req.body;
+
+      const updatedUser = await storage.updateUserLocation(userId, {
+        latitude,
+        longitude,
+        locationName,
+        zipCode
+      });
+
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating user location:", error);
+      res.status(500).json({ message: "Failed to update location" });
     }
   });
 

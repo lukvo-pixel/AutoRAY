@@ -30,6 +30,10 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  preferredLatitude: text("preferred_latitude"),
+  preferredLongitude: text("preferred_longitude"),
+  preferredLocationName: varchar("preferred_location_name", { length: 200 }),
+  preferredZipCode: varchar("preferred_zip_code", { length: 10 }),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

@@ -29,6 +29,12 @@ export interface IStorage {
   // User operations (required for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  updateUserLocation(userId: string, location: {
+    latitude?: string;
+    longitude?: string;
+    locationName?: string;
+    zipCode?: string;
+  }): Promise<User>;
 
   // Vehicle operations
   getVehicles(userId: string): Promise<Vehicle[]>;
@@ -87,6 +93,26 @@ export class DatabaseStorage implements IStorage {
           updatedAt: new Date(),
         },
       })
+      .returning();
+    return user;
+  }
+
+  async updateUserLocation(userId: string, location: {
+    latitude?: string;
+    longitude?: string;
+    locationName?: string;
+    zipCode?: string;
+  }): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({
+        preferredLatitude: location.latitude,
+        preferredLongitude: location.longitude,
+        preferredLocationName: location.locationName,
+        preferredZipCode: location.zipCode,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId))
       .returning();
     return user;
   }
