@@ -4,6 +4,7 @@ import {
   vehicles,
   maintenanceRecords,
   vehicleMileageLogs,
+  maintenanceTemplates,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -12,9 +13,11 @@ import {
   type InsertMaintenanceRecord,
   type VehicleMileageLog,
   type InsertVehicleMileageLog,
+  type MaintenanceTemplate,
+  type InsertMaintenanceTemplate,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, or } from "drizzle-orm";
 
 export interface IStorage {
   // User operations (required for Replit Auth)
@@ -40,6 +43,13 @@ export interface IStorage {
   getMileageLogs(vehicleId: string, userId: string): Promise<VehicleMileageLog[]>;
   createMileageLog(vehicleId: string, mileage: number, userId: string): Promise<VehicleMileageLog>;
   updateVehicleMileage(vehicleId: string, mileage: number, userId: string): Promise<Vehicle>;
+
+  // Maintenance template operations
+  getMaintenanceTemplates(userId: string): Promise<MaintenanceTemplate[]>;
+  getMaintenanceTemplate(id: string): Promise<MaintenanceTemplate | undefined>;
+  createMaintenanceTemplate(template: InsertMaintenanceTemplate & { userId: string }): Promise<MaintenanceTemplate>;
+  updateMaintenanceTemplate(id: string, template: Partial<InsertMaintenanceTemplate>): Promise<MaintenanceTemplate>;
+  deleteMaintenanceTemplate(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -215,6 +225,49 @@ export class DatabaseStorage implements IStorage {
       .returning();
 
     return vehicle;
+  }
+
+  // Maintenance template operations
+  async getMaintenanceTemplates(userId: string): Promise<MaintenanceTemplate[]> {
+    return await db
+      .select()
+      .from(maintenanceTemplates)
+      .where(
+        or(
+          eq(maintenanceTemplates.userId, userId),
+          eq(maintenanceTemplates.isSystem, 1)
+        )
+      )
+      .orderBy(desc(maintenanceTemplates.createdAt));
+  }
+
+  async getMaintenanceTemplate(id: string): Promise<MaintenanceTemplate | undefined> {
+    const [template] = await db
+      .select()
+      .from(maintenanceTemplates)
+      .where(eq(maintenanceTemplates.id, id));
+    return template;
+  }
+
+  async createMaintenanceTemplate(templateData: InsertMaintenanceTemplate & { userId: string }): Promise<MaintenanceTemplate> {
+    const [template] = await db
+      .insert(maintenanceTemplates)
+      .values(templateData)
+      .returning();
+    return template;
+  }
+
+  async updateMaintenanceTemplate(id: string, templateData: Partial<InsertMaintenanceTemplate>): Promise<MaintenanceTemplate> {
+    const [template] = await db
+      .update(maintenanceTemplates)
+      .set({ ...templateData, updatedAt: new Date() })
+      .where(eq(maintenanceTemplates.id, id))
+      .returning();
+    return template;
+  }
+
+  async deleteMaintenanceTemplate(id: string): Promise<void> {
+    await db.delete(maintenanceTemplates).where(eq(maintenanceTemplates.id, id));
   }
 }
 

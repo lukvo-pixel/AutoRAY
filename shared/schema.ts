@@ -72,11 +72,54 @@ export const insertVehicleSchema = createInsertSchema(vehicles).omit({
 export type InsertVehicle = z.infer<typeof insertVehicleSchema>;
 export type Vehicle = typeof vehicles.$inferSelect;
 
+// Maintenance templates table - reusable service templates
+export const maintenanceTemplates = pgTable("maintenance_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 200 }).notNull(),
+  category: varchar("category", { length: 100 }).notNull(),
+  partName: varchar("part_name", { length: 200 }),
+  serviceType: varchar("service_type", { length: 50 }).notNull(),
+  estimatedCost: integer("estimated_cost"), // stored in cents
+  notes: text("notes"),
+  intervalMileage: integer("interval_mileage"), // miles between services
+  intervalMonths: integer("interval_months"), // months between services
+  vehicleType: varchar("vehicle_type", { length: 20 }), // 'gas', 'electric', or null for both
+  priority: varchar("priority", { length: 20 }).default("medium"), // 'high', 'medium', 'low'
+  isSystem: integer("is_system").default(0).notNull(), // 0 = user template, 1 = system default
+  applyByMileageAndTime: varchar("apply_by_mileage_and_time", { length: 20 }).default("either"), // 'either', 'both', 'mileage_only', 'time_only'
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const maintenanceTemplatesRelations = relations(maintenanceTemplates, ({ one, many }) => ({
+  user: one(users, {
+    fields: [maintenanceTemplates.userId],
+    references: [users.id],
+  }),
+  maintenanceRecords: many(maintenanceRecords),
+}));
+
+export const insertMaintenanceTemplateSchema = createInsertSchema(maintenanceTemplates).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  vehicleType: z.enum(["gas", "electric"]).nullable().optional(),
+  priority: z.enum(["high", "medium", "low"]).default("medium"),
+  applyByMileageAndTime: z.enum(["either", "both", "mileage_only", "time_only"]).default("either"),
+});
+
+export type InsertMaintenanceTemplate = z.infer<typeof insertMaintenanceTemplateSchema>;
+export type MaintenanceTemplate = typeof maintenanceTemplates.$inferSelect;
+
 // Maintenance records table
 export const maintenanceRecords = pgTable("maintenance_records", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  templateId: varchar("template_id").references(() => maintenanceTemplates.id, { onDelete: "set null" }),
   date: timestamp("date").notNull(),
   mileage: integer("mileage").notNull(),
   category: varchar("category", { length: 100 }).notNull(),
@@ -96,6 +139,10 @@ export const maintenanceRecordsRelations = relations(maintenanceRecords, ({ one 
   user: one(users, {
     fields: [maintenanceRecords.userId],
     references: [users.id],
+  }),
+  template: one(maintenanceTemplates, {
+    fields: [maintenanceRecords.templateId],
+    references: [maintenanceTemplates.id],
   }),
 }));
 

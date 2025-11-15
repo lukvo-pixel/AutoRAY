@@ -8,10 +8,31 @@ The application is fully functional with all core features implemented and teste
 
 ### Recent Changes (November 15, 2025)
 
+**New Features - Next Phase**:
+- ✅ **Mileage Tracker System** (Task 1 - COMPLETE):
+  - Added vehicle mileage update functionality with history logging
+  - New `vehicleMileageLogs` table tracks all mileage updates
+  - Dialog UI for updating mileage with history display
+  - API endpoints: PATCH /api/vehicles/:id/mileage, GET /api/vehicles/:id/mileage-history
+  - Validation prevents mileage decrease
+  - E2E tested and verified working correctly
+
+- ✅ **Maintenance Templates System** (Task 3 - Backend COMPLETE):
+  - New `maintenanceTemplates` table for reusable service templates
+  - Template fields: name, category, partName, serviceType, intervals (mileage/time)
+  - Advanced features: vehicleType filtering, priority levels, system vs user templates
+  - Template-record linkage via `templateId` in maintenanceRecords for cost tracking
+  - Complete CRUD API at `/api/templates` with authentication and authorization
+  - System templates are read-only and globally accessible
+  - Security hardened: users cannot elevate templates to system status
+  - Ready for UI implementation and template seeding
+
 **Critical Fixes**:
 - Fixed userId injection in POST routes - now validates client data first, then adds userId server-side after validation to prevent client manipulation
 - Implemented timestamp conversion in maintenance routes - properly converts ISO date strings to Date objects before database insertion
 - Updated schema validation to exclude userId from client-facing insert schemas for security
+- Fixed mileage log userId insertion - simplified function signatures to avoid type narrowing issues
+- Added template security: system templates cannot be modified, isSystem cannot be set by users
 
 **Testing**:
 - Comprehensive E2E test passed covering full user flow:
@@ -23,6 +44,7 @@ The application is fully functional with all core features implemented and teste
   - Dark mode toggle
   - Responsive design verification
   - Logout functionality
+- Mileage tracker E2E tested with successful verification of update and history features
 
 ## Overview
 
@@ -69,8 +91,10 @@ Preferred communication style: Simple, everyday language.
 
 **API Design**: RESTful endpoints following resource-oriented patterns:
 - `/api/auth/*` - Authentication endpoints
-- `/api/vehicles` - Vehicle CRUD operations
+- `/api/vehicles` - Vehicle CRUD operations with mileage tracking
+- `/api/vehicles/:id/mileage` - Mileage update and history
 - `/api/maintenance` - Maintenance record management
+- `/api/templates` - Maintenance template CRUD operations
 - All endpoints protected with `isAuthenticated` middleware
 
 **Session Management**: PostgreSQL-backed sessions using connect-pg-simple, with 7-day TTL and automatic session cleanup.
@@ -85,7 +109,9 @@ Preferred communication style: Simple, everyday language.
 - **users**: OAuth user data (id, email, name, profile image, timestamps)
 - **sessions**: Express session storage (required for authentication)
 - **vehicles**: Vehicle information (make, model, year, type, mileage, VIN, etc.)
-- **maintenanceRecords**: Service history with references to vehicles and users
+- **maintenanceTemplates**: Reusable service templates with intervals and metadata (NEW)
+- **maintenanceRecords**: Service history with references to vehicles, users, and templates
+- **vehicleMileageLogs**: Mileage update history for tracking odometer changes (NEW)
 
 **Migrations**: Managed through Drizzle Kit, with migrations stored in the `/migrations` directory.
 
@@ -93,8 +119,12 @@ Preferred communication style: Simple, everyday language.
 
 **Data Relationships**:
 - Users have one-to-many relationship with vehicles (cascade delete)
+- Users have one-to-many relationship with templates (cascade delete)
 - Vehicles have one-to-many relationship with maintenance records (cascade delete)
-- Maintenance records reference both users and vehicles for access control
+- Vehicles have one-to-many relationship with mileage logs (cascade delete)
+- Maintenance records reference users, vehicles, and templates (template reference is nullable with set null on delete)
+- Mileage logs reference vehicles and users for ownership tracking
+- Templates can be system-wide (isSystem=1) or user-specific (isSystem=0)
 
 ### Authentication & Authorization
 
