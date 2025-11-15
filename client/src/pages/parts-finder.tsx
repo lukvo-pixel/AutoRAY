@@ -135,6 +135,7 @@ export default function PartsFinder() {
   // Save location preference
   const saveLocationMutation = useMutation({
     mutationFn: async () => {
+      console.log("[Save Location] Starting mutation...");
       // Build payload - only include non-empty values
       const payload: {
         latitude?: string;
@@ -156,16 +157,21 @@ export default function PartsFinder() {
         payload.zipCode = zipCode.trim();
       }
       
-      return await apiRequest("/api/users/location", "PATCH", payload);
+      console.log("[Save Location] Payload:", payload);
+      const result = await apiRequest("/api/users/location", "PATCH", payload);
+      console.log("[Save Location] Success:", result);
+      return result;
     },
     onSuccess: () => {
+      console.log("[Save Location] Success handler called");
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
       toast({
         title: "Location saved",
         description: "Your preferred location has been saved"
       });
     },
-    onError: () => {
+    onError: (error: Error) => {
+      console.error("[Save Location] Error handler called:", error);
       toast({
         title: "Error",
         description: "Failed to save location",

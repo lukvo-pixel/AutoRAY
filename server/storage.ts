@@ -108,28 +108,40 @@ export class DatabaseStorage implements IStorage {
     const hasLat = location.latitude !== undefined;
     const hasLon = location.longitude !== undefined;
     
-    let finalLat: string | null;
-    let finalLon: string | null;
+    // Build update object conditionally
+    const updateData: {
+      preferredLatitude?: string | null;
+      preferredLongitude?: string | null;
+      preferredLocationName?: string;
+      preferredZipCode?: string;
+      updatedAt: Date;
+    } = {
+      updatedAt: new Date(),
+    };
     
-    // If EITHER coordinate is missing, clear BOTH (atomic update)
-    if (!hasLat || !hasLon) {
-      finalLat = null;
-      finalLon = null;
-    } else {
-      // Both present - use them
-      finalLat = location.latitude!;
-      finalLon = location.longitude!;
+    // Handle coordinates atomically
+    if (hasLat && hasLon) {
+      // Both present - update both
+      updateData.preferredLatitude = location.latitude!;
+      updateData.preferredLongitude = location.longitude!;
+    } else if (hasLat || hasLon) {
+      // Only one present - clear both (atomic update)
+      updateData.preferredLatitude = null;
+      updateData.preferredLongitude = null;
+    }
+    // If neither present, don't include coordinates in update (leave unchanged)
+    
+    // Update other fields if provided
+    if (location.locationName !== undefined) {
+      updateData.preferredLocationName = location.locationName;
+    }
+    if (location.zipCode !== undefined) {
+      updateData.preferredZipCode = location.zipCode;
     }
     
     const [user] = await db
       .update(users)
-      .set({
-        preferredLatitude: finalLat,
-        preferredLongitude: finalLon,
-        preferredLocationName: location.locationName !== undefined ? location.locationName : undefined,
-        preferredZipCode: location.zipCode !== undefined ? location.zipCode : undefined,
-        updatedAt: new Date(),
-      })
+      .set(updateData)
       .where(eq(users.id, userId))
       .returning();
     return user;
