@@ -15,6 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { Separator } from "@/components/ui/separator";
+import futuristicCarLogo from "@assets/generated_images/Futuristic_car_logo_icon_39e7b6f2.png";
 
 const menuItems = [
   {
@@ -68,7 +69,11 @@ export function AppSidebar() {
         <SidebarGroup>
           <div className="px-4 py-6">
             <div className="flex items-center gap-3">
-              <Car className="h-8 w-8 text-primary" />
+              <img 
+                src={futuristicCarLogo} 
+                alt="AutoRAI Logo" 
+                className="h-10 w-10 object-contain"
+              />
               <div>
                 <h1 className="text-xl font-semibold">AutoRAI</h1>
                 <p className="text-xs text-muted-foreground">AI-Powered Fleet</p>

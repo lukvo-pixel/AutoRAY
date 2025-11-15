@@ -261,7 +261,7 @@ function RetailerShowcaseSection({ onQuickSearch }: { onQuickSearch?: (partName:
 
               <Button 
                 asChild 
-                className="w-full glow-hover"
+                className="w-full glow-hover bg-primary/70 hover:bg-primary/80 border-primary/30"
                 size="sm"
                 data-testid={`button-visit-${retailer.id}`}
               >

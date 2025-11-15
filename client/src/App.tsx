@@ -7,6 +7,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { useAuth } from "@/hooks/useAuth";
+import { PartsSearchHeader } from "@/components/parts-search-header";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
@@ -64,8 +65,11 @@ function AppContent() {
       <div className="flex h-screen w-full">
         <AppSidebar />
         <div className="flex flex-col flex-1 overflow-hidden">
-          <header className="flex items-center justify-between p-4 border-b bg-background">
+          <header className="flex items-center justify-between gap-4 p-4 border-b bg-background">
             <SidebarTrigger data-testid="button-sidebar-toggle" />
+            <div className="flex-1 flex justify-center">
+              <PartsSearchHeader />
+            </div>
             <ThemeToggle />
           </header>
           <main className="flex-1 overflow-auto p-8">
