@@ -54,7 +54,7 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     description: "The legendary 3.7L VQ37VHR V6 engine - Infiniti's award-winning powerplant delivering 328 horsepower and 269 lb-ft of torque. Features Variable Valve Event and Lift (VVEL) technology for optimal performance across all RPM ranges.",
     position: { x: 0, y: 1.2, z: -7.5 } as any,
     scale: { x: 5, y: 4.5, z: 6 } as any,
-    color: "#ef4444",
+    color: "#ffffff",
     isSystem: 1,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -439,12 +439,12 @@ export default function CarHologramPage() {
       
       // Premium automotive materials with realistic properties
       const bodyMaterial = new THREE.MeshStandardMaterial({
-        color: 0x101820, // Deep midnight blue (premium luxury color)
-        metalness: 0.98,
-        roughness: 0.08,
-        emissive: 0x00a0d4,
-        emissiveIntensity: 0.02,
-        envMapIntensity: 2.0,
+        color: 0xffffff, // Pure white (Infiniti Majestic White)
+        metalness: 0.95,
+        roughness: 0.12,
+        emissive: 0x00d4ff,
+        emissiveIntensity: 0.04,
+        envMapIntensity: 1.8,
       });
 
       const glassMaterial = new THREE.MeshPhysicalMaterial({
