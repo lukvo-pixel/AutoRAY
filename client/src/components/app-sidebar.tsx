@@ -1,4 +1,4 @@
-import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles } from "lucide-react";
+import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search } from "lucide-react";
 import { Link } from "wouter";
 import {
   Sidebar,
@@ -40,6 +40,12 @@ const menuItems = [
     url: "/history",
     icon: History,
     testId: "link-history",
+  },
+  {
+    title: "Parts Finder",
+    url: "/parts-finder",
+    icon: Search,
+    testId: "link-parts-finder",
   },
   {
     title: "EVE AI Assistant",

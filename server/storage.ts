@@ -103,13 +103,31 @@ export class DatabaseStorage implements IStorage {
     locationName?: string;
     zipCode?: string;
   }): Promise<User> {
+    // Atomic coordinate updates: if either lat or lon is missing, clear BOTH
+    // This prevents partial coordinate updates that would break mechanics search
+    const hasLat = location.latitude !== undefined;
+    const hasLon = location.longitude !== undefined;
+    
+    let finalLat: string | null;
+    let finalLon: string | null;
+    
+    // If EITHER coordinate is missing, clear BOTH (atomic update)
+    if (!hasLat || !hasLon) {
+      finalLat = null;
+      finalLon = null;
+    } else {
+      // Both present - use them
+      finalLat = location.latitude!;
+      finalLon = location.longitude!;
+    }
+    
     const [user] = await db
       .update(users)
       .set({
-        preferredLatitude: location.latitude,
-        preferredLongitude: location.longitude,
-        preferredLocationName: location.locationName,
-        preferredZipCode: location.zipCode,
+        preferredLatitude: finalLat,
+        preferredLongitude: finalLon,
+        preferredLocationName: location.locationName !== undefined ? location.locationName : undefined,
+        preferredZipCode: location.zipCode !== undefined ? location.zipCode : undefined,
         updatedAt: new Date(),
       })
       .where(eq(users.id, userId))

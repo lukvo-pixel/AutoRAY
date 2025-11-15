@@ -527,8 +527,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { latitude, longitude, zipCode, radius } = req.query;
       
-      if (!latitude || !longitude) {
-        return res.status(400).json({ message: "Latitude and longitude are required" });
+      // Require either both coordinates OR a ZIP code
+      const hasCoordinates = latitude && longitude;
+      const hasZipCode = zipCode && (zipCode as string).trim().length > 0;
+      
+      if (!hasCoordinates && !hasZipCode) {
+        return res.status(400).json({ 
+          message: "Either both latitude and longitude OR a ZIP code is required" 
+        });
+      }
+
+      // If coordinates provided, validate them
+      if (hasCoordinates) {
+        const lat = parseFloat(latitude as string);
+        const lon = parseFloat(longitude as string);
+        
+        if (isNaN(lat) || isNaN(lon)) {
+          return res.status(400).json({ 
+            message: "Latitude and longitude must be valid numbers" 
+          });
+        }
+        
+        if (Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+          return res.status(400).json({ 
+            message: "Invalid coordinate range" 
+          });
+        }
       }
 
       const radiusMeters = radius ? parseInt(radius as string) : 8000;
@@ -546,20 +570,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Location update validation schema
+  const updateLocationSchema = z.object({
+    latitude: z.string().trim().optional(),
+    longitude: z.string().trim().optional(),
+    locationName: z.string().trim().optional(),
+    zipCode: z.string().trim().optional(),
+  }).refine(
+    (data) => {
+      // If either lat or lon is provided, both must be provided
+      const hasLat = data.latitude && data.latitude.length > 0;
+      const hasLon = data.longitude && data.longitude.length > 0;
+      
+      if (hasLat !== hasLon) {
+        return false; // Both or neither
+      }
+      
+      // If coordinates provided, validate them
+      if (hasLat && hasLon) {
+        const lat = parseFloat(data.latitude!);
+        const lon = parseFloat(data.longitude!);
+        
+        if (isNaN(lat) || isNaN(lon)) return false;
+        if (Math.abs(lat) > 90) return false;
+        if (Math.abs(lon) > 180) return false;
+      }
+      
+      // Require either valid coordinates OR zipCode/locationName
+      const hasValidCoordinates = hasLat && hasLon;
+      const hasZip = data.zipCode && /^\d{5}(-\d{4})?$/.test(data.zipCode);
+      const hasName = data.locationName && data.locationName.length > 0;
+      
+      return hasValidCoordinates || hasZip || hasName;
+    },
+    { 
+      message: "Must provide either both latitude and longitude (valid numbers) OR a ZIP code/location name. If providing coordinates, both latitude and longitude are required." 
+    }
+  );
+
   app.patch("/api/users/location", isAuthenticated, async (req: any, res) => {
     try {
+      // SECURITY: Use authenticated user ID from session, not from client
       const userId = req.user.claims.sub;
-      const { latitude, longitude, locationName, zipCode } = req.body;
+      
+      // Validate request body
+      const validatedData = updateLocationSchema.parse(req.body);
 
-      const updatedUser = await storage.updateUserLocation(userId, {
-        latitude,
-        longitude,
-        locationName,
-        zipCode
-      });
+      // Normalize empty strings to null
+      const normalizedData = {
+        latitude: validatedData.latitude && validatedData.latitude.length > 0 ? validatedData.latitude : undefined,
+        longitude: validatedData.longitude && validatedData.longitude.length > 0 ? validatedData.longitude : undefined,
+        locationName: validatedData.locationName && validatedData.locationName.length > 0 ? validatedData.locationName : undefined,
+        zipCode: validatedData.zipCode && validatedData.zipCode.length > 0 ? validatedData.zipCode : undefined,
+      };
+
+      const updatedUser = await storage.updateUserLocation(userId, normalizedData);
 
       res.json(updatedUser);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid location data", errors: error.errors });
+      }
       console.error("Error updating user location:", error);
       res.status(500).json({ message: "Failed to update location" });
     }
