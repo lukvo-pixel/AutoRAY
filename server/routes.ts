@@ -1,15 +1,258 @@
+// API routes following javascript_log_in_with_replit blueprint
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { insertVehicleSchema, insertMaintenanceRecordSchema } from "@shared/schema";
+import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // Setup authentication middleware
+  await setupAuth(app);
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Vehicle routes
+  app.get("/api/vehicles", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const vehiclesList = await storage.getVehicles(userId);
+      res.json(vehiclesList);
+    } catch (error) {
+      console.error("Error fetching vehicles:", error);
+      res.status(500).json({ message: "Failed to fetch vehicles" });
+    }
+  });
+
+  app.get("/api/vehicles/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const vehicle = await storage.getVehicle(id);
+      
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      // Verify ownership
+      const userId = req.user.claims.sub;
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      res.json(vehicle);
+    } catch (error) {
+      console.error("Error fetching vehicle:", error);
+      res.status(500).json({ message: "Failed to fetch vehicle" });
+    }
+  });
+
+  app.post("/api/vehicles", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      // Validate client data first (without userId)
+      const validatedData = insertVehicleSchema.parse(req.body);
+      // Add userId after validation
+      const vehicleData = {
+        ...validatedData,
+        userId,
+      };
+      
+      const vehicle = await storage.createVehicle(vehicleData);
+      res.status(201).json(vehicle);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid vehicle data", errors: error.errors });
+      }
+      console.error("Error creating vehicle:", error);
+      res.status(500).json({ message: "Failed to create vehicle" });
+    }
+  });
+
+  app.patch("/api/vehicles/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const vehicle = await storage.getVehicle(id);
+      
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      // Verify ownership
+      const userId = req.user.claims.sub;
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const vehicleData = insertVehicleSchema.partial().parse(req.body);
+      const updatedVehicle = await storage.updateVehicle(id, vehicleData);
+      res.json(updatedVehicle);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid vehicle data", errors: error.errors });
+      }
+      console.error("Error updating vehicle:", error);
+      res.status(500).json({ message: "Failed to update vehicle" });
+    }
+  });
+
+  app.delete("/api/vehicles/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const vehicle = await storage.getVehicle(id);
+      
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      // Verify ownership
+      const userId = req.user.claims.sub;
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      await storage.deleteVehicle(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting vehicle:", error);
+      res.status(500).json({ message: "Failed to delete vehicle" });
+    }
+  });
+
+  // Maintenance record routes
+  app.get("/api/maintenance", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { vehicleId } = req.query;
+      const records = await storage.getMaintenanceRecords(userId, vehicleId as string | undefined);
+      res.json(records);
+    } catch (error) {
+      console.error("Error fetching maintenance records:", error);
+      res.status(500).json({ message: "Failed to fetch maintenance records" });
+    }
+  });
+
+  app.get("/api/maintenance/recent", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 5;
+      const records = await storage.getRecentMaintenanceRecords(userId, limit);
+      res.json(records);
+    } catch (error) {
+      console.error("Error fetching recent maintenance records:", error);
+      res.status(500).json({ message: "Failed to fetch recent maintenance records" });
+    }
+  });
+
+  app.get("/api/maintenance/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const record = await storage.getMaintenanceRecord(id);
+      
+      if (!record) {
+        return res.status(404).json({ message: "Maintenance record not found" });
+      }
+
+      // Verify ownership
+      const userId = req.user.claims.sub;
+      if (record.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      res.json(record);
+    } catch (error) {
+      console.error("Error fetching maintenance record:", error);
+      res.status(500).json({ message: "Failed to fetch maintenance record" });
+    }
+  });
+
+  app.post("/api/maintenance", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      // Validate client data first (without userId)
+      const validatedData = insertMaintenanceRecordSchema.parse(req.body);
+      // Add userId after validation
+      const recordData = {
+        ...validatedData,
+        userId,
+      };
+      
+      // Verify vehicle ownership
+      const vehicle = await storage.getVehicle(recordData.vehicleId);
+      if (!vehicle || vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const record = await storage.createMaintenanceRecord(recordData);
+      res.status(201).json(record);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid maintenance record data", errors: error.errors });
+      }
+      console.error("Error creating maintenance record:", error);
+      res.status(500).json({ message: "Failed to create maintenance record" });
+    }
+  });
+
+  app.patch("/api/maintenance/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const record = await storage.getMaintenanceRecord(id);
+      
+      if (!record) {
+        return res.status(404).json({ message: "Maintenance record not found" });
+      }
+
+      // Verify ownership
+      const userId = req.user.claims.sub;
+      if (record.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const recordData = insertMaintenanceRecordSchema.partial().parse(req.body);
+      const updatedRecord = await storage.updateMaintenanceRecord(id, recordData);
+      res.json(updatedRecord);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid maintenance record data", errors: error.errors });
+      }
+      console.error("Error updating maintenance record:", error);
+      res.status(500).json({ message: "Failed to update maintenance record" });
+    }
+  });
+
+  app.delete("/api/maintenance/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const record = await storage.getMaintenanceRecord(id);
+      
+      if (!record) {
+        return res.status(404).json({ message: "Maintenance record not found" });
+      }
+
+      // Verify ownership
+      const userId = req.user.claims.sub;
+      if (record.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      await storage.deleteMaintenanceRecord(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting maintenance record:", error);
+      res.status(500).json({ message: "Failed to delete maintenance record" });
+    }
+  });
 
   const httpServer = createServer(app);
-
   return httpServer;
 }

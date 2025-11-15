@@ -1,18 +1,290 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+// Database schema following javascript_log_in_with_replit and javascript_database blueprints
+import { sql, relations } from 'drizzle-orm';
+import {
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  varchar,
+} from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Session storage table (required for Replit Auth)
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// User storage table (required for Replit Auth)
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
-});
-
-export type InsertUser = z.infer<typeof insertUserSchema>;
+export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
+
+// Vehicles table
+export const vehicles = pgTable("vehicles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  make: varchar("make", { length: 100 }).notNull(),
+  model: varchar("model", { length: 100 }).notNull(),
+  year: integer("year").notNull(),
+  vehicleType: varchar("vehicle_type", { length: 20 }).notNull(), // 'gas' or 'electric'
+  currentMileage: integer("current_mileage").notNull().default(0),
+  vin: varchar("vin", { length: 17 }),
+  licensePlate: varchar("license_plate", { length: 20 }),
+  color: varchar("color", { length: 50 }),
+  nickname: varchar("nickname", { length: 100 }),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const vehiclesRelations = relations(vehicles, ({ one, many }) => ({
+  user: one(users, {
+    fields: [vehicles.userId],
+    references: [users.id],
+  }),
+  maintenanceRecords: many(maintenanceRecords),
+}));
+
+export const insertVehicleSchema = createInsertSchema(vehicles).omit({
+  id: true,
+  userId: true, // Server will set this from authenticated user
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertVehicle = z.infer<typeof insertVehicleSchema>;
+export type Vehicle = typeof vehicles.$inferSelect;
+
+// Maintenance records table
+export const maintenanceRecords = pgTable("maintenance_records", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  date: timestamp("date").notNull(),
+  mileage: integer("mileage").notNull(),
+  category: varchar("category", { length: 100 }).notNull(),
+  partName: varchar("part_name", { length: 200 }).notNull(),
+  serviceType: varchar("service_type", { length: 50 }).notNull(), // 'Inspection', 'Replacement', 'Repair', 'Cleaning', 'Adjustment'
+  cost: integer("cost"), // stored in cents
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const maintenanceRecordsRelations = relations(maintenanceRecords, ({ one }) => ({
+  vehicle: one(vehicles, {
+    fields: [maintenanceRecords.vehicleId],
+    references: [vehicles.id],
+  }),
+  user: one(users, {
+    fields: [maintenanceRecords.userId],
+    references: [users.id],
+  }),
+}));
+
+export const insertMaintenanceRecordSchema = createInsertSchema(maintenanceRecords).omit({
+  id: true,
+  userId: true, // Server will set this from authenticated user
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  date: z.string().or(z.date()),
+});
+
+export type InsertMaintenanceRecord = z.infer<typeof insertMaintenanceRecordSchema>;
+export type MaintenanceRecord = typeof maintenanceRecords.$inferSelect;
+
+// Parts catalog - organized by categories from the provided list
+export const PART_CATEGORIES = {
+  exterior: {
+    name: "Exterior",
+    subcategories: {
+      bodyPanels: {
+        name: "Body & Panels",
+        parts: ["Hood", "Front bumper", "Rear bumper", "Grille", "Fenders", "Quarter panels", "Roof", "Trunk lid / Tailgate", "Doors", "Side skirts", "Rocker panels"],
+      },
+      glassMirrors: {
+        name: "Glass & Mirrors",
+        parts: ["Windshield", "Rear windshield", "Side windows", "Sunroof / Moonroof", "Side mirrors", "Mirror turn signal lenses"],
+      },
+      lights: {
+        name: "Lights",
+        parts: ["Headlights", "LED / HID bulbs", "Fog lights", "Daytime running lights (DRLs)", "Turn signals", "Tail lights", "Brake lights", "Third brake light", "Reverse lights", "Marker lights", "License plate lights"],
+      },
+      wheelsTires: {
+        name: "Wheels & Tires",
+        parts: ["Tires", "Rims / Wheels", "Wheel caps", "Lug nuts", "Wheel bearings", "Brake calipers (visible through wheels)", "Brake rotors"],
+      },
+      frontEnd: {
+        name: "Front-End / Fascia Components",
+        parts: ["Front valance", "Front lip", "Air dam", "Radiator support", "Splash shields", "Mud flaps"],
+      },
+      rearEnd: {
+        name: "Rear-End Components",
+        parts: ["Rear valance", "Rear lip / diffuser", "Spoiler / Wing"],
+      },
+      underbody: {
+        name: "Underbody & Protection",
+        parts: ["Skid plate", "Underbody shield", "Fuel tank shield"],
+      },
+      trim: {
+        name: "Trim & Molding",
+        parts: ["Door handles", "Window trim", "Fender trim", "Body molding", "Bumper trim", "Emblems & badges"],
+      },
+      other: {
+        name: "Other Exterior Parts",
+        parts: ["Antenna / Shark fin antenna", "Wipers", "Wiper arms", "Wiper nozzles (washer jets)", "Fuel door", "Tow hook covers", "Side markers"],
+      },
+    },
+  },
+  interior: {
+    name: "Interior",
+    subcategories: {
+      dashboard: {
+        name: "Dashboard & Controls",
+        parts: ["Dashboard", "Instrument cluster / Gauge cluster", "Speedometer", "Tachometer", "Fuel gauge", "Dashboard trim", "Steering wheel", "Steering column", "Gear shifter / Shift knob", "Handbrake / Electronic parking brake switch"],
+      },
+      seats: {
+        name: "Seats & Comfort",
+        parts: ["Front seats", "Rear seats", "Seat belts", "Seat tracks", "Headrests", "Armrests", "Center console", "Cup holders"],
+      },
+      doors: {
+        name: "Doors & Panels",
+        parts: ["Door panels", "Door handles", "Door locks", "Window switches", "Window regulators", "Tweeters/speakers in doors", "Interior lighting on doors"],
+      },
+      electronics: {
+        name: "Controls & Electronics",
+        parts: ["Infotainment screen", "Radio", "Speakers", "Subwoofer", "Amplifier", "Navigation unit", "Backup camera screen", "Climate control panel", "AC vents", "Hazard light switch", "Cruise control buttons", "Steering wheel buttons"],
+      },
+      lighting: {
+        name: "Interior Lighting",
+        parts: ["Dome light", "Map lights", "Footwell lights", "Trunk light", "Glove box light"],
+      },
+      flooring: {
+        name: "Flooring & Storage",
+        parts: ["Carpet", "Floor mats", "Trunk carpet", "Cargo cover", "Glove box", "Center console storage", "Door pocket storage"],
+      },
+      safety: {
+        name: "Safety Systems",
+        parts: ["Airbags (driver, passenger, side, curtain)", "Seat belt tensioners", "Airbag sensors"],
+      },
+      hvac: {
+        name: "HVAC System (Inside Cabin)",
+        parts: ["Cabin air filter", "Blower motor", "Heater core", "AC evaporator", "Air ducts"],
+      },
+      pedals: {
+        name: "Pedals",
+        parts: ["Gas pedal", "Brake pedal", "Clutch pedal (manual)", "Pedal pads"],
+      },
+      otherInterior: {
+        name: "Other Interior Parts",
+        parts: ["Headliner", "Sun visors", "Sun visor mirrors", "Rearview mirror", "Grab handles", "Fuse box (interior)"],
+      },
+    },
+  },
+  engine: {
+    name: "Engine & Mechanical",
+    subcategories: {
+      engineBlock: {
+        name: "Engine Block & Internals",
+        parts: ["Engine block", "Pistons", "Piston rings", "Connecting rods", "Crankshaft", "Crankshaft bearings", "Camshaft", "Camshaft bearings", "Timing chain / Timing belt", "Timing gears", "Cylinder head", "Cylinder head gasket", "Valves (intake & exhaust)", "Valve springs", "Valve guides", "Valve seals", "Rocker arms", "Lifters / Tappets", "Pushrods (in pushrod engines)", "Oil pan", "Oil pump", "Water jacket (engine cooling passages)"],
+      },
+      fuelSystem: {
+        name: "Fuel System",
+        parts: ["Fuel tank", "Fuel pump", "Fuel lines", "Fuel injectors", "Fuel rail", "Carburetor (older engines)", "Fuel filter", "Throttle body", "Mass airflow sensor (MAF)", "Manifold absolute pressure sensor (MAP)", "Intake manifold"],
+      },
+      airIntake: {
+        name: "Air Intake System",
+        parts: ["Air filter", "Air filter box", "Intake hose", "Throttle body", "Intake manifold"],
+      },
+      coolingSystem: {
+        name: "Cooling System",
+        parts: ["Radiator", "Radiator fan", "Fan clutch (older vehicles)", "Coolant reservoir", "Water pump", "Thermostat", "Coolant hoses", "Heater core (inside cabin but part of cooling system)"],
+      },
+      lubrication: {
+        name: "Lubrication System",
+        parts: ["Engine oil", "Oil pump", "Oil filter", "Oil cooler", "Oil pan", "Oil pressure sensor"],
+      },
+      exhaust: {
+        name: "Exhaust & Emissions System",
+        parts: ["Exhaust manifold", "Catalytic converter", "Muffler", "Resonator", "Exhaust pipes", "Oxygen sensors (O2 sensors)", "EGR valve (exhaust gas recirculation)", "PCV valve", "DPF (diesel particulate filter, diesel engines)", "SCR system (diesel emissions)"],
+      },
+      ignition: {
+        name: "Ignition System",
+        parts: ["Spark plugs", "Ignition coils", "Coil packs", "Distributor (older cars)", "Ignition module", "Spark plug wires"],
+      },
+      electrical: {
+        name: "Electrical System",
+        parts: ["Battery", "Alternator", "Starter motor", "Fuse box", "Relays", "Wiring harness", "ECU / ECM (engine control unit)", "TCM (transmission control module)", "BCM (body control module)", "O2 sensor", "MAF sensor", "MAP sensor", "Crankshaft position sensor", "Camshaft position sensor", "Knock sensor", "Coolant temperature sensor", "Oil pressure sensor", "ABS wheel speed sensors", "Airbag sensors", "Tire pressure sensors (TPMS)"],
+      },
+      transmission: {
+        name: "Transmission & Drivetrain",
+        parts: ["Transmission case", "Torque converter (automatic)", "Clutch (manual)", "Flywheel", "Pressure plate", "Clutch disc", "Gear sets", "Valve body", "Transmission fluid lines", "Transmission filter", "Driveshaft", "CV axles", "CV joints", "U-joints", "Differential", "Axle shafts", "Transfer case (4x4/AWD)"],
+      },
+      braking: {
+        name: "Braking System",
+        parts: ["Brake pedal", "Brake master cylinder", "Brake booster", "Brake lines", "Brake fluid reservoir", "Brake calipers", "Brake pads", "Brake rotors", "Drum brakes", "Brake shoes", "ABS module", "ABS sensors"],
+      },
+      steering: {
+        name: "Steering System",
+        parts: ["Steering wheel", "Steering column", "Steering rack / Rack & pinion", "Tie rods", "Power steering pump", "Power steering fluid reservoir", "Electric power steering motor (EPS systems)"],
+      },
+      suspension: {
+        name: "Suspension System",
+        parts: ["Control arms", "Ball joints", "Sway bar", "Sway bar links", "Shock absorbers", "Struts", "Coil springs", "Leaf springs (trucks)", "Bushings", "Subframe"],
+      },
+      fluids: {
+        name: "Fluid Systems",
+        parts: ["Engine oil", "Coolant", "Transmission fluid", "Brake fluid", "Power steering fluid", "Windshield washer fluid", "Differential fluid", "Transfer case fluid"],
+      },
+      hvacMechanical: {
+        name: "HVAC (Heating & AC)",
+        parts: ["AC compressor", "AC condenser", "AC lines", "Evaporator core", "Blower motor", "Blend door actuator", "Heater core"],
+      },
+      bodyControl: {
+        name: "Body Control & Safety Systems",
+        parts: ["Body control module (BCM)", "Airbags", "Airbag control unit", "Seat belt tensioners", "Parking sensors", "Backup camera hardware", "Blind-spot sensors", "Radar module (for adaptive cruise control)", "LIDAR module (some vehicles)"],
+      },
+    },
+  },
+} as const;
+
+// Helper function to get all parts as a flat array
+export function getAllParts(): string[] {
+  const parts: string[] = [];
+  Object.values(PART_CATEGORIES).forEach((category) => {
+    Object.values(category.subcategories).forEach((subcategory) => {
+      parts.push(...subcategory.parts);
+    });
+  });
+  return parts;
+}
+
+// Helper function to get category from part name
+export function getCategoryForPart(partName: string): string {
+  for (const [categoryKey, category] of Object.entries(PART_CATEGORIES)) {
+    for (const subcategory of Object.values(category.subcategories)) {
+      if (subcategory.parts.includes(partName)) {
+        return category.name;
+      }
+    }
+  }
+  return "Other";
+}
