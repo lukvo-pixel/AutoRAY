@@ -180,9 +180,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       // Validate client data first (without userId)
       const validatedData = insertMaintenanceRecordSchema.parse(req.body);
-      // Add userId after validation
+      // Add userId after validation and convert date string to Date object
       const recordData = {
         ...validatedData,
+        date: typeof validatedData.date === 'string' ? new Date(validatedData.date) : validatedData.date,
         userId,
       };
       
@@ -218,7 +219,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Forbidden" });
       }
 
-      const recordData = insertMaintenanceRecordSchema.partial().parse(req.body);
+      const validatedData = insertMaintenanceRecordSchema.partial().parse(req.body);
+      // Convert date string to Date object if present
+      const recordData = {
+        ...validatedData,
+        ...(validatedData.date && {
+          date: typeof validatedData.date === 'string' ? new Date(validatedData.date) : validatedData.date,
+        }),
+      };
       const updatedRecord = await storage.updateMaintenanceRecord(id, recordData);
       res.json(updatedRecord);
     } catch (error) {
