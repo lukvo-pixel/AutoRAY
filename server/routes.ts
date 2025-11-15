@@ -128,6 +128,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Vehicle mileage routes
+  app.patch("/api/vehicles/:id/mileage", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const vehicle = await storage.getVehicle(id);
+      
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      // Verify ownership
+      const userId = req.user.claims.sub;
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      // Validate and parse mileage with Zod
+      const mileageSchema = z.object({
+        mileage: z.coerce.number().int().nonnegative(),
+      });
+      const { mileage } = mileageSchema.parse(req.body);
+
+      if (mileage < vehicle.currentMileage) {
+        return res.status(400).json({ message: "New mileage cannot be less than current mileage" });
+      }
+
+      const updatedVehicle = await storage.updateVehicleMileage(id, mileage, userId);
+      res.json(updatedVehicle);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid mileage data", errors: error.errors });
+      }
+      console.error("Error updating vehicle mileage:", error);
+      res.status(500).json({ message: "Failed to update vehicle mileage" });
+    }
+  });
+
+  app.get("/api/vehicles/:id/mileage-history", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const vehicle = await storage.getVehicle(id);
+      
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      // Verify ownership
+      const userId = req.user.claims.sub;
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const logs = await storage.getMileageLogs(id, userId);
+      res.json(logs);
+    } catch (error) {
+      console.error("Error fetching mileage history:", error);
+      res.status(500).json({ message: "Failed to fetch mileage history" });
+    }
+  });
+
   // Maintenance record routes
   app.get("/api/maintenance", isAuthenticated, async (req: any, res) => {
     try {

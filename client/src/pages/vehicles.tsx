@@ -1,16 +1,120 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { Car, Plus, Edit, Trash2, Fuel, Zap } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Car, Plus, Edit, Trash2, Fuel, Zap, Gauge } from "lucide-react";
 import { Link } from "wouter";
-import type { Vehicle } from "@shared/schema";
+import type { Vehicle, VehicleMileageLog } from "@shared/schema";
+import { useState, useEffect } from "react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import { format } from "date-fns";
 
 export default function Vehicles() {
   const { data: vehicles, isLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
   });
+  const { toast } = useToast();
+  const [mileageDialogOpen, setMileageDialogOpen] = useState(false);
+  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+  const [newMileage, setNewMileage] = useState("");
+  const [mileageHistory, setMileageHistory] = useState<VehicleMileageLog[]>([]);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+
+  // Fetch mileage history when a vehicle is selected
+  useEffect(() => {
+    const fetchMileageHistory = async () => {
+      if (!selectedVehicle) {
+        setMileageHistory([]);
+        return;
+      }
+      
+      setLoadingHistory(true);
+      try {
+        const response = await fetch(`/api/vehicles/${selectedVehicle.id}/mileage-history`, {
+          credentials: 'include',
+        });
+        if (response.ok) {
+          const data = await response.json();
+          setMileageHistory(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch mileage history:", error);
+      } finally {
+        setLoadingHistory(false);
+      }
+    };
+
+    fetchMileageHistory();
+  }, [selectedVehicle, mileageDialogOpen]);
+
+  const updateMileageMutation = useMutation({
+    mutationFn: async ({ vehicleId, mileage }: { vehicleId: string; mileage: number }) => {
+      return await apiRequest("PATCH", `/api/vehicles/${vehicleId}/mileage`, { mileage });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/vehicles"] });
+      toast({
+        title: "Success",
+        description: "Vehicle mileage updated successfully",
+      });
+      setMileageDialogOpen(false);
+      setNewMileage("");
+      setSelectedVehicle(null);
+      setMileageHistory([]);
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update mileage",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleUpdateMileage = () => {
+    if (!selectedVehicle || !newMileage) return;
+    
+    const mileage = parseInt(newMileage);
+    if (isNaN(mileage) || mileage < 0) {
+      toast({
+        title: "Invalid Mileage",
+        description: "Please enter a valid mileage value",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (mileage < selectedVehicle.currentMileage) {
+      toast({
+        title: "Invalid Mileage",
+        description: "New mileage cannot be less than current mileage",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    updateMileageMutation.mutate({
+      vehicleId: selectedVehicle.id,
+      mileage,
+    });
+  };
 
   return (
     <div className="space-y-8">
@@ -95,16 +199,25 @@ export default function Vehicles() {
                   )}
                 </div>
                 
-                <div className="flex gap-2 pt-2">
-                  <Button asChild variant="outline" size="sm" className="flex-1" data-testid={`button-edit-${vehicle.id}`}>
+                <div className="flex gap-2 pt-2 flex-wrap">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="flex-1 min-w-[100px]"
+                    onClick={() => {
+                      setSelectedVehicle(vehicle);
+                      setNewMileage(vehicle.currentMileage.toString());
+                      setMileageDialogOpen(true);
+                    }}
+                    data-testid={`button-update-mileage-${vehicle.id}`}
+                  >
+                    <Gauge className="h-3 w-3 mr-2" />
+                    Update Mileage
+                  </Button>
+                  <Button asChild variant="outline" size="sm" className="flex-1 min-w-[80px]" data-testid={`button-edit-${vehicle.id}`}>
                     <Link href={`/vehicles/${vehicle.id}/edit`}>
                       <Edit className="h-3 w-3 mr-2" />
                       Edit
-                    </Link>
-                  </Button>
-                  <Button asChild variant="outline" size="sm" className="flex-1" data-testid={`button-view-${vehicle.id}`}>
-                    <Link href={`/vehicles/${vehicle.id}`}>
-                      View Details
                     </Link>
                   </Button>
                 </div>
@@ -130,6 +243,99 @@ export default function Vehicles() {
           </CardContent>
         </Card>
       )}
+
+      {/* Mileage Update Dialog */}
+      <Dialog open={mileageDialogOpen} onOpenChange={(open) => {
+        setMileageDialogOpen(open);
+        if (!open) {
+          // Clear state when dialog closes
+          setNewMileage("");
+          setSelectedVehicle(null);
+          setMileageHistory([]);
+        }
+      }}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" data-testid="dialog-update-mileage">
+          <DialogHeader>
+            <DialogTitle>Update Vehicle Mileage</DialogTitle>
+            <DialogDescription>
+              Update the current mileage for {selectedVehicle?.nickname || `${selectedVehicle?.year} ${selectedVehicle?.make} ${selectedVehicle?.model}`}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-6 py-4">
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="current-mileage">Current Mileage</Label>
+                <Input
+                  id="current-mileage"
+                  value={selectedVehicle?.currentMileage.toLocaleString() || ""}
+                  disabled
+                  className="font-mono"
+                />
+              </div>
+              <div>
+                <Label htmlFor="new-mileage">New Mileage</Label>
+                <Input
+                  id="new-mileage"
+                  type="number"
+                  placeholder="Enter new mileage"
+                  value={newMileage}
+                  onChange={(e) => setNewMileage(e.target.value)}
+                  data-testid="input-new-mileage"
+                  className="font-mono"
+                />
+              </div>
+            </div>
+
+            {/* Mileage History */}
+            {loadingHistory ? (
+              <div className="border-t pt-4">
+                <h4 className="text-sm font-medium mb-3">Recent Mileage History</h4>
+                <p className="text-sm text-muted-foreground">Loading history...</p>
+              </div>
+            ) : mileageHistory.length > 0 ? (
+              <div className="border-t pt-4" data-testid="section-mileage-history">
+                <h4 className="text-sm font-medium mb-3">Recent Mileage History</h4>
+                <div className="space-y-2 max-h-[200px] overflow-y-auto">
+                  {mileageHistory.map((log, index) => (
+                    <div
+                      key={log.id}
+                      data-testid={`mileage-log-${index}`}
+                      className="flex justify-between items-center text-sm p-2 rounded bg-muted/50"
+                    >
+                      <span className="font-mono font-medium" data-testid={`mileage-value-${index}`}>
+                        {log.mileage.toLocaleString()} miles
+                      </span>
+                      <span className="text-muted-foreground" data-testid={`mileage-date-${index}`}>
+                        {format(new Date(log.recordedAt), "MMM d, yyyy 'at' h:mm a")}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+          <div className="flex gap-3 justify-end">
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                setMileageDialogOpen(false);
+                setNewMileage("");
+                setSelectedVehicle(null);
+              }}
+              data-testid="button-cancel-mileage"
+            >
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleUpdateMileage}
+              disabled={updateMileageMutation.isPending}
+              data-testid="button-save-mileage"
+            >
+              {updateMileageMutation.isPending ? "Updating..." : "Update Mileage"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

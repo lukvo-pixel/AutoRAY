@@ -111,6 +111,35 @@ export const insertMaintenanceRecordSchema = createInsertSchema(maintenanceRecor
 export type InsertMaintenanceRecord = z.infer<typeof insertMaintenanceRecordSchema>;
 export type MaintenanceRecord = typeof maintenanceRecords.$inferSelect;
 
+// Vehicle mileage logs table - tracks mileage history
+export const vehicleMileageLogs = pgTable("vehicle_mileage_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  mileage: integer("mileage").notNull(),
+  recordedAt: timestamp("recorded_at").defaultNow(),
+});
+
+export const vehicleMileageLogsRelations = relations(vehicleMileageLogs, ({ one }) => ({
+  vehicle: one(vehicles, {
+    fields: [vehicleMileageLogs.vehicleId],
+    references: [vehicles.id],
+  }),
+  user: one(users, {
+    fields: [vehicleMileageLogs.userId],
+    references: [users.id],
+  }),
+}));
+
+export const insertVehicleMileageLogSchema = createInsertSchema(vehicleMileageLogs).omit({
+  id: true,
+  userId: true,
+  recordedAt: true,
+});
+
+export type InsertVehicleMileageLog = z.infer<typeof insertVehicleMileageLogSchema>;
+export type VehicleMileageLog = typeof vehicleMileageLogs.$inferSelect;
+
 // Parts catalog - organized by categories from the provided list
 export const PART_CATEGORIES = {
   exterior: {

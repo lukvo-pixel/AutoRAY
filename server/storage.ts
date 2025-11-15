@@ -3,12 +3,15 @@ import {
   users,
   vehicles,
   maintenanceRecords,
+  vehicleMileageLogs,
   type User,
   type UpsertUser,
   type Vehicle,
   type InsertVehicle,
   type MaintenanceRecord,
   type InsertMaintenanceRecord,
+  type VehicleMileageLog,
+  type InsertVehicleMileageLog,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -32,6 +35,11 @@ export interface IStorage {
   createMaintenanceRecord(record: InsertMaintenanceRecord): Promise<MaintenanceRecord>;
   updateMaintenanceRecord(id: string, record: Partial<InsertMaintenanceRecord>): Promise<MaintenanceRecord>;
   deleteMaintenanceRecord(id: string): Promise<void>;
+
+  // Vehicle mileage log operations
+  getMileageLogs(vehicleId: string, userId: string): Promise<VehicleMileageLog[]>;
+  createMileageLog(vehicleId: string, mileage: number, userId: string): Promise<VehicleMileageLog>;
+  updateVehicleMileage(vehicleId: string, mileage: number, userId: string): Promise<Vehicle>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -157,6 +165,56 @@ export class DatabaseStorage implements IStorage {
 
   async deleteMaintenanceRecord(id: string): Promise<void> {
     await db.delete(maintenanceRecords).where(eq(maintenanceRecords.id, id));
+  }
+
+  // Vehicle mileage log operations
+  async getMileageLogs(vehicleId: string, userId: string): Promise<VehicleMileageLog[]> {
+    return await db
+      .select()
+      .from(vehicleMileageLogs)
+      .where(
+        and(
+          eq(vehicleMileageLogs.vehicleId, vehicleId),
+          eq(vehicleMileageLogs.userId, userId)
+        )
+      )
+      .orderBy(desc(vehicleMileageLogs.recordedAt));
+  }
+
+  async createMileageLog(vehicleId: string, mileage: number, userId: string): Promise<VehicleMileageLog> {
+    const [log] = await db
+      .insert(vehicleMileageLogs)
+      .values({
+        vehicleId,
+        mileage,
+        userId,
+      })
+      .returning();
+    return log;
+  }
+
+  async updateVehicleMileage(vehicleId: string, mileage: number, userId: string): Promise<Vehicle> {
+    // Verify vehicle ownership before updating
+    const existingVehicle = await this.getVehicle(vehicleId);
+    if (!existingVehicle || existingVehicle.userId !== userId) {
+      throw new Error("Vehicle not found or access denied");
+    }
+
+    // Log the mileage update first
+    await this.createMileageLog(vehicleId, mileage, userId);
+
+    // Update the vehicle's current mileage
+    const updateData: Partial<typeof vehicles.$inferInsert> = {
+      currentMileage: mileage,
+    };
+
+    const [vehicle] = await db
+      .update(vehicles)
+      .set(updateData)
+      .where(and(eq(vehicles.id, vehicleId), eq(vehicles.userId, userId)))
+      .returning();
+
+    return vehicle;
   }
 }
 
