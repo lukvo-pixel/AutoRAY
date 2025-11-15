@@ -14,25 +14,25 @@ export default function Landing() {
       icon: Brain,
       title: "EVO AI Assistant",
       description: "Your intelligent copilot for predictive maintenance and vehicle insights.",
-      gradient: "from-accent/20 to-accent/5",
+      gradientClass: "bg-gradient-to-br from-accent/20 to-accent/5",
     },
     {
       icon: Car,
       title: "Multi-Vehicle Fleet",
       description: "Manage unlimited gas and electric vehicles with advanced tracking.",
-      gradient: "from-primary/20 to-primary/5",
+      gradientClass: "bg-gradient-to-br from-primary/20 to-primary/5",
     },
     {
       icon: Wrench,
       title: "Smart Parts Finder",
       description: "AI-powered part recommendations with real-time pricing from top retailers.",
-      gradient: "from-secondary/20 to-secondary/5",
+      gradientClass: "bg-gradient-to-br from-secondary/20 to-secondary/5",
     },
     {
       icon: History,
       title: "Complete History",
       description: "Detailed service records with intelligent cost analysis and trends.",
-      gradient: "from-chart-2/20 to-chart-2/5",
+      gradientClass: "bg-gradient-to-br from-chart-2/20 to-chart-2/5",
     },
   ];
 
@@ -130,7 +130,7 @@ export default function Landing() {
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
           {features.map((feature, index) => (
-            <Card key={index} className={`hover-elevate border-primary/10 bg-gradient-to-br ${feature.gradient} backdrop-blur-sm relative overflow-hidden group`}>
+            <Card key={index} className={`hover-elevate border-primary/10 ${feature.gradientClass} backdrop-blur-sm relative overflow-hidden group`}>
               <div className="absolute inset-0 bg-gradient-to-br from-primary/0 via-primary/0 to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               <CardHeader className="relative z-10">
                 <div className="mb-4 p-3 rounded-lg bg-background/50 backdrop-blur-sm w-fit">

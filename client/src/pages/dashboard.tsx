@@ -79,14 +79,38 @@ export default function Dashboard() {
         {statCards.map((stat, index) => (
           <Card 
             key={index} 
-            className={`hover-elevate border-${stat.color}/10 bg-gradient-to-br ${stat.gradient} backdrop-blur-sm relative overflow-hidden group`}
+            className={`hover-elevate backdrop-blur-sm relative overflow-hidden group ${
+              stat.color === "primary" 
+                ? "border-primary/10 bg-gradient-to-br from-primary/20 to-primary/5"
+                : stat.color === "accent"
+                ? "border-accent/10 bg-gradient-to-br from-accent/20 to-accent/5"
+                : stat.color === "chart-2"
+                ? "border-chart-2/10 bg-gradient-to-br from-chart-2/20 to-chart-2/5"
+                : "border-secondary/10 bg-gradient-to-br from-secondary/20 to-secondary/5"
+            }`}
           >
             <div className="absolute inset-0 bg-gradient-to-br from-primary/0 via-primary/0 to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             
             <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2 relative z-10">
               <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-              <div className={`p-2 rounded-lg bg-${stat.color}/10`}>
-                <stat.icon className={`h-4 w-4 text-${stat.color}`} />
+              <div className={`p-2 rounded-lg ${
+                stat.color === "primary"
+                  ? "bg-primary/10"
+                  : stat.color === "accent"
+                  ? "bg-accent/10"
+                  : stat.color === "chart-2"
+                  ? "bg-chart-2/10"
+                  : "bg-secondary/10"
+              }`}>
+                <stat.icon className={`h-4 w-4 ${
+                  stat.color === "primary"
+                    ? "text-primary"
+                    : stat.color === "accent"
+                    ? "text-accent"
+                    : stat.color === "chart-2"
+                    ? "text-chart-2"
+                    : "text-secondary"
+                }`} />
               </div>
             </CardHeader>
             <CardContent className="relative z-10">
