@@ -432,18 +432,18 @@ export default function CarHologramPage() {
       const particles = new THREE.Points(particleGeometry, particleMaterial);
       scene.add(particles);
 
-      // Create realistic Infiniti G37 Sedan with proper proportions
-      // Real dimensions: Length 4.85m, Width 1.82m, Height 1.45m (scaled down to fit scene)
+      // Create high-quality luxury sedan inspired by Infiniti G37
+      // Real proportions: Length 4.85m, Width 1.82m, Height 1.45m (scaled 3x for visibility)
       const carBodyGroup = new THREE.Group();
       
-      // Premium automotive materials
+      // Premium automotive materials with realistic properties
       const bodyMaterial = new THREE.MeshStandardMaterial({
-        color: 0xf5f5f7, // Pearl white (Infiniti Majestic White)
-        metalness: 0.95,
-        roughness: 0.12,
-        emissive: 0x00d4ff,
-        emissiveIntensity: 0.04,
-        envMapIntensity: 1.8,
+        color: 0x101820, // Deep midnight blue (premium luxury color)
+        metalness: 0.98,
+        roughness: 0.08,
+        emissive: 0x00a0d4,
+        emissiveIntensity: 0.02,
+        envMapIntensity: 2.0,
       });
 
       const glassMaterial = new THREE.MeshPhysicalMaterial({
@@ -481,39 +481,31 @@ export default function CarHologramPage() {
         emissiveIntensity: 0.2,
       });
 
-      // MAIN BODY STRUCTURE - Using real G37 proportions (scaled 2.5x for visibility)
-      // Lower body shell - realistic sedan profile
-      const lowerBodyShape = new THREE.Shape();
-      lowerBodyShape.moveTo(-9, -1.5);
-      lowerBodyShape.lineTo(-9, 0.5);
-      lowerBodyShape.quadraticCurveTo(-9, 1.2, -8, 1.5);
-      lowerBodyShape.lineTo(8, 1.5);
-      lowerBodyShape.quadraticCurveTo(9, 1.2, 9, 0.5);
-      lowerBodyShape.lineTo(9, -1.5);
-      lowerBodyShape.lineTo(-9, -1.5);
+      // MAIN BODY - Sculpted sedan body using smooth curved surfaces
+      // Create main body shell with realistic curves using LatheGeometry approach
       
-      const extrudeSettings = {
-        depth: 4.5,
-        bevelEnabled: true,
-        bevelThickness: 0.3,
-        bevelSize: 0.2,
-        bevelSegments: 8
-      };
-      
-      const lowerBodyGeom = new THREE.ExtrudeGeometry(lowerBodyShape, extrudeSettings);
-      const lowerBody = new THREE.Mesh(lowerBodyGeom, bodyMaterial);
-      lowerBody.position.set(0, 0, -2.25);
-      lowerBody.rotation.x = Math.PI / 2;
-      lowerBody.castShadow = true;
-      lowerBody.receiveShadow = true;
-      carBodyGroup.add(lowerBody);
+      // Lower body with sculpted sides (using smooth spheres for organic shape)
+      const lowerBodyCenterGeom = new THREE.SphereGeometry(1, 64, 32);
+      const lowerBodyCenter = new THREE.Mesh(lowerBodyCenterGeom, bodyMaterial);
+      lowerBodyCenter.position.set(0, -0.3, 0);
+      lowerBodyCenter.scale.set(4.5, 0.65, 10);
+      lowerBodyCenter.castShadow = true;
+      lowerBodyCenter.receiveShadow = true;
+      carBodyGroup.add(lowerBodyCenter);
 
-      // Roof/Cabin - proper sedan greenhouse with rake
-      const cabinWidth = 4;
-      const cabinLength = 6;
-      const cabinGeom = new THREE.BoxGeometry(cabinWidth, 1.4, cabinLength, 32, 16, 32);
+      // Upper body panels with character lines
+      const upperBodyGeom = new THREE.SphereGeometry(1, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2.2);
+      const upperBody = new THREE.Mesh(upperBodyGeom, bodyMaterial);
+      upperBody.position.set(0, 0.8, 0);
+      upperBody.scale.set(4.3, 0.8, 9.5);
+      upperBody.castShadow = true;
+      carBodyGroup.add(upperBody);
+
+      // Roof/Cabin - smooth dome with proper rake
+      const cabinGeom = new THREE.SphereGeometry(1, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2);
       const cabin = new THREE.Mesh(cabinGeom, bodyMaterial);
-      cabin.position.set(0, 2.2, -0.5);
+      cabin.position.set(0, 2.3, -0.3);
+      cabin.scale.set(3.8, 1.3, 5.5);
       cabin.castShadow = true;
       carBodyGroup.add(cabin);
 

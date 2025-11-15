@@ -1,14 +1,27 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Car, Wrench, History, BarChart3, CheckCircle2, Zap, Sparkles, Brain, Shield, Crown, Gem } from "lucide-react";
+import { Car, Wrench, History, BarChart3, CheckCircle2, Zap, Sparkles, Brain, Shield, Crown, Gem, TrendingUp, Clock, DollarSign, AlertTriangle, Lightbulb, MessageSquare } from "lucide-react";
 import heroImage from "@assets/generated_images/Futuristic_automotive_AI_hero_22ca773e.png";
 import vehicleImage from "@assets/generated_images/Vehicle_holographic_diagnostic_view_9cc3e82b.png";
+import carStockImage from "@assets/stock_images/modern_luxury_car_se_a65009cf.jpg";
+import { motion, useScroll, useTransform, useInView } from "framer-motion";
+import { useRef } from "react";
 
 export default function Landing() {
   const handleLogin = () => {
     window.location.href = "/api/login";
   };
+
+  const heroRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"]
+  });
+
+  const opacity = useTransform(scrollYProgress, [0, 1], [1, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.8]);
+  const y = useTransform(scrollYProgress, [0, 1], [0, -50]);
 
   const features = [
     {
@@ -37,19 +50,39 @@ export default function Landing() {
     },
   ];
 
+  // Animated section component
+  const AnimatedSection = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => {
+    const ref = useRef(null);
+    const isInView = useInView(ref, { once: true, margin: "-100px" });
+
+    return (
+      <motion.div
+        ref={ref}
+        initial={{ opacity: 0, y: 50 }}
+        animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
+        transition={{ duration: 0.8, delay, ease: [0.4, 0, 0.2, 1] }}
+      >
+        {children}
+      </motion.div>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-background">
-      {/* Hero Section with Background Image */}
-      <div className="relative overflow-hidden">
-        {/* Background Image with Overlay */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/80 to-background z-10" />
+      {/* Hero Section with Parallax Background */}
+      <div ref={heroRef} className="relative overflow-hidden min-h-screen flex items-center">
+        {/* Parallax Background Image */}
+        <motion.div 
+          className="absolute inset-0 z-0"
+          style={{ y }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/70 to-background z-10" />
           <img 
-            src={heroImage} 
-            alt="Futuristic automotive AI" 
-            className="w-full h-full object-cover opacity-40"
+            src={carStockImage} 
+            alt="Luxury vehicle" 
+            className="w-full h-full object-cover opacity-30 scale-110"
           />
-        </div>
+        </motion.div>
 
         {/* Animated Grid Overlay */}
         <div className="absolute inset-0 z-0" style={{
@@ -57,166 +90,290 @@ export default function Landing() {
           backgroundSize: '50px 50px',
         }} />
 
-        {/* Hero Content */}
-        <div className="relative z-20 container mx-auto px-6 py-24 md:py-32">
-          <div className="text-center max-w-4xl mx-auto space-y-8">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/20 bg-primary/5 backdrop-blur-sm mb-4">
-              <Sparkles className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium text-primary">AI-Powered Intelligence</span>
-            </div>
+        {/* Hero Content with Parallax */}
+        <motion.div 
+          className="relative z-20 container mx-auto px-6 py-24 md:py-32"
+          style={{ opacity, scale }}
+        >
+          <div className="text-center max-w-5xl mx-auto space-y-8">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/30 bg-primary/10 backdrop-blur-md mb-6"
+            >
+              <Sparkles className="h-5 w-5 text-primary animate-pulse" />
+              <span className="text-sm font-semibold text-primary tracking-wide">POWERED BY ARTIFICIAL INTELLIGENCE</span>
+            </motion.div>
             
-            <h1 className="text-5xl md:text-7xl font-bold tracking-tight">
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
+              className="text-6xl md:text-8xl font-bold tracking-tight leading-tight"
+            >
               The Future of{" "}
+              <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-accent to-primary animate-gradient-x">
                 Vehicle Maintenance
               </span>
-            </h1>
+            </motion.h1>
             
-            <p className="text-xl md:text-2xl text-foreground/80 max-w-3xl mx-auto leading-relaxed">
-              AutoRAI combines cutting-edge AI technology with comprehensive vehicle tracking. 
-              Meet <span className="text-accent font-semibold">EVO</span>, your intelligent automotive assistant.
-            </p>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.6 }}
+              className="text-2xl md:text-3xl text-foreground/70 max-w-4xl mx-auto leading-relaxed font-light"
+            >
+              AutoRAI combines cutting-edge AI with comprehensive vehicle tracking. 
+              <br />
+              Meet <span className="text-accent font-bold">EVO</span> — your intelligent automotive assistant.
+            </motion.p>
             
-            <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.8 }}
+              className="flex flex-col sm:flex-row gap-4 justify-center pt-6"
+            >
               <Button
                 size="lg"
                 onClick={handleLogin}
-                className="text-lg px-10 h-14 glow-primary"
+                className="text-lg px-12 h-16 glow-primary text-white font-semibold"
                 data-testid="button-login"
               >
-                <Zap className="mr-2 h-5 w-5" />
+                <Zap className="mr-2 h-6 w-6" />
                 Start Free
               </Button>
               <Button
                 size="lg"
                 variant="outline"
-                className="text-lg px-10 h-14 backdrop-blur-sm"
+                className="text-lg px-12 h-16 backdrop-blur-md border-2 font-semibold"
                 data-testid="button-learn-more"
               >
                 Explore Features
               </Button>
-            </div>
+            </motion.div>
 
             {/* Stats Row */}
-            <div className="grid grid-cols-3 gap-8 pt-12 max-w-2xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 1.0 }}
+              className="grid grid-cols-3 gap-12 pt-16 max-w-3xl mx-auto"
+            >
               {[
-                { value: "AI", label: "Powered" },
-                { value: "300+", label: "Parts" },
-                { value: "∞", label: "Vehicles" },
+                { value: "AI", label: "Powered", icon: Brain },
+                { value: "∞", label: "Vehicles", icon: Car },
+                { value: "24/7", label: "Support", icon: Shield },
               ].map((stat, i) => (
-                <div key={i} className="text-center">
-                  <div className="text-3xl md:text-4xl font-bold text-primary mb-1">{stat.value}</div>
-                  <div className="text-sm text-muted-foreground">{stat.label}</div>
+                <div key={i} className="text-center group">
+                  <div className="mb-3 flex justify-center">
+                    <stat.icon className="h-8 w-8 text-primary group-hover:scale-110 transition-transform" />
+                  </div>
+                  <div className="text-4xl md:text-5xl font-bold text-primary mb-2">{stat.value}</div>
+                  <div className="text-sm text-muted-foreground uppercase tracking-wider">{stat.label}</div>
                 </div>
               ))}
-            </div>
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Features Grid */}
-      <div className="container mx-auto px-6 py-24">
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/20 bg-primary/5 mb-4">
-            <Shield className="h-4 w-4 text-primary" />
-            <span className="text-sm font-medium">Next-Gen Features</span>
+      <div className="container mx-auto px-6 py-32">
+        <AnimatedSection>
+          <div className="text-center mb-20">
+            <motion.div
+              initial={{ scale: 0.9 }}
+              whileInView={{ scale: 1 }}
+              viewport={{ once: true }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 border-primary/30 bg-primary/10 backdrop-blur-md mb-6"
+            >
+              <Shield className="h-5 w-5 text-primary" />
+              <span className="text-sm font-bold tracking-wider">NEXT-GEN FEATURES</span>
+            </motion.div>
+            <h2 className="text-5xl md:text-6xl font-bold mb-6">
+              Everything You Need,
+              <br />
+              <span className="text-primary">Powered by AI</span>
+            </h2>
+            <p className="text-foreground/70 text-xl md:text-2xl max-w-3xl mx-auto font-light">
+              Professional-grade tools with intelligent automation for the modern driver
+            </p>
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            Everything You Need, Powered by AI
-          </h2>
-          <p className="text-muted-foreground text-xl max-w-2xl mx-auto">
-            Professional-grade tools with intelligent automation for the modern driver
-          </p>
-        </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {features.map((feature, index) => (
-            <Card key={index} className={`hover-elevate border-primary/10 ${feature.gradientClass} backdrop-blur-sm relative overflow-hidden group`}>
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/0 via-primary/0 to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <CardHeader className="relative z-10">
-                <div className="mb-4 p-3 rounded-lg bg-background/50 backdrop-blur-sm w-fit">
-                  <feature.icon className="h-8 w-8 text-primary" />
-                </div>
-                <CardTitle className="text-xl">{feature.title}</CardTitle>
-              </CardHeader>
-              <CardContent className="relative z-10">
-                <CardDescription className="text-base">
-                  {feature.description}
-                </CardDescription>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {features.map((feature, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1, duration: 0.6 }}
+              >
+                <Card className={`hover-elevate border-2 border-primary/10 ${feature.gradientClass} backdrop-blur-sm relative overflow-hidden group h-full`}>
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/0 via-primary/0 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <CardHeader className="relative z-10">
+                    <div className="mb-4 p-4 rounded-xl bg-background/50 backdrop-blur-sm w-fit group-hover:bg-primary/20 transition-colors">
+                      <feature.icon className="h-10 w-10 text-primary" />
+                    </div>
+                    <CardTitle className="text-2xl font-bold">{feature.title}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="relative z-10">
+                    <CardDescription className="text-base leading-relaxed text-foreground/70">
+                      {feature.description}
+                    </CardDescription>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </AnimatedSection>
       </div>
 
-      {/* EVO AI Section */}
-      <div className="container mx-auto px-6 py-24">
-        <div className="relative rounded-2xl overflow-hidden border border-accent/20 bg-gradient-to-br from-accent/10 via-background to-background">
-          <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent" />
-          
-          <div className="relative z-10 grid md:grid-cols-2 gap-12 p-12 md:p-16 items-center">
-            <div className="space-y-6">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/30 bg-accent/10 backdrop-blur-sm">
-                <Brain className="h-4 w-4 text-accent" />
-                <span className="text-sm font-medium text-accent">AI Assistant</span>
-              </div>
-              
-              <h2 className="text-4xl md:text-5xl font-bold">
-                Meet <span className="text-accent">EVO</span>
-              </h2>
-              
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                Your intelligent automotive copilot. EVO analyzes your vehicle data, predicts maintenance needs, 
-                and provides expert recommendations in natural language. It's like having a master mechanic in your pocket.
-              </p>
+      {/* EVO AI Section - Enhanced */}
+      <div className="container mx-auto px-6 py-32">
+        <AnimatedSection>
+          <div className="relative rounded-3xl overflow-hidden border-2 border-accent/30 bg-gradient-to-br from-accent/5 via-background to-background shadow-2xl">
+            <div className="absolute inset-0 bg-gradient-to-br from-accent/10 to-transparent" />
+            
+            <div className="relative z-10 grid md:grid-cols-2 gap-16 p-12 md:p-20 items-center">
+              <div className="space-y-8">
+                <motion.div
+                  initial={{ scale: 0.9 }}
+                  whileInView={{ scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5 }}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 border-accent/40 bg-accent/10 backdrop-blur-md"
+                >
+                  <Brain className="h-5 w-5 text-accent animate-pulse" />
+                  <span className="text-sm font-bold text-accent tracking-wider">EVO AI ASSISTANT</span>
+                </motion.div>
+                
+                <h2 className="text-5xl md:text-6xl font-bold leading-tight">
+                  Meet <span className="text-accent drop-shadow-lg">EVO</span>
+                  <br />
+                  <span className="text-3xl md:text-4xl text-muted-foreground font-light">Your Automotive Copilot</span>
+                </h2>
+                
+                <p className="text-xl text-foreground/80 leading-relaxed">
+                  EVO is your intelligent automotive assistant powered by advanced AI. Think of it as having a master mechanic, 
+                  data analyst, and cost optimizer working 24/7 to keep your vehicles in peak condition.
+                </p>
 
-              <div className="space-y-3">
-                {[
-                  "Predictive maintenance alerts",
-                  "Natural language interactions",
-                  "Intelligent cost analysis",
-                  "Part recommendations",
-                ].map((feature, i) => (
-                  <div key={i} className="flex items-center gap-3">
-                    <div className="h-6 w-6 rounded-full bg-accent/20 flex items-center justify-center">
-                      <CheckCircle2 className="h-4 w-4 text-accent" />
-                    </div>
-                    <span className="text-base">{feature}</span>
-                  </div>
-                ))}
-              </div>
-
-              <Button
-                size="lg"
-                className="glow-accent mt-4"
-                onClick={handleLogin}
-              >
-                <Brain className="mr-2 h-5 w-5" />
-                Talk to EVO
-              </Button>
-            </div>
-
-            <div className="relative">
-              <div className="relative rounded-xl overflow-hidden border border-primary/20 shadow-2xl">
-                <img 
-                  src={vehicleImage} 
-                  alt="AI-powered vehicle diagnostics" 
-                  className="w-full h-auto"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
-              </div>
-              
-              {/* Floating Elements */}
-              <div className="absolute -top-4 -right-4 p-4 rounded-lg border border-primary/20 bg-background/90 backdrop-blur-sm shadow-lg">
-                <div className="text-sm text-muted-foreground mb-1">AI Status</div>
-                <div className="flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full bg-chart-2 animate-pulse" />
-                  <span className="text-sm font-medium">Online</span>
+                <div className="grid grid-cols-1 gap-4">
+                  {[
+                    {
+                      icon: AlertTriangle,
+                      title: "Predictive Maintenance",
+                      desc: "AI analyzes your driving patterns and predicts issues before they happen"
+                    },
+                    {
+                      icon: MessageSquare,
+                      title: "Natural Conversations",
+                      desc: "Ask questions in plain English and get expert answers instantly"
+                    },
+                    {
+                      icon: TrendingUp,
+                      title: "Cost Intelligence",
+                      desc: "Smart budgeting with maintenance cost predictions and trend analysis"
+                    },
+                    {
+                      icon: Lightbulb,
+                      title: "Smart Recommendations",
+                      desc: "Personalized parts and service suggestions based on your vehicle"
+                    },
+                  ].map((feature, i) => (
+                    <motion.div
+                      key={i}
+                      initial={{ opacity: 0, x: -20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: i * 0.1 }}
+                      className="flex items-start gap-4 p-4 rounded-xl bg-accent/5 hover-elevate group"
+                    >
+                      <div className="p-3 rounded-lg bg-accent/20 group-hover:bg-accent/30 transition-colors">
+                        <feature.icon className="h-6 w-6 text-accent" />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-lg mb-1">{feature.title}</h3>
+                        <p className="text-sm text-muted-foreground">{feature.desc}</p>
+                      </div>
+                    </motion.div>
+                  ))}
                 </div>
+
+                <div className="flex gap-4">
+                  <Button
+                    size="lg"
+                    className="glow-accent h-14 px-8 font-semibold"
+                    onClick={handleLogin}
+                  >
+                    <Brain className="mr-2 h-5 w-5" />
+                    Talk to EVO
+                  </Button>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="h-14 px-8 font-semibold border-2"
+                  >
+                    See Demo
+                  </Button>
+                </div>
+              </div>
+
+              <div className="relative">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8 }}
+                  className="relative rounded-2xl overflow-hidden border-2 border-primary/30 shadow-2xl"
+                >
+                  <img 
+                    src={vehicleImage} 
+                    alt="AI-powered vehicle diagnostics" 
+                    className="w-full h-auto"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
+                </motion.div>
+                
+                {/* Floating AI Status Card */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.4 }}
+                  className="absolute -top-6 -right-6 p-5 rounded-xl border-2 border-primary/30 bg-background/95 backdrop-blur-md shadow-xl"
+                >
+                  <div className="text-sm text-muted-foreground mb-2 font-medium">AI Status</div>
+                  <div className="flex items-center gap-3">
+                    <div className="h-3 w-3 rounded-full bg-green-500 animate-pulse shadow-lg shadow-green-500/50" />
+                    <span className="text-base font-bold">Online & Learning</span>
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-2">Processing 1,247 data points</div>
+                </motion.div>
+
+                {/* Floating Prediction Card */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.6 }}
+                  className="absolute -bottom-6 -left-6 p-5 rounded-xl border-2 border-accent/30 bg-background/95 backdrop-blur-md shadow-xl"
+                >
+                  <div className="flex items-center gap-2 mb-2">
+                    <Clock className="h-4 w-4 text-accent" />
+                    <span className="text-sm font-bold">Next Service</span>
+                  </div>
+                  <div className="text-2xl font-bold text-accent">2,400 miles</div>
+                  <div className="text-xs text-muted-foreground mt-1">Oil change recommended</div>
+                </motion.div>
               </div>
             </div>
           </div>
-        </div>
+        </AnimatedSection>
       </div>
 
       {/* Benefits Section */}
