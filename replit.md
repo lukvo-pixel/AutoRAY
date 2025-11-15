@@ -1,4 +1,4 @@
-# AutoTrack - Vehicle Maintenance Tracker
+# AutoRAI - AI-Powered Vehicle Maintenance Platform
 
 ## Current Status
 
@@ -7,6 +7,20 @@
 The application is fully functional with all core features implemented and tested. E2E testing has validated the complete user journey from authentication through vehicle management and maintenance logging.
 
 ### Recent Changes (November 15, 2025)
+
+**Rebranding (November 15, 2025)**:
+- ✅ Rebranded from AutoTrack to **AutoRAI** - emphasizing AI-powered capabilities
+- ✅ Renamed AI assistant from EVE to **EVO** - futuristic automotive intelligence
+- ✅ Implemented **futuristic cyberpunk/sci-fi design**:
+  - Deep black backgrounds (#0a0a0f) with dark surfaces
+  - Electric cyan primary color (#00d4ff) for interactive elements
+  - Purple/magenta accents (#b366ff) for AI features
+  - Neon glow effects on buttons and interactive elements
+  - Enhanced shadows for depth and dimension
+  - Modern tech-inspired aesthetic
+  - Custom gradient overlays and glow utilities
+
+### Previous Updates
 
 **New Features - Next Phase**:
 - ✅ **Mileage Tracker System** (Task 1 - COMPLETE):
@@ -48,7 +62,7 @@ The application is fully functional with all core features implemented and teste
 
 ## Overview
 
-AutoTrack is a comprehensive vehicle maintenance tracking application designed to help users manage maintenance records for both gas and electric vehicles. The application provides a complete solution for tracking vehicle information, organizing parts by categories, logging maintenance activities, and viewing service history. Built with a modern tech stack, it features a Material Design-inspired interface with automotive industry refinements, offering clear data organization and efficient information display.
+AutoRAI is a next-generation, AI-powered vehicle maintenance tracking platform designed to help users manage maintenance records for both gas and electric vehicles. The application combines cutting-edge AI technology with comprehensive vehicle management, featuring the EVO AI Assistant for predictive maintenance, intelligent insights, and natural language interactions. Built with a modern tech stack, it features a futuristic cyberpunk/sci-fi aesthetic with neon cyan accents, deep blacks, and purple highlights for AI features, creating an interface that feels like technology from the near future.
 
 ## User Preferences
 
@@ -62,13 +76,13 @@ Preferred communication style: Simple, everyday language.
 
 **Routing**: Wouter for client-side routing, providing a lightweight alternative to React Router with support for authentication-based route protection.
 
-**UI Component Library**: Shadcn UI (New York style variant) built on Radix UI primitives, providing accessible, customizable components with Tailwind CSS styling. The design system follows Material Design principles with automotive-specific refinements.
+**UI Component Library**: Shadcn UI (New York style variant) built on Radix UI primitives, providing accessible, customizable components with Tailwind CSS styling. The design system combines Material Design principles with a futuristic cyberpunk/sci-fi aesthetic featuring electric cyan (#00d4ff), purple AI accents (#b366ff), and neon glow effects.
 
 **State Management**: TanStack Query (React Query) for server state management, handling data fetching, caching, and synchronization with the backend.
 
 **Form Handling**: React Hook Form with Zod validation through @hookform/resolvers, providing type-safe form validation that integrates with the shared schema definitions.
 
-**Styling**: Tailwind CSS with custom configuration extending the base theme for automotive application needs. Custom CSS variables for theme customization with support for light and dark modes.
+**Styling**: Tailwind CSS with custom configuration extending the base theme with futuristic color palette. Custom CSS variables for cyberpunk-inspired theme with deep blacks, electric cyan accents, and purple AI highlights. Includes custom glow effects, gradient overlays, and neon border utilities. Optimized for dark mode with enhanced depth through shadows and glows.
 
 **Typography**: Inter font family for general UI elements and Roboto Mono for data/numerical displays (mileage, dates, part codes).
 
