@@ -199,7 +199,7 @@ const trustedRetailers: TrustedRetailer[] = [
   }
 ];
 
-function RetailerShowcaseSection({ onQuickSearch }: { onQuickSearch?: (partName: string) => void }) {
+function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSearch?: (partName: string) => void, onTriggerSearch?: (partName: string) => void }) {
   const [filterType, setFilterType] = useState<'all' | 'online' | 'physical' | 'hybrid'>('all');
   const [sortBy, setSortBy] = useState<'name' | 'price' | 'evo'>('evo');
 
@@ -366,15 +366,21 @@ function RetailerShowcaseSection({ onQuickSearch }: { onQuickSearch?: (partName:
               </ul>
 
               <Button 
-                asChild 
+                onClick={() => {
+                  if (retailer.id === 'mechanics') {
+                    // Scroll to mechanics section
+                    document.getElementById('mechanics')?.scrollIntoView({ behavior: 'smooth' });
+                  } else {
+                    // Trigger search with a popular part name
+                    onTriggerSearch?.('brake pads');
+                  }
+                }}
                 className="w-full glow-hover bg-primary/70 hover:bg-primary/80 border-primary/30"
                 size="sm"
                 data-testid={`button-visit-${retailer.id}`}
               >
-                <a href={retailer.ctaUrl} target={retailer.id === 'mechanics' ? undefined : "_blank"} rel={retailer.id === 'mechanics' ? undefined : "noopener noreferrer"}>
-                  {retailer.id === 'mechanics' ? 'Find Nearby' : 'Visit Site'}
-                  <ExternalLink className="h-3 w-3 ml-2" />
-                </a>
+                {retailer.id === 'mechanics' ? 'Find Nearby' : 'Search Parts'}
+                <Search className="h-3 w-3 ml-2" />
               </Button>
             </CardContent>
           </Card>
@@ -496,23 +502,28 @@ export default function PartsFinder() {
 
   // Search for parts
   const searchPartsMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (): Promise<{ retailers: RetailerLink[] }> => {
       const selectedVehicle = vehicles.find(v => v.id === selectedVehicleId);
       
-      return await apiRequest("/api/parts/search", "POST", {
+      const result = await apiRequest("/api/parts/search", "POST", {
         partName,
         vehicleMake: selectedVehicle?.make,
         vehicleModel: selectedVehicle?.model,
         vehicleYear: selectedVehicle?.year,
         zipCode
-      });
+      }) as { retailers: RetailerLink[] };
+      return result;
     },
     onSuccess: (data: { retailers: RetailerLink[] }) => {
       setRetailers(data.retailers);
       toast({
         title: "Search complete",
-        description: `Found ${data.retailers.length} retailers`
+        description: `Found ${data.retailers.length} retailers for "${partName}"`
       });
+      // Scroll to results after a brief delay
+      setTimeout(() => {
+        document.getElementById('retailer-results')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 300);
     },
     onError: () => {
       toast({
@@ -636,6 +647,14 @@ export default function PartsFinder() {
     findMechanicsMutation.mutate();
   };
 
+  const handleTriggerSearch = (suggestedPart: string) => {
+    setPartName(suggestedPart);
+    // Trigger search after state updates
+    setTimeout(() => {
+      searchPartsMutation.mutate();
+    }, 100);
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -646,7 +665,7 @@ export default function PartsFinder() {
       </div>
 
       {/* Trusted Retailers Showcase */}
-      <RetailerShowcaseSection onQuickSearch={setPartName} />
+      <RetailerShowcaseSection onQuickSearch={setPartName} onTriggerSearch={handleTriggerSearch} />
 
       {/* Cost Calculator */}
       <CostCalculator />
@@ -771,7 +790,7 @@ export default function PartsFinder() {
 
       {/* Retailer Results */}
       {retailers.length > 0 && (
-        <Card data-testid="card-retailer-results">
+        <Card id="retailer-results" data-testid="card-retailer-results">
           <CardHeader>
             <CardTitle>Parts Retailers</CardTitle>
             <CardDescription>
