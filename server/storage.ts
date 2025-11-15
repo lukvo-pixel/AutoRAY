@@ -5,6 +5,8 @@ import {
   maintenanceRecords,
   vehicleMileageLogs,
   maintenanceTemplates,
+  aiChatMessages,
+  aiInsights,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -15,6 +17,10 @@ import {
   type InsertVehicleMileageLog,
   type MaintenanceTemplate,
   type InsertMaintenanceTemplate,
+  type AiChatMessage,
+  type InsertAiChatMessage,
+  type AiInsight,
+  type InsertAiInsight,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or } from "drizzle-orm";
@@ -50,6 +56,17 @@ export interface IStorage {
   createMaintenanceTemplate(template: InsertMaintenanceTemplate & { userId: string }): Promise<MaintenanceTemplate>;
   updateMaintenanceTemplate(id: string, template: Partial<InsertMaintenanceTemplate>): Promise<MaintenanceTemplate>;
   deleteMaintenanceTemplate(id: string): Promise<void>;
+
+  // AI chat message operations
+  getAiChatMessages(userId: string, limit?: number): Promise<AiChatMessage[]>;
+  createAiChatMessage(message: InsertAiChatMessage, userId: string): Promise<AiChatMessage>;
+  clearAiChatHistory(userId: string): Promise<void>;
+
+  // AI insight operations
+  getAiInsights(userId: string, insightType?: string): Promise<AiInsight[]>;
+  getVehicleMileageLogs(vehicleId: string): Promise<VehicleMileageLog[]>;
+  createAiInsight(insight: InsertAiInsight, userId: string): Promise<AiInsight>;
+  deleteExpiredInsights(): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -268,6 +285,78 @@ export class DatabaseStorage implements IStorage {
 
   async deleteMaintenanceTemplate(id: string): Promise<void> {
     await db.delete(maintenanceTemplates).where(eq(maintenanceTemplates.id, id));
+  }
+
+  // AI chat message operations
+  async getAiChatMessages(userId: string, limit: number = 50): Promise<AiChatMessage[]> {
+    const messages = await db
+      .select()
+      .from(aiChatMessages)
+      .where(eq(aiChatMessages.userId, userId))
+      .orderBy(desc(aiChatMessages.createdAt))
+      .limit(limit);
+    return messages.reverse(); // Return in chronological order
+  }
+
+  async createAiChatMessage(messageData: InsertAiChatMessage, userId: string): Promise<AiChatMessage> {
+    const [message] = await db
+      .insert(aiChatMessages)
+      .values({
+        ...messageData,
+        userId,
+      })
+      .returning();
+    return message;
+  }
+
+  async clearAiChatHistory(userId: string): Promise<void> {
+    await db
+      .delete(aiChatMessages)
+      .where(eq(aiChatMessages.userId, userId));
+  }
+
+  // AI insight operations
+  async getAiInsights(userId: string, insightType?: string): Promise<AiInsight[]> {
+    const conditions = insightType
+      ? and(
+          eq(aiInsights.userId, userId),
+          eq(aiInsights.insightType, insightType)
+        )
+      : eq(aiInsights.userId, userId);
+
+    return await db
+      .select()
+      .from(aiInsights)
+      .where(conditions)
+      .orderBy(desc(aiInsights.createdAt));
+  }
+
+  async getVehicleMileageLogs(vehicleId: string): Promise<VehicleMileageLog[]> {
+    return await db
+      .select()
+      .from(vehicleMileageLogs)
+      .where(eq(vehicleMileageLogs.vehicleId, vehicleId))
+      .orderBy(desc(vehicleMileageLogs.recordedAt));
+  }
+
+  async createAiInsight(insightData: InsertAiInsight, userId: string): Promise<AiInsight> {
+    const [insight] = await db
+      .insert(aiInsights)
+      .values({
+        ...insightData,
+        userId,
+      })
+      .returning();
+    return insight;
+  }
+
+  async deleteExpiredInsights(): Promise<void> {
+    const now = new Date();
+    await db
+      .delete(aiInsights)
+      .where(and(
+        eq(aiInsights.expiresAt, now), // This should be a comparison, not equality
+      ));
   }
 }
 

@@ -5,6 +5,7 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema } from "@shared/schema";
 import { z } from "zod";
+import { predictMaintenance, chatWithAI, analyzeMaintenanceData } from "./ai-service";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication middleware
@@ -425,6 +426,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting template:", error);
       res.status(500).json({ message: "Failed to delete template" });
+    }
+  });
+
+  // AI routes - EVE assistant with predictive maintenance, chatbot, and analytics
+  app.post("/api/ai/predict", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { vehicleId } = req.body;
+      
+      const result = await predictMaintenance(userId, vehicleId);
+      res.json(result);
+    } catch (error) {
+      console.error("Error in AI predict:", error);
+      res.status(500).json({ message: "Failed to generate predictions" });
+    }
+  });
+
+  app.post("/api/ai/chat", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { message } = req.body;
+
+      if (!message || typeof message !== "string") {
+        return res.status(400).json({ message: "Message is required" });
+      }
+
+      const result = await chatWithAI(userId, message);
+      res.json(result);
+    } catch (error) {
+      console.error("Error in AI chat:", error);
+      res.status(500).json({ message: "Failed to process chat message" });
+    }
+  });
+
+  app.post("/api/ai/analyze", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { vehicleId } = req.body;
+      
+      const result = await analyzeMaintenanceData(userId, vehicleId);
+      res.json(result);
+    } catch (error) {
+      console.error("Error in AI analyze:", error);
+      res.status(500).json({ message: "Failed to analyze data" });
+    }
+  });
+
+  app.get("/api/ai/chat-history", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const limit = parseInt(req.query.limit as string) || 50;
+      
+      const messages = await storage.getAiChatMessages(userId, limit);
+      res.json(messages);
+    } catch (error) {
+      console.error("Error fetching chat history:", error);
+      res.status(500).json({ message: "Failed to fetch chat history" });
+    }
+  });
+
+  app.delete("/api/ai/chat-history", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      await storage.clearAiChatHistory(userId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error clearing chat history:", error);
+      res.status(500).json({ message: "Failed to clear chat history" });
     }
   });
 

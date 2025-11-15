@@ -187,6 +187,72 @@ export const insertVehicleMileageLogSchema = createInsertSchema(vehicleMileageLo
 export type InsertVehicleMileageLog = z.infer<typeof insertVehicleMileageLogSchema>;
 export type VehicleMileageLog = typeof vehicleMileageLogs.$inferSelect;
 
+// AI Chat messages table - stores conversation history with the AI assistant
+export const aiChatMessages = pgTable("ai_chat_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  role: varchar("role", { length: 20 }).notNull(), // 'user' or 'assistant'
+  content: text("content").notNull(),
+  metadata: jsonb("metadata"), // Store function calls, tool usage, etc.
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_ai_chat_messages_user_id").on(table.userId),
+  index("idx_ai_chat_messages_created_at").on(table.createdAt),
+]);
+
+export const aiChatMessagesRelations = relations(aiChatMessages, ({ one }) => ({
+  user: one(users, {
+    fields: [aiChatMessages.userId],
+    references: [users.id],
+  }),
+}));
+
+export const insertAiChatMessageSchema = createInsertSchema(aiChatMessages).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+});
+
+export type InsertAiChatMessage = z.infer<typeof insertAiChatMessageSchema>;
+export type AiChatMessage = typeof aiChatMessages.$inferSelect;
+
+// AI Insights table - caches AI-generated predictions and analytics
+export const aiInsights = pgTable("ai_insights", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  insightType: varchar("insight_type", { length: 50 }).notNull(), // 'prediction', 'anomaly', 'cost_forecast', etc.
+  vehicleId: varchar("vehicle_id").references(() => vehicles.id, { onDelete: "cascade" }),
+  data: jsonb("data").notNull(), // Stores the insight payload
+  confidence: integer("confidence"), // 0-100 confidence score
+  expiresAt: timestamp("expires_at"), // When this insight should be refreshed
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_ai_insights_user_id").on(table.userId),
+  index("idx_ai_insights_insight_type").on(table.insightType),
+  index("idx_ai_insights_expires_at").on(table.expiresAt),
+  index("idx_ai_insights_vehicle_id").on(table.vehicleId),
+]);
+
+export const aiInsightsRelations = relations(aiInsights, ({ one }) => ({
+  user: one(users, {
+    fields: [aiInsights.userId],
+    references: [users.id],
+  }),
+  vehicle: one(vehicles, {
+    fields: [aiInsights.vehicleId],
+    references: [vehicles.id],
+  }),
+}));
+
+export const insertAiInsightSchema = createInsertSchema(aiInsights).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+});
+
+export type InsertAiInsight = z.infer<typeof insertAiInsightSchema>;
+export type AiInsight = typeof aiInsights.$inferSelect;
+
 // Parts catalog - organized by categories from the provided list
 export const PART_CATEGORIES = {
   exterior: {
