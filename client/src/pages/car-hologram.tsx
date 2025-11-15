@@ -516,6 +516,7 @@ export default function CarHologramPage() {
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>("");
   const [selectedComponent, setSelectedComponent] = useState<CarComponent | null>(null);
   const [autoRotate, setAutoRotate] = useState(true);
+  const [webglError, setWebglError] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<{
     scene: THREE.Scene;
@@ -549,94 +550,99 @@ export default function CarHologramPage() {
   useEffect(() => {
     if (!canvasRef.current) return;
 
-    // Setup scene
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0a0a0a);
-    scene.fog = new THREE.Fog(0x0a0a0a, 10, 50);
+    try {
+      // Setup scene
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0a0a0a);
+      scene.fog = new THREE.Fog(0x0a0a0a, 10, 50);
 
-    // Setup camera
-    const camera = new THREE.PerspectiveCamera(
-      60,
-      canvasRef.current.clientWidth / canvasRef.current.clientHeight,
-      0.1,
-      1000
-    );
-    camera.position.set(8, 6, 8);
-    camera.lookAt(0, 0, 0);
+      // Setup camera
+      const camera = new THREE.PerspectiveCamera(
+        60,
+        canvasRef.current.clientWidth / canvasRef.current.clientHeight,
+        0.1,
+        1000
+      );
+      camera.position.set(8, 6, 8);
+      camera.lookAt(0, 0, 0);
 
-    // Setup renderer
-    const renderer = new THREE.WebGLRenderer({
-      canvas: canvasRef.current,
-      antialias: true,
-      alpha: true,
-    });
-    renderer.setSize(canvasRef.current.clientWidth, canvasRef.current.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-    // Add ambient light
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
-    scene.add(ambientLight);
-
-    // Add point light (cyan glow)
-    const cyanLight = new THREE.PointLight(0x00d4ff, 1.5, 30);
-    cyanLight.position.set(5, 5, -5);
-    scene.add(cyanLight);
-
-    // Add purple light
-    const purpleLight = new THREE.PointLight(0xa855f7, 1, 25);
-    purpleLight.position.set(-5, 5, 5);
-    scene.add(purpleLight);
-
-    // Add grid helper for reference
-    const gridHelper = new THREE.GridHelper(20, 20, 0x00d4ff, 0x333333);
-    gridHelper.position.y = -2;
-    scene.add(gridHelper);
-
-    // Raycaster for mouse interactions
-    const raycaster = new THREE.Raycaster();
-    const mouse = new THREE.Vector2();
-
-    sceneRef.current = {
-      scene,
-      camera,
-      renderer,
-      components: new Map(),
-      raycaster,
-      mouse,
-    };
-
-    // Animation loop
-    let animationId: number;
-    let rotation = 0;
-
-    const animate = () => {
-      animationId = requestAnimationFrame(animate);
-
-      if (autoRotate) {
-        rotation += 0.005;
-        camera.position.x = Math.cos(rotation) * 10;
-        camera.position.z = Math.sin(rotation) * 10;
-        camera.lookAt(0, 0, 0);
-      }
-
-      renderer.render(scene, camera);
-    };
-    animate();
-
-    // Handle window resize
-    const handleResize = () => {
-      if (!canvasRef.current) return;
-      camera.aspect = canvasRef.current.clientWidth / canvasRef.current.clientHeight;
-      camera.updateProjectionMatrix();
+      // Setup renderer with error handling
+      const renderer = new THREE.WebGLRenderer({
+        canvas: canvasRef.current,
+        antialias: true,
+        alpha: true,
+      });
       renderer.setSize(canvasRef.current.clientWidth, canvasRef.current.clientHeight);
-    };
-    window.addEventListener('resize', handleResize);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    return () => {
-      cancelAnimationFrame(animationId);
-      window.removeEventListener('resize', handleResize);
-      renderer.dispose();
-    };
+      // Add ambient light
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+      scene.add(ambientLight);
+
+      // Add point light (cyan glow)
+      const cyanLight = new THREE.PointLight(0x00d4ff, 1.5, 30);
+      cyanLight.position.set(5, 5, -5);
+      scene.add(cyanLight);
+
+      // Add purple light
+      const purpleLight = new THREE.PointLight(0xa855f7, 1, 25);
+      purpleLight.position.set(-5, 5, 5);
+      scene.add(purpleLight);
+
+      // Add grid helper for reference
+      const gridHelper = new THREE.GridHelper(20, 20, 0x00d4ff, 0x333333);
+      gridHelper.position.y = -2;
+      scene.add(gridHelper);
+
+      // Raycaster for mouse interactions
+      const raycaster = new THREE.Raycaster();
+      const mouse = new THREE.Vector2();
+
+      sceneRef.current = {
+        scene,
+        camera,
+        renderer,
+        components: new Map(),
+        raycaster,
+        mouse,
+      };
+
+      // Animation loop
+      let animationId: number;
+      let rotation = 0;
+
+      const animate = () => {
+        animationId = requestAnimationFrame(animate);
+
+        if (autoRotate) {
+          rotation += 0.005;
+          camera.position.x = Math.cos(rotation) * 10;
+          camera.position.z = Math.sin(rotation) * 10;
+          camera.lookAt(0, 0, 0);
+        }
+
+        renderer.render(scene, camera);
+      };
+      animate();
+
+      // Handle window resize
+      const handleResize = () => {
+        if (!canvasRef.current) return;
+        camera.aspect = canvasRef.current.clientWidth / canvasRef.current.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(canvasRef.current.clientWidth, canvasRef.current.clientHeight);
+      };
+      window.addEventListener('resize', handleResize);
+
+      return () => {
+        cancelAnimationFrame(animationId);
+        window.removeEventListener('resize', handleResize);
+        renderer.dispose();
+      };
+    } catch (error) {
+      console.error('WebGL initialization error:', error);
+      setWebglError('WebGL is not available in this environment. The 3D visualization requires WebGL support.');
+    }
   }, [autoRotate]);
 
   // Add/update components when data changes
