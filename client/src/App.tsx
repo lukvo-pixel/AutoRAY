@@ -23,6 +23,9 @@ function Router() {
 
   return (
     <Switch>
+      {/* Public routes */}
+      <Route path="/parts-finder" component={PartsFinder} />
+      
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (
@@ -34,7 +37,6 @@ function Router() {
           <Route path="/maintenance/new" component={MaintenanceForm} />
           <Route path="/history" component={ServiceHistory} />
           <Route path="/ai-assistant" component={AIAssistant} />
-          <Route path="/parts-finder" component={PartsFinder} />
         </>
       )}
       <Route component={NotFound} />
