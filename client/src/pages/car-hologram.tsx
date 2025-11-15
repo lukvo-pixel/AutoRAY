@@ -432,7 +432,7 @@ export default function CarHologramPage() {
       const particles = new THREE.Points(particleGeometry, particleMaterial);
       scene.add(particles);
 
-      // Create realistic Infiniti G37 body
+      // Create smooth, realistic Infiniti G37 body with organic shapes
       const carBodyGroup = new THREE.Group();
       
       // Enhanced materials with Infiniti styling
@@ -466,8 +466,87 @@ export default function CarHologramPage() {
         emissiveIntensity: 0.05,
       });
 
-      // Infiniti signature grille
-      const grilleGeometry = new THREE.BoxGeometry(5, 2, 0.3);
+      const tireMaterial = new THREE.MeshStandardMaterial({
+        color: 0x1a1a1a,
+        metalness: 0.3,
+        roughness: 0.8,
+      });
+
+      // Main chassis - smooth elongated capsule shape
+      const chassisGeometry = new THREE.CapsuleGeometry(0.25, 19, 8, 32);
+      const chassis = new THREE.Mesh(chassisGeometry, bodyMaterial);
+      chassis.rotation.z = Math.PI / 2;
+      chassis.position.set(0, -1.8, 0);
+      chassis.scale.set(19, 1, 1);
+      chassis.castShadow = true;
+      chassis.receiveShadow = true;
+      carBodyGroup.add(chassis);
+
+      // Lower body - smooth ellipsoid
+      const lowerBodyGeom = new THREE.SphereGeometry(1, 32, 16);
+      const lowerBody = new THREE.Mesh(lowerBodyGeom, bodyMaterial);
+      lowerBody.position.set(0, -0.5, 0);
+      lowerBody.scale.set(4.5, 0.5, 8.5);
+      lowerBody.castShadow = true;
+      carBodyGroup.add(lowerBody);
+
+      // Infiniti G37 Coupe cabin - smooth dome
+      const cabinGeometry = new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+      const cabin = new THREE.Mesh(cabinGeometry, bodyMaterial);
+      cabin.position.set(0, 2.8, -1);
+      cabin.scale.set(4, 1.5, 4.5);
+      cabin.castShadow = true;
+      carBodyGroup.add(cabin);
+
+      // Hood - smooth curved surface
+      const hoodGeometry = new THREE.SphereGeometry(1, 32, 16);
+      const hood = new THREE.Mesh(hoodGeometry, bodyMaterial);
+      hood.position.set(0, 0.2, -8);
+      hood.scale.set(3.5, 0.4, 3.2);
+      hood.castShadow = true;
+      carBodyGroup.add(hood);
+
+      // Trunk - smooth curved
+      const trunkGeometry = new THREE.SphereGeometry(1, 32, 16);
+      const trunk = new THREE.Mesh(trunkGeometry, bodyMaterial);
+      trunk.position.set(0, 0.5, 7.5);
+      trunk.scale.set(3.5, 0.5, 2.2);
+      trunk.castShadow = true;
+      carBodyGroup.add(trunk);
+
+      // Windshield - curved
+      const windshieldGeometry = new THREE.SphereGeometry(1, 32, 16, 0, Math.PI, 0, Math.PI / 2);
+      const windshield = new THREE.Mesh(windshieldGeometry, glassMaterial);
+      windshield.position.set(0, 2.5, -3.5);
+      windshield.rotation.x = Math.PI;
+      windshield.rotation.z = Math.PI;
+      windshield.scale.set(3.5, 1.8, 2);
+      carBodyGroup.add(windshield);
+
+      // Rear window - curved
+      const rearWindowGeometry = new THREE.SphereGeometry(1, 32, 16, 0, Math.PI, 0, Math.PI / 2);
+      const rearWindow = new THREE.Mesh(rearWindowGeometry, glassMaterial);
+      rearWindow.position.set(0, 2.5, 1.5);
+      rearWindow.rotation.z = Math.PI;
+      rearWindow.scale.set(3.5, 1.5, 1.8);
+      carBodyGroup.add(rearWindow);
+
+      // Side windows - curved
+      const sideWindowGeom = new THREE.SphereGeometry(1, 32, 16, 0, Math.PI / 2, 0, Math.PI / 2);
+      const leftWindow = new THREE.Mesh(sideWindowGeom, glassMaterial);
+      leftWindow.position.set(-4, 2, -1);
+      leftWindow.rotation.y = Math.PI / 2;
+      leftWindow.scale.set(4.2, 1.2, 1);
+      carBodyGroup.add(leftWindow);
+
+      const rightWindow = new THREE.Mesh(sideWindowGeom, glassMaterial);
+      rightWindow.position.set(4, 2, -1);
+      rightWindow.rotation.y = -Math.PI / 2;
+      rightWindow.scale.set(4.2, 1.2, 1);
+      carBodyGroup.add(rightWindow);
+
+      // Infiniti signature grille - curved mesh
+      const grilleGeometry = new THREE.CylinderGeometry(1, 1, 0.3, 32, 1, false, 0, Math.PI);
       const grilleMaterial = new THREE.MeshStandardMaterial({
         color: 0x1a1a1a,
         metalness: 0.8,
@@ -476,140 +555,138 @@ export default function CarHologramPage() {
         emissiveIntensity: 0.3,
       });
       const grille = new THREE.Mesh(grilleGeometry, grilleMaterial);
-      grille.position.set(0, 0.5, -11.8);
+      grille.position.set(0, 0.5, -11.5);
+      grille.rotation.x = Math.PI / 2;
+      grille.rotation.z = Math.PI / 2;
+      grille.scale.set(1, 2.5, 2);
       grille.castShadow = true;
       carBodyGroup.add(grille);
 
-      // Main chassis - lower profile for Infiniti G37 coupe
-      const chassisGeometry = new THREE.BoxGeometry(9.5, 0.5, 19);
-      const chassis = new THREE.Mesh(chassisGeometry, bodyMaterial);
-      chassis.position.set(0, -1.8, 0);
-      chassis.castShadow = true;
-      chassis.receiveShadow = true;
-      carBodyGroup.add(chassis);
-
-      // Lower body/rocker panels
-      const lowerBodyGeom = new THREE.BoxGeometry(9, 1, 17);
-      const lowerBody = new THREE.Mesh(lowerBodyGeom, bodyMaterial);
-      lowerBody.position.set(0, -0.5, 0);
-      lowerBody.castShadow = true;
-      carBodyGroup.add(lowerBody);
-
-      // Infiniti G37 Coupe cabin - sleek, low profile
-      const cabinGeometry = new THREE.BoxGeometry(8, 3, 9);
-      const cabin = new THREE.Mesh(cabinGeometry, bodyMaterial);
-      cabin.position.set(0, 1.2, -1);
-      cabin.castShadow = true;
-      carBodyGroup.add(cabin);
-
-      // Hood - Infiniti signature sculpted hood
-      const hoodGeometry = new THREE.BoxGeometry(7, 1, 6.5);
-      const hood = new THREE.Mesh(hoodGeometry, bodyMaterial);
-      hood.position.set(0, 0.5, -8.5);
-      hood.rotation.x = -0.05;
-      hood.castShadow = true;
-      carBodyGroup.add(hood);
-
-      // Trunk with integrated spoiler mounting
-      const trunkGeometry = new THREE.BoxGeometry(7, 1.2, 4.5);
-      const trunk = new THREE.Mesh(trunkGeometry, bodyMaterial);
-      trunk.position.set(0, 0.8, 7.5);
-      trunk.rotation.x = 0.03;
-      trunk.castShadow = true;
-      carBodyGroup.add(trunk);
-
-      // Coupe roofline - sleek and aerodynamic
-      const roofGeometry = new THREE.BoxGeometry(7, 0.25, 8);
-      const roof = new THREE.Mesh(roofGeometry, bodyMaterial);
-      roof.position.set(0, 3.2, -1);
-      roof.castShadow = true;
-      carBodyGroup.add(roof);
-
-      // Windshield - raked back for coupe styling
-      const windshieldGeometry = new THREE.PlaneGeometry(7, 2.8);
-      const windshield = new THREE.Mesh(windshieldGeometry, glassMaterial);
-      windshield.position.set(0, 2.5, -5.5);
-      windshield.rotation.x = -0.5;
-      carBodyGroup.add(windshield);
-
-      // Rear window
-      const rearWindowGeometry = new THREE.PlaneGeometry(7, 2.2);
-      const rearWindow = new THREE.Mesh(rearWindowGeometry, glassMaterial);
-      rearWindow.position.set(0, 2.5, 3.2);
-      rearWindow.rotation.x = 0.5;
-      carBodyGroup.add(rearWindow);
-
-      // Side windows
-      const sideWindowGeom = new THREE.PlaneGeometry(8.5, 2);
-      const leftWindow = new THREE.Mesh(sideWindowGeom, glassMaterial);
-      leftWindow.position.set(-4, 2, -1);
-      leftWindow.rotation.y = Math.PI / 2;
-      carBodyGroup.add(leftWindow);
-
-      const rightWindow = new THREE.Mesh(sideWindowGeom, glassMaterial);
-      rightWindow.position.set(4, 2, -1);
-      rightWindow.rotation.y = -Math.PI / 2;
-      carBodyGroup.add(rightWindow);
-
-      // Infiniti signature headlights - HID style
-      const headlightGeometry = new THREE.BoxGeometry(2, 0.8, 0.4);
+      // Infiniti signature headlights - smooth spherical
+      const headlightGeometry = new THREE.SphereGeometry(0.5, 32, 16);
       const headlightMaterial = new THREE.MeshStandardMaterial({
         color: 0x60a5fa,
         metalness: 0.3,
         roughness: 0.1,
         emissive: 0x60a5fa,
-        emissiveIntensity: 1.2,
+        emissiveIntensity: 1.4,
         transparent: true,
         opacity: 0.9,
       });
 
       const leftHeadlight = new THREE.Mesh(headlightGeometry, headlightMaterial);
-      leftHeadlight.position.set(-2.5, 0.5, -11.5);
+      leftHeadlight.position.set(-2.5, 0.5, -11.3);
+      leftHeadlight.scale.set(2, 0.8, 0.6);
       carBodyGroup.add(leftHeadlight);
 
       const rightHeadlight = new THREE.Mesh(headlightGeometry, headlightMaterial);
-      rightHeadlight.position.set(2.5, 0.5, -11.5);
+      rightHeadlight.position.set(2.5, 0.5, -11.3);
+      rightHeadlight.scale.set(2, 0.8, 0.6);
       carBodyGroup.add(rightHeadlight);
 
-      // LED tail lights
-      const tailLightGeometry = new THREE.BoxGeometry(2, 0.6, 0.3);
+      // LED tail lights - smooth
+      const tailLightGeometry = new THREE.SphereGeometry(0.4, 32, 16);
       const tailLightMaterial = new THREE.MeshStandardMaterial({
         color: 0xff3333,
         metalness: 0.3,
         roughness: 0.1,
         emissive: 0xff3333,
-        emissiveIntensity: 0.8,
+        emissiveIntensity: 0.9,
         transparent: true,
         opacity: 0.9,
       });
 
       const leftTailLight = new THREE.Mesh(tailLightGeometry, tailLightMaterial);
       leftTailLight.position.set(-2.5, 0.8, 9.5);
+      leftTailLight.scale.set(2.5, 0.75, 0.5);
       carBodyGroup.add(leftTailLight);
 
       const rightTailLight = new THREE.Mesh(tailLightGeometry, tailLightMaterial);
       rightTailLight.position.set(2.5, 0.8, 9.5);
+      rightTailLight.scale.set(2.5, 0.75, 0.5);
       carBodyGroup.add(rightTailLight);
 
-      // Dual exhaust tips - Infiniti signature
-      const exhaustGeometry = new THREE.CylinderGeometry(0.4, 0.4, 1, 16);
+      // Wheels - realistic torus/cylinder combo
+      const wheelPositions = [
+        { x: -4.5, z: -6.2, name: 'fl' },
+        { x: 4.5, z: -6.2, name: 'fr' },
+        { x: -4.5, z: 6.2, name: 'rl' },
+        { x: 4.5, z: 6.2, name: 'rr' },
+      ];
+
+      wheelPositions.forEach(pos => {
+        // Tire - torus for realistic shape
+        const tireGeometry = new THREE.TorusGeometry(1.2, 0.4, 16, 32);
+        const tire = new THREE.Mesh(tireGeometry, tireMaterial);
+        tire.rotation.y = Math.PI / 2;
+        tire.position.set(pos.x, -2, pos.z);
+        carBodyGroup.add(tire);
+
+        // Rim - cylinder for wheel center
+        const rimGeometry = new THREE.CylinderGeometry(0.9, 0.9, 0.6, 32);
+        const rim = new THREE.Mesh(rimGeometry, chromeMaterial);
+        rim.rotation.z = Math.PI / 2;
+        rim.position.set(pos.x, -2, pos.z);
+        carBodyGroup.add(rim);
+
+        // Spokes - for detail
+        for (let i = 0; i < 5; i++) {
+          const spokeGeometry = new THREE.CylinderGeometry(0.05, 0.05, 0.8, 8);
+          const spoke = new THREE.Mesh(spokeGeometry, chromeMaterial);
+          spoke.rotation.z = Math.PI / 2;
+          spoke.position.set(pos.x, -2, pos.z);
+          spoke.rotation.y = (i * Math.PI * 2) / 5;
+          carBodyGroup.add(spoke);
+        }
+      });
+
+      // Side mirrors - smooth spherical
+      const mirrorGeometry = new THREE.SphereGeometry(0.3, 16, 16);
+      const leftMirror = new THREE.Mesh(mirrorGeometry, bodyMaterial);
+      leftMirror.position.set(-4.8, 1.5, -4);
+      leftMirror.scale.set(0.8, 1.2, 1.5);
+      carBodyGroup.add(leftMirror);
+
+      const rightMirror = new THREE.Mesh(mirrorGeometry, bodyMaterial);
+      rightMirror.position.set(4.8, 1.5, -4);
+      rightMirror.scale.set(0.8, 1.2, 1.5);
+      carBodyGroup.add(rightMirror);
+
+      // Door handles - small cylinders
+      const doorHandleGeometry = new THREE.CapsuleGeometry(0.05, 0.4, 4, 8);
+      [-4.2, 4.2].forEach(xPos => {
+        const handle = new THREE.Mesh(doorHandleGeometry, chromeMaterial);
+        handle.position.set(xPos, 0.8, -2);
+        handle.rotation.z = Math.PI / 2;
+        carBodyGroup.add(handle);
+      });
+
+      // Dual exhaust tips - smooth cylinders
+      const exhaustGeometry = new THREE.CylinderGeometry(0.35, 0.4, 1.2, 32);
       const leftExhaust = new THREE.Mesh(exhaustGeometry, chromeMaterial);
       leftExhaust.rotation.z = Math.PI / 2;
-      leftExhaust.position.set(-1.5, -1, 9.5);
+      leftExhaust.position.set(-1.5, -1, 9.8);
       carBodyGroup.add(leftExhaust);
 
       const rightExhaust = new THREE.Mesh(exhaustGeometry, chromeMaterial);
       rightExhaust.rotation.z = Math.PI / 2;
-      rightExhaust.position.set(1.5, -1, 9.5);
+      rightExhaust.position.set(1.5, -1, 9.8);
       carBodyGroup.add(rightExhaust);
 
-      // Sport rear spoiler
-      const spoilerGeometry = new THREE.BoxGeometry(6, 0.3, 1);
+      // Sport rear spoiler - smooth curved
+      const spoilerGeometry = new THREE.CylinderGeometry(3, 3, 0.25, 32, 1, false, 0, Math.PI);
       const spoiler = new THREE.Mesh(spoilerGeometry, bodyMaterial);
-      spoiler.position.set(0, 1.8, 9.5);
-      spoiler.rotation.x = -0.1;
+      spoiler.position.set(0, 1.8, 9.2);
+      spoiler.rotation.x = Math.PI / 2;
+      spoiler.rotation.z = Math.PI / 2;
       spoiler.castShadow = true;
       carBodyGroup.add(spoiler);
+
+      // Antenna - small detail
+      const antennaGeometry = new THREE.CylinderGeometry(0.02, 0.03, 0.8, 8);
+      const antenna = new THREE.Mesh(antennaGeometry, chromeMaterial);
+      antenna.position.set(-3, 3.2, 5);
+      carBodyGroup.add(antenna);
 
       scene.add(carBodyGroup);
 
@@ -633,13 +710,31 @@ export default function CarHologramPage() {
         scene.add(scanLine);
       }
 
-      // Component meshes
+      // Component meshes - smooth organic shapes
       const componentMeshes = new Map<string, THREE.Mesh>();
       components.forEach((comp) => {
         const pos = comp.position as { x: number; y: number; z: number };
         const scale = comp.scale as { x: number; y: number; z: number };
         
-        const geometry = new THREE.BoxGeometry(scale.x, scale.y, scale.z);
+        // Create smooth geometry based on component type
+        let geometry: THREE.BufferGeometry;
+        const avgScale = (scale.x + scale.y + scale.z) / 3;
+        
+        // Use different smooth geometries for variety
+        if (comp.category === 'Wheels' || comp.category === 'Brakes') {
+          geometry = new THREE.TorusGeometry(avgScale * 0.4, avgScale * 0.15, 16, 32);
+        } else if (comp.category === 'Engine' || comp.category === 'Electrical') {
+          geometry = new THREE.SphereGeometry(avgScale * 0.5, 32, 24);
+        } else if (comp.category === 'Exhaust') {
+          geometry = new THREE.CapsuleGeometry(avgScale * 0.2, avgScale * 0.8, 16, 32);
+        } else if (comp.category === 'Lighting') {
+          geometry = new THREE.SphereGeometry(avgScale * 0.4, 32, 24);
+          geometry.scale(scale.x / avgScale, scale.y / avgScale, scale.z / avgScale);
+        } else {
+          // Default to smooth capsule/ellipsoid
+          geometry = new THREE.SphereGeometry(1, 32, 24);
+        }
+        
         const material = new THREE.MeshStandardMaterial({
           color: new THREE.Color(comp.color || "#00d4ff"),
           metalness: 0.85,
@@ -652,6 +747,17 @@ export default function CarHologramPage() {
         
         const mesh = new THREE.Mesh(geometry, material);
         mesh.position.set(pos.x, pos.y, pos.z);
+        
+        // Scale for non-scaled geometries
+        if (comp.category !== 'Lighting') {
+          mesh.scale.set(scale.x / 2, scale.y / 2, scale.z / 2);
+        }
+        
+        // Rotate wheels/torus shapes appropriately
+        if (comp.category === 'Wheels' || comp.category === 'Brakes') {
+          mesh.rotation.y = Math.PI / 2;
+        }
+        
         mesh.userData.component = comp;
         mesh.castShadow = true;
         mesh.receiveShadow = true;
