@@ -1,103 +1,116 @@
-# Design Guidelines: Car Maintenance Tracking Application
+# Design Guidelines: AutoRAI - AI-Powered Vehicle Maintenance Platform
 
 ## Design Approach
-**System Selected:** Material Design with automotive industry refinements
-**Rationale:** Data-intensive application requiring clear hierarchy, robust form patterns, and efficient information display. Material Design provides excellent patterns for complex data management while maintaining accessibility.
+**System:** Material Design patterns with cyberpunk/sci-fi aesthetic overlay
+**Rationale:** Data-intensive utility requiring clear hierarchy and robust forms, enhanced with futuristic visual treatment that reflects AI capabilities and cutting-edge technology.
 
-**Reference Inspiration:** Linear (clean data organization), Notion (flexible categorization), modern automotive dashboards (Tesla interface clarity)
+**Visual References:** Cyberpunk interfaces (Blade Runner UI aesthetics), Tesla digital dashboards, Linear's data clarity with neon overlays, sci-fi HUD designs
+
+## Color System
+
+**Foundation:**
+- Background Base: #0a0a0f (deep black)
+- Surface Dark: #121218 (dark gray panels)
+- Surface Medium: #1a1a24 (elevated cards)
+
+**Neon Accents:**
+- Primary Electric: #00d4ff (cyan) - Interactive elements, CTAs, links
+- Secondary Neon: #0066ff (electric blue) - Hover states, active selections
+- AI Highlight: #b366ff (purple/magenta) - EVO assistant, AI features, predictions
+
+**Semantic Colors:**
+- Alert: #ff0066 (neon pink) - Overdue maintenance
+- Warning: #ffaa00 (amber) - Due soon
+- Success: #00ff88 (neon green) - Up to date
+- Info: #00d4ff (cyan) - General information
+
+**Effects:**
+- Glow Primary: 0 0 20px rgba(0, 212, 255, 0.5)
+- Glow AI: 0 0 20px rgba(179, 102, 255, 0.5)
+- Shadow Elevated: 0 8px 32px rgba(0, 0, 0, 0.6)
 
 ## Typography System
 
-**Font Family:** Inter (primary), Roboto Mono (data/numbers)
-- Headings: Inter Semi-Bold (24px vehicle names, 20px section headers, 16px card titles)
-- Body: Inter Regular (15px primary text, 14px secondary, 13px metadata)
-- Data Display: Roboto Mono Medium (16px mileage, 14px part codes, 13px dates)
-- Buttons: Inter Medium (15px primary, 14px secondary)
+**Fonts:** Inter (UI), Roboto Mono (data/numbers)
+
+**Hierarchy:**
+- H1 (Page Titles): Inter Semi-Bold, 32px, letter-spacing: -0.02em
+- H2 (Section Headers): Inter Semi-Bold, 24px, cyan glow on hover
+- H3 (Card Titles): Inter Medium, 18px
+- Body Primary: Inter Regular, 15px, #e0e0e8
+- Body Secondary: Inter Regular, 14px, #8a8a9a
+- Data Display: Roboto Mono Medium, 16px, cyan (#00d4ff)
+- Metadata: Roboto Mono Regular, 13px, #6a6a7a
 
 ## Layout System
 
-**Spacing Units:** Tailwind units of 2, 4, 6, 8, 12, 16 for consistent rhythm
-- Component padding: p-6 (cards), p-8 (sections)
-- Component gaps: gap-4 (tight lists), gap-6 (standard), gap-8 (section separation)
-- Page margins: px-6 (mobile), px-12 (desktop)
-- Vertical rhythm: space-y-6 (standard), space-y-8 (major sections)
+**Spacing:** Tailwind units 2, 4, 6, 8, 12, 16, 20
+- Card padding: p-6
+- Section spacing: py-12, gap-8
+- Tight spacing: gap-4
+- Generous spacing: gap-12
 
-**Grid System:**
-- Dashboard: 12-column responsive grid
-- Vehicle cards: 1 column (mobile), 2 columns (tablet), 3 columns (desktop+)
-- Part categories: Expandable accordion with nested lists
-- Maintenance logs: Full-width table on desktop, stacked cards on mobile
+**Grid:**
+- Dashboard: 12-column responsive
+- Vehicle cards: 1 col (mobile), 2 cols (tablet), 3 cols (1200px+)
+- Analytics: 2-column split (charts + insights)
 
-## Component Library
+## Component Specifications
 
 ### Navigation
-- **Top Bar:** Fixed header with app logo, active vehicle selector (dropdown), user profile, height h-16
-- **Side Navigation (Desktop):** Fixed left sidebar (w-64) with collapsible sections: Dashboard, My Vehicles, Add Maintenance, Service History, Settings
-- **Mobile Navigation:** Bottom navigation bar with 4 core actions, h-16
+**Header:** Fixed top, h-16, background #121218 with bottom border glow (1px cyan), contains: logo with neon accent, vehicle selector dropdown, EVO AI assistant button (purple glow), user profile
+**Desktop Sidebar:** w-64, background #0a0a0f, sections with neon cyan line separators, active state: full-width cyan glow border-l-2
+**Mobile:** Bottom nav bar, h-16, 4 icons with labels, active state glows cyan
 
 ### Dashboard Components
-- **Quick Stats Cards:** Grid of 4 cards showing: Next Service Due, Total Vehicles, Services This Month, Mileage Updated
-- **Upcoming Maintenance Widget:** List view with part name, vehicle, due date/mileage, priority indicator
-- **Recent Activity Feed:** Timeline-style list with icons, max 5 recent entries with "View All" link
+**Stats Grid:** 4 cards in grid, each card with gradient overlay (top: transparent, bottom: rgba(0,212,255,0.05)), displays metric in large Roboto Mono, cyan, with trend indicator
+**AI Insights Panel:** Purple-tinted card with EVO avatar, predicted maintenance alerts, gradient background (purple to transparent)
+**Maintenance Timeline:** Vertical timeline with neon connecting lines, status dots glow based on urgency
 
 ### Vehicle Management
-- **Vehicle Profile Card:** Prominent card with make/model/year, type badge (Gas/Electric), current mileage display, quick action buttons
-- **Add Vehicle Form:** Modal with organized sections: Basic Info, Vehicle Type, Initial Mileage
-- **Vehicle Selector:** Dropdown in header with vehicle thumbnails, make/model text, current selection highlighted
+**Vehicle Cards:** Elevated cards (#1a1a24), hover: cyan glow outline, vehicle type badge (GAS: blue glow, ELECTRIC: green glow), mileage in large Roboto Mono with cyan accent, quick action icons with individual glow on hover
+**Add Vehicle Modal:** Centered modal, max-w-2xl, dark surface with cyan header glow, multi-step with progress bar (cyan gradient fill), floating labels with cyan active state
 
 ### Parts Organization
-- **Category Accordion:** Collapsible sections for all 15+ categories (Exterior, Interior, Engine, etc.)
-- **Part List Items:** Checkbox + part name + last serviced date + status indicator
-- **Part Detail View:** Slide-out panel showing service history for selected part
+**Category Sections:** Accordion with neon cyan chevrons, expanded section shows subtle cyan top border glow, nested part lists with checkboxes (cyan when checked)
+**Part Detail Panel:** Right slide-out, w-96, purple gradient header for AI-suggested parts, service history with timeline visualization
 
-### Maintenance Logging
-- **Add Maintenance Form:** Step-based layout:
-  1. Select Vehicle
-  2. Select Category → Select Part(s)
-  3. Service Details (date, mileage, type, cost, notes)
-  4. Review & Submit
-- **Service Type Tags:** Pill-shaped badges (Inspection, Replacement, Repair, Cleaning, Adjustment)
+### Forms & Inputs
+**Text Inputs:** Full-width, border-b-2 with cyan on focus, floating labels, background: rgba(26,26,36,0.6), glow effect on focus
+**Dropdowns:** Custom styled with cyan accent, search highlight in cyan
+**Date/Number:** Roboto Mono displays, cyan increment buttons with glow
+**Buttons Primary:** Cyan background with glow, text white, px-6 py-3, rounded-lg
+**Buttons Secondary:** Transparent with cyan border glow, hover: fill cyan
 
 ### Data Display
-- **Maintenance History Table:** Sortable columns (Date, Vehicle, Part, Service Type, Mileage, Cost), filterable by vehicle/category/date range
-- **Mobile Card View:** Stacked cards with key info, expandable for full details
-- **Empty States:** Illustrated placeholders with clear CTAs for no vehicles/no maintenance records
+**Tables:** Dark surface, cyan header text, alternating row tints, sortable columns with cyan active indicator, hover row: subtle cyan glow
+**Charts/Analytics:** Gradient fills (cyan to purple), glowing data points, neon grid lines, dark background with subtle texture
+**Status Badges:** Pill shaped, corresponding neon color with matching glow
 
-### Forms
-- **Input Fields:** 
-  - Full-width with floating labels
-  - Helper text below inputs (13px)
-  - Error states with inline validation
-  - Date pickers for service dates
-  - Number inputs with increment controls for mileage
-- **Dropdowns:** Searchable for long lists (parts catalog), standard for short lists
-- **Text Areas:** Auto-expanding for notes, max-height with scroll
-
-### Buttons
-- **Primary:** Solid fill, medium weight text, px-6 py-3, rounded-lg
-- **Secondary:** Outline style, px-6 py-3, rounded-lg
-- **Icon Buttons:** Square (40x40), rounded-lg, for actions in tight spaces
-- **Floating Action Button:** Fixed bottom-right on mobile for "Add Maintenance", 56x56 circle
-
-### Status & Indicators
-- **Priority Badges:** Pill shapes - High (urgent), Medium (soon), Low (routine)
-- **Service Status:** Dot indicators - Overdue (alert), Due Soon (warning), Up to Date (success)
-- **Vehicle Type Badge:** "GAS" or "ELECTRIC" pill badge on vehicle cards
-- **Progress Indicators:** Linear progress for multi-step forms
+### AI Features (EVO Assistant)
+**Chat Interface:** Fixed bottom-right toggle (purple glow), slide-up panel with purple gradient header, messages in dark bubbles, AI responses with purple left border accent
+**Predictions Widget:** Purple-tinted card with confidence percentage in Roboto Mono, animated pulse on new predictions
+**Smart Suggestions:** Inline purple badges with AI icon, hover shows detailed reasoning
 
 ### Overlays
-- **Modals:** Centered, max-w-2xl, rounded-xl, for forms and confirmations
-- **Slide-out Panels:** Right-side panel (w-96) for part details and quick actions
-- **Toast Notifications:** Top-right corner, auto-dismiss after 4s, stacked if multiple
+**Modals:** Centered, dark surface with cyan accent line at top, backdrop: rgba(10,10,15,0.9)
+**Toast Notifications:** Top-right, dark surface, left border matches notification type color with glow, auto-dismiss 4s
+**Loading States:** Cyan animated spinner with glow effect, skeleton loaders with pulsing cyan shimmer
+
+## Visual Effects
+
+**Glows:** Applied to interactive elements on hover/active, icons, status indicators, borders (not backgrounds)
+**Gradients:** Subtle overlays on cards (top-down, left-right), data visualizations, button backgrounds
+**Borders:** Minimal usage - prefer 1px glowing lines or shadow-based separation
+**Depth:** Achieved through shadows and subtle glow variations, not heavy borders
 
 ## Animations
-**Minimal, purposeful motion only:**
-- Accordion expand/collapse: 200ms ease
-- Modal/panel entry: 300ms slide + fade
-- Hover states: Instant (no transition)
-- Page transitions: None (instant navigation)
+**Interactions:** 200ms ease transitions on glows, 300ms for panel slides, instant hover color changes
+**Data Updates:** Pulsing glow effect (1.5s) on newly updated values
+**Page Transitions:** None - instant navigation maintains app-like feel
 
 ## Images
-**Vehicle Thumbnails:** Generic car silhouettes (gas vs electric variants) as placeholders in vehicle selector and cards. Optional: User-uploaded vehicle photos in profile.
-
-**No hero images** - This is a utility application focused on data entry and tracking, not a marketing experience.
+**No Hero Image:** Utility application focused on data and functionality
+**Vehicle Placeholders:** Silhouette icons with neon outline treatment in vehicle selector
+**EVO Avatar:** Geometric AI assistant icon with animated purple glow
+**Empty States:** Minimalist tech illustrations with cyan line art on dark background
