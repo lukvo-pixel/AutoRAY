@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Car, Wrench, History, BarChart3, CheckCircle2, Zap, Sparkles, Brain, Shield } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Car, Wrench, History, BarChart3, CheckCircle2, Zap, Sparkles, Brain, Shield, Crown, Gem } from "lucide-react";
 import heroImage from "@assets/generated_images/Futuristic_automotive_AI_hero_22ca773e.png";
 import vehicleImage from "@assets/generated_images/Vehicle_holographic_diagnostic_view_9cc3e82b.png";
 
@@ -250,6 +251,158 @@ export default function Landing() {
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      {/* Pricing Section */}
+      <div className="container mx-auto px-6 py-24">
+        <div className="text-center mb-16">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/20 bg-primary/5 mb-4">
+            <Crown className="h-4 w-4 text-primary" />
+            <span className="text-sm font-medium">Subscription Plans</span>
+          </div>
+          <h2 className="text-4xl md:text-5xl font-bold mb-4">
+            Choose Your Plan
+          </h2>
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            From hobbyists to professionals, we have a plan that fits your needs
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          {/* Free Plan */}
+          <Card className="relative border-primary/20 bg-gradient-to-b from-card/50 to-background hover-elevate" data-testid="card-plan-free">
+            <CardHeader className="text-center pb-8">
+              <div className="mx-auto mb-4 p-3 rounded-full bg-muted/50 w-fit">
+                <Zap className="h-8 w-8 text-muted-foreground" />
+              </div>
+              <CardTitle className="text-2xl mb-2">Free</CardTitle>
+              <div className="mb-4">
+                <span className="text-5xl font-bold">$0</span>
+                <span className="text-muted-foreground">/month</span>
+              </div>
+              <CardDescription className="text-base">Perfect for getting started</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <ul className="space-y-3">
+                {[
+                  "Up to 2 vehicles",
+                  "Basic maintenance tracking",
+                  "Service history",
+                  "Parts search",
+                  "Mobile access",
+                ].map((feature, i) => (
+                  <li key={i} className="flex items-center gap-3">
+                    <CheckCircle2 className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+                    <span className="text-sm">{feature}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button 
+                className="w-full" 
+                variant="outline"
+                onClick={handleLogin}
+                data-testid="button-plan-free"
+              >
+                Start Free
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Premium Plan */}
+          <Card className="relative border-primary bg-gradient-to-b from-primary/10 to-background hover-elevate scale-105 shadow-lg shadow-primary/20" data-testid="card-plan-premium">
+            <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+              <Badge className="bg-primary text-primary-foreground px-4 py-1 animate-pulse-glow">
+                Most Popular
+              </Badge>
+            </div>
+            <CardHeader className="text-center pb-8 pt-8">
+              <div className="mx-auto mb-4 p-3 rounded-full bg-primary/20 w-fit">
+                <Crown className="h-8 w-8 text-primary" />
+              </div>
+              <CardTitle className="text-2xl mb-2">Premium</CardTitle>
+              <div className="mb-4">
+                <span className="text-5xl font-bold text-primary">$10</span>
+                <span className="text-muted-foreground">/month</span>
+              </div>
+              <CardDescription className="text-base">For serious enthusiasts</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <ul className="space-y-3">
+                {[
+                  "Unlimited vehicles",
+                  "EVO AI Assistant access",
+                  "Predictive maintenance",
+                  "Advanced analytics",
+                  "Cost tracking & trends",
+                  "Priority support",
+                  "Export reports",
+                ].map((feature, i) => (
+                  <li key={i} className="flex items-center gap-3">
+                    <CheckCircle2 className="h-5 w-5 text-primary flex-shrink-0" />
+                    <span className="text-sm font-medium">{feature}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button 
+                className="w-full glow-primary" 
+                onClick={handleLogin}
+                data-testid="button-plan-premium"
+              >
+                <Crown className="mr-2 h-4 w-4" />
+                Upgrade to Premium
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Diamond Plan */}
+          <Card className="relative border-accent bg-gradient-to-b from-accent/10 to-background hover-elevate" data-testid="card-plan-diamond">
+            <CardHeader className="text-center pb-8">
+              <div className="mx-auto mb-4 p-3 rounded-full bg-accent/20 w-fit">
+                <Gem className="h-8 w-8 text-accent" />
+              </div>
+              <CardTitle className="text-2xl mb-2">Diamond</CardTitle>
+              <div className="mb-4">
+                <span className="text-5xl font-bold text-accent">$15</span>
+                <span className="text-muted-foreground">/month</span>
+              </div>
+              <CardDescription className="text-base">For professionals & fleets</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <ul className="space-y-3">
+                {[
+                  "Everything in Premium",
+                  "Fleet management tools",
+                  "Multi-user collaboration",
+                  "Custom maintenance schedules",
+                  "API access",
+                  "White-label reports",
+                  "Dedicated account manager",
+                  "24/7 priority support",
+                ].map((feature, i) => (
+                  <li key={i} className="flex items-center gap-3">
+                    <CheckCircle2 className="h-5 w-5 text-accent flex-shrink-0" />
+                    <span className="text-sm font-medium">{feature}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button 
+                className="w-full glow-accent bg-accent hover:bg-accent/90" 
+                onClick={handleLogin}
+                data-testid="button-plan-diamond"
+              >
+                <Gem className="mr-2 h-4 w-4" />
+                Go Diamond
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Pricing Note */}
+        <div className="text-center mt-12">
+          <p className="text-sm text-muted-foreground">
+            All plans include secure data storage and regular updates. Cancel anytime.
+          </p>
+        </div>
       </div>
 
       {/* CTA Section */}

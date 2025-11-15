@@ -29,12 +29,16 @@ import {
   Globe,
   Zap
 } from "lucide-react";
+import { CostCalculator } from "@/components/cost-calculator";
 import autoZoneImage from "@assets/stock_images/autozone_auto_parts__3c8ce0a2.jpg";
 import oReillyImage from "@assets/stock_images/o'reilly_auto_parts__f74c926d.jpg";
 import warehouseImage from "@assets/stock_images/automotive_parts_war_36ed4890.jpg";
 import onlineShoppingImage from "@assets/stock_images/car_parts_catalog_we_b2b6f484.jpg";
 import mechanicImage from "@assets/stock_images/auto_mechanic_shop_g_41662502.jpg";
 import partsImage from "@assets/stock_images/car_engine_parts_com_ee7c5011.jpg";
+import napaImage from "@assets/stock_images/napa_auto_parts_auto_e3025c24.jpg";
+import advanceImage from "@assets/stock_images/advance_auto_parts_a_80a84ffc.jpg";
+import pepBoysImage from "@assets/stock_images/pep_boys_automotive__9d7e7056.jpg";
 
 interface RetailerLink {
   retailer: string;
@@ -117,6 +121,39 @@ const trustedRetailers: TrustedRetailer[] = [
     icon: Wrench
   },
   {
+    id: 'napa',
+    name: 'NAPA Auto Parts',
+    type: 'hybrid',
+    priceTier: 'mid',
+    features: ['6,000+ Locations', 'Quality Parts', 'Expert Advice'],
+    evoEndorsed: true,
+    ctaUrl: 'https://www.napaonline.com',
+    image: napaImage,
+    icon: Star
+  },
+  {
+    id: 'advance',
+    name: 'Advance Auto Parts',
+    type: 'hybrid',
+    priceTier: 'mid',
+    features: ['Speed Perks Rewards', 'Free Store Pickup', 'Pro Member Discounts'],
+    evoEndorsed: true,
+    ctaUrl: 'https://www.advanceautoparts.com',
+    image: advanceImage,
+    icon: Car
+  },
+  {
+    id: 'pepboys',
+    name: 'Pep Boys',
+    type: 'hybrid',
+    priceTier: 'mid',
+    features: ['Service & Parts', '1,000+ Locations', 'Tires & Installation'],
+    evoEndorsed: true,
+    ctaUrl: 'https://www.pepboys.com',
+    image: pepBoysImage,
+    icon: Settings
+  },
+  {
     id: 'rockauto',
     name: 'RockAuto',
     type: 'online',
@@ -158,11 +195,28 @@ const trustedRetailers: TrustedRetailer[] = [
     evoEndorsed: true,
     ctaUrl: '#mechanics',
     image: mechanicImage,
-    icon: Settings
+    icon: Wrench
   }
 ];
 
 function RetailerShowcaseSection({ onQuickSearch }: { onQuickSearch?: (partName: string) => void }) {
+  const [filterType, setFilterType] = useState<'all' | 'online' | 'physical' | 'hybrid'>('all');
+  const [sortBy, setSortBy] = useState<'name' | 'price' | 'evo'>('evo');
+
+  const filteredRetailers = trustedRetailers
+    .filter(r => filterType === 'all' || r.type === filterType)
+    .sort((a, b) => {
+      if (sortBy === 'evo') {
+        if (a.evoEndorsed === b.evoEndorsed) return a.name.localeCompare(b.name);
+        return a.evoEndorsed ? -1 : 1;
+      }
+      if (sortBy === 'price') {
+        const priceOrder = { low: 0, mid: 1, competitive: 2 };
+        return priceOrder[a.priceTier] - priceOrder[b.priceTier];
+      }
+      return a.name.localeCompare(b.name);
+    });
+
   return (
     <div className="space-y-6 mb-8">
       {/* Hero Header */}
@@ -187,9 +241,61 @@ function RetailerShowcaseSection({ onQuickSearch }: { onQuickSearch?: (partName:
         </div>
       </div>
 
+      {/* Filters and Sorting */}
+      <div className="flex flex-wrap gap-4 items-center justify-between">
+        <div className="flex flex-wrap gap-2">
+          <Badge 
+            variant={filterType === 'all' ? 'default' : 'outline'}
+            className="cursor-pointer hover-elevate"
+            onClick={() => setFilterType('all')}
+            data-testid="filter-all"
+          >
+            All ({trustedRetailers.length})
+          </Badge>
+          <Badge 
+            variant={filterType === 'hybrid' ? 'default' : 'outline'}
+            className="cursor-pointer hover-elevate"
+            onClick={() => setFilterType('hybrid')}
+            data-testid="filter-hybrid"
+          >
+            Online + Store ({trustedRetailers.filter(r => r.type === 'hybrid').length})
+          </Badge>
+          <Badge 
+            variant={filterType === 'online' ? 'default' : 'outline'}
+            className="cursor-pointer hover-elevate"
+            onClick={() => setFilterType('online')}
+            data-testid="filter-online"
+          >
+            Online Only ({trustedRetailers.filter(r => r.type === 'online').length})
+          </Badge>
+          <Badge 
+            variant={filterType === 'physical' ? 'default' : 'outline'}
+            className="cursor-pointer hover-elevate"
+            onClick={() => setFilterType('physical')}
+            data-testid="filter-physical"
+          >
+            Physical ({trustedRetailers.filter(r => r.type === 'physical').length})
+          </Badge>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">Sort by:</span>
+          <Select value={sortBy} onValueChange={(value: any) => setSortBy(value)}>
+            <SelectTrigger className="w-40" data-testid="select-sort">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="evo">EVO Picks First</SelectItem>
+              <SelectItem value="name">Name A-Z</SelectItem>
+              <SelectItem value="price">Price: Low to High</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
       {/* Retailers Grid */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {trustedRetailers.map((retailer) => (
+        {filteredRetailers.map((retailer) => (
           <Card 
             key={retailer.id}
             className={`hover-elevate group relative overflow-hidden ${
@@ -541,6 +647,9 @@ export default function PartsFinder() {
 
       {/* Trusted Retailers Showcase */}
       <RetailerShowcaseSection onQuickSearch={setPartName} />
+
+      {/* Cost Calculator */}
+      <CostCalculator />
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* Location Section */}
