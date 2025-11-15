@@ -434,3 +434,50 @@ export function getCategoryForPart(partName: string): string {
   }
   return "Other";
 }
+
+// Car Components table - 3D hologram data for interactive car visualization
+export const carComponents = pgTable("car_components", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  make: varchar("make", { length: 100 }).notNull(), // Vehicle make (e.g., "Toyota")
+  model: varchar("model", { length: 100 }).notNull(), // Vehicle model (e.g., "Camry")
+  year: integer("year").notNull(), // Vehicle year
+  componentName: varchar("component_name", { length: 200 }).notNull(), // Component name (e.g., "Engine", "Brake Pads")
+  category: varchar("category", { length: 100 }).notNull(), // Category from PART_CATEGORIES
+  description: text("description").notNull(), // What this component does
+  position: jsonb("position").notNull(), // 3D position {x, y, z} coordinates
+  scale: jsonb("scale"), // Optional scale {x, y, z} for component size
+  rotation: jsonb("rotation"), // Optional rotation {x, y, z} in radians
+  meshUrl: text("mesh_url"), // Optional URL to 3D model file
+  color: varchar("color", { length: 50 }), // Optional color for basic shapes
+  isSystem: integer("is_system").default(1).notNull(), // 1 = system default, 0 = user custom
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_car_components_make_model_year").on(table.make, table.model, table.year),
+  index("idx_car_components_category").on(table.category),
+]);
+
+export const insertCarComponentSchema = createInsertSchema(carComponents).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  position: z.object({
+    x: z.number(),
+    y: z.number(),
+    z: z.number(),
+  }),
+  scale: z.object({
+    x: z.number(),
+    y: z.number(),
+    z: z.number(),
+  }).optional(),
+  rotation: z.object({
+    x: z.number(),
+    y: z.number(),
+    z: z.number(),
+  }).optional(),
+});
+
+export type InsertCarComponent = z.infer<typeof insertCarComponentSchema>;
+export type CarComponent = typeof carComponents.$inferSelect;

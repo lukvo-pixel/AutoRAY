@@ -1,4 +1,4 @@
-import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search } from "lucide-react";
+import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box } from "lucide-react";
 import { Link } from "wouter";
 import {
   Sidebar,
@@ -47,6 +47,12 @@ const menuItems = [
     url: "/parts-finder",
     icon: Search,
     testId: "link-parts-finder",
+  },
+  {
+    title: "3D Car Hologram",
+    url: "/car-hologram",
+    icon: Box,
+    testId: "link-car-hologram",
   },
   {
     title: "EVO AI Assistant",
