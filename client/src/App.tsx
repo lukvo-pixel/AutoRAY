@@ -14,6 +14,7 @@ import Vehicles from "@/pages/vehicles";
 import VehicleForm from "@/pages/vehicle-form";
 import MaintenanceForm from "@/pages/maintenance-form";
 import ServiceHistory from "@/pages/service-history";
+import AIAssistant from "@/pages/ai-assistant";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -30,6 +31,7 @@ function Router() {
           <Route path="/vehicles/:id/edit" component={VehicleForm} />
           <Route path="/maintenance/new" component={MaintenanceForm} />
           <Route path="/history" component={ServiceHistory} />
+          <Route path="/ai-assistant" component={AIAssistant} />
         </>
       )}
       <Route component={NotFound} />
