@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import type { Vehicle, CarComponent } from "@shared/schema";
 import * as THREE from "three";
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as TWEEN from "@tweenjs/tween.js";
 
 // Comprehensive car parts positioned to form an actual Infiniti car shape
