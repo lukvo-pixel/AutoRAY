@@ -4,6 +4,24 @@
 
 AutoRAI is a next-generation, AI-powered vehicle maintenance tracking platform designed to help users manage maintenance records for both gas and electric vehicles. The application combines cutting-edge AI technology with comprehensive vehicle management, featuring the EVO AI Assistant for predictive maintenance, intelligent insights, and natural language interactions. Built with a modern tech stack, it features a futuristic cyberpunk/sci-fi aesthetic with neon cyan accents, deep blacks, and purple highlights for AI features, creating an interface that feels like technology from the near future.
 
+## Recent Enhancements (November 2025)
+
+### 3D Holographic Visualization
+- **Completely redesigned car model** using smooth, organic geometries for a realistic, non-blocky appearance
+- **Car body**: Constructed with CapsuleGeometry (chassis), SphereGeometry (all body panels, hood, trunk, cabin), curved windshield and windows
+- **Wheels**: Realistic TorusGeometry tires with CylinderGeometry rims featuring 5 detailed spokes per wheel
+- **New details**: Side mirrors (SphereGeometry), door handles (CapsuleGeometry), antenna (CylinderGeometry)
+- **Lighting**: SphereGeometry for headlights and tail lights with holographic glow materials
+- **Materials**: Chrome accents for mirrors/door handles, holographic cyan materials with proper reflections
+- All geometries optimized for smooth curves while maintaining interactive performance
+
+### Page Transitions
+- **Smooth animations** implemented using framer-motion throughout the entire application
+- **400ms fade and translate** animations on all route changes (fade-in with upward slide)
+- **AnimatePresence** wrapper ensures smooth exit/enter transitions between pages
+- Custom easing curve [0.4, 0, 0.2, 1] for professional, polished feel
+- All routes wrapped with PageTransition HOC for consistent UX
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
