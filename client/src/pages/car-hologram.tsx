@@ -16,25 +16,27 @@ import {
   Layers,
   Cog,
   Cpu,
-  Move3d
+  Move3d,
+  Bot,
+  Activity
 } from "lucide-react";
 import type { Vehicle, CarComponent } from "@shared/schema";
 import * as THREE from "three";
 import * as TWEEN from "@tweenjs/tween.js";
 
-// Comprehensive car parts positioned to form an actual car shape (scaled 2.5x larger)
+// Comprehensive car parts positioned to form an actual Infiniti car shape
 const DEFAULT_COMPONENTS: CarComponent[] = [
   {
     id: "chassis",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
+    make: "Infiniti",
+    model: "G37",
+    year: 2012,
     componentName: "Chassis & Frame",
     category: "Body",
-    description: "The structural backbone of your vehicle. Provides rigidity and safety, connects all components together. Made from high-strength steel or aluminum alloys.",
+    description: "The structural backbone of your Infiniti G37. Provides rigidity and safety, connects all components together. Made from high-strength steel alloys with aluminum reinforcements for weight reduction.",
     position: { x: 0, y: -1.2, z: 0 } as any,
     scale: { x: 10, y: 0.8, z: 20 } as any,
-    color: "#1e293b",
+    color: "#0a0a0a",
     isSystem: 1,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -43,12 +45,12 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
   },
   {
     id: "engine",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Engine Block",
+    make: "Infiniti",
+    model: "G37",
+    year: 2012,
+    componentName: "VQ37VHR V6 Engine",
     category: "Engine",
-    description: "The heart of your vehicle. Multi-cylinder powerplant converting fuel into mechanical energy. Contains pistons, crankshaft, and combustion chambers working in harmony.",
+    description: "The legendary 3.7L VQ37VHR V6 engine - Infiniti's award-winning powerplant delivering 328 horsepower and 269 lb-ft of torque. Features Variable Valve Event and Lift (VVEL) technology for optimal performance across all RPM ranges.",
     position: { x: 0, y: 1.2, z: -7.5 } as any,
     scale: { x: 5, y: 4.5, z: 6 } as any,
     color: "#ef4444",
@@ -60,12 +62,12 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
   },
   {
     id: "transmission",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Transmission",
+    make: "Infiniti",
+    model: "G37",
+    year: 2012,
+    componentName: "7-Speed Automatic Transmission",
     category: "Drivetrain",
-    description: "Power delivery system managing gear ratios. Transfers engine power to the wheels efficiently across all speed ranges. Critical for acceleration and fuel economy.",
+    description: "Advanced 7-speed automatic transmission with manual shift mode and Adaptive Shift Control (ASC). Provides smooth, responsive shifts and optimal power delivery. Sport mode enhances throttle response and holds gears longer.",
     position: { x: 0, y: 0, z: -1.2 } as any,
     scale: { x: 3.8, y: 3, z: 4.5 } as any,
     color: "#a855f7",
@@ -77,12 +79,12 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
   },
   {
     id: "radiator",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Radiator",
+    make: "Infiniti",
+    model: "G37",
+    year: 2012,
+    componentName: "Performance Radiator",
     category: "Cooling",
-    description: "Heat exchanger keeping your engine at optimal temperature. Coolant flows through aluminum fins, dissipating heat into the air. Essential for preventing engine damage.",
+    description: "High-capacity aluminum radiator designed for the VQ37VHR engine. Maintains optimal operating temperature even under spirited driving. Features dual electric cooling fans with variable speed control.",
     position: { x: 0, y: 2, z: -11.2 } as any,
     scale: { x: 6.2, y: 5, z: 1 } as any,
     color: "#10b981",
@@ -94,12 +96,12 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
   },
   {
     id: "wheel-fl",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Front Left Wheel",
+    make: "Infiniti",
+    model: "G37",
+    year: 2012,
+    componentName: "Front Left 18\" Sport Wheel",
     category: "Wheels",
-    description: "Tire and wheel assembly providing traction and steering control. Contains brake rotor, caliper, and wheel bearing. Check tire pressure monthly.",
+    description: "18-inch forged aluminum-alloy sport wheel with 225/50R18 high-performance tire. Features 4-piston aluminum front brake calipers with vented rotors for exceptional stopping power.",
     position: { x: -4.5, y: -2, z: -6.2 } as any,
     scale: { x: 2.5, y: 2.5, z: 1.2 } as any,
     color: "#1f2937",
@@ -111,12 +113,12 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
   },
   {
     id: "wheel-fr",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Front Right Wheel",
+    make: "Infiniti",
+    model: "G37",
+    year: 2012,
+    componentName: "Front Right 18\" Sport Wheel",
     category: "Wheels",
-    description: "Front right tire and wheel assembly. Mirrors the left side for balanced handling and braking. Rotate every 5,000-7,500 miles for even wear.",
+    description: "Matching front right 18-inch sport wheel. Part of Infiniti's performance wheel package, designed for optimal handling and braking performance. Rotate every 5,000-7,500 miles.",
     position: { x: 4.5, y: -2, z: -6.2 } as any,
     scale: { x: 2.5, y: 2.5, z: 1.2 } as any,
     color: "#1f2937",
@@ -128,12 +130,12 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
   },
   {
     id: "wheel-rl",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Rear Left Wheel",
+    make: "Infiniti",
+    model: "G37",
+    year: 2012,
+    componentName: "Rear Left 18\" Sport Wheel",
     category: "Wheels",
-    description: "Rear driver side wheel assembly. May have different brake design than front. Critical for vehicle stability and straight-line tracking.",
+    description: "Rear driver side 18-inch wheel with performance tire. Slightly wider than front for enhanced rear-wheel-drive traction and stability. Critical for balanced handling dynamics.",
     position: { x: -4.5, y: -2, z: 6.2 } as any,
     scale: { x: 2.5, y: 2.5, z: 1.2 } as any,
     color: "#1f2937",
@@ -145,12 +147,12 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
   },
   {
     id: "wheel-rr",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Rear Right Wheel",
+    make: "Infiniti",
+    model: "G37",
+    year: 2012,
+    componentName: "Rear Right 18\" Sport Wheel",
     category: "Wheels",
-    description: "Rear passenger wheel assembly completing the four-wheel system. Essential for balanced braking and cornering performance.",
+    description: "Rear passenger wheel completing the four-wheel performance package. Engineered to handle the G37's rear-wheel-drive power delivery and sport-tuned suspension.",
     position: { x: 4.5, y: -2, z: 6.2 } as any,
     scale: { x: 2.5, y: 2.5, z: 1.2 } as any,
     color: "#1f2937",
@@ -161,15 +163,15 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     meshUrl: null,
   },
   {
-    id: "brake-fl",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Front Left Brake",
+    id: "sport-brakes",
+    make: "Infiniti",
+    model: "G37",
+    year: 2012,
+    componentName: "Sport Brake System",
     category: "Brakes",
-    description: "Disc brake assembly with caliper and rotor. Hydraulic pressure forces pads against rotor to create friction. Replace pads every 25,000-50,000 miles.",
-    position: { x: -4.5, y: -1.5, z: -6.2 } as any,
-    scale: { x: 1.5, y: 1.5, z: 0.8 } as any,
+    description: "High-performance brake system featuring 4-piston aluminum front calipers with 14-inch vented rotors, and 2-piston rear calipers. Delivers confident, fade-resistant stopping power.",
+    position: { x: 0, y: -1.5, z: -6.2 } as any,
+    scale: { x: 2, y: 2, z: 1 } as any,
     color: "#dc2626",
     isSystem: 1,
     createdAt: new Date(),
@@ -178,118 +180,16 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     meshUrl: null,
   },
   {
-    id: "brake-fr",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Front Right Brake",
-    category: "Brakes",
-    description: "Front passenger brake assembly. Works with left side to provide balanced stopping power. Front brakes handle 70% of braking force.",
-    position: { x: 4.5, y: -1.5, z: -6.2 } as any,
-    scale: { x: 1.5, y: 1.5, z: 0.8 } as any,
-    color: "#dc2626",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "brake-rl",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Rear Left Brake",
-    category: "Brakes",
-    description: "Rear brake system providing supplementary stopping power. May include parking brake mechanism. Critical for vehicle stability during braking.",
-    position: { x: -4.5, y: -1.5, z: 6.2 } as any,
-    scale: { x: 1.2, y: 1.2, z: 0.8 } as any,
-    color: "#b91c1c",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "brake-rr",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Rear Right Brake",
-    category: "Brakes",
-    description: "Rear passenger brake completing the four-wheel braking system. Essential for safe, controlled stops under all conditions.",
-    position: { x: 4.5, y: -1.5, z: 6.2 } as any,
-    scale: { x: 1.2, y: 1.2, z: 0.8 } as any,
-    color: "#b91c1c",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "suspension-fl",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Front Left Suspension",
+    id: "suspension",
+    make: "Infiniti",
+    model: "G37",
+    year: 2012,
+    componentName: "Sport-Tuned Suspension",
     category: "Suspension",
-    description: "MacPherson strut or control arm assembly. Shock absorber and spring work together to absorb bumps while maintaining tire contact with road.",
-    position: { x: -4.5, y: -0.5, z: -6.2 } as any,
-    scale: { x: 1, y: 3.8, z: 1 } as any,
+    description: "Double-wishbone front and multi-link rear suspension system. Sport-tuned springs, dampers, and stabilizer bars provide exceptional handling balance while maintaining ride comfort.",
+    position: { x: 0, y: -0.5, z: 0 } as any,
+    scale: { x: 2, y: 4, z: 2 } as any,
     color: "#6366f1",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "suspension-fr",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Front Right Suspension",
-    category: "Suspension",
-    description: "Front passenger suspension assembly matching the driver side. Crucial for handling, comfort, and tire wear. Inspect annually.",
-    position: { x: 4.5, y: -0.5, z: -6.2 } as any,
-    scale: { x: 1, y: 3.8, z: 1 } as any,
-    color: "#6366f1",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "suspension-rl",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Rear Left Suspension",
-    category: "Suspension",
-    description: "Rear suspension using shocks and springs or struts. May use different design than front. Maintains proper vehicle posture and ride quality.",
-    position: { x: -4.5, y: -0.5, z: 6.2 } as any,
-    scale: { x: 1, y: 3.8, z: 1 } as any,
-    color: "#4f46e5",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "suspension-rr",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Rear Right Suspension",
-    category: "Suspension",
-    description: "Rear passenger suspension completing the four-corner system. Works with other three to provide balanced ride and handling.",
-    position: { x: 4.5, y: -0.5, z: 6.2 } as any,
-    scale: { x: 1, y: 3.8, z: 1 } as any,
-    color: "#4f46e5",
     isSystem: 1,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -298,12 +198,12 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
   },
   {
     id: "battery",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "12V Battery",
+    make: "Infiniti",
+    model: "G37",
+    year: 2012,
+    componentName: "12V AGM Battery",
     category: "Electrical",
-    description: "Stores electrical energy for starting and powering accessories. Lead-acid or AGM technology. Typical lifespan 3-5 years. Cold weather reduces capacity.",
+    description: "Premium Absorbent Glass Mat (AGM) battery providing reliable starting power and supporting the G37's advanced electrical systems. Enhanced cold-weather performance.",
     position: { x: 3.8, y: 0.8, z: -8.8 } as any,
     scale: { x: 2, y: 1.5, z: 1.2 } as any,
     color: "#eab308",
@@ -314,15 +214,15 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     meshUrl: null,
   },
   {
-    id: "alternator",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Alternator",
-    category: "Electrical",
-    description: "Generates electricity while engine runs, charging battery and powering all electrical systems. Belt-driven from engine crankshaft.",
-    position: { x: -3, y: 2, z: -7.5 } as any,
-    scale: { x: 1.5, y: 1.5, z: 1.5 } as any,
+    id: "vvel-system",
+    make: "Infiniti",
+    model: "G37",
+    year: 2012,
+    componentName: "VVEL System",
+    category: "Engine",
+    description: "Variable Valve Event and Lift system - Infiniti's innovative technology continuously adjusting valve timing and lift. Optimizes power delivery, fuel efficiency, and emissions across entire RPM range.",
+    position: { x: -2, y: 2.5, z: -7.5 } as any,
+    scale: { x: 2, y: 1.5, z: 2 } as any,
     color: "#f59e0b",
     isSystem: 1,
     createdAt: new Date(),
@@ -331,49 +231,15 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     meshUrl: null,
   },
   {
-    id: "starter",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Starter Motor",
-    category: "Electrical",
-    description: "High-torque electric motor cranking the engine to start it. Engages flywheel through pinion gear. Draws heavy current during cranking.",
-    position: { x: 2, y: 0.5, z: -6.2 } as any,
-    scale: { x: 1.2, y: 1.2, z: 2 } as any,
-    color: "#d97706",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "fuel-tank",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Fuel Tank",
-    category: "Fuel",
-    description: "Stores gasoline safely with anti-slosh baffles and vapor recovery. Includes fuel pump and sending unit. Located away from engine for safety.",
-    position: { x: 0, y: -1.5, z: 7.5 } as any,
-    scale: { x: 4.5, y: 2, z: 3 } as any,
-    color: "#f97316",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "exhaust-manifold",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Exhaust Manifold",
+    id: "exhaust",
+    make: "Infiniti",
+    model: "G37",
+    year: 2012,
+    componentName: "Dual Exhaust System",
     category: "Exhaust",
-    description: "Collects exhaust gases from cylinders and routes to catalytic converter. Made from cast iron or stainless steel to withstand extreme heat.",
-    position: { x: -2.5, y: 0.2, z: -7 } as any,
-    scale: { x: 1.5, y: 1.2, z: 2.5 } as any,
+    description: "Performance dual exhaust system with signature Infiniti sound. Stainless steel construction with tuned mufflers producing the iconic VQ37 exhaust note. Twin chrome-tipped outlets.",
+    position: { x: 0, y: -1, z: 5 } as any,
+    scale: { x: 3, y: 1.5, z: 4 } as any,
     color: "#78350f",
     isSystem: 1,
     createdAt: new Date(),
@@ -382,66 +248,15 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     meshUrl: null,
   },
   {
-    id: "catalytic-converter",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Catalytic Converter",
-    category: "Exhaust",
-    description: "Reduces harmful emissions using precious metal catalysts (platinum, palladium, rhodium). Converts toxic gases to less harmful compounds. Required by law.",
-    position: { x: 0, y: -1, z: -2.5 } as any,
-    scale: { x: 1.5, y: 1.2, z: 2.5 } as any,
-    color: "#92400e",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "muffler",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Muffler",
-    category: "Exhaust",
-    description: "Reduces exhaust noise through sound-dampening chambers. Affects engine back pressure and performance. Rust and corrosion are common failures.",
-    position: { x: 1.2, y: -1.2, z: 5 } as any,
-    scale: { x: 1.8, y: 1.2, z: 3 } as any,
-    color: "#57534e",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "steering-rack",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Steering Rack",
-    category: "Steering",
-    description: "Rack and pinion system converting steering wheel rotation to lateral wheel movement. Power assist (hydraulic or electric) reduces effort.",
-    position: { x: 0, y: -0.8, z: -7.5 } as any,
-    scale: { x: 6.2, y: 0.8, z: 1 } as any,
-    color: "#818cf8",
-    isSystem: 1,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    rotation: null,
-    meshUrl: null,
-  },
-  {
-    id: "ac-compressor",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "A/C Compressor",
-    category: "HVAC",
-    description: "Pressurizes refrigerant enabling air conditioning. Belt-driven from engine. Most expensive A/C component. Regular use extends component life.",
-    position: { x: 3, y: 0, z: -9.5 } as any,
-    scale: { x: 1.8, y: 1.8, z: 1.8 } as any,
+    id: "hid-headlights",
+    make: "Infiniti",
+    model: "G37",
+    year: 2012,
+    componentName: "Bi-Xenon HID Headlights",
+    category: "Lighting",
+    description: "High-intensity discharge (HID) bi-xenon headlights producing brilliant white light for superior nighttime visibility. Features adaptive lighting technology and auto-leveling.",
+    position: { x: 0, y: 1.5, z: -11 } as any,
+    scale: { x: 5, y: 1.2, z: 0.8 } as any,
     color: "#60a5fa",
     isSystem: 1,
     createdAt: new Date(),
@@ -450,16 +265,16 @@ const DEFAULT_COMPONENTS: CarComponent[] = [
     meshUrl: null,
   },
   {
-    id: "dashboard",
-    make: "Generic",
-    model: "Car",
-    year: 2024,
-    componentName: "Dashboard & Instruments",
-    category: "Interior",
-    description: "Command center containing gauges, controls, and infotainment. Displays vital information: speed, RPM, fuel, temperature, warnings.",
-    position: { x: 0, y: 2.5, z: -3.8 } as any,
-    scale: { x: 6.2, y: 0.8, z: 2 } as any,
-    color: "#3b82f6",
+    id: "trunk-spoiler",
+    make: "Infiniti",
+    model: "G37",
+    year: 2012,
+    componentName: "Sport Rear Spoiler",
+    category: "Aerodynamics",
+    description: "Integrated rear decklid spoiler enhancing high-speed stability and adding aggressive sport styling. Carefully designed to complement the G37's sleek coupe silhouette.",
+    position: { x: 0, y: 2, z: 9.5 } as any,
+    scale: { x: 6, y: 0.4, z: 1.2 } as any,
+    color: "#0a0a0a",
     isSystem: 1,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -476,7 +291,7 @@ export default function CarHologramPage() {
   const [webglError, setWebglError] = useState<string | null>(null);
   const [hoveredComponent, setHoveredComponent] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const autoRotateRef = useRef(true); // Use ref to avoid scene re-initialization
+  const autoRotateRef = useRef(true);
   const sceneRef = useRef<{
     scene: THREE.Scene;
     camera: THREE.PerspectiveCamera;
@@ -485,14 +300,14 @@ export default function CarHologramPage() {
     raycaster: THREE.Raycaster;
     mouse: THREE.Vector2;
     carBodyGroup: THREE.Group;
+    particles: THREE.Points;
+    scanLines: THREE.Line[];
   } | null>(null);
   
-  // Sync ref with state
   useEffect(() => {
     autoRotateRef.current = autoRotate;
   }, [autoRotate]);
 
-  // Fetch user's vehicles
   const { data: vehicles = [] } = useQuery<Vehicle[]>({
     queryKey: ['/api/vehicles'],
     enabled: !!user,
@@ -500,7 +315,6 @@ export default function CarHologramPage() {
 
   const selectedVehicle = vehicles.find(v => v.id === selectedVehicleId);
 
-  // Fetch car components from API based on selected vehicle
   const { data: fetchedComponents = [] } = useQuery<CarComponent[]>({
     queryKey: selectedVehicle 
       ? ['/api/car-components', selectedVehicle.make, selectedVehicle.model, selectedVehicle.year]
@@ -508,30 +322,26 @@ export default function CarHologramPage() {
     enabled: !!user,
   });
 
-  // Use fetched components or fall back to defaults if empty
   const components = fetchedComponents.length > 0 ? fetchedComponents : DEFAULT_COMPONENTS;
 
-  // Initialize Three.js scene
+  // Initialize Three.js scene with enhanced visuals
   useEffect(() => {
     if (!canvasRef.current) return;
 
     try {
-      // Setup scene
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x000000);
-      scene.fog = new THREE.FogExp2(0x000000, 0.015);
+      scene.fog = new THREE.FogExp2(0x000000, 0.012);
 
-      // Setup camera
       const camera = new THREE.PerspectiveCamera(
-        50,
+        45,
         canvasRef.current.clientWidth / canvasRef.current.clientHeight,
         0.1,
         1000
       );
-      camera.position.set(35, 18, 35);
+      camera.position.set(40, 20, 40);
       camera.lookAt(0, 0, 0);
 
-      // Setup renderer with error handling
       const renderer = new THREE.WebGLRenderer({
         canvas: canvasRef.current,
         antialias: true,
@@ -541,285 +351,370 @@ export default function CarHologramPage() {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.2;
 
-      // Add strong ambient light
-      const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+      // Enhanced lighting setup
+      const ambientLight = new THREE.AmbientLight(0x404060, 0.5);
       scene.add(ambientLight);
 
-      // Add directional light from top
-      const topLight = new THREE.DirectionalLight(0xffffff, 1.2);
-      topLight.position.set(0, 25, 0);
-      topLight.castShadow = true;
-      scene.add(topLight);
-
-      // Add cyan rim lights (futuristic glow)
-      const cyanLight1 = new THREE.PointLight(0x00d4ff, 3, 100);
-      cyanLight1.position.set(20, 10, -20);
+      // Primary cyan accent lights (Infiniti brand color)
+      const cyanLight1 = new THREE.PointLight(0x00d4ff, 4, 120);
+      cyanLight1.position.set(25, 12, -25);
       scene.add(cyanLight1);
 
-      const cyanLight2 = new THREE.PointLight(0x00d4ff, 2.5, 80);
-      cyanLight2.position.set(-20, 10, 20);
+      const cyanLight2 = new THREE.PointLight(0x00d4ff, 3.5, 100);
+      cyanLight2.position.set(-25, 12, 25);
       scene.add(cyanLight2);
 
-      // Add purple accent light
-      const purpleLight = new THREE.PointLight(0xa855f7, 2.5, 90);
-      purpleLight.position.set(0, 15, 0);
+      // Purple accent light (AI theme)
+      const purpleLight = new THREE.PointLight(0xa855f7, 3, 110);
+      purpleLight.position.set(0, 18, 0);
       scene.add(purpleLight);
 
-      // Add front spotlight
-      const frontSpot = new THREE.SpotLight(0xffffff, 2);
-      frontSpot.position.set(0, 20, -30);
-      frontSpot.target.position.set(0, 0, 0);
-      frontSpot.angle = Math.PI / 6;
-      frontSpot.penumbra = 0.3;
-      scene.add(frontSpot);
-      scene.add(frontSpot.target);
+      // Front key light
+      const keyLight = new THREE.SpotLight(0xffffff, 2.5);
+      keyLight.position.set(0, 25, -35);
+      keyLight.target.position.set(0, 0, 0);
+      keyLight.angle = Math.PI / 5;
+      keyLight.penumbra = 0.4;
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = 2048;
+      keyLight.shadow.mapSize.height = 2048;
+      scene.add(keyLight);
+      scene.add(keyLight.target);
 
-      // Add grid helper for ground reference
-      const gridHelper = new THREE.GridHelper(80, 80, 0x00d4ff, 0x1a1a1a);
-      gridHelper.position.y = -4;
+      // Rim lights for depth
+      const rimLight1 = new THREE.DirectionalLight(0x00d4ff, 1.5);
+      rimLight1.position.set(-30, 10, 0);
+      scene.add(rimLight1);
+
+      const rimLight2 = new THREE.DirectionalLight(0xa855f7, 1.2);
+      rimLight2.position.set(30, 10, 0);
+      scene.add(rimLight2);
+
+      // Holographic grid
+      const gridHelper = new THREE.GridHelper(100, 100, 0x00d4ff, 0x0a1a2a);
+      gridHelper.position.y = -4.5;
+      gridHelper.material.opacity = 0.3;
+      gridHelper.material.transparent = true;
       scene.add(gridHelper);
 
-      // Create realistic car body
+      // Add particle system for holographic effect
+      const particleCount = 2000;
+      const particleGeometry = new THREE.BufferGeometry();
+      const particlePositions = new Float32Array(particleCount * 3);
+      const particleColors = new Float32Array(particleCount * 3);
+
+      for (let i = 0; i < particleCount; i++) {
+        const i3 = i * 3;
+        particlePositions[i3] = (Math.random() - 0.5) * 100;
+        particlePositions[i3 + 1] = Math.random() * 40 - 5;
+        particlePositions[i3 + 2] = (Math.random() - 0.5) * 100;
+
+        const color = Math.random() > 0.5 ? new THREE.Color(0x00d4ff) : new THREE.Color(0xa855f7);
+        particleColors[i3] = color.r;
+        particleColors[i3 + 1] = color.g;
+        particleColors[i3 + 2] = color.b;
+      }
+
+      particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+      particleGeometry.setAttribute('color', new THREE.BufferAttribute(particleColors, 3));
+
+      const particleMaterial = new THREE.PointsMaterial({
+        size: 0.15,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.6,
+        blending: THREE.AdditiveBlending,
+      });
+
+      const particles = new THREE.Points(particleGeometry, particleMaterial);
+      scene.add(particles);
+
+      // Create realistic Infiniti G37 body
       const carBodyGroup = new THREE.Group();
       
-      // Main chassis/underbody with metallic finish
-      const chassisGeometry = new THREE.BoxGeometry(10, 0.6, 20);
-      const chassisMaterial = new THREE.MeshStandardMaterial({
-        color: 0x1a1a1a,
-        metalness: 0.9,
-        roughness: 0.3,
-        emissive: 0x00d4ff,
-        emissiveIntensity: 0.05,
-      });
-      const chassis = new THREE.Mesh(chassisGeometry, chassisMaterial);
-      chassis.position.set(0, -1.5, 0);
-      chassis.castShadow = true;
-      chassis.receiveShadow = true;
-      carBodyGroup.add(chassis);
-      
-      // Lower body/rocker panels
-      const lowerBodyGeom = new THREE.BoxGeometry(9.5, 1.2, 18);
+      // Enhanced materials with Infiniti styling
       const bodyMaterial = new THREE.MeshStandardMaterial({
-        color: 0x0a0a0a,
-        metalness: 0.95,
-        roughness: 0.2,
+        color: 0x0a0a0f,
+        metalness: 0.98,
+        roughness: 0.15,
         emissive: 0x00d4ff,
         emissiveIntensity: 0.08,
+        envMapIntensity: 1.5,
       });
-      const lowerBody = new THREE.Mesh(lowerBodyGeom, bodyMaterial);
-      lowerBody.position.set(0, -0.2, 0);
-      lowerBody.castShadow = true;
-      carBodyGroup.add(lowerBody);
-      
-      // Main cabin/passenger compartment
-      const cabinGeometry = new THREE.BoxGeometry(8.5, 3.5, 10);
-      const cabinMaterial = new THREE.MeshStandardMaterial({
-        color: 0x0d0d0d,
-        metalness: 0.92,
-        roughness: 0.25,
-        emissive: 0x00d4ff,
-        emissiveIntensity: 0.1,
-      });
-      const cabin = new THREE.Mesh(cabinGeometry, cabinMaterial);
-      cabin.position.set(0, 1.5, -1.2);
-      cabin.castShadow = true;
-      carBodyGroup.add(cabin);
-      
-      // Hood
-      const hoodGeometry = new THREE.BoxGeometry(7.5, 1.2, 6.5);
-      const hood = new THREE.Mesh(hoodGeometry, bodyMaterial);
-      hood.position.set(0, 0.8, -8);
-      hood.castShadow = true;
-      carBodyGroup.add(hood);
-      
-      // Trunk
-      const trunkGeometry = new THREE.BoxGeometry(7.5, 1.5, 5);
-      const trunk = new THREE.Mesh(trunkGeometry, bodyMaterial);
-      trunk.position.set(0, 1, 7);
-      trunk.castShadow = true;
-      carBodyGroup.add(trunk);
-      
-      // Roof
-      const roofGeometry = new THREE.BoxGeometry(7.5, 0.3, 8.5);
-      const roof = new THREE.Mesh(roofGeometry, cabinMaterial);
-      roof.position.set(0, 3.5, -1.2);
-      roof.castShadow = true;
-      carBodyGroup.add(roof);
-      
-      // Windshield (glass material)
-      const glassMaterial = new THREE.MeshPhysicalMaterial({
-        color: 0x60a5fa,
-        metalness: 0.1,
-        roughness: 0.05,
-        transparent: true,
-        opacity: 0.4,
-        transmission: 0.9,
-        thickness: 0.5,
-        emissive: 0x60a5fa,
-        emissiveIntensity: 0.2,
-      });
-      const windshieldGeometry = new THREE.PlaneGeometry(7.5, 3);
-      const windshield = new THREE.Mesh(windshieldGeometry, glassMaterial);
-      windshield.position.set(0, 2.8, -5);
-      windshield.rotation.x = -0.4;
-      carBodyGroup.add(windshield);
-      
-      // Rear window
-      const rearWindowGeometry = new THREE.PlaneGeometry(7.5, 2.5);
-      const rearWindow = new THREE.Mesh(rearWindowGeometry, glassMaterial);
-      rearWindow.position.set(0, 2.8, 3);
-      rearWindow.rotation.x = 0.4;
-      carBodyGroup.add(rearWindow);
-      
-      // Side windows (left and right)
-      const sideWindowGeom = new THREE.PlaneGeometry(9, 2.2);
-      const leftWindow = new THREE.Mesh(sideWindowGeom, glassMaterial);
-      leftWindow.position.set(-4.3, 2, -1.2);
-      leftWindow.rotation.y = Math.PI / 2;
-      carBodyGroup.add(leftWindow);
-      
-      const rightWindow = new THREE.Mesh(sideWindowGeom, glassMaterial);
-      rightWindow.position.set(4.3, 2, -1.2);
-      rightWindow.rotation.y = -Math.PI / 2;
-      carBodyGroup.add(rightWindow);
 
-      // Front bumper
-      const frontBumperGeom = new THREE.BoxGeometry(9, 0.8, 1.5);
-      const bumperMaterial = new THREE.MeshStandardMaterial({
-        color: 0x0a0a0a,
+      const glassMaterial = new THREE.MeshPhysicalMaterial({
+        color: 0x1a3a5a,
+        metalness: 0,
+        roughness: 0.02,
+        transparent: true,
+        opacity: 0.35,
+        transmission: 0.95,
+        thickness: 0.8,
+        emissive: 0x60a5fa,
+        emissiveIntensity: 0.15,
+        ior: 1.5,
+      });
+
+      const chromeMaterial = new THREE.MeshStandardMaterial({
+        color: 0xdddddd,
+        metalness: 1,
+        roughness: 0.05,
+        emissive: 0xffffff,
+        emissiveIntensity: 0.05,
+      });
+
+      // Infiniti signature grille
+      const grilleGeometry = new THREE.BoxGeometry(5, 2, 0.3);
+      const grilleMaterial = new THREE.MeshStandardMaterial({
+        color: 0x1a1a1a,
         metalness: 0.8,
         roughness: 0.4,
         emissive: 0x00d4ff,
-        emissiveIntensity: 0.06,
-      });
-      const frontBumper = new THREE.Mesh(frontBumperGeom, bumperMaterial);
-      frontBumper.position.set(0, -0.5, -11.5);
-      frontBumper.castShadow = true;
-      carBodyGroup.add(frontBumper);
-      
-      // Rear bumper
-      const rearBumper = new THREE.Mesh(frontBumperGeom, bumperMaterial);
-      rearBumper.position.set(0, -0.5, 10);
-      rearBumper.castShadow = true;
-      carBodyGroup.add(rearBumper);
-
-      // Grille (front)
-      const grilleGeometry = new THREE.PlaneGeometry(6, 1.5);
-      const grilleMaterial = new THREE.MeshStandardMaterial({
-        color: 0x1a1a1a,
-        metalness: 0.7,
-        roughness: 0.6,
-        emissive: 0x00d4ff,
-        emissiveIntensity: 0.15,
+        emissiveIntensity: 0.3,
       });
       const grille = new THREE.Mesh(grilleGeometry, grilleMaterial);
-      grille.position.set(0, 0.3, -11.9);
+      grille.position.set(0, 0.5, -11.8);
+      grille.castShadow = true;
       carBodyGroup.add(grille);
-      
-      // Headlights (glowing cyan)
-      const headlightGeometry = new THREE.CylinderGeometry(0.6, 0.6, 0.5, 16);
-      const headlightMaterial = new THREE.MeshStandardMaterial({
-        color: 0x00d4ff,
-        emissive: 0x00d4ff,
-        emissiveIntensity: 1.5,
-        metalness: 0.3,
-        roughness: 0.1,
-      });
-      
-      const leftHeadlight = new THREE.Mesh(headlightGeometry, headlightMaterial);
-      leftHeadlight.position.set(-2.8, 0.3, -11.8);
-      leftHeadlight.rotation.x = Math.PI / 2;
-      carBodyGroup.add(leftHeadlight);
-      
-      const rightHeadlight = new THREE.Mesh(headlightGeometry, headlightMaterial);
-      rightHeadlight.position.set(2.8, 0.3, -11.8);
-      rightHeadlight.rotation.x = Math.PI / 2;
-      carBodyGroup.add(rightHeadlight);
-      
-      // Taillights (glowing red)
-      const taillightMaterial = new THREE.MeshStandardMaterial({
-        color: 0xff0033,
-        emissive: 0xff0033,
-        emissiveIntensity: 1.2,
-        metalness: 0.3,
-        roughness: 0.1,
-      });
-      
-      const leftTaillight = new THREE.Mesh(headlightGeometry, taillightMaterial);
-      leftTaillight.position.set(-3, 0.8, 9.8);
-      leftTaillight.rotation.x = Math.PI / 2;
-      carBodyGroup.add(leftTaillight);
-      
-      const rightTaillight = new THREE.Mesh(headlightGeometry, taillightMaterial);
-      rightTaillight.position.set(3, 0.8, 9.8);
-      rightTaillight.rotation.x = Math.PI / 2;
-      carBodyGroup.add(rightTaillight);
 
-      // Add wireframe overlay for holographic effect
-      const wireframeEdges = new THREE.EdgesGeometry(cabinGeometry);
-      const wireframeMaterial = new THREE.LineBasicMaterial({ 
-        color: 0x00d4ff, 
+      // Main chassis - lower profile for Infiniti G37 coupe
+      const chassisGeometry = new THREE.BoxGeometry(9.5, 0.5, 19);
+      const chassis = new THREE.Mesh(chassisGeometry, bodyMaterial);
+      chassis.position.set(0, -1.8, 0);
+      chassis.castShadow = true;
+      chassis.receiveShadow = true;
+      carBodyGroup.add(chassis);
+
+      // Lower body/rocker panels
+      const lowerBodyGeom = new THREE.BoxGeometry(9, 1, 17);
+      const lowerBody = new THREE.Mesh(lowerBodyGeom, bodyMaterial);
+      lowerBody.position.set(0, -0.5, 0);
+      lowerBody.castShadow = true;
+      carBodyGroup.add(lowerBody);
+
+      // Infiniti G37 Coupe cabin - sleek, low profile
+      const cabinGeometry = new THREE.BoxGeometry(8, 3, 9);
+      const cabin = new THREE.Mesh(cabinGeometry, bodyMaterial);
+      cabin.position.set(0, 1.2, -1);
+      cabin.castShadow = true;
+      carBodyGroup.add(cabin);
+
+      // Hood - Infiniti signature sculpted hood
+      const hoodGeometry = new THREE.BoxGeometry(7, 1, 6.5);
+      const hood = new THREE.Mesh(hoodGeometry, bodyMaterial);
+      hood.position.set(0, 0.5, -8.5);
+      hood.rotation.x = -0.05;
+      hood.castShadow = true;
+      carBodyGroup.add(hood);
+
+      // Trunk with integrated spoiler mounting
+      const trunkGeometry = new THREE.BoxGeometry(7, 1.2, 4.5);
+      const trunk = new THREE.Mesh(trunkGeometry, bodyMaterial);
+      trunk.position.set(0, 0.8, 7.5);
+      trunk.rotation.x = 0.03;
+      trunk.castShadow = true;
+      carBodyGroup.add(trunk);
+
+      // Coupe roofline - sleek and aerodynamic
+      const roofGeometry = new THREE.BoxGeometry(7, 0.25, 8);
+      const roof = new THREE.Mesh(roofGeometry, bodyMaterial);
+      roof.position.set(0, 3.2, -1);
+      roof.castShadow = true;
+      carBodyGroup.add(roof);
+
+      // Windshield - raked back for coupe styling
+      const windshieldGeometry = new THREE.PlaneGeometry(7, 2.8);
+      const windshield = new THREE.Mesh(windshieldGeometry, glassMaterial);
+      windshield.position.set(0, 2.5, -5.5);
+      windshield.rotation.x = -0.5;
+      carBodyGroup.add(windshield);
+
+      // Rear window
+      const rearWindowGeometry = new THREE.PlaneGeometry(7, 2.2);
+      const rearWindow = new THREE.Mesh(rearWindowGeometry, glassMaterial);
+      rearWindow.position.set(0, 2.5, 3.2);
+      rearWindow.rotation.x = 0.5;
+      carBodyGroup.add(rearWindow);
+
+      // Side windows
+      const sideWindowGeom = new THREE.PlaneGeometry(8.5, 2);
+      const leftWindow = new THREE.Mesh(sideWindowGeom, glassMaterial);
+      leftWindow.position.set(-4, 2, -1);
+      leftWindow.rotation.y = Math.PI / 2;
+      carBodyGroup.add(leftWindow);
+
+      const rightWindow = new THREE.Mesh(sideWindowGeom, glassMaterial);
+      rightWindow.position.set(4, 2, -1);
+      rightWindow.rotation.y = -Math.PI / 2;
+      carBodyGroup.add(rightWindow);
+
+      // Infiniti signature headlights - HID style
+      const headlightGeometry = new THREE.BoxGeometry(2, 0.8, 0.4);
+      const headlightMaterial = new THREE.MeshStandardMaterial({
+        color: 0x60a5fa,
+        metalness: 0.3,
+        roughness: 0.1,
+        emissive: 0x60a5fa,
+        emissiveIntensity: 1.2,
         transparent: true,
-        opacity: 0.4
+        opacity: 0.9,
       });
-      const wireframe = new THREE.LineSegments(wireframeEdges, wireframeMaterial);
-      wireframe.position.copy(cabin.position);
-      carBodyGroup.add(wireframe);
-      
+
+      const leftHeadlight = new THREE.Mesh(headlightGeometry, headlightMaterial);
+      leftHeadlight.position.set(-2.5, 0.5, -11.5);
+      carBodyGroup.add(leftHeadlight);
+
+      const rightHeadlight = new THREE.Mesh(headlightGeometry, headlightMaterial);
+      rightHeadlight.position.set(2.5, 0.5, -11.5);
+      carBodyGroup.add(rightHeadlight);
+
+      // LED tail lights
+      const tailLightGeometry = new THREE.BoxGeometry(2, 0.6, 0.3);
+      const tailLightMaterial = new THREE.MeshStandardMaterial({
+        color: 0xff3333,
+        metalness: 0.3,
+        roughness: 0.1,
+        emissive: 0xff3333,
+        emissiveIntensity: 0.8,
+        transparent: true,
+        opacity: 0.9,
+      });
+
+      const leftTailLight = new THREE.Mesh(tailLightGeometry, tailLightMaterial);
+      leftTailLight.position.set(-2.5, 0.8, 9.5);
+      carBodyGroup.add(leftTailLight);
+
+      const rightTailLight = new THREE.Mesh(tailLightGeometry, tailLightMaterial);
+      rightTailLight.position.set(2.5, 0.8, 9.5);
+      carBodyGroup.add(rightTailLight);
+
+      // Dual exhaust tips - Infiniti signature
+      const exhaustGeometry = new THREE.CylinderGeometry(0.4, 0.4, 1, 16);
+      const leftExhaust = new THREE.Mesh(exhaustGeometry, chromeMaterial);
+      leftExhaust.rotation.z = Math.PI / 2;
+      leftExhaust.position.set(-1.5, -1, 9.5);
+      carBodyGroup.add(leftExhaust);
+
+      const rightExhaust = new THREE.Mesh(exhaustGeometry, chromeMaterial);
+      rightExhaust.rotation.z = Math.PI / 2;
+      rightExhaust.position.set(1.5, -1, 9.5);
+      carBodyGroup.add(rightExhaust);
+
+      // Sport rear spoiler
+      const spoilerGeometry = new THREE.BoxGeometry(6, 0.3, 1);
+      const spoiler = new THREE.Mesh(spoilerGeometry, bodyMaterial);
+      spoiler.position.set(0, 1.8, 9.5);
+      spoiler.rotation.x = -0.1;
+      spoiler.castShadow = true;
+      carBodyGroup.add(spoiler);
+
       scene.add(carBodyGroup);
 
-      // Raycaster for mouse interactions
-      const raycaster = new THREE.Raycaster();
-      const mouse = new THREE.Vector2();
+      // Add scan lines effect
+      const scanLines: THREE.Line[] = [];
+      for (let i = 0; i < 5; i++) {
+        const points = [];
+        for (let j = 0; j <= 50; j++) {
+          points.push(new THREE.Vector3((j - 25) * 1.5, 0, 0));
+        }
+        const scanGeometry = new THREE.BufferGeometry().setFromPoints(points);
+        const scanMaterial = new THREE.LineBasicMaterial({
+          color: 0x00d4ff,
+          transparent: true,
+          opacity: 0.3,
+          blending: THREE.AdditiveBlending,
+        });
+        const scanLine = new THREE.Line(scanGeometry, scanMaterial);
+        scanLine.position.y = -3 + i * 1.5;
+        scanLines.push(scanLine);
+        scene.add(scanLine);
+      }
+
+      // Component meshes
+      const componentMeshes = new Map<string, THREE.Mesh>();
+      components.forEach((comp) => {
+        const pos = comp.position as { x: number; y: number; z: number };
+        const scale = comp.scale as { x: number; y: number; z: number };
+        
+        const geometry = new THREE.BoxGeometry(scale.x, scale.y, scale.z);
+        const material = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(comp.color || "#00d4ff"),
+          metalness: 0.85,
+          roughness: 0.25,
+          emissive: new THREE.Color(comp.color || "#00d4ff"),
+          emissiveIntensity: 0.6,
+          transparent: true,
+          opacity: 0.7,
+        });
+        
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.position.set(pos.x, pos.y, pos.z);
+        mesh.userData.component = comp;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        
+        scene.add(mesh);
+        componentMeshes.set(comp.id, mesh);
+      });
 
       sceneRef.current = {
         scene,
         camera,
         renderer,
-        components: new Map(),
-        raycaster,
-        mouse,
+        components: componentMeshes,
+        raycaster: new THREE.Raycaster(),
+        mouse: new THREE.Vector2(),
         carBodyGroup,
+        particles,
+        scanLines,
       };
 
       // Animation loop
       let animationId: number;
-      let rotation = 0;
-
+      let time = 0;
       const animate = () => {
         animationId = requestAnimationFrame(animate);
-        
-        // Update TWEEN animations
+        time += 0.01;
+
         TWEEN.update();
 
+        // Animate particles
+        const positions = particles.geometry.attributes.position.array as Float32Array;
+        for (let i = 0; i < positions.length; i += 3) {
+          positions[i + 1] += Math.sin(time + positions[i]) * 0.01;
+          if (positions[i + 1] > 40) positions[i + 1] = -5;
+        }
+        particles.geometry.attributes.position.needsUpdate = true;
+        particles.rotation.y = time * 0.05;
+
+        // Animate scan lines
+        scanLines.forEach((line, index) => {
+          line.position.z = Math.sin(time * 2 + index) * 15;
+          const material = line.material as THREE.LineBasicMaterial;
+          material.opacity = 0.2 + Math.sin(time * 3 + index) * 0.1;
+        });
+
+        // Auto rotate
         if (autoRotateRef.current) {
-          rotation += 0.003;
-          // Keep camera at fixed height and distance, rotate around car
-          const radius = 35;
-          camera.position.x = Math.cos(rotation) * radius;
-          camera.position.y = 18; // Fixed height
-          camera.position.z = Math.sin(rotation) * radius;
-          camera.lookAt(0, 0, 0); // Always look at center of car
+          camera.position.x = Math.cos(time * 0.15) * 40;
+          camera.position.z = Math.sin(time * 0.15) * 40;
+          camera.lookAt(0, 0, 0);
         }
 
-        // Pulse the purple light
-        if (purpleLight) {
-          purpleLight.intensity = 2.5 + Math.sin(Date.now() * 0.001) * 0.5;
-        }
-
-        // Pulse headlights
-        if (leftHeadlight && rightHeadlight) {
-          const pulse = 1.5 + Math.sin(Date.now() * 0.002) * 0.3;
-          (leftHeadlight.material as THREE.MeshStandardMaterial).emissiveIntensity = pulse;
-          (rightHeadlight.material as THREE.MeshStandardMaterial).emissiveIntensity = pulse;
-        }
+        // Pulse component emissive
+        componentMeshes.forEach((mesh) => {
+          if (mesh.material instanceof THREE.MeshStandardMaterial) {
+            mesh.material.emissiveIntensity = 0.6 + Math.sin(time * 2) * 0.2;
+          }
+        });
 
         renderer.render(scene, camera);
       };
       animate();
 
-      // Handle window resize
       const handleResize = () => {
         if (!canvasRef.current) return;
         camera.aspect = canvasRef.current.clientWidth / canvasRef.current.clientHeight;
@@ -829,106 +724,27 @@ export default function CarHologramPage() {
       window.addEventListener('resize', handleResize);
 
       return () => {
-        cancelAnimationFrame(animationId);
         window.removeEventListener('resize', handleResize);
+        cancelAnimationFrame(animationId);
         renderer.dispose();
+        scene.traverse((object) => {
+          if (object instanceof THREE.Mesh) {
+            object.geometry.dispose();
+            if (Array.isArray(object.material)) {
+              object.material.forEach(material => material.dispose());
+            } else {
+              object.material.dispose();
+            }
+          }
+        });
       };
     } catch (error) {
-      console.error('WebGL initialization error:', error);
-      setWebglError('WebGL is not available. The 3D visualization requires WebGL support.');
+      console.error('WebGL Error:', error);
+      setWebglError('Unable to initialize 3D rendering. Your browser may not support WebGL.');
     }
-  }, []); // Only initialize once
+  }, []); // Empty dependency array - run once
 
-  // Add/update components when data changes
-  useEffect(() => {
-    if (!sceneRef.current) return;
-
-    const { scene, components: meshMap } = sceneRef.current;
-
-    // Clear existing component meshes
-    meshMap.forEach((mesh) => {
-      scene.remove(mesh);
-      mesh.geometry.dispose();
-      if (Array.isArray(mesh.material)) {
-        mesh.material.forEach((m: THREE.Material) => m.dispose());
-      } else {
-        mesh.material.dispose();
-      }
-    });
-    meshMap.clear();
-
-    // Add new components
-    components.forEach((component) => {
-      const pos = component.position as { x: number; y: number; z: number };
-      const scale = (component.scale as { x: number; y: number; z: number }) || { x: 1, y: 1, z: 1 };
-      
-      // Create geometry based on component type
-      let geometry: THREE.BufferGeometry;
-      
-      if (component.category === "Wheels") {
-        // Torus for wheels (realistic tire shape)
-        geometry = new THREE.TorusGeometry(scale.x / 2, scale.z / 2, 16, 32);
-      } else if (component.category === "Suspension") {
-        // Thin cylinders for suspension
-        geometry = new THREE.CylinderGeometry(scale.x / 3, scale.x / 2.5, scale.y, 16);
-      } else if (component.category === "Brakes") {
-        // Cylinders for brake discs
-        geometry = new THREE.CylinderGeometry(scale.x / 2, scale.x / 2, scale.z, 24);
-      } else {
-        // Rounded boxes for everything else
-        geometry = new THREE.BoxGeometry(scale.x, scale.y, scale.z);
-      }
-
-      // Create material with strong glow effect and realistic metallic finish
-      const color = new THREE.Color(component.color || "#00d4ff");
-      const material = new THREE.MeshStandardMaterial({
-        color: color,
-        emissive: color,
-        emissiveIntensity: 0.8,
-        metalness: 0.85,
-        roughness: 0.25,
-        transparent: true,
-        opacity: 0.95,
-      });
-
-      const mesh = new THREE.Mesh(geometry, material);
-      mesh.position.set(pos.x, pos.y, pos.z);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      
-      // Rotate wheels and brakes to correct orientation
-      if (component.category === "Wheels" || component.category === "Brakes") {
-        mesh.rotation.z = Math.PI / 2;
-      }
-
-      // Add wireframe edges for holographic effect
-      const edges = new THREE.EdgesGeometry(geometry);
-      const lineMaterial = new THREE.LineBasicMaterial({ 
-        color: 0xffffff,
-        transparent: true,
-        opacity: 0.5
-      });
-      const wireframe = new THREE.LineSegments(edges, lineMaterial);
-      mesh.add(wireframe);
-
-      // Add pulsing glow sphere around component
-      const glowGeometry = new THREE.SphereGeometry(Math.max(scale.x, scale.y, scale.z) / 1.5, 16, 16);
-      const glowMaterial = new THREE.MeshBasicMaterial({
-        color: color,
-        transparent: true,
-        opacity: 0.15,
-        side: THREE.BackSide,
-      });
-      const glowSphere = new THREE.Mesh(glowGeometry, glowMaterial);
-      mesh.add(glowSphere);
-
-      mesh.userData = { component };
-      scene.add(mesh);
-      meshMap.set(component.id, mesh);
-    });
-  }, [components]);
-
-  // Handle component click with camera zoom
+  // Click and hover handlers
   useEffect(() => {
     if (!canvasRef.current || !sceneRef.current) return;
 
@@ -947,32 +763,30 @@ export default function CarHologramPage() {
       if (intersects.length > 0) {
         const clickedMesh = intersects[0].object as THREE.Mesh;
         const component = clickedMesh.userData.component as CarComponent;
-        const pos = component.position as { x: number; y: number; z: number };
         
         setSelectedComponent(component);
         setAutoRotate(false);
-        
-        // Zoom camera to component position with smooth tween
+
+        const pos = component.position as { x: number; y: number; z: number };
         const camera = sceneRef.current.camera;
         const targetPosition = {
-          x: pos.x + 8,
-          y: pos.y + 5,
-          z: pos.z + 8
+          x: pos.x + 12,
+          y: pos.y + 7,
+          z: pos.z + 12
         };
-        
+
         new TWEEN.Tween(camera.position)
-          .to(targetPosition, 1200)
+          .to(targetPosition, 1500)
           .easing(TWEEN.Easing.Cubic.InOut)
           .onUpdate(() => {
             camera.lookAt(pos.x, pos.y, pos.z);
           })
           .start();
-        
+
         // Pulse effect on click
         if (clickedMesh.material instanceof THREE.MeshStandardMaterial) {
-          const originalIntensity = clickedMesh.material.emissiveIntensity;
-          new TWEEN.Tween({ intensity: originalIntensity })
-            .to({ intensity: 1.5 }, 300)
+          new TWEEN.Tween({ intensity: clickedMesh.material.emissiveIntensity })
+            .to({ intensity: 2 }, 300)
             .easing(TWEEN.Easing.Quadratic.Out)
             .onUpdate(({ intensity }) => {
               if (clickedMesh.material instanceof THREE.MeshStandardMaterial) {
@@ -980,7 +794,7 @@ export default function CarHologramPage() {
               }
             })
             .yoyo(true)
-            .repeat(1)
+            .repeat(2)
             .start();
         }
       }
@@ -1004,18 +818,16 @@ export default function CarHologramPage() {
         setHoveredComponent(component.id);
         canvasRef.current.style.cursor = 'pointer';
         
-        // Brighten on hover
         if (hoveredMesh.material instanceof THREE.MeshStandardMaterial) {
-          hoveredMesh.material.emissiveIntensity = 1.2;
+          hoveredMesh.material.emissiveIntensity = 1.5;
         }
       } else {
         setHoveredComponent(null);
         canvasRef.current.style.cursor = 'default';
         
-        // Reset all intensities
         meshes.forEach(mesh => {
           if (mesh.material instanceof THREE.MeshStandardMaterial) {
-            mesh.material.emissiveIntensity = 0.8;
+            mesh.material.emissiveIntensity = 0.6;
           }
         });
       }
@@ -1036,7 +848,7 @@ export default function CarHologramPage() {
       const camera = sceneRef.current.camera;
       
       new TWEEN.Tween(camera.position)
-        .to({ x: 35, y: 18, z: 35 }, 1000)
+        .to({ x: 40, y: 20, z: 40 }, 1200)
         .easing(TWEEN.Easing.Cubic.InOut)
         .onUpdate(() => {
           camera.lookAt(0, 0, 0);
@@ -1049,41 +861,48 @@ export default function CarHologramPage() {
     setSelectedComponent(null);
   };
 
-  // Get unique categories
   const categories = Array.from(new Set(components.map(c => c.category)));
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <Sparkles className="h-8 w-8 text-primary" />
-            3D Car Hologram
-          </h1>
-          <p className="text-muted-foreground">
-            Interactive holographic visualization of your vehicle's components
-          </p>
-        </div>
+      {/* Enhanced Header */}
+      <div className="relative overflow-hidden rounded-2xl border border-primary/20 p-6 bg-gradient-to-br from-primary/10 via-purple-500/5 to-background">
+        <div className="absolute -top-10 -right-10 w-64 h-64 bg-primary/10 rounded-full blur-3xl animate-pulse" />
+        <div className="relative flex items-start justify-between gap-4 flex-wrap">
+          <div>
+            <div className="flex items-center gap-3 mb-2">
+              <Bot className="h-10 w-10 text-purple-500" />
+              <div>
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
+                  3D Car Hologram
+                </h1>
+                <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-1">
+                  <Activity className="h-3.5 w-3.5 text-primary animate-pulse" />
+                  Interactive holographic visualization powered by EVO AI
+                </p>
+              </div>
+            </div>
+          </div>
 
-        {vehicles.length > 0 && (
-          <Select value={selectedVehicleId} onValueChange={setSelectedVehicleId}>
-            <SelectTrigger className="w-[280px]" data-testid="select-vehicle">
-              <SelectValue placeholder="Select a vehicle" />
-            </SelectTrigger>
-            <SelectContent>
-              {vehicles.map((vehicle) => (
-                <SelectItem key={vehicle.id} value={vehicle.id}>
-                  {vehicle.year} {vehicle.make} {vehicle.model}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
+          {vehicles.length > 0 && (
+            <Select value={selectedVehicleId} onValueChange={setSelectedVehicleId}>
+              <SelectTrigger className="w-[280px] border-primary/30" data-testid="select-vehicle">
+                <SelectValue placeholder="Select a vehicle" />
+              </SelectTrigger>
+              <SelectContent>
+                {vehicles.map((vehicle) => (
+                  <SelectItem key={vehicle.id} value={vehicle.id}>
+                    {vehicle.year} {vehicle.make} {vehicle.model}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </div>
       </div>
 
-      {/* Selected Vehicle Info */}
       {selectedVehicle && (
-        <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-purple-500/5">
+        <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-purple-500/5 hover-elevate">
           <CardHeader className="gap-1 space-y-0 pb-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -1102,19 +921,21 @@ export default function CarHologramPage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* 3D Visualization - BIGGER */}
-        <Card className="lg:col-span-2">
-          <CardHeader className="gap-1 space-y-0 pb-3">
+        {/* 3D Visualization */}
+        <Card className="lg:col-span-2 border-primary/20 relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-purple-500/5" />
+          <CardHeader className="gap-1 space-y-0 pb-3 relative z-10">
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2">
-                <Move3d className="h-5 w-5" />
-                Interactive Hologram
+                <Move3d className="h-5 w-5 text-primary" />
+                Interactive Infiniti Hologram
               </CardTitle>
               <div className="flex gap-2">
                 <Button
                   variant="outline"
                   size="icon"
                   onClick={() => setAutoRotate(!autoRotate)}
+                  className="hover-elevate border-primary/30"
                   data-testid="button-auto-rotate"
                 >
                   <RotateCcw className={`h-4 w-4 ${autoRotate ? 'animate-spin' : ''}`} />
@@ -1123,17 +944,27 @@ export default function CarHologramPage() {
                   variant="outline"
                   size="icon"
                   onClick={handleReset}
+                  className="hover-elevate border-primary/30"
                   data-testid="button-reset-view"
                 >
                   <ZoomOut className="h-4 w-4" />
                 </Button>
               </div>
             </div>
-            <CardDescription>
-              {hoveredComponent ? 'Click to zoom and analyze' : 'Hover over glowing components'} • {autoRotate ? 'Auto-rotating' : 'Manual view'}
+            <CardDescription className="flex items-center gap-2">
+              {hoveredComponent ? (
+                <>
+                  <Sparkles className="h-3 w-3 text-primary animate-pulse" />
+                  Click to zoom and analyze
+                </>
+              ) : (
+                'Hover over glowing components'
+              )}
+              <span className="text-muted-foreground/60">•</span>
+              {autoRotate ? 'Auto-rotating' : 'Manual view'}
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="relative z-10">
             {webglError ? (
               <div className="aspect-[4/3] w-full flex items-center justify-center bg-gradient-to-br from-black to-primary/5 rounded-lg border border-destructive/20 p-8">
                 <div className="text-center space-y-4">
@@ -1144,7 +975,7 @@ export default function CarHologramPage() {
                 </div>
               </div>
             ) : (
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-primary/20">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border-2 border-primary/30 bg-black shadow-2xl shadow-primary/20">
                 <canvas
                   ref={canvasRef}
                   className="h-full w-full"
@@ -1152,26 +983,27 @@ export default function CarHologramPage() {
                 />
                 <div className="absolute top-4 left-4 flex gap-2 flex-wrap max-w-[50%]">
                   {categories.slice(0, 5).map((category) => (
-                    <Badge key={category} variant="outline" className="backdrop-blur-sm bg-background/60 border-primary/30 text-xs">
+                    <Badge key={category} variant="outline" className="backdrop-blur-md bg-background/40 border-primary/40 text-xs hover-elevate">
+                      <Layers className="h-2.5 w-2.5 mr-1" />
                       {category}
                     </Badge>
                   ))}
                   {categories.length > 5 && (
-                    <Badge variant="outline" className="backdrop-blur-sm bg-background/60 border-primary/30 text-xs">
+                    <Badge variant="outline" className="backdrop-blur-md bg-background/40 border-primary/40 text-xs">
                       +{categories.length - 5}
                     </Badge>
                   )}
                 </div>
                 <div className="absolute bottom-4 right-4">
-                  <Badge variant="outline" className="backdrop-blur-sm bg-primary/20 border-primary/50 text-primary-foreground">
+                  <Badge className="backdrop-blur-md bg-primary/30 border-primary/50 text-primary-foreground shadow-lg shadow-primary/30 animate-pulse">
                     <Sparkles className="h-3 w-3 mr-1" />
-                    Press to Zoom
+                    Click to Zoom In
                   </Badge>
                 </div>
                 {hoveredComponent && (
                   <div className="absolute top-4 right-4">
-                    <Badge className="backdrop-blur-sm bg-primary/80 animate-pulse">
-                      <Cpu className="h-3 w-3 mr-1" />
+                    <Badge className="backdrop-blur-md bg-purple-500/80 text-white shadow-lg shadow-purple-500/50 animate-pulse">
+                      <Cpu className="h-3 w-3 mr-1 animate-spin" />
                       {components.find(c => c.id === hoveredComponent)?.componentName}
                     </Badge>
                   </div>
@@ -1182,10 +1014,10 @@ export default function CarHologramPage() {
         </Card>
 
         {/* Component Details */}
-        <Card>
+        <Card className="border-primary/20 bg-gradient-to-br from-purple-500/5 to-background hover-elevate">
           <CardHeader className="gap-1 space-y-0 pb-3">
             <CardTitle className="flex items-center gap-2">
-              <Info className="h-5 w-5" />
+              <Info className="h-5 w-5 text-purple-500" />
               {selectedComponent ? 'Component Analysis' : 'System Scan'}
             </CardTitle>
             <CardDescription>
@@ -1198,14 +1030,17 @@ export default function CarHologramPage() {
                 <div>
                   <div className="flex items-center gap-2 mb-2">
                     <div 
-                      className="h-4 w-4 rounded-full border-2 border-primary/50 animate-pulse"
-                      style={{ backgroundColor: selectedComponent.color || "#00d4ff" }}
+                      className="h-4 w-4 rounded-full border-2 border-primary/50 animate-pulse shadow-lg"
+                      style={{ 
+                        backgroundColor: selectedComponent.color || "#00d4ff",
+                        boxShadow: `0 0 10px ${selectedComponent.color || "#00d4ff"}`
+                      }}
                     />
                     <h3 className="font-mono font-semibold text-lg">
                       {selectedComponent.componentName}
                     </h3>
                   </div>
-                  <Badge variant="secondary" className="mb-3">
+                  <Badge variant="secondary" className="mb-3 border-primary/20">
                     <Cog className="h-3 w-3 mr-1" />
                     {selectedComponent.category}
                   </Badge>
@@ -1216,36 +1051,42 @@ export default function CarHologramPage() {
                     {selectedComponent.description}
                   </p>
 
-                  <div className="mt-4 space-y-2 border-t border-border/50 pt-4">
-                    <div className="text-xs font-semibold text-primary mb-2">3D POSITION COORDINATES</div>
-                    <div className="flex justify-between text-sm font-mono">
+                  <div className="mt-4 space-y-2 border-t border-primary/20 pt-4">
+                    <div className="text-xs font-semibold text-primary mb-2 flex items-center gap-2">
+                      <Activity className="h-3 w-3 animate-pulse" />
+                      3D POSITION COORDINATES
+                    </div>
+                    <div className="flex justify-between text-sm font-mono bg-primary/5 p-2 rounded">
                       <span className="text-muted-foreground">X-AXIS:</span>
-                      <span className="text-primary">{(selectedComponent.position as any).x.toFixed(2)}</span>
+                      <span className="text-primary font-bold">{(selectedComponent.position as any).x.toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between text-sm font-mono">
+                    <div className="flex justify-between text-sm font-mono bg-primary/5 p-2 rounded">
                       <span className="text-muted-foreground">Y-AXIS:</span>
-                      <span className="text-primary">{(selectedComponent.position as any).y.toFixed(2)}</span>
+                      <span className="text-primary font-bold">{(selectedComponent.position as any).y.toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between text-sm font-mono">
+                    <div className="flex justify-between text-sm font-mono bg-primary/5 p-2 rounded">
                       <span className="text-muted-foreground">Z-AXIS:</span>
-                      <span className="text-primary">{(selectedComponent.position as any).z.toFixed(2)}</span>
+                      <span className="text-primary font-bold">{(selectedComponent.position as any).z.toFixed(2)}</span>
                     </div>
                   </div>
                 </ScrollArea>
 
                 <Button
                   variant="outline"
-                  className="w-full"
+                  className="w-full hover-elevate border-primary/30"
                   onClick={handleReset}
                   data-testid="button-close-details"
                 >
+                  <RotateCcw className="h-4 w-4 mr-2" />
                   Reset View
                 </Button>
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center h-[400px] text-center space-y-4">
-                <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center relative">
-                  <Sparkles className="h-8 w-8 text-primary animate-pulse" />
+                <div className="relative">
+                  <div className="h-16 w-16 rounded-full bg-gradient-to-r from-primary/20 to-purple-500/20 flex items-center justify-center relative">
+                    <Sparkles className="h-8 w-8 text-primary animate-pulse" />
+                  </div>
                   <div className="absolute inset-0 rounded-full border-2 border-primary/30 animate-ping" />
                 </div>
                 <div>
@@ -1261,13 +1102,13 @@ export default function CarHologramPage() {
       </div>
 
       {/* Components Grid */}
-      <Card>
+      <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-background">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Layers className="h-5 w-5" />
+            <Layers className="h-5 w-5 text-primary" />
             All Components ({components.length})
           </CardTitle>
-          <CardDescription>Complete parts inventory for this vehicle</CardDescription>
+          <CardDescription>Complete parts inventory for this Infiniti vehicle</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -1275,7 +1116,7 @@ export default function CarHologramPage() {
               <Button
                 key={component.id}
                 variant="outline"
-                className="h-auto flex-col items-start p-4 hover-elevate"
+                className="h-auto flex-col items-start p-4 hover-elevate border-primary/20 bg-gradient-to-br from-background to-primary/5"
                 onClick={() => {
                   setSelectedComponent(component);
                   setAutoRotate(false);
@@ -1284,13 +1125,13 @@ export default function CarHologramPage() {
                     const pos = component.position as { x: number; y: number; z: number };
                     const camera = sceneRef.current.camera;
                     const targetPosition = {
-                      x: pos.x + 8,
-                      y: pos.y + 5,
-                      z: pos.z + 8
+                      x: pos.x + 12,
+                      y: pos.y + 7,
+                      z: pos.z + 12
                     };
                     
                     new TWEEN.Tween(camera.position)
-                      .to(targetPosition, 1200)
+                      .to(targetPosition, 1500)
                       .easing(TWEEN.Easing.Cubic.InOut)
                       .onUpdate(() => {
                         camera.lookAt(pos.x, pos.y, pos.z);
@@ -1302,8 +1143,11 @@ export default function CarHologramPage() {
               >
                 <div className="flex items-center gap-2 w-full mb-1">
                   <div 
-                    className="h-3 w-3 rounded-full border border-primary/50"
-                    style={{ backgroundColor: component.color || "#00d4ff" }}
+                    className="h-3 w-3 rounded-full border border-primary/50 shadow-lg"
+                    style={{ 
+                      backgroundColor: component.color || "#00d4ff",
+                      boxShadow: `0 0 6px ${component.color || "#00d4ff"}`
+                    }}
                   />
                   <span className="font-semibold text-sm truncate flex-1 text-left">
                     {component.componentName}
