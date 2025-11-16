@@ -29,6 +29,10 @@ Preferred communication style: Simple, everyday language.
 - **Page Transitions**: Smooth 400ms fade and translate animations using `framer-motion` for all route changes.
 - **User Profile Management**: Comprehensive profile system with editable fields and form validation.
 - **AI Assistant UI**: iMessage-style chat interface with bubble-style messages, typing indicator, and animated AI avatar.
+  - **iMessage Input**: Pill-shaped input with blue + button popover for attachments (Photo/Video, Camera, Microphone)
+  - **On-Demand Permissions**: Camera and microphone only request access when user clicks the respective buttons
+  - **File Previews**: Thumbnail previews with hover-to-remove functionality, enforces 5-file maximum
+  - **Privacy-First**: All media streams immediately stopped after use to prevent persistent recording
 - **Multilingual Support**: i18n infrastructure with language selector and persistent preference.
 - **Payment Integration**: Stripe Elements for multi-payment method processing with real-time feedback.
 
