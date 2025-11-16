@@ -13,7 +13,8 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import evoHologram from "@assets/generated_images/Futuristic_AI_assistant_hologram_056367de.png";
+import { FileUpload } from "@/components/file-upload";
+import evoRobot from "@assets/generated_images/Futuristic_AI_robot_assistant_EVO_cfe5deda.png";
 import techBackground from "@assets/generated_images/Tech_diagnostic_background_pattern_ba1ccdd3.png";
 
 interface ChatMessage {
@@ -163,8 +164,8 @@ export default function AIAssistant() {
               <div className="absolute inset-0 bg-gradient-to-br from-accent via-primary to-accent blur-xl opacity-30 group-hover:opacity-50 transition-opacity animate-pulse-glow" />
               <div className="relative">
                 <img 
-                  src={evoHologram} 
-                  alt="EVO Holographic Avatar" 
+                  src={evoRobot} 
+                  alt="EVO AI Robot Assistant" 
                   className="w-32 h-32 md:w-40 md:h-40 object-contain animate-float"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
@@ -334,6 +335,16 @@ export default function AIAssistant() {
                     </div>
                   )}
                 </ScrollArea>
+
+                {/* File Upload for Analysis */}
+                <FileUpload
+                  maxFiles={5}
+                  onFilesChange={(files) => {
+                    console.log('Files uploaded:', files);
+                    // TODO: Send files to backend for analysis
+                  }}
+                  className="mt-4"
+                />
 
                 {/* Chat Input */}
                 <form onSubmit={handleSendMessage} className="flex gap-3">

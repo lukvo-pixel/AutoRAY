@@ -1,4 +1,4 @@
-import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot } from "lucide-react";
+import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart } from "lucide-react";
 import { Link } from "wouter";
 import {
   Sidebar,
@@ -53,6 +53,13 @@ const menuItems = [
     url: "/parts-finder",
     icon: Search,
     testId: "link-parts-finder",
+    category: "Tools",
+  },
+  {
+    title: "Car Finder",
+    url: "/car-finder",
+    icon: ShoppingCart,
+    testId: "link-car-finder",
     category: "Tools",
   },
   {

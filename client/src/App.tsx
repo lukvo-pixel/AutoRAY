@@ -20,6 +20,7 @@ import ServiceHistory from "@/pages/service-history";
 import AIAssistant from "@/pages/ai-assistant";
 import PartsFinder from "@/pages/parts-finder";
 import CarHologram from "@/pages/car-hologram";
+import CarFinder from "@/pages/car-finder";
 
 // Wrap components with PageTransition
 const withTransition = (Component: any) => () => (
@@ -38,6 +39,7 @@ function Router() {
         <Switch>
           {/* Public routes */}
           <Route path="/parts-finder" component={withTransition(PartsFinder)} />
+          <Route path="/car-finder" component={withTransition(CarFinder)} />
           
           {isLoading || !isAuthenticated ? (
             <Route path="/" component={withTransition(Landing)} />
