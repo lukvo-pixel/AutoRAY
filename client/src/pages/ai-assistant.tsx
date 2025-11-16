@@ -1,5 +1,5 @@
 // AI Assistant Page - EvoSync-powered maintenance insights, chat, and analytics
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -96,11 +96,17 @@ export default function AIAssistant() {
   const [streamingMessage, setStreamingMessage] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const { toast} = useToast();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Fetch chat history
   const { data: chatHistory = [], isLoading: loadingHistory } = useQuery<ChatMessage[]>({
     queryKey: ["/api/ai/chat-history"],
   });
+
+  // Auto-scroll to bottom when messages change or streaming updates
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [chatHistory, streamingMessage]);
 
   // Clear chat history when user closes/leaves the website
   useEffect(() => {
@@ -511,6 +517,9 @@ export default function AIAssistant() {
                             </div>
                           </div>
                         )}
+                        
+                        {/* Scroll anchor */}
+                        <div ref={messagesEndRef} />
                       </div>
                     </ScrollArea>
                   )}
