@@ -334,6 +334,48 @@ export async function chatWithAIStream(userId: string, message: string, imageFil
           },
         },
       },
+      {
+        type: "function",
+        function: {
+          name: "suggest_parts_finder",
+          description: "Suggest the Parts Finder tool when user asks about buying parts, comparing prices, finding cheap parts, or needs help shopping for auto parts",
+          parameters: {
+            type: "object",
+            properties: {
+              partName: {
+                type: "string",
+                description: "The part the user is looking for (e.g., 'brake pads', 'oil filter')",
+              },
+              reason: {
+                type: "string",
+                description: "Why you're suggesting Parts Finder",
+              },
+            },
+            required: ["partName", "reason"],
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "suggest_car_finder",
+          description: "Suggest the Car Finder tool when user asks about buying a car, finding dealerships, comparing car prices, or shopping for vehicles",
+          parameters: {
+            type: "object",
+            properties: {
+              makeModel: {
+                type: "string",
+                description: "The car make/model the user is interested in (e.g., 'Honda Civic', 'Toyota Camry')",
+              },
+              reason: {
+                type: "string",
+                description: "Why you're suggesting Car Finder",
+              },
+            },
+            required: ["makeModel", "reason"],
+          },
+        },
+      },
     ];
 
     // Build conversation history
@@ -355,6 +397,13 @@ Your knowledge:
 - When displaying costs, format as currency (e.g., $45.00)
 - You're genuinely interested in helping them maintain their vehicle and save money
 - If you don't know something, just say so honestly - no need to make things up!
+
+Navigation & Recommendations:
+- When users ask about BUYING PARTS, COMPARING PRICES, or SHOPPING for parts, use the suggest_parts_finder function
+- When users ask about BUYING A CAR, FINDING DEALERSHIPS, or SHOPPING for vehicles, use the suggest_car_finder function
+- After using these navigation functions, provide a friendly explanation with a clickable link
+- Format navigation links as markdown: [Find Parts](/parts-finder) or [Browse Cars](/car-finder)
+- Add helpful context and enthusiasm: "I found some great deals! Check out the [Parts Finder](/parts-finder) to compare prices from AutoZone, RockAuto, and more!"
 
 Remember: You're a helpful friend first, technical assistant second. Make people feel comfortable asking you anything about their car!`
       },
@@ -494,6 +543,48 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
           },
         },
       },
+      {
+        type: "function",
+        function: {
+          name: "suggest_parts_finder",
+          description: "Suggest the Parts Finder tool when user asks about buying parts, comparing prices, finding cheap parts, or needs help shopping for auto parts",
+          parameters: {
+            type: "object",
+            properties: {
+              partName: {
+                type: "string",
+                description: "The part the user is looking for (e.g., 'brake pads', 'oil filter')",
+              },
+              reason: {
+                type: "string",
+                description: "Why you're suggesting Parts Finder",
+              },
+            },
+            required: ["partName", "reason"],
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "suggest_car_finder",
+          description: "Suggest the Car Finder tool when user asks about buying a car, finding dealerships, comparing car prices, or shopping for vehicles",
+          parameters: {
+            type: "object",
+            properties: {
+              makeModel: {
+                type: "string",
+                description: "The car make/model the user is interested in (e.g., 'Honda Civic', 'Toyota Camry')",
+              },
+              reason: {
+                type: "string",
+                description: "Why you're suggesting Car Finder",
+              },
+            },
+            required: ["makeModel", "reason"],
+          },
+        },
+      },
     ];
 
     // Build conversation history
@@ -515,6 +606,13 @@ Your knowledge:
 - When displaying costs, format as currency (e.g., $45.00)
 - You're genuinely interested in helping them maintain their vehicle and save money
 - If you don't know something, just say so honestly - no need to make things up!
+
+Navigation & Recommendations:
+- When users ask about BUYING PARTS, COMPARING PRICES, or SHOPPING for parts, use the suggest_parts_finder function
+- When users ask about BUYING A CAR, FINDING DEALERSHIPS, or SHOPPING for vehicles, use the suggest_car_finder function
+- After using these navigation functions, provide a friendly explanation with a clickable link
+- Format navigation links as markdown: [Find Parts](/parts-finder) or [Browse Cars](/car-finder)
+- Add helpful context and enthusiasm: "I found some great deals! Check out the [Parts Finder](/parts-finder) to compare prices from AutoZone, RockAuto, and more!"
 
 Remember: You're a helpful friend first, technical assistant second. Make people feel comfortable asking you anything about their car!`
       },
@@ -598,6 +696,26 @@ Remember: You're a helpful friend first, technical assistant second. Make people
             total,
             totalFormatted: `$${(total / 100).toFixed(2)}`,
             count: filtered.length,
+          };
+          break;
+
+        case "suggest_parts_finder":
+          functionResult = {
+            success: true,
+            partName: functionArgs.partName,
+            reason: functionArgs.reason,
+            navigationLink: "/parts-finder",
+            message: `Parts Finder is perfect for comparing prices from AutoZone, RockAuto, O'Reilly, NAPA, and more retailers. AutoZone is featured first for cheap and durable items!`,
+          };
+          break;
+
+        case "suggest_car_finder":
+          functionResult = {
+            success: true,
+            makeModel: functionArgs.makeModel,
+            reason: functionArgs.reason,
+            navigationLink: "/car-finder",
+            message: `Car Finder helps you search multiple marketplaces like CarGurus, Autotrader, Cars.com, and local dealerships to find the best deals on vehicles.`,
           };
           break;
 

@@ -35,6 +35,8 @@ Preferred communication style: Simple, everyday language.
   - **On-Demand Permissions**: Camera and microphone only request access when user clicks the respective buttons
   - **File Previews**: Thumbnail previews with hover-to-remove functionality, enforces 5-file maximum
   - **Privacy-First**: All media streams immediately stopped after use to prevent persistent recording
+  - **Smart Navigation**: AI intelligently redirects users to Parts Finder or Car Finder based on intent, with clickable markdown links
+  - **Markdown Support**: React-markdown with remark-gfm renders AI responses with clickable navigation links using wouter routing
 - **Multilingual Support**: i18n infrastructure with language selector and persistent preference.
 - **Payment Integration**: Stripe Elements for multi-payment method processing with real-time feedback.
 
@@ -45,6 +47,7 @@ Preferred communication style: Simple, everyday language.
 **Data Layer**: Three-tier architecture for abstraction and separation of concerns.
 **API Design**: RESTful endpoints for authentication, vehicle management, maintenance records, and templates, protected with authentication middleware.
 **Session Management**: PostgreSQL-backed sessions using `connect-pg-simple`, with a 7-day TTL.
+**AI Service**: GPT-5 streaming chat with function tools including vehicle data access, maintenance stats, and smart navigation (suggest_parts_finder, suggest_car_finder) that redirect users to appropriate features based on their intent.
 
 ### Data Storage
 
@@ -71,7 +74,7 @@ Preferred communication style: Simple, everyday language.
 
 ### Key NPM Packages
 
-**UI & Styling**: `@radix-ui/*`, `tailwindcss`, `class-variance-authority`, `lucide-react`, `framer-motion`, `recharts`.
+**UI & Styling**: `@radix-ui/*`, `tailwindcss`, `class-variance-authority`, `lucide-react`, `framer-motion`, `recharts`, `react-markdown`, `remark-gfm`.
 **Data & Forms**: `@tanstack/react-query`, `react-hook-form`, `zod`, `drizzle-orm`, `drizzle-zod`, `date-fns`, `i18next`, `react-i18next`.
 **Backend**: `express`, `passport`, `openid-client`, `express-session`, `connect-pg-simple`, `@neondatabase/serverless`, `multer`.
 **3D Graphics**: `three`, `@react-three/fiber`, `@react-three/drei`.

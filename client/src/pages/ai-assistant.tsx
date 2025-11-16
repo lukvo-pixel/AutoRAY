@@ -16,6 +16,9 @@ import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import evoRobot from "@assets/generated_images/Futuristic_AI_robot_assistant_EVO_cfe5deda.png";
 import techBackground from "@assets/generated_images/Tech_diagnostic_background_pattern_ba1ccdd3.png";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { Link } from "wouter";
 
 interface ChatMessage {
   id: string;
@@ -43,6 +46,45 @@ interface Anomaly {
 interface UploadedFile {
   file: File;
   preview: string;
+}
+
+function MarkdownMessage({ content }: { content: string }) {
+  return (
+    <div className="text-[15px] whitespace-pre-wrap leading-relaxed">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          a: ({ node, href, children, ...props }) => {
+            if (href?.startsWith('/')) {
+              return (
+                <Link
+                  href={href}
+                  className="text-primary hover:text-primary/80 underline font-medium transition-colors"
+                  data-testid="link-navigation"
+                >
+                  {children}
+                </Link>
+              );
+            }
+            return (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:text-primary/80 underline font-medium transition-colors"
+                {...props}
+              >
+                {children}
+              </a>
+            );
+          },
+          p: ({ children }) => <span className="block">{children}</span>,
+        }}
+      >
+        {content}
+      </ReactMarkdown>
+    </div>
+  );
 }
 
 export default function AIAssistant() {
@@ -436,7 +478,7 @@ export default function AIAssistant() {
                               }`}
                               data-testid={`message-${msg.role}-${msg.id}`}
                             >
-                              <p className="text-[15px] whitespace-pre-wrap leading-relaxed">{msg.content}</p>
+                              <MarkdownMessage content={msg.content} />
                             </div>
                           </div>
                         ))}
@@ -448,7 +490,7 @@ export default function AIAssistant() {
                               <EvoAvatar size="sm" />
                             </div>
                             <div className="max-w-[70%] rounded-2xl px-4 py-2 bg-accent/10 border border-accent/20 text-foreground rounded-bl-sm">
-                              <p className="text-[15px] whitespace-pre-wrap leading-relaxed">{streamingMessage}</p>
+                              <MarkdownMessage content={streamingMessage} />
                               <span className="inline-block w-1 h-4 ml-0.5 bg-accent animate-pulse" />
                             </div>
                           </div>
