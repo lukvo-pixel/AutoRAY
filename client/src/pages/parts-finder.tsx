@@ -699,6 +699,74 @@ export default function PartsFinder() {
       {/* Cost Calculator */}
       <CostCalculator />
 
+      {/* Main Search Section - Prominently placed */}
+      <Card className="border-primary/30 bg-gradient-to-br from-primary/5 via-background to-transparent">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-2xl">
+            <Search className="h-6 w-6 text-primary" />
+            Search for Parts
+          </CardTitle>
+          <CardDescription className="text-base">
+            Enter any car part name to compare prices, ratings, and availability from multiple retailers
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="part-name-main" className="text-base font-medium">Part Name</Label>
+            <div className="flex gap-2">
+              <Input
+                id="part-name-main"
+                placeholder="e.g., brake pads, oil filter, spark plugs"
+                value={partName}
+                onChange={(e) => setPartName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleSearchParts();
+                  }
+                }}
+                className="text-base"
+                data-testid="input-part-name"
+              />
+              <Button
+                onClick={handleSearchParts}
+                className="px-6 glow-hover bg-primary hover:bg-primary/90"
+                disabled={searchPartsMutation.isPending || !partName.trim()}
+                data-testid="button-search-parts"
+                size="lg"
+              >
+                {searchPartsMutation.isPending ? (
+                  <>Searching...</>
+                ) : (
+                  <>
+                    <Search className="h-4 w-4 mr-2" />
+                    Compare Prices
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+
+          {vehicles.length > 0 && (
+            <div className="space-y-2">
+              <Label htmlFor="vehicle-select" className="text-sm">Vehicle (Optional - for better results)</Label>
+              <Select value={selectedVehicleId} onValueChange={setSelectedVehicleId}>
+                <SelectTrigger id="vehicle-select" data-testid="select-vehicle">
+                  <SelectValue placeholder="Select your vehicle for accurate fitment" />
+                </SelectTrigger>
+                <SelectContent>
+                  {vehicles.map((vehicle) => (
+                    <SelectItem key={vehicle.id} value={vehicle.id}>
+                      {vehicle.year} {vehicle.make} {vehicle.model}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
       <div className="grid gap-6 md:grid-cols-2">
         {/* Location Section */}
         <Card data-testid="card-location">
@@ -765,56 +833,6 @@ export default function PartsFinder() {
           </CardContent>
         </Card>
 
-        {/* Parts Search Section */}
-        <Card data-testid="card-parts-search">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Search className="h-5 w-5" />
-              Search for Parts
-            </CardTitle>
-            <CardDescription>
-              Find parts across multiple retailers
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="part-name">Part Name</Label>
-              <Input
-                id="part-name"
-                value={partName}
-                onChange={(e) => setPartName(e.target.value)}
-                placeholder="e.g., brake pads, oil filter"
-                data-testid="input-part-name"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="vehicle">Vehicle (Optional)</Label>
-              <Select value={selectedVehicleId} onValueChange={setSelectedVehicleId}>
-                <SelectTrigger id="vehicle" data-testid="select-vehicle">
-                  <SelectValue placeholder="Select a vehicle" />
-                </SelectTrigger>
-                <SelectContent>
-                  {vehicles.map((vehicle) => (
-                    <SelectItem key={vehicle.id} value={vehicle.id}>
-                      {vehicle.year} {vehicle.make} {vehicle.model}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Button
-              onClick={handleSearchParts}
-              className="w-full"
-              disabled={searchPartsMutation.isPending}
-              data-testid="button-search-parts"
-            >
-              <Search className="h-4 w-4 mr-2" />
-              {searchPartsMutation.isPending ? "Searching..." : "Search Parts"}
-            </Button>
-          </CardContent>
-        </Card>
       </div>
 
       {/* Parts Comparison View */}
@@ -1084,41 +1102,6 @@ export default function PartsFinder() {
                   </CardContent>
                 </Card>
               ))}
-            </div>
-          )}
-
-          {mechanics && mechanics.fallbackLinks.length > 0 && (
-            <div className="space-y-3">
-              <h3 className="font-semibold">
-                {mechanics.source === 'fallback' ? 'Search for Mechanics' : 'Or search on these sites'}
-              </h3>
-              <div className="grid gap-3 md:grid-cols-3">
-                {mechanics.fallbackLinks.map((link) => {
-                  const IconComponent = iconMap[link.icon] || MapPin;
-                  return (
-                    <a
-                      key={link.retailer}
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover-elevate active-elevate-2"
-                      data-testid={`link-mechanic-search-${link.retailer}`}
-                    >
-                      <Card className="h-full transition-colors">
-                        <CardHeader>
-                          <CardTitle className="flex items-center justify-between text-sm">
-                            <span className="flex items-center gap-2">
-                              <IconComponent className="h-4 w-4" />
-                              {link.name}
-                            </span>
-                            <ExternalLink className="h-4 w-4 text-muted-foreground" />
-                          </CardTitle>
-                        </CardHeader>
-                      </Card>
-                    </a>
-                  );
-                })}
-              </div>
             </div>
           )}
         </CardContent>
