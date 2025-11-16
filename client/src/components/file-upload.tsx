@@ -5,6 +5,7 @@ import { Upload, Camera, FileText, Image, X, File } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface UploadedFile {
+  id: string;
   file: File;
   preview?: string;
   type: 'image' | 'document' | 'other';
@@ -37,7 +38,11 @@ export function FileUpload({ files: controlledFiles, onFilesChange, maxFiles = 5
                          file.type.includes('document') || 
                          file.type.includes('text');
 
+      // Generate stable ID for this file
+      const fileId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      
       const uploadedFile: UploadedFile = {
+        id: fileId,
         file,
         type: isImage ? 'image' : isDocument ? 'document' : 'other'
       };
@@ -47,20 +52,19 @@ export function FileUpload({ files: controlledFiles, onFilesChange, maxFiles = 5
       // For images, load preview asynchronously
       if (isImage) {
         const reader = new FileReader();
-        const fileRef = file; // Capture file reference
+        const capturedId = fileId; // Capture stable ID
         reader.onload = (e) => {
           const previewUrl = e.target?.result as string;
-          // Update the preview for this specific file
+          // Update the preview using stable ID
           if (controlledFiles === undefined) {
             setInternalFiles(prev => prev.map(f => 
-              f.file === fileRef ? { ...f, preview: previewUrl } : f
+              f.id === capturedId ? { ...f, preview: previewUrl } : f
             ));
           } else {
-            // For controlled mode, notify parent with updated array
-            const updatedFiles = (controlledFiles || []).map(f => 
-              f.file === fileRef ? { ...f, preview: previewUrl } : f
-            );
-            onFilesChange?.(updatedFiles);
+            // For controlled mode, notify parent with updated array using stable ID
+            onFilesChange?.((controlledFiles || []).map(f => 
+              f.id === capturedId ? { ...f, preview: previewUrl } : f
+            ));
           }
         };
         reader.readAsDataURL(file);

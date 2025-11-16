@@ -41,6 +41,7 @@ interface Anomaly {
 }
 
 interface UploadedFile {
+  id: string;
   file: File;
   preview?: string;
   type: 'image' | 'document' | 'other';
@@ -154,14 +155,14 @@ export default function AIAssistant() {
       setIsStreaming(false);
       return { success: true };
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/ai/chat-history"] });
+    onSuccess: async () => {
       setChatMessage("");
       setUploadedFiles([]);
-      // Clear streaming message after a brief delay to let final content persist visually
-      setTimeout(() => {
-        setStreamingMessage("");
-      }, 300);
+      // Invalidate and wait for query to complete before clearing streaming message
+      await queryClient.invalidateQueries({ queryKey: ["/api/ai/chat-history"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/ai/chat-history"] });
+      // Now safe to clear - new data is loaded
+      setStreamingMessage("");
     },
     onError: (error: Error) => {
       setIsStreaming(false);
