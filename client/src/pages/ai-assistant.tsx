@@ -479,7 +479,7 @@ export default function AIAssistant() {
                             <div
                               className={`max-w-[70%] rounded-2xl px-4 py-2 ${
                                 msg.role === "user"
-                                  ? "bg-primary text-primary-foreground rounded-br-sm"
+                                  ? "bg-primary/60 text-white rounded-br-sm"
                                   : "bg-accent/10 border border-accent/20 text-foreground rounded-bl-sm"
                               }`}
                               data-testid={`message-${msg.role}-${msg.id}`}

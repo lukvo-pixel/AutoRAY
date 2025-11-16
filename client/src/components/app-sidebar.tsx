@@ -28,6 +28,13 @@ const menuItems = [
     category: "Main",
   },
   {
+    title: "EvoSync Assistant",
+    url: "/ai-assistant",
+    icon: Sparkles,
+    testId: "link-ai-assistant",
+    category: "Main",
+  },
+  {
     title: "My Vehicles",
     url: "/vehicles",
     icon: Car,
@@ -90,13 +97,6 @@ const menuItems = [
     testId: "link-payment",
     category: "Tools",
   },
-  {
-    title: "EvoSync Assistant",
-    url: "/ai-assistant",
-    icon: Sparkles,
-    testId: "link-ai-assistant",
-    category: "AI",
-  },
 ];
 
 export function AppSidebar() {
@@ -109,7 +109,6 @@ export function AppSidebar() {
   const mainItems = menuItems.filter(item => item.category === "Main");
   const maintenanceItems = menuItems.filter(item => item.category === "Maintenance");
   const toolsItems = menuItems.filter(item => item.category === "Tools");
-  const aiItems = menuItems.filter(item => item.category === "AI");
 
   return (
     <Sidebar>
@@ -205,33 +204,6 @@ export function AppSidebar() {
                     <Link href={item.url} data-testid={item.testId}>
                       <item.icon className="h-4 w-4" />
                       <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <Separator />
-
-        {/* AI Section - Special styling */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="flex items-center gap-2">
-            <div className="h-1.5 w-1.5 rounded-full bg-purple-500 animate-pulse" />
-            <span className="bg-gradient-to-r from-purple-500 to-primary bg-clip-text text-transparent font-semibold">
-              AI Powered
-            </span>
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {aiItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild className="bg-gradient-to-r from-purple-500/10 to-primary/5 hover-elevate">
-                    <Link href={item.url} data-testid={item.testId}>
-                      <item.icon className="h-4 w-4 text-purple-500" />
-                      <span className="font-medium">{item.title}</span>
-                      <Bot className="h-3 w-3 ml-auto text-purple-500 animate-pulse" />
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
