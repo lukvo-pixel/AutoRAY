@@ -55,8 +55,7 @@ export default function AIAssistant() {
   const [analytics, setAnalytics] = useState<any>(null);
   const [streamingMessage, setStreamingMessage] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
-  const [hasRequestedPermissions, setHasRequestedPermissions] = useState(false);
-  const { toast } = useToast();
+  const { toast} = useToast();
 
   // Fetch chat history
   const { data: chatHistory = [], isLoading: loadingHistory } = useQuery<ChatMessage[]>({
@@ -114,6 +113,8 @@ export default function AIAssistant() {
       
       let fullMessage = '';
       let buffer = ''; // Accumulate incomplete chunks
+      let lastUpdate = Date.now();
+      const BATCH_DELAY = 50; // Update every 50ms for smooth rendering
       
       while (true) {
         const { done, value } = await reader.read();
@@ -133,10 +134,17 @@ export default function AIAssistant() {
               
               if (data.content) {
                 fullMessage += data.content;
-                setStreamingMessage(fullMessage);
+                // Batch updates for smoother rendering
+                const now = Date.now();
+                if (now - lastUpdate >= BATCH_DELAY) {
+                  setStreamingMessage(fullMessage);
+                  lastUpdate = now;
+                }
               }
               
               if (data.done) {
+                // Ensure final message is displayed immediately
+                setStreamingMessage(fullMessage);
                 setIsStreaming(false);
                 // Keep final message visible, cleared in onSuccess
                 return { success: true, finalContent: data.finalContent || fullMessage };
@@ -150,6 +158,11 @@ export default function AIAssistant() {
             }
           }
         }
+      }
+      
+      // Final update if there's remaining content
+      if (fullMessage) {
+        setStreamingMessage(fullMessage);
       }
       
       setIsStreaming(false);
@@ -228,6 +241,7 @@ export default function AIAssistant() {
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
     if (!chatMessage.trim() && uploadedFiles.length === 0) return;
+    
     chatMutation.mutate({ 
       message: chatMessage || "Please analyze these images", 
       files: uploadedFiles 
@@ -244,24 +258,6 @@ export default function AIAssistant() {
     analyzeMutation.mutate();
   };
 
-  // Request camera and microphone permissions
-  const requestMediaPermissions = async () => {
-    try {
-      await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-      setHasRequestedPermissions(true);
-      toast({
-        title: "Permissions Granted",
-        description: "Camera and microphone access enabled for EvoSync",
-      });
-    } catch (error) {
-      console.error("Media permission error:", error);
-      toast({
-        title: "Permissions Denied",
-        description: "Camera and microphone access is required for advanced features",
-        variant: "destructive",
-      });
-    }
-  };
 
   const isAIActive = chatMutation.isPending || predictMutation.isPending || analyzeMutation.isPending;
 
@@ -385,8 +381,8 @@ export default function AIAssistant() {
               </CardHeader>
               
               <CardContent className="space-y-4 relative z-10">
-                {/* Chat Messages */}
-                <ScrollArea className="h-[450px] w-full rounded-lg border border-primary/10 bg-background/30 backdrop-blur-sm p-4" data-testid="scroll-chat-messages">
+                {/* Chat Messages - Side by Side Layout */}
+                <div className="h-[450px] w-full rounded-lg border border-primary/10 bg-background/30 backdrop-blur-sm overflow-hidden" data-testid="scroll-chat-messages">
                   {loadingHistory ? (
                     <div className="flex items-center justify-center h-full">
                       <div className="text-center space-y-3">
@@ -394,8 +390,8 @@ export default function AIAssistant() {
                         <p className="text-sm text-muted-foreground">Initializing neural link...</p>
                       </div>
                     </div>
-                  ) : chatHistory.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center h-full text-center space-y-6">
+                  ) : chatHistory.length === 0 && !isStreaming ? (
+                    <div className="flex flex-col items-center justify-center h-full text-center space-y-6 p-4">
                       <div className="relative">
                         <div className="absolute inset-0 bg-accent/20 blur-2xl" />
                         <EvoAvatar size="lg" />
@@ -419,82 +415,67 @@ export default function AIAssistant() {
                       </div>
                     </div>
                   ) : (
-                    <div className="space-y-4">
-                      {chatHistory.map((msg) => (
-                        <div
-                          key={msg.id}
-                          className={`chat-message flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-                          data-testid={`message-${msg.role}-${msg.id}`}
-                        >
-                          {msg.role === "assistant" && (
-                            <div className="relative">
-                              <div className="absolute inset-0 bg-accent/20 blur-md" />
+                    <div className="grid grid-cols-2 gap-4 h-full p-4">
+                      {/* Left Column - Customer Messages */}
+                      <ScrollArea className="h-full">
+                        <div className="space-y-3 pr-2">
+                          <div className="sticky top-0 bg-background/95 backdrop-blur-sm py-2 mb-3 border-b border-primary/10">
+                            <h3 className="text-sm font-semibold text-primary">Your Messages</h3>
+                          </div>
+                          {chatHistory.filter(msg => msg.role === "user").map((msg) => (
+                            <div
+                              key={msg.id}
+                              className="rounded-xl px-4 py-3 bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-lg"
+                              data-testid={`message-user-${msg.id}`}
+                            >
+                              <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.content}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </ScrollArea>
+
+                      {/* Right Column - AI Responses */}
+                      <ScrollArea className="h-full">
+                        <div className="space-y-3 pl-2">
+                          <div className="sticky top-0 bg-background/95 backdrop-blur-sm py-2 mb-3 border-b border-accent/10">
+                            <h3 className="text-sm font-semibold text-accent flex items-center gap-2">
                               <EvoAvatar size="sm" />
+                              EvoSync Responses
+                            </h3>
+                          </div>
+                          {chatHistory.filter(msg => msg.role === "assistant").map((msg) => (
+                            <div
+                              key={msg.id}
+                              className="rounded-xl px-4 py-3 bg-gradient-to-br from-accent/10 to-accent/5 border border-accent/20 backdrop-blur-sm"
+                              data-testid={`message-assistant-${msg.id}`}
+                            >
+                              <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.content}</p>
+                            </div>
+                          ))}
+                          
+                          {/* Streaming Message with Smooth Effect */}
+                          {isStreaming && streamingMessage && (
+                            <div className="rounded-xl px-4 py-3 bg-gradient-to-br from-accent/10 to-accent/5 border border-accent/20 backdrop-blur-sm">
+                              <p className="text-sm whitespace-pre-wrap leading-relaxed">{streamingMessage}</p>
+                              <span className="inline-block w-1 h-4 ml-0.5 bg-accent animate-pulse" />
                             </div>
                           )}
-                          <div
-                            className={`rounded-xl px-4 py-3 max-w-[80%] ${
-                              msg.role === "user"
-                                ? "bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-lg"
-                                : "bg-gradient-to-br from-accent/10 to-accent/5 border border-accent/20 backdrop-blur-sm"
-                            }`}
-                          >
-                            <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.content}</p>
-                          </div>
-                        </div>
-                      ))}
-                      {/* Streaming Message with Typewriter Effect */}
-                      {isStreaming && streamingMessage && (
-                        <div className="flex gap-3 justify-start">
-                          <div className="relative">
-                            <div className="absolute inset-0 bg-accent/30 blur-md animate-pulse" />
-                            <EvoAvatar size="sm" animated />
-                          </div>
-                          <div className="rounded-xl px-4 py-3 max-w-[80%] bg-gradient-to-br from-accent/10 to-accent/5 border border-accent/20 backdrop-blur-sm">
-                            <p className="text-sm whitespace-pre-wrap leading-relaxed">{streamingMessage}</p>
-                            <span className="inline-block w-1 h-4 ml-0.5 bg-accent animate-pulse" />
-                          </div>
-                        </div>
-                      )}
-                      
-                      {/* Typing Indicator (only when no streaming message yet) */}
-                      {chatMutation.isPending && !streamingMessage && (
-                        <div className="flex gap-3 justify-start" data-testid="ai-typing-indicator">
-                          <div className="relative">
-                            <div className="absolute inset-0 bg-accent/30 blur-md animate-pulse" />
-                            <EvoAvatar size="sm" animated />
-                          </div>
-                          <div className="rounded-xl px-6 py-4 bg-gradient-to-br from-accent/10 to-accent/5 border border-accent/20 backdrop-blur-sm">
-                            <div className="flex items-center gap-1.5">
-                              <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
-                              <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
-                              <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
+                          
+                          {/* Typing Indicator */}
+                          {chatMutation.isPending && !streamingMessage && (
+                            <div className="rounded-xl px-6 py-4 bg-gradient-to-br from-accent/10 to-accent/5 border border-accent/20 backdrop-blur-sm" data-testid="ai-typing-indicator">
+                              <div className="flex items-center gap-1.5">
+                                <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
+                                <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
+                                <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
+                              </div>
                             </div>
-                          </div>
+                          )}
                         </div>
-                      )}
+                      </ScrollArea>
                     </div>
                   )}
-                </ScrollArea>
-
-                {/* Permission Request Banner */}
-                {!hasRequestedPermissions && (
-                  <Alert className="bg-gradient-to-r from-accent/10 to-primary/10 border-accent/30">
-                    <Info className="h-4 w-4 text-accent" />
-                    <AlertTitle>Enable Advanced Features</AlertTitle>
-                    <AlertDescription className="flex items-center justify-between">
-                      <span className="text-sm">Allow camera and microphone access for voice commands and visual analysis</span>
-                      <Button 
-                        size="sm" 
-                        onClick={requestMediaPermissions}
-                        className="ml-4 bg-accent hover:bg-accent/90"
-                        data-testid="button-request-permissions"
-                      >
-                        Enable Access
-                      </Button>
-                    </AlertDescription>
-                  </Alert>
-                )}
+                </div>
 
                 {/* File Upload for Analysis */}
                 <FileUpload

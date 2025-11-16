@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Upload, Camera, FileText, Image, X, File } from "lucide-react";
+import { Upload, FileText, Image, X, File } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface UploadedFile {
@@ -21,15 +21,16 @@ interface FileUploadProps {
 export function FileUpload({ files: controlledFiles, onFilesChange, maxFiles = 5, className = "" }: FileUploadProps) {
   const [internalFiles, setInternalFiles] = useState<UploadedFile[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const cameraInputRef = useRef<HTMLInputElement>(null);
   
   // Use controlled files if provided, otherwise use internal state
   const uploadedFiles = controlledFiles !== undefined ? controlledFiles : internalFiles;
 
-  const handleFileSelect = (files: FileList | null) => {
+  const handleFileSelect = async (files: FileList | null) => {
     if (!files) return;
 
     const newFiles: UploadedFile[] = [];
+    const previewPromises: Promise<void>[] = [];
+    
     Array.from(files).forEach((file) => {
       if (uploadedFiles.length + newFiles.length >= maxFiles) return;
 
@@ -51,25 +52,25 @@ export function FileUpload({ files: controlledFiles, onFilesChange, maxFiles = 5
       
       // For images, load preview asynchronously
       if (isImage) {
-        const reader = new FileReader();
-        const capturedId = fileId; // Capture stable ID
-        reader.onload = (e) => {
-          const previewUrl = e.target?.result as string;
-          // Update the preview using stable ID
-          if (controlledFiles === undefined) {
-            setInternalFiles(prev => prev.map(f => 
-              f.id === capturedId ? { ...f, preview: previewUrl } : f
-            ));
-          } else {
-            // For controlled mode, notify parent with updated array using stable ID
-            onFilesChange?.((controlledFiles || []).map(f => 
-              f.id === capturedId ? { ...f, preview: previewUrl } : f
-            ));
-          }
-        };
-        reader.readAsDataURL(file);
+        const previewPromise = new Promise<void>((resolve) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const previewUrl = e.target?.result as string;
+            // Find and update the file in newFiles array
+            const fileToUpdate = newFiles.find(f => f.id === fileId);
+            if (fileToUpdate) {
+              fileToUpdate.preview = previewUrl;
+            }
+            resolve();
+          };
+          reader.readAsDataURL(file);
+        });
+        previewPromises.push(previewPromise);
       }
     });
+
+    // Wait for all previews to load before updating state
+    await Promise.all(previewPromises);
 
     const updated = [...uploadedFiles, ...newFiles];
     if (controlledFiles === undefined) {
@@ -109,7 +110,7 @@ export function FileUpload({ files: controlledFiles, onFilesChange, maxFiles = 5
     <div className={className}>
       <Card className="border-primary/20 bg-card/50 backdrop-blur-sm">
         <CardContent className="p-6">
-          {/* Upload Buttons */}
+          {/* Upload Button */}
           <div className="flex flex-wrap gap-3 mb-4">
             <Button
               variant="outline"
@@ -120,31 +121,14 @@ export function FileUpload({ files: controlledFiles, onFilesChange, maxFiles = 5
               <Upload className="h-4 w-4 mr-2" />
               Upload Files
             </Button>
-            <Button
-              variant="outline"
-              onClick={() => cameraInputRef.current?.click()}
-              className="hover-elevate border-primary/30"
-              data-testid="button-take-picture"
-            >
-              <Camera className="h-4 w-4 mr-2" />
-              Take Picture
-            </Button>
           </div>
 
-          {/* Hidden file inputs */}
+          {/* Hidden file input */}
           <input
             ref={fileInputRef}
             type="file"
             multiple
             accept="image/*,.pdf,.doc,.docx,.txt"
-            onChange={(e) => handleFileSelect(e.target.files)}
-            className="hidden"
-          />
-          <input
-            ref={cameraInputRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
             onChange={(e) => handleFileSelect(e.target.files)}
             className="hidden"
           />
@@ -217,7 +201,7 @@ export function FileUpload({ files: controlledFiles, onFilesChange, maxFiles = 5
               </div>
               <p className="text-sm font-medium mb-1">Upload files for EvoSync to analyze</p>
               <p className="text-xs text-muted-foreground mb-4">
-                Images, PDFs, documents, or take a photo
+                Images, PDFs, documents, and more
               </p>
               <div className="text-xs text-muted-foreground">
                 Max {maxFiles} files • Images, PDF, Word, Text
