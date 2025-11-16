@@ -66,11 +66,30 @@ AutoRAI is a next-generation, AI-powered vehicle maintenance tracking platform d
 - Custom easing curve [0.4, 0, 0.2, 1] for professional, polished feel
 - All routes wrapped with PageTransition HOC for consistent UX
 
+### User Profile Management (NEW - November 2025)
+- **Comprehensive profile system** with editable user information
+- **Profile fields**: First name, last name, email (read-only), phone number, birthday (date picker), bio (multi-line)
+- **Optional fields** - Phone, birthday, and bio can be cleared without errors
+- **Database schema**: Added phoneNumber (varchar 20), birthday (timestamp), bio (text) to users table
+- **Profile page** with form validation using React Hook Form and Zod
+- **API endpoints**: GET /api/profile (fetch) and PATCH /api/profile (update) with authentication
+- **Smart form handling** - Empty strings converted to undefined for optional fields
+- **Sidebar integration** - User name displayed in sidebar, updates in real-time after profile save
+- **Profile navigation** - Accessible from sidebar under user section
+
 ### AI Assistant Enhancements (November 2025)
+- **iMessage-Style Chat Interface** - Complete redesign with bubble-style messages matching Apple Messages app
+  - **User messages**: Right-aligned blue bubbles (#007AFF iMessage blue) with white text
+  - **AI messages**: Left-aligned gray bubbles (#E9E9EB light / #3A3A3C dark) with EvoAvatar
+  - **Bubble design**: Rounded-2xl with small tail effect (rounded-br-sm for user, rounded-bl-sm for AI)
+  - **Single-column layout**: Scrollable chat with alternating bubble alignment
+  - **70% max width**: Messages constrained for realistic bubble appearance
+  - **iMessage typography**: 15px font size matching native Messages app
+  - **Clean background**: White/black (#000000) instead of gradient for authentic feel
+  - **Typing indicator**: Gray animated dots in bubble format on left side
 - **GPT-5 Advanced Model** - Uses OpenAI's latest flagship model (released August 2025) with superior reasoning and multimodal capabilities
 - **Real-time Streaming Responses** - Server-Sent Events (SSE) implementation for live AI message streaming
 - **Typewriter Effect** - Messages appear character-by-character as AI thinks, creating natural conversation flow
-- **Three-dot typing indicator** - Animated dots showing AI is processing, replacing spinner for more natural feel
 - **Human-like conversational AI** - EvoSync talks like a friendly companion, using contractions, enthusiasm, and warm encouragement
 - **Image analysis capability** - Upload up to 5 images for AI analysis using OpenAI Vision API (supports car photos, maintenance receipts, diagnostic screens)
 - **Camera & Microphone Permissions** - Optional permission request for advanced features like voice commands and visual analysis
