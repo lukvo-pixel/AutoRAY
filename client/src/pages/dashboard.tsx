@@ -7,6 +7,7 @@ import { Link } from "wouter";
 import type { Vehicle, MaintenanceRecord } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
+import { CarHologramViewer } from "@/components/car-hologram-viewer";
 
 export default function Dashboard() {
   const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
@@ -166,6 +167,52 @@ export default function Dashboard() {
           </Card>
         ))}
       </div>
+
+      {/* 3D Hologram Visualization */}
+      <Card className="border-primary/20 bg-black/40 backdrop-blur-sm relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-purple-500/10 to-transparent" />
+        <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-pulse" />
+        
+        <CardHeader className="relative z-10">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <Gauge className="h-5 w-5 text-primary" />
+                <CardTitle className="text-xl bg-gradient-to-r from-primary via-purple-500 to-primary bg-clip-text text-transparent">
+                  3D Hologram Preview
+                </CardTitle>
+              </div>
+              <CardDescription>
+                Real-time interactive visualization powered by EVO AI
+              </CardDescription>
+            </div>
+            <Button asChild variant="outline" className="border-primary/30 hover-elevate" size="sm">
+              <Link href="/car-hologram">
+                <Sparkles className="h-4 w-4 mr-2" />
+                Full View
+              </Link>
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="relative z-10">
+          <div className="relative w-full h-96 rounded-xl overflow-hidden border border-primary/20 bg-black shadow-2xl shadow-primary/10">
+            <CarHologramViewer 
+              className="w-full h-full"
+              autoRotate={true}
+            />
+            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between bg-black/60 backdrop-blur-md border border-primary/20 rounded-lg p-3">
+              <div className="flex items-center gap-2">
+                <div className="h-2 w-2 bg-primary rounded-full animate-pulse" />
+                <span className="text-xs font-medium text-primary/90">HOLOGRAM ACTIVE</span>
+              </div>
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Bot className="h-3 w-3 text-purple-500" />
+                <span>AI Analysis Ready</span>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Quick Actions & Recent Activity */}
       <div className="grid gap-6 md:grid-cols-2">

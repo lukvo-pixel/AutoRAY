@@ -13,7 +13,7 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import evoHologram from "@assets/generated_images/EVO_AI_holographic_avatar_10821f32.png";
+import evoHologram from "@assets/generated_images/Futuristic_AI_assistant_hologram_056367de.png";
 import techBackground from "@assets/generated_images/Tech_diagnostic_background_pattern_ba1ccdd3.png";
 
 interface ChatMessage {
