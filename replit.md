@@ -6,6 +6,24 @@ AutoRAI is a next-generation, AI-powered vehicle maintenance tracking platform d
 
 ## Recent Enhancements (November 2025)
 
+### Dashboard Analytics (NEW)
+- **Interactive maintenance graphs** using Recharts library for data visualization
+- **Cost Trends Chart**: Area chart showing maintenance spending over the last 6 months with gradient fill and themed styling
+- **Service Frequency Chart**: Bar chart displaying number of services per month with rounded bars
+- **Intelligent zero-fill**: Graphs display zeros for months without maintenance records, filling in as data is added
+- **Responsive design**: Charts adapt to screen size with consistent 250px height
+- **Cyberpunk aesthetic**: Charts use HSL color variables matching the app's futuristic theme
+- **Date-based aggregation**: Uses date-fns for reliable month-based grouping and formatting
+
+### Landing Page Enhancements (NEW)
+- **Apple-style scroll animations**: Smooth scroll-reveal effects using framer-motion with Apple's signature easing curve [0.4, 0, 0.2, 1]
+- **Advanced Features Showcase**: Detailed section highlighting 3D Hologram, Car Finder, Parts Finder, and Analytics with descriptive content
+- **Enhanced Benefits Grid**: 9 benefit items with icons, background gradients, and hover effects
+- **EVO AI Feature List**: 4 detailed cards showcasing Predictive Maintenance, Natural Conversations, Cost Intelligence, and Smart Recommendations
+- **Staggered animations**: Cascade effect with delays (0.05-0.1s) creating smooth, professional transitions
+- **IntersectionObserver integration**: Animations trigger at viewport margin: "-100px" for optimal timing
+- **Consistent animation pattern**: All sections use opacity 0→1 with y: 30→0 translate for uniform feel
+
 ### Car Finder (NEW)
 - **Multi-marketplace integration** connecting users to 6 major car listing websites:
   - Autotrader (national search)
