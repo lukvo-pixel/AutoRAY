@@ -6,6 +6,27 @@ AutoRAI is a next-generation, AI-powered vehicle maintenance tracking platform d
 
 ## Recent Enhancements (November 2025)
 
+### Car Finder (NEW)
+- **Multi-marketplace integration** connecting users to 6 major car listing websites:
+  - Autotrader (national search)
+  - Cars.com (comprehensive filters)
+  - CarGurus (deal ratings)
+  - Edmunds (expert reviews)
+  - CarMax (no-haggle pricing)
+  - TrueCar (transparent pricing)
+- **Intelligent make/model parsing** with support for multi-word makes (Land Rover, Mercedes-Benz, Rolls-Royce)
+- **Make alias normalization** for branded variants (Mercedes-AMG → Mercedes-Benz, Maybach → Mercedes-Benz)
+- **Advanced filters**: Year range (from/to), maximum price
+- **EVO AI recommendations** providing smart car shopping tips
+- **All marketplace links** properly formatted with normalized slugs and query parameters
+
+### File Upload Component (NEW)
+- **Multi-source upload support**: Image files, documents, camera capture
+- **Real-time preview** for uploaded images with responsive layout
+- **Integrated into AI Assistant** allowing EVO to analyze maintenance documents, receipts, and photos
+- **Drag-and-drop interface** with file type validation
+- **Camera access** for instant photo capture and analysis
+
 ### 3D Holographic Visualization
 - **Completely redesigned car model** using smooth, organic geometries for a realistic, non-blocky appearance
 - **Car body**: Constructed with CapsuleGeometry (chassis), SphereGeometry (all body panels, hood, trunk, cabin), curved windshield and windows
@@ -14,6 +35,7 @@ AutoRAI is a next-generation, AI-powered vehicle maintenance tracking platform d
 - **Lighting**: SphereGeometry for headlights and tail lights with holographic glow materials
 - **Materials**: Chrome accents for mirrors/door handles, holographic cyan materials with proper reflections
 - All geometries optimized for smooth curves while maintaining interactive performance
+- **Fixed Three.js bundling issue** ensuring proper module imports and error handling
 
 ### Page Transitions
 - **Smooth animations** implemented using framer-motion throughout the entire application
@@ -21,6 +43,11 @@ AutoRAI is a next-generation, AI-powered vehicle maintenance tracking platform d
 - **AnimatePresence** wrapper ensures smooth exit/enter transitions between pages
 - Custom easing curve [0.4, 0, 0.2, 1] for professional, polished feel
 - All routes wrapped with PageTransition HOC for consistent UX
+
+### AI Assistant Enhancements
+- **Robot-style EVO avatar** replacing previous hologram visualization
+- **File upload integration** for document and image analysis
+- **Futuristic UI design** with cyberpunk aesthetic matching application theme
 
 ## User Preferences
 
