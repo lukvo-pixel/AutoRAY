@@ -7,6 +7,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageSelector } from "@/components/language-selector";
+import { FloatingChat } from "@/components/floating-chat";
 import { useAuth } from "@/hooks/useAuth";
 import { PartsSearchHeader } from "@/components/parts-search-header";
 import { PageTransition } from "@/components/page-transition";
@@ -89,27 +90,30 @@ function AppContent() {
   }
 
   return (
-    <SidebarProvider style={style as React.CSSProperties}>
-      <div className="flex h-screen w-full">
-        <AppSidebar />
-        <div className="flex flex-col flex-1 overflow-hidden">
-          <header className="flex items-center justify-between gap-4 p-4 border-b bg-background">
-            <SidebarTrigger data-testid="button-sidebar-toggle" />
-            <div className="flex-1 flex justify-center">
-              <PartsSearchHeader />
-            </div>
-            <div className="flex items-center gap-2">
-              <LanguageSelector />
-              <ThemeToggle />
-            </div>
-          </header>
-          <main className="flex-1 overflow-auto p-8">
-            <Router />
-          </main>
+    <>
+      <SidebarProvider style={style as React.CSSProperties}>
+        <div className="flex h-screen w-full">
+          <AppSidebar />
+          <div className="flex flex-col flex-1 overflow-hidden">
+            <header className="flex items-center justify-between gap-4 p-4 border-b bg-background">
+              <SidebarTrigger data-testid="button-sidebar-toggle" />
+              <div className="flex-1 flex justify-center">
+                <PartsSearchHeader />
+              </div>
+              <div className="flex items-center gap-2">
+                <LanguageSelector />
+                <ThemeToggle />
+              </div>
+            </header>
+            <main className="flex-1 overflow-auto p-8">
+              <Router />
+            </main>
+          </div>
         </div>
-      </div>
-      <Toaster />
-    </SidebarProvider>
+        <Toaster />
+      </SidebarProvider>
+      <FloatingChat />
+    </>
   );
 }
 

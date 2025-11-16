@@ -158,9 +158,7 @@ export default function AIAssistant() {
       }
       
       let fullMessage = '';
-      let buffer = ''; // Accumulate incomplete chunks
-      let lastUpdate = Date.now();
-      const BATCH_DELAY = 50; // Update every 50ms for smooth rendering
+      let buffer = '';
       
       while (true) {
         const { done, value } = await reader.read();
@@ -180,19 +178,13 @@ export default function AIAssistant() {
               
               if (data.content) {
                 fullMessage += data.content;
-                // Batch updates for smoother rendering
-                const now = Date.now();
-                if (now - lastUpdate >= BATCH_DELAY) {
-                  setStreamingMessage(fullMessage);
-                  lastUpdate = now;
-                }
+                // Update immediately for smooth streaming (no batching)
+                setStreamingMessage(fullMessage);
               }
               
               if (data.done) {
-                // Ensure final message is displayed immediately
                 setStreamingMessage(fullMessage);
                 setIsStreaming(false);
-                // Keep final message visible, cleared in onSuccess
                 return { success: true, finalContent: data.finalContent || fullMessage };
               }
               
