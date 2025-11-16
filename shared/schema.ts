@@ -30,6 +30,9 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  phoneNumber: varchar("phone_number", { length: 20 }),
+  birthday: timestamp("birthday"),
+  bio: text("bio"),
   preferredLatitude: text("preferred_latitude"),
   preferredLongitude: text("preferred_longitude"),
   preferredLocationName: varchar("preferred_location_name", { length: 200 }),
@@ -40,6 +43,17 @@ export const users = pgTable("users", {
 
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
+
+// Update profile schema for user-editable fields
+export const updateProfileSchema = z.object({
+  firstName: z.string().min(1).max(100).optional(),
+  lastName: z.string().min(1).max(100).optional(),
+  phoneNumber: z.string().max(20).optional(),
+  birthday: z.string().or(z.date()).optional(),
+  bio: z.string().max(500).optional(),
+});
+
+export type UpdateProfile = z.infer<typeof updateProfileSchema>;
 
 // Vehicles table
 export const vehicles = pgTable("vehicles", {
