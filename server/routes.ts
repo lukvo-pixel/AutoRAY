@@ -5,7 +5,7 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema } from "@shared/schema";
 import { z } from "zod";
-import { predictMaintenance, chatWithAI, analyzeMaintenanceData } from "./ai-service";
+import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData } from "./ai-service";
 import { generateRetailerLinks, findNearbyMechanics, getMechanicSearchLinks } from "./parts-service";
 import Stripe from "stripe";
 import multer from "multer";
@@ -465,6 +465,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Streaming AI chat endpoint with Server-Sent Events
+  app.post("/api/ai/chat-stream", isAuthenticated, upload.array('images', 5), async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { message } = req.body;
+
+      if (!message || typeof message !== "string") {
+        return res.status(400).json({ message: "Message is required" });
+      }
+
+      // Process uploaded images (if any)
+      const imageFiles = req.files?.map((file: Express.Multer.File) => ({
+        buffer: file.buffer,
+        mimeType: file.mimetype,
+      }));
+
+      // Set headers for Server-Sent Events
+      res.setHeader('Content-Type', 'text/event-stream');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Connection', 'keep-alive');
+      res.setHeader('X-Accel-Buffering', 'no'); // Disable nginx buffering
+      res.flushHeaders();
+
+      // Get the streaming response
+      const { stream: aiStream, userId: uid, message: msg } = await chatWithAIStream(userId, message, imageFiles);
+
+      let fullResponse = '';
+
+      try {
+        // Stream the response
+        for await (const chunk of aiStream) {
+          const content = chunk.choices[0]?.delta?.content || '';
+          if (content) {
+            fullResponse += content;
+            const data = `data: ${JSON.stringify({ content })}\n\n`;
+            res.write(data);
+            // Explicit flush after each chunk (critical for SSE)
+            if (typeof (res as any).flush === 'function') {
+              (res as any).flush();
+            }
+          }
+        }
+
+        // Save chat messages after streaming completes
+        await storage.createAiChatMessage({
+          role: "user",
+          content: msg,
+        }, uid);
+
+        await storage.createAiChatMessage({
+          role: "assistant",
+          content: fullResponse,
+        }, uid);
+
+        // Send completion event with final content
+        const doneData = `data: ${JSON.stringify({ done: true, finalContent: fullResponse })}\n\n`;
+        res.write(doneData);
+        res.end();
+      } catch (streamError) {
+        console.error('Streaming error:', streamError);
+        const errorData = `data: ${JSON.stringify({ error: 'Stream interrupted' })}\n\n`;
+        res.write(errorData);
+        res.end();
+      }
+    } catch (error) {
+      console.error("Error in AI chat stream:", error);
+      res.write(`data: ${JSON.stringify({ error: "Failed to process chat message" })}\n\n`);
+      res.end();
+    }
+  });
+
+  // Non-streaming fallback endpoint
   app.post("/api/ai/chat", isAuthenticated, upload.array('images', 5), async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;

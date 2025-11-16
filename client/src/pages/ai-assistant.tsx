@@ -52,6 +52,9 @@ export default function AIAssistant() {
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const [predictions, setPredictions] = useState<any>(null);
   const [analytics, setAnalytics] = useState<any>(null);
+  const [streamingMessage, setStreamingMessage] = useState("");
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [hasRequestedPermissions, setHasRequestedPermissions] = useState(false);
   const { toast } = useToast();
 
   // Fetch chat history
@@ -77,7 +80,7 @@ export default function AIAssistant() {
     };
   }, []);
 
-  // Chat mutation
+  // Chat mutation with streaming support
   const chatMutation = useMutation({
     mutationFn: async ({ message, files }: { message: string; files: UploadedFile[] }) => {
       const formData = new FormData();
@@ -88,7 +91,10 @@ export default function AIAssistant() {
         formData.append('images', uploadedFile.file);
       });
       
-      const response = await fetch('/api/ai/chat', {
+      setIsStreaming(true);
+      setStreamingMessage("");
+      
+      const response = await fetch('/api/ai/chat-stream', {
         method: 'POST',
         credentials: 'include',
         body: formData,
@@ -98,14 +104,68 @@ export default function AIAssistant() {
         throw new Error('Failed to send message');
       }
       
-      return await response.json();
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      
+      if (!reader) {
+        throw new Error('No response stream');
+      }
+      
+      let fullMessage = '';
+      let buffer = ''; // Accumulate incomplete chunks
+      
+      while (true) {
+        const { done, value } = await reader.read();
+        
+        if (done) break;
+        
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        
+        // Keep the last incomplete line in the buffer
+        buffer = lines.pop() || '';
+        
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              
+              if (data.content) {
+                fullMessage += data.content;
+                setStreamingMessage(fullMessage);
+              }
+              
+              if (data.done) {
+                setIsStreaming(false);
+                // Keep final message visible, cleared in onSuccess
+                return { success: true, finalContent: data.finalContent || fullMessage };
+              }
+              
+              if (data.error) {
+                throw new Error(data.error);
+              }
+            } catch (parseError) {
+              console.warn('SSE parse error:', parseError, 'Line:', line);
+            }
+          }
+        }
+      }
+      
+      setIsStreaming(false);
+      return { success: true };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ai/chat-history"] });
       setChatMessage("");
       setUploadedFiles([]);
+      // Clear streaming message after a brief delay to let final content persist visually
+      setTimeout(() => {
+        setStreamingMessage("");
+      }, 300);
     },
     onError: (error: Error) => {
+      setIsStreaming(false);
+      setStreamingMessage("");
       toast({
         title: "Chat Error",
         description: error.message || "Failed to send message",
@@ -181,6 +241,25 @@ export default function AIAssistant() {
   const handleAnalyze = () => {
     setAnalytics(null);
     analyzeMutation.mutate();
+  };
+
+  // Request camera and microphone permissions
+  const requestMediaPermissions = async () => {
+    try {
+      await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      setHasRequestedPermissions(true);
+      toast({
+        title: "Permissions Granted",
+        description: "Camera and microphone access enabled for EvoSync",
+      });
+    } catch (error) {
+      console.error("Media permission error:", error);
+      toast({
+        title: "Permissions Denied",
+        description: "Camera and microphone access is required for advanced features",
+        variant: "destructive",
+      });
+    }
   };
 
   const isAIActive = chatMutation.isPending || predictMutation.isPending || analyzeMutation.isPending;
@@ -343,7 +422,7 @@ export default function AIAssistant() {
                       {chatHistory.map((msg) => (
                         <div
                           key={msg.id}
-                          className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+                          className={`chat-message flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                           data-testid={`message-${msg.role}-${msg.id}`}
                         >
                           {msg.role === "assistant" && (
@@ -363,7 +442,22 @@ export default function AIAssistant() {
                           </div>
                         </div>
                       ))}
-                      {chatMutation.isPending && (
+                      {/* Streaming Message with Typewriter Effect */}
+                      {isStreaming && streamingMessage && (
+                        <div className="flex gap-3 justify-start">
+                          <div className="relative">
+                            <div className="absolute inset-0 bg-accent/30 blur-md animate-pulse" />
+                            <EvoAvatar size="sm" animated />
+                          </div>
+                          <div className="rounded-xl px-4 py-3 max-w-[80%] bg-gradient-to-br from-accent/10 to-accent/5 border border-accent/20 backdrop-blur-sm">
+                            <p className="text-sm whitespace-pre-wrap leading-relaxed">{streamingMessage}</p>
+                            <span className="inline-block w-1 h-4 ml-0.5 bg-accent animate-pulse" />
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Typing Indicator (only when no streaming message yet) */}
+                      {chatMutation.isPending && !streamingMessage && (
                         <div className="flex gap-3 justify-start" data-testid="ai-typing-indicator">
                           <div className="relative">
                             <div className="absolute inset-0 bg-accent/30 blur-md animate-pulse" />
@@ -381,6 +475,25 @@ export default function AIAssistant() {
                     </div>
                   )}
                 </ScrollArea>
+
+                {/* Permission Request Banner */}
+                {!hasRequestedPermissions && (
+                  <Alert className="bg-gradient-to-r from-accent/10 to-primary/10 border-accent/30">
+                    <Info className="h-4 w-4 text-accent" />
+                    <AlertTitle>Enable Advanced Features</AlertTitle>
+                    <AlertDescription className="flex items-center justify-between">
+                      <span className="text-sm">Allow camera and microphone access for voice commands and visual analysis</span>
+                      <Button 
+                        size="sm" 
+                        onClick={requestMediaPermissions}
+                        className="ml-4 bg-accent hover:bg-accent/90"
+                        data-testid="button-request-permissions"
+                      >
+                        Enable Access
+                      </Button>
+                    </AlertDescription>
+                  </Alert>
+                )}
 
                 {/* File Upload for Analysis */}
                 <FileUpload

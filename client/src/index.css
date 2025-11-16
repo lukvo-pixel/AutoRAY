@@ -433,4 +433,48 @@
   .typing-dot:nth-child(3) {
     animation-delay: 0.4s;
   }
+
+  /* Chat message fade-in animation */
+  @keyframes chatMessageFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .chat-message {
+    animation: chatMessageFadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Smooth cursor blink for typewriter effect */
+  @keyframes cursorBlink {
+    0%, 49% {
+      opacity: 1;
+    }
+    50%, 100% {
+      opacity: 0;
+    }
+  }
+
+  .cursor-blink {
+    animation: cursorBlink 1s infinite;
+  }
+
+  /* Pulse glow effect for AI avatar */
+  @keyframes pulseGlow {
+    0%, 100% {
+      box-shadow: 0 0 20px rgba(179, 102, 255, 0.3);
+    }
+    50% {
+      box-shadow: 0 0 35px rgba(179, 102, 255, 0.7);
+    }
+  }
+
+  .pulse-glow {
+    animation: pulseGlow 2s ease-in-out infinite;
+  }
 }

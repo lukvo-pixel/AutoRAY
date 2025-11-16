@@ -63,14 +63,19 @@ AutoRAI is a next-generation, AI-powered vehicle maintenance tracking platform d
 - All routes wrapped with PageTransition HOC for consistent UX
 
 ### AI Assistant Enhancements (November 2025)
+- **GPT-5 Advanced Model** - Uses OpenAI's latest flagship model (released August 2025) with superior reasoning and multimodal capabilities
+- **Real-time Streaming Responses** - Server-Sent Events (SSE) implementation for live AI message streaming
+- **Typewriter Effect** - Messages appear character-by-character as AI thinks, creating natural conversation flow
 - **Three-dot typing indicator** - Animated dots showing AI is processing, replacing spinner for more natural feel
-- **Human-like conversational AI** - EvoSync now talks like a friendly companion, using contractions, enthusiasm, and warm encouragement
+- **Human-like conversational AI** - EvoSync talks like a friendly companion, using contractions, enthusiasm, and warm encouragement
 - **Image analysis capability** - Upload up to 5 images for AI analysis using OpenAI Vision API (supports car photos, maintenance receipts, diagnostic screens)
+- **Camera & Microphone Permissions** - Optional permission request for advanced features like voice commands and visual analysis
 - **Multipart file uploads** - Backend configured with Multer for secure image processing with 10MB limit per file
 - **Integrated file upload** - FileUpload component directly connected to chat, files automatically sent with messages
 - **Smart message handling** - Send button enabled with files even without text message, auto-clears files after successful send
 - **Natural language system prompts** - AI instructed to be supportive, celebratory of maintenance efforts, and genuinely helpful
 - **Auto-clear chat history on page close** - Uses beforeunload event with fetch keepalive for reliable cleanup
+- **Enhanced UI animations** - Smooth fade-in animations for chat messages, cursor blink effect, pulse glow for AI avatar
 - **Floating sparkles avatar** - Smooth float-spin animation for EvoSync AI avatar showing it's always "alive"
 
 ### 3D Hologram Rebuild (November 2025)

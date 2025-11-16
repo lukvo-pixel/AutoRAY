@@ -42,35 +42,29 @@ export function FileUpload({ files: controlledFiles, onFilesChange, maxFiles = 5
         type: isImage ? 'image' : isDocument ? 'document' : 'other'
       };
 
-      // Create preview for images
+      newFiles.push(uploadedFile);
+      
+      // For images, load preview asynchronously
       if (isImage) {
         const reader = new FileReader();
+        const fileRef = file; // Capture file reference
         reader.onload = (e) => {
-          uploadedFile.preview = e.target?.result as string;
-          // For controlled components, parent will re-render with updated preview
-          // For uncontrolled, update internal state
+          const previewUrl = e.target?.result as string;
+          // Update the preview for this specific file
           if (controlledFiles === undefined) {
-            setInternalFiles(prev => {
-              const updated = [...prev];
-              const index = updated.findIndex(f => f.file === file);
-              if (index !== -1) {
-                updated[index] = uploadedFile;
-              }
-              return updated;
-            });
+            setInternalFiles(prev => prev.map(f => 
+              f.file === fileRef ? { ...f, preview: previewUrl } : f
+            ));
           } else {
-            // Notify parent of preview update
-            const currentFiles = controlledFiles || [];
-            const updatedWithPreview = currentFiles.map(f => 
-              f.file === file ? uploadedFile : f
+            // For controlled mode, notify parent with updated array
+            const updatedFiles = (controlledFiles || []).map(f => 
+              f.file === fileRef ? { ...f, preview: previewUrl } : f
             );
-            onFilesChange?.(updatedWithPreview);
+            onFilesChange?.(updatedFiles);
           }
         };
         reader.readAsDataURL(file);
       }
-
-      newFiles.push(uploadedFile);
     });
 
     const updated = [...uploadedFiles, ...newFiles];

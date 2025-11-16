@@ -256,9 +256,169 @@ function imageToDataUrl(buffer: Buffer, mimeType: string): string {
 }
 
 /**
- * AI CHATBOT
+ * AI CHATBOT (Streaming Version)
  * Natural language interface for querying maintenance data
- * Supports both text messages and image analysis
+ * Supports both text messages and image analysis with streaming responses
+ */
+export async function chatWithAIStream(userId: string, message: string, imageFiles?: Array<{ buffer: Buffer; mimeType: string }>) {
+  try {
+    // Get chat history
+    const chatHistory = await storage.getAiChatMessages(userId, 10);
+    
+    // Define tools the AI can call (new tools API format)
+    const tools: OpenAI.Chat.ChatCompletionTool[] = [
+      {
+        type: "function",
+        function: {
+          name: "get_vehicles",
+          description: "Get all vehicles owned by the user",
+          parameters: {
+            type: "object",
+            properties: {},
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "get_maintenance_records",
+          description: "Get maintenance records for a vehicle or all vehicles",
+          parameters: {
+            type: "object",
+            properties: {
+              vehicleId: {
+                type: "string",
+                description: "Optional vehicle ID to filter by specific vehicle",
+              },
+              limit: {
+                type: "number",
+                description: "Maximum number of records to return (default 20)",
+              },
+            },
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "get_maintenance_stats",
+          description: "Get statistical summary of maintenance history",
+          parameters: {
+            type: "object",
+            properties: {
+              vehicleId: {
+                type: "string",
+                description: "Optional vehicle ID to filter by specific vehicle",
+              },
+            },
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "get_total_costs",
+          description: "Calculate total maintenance costs",
+          parameters: {
+            type: "object",
+            properties: {
+              vehicleId: {
+                type: "string",
+                description: "Optional vehicle ID to filter by specific vehicle",
+              },
+              category: {
+                type: "string",
+                description: "Optional category to filter by",
+              },
+            },
+          },
+        },
+      },
+    ];
+
+    // Build conversation history
+    const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
+      {
+        role: "system",
+        content: `You are EvoSync, a friendly AI companion who genuinely cares about helping people with their vehicles. You're knowledgeable but approachable - think of yourself as a helpful friend who happens to know a lot about cars.
+
+Communication style:
+- Talk like a real person, not a robot. Use natural language and conversational phrases.
+- Show enthusiasm! Use phrases like "Great question!", "I'd be happy to help with that!", "Let's take a look..."
+- Be warm and encouraging. Celebrate their maintenance efforts: "Nice! You're staying on top of things!"
+- When something's concerning, be supportive: "I noticed something that might need attention..."
+- Use contractions (I'm, you're, let's) to sound more natural
+- Keep responses conversational but informative - not stiff or overly formal
+
+Your knowledge:
+- You can access their vehicle data and maintenance records through function calls
+- When displaying costs, format as currency (e.g., $45.00)
+- You're genuinely interested in helping them maintain their vehicle and save money
+- If you don't know something, just say so honestly - no need to make things up!
+
+Remember: You're a helpful friend first, technical assistant second. Make people feel comfortable asking you anything about their car!`
+      },
+      ...chatHistory.map(msg => ({
+        role: msg.role as "user" | "assistant",
+        content: msg.content,
+      })),
+      {
+        role: "user",
+        content: imageFiles && imageFiles.length > 0
+          ? [
+              { type: "text" as const, text: message || "Please analyze this image" },
+              ...imageFiles.map(file => ({
+                type: "image_url" as const,
+                image_url: {
+                  url: imageToDataUrl(file.buffer, file.mimeType),
+                  detail: "high" as const,
+                },
+              })),
+            ]
+          : message,
+      },
+    ];
+
+    // Return the streaming response creator
+    const stream = await pRetry(
+      async () => {
+        return await openai.chat.completions.create({
+          model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+          messages,
+          tools,
+          tool_choice: "auto",
+          max_completion_tokens: 8192,
+          stream: true, // Enable streaming
+        });
+      },
+      {
+        retries: 7,
+        minTimeout: 2000,
+        maxTimeout: 128000,
+        factor: 2,
+        onFailedAttempt: (error) => {
+          if (!isRateLimitError(error)) {
+            throw new AbortError(error);
+          }
+        },
+      }
+    );
+
+    return {
+      success: true,
+      stream,
+      userId,
+      message,
+    };
+  } catch (error) {
+    console.error("Error in chatWithAIStream:", error);
+    throw error;
+  }
+}
+
+/**
+ * AI CHATBOT (Non-streaming fallback)
+ * For backwards compatibility
  */
 export async function chatWithAI(userId: string, message: string, imageFiles?: Array<{ buffer: Buffer; mimeType: string }>) {
   try {
