@@ -24,7 +24,7 @@ Preferred communication style: Simple, everyday language.
 - **Dashboard Analytics**: Interactive graphs (Cost Trends, Service Frequency) using Recharts, responsive design, and cyberpunk aesthetic.
 - **Landing Page**: Apple-style scroll animations using `framer-motion`, detailed feature showcases, and staggered animations.
 - **Car Finder**: Multi-marketplace integration with intelligent make/model parsing, advanced filters, and Best Price Dealerships section featuring new/used car dealer recommendations with ratings and estimated savings.
-- **Parts Finder**: AI-powered price sorting prioritizing low-tier retailers, with "AI Best Price" badge highlighting the top recommendation when sorted by price.
+- **Parts Finder**: AI-powered price sorting prioritizing low-tier retailers by default, with "AI Best Price" badge highlighting the top recommendation. Best price stores always shown at the top of the recommended list.
 - **File Upload Component**: Multi-source upload, real-time preview, drag-and-drop, and camera access, integrated into AI Assistant.
 - **3D Holographic Visualization**: Redesigned car model with smooth geometries, realistic wheels, holographic glow materials, custom GLSL wireframe shaders, infinite rotation, and floating animations.
 - **Page Transitions**: Smooth 400ms fade and translate animations using `framer-motion` for all route changes.

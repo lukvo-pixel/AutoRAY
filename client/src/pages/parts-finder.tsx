@@ -206,7 +206,7 @@ const trustedRetailers: TrustedRetailer[] = [
 
 function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSearch?: (partName: string) => void, onTriggerSearch?: (partName: string) => void }) {
   const [filterType, setFilterType] = useState<'all' | 'online' | 'physical' | 'hybrid'>('all');
-  const [sortBy, setSortBy] = useState<'name' | 'price' | 'evo'>('evo');
+  const [sortBy, setSortBy] = useState<'name' | 'price' | 'evo'>('price');
 
   // Filter out mechanics - it's handled in a separate section
   const retailersOnly = trustedRetailers.filter(r => r.id !== 'mechanics');
