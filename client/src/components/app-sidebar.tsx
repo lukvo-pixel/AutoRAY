@@ -1,4 +1,4 @@
-import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard } from "lucide-react";
+import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User } from "lucide-react";
 import { Link } from "wouter";
 import {
   Sidebar,
@@ -32,6 +32,13 @@ const menuItems = [
     url: "/vehicles",
     icon: Car,
     testId: "link-vehicles",
+    category: "Main",
+  },
+  {
+    title: "Profile",
+    url: "/profile",
+    icon: User,
+    testId: "link-profile",
     category: "Main",
   },
   {

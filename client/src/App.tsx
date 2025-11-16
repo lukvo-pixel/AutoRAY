@@ -23,6 +23,7 @@ import PartsFinder from "@/pages/parts-finder";
 import CarHologram from "@/pages/car-hologram";
 import CarFinder from "@/pages/car-finder";
 import Payment from "@/pages/payment";
+import Profile from "@/pages/profile";
 import "@/i18n/config";
 
 // Wrap components with PageTransition
@@ -57,6 +58,7 @@ function Router() {
               <Route path="/ai-assistant" component={withTransition(AIAssistant)} />
               <Route path="/car-hologram" component={withTransition(CarHologram)} />
               <Route path="/payment" component={withTransition(Payment)} />
+              <Route path="/profile" component={withTransition(Profile)} />
             </>
           )}
           <Route component={withTransition(NotFound)} />

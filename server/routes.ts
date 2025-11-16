@@ -61,7 +61,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       const profileData = updateProfileSchema.parse(req.body);
-      const updatedUser = await storage.updateUser(userId, profileData);
+      
+      // Convert birthday string to Date if needed
+      const dataToUpdate: any = { ...profileData };
+      if (profileData.birthday) {
+        dataToUpdate.birthday = typeof profileData.birthday === 'string' 
+          ? new Date(profileData.birthday) 
+          : profileData.birthday;
+      }
+      
+      const updatedUser = await storage.updateUser(userId, dataToUpdate);
       res.json(updatedUser);
     } catch (error) {
       if (error instanceof z.ZodError) {
