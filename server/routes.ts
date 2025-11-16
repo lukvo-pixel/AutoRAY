@@ -505,6 +505,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // POST endpoint for sendBeacon (called on page unload)
+  app.post("/api/ai/chat-history-clear", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      await storage.clearAiChatHistory(userId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error clearing chat history:", error);
+      res.status(500).json({ message: "Failed to clear chat history" });
+    }
+  });
+
   // Parts recommendation routes
   // Public endpoint - no authentication required since it just generates search links
   app.post("/api/parts/search", async (req: any, res) => {

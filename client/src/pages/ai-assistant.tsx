@@ -1,5 +1,5 @@
 // AI Assistant Page - EvoSync-powered maintenance insights, chat, and analytics
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,24 @@ export default function AIAssistant() {
   const { data: chatHistory = [], isLoading: loadingHistory } = useQuery<ChatMessage[]>({
     queryKey: ["/api/ai/chat-history"],
   });
+
+  // Clear chat history when user closes/leaves the website
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      // Use fetch with keepalive for reliable cleanup on actual page unload
+      fetch('/api/ai/chat-history-clear', {
+        method: 'POST',
+        credentials: 'include',
+        keepalive: true,
+      }).catch(() => {});
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, []);
 
   // Chat mutation
   const chatMutation = useMutation({
@@ -161,11 +179,13 @@ export default function AIAssistant() {
           <div className="absolute inset-0 bg-gradient-to-r from-accent/5 via-transparent to-primary/5" />
           
           <div className="relative z-10 grid md:grid-cols-[auto,1fr] gap-6 p-8 items-center">
-            {/* EvoSync Simple Avatar */}
+            {/* EvoSync Animated Avatar */}
             <div className="relative group">
               <div className="absolute inset-0 bg-gradient-to-br from-accent via-primary to-accent blur-xl opacity-30 group-hover:opacity-50 transition-opacity animate-pulse-glow" />
               <div className="relative flex items-center justify-center w-32 h-32 md:w-40 md:h-40 rounded-2xl bg-gradient-to-br from-accent/20 to-primary/20 border-2 border-accent/30">
-                <Sparkles className="w-16 h-16 md:w-20 md:h-20 text-accent animate-pulse" />
+                <div className="animate-float-spin">
+                  <Sparkles className="w-16 h-16 md:w-20 md:h-20 text-accent" />
+                </div>
               </div>
               
               {/* Status Indicator */}

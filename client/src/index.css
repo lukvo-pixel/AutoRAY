@@ -382,4 +382,27 @@
     background-size: 200% 100%;
     animation: shimmer 3s linear infinite;
   }
+
+  /* Float and spin animation for AI avatar */
+  @keyframes float-spin {
+    0% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    25% {
+      transform: translateY(-8px) rotate(5deg);
+    }
+    50% {
+      transform: translateY(-15px) rotate(0deg);
+    }
+    75% {
+      transform: translateY(-8px) rotate(-5deg);
+    }
+    100% {
+      transform: translateY(0px) rotate(0deg);
+    }
+  }
+
+  .animate-float-spin {
+    animation: float-spin 4s ease-in-out infinite;
+  }
 }
