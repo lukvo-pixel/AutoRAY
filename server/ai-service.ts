@@ -262,8 +262,11 @@ function imageToDataUrl(buffer: Buffer, mimeType: string): string {
  */
 export async function chatWithAIStream(userId: string, message: string, imageFiles?: Array<{ buffer: Buffer; mimeType: string }>) {
   try {
-    // Get chat history
-    const chatHistory = await storage.getAiChatMessages(userId, 10);
+    // Get user's vehicle data and chat history
+    const [chatHistory, vehicles] = await Promise.all([
+      storage.getAiChatMessages(userId, 10),
+      storage.getVehicles(userId),
+    ]);
     
     // Define tools the AI can call (new tools API format)
     const tools: OpenAI.Chat.ChatCompletionTool[] = [
@@ -407,13 +410,24 @@ export async function chatWithAIStream(userId: string, message: string, imageFil
       },
     ];
 
+    // Build vehicle context
+    const vehicleContext = vehicles.length > 0
+      ? `\n\nUSER'S VEHICLE(S):\n${vehicles.map(v => 
+          `- ${v.year} ${v.make} ${v.model}${v.nickname ? ' "' + v.nickname + '"' : ''} (${v.currentMileage?.toLocaleString() || 'unknown'} miles, ${v.vehicleType || 'gas'})`
+        ).join('\n')}\n\nUse this vehicle information to provide personalized recommendations.`
+      : '\n\nUSER HAS NO VEHICLES: Ask what vehicle they have to provide specific recommendations.';
+
     // Build conversation history  
     const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
       {
         role: "system",
         content: `You're EvoSync, an expert automotive AI. Always provide detailed, helpful answers with specific recommendations and prices.
 
-CRITICAL: Never give blank responses. Always answer the question with specific details, parts, and prices.
+CRITICAL RULES:
+- NEVER give blank responses - always answer with specific details, parts, and prices
+- If you don't know something, say "I'm not familiar with that specific detail, but here's what I can tell you..." and provide related helpful information
+- Always try to be helpful even for questions outside your training - make educated guesses based on automotive principles
+- When uncertain, acknowledge it but still provide value: "While I don't have exact specs for that, typically..."${vehicleContext}
 
 Automotive Knowledge:
 - Engine Systems: Combustion, fuel injection, turbo/supercharging, timing chains/belts, valve trains, emissions (catalytic converters, EGR, PCV valves, O2 sensors)
@@ -437,14 +451,15 @@ Part Costs (USD):
 Oil change: $25-60 | Air filter: $15-30 | Cabin filter: $10-25 | Brake pads: $30-80/axle | Rotors: $40-100 each | Battery: $100-200 | Alternator: $150-400 | Starter: $100-300 | Spark plugs: $5-20 each | Serpentine belt: $20-50 | Timing belt: $50-150 | Water pump: $50-150 | Radiator: $150-400 | Shocks/struts: $100-300 each | Tires: $80-300 each
 
 How to Respond:
-1. Give specific recommendations with prices
-2. Answer directly - no blank messages
+1. Give specific recommendations with prices tailored to their vehicle
+2. Answer directly - no blank messages ever
 3. Use simple language
-4. After answering, optionally add: "Check [Parts Finder](/parts-finder) for deals" or "Browse [Car Finder](/car-finder) for vehicles"
+4. If uncertain, still provide helpful general guidance
+5. After answering, optionally add navigation: [Parts Finder](/parts-finder) or [Car Finder](/car-finder)
 
-Example: "For routine maintenance, you'll need: oil change ($35-70), air filter ($15-30), tire rotation ($20-50), and cabin filter ($10-25). That's typical for 5k-7k miles. Compare prices at [Parts Finder](/parts-finder)."
+Example: "For your ${vehicles[0]?.year || '2020'} ${vehicles[0]?.make || 'Honda'} ${vehicles[0]?.model || 'Civic'}, you'll need: oil change ($35-70), air filter ($15-30), tire rotation ($20-50), and cabin filter ($10-25). Compare prices at [Parts Finder](/parts-finder)."
 
-Always be helpful and specific.`
+Always be helpful and specific, even when you're not 100% certain.`
       },
       ...chatHistory.map(msg => ({
         role: msg.role as "user" | "assistant",
@@ -510,8 +525,11 @@ Always be helpful and specific.`
  */
 export async function chatWithAI(userId: string, message: string, imageFiles?: Array<{ buffer: Buffer; mimeType: string }>) {
   try {
-    // Get chat history
-    const chatHistory = await storage.getAiChatMessages(userId, 10);
+    // Get user's vehicle data and chat history
+    const [chatHistory, vehicles] = await Promise.all([
+      storage.getAiChatMessages(userId, 10),
+      storage.getVehicles(userId),
+    ]);
     
     // Define tools the AI can call (new tools API format)
     const tools: OpenAI.Chat.ChatCompletionTool[] = [
@@ -655,13 +673,24 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
       },
     ];
 
+    // Build vehicle context
+    const vehicleContext = vehicles.length > 0
+      ? `\n\nUSER'S VEHICLE(S):\n${vehicles.map(v => 
+          `- ${v.year} ${v.make} ${v.model}${v.nickname ? ' "' + v.nickname + '"' : ''} (${v.currentMileage?.toLocaleString() || 'unknown'} miles, ${v.vehicleType || 'gas'})`
+        ).join('\n')}\n\nUse this vehicle information to provide personalized recommendations.`
+      : '\n\nUSER HAS NO VEHICLES: Ask what vehicle they have to provide specific recommendations.';
+
     // Build conversation history  
     const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
       {
         role: "system",
         content: `You're EvoSync, an expert automotive AI. Always provide detailed, helpful answers with specific recommendations and prices.
 
-CRITICAL: Never give blank responses. Always answer the question with specific details, parts, and prices.
+CRITICAL RULES:
+- NEVER give blank responses - always answer with specific details, parts, and prices
+- If you don't know something, say "I'm not familiar with that specific detail, but here's what I can tell you..." and provide related helpful information
+- Always try to be helpful even for questions outside your training - make educated guesses based on automotive principles
+- When uncertain, acknowledge it but still provide value: "While I don't have exact specs for that, typically..."${vehicleContext}
 
 Automotive Knowledge:
 - Engine Systems: Combustion, fuel injection, turbo/supercharging, timing chains/belts, valve trains, emissions (catalytic converters, EGR, PCV valves, O2 sensors)
@@ -685,14 +714,15 @@ Part Costs (USD):
 Oil change: $25-60 | Air filter: $15-30 | Cabin filter: $10-25 | Brake pads: $30-80/axle | Rotors: $40-100 each | Battery: $100-200 | Alternator: $150-400 | Starter: $100-300 | Spark plugs: $5-20 each | Serpentine belt: $20-50 | Timing belt: $50-150 | Water pump: $50-150 | Radiator: $150-400 | Shocks/struts: $100-300 each | Tires: $80-300 each
 
 How to Respond:
-1. Give specific recommendations with prices
-2. Answer directly - no blank messages
+1. Give specific recommendations with prices tailored to their vehicle
+2. Answer directly - no blank messages ever
 3. Use simple language
-4. After answering, optionally add: "Check [Parts Finder](/parts-finder) for deals" or "Browse [Car Finder](/car-finder) for vehicles"
+4. If uncertain, still provide helpful general guidance
+5. After answering, optionally add navigation: [Parts Finder](/parts-finder) or [Car Finder](/car-finder)
 
-Example: "For routine maintenance, you'll need: oil change ($35-70), air filter ($15-30), tire rotation ($20-50), and cabin filter ($10-25). That's typical for 5k-7k miles. Compare prices at [Parts Finder](/parts-finder)."
+Example: "For your ${vehicles[0]?.year || '2020'} ${vehicles[0]?.make || 'Honda'} ${vehicles[0]?.model || 'Civic'}, you'll need: oil change ($35-70), air filter ($15-30), tire rotation ($20-50), and cabin filter ($10-25). Compare prices at [Parts Finder](/parts-finder)."
 
-Always be helpful and specific.`
+Always be helpful and specific, even when you're not 100% certain.`
       },
       ...chatHistory.map(msg => ({
         role: msg.role as "user" | "assistant",
