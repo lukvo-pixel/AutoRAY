@@ -60,7 +60,8 @@ export function CarHologramViewer({
         }
       `,
       transparent: false,
-      wireframe: true
+      wireframe: true,
+      side: THREE.DoubleSide
     });
 
     // Create car body with detailed components
