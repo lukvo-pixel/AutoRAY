@@ -12,11 +12,11 @@ const CAR_WEBSITES = [
     name: "Autotrader",
     url: "https://www.autotrader.com",
     searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string }) => {
-      const { make, model } = parseMakeModel(params.query);
-      const searchTerm = model ? `${make} ${model}` : make;
+      const { displayMake, displayModel } = normalizeVehicleQuery(params.query);
+      const searchTerm = displayModel ? `${displayMake} ${displayModel}` : displayMake;
       
-      // Use general search instead of code-based filtering (codes are proprietary)
-      let url = `https://www.autotrader.com/cars-for-sale/all-cars?searchRadius=0&zip=&search=${encodeURIComponent(searchTerm)}`;
+      // Use general search (codes are proprietary) - no radius limit for national search
+      let url = `https://www.autotrader.com/cars-for-sale/all-cars?search=${encodeURIComponent(searchTerm)}`;
       if (params.yearFrom) url += `&startYear=${params.yearFrom}`;
       if (params.yearTo) url += `&endYear=${params.yearTo}`;
       if (params.maxPrice) url += `&maxPrice=${params.maxPrice}`;
@@ -29,14 +29,14 @@ const CAR_WEBSITES = [
     name: "Cars.com",
     url: "https://www.cars.com",
     searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string }) => {
-      const { make, model } = parseMakeModel(params.query);
-      // Cars.com expects lowercase with underscores for both make and model
-      const makeSlug = make.toLowerCase().replace(/[\s-]+/g, '_');
+      const { displayMake, displayModel } = normalizeVehicleQuery(params.query);
+      // Cars.com: lowercase, spaces→underscores, keep hyphens
+      // "Mercedes-Benz" → "mercedes-benz", "Land Rover" → "land_rover"
+      const makeSlug = displayMake.toLowerCase().replace(/\s+/g, '_');
       
       let url = `https://www.cars.com/shopping/results/?makes[]=${encodeURIComponent(makeSlug)}&stock_type=all`;
-      if (model) {
-        // CRITICAL: Also lowercase and convert model to underscores
-        const modelSlug = model.toLowerCase().replace(/[\s-]+/g, '_');
+      if (displayModel) {
+        const modelSlug = displayModel.toLowerCase().replace(/\s+/g, '_');
         url += `&models[]=${encodeURIComponent(modelSlug)}`;
       }
       if (params.yearFrom) url += `&year_min=${params.yearFrom}`;
@@ -51,8 +51,8 @@ const CAR_WEBSITES = [
     name: "CarGurus",
     url: "https://www.cargurus.com",
     searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string }) => {
-      const { make, model } = parseMakeModel(params.query);
-      const searchTerm = model ? `${make} ${model}` : make;
+      const { displayMake, displayModel } = normalizeVehicleQuery(params.query);
+      const searchTerm = displayModel ? `${displayMake} ${displayModel}` : displayMake;
       
       let url = `https://www.cargurus.com/Cars/inventorylisting/viewDetailsFilterViewInventoryListing.action?sourceContext=carGurusHomePageModel&entitySelectingHelper.selectedEntity=${encodeURIComponent(searchTerm)}`;
       if (params.yearFrom) url += `&minYear=${params.yearFrom}`;
@@ -67,11 +67,11 @@ const CAR_WEBSITES = [
     name: "Edmunds",
     url: "https://www.edmunds.com",
     searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string }) => {
-      const { make, model } = parseMakeModel(params.query);
+      const { displayMake, displayModel } = normalizeVehicleQuery(params.query);
       
       const filters = [];
-      if (make) filters.push(`make=${encodeURIComponent(make)}`);
-      if (model) filters.push(`model=${encodeURIComponent(model)}`);
+      if (displayMake) filters.push(`make=${encodeURIComponent(displayMake)}`);
+      if (displayModel) filters.push(`model=${encodeURIComponent(displayModel)}`);
       if (params.yearFrom) filters.push(`yearMin=${params.yearFrom}`);
       if (params.yearTo) filters.push(`yearMax=${params.yearTo}`);
       if (params.maxPrice) filters.push(`priceMax=${params.maxPrice}`);
@@ -85,8 +85,8 @@ const CAR_WEBSITES = [
     name: "CarMax",
     url: "https://www.carmax.com",
     searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string }) => {
-      const { make, model } = parseMakeModel(params.query);
-      const searchTerm = model ? `${make} ${model}` : make;
+      const { displayMake, displayModel } = normalizeVehicleQuery(params.query);
+      const searchTerm = displayModel ? `${displayMake} ${displayModel}` : displayMake;
       
       let url = `https://www.carmax.com/cars/all?search=${encodeURIComponent(searchTerm)}`;
       if (params.yearFrom) url += `&yearFrom=${params.yearFrom}`;
@@ -101,7 +101,7 @@ const CAR_WEBSITES = [
     name: "TrueCar",
     url: "https://www.truecar.com",
     searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string }) => {
-      const { make, model } = parseMakeModel(params.query);
+      const { displayMake, displayModel } = normalizeVehicleQuery(params.query);
       
       const filters = [];
       
@@ -117,8 +117,8 @@ const CAR_WEBSITES = [
       if (params.maxPrice) filters.push(`maxPrice=${params.maxPrice}`);
       
       // Build hierarchical path: /make/model/ or just /make/ if no model
-      const makeSlug = make.toLowerCase().replace(/\s+/g, '-');
-      const modelSlug = model ? model.toLowerCase().replace(/\s+/g, '-') : '';
+      const makeSlug = displayMake.toLowerCase().replace(/\s+/g, '-');
+      const modelSlug = displayModel ? displayModel.toLowerCase().replace(/\s+/g, '-') : '';
       const path = modelSlug ? `${makeSlug}/${modelSlug}/` : `${makeSlug}/`;
       
       const queryString = filters.length > 0 ? `?${filters.join('&')}` : '';
@@ -146,13 +146,41 @@ const MULTI_WORD_MAKES = [
   ...POPULAR_MAKES // Include popular makes for matching
 ];
 
+// Make alias mappings for branded sub-brands (resolves Mercedes-AMG → Mercedes-Benz, etc.)
+const MAKE_ALIASES: Record<string, string> = {
+  'mercedesamg': 'Mercedes-Benz',
+  'amg': 'Mercedes-Benz',
+  'maybach': 'Mercedes-Benz',
+};
+
 // Helper function to strip all non-alphanumerics for comparison
 function stripNonAlphanumeric(str: string): string {
   return str.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+// Normalize vehicle query to canonical make/model with marketplace-safe keys
+function normalizeVehicleQuery(query: string): {
+  displayMake: string;
+  displayModel: string;
+  makeKey: string; // lowercase, punctuation-stripped for stable slugging
+  modelKey: string;
+} {
+  const result = parseMakeModel(query);
+  const normalizedMake = stripNonAlphanumeric(result.make);
+  
+  // Check for make aliases (Mercedes-AMG → Mercedes-Benz)
+  const canonicalMake = MAKE_ALIASES[normalizedMake] || result.make;
+  
+  return {
+    displayMake: canonicalMake,
+    displayModel: result.model,
+    makeKey: stripNonAlphanumeric(canonicalMake),
+    modelKey: stripNonAlphanumeric(result.model),
+  };
+}
+
 // Helper function to parse make and model from query
-function parseMakeModel(query: string): { make: string; model: string } {
+function parseMakeModel(query: string): { make: string; model: string} {
   const queryLower = query.toLowerCase().trim();
   const queryStripped = stripNonAlphanumeric(queryLower);
   
