@@ -43,9 +43,36 @@ export function generatePartListings(params: PartsSearchParams): PartSearchRespo
   // Generate mock listings for each retailer
   const listings: PartListing[] = [];
   
+  // AutoZone - ALWAYS FIRST - Cheap and durable
+  listings.push({
+    id: `autozone-${Date.now()}-1`,
+    retailerId: 'autozone',
+    retailerName: 'AutoZone',
+    retailerType: 'hybrid',
+    priceTier: 'low',
+    productName: `Duralast ${partName}`,
+    partNumber: 'AZ-DL-' + Math.floor(Math.random() * 10000),
+    sku: 'AZ' + Math.floor(Math.random() * 100000),
+    description: `Affordable and durable Duralast ${partName} with lifetime warranty. Trusted quality at competitive prices. Same-day pickup at 6,000+ stores nationwide.`,
+    currentPrice: Math.floor(2800 + Math.random() * 1500), // $28-$43 - competitive pricing
+    originalPrice: Math.floor(4500 + Math.random() * 1000),
+    savings: 1700,
+    savingsPercent: 35,
+    inStock: true,
+    stockLevel: 'high',
+    shippingEta: 'Same Day',
+    pickupAvailable: true,
+    rating: 4.8,
+    reviewCount: 2543,
+    fitmentConfirmed: !!vehicleYear,
+    productUrl: `https://www.autozone.com/search?searchText=${encodedQuery}`,
+    features: ['Lifetime Warranty', 'Durable Quality', 'Same-Day Pickup', 'Free Testing'],
+    warranty: 'Lifetime Limited Warranty'
+  });
+
   // RockAuto - Low price tier
   listings.push({
-    id: `rockauto-${Date.now()}-1`,
+    id: `rockauto-${Date.now()}-2`,
     retailerId: 'rockauto',
     retailerName: 'RockAuto',
     retailerType: 'online',
@@ -70,7 +97,7 @@ export function generatePartListings(params: PartsSearchParams): PartSearchRespo
 
   // OfferUp - Low price tier (used parts)
   listings.push({
-    id: `offerup-${Date.now()}-2`,
+    id: `offerup-${Date.now()}-3`,
     retailerId: 'offerup',
     retailerName: 'OfferUp',
     retailerType: 'online',
@@ -87,30 +114,6 @@ export function generatePartListings(params: PartsSearchParams): PartSearchRespo
     productUrl: `https://offerup.com/search/?q=${encodedQuery}`,
     features: ['Local Sellers', 'Inspect Before Buy', 'Great Deals'],
     warranty: 'Varies by Seller'
-  });
-
-  // AutoZone - Mid price tier
-  listings.push({
-    id: `autozone-${Date.now()}-3`,
-    retailerId: 'autozone',
-    retailerName: 'AutoZone',
-    retailerType: 'hybrid',
-    priceTier: 'mid',
-    productName: `Duralast ${partName}`,
-    partNumber: 'AZ-DL-' + Math.floor(Math.random() * 10000),
-    sku: 'AZ' + Math.floor(Math.random() * 100000),
-    description: `Premium Duralast ${partName} with lifetime warranty. Same-day pickup available at 6,000+ stores nationwide.`,
-    currentPrice: Math.floor(4500 + Math.random() * 2000), // $45-$65
-    inStock: true,
-    stockLevel: 'high',
-    shippingEta: 'Same Day',
-    pickupAvailable: true,
-    rating: 4.7,
-    reviewCount: 1523,
-    fitmentConfirmed: !!vehicleYear,
-    productUrl: `https://www.autozone.com/search?searchText=${encodedQuery}`,
-    features: ['Lifetime Warranty', 'Same-Day Pickup', 'Free Testing'],
-    warranty: 'Lifetime Limited Warranty'
   });
 
   // O'Reilly - Mid price tier
