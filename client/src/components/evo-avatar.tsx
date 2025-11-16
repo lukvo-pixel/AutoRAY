@@ -1,5 +1,5 @@
 // EvoSync Avatar Component - Futuristic automotive intelligence
-import evoImage from "@assets/Eve_wall%3Fe_clipped_rev_1 (1)_1763177759250.webp";
+import evoImage from "@assets/evo-avatar.webp";
 
 interface EvoAvatarProps {
   size?: "sm" | "md" | "lg" | "xl";
