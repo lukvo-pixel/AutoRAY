@@ -48,7 +48,8 @@ Preferred communication style: Simple, everyday language.
 **Data Layer**: Three-tier architecture for abstraction and separation of concerns.
 **API Design**: RESTful endpoints for authentication, vehicle management, maintenance records, and templates, protected with authentication middleware.
 **Session Management**: PostgreSQL-backed sessions using `connect-pg-simple`, with a 7-day TTL.
-**AI Service**: GPT-5 streaming chat with function tools including vehicle data access, maintenance stats, and smart navigation (suggest_parts_finder, suggest_car_finder, suggest_international_parts) that redirect users to appropriate features based on their intent.
+**AI Service**: GPT-5 streaming chat with enhanced conversational personality. Function tools include vehicle data access, maintenance stats, smart navigation (suggest_parts_finder, suggest_car_finder, suggest_international_parts), and NHTSA vehicle database integration (VIN decoder, vehicle models lookup). Personality is friendly and conversational, matching response style to user input.
+**Vehicle Database Service**: Integration with NHTSA vPIC API (free government database) providing VIN decoding, vehicle specifications lookup, and make/model searches. No API key required.
 
 ### Data Storage
 

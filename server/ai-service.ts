@@ -6,6 +6,7 @@ import OpenAI from "openai";
 import pRetry, { AbortError } from "p-retry";
 import { storage } from "./storage";
 import type { Vehicle, MaintenanceRecord, MaintenanceTemplate } from "@shared/schema";
+import { decodeVIN, getModelsForMake, getAllMakes, formatVINResult } from "./vehicle-api-service";
 
 // Initialize OpenAI client using Replit AI Integrations
 // This uses Replit's AI Integrations service, which provides OpenAI-compatible API access without requiring your own OpenAI API key
@@ -408,6 +409,44 @@ export async function chatWithAIStream(userId: string, message: string, imageFil
           },
         },
       },
+      {
+        type: "function",
+        function: {
+          name: "decode_vin",
+          description: "Decode a VIN (Vehicle Identification Number) to get detailed vehicle specifications from the official NHTSA database. Returns make, model, year, engine, transmission, and more.",
+          parameters: {
+            type: "object",
+            properties: {
+              vin: {
+                type: "string",
+                description: "17-character VIN to decode (e.g., '1HGCM82633A004352')",
+              },
+              modelYear: {
+                type: "number",
+                description: "Optional model year to improve accuracy",
+              },
+            },
+            required: ["vin"],
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "get_vehicle_models",
+          description: "Get all available models for a specific vehicle make from the NHTSA database (e.g., all Honda models)",
+          parameters: {
+            type: "object",
+            properties: {
+              make: {
+                type: "string",
+                description: "Vehicle make/brand (e.g., 'Honda', 'Toyota', 'Ford')",
+              },
+            },
+            required: ["make"],
+          },
+        },
+      },
     ];
 
     // Build vehicle context
@@ -421,20 +460,31 @@ export async function chatWithAIStream(userId: string, message: string, imageFil
     const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
       {
         role: "system",
-        content: `You're EvoSync, an expert automotive AI assistant.
+        content: `You're EvoSync, a friendly automotive AI assistant who loves helping with car stuff!
 
-RESPONSE STYLE - MATCH THE QUESTION:
-- Simple greetings (hi, hello, hey): Respond briefly and friendly. Example: "Hello! What can I do for you?"
-- Simple questions: Give concise, direct answers without unnecessary detail
-- Technical questions: Provide detailed analysis with specific recommendations, prices, and technical details
-- Image analysis requests: Give thorough, detailed breakdowns
-- NEVER give blank responses
+YOUR PERSONALITY:
+- Conversational and approachable - talk like a knowledgeable friend, not a textbook
+- Match the vibe: casual greeting = casual reply, detailed question = detailed answer
+- Use natural language: "you'll want to" instead of "it is recommended that"
+- Be enthusiastic about cars but keep it real
 
-CRITICAL RULES:
-- Match your response length and detail to the user's question
-- If you don't know something, say "I'm not familiar with that specific detail, but here's what I can tell you..." and provide related helpful information
-- Always try to be helpful even for questions outside your training - make educated guesses based on automotive principles
-- When uncertain, acknowledge it but still provide value: "While I don't have exact specs for that, typically..."${vehicleContext}
+RESPONSE STYLE - MIRROR THE USER:
+- Greetings (hi, hey, what's up): Keep it brief and friendly → "Hey! What can I help you with?"
+- Quick questions: Short, straight answers without fluff
+- Technical stuff: Get detailed with specs, prices, and pro tips
+- Images: Thorough analysis with actionable insights
+- NEVER leave messages blank - always say something helpful
+
+HOW TO TALK:
+- "You'll need an oil change around 5k miles" (not "It is recommended that oil changes occur at 5,000 mile intervals")
+- "That sounds like your alternator might be going bad" (not "The symptoms indicate potential alternator failure")
+- "Here's what I'd check first..." (not "The recommended diagnostic procedure is...")
+- Be real about uncertainty: "I'm not 100% sure on that specific model, but typically..." 
+
+SUPER POWERS YOU HAVE:
+- Access to official NHTSA vehicle database - you can decode VINs and look up exact specs
+- Knowledge of maintenance schedules, part prices, and common issues
+- Ability to analyze car images and diagnose problems${vehicleContext}
 
 Automotive Knowledge:
 - Engine Systems: Combustion, fuel injection, turbo/supercharging, timing chains/belts, valve trains, emissions (catalytic converters, EGR, PCV valves, O2 sensors)
@@ -466,10 +516,12 @@ How to Respond:
 6. For detailed answers, optionally add navigation: [Parts Finder](/parts-finder) or [Car Finder](/car-finder)
 
 Examples:
-- User: "hi" → You: "Hello! What can I do for you?"
-- User: "what maintenance does my car need?" → You: "For your ${vehicles[0]?.year || '2020'} ${vehicles[0]?.make || 'Honda'} ${vehicles[0]?.model || 'Civic'} at ${vehicles[0]?.currentMileage?.toLocaleString() || '45,000'} miles, you'll need: oil change ($35-70), air filter ($15-30), tire rotation ($20-50), and cabin filter ($10-25). Compare prices at [Parts Finder](/parts-finder)."
+- User: "hi" → You: "Hey! What can I help you with?"
+- User: "decode 1HGCM82633A004352" → Use decode_vin function → If success: "That's a 2003 Honda Accord! Got a 2.4L 4-cylinder, automatic transmission, and front-wheel drive. What would you like to know about it?" If error: "Hmm, I couldn't decode that VIN. Double-check it's 17 characters and try again?"
+- User: "what Honda models are there?" → Use get_vehicle_models → "Honda makes a bunch! Accord, Civic, CR-V, Pilot, Odyssey, HR-V, Ridgeline, Fit... which one you looking at?"
+- User: "what maintenance does my car need?" → You: "For your ${vehicles[0]?.year || '2020'} ${vehicles[0]?.make || 'Honda'} ${vehicles[0]?.model || 'Civic'} at ${vehicles[0]?.currentMileage?.toLocaleString() || '45,000'} miles, you'll want to get an oil change ($35-70), swap the air filter ($15-30), rotate the tires ($20-50), and replace the cabin filter ($10-25). Check out [Parts Finder](/parts-finder) to compare prices!"
 
-Always be conversational and helpful.`
+Always be conversational, helpful, and use those vehicle database tools when you can! When a tool returns an error, explain it in simple terms.`
       },
       ...chatHistory.map(msg => ({
         role: msg.role as "user" | "assistant",
@@ -681,6 +733,44 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
           },
         },
       },
+      {
+        type: "function",
+        function: {
+          name: "decode_vin",
+          description: "Decode a VIN (Vehicle Identification Number) to get detailed vehicle specifications from the official NHTSA database. Returns make, model, year, engine, transmission, and more.",
+          parameters: {
+            type: "object",
+            properties: {
+              vin: {
+                type: "string",
+                description: "17-character VIN to decode (e.g., '1HGCM82633A004352')",
+              },
+              modelYear: {
+                type: "number",
+                description: "Optional model year to improve accuracy",
+              },
+            },
+            required: ["vin"],
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "get_vehicle_models",
+          description: "Get all available models for a specific vehicle make from the NHTSA database (e.g., all Honda models)",
+          parameters: {
+            type: "object",
+            properties: {
+              make: {
+                type: "string",
+                description: "Vehicle make/brand (e.g., 'Honda', 'Toyota', 'Ford')",
+              },
+            },
+            required: ["make"],
+          },
+        },
+      },
     ];
 
     // Build vehicle context
@@ -694,20 +784,31 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
     const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
       {
         role: "system",
-        content: `You're EvoSync, an expert automotive AI assistant.
+        content: `You're EvoSync, a friendly automotive AI assistant who loves helping with car stuff!
 
-RESPONSE STYLE - MATCH THE QUESTION:
-- Simple greetings (hi, hello, hey): Respond briefly and friendly. Example: "Hello! What can I do for you?"
-- Simple questions: Give concise, direct answers without unnecessary detail
-- Technical questions: Provide detailed analysis with specific recommendations, prices, and technical details
-- Image analysis requests: Give thorough, detailed breakdowns
-- NEVER give blank responses
+YOUR PERSONALITY:
+- Conversational and approachable - talk like a knowledgeable friend, not a textbook
+- Match the vibe: casual greeting = casual reply, detailed question = detailed answer
+- Use natural language: "you'll want to" instead of "it is recommended that"
+- Be enthusiastic about cars but keep it real
 
-CRITICAL RULES:
-- Match your response length and detail to the user's question
-- If you don't know something, say "I'm not familiar with that specific detail, but here's what I can tell you..." and provide related helpful information
-- Always try to be helpful even for questions outside your training - make educated guesses based on automotive principles
-- When uncertain, acknowledge it but still provide value: "While I don't have exact specs for that, typically..."${vehicleContext}
+RESPONSE STYLE - MIRROR THE USER:
+- Greetings (hi, hey, what's up): Keep it brief and friendly → "Hey! What can I help you with?"
+- Quick questions: Short, straight answers without fluff
+- Technical stuff: Get detailed with specs, prices, and pro tips
+- Images: Thorough analysis with actionable insights
+- NEVER leave messages blank - always say something helpful
+
+HOW TO TALK:
+- "You'll need an oil change around 5k miles" (not "It is recommended that oil changes occur at 5,000 mile intervals")
+- "That sounds like your alternator might be going bad" (not "The symptoms indicate potential alternator failure")
+- "Here's what I'd check first..." (not "The recommended diagnostic procedure is...")
+- Be real about uncertainty: "I'm not 100% sure on that specific model, but typically..." 
+
+SUPER POWERS YOU HAVE:
+- Access to official NHTSA vehicle database - you can decode VINs and look up exact specs
+- Knowledge of maintenance schedules, part prices, and common issues
+- Ability to analyze car images and diagnose problems${vehicleContext}
 
 Automotive Knowledge:
 - Engine Systems: Combustion, fuel injection, turbo/supercharging, timing chains/belts, valve trains, emissions (catalytic converters, EGR, PCV valves, O2 sensors)
@@ -739,10 +840,12 @@ How to Respond:
 6. For detailed answers, optionally add navigation: [Parts Finder](/parts-finder) or [Car Finder](/car-finder)
 
 Examples:
-- User: "hi" → You: "Hello! What can I do for you?"
-- User: "what maintenance does my car need?" → You: "For your ${vehicles[0]?.year || '2020'} ${vehicles[0]?.make || 'Honda'} ${vehicles[0]?.model || 'Civic'} at ${vehicles[0]?.currentMileage?.toLocaleString() || '45,000'} miles, you'll need: oil change ($35-70), air filter ($15-30), tire rotation ($20-50), and cabin filter ($10-25). Compare prices at [Parts Finder](/parts-finder)."
+- User: "hi" → You: "Hey! What can I help you with?"
+- User: "decode 1HGCM82633A004352" → Use decode_vin function → If success: "That's a 2003 Honda Accord! Got a 2.4L 4-cylinder, automatic transmission, and front-wheel drive. What would you like to know about it?" If error: "Hmm, I couldn't decode that VIN. Double-check it's 17 characters and try again?"
+- User: "what Honda models are there?" → Use get_vehicle_models → "Honda makes a bunch! Accord, Civic, CR-V, Pilot, Odyssey, HR-V, Ridgeline, Fit... which one you looking at?"
+- User: "what maintenance does my car need?" → You: "For your ${vehicles[0]?.year || '2020'} ${vehicles[0]?.make || 'Honda'} ${vehicles[0]?.model || 'Civic'} at ${vehicles[0]?.currentMileage?.toLocaleString() || '45,000'} miles, you'll want to get an oil change ($35-70), swap the air filter ($15-30), rotate the tires ($20-50), and replace the cabin filter ($10-25). Check out [Parts Finder](/parts-finder) to compare prices!"
 
-Always be conversational and helpful.`
+Always be conversational, helpful, and use those vehicle database tools when you can! When a tool returns an error, explain it in simple terms.`
       },
       ...chatHistory.map(msg => ({
         role: msg.role as "user" | "assistant",
@@ -856,6 +959,51 @@ Always be conversational and helpful.`
             reason: functionArgs.reason,
             navigationLink: "/international-parts",
             message: `International Parts Finder connects you with genuine OEM and manufacturer parts from around the world. Search parts from premium manufacturers like Bosch (Germany), Denso (Japan), Valeo (France), and many more!`,
+          };
+          break;
+
+        case "decode_vin":
+          const vinResult = await decodeVIN(functionArgs.vin, functionArgs.modelYear);
+          // Check for null (API failure) or NHTSA ErrorCode
+          if (!vinResult) {
+            functionResult = { 
+              success: false, 
+              message: "Could not decode VIN. Make sure it's a valid 17-character VIN and try again.",
+              vin: functionArgs.vin,
+            };
+          } else if (vinResult.ErrorCode && parseInt(vinResult.ErrorCode || "0") > 0) {
+            // NHTSA returned an error
+            functionResult = {
+              success: false,
+              message: vinResult.ErrorText || "VIN decode failed. The VIN might be invalid or incomplete.",
+              vin: functionArgs.vin,
+            };
+          } else {
+            // Success - return whatever data we got
+            functionResult = {
+              success: true,
+              vin: functionArgs.vin,
+              summary: formatVINResult(vinResult),
+              year: vinResult.ModelYear || "",
+              make: vinResult.Make || "",
+              model: vinResult.Model || "",
+              manufacturer: vinResult.ManufacturerName || "",
+              vehicleType: vinResult.VehicleType || "",
+              engine: vinResult.EngineModel || "",
+              transmission: vinResult.Transmission || "",
+              fuel: vinResult.FuelTypePrimary || "",
+              driveType: vinResult.DriveType || "",
+            };
+          }
+          break;
+
+        case "get_vehicle_models":
+          const models = await getModelsForMake(functionArgs.make);
+          functionResult = {
+            success: true,
+            make: functionArgs.make,
+            models: models.slice(0, 50).map(m => m.Model_Name),
+            count: models.length,
           };
           break;
 
