@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
+import type { PartSearchResponse, PartListing } from "@shared/schema";
 import { 
   MapPin, 
   Navigation, 
@@ -419,8 +420,10 @@ export default function PartsFinder() {
   const [locationName, setLocationName] = useState("");
   const [latitude, setLatitude] = useState("");
   const [longitude, setLongitude] = useState("");
-  const [retailers, setRetailers] = useState<RetailerLink[]>([]);
+  const [searchResults, setSearchResults] = useState<PartSearchResponse | null>(null);
   const [mechanics, setMechanics] = useState<MechanicsResponse | null>(null);
+  const [sortBy, setSortBy] = useState<'price' | 'rating' | 'retailer'>('price');
+  const [filterInStock, setFilterInStock] = useState<boolean>(false);
 
   // Fetch user's vehicles
   const { data: vehicles = [] } = useQuery<Vehicle[]>({
@@ -537,16 +540,16 @@ export default function PartsFinder() {
       console.log("[searchPartsMutation] API result:", result);
       return result;
     },
-    onSuccess: (data: { retailers: RetailerLink[] }) => {
+    onSuccess: (data: PartSearchResponse) => {
       console.log("[searchPartsMutation] Success! Data:", data);
-      setRetailers(data.retailers);
+      setSearchResults(data);
       toast({
         title: "Search complete",
-        description: `Found ${data.retailers.length} retailers for "${partName}"`
+        description: `Found ${data.listings.length} listings for "${partName}"`
       });
       // Scroll to results after a brief delay
       setTimeout(() => {
-        document.getElementById('retailer-results')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        document.getElementById('parts-comparison')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }, 300);
     },
     onError: (error) => {
@@ -823,50 +826,214 @@ export default function PartsFinder() {
         </Card>
       </div>
 
-      {/* Retailer Results */}
-      {retailers.length > 0 && (
-        <Card id="retailer-results" data-testid="card-retailer-results">
-          <CardHeader>
-            <CardTitle>Parts Retailers</CardTitle>
-            <CardDescription>
-              Click to search for {partName} at these retailers
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-              {retailers.map((retailer) => {
-                const IconComponent = iconMap[retailer.icon] || Store;
+      {/* Parts Comparison View */}
+      {searchResults && searchResults.listings.length > 0 && (
+        <div id="parts-comparison" className="space-y-6">
+          {/* Summary Header */}
+          <Card className="border-primary/20 bg-gradient-to-br from-primary/5 via-background to-accent/5">
+            <CardHeader>
+              <div className="flex items-start justify-between">
+                <div>
+                  <CardTitle className="text-2xl">
+                    Found {searchResults.listings.length} Options for "{partName}"
+                  </CardTitle>
+                  <CardDescription className="mt-2">
+                    {searchResults.summary.priceRange && (
+                      <span className="text-base">
+                        Price range: ${(searchResults.summary.priceRange.min / 100).toFixed(2)} - ${(searchResults.summary.priceRange.max / 100).toFixed(2)}
+                        {searchResults.summary.averagePrice && ` • Average: $${(searchResults.summary.averagePrice / 100).toFixed(2)}`}
+                      </span>
+                    )}
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-wrap gap-4 items-center">
+                <div className="flex items-center gap-2">
+                  <Label className="text-sm font-medium">Sort by:</Label>
+                  <Select value={sortBy} onValueChange={(value: any) => setSortBy(value)}>
+                    <SelectTrigger className="w-40" data-testid="select-sort-parts">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="price">Price: Low to High</SelectItem>
+                      <SelectItem value="rating">Highest Rated</SelectItem>
+                      <SelectItem value="retailer">Retailer Name</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="filter-in-stock"
+                    checked={filterInStock}
+                    onChange={(e) => setFilterInStock(e.target.checked)}
+                    className="h-4 w-4"
+                    data-testid="checkbox-in-stock"
+                  />
+                  <Label htmlFor="filter-in-stock" className="text-sm cursor-pointer">
+                    In Stock Only
+                  </Label>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Listings Grid */}
+          <div className="grid gap-4 md:grid-cols-2">
+            {searchResults.listings
+              .filter(listing => !filterInStock || listing.inStock)
+              .sort((a, b) => {
+                if (sortBy === 'price') return a.currentPrice - b.currentPrice;
+                if (sortBy === 'rating') return (b.rating || 0) - (a.rating || 0);
+                return a.retailerName.localeCompare(b.retailerName);
+              })
+              .map((listing) => {
+                const isBestPrice = listing.id === searchResults.summary.bestPriceListing;
+                const isBestValue = listing.id === searchResults.summary.bestValueListing;
+                
                 return (
-                  <a
-                    key={retailer.retailer}
-                    href={retailer.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover-elevate active-elevate-2"
-                    data-testid={`link-retailer-${retailer.retailer}`}
+                  <Card 
+                    key={listing.id}
+                    className={`hover-elevate relative ${
+                      isBestPrice ? 'border-l-4 border-l-primary bg-gradient-to-br from-primary/10 to-transparent' : 
+                      isBestValue ? 'border-l-4 border-l-accent bg-gradient-to-br from-accent/10 to-transparent' : ''
+                    }`}
+                    data-testid={`card-listing-${listing.retailerId}`}
                   >
-                    <Card className="h-full transition-colors">
-                      <CardHeader>
-                        <CardTitle className="flex items-center justify-between text-base">
-                          <span className="flex items-center gap-2">
-                            <IconComponent className="h-4 w-4" />
-                            {retailer.name}
+                    {/* AI Badges */}
+                    {isBestPrice && (
+                      <div className="absolute top-3 right-3 z-20">
+                        <Badge className="bg-primary/90 text-primary-foreground border-primary animate-pulse-glow">
+                          <Sparkles className="h-3 w-3 mr-1" />
+                          AI Best Price
+                        </Badge>
+                      </div>
+                    )}
+                    {isBestValue && !isBestPrice && (
+                      <div className="absolute top-3 right-3 z-20">
+                        <Badge className="bg-accent/90 text-accent-foreground border-accent animate-pulse-glow">
+                          <Star className="h-3 w-3 mr-1 fill-current" />
+                          Best Value
+                        </Badge>
+                      </div>
+                    )}
+
+                    <CardHeader>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <Store className="h-4 w-4 text-primary" />
+                            <span className="text-sm font-medium text-muted-foreground">{listing.retailerName}</span>
+                          </div>
+                          <CardTitle className="text-lg">{listing.productName}</CardTitle>
+                          {listing.partNumber && (
+                            <p className="text-xs text-muted-foreground mt-1">Part #: {listing.partNumber}</p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Price */}
+                      <div className="mt-3">
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-2xl font-bold text-primary">
+                            ${(listing.currentPrice / 100).toFixed(2)}
                           </span>
-                          <ExternalLink className="h-4 w-4 text-muted-foreground" />
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-sm text-muted-foreground">
-                          {retailer.description}
-                        </p>
-                      </CardContent>
-                    </Card>
-                  </a>
+                          {listing.originalPrice && (
+                            <>
+                              <span className="text-sm text-muted-foreground line-through">
+                                ${(listing.originalPrice / 100).toFixed(2)}
+                              </span>
+                              {listing.savingsPercent && (
+                                <Badge variant="secondary" className="text-xs">
+                                  Save {listing.savingsPercent}%
+                                </Badge>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </CardHeader>
+
+                    <CardContent className="space-y-4">
+                      {/* Description */}
+                      <p className="text-sm text-muted-foreground line-clamp-2">{listing.description}</p>
+
+                      {/* Key Info */}
+                      <div className="flex flex-wrap gap-2">
+                        {listing.inStock ? (
+                          <Badge variant="outline" className="border-chart-2/50 text-chart-2 text-xs">
+                            In Stock
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="border-destructive/50 text-destructive text-xs">
+                            Out of Stock
+                          </Badge>
+                        )}
+                        {listing.shippingEta && (
+                          <Badge variant="secondary" className="text-xs">
+                            {listing.shippingEta}
+                          </Badge>
+                        )}
+                        {listing.pickupAvailable && (
+                          <Badge variant="secondary" className="text-xs">
+                            Pickup Available
+                          </Badge>
+                        )}
+                      </div>
+
+                      {/* Rating */}
+                      {listing.rating && (
+                        <div className="flex items-center gap-2 text-sm">
+                          <div className="flex items-center gap-1">
+                            <Star className="h-4 w-4 fill-primary text-primary" />
+                            <span className="font-medium">{listing.rating.toFixed(1)}</span>
+                          </div>
+                          {listing.reviewCount && (
+                            <span className="text-muted-foreground">({listing.reviewCount.toLocaleString()} reviews)</span>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Features */}
+                      {listing.features && listing.features.length > 0 && (
+                        <ul className="space-y-1 text-sm text-muted-foreground">
+                          {listing.features.slice(0, 3).map((feature, idx) => (
+                            <li key={idx} className="flex items-center gap-2">
+                              <div className="h-1 w-1 rounded-full bg-primary" />
+                              {feature}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      {/* Warranty */}
+                      {listing.warranty && (
+                        <p className="text-xs text-muted-foreground italic">Warranty: {listing.warranty}</p>
+                      )}
+
+                      {/* Buy Now Button */}
+                      <Button
+                        asChild
+                        className="w-full glow-hover bg-primary/80 hover:bg-primary border-primary/30"
+                        data-testid={`button-buy-${listing.retailerId}`}
+                      >
+                        <a 
+                          href={listing.productUrl} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                        >
+                          Buy Now at {listing.retailerName}
+                          <ExternalLink className="h-4 w-4 ml-2" />
+                        </a>
+                      </Button>
+                    </CardContent>
+                  </Card>
                 );
               })}
-            </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
 
       {/* Mechanics Section */}
