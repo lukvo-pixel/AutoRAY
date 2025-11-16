@@ -381,23 +381,23 @@ export default function AIAssistant() {
               </CardHeader>
               
               <CardContent className="space-y-4 relative z-10">
-                {/* Chat Messages - Side by Side Layout */}
-                <div className="h-[450px] w-full rounded-lg border border-primary/10 bg-background/30 backdrop-blur-sm overflow-hidden" data-testid="scroll-chat-messages">
+                {/* Chat Messages - iMessage Style */}
+                <div className="h-[450px] w-full rounded-lg border border-primary/10 bg-white dark:bg-[#000000] overflow-hidden" data-testid="scroll-chat-messages">
                   {loadingHistory ? (
                     <div className="flex items-center justify-center h-full">
                       <div className="text-center space-y-3">
-                        <Loader2 className="h-8 w-8 animate-spin text-accent mx-auto" />
-                        <p className="text-sm text-muted-foreground">Initializing neural link...</p>
+                        <Loader2 className="h-8 w-8 animate-spin text-[#007AFF] mx-auto" />
+                        <p className="text-sm text-muted-foreground">Loading messages...</p>
                       </div>
                     </div>
                   ) : chatHistory.length === 0 && !isStreaming ? (
                     <div className="flex flex-col items-center justify-center h-full text-center space-y-6 p-4">
                       <div className="relative">
-                        <div className="absolute inset-0 bg-accent/20 blur-2xl" />
+                        <div className="absolute inset-0 bg-[#007AFF]/10 blur-2xl" />
                         <EvoAvatar size="lg" />
                       </div>
                       <div className="space-y-3">
-                        <p className="text-lg font-semibold">EvoSync Neural Interface Active</p>
+                        <p className="text-lg font-semibold">EvoSync</p>
                         <p className="text-sm text-muted-foreground max-w-md">
                           I'm your intelligent automotive companion. Try asking:
                         </p>
@@ -407,7 +407,7 @@ export default function AIAssistant() {
                             "Analyze my maintenance costs",
                             "What's my vehicle health status?",
                           ].map((example, i) => (
-                            <div key={i} className="px-4 py-2 rounded-lg border border-accent/20 bg-accent/5 text-sm">
+                            <div key={i} className="px-4 py-2 rounded-lg bg-muted text-sm">
                               "{example}"
                             </div>
                           ))}
@@ -415,65 +415,64 @@ export default function AIAssistant() {
                       </div>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-2 gap-4 h-full p-4">
-                      {/* Left Column - Customer Messages */}
-                      <ScrollArea className="h-full">
-                        <div className="space-y-3 pr-2">
-                          <div className="sticky top-0 bg-background/95 backdrop-blur-sm py-2 mb-3 border-b border-primary/10">
-                            <h3 className="text-sm font-semibold text-primary">Your Messages</h3>
-                          </div>
-                          {chatHistory.filter(msg => msg.role === "user").map((msg) => (
+                    <ScrollArea className="h-full">
+                      <div className="p-4 space-y-3">
+                        {chatHistory.map((msg) => (
+                          <div
+                            key={msg.id}
+                            className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"} items-end gap-2`}
+                          >
+                            {/* AI Avatar on Left */}
+                            {msg.role === "assistant" && (
+                              <div className="flex-shrink-0">
+                                <EvoAvatar size="sm" />
+                              </div>
+                            )}
+                            
+                            {/* Message Bubble */}
                             <div
-                              key={msg.id}
-                              className="rounded-xl px-4 py-3 bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-lg"
-                              data-testid={`message-user-${msg.id}`}
+                              className={`max-w-[70%] rounded-2xl px-4 py-2 ${
+                                msg.role === "user"
+                                  ? "bg-[#007AFF] text-white rounded-br-sm"
+                                  : "bg-[#E9E9EB] dark:bg-[#3A3A3C] text-black dark:text-white rounded-bl-sm"
+                              }`}
+                              data-testid={`message-${msg.role}-${msg.id}`}
                             >
-                              <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.content}</p>
+                              <p className="text-[15px] whitespace-pre-wrap leading-relaxed">{msg.content}</p>
                             </div>
-                          ))}
-                        </div>
-                      </ScrollArea>
-
-                      {/* Right Column - AI Responses */}
-                      <ScrollArea className="h-full">
-                        <div className="space-y-3 pl-2">
-                          <div className="sticky top-0 bg-background/95 backdrop-blur-sm py-2 mb-3 border-b border-accent/10">
-                            <h3 className="text-sm font-semibold text-accent flex items-center gap-2">
+                          </div>
+                        ))}
+                        
+                        {/* Streaming Message */}
+                        {isStreaming && streamingMessage && (
+                          <div className="flex justify-start items-end gap-2">
+                            <div className="flex-shrink-0">
                               <EvoAvatar size="sm" />
-                              EvoSync Responses
-                            </h3>
+                            </div>
+                            <div className="max-w-[70%] rounded-2xl px-4 py-2 bg-[#E9E9EB] dark:bg-[#3A3A3C] text-black dark:text-white rounded-bl-sm">
+                              <p className="text-[15px] whitespace-pre-wrap leading-relaxed">{streamingMessage}</p>
+                              <span className="inline-block w-1 h-4 ml-0.5 bg-[#007AFF] animate-pulse" />
+                            </div>
                           </div>
-                          {chatHistory.filter(msg => msg.role === "assistant").map((msg) => (
-                            <div
-                              key={msg.id}
-                              className="rounded-xl px-4 py-3 bg-gradient-to-br from-accent/10 to-accent/5 border border-accent/20 backdrop-blur-sm"
-                              data-testid={`message-assistant-${msg.id}`}
-                            >
-                              <p className="text-sm whitespace-pre-wrap leading-relaxed">{msg.content}</p>
+                        )}
+                        
+                        {/* Typing Indicator */}
+                        {chatMutation.isPending && !streamingMessage && (
+                          <div className="flex justify-start items-end gap-2">
+                            <div className="flex-shrink-0">
+                              <EvoAvatar size="sm" />
                             </div>
-                          ))}
-                          
-                          {/* Streaming Message with Smooth Effect */}
-                          {isStreaming && streamingMessage && (
-                            <div className="rounded-xl px-4 py-3 bg-gradient-to-br from-accent/10 to-accent/5 border border-accent/20 backdrop-blur-sm">
-                              <p className="text-sm whitespace-pre-wrap leading-relaxed">{streamingMessage}</p>
-                              <span className="inline-block w-1 h-4 ml-0.5 bg-accent animate-pulse" />
-                            </div>
-                          )}
-                          
-                          {/* Typing Indicator */}
-                          {chatMutation.isPending && !streamingMessage && (
-                            <div className="rounded-xl px-6 py-4 bg-gradient-to-br from-accent/10 to-accent/5 border border-accent/20 backdrop-blur-sm" data-testid="ai-typing-indicator">
+                            <div className="rounded-2xl px-4 py-3 bg-[#E9E9EB] dark:bg-[#3A3A3C] rounded-bl-sm" data-testid="ai-typing-indicator">
                               <div className="flex items-center gap-1.5">
-                                <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
-                                <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
-                                <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
+                                <div className="w-2 h-2 rounded-full bg-[#8E8E93] typing-dot" />
+                                <div className="w-2 h-2 rounded-full bg-[#8E8E93] typing-dot" />
+                                <div className="w-2 h-2 rounded-full bg-[#8E8E93] typing-dot" />
                               </div>
                             </div>
-                          )}
-                        </div>
-                      </ScrollArea>
-                    </div>
+                          </div>
+                        )}
+                      </div>
+                    </ScrollArea>
                   )}
                 </div>
 

@@ -21,11 +21,15 @@ export default function Profile() {
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: UpdateProfile) => {
-      return await apiRequest("/api/profile", {
+      const response = await fetch("/api/profile", {
         method: "PATCH",
         body: JSON.stringify(data),
         headers: { "Content-Type": "application/json" },
       });
+      if (!response.ok) {
+        throw new Error("Failed to update profile");
+      }
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
@@ -56,7 +60,14 @@ export default function Profile() {
   });
 
   const onSubmit = (data: UpdateProfile) => {
-    updateProfileMutation.mutate(data);
+    // Convert empty strings to undefined to allow clearing fields
+    const cleanedData = {
+      ...data,
+      phoneNumber: data.phoneNumber === "" ? undefined : data.phoneNumber,
+      birthday: data.birthday === "" ? undefined : data.birthday,
+      bio: data.bio === "" ? undefined : data.bio,
+    };
+    updateProfileMutation.mutate(cleanedData);
   };
 
   if (isLoading) {
