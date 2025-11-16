@@ -14,6 +14,24 @@ export default function Landing() {
     window.location.href = "/api/login";
   };
 
+  const handleExploreFeatures = () => {
+    const featuresSection = document.getElementById('features-section');
+    if (featuresSection) {
+      featuresSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleTalkToEvoSync = () => {
+    window.location.href = "/api/login";
+  };
+
+  const handleSeeDemo = () => {
+    const evoSyncSection = document.getElementById('evosync-section');
+    if (evoSyncSection) {
+      evoSyncSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -130,6 +148,7 @@ export default function Landing() {
                   <Button
                     size="lg"
                     variant="outline"
+                    onClick={handleExploreFeatures}
                     className="text-lg px-12 h-16 backdrop-blur-md border-2 font-semibold"
                     data-testid="button-learn-more"
                   >
@@ -190,7 +209,7 @@ export default function Landing() {
       </div>
 
       {/* Features Grid */}
-      <div className="container mx-auto px-6 py-32">
+      <div id="features-section" className="container mx-auto px-6 py-32">
         <AnimatedSection>
           <div className="text-center mb-20">
             <motion.div
@@ -242,7 +261,7 @@ export default function Landing() {
       </div>
 
       {/* EvoSync Section - Enhanced */}
-      <div className="container mx-auto px-6 py-32">
+      <div id="evosync-section" className="container mx-auto px-6 py-32">
         <AnimatedSection>
           <div className="relative rounded-3xl overflow-hidden border-2 border-accent/30 bg-gradient-to-br from-accent/5 via-background to-background shadow-2xl">
             <div className="absolute inset-0 bg-gradient-to-br from-accent/10 to-transparent" />
@@ -317,7 +336,8 @@ export default function Landing() {
                   <Button
                     size="lg"
                     className="glow-accent h-14 px-8 font-semibold"
-                    onClick={handleLogin}
+                    onClick={handleTalkToEvoSync}
+                    data-testid="button-talk-evosync"
                   >
                     <Brain className="mr-2 h-5 w-5" />
                     Talk to EvoSync
@@ -325,7 +345,9 @@ export default function Landing() {
                   <Button
                     size="lg"
                     variant="outline"
+                    onClick={handleSeeDemo}
                     className="h-14 px-8 font-semibold border-2"
+                    data-testid="button-see-demo"
                   >
                     See Demo
                   </Button>
