@@ -24,6 +24,7 @@ import type { Vehicle, CarComponent } from "@shared/schema";
 import * as THREE from "three";
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as TWEEN from "@tweenjs/tween.js";
+import lamboTexture from "@assets/Lamborginhi Aventador_diffuse_1763260724453.jpeg";
 
 // Comprehensive car parts positioned to form an actual Infiniti car shape
 const DEFAULT_COMPONENTS: CarComponent[] = [
@@ -482,6 +483,22 @@ export default function CarHologramPage() {
         emissiveIntensity: 0.2,
       });
 
+      // Load Lamborghini Aventador texture
+      const textureLoader = new THREE.TextureLoader();
+      const aventadorTexture = textureLoader.load(lamboTexture);
+      // Color space is handled automatically by Three.js r152+ for color textures
+      aventadorTexture.flipY = false; // Important for texture orientation
+      
+      // Create Lamborghini-inspired material with the texture
+      const lamboMaterial = new THREE.MeshStandardMaterial({
+        map: aventadorTexture,
+        metalness: 0.95,
+        roughness: 0.15,
+        emissive: 0x00d4ff,
+        emissiveIntensity: 0.05,
+        envMapIntensity: 1.8,
+      });
+
       // LOAD REAL 3D CAR MODEL
       // Using professional sedan model from Poly Pizza (Public Domain CC0)
       const loader = new GLTFLoader();
@@ -497,10 +514,11 @@ export default function CarHologramPage() {
           carModel.position.set(0, -2, 0);
           carModel.rotation.y = Math.PI;
           
-          // Apply holographic materials to all meshes
+          // Apply Lamborghini Aventador texture to car body meshes
           carModel.traverse((child) => {
             if (child instanceof THREE.Mesh) {
-              child.material = bodyMaterial.clone();
+              // Apply the Lamborghini texture material
+              child.material = lamboMaterial.clone();
               child.castShadow = true;
               child.receiveShadow = true;
             }
@@ -511,9 +529,9 @@ export default function CarHologramPage() {
         undefined,
         (error) => {
           console.error('Error loading car model:', error);
-          // Fallback: create simple placeholder if model fails to load
+          // Fallback: create simple placeholder with Lamborghini texture
           const fallbackGeom = new THREE.BoxGeometry(9, 3, 18);
-          const fallback = new THREE.Mesh(fallbackGeom, bodyMaterial);
+          const fallback = new THREE.Mesh(fallbackGeom, lamboMaterial);
           carBodyGroup.add(fallback);
         }
       );
