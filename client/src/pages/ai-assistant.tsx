@@ -379,19 +379,19 @@ export default function AIAssistant() {
               </CardHeader>
               
               <CardContent className="space-y-4 relative z-10">
-                {/* Chat Messages - iMessage Style */}
-                <div className="h-[450px] w-full rounded-lg border border-primary/10 bg-white dark:bg-[#000000] overflow-hidden" data-testid="scroll-chat-messages">
+                {/* Chat Messages - Cyberpunk Style */}
+                <div className="h-[450px] w-full rounded-lg border border-primary/10 bg-background/30 backdrop-blur-sm overflow-hidden" data-testid="scroll-chat-messages">
                   {loadingHistory ? (
                     <div className="flex items-center justify-center h-full">
                       <div className="text-center space-y-3">
-                        <Loader2 className="h-8 w-8 animate-spin text-[#007AFF] mx-auto" />
+                        <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
                         <p className="text-sm text-muted-foreground">Loading messages...</p>
                       </div>
                     </div>
                   ) : chatHistory.length === 0 && !isStreaming ? (
                     <div className="flex flex-col items-center justify-center h-full text-center space-y-6 p-4">
                       <div className="relative">
-                        <div className="absolute inset-0 bg-[#007AFF]/10 blur-2xl" />
+                        <div className="absolute inset-0 bg-accent/20 blur-2xl" />
                         <EvoAvatar size="lg" />
                       </div>
                       <div className="space-y-3">
@@ -431,8 +431,8 @@ export default function AIAssistant() {
                             <div
                               className={`max-w-[70%] rounded-2xl px-4 py-2 ${
                                 msg.role === "user"
-                                  ? "bg-[#007AFF] text-white rounded-br-sm"
-                                  : "bg-[#E9E9EB] dark:bg-[#3A3A3C] text-black dark:text-white rounded-bl-sm"
+                                  ? "bg-primary text-primary-foreground rounded-br-sm"
+                                  : "bg-accent/10 border border-accent/20 text-foreground rounded-bl-sm"
                               }`}
                               data-testid={`message-${msg.role}-${msg.id}`}
                             >
@@ -447,9 +447,9 @@ export default function AIAssistant() {
                             <div className="flex-shrink-0">
                               <EvoAvatar size="sm" />
                             </div>
-                            <div className="max-w-[70%] rounded-2xl px-4 py-2 bg-[#E9E9EB] dark:bg-[#3A3A3C] text-black dark:text-white rounded-bl-sm">
+                            <div className="max-w-[70%] rounded-2xl px-4 py-2 bg-accent/10 border border-accent/20 text-foreground rounded-bl-sm">
                               <p className="text-[15px] whitespace-pre-wrap leading-relaxed">{streamingMessage}</p>
-                              <span className="inline-block w-1 h-4 ml-0.5 bg-[#007AFF] animate-pulse" />
+                              <span className="inline-block w-1 h-4 ml-0.5 bg-accent animate-pulse" />
                             </div>
                           </div>
                         )}
@@ -460,11 +460,11 @@ export default function AIAssistant() {
                             <div className="flex-shrink-0">
                               <EvoAvatar size="sm" />
                             </div>
-                            <div className="rounded-2xl px-4 py-3 bg-[#E9E9EB] dark:bg-[#3A3A3C] rounded-bl-sm" data-testid="ai-typing-indicator">
+                            <div className="rounded-2xl px-4 py-3 bg-accent/10 border border-accent/20 rounded-bl-sm" data-testid="ai-typing-indicator">
                               <div className="flex items-center gap-1.5">
-                                <div className="w-2 h-2 rounded-full bg-[#8E8E93] typing-dot" />
-                                <div className="w-2 h-2 rounded-full bg-[#8E8E93] typing-dot" />
-                                <div className="w-2 h-2 rounded-full bg-[#8E8E93] typing-dot" />
+                                <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
+                                <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
+                                <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
                               </div>
                             </div>
                           </div>
@@ -509,7 +509,7 @@ export default function AIAssistant() {
                           className="h-10 w-10 rounded-full hover:bg-muted flex-shrink-0"
                           data-testid="button-add-attachment"
                         >
-                          <Plus className="h-5 w-5 text-[#007AFF]" />
+                          <Plus className="h-5 w-5 text-primary" />
                         </Button>
                       </PopoverTrigger>
                       <PopoverContent className="w-56 p-2" side="top" align="start">
@@ -643,7 +643,7 @@ export default function AIAssistant() {
                       disabled={chatMutation.isPending || (!chatMessage.trim() && uploadedFiles.length === 0)}
                       data-testid="button-send-chat"
                       size="icon"
-                      className="h-10 w-10 rounded-full bg-[#007AFF] hover:bg-[#0051D5] flex-shrink-0"
+                      className="h-10 w-10 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground flex-shrink-0"
                     >
                       <Send className="h-4 w-4" />
                     </Button>

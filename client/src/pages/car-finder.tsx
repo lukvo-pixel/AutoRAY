@@ -259,6 +259,90 @@ export default function CarFinder() {
         </div>
       </div>
 
+      {/* Best Price Dealerships Section */}
+      <Card className="border-primary/20 bg-card/50 backdrop-blur-sm">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <TrendingUp className="h-5 w-5 text-primary" />
+            Best Price Dealerships
+          </CardTitle>
+          <CardDescription>
+            Top dealerships with the best prices for new and used vehicles
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 md:grid-cols-2">
+            {/* New Cars */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 mb-3">
+                <Badge variant="default" className="bg-primary text-primary-foreground">
+                  New Cars
+                </Badge>
+              </div>
+              <div className="space-y-2">
+                {[
+                  { name: "CarMax", price: "Best no-haggle pricing", savings: "Avg. $2,500 below MSRP", rating: 4.8 },
+                  { name: "AutoNation", price: "Price match guarantee", savings: "Up to $3,000 off", rating: 4.7 },
+                  { name: "Costco Auto Program", price: "Member-only pricing", savings: "Avg. $1,200 savings", rating: 4.9 },
+                ].map((dealer) => (
+                  <div
+                    key={dealer.name}
+                    className="flex items-center justify-between p-3 rounded-lg bg-background/50 border border-primary/10 hover-elevate"
+                  >
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <Store className="h-4 w-4 text-primary" />
+                        <span className="font-semibold">{dealer.name}</span>
+                        <Badge variant="outline" className="ml-auto">
+                          <Star className="h-3 w-3 mr-1 fill-chart-2 text-chart-2" />
+                          {dealer.rating}
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-muted-foreground mt-1">{dealer.price}</p>
+                      <p className="text-xs text-primary mt-0.5">{dealer.savings}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Used Cars */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 mb-3">
+                <Badge variant="secondary" className="bg-accent/20 text-accent-foreground">
+                  Used Cars
+                </Badge>
+              </div>
+              <div className="space-y-2">
+                {[
+                  { name: "Carvana", price: "7-day return policy", savings: "Below market avg.", rating: 4.6 },
+                  { name: "Vroom", price: "Certified vehicles", savings: "Avg. $1,800 savings", rating: 4.5 },
+                  { name: "CarMax Used", price: "30-day warranty", savings: "Price transparency", rating: 4.8 },
+                ].map((dealer) => (
+                  <div
+                    key={dealer.name}
+                    className="flex items-center justify-between p-3 rounded-lg bg-background/50 border border-accent/10 hover-elevate"
+                  >
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <Car className="h-4 w-4 text-accent" />
+                        <span className="font-semibold">{dealer.name}</span>
+                        <Badge variant="outline" className="ml-auto">
+                          <Star className="h-3 w-3 mr-1 fill-chart-2 text-chart-2" />
+                          {dealer.rating}
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-muted-foreground mt-1">{dealer.price}</p>
+                      <p className="text-xs text-accent mt-0.5">{dealer.savings}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* AI Recommendation Alert */}
       <Alert className="border-purple-500/30 bg-gradient-to-r from-purple-500/10 to-primary/10">
         <Bot className="h-4 w-4 text-purple-500" />

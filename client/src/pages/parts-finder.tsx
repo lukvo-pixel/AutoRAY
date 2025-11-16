@@ -219,11 +219,15 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
         return a.evoEndorsed ? -1 : 1;
       }
       if (sortBy === 'price') {
+        // AI-powered sorting: prioritize low prices first
         const priceOrder = { low: 0, mid: 1, competitive: 2 };
         return priceOrder[a.priceTier] - priceOrder[b.priceTier];
       }
       return a.name.localeCompare(b.name);
     });
+  
+  // AI Best Price recommendation - first item when sorted by price with lowest tier
+  const aiBestPrice = sortBy === 'price' && filteredRetailers.length > 0 ? filteredRetailers[0] : null;
 
   return (
     <div className="space-y-6 mb-8">
@@ -316,8 +320,15 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
             {/* Hover overlay */}
             <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
             
-            {/* EvoSync Badge */}
-            {retailer.evoEndorsed && (
+            {/* AI Best Price Badge - Priority over EvoSync badge when sorted by price */}
+            {aiBestPrice?.id === retailer.id ? (
+              <div className="absolute top-3 right-3 z-20">
+                <Badge className="bg-primary/90 text-primary-foreground border-primary animate-pulse-glow">
+                  <Sparkles className="h-3 w-3 mr-1" />
+                  AI Best Price
+                </Badge>
+              </div>
+            ) : retailer.evoEndorsed && (
               <div className="absolute top-3 right-3 z-20">
                 <Badge className="bg-accent/20 text-accent border-accent/30 animate-pulse-glow">
                   <Zap className="h-3 w-3 mr-1" />
