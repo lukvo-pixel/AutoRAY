@@ -1,4 +1,4 @@
-// AI Assistant Page - EVO-powered maintenance insights, chat, and analytics
+// AI Assistant Page - EvoSync-powered maintenance insights, chat, and analytics
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -154,21 +154,16 @@ export default function AIAssistant() {
       </div>
 
       <div className="relative z-10 container max-w-7xl mx-auto p-6 space-y-6">
-        {/* Special EVO Header */}
+        {/* EvoSync Header */}
         <div className="relative rounded-2xl overflow-hidden border border-accent/20 bg-gradient-to-br from-accent/10 via-background/50 to-background/50 backdrop-blur-sm">
           <div className="absolute inset-0 bg-gradient-to-r from-accent/5 via-transparent to-primary/5" />
           
           <div className="relative z-10 grid md:grid-cols-[auto,1fr] gap-6 p-8 items-center">
-            {/* EVO Holographic Avatar */}
+            {/* EvoSync Simple Avatar */}
             <div className="relative group">
               <div className="absolute inset-0 bg-gradient-to-br from-accent via-primary to-accent blur-xl opacity-30 group-hover:opacity-50 transition-opacity animate-pulse-glow" />
-              <div className="relative">
-                <img 
-                  src={evoRobot} 
-                  alt="EVO AI Robot Assistant" 
-                  className="w-32 h-32 md:w-40 md:h-40 object-contain animate-float"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
+              <div className="relative flex items-center justify-center w-32 h-32 md:w-40 md:h-40 rounded-2xl bg-gradient-to-br from-accent/20 to-primary/20 border-2 border-accent/30">
+                <Sparkles className="w-16 h-16 md:w-20 md:h-20 text-accent animate-pulse" />
               </div>
               
               {/* Status Indicator */}
@@ -178,13 +173,13 @@ export default function AIAssistant() {
               </div>
             </div>
 
-            {/* EVO Info */}
+            {/* EvoSync Info */}
             <div className="space-y-4">
               <div>
                 <div className="flex items-center gap-3 mb-2">
                   <h1 className="text-4xl md:text-5xl font-bold">
                     <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-primary to-accent animate-gradient-x">
-                      EVO
+                      EvoSync
                     </span>
                   </h1>
                   <Badge className="bg-accent/20 text-accent border-accent/30">
@@ -193,7 +188,7 @@ export default function AIAssistant() {
                   </Badge>
                 </div>
                 <p className="text-xl text-muted-foreground">
-                  Evolutionary Vehicle Operations Intelligence
+                  Your Intelligent Automotive Copilot
                 </p>
               </div>
 
@@ -255,7 +250,7 @@ export default function AIAssistant() {
                   Neural Interface
                 </CardTitle>
                 <CardDescription>
-                  Communicate with EVO using natural language
+                  Communicate with EvoSync using natural language
                 </CardDescription>
               </CardHeader>
               
@@ -276,7 +271,7 @@ export default function AIAssistant() {
                         <EvoAvatar size="lg" />
                       </div>
                       <div className="space-y-3">
-                        <p className="text-lg font-semibold">EVO Neural Interface Active</p>
+                        <p className="text-lg font-semibold">EvoSync Neural Interface Active</p>
                         <p className="text-sm text-muted-foreground max-w-md">
                           I'm your intelligent automotive companion. Try asking:
                         </p>
@@ -350,7 +345,7 @@ export default function AIAssistant() {
                 <form onSubmit={handleSendMessage} className="flex gap-3">
                   <div className="flex-1 relative">
                     <Input
-                      placeholder="Ask EVO anything..."
+                      placeholder="Ask EvoSync anything..."
                       value={chatMessage}
                       onChange={(e) => setChatMessage(e.target.value)}
                       disabled={chatMutation.isPending}

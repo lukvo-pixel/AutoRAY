@@ -249,7 +249,7 @@ export default function CarFinder() {
               </h1>
               <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-1">
                 <Sparkles className="h-3.5 w-3.5 text-primary animate-pulse" />
-                EVO-powered search across major car marketplaces
+                EvoSync-powered search across major car marketplaces
               </p>
             </div>
           </div>
@@ -263,7 +263,7 @@ export default function CarFinder() {
       <Alert className="border-purple-500/30 bg-gradient-to-r from-purple-500/10 to-primary/10">
         <Bot className="h-4 w-4 text-purple-500" />
         <AlertDescription className="text-sm">
-          <span className="font-semibold text-purple-500">EVO Tip:</span> Based on your maintenance history, 
+          <span className="font-semibold text-purple-500">EvoSync Tip:</span> Based on your maintenance history, 
           we recommend vehicles with proven reliability and lower long-term costs. Check ratings on each platform!
         </AlertDescription>
       </Alert>
@@ -434,7 +434,7 @@ export default function CarFinder() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-accent" />
-            EVO Shopping Tips
+            EvoSync Shopping Tips
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">

@@ -67,7 +67,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8">
-      {/* Header with EVO AI presence */}
+      {/* Header with EvoSync presence */}
       <div className="relative overflow-hidden rounded-2xl border border-primary/20 p-8 bg-gradient-to-br from-primary/10 via-purple-500/5 to-background">
         <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse" />
         <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl" />
@@ -85,7 +85,7 @@ export default function Dashboard() {
                 </h1>
                 <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-1">
                   <Activity className="h-3.5 w-3.5 text-primary animate-pulse" />
-                  EVO AI monitoring your fleet in real-time
+                  EvoSync monitoring your fleet in real-time
                 </p>
               </div>
             </div>
@@ -98,7 +98,7 @@ export default function Dashboard() {
             <Button asChild className="bg-gradient-to-r from-purple-500 to-primary hover-elevate shadow-lg shadow-primary/20">
               <Link href="/ai-assistant">
                 <Sparkles className="h-4 w-4 mr-2" />
-                Talk to EVO
+                Talk to EvoSync
               </Link>
             </Button>
             <Button asChild variant="outline" className="border-primary/30 hover-elevate">
@@ -184,7 +184,7 @@ export default function Dashboard() {
                 </CardTitle>
               </div>
               <CardDescription>
-                Real-time interactive visualization powered by EVO AI
+                Real-time interactive visualization powered by EvoSync
               </CardDescription>
             </div>
             <Button asChild variant="outline" className="border-primary/30 hover-elevate" size="sm">
@@ -405,7 +405,7 @@ export default function Dashboard() {
             <Button asChild variant="outline" className="w-full justify-start hover-elevate border-purple-500/20 bg-gradient-to-r from-purple-500/5 to-transparent">
               <Link href="/ai-assistant">
                 <Bot className="h-4 w-4 mr-2 text-purple-500" />
-                Ask EVO for Help
+                Ask EvoSync for Help
               </Link>
             </Button>
           </CardContent>
@@ -458,7 +458,7 @@ export default function Dashboard() {
                   <div className="absolute -inset-2 bg-primary/20 rounded-full blur-xl" />
                 </div>
                 <p className="text-sm text-muted-foreground mb-1">No maintenance records yet</p>
-                <p className="text-xs text-muted-foreground/60 mb-4">EVO will track your service history automatically</p>
+                <p className="text-xs text-muted-foreground/60 mb-4">EvoSync will track your service history automatically</p>
                 <Button asChild variant="outline" className="mt-2 hover-elevate" size="sm" data-testid="button-add-first-maintenance">
                   <Link href="/maintenance/new">
                     <Plus className="h-4 w-4 mr-2" />
@@ -550,7 +550,7 @@ export default function Dashboard() {
                     </div>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <Activity className="h-3 w-3 text-primary" />
-                      <span>EVO tracking health</span>
+                      <span>EvoSync tracking health</span>
                     </div>
                   </CardContent>
                 </Card>
@@ -570,7 +570,7 @@ export default function Dashboard() {
               </p>
               <p className="text-xs text-muted-foreground/60 mb-6 flex items-center gap-1 justify-center">
                 <Bot className="h-3 w-3 text-purple-500" />
-                EVO will help you track everything automatically
+                EvoSync will help you track everything automatically
               </p>
               <Button asChild className="bg-gradient-to-r from-primary to-purple-500 hover-elevate shadow-lg shadow-primary/20" data-testid="button-add-first-vehicle">
                 <Link href="/vehicles/new">

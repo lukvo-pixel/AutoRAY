@@ -234,7 +234,7 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
         <div className="relative z-10 text-center max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/30 bg-accent/10 backdrop-blur-sm mb-4">
             <Sparkles className="h-4 w-4 text-accent animate-pulse-glow" />
-            <span className="text-sm font-medium text-accent">EVO AI Curated</span>
+            <span className="text-sm font-medium text-accent">EvoSync Curated</span>
           </div>
           
           <h2 className="text-3xl md:text-4xl font-bold mb-3">
@@ -244,7 +244,7 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
           </h2>
           
           <p className="text-muted-foreground text-lg">
-            Premium automotive parts sources recommended by EVO AI for quality, pricing, and reliability
+            Premium automotive parts sources recommended by EvoSync for quality, pricing, and reliability
           </p>
         </div>
       </div>
@@ -293,7 +293,7 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="evo">EVO Picks First</SelectItem>
+              <SelectItem value="evo">EvoSync Picks First</SelectItem>
               <SelectItem value="name">Name A-Z</SelectItem>
               <SelectItem value="price">Price: Low to High</SelectItem>
             </SelectContent>
@@ -321,7 +321,7 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
               <div className="absolute top-3 right-3 z-20">
                 <Badge className="bg-accent/20 text-accent border-accent/30 animate-pulse-glow">
                   <Zap className="h-3 w-3 mr-1" />
-                  EVO Pick
+                  EvoSync Pick
                 </Badge>
               </div>
             )}

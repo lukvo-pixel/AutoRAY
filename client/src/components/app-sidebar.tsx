@@ -70,7 +70,7 @@ const menuItems = [
     category: "Tools",
   },
   {
-    title: "EVO AI Assistant",
+    title: "EvoSync Assistant",
     url: "/ai-assistant",
     icon: Sparkles,
     testId: "link-ai-assistant",
