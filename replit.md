@@ -23,13 +23,15 @@ Preferred communication style: Simple, everyday language.
 **UI/UX Decisions**:
 - **Dashboard Analytics**: Interactive graphs (Cost Trends, Service Frequency) using Recharts, responsive design, and cyberpunk aesthetic.
 - **Landing Page**: Apple-style scroll animations using `framer-motion`, detailed feature showcases, and staggered animations.
-- **Car Finder**: Multi-marketplace integration with intelligent make/model parsing and advanced filters.
+- **Car Finder**: Multi-marketplace integration with intelligent make/model parsing, advanced filters, and Best Price Dealerships section featuring new/used car dealer recommendations with ratings and estimated savings.
+- **Parts Finder**: AI-powered price sorting prioritizing low-tier retailers, with "AI Best Price" badge highlighting the top recommendation when sorted by price.
 - **File Upload Component**: Multi-source upload, real-time preview, drag-and-drop, and camera access, integrated into AI Assistant.
 - **3D Holographic Visualization**: Redesigned car model with smooth geometries, realistic wheels, holographic glow materials, custom GLSL wireframe shaders, infinite rotation, and floating animations.
 - **Page Transitions**: Smooth 400ms fade and translate animations using `framer-motion` for all route changes.
 - **User Profile Management**: Comprehensive profile system with editable fields and form validation.
-- **AI Assistant UI**: iMessage-style chat interface with bubble-style messages, typing indicator, and animated AI avatar.
-  - **iMessage Input**: Pill-shaped input with blue + button popover for attachments (Photo/Video, Camera, Microphone)
+- **AI Assistant UI**: iMessage-style chat interface with bubble-style messages, typing indicator, and animated AI avatar, styled with cyberpunk theme (cyan primary for user, purple accents for AI).
+  - **Cyberpunk Styling**: User messages in cyan (bg-primary), AI messages in purple accent, cyan send button, purple typing indicator
+  - **Chat Input**: Pill-shaped input with cyan + button popover for attachments (Photo/Video, Camera, Microphone)
   - **On-Demand Permissions**: Camera and microphone only request access when user clicks the respective buttons
   - **File Previews**: Thumbnail previews with hover-to-remove functionality, enforces 5-file maximum
   - **Privacy-First**: All media streams immediately stopped after use to prevent persistent recording
