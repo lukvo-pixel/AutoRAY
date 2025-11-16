@@ -7,6 +7,12 @@ import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTe
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, analyzeMaintenanceData } from "./ai-service";
 import { generateRetailerLinks, findNearbyMechanics, getMechanicSearchLinks } from "./parts-service";
+import Stripe from "stripe";
+
+// Initialize Stripe only if secret key is present
+const stripe = process.env.STRIPE_SECRET_KEY 
+  ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2025-10-29.clover" })
+  : null;
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication middleware
@@ -658,6 +664,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching car components:", error);
       res.status(500).json({ message: "Failed to fetch car components" });
+    }
+  });
+
+  // Stripe payment route for one-time payments
+  // Supports cards, PayPal, and Apple Pay through Stripe's PaymentElement
+  app.post("/api/create-payment-intent", isAuthenticated, async (req, res) => {
+    try {
+      if (!stripe) {
+        return res.status(503).json({ 
+          message: "Payment processing is not configured. Please set up Stripe API keys." 
+        });
+      }
+
+      const { amount } = req.body;
+      
+      if (!amount || amount <= 0) {
+        return res.status(400).json({ message: "Invalid payment amount" });
+      }
+
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(amount * 100), // Convert to cents
+        currency: "usd",
+        // Enable automatic payment methods (cards, digital wallets)
+        automatic_payment_methods: {
+          enabled: true,
+        },
+      });
+
+      res.json({ clientSecret: paymentIntent.client_secret });
+    } catch (error: any) {
+      console.error("Stripe payment error:", error);
+      res.status(500).json({ 
+        message: "Error creating payment intent: " + error.message 
+      });
     }
   });
 

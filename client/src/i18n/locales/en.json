@@ -1,0 +1,145 @@
+{
+  "common": {
+    "appName": "AutoRAI",
+    "welcome": "Welcome",
+    "logout": "Logout",
+    "login": "Login",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "search": "Search",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "confirm": "Confirm",
+    "close": "Close"
+  },
+  "navigation": {
+    "dashboard": "Dashboard",
+    "vehicles": "Vehicles",
+    "maintenance": "Maintenance",
+    "aiAssistant": "EvoSync AI",
+    "templates": "Templates",
+    "carFinder": "Car Finder",
+    "partsFinder": "Parts Finder",
+    "hologram": "3D Hologram",
+    "payment": "Payment"
+  },
+  "landing": {
+    "hero": {
+      "title": "AI-Powered Vehicle Maintenance Tracking",
+      "subtitle": "Track, predict, and optimize your vehicle maintenance with cutting-edge AI technology",
+      "cta": "Get Started Free",
+      "learnMore": "Learn More"
+    },
+    "features": {
+      "title": "Advanced Features",
+      "hologram": {
+        "title": "3D Holographic Visualization",
+        "description": "Stunning wireframe hologram of your vehicle with custom GLSL shaders"
+      },
+      "carFinder": {
+        "title": "Multi-Marketplace Car Search",
+        "description": "Search 6 major car listing websites from one powerful interface"
+      },
+      "partsFinder": {
+        "title": "Comprehensive Parts Finder",
+        "description": "Find parts from 9 major auto parts retailers instantly"
+      },
+      "analytics": {
+        "title": "Interactive Analytics",
+        "description": "Beautiful charts tracking maintenance costs and service frequency"
+      }
+    },
+    "benefits": {
+      "title": "Why Choose AutoRAI",
+      "ai": "AI-Powered Insights",
+      "tracking": "Complete Maintenance History",
+      "predictions": "Predictive Maintenance",
+      "cost": "Cost Optimization",
+      "multi": "Multi-Vehicle Support",
+      "secure": "Secure & Private",
+      "mobile": "Mobile Friendly",
+      "search": "Smart Search",
+      "analytics": "Real-time Analytics"
+    },
+    "evo": {
+      "title": "Meet EvoSync AI",
+      "predictive": "Predictive Maintenance",
+      "conversation": "Natural Conversations",
+      "intelligence": "Cost Intelligence",
+      "recommendations": "Smart Recommendations"
+    },
+    "cta": {
+      "title": "Ready to Get Started?",
+      "subtitle": "Join thousands tracking their vehicle maintenance with AI",
+      "button": "Start Free Today"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome back",
+    "overview": "Overview",
+    "recentMaintenance": "Recent Maintenance",
+    "upcomingServices": "Upcoming Services",
+    "costTrends": "Cost Trends",
+    "serviceFrequency": "Service Frequency",
+    "noData": "No maintenance data available",
+    "addVehicle": "Add Vehicle",
+    "viewAll": "View All"
+  },
+  "vehicles": {
+    "title": "My Vehicles",
+    "addVehicle": "Add Vehicle",
+    "editVehicle": "Edit Vehicle",
+    "deleteVehicle": "Delete Vehicle",
+    "make": "Make",
+    "model": "Model",
+    "year": "Year",
+    "vin": "VIN",
+    "licensePlate": "License Plate",
+    "mileage": "Current Mileage",
+    "vehicleType": "Vehicle Type",
+    "gas": "Gas",
+    "electric": "Electric",
+    "noVehicles": "No vehicles found"
+  },
+  "maintenance": {
+    "title": "Maintenance Records",
+    "addRecord": "Add Record",
+    "editRecord": "Edit Record",
+    "serviceName": "Service Name",
+    "serviceDate": "Service Date",
+    "cost": "Cost",
+    "mileage": "Mileage",
+    "notes": "Notes",
+    "provider": "Service Provider",
+    "category": "Category",
+    "noRecords": "No maintenance records"
+  },
+  "ai": {
+    "title": "EvoSync AI Assistant",
+    "chat": "Chat",
+    "predictions": "Predictions",
+    "analytics": "Analytics",
+    "sendMessage": "Send message",
+    "analyze": "Analyze",
+    "predict": "Predict",
+    "processing": "Processing..."
+  },
+  "payment": {
+    "title": "Payment",
+    "subtitle": "Secure payment processing",
+    "amount": "Amount",
+    "payNow": "Pay Now",
+    "paymentSuccess": "Payment Successful",
+    "paymentFailed": "Payment Failed",
+    "processing": "Processing payment...",
+    "methods": "Payment Methods",
+    "card": "Credit Card",
+    "paypal": "PayPal",
+    "applePay": "Apple Pay"
+  }
+}

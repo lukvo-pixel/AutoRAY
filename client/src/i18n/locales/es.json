@@ -1,0 +1,145 @@
+{
+  "common": {
+    "appName": "AutoRAI",
+    "welcome": "Bienvenido",
+    "logout": "Cerrar sesión",
+    "login": "Iniciar sesión",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "add": "Agregar",
+    "search": "Buscar",
+    "loading": "Cargando...",
+    "error": "Error",
+    "success": "Éxito",
+    "confirm": "Confirmar",
+    "close": "Cerrar"
+  },
+  "navigation": {
+    "dashboard": "Panel",
+    "vehicles": "Vehículos",
+    "maintenance": "Mantenimiento",
+    "aiAssistant": "IA EvoSync",
+    "templates": "Plantillas",
+    "carFinder": "Buscador de Autos",
+    "partsFinder": "Buscador de Partes",
+    "hologram": "Holograma 3D",
+    "payment": "Pago"
+  },
+  "landing": {
+    "hero": {
+      "title": "Seguimiento de Mantenimiento Vehicular con IA",
+      "subtitle": "Rastrea, predice y optimiza el mantenimiento de tu vehículo con tecnología de IA de vanguardia",
+      "cta": "Comienza Gratis",
+      "learnMore": "Más Información"
+    },
+    "features": {
+      "title": "Características Avanzadas",
+      "hologram": {
+        "title": "Visualización Holográfica 3D",
+        "description": "Impresionante holograma de estructura alámbrica de tu vehículo con shaders GLSL personalizados"
+      },
+      "carFinder": {
+        "title": "Búsqueda Multi-Mercado de Autos",
+        "description": "Busca en 6 sitios principales de listados de autos desde una interfaz poderosa"
+      },
+      "partsFinder": {
+        "title": "Buscador Completo de Partes",
+        "description": "Encuentra partes de 9 principales minoristas de autopartes al instante"
+      },
+      "analytics": {
+        "title": "Analítica Interactiva",
+        "description": "Gráficos hermosos que rastrean costos de mantenimiento y frecuencia de servicio"
+      }
+    },
+    "benefits": {
+      "title": "Por Qué Elegir AutoRAI",
+      "ai": "Información con IA",
+      "tracking": "Historial Completo de Mantenimiento",
+      "predictions": "Mantenimiento Predictivo",
+      "cost": "Optimización de Costos",
+      "multi": "Soporte Multi-Vehículo",
+      "secure": "Seguro y Privado",
+      "mobile": "Compatible con Móviles",
+      "search": "Búsqueda Inteligente",
+      "analytics": "Analítica en Tiempo Real"
+    },
+    "evo": {
+      "title": "Conoce a EvoSync AI",
+      "predictive": "Mantenimiento Predictivo",
+      "conversation": "Conversaciones Naturales",
+      "intelligence": "Inteligencia de Costos",
+      "recommendations": "Recomendaciones Inteligentes"
+    },
+    "cta": {
+      "title": "¿Listo para Comenzar?",
+      "subtitle": "Únete a miles rastreando el mantenimiento de sus vehículos con IA",
+      "button": "Comienza Gratis Hoy"
+    }
+  },
+  "dashboard": {
+    "title": "Panel",
+    "welcome": "Bienvenido de nuevo",
+    "overview": "Resumen",
+    "recentMaintenance": "Mantenimiento Reciente",
+    "upcomingServices": "Servicios Próximos",
+    "costTrends": "Tendencias de Costos",
+    "serviceFrequency": "Frecuencia de Servicio",
+    "noData": "No hay datos de mantenimiento disponibles",
+    "addVehicle": "Agregar Vehículo",
+    "viewAll": "Ver Todo"
+  },
+  "vehicles": {
+    "title": "Mis Vehículos",
+    "addVehicle": "Agregar Vehículo",
+    "editVehicle": "Editar Vehículo",
+    "deleteVehicle": "Eliminar Vehículo",
+    "make": "Marca",
+    "model": "Modelo",
+    "year": "Año",
+    "vin": "VIN",
+    "licensePlate": "Placa",
+    "mileage": "Kilometraje Actual",
+    "vehicleType": "Tipo de Vehículo",
+    "gas": "Gasolina",
+    "electric": "Eléctrico",
+    "noVehicles": "No se encontraron vehículos"
+  },
+  "maintenance": {
+    "title": "Registros de Mantenimiento",
+    "addRecord": "Agregar Registro",
+    "editRecord": "Editar Registro",
+    "serviceName": "Nombre del Servicio",
+    "serviceDate": "Fecha del Servicio",
+    "cost": "Costo",
+    "mileage": "Kilometraje",
+    "notes": "Notas",
+    "provider": "Proveedor de Servicio",
+    "category": "Categoría",
+    "noRecords": "Sin registros de mantenimiento"
+  },
+  "ai": {
+    "title": "Asistente IA EvoSync",
+    "chat": "Chat",
+    "predictions": "Predicciones",
+    "analytics": "Analítica",
+    "sendMessage": "Enviar mensaje",
+    "analyze": "Analizar",
+    "predict": "Predecir",
+    "processing": "Procesando..."
+  },
+  "payment": {
+    "title": "Pago",
+    "subtitle": "Procesamiento de pago seguro",
+    "amount": "Cantidad",
+    "payNow": "Pagar Ahora",
+    "paymentSuccess": "Pago Exitoso",
+    "paymentFailed": "Pago Fallido",
+    "processing": "Procesando pago...",
+    "methods": "Métodos de Pago",
+    "card": "Tarjeta de Crédito",
+    "paypal": "PayPal",
+    "applePay": "Apple Pay"
+  }
+}

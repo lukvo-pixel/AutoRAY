@@ -1,4 +1,4 @@
-import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart } from "lucide-react";
+import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard } from "lucide-react";
 import { Link } from "wouter";
 import {
   Sidebar,
@@ -67,6 +67,13 @@ const menuItems = [
     url: "/car-hologram",
     icon: Box,
     testId: "link-car-hologram",
+    category: "Tools",
+  },
+  {
+    title: "Payment",
+    url: "/payment",
+    icon: CreditCard,
+    testId: "link-payment",
     category: "Tools",
   },
   {

@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LanguageSelector } from "@/components/language-selector";
 import { useAuth } from "@/hooks/useAuth";
 import { PartsSearchHeader } from "@/components/parts-search-header";
 import { PageTransition } from "@/components/page-transition";
@@ -21,6 +22,8 @@ import AIAssistant from "@/pages/ai-assistant";
 import PartsFinder from "@/pages/parts-finder";
 import CarHologram from "@/pages/car-hologram";
 import CarFinder from "@/pages/car-finder";
+import Payment from "@/pages/payment";
+import "@/i18n/config";
 
 // Wrap components with PageTransition
 const withTransition = (Component: any) => () => (
@@ -53,6 +56,7 @@ function Router() {
               <Route path="/history" component={withTransition(ServiceHistory)} />
               <Route path="/ai-assistant" component={withTransition(AIAssistant)} />
               <Route path="/car-hologram" component={withTransition(CarHologram)} />
+              <Route path="/payment" component={withTransition(Payment)} />
             </>
           )}
           <Route component={withTransition(NotFound)} />
@@ -90,7 +94,10 @@ function AppContent() {
             <div className="flex-1 flex justify-center">
               <PartsSearchHeader />
             </div>
-            <ThemeToggle />
+            <div className="flex items-center gap-2">
+              <LanguageSelector />
+              <ThemeToggle />
+            </div>
           </header>
           <main className="flex-1 overflow-auto p-8">
             <Router />

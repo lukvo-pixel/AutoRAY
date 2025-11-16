@@ -1,0 +1,145 @@
+{
+  "common": {
+    "appName": "AutoRAI",
+    "welcome": "欢迎",
+    "logout": "退出登录",
+    "login": "登录",
+    "save": "保存",
+    "cancel": "取消",
+    "delete": "删除",
+    "edit": "编辑",
+    "add": "添加",
+    "search": "搜索",
+    "loading": "加载中...",
+    "error": "错误",
+    "success": "成功",
+    "confirm": "确认",
+    "close": "关闭"
+  },
+  "navigation": {
+    "dashboard": "仪表板",
+    "vehicles": "车辆",
+    "maintenance": "维护",
+    "aiAssistant": "EvoSync AI",
+    "templates": "模板",
+    "carFinder": "找车",
+    "partsFinder": "零件查找",
+    "hologram": "3D全息图",
+    "payment": "支付"
+  },
+  "landing": {
+    "hero": {
+      "title": "AI驱动的车辆维护追踪",
+      "subtitle": "使用前沿AI技术追踪、预测和优化您的车辆维护",
+      "cta": "免费开始",
+      "learnMore": "了解更多"
+    },
+    "features": {
+      "title": "高级功能",
+      "hologram": {
+        "title": "3D全息可视化",
+        "description": "采用自定义GLSL着色器的令人惊叹的车辆线框全息图"
+      },
+      "carFinder": {
+        "title": "多市场汽车搜索",
+        "description": "从一个强大的界面搜索6个主要汽车列表网站"
+      },
+      "partsFinder": {
+        "title": "综合零件查找器",
+        "description": "即时从9个主要汽车零件零售商找到零件"
+      },
+      "analytics": {
+        "title": "交互式分析",
+        "description": "追踪维护成本和服务频率的精美图表"
+      }
+    },
+    "benefits": {
+      "title": "为什么选择AutoRAI",
+      "ai": "AI驱动的洞察",
+      "tracking": "完整的维护历史",
+      "predictions": "预测性维护",
+      "cost": "成本优化",
+      "multi": "多车辆支持",
+      "secure": "安全和私密",
+      "mobile": "移动友好",
+      "search": "智能搜索",
+      "analytics": "实时分析"
+    },
+    "evo": {
+      "title": "认识EvoSync AI",
+      "predictive": "预测性维护",
+      "conversation": "自然对话",
+      "intelligence": "成本智能",
+      "recommendations": "智能推荐"
+    },
+    "cta": {
+      "title": "准备开始了吗？",
+      "subtitle": "加入数千人使用AI追踪他们的车辆维护",
+      "button": "今天免费开始"
+    }
+  },
+  "dashboard": {
+    "title": "仪表板",
+    "welcome": "欢迎回来",
+    "overview": "概览",
+    "recentMaintenance": "近期维护",
+    "upcomingServices": "即将到来的服务",
+    "costTrends": "成本趋势",
+    "serviceFrequency": "服务频率",
+    "noData": "没有可用的维护数据",
+    "addVehicle": "添加车辆",
+    "viewAll": "查看全部"
+  },
+  "vehicles": {
+    "title": "我的车辆",
+    "addVehicle": "添加车辆",
+    "editVehicle": "编辑车辆",
+    "deleteVehicle": "删除车辆",
+    "make": "品牌",
+    "model": "型号",
+    "year": "年份",
+    "vin": "车架号",
+    "licensePlate": "车牌",
+    "mileage": "当前里程",
+    "vehicleType": "车辆类型",
+    "gas": "汽油",
+    "electric": "电动",
+    "noVehicles": "未找到车辆"
+  },
+  "maintenance": {
+    "title": "维护记录",
+    "addRecord": "添加记录",
+    "editRecord": "编辑记录",
+    "serviceName": "服务名称",
+    "serviceDate": "服务日期",
+    "cost": "费用",
+    "mileage": "里程",
+    "notes": "备注",
+    "provider": "服务提供商",
+    "category": "类别",
+    "noRecords": "没有维护记录"
+  },
+  "ai": {
+    "title": "EvoSync AI助手",
+    "chat": "聊天",
+    "predictions": "预测",
+    "analytics": "分析",
+    "sendMessage": "发送消息",
+    "analyze": "分析",
+    "predict": "预测",
+    "processing": "处理中..."
+  },
+  "payment": {
+    "title": "支付",
+    "subtitle": "安全支付处理",
+    "amount": "金额",
+    "payNow": "立即支付",
+    "paymentSuccess": "支付成功",
+    "paymentFailed": "支付失败",
+    "processing": "处理支付中...",
+    "methods": "支付方式",
+    "card": "信用卡",
+    "paypal": "PayPal",
+    "applePay": "Apple Pay"
+  }
+}
