@@ -5,15 +5,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { EvoAvatar } from "@/components/evo-avatar";
-import { Loader2, Send, Sparkles, TrendingUp, AlertTriangle, DollarSign, Clock, Wrench, Info, Brain, Zap, Activity } from "lucide-react";
+import { Loader2, Send, Sparkles, TrendingUp, AlertTriangle, DollarSign, Clock, Wrench, Info, Brain, Zap, Activity, Plus, Camera, Mic, X, Image as ImageIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { FileUpload } from "@/components/file-upload";
 import evoRobot from "@assets/generated_images/Futuristic_AI_robot_assistant_EVO_cfe5deda.png";
 import techBackground from "@assets/generated_images/Tech_diagnostic_background_pattern_ba1ccdd3.png";
 
@@ -41,10 +41,8 @@ interface Anomaly {
 }
 
 interface UploadedFile {
-  id: string;
   file: File;
-  preview?: string;
-  type: 'image' | 'document' | 'other';
+  preview: string;
 }
 
 export default function AIAssistant() {
@@ -86,8 +84,8 @@ export default function AIAssistant() {
       const formData = new FormData();
       formData.append('message', message);
       
-      // Add image files to FormData
-      files.filter(f => f.type === 'image').forEach(uploadedFile => {
+      // Add files to FormData
+      files.forEach(uploadedFile => {
         formData.append('images', uploadedFile.file);
       });
       
@@ -476,42 +474,180 @@ export default function AIAssistant() {
                   )}
                 </div>
 
-                {/* File Upload for Analysis */}
-                <FileUpload
-                  files={uploadedFiles}
-                  maxFiles={5}
-                  onFilesChange={(files) => {
-                    setUploadedFiles(files);
-                  }}
-                  className="mt-4"
-                />
-
-                {/* Chat Input */}
-                <form onSubmit={handleSendMessage} className="flex gap-3">
-                  <div className="flex-1 relative">
-                    <Input
-                      placeholder="Ask EvoSync anything..."
-                      value={chatMessage}
-                      onChange={(e) => setChatMessage(e.target.value)}
-                      disabled={chatMutation.isPending}
-                      data-testid="input-chat-message"
-                      className="h-12 bg-background/50 border-primary/20 focus:border-accent pr-10"
-                    />
-                    {chatMessage && (
-                      <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                        <Sparkles className="h-4 w-4 text-accent animate-pulse" />
-                      </div>
-                    )}
+                {/* iMessage-Style Input Area */}
+                <form onSubmit={handleSendMessage} className="space-y-2">
+                  {/* File Previews */}
+                  {uploadedFiles.length > 0 && (
+                    <div className="flex gap-2 flex-wrap p-2 bg-muted/50 rounded-lg">
+                      {uploadedFiles.map((file, idx) => (
+                        <div key={idx} className="relative group">
+                          <img
+                            src={file.preview}
+                            alt={file.file.name}
+                            className="h-16 w-16 object-cover rounded-lg border border-primary/20"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setUploadedFiles(uploadedFiles.filter((_, i) => i !== idx))}
+                            className="absolute -top-2 -right-2 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  
+                  <div className="flex items-end gap-2">
+                    {/* Plus Button with Popover */}
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-10 w-10 rounded-full hover:bg-muted flex-shrink-0"
+                          data-testid="button-add-attachment"
+                        >
+                          <Plus className="h-5 w-5 text-[#007AFF]" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-56 p-2" side="top" align="start">
+                        <div className="space-y-1">
+                          {/* File Upload */}
+                          <label className="flex items-center gap-3 p-2 hover-elevate rounded-md cursor-pointer">
+                            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+                              <ImageIcon className="h-4 w-4 text-primary" />
+                            </div>
+                            <span className="text-sm font-medium">Photo & Video</span>
+                            <input
+                              type="file"
+                              multiple
+                              accept="image/*,video/*"
+                              onChange={async (e) => {
+                                const files = Array.from(e.target.files || []);
+                                if (files.length === 0) return;
+                                
+                                const newFiles = await Promise.all(
+                                  files.map(async (file) => ({
+                                    file,
+                                    preview: await new Promise<string>((resolve) => {
+                                      const reader = new FileReader();
+                                      reader.onloadend = () => resolve(reader.result as string);
+                                      reader.readAsDataURL(file);
+                                    }),
+                                  }))
+                                );
+                                
+                                setUploadedFiles([...uploadedFiles, ...newFiles].slice(0, 5));
+                              }}
+                              className="hidden"
+                              data-testid="input-file-upload"
+                            />
+                          </label>
+                          
+                          {/* Camera */}
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                                const video = document.createElement('video');
+                                video.srcObject = stream;
+                                video.play();
+                                
+                                const canvas = document.createElement('canvas');
+                                const context = canvas.getContext('2d')!;
+                                
+                                setTimeout(() => {
+                                  canvas.width = video.videoWidth;
+                                  canvas.height = video.videoHeight;
+                                  context.drawImage(video, 0, 0);
+                                  
+                                  canvas.toBlob((blob) => {
+                                    if (blob) {
+                                      const file = new File([blob], `camera-${Date.now()}.jpg`, { type: 'image/jpeg' });
+                                      const preview = canvas.toDataURL('image/jpeg');
+                                      setUploadedFiles(prev => [...prev, { file, preview }].slice(0, 5));
+                                    }
+                                  }, 'image/jpeg');
+                                  
+                                  stream.getTracks().forEach(track => track.stop());
+                                }, 100);
+                              } catch (error) {
+                                console.error('Camera access denied:', error);
+                                toast({
+                                  title: "Camera Access Denied",
+                                  description: "Please allow camera access to take photos.",
+                                  variant: "destructive",
+                                });
+                              }
+                            }}
+                            className="flex items-center gap-3 p-2 hover-elevate rounded-md w-full text-left"
+                            data-testid="button-camera"
+                          >
+                            <div className="h-8 w-8 rounded-full bg-accent/10 flex items-center justify-center">
+                              <Camera className="h-4 w-4 text-accent" />
+                            </div>
+                            <span className="text-sm font-medium">Camera</span>
+                          </button>
+                          
+                          {/* Microphone */}
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                                // Immediately stop the stream to prevent privacy issues
+                                stream.getTracks().forEach(track => track.stop());
+                                toast({
+                                  title: "Microphone Ready",
+                                  description: "Voice recording feature coming soon!",
+                                });
+                              } catch (error) {
+                                console.error('Microphone access denied:', error);
+                                toast({
+                                  title: "Microphone Access Denied",
+                                  description: "Please allow microphone access for voice features.",
+                                  variant: "destructive",
+                                });
+                              }
+                            }}
+                            className="flex items-center gap-3 p-2 hover-elevate rounded-md w-full text-left"
+                            data-testid="button-microphone"
+                          >
+                            <div className="h-8 w-8 rounded-full bg-chart-2/10 flex items-center justify-center">
+                              <Mic className="h-4 w-4 text-chart-2" />
+                            </div>
+                            <span className="text-sm font-medium">Microphone</span>
+                          </button>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                    
+                    {/* Message Input */}
+                    <div className="flex-1 relative">
+                      <Input
+                        placeholder="iMessage"
+                        value={chatMessage}
+                        onChange={(e) => setChatMessage(e.target.value)}
+                        disabled={chatMutation.isPending}
+                        data-testid="input-chat-message"
+                        className="h-10 rounded-full bg-muted border-0 px-4 focus-visible:ring-1 focus-visible:ring-primary/20"
+                      />
+                    </div>
+                    
+                    {/* Send Button */}
+                    <Button
+                      type="submit"
+                      disabled={chatMutation.isPending || (!chatMessage.trim() && uploadedFiles.length === 0)}
+                      data-testid="button-send-chat"
+                      size="icon"
+                      className="h-10 w-10 rounded-full bg-[#007AFF] hover:bg-[#0051D5] flex-shrink-0"
+                    >
+                      <Send className="h-4 w-4" />
+                    </Button>
                   </div>
-                  <Button
-                    type="submit"
-                    disabled={chatMutation.isPending || (!chatMessage.trim() && uploadedFiles.length === 0)}
-                    data-testid="button-send-chat"
-                    size="lg"
-                    className="h-12 px-6 glow-accent"
-                  >
-                    <Send className="h-4 w-4" />
-                  </Button>
                 </form>
               </CardContent>
             </Card>
