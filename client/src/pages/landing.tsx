@@ -5,6 +5,7 @@ import { Car, Wrench, History, BarChart3, CheckCircle2, Zap, Sparkles, Brain, Sh
 import heroImage from "@assets/generated_images/Futuristic_automotive_AI_hero_22ca773e.png";
 import vehicleImage from "@assets/generated_images/Vehicle_holographic_diagnostic_view_9cc3e82b.png";
 import carStockImage from "@assets/stock_images/modern_luxury_car_se_a65009cf.jpg";
+import carEyesGif from "@assets/9aaf222eb95daf713c85604407af0462_1763258847469.gif";
 import { motion, useScroll, useTransform, useInView } from "framer-motion";
 import { useRef } from "react";
 
@@ -26,7 +27,7 @@ export default function Landing() {
   const features = [
     {
       icon: Brain,
-      title: "EVO AI Assistant",
+      title: "EvoSync Assistant",
       description: "Your intelligent copilot for predictive maintenance and vehicle insights.",
       gradientClass: "bg-gradient-to-br from-accent/20 to-accent/5",
     },
@@ -119,6 +120,20 @@ export default function Landing() {
               </span>
             </motion.h1>
             
+            {/* Animated Car Eyes GIF */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1.0, delay: 0.4 }}
+              className="flex justify-center mb-8"
+            >
+              <img 
+                src={carEyesGif} 
+                alt="EvoSync AI" 
+                className="w-64 h-auto rounded-2xl glow-primary"
+              />
+            </motion.div>
+
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -127,7 +142,7 @@ export default function Landing() {
             >
               AutoRAI combines cutting-edge AI with comprehensive vehicle tracking. 
               <br />
-              Meet <span className="text-accent font-bold">EVO</span> — your intelligent automotive assistant.
+              Meet <span className="text-accent font-bold">EvoSync</span> — your intelligent automotive assistant.
             </motion.p>
             
             <motion.div
@@ -232,7 +247,7 @@ export default function Landing() {
         </AnimatedSection>
       </div>
 
-      {/* EVO AI Section - Enhanced */}
+      {/* EvoSync Section - Enhanced */}
       <div className="container mx-auto px-6 py-32">
         <AnimatedSection>
           <div className="relative rounded-3xl overflow-hidden border-2 border-accent/30 bg-gradient-to-br from-accent/5 via-background to-background shadow-2xl">
@@ -248,17 +263,17 @@ export default function Landing() {
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 border-accent/40 bg-accent/10 backdrop-blur-md"
                 >
                   <Brain className="h-5 w-5 text-accent animate-pulse" />
-                  <span className="text-sm font-bold text-accent tracking-wider">EVO AI ASSISTANT</span>
+                  <span className="text-sm font-bold text-accent tracking-wider">EVOSYNC ASSISTANT</span>
                 </motion.div>
                 
                 <h2 className="text-5xl md:text-6xl font-bold leading-tight">
-                  Meet <span className="text-accent drop-shadow-lg">EVO</span>
+                  Meet <span className="text-accent drop-shadow-lg">EvoSync</span>
                   <br />
                   <span className="text-3xl md:text-4xl text-muted-foreground font-light">Your Automotive Copilot</span>
                 </h2>
                 
                 <p className="text-xl text-foreground/80 leading-relaxed">
-                  EVO is your intelligent automotive assistant powered by advanced AI. Think of it as having a master mechanic, 
+                  EvoSync is your intelligent automotive assistant powered by advanced AI. Think of it as having a master mechanic, 
                   data analyst, and cost optimizer working 24/7 to keep your vehicles in peak condition.
                 </p>
 
@@ -311,7 +326,7 @@ export default function Landing() {
                     onClick={handleLogin}
                   >
                     <Brain className="mr-2 h-5 w-5" />
-                    Talk to EVO
+                    Talk to EvoSync
                   </Button>
                   <Button
                     size="lg"
@@ -457,7 +472,7 @@ export default function Landing() {
                     </li>
                     <li className="flex items-center gap-2">
                       <div className="h-1.5 w-1.5 rounded-full bg-accent" />
-                      EVO AI shopping recommendations
+                      EvoSync AI shopping recommendations
                     </li>
                   </ul>
                 </CardContent>
@@ -474,7 +489,7 @@ export default function Landing() {
                   </div>
                   <CardTitle className="text-2xl font-bold mb-2">Smart Parts Finder</CardTitle>
                   <CardDescription className="text-base leading-relaxed text-foreground/70">
-                    Find the right parts at the best prices across 9 major retailers including AutoZone, Advance Auto Parts, O'Reilly, NAPA, RockAuto, and Amazon. Compare prices instantly and get EVO's smart recommendations.
+                    Find the right parts at the best prices across 9 major retailers including AutoZone, Advance Auto Parts, O'Reilly, NAPA, RockAuto, and Amazon. Compare prices instantly and get EvoSync's smart recommendations.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="relative z-10">
@@ -665,7 +680,7 @@ export default function Landing() {
               <ul className="space-y-3">
                 {[
                   "Unlimited vehicles",
-                  "EVO AI Assistant access",
+                  "EvoSync Assistant access",
                   "Predictive maintenance",
                   "Advanced analytics",
                   "Cost tracking & trends",
