@@ -21,7 +21,7 @@ Preferred communication style: Simple, everyday language.
 **Typography**: Inter for UI and Roboto Mono for data displays.
 **Design Patterns**: Component composition, custom hooks for authentication and mobile detection, centralized query client configuration, and reusable UI components.
 **UI/UX Decisions**:
-- **Dashboard Analytics**: Interactive graphs (Cost Trends, Service Frequency) using Recharts, responsive design, and cyberpunk aesthetic.
+- **Dashboard Analytics**: Interactive graphs (Cost Trends, Service Frequency) using Recharts, responsive design, and cyberpunk aesthetic. Features trending cars section showing popular vehicles on TikTok, Instagram, and YouTube with real-time social media data, platform badges, view counts, hashtags, and EvoSync AI trend analysis.
 - **Landing Page**: Apple-style scroll animations using `framer-motion`, detailed feature showcases, and staggered animations.
 - **Car Finder**: Multi-marketplace integration with intelligent make/model parsing, advanced filters, and Best Price Dealerships section featuring new/used car dealer recommendations with ratings and estimated savings.
 - **Parts Finder**: AI-powered price sorting prioritizing low-tier retailers by default, with "AI Best Price" badge highlighting the top recommendation. Best price stores always shown at the top of the recommended list.

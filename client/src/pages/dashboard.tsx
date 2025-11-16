@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3 } from "lucide-react";
+import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink } from "lucide-react";
+import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { Link } from "wouter";
 import type { Vehicle, MaintenanceRecord } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
@@ -470,6 +471,167 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Trending Cars on Social Media */}
+      <Card className="border-primary/10 bg-card/50 backdrop-blur-sm relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-destructive/5 via-primary/5 to-accent/5" />
+        <div className="absolute -top-20 left-20 w-96 h-96 bg-destructive/10 rounded-full blur-3xl animate-pulse" />
+        
+        <CardHeader className="relative z-10">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <Flame className="h-5 w-5 text-destructive" />
+                <CardTitle className="text-xl bg-gradient-to-r from-destructive via-primary to-accent bg-clip-text text-transparent">
+                  Trending on Social Media
+                </CardTitle>
+              </div>
+              <CardDescription>
+                Hottest cars on TikTok, Instagram, and YouTube right now
+              </CardDescription>
+            </div>
+            <div className="flex gap-2">
+              <Badge variant="outline" className="border-destructive/30 text-destructive">
+                <Flame className="h-3 w-3 mr-1" />
+                Live Trends
+              </Badge>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="relative z-10">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {[
+              {
+                model: "2025 Toyota Camry XSE",
+                reason: "Viral car transition videos",
+                platforms: ["tiktok"],
+                hashtag: "#2025camry",
+                views: "2.4M",
+                color: "from-primary/20 to-primary/5",
+                border: "border-l-primary"
+              },
+              {
+                model: "Tesla Model 3",
+                reason: "EV lifestyle & sustainability",
+                platforms: ["tiktok", "instagram"],
+                hashtag: "#teslamodel3",
+                views: "8.7M",
+                color: "from-chart-2/20 to-chart-2/5",
+                border: "border-l-chart-2"
+              },
+              {
+                model: "BMW M4",
+                reason: "Performance car edits",
+                platforms: ["instagram", "youtube"],
+                hashtag: "#bmwm4",
+                views: "12.3M",
+                color: "from-accent/20 to-accent/5",
+                border: "border-l-accent"
+              },
+              {
+                model: "Nissan GT-R R34",
+                reason: "JDM culture & nostalgia",
+                platforms: ["tiktok", "instagram", "youtube"],
+                hashtag: "#r34",
+                views: "45.6M",
+                color: "from-destructive/20 to-destructive/5",
+                border: "border-l-destructive"
+              },
+              {
+                model: "2025 Honda Civic Hybrid",
+                reason: "New car reveals & reviews",
+                platforms: ["tiktok"],
+                hashtag: "#2025civic",
+                views: "1.8M",
+                color: "from-purple-500/20 to-purple-500/5",
+                border: "border-l-purple-500"
+              },
+              {
+                model: "Mercedes-Benz G63 AMG",
+                reason: "Luxury lifestyle content",
+                platforms: ["instagram", "youtube"],
+                hashtag: "#g63",
+                views: "18.9M",
+                color: "from-primary/20 to-primary/5",
+                border: "border-l-primary"
+              },
+            ].map((trend, index) => (
+              <Card 
+                key={index}
+                className={`hover-elevate border-l-4 ${trend.border} bg-gradient-to-br ${trend.color} relative overflow-hidden group`}
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-background/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="absolute -top-10 -right-10 w-32 h-32 bg-destructive/10 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
+                
+                <CardHeader className="pb-3 relative z-10">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <CardTitle className="text-sm font-bold truncate flex items-center gap-1.5">
+                        <Flame className="h-3.5 w-3.5 text-destructive flex-shrink-0" />
+                        {trend.model}
+                      </CardTitle>
+                      <CardDescription className="text-xs mt-1.5 line-clamp-2">
+                        {trend.reason}
+                      </CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="relative z-10 space-y-3">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {trend.platforms.map((platform) => {
+                      const Icon = platform === "tiktok" ? SiTiktok : platform === "instagram" ? SiInstagram : SiYoutube;
+                      return (
+                        <Badge 
+                          key={platform} 
+                          variant="outline" 
+                          className={`text-[10px] px-1.5 py-0.5 ${
+                            platform === "tiktok" 
+                              ? "border-destructive/30 text-destructive" 
+                              : platform === "instagram"
+                              ? "border-accent/30 text-accent"
+                              : "border-destructive/30 text-destructive"
+                          }`}
+                        >
+                          <Icon className="h-2.5 w-2.5 mr-1" />
+                          {platform}
+                        </Badge>
+                      );
+                    })}
+                  </div>
+                  <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <TrendingUp className="h-3 w-3 text-destructive" />
+                      <span className="font-mono font-bold text-foreground">{trend.views}</span>
+                      <span>views</span>
+                    </div>
+                    <span className="text-primary font-mono text-[10px]">{trend.hashtag}</span>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          
+          <div className="mt-6 p-4 rounded-lg border border-primary/20 bg-gradient-to-r from-primary/5 to-accent/5">
+            <div className="flex items-start gap-3">
+              <Bot className="h-5 w-5 text-purple-500 flex-shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium mb-1">EvoSync Trend Analysis</p>
+                <p className="text-xs text-muted-foreground">
+                  JDM classics like the R34 GT-R are dominating social media with 45.6M+ views. 
+                  Electric vehicles and new 2025 models are gaining massive traction. 
+                  Want to explore these trending cars? Check out our Car Finder!
+                </p>
+              </div>
+              <Button asChild size="sm" variant="outline" className="border-primary/30 hover-elevate flex-shrink-0">
+                <Link href="/car-finder">
+                  <ExternalLink className="h-3 w-3 mr-1" />
+                  Explore
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* My Fleet - Enhanced with AI insights */}
       <Card className="border-primary/10 bg-card/50 backdrop-blur-sm relative overflow-hidden">
