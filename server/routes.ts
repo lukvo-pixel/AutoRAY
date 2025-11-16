@@ -8,6 +8,21 @@ import { z } from "zod";
 import { predictMaintenance, chatWithAI, analyzeMaintenanceData } from "./ai-service";
 import { generateRetailerLinks, findNearbyMechanics, getMechanicSearchLinks } from "./parts-service";
 import Stripe from "stripe";
+import multer from "multer";
+
+// Configure multer for in-memory file uploads (images for AI analysis)
+const upload = multer({ 
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  fileFilter: (req, file, cb) => {
+    // Accept only image files
+    if (file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only image files are allowed'));
+    }
+  }
+});
 
 // Initialize Stripe only if secret key is present
 const stripe = process.env.STRIPE_SECRET_KEY 
@@ -450,7 +465,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/ai/chat", isAuthenticated, async (req: any, res) => {
+  app.post("/api/ai/chat", isAuthenticated, upload.array('images', 5), async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const { message } = req.body;
@@ -459,7 +474,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Message is required" });
       }
 
-      const result = await chatWithAI(userId, message);
+      // Process uploaded images (if any)
+      const imageFiles = req.files?.map((file: Express.Multer.File) => ({
+        buffer: file.buffer,
+        mimeType: file.mimetype,
+      }));
+
+      const result = await chatWithAI(userId, message, imageFiles);
       res.json(result);
     } catch (error) {
       console.error("Error in AI chat:", error);

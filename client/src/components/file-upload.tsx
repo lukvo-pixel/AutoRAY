@@ -11,15 +11,19 @@ interface UploadedFile {
 }
 
 interface FileUploadProps {
+  files?: UploadedFile[];
   onFilesChange?: (files: UploadedFile[]) => void;
   maxFiles?: number;
   className?: string;
 }
 
-export function FileUpload({ onFilesChange, maxFiles = 5, className = "" }: FileUploadProps) {
-  const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
+export function FileUpload({ files: controlledFiles, onFilesChange, maxFiles = 5, className = "" }: FileUploadProps) {
+  const [internalFiles, setInternalFiles] = useState<UploadedFile[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+  
+  // Use controlled files if provided, otherwise use internal state
+  const uploadedFiles = controlledFiles !== undefined ? controlledFiles : internalFiles;
 
   const handleFileSelect = (files: FileList | null) => {
     if (!files) return;
@@ -43,14 +47,25 @@ export function FileUpload({ onFilesChange, maxFiles = 5, className = "" }: File
         const reader = new FileReader();
         reader.onload = (e) => {
           uploadedFile.preview = e.target?.result as string;
-          setUploadedFiles(prev => {
-            const updated = [...prev];
-            const index = updated.findIndex(f => f.file === file);
-            if (index !== -1) {
-              updated[index] = uploadedFile;
-            }
-            return updated;
-          });
+          // For controlled components, parent will re-render with updated preview
+          // For uncontrolled, update internal state
+          if (controlledFiles === undefined) {
+            setInternalFiles(prev => {
+              const updated = [...prev];
+              const index = updated.findIndex(f => f.file === file);
+              if (index !== -1) {
+                updated[index] = uploadedFile;
+              }
+              return updated;
+            });
+          } else {
+            // Notify parent of preview update
+            const currentFiles = controlledFiles || [];
+            const updatedWithPreview = currentFiles.map(f => 
+              f.file === file ? uploadedFile : f
+            );
+            onFilesChange?.(updatedWithPreview);
+          }
         };
         reader.readAsDataURL(file);
       }
@@ -59,13 +74,17 @@ export function FileUpload({ onFilesChange, maxFiles = 5, className = "" }: File
     });
 
     const updated = [...uploadedFiles, ...newFiles];
-    setUploadedFiles(updated);
+    if (controlledFiles === undefined) {
+      setInternalFiles(updated);
+    }
     onFilesChange?.(updated);
   };
 
   const removeFile = (index: number) => {
     const updated = uploadedFiles.filter((_, i) => i !== index);
-    setUploadedFiles(updated);
+    if (controlledFiles === undefined) {
+      setInternalFiles(updated);
+    }
     onFilesChange?.(updated);
   };
 

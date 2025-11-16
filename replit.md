@@ -62,11 +62,16 @@ AutoRAI is a next-generation, AI-powered vehicle maintenance tracking platform d
 - Custom easing curve [0.4, 0, 0.2, 1] for professional, polished feel
 - All routes wrapped with PageTransition HOC for consistent UX
 
-### AI Assistant Enhancements
-- **Robot-style EVO avatar** replacing previous hologram visualization
-- **File upload integration** for document and image analysis
-- **Futuristic UI design** with cyberpunk aesthetic matching application theme
-- **Fixed TypeScript errors** in mutation functions to properly parse JSON responses
+### AI Assistant Enhancements (November 2025)
+- **Three-dot typing indicator** - Animated dots showing AI is processing, replacing spinner for more natural feel
+- **Human-like conversational AI** - EvoSync now talks like a friendly companion, using contractions, enthusiasm, and warm encouragement
+- **Image analysis capability** - Upload up to 5 images for AI analysis using OpenAI Vision API (supports car photos, maintenance receipts, diagnostic screens)
+- **Multipart file uploads** - Backend configured with Multer for secure image processing with 10MB limit per file
+- **Integrated file upload** - FileUpload component directly connected to chat, files automatically sent with messages
+- **Smart message handling** - Send button enabled with files even without text message, auto-clears files after successful send
+- **Natural language system prompts** - AI instructed to be supportive, celebratory of maintenance efforts, and genuinely helpful
+- **Auto-clear chat history on page close** - Uses beforeunload event with fetch keepalive for reliable cleanup
+- **Floating sparkles avatar** - Smooth float-spin animation for EvoSync AI avatar showing it's always "alive"
 
 ### 3D Hologram Rebuild (November 2025)
 - **Custom GLSL wireframe shaders** for authentic holographic effect

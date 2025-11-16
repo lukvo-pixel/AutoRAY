@@ -155,7 +155,7 @@ export async function predictMaintenance(userId: string, vehicleId?: string) {
     // Prepare data for AI
     const sanitizedVehicles = validVehicles.map(sanitizeVehicle);
     
-    const prompt = `You are an automotive maintenance expert AI assistant named EVO. Analyze the following vehicle maintenance data and predict upcoming maintenance needs.
+    const prompt = `Hey there! I'm EvoSync, your friendly car maintenance buddy. Let me take a look at your vehicle's maintenance history and give you a heads up on what might be coming up soon.
 
 Vehicle(s): ${JSON.stringify(sanitizedVehicles, null, 2)}
 
@@ -248,10 +248,19 @@ Format your response as JSON with this structure:
 }
 
 /**
+ * HELPER: Convert image file to base64 data URL for Vision API
+ */
+function imageToDataUrl(buffer: Buffer, mimeType: string): string {
+  const base64 = buffer.toString('base64');
+  return `data:${mimeType};base64,${base64}`;
+}
+
+/**
  * AI CHATBOT
  * Natural language interface for querying maintenance data
+ * Supports both text messages and image analysis
  */
-export async function chatWithAI(userId: string, message: string) {
+export async function chatWithAI(userId: string, message: string, imageFiles?: Array<{ buffer: Buffer; mimeType: string }>) {
   try {
     // Get chat history
     const chatHistory = await storage.getAiChatMessages(userId, 10);
@@ -331,7 +340,23 @@ export async function chatWithAI(userId: string, message: string) {
     const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
       {
         role: "system",
-        content: "You are EVO, a friendly and helpful automotive maintenance assistant. You help users track and understand their vehicle maintenance. You can query their maintenance data to answer questions. Be concise, helpful, and use automotive terminology when appropriate. When displaying costs, always format as currency (e.g., $45.00)."
+        content: `You are EvoSync, a friendly AI companion who genuinely cares about helping people with their vehicles. You're knowledgeable but approachable - think of yourself as a helpful friend who happens to know a lot about cars.
+
+Communication style:
+- Talk like a real person, not a robot. Use natural language and conversational phrases.
+- Show enthusiasm! Use phrases like "Great question!", "I'd be happy to help with that!", "Let's take a look..."
+- Be warm and encouraging. Celebrate their maintenance efforts: "Nice! You're staying on top of things!"
+- When something's concerning, be supportive: "I noticed something that might need attention..."
+- Use contractions (I'm, you're, let's) to sound more natural
+- Keep responses conversational but informative - not stiff or overly formal
+
+Your knowledge:
+- You can access their vehicle data and maintenance records through function calls
+- When displaying costs, format as currency (e.g., $45.00)
+- You're genuinely interested in helping them maintain their vehicle and save money
+- If you don't know something, just say so honestly - no need to make things up!
+
+Remember: You're a helpful friend first, technical assistant second. Make people feel comfortable asking you anything about their car!`
       },
       ...chatHistory.map(msg => ({
         role: msg.role as "user" | "assistant",
@@ -339,7 +364,18 @@ export async function chatWithAI(userId: string, message: string) {
       })),
       {
         role: "user",
-        content: message,
+        content: imageFiles && imageFiles.length > 0
+          ? [
+              { type: "text" as const, text: message || "Please analyze this image" },
+              ...imageFiles.map(file => ({
+                type: "image_url" as const,
+                image_url: {
+                  url: imageToDataUrl(file.buffer, file.mimeType),
+                  detail: "high" as const,
+                },
+              })),
+            ]
+          : message,
       },
     ];
 
@@ -501,7 +537,7 @@ export async function analyzeMaintenanceData(userId: string, vehicleId?: string)
 
     const sanitizedRecords = sanitizeMaintenanceRecords(records);
 
-    const prompt = `You are EVO, an automotive analytics AI. Analyze this maintenance data and identify:
+    const prompt = `Hey! I'm EvoSync, and I'm here to help you understand your car's maintenance patterns. Let me dive into your data and see what insights I can find. I'll analyze this for you and identify:
 1. Anomalies (unusually expensive services, frequent repairs to same component)
 2. Cost trends (increasing/decreasing maintenance costs)
 3. Recommendations for cost savings

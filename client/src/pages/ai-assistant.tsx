@@ -40,9 +40,16 @@ interface Anomaly {
   recommendation: string;
 }
 
+interface UploadedFile {
+  file: File;
+  preview?: string;
+  type: 'image' | 'document' | 'other';
+}
+
 export default function AIAssistant() {
   const [activeTab, setActiveTab] = useState("chat");
   const [chatMessage, setChatMessage] = useState("");
+  const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const [predictions, setPredictions] = useState<any>(null);
   const [analytics, setAnalytics] = useState<any>(null);
   const { toast } = useToast();
@@ -72,13 +79,31 @@ export default function AIAssistant() {
 
   // Chat mutation
   const chatMutation = useMutation({
-    mutationFn: async (message: string) => {
-      const response = await apiRequest("POST", "/api/ai/chat", { message });
+    mutationFn: async ({ message, files }: { message: string; files: UploadedFile[] }) => {
+      const formData = new FormData();
+      formData.append('message', message);
+      
+      // Add image files to FormData
+      files.filter(f => f.type === 'image').forEach(uploadedFile => {
+        formData.append('images', uploadedFile.file);
+      });
+      
+      const response = await fetch('/api/ai/chat', {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to send message');
+      }
+      
       return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ai/chat-history"] });
       setChatMessage("");
+      setUploadedFiles([]);
     },
     onError: (error: Error) => {
       toast({
@@ -141,8 +166,11 @@ export default function AIAssistant() {
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!chatMessage.trim()) return;
-    chatMutation.mutate(chatMessage);
+    if (!chatMessage.trim() && uploadedFiles.length === 0) return;
+    chatMutation.mutate({ 
+      message: chatMessage || "Please analyze these images", 
+      files: uploadedFiles 
+    });
   };
 
   const handlePredict = () => {
@@ -336,15 +364,16 @@ export default function AIAssistant() {
                         </div>
                       ))}
                       {chatMutation.isPending && (
-                        <div className="flex gap-3 justify-start">
+                        <div className="flex gap-3 justify-start" data-testid="ai-typing-indicator">
                           <div className="relative">
                             <div className="absolute inset-0 bg-accent/30 blur-md animate-pulse" />
                             <EvoAvatar size="sm" animated />
                           </div>
-                          <div className="rounded-xl px-4 py-3 bg-accent/10 border border-accent/20">
-                            <div className="flex items-center gap-2">
-                              <Loader2 className="h-4 w-4 animate-spin text-accent" />
-                              <span className="text-sm text-accent">Processing...</span>
+                          <div className="rounded-xl px-6 py-4 bg-gradient-to-br from-accent/10 to-accent/5 border border-accent/20 backdrop-blur-sm">
+                            <div className="flex items-center gap-1.5">
+                              <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
+                              <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
+                              <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
                             </div>
                           </div>
                         </div>
@@ -355,10 +384,10 @@ export default function AIAssistant() {
 
                 {/* File Upload for Analysis */}
                 <FileUpload
+                  files={uploadedFiles}
                   maxFiles={5}
                   onFilesChange={(files) => {
-                    console.log('Files uploaded:', files);
-                    // TODO: Send files to backend for analysis
+                    setUploadedFiles(files);
                   }}
                   className="mt-4"
                 />
@@ -382,7 +411,7 @@ export default function AIAssistant() {
                   </div>
                   <Button
                     type="submit"
-                    disabled={chatMutation.isPending || !chatMessage.trim()}
+                    disabled={chatMutation.isPending || (!chatMessage.trim() && uploadedFiles.length === 0)}
                     data-testid="button-send-chat"
                     size="lg"
                     className="h-12 px-6 glow-accent"
