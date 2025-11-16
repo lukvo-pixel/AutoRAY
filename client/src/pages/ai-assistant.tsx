@@ -50,7 +50,7 @@ interface UploadedFile {
 
 function MarkdownMessage({ content }: { content: string }) {
   return (
-    <div className="text-[15px] whitespace-pre-wrap leading-relaxed">
+    <div className="text-[15px] leading-relaxed space-y-2">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
@@ -78,7 +78,7 @@ function MarkdownMessage({ content }: { content: string }) {
               </a>
             );
           },
-          p: ({ children }) => <span className="block">{children}</span>,
+          p: ({ children }) => <div className="my-1">{children}</div>,
         }}
       >
         {content}
