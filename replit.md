@@ -23,6 +23,10 @@ AutoRAI is a next-generation, AI-powered vehicle maintenance tracking platform d
 - **Staggered animations**: Cascade effect with delays (0.05-0.1s) creating smooth, professional transitions
 - **IntersectionObserver integration**: Animations trigger at viewport margin: "-100px" for optimal timing
 - **Consistent animation pattern**: All sections use opacity 0→1 with y: 30→0 translate for uniform feel
+- **Interactive navigation buttons**: Three CTA buttons with smooth scroll and login functionality
+  - "Explore Features" - Smooth scroll to features section (id="features-section")
+  - "Talk to EvoSync" - Redirects to authentication login
+  - "See Demo" - Smooth scroll to EvoSync AI section (id="evosync-section")
 
 ### Car Finder (NEW)
 - **Multi-marketplace integration** connecting users to 6 major car listing websites:
