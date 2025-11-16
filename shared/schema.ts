@@ -495,3 +495,75 @@ export const insertCarComponentSchema = createInsertSchema(carComponents).omit({
 
 export type InsertCarComponent = z.infer<typeof insertCarComponentSchema>;
 export type CarComponent = typeof carComponents.$inferSelect;
+
+// Parts Finder - Listing schemas for multi-retailer comparison
+export const partListingSchema = z.object({
+  id: z.string(),
+  retailerId: z.string(),
+  retailerName: z.string(),
+  retailerType: z.enum(['physical', 'online', 'hybrid']),
+  priceTier: z.enum(['low', 'mid', 'competitive']),
+  
+  // Product details
+  productName: z.string(),
+  partNumber: z.string().optional(),
+  sku: z.string().optional(),
+  description: z.string(),
+  imageUrl: z.string().optional(),
+  
+  // Pricing
+  currentPrice: z.number(), // in cents
+  originalPrice: z.number().optional(), // in cents (if on sale)
+  savings: z.number().optional(), // in cents
+  savingsPercent: z.number().optional(),
+  
+  // Availability
+  inStock: z.boolean(),
+  stockLevel: z.enum(['high', 'medium', 'low', 'out_of_stock']).optional(),
+  shippingEta: z.string().optional(), // e.g., "2-3 days"
+  pickupAvailable: z.boolean().optional(),
+  
+  // Ratings & Reviews
+  rating: z.number().optional(), // 0-5
+  reviewCount: z.number().optional(),
+  
+  // Fitment
+  fitmentConfirmed: z.boolean().optional(),
+  fitmentNotes: z.string().optional(),
+  
+  // Purchase link
+  productUrl: z.string(),
+  
+  // Features
+  features: z.array(z.string()).optional(),
+  warranty: z.string().optional(),
+});
+
+export type PartListing = z.infer<typeof partListingSchema>;
+
+export const partSearchQuerySchema = z.object({
+  partName: z.string().min(1),
+  vehicleMake: z.string().optional(),
+  vehicleModel: z.string().optional(),
+  vehicleYear: z.number().optional(),
+  zipCode: z.string().optional(),
+});
+
+export type PartSearchQuery = z.infer<typeof partSearchQuerySchema>;
+
+export const partSearchResponseSchema = z.object({
+  query: partSearchQuerySchema,
+  listings: z.array(partListingSchema),
+  summary: z.object({
+    totalResults: z.number(),
+    priceRange: z.object({
+      min: z.number(),
+      max: z.number(),
+    }).optional(),
+    averagePrice: z.number().optional(),
+    bestPriceListing: z.string().optional(), // listing ID
+    bestValueListing: z.string().optional(), // listing ID
+  }),
+});
+
+export type PartSearchResponse = z.infer<typeof partSearchResponseSchema>;

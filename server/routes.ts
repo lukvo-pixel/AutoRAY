@@ -6,7 +6,7 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema } from "@shared/schema";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData } from "./ai-service";
-import { generateRetailerLinks, findNearbyMechanics, getMechanicSearchLinks } from "./parts-service";
+import { generateRetailerLinks, generatePartListings, findNearbyMechanics, getMechanicSearchLinks } from "./parts-service";
 import Stripe from "stripe";
 import multer from "multer";
 
@@ -648,7 +648,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Parts recommendation routes
-  // Public endpoint - no authentication required since it just generates search links
+  // Public endpoint - no authentication required since it generates mock listings for comparison
   app.post("/api/parts/search", async (req: any, res) => {
     try {
       const { partName, vehicleMake, vehicleModel, vehicleYear, zipCode } = req.body;
@@ -657,7 +657,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Part name is required" });
       }
 
-      const retailerLinks = generateRetailerLinks({
+      const searchResponse = generatePartListings({
         partName,
         vehicleMake,
         vehicleModel,
@@ -665,7 +665,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         zipCode
       });
 
-      res.json({ retailers: retailerLinks });
+      res.json(searchResponse);
     } catch (error) {
       console.error("Error searching for parts:", error);
       res.status(500).json({ message: "Failed to search for parts" });
