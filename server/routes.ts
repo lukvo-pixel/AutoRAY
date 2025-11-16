@@ -6,7 +6,7 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema } from "@shared/schema";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData } from "./ai-service";
-import { generateRetailerLinks, generatePartListings, findNearbyMechanics, getMechanicSearchLinks } from "./parts-service";
+import { generatePartListings, findNearbyMechanics } from "./parts-service";
 import Stripe from "stripe";
 import multer from "multer";
 

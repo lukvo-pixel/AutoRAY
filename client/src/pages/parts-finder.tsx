@@ -43,14 +43,6 @@ import ebayImage from "@assets/stock_images/ebay_motors_logo_bra_5be41fe8.jpg";
 import offerUpImage from "@assets/stock_images/offerup_logo_marketp_7bb9fa91.jpg";
 import mechanicImage from "@assets/stock_images/auto_mechanic_shop_g_41662502.jpg";
 
-interface RetailerLink {
-  retailer: string;
-  name: string;
-  url: string;
-  icon: string;
-  description: string;
-}
-
 interface MechanicResult {
   name: string;
   address: string;
@@ -65,7 +57,6 @@ interface MechanicResult {
 
 interface MechanicsResponse {
   mechanics: MechanicResult[];
-  fallbackLinks: RetailerLink[];
   source: 'api' | 'fallback';
 }
 
