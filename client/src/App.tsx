@@ -20,6 +20,7 @@ import MaintenanceForm from "@/pages/maintenance-form";
 import ServiceHistory from "@/pages/service-history";
 import AIAssistant from "@/pages/ai-assistant";
 import PartsFinder from "@/pages/parts-finder";
+import InternationalParts from "@/pages/international-parts";
 import CarHologram from "@/pages/car-hologram";
 import CarFinder from "@/pages/car-finder";
 import Payment from "@/pages/payment";
@@ -43,6 +44,7 @@ function Router() {
         <Switch>
           {/* Public routes */}
           <Route path="/parts-finder" component={withTransition(PartsFinder)} />
+          <Route path="/international-parts" component={withTransition(InternationalParts)} />
           <Route path="/car-finder" component={withTransition(CarFinder)} />
           
           {isLoading || !isAuthenticated ? (

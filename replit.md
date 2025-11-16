@@ -25,6 +25,7 @@ Preferred communication style: Simple, everyday language.
 - **Landing Page**: Apple-style scroll animations using `framer-motion`, detailed feature showcases, and staggered animations.
 - **Car Finder**: Multi-marketplace integration with intelligent make/model parsing, advanced filters, and Best Price Dealerships section featuring new/used car dealer recommendations with ratings and estimated savings.
 - **Parts Finder**: AI-powered price sorting prioritizing low-tier retailers by default, with "AI Best Price" badge highlighting the top recommendation. Best price stores always shown at the top of the recommended list.
+- **International Parts Finder**: OEM and manufacturer parts sourcing from global suppliers. Features country and manufacturer filters, OEM-only toggle, deterministic mock data generation, and detailed parts information including specifications, warranty, and international shipping estimates. Integrates with Parts from Japan, Germany, USA, South Korea, China, Italy, France, and UK with manufacturers like Bosch, Denso, Toyota, Honda, Continental, and more.
 - **File Upload Component**: Multi-source upload, real-time preview, drag-and-drop, and camera access, integrated into AI Assistant.
 - **3D Holographic Visualization**: Redesigned car model with smooth geometries, realistic wheels, holographic glow materials, custom GLSL wireframe shaders, infinite rotation, and floating animations.
 - **Page Transitions**: Smooth 400ms fade and translate animations using `framer-motion` for all route changes.
@@ -35,7 +36,7 @@ Preferred communication style: Simple, everyday language.
   - **On-Demand Permissions**: Camera and microphone only request access when user clicks the respective buttons
   - **File Previews**: Thumbnail previews with hover-to-remove functionality, enforces 5-file maximum
   - **Privacy-First**: All media streams immediately stopped after use to prevent persistent recording
-  - **Smart Navigation**: AI intelligently redirects users to Parts Finder or Car Finder based on intent, with clickable markdown links
+  - **Smart Navigation**: AI intelligently redirects users to Parts Finder, Car Finder, or International Parts Finder based on intent, with clickable markdown links
   - **Markdown Support**: React-markdown with remark-gfm renders AI responses with clickable navigation links using wouter routing
 - **Multilingual Support**: i18n infrastructure with language selector and persistent preference.
 - **Payment Integration**: Stripe Elements for multi-payment method processing with real-time feedback.
@@ -47,13 +48,13 @@ Preferred communication style: Simple, everyday language.
 **Data Layer**: Three-tier architecture for abstraction and separation of concerns.
 **API Design**: RESTful endpoints for authentication, vehicle management, maintenance records, and templates, protected with authentication middleware.
 **Session Management**: PostgreSQL-backed sessions using `connect-pg-simple`, with a 7-day TTL.
-**AI Service**: GPT-5 streaming chat with function tools including vehicle data access, maintenance stats, and smart navigation (suggest_parts_finder, suggest_car_finder) that redirect users to appropriate features based on their intent.
+**AI Service**: GPT-5 streaming chat with function tools including vehicle data access, maintenance stats, and smart navigation (suggest_parts_finder, suggest_car_finder, suggest_international_parts) that redirect users to appropriate features based on their intent.
 
 ### Data Storage
 
 **Database**: PostgreSQL (via Neon serverless driver).
 **ORM**: Drizzle ORM for type-safe database operations with TypeScript inference.
-**Schema Design**: `users`, `sessions`, `vehicles`, `maintenanceTemplates`, `maintenanceRecords`, `vehicleMileageLogs`.
+**Schema Design**: `users`, `sessions`, `vehicles`, `maintenanceTemplates`, `maintenanceRecords`, `vehicleMileageLogs`, `aiChatMessages`, `aiInsights`, `internationalParts`.
 **Migrations**: Managed through Drizzle Kit.
 **Validation**: Shared Zod schemas for consistent validation.
 

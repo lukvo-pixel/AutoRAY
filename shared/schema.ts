@@ -271,6 +271,91 @@ export const insertAiInsightSchema = createInsertSchema(aiInsights).omit({
 export type InsertAiInsight = z.infer<typeof insertAiInsightSchema>;
 export type AiInsight = typeof aiInsights.$inferSelect;
 
+// International Parts table - stores OEM and manufacturer parts from external databases
+export const internationalParts = pgTable("international_parts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  partNumber: varchar("part_number", { length: 100 }).notNull(),
+  manufacturerPartNumber: varchar("manufacturer_part_number", { length: 100 }),
+  
+  // Product Information
+  name: varchar("name", { length: 300 }).notNull(),
+  description: text("description"),
+  category: varchar("category", { length: 100 }),
+  subcategory: varchar("subcategory", { length: 100 }),
+  
+  // Manufacturer Information
+  manufacturer: varchar("manufacturer", { length: 200 }).notNull(),
+  manufacturerId: varchar("manufacturer_id", { length: 100 }),
+  manufacturerCountry: varchar("manufacturer_country", { length: 100 }),
+  
+  // Fitment
+  compatibleMakes: text("compatible_makes").array(), // Array of compatible vehicle makes
+  compatibleModels: text("compatible_models").array(),
+  compatibleYearStart: integer("compatible_year_start"),
+  compatibleYearEnd: integer("compatible_year_end"),
+  
+  // Pricing and Availability
+  price: integer("price"), // in cents
+  currency: varchar("currency", { length: 10 }).default('USD'),
+  availabilityStatus: varchar("availability_status", { length: 50 }),
+  
+  // Supplier Information  
+  supplierName: varchar("supplier_name", { length: 200 }),
+  supplierCountry: varchar("supplier_country", { length: 100 }),
+  supplierUrl: text("supplier_url"),
+  
+  // Shipping
+  shippingAvailable: varchar("shipping_available", { length: 50 }),
+  estimatedDeliveryDays: integer("estimated_delivery_days"),
+  
+  // Technical Details
+  specifications: jsonb("specifications"), // Stores technical specs as JSON
+  imageUrl: text("image_url"),
+  weight: integer("weight"), // in grams
+  dimensions: jsonb("dimensions"), // {length, width, height} in mm
+  
+  // Metadata
+  isOEM: integer("is_oem").default(0), // 1 for OEM, 0 for aftermarket
+  quality: varchar("quality", { length: 50 }), // 'OEM', 'Premium', 'Standard', 'Economy'
+  warranty: varchar("warranty", { length: 200 }),
+  
+  // Data Source
+  dataSource: varchar("data_source", { length: 100 }), // 'API-Car', 'VehicleDatabases', etc.
+  externalId: varchar("external_id", { length: 100 }), // ID from external API
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_international_parts_manufacturer").on(table.manufacturer),
+  index("idx_international_parts_category").on(table.category),
+  index("idx_international_parts_part_number").on(table.partNumber),
+  index("idx_international_parts_manufacturer_country").on(table.manufacturerCountry),
+]);
+
+export const insertInternationalPartSchema = createInsertSchema(internationalParts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertInternationalPart = z.infer<typeof insertInternationalPartSchema>;
+export type InternationalPart = typeof internationalParts.$inferSelect;
+
+// International parts search query schema
+export const internationalPartsSearchSchema = z.object({
+  partName: z.string().min(1),
+  vehicleMake: z.string().optional(),
+  vehicleModel: z.string().optional(),
+  vehicleYear: z.number().optional(),
+  manufacturer: z.string().optional(),
+  country: z.string().optional(),
+  category: z.string().optional(),
+  oemOnly: z.boolean().optional(),
+  maxPrice: z.number().optional(), // in cents
+});
+
+export type InternationalPartsSearch = z.infer<typeof internationalPartsSearchSchema>;
+
 // Parts catalog - organized by categories from the provided list
 export const PART_CATEGORIES = {
   exterior: {

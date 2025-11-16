@@ -7,6 +7,7 @@ import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTe
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData } from "./ai-service";
 import { generatePartListings, findNearbyMechanics } from "./parts-service";
+import { searchInternationalParts, getAvailableCountries, getAllManufacturers, getManufacturersByCountry } from "./international-parts-service";
 import Stripe from "stripe";
 import multer from "multer";
 
@@ -716,6 +717,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error finding nearby mechanics:", error);
       res.status(500).json({ message: "Failed to find nearby mechanics" });
+    }
+  });
+
+  // International Parts routes
+  // Public endpoint - no authentication required
+  app.post("/api/international-parts/search", async (req: any, res) => {
+    try {
+      // Validate request body using Zod schema
+      const validatedQuery = z.object({
+        partName: z.string().min(1),
+        vehicleMake: z.string().optional(),
+        vehicleModel: z.string().optional(),
+        vehicleYear: z.number().optional(),
+        manufacturer: z.string().optional(),
+        country: z.string().optional(),
+        category: z.string().optional(),
+        oemOnly: z.boolean().optional(),
+        maxPrice: z.number().optional(),
+      }).parse(req.body);
+
+      const searchResponse = await searchInternationalParts(validatedQuery);
+
+      res.json(searchResponse);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid request data", errors: error.errors });
+      }
+      console.error("Error searching for international parts:", error);
+      res.status(500).json({ message: "Failed to search for international parts" });
+    }
+  });
+
+  // Get list of available countries for filtering
+  app.get("/api/international-parts/countries", async (req: any, res) => {
+    try {
+      const countries = getAvailableCountries();
+      res.json(countries);
+    } catch (error) {
+      console.error("Error fetching countries:", error);
+      res.status(500).json({ message: "Failed to fetch countries" });
+    }
+  });
+
+  // Get list of all manufacturers
+  app.get("/api/international-parts/manufacturers", async (req: any, res) => {
+    try {
+      const { country } = req.query;
+      
+      const manufacturers = country 
+        ? getManufacturersByCountry(country as string)
+        : getAllManufacturers();
+      
+      res.json(manufacturers);
+    } catch (error) {
+      console.error("Error fetching manufacturers:", error);
+      res.status(500).json({ message: "Failed to fetch manufacturers" });
     }
   });
 

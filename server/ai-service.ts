@@ -376,6 +376,35 @@ export async function chatWithAIStream(userId: string, message: string, imageFil
           },
         },
       },
+      {
+        type: "function",
+        function: {
+          name: "suggest_international_parts",
+          description: "Suggest the International Parts Finder when user asks about OEM parts, manufacturer parts, genuine parts, international suppliers, overseas parts, or parts from specific countries like Japan, Germany, etc.",
+          parameters: {
+            type: "object",
+            properties: {
+              partName: {
+                type: "string",
+                description: "The part the user is looking for (e.g., 'brake pads', 'alternator')",
+              },
+              manufacturer: {
+                type: "string",
+                description: "Optional manufacturer name (e.g., 'Bosch', 'Denso', 'Toyota')",
+              },
+              country: {
+                type: "string",
+                description: "Optional country of origin (e.g., 'Japan', 'Germany', 'USA')",
+              },
+              reason: {
+                type: "string",
+                description: "Why you're suggesting International Parts Finder",
+              },
+            },
+            required: ["partName", "reason"],
+          },
+        },
+      },
     ];
 
     // Build conversation history
@@ -401,9 +430,11 @@ Your knowledge:
 Navigation & Recommendations:
 - When users ask about BUYING PARTS, COMPARING PRICES, or SHOPPING for parts, use the suggest_parts_finder function
 - When users ask about BUYING A CAR, FINDING DEALERSHIPS, or SHOPPING for vehicles, use the suggest_car_finder function
+- When users ask about OEM PARTS, GENUINE PARTS, MANUFACTURER PARTS, INTERNATIONAL SUPPLIERS, or parts from specific countries (Japan, Germany, etc.), use the suggest_international_parts function
 - After using these navigation functions, provide a friendly explanation with a clickable link
-- Format navigation links as markdown: [Find Parts](/parts-finder) or [Browse Cars](/car-finder)
+- Format navigation links as markdown: [Find Parts](/parts-finder), [Browse Cars](/car-finder), or [Find International Parts](/international-parts)
 - Add helpful context and enthusiasm: "I found some great deals! Check out the [Parts Finder](/parts-finder) to compare prices from AutoZone, RockAuto, and more!"
+- For international parts: "Looking for genuine OEM parts? The [International Parts Finder](/international-parts) has parts from manufacturers worldwide including Bosch, Denso, Toyota, and more!"
 
 Remember: You're a helpful friend first, technical assistant second. Make people feel comfortable asking you anything about their car!`
       },
@@ -585,6 +616,35 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
           },
         },
       },
+      {
+        type: "function",
+        function: {
+          name: "suggest_international_parts",
+          description: "Suggest the International Parts Finder when user asks about OEM parts, manufacturer parts, genuine parts, international suppliers, overseas parts, or parts from specific countries like Japan, Germany, etc.",
+          parameters: {
+            type: "object",
+            properties: {
+              partName: {
+                type: "string",
+                description: "The part the user is looking for (e.g., 'brake pads', 'alternator')",
+              },
+              manufacturer: {
+                type: "string",
+                description: "Optional manufacturer name (e.g., 'Bosch', 'Denso', 'Toyota')",
+              },
+              country: {
+                type: "string",
+                description: "Optional country of origin (e.g., 'Japan', 'Germany', 'USA')",
+              },
+              reason: {
+                type: "string",
+                description: "Why you're suggesting International Parts Finder",
+              },
+            },
+            required: ["partName", "reason"],
+          },
+        },
+      },
     ];
 
     // Build conversation history
@@ -610,9 +670,11 @@ Your knowledge:
 Navigation & Recommendations:
 - When users ask about BUYING PARTS, COMPARING PRICES, or SHOPPING for parts, use the suggest_parts_finder function
 - When users ask about BUYING A CAR, FINDING DEALERSHIPS, or SHOPPING for vehicles, use the suggest_car_finder function
+- When users ask about OEM PARTS, GENUINE PARTS, MANUFACTURER PARTS, INTERNATIONAL SUPPLIERS, or parts from specific countries (Japan, Germany, etc.), use the suggest_international_parts function
 - After using these navigation functions, provide a friendly explanation with a clickable link
-- Format navigation links as markdown: [Find Parts](/parts-finder) or [Browse Cars](/car-finder)
+- Format navigation links as markdown: [Find Parts](/parts-finder), [Browse Cars](/car-finder), or [Find International Parts](/international-parts)
 - Add helpful context and enthusiasm: "I found some great deals! Check out the [Parts Finder](/parts-finder) to compare prices from AutoZone, RockAuto, and more!"
+- For international parts: "Looking for genuine OEM parts? The [International Parts Finder](/international-parts) has parts from manufacturers worldwide including Bosch, Denso, Toyota, and more!"
 
 Remember: You're a helpful friend first, technical assistant second. Make people feel comfortable asking you anything about their car!`
       },
@@ -716,6 +778,18 @@ Remember: You're a helpful friend first, technical assistant second. Make people
             reason: functionArgs.reason,
             navigationLink: "/car-finder",
             message: `Car Finder helps you search multiple marketplaces like CarGurus, Autotrader, Cars.com, and local dealerships to find the best deals on vehicles.`,
+          };
+          break;
+
+        case "suggest_international_parts":
+          functionResult = {
+            success: true,
+            partName: functionArgs.partName,
+            manufacturer: functionArgs.manufacturer,
+            country: functionArgs.country,
+            reason: functionArgs.reason,
+            navigationLink: "/international-parts",
+            message: `International Parts Finder connects you with genuine OEM and manufacturer parts from around the world. Search parts from premium manufacturers like Bosch (Germany), Denso (Japan), Valeo (France), and many more!`,
           };
           break;
 
