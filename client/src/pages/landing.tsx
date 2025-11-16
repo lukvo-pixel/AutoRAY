@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Car, Wrench, History, BarChart3, CheckCircle2, Zap, Sparkles, Brain, Shield, Crown, Gem, TrendingUp, Clock, DollarSign, AlertTriangle, Lightbulb, MessageSquare } from "lucide-react";
+import { Car, Wrench, History, BarChart3, CheckCircle2, Zap, Sparkles, Brain, Shield, Crown, Gem, TrendingUp, Clock, DollarSign, AlertTriangle, Lightbulb, MessageSquare, Gauge, Calendar } from "lucide-react";
 import heroImage from "@assets/generated_images/Futuristic_automotive_AI_hero_22ca773e.png";
 import vehicleImage from "@assets/generated_images/Vehicle_holographic_diagnostic_view_9cc3e82b.png";
 import carStockImage from "@assets/stock_images/modern_luxury_car_se_a65009cf.jpg";
@@ -50,7 +50,7 @@ export default function Landing() {
     },
   ];
 
-  // Animated section component
+  // Animated section component with Apple-style easing
   const AnimatedSection = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => {
     const ref = useRef(null);
     const isInView = useInView(ref, { once: true, margin: "-100px" });
@@ -58,8 +58,8 @@ export default function Landing() {
     return (
       <motion.div
         ref={ref}
-        initial={{ opacity: 0, y: 50 }}
-        animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
+        initial={{ opacity: 0, y: 30 }}
+        animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
         transition={{ duration: 0.8, delay, ease: [0.4, 0, 0.2, 1] }}
       >
         {children}
@@ -157,9 +157,9 @@ export default function Landing() {
 
             {/* Stats Row */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 1.0 }}
+              transition={{ duration: 0.8, delay: 1.0, ease: [0.4, 0, 0.2, 1] }}
               className="grid grid-cols-3 gap-12 pt-16 max-w-3xl mx-auto"
             >
               {[
@@ -209,8 +209,8 @@ export default function Landing() {
                 key={index}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1, duration: 0.6 }}
+                viewport={{ once: true, margin: "-100px" }}
+                transition={{ delay: index * 0.1, duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
               >
                 <Card className={`hover-elevate border-2 border-primary/10 ${feature.gradientClass} backdrop-blur-sm relative overflow-hidden group h-full`}>
                   <div className="absolute inset-0 bg-gradient-to-br from-primary/0 via-primary/0 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
@@ -287,10 +287,10 @@ export default function Landing() {
                   ].map((feature, i) => (
                     <motion.div
                       key={i}
-                      initial={{ opacity: 0, x: -20 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: i * 0.1 }}
+                      initial={{ opacity: 0, y: 30 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, margin: "-100px" }}
+                      transition={{ duration: 0.8, delay: i * 0.1, ease: [0.4, 0, 0.2, 1] }}
                       className="flex items-start gap-4 p-4 rounded-xl bg-accent/5 hover-elevate group"
                     >
                       <div className="p-3 rounded-lg bg-accent/20 group-hover:bg-accent/30 transition-colors">
@@ -376,38 +376,216 @@ export default function Landing() {
         </AnimatedSection>
       </div>
 
-      {/* Benefits Section */}
-      <div className="container mx-auto px-6 py-24">
-        <Card className="border-primary/10 bg-gradient-to-br from-primary/5 to-background backdrop-blur-sm">
-          <CardHeader className="text-center pb-12">
-            <CardTitle className="text-4xl mb-4">Why Choose AutoRAI?</CardTitle>
-            <CardDescription className="text-xl">
-              The most advanced vehicle maintenance platform ever built
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pb-12">
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
-              {[
-                "Unlimited vehicle tracking",
-                "AI-powered predictions",
-                "Never miss maintenance",
-                "Real-time cost tracking",
-                "300+ parts database",
-                "Complete service history",
-                "Intelligent reminders",
-                "Multi-platform access",
-                "Secure data storage",
-              ].map((benefit, index) => (
-                <div key={index} className="flex items-start gap-3">
-                  <div className="mt-1">
-                    <CheckCircle2 className="h-5 w-5 text-primary" />
+      {/* Advanced Features Showcase */}
+      <div className="container mx-auto px-6 py-32">
+        <AnimatedSection>
+          <div className="text-center mb-20">
+            <motion.div
+              initial={{ scale: 0.9 }}
+              whileInView={{ scale: 1 }}
+              viewport={{ once: true }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 border-primary/30 bg-primary/10 backdrop-blur-md mb-6"
+            >
+              <TrendingUp className="h-5 w-5 text-primary" />
+              <span className="text-sm font-bold tracking-wider">ADVANCED CAPABILITIES</span>
+            </motion.div>
+            <h2 className="text-5xl md:text-6xl font-bold mb-6">
+              Tools That Work
+              <br />
+              <span className="text-primary">Smarter Than Ever</span>
+            </h2>
+            <p className="text-foreground/70 text-xl md:text-2xl max-w-3xl mx-auto font-light">
+              Every feature designed to save you time, money, and stress
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8">
+            {/* 3D Hologram Feature */}
+            <AnimatedSection delay={0.1}>
+              <Card className="hover-elevate border-2 border-primary/10 bg-gradient-to-br from-primary/5 to-background backdrop-blur-sm relative overflow-hidden group h-full">
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/0 via-primary/0 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <CardHeader className="relative z-10">
+                  <div className="mb-4 p-4 rounded-xl bg-background/50 backdrop-blur-sm w-fit group-hover:bg-primary/20 transition-colors">
+                    <Gauge className="h-10 w-10 text-primary" />
                   </div>
-                  <span className="text-base">{benefit}</span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                  <CardTitle className="text-2xl font-bold mb-2">3D Holographic Visualization</CardTitle>
+                  <CardDescription className="text-base leading-relaxed text-foreground/70">
+                    Experience your vehicles like never before with interactive 3D holographic displays. Rotate, zoom, and inspect every detail in stunning cyberpunk-styled graphics that make diagnostics feel futuristic.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="relative z-10">
+                  <ul className="space-y-2 text-sm text-muted-foreground">
+                    <li className="flex items-center gap-2">
+                      <div className="h-1.5 w-1.5 rounded-full bg-primary" />
+                      Real-time 360° vehicle rotation
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <div className="h-1.5 w-1.5 rounded-full bg-primary" />
+                      Interactive component highlighting
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <div className="h-1.5 w-1.5 rounded-full bg-primary" />
+                      Holographic effects and animations
+                    </li>
+                  </ul>
+                </CardContent>
+              </Card>
+            </AnimatedSection>
+
+            {/* Car Finder Feature */}
+            <AnimatedSection delay={0.2}>
+              <Card className="hover-elevate border-2 border-accent/10 bg-gradient-to-br from-accent/5 to-background backdrop-blur-sm relative overflow-hidden group h-full">
+                <div className="absolute inset-0 bg-gradient-to-br from-accent/0 via-accent/0 to-accent/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <CardHeader className="relative z-10">
+                  <div className="mb-4 p-4 rounded-xl bg-background/50 backdrop-blur-sm w-fit group-hover:bg-accent/20 transition-colors">
+                    <Car className="h-10 w-10 text-accent" />
+                  </div>
+                  <CardTitle className="text-2xl font-bold mb-2">Multi-Marketplace Car Finder</CardTitle>
+                  <CardDescription className="text-base leading-relaxed text-foreground/70">
+                    Search across 6 major car marketplaces instantly. Our intelligent system understands complex queries, handles multi-word makes, and automatically resolves branded variants like Mercedes-AMG to Mercedes-Benz.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="relative z-10">
+                  <ul className="space-y-2 text-sm text-muted-foreground">
+                    <li className="flex items-center gap-2">
+                      <div className="h-1.5 w-1.5 rounded-full bg-accent" />
+                      Searches Autotrader, Cars.com, CarGurus, Edmunds, CarMax, TrueCar
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <div className="h-1.5 w-1.5 rounded-full bg-accent" />
+                      Advanced filters: year range, price, location
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <div className="h-1.5 w-1.5 rounded-full bg-accent" />
+                      EVO AI shopping recommendations
+                    </li>
+                  </ul>
+                </CardContent>
+              </Card>
+            </AnimatedSection>
+
+            {/* Parts Finder Feature */}
+            <AnimatedSection delay={0.3}>
+              <Card className="hover-elevate border-2 border-chart-2/10 bg-gradient-to-br from-chart-2/5 to-background backdrop-blur-sm relative overflow-hidden group h-full">
+                <div className="absolute inset-0 bg-gradient-to-br from-chart-2/0 via-chart-2/0 to-chart-2/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <CardHeader className="relative z-10">
+                  <div className="mb-4 p-4 rounded-xl bg-background/50 backdrop-blur-sm w-fit group-hover:bg-chart-2/20 transition-colors">
+                    <Wrench className="h-10 w-10 text-chart-2" />
+                  </div>
+                  <CardTitle className="text-2xl font-bold mb-2">Smart Parts Finder</CardTitle>
+                  <CardDescription className="text-base leading-relaxed text-foreground/70">
+                    Find the right parts at the best prices across 9 major retailers including AutoZone, Advance Auto Parts, O'Reilly, NAPA, RockAuto, and Amazon. Compare prices instantly and get EVO's smart recommendations.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="relative z-10">
+                  <ul className="space-y-2 text-sm text-muted-foreground">
+                    <li className="flex items-center gap-2">
+                      <div className="h-1.5 w-1.5 rounded-full bg-chart-2" />
+                      Real-time price comparison
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <div className="h-1.5 w-1.5 rounded-full bg-chart-2" />
+                      AI-powered part recommendations
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <div className="h-1.5 w-1.5 rounded-full bg-chart-2" />
+                      Direct links to retailer websites
+                    </li>
+                  </ul>
+                </CardContent>
+              </Card>
+            </AnimatedSection>
+
+            {/* Analytics & Insights */}
+            <AnimatedSection delay={0.4}>
+              <Card className="hover-elevate border-2 border-purple-500/10 bg-gradient-to-br from-purple-500/5 to-background backdrop-blur-sm relative overflow-hidden group h-full">
+                <div className="absolute inset-0 bg-gradient-to-br from-purple-500/0 via-purple-500/0 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <CardHeader className="relative z-10">
+                  <div className="mb-4 p-4 rounded-xl bg-background/50 backdrop-blur-sm w-fit group-hover:bg-purple-500/20 transition-colors">
+                    <BarChart3 className="h-10 w-10 text-purple-500" />
+                  </div>
+                  <CardTitle className="text-2xl font-bold mb-2">Analytics & Insights</CardTitle>
+                  <CardDescription className="text-base leading-relaxed text-foreground/70">
+                    Beautiful, interactive charts track your maintenance costs and service frequency over time. Spot trends, predict future expenses, and make data-driven decisions about your fleet.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="relative z-10">
+                  <ul className="space-y-2 text-sm text-muted-foreground">
+                    <li className="flex items-center gap-2">
+                      <div className="h-1.5 w-1.5 rounded-full bg-purple-500" />
+                      Cost trends over time
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <div className="h-1.5 w-1.5 rounded-full bg-purple-500" />
+                      Service frequency tracking
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <div className="h-1.5 w-1.5 rounded-full bg-purple-500" />
+                      Predictive budget planning
+                    </li>
+                  </ul>
+                </CardContent>
+              </Card>
+            </AnimatedSection>
+          </div>
+        </AnimatedSection>
+      </div>
+
+      {/* Benefits Section */}
+      <div className="container mx-auto px-6 py-32">
+        <AnimatedSection>
+          <Card className="border-primary/10 bg-gradient-to-br from-primary/5 to-background backdrop-blur-sm relative overflow-hidden">
+            <div className="absolute -top-32 -right-32 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
+            <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl" />
+            
+            <CardHeader className="text-center pb-12 relative z-10">
+              <motion.div
+                initial={{ scale: 0.9 }}
+                whileInView={{ scale: 1 }}
+                viewport={{ once: true }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 border-primary/30 bg-primary/10 backdrop-blur-md mb-6"
+              >
+                <CheckCircle2 className="h-5 w-5 text-primary" />
+                <span className="text-sm font-bold tracking-wider">COMPREHENSIVE PLATFORM</span>
+              </motion.div>
+              <CardTitle className="text-5xl md:text-6xl font-bold mb-6">
+                Why Choose AutoRAI?
+              </CardTitle>
+              <CardDescription className="text-xl md:text-2xl font-light">
+                The most advanced vehicle maintenance platform ever built
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pb-12 relative z-10">
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                {[
+                  { text: "Unlimited vehicle tracking", icon: Car },
+                  { text: "AI-powered predictions", icon: Brain },
+                  { text: "Never miss maintenance", icon: Calendar },
+                  { text: "Real-time cost tracking", icon: DollarSign },
+                  { text: "Multi-marketplace search", icon: TrendingUp },
+                  { text: "Complete service history", icon: History },
+                  { text: "Intelligent reminders", icon: Clock },
+                  { text: "3D holographic views", icon: Gem },
+                  { text: "Secure data storage", icon: Shield },
+                ].map((benefit, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-100px" }}
+                    transition={{ duration: 0.6, delay: index * 0.05, ease: [0.4, 0, 0.2, 1] }}
+                    className="flex items-start gap-3 p-4 rounded-lg bg-background/50 hover-elevate group"
+                  >
+                    <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                      <benefit.icon className="h-5 w-5 text-primary" />
+                    </div>
+                    <span className="text-base font-medium">{benefit.text}</span>
+                  </motion.div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </AnimatedSection>
       </div>
 
       {/* Pricing Section */}
