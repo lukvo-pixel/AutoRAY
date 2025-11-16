@@ -56,7 +56,7 @@ export default function AIAssistant() {
   const chatMutation = useMutation({
     mutationFn: async (message: string) => {
       const response = await apiRequest("POST", "/api/ai/chat", { message });
-      return response;
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ai/chat-history"] });
@@ -74,9 +74,10 @@ export default function AIAssistant() {
   // Predict maintenance mutation
   const predictMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest("POST", "/api/ai/predict", {});
+      const response = await apiRequest("POST", "/api/ai/predict", {});
+      return await response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       setPredictions(data);
       if (!data.success) {
         toast({
@@ -98,9 +99,10 @@ export default function AIAssistant() {
   // Analyze maintenance mutation
   const analyzeMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest("POST", "/api/ai/analyze", {});
+      const response = await apiRequest("POST", "/api/ai/analyze", {});
+      return await response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       setAnalytics(data);
       if (!data.success) {
         toast({
