@@ -5,7 +5,7 @@ import { Car, Wrench, History, BarChart3, CheckCircle2, Zap, Sparkles, Brain, Sh
 import heroImage from "@assets/generated_images/Futuristic_automotive_AI_hero_22ca773e.png";
 import vehicleImage from "@assets/generated_images/Vehicle_holographic_diagnostic_view_9cc3e82b.png";
 import carStockImage from "@assets/stock_images/modern_luxury_car_se_a65009cf.jpg";
-import carEyesGif from "@assets/9aaf222eb95daf713c85604407af0462_1763258847469.gif";
+import carEyesGif from "@assets/9aaf222eb95daf713c85604407af0462_1763260169809.gif";
 import { motion, useScroll, useTransform, useInView } from "framer-motion";
 import { useRef } from "react";
 
@@ -70,106 +70,106 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Hero Section with Parallax Background */}
-      <div ref={heroRef} className="relative overflow-hidden min-h-screen flex items-center">
-        {/* Animated GIF Background - Bottom Layer */}
-        <div 
-          className="absolute inset-0 z-0 bg-cover bg-center opacity-20"
-          style={{ backgroundImage: `url(${carEyesGif})` }}
-        />
-
-        {/* Parallax Background Image */}
-        <motion.div 
-          className="absolute inset-0 z-[1]"
-          style={{ y }}
-        >
-          <img 
-            src={carStockImage} 
-            alt="Luxury vehicle" 
-            className="w-full h-full object-cover opacity-30 scale-110"
-          />
-        </motion.div>
-
-        {/* Dark Gradient Overlay for Readability */}
-        <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/70 to-background z-[2]" />
-
-        {/* Animated Grid Overlay */}
-        <div className="absolute inset-0 z-[3]" style={{
-          backgroundImage: `linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px)`,
+      {/* Hero Section - Minimal & Focused */}
+      <div ref={heroRef} className="relative overflow-hidden min-h-screen flex items-center bg-black">
+        {/* Subtle Grid Background */}
+        <div className="absolute inset-0 opacity-20" style={{
+          backgroundImage: `linear-gradient(rgba(0, 212, 255, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 212, 255, 0.1) 1px, transparent 1px)`,
           backgroundSize: '50px 50px',
         }} />
 
-        {/* Hero Content with Parallax */}
+        {/* Hero Content */}
         <motion.div 
-          className="relative z-20 container mx-auto px-6 py-24 md:py-32"
+          className="relative z-10 container mx-auto px-6 py-24"
           style={{ opacity, scale }}
         >
-          <div className="text-center max-w-5xl mx-auto space-y-8">
+          <div className="max-w-6xl mx-auto">
+            {/* Top Badge */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/30 bg-primary/10 backdrop-blur-md mb-6"
+              className="text-center mb-12"
             >
-              <Sparkles className="h-5 w-5 text-primary animate-pulse" />
-              <span className="text-sm font-semibold text-primary tracking-wide">POWERED BY ARTIFICIAL INTELLIGENCE</span>
+              <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/30 bg-primary/10 backdrop-blur-md">
+                <Sparkles className="h-5 w-5 text-primary animate-pulse" />
+                <span className="text-sm font-semibold text-primary tracking-wide">POWERED BY ARTIFICIAL INTELLIGENCE</span>
+              </div>
             </motion.div>
-            
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-              className="text-6xl md:text-8xl font-bold tracking-tight leading-tight"
-            >
-              The Future of{" "}
-              <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-accent to-primary animate-gradient-x">
-                Vehicle Maintenance
-              </span>
-            </motion.h1>
-            
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-              className="text-2xl md:text-3xl text-foreground/70 max-w-4xl mx-auto leading-relaxed font-light"
-            >
-              AutoRAI combines cutting-edge AI with comprehensive vehicle tracking. 
-              <br />
-              Meet <span className="text-accent font-bold">EvoSync</span> — your intelligent automotive assistant.
-            </motion.p>
-            
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.8 }}
-              className="flex flex-col sm:flex-row gap-4 justify-center pt-6"
-            >
-              <Button
-                size="lg"
-                onClick={handleLogin}
-                className="text-lg px-12 h-16 glow-primary text-white font-semibold"
-                data-testid="button-login"
+
+            {/* Main Content Grid */}
+            <div className="grid md:grid-cols-2 gap-16 items-center">
+              {/* Left: Text Content */}
+              <motion.div
+                initial={{ opacity: 0, x: -30 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, delay: 0.4 }}
+                className="space-y-8 text-center md:text-left"
               >
-                <Zap className="mr-2 h-6 w-6" />
-                Start Free
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="text-lg px-12 h-16 backdrop-blur-md border-2 font-semibold"
-                data-testid="button-learn-more"
+                <h1 className="text-5xl md:text-7xl font-bold tracking-tight leading-tight">
+                  The Future of{" "}
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-accent to-primary animate-gradient-x">
+                    Vehicle Maintenance
+                  </span>
+                </h1>
+                
+                <p className="text-xl md:text-2xl text-foreground/70 leading-relaxed font-light">
+                  Meet <span className="text-accent font-bold">EvoSync</span> — your intelligent automotive copilot powered by advanced AI
+                </p>
+                
+                <div className="flex flex-col sm:flex-row gap-4 md:justify-start justify-center pt-4">
+                  <Button
+                    size="lg"
+                    onClick={handleLogin}
+                    className="text-lg px-12 h-16 glow-primary text-white font-semibold"
+                    data-testid="button-login"
+                  >
+                    <Zap className="mr-2 h-6 w-6" />
+                    Start Free
+                  </Button>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="text-lg px-12 h-16 backdrop-blur-md border-2 font-semibold"
+                    data-testid="button-learn-more"
+                  >
+                    Explore Features
+                  </Button>
+                </div>
+              </motion.div>
+
+              {/* Right: Animated Car Eyes GIF */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 1.0, delay: 0.6, ease: [0.4, 0, 0.2, 1] }}
+                className="flex justify-center"
               >
-                Explore Features
-              </Button>
-            </motion.div>
+                <div className="relative">
+                  {/* Glow Effect */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary/30 via-accent/30 to-primary/30 blur-3xl rounded-full" />
+                  
+                  {/* GIF Container */}
+                  <div className="relative rounded-3xl overflow-hidden border border-primary/20 bg-black/40 backdrop-blur-sm p-8">
+                    <img 
+                      src={carEyesGif} 
+                      alt="EvoSync AI" 
+                      className="w-full max-w-md h-auto"
+                    />
+                  </div>
+                  
+                  {/* Subtle Ring Animation */}
+                  <div className="absolute inset-0 rounded-3xl border-2 border-primary/20 animate-pulse" />
+                </div>
+              </motion.div>
+            </div>
 
             {/* Stats Row */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 1.0, ease: [0.4, 0, 0.2, 1] }}
-              className="grid grid-cols-3 gap-12 pt-16 max-w-3xl mx-auto"
+              className="grid grid-cols-3 gap-12 pt-20 max-w-2xl mx-auto"
             >
               {[
                 { value: "AI", label: "Powered", icon: Brain },
