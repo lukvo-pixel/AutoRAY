@@ -354,13 +354,23 @@ export default function MaintenanceForm() {
                           type="number"
                           placeholder="0.00"
                           step="0.01"
+                          min="0"
                           data-testid="input-cost"
-                          {...field}
-                          onChange={(e) => field.onChange(Math.round(parseFloat(e.target.value) * 100))}
-                          value={field.value ? (field.value / 100).toFixed(2) : ""}
+                          value={field.value !== null && field.value !== undefined ? (field.value / 100).toFixed(2) : ""}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (value === "" || value === null) {
+                              field.onChange(0);
+                            } else {
+                              const parsed = parseFloat(value);
+                              if (!isNaN(parsed)) {
+                                field.onChange(Math.round(parsed * 100));
+                              }
+                            }
+                          }}
                         />
                       </FormControl>
-                      <FormDescription>Enter cost in dollars</FormDescription>
+                      <FormDescription>Enter cost in dollars (e.g., 25.50)</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -380,6 +390,7 @@ export default function MaintenanceForm() {
                         className="min-h-[100px]"
                         data-testid="textarea-notes"
                         {...field}
+                        value={field.value || ""}
                       />
                     </FormControl>
                     <FormMessage />
