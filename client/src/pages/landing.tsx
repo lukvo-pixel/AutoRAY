@@ -72,12 +72,17 @@ export default function Landing() {
     <div className="min-h-screen bg-background">
       {/* Hero Section with Parallax Background */}
       <div ref={heroRef} className="relative overflow-hidden min-h-screen flex items-center">
+        {/* Animated GIF Background - Bottom Layer */}
+        <div 
+          className="absolute inset-0 z-0 bg-cover bg-center opacity-20"
+          style={{ backgroundImage: `url(${carEyesGif})` }}
+        />
+
         {/* Parallax Background Image */}
         <motion.div 
-          className="absolute inset-0 z-0"
+          className="absolute inset-0 z-[1]"
           style={{ y }}
         >
-          <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/70 to-background z-10" />
           <img 
             src={carStockImage} 
             alt="Luxury vehicle" 
@@ -85,8 +90,11 @@ export default function Landing() {
           />
         </motion.div>
 
+        {/* Dark Gradient Overlay for Readability */}
+        <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/70 to-background z-[2]" />
+
         {/* Animated Grid Overlay */}
-        <div className="absolute inset-0 z-0" style={{
+        <div className="absolute inset-0 z-[3]" style={{
           backgroundImage: `linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px)`,
           backgroundSize: '50px 50px',
         }} />
@@ -120,20 +128,6 @@ export default function Landing() {
               </span>
             </motion.h1>
             
-            {/* Animated Car Eyes GIF */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1.0, delay: 0.4 }}
-              className="flex justify-center mb-8"
-            >
-              <img 
-                src={carEyesGif} 
-                alt="EvoSync AI" 
-                className="w-64 h-auto rounded-2xl glow-primary"
-              />
-            </motion.div>
-
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
