@@ -198,7 +198,7 @@ export function FileUpload({ onFilesChange, maxFiles = 5, className = "" }: File
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
                 <Upload className="h-8 w-8 text-primary" />
               </div>
-              <p className="text-sm font-medium mb-1">Upload files for EVO to analyze</p>
+              <p className="text-sm font-medium mb-1">Upload files for EvoSync to analyze</p>
               <p className="text-xs text-muted-foreground mb-4">
                 Images, PDFs, documents, or take a photo
               </p>

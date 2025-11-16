@@ -239,7 +239,7 @@ export function AppSidebar() {
                 <div className="flex items-center gap-1">
                   <Bot className="h-2.5 w-2.5 text-purple-500" />
                   <p className="text-[10px] text-muted-foreground truncate" data-testid="text-user-email">
-                    EVO Active
+                    EvoSync Active
                   </p>
                 </div>
               </div>

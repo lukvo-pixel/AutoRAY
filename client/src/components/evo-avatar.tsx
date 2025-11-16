@@ -1,4 +1,4 @@
-// EVO AI Avatar Component - Futuristic automotive intelligence
+// EvoSync Avatar Component - Futuristic automotive intelligence
 import evoImage from "@assets/Eve_wall%3Fe_clipped_rev_1 (1)_1763177759250.webp";
 
 interface EvoAvatarProps {
@@ -19,7 +19,7 @@ export function EvoAvatar({ size = "md", className = "", animated = false }: Evo
     <div className={`relative flex-shrink-0 ${sizeClasses[size]} ${className}`}>
       <img
         src={evoImage}
-        alt="EVO - AI Maintenance Assistant"
+        alt="EvoSync - AI Maintenance Assistant"
         className={`h-full w-full object-contain ${animated ? "animate-pulse" : ""}`}
         data-testid="img-evo-avatar"
       />

@@ -316,7 +316,7 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
             {/* Hover overlay */}
             <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
             
-            {/* EVO Badge */}
+            {/* EvoSync Badge */}
             {retailer.evoEndorsed && (
               <div className="absolute top-3 right-3 z-20">
                 <Badge className="bg-accent/20 text-accent border-accent/30 animate-pulse-glow">
