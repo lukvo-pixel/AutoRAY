@@ -222,29 +222,7 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
   const aiBestPrice = sortBy === 'price' && filteredRetailers.length > 0 ? filteredRetailers[0] : null;
 
   return (
-    <div className="space-y-6 mb-8">
-      {/* Hero Header */}
-      <div className="relative overflow-hidden rounded-xl border border-primary/20 bg-gradient-to-br from-accent/10 via-background to-primary/5 p-8">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgwLDIxMiwyNTUsMC4wNSkiIHN0cm9rZS13aWR0aD0iMSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNncmlkKSIvPjwvc3ZnPg==')] opacity-30" />
-        
-        <div className="relative z-10 text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-accent/30 bg-accent/10 backdrop-blur-sm mb-4">
-            <Sparkles className="h-4 w-4 text-accent animate-pulse-glow" />
-            <span className="text-sm font-medium text-accent">EvoSync Curated</span>
-          </div>
-          
-          <h2 className="text-3xl md:text-4xl font-bold mb-3">
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-accent to-primary animate-gradient-x">
-              Trusted Retailers
-            </span>
-          </h2>
-          
-          <p className="text-muted-foreground text-lg">
-            Premium automotive parts sources recommended by EvoSync for quality, pricing, and reliability
-          </p>
-        </div>
-      </div>
-
+    <div className="space-y-6">
       {/* Filters and Sorting */}
       <div className="flex flex-wrap gap-4 items-center justify-between">
         <div className="flex flex-wrap gap-2">
@@ -693,13 +671,7 @@ export default function PartsFinder() {
         </p>
       </div>
 
-      {/* Trusted Retailers Showcase */}
-      <RetailerShowcaseSection onQuickSearch={setPartName} onTriggerSearch={handleTriggerSearch} />
-
-      {/* Cost Calculator */}
-      <CostCalculator />
-
-      {/* Main Search Section - Prominently placed */}
+      {/* Main Search Section - Top of page */}
       <Card className="border-primary/30 bg-gradient-to-br from-primary/5 via-background to-transparent">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-2xl">
@@ -1044,6 +1016,20 @@ export default function PartsFinder() {
           </div>
         </div>
       )}
+
+      {/* Store Recommendation Section */}
+      <div className="space-y-4">
+        <div>
+          <h2 className="text-2xl font-bold">Store Recommendation</h2>
+          <p className="text-muted-foreground">
+            Premium automotive parts sources recommended by EvoSync
+          </p>
+        </div>
+        <RetailerShowcaseSection onQuickSearch={setPartName} onTriggerSearch={handleTriggerSearch} />
+      </div>
+
+      {/* Cost Calculator */}
+      <CostCalculator />
 
       {/* Mechanics Section */}
       <Card id="mechanics" data-testid="card-mechanics">
