@@ -153,38 +153,52 @@ export function FloatingChat() {
 
   if (!isOpen) {
     return (
-      <Button
-        onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg bg-gradient-to-br from-primary to-purple-500 hover:shadow-xl hover:scale-105 transition-all z-50"
-        data-testid="button-open-chat"
-      >
-        <MessageCircle className="h-6 w-6" />
-      </Button>
+      <div className="fixed bottom-6 right-6 z-50">
+        {/* Animated glow rings */}
+        <div className="absolute inset-0 rounded-full bg-primary/30 blur-xl animate-pulse" />
+        <div className="absolute inset-0 rounded-full bg-accent/30 blur-2xl animate-pulse" style={{ animationDelay: '0.5s' }} />
+        
+        <Button
+          onClick={() => setIsOpen(true)}
+          className="relative h-14 w-14 rounded-full shadow-2xl bg-gradient-to-br from-primary via-primary to-accent hover:shadow-[0_0_30px_rgba(0,240,255,0.6)] hover:scale-110 transition-all duration-300 border-2 border-primary/50"
+          data-testid="button-open-chat"
+        >
+          <MessageCircle className="h-6 w-6 drop-shadow-[0_0_4px_rgba(255,255,255,0.8)]" />
+          <div className="absolute -top-1 -right-1 h-3 w-3 bg-accent rounded-full animate-ping" />
+          <div className="absolute -top-1 -right-1 h-3 w-3 bg-accent rounded-full" />
+        </Button>
+      </div>
     );
   }
 
   if (isMinimized) {
     return (
-      <Button
-        onClick={() => setIsMinimized(false)}
-        className="fixed bottom-6 right-6 h-12 px-4 rounded-full shadow-lg bg-gradient-to-br from-primary to-purple-500 hover:shadow-xl transition-all z-50 flex items-center gap-2"
-        data-testid="button-restore-chat"
-      >
-        <EvoAvatar size="sm" />
-        <span className="text-sm font-medium">EvoSync</span>
-        <MessageCircle className="h-4 w-4" />
-      </Button>
+      <div className="fixed bottom-6 right-6 z-50">
+        <div className="absolute inset-0 rounded-full bg-primary/20 blur-lg animate-pulse" />
+        <Button
+          onClick={() => setIsMinimized(false)}
+          className="relative h-12 px-4 rounded-full shadow-xl bg-gradient-to-br from-primary to-accent hover:shadow-[0_0_20px_rgba(0,240,255,0.5)] transition-all flex items-center gap-2 border border-primary/30"
+          data-testid="button-restore-chat"
+        >
+          <EvoAvatar size="xs" animated />
+          <span className="text-sm font-medium">EvoSync</span>
+          <MessageCircle className="h-4 w-4" />
+        </Button>
+      </div>
     );
   }
 
   return (
-    <Card className="fixed bottom-6 right-6 w-[380px] h-[600px] shadow-2xl z-50 flex flex-col border-primary/20 bg-card/95 backdrop-blur-sm">
+    <Card className="fixed bottom-6 right-6 w-[380px] h-[600px] shadow-2xl z-50 flex flex-col border-primary/30 bg-card/95 backdrop-blur-sm shadow-[0_0_40px_rgba(0,240,255,0.2)]">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-primary/10 bg-gradient-to-r from-primary/10 to-purple-500/10">
+      <div className="flex items-center justify-between p-4 border-b border-primary/20 bg-gradient-to-r from-primary/10 to-accent/10">
         <div className="flex items-center gap-3">
-          <EvoAvatar size="sm" />
+          <EvoAvatar size="sm" animated />
           <div>
-            <h3 className="font-semibold text-sm">EvoSync</h3>
+            <h3 className="font-semibold text-sm flex items-center gap-2">
+              EvoSync
+              <span className="h-2 w-2 bg-accent rounded-full animate-pulse" />
+            </h3>
             <p className="text-xs text-muted-foreground">Automotive AI Assistant</p>
           </div>
         </div>
