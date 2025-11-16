@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Hologram Car Viewer</title>
+    <style>
+        body {
+            margin: 0;
+            background: radial-gradient(circle, #001727, #000000);
+            overflow: hidden;
+            font-family: Arial;
+        }
+
+        #viewer {
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .title {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #00cfff;
+            font-size: 40px;
+            font-weight: bold;
+            text-shadow: 0 0 20px #00eaff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="title">Infiniti 2012 — Hologram Model</div>
+    <div id="viewer"></div>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+
+    <!-- Orbit Controls -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- GLTF Loader -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/examples/js/loaders/GLTFLoader.js"></script>
+
+    <script>
+        const container = document.getElementById("viewer");
+
+        const scene = new THREE.Scene();
+
+        // CAMERA
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 2000);
+        camera.position.set(4, 2, 6);
+
+        // RENDERER
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        // CONTROLS
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+
+        // HOLOGRAM SHADER MATERIAL
+        const hologramMaterial = new THREE.ShaderMaterial({
+            uniforms: {
+                time: { value: 0.0 }
+            },
+            vertexShader: `
+                varying vec3 vPos;
+                void main() {
+                    vPos = position;
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                }
+            `,
+            fragmentShader: `
+                uniform float time;
+                varying vec3 vPos;
+                void main() {
+                    float glow = sin(vPos.y * 10.0 + time * 5.0) * 0.5 + 0.7;
+                    gl_FragColor = vec4(0.0, 0.8, 1.0, 1.0) * glow;
+                }
+            `,
+            transparent: false,
+            wireframe: true
+        });
+
+        // LOAD CAR MODEL
+        const loader = new THREE.GLTFLoader();
+        loader.load("carModel.glb", function (gltf) {
+            gltf.scene.traverse(obj => {
+                if (obj.isMesh) {
+                    obj.material = hologramMaterial;
+                }
+            });
+
+            gltf.scene.scale.set(1.2, 1.2, 1.2);
+            scene.add(gltf.scene);
+        });
+
+        // LIGHTS
+        const ambient = new THREE.AmbientLight(0x00ffff, 1);
+        scene.add(ambient);
+
+        // RESIZE
+        window.addEventListener("resize", () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // ANIMATION LOOP
+        function animate() {
+            hologramMaterial.uniforms.time.value += 0.01;
+            controls.update();
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+
+</body>
+</html>
