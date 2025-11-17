@@ -47,9 +47,28 @@ const loader = new THREE.GLTFLoader();
 loader.load("corolla-2021.glb", (gltf) => {
   const model = gltf.scene;
   model.scale.set(1.3, 1.3, 1.3);
+  
+  // Update world matrix to get correct world positions
+  model.updateMatrixWorld(true);
 
   model.traverse((child) => {
-    if (child.isMesh) child.material = holoMaterial;
+    if (child.isMesh) {
+      // Calculate world-space bounding box to check if part is below car
+      if (!child.geometry.boundingBox) {
+        child.geometry.computeBoundingBox();
+      }
+      
+      const bbox = child.geometry.boundingBox.clone();
+      bbox.applyMatrix4(child.matrixWorld);
+      
+      // Hide anything below the car (chassis/undercarriage)
+      if (bbox.min.y < -0.15) {
+        child.visible = false;
+        return;
+      }
+      
+      child.material = holoMaterial;
+    }
   });
 
   scene.add(model);

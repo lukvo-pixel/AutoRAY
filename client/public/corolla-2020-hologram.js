@@ -114,11 +114,22 @@ document.getElementById('status').textContent = 'Loading model...';
 loader.load("corolla-2020.gltf", (gltf) => {
   model = gltf.scene;
   model.scale.set(1.3, 1.3, 1.3);
+  
+  // Update world matrix to get correct world positions
+  model.updateMatrixWorld(true);
 
   model.traverse((child) => {
     if (child.isMesh) {
+      // Calculate world-space bounding box to check if part is below car
+      if (!child.geometry.boundingBox) {
+        child.geometry.computeBoundingBox();
+      }
+      
+      const bbox = child.geometry.boundingBox.clone();
+      bbox.applyMatrix4(child.matrixWorld);
+      
       // Hide anything below the car (chassis/undercarriage)
-      if (child.position.y < -0.15) {
+      if (bbox.min.y < -0.15) {
         child.visible = false;
         return;
       }
