@@ -2,7 +2,7 @@
 
 ## Overview
 
-AutoRAY is an AI-powered vehicle maintenance tracking platform for gas, electric, and hybrid vehicles. It integrates the EvoSync AI Assistant for predictive maintenance, intelligent insights, and natural language interactions. The platform features a futuristic cyberpunk/sci-fi aesthetic with neon cyan, deep blacks, and purple highlights, aiming to provide a near-future technology experience. Key capabilities include comprehensive vehicle management with searchable make/model autocomplete (50+ manufacturers), AI-driven maintenance predictions, and interactive data visualization for maintenance costs and frequency.
+AutoRAY is an AI-powered vehicle maintenance tracking platform for gas, electric, and hybrid vehicles. It integrates the EvoSync AI Assistant for predictive maintenance, intelligent insights, and natural language interactions. The platform features Apple's glassmorphism aesthetic with frosted glass effects, backdrop blur, semi-transparent surfaces, and rounded corners throughout the UI. Key capabilities include comprehensive vehicle management with searchable make/model autocomplete (50+ manufacturers), AI-driven maintenance predictions, and interactive data visualization for maintenance costs and frequency.
 
 ## User Preferences
 
@@ -14,10 +14,10 @@ Preferred communication style: Simple, everyday language.
 
 **Framework**: React with TypeScript, using Vite.
 **Routing**: Wouter for client-side routing with authentication protection.
-**UI Component Library**: Shadcn UI (New York style) built on Radix UI primitives, styled with Tailwind CSS. The design system uses a cyberpunk/sci-fi aesthetic with a dark theme, electric cyan primary color, purple AI accents, neon pink for destructive actions, and neon green for success.
+**UI Component Library**: Shadcn UI (New York style) built on Radix UI primitives, styled with Tailwind CSS. The design system uses Apple's glassmorphism aesthetic with frosted glass effects, backdrop blur (10-40px), semi-transparent surfaces (60-80% opacity), rounded-2xl cards, and rounded-full buttons. Primary color is electric cyan, with purple accents for AI features.
 **State Management**: TanStack Query for server state management, data fetching, and caching.
 **Form Handling**: React Hook Form with Zod validation.
-**Styling**: Tailwind CSS with a custom futuristic color palette, glow utilities, and neon borders, optimized for dark mode.
+**Styling**: Tailwind CSS with custom glassmorphism utilities (.glass, .glass-elevated, .glass-modal-backdrop, .glass-input, .glass-button-primary/secondary, .vibrancy-cyan/purple), optimized for dark mode with Apple-inspired visual hierarchy.
 **Typography**: Inter for UI and Roboto Mono for data displays.
 **Design Patterns**: Component composition, custom hooks for authentication and mobile detection, centralized query client configuration, and reusable UI components.
 **UI/UX Decisions**:
