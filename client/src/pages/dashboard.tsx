@@ -191,7 +191,9 @@ export default function Dashboard() {
               </Link>
             </Button>
             <Button asChild variant="outline" className="border-primary/30 hover-elevate">
-              <Link href="/car-hologram">
+              <Link href={vehicles && vehicles.length > 0 
+                ? `/car-hologram?car=${encodeURIComponent(`${vehicles[0].year} ${vehicles[0].make} ${vehicles[0].model}`)}`
+                : "/car-hologram"}>
                 <Gauge className="h-4 w-4 mr-2" />
                 {t('dashboard.hologramButton')}
               </Link>
@@ -277,7 +279,9 @@ export default function Dashboard() {
               </CardDescription>
             </div>
             <Button asChild variant="outline" className="border-primary/30 hover-elevate" size="sm">
-              <Link href="/car-hologram">
+              <Link href={vehicles && vehicles.length > 0 
+                ? `/car-hologram?car=${encodeURIComponent(`${vehicles[0].year} ${vehicles[0].make} ${vehicles[0].model}`)}`
+                : "/car-hologram"}>
                 <Sparkles className="h-4 w-4 mr-2" />
                 {t('dashboard.fullView')}
               </Link>

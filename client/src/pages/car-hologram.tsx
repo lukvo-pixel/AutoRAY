@@ -7,13 +7,21 @@ import { Search, Loader2, Layers } from "lucide-react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { useLocation } from "wouter";
 
 type WireframeColor = "white" | "blue" | "red" | "black";
 type BackgroundTheme = "void" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
 export default function CarHologramPage() {
   const { t } = useTranslation();
-  const [searchQuery, setSearchQuery] = useState("2012 Infiniti G37 Sedan");
+  const [location] = useLocation();
+  
+  // Read car parameter from URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const carParam = urlParams.get('car');
+  
+  const [searchQuery, setSearchQuery] = useState(carParam || "2012 Infiniti G37 Sedan");
+  const [hasAutoSearched, setHasAutoSearched] = useState(false);
   const [status, setStatus] = useState("idle");
   const [currentSlug, setCurrentSlug] = useState<string | null>(null);
   const [parts, setParts] = useState<string[]>([]);
@@ -470,6 +478,17 @@ export default function CarHologramPage() {
     updateWireframeColors(wireframeColor);
   }, [wireframeColor]);
 
+  // Auto-search when car parameter is present in URL
+  useEffect(() => {
+    if (carParam && !hasAutoSearched) {
+      setHasAutoSearched(true);
+      // Small delay to ensure the scene is initialized
+      setTimeout(() => {
+        requestModel(carParam);
+      }, 500);
+    }
+  }, [carParam, hasAutoSearched]);
+
   useEffect(() => {
     if (!canvasContainerRef.current) return;
 
@@ -499,7 +518,7 @@ export default function CarHologramPage() {
       0.1,
       1000
     );
-    camera.position.set(3, 2, 6);
+    camera.position.set(2, 1.5, 4);
 
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true });

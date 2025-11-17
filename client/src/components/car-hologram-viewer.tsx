@@ -66,7 +66,7 @@ export function CarHologramViewer({
         0.1,
         1000
       );
-      camera.position.set(3, 2, 6);
+      camera.position.set(2, 1.5, 4);
 
       renderer = new THREE.WebGLRenderer({
         canvas: canvasRef.current,
