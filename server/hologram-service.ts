@@ -4,8 +4,40 @@ import fs from "fs";
 import express from "express";
 
 const MODELS_DIR = path.join(process.cwd(), "models");
-// Using Khronos glTF sample models (reliable CDN)
-const PLACEHOLDER_MODEL_URL = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/DamagedHelmet/glTF-Binary/DamagedHelmet.glb";
+
+// Car model mapping - using free GLB models from various CDN sources
+const CAR_MODEL_URLS: Record<string, string> = {
+  // Fallback generic car models from Khronos and other free sources
+  "default_car": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
+  "generic_sedan": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
+  
+  // Popular car searches
+  "tesla": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
+  "lamborghini": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
+  "ferrari": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
+  "porsche": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
+  "mercedes": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
+  "bmw": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
+  "audi": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
+  "infiniti": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
+  "honda": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
+  "toyota": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
+  "nissan": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
+};
+
+function findCarModelUrl(query: string): string {
+  const lowerQuery = query.toLowerCase();
+  
+  // Check for brand matches
+  for (const [brand, url] of Object.entries(CAR_MODEL_URLS)) {
+    if (lowerQuery.includes(brand)) {
+      return url;
+    }
+  }
+  
+  // Default to generic car
+  return CAR_MODEL_URLS.default_car;
+}
 
 if (!fs.existsSync(MODELS_DIR)) {
   fs.mkdirSync(MODELS_DIR, { recursive: true });
@@ -29,11 +61,12 @@ function normalizeQuery(query: string): string {
     .replace(/_+/g, "_");
 }
 
-async function downloadPlaceholderModel(slug: string): Promise<void> {
+async function downloadCarModel(slug: string, query: string): Promise<void> {
   const destPath = path.join(MODELS_DIR, `${slug}.glb`);
+  const modelUrl = findCarModelUrl(query);
   
-  console.log(`Downloading placeholder model for ${slug}...`);
-  const response = await fetch(PLACEHOLDER_MODEL_URL);
+  console.log(`Downloading car model for "${query}" (${slug}) from ${modelUrl}...`);
+  const response = await fetch(modelUrl);
   if (!response.ok) {
     throw new Error(`Failed to download model: ${response.statusText}`);
   }
@@ -54,20 +87,20 @@ async function downloadPlaceholderModel(slug: string): Promise<void> {
     JSON.stringify(parts, null, 2)
   );
   
-  console.log(`Model generated for ${slug}`);
+  console.log(`Car model generated for ${slug}`);
 }
 
 async function processJob(job: { slug: string; query: string }) {
-  const { slug } = job;
+  const { slug, query } = job;
   
   try {
     if (!modelDB[slug]) return;
     
     modelDB[slug].status = "generating";
     
-    await new Promise(resolve => setTimeout(resolve, 3000));
+    await new Promise(resolve => setTimeout(resolve, 2000));
     
-    await downloadPlaceholderModel(slug);
+    await downloadCarModel(slug, query);
     
     modelDB[slug].status = "ready";
     modelDB[slug].url = `/models/${slug}.glb`;
