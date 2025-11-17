@@ -44,47 +44,61 @@ scene.add(grid);
 
 // Load model (.glb)
 const loader = new THREE.GLTFLoader();
-loader.load("ferrari.glb", (gltf) => {
-  const model = gltf.scene;
-  model.scale.set(1.3, 1.3, 1.3);
-  
-  // Update world matrix to get correct world positions
-  model.updateMatrixWorld(true);
+console.log('Loading ferrari.glb...');
+loader.load(
+  "ferrari.glb",
+  (gltf) => {
+    console.log('Ferrari model loaded successfully', gltf);
+    const model = gltf.scene;
+    model.scale.set(1.3, 1.3, 1.3);
+    
+    // Update world matrix to get correct world positions
+    model.updateMatrixWorld(true);
 
-  model.traverse((child) => {
-    if (child.isMesh) {
-      // Calculate world-space bounding box to check if part is below car
-      if (!child.geometry.boundingBox) {
-        child.geometry.computeBoundingBox();
+    model.traverse((child) => {
+      if (child.isMesh) {
+        // Calculate world-space bounding box to check if part is below car
+        if (!child.geometry.boundingBox) {
+          child.geometry.computeBoundingBox();
+        }
+        
+        const bbox = child.geometry.boundingBox.clone();
+        bbox.applyMatrix4(child.matrixWorld);
+        
+        // Hide anything below the car (chassis/undercarriage)
+        if (bbox.min.y < -0.15) {
+          child.visible = false;
+          return;
+        }
+        
+        child.material = holoMaterial;
       }
-      
-      const bbox = child.geometry.boundingBox.clone();
-      bbox.applyMatrix4(child.matrixWorld);
-      
-      // Hide anything below the car (chassis/undercarriage)
-      if (bbox.min.y < -0.15) {
-        child.visible = false;
-        return;
-      }
-      
-      child.material = holoMaterial;
+    });
+
+    scene.add(model);
+    console.log('Ferrari model added to scene');
+
+    // Animate (infinite)
+    function animate() {
+      requestAnimationFrame(animate);
+      model.rotation.y += 0.004;   // infinite spin
+      camera.position.z -= 0.002;  // infinite forward motion
+      if (camera.position.z < -20) camera.position.z = 4;
+
+      renderer.render(scene, camera);
     }
-  });
 
-  scene.add(model);
-
-  // Animate (infinite)
-  function animate() {
-    requestAnimationFrame(animate);
-    model.rotation.y += 0.004;   // infinite spin
-    camera.position.z -= 0.002;  // infinite forward motion
-    if (camera.position.z < -20) camera.position.z = 4;
-
-    renderer.render(scene, camera);
+    animate();
+  },
+  (progress) => {
+    console.log('Loading progress:', (progress.loaded / progress.total * 100).toFixed(2) + '%');
+  },
+  (error) => {
+    console.error('Error loading ferrari.glb:', error);
+    document.getElementById('fallback-message').style.display = 'block';
+    document.getElementById('fallback-message').innerHTML = '<h1>🏎️ Ferrari - Error Loading Model</h1><p>' + error.message + '</p>';
   }
-
-  animate();
-});
+);
 
 // Resize
 window.addEventListener("resize", () => {
