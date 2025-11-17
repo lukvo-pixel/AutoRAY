@@ -596,6 +596,43 @@ export default function CarHologramPage() {
               </Button>
             </div>
 
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-muted-foreground">Quick Select:</span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery("2021 Toyota Corolla");
+                  requestModel("2021 Toyota Corolla");
+                }}
+                className="text-xs"
+                data-testid="button-preset-corolla"
+              >
+                2021 Corolla
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery("2012 Infiniti G37 Sedan");
+                  requestModel("2012 Infiniti G37 Sedan");
+                }}
+                className="text-xs"
+                data-testid="button-preset-g37"
+              >
+                2012 G37
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => window.open("/corolla-hologram.html", "_blank")}
+                className="text-xs text-primary"
+                data-testid="button-infinite-corolla"
+              >
+                ∞ Infinite Corolla Viewer
+              </Button>
+            </div>
+
             <div className="text-sm text-muted-foreground">
               {t("hologram.status", "Status")}: <span className="text-primary font-medium">{status}</span>
             </div>
