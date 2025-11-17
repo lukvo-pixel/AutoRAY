@@ -4,7 +4,8 @@ import fs from "fs";
 import express from "express";
 
 const MODELS_DIR = path.join(process.cwd(), "models");
-const PLACEHOLDER_MODEL_URL = "https://cdn.poly.pizza/models/unqqkULtRU/model.glb";
+// Using Khronos glTF sample models (reliable CDN)
+const PLACEHOLDER_MODEL_URL = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/DamagedHelmet/glTF-Binary/DamagedHelmet.glb";
 
 if (!fs.existsSync(MODELS_DIR)) {
   fs.mkdirSync(MODELS_DIR, { recursive: true });
