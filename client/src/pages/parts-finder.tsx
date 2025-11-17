@@ -30,7 +30,10 @@ import {
   TrendingUp,
   Globe,
   Zap,
-  Package
+  Package,
+  Facebook,
+  MessageSquare,
+  Recycle
 } from "lucide-react";
 import { CostCalculator } from "@/components/cost-calculator";
 import autoZoneImage from "@assets/stock_images/autozone_official_st_ce7460cf.jpg";
@@ -88,7 +91,10 @@ const iconMap: Record<string, any> = {
   Book,
   Package,
   TrendingUp,
-  Globe
+  Globe,
+  Facebook,
+  MessageSquare,
+  Recycle
 };
 
 interface TrustedRetailer {
@@ -290,6 +296,50 @@ const trustedRetailers: TrustedRetailer[] = [
     ctaUrl: 'https://www.carid.com',
     image: caridImage,
     icon: ShoppingCart
+  },
+  {
+    id: 'facebook',
+    name: 'Facebook Marketplace',
+    type: 'online',
+    priceTier: 'low',
+    features: ['Local Sellers', 'Free Listings', 'Chat Directly'],
+    evoEndorsed: false,
+    ctaUrl: 'https://www.facebook.com/marketplace/category/vehicles',
+    image: mechanicImage,
+    icon: Facebook
+  },
+  {
+    id: 'craigslist',
+    name: 'Craigslist',
+    type: 'online',
+    priceTier: 'low',
+    features: ['Free Classifieds', 'Local Only', 'Negotiate Price'],
+    evoEndorsed: false,
+    ctaUrl: 'https://www.craigslist.org',
+    image: mechanicImage,
+    icon: MessageSquare
+  },
+  {
+    id: 'carpart',
+    name: 'Car-Part.com',
+    type: 'online',
+    priceTier: 'low',
+    features: ['OEM Used Parts', '7,000+ Yards', 'VIN Search'],
+    evoEndorsed: true,
+    ctaUrl: 'https://www.car-part.com',
+    image: mechanicImage,
+    icon: Recycle
+  },
+  {
+    id: 'lkq',
+    name: 'LKQ Pick Your Part',
+    type: 'hybrid',
+    priceTier: 'low',
+    features: ['Self-Service', 'Pull Your Own', 'Cheap OEM'],
+    evoEndorsed: true,
+    ctaUrl: 'https://www.lkqonline.com',
+    image: mechanicImage,
+    icon: Recycle
   }
 ];
 
