@@ -602,30 +602,6 @@ export default function CarHologramPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  setSearchQuery("2021 Toyota Corolla");
-                  requestModel("2021 Toyota Corolla");
-                }}
-                className="text-xs"
-                data-testid="button-preset-corolla-2021"
-              >
-                2021 Corolla
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setSearchQuery("2020 Toyota Corolla");
-                  requestModel("2020 Toyota Corolla");
-                }}
-                className="text-xs"
-                data-testid="button-preset-corolla-2020"
-              >
-                2020 Corolla
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
                   setSearchQuery("2012 Infiniti G37 Sedan");
                   requestModel("2012 Infiniti G37 Sedan");
                 }}
@@ -633,24 +609,6 @@ export default function CarHologramPage() {
                 data-testid="button-preset-g37"
               >
                 2012 G37
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => window.open("/corolla-hologram.html", "_blank")}
-                className="text-xs text-primary"
-                data-testid="button-infinite-corolla-2021"
-              >
-                ∞ Infinite 2021
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => window.open("/corolla-2020-hologram.html", "_blank")}
-                className="text-xs text-primary"
-                data-testid="button-infinite-corolla-2020"
-              >
-                ∞ Infinite 2020
               </Button>
               <Button
                 variant="ghost"
