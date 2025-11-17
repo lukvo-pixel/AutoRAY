@@ -284,60 +284,82 @@ export default function Reels() {
   }, [currentIndex]);
 
   return (
-    <div className="fixed inset-0 bg-background overflow-hidden" data-testid="page-reels">
+    <div className="fixed inset-0 bg-black overflow-hidden" data-testid="page-reels">
+      {/* Cyberpunk Background Effects */}
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-black to-accent/5 pointer-events-none" />
+      <div className="absolute top-0 left-0 w-full h-full">
+        <div className="absolute top-20 left-10 w-96 h-96 bg-primary/10 rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute bottom-20 right-10 w-96 h-96 bg-accent/10 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: "1s" }} />
+      </div>
+
       {/* Reels Container */}
       <div 
         ref={containerRef}
-        className="h-screen overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
+        className="h-screen overflow-y-scroll snap-y snap-mandatory scrollbar-hide relative z-10"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {reels.map((reel, index) => (
           <div
             key={reel.id}
             ref={(el) => (reelsRefs.current[index] = el)}
-            className="h-screen w-full snap-start snap-always relative flex items-center justify-center bg-black"
+            className="h-screen w-full snap-start snap-always relative flex items-center justify-center"
             data-testid={`reel-container-${index}`}
           >
-            {/* Video Embed - Fullscreen */}
-            <div className="relative w-full h-full">
-              <iframe
-                src={reel.embedUrl}
-                className="w-full h-full border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                data-testid={`iframe-reel-${index}`}
-              />
+            {/* Video Container with Cyberpunk Border */}
+            <div className="relative w-full h-full max-w-[600px] mx-auto">
+              {/* Neon Border Effect */}
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/30 via-transparent to-accent/30 blur-xl" />
+              <div className="absolute inset-0 border-2 border-primary/20 shadow-[0_0_30px_rgba(0,229,255,0.3)]" />
               
-              {/* Overlay Info (Bottom) */}
-              <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 via-black/40 to-transparent pointer-events-none z-10">
-                <div className="space-y-2">
+              {/* Video Embed */}
+              <div className="relative w-full h-full overflow-hidden bg-black">
+                <iframe
+                  src={`${reel.embedUrl}?autoplay=1&muted=0`}
+                  className="w-full h-full border-0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  data-testid={`iframe-reel-${index}`}
+                />
+              </div>
+              
+              {/* Top Gradient Overlay */}
+              <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-black/60 via-black/30 to-transparent pointer-events-none z-10" />
+              
+              {/* Bottom Info Panel - Cyberpunk Style */}
+              <div className="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-black/95 via-black/70 to-transparent pointer-events-none z-10 border-t border-primary/20">
+                <div className="space-y-3">
+                  {/* Platform Badge */}
                   <div className="flex items-center gap-2">
                     <Badge 
                       variant="outline" 
                       className={`${
                         reel.platform === "tiktok"
-                          ? "border-destructive/60 text-destructive bg-destructive/20"
+                          ? "border-destructive text-destructive bg-destructive/20 shadow-[0_0_15px_rgba(255,20,147,0.5)]"
                           : reel.platform === "instagram"
-                          ? "border-accent/60 text-accent bg-accent/20"
-                          : "border-destructive/60 text-destructive bg-destructive/20"
-                      } backdrop-blur-sm pointer-events-auto`}
+                          ? "border-accent text-accent bg-accent/20 shadow-[0_0_15px_rgba(168,85,247,0.5)]"
+                          : "border-destructive text-destructive bg-destructive/20 shadow-[0_0_15px_rgba(255,20,147,0.5)]"
+                      } backdrop-blur-sm pointer-events-auto font-bold text-xs`}
                     >
-                      {reel.platform === "tiktok" && <SiTiktok className="h-3 w-3 mr-1" />}
-                      {reel.platform === "instagram" && <SiInstagram className="h-3 w-3 mr-1" />}
-                      {reel.platform === "youtube" && <SiYoutube className="h-3 w-3 mr-1" />}
-                      {reel.platform}
+                      {reel.platform === "tiktok" && <SiTiktok className="h-3.5 w-3.5 mr-1.5" />}
+                      {reel.platform === "instagram" && <SiInstagram className="h-3.5 w-3.5 mr-1.5" />}
+                      {reel.platform === "youtube" && <SiYoutube className="h-3.5 w-3.5 mr-1.5" />}
+                      {reel.platform.toUpperCase()}
                     </Badge>
                   </div>
                   
-                  <h2 className="text-white font-bold text-xl drop-shadow-lg">
+                  {/* Title with Glow */}
+                  <h2 className="text-white font-bold text-2xl drop-shadow-[0_0_10px_rgba(0,229,255,0.5)] tracking-tight">
                     {reel.title}
                   </h2>
                   
-                  <p className="text-white/90 text-sm drop-shadow-lg">
+                  {/* Car Model */}
+                  <p className="text-primary/90 text-base font-semibold drop-shadow-lg flex items-center gap-2">
+                    <span className="w-1 h-4 bg-primary shadow-[0_0_10px_rgba(0,229,255,0.8)]" />
                     {reel.car}
                   </p>
                   
-                  <p className="text-white/70 text-sm drop-shadow-lg">
+                  {/* Creator */}
+                  <p className="text-white/60 text-sm font-mono drop-shadow-lg">
                     by {reel.creator}
                   </p>
                 </div>
@@ -347,28 +369,28 @@ export default function Reels() {
         ))}
       </div>
 
-      {/* Navigation Controls */}
-      <div className="fixed right-6 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-20">
+      {/* Navigation Controls - Cyberpunk Style */}
+      <div className="fixed right-8 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-20">
         <Button
           size="icon"
-          variant="secondary"
+          variant="outline"
           onClick={handlePrevious}
           disabled={currentIndex === 0}
-          className="rounded-full bg-background/80 backdrop-blur-sm hover:bg-background shadow-lg"
+          className="rounded-full bg-black/80 backdrop-blur-md border-primary/40 hover:border-primary hover:bg-primary/10 shadow-[0_0_20px_rgba(0,229,255,0.3)] disabled:opacity-30 h-12 w-12"
           data-testid="button-previous-reel"
         >
-          <ChevronUp className="h-5 w-5" />
+          <ChevronUp className="h-6 w-6 text-primary" />
         </Button>
         
-        <div className="flex flex-col gap-1 items-center">
+        <div className="flex flex-col gap-2 items-center py-4 px-2 rounded-full bg-black/60 backdrop-blur-md border border-primary/20 shadow-[0_0_20px_rgba(0,229,255,0.2)]">
           {reels.map((_, index) => (
             <button
               key={index}
               onClick={() => scrollToReel(index)}
-              className={`w-2 h-2 rounded-full transition-all ${
+              className={`rounded-full transition-all ${
                 index === currentIndex 
-                  ? "bg-primary w-2 h-6" 
-                  : "bg-muted-foreground/40 hover:bg-muted-foreground/60"
+                  ? "bg-primary w-2 h-8 shadow-[0_0_15px_rgba(0,229,255,0.8)]" 
+                  : "bg-primary/30 w-2 h-2 hover:bg-primary/60 hover:shadow-[0_0_10px_rgba(0,229,255,0.5)]"
               }`}
               data-testid={`button-nav-dot-${index}`}
             />
@@ -377,21 +399,33 @@ export default function Reels() {
         
         <Button
           size="icon"
-          variant="secondary"
+          variant="outline"
           onClick={handleNext}
           disabled={currentIndex === reels.length - 1}
-          className="rounded-full bg-background/80 backdrop-blur-sm hover:bg-background shadow-lg"
+          className="rounded-full bg-black/80 backdrop-blur-md border-primary/40 hover:border-primary hover:bg-primary/10 shadow-[0_0_20px_rgba(0,229,255,0.3)] disabled:opacity-30 h-12 w-12"
           data-testid="button-next-reel"
         >
-          <ChevronDown className="h-5 w-5" />
+          <ChevronDown className="h-6 w-6 text-primary" />
         </Button>
       </div>
 
-      {/* Progress Indicator */}
-      <div className="fixed top-6 left-1/2 -translate-x-1/2 z-20">
-        <Badge variant="secondary" className="bg-background/80 backdrop-blur-sm text-sm font-mono">
-          {currentIndex + 1} / {reels.length}
+      {/* Progress Indicator - Cyberpunk Style */}
+      <div className="fixed top-8 left-1/2 -translate-x-1/2 z-20">
+        <Badge 
+          variant="outline" 
+          className="bg-black/80 backdrop-blur-md border-primary/40 text-primary font-mono text-base px-6 py-2 shadow-[0_0_20px_rgba(0,229,255,0.4)]"
+        >
+          <span className="text-white font-bold">{currentIndex + 1}</span>
+          <span className="text-primary/60 mx-2">/</span>
+          <span className="text-white/60">{reels.length}</span>
         </Badge>
+      </div>
+
+      {/* Bottom Title Bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-20 pointer-events-none">
+        <div className="max-w-[600px] mx-auto">
+          <div className="h-1 bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_20px_rgba(0,229,255,0.6)]" />
+        </div>
       </div>
     </div>
   );
