@@ -10,8 +10,8 @@ function checkWebGLSupport() {
 }
 
 if (!checkWebGLSupport()) {
-  document.getElementById('fallback-message').style.display = 'block';
-  document.getElementById('canvas-container').style.display = 'none';
+  document.getElementById('status').textContent = 'WebGL not supported';
+  document.getElementById('canvas').innerHTML = '<div style="color:#00e6ff; text-align:center; padding:100px; font-size:18px;">WebGL is required to view this 3D hologram.<br>Please use a WebGL-enabled browser.</div>';
   throw new Error('WebGL not supported');
 }
 
@@ -24,9 +24,9 @@ const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerH
 camera.position.set(0, 1, 4);
 
 // Renderer
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-document.getElementById('canvas-container').appendChild(renderer.domElement);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(window.innerWidth, window.innerHeight - 70);
+document.getElementById('canvas').appendChild(renderer.domElement);
 
 // Hologram glow
 const holoMaterial = new THREE.MeshBasicMaterial({
@@ -42,34 +42,125 @@ grid.material.opacity = 0.08;
 grid.material.transparent = true;
 scene.add(grid);
 
-// Load model (.glb)
+// State
+let model = null;
+let parts = {};
+let rotationEnabled = true;
+let animationId = null;
+
+// Toggle rotation
+window.toggleRotation = function() {
+  rotationEnabled = !rotationEnabled;
+  document.getElementById('status').textContent = rotationEnabled ? 'Rotation: ON' : 'Rotation: OFF';
+};
+
+// Reset camera
+window.resetCamera = function() {
+  camera.position.set(0, 1, 4);
+  camera.lookAt(0, 0, 0);
+};
+
+// Toggle part visibility
+function togglePart(partName) {
+  if (parts[partName]) {
+    parts[partName].visible = !parts[partName].visible;
+    updateLeftPanel();
+  }
+}
+
+// Update left panel buttons
+function updateLeftPanel() {
+  const panel = document.getElementById('leftPanel');
+  panel.innerHTML = '';
+  
+  Object.keys(parts).forEach(partName => {
+    const btn = document.createElement('button');
+    btn.textContent = partName;
+    btn.className = parts[partName].visible ? '' : 'off';
+    btn.onclick = () => togglePart(partName);
+    panel.appendChild(btn);
+  });
+}
+
+// Categorize mesh
+function categorizeMesh(mesh) {
+  const name = mesh.name.toLowerCase();
+  const pos = mesh.position;
+  const bbox = new THREE.Box3().setFromObject(mesh);
+  const size = new THREE.Vector3();
+  bbox.getSize(size);
+  
+  // Wheels - bottom corners
+  if (pos.y < -0.4 && (Math.abs(pos.x) > 0.5 || Math.abs(pos.z) > 0.5)) {
+    return 'Wheels';
+  }
+  
+  // Engine/Interior keywords
+  if (name.includes('engine') || name.includes('motor')) return 'Engine';
+  if (name.includes('seat') || name.includes('dashboard') || name.includes('interior')) return 'Interior';
+  if (name.includes('chassis') || name.includes('frame') || name.includes('suspension')) return 'Chassis';
+  if (name.includes('light') || name.includes('lamp') || name.includes('headlight')) return 'Lighting';
+  if (name.includes('door') || name.includes('hood') || name.includes('trunk')) return 'Body Panels';
+  
+  // Interior - center area
+  if (Math.abs(pos.x) < 0.3 && Math.abs(pos.z) < 0.3) return 'Interior';
+  
+  // Chassis - low structures
+  if (pos.y < -0.2) return 'Chassis';
+  
+  return 'Exterior';
+}
+
+// Load model
 const loader = new THREE.GLTFLoader();
+document.getElementById('status').textContent = 'Loading model...';
+
 loader.load("corolla-2020.glb", (gltf) => {
-  const model = gltf.scene;
+  model = gltf.scene;
   model.scale.set(1.3, 1.3, 1.3);
 
   model.traverse((child) => {
-    if (child.isMesh) child.material = holoMaterial;
+    if (child.isMesh) {
+      child.material = holoMaterial.clone();
+      
+      // Categorize parts
+      const category = categorizeMesh(child);
+      if (!parts[category]) {
+        parts[category] = new THREE.Group();
+        parts[category].visible = true;
+        scene.add(parts[category]);
+      }
+      parts[category].add(child);
+    }
   });
 
   scene.add(model);
-
-  // Animate (infinite)
+  updateLeftPanel();
+  document.getElementById('status').textContent = 'Ready';
+  
+  // Animate
   function animate() {
-    requestAnimationFrame(animate);
-    model.rotation.y += 0.004;   // infinite spin
-    camera.position.z -= 0.002;  // infinite forward motion
+    animationId = requestAnimationFrame(animate);
+    
+    if (rotationEnabled && model) {
+      model.rotation.y += 0.004;
+    }
+    
+    camera.position.z -= 0.002;
     if (camera.position.z < -20) camera.position.z = 4;
 
     renderer.render(scene, camera);
   }
-
+  
   animate();
+}, undefined, (error) => {
+  console.error('Error loading model:', error);
+  document.getElementById('status').textContent = 'Error loading model';
 });
 
 // Resize
 window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(window.innerWidth, window.innerHeight - 70);
 });

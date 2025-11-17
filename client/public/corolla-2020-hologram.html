@@ -1,30 +1,36 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <meta charset="UTF-8" />
-    <title>Infinite 3D 2020 Toyota Corolla Hologram</title>
-    <style>
-      body { margin: 0; background: black; overflow: hidden; font-family: monospace; }
-      canvas { display: block; }
-      #canvas-container { width: 100vw; height: 100vh; }
-      #fallback-message {
-        display: none;
-        color: #00ffff;
-        text-align: center;
-        padding: 50px;
-        font-size: 18px;
-      }
-    </style>
-  </head>
-  <body>
-    <div id="canvas-container"></div>
-    <div id="fallback-message">
-      <h1>🚗 2020 Toyota Corolla - Infinite Hologram Viewer</h1>
-      <p>WebGL is required to view this 3D hologram.</p>
-      <p>Please use a WebGL-enabled browser.</p>
-    </div>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.152/examples/js/loaders/GLTFLoader.js"></script>
-    <script src="corolla-2020-hologram.js"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <title>2020 Toyota Corolla - 3D Hologram Viewer</title>
+  <style>
+    body { margin: 0; font-family: Inter, Arial, sans-serif; color: #cfeffb; background: radial-gradient(circle at 10% 10%, #001a2b, #000); }
+    .topbar { position: absolute; top: 10px; left: 10px; right: 10px; display:flex; gap:10px; align-items:center; z-index: 10; }
+    .brand { font-weight:700; color:#00e6ff; margin-right:8px; }
+    .topbar input { padding:8px 10px; font-size:14px; width:420px; border-radius:6px; border: none; outline:none; }
+    .topbar button { padding:8px 12px; border-radius:6px; border:none; background:#0077aa; color:white; cursor:pointer; }
+    .status { margin-left: 12px; color:#8ff; }
+    .canvas { position: absolute; top: 70px; left: 0; right: 0; bottom: 0; }
+    .left-panel { position:absolute; top:70px; left:10px; width:200px; max-height:70vh; overflow:auto; z-index:11; display:flex; flex-direction:column; gap:6px; }
+    .left-panel button { background: rgba(0,200,255,0.08); color:#bff; border:1px solid rgba(0,200,255,0.12); padding:8px; border-radius:6px; cursor:pointer; text-align:left; }
+    .left-panel button.off { opacity:0.45; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span class="brand">AUTORAY HOLOGRAM</span>
+    <input type="text" value="2020 Toyota Corolla" readonly>
+    <button onclick="toggleRotation()">Toggle Rotation</button>
+    <button onclick="resetCamera()">Reset Camera</button>
+    <span class="status" id="status">Loading...</span>
+  </div>
+  
+  <div class="left-panel" id="leftPanel"></div>
+  
+  <div class="canvas" id="canvas"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.152/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="corolla-2020-hologram.js"></script>
+</body>
 </html>
