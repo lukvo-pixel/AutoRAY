@@ -115,7 +115,7 @@ function categorizeMesh(mesh) {
 const loader = new THREE.GLTFLoader();
 document.getElementById('status').textContent = 'Loading model...';
 
-loader.load("corolla-2020.glb", (gltf) => {
+loader.load("corolla-2020.gltf", (gltf) => {
   model = gltf.scene;
   model.scale.set(1.3, 1.3, 1.3);
 
