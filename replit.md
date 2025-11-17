@@ -39,6 +39,14 @@ Preferred communication style: Simple, everyday language.
   - **Privacy-First**: All media streams immediately stopped after use to prevent persistent recording
   - **Smart Navigation**: AI intelligently redirects users to Parts Finder, Car Finder, or International Parts Finder based on intent, with clickable markdown links
   - **Markdown Support**: React-markdown with remark-gfm renders AI responses with clickable navigation links using wouter routing
+- **Maintenance History Import**: Three-method import system for populating maintenance records with AI assistance.
+  - **Photo Receipt Analysis**: OpenAI Vision API extracts service data (date, mileage, cost, parts, service type) from uploaded receipt images with retry logic and Zod validation
+  - **Conversational Import**: Chat-based natural language input where AI parses maintenance descriptions into structured records
+  - **VIN Auto-Fill**: NHTSA API integration provides one-click vehicle information lookup (make, model, year, engine specs) when adding vehicles
+  - **Data Normalization**: Robust parsing handles mileage formats (45k→45000, 12.5k→12500, 30km→30, comma-separated values) and cost formats ($45.99, currency symbols, decimals)
+  - **Dashboard Integration**: All imported records automatically populate Cost Trends and Service Frequency graphs via existing /api/maintenance/recent endpoint
+  - **Receipt Analyzer Service**: Dedicated backend service with p-retry exponential backoff, structured AI prompts, and comprehensive error handling
+- **VIN Decoder Integration**: Vehicle form includes auto-fill button using free NHTSA vPIC API to instantly populate make, model, year, and engine specifications from VIN, with uppercase normalization and validation.
 - **Multilingual Support**: i18n infrastructure with language selector and persistent preference.
 - **Payment Integration**: Stripe Elements for multi-payment method processing with real-time feedback.
 
