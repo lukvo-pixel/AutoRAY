@@ -51,14 +51,18 @@ export default function MaintenanceForm() {
     mutationFn: async (data: InsertMaintenanceRecord) => {
       return await apiRequest("POST", "/api/maintenance", data);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/maintenance"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recent"] });
+    onSuccess: async () => {
+      // Invalidate and refetch to ensure data is fresh
+      await queryClient.invalidateQueries({ queryKey: ["/api/maintenance"], refetchType: 'all' });
+      await queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recent"], refetchType: 'all' });
       toast({
         title: "Success",
         description: "Maintenance record added successfully",
       });
-      setLocation("/history");
+      // Small delay to ensure cache is updated
+      setTimeout(() => {
+        setLocation("/history");
+      }, 100);
     },
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
