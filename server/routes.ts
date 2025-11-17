@@ -3,13 +3,14 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema } from "@shared/schema";
+import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserReelSchema } from "@shared/schema";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData } from "./ai-service";
 import { generatePartListings, findNearbyMechanics } from "./parts-service";
 import { searchInternationalParts, getAvailableCountries, getAllManufacturers, getManufacturersByCountry } from "./international-parts-service";
 import Stripe from "stripe";
 import multer from "multer";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
 // Configure multer for in-memory file uploads (images for AI analysis)
 const upload = multer({ 
@@ -979,6 +980,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         message: "Error creating payment intent: " + error.message 
       });
+    }
+  });
+
+  // User Reels routes - Object storage for user-generated video content
+  app.get("/api/reels", async (req, res) => {
+    try {
+      const reels = await storage.getUserReels();
+      res.json(reels);
+    } catch (error) {
+      console.error("Error fetching reels:", error);
+      res.status(500).json({ message: "Failed to fetch reels" });
+    }
+  });
+
+  app.post("/api/reels/upload", isAuthenticated, async (req, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ message: "Failed to get upload URL" });
+    }
+  });
+
+  app.post("/api/reels", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const reelData = insertUserReelSchema.parse(req.body);
+      
+      if (!req.body.videoUrl) {
+        return res.status(400).json({ error: "videoUrl is required" });
+      }
+
+      const objectStorageService = new ObjectStorageService();
+      const videoPath = await objectStorageService.trySetObjectEntityAclPolicy(
+        req.body.videoUrl,
+        {
+          owner: userId,
+          visibility: "public",
+        }
+      );
+
+      const reel = await storage.createUserReel({
+        ...reelData,
+        videoUrl: videoPath,
+        userId,
+      });
+
+      res.status(201).json(reel);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid reel data", errors: error.errors });
+      }
+      console.error("Error creating reel:", error);
+      res.status(500).json({ message: "Failed to create reel" });
+    }
+  });
+
+  // Serve video objects with ACL check
+  app.get("/objects/:objectPath(*)", async (req: any, res) => {
+    const userId = req.user?.claims?.sub;
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
+      const canAccess = await objectStorageService.canAccessObjectEntity({
+        objectFile,
+        userId: userId,
+      });
+      if (!canAccess) {
+        return res.sendStatus(401);
+      }
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error checking object access:", error);
+      if (error instanceof ObjectNotFoundError) {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
     }
   });
 

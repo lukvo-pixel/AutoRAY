@@ -8,6 +8,7 @@ import {
   aiChatMessages,
   aiInsights,
   carComponents,
+  userReels,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -24,6 +25,8 @@ import {
   type InsertAiInsight,
   type CarComponent,
   type InsertCarComponent,
+  type UserReel,
+  type InsertUserReel,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or } from "drizzle-orm";
@@ -82,6 +85,13 @@ export interface IStorage {
   getCarComponents(make: string, model: string, year: number): Promise<CarComponent[]>;
   getAllSystemCarComponents(): Promise<CarComponent[]>;
   createCarComponent(component: InsertCarComponent): Promise<CarComponent>;
+
+  // User reels operations
+  getUserReels(): Promise<UserReel[]>;
+  getUserReelsByUserId(userId: string): Promise<UserReel[]>;
+  getUserReel(id: string): Promise<UserReel | undefined>;
+  createUserReel(reel: InsertUserReel & { userId: string }): Promise<UserReel>;
+  deleteUserReel(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -464,6 +474,43 @@ export class DatabaseStorage implements IStorage {
       .values(componentData)
       .returning();
     return component;
+  }
+
+  // User reels operations
+  async getUserReels(): Promise<UserReel[]> {
+    return await db
+      .select()
+      .from(userReels)
+      .where(eq(userReels.isPublic, 1))
+      .orderBy(desc(userReels.createdAt));
+  }
+
+  async getUserReelsByUserId(userId: string): Promise<UserReel[]> {
+    return await db
+      .select()
+      .from(userReels)
+      .where(eq(userReels.userId, userId))
+      .orderBy(desc(userReels.createdAt));
+  }
+
+  async getUserReel(id: string): Promise<UserReel | undefined> {
+    const [reel] = await db
+      .select()
+      .from(userReels)
+      .where(eq(userReels.id, id));
+    return reel;
+  }
+
+  async createUserReel(reelData: InsertUserReel & { userId: string }): Promise<UserReel> {
+    const [reel] = await db
+      .insert(userReels)
+      .values(reelData)
+      .returning();
+    return reel;
+  }
+
+  async deleteUserReel(id: string): Promise<void> {
+    await db.delete(userReels).where(eq(userReels.id, id));
   }
 }
 
