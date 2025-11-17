@@ -313,13 +313,29 @@ export default function Reels() {
               
               {/* Video Embed */}
               <div className="relative w-full h-full overflow-hidden bg-black">
-                <iframe
-                  src={`${reel.embedUrl}?autoplay=1&muted=0`}
-                  className="w-full h-full border-0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  data-testid={`iframe-reel-${index}`}
-                />
+                {reel.platform === "tiktok" ? (
+                  <iframe
+                    src={`${reel.embedUrl}?autoplay=1&muted=0`}
+                    className="border-0 absolute"
+                    style={{
+                      width: '140%',
+                      height: '140%',
+                      top: '-20%',
+                      left: '-20%',
+                    }}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    data-testid={`iframe-reel-${index}`}
+                  />
+                ) : (
+                  <iframe
+                    src={`${reel.embedUrl}?autoplay=1&muted=0`}
+                    className="w-full h-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    data-testid={`iframe-reel-${index}`}
+                  />
+                )}
               </div>
               
               {/* Top Gradient Overlay */}
