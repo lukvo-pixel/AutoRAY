@@ -1,11 +1,24 @@
 import OpenAI from "openai";
+import pRetry, { AbortError } from "p-retry";
 import { storage } from "./storage";
 import type { InsertMaintenanceRecord } from "@shared/schema";
+import { z } from "zod";
 
 const openai = new OpenAI({
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY
 });
+
+// Helper function to check if error is rate limit or quota violation
+function isRateLimitError(error: any): boolean {
+  const errorMsg = error?.message || String(error);
+  return (
+    errorMsg.includes("429") ||
+    errorMsg.includes("RATELIMIT_EXCEEDED") ||
+    errorMsg.toLowerCase().includes("quota") ||
+    errorMsg.toLowerCase().includes("rate limit")
+  );
+}
 
 /**
  * Helper: Convert image buffer to base64 data URL for Vision API
@@ -14,6 +27,22 @@ function imageToDataUrl(buffer: Buffer, mimeType: string): string {
   const base64 = buffer.toString('base64');
   return `data:${mimeType};base64,${base64}`;
 }
+
+// Validation schema for AI-extracted maintenance records
+const extractedRecordSchema = z.object({
+  date: z.string().optional(),
+  mileage: z.number().or(z.string()).optional(),
+  category: z.string().optional(),
+  partName: z.string().optional(),
+  serviceType: z.string().optional(),
+  cost: z.number().or(z.string()).optional(),
+  notes: z.string().optional(),
+});
+
+const aiResponseSchema = z.object({
+  records: z.array(extractedRecordSchema),
+  summary: z.string(),
+});
 
 /**
  * Analyze service receipt/photo using AI Vision
@@ -89,14 +118,41 @@ If the image is not a service receipt or you can't extract any data, return:
       })),
     ];
 
-    const response = await openai.chat.completions.create({
-      model: "gpt-5",
-      messages: [{ role: "user", content }],
-      response_format: { type: "json_object" },
-      max_completion_tokens: 8192,
-    });
+    const response = await pRetry(
+      async () => {
+        return await openai.chat.completions.create({
+          model: "gpt-5",
+          messages: [{ role: "user", content }],
+          response_format: { type: "json_object" },
+          max_completion_tokens: 8192,
+        });
+      },
+      {
+        retries: 7,
+        minTimeout: 2000,
+        maxTimeout: 128000,
+        factor: 2,
+        onFailedAttempt: (error) => {
+          if (!isRateLimitError(error)) {
+            throw new AbortError(error);
+          }
+        },
+      }
+    );
 
-    const result = JSON.parse(response.choices[0]?.message?.content || "{}");
+    const rawResult = JSON.parse(response.choices[0]?.message?.content || "{}");
+    
+    // Validate AI output
+    const validationResult = aiResponseSchema.safeParse(rawResult);
+    if (!validationResult.success) {
+      console.error("AI response validation failed:", validationResult.error);
+      return {
+        success: false,
+        message: "Failed to parse AI response properly",
+      };
+    }
+
+    const result = validationResult.data;
 
     if (!result.records || result.records.length === 0) {
       return {
@@ -106,16 +162,53 @@ If the image is not a service receipt or you can't extract any data, return:
     }
 
     // Transform records to match schema
-    const records = result.records.map((record: any) => ({
-      date: record.date ? new Date(record.date) : new Date(),
-      mileage: record.mileage || 0,
-      category: record.category || "Other",
-      partName: record.partName || "Unknown Part",
-      serviceType: record.serviceType || "Inspection",
-      cost: record.cost ? Math.round(record.cost * 100) : 0, // Convert to cents
-      notes: record.notes || result.summary || "",
-      vehicleId,
-    }));
+    const records = result.records.map((record: any) => {
+      // Normalize numeric fields
+      let mileage = 0;
+      if (record.mileage) {
+        if (typeof record.mileage === 'string') {
+          const str = record.mileage.toLowerCase().trim();
+          // Extract number and suffix
+          const match = str.match(/([\d,.]+)\s*([a-z]*)/);
+          if (match) {
+            const num = parseFloat(match[1].replace(/,/g, ''));
+            const suffix = match[2];
+            // Apply multiplier only for standalone "k" (not "km")
+            let multiplier = 1;
+            if (suffix === 'k') {
+              multiplier = 1000;
+            }
+            mileage = Math.round(num * multiplier);
+          } else {
+            // Fallback: extract just digits
+            const numStr = str.replace(/[^0-9]/g, '');
+            mileage = numStr ? parseInt(numStr, 10) : 0;
+          }
+        } else {
+          mileage = record.mileage;
+        }
+        mileage = isNaN(mileage) ? 0 : mileage;
+      }
+
+      let costCents = 0;
+      if (record.cost) {
+        const costNum = typeof record.cost === 'string'
+          ? parseFloat(record.cost.replace(/[^0-9.]/g, ''))
+          : record.cost;
+        costCents = isNaN(costNum) ? 0 : Math.round(costNum * 100);
+      }
+
+      return {
+        date: record.date ? new Date(record.date) : new Date(),
+        mileage,
+        category: record.category || "Other",
+        partName: record.partName || "Unknown Part",
+        serviceType: record.serviceType || "Inspection",
+        cost: costCents,
+        notes: record.notes || result.summary || "",
+        vehicleId,
+      };
+    });
 
     return {
       success: true,
@@ -182,14 +275,41 @@ If no clear maintenance services are described, return:
   "summary": "No specific maintenance services were described. Please provide details like: service type, date, and cost."
 }`;
 
-    const response = await openai.chat.completions.create({
-      model: "gpt-5",
-      messages: [{ role: "user", content: prompt }],
-      response_format: { type: "json_object" },
-      max_completion_tokens: 4096,
-    });
+    const response = await pRetry(
+      async () => {
+        return await openai.chat.completions.create({
+          model: "gpt-5",
+          messages: [{ role: "user", content: prompt }],
+          response_format: { type: "json_object" },
+          max_completion_tokens: 4096,
+        });
+      },
+      {
+        retries: 7,
+        minTimeout: 2000,
+        maxTimeout: 128000,
+        factor: 2,
+        onFailedAttempt: (error) => {
+          if (!isRateLimitError(error)) {
+            throw new AbortError(error);
+          }
+        },
+      }
+    );
 
-    const result = JSON.parse(response.choices[0]?.message?.content || "{}");
+    const rawResult = JSON.parse(response.choices[0]?.message?.content || "{}");
+    
+    // Validate AI output
+    const validationResult = aiResponseSchema.safeParse(rawResult);
+    if (!validationResult.success) {
+      console.error("AI response validation failed:", validationResult.error);
+      return {
+        success: false,
+        message: "Failed to parse AI response properly",
+      };
+    }
+
+    const result = validationResult.data;
 
     if (!result.records || result.records.length === 0) {
       return {
@@ -199,16 +319,53 @@ If no clear maintenance services are described, return:
     }
 
     // Transform records
-    const records = result.records.map((record: any) => ({
-      date: record.date ? new Date(record.date) : new Date(),
-      mileage: record.mileage || 0,
-      category: record.category || "Other",
-      partName: record.partName || "Service",
-      serviceType: record.serviceType || "Inspection",
-      cost: record.cost ? Math.round(record.cost * 100) : 0,
-      notes: record.notes || "",
-      vehicleId,
-    }));
+    const records = result.records.map((record: any) => {
+      // Normalize numeric fields
+      let mileage = 0;
+      if (record.mileage) {
+        if (typeof record.mileage === 'string') {
+          const str = record.mileage.toLowerCase().trim();
+          // Extract number and suffix
+          const match = str.match(/([\d,.]+)\s*([a-z]*)/);
+          if (match) {
+            const num = parseFloat(match[1].replace(/,/g, ''));
+            const suffix = match[2];
+            // Apply multiplier only for standalone "k" (not "km")
+            let multiplier = 1;
+            if (suffix === 'k') {
+              multiplier = 1000;
+            }
+            mileage = Math.round(num * multiplier);
+          } else {
+            // Fallback: extract just digits
+            const numStr = str.replace(/[^0-9]/g, '');
+            mileage = numStr ? parseInt(numStr, 10) : 0;
+          }
+        } else {
+          mileage = record.mileage;
+        }
+        mileage = isNaN(mileage) ? 0 : mileage;
+      }
+
+      let costCents = 0;
+      if (record.cost) {
+        const costNum = typeof record.cost === 'string'
+          ? parseFloat(record.cost.replace(/[^0-9.]/g, ''))
+          : record.cost;
+        costCents = isNaN(costNum) ? 0 : Math.round(costNum * 100);
+      }
+
+      return {
+        date: record.date ? new Date(record.date) : new Date(),
+        mileage,
+        category: record.category || "Other",
+        partName: record.partName || "Service",
+        serviceType: record.serviceType || "Inspection",
+        cost: costCents,
+        notes: record.notes || "",
+        vehicleId,
+      };
+    });
 
     return {
       success: true,

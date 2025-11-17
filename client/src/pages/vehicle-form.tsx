@@ -36,26 +36,16 @@ export default function VehicleForm() {
 
   const form = useForm<InsertVehicle>({
     resolver: zodResolver(insertVehicleSchema),
-    defaultValues: vehicle ? {
-      make: vehicle.make,
-      model: vehicle.model,
-      year: vehicle.year,
-      vehicleType: vehicle.vehicleType as "gas" | "electric" | "hybrid",
-      currentMileage: vehicle.currentMileage,
-      vin: vehicle.vin || "",
-      licensePlate: vehicle.licensePlate || "",
-      color: vehicle.color || "",
-      nickname: vehicle.nickname || "",
-    } : {
-      make: "",
-      model: "",
-      year: new Date().getFullYear(),
-      vehicleType: "gas" as const,
-      currentMileage: 0,
-      vin: "",
-      licensePlate: "",
-      color: "",
-      nickname: "",
+    defaultValues: {
+      make: vehicle?.make || "",
+      model: vehicle?.model || "",
+      year: vehicle?.year || new Date().getFullYear(),
+      vehicleType: (vehicle?.vehicleType as "gas" | "electric" | "hybrid") || "gas",
+      currentMileage: vehicle?.currentMileage || 0,
+      vin: vehicle?.vin || "",
+      licensePlate: vehicle?.licensePlate || "",
+      color: vehicle?.color || "",
+      nickname: vehicle?.nickname || "",
     },
   });
 
