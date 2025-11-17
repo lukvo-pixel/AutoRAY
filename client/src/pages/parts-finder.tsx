@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import { useTranslation } from "react-i18next";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -197,6 +198,7 @@ const trustedRetailers: TrustedRetailer[] = [
 ];
 
 function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSearch?: (partName: string) => void, onTriggerSearch?: (partName: string) => void }) {
+  const { t } = useTranslation();
   const [filterType, setFilterType] = useState<'all' | 'online' | 'physical' | 'hybrid'>('all');
   const [sortBy, setSortBy] = useState<'name' | 'price' | 'evo'>('price');
 
@@ -232,7 +234,7 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
             onClick={() => setFilterType('all')}
             data-testid="filter-all"
           >
-            All ({retailersOnly.length})
+            {t('partsFinder.all')} ({retailersOnly.length})
           </Badge>
           <Badge 
             variant={filterType === 'hybrid' ? 'default' : 'outline'}
@@ -240,7 +242,7 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
             onClick={() => setFilterType('hybrid')}
             data-testid="filter-hybrid"
           >
-            Online + Store ({trustedRetailers.filter(r => r.type === 'hybrid').length})
+            {t('partsFinder.onlineStore')} ({trustedRetailers.filter(r => r.type === 'hybrid').length})
           </Badge>
           <Badge 
             variant={filterType === 'online' ? 'default' : 'outline'}
@@ -248,7 +250,7 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
             onClick={() => setFilterType('online')}
             data-testid="filter-online"
           >
-            Online Only ({trustedRetailers.filter(r => r.type === 'online').length})
+            {t('partsFinder.onlineOnly')} ({trustedRetailers.filter(r => r.type === 'online').length})
           </Badge>
           <Badge 
             variant={filterType === 'physical' ? 'default' : 'outline'}
@@ -256,20 +258,20 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
             onClick={() => setFilterType('physical')}
             data-testid="filter-physical"
           >
-            Physical ({trustedRetailers.filter(r => r.type === 'physical').length})
+            {t('partsFinder.physical')} ({trustedRetailers.filter(r => r.type === 'physical').length})
           </Badge>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Sort by:</span>
+          <span className="text-sm text-muted-foreground">{t('partsFinder.sortBy')}</span>
           <Select value={sortBy} onValueChange={(value: any) => setSortBy(value)}>
             <SelectTrigger className="w-40" data-testid="select-sort">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="evo">EvoSync Picks First</SelectItem>
-              <SelectItem value="name">Name A-Z</SelectItem>
-              <SelectItem value="price">Price: Low to High</SelectItem>
+              <SelectItem value="evo">{t('partsFinder.evoPicksFirst')}</SelectItem>
+              <SelectItem value="name">{t('partsFinder.nameAZ')}</SelectItem>
+              <SelectItem value="price">{t('partsFinder.priceLowHigh')}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -293,16 +295,16 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
             {/* AI Best Price Badge - Priority over EvoSync badge when sorted by price */}
             {aiBestPrice?.id === retailer.id ? (
               <div className="absolute top-3 right-3 z-20">
-                <Badge className="bg-primary/90 text-primary-foreground border-primary animate-pulse-glow">
+                <Badge className="bg-primary/90 text-primary-foreground border-primary animate-pulse-glow shadow-lg shadow-primary/50">
                   <Sparkles className="h-3 w-3 mr-1" />
-                  AI Best Price
+                  {t('partsFinder.aiBestPrice')}
                 </Badge>
               </div>
             ) : retailer.evoEndorsed && (
               <div className="absolute top-3 right-3 z-20">
-                <Badge className="bg-accent/20 text-accent border-accent/30 animate-pulse-glow">
+                <Badge className="bg-accent/20 text-accent border-accent/30 animate-pulse-glow shadow-lg shadow-purple-500/50">
                   <Zap className="h-3 w-3 mr-1" />
-                  EvoSync Pick
+                  {t('partsFinder.evoSyncPick')}
                 </Badge>
               </div>
             )}
@@ -329,7 +331,7 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
               
               <div className="flex flex-wrap gap-2">
                 <Badge variant="secondary" className="text-xs">
-                  {retailer.type === 'hybrid' ? 'Online + Store' : retailer.type === 'online' ? 'Online Only' : 'Physical Store'}
+                  {retailer.type === 'hybrid' ? t('partsFinder.onlineStore') : retailer.type === 'online' ? t('partsFinder.onlineOnly') : t('partsFinder.physical')}
                 </Badge>
                 <Badge 
                   variant="outline" 
@@ -339,7 +341,7 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
                       : 'border-primary/50'
                   }`}
                 >
-                  {retailer.priceTier === 'low' ? 'Best Price' : retailer.priceTier === 'mid' ? 'Mid-Range' : 'Competitive'}
+                  {retailer.priceTier === 'low' ? t('partsFinder.bestPrice') : retailer.priceTier === 'mid' ? t('partsFinder.midRange') : t('partsFinder.competitive')}
                 </Badge>
               </div>
             </CardHeader>
@@ -364,11 +366,11 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
                     onTriggerSearch?.('brake pads');
                   }
                 }}
-                className="w-full glow-hover bg-primary/70 hover:bg-primary/80 border-primary/30"
+                className="w-full bg-gradient-to-r from-primary/80 to-purple-500/80 hover-elevate shadow-md shadow-primary/20"
                 size="sm"
                 data-testid={`button-visit-${retailer.id}`}
               >
-                {retailer.id === 'mechanics' ? 'Find Nearby' : 'Search Parts'}
+                {retailer.id === 'mechanics' ? t('partsFinder.findNearby') : t('partsFinder.searchPartsBtn')}
                 <Search className="h-3 w-3 ml-2" />
               </Button>
             </CardContent>
@@ -382,6 +384,7 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
 export default function PartsFinder() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
   
   const [partName, setPartName] = useState("");
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>("");
@@ -413,8 +416,8 @@ export default function PartsFinder() {
   const getCurrentLocation = () => {
     if (!navigator.geolocation) {
       toast({
-        title: "Geolocation not supported",
-        description: "Your browser doesn't support geolocation",
+        title: t('partsFinder.geoNotSupported'),
+        description: t('partsFinder.geoNotSupportedDesc'),
         variant: "destructive"
       });
       return;
@@ -429,14 +432,14 @@ export default function PartsFinder() {
         setLocationName("Current Location");
         
         toast({
-          title: "Location detected",
-          description: "Using your current location"
+          title: t('partsFinder.locationDetected'),
+          description: t('partsFinder.locationDetectedDesc')
         });
       },
       (error) => {
         toast({
-          title: "Location error",
-          description: "Could not get your location. Please enter manually.",
+          title: t('partsFinder.locationError'),
+          description: t('partsFinder.locationErrorDesc'),
           variant: "destructive"
         });
       }
@@ -477,15 +480,15 @@ export default function PartsFinder() {
       console.log("[Save Location] Success handler called");
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
       toast({
-        title: "Location saved",
-        description: "Your preferred location has been saved"
+        title: t('partsFinder.locationSaved'),
+        description: t('partsFinder.locationSavedDesc')
       });
     },
     onError: (error: Error) => {
       console.error("[Save Location] Error handler called:", error);
       toast({
-        title: "Error",
-        description: "Failed to save location",
+        title: t('partsFinder.searchFailed'),
+        description: t('partsFinder.searchFailedDesc'),
         variant: "destructive"
       });
     }
@@ -513,8 +516,8 @@ export default function PartsFinder() {
       console.log("[searchPartsMutation] Success! Data:", data);
       setSearchResults(data);
       toast({
-        title: "Search complete",
-        description: `Found ${data.listings.length} listings for "${partName}"`
+        title: t('partsFinder.searchComplete'),
+        description: `${t('partsFinder.foundListings')} "${partName}": ${data.listings.length} ${t('partsFinder.listings')}`
       });
       // Scroll to results after a brief delay
       setTimeout(() => {
@@ -524,8 +527,8 @@ export default function PartsFinder() {
     onError: (error) => {
       console.error("[searchPartsMutation] Error:", error);
       toast({
-        title: "Search failed",
-        description: "Could not search for parts",
+        title: t('partsFinder.searchFailed'),
+        description: t('partsFinder.searchFailedDesc'),
         variant: "destructive"
       });
     }
@@ -664,31 +667,38 @@ export default function PartsFinder() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Parts Finder</h1>
-        <p className="text-muted-foreground">
-          Find auto parts from top retailers and locate nearby mechanics
+      <div className="relative">
+        <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-purple-500/5 to-transparent blur-3xl -z-10" />
+        <h1 className="text-4xl font-bold bg-gradient-to-r from-primary via-purple-500 to-primary bg-clip-text text-transparent">
+          {t('partsFinder.title')}
+        </h1>
+        <p className="text-lg text-muted-foreground mt-2">
+          {t('partsFinder.subtitle')}
         </p>
       </div>
 
       {/* Main Search Section - Top of page */}
-      <Card className="border-primary/30 bg-gradient-to-br from-primary/5 via-background to-transparent">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-2xl">
+      <Card className="border-primary/30 bg-gradient-to-br from-primary/5 via-background to-transparent shadow-lg shadow-primary/10">
+        <CardHeader className="relative overflow-hidden">
+          <div className="absolute top-0 right-0 h-40 w-40 bg-gradient-to-br from-primary/20 to-transparent blur-3xl" />
+          <CardTitle className="flex items-center gap-2 text-2xl relative z-10">
             <Search className="h-6 w-6 text-primary" />
-            Search for Parts
+            {t('partsFinder.searchParts')}
           </CardTitle>
-          <CardDescription className="text-base">
-            Enter any car part name to compare prices, ratings, and availability from multiple retailers
+          <CardDescription className="text-base relative z-10">
+            {t('partsFinder.aiRecommendationsDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="part-name-main" className="text-base font-medium">Part Name</Label>
+            <Label htmlFor="part-name-main" className="text-base font-medium flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-primary" />
+              {t('partsFinder.partName')}
+            </Label>
             <div className="flex gap-2">
               <Input
                 id="part-name-main"
-                placeholder="e.g., brake pads, oil filter, spark plugs"
+                placeholder={t('partsFinder.partNamePlaceholder')}
                 value={partName}
                 onChange={(e) => setPartName(e.target.value)}
                 onKeyDown={(e) => {
@@ -697,22 +707,25 @@ export default function PartsFinder() {
                     handleSearchParts();
                   }
                 }}
-                className="text-base"
+                className="text-base border-primary/20 focus:border-primary/40 focus:ring-primary/20"
                 data-testid="input-part-name"
               />
               <Button
                 onClick={handleSearchParts}
-                className="px-6 glow-hover bg-primary hover:bg-primary/90"
+                className="px-6 bg-gradient-to-r from-primary to-purple-500 hover-elevate shadow-lg shadow-primary/20"
                 disabled={searchPartsMutation.isPending || !partName.trim()}
                 data-testid="button-search-parts"
                 size="lg"
               >
                 {searchPartsMutation.isPending ? (
-                  <>Searching...</>
+                  <div className="flex items-center gap-2">
+                    <div className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                    Searching...
+                  </div>
                 ) : (
                   <>
                     <Search className="h-4 w-4 mr-2" />
-                    Compare Prices
+                    {t('partsFinder.searchPartsBtn')}
                   </>
                 )}
               </Button>
@@ -721,10 +734,13 @@ export default function PartsFinder() {
 
           {vehicles.length > 0 && (
             <div className="space-y-2">
-              <Label htmlFor="vehicle-select" className="text-sm">Vehicle (Optional - for better results)</Label>
+              <Label htmlFor="vehicle-select" className="text-sm flex items-center gap-2">
+                <Car className="h-3.5 w-3.5 text-purple-500" />
+                {t('partsFinder.selectVehicle')}
+              </Label>
               <Select value={selectedVehicleId} onValueChange={setSelectedVehicleId}>
-                <SelectTrigger id="vehicle-select" data-testid="select-vehicle">
-                  <SelectValue placeholder="Select your vehicle for accurate fitment" />
+                <SelectTrigger id="vehicle-select" data-testid="select-vehicle" className="border-primary/20">
+                  <SelectValue placeholder={t('partsFinder.chooseVehicle')} />
                 </SelectTrigger>
                 <SelectContent>
                   {vehicles.map((vehicle) => (
@@ -741,14 +757,14 @@ export default function PartsFinder() {
 
       <div className="grid gap-6 md:grid-cols-2">
         {/* Location Section */}
-        <Card data-testid="card-location">
+        <Card data-testid="card-location" className="border-purple-500/20 shadow-lg shadow-purple-500/10">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <MapPin className="h-5 w-5" />
-              Your Location
+              <MapPin className="h-5 w-5 text-purple-500" />
+              {t('partsFinder.location')}
             </CardTitle>
             <CardDescription>
-              Set your location to find local options
+              {t('partsFinder.aiRecommendations')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -756,44 +772,47 @@ export default function PartsFinder() {
               <Button
                 onClick={getCurrentLocation}
                 variant="outline"
-                className="flex-1"
+                className="flex-1 hover-elevate border-primary/30"
                 data-testid="button-get-location"
               >
                 <Navigation className="h-4 w-4 mr-2" />
-                Use Current Location
+                {t('partsFinder.getCurrentLocation')}
               </Button>
               <Button
                 onClick={() => saveLocationMutation.mutate()}
                 variant="default"
+                className="bg-purple-500 hover:bg-purple-600 hover-elevate"
                 disabled={
                   saveLocationMutation.isPending || 
                   ((!latitude || !longitude) && !zipCode && !locationName)
                 }
                 data-testid="button-save-location"
               >
-                Save
+                {t('partsFinder.saveLocation')}
               </Button>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="location-name">Location Name</Label>
+              <Label htmlFor="location-name">{t('partsFinder.location')}</Label>
               <Input
                 id="location-name"
                 value={locationName}
                 onChange={(e) => setLocationName(e.target.value)}
-                placeholder="e.g., Home, Work"
+                placeholder={t('partsFinder.zipCodePlaceholder')}
                 data-testid="input-location-name"
+                className="border-purple-500/20"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="zip-code">ZIP Code</Label>
+              <Label htmlFor="zip-code">{t('partsFinder.zipCodePlaceholder')}</Label>
               <Input
                 id="zip-code"
                 value={zipCode}
                 onChange={(e) => setZipCode(e.target.value)}
-                placeholder="90210"
+                placeholder={t('partsFinder.zipCodePlaceholder')}
                 data-testid="input-zip-code"
+                className="border-purple-500/20"
               />
             </div>
 
