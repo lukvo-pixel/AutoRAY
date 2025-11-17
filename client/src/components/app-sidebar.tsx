@@ -18,87 +18,88 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import { Separator } from "@/components/ui/separator";
 import { Logo } from "@/components/logo";
+import { useTranslation } from "react-i18next";
 
 const menuItems = [
   {
-    title: "Dashboard",
+    translationKey: "navigation.dashboard",
     url: "/",
     icon: LayoutDashboard,
     testId: "link-dashboard",
     category: "Main",
   },
   {
-    title: "EvoSync Assistant",
+    translationKey: "navigation.aiAssistant",
     url: "/ai-assistant",
     icon: Sparkles,
     testId: "link-ai-assistant",
     category: "Main",
   },
   {
-    title: "Reels",
+    translationKey: "navigation.reels",
     url: "/reels",
     icon: Video,
     testId: "link-reels",
     category: "Main",
   },
   {
-    title: "My Vehicles",
+    translationKey: "navigation.vehicles",
     url: "/vehicles",
     icon: Car,
     testId: "link-vehicles",
     category: "Main",
   },
   {
-    title: "Profile",
+    translationKey: "navigation.profile",
     url: "/profile",
     icon: User,
     testId: "link-profile",
     category: "Main",
   },
   {
-    title: "Add Maintenance",
+    translationKey: "navigation.addMaintenance",
     url: "/maintenance/new",
     icon: Wrench,
     testId: "link-add-maintenance",
     category: "Maintenance",
   },
   {
-    title: "Service History",
+    translationKey: "navigation.history",
     url: "/history",
     icon: History,
     testId: "link-history",
     category: "Maintenance",
   },
   {
-    title: "Parts Finder",
+    translationKey: "navigation.partsFinder",
     url: "/parts-finder",
     icon: Search,
     testId: "link-parts-finder",
     category: "Tools",
   },
   {
-    title: "International Parts",
+    translationKey: "navigation.internationalParts",
     url: "/international-parts",
     icon: Globe,
     testId: "link-international-parts",
     category: "Tools",
   },
   {
-    title: "Car Finder",
+    translationKey: "navigation.carFinder",
     url: "/car-finder",
     icon: ShoppingCart,
     testId: "link-car-finder",
     category: "Tools",
   },
   {
-    title: "3D Car Hologram",
+    translationKey: "navigation.hologram",
     url: "/car-hologram",
     icon: Box,
     testId: "link-car-hologram",
     category: "Tools",
   },
   {
-    title: "Payment",
+    translationKey: "navigation.payment",
     url: "/payment",
     icon: CreditCard,
     testId: "link-payment",
@@ -108,6 +109,7 @@ const menuItems = [
 
 export function AppSidebar() {
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   const handleLogout = () => {
     window.location.href = "/api/logout";
@@ -145,16 +147,16 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupLabel className="flex items-center gap-2">
             <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-            Main
+            {t('sidebar.main')}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {mainItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.translationKey}>
                   <SidebarMenuButton asChild>
                     <Link href={item.url} data-testid={item.testId}>
                       <item.icon className="h-4 w-4" />
-                      <span>{item.title}</span>
+                      <span>{t(item.translationKey)}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -169,7 +171,7 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupLabel className="flex items-center gap-2">
             <div className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-            Maintenance
+            {t('sidebar.maintenance')}
             <Badge variant="outline" className="ml-auto border-purple-500/30 text-purple-500 text-[10px] px-1 py-0">
               <Bot className="h-2.5 w-2.5 mr-0.5" />
               AI
@@ -178,11 +180,11 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {maintenanceItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.translationKey}>
                   <SidebarMenuButton asChild>
                     <Link href={item.url} data-testid={item.testId}>
                       <item.icon className="h-4 w-4" />
-                      <span>{item.title}</span>
+                      <span>{t(item.translationKey)}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -197,7 +199,7 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupLabel className="flex items-center gap-2">
             <div className="h-1.5 w-1.5 rounded-full bg-chart-2 animate-pulse" />
-            Tools
+            {t('sidebar.tools')}
             <Badge variant="outline" className="ml-auto border-purple-500/30 text-purple-500 text-[10px] px-1 py-0">
               <Bot className="h-2.5 w-2.5 mr-0.5" />
               AI
@@ -206,11 +208,11 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {toolsItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.translationKey}>
                   <SidebarMenuButton asChild>
                     <Link href={item.url} data-testid={item.testId}>
                       <item.icon className="h-4 w-4" />
-                      <span>{item.title}</span>
+                      <span>{t(item.translationKey)}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -239,7 +241,7 @@ export function AppSidebar() {
                 <div className="flex items-center gap-1">
                   <Bot className="h-2.5 w-2.5 text-purple-500" />
                   <p className="text-[10px] text-muted-foreground truncate" data-testid="text-user-email">
-                    EvoSync Active
+                    {t('sidebar.evoSyncActive')}
                   </p>
                 </div>
               </div>
@@ -251,7 +253,7 @@ export function AppSidebar() {
               data-testid="button-logout"
             >
               <LogOut className="h-4 w-4 mr-2" />
-              Log Out
+              {t('common.logout')}
             </Button>
           </div>
         )}
