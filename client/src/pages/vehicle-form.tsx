@@ -11,15 +11,22 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { insertVehicleSchema, type Vehicle, type InsertVehicle } from "@shared/schema";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Car, Loader2 } from "lucide-react";
+import { ArrowLeft, Car, Loader2, Check, ChevronsUpDown } from "lucide-react";
 import { Link } from "wouter";
 import { isUnauthorizedError } from "@/lib/authUtils";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+import { carMakes, getModelsForMake } from "@/data/car-makes-models";
+import { useState } from "react";
 
 export default function VehicleForm() {
   const [, params] = useRoute("/vehicles/:id/edit");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const isEditing = !!params?.id;
+  const [makeOpen, setMakeOpen] = useState(false);
+  const [modelOpen, setModelOpen] = useState(false);
 
   const { data: vehicle, isLoading: vehicleLoading } = useQuery<Vehicle>({
     queryKey: ["/api/vehicles", params?.id],
@@ -146,15 +153,57 @@ export default function VehicleForm() {
                   control={form.control}
                   name="make"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="flex flex-col">
                       <FormLabel>Make *</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="e.g., Toyota, Tesla"
-                          data-testid="input-make"
-                          {...field}
-                        />
-                      </FormControl>
+                      <Popover open={makeOpen} onOpenChange={setMakeOpen}>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant="outline"
+                              role="combobox"
+                              aria-expanded={makeOpen}
+                              className={cn(
+                                "justify-between",
+                                !field.value && "text-muted-foreground"
+                              )}
+                              data-testid="button-make-combobox"
+                            >
+                              {field.value || "Select make..."}
+                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[300px] p-0">
+                          <Command>
+                            <CommandInput placeholder="Search makes..." data-testid="input-make-search" />
+                            <CommandList>
+                              <CommandEmpty>No make found.</CommandEmpty>
+                              <CommandGroup>
+                                {carMakes.map((make) => (
+                                  <CommandItem
+                                    key={make}
+                                    value={make}
+                                    onSelect={() => {
+                                      field.onChange(make);
+                                      form.setValue("model", "");
+                                      setMakeOpen(false);
+                                    }}
+                                    data-testid={`option-make-${make.toLowerCase().replace(/\s+/g, '-')}`}
+                                  >
+                                    <Check
+                                      className={cn(
+                                        "mr-2 h-4 w-4",
+                                        field.value === make ? "opacity-100" : "opacity-0"
+                                      )}
+                                    />
+                                    {make}
+                                  </CommandItem>
+                                ))}
+                              </CommandGroup>
+                            </CommandList>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -163,19 +212,66 @@ export default function VehicleForm() {
                 <FormField
                   control={form.control}
                   name="model"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Model *</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="e.g., Camry, Model 3"
-                          data-testid="input-model"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                  render={({ field }) => {
+                    const selectedMake = form.watch("make");
+                    const availableModels = selectedMake ? getModelsForMake(selectedMake) : [];
+                    
+                    return (
+                      <FormItem className="flex flex-col">
+                        <FormLabel>Model *</FormLabel>
+                        <Popover open={modelOpen} onOpenChange={setModelOpen}>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                variant="outline"
+                                role="combobox"
+                                aria-expanded={modelOpen}
+                                disabled={!selectedMake}
+                                className={cn(
+                                  "justify-between",
+                                  !field.value && "text-muted-foreground"
+                                )}
+                                data-testid="button-model-combobox"
+                              >
+                                {field.value || (selectedMake ? "Select model..." : "Select make first")}
+                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-[300px] p-0">
+                            <Command>
+                              <CommandInput placeholder="Search models..." data-testid="input-model-search" />
+                              <CommandList>
+                                <CommandEmpty>No model found.</CommandEmpty>
+                                <CommandGroup>
+                                  {availableModels.map((model) => (
+                                    <CommandItem
+                                      key={model}
+                                      value={model}
+                                      onSelect={() => {
+                                        field.onChange(model);
+                                        setModelOpen(false);
+                                      }}
+                                      data-testid={`option-model-${model.toLowerCase().replace(/\s+/g, '-')}`}
+                                    >
+                                      <Check
+                                        className={cn(
+                                          "mr-2 h-4 w-4",
+                                          field.value === model ? "opacity-100" : "opacity-0"
+                                        )}
+                                      />
+                                      {model}
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                              </CommandList>
+                            </Command>
+                          </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
                 />
 
                 <FormField
