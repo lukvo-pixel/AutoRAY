@@ -117,6 +117,12 @@ loader.load("corolla-2020.gltf", (gltf) => {
 
   model.traverse((child) => {
     if (child.isMesh) {
+      // Hide anything below the car (chassis/undercarriage)
+      if (child.position.y < -0.15) {
+        child.visible = false;
+        return;
+      }
+      
       child.material = holoMaterial.clone();
       
       // Categorize parts
