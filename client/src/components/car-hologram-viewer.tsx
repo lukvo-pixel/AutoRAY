@@ -157,40 +157,62 @@ export function CarHologramViewer({
         (gltf) => {
           const model = gltf.scene;
           
-          // Apply hologram material to all meshes
+          // First pass: collect meshes
+          const meshes: THREE.Mesh[] = [];
           model.traverse((node) => {
             if ((node as THREE.Mesh).isMesh) {
-              const mesh = node as THREE.Mesh;
-              const isWheel = node.name.toLowerCase().includes('wheel') || 
-                             node.name.toLowerCase().includes('tire') ||
-                             node.name.toLowerCase().includes('rim');
-              
-              // Dispose old materials
-              if (mesh.material) {
-                if (Array.isArray(mesh.material)) {
-                  mesh.material.forEach(mat => disposeMaterial(mat));
-                } else {
-                  disposeMaterial(mesh.material);
-                }
-              }
-              
-              // Apply different materials for wheels vs body
-              mesh.material = isWheel ? wheelMaterial : hologramMaterial;
-              mesh.castShadow = true;
-              mesh.receiveShadow = true;
-              
-              // Add bold edge lines
-              const edges = new THREE.EdgesGeometry(mesh.geometry);
-              const lineColor = isWheel ? 0x444444 : 0xffffff;
-              const lineMaterial = new THREE.LineBasicMaterial({ 
-                color: lineColor, 
-                linewidth: 2,
-                transparent: true,
-                opacity: 0.9
-              });
-              const lineSegments = new THREE.LineSegments(edges, lineMaterial);
-              mesh.add(lineSegments);
+              meshes.push(node as THREE.Mesh);
             }
+          });
+          
+          // Calculate model bounding box to find wheels
+          const modelBox = new THREE.Box3().setFromObject(model);
+          const modelCenter = new THREE.Vector3();
+          modelBox.getCenter(modelCenter);
+          const modelSize = new THREE.Vector3();
+          modelBox.getSize(modelSize);
+          
+          // Second pass: apply materials
+          meshes.forEach((mesh) => {
+            // Get mesh world position
+            const meshBox = new THREE.Box3().setFromObject(mesh);
+            const meshCenter = new THREE.Vector3();
+            meshBox.getCenter(meshCenter);
+            
+            // Detect wheels: meshes at bottom third AND at corners
+            const isAtBottom = meshCenter.y < (modelBox.min.y + modelSize.y * 0.4);
+            const distFromCenterXZ = Math.sqrt(
+              Math.pow(meshCenter.x - modelCenter.x, 2) + 
+              Math.pow(meshCenter.z - modelCenter.z, 2)
+            );
+            const isAtCorner = distFromCenterXZ > (Math.max(modelSize.x, modelSize.z) * 0.3);
+            const isWheel = isAtBottom && isAtCorner;
+            
+            // Dispose old materials
+            if (mesh.material) {
+              if (Array.isArray(mesh.material)) {
+                mesh.material.forEach(mat => disposeMaterial(mat));
+              } else {
+                disposeMaterial(mesh.material);
+              }
+            }
+            
+            // Apply different materials for wheels vs body
+            mesh.material = isWheel ? wheelMaterial : hologramMaterial;
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            
+            // Add bold edge lines
+            const edges = new THREE.EdgesGeometry(mesh.geometry);
+            const lineColor = isWheel ? 0x444444 : 0xffffff;
+            const lineMaterial = new THREE.LineBasicMaterial({ 
+              color: lineColor, 
+              linewidth: 2,
+              transparent: true,
+              opacity: 0.9
+            });
+            const lineSegments = new THREE.LineSegments(edges, lineMaterial);
+            mesh.add(lineSegments);
           });
           
           // Center and scale the model
