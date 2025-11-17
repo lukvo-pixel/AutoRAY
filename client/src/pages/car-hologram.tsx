@@ -11,6 +11,13 @@ import { useLocation } from "wouter";
 
 type WireframeColor = "white" | "blue" | "red" | "black";
 type BackgroundTheme = "void" | "neon" | "cyberpunk" | "matrix" | "sunset";
+type CameraAngle = "front" | "side" | "rear";
+
+const CAMERA_POSITIONS = {
+  front: { x: 2, y: 1.5, z: 4 },
+  side: { x: 5, y: 1.5, z: 0 },
+  rear: { x: -2, y: 1.5, z: -4 }
+};
 
 export default function CarHologramPage() {
   const { t } = useTranslation();
@@ -31,6 +38,7 @@ export default function CarHologramPage() {
   const [backgroundTheme, setBackgroundTheme] = useState<BackgroundTheme>(() => {
     return (localStorage.getItem("hologram-background") as BackgroundTheme) || "void";
   });
+  const [cameraAngle, setCameraAngle] = useState<CameraAngle>("front");
   const canvasContainerRef = useRef<HTMLDivElement>(null);
   const animationFrameRef = useRef<number | null>(null);
   const edgeLinesRef = useRef<THREE.LineSegments[]>([]);
@@ -120,6 +128,41 @@ export default function CarHologramPage() {
     if (sceneRef.current) {
       sceneRef.current.scene.background = new THREE.Color(getSceneBackgroundColor(theme));
     }
+  }
+
+  function changeCameraAngle(angle: CameraAngle) {
+    setCameraAngle(angle);
+    
+    if (!sceneRef.current) return;
+    
+    const { camera, controls } = sceneRef.current;
+    const targetPos = CAMERA_POSITIONS[angle];
+    
+    // Smoothly animate camera to new position
+    const startPos = camera.position.clone();
+    const endPos = new THREE.Vector3(targetPos.x, targetPos.y, targetPos.z);
+    const startTime = Date.now();
+    const duration = 800; // ms
+    
+    function animateCamera() {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      
+      // Ease in-out function
+      const eased = progress < 0.5
+        ? 2 * progress * progress
+        : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+      
+      camera.position.lerpVectors(startPos, endPos, eased);
+      camera.lookAt(0, 0, 0);
+      controls.update();
+      
+      if (progress < 1) {
+        requestAnimationFrame(animateCamera);
+      }
+    }
+    
+    animateCamera();
   }
 
   async function requestModel(query: string) {
@@ -812,6 +855,44 @@ export default function CarHologramPage() {
                   >
                     <div className="h-4 w-4 rounded-full bg-destructive mb-1" />
                     <span className="text-xs">Pink</span>
+                  </Button>
+                </div>
+              </div>
+            </Card>
+
+            {/* Camera Angle Selection */}
+            <Card className="border-primary/20 bg-card/80 backdrop-blur-sm glass">
+              <div className="p-4 space-y-3">
+                <h3 className="font-semibold text-sm text-primary">
+                  Camera Angle
+                </h3>
+                <div className="grid grid-cols-3 gap-2">
+                  <Button
+                    variant={cameraAngle === "front" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => changeCameraAngle("front")}
+                    className="h-auto py-2"
+                    data-testid="button-angle-front"
+                  >
+                    <span className="text-xs">Front</span>
+                  </Button>
+                  <Button
+                    variant={cameraAngle === "side" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => changeCameraAngle("side")}
+                    className="h-auto py-2"
+                    data-testid="button-angle-side"
+                  >
+                    <span className="text-xs">Side</span>
+                  </Button>
+                  <Button
+                    variant={cameraAngle === "rear" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => changeCameraAngle("rear")}
+                    className="h-auto py-2"
+                    data-testid="button-angle-rear"
+                  >
+                    <span className="text-xs">Rear</span>
                   </Button>
                 </div>
               </div>

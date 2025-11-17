@@ -1,7 +1,17 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { Button } from "@/components/ui/button";
+import { Camera } from "lucide-react";
+
+type CameraAngle = "front" | "side" | "rear";
+
+const CAMERA_POSITIONS = {
+  front: { x: 2, y: 1.5, z: 4 },
+  side: { x: 5, y: 1.5, z: 0 },
+  rear: { x: -2, y: 1.5, z: -4 }
+};
 
 interface CarHologramViewerProps {
   autoRotate?: boolean;
@@ -15,6 +25,11 @@ export function CarHologramViewer({
   modelPath = "/models/2012_infiniti_g37_sedan.glb"
 }: CarHologramViewerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [cameraAngle, setCameraAngle] = useState<CameraAngle>("front");
+  const sceneRef = useRef<{
+    camera: THREE.PerspectiveCamera;
+    controls: OrbitControls;
+  } | null>(null);
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -84,6 +99,9 @@ export function CarHologramViewer({
       controls.maxPolarAngle = Math.PI / 2;
       controls.autoRotate = autoRotate;
       controls.autoRotateSpeed = 2.0;
+
+      // Store references for camera control
+      sceneRef.current = { camera, controls };
 
       // Professional studio lighting setup
       const ambient = new THREE.AmbientLight(0xffffff, 0.6);
@@ -262,11 +280,82 @@ export function CarHologramViewer({
     }
   }, [autoRotate, modelPath]);
 
+  function changeCameraAngle(angle: CameraAngle) {
+    setCameraAngle(angle);
+    
+    if (!sceneRef.current) return;
+    
+    const { camera, controls } = sceneRef.current;
+    const targetPos = CAMERA_POSITIONS[angle];
+    
+    // Smoothly animate camera to new position
+    const startPos = camera.position.clone();
+    const endPos = new THREE.Vector3(targetPos.x, targetPos.y, targetPos.z);
+    const startTime = Date.now();
+    const duration = 800; // ms
+    
+    function animateCamera() {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      
+      // Ease in-out function
+      const eased = progress < 0.5
+        ? 2 * progress * progress
+        : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+      
+      camera.position.lerpVectors(startPos, endPos, eased);
+      camera.lookAt(0, 0, 0);
+      controls.update();
+      
+      if (progress < 1) {
+        requestAnimationFrame(animateCamera);
+      }
+    }
+    
+    animateCamera();
+  }
+
   return (
-    <canvas
-      ref={canvasRef}
-      className={className}
-      data-testid="canvas-hologram"
-    />
+    <div className="relative w-full h-full">
+      <canvas
+        ref={canvasRef}
+        className={className}
+        data-testid="canvas-hologram"
+      />
+      
+      {/* Camera Angle Controls */}
+      <div className="absolute bottom-4 right-4 flex gap-2">
+        <Button
+          variant={cameraAngle === "front" ? "default" : "outline"}
+          size="sm"
+          onClick={() => changeCameraAngle("front")}
+          className="h-8 glass"
+          data-testid="button-viewer-angle-front"
+        >
+          <Camera className="h-3 w-3 mr-1" />
+          <span className="text-xs">Front</span>
+        </Button>
+        <Button
+          variant={cameraAngle === "side" ? "default" : "outline"}
+          size="sm"
+          onClick={() => changeCameraAngle("side")}
+          className="h-8 glass"
+          data-testid="button-viewer-angle-side"
+        >
+          <Camera className="h-3 w-3 mr-1" />
+          <span className="text-xs">Side</span>
+        </Button>
+        <Button
+          variant={cameraAngle === "rear" ? "default" : "outline"}
+          size="sm"
+          onClick={() => changeCameraAngle("rear")}
+          className="h-8 glass"
+          data-testid="button-viewer-angle-rear"
+        >
+          <Camera className="h-3 w-3 mr-1" />
+          <span className="text-xs">Rear</span>
+        </Button>
+      </div>
+    </div>
   );
 }
