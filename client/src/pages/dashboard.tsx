@@ -13,7 +13,7 @@ import { CarHologramViewer } from "@/components/car-hologram-viewer";
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 import { useTranslation } from "react-i18next";
 
-type BackgroundTheme = "default" | "navy" | "purple" | "gradient";
+type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
 export default function Dashboard() {
   const { t } = useTranslation();
@@ -37,12 +37,14 @@ export default function Dashboard() {
 
   function getBackgroundClasses(theme: BackgroundTheme): string {
     switch (theme) {
-      case "navy":
-        return "bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900";
-      case "purple":
-        return "bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900";
-      case "gradient":
-        return "bg-gradient-to-br from-black via-purple-950/50 via-blue-950/50 to-black";
+      case "neon":
+        return "bg-gradient-to-br from-pink-950 via-purple-950 to-cyan-950";
+      case "cyberpunk":
+        return "bg-gradient-to-br from-purple-900 via-pink-900 to-blue-900";
+      case "matrix":
+        return "bg-gradient-to-br from-green-950 via-emerald-950 to-teal-950";
+      case "sunset":
+        return "bg-gradient-to-br from-orange-950 via-red-950 to-purple-950";
       case "default":
       default:
         return "bg-background";
@@ -103,7 +105,7 @@ export default function Dashboard() {
               <Palette className="h-4 w-4 text-primary" />
               <h3 className="font-semibold text-sm">Background Theme</h3>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 flex-wrap">
               <Button
                 variant={backgroundTheme === "default" ? "default" : "outline"}
                 size="sm"
@@ -114,31 +116,40 @@ export default function Dashboard() {
                 Default
               </Button>
               <Button
-                variant={backgroundTheme === "navy" ? "default" : "outline"}
+                variant={backgroundTheme === "neon" ? "default" : "outline"}
                 size="sm"
-                onClick={() => changeBackgroundTheme("navy")}
+                onClick={() => changeBackgroundTheme("neon")}
                 className="h-8"
-                data-testid="button-bg-navy"
+                data-testid="button-bg-neon"
               >
-                Navy
+                Neon
               </Button>
               <Button
-                variant={backgroundTheme === "purple" ? "default" : "outline"}
+                variant={backgroundTheme === "cyberpunk" ? "default" : "outline"}
                 size="sm"
-                onClick={() => changeBackgroundTheme("purple")}
+                onClick={() => changeBackgroundTheme("cyberpunk")}
                 className="h-8"
-                data-testid="button-bg-purple"
+                data-testid="button-bg-cyberpunk"
               >
-                Purple
+                Cyberpunk
               </Button>
               <Button
-                variant={backgroundTheme === "gradient" ? "default" : "outline"}
+                variant={backgroundTheme === "matrix" ? "default" : "outline"}
                 size="sm"
-                onClick={() => changeBackgroundTheme("gradient")}
+                onClick={() => changeBackgroundTheme("matrix")}
                 className="h-8"
-                data-testid="button-bg-gradient"
+                data-testid="button-bg-matrix"
               >
-                Gradient
+                Matrix
+              </Button>
+              <Button
+                variant={backgroundTheme === "sunset" ? "default" : "outline"}
+                size="sm"
+                onClick={() => changeBackgroundTheme("sunset")}
+                className="h-8"
+                data-testid="button-bg-sunset"
+              >
+                Sunset
               </Button>
             </div>
           </div>

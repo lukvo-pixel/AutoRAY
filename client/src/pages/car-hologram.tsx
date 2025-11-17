@@ -8,8 +8,8 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
-type WireframeColor = "white" | "blue" | "red";
-type BackgroundTheme = "black" | "navy" | "purple" | "gradient";
+type WireframeColor = "white" | "blue" | "red" | "black";
+type BackgroundTheme = "void" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
 export default function CarHologramPage() {
   const { t } = useTranslation();
@@ -21,7 +21,7 @@ export default function CarHologramPage() {
   const [webGLSupported, setWebGLSupported] = useState(true);
   const [wireframeColor, setWireframeColor] = useState<WireframeColor>("white");
   const [backgroundTheme, setBackgroundTheme] = useState<BackgroundTheme>(() => {
-    return (localStorage.getItem("hologram-background") as BackgroundTheme) || "black";
+    return (localStorage.getItem("hologram-background") as BackgroundTheme) || "void";
   });
   const canvasContainerRef = useRef<HTMLDivElement>(null);
   const animationFrameRef = useRef<number | null>(null);
@@ -45,6 +45,8 @@ export default function CarHologramPage() {
         return 0x00d4ff; // Electric cyan
       case "red":
         return 0xff0055; // Neon pink/red
+      case "black":
+        return 0x000000; // Black
       case "white":
       default:
         return 0xffffff; // White
@@ -72,13 +74,15 @@ export default function CarHologramPage() {
 
   function getBackgroundClasses(theme: BackgroundTheme): string {
     switch (theme) {
-      case "navy":
-        return "bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900";
-      case "purple":
-        return "bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900";
-      case "gradient":
-        return "bg-gradient-to-br from-black via-purple-950/50 via-blue-950/50 to-black";
-      case "black":
+      case "neon":
+        return "bg-gradient-to-br from-pink-950 via-purple-950 to-cyan-950";
+      case "cyberpunk":
+        return "bg-gradient-to-br from-purple-900 via-pink-900 to-blue-900";
+      case "matrix":
+        return "bg-gradient-to-br from-green-950 via-emerald-950 to-teal-950";
+      case "sunset":
+        return "bg-gradient-to-br from-orange-950 via-red-950 to-purple-950";
+      case "void":
       default:
         return "bg-black";
     }
@@ -86,13 +90,15 @@ export default function CarHologramPage() {
 
   function getSceneBackgroundColor(theme: BackgroundTheme): number {
     switch (theme) {
-      case "navy":
-        return 0x0a1929; // Dark navy
-      case "purple":
-        return 0x1a0a29; // Dark purple
-      case "gradient":
-        return 0x0f0520; // Dark purple-blue
-      case "black":
+      case "neon":
+        return 0x1a0a2e; // Deep purple-pink
+      case "cyberpunk":
+        return 0x2a1a3e; // Rich purple
+      case "matrix":
+        return 0x0a1a0a; // Deep green
+      case "sunset":
+        return 0x2a0f0a; // Deep orange-red
+      case "void":
       default:
         return 0x000000; // Pure black
     }
@@ -684,48 +690,58 @@ export default function CarHologramPage() {
             <Card className="border-primary/20 bg-card/80 backdrop-blur-sm glass">
               <div className="p-4 space-y-3">
                 <h3 className="font-semibold text-sm text-primary">
-                  Background Theme
+                  Background
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
                   <Button
-                    variant={backgroundTheme === "black" ? "default" : "outline"}
+                    variant={backgroundTheme === "void" ? "default" : "outline"}
                     size="sm"
-                    onClick={() => changeBackgroundTheme("black")}
+                    onClick={() => changeBackgroundTheme("void")}
                     className="flex-col h-auto py-2"
-                    data-testid="button-bg-black"
+                    data-testid="button-bg-void"
                   >
-                    <div className="h-4 w-4 rounded-full bg-black border border-gray-500 mb-1" />
-                    <span className="text-xs">Black</span>
+                    <div className="h-4 w-4 rounded-full bg-black border border-white mb-1" />
+                    <span className="text-xs">Void</span>
                   </Button>
                   <Button
-                    variant={backgroundTheme === "navy" ? "default" : "outline"}
+                    variant={backgroundTheme === "neon" ? "default" : "outline"}
                     size="sm"
-                    onClick={() => changeBackgroundTheme("navy")}
+                    onClick={() => changeBackgroundTheme("neon")}
                     className="flex-col h-auto py-2"
-                    data-testid="button-bg-navy"
+                    data-testid="button-bg-neon"
                   >
-                    <div className="h-4 w-4 rounded-full bg-blue-950 border border-blue-700 mb-1" />
-                    <span className="text-xs">Navy</span>
+                    <div className="h-4 w-4 rounded-full bg-gradient-to-br from-pink-600 via-purple-600 to-cyan-600 mb-1" />
+                    <span className="text-xs">Neon</span>
                   </Button>
                   <Button
-                    variant={backgroundTheme === "purple" ? "default" : "outline"}
+                    variant={backgroundTheme === "cyberpunk" ? "default" : "outline"}
                     size="sm"
-                    onClick={() => changeBackgroundTheme("purple")}
+                    onClick={() => changeBackgroundTheme("cyberpunk")}
                     className="flex-col h-auto py-2"
-                    data-testid="button-bg-purple"
+                    data-testid="button-bg-cyberpunk"
                   >
-                    <div className="h-4 w-4 rounded-full bg-purple-950 border border-purple-600 mb-1" />
-                    <span className="text-xs">Purple</span>
+                    <div className="h-4 w-4 rounded-full bg-gradient-to-br from-purple-500 via-pink-500 to-blue-500 mb-1" />
+                    <span className="text-xs">Cyber</span>
                   </Button>
                   <Button
-                    variant={backgroundTheme === "gradient" ? "default" : "outline"}
+                    variant={backgroundTheme === "matrix" ? "default" : "outline"}
                     size="sm"
-                    onClick={() => changeBackgroundTheme("gradient")}
+                    onClick={() => changeBackgroundTheme("matrix")}
                     className="flex-col h-auto py-2"
-                    data-testid="button-bg-gradient"
+                    data-testid="button-bg-matrix"
                   >
-                    <div className="h-4 w-4 rounded-full bg-gradient-to-br from-purple-950 to-blue-950 border border-purple-500 mb-1" />
-                    <span className="text-xs">Gradient</span>
+                    <div className="h-4 w-4 rounded-full bg-gradient-to-br from-green-600 to-emerald-600 mb-1" />
+                    <span className="text-xs">Matrix</span>
+                  </Button>
+                  <Button
+                    variant={backgroundTheme === "sunset" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => changeBackgroundTheme("sunset")}
+                    className="flex-col h-auto py-2"
+                    data-testid="button-bg-sunset"
+                  >
+                    <div className="h-4 w-4 rounded-full bg-gradient-to-br from-orange-600 via-red-600 to-purple-600 mb-1" />
+                    <span className="text-xs">Sunset</span>
                   </Button>
                 </div>
               </div>
@@ -735,9 +751,9 @@ export default function CarHologramPage() {
             <Card className="border-primary/20 bg-card/80 backdrop-blur-sm glass">
               <div className="p-4 space-y-3">
                 <h3 className="font-semibold text-sm text-primary">
-                  {t("hologram.wireframeColor", "Wireframe Color")}
+                  {t("hologram.wireframeColor", "Wireframe")}
                 </h3>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   <Button
                     variant={wireframeColor === "white" ? "default" : "outline"}
                     size="sm"
@@ -749,6 +765,16 @@ export default function CarHologramPage() {
                     <span className="text-xs">White</span>
                   </Button>
                   <Button
+                    variant={wireframeColor === "black" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setWireframeColor("black")}
+                    className="flex-col h-auto py-2"
+                    data-testid="button-wireframe-black"
+                  >
+                    <div className="h-4 w-4 rounded-full bg-black border border-gray-500 mb-1" />
+                    <span className="text-xs">Black</span>
+                  </Button>
+                  <Button
                     variant={wireframeColor === "blue" ? "default" : "outline"}
                     size="sm"
                     onClick={() => setWireframeColor("blue")}
@@ -756,7 +782,7 @@ export default function CarHologramPage() {
                     data-testid="button-wireframe-blue"
                   >
                     <div className="h-4 w-4 rounded-full bg-primary mb-1" />
-                    <span className="text-xs">Blue</span>
+                    <span className="text-xs">Cyan</span>
                   </Button>
                   <Button
                     variant={wireframeColor === "red" ? "default" : "outline"}
@@ -766,7 +792,7 @@ export default function CarHologramPage() {
                     data-testid="button-wireframe-red"
                   >
                     <div className="h-4 w-4 rounded-full bg-destructive mb-1" />
-                    <span className="text-xs">Red</span>
+                    <span className="text-xs">Pink</span>
                   </Button>
                 </div>
               </div>
