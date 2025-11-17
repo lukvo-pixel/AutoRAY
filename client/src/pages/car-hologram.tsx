@@ -442,7 +442,7 @@ export default function CarHologramPage() {
           </div>
 
           <div className="lg:col-span-3">
-            <Card className="border-primary/20 bg-black/90 backdrop-blur-sm overflow-hidden">
+            <Card className="border-red-500/30 bg-gradient-to-br from-black via-red-950/20 to-black backdrop-blur-sm overflow-hidden shadow-[0_0_30px_rgba(255,0,0,0.3)]">
               <div
                 ref={canvasContainerRef}
                 className="w-full h-[600px] relative"
