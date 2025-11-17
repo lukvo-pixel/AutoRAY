@@ -1,0 +1,231 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Car Hologram Viewer (Demo)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">AutoRAI — Hologram Demo</div>
+    <input id="search" placeholder="Search car (ex: 2012 Infiniti G37 sedan)" />
+    <button id="btnSearch">Search</button>
+    <div id="status" class="status">idle</div>
+  </div>
+
+  <div id="ui" class="left-panel"></div>
+  <div id="canvas" class="canvas"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/examples/js/loaders/GLTFLoader.js"></script>
+
+  <script>
+  // helper to normalize query to slug (match server)
+  function normalizeQuery(q){
+    return q.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').replace(/_+/g,'_');
+  }
+
+  const statusEl = document.getElementById('status');
+  const searchInput = document.getElementById('search');
+  const btnSearch = document.getElementById('btnSearch');
+  let currentSlug = null;
+
+  btnSearch.onclick = () => {
+    const q = searchInput.value.trim();
+    if (!q) return alert('Enter a car query');
+    requestModel(q);
+  };
+
+  async function requestModel(query) {
+    setStatus('requesting...');
+    const res = await fetch('/api/request-model', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ query })
+    });
+    const data = await res.json();
+    if (res.status === 200 && data.status === 'ready') {
+      currentSlug = data.slug;
+      loadModelBySlug(currentSlug, data.url);
+      setStatus('ready — loaded');
+      return;
+    }
+    if (res.status === 202) {
+      // queued
+      currentSlug = data.slug;
+      setStatus('queued — generating...');
+      pollStatus(currentSlug);
+      return;
+    }
+    setStatus('error');
+    console.error(data);
+  }
+
+  async function pollStatus(slug) {
+    setStatus('polling...');
+    const interval = setInterval(async () => {
+      const r = await fetch('/api/status/' + encodeURIComponent(slug));
+      if (r.status === 404) {
+        setStatus('not found');
+        clearInterval(interval);
+        return;
+      }
+      const j = await r.json();
+      if (j.status === 'ready' && j.url) {
+        clearInterval(interval);
+        setStatus('ready — loading model');
+        loadModelBySlug(slug, j.url);
+      } else if (j.status === 'failed') {
+        clearInterval(interval);
+        setStatus('generation failed');
+      } else {
+        setStatus('generating...');
+      }
+    }, 1500);
+  }
+
+  function setStatus(t){
+    statusEl.textContent = t;
+  }
+
+  // --- Three.js viewer setup ---
+  const container = document.getElementById('canvas');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x001727);
+  const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 1000);
+  camera.position.set(3,2,6);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(innerWidth, innerHeight);
+  container.appendChild(renderer.domElement);
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+
+  const ambient = new THREE.AmbientLight(0x00cfe8, 0.9);
+  scene.add(ambient);
+  const dir = new THREE.DirectionalLight(0x00ffff, 0.6);
+  dir.position.set(5,10,7);
+  scene.add(dir);
+
+  function createHoloMaterial() {
+    return new THREE.MeshStandardMaterial({
+      color: 0x00d7ff,
+      metalness: 0.0,
+      roughness: 0.3,
+      transparent: true,
+      opacity: 0.85,
+      emissive: 0x0077aa,
+      emissiveIntensity: 0.9,
+      side: THREE.DoubleSide
+    });
+  }
+
+  let currentModel = null;
+
+  async function loadModelBySlug(slug, url) {
+    // clear existing
+    if (currentModel) {
+      scene.remove(currentModel);
+      currentModel.traverse(o => { if (o.geometry) { o.geometry.dispose(); } });
+      currentModel = null;
+      document.getElementById('ui').innerHTML = '';
+    }
+
+    setStatus('loading ' + slug);
+    const loader = new THREE.GLTFLoader();
+    loader.load(url, gltf => {
+      currentModel = gltf.scene;
+      currentModel.traverse(obj => {
+        if (obj.isMesh) {
+          obj.material = createHoloMaterial();
+        }
+      });
+
+      // auto-scale/center
+      const box = new THREE.Box3().setFromObject(currentModel);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const max = Math.max(size.x, size.y, size.z);
+      if (max > 0) {
+        const scale = 3 / max;
+        currentModel.scale.setScalar(scale);
+      }
+      // center
+      const center = new THREE.Vector3();
+      box.getCenter(center);
+      currentModel.position.sub(center);
+
+      scene.add(currentModel);
+      // try to load parts sidecar if exists
+      fetch('/models/' + slug + '.parts.json').then(r => {
+        if (!r.ok) return null;
+        return r.json();
+      }).then(parts => {
+        if (parts && Array.isArray(parts)) {
+          makeUIForPartsByName(parts, slug);
+        } else {
+          autoMakeUIFromModel(currentModel);
+        }
+      }).catch(()=> autoMakeUIFromModel(currentModel));
+    }, undefined, err => {
+      console.error(err);
+      setStatus('error loading model');
+    });
+  }
+
+  function autoMakeUIFromModel(root) {
+    // use top-level children as parts
+    const ui = document.getElementById('ui');
+    if (!root || !root.children) { ui.innerHTML = '<div>No parts found</div>'; return; }
+    root.children.forEach(child => {
+      const name = child.name || ('part_' + Math.random().toString(36).slice(2,6));
+      const btn = document.createElement('button');
+      btn.textContent = name;
+      btn.onclick = () => { child.visible = !child.visible; btn.classList.toggle('off', !child.visible); };
+      ui.appendChild(btn);
+    });
+  }
+
+  function makeUIForPartsByName(parts, slug) {
+    // attempt to find nodes with those names; create toggles
+    const ui = document.getElementById('ui');
+    parts.forEach(pname => {
+      const btn = document.createElement('button');
+      btn.textContent = pname;
+      btn.onclick = () => {
+        // traverse and toggle nodes whose name includes the pname (case-insensitive)
+        if (!currentModel) return;
+        let found = false;
+        currentModel.traverse(node => {
+          if (!node.name) return;
+          if (node.name.toLowerCase().includes(pname.toLowerCase())) {
+            node.visible = !node.visible;
+            found = true;
+          }
+        });
+        btn.classList.toggle('off', !btn.classList.contains('off') ? true : false);
+      };
+      ui.appendChild(btn);
+    });
+  }
+
+  function animate(){
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', ()=> {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+
+  // initial demo text
+  searchInput.value = '2012 Infiniti G37 sedan';
+  </script>
+</body>
+</html>
