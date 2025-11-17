@@ -110,11 +110,16 @@ export default function CarHologramPage() {
   }
 
   async function loadModelBySlug(slug: string, url: string, modelParts: string[]) {
-    if (!sceneRef.current) return;
+    console.log("🔵 loadModelBySlug called:", { slug, url, modelParts });
+    if (!sceneRef.current) {
+      console.error("❌ sceneRef.current is null!");
+      return;
+    }
 
     const { scene, model: currentModel } = sceneRef.current;
 
     if (currentModel) {
+      console.log("🗑️ Removing old model");
       scene.remove(currentModel);
       currentModel.traverse((obj) => {
         if ((obj as THREE.Mesh).geometry) {
@@ -126,15 +131,20 @@ export default function CarHologramPage() {
 
     setStatus("loading " + slug);
     const loader = new GLTFLoader();
+    console.log("📦 Starting GLTFLoader for:", url);
 
     loader.load(
       url,
       (gltf) => {
+        console.log("✅ Model loaded successfully!", gltf);
         if (!sceneRef.current) return;
 
         const model = gltf.scene;
+        console.log("📐 Model scene:", model);
+        
         model.traverse((obj) => {
           if ((obj as THREE.Mesh).isMesh) {
+            console.log("🎨 Applying hologram material to:", obj.name);
             (obj as THREE.Mesh).material = createHologramMaterial();
           }
         });
@@ -143,25 +153,32 @@ export default function CarHologramPage() {
         const size = new THREE.Vector3();
         box.getSize(size);
         const max = Math.max(size.x, size.y, size.z);
+        console.log("📏 Model size:", size, "max:", max);
+        
         if (max > 0) {
           const scale = 3 / max;
           model.scale.setScalar(scale);
+          console.log("🔍 Scaled to:", scale);
         }
 
         const center = new THREE.Vector3();
         box.getCenter(center);
         model.position.sub(center);
+        console.log("📍 Centered at:", model.position);
 
         sceneRef.current.scene.add(model);
         sceneRef.current.model = model;
+        console.log("🎉 Model added to scene!");
 
         setParts(modelParts);
         setVisibleParts(new Set(modelParts));
         setStatus("ready");
       },
-      undefined,
+      (progress) => {
+        console.log("⏳ Loading progress:", (progress.loaded / progress.total * 100).toFixed(0) + "%");
+      },
       (error) => {
-        console.error("Error loading model:", error);
+        console.error("❌ Error loading model:", error);
         setStatus("error loading model");
       }
     );
