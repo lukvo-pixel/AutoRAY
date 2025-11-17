@@ -160,7 +160,6 @@ export default function ImportMaintenancePage() {
                   <SelectValue placeholder="All vehicles / Not specified" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All vehicles / Not specified</SelectItem>
                   {vehicles.map(vehicle => (
                     <SelectItem key={vehicle.id} value={vehicle.id}>
                       {vehicle.year} {vehicle.make} {vehicle.model}
