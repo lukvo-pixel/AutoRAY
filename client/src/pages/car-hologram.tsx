@@ -8,6 +8,8 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
+type WireframeColor = "white" | "blue" | "red";
+
 export default function CarHologramPage() {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("2012 Infiniti G37 Sedan");
@@ -16,8 +18,11 @@ export default function CarHologramPage() {
   const [parts, setParts] = useState<string[]>([]);
   const [visibleParts, setVisibleParts] = useState<Set<string>>(new Set());
   const [webGLSupported, setWebGLSupported] = useState(true);
+  const [wireframeColor, setWireframeColor] = useState<WireframeColor>("white");
   const canvasContainerRef = useRef<HTMLDivElement>(null);
   const animationFrameRef = useRef<number | null>(null);
+  const edgeLinesRef = useRef<THREE.LineSegments[]>([]);
+  const wheelEdgeLinesRef = useRef<THREE.LineSegments[]>([]);
   const sceneRef = useRef<{
     scene: THREE.Scene;
     camera: THREE.PerspectiveCamera;
@@ -28,6 +33,37 @@ export default function CarHologramPage() {
 
   function normalizeQuery(q: string): string {
     return q.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").replace(/_+/g, "_");
+  }
+
+  function getWireframeColorHex(color: WireframeColor): number {
+    switch (color) {
+      case "blue":
+        return 0x00d4ff; // Electric cyan
+      case "red":
+        return 0xff0055; // Neon pink/red
+      case "white":
+      default:
+        return 0xffffff; // White
+    }
+  }
+
+  function updateWireframeColors(color: WireframeColor) {
+    const colorHex = getWireframeColorHex(color);
+    
+    // Update body edge lines
+    edgeLinesRef.current.forEach((lineSegments) => {
+      if (lineSegments.material instanceof THREE.LineBasicMaterial) {
+        lineSegments.material.color.setHex(colorHex);
+      }
+    });
+    
+    // Update wheel edge lines with slightly darker version
+    const wheelColorHex = color === "white" ? 0x999999 : colorHex;
+    wheelEdgeLinesRef.current.forEach((lineSegments) => {
+      if (lineSegments.material instanceof THREE.LineBasicMaterial) {
+        lineSegments.material.color.setHex(wheelColorHex);
+      }
+    });
   }
 
   async function requestModel(query: string) {
@@ -178,6 +214,10 @@ export default function CarHologramPage() {
       sceneRef.current.model = null;
     }
 
+    // Clear edge lines references
+    edgeLinesRef.current = [];
+    wheelEdgeLinesRef.current = [];
+
     setStatus("loading " + slug);
     const loader = new GLTFLoader();
     console.log("📦 Starting GLTFLoader for:", url);
@@ -240,7 +280,9 @@ export default function CarHologramPage() {
           
           // Add bold edge lines
           const edges = new THREE.EdgesGeometry(mesh.geometry);
-          const lineColor = isWheel ? 0x444444 : 0xffffff;
+          const lineColor = isWheel 
+            ? (wireframeColor === "white" ? 0x999999 : getWireframeColorHex(wireframeColor))
+            : getWireframeColorHex(wireframeColor);
           const lineMaterial = new THREE.LineBasicMaterial({ 
             color: lineColor, 
             linewidth: 2,
@@ -249,6 +291,13 @@ export default function CarHologramPage() {
           });
           const lineSegments = new THREE.LineSegments(edges, lineMaterial);
           mesh.add(lineSegments);
+          
+          // Store edge lines for color updates
+          if (isWheel) {
+            wheelEdgeLinesRef.current.push(lineSegments);
+          } else {
+            edgeLinesRef.current.push(lineSegments);
+          }
         });
 
         const box = new THREE.Box3().setFromObject(model);
@@ -307,6 +356,11 @@ export default function CarHologramPage() {
 
     setVisibleParts(newVisible);
   }
+
+  // Update wireframe colors when selection changes
+  useEffect(() => {
+    updateWireframeColors(wireframeColor);
+  }, [wireframeColor]);
 
   useEffect(() => {
     if (!canvasContainerRef.current) return;
@@ -489,9 +543,51 @@ export default function CarHologramPage() {
         </Card>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 space-y-4">
+            {/* Wireframe Color Selection */}
+            <Card className="border-primary/20 bg-card/80 backdrop-blur-sm glass">
+              <div className="p-4 space-y-3">
+                <h3 className="font-semibold text-sm text-primary">
+                  {t("hologram.wireframeColor", "Wireframe Color")}
+                </h3>
+                <div className="grid grid-cols-3 gap-2">
+                  <Button
+                    variant={wireframeColor === "white" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setWireframeColor("white")}
+                    className="flex-col h-auto py-2"
+                    data-testid="button-wireframe-white"
+                  >
+                    <div className="h-4 w-4 rounded-full bg-white border border-gray-300 mb-1" />
+                    <span className="text-xs">White</span>
+                  </Button>
+                  <Button
+                    variant={wireframeColor === "blue" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setWireframeColor("blue")}
+                    className="flex-col h-auto py-2"
+                    data-testid="button-wireframe-blue"
+                  >
+                    <div className="h-4 w-4 rounded-full bg-primary mb-1" />
+                    <span className="text-xs">Blue</span>
+                  </Button>
+                  <Button
+                    variant={wireframeColor === "red" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setWireframeColor("red")}
+                    className="flex-col h-auto py-2"
+                    data-testid="button-wireframe-red"
+                  >
+                    <div className="h-4 w-4 rounded-full bg-destructive mb-1" />
+                    <span className="text-xs">Red</span>
+                  </Button>
+                </div>
+              </div>
+            </Card>
+
+            {/* Parts Toggle */}
             {parts.length > 0 && (
-              <Card className="border-primary/20 bg-card/80 backdrop-blur-sm">
+              <Card className="border-primary/20 bg-card/80 backdrop-blur-sm glass">
                 <div className="p-4 space-y-2">
                   <h3 className="font-semibold text-sm text-primary">
                     {t("hologram.parts", "Parts Toggle")}
