@@ -1,8 +1,8 @@
-# AutoRAI - AI-Powered Vehicle Maintenance Platform
+# AutoRAY - AI-Powered Vehicle Maintenance Platform
 
 ## Overview
 
-AutoRAI is an AI-powered vehicle maintenance tracking platform for both gas and electric vehicles. It integrates the EVO AI Assistant for predictive maintenance, intelligent insights, and natural language interactions. The platform features a futuristic cyberpunk/sci-fi aesthetic with neon cyan, deep blacks, and purple highlights, aiming to provide a near-future technology experience. Key capabilities include comprehensive vehicle management, AI-driven maintenance predictions, and interactive data visualization for maintenance costs and frequency.
+AutoRAY is an AI-powered vehicle maintenance tracking platform for both gas and electric vehicles. It integrates the EVO AI Assistant for predictive maintenance, intelligent insights, and natural language interactions. The platform features a futuristic cyberpunk/sci-fi aesthetic with neon cyan, deep blacks, and purple highlights, aiming to provide a near-future technology experience. Key capabilities include comprehensive vehicle management, AI-driven maintenance predictions, and interactive data visualization for maintenance costs and frequency.
 
 ## User Preferences
 

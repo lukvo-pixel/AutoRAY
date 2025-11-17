@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "AutoRAI",
+    "appName": "AutoRAY",
     "welcome": "Bienvenido",
     "logout": "Cerrar sesión",
     "login": "Iniciar sesión",
@@ -66,7 +66,7 @@
       }
     },
     "benefits": {
-      "title": "Por Qué Elegir AutoRAI",
+      "title": "Por Qué Elegir AutoRAY",
       "ai": "Información con IA",
       "tracking": "Historial Completo de Mantenimiento",
       "predictions": "Mantenimiento Predictivo",

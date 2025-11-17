@@ -1,4 +1,4 @@
-# Design Guidelines: AutoRAI - AI-Powered Vehicle Maintenance Platform
+# Design Guidelines: AutoRAY - AI-Powered Vehicle Maintenance Platform
 
 ## Design Approach
 **System:** Material Design patterns with cyberpunk/sci-fi aesthetic overlay

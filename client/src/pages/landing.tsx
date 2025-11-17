@@ -580,7 +580,7 @@ export default function Landing() {
                 <span className="text-sm font-bold tracking-wider">COMPREHENSIVE PLATFORM</span>
               </motion.div>
               <CardTitle className="text-5xl md:text-6xl font-bold mb-6">
-                Why Choose AutoRAI?
+                Why Choose AutoRAY?
               </CardTitle>
               <CardDescription className="text-xl md:text-2xl font-light">
                 The most advanced vehicle maintenance platform ever built
@@ -808,10 +808,10 @@ export default function Landing() {
               <div className="p-2 rounded-lg bg-primary/10">
                 <Car className="h-5 w-5 text-primary" />
               </div>
-              <span className="font-bold text-lg">AutoRAI</span>
+              <span className="font-bold text-lg">AutoRAY</span>
             </div>
             <p className="text-sm text-muted-foreground">
-              © 2025 AutoRAI. Powered by AI. All rights reserved.
+              © 2025 AutoRAY. Powered by AI. All rights reserved.
             </p>
           </div>
         </div>

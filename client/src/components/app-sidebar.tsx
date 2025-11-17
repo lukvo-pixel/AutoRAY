@@ -131,7 +131,7 @@ export function AppSidebar() {
             </div>
             <div>
               <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
-                AutoRAI
+                AutoRAY
               </h1>
               <p className="text-xs text-muted-foreground flex items-center gap-1">
                 <Bot className="h-3 w-3 text-purple-500" />

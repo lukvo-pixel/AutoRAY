@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "AutoRAI",
+    "appName": "AutoRAY",
     "welcome": "欢迎",
     "logout": "退出登录",
     "login": "登录",
@@ -66,7 +66,7 @@
       }
     },
     "benefits": {
-      "title": "为什么选择AutoRAI",
+      "title": "为什么选择AutoRAY",
       "ai": "AI驱动的洞察",
       "tracking": "完整的维护历史",
       "predictions": "预测性维护",
