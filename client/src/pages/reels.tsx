@@ -313,12 +313,30 @@ export default function Reels() {
   const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
     if (result.successful && result.successful.length > 0) {
       const uploadedFile = result.successful[0];
-      const videoUrl = uploadedFile.uploadURL;
-      setUploadedVideoUrl(videoUrl);
-      toast({
-        title: "Video Uploaded",
-        description: "Please add a title and description for your reel.",
-      });
+      const presignedUrl = uploadedFile.uploadURL || "";
+      
+      // Extract the object path from the presigned URL
+      // Format: https://storage.googleapis.com/bucket-name/path/to/object?signature...
+      // We need: /bucket-name/path/to/object
+      try {
+        const url = new URL(presignedUrl);
+        const objectPath = url.pathname; // Gets /bucket-name/path/to/object
+        setUploadedVideoUrl(presignedUrl); // Store presigned URL temporarily
+        setVideoTitle("");
+        setVideoDescription("");
+        
+        toast({
+          title: "Video Uploaded",
+          description: "Please add a title and description for your reel.",
+        });
+      } catch (error) {
+        console.error("Failed to parse upload URL:", error);
+        toast({
+          title: "Upload Error",
+          description: "Failed to process uploaded video.",
+          variant: "destructive",
+        });
+      }
     }
   };
 

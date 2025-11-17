@@ -166,9 +166,13 @@ export class ObjectStorageService {
     }
 
     const url = new URL(rawPath);
-    const rawObjectPath = url.pathname;
+    const rawObjectPath = url.pathname; // e.g., "/bucket-name/private/uploads/<id>"
 
     let objectEntityDir = this.getPrivateObjectDir();
+    // Ensure objectEntityDir has leading slash for comparison with pathname
+    if (!objectEntityDir.startsWith("/")) {
+      objectEntityDir = `/${objectEntityDir}`;
+    }
     if (!objectEntityDir.endsWith("/")) {
       objectEntityDir = `${objectEntityDir}/`;
     }

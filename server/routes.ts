@@ -1015,8 +1015,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const objectStorageService = new ObjectStorageService();
+      
+      // Normalize the presigned URL to get the canonical object path
+      const normalizedPath = objectStorageService.normalizeObjectEntityPath(req.body.videoUrl);
+      
+      // Set ACL policy for the uploaded object
       const videoPath = await objectStorageService.trySetObjectEntityAclPolicy(
-        req.body.videoUrl,
+        normalizedPath,
         {
           owner: userId,
           visibility: "public",
