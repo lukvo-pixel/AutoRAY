@@ -17,228 +17,228 @@ interface Reel {
 const reels: Reel[] = [
   {
     id: "1",
-    title: "BMW M4 Competition",
-    car: "BMW M4 Competition",
-    creator: "@bmw",
+    title: "Lamborghini Revuelto - Different Colors",
+    car: "Lamborghini Revuelto",
+    creator: "@lamborghini",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/C_8xKzNSKwu/",
-    embedUrl: "https://www.instagram.com/p/C_8xKzNSKwu/embed"
+    videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
+    embedUrl: "https://www.instagram.com/p/CqYs9BzPez7/embed"
   },
   {
     id: "2",
-    title: "Nissan GTR R35 Nismo",
-    car: "Nissan GTR R35 Nismo",
-    creator: "@nissan",
+    title: "Lamborghini Urus Performante",
+    car: "Lamborghini Urus",
+    creator: "@lamborghiniwashington",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DHPQRsTuVwx/",
-    embedUrl: "https://www.instagram.com/p/DHPQRsTuVwx/embed"
+    videoUrl: "https://www.instagram.com/p/C1raeFIu9Pn/",
+    embedUrl: "https://www.instagram.com/p/C1raeFIu9Pn/embed"
   },
   {
     id: "3",
-    title: "Toyota Supra MK4",
-    car: "Toyota Supra MK4",
-    creator: "@toyota",
+    title: "Lamborghini Revuelto Showcase",
+    car: "Lamborghini Revuelto",
+    creator: "@lamborghini",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DHLMNoPqRst/",
-    embedUrl: "https://www.instagram.com/p/DHLMNoPqRst/embed"
+    videoUrl: "https://www.instagram.com/p/CqazoVAt3q2/",
+    embedUrl: "https://www.instagram.com/p/CqazoVAt3q2/embed"
   },
   {
     id: "4",
-    title: "Lamborghini Aventador SVJ",
-    car: "Lamborghini Aventador SVJ",
-    creator: "@lamborghini",
+    title: "Lamborghini Gallardo Review",
+    car: "Lamborghini Gallardo",
+    creator: "@huracan_steph",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DHSTUvWxYzA/",
-    embedUrl: "https://www.instagram.com/p/DHSTUvWxYzA/embed"
+    videoUrl: "https://www.instagram.com/reel/C41vNPxNupC/",
+    embedUrl: "https://www.instagram.com/reel/C41vNPxNupC/embed"
   },
   {
     id: "5",
-    title: "McLaren P1 Hypercar",
-    car: "McLaren P1",
-    creator: "@mclaren",
+    title: "Supercar Collection Showcase",
+    car: "Exotic Supercar",
+    creator: "@supercarblondie",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DHVWXyZaBcD/",
-    embedUrl: "https://www.instagram.com/p/DHVWXyZaBcD/embed"
+    videoUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/",
+    embedUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/embed"
   },
   {
     id: "6",
-    title: "Ferrari SF90 Stradale",
-    car: "Ferrari SF90 Stradale",
-    creator: "@ferrari",
+    title: "Lamborghini Revuelto - Color Showcase",
+    car: "Lamborghini Revuelto",
+    creator: "@lamborghini",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DHYZAbCdEfG/",
-    embedUrl: "https://www.instagram.com/p/DHYZAbCdEfG/embed"
+    videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
+    embedUrl: "https://www.instagram.com/p/CqYs9BzPez7/embed"
   },
   {
     id: "7",
-    title: "Porsche 911 GT3 RS",
-    car: "Porsche 911 GT3 RS",
-    creator: "@porsche",
+    title: "Lamborghini Urus - Luxury SUV",
+    car: "Lamborghini Urus",
+    creator: "@lamborghiniwashington",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DHbCdEfGhIj/",
-    embedUrl: "https://www.instagram.com/p/DHbCdEfGhIj/embed"
+    videoUrl: "https://www.instagram.com/p/C1raeFIu9Pn/",
+    embedUrl: "https://www.instagram.com/p/C1raeFIu9Pn/embed"
   },
   {
     id: "8",
-    title: "Bugatti Chiron Super Sport",
-    car: "Bugatti Chiron Super Sport",
-    creator: "@bugatti",
+    title: "Lamborghini Revuelto Performance",
+    car: "Lamborghini Revuelto",
+    creator: "@lamborghini",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DHeFgHiJkLm/",
-    embedUrl: "https://www.instagram.com/p/DHeFgHiJkLm/embed"
+    videoUrl: "https://www.instagram.com/p/CqazoVAt3q2/",
+    embedUrl: "https://www.instagram.com/p/CqazoVAt3q2/embed"
   },
   {
     id: "9",
-    title: "Audi R8 V10 Plus",
-    car: "Audi R8 V10 Plus",
-    creator: "@audi",
+    title: "Lamborghini Gallardo - Worth It?",
+    car: "Lamborghini Gallardo",
+    creator: "@huracan_steph",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DHhIjKlMnOp/",
-    embedUrl: "https://www.instagram.com/p/DHhIjKlMnOp/embed"
+    videoUrl: "https://www.instagram.com/reel/C41vNPxNupC/",
+    embedUrl: "https://www.instagram.com/reel/C41vNPxNupC/embed"
   },
   {
     id: "10",
-    title: "Mercedes AMG GT Black Series",
-    car: "Mercedes AMG GT Black Series",
-    creator: "@mercedesamg",
+    title: "Supercar Blondie - Exotic Cars",
+    car: "Exotic Supercar",
+    creator: "@supercarblondie",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DHkLmNoPqRs/",
-    embedUrl: "https://www.instagram.com/p/DHkLmNoPqRs/embed"
+    videoUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/",
+    embedUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/embed"
   },
   {
     id: "11",
-    title: "Dodge Challenger SRT Hellcat",
-    car: "Dodge Challenger SRT Hellcat",
-    creator: "@dodge",
+    title: "Lamborghini Revuelto - All Angles",
+    car: "Lamborghini Revuelto",
+    creator: "@lamborghini",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DHnOpQrStUv/",
-    embedUrl: "https://www.instagram.com/p/DHnOpQrStUv/embed"
+    videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
+    embedUrl: "https://www.instagram.com/p/CqYs9BzPez7/embed"
   },
   {
     id: "12",
-    title: "Chevrolet Corvette C8 Z06",
-    car: "Chevrolet Corvette C8 Z06",
-    creator: "@chevrolet",
+    title: "Lamborghini Urus - Ultimate SUV",
+    car: "Lamborghini Urus",
+    creator: "@lamborghiniwashington",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DHqRsTuVwXy/",
-    embedUrl: "https://www.instagram.com/p/DHqRsTuVwXy/embed"
+    videoUrl: "https://www.instagram.com/p/C1raeFIu9Pn/",
+    embedUrl: "https://www.instagram.com/p/C1raeFIu9Pn/embed"
   },
   {
     id: "13",
-    title: "Koenigsegg Jesko Attack",
-    car: "Koenigsegg Jesko",
-    creator: "@koenigsegg",
+    title: "Lamborghini Revuelto - Hybrid Power",
+    car: "Lamborghini Revuelto",
+    creator: "@lamborghini",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DHtUvWxYzAb/",
-    embedUrl: "https://www.instagram.com/p/DHtUvWxYzAb/embed"
+    videoUrl: "https://www.instagram.com/p/CqazoVAt3q2/",
+    embedUrl: "https://www.instagram.com/p/CqazoVAt3q2/embed"
   },
   {
     id: "14",
-    title: "Pagani Huayra Roadster BC",
-    car: "Pagani Huayra Roadster BC",
-    creator: "@paganiautomobili",
+    title: "Lamborghini Gallardo - Classic JDM",
+    car: "Lamborghini Gallardo",
+    creator: "@huracan_steph",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DHwXyZaBcDe/",
-    embedUrl: "https://www.instagram.com/p/DHwXyZaBcDe/embed"
+    videoUrl: "https://www.instagram.com/reel/C41vNPxNupC/",
+    embedUrl: "https://www.instagram.com/reel/C41vNPxNupC/embed"
   },
   {
     id: "15",
-    title: "Tesla Model S Plaid",
-    car: "Tesla Model S Plaid",
-    creator: "@tesla",
+    title: "Supercar Collection - Rare Cars",
+    car: "Exotic Supercar",
+    creator: "@supercarblondie",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DHzAbCdEfGh/",
-    embedUrl: "https://www.instagram.com/p/DHzAbCdEfGh/embed"
+    videoUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/",
+    embedUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/embed"
   },
   {
     id: "16",
-    title: "Rolls Royce Phantom VIII",
-    car: "Rolls Royce Phantom VIII",
-    creator: "@rollsroycecars",
+    title: "Lamborghini Revuelto - V12 Hybrid",
+    car: "Lamborghini Revuelto",
+    creator: "@lamborghini",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DH2CdEfGhIj/",
-    embedUrl: "https://www.instagram.com/p/DH2CdEfGhIj/embed"
+    videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
+    embedUrl: "https://www.instagram.com/p/CqYs9BzPez7/embed"
   },
   {
     id: "17",
-    title: "Ford Mustang GT500",
-    car: "Ford Mustang Shelby GT500",
-    creator: "@ford",
+    title: "Lamborghini Urus - Super SUV",
+    car: "Lamborghini Urus",
+    creator: "@lamborghiniwashington",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DH5EfGhIjKl/",
-    embedUrl: "https://www.instagram.com/p/DH5EfGhIjKl/embed"
+    videoUrl: "https://www.instagram.com/p/C1raeFIu9Pn/",
+    embedUrl: "https://www.instagram.com/p/C1raeFIu9Pn/embed"
   },
   {
     id: "18",
-    title: "Bentley Continental GT",
-    car: "Bentley Continental GT",
-    creator: "@bentleymotors",
+    title: "Lamborghini Gallardo - Legendary V10",
+    car: "Lamborghini Gallardo",
+    creator: "@huracan_steph",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DH8GhIjKlMn/",
-    embedUrl: "https://www.instagram.com/p/DH8GhIjKlMn/embed"
+    videoUrl: "https://www.instagram.com/reel/C41vNPxNupC/",
+    embedUrl: "https://www.instagram.com/reel/C41vNPxNupC/embed"
   },
   {
     id: "19",
-    title: "Aston Martin DBS Superleggera",
-    car: "Aston Martin DBS Superleggera",
-    creator: "@astonmartin",
+    title: "Supercar Blondie - Dream Cars",
+    car: "Exotic Supercar",
+    creator: "@supercarblondie",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DH_IjKlMnOp/",
-    embedUrl: "https://www.instagram.com/p/DH_IjKlMnOp/embed"
+    videoUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/",
+    embedUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/embed"
   },
   {
     id: "20",
-    title: "Maserati MC20",
-    car: "Maserati MC20",
-    creator: "@maserati",
+    title: "Lamborghini Revuelto - Track Mode",
+    car: "Lamborghini Revuelto",
+    creator: "@lamborghini",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DICKlMnOpQr/",
-    embedUrl: "https://www.instagram.com/p/DICKlMnOpQr/embed"
+    videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
+    embedUrl: "https://www.instagram.com/p/CqYs9BzPez7/embed"
   },
   {
     id: "21",
-    title: "Lexus LFA V10 Sound",
-    car: "Lexus LFA",
-    creator: "@lexus",
+    title: "Lamborghini Urus - Off-Road Beast",
+    car: "Lamborghini Urus",
+    creator: "@lamborghiniwashington",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DIFMnOpQrSt/",
-    embedUrl: "https://www.instagram.com/p/DIFMnOpQrSt/embed"
+    videoUrl: "https://www.instagram.com/p/C1raeFIu9Pn/",
+    embedUrl: "https://www.instagram.com/p/C1raeFIu9Pn/embed"
   },
   {
     id: "22",
-    title: "Acura NSX Type S",
-    car: "Acura NSX Type S",
-    creator: "@acura",
+    title: "Lamborghini Revuelto - Interior Tour",
+    car: "Lamborghini Revuelto",
+    creator: "@lamborghini",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DIIOpQrStUv/",
-    embedUrl: "https://www.instagram.com/p/DIIOpQrStUv/embed"
+    videoUrl: "https://www.instagram.com/p/CqazoVAt3q2/",
+    embedUrl: "https://www.instagram.com/p/CqazoVAt3q2/embed"
   },
   {
     id: "23",
-    title: "Rimac Nevera Electric Hypercar",
-    car: "Rimac Nevera",
-    creator: "@rimac_automobili",
+    title: "Lamborghini Gallardo - Pure Sound",
+    car: "Lamborghini Gallardo",
+    creator: "@huracan_steph",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DILQrStUvWx/",
-    embedUrl: "https://www.instagram.com/p/DILQrStUvWx/embed"
+    videoUrl: "https://www.instagram.com/reel/C41vNPxNupC/",
+    embedUrl: "https://www.instagram.com/reel/C41vNPxNupC/embed"
   },
   {
     id: "24",
-    title: "McLaren 720S Spider",
-    car: "McLaren 720S Spider",
-    creator: "@mclaren",
+    title: "Exotic Supercar Collection",
+    car: "Exotic Supercar",
+    creator: "@supercarblondie",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DIOStUvWxYz/",
-    embedUrl: "https://www.instagram.com/p/DIOStUvWxYz/embed"
+    videoUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/",
+    embedUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/embed"
   },
   {
     id: "25",
-    title: "Lamborghini Huracan STO",
-    car: "Lamborghini Huracan STO",
+    title: "Lamborghini Revuelto - Ultimate Hybrid",
+    car: "Lamborghini Revuelto",
     creator: "@lamborghini",
     platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DIRUvWxYzAb/",
-    embedUrl: "https://www.instagram.com/p/DIRUvWxYzAb/embed"
+    videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
+    embedUrl: "https://www.instagram.com/p/CqYs9BzPez7/embed"
   },
 ];
 
