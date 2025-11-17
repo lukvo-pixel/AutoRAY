@@ -72,18 +72,10 @@ export default function CarHologramPage() {
   function updateWireframeColors(color: WireframeColor) {
     const colorHex = getWireframeColorHex(color);
     
-    // Update body edge lines
+    // Update body edge lines only (wheels stay black)
     edgeLinesRef.current.forEach((lineSegments) => {
       if (lineSegments.material instanceof THREE.LineBasicMaterial) {
         lineSegments.material.color.setHex(colorHex);
-      }
-    });
-    
-    // Update wheel edge lines with slightly darker version
-    const wheelColorHex = color === "white" ? 0x999999 : colorHex;
-    wheelEdgeLinesRef.current.forEach((lineSegments) => {
-      if (lineSegments.material instanceof THREE.LineBasicMaterial) {
-        lineSegments.material.color.setHex(wheelColorHex);
       }
     });
   }
@@ -430,7 +422,7 @@ export default function CarHologramPage() {
           // Add bold edge lines
           const edges = new THREE.EdgesGeometry(mesh.geometry);
           const lineColor = isWheel 
-            ? (wireframeColor === "white" ? 0x999999 : getWireframeColorHex(wireframeColor))
+            ? 0x000000  // Black edges for wheels
             : getWireframeColorHex(wireframeColor);
           const lineMaterial = new THREE.LineBasicMaterial({ 
             color: lineColor, 
@@ -441,10 +433,8 @@ export default function CarHologramPage() {
           const lineSegments = new THREE.LineSegments(edges, lineMaterial);
           mesh.add(lineSegments);
           
-          // Store edge lines for color updates
-          if (isWheel) {
-            wheelEdgeLinesRef.current.push(lineSegments);
-          } else {
+          // Store edge lines for color updates (only body, not wheels)
+          if (!isWheel) {
             edgeLinesRef.current.push(lineSegments);
           }
         });

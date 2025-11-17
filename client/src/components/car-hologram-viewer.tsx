@@ -222,7 +222,7 @@ export function CarHologramViewer({
             
             // Add bold edge lines
             const edges = new THREE.EdgesGeometry(mesh.geometry);
-            const lineColor = isWheel ? 0x444444 : 0xffffff;
+            const lineColor = isWheel ? 0x000000 : 0xffffff;  // Black for wheels, white for body
             const lineMaterial = new THREE.LineBasicMaterial({ 
               color: lineColor, 
               linewidth: 2,
