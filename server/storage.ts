@@ -98,7 +98,9 @@ export class DatabaseStorage implements IStorage {
       .onConflictDoUpdate({
         target: users.email,
         set: {
-          ...userData,
+          name: userData.name,
+          email: userData.email,
+          avatarUrl: userData.avatarUrl,
           updatedAt: new Date(),
         },
       })

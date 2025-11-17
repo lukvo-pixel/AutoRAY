@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Loader2, Layers, RotateCcw } from "lucide-react";
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 export default function CarHologramPage() {
   const { t } = useTranslation();
@@ -192,6 +192,21 @@ export default function CarHologramPage() {
   useEffect(() => {
     if (!canvasContainerRef.current) return;
 
+    let renderer: THREE.WebGLRenderer;
+    try {
+      const canvas = document.createElement('canvas');
+      const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+      if (!gl) {
+        console.error('WebGL not supported');
+        canvasContainerRef.current.innerHTML = '<div class="flex items-center justify-center h-full text-muted-foreground">WebGL is not supported in your browser</div>';
+        return;
+      }
+    } catch (e) {
+      console.error('WebGL check failed:', e);
+      canvasContainerRef.current.innerHTML = '<div class="flex items-center justify-center h-full text-muted-foreground">WebGL initialization failed</div>';
+      return;
+    }
+
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x000000);
     scene.fog = new THREE.Fog(0x00111f, 10, 40);
@@ -204,11 +219,17 @@ export default function CarHologramPage() {
     );
     camera.position.set(0, 1.5, 5);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(canvasContainerRef.current.clientWidth, canvasContainerRef.current.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x000000);
-    canvasContainerRef.current.appendChild(renderer.domElement);
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(canvasContainerRef.current.clientWidth, canvasContainerRef.current.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setClearColor(0x000000);
+      canvasContainerRef.current.appendChild(renderer.domElement);
+    } catch (error) {
+      console.error('Failed to create WebGL renderer:', error);
+      canvasContainerRef.current.innerHTML = '<div class="flex items-center justify-center h-full text-muted-foreground p-4">Failed to initialize 3D renderer. Please try refreshing the page.</div>';
+      return;
+    }
 
     const holoLight = new THREE.PointLight(0x00eaff, 3, 20);
     holoLight.position.set(0, 3, 3);
