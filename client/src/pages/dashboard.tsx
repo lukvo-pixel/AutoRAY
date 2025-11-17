@@ -1,8 +1,9 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye } from "lucide-react";
+import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette } from "lucide-react";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { Link } from "wouter";
 import type { Vehicle, MaintenanceRecord } from "@shared/schema";
@@ -12,8 +13,13 @@ import { CarHologramViewer } from "@/components/car-hologram-viewer";
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 import { useTranslation } from "react-i18next";
 
+type BackgroundTheme = "default" | "navy" | "purple" | "gradient";
+
 export default function Dashboard() {
   const { t } = useTranslation();
+  const [backgroundTheme, setBackgroundTheme] = useState<BackgroundTheme>(() => {
+    return (localStorage.getItem("dashboard-background") as BackgroundTheme) || "default";
+  });
   const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
   });
@@ -28,6 +34,25 @@ export default function Dashboard() {
     nextServiceDue: null,
     totalMileage: vehicles?.reduce((sum, v) => sum + v.currentMileage, 0) || 0,
   };
+
+  function getBackgroundClasses(theme: BackgroundTheme): string {
+    switch (theme) {
+      case "navy":
+        return "bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900";
+      case "purple":
+        return "bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900";
+      case "gradient":
+        return "bg-gradient-to-br from-black via-purple-950/50 via-blue-950/50 to-black";
+      case "default":
+      default:
+        return "bg-background";
+    }
+  }
+
+  function changeBackgroundTheme(theme: BackgroundTheme) {
+    setBackgroundTheme(theme);
+    localStorage.setItem("dashboard-background", theme);
+  }
 
   const statCards = [
     { 
@@ -69,7 +94,57 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="space-y-8">
+    <div className={`space-y-8 min-h-screen ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500 p-6`}>
+      {/* Background Theme Selector */}
+      <Card className="glass border-primary/20">
+        <div className="p-4">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-2">
+              <Palette className="h-4 w-4 text-primary" />
+              <h3 className="font-semibold text-sm">Background Theme</h3>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant={backgroundTheme === "default" ? "default" : "outline"}
+                size="sm"
+                onClick={() => changeBackgroundTheme("default")}
+                className="h-8"
+                data-testid="button-bg-default"
+              >
+                Default
+              </Button>
+              <Button
+                variant={backgroundTheme === "navy" ? "default" : "outline"}
+                size="sm"
+                onClick={() => changeBackgroundTheme("navy")}
+                className="h-8"
+                data-testid="button-bg-navy"
+              >
+                Navy
+              </Button>
+              <Button
+                variant={backgroundTheme === "purple" ? "default" : "outline"}
+                size="sm"
+                onClick={() => changeBackgroundTheme("purple")}
+                className="h-8"
+                data-testid="button-bg-purple"
+              >
+                Purple
+              </Button>
+              <Button
+                variant={backgroundTheme === "gradient" ? "default" : "outline"}
+                size="sm"
+                onClick={() => changeBackgroundTheme("gradient")}
+                className="h-8"
+                data-testid="button-bg-gradient"
+              >
+                Gradient
+              </Button>
+            </div>
+          </div>
+        </div>
+      </Card>
+
       {/* Header with EvoSync presence */}
       <div className="glass-strong relative overflow-hidden rounded-2xl p-8">
         <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse" />

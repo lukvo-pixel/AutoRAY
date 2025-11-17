@@ -9,6 +9,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 type WireframeColor = "white" | "blue" | "red";
+type BackgroundTheme = "black" | "navy" | "purple" | "gradient";
 
 export default function CarHologramPage() {
   const { t } = useTranslation();
@@ -19,6 +20,9 @@ export default function CarHologramPage() {
   const [visibleParts, setVisibleParts] = useState<Set<string>>(new Set());
   const [webGLSupported, setWebGLSupported] = useState(true);
   const [wireframeColor, setWireframeColor] = useState<WireframeColor>("white");
+  const [backgroundTheme, setBackgroundTheme] = useState<BackgroundTheme>(() => {
+    return (localStorage.getItem("hologram-background") as BackgroundTheme) || "black";
+  });
   const canvasContainerRef = useRef<HTMLDivElement>(null);
   const animationFrameRef = useRef<number | null>(null);
   const edgeLinesRef = useRef<THREE.LineSegments[]>([]);
@@ -64,6 +68,44 @@ export default function CarHologramPage() {
         lineSegments.material.color.setHex(wheelColorHex);
       }
     });
+  }
+
+  function getBackgroundClasses(theme: BackgroundTheme): string {
+    switch (theme) {
+      case "navy":
+        return "bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900";
+      case "purple":
+        return "bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900";
+      case "gradient":
+        return "bg-gradient-to-br from-black via-purple-950/50 via-blue-950/50 to-black";
+      case "black":
+      default:
+        return "bg-black";
+    }
+  }
+
+  function getSceneBackgroundColor(theme: BackgroundTheme): number {
+    switch (theme) {
+      case "navy":
+        return 0x0a1929; // Dark navy
+      case "purple":
+        return 0x1a0a29; // Dark purple
+      case "gradient":
+        return 0x0f0520; // Dark purple-blue
+      case "black":
+      default:
+        return 0x000000; // Pure black
+    }
+  }
+
+  function changeBackgroundTheme(theme: BackgroundTheme) {
+    setBackgroundTheme(theme);
+    localStorage.setItem("hologram-background", theme);
+    
+    // Update Three.js scene background if available
+    if (sceneRef.current) {
+      sceneRef.current.scene.background = new THREE.Color(getSceneBackgroundColor(theme));
+    }
   }
 
   async function requestModel(query: string) {
@@ -443,7 +485,7 @@ export default function CarHologramPage() {
     }
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x000000);
+    scene.background = new THREE.Color(getSceneBackgroundColor(backgroundTheme));
 
     const camera = new THREE.PerspectiveCamera(
       50,
@@ -554,7 +596,7 @@ export default function CarHologramPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-black p-6">
+    <div className={`min-h-screen ${getBackgroundClasses(backgroundTheme)} p-6 transition-colors duration-500`}>
       <div className="max-w-7xl mx-auto space-y-4">
         <Card className="border-primary/20 bg-card/80 backdrop-blur-sm">
           <div className="p-6 space-y-4">
@@ -638,6 +680,57 @@ export default function CarHologramPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div className="lg:col-span-1 space-y-4">
+            {/* Background Theme Selection */}
+            <Card className="border-primary/20 bg-card/80 backdrop-blur-sm glass">
+              <div className="p-4 space-y-3">
+                <h3 className="font-semibold text-sm text-primary">
+                  Background Theme
+                </h3>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    variant={backgroundTheme === "black" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => changeBackgroundTheme("black")}
+                    className="flex-col h-auto py-2"
+                    data-testid="button-bg-black"
+                  >
+                    <div className="h-4 w-4 rounded-full bg-black border border-gray-500 mb-1" />
+                    <span className="text-xs">Black</span>
+                  </Button>
+                  <Button
+                    variant={backgroundTheme === "navy" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => changeBackgroundTheme("navy")}
+                    className="flex-col h-auto py-2"
+                    data-testid="button-bg-navy"
+                  >
+                    <div className="h-4 w-4 rounded-full bg-blue-950 border border-blue-700 mb-1" />
+                    <span className="text-xs">Navy</span>
+                  </Button>
+                  <Button
+                    variant={backgroundTheme === "purple" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => changeBackgroundTheme("purple")}
+                    className="flex-col h-auto py-2"
+                    data-testid="button-bg-purple"
+                  >
+                    <div className="h-4 w-4 rounded-full bg-purple-950 border border-purple-600 mb-1" />
+                    <span className="text-xs">Purple</span>
+                  </Button>
+                  <Button
+                    variant={backgroundTheme === "gradient" ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => changeBackgroundTheme("gradient")}
+                    className="flex-col h-auto py-2"
+                    data-testid="button-bg-gradient"
+                  >
+                    <div className="h-4 w-4 rounded-full bg-gradient-to-br from-purple-950 to-blue-950 border border-purple-500 mb-1" />
+                    <span className="text-xs">Gradient</span>
+                  </Button>
+                </div>
+              </div>
+            </Card>
+
             {/* Wireframe Color Selection */}
             <Card className="border-primary/20 bg-card/80 backdrop-blur-sm glass">
               <div className="p-4 space-y-3">
