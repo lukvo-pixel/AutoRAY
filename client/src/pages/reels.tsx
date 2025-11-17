@@ -312,32 +312,19 @@ export default function Reels() {
               <div className="absolute inset-0 border-2 border-primary/20 shadow-[0_0_30px_rgba(0,229,255,0.3)]" />
               
               {/* Video Embed */}
-              <div className="relative w-full h-full overflow-hidden bg-black">
-                {reel.platform === "tiktok" ? (
-                  <iframe
-                    src={`${reel.embedUrl}?autoplay=1&muted=0`}
-                    className="border-0 absolute"
-                    style={{
-                      width: '200%',
-                      height: '180%',
-                      top: '-40%',
-                      left: '-50%',
-                      transform: 'scale(1.3)',
-                      transformOrigin: 'center center',
-                    }}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    data-testid={`iframe-reel-${index}`}
-                  />
-                ) : (
-                  <iframe
-                    src={`${reel.embedUrl}?autoplay=1&muted=0`}
-                    className="w-full h-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    data-testid={`iframe-reel-${index}`}
-                  />
-                )}
+              <div className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center">
+                <iframe
+                  src={`${reel.embedUrl}?autoplay=1&muted=0`}
+                  className="border-0"
+                  style={{
+                    width: reel.platform === "tiktok" ? '325px' : '100%',
+                    height: reel.platform === "tiktok" ? '100%' : '100%',
+                    minHeight: '600px',
+                  }}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  data-testid={`iframe-reel-${index}`}
+                />
               </div>
               
               {/* Top Gradient Overlay */}
