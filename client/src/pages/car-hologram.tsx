@@ -629,7 +629,16 @@ export default function CarHologramPage() {
                 className="text-xs text-primary"
                 data-testid="button-infinite-corolla"
               >
-                ∞ Infinite Corolla Viewer
+                ∞ Infinite Corolla
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => window.open("/g37-hologram.html", "_blank")}
+                className="text-xs text-primary"
+                data-testid="button-infinite-g37"
+              >
+                ∞ Infinite G37
               </Button>
             </div>
 
