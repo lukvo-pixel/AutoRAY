@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Car, Wrench, History, BarChart3, CheckCircle2, Zap, Sparkles, Brain, Shield, Crown, Gem, TrendingUp, Clock, DollarSign, AlertTriangle, Lightbulb, MessageSquare, Gauge, Calendar } from "lucide-react";
+import { Car, Wrench, History, BarChart3, CheckCircle2, Zap, Sparkles, Brain, Shield, Crown, Gem, TrendingUp, Clock, DollarSign, AlertTriangle, Lightbulb, MessageSquare, Gauge, Calendar, FileText } from "lucide-react";
 import heroImage from "@assets/generated_images/Futuristic_automotive_AI_hero_22ca773e.png";
 import vehicleImage from "@assets/generated_images/Vehicle_holographic_diagnostic_view_9cc3e82b.png";
 import carStockImage from "@assets/stock_images/modern_luxury_car_se_a65009cf.jpg";
@@ -155,6 +155,17 @@ export default function Landing() {
                     Explore Features
                   </Button>
                 </div>
+
+                <p className="text-sm text-muted-foreground mt-6">
+                  By signing up, you agree to our{" "}
+                  <a href="/terms-of-service" className="text-primary hover:underline" data-testid="link-terms">
+                    Terms of Service
+                  </a>
+                  {" "}and{" "}
+                  <a href="/privacy-policy" className="text-primary hover:underline" data-testid="link-privacy">
+                    Privacy Policy
+                  </a>
+                </p>
               </motion.div>
 
               {/* Right: Animated Car Eyes GIF */}
@@ -803,13 +814,33 @@ export default function Landing() {
       {/* Footer */}
       <footer className="border-t border-primary/10 mt-16 bg-card/30 backdrop-blur-sm">
         <div className="container mx-auto px-6 py-12">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-6">
             <div className="flex items-center gap-2">
               <div className="p-2 rounded-lg bg-primary/10">
                 <Car className="h-5 w-5 text-primary" />
               </div>
               <span className="font-bold text-lg">AutoRAY</span>
             </div>
+            
+            <div className="flex items-center gap-6 text-sm">
+              <a 
+                href="/privacy-policy" 
+                className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
+                data-testid="link-footer-privacy"
+              >
+                <Shield className="h-4 w-4" />
+                Privacy Policy
+              </a>
+              <a 
+                href="/terms-of-service" 
+                className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
+                data-testid="link-footer-terms"
+              >
+                <FileText className="h-4 w-4" />
+                Terms of Service
+              </a>
+            </div>
+
             <p className="text-sm text-muted-foreground">
               © 2025 AutoRAY. Powered by AI. All rights reserved.
             </p>

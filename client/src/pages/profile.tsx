@@ -289,7 +289,8 @@ export default function Profile() {
                       <FormControl>
                         <Input 
                           type="date"
-                          {...field} 
+                          {...field}
+                          value={field.value instanceof Date ? format(field.value, "yyyy-MM-dd") : field.value}
                           data-testid="input-birthday"
                         />
                       </FormControl>

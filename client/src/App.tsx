@@ -28,6 +28,8 @@ import CarFinder from "@/pages/car-finder";
 import Payment from "@/pages/payment";
 import Profile from "@/pages/profile";
 import Reels from "@/pages/reels";
+import PrivacyPolicy from "@/pages/privacy-policy";
+import TermsOfService from "@/pages/terms-of-service";
 import "@/i18n/config";
 
 // Wrap components with PageTransition
@@ -51,6 +53,8 @@ function Router() {
           <Route path="/car-finder" component={withTransition(CarFinder)} />
           <Route path="/car-hologram" component={withTransition(CarHologram)} />
           <Route path="/reels" component={Reels} />
+          <Route path="/privacy-policy" component={withTransition(PrivacyPolicy)} />
+          <Route path="/terms-of-service" component={withTransition(TermsOfService)} />
           
           {isLoading || !isAuthenticated ? (
             <Route path="/" component={withTransition(Landing)} />
