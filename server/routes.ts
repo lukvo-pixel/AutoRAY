@@ -648,6 +648,88 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Maintenance History Import routes
+  app.post("/api/maintenance/import/photo", isAuthenticated, upload.array('images', 10), async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { vehicleId } = req.body;
+
+      if (!req.files || req.files.length === 0) {
+        return res.status(400).json({ message: "No images uploaded" });
+      }
+
+      const imageFiles = req.files.map((file: Express.Multer.File) => ({
+        buffer: file.buffer,
+        mimeType: file.mimetype,
+      }));
+
+      const { analyzeServiceReceipt } = await import("./receipt-analyzer");
+      const result = await analyzeServiceReceipt(userId, imageFiles, vehicleId);
+
+      if (result.success && result.records) {
+        // Create maintenance records in database
+        const createdRecords = await Promise.all(
+          result.records.map(record => 
+            storage.createMaintenanceRecord(record as any, userId)
+          )
+        );
+
+        res.json({
+          success: true,
+          message: result.message,
+          count: createdRecords.length,
+          records: createdRecords,
+        });
+      } else {
+        res.status(400).json({
+          success: false,
+          message: result.message || "Failed to analyze receipt",
+        });
+      }
+    } catch (error) {
+      console.error("Error importing from photo:", error);
+      res.status(500).json({ message: "Failed to import maintenance history from photo" });
+    }
+  });
+
+  app.post("/api/maintenance/import/text", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { text, vehicleId } = req.body;
+
+      if (!text || typeof text !== "string") {
+        return res.status(400).json({ message: "Text description is required" });
+      }
+
+      const { parseMaintenanceFromText } = await import("./receipt-analyzer");
+      const result = await parseMaintenanceFromText(userId, text, vehicleId);
+
+      if (result.success && result.records) {
+        // Create maintenance records in database
+        const createdRecords = await Promise.all(
+          result.records.map(record => 
+            storage.createMaintenanceRecord(record as any, userId)
+          )
+        );
+
+        res.json({
+          success: true,
+          message: result.message,
+          count: createdRecords.length,
+          records: createdRecords,
+        });
+      } else {
+        res.status(400).json({
+          success: false,
+          message: result.message || "Failed to parse maintenance description",
+        });
+      }
+    } catch (error) {
+      console.error("Error importing from text:", error);
+      res.status(500).json({ message: "Failed to import maintenance history from text" });
+    }
+  });
+
   // Parts recommendation routes
   // Public endpoint - no authentication required since it generates mock listings for comparison
   app.post("/api/parts/search", async (req: any, res) => {
