@@ -11,7 +11,7 @@ const CAR_WEBSITES = [
   {
     name: "Autotrader",
     url: "https://www.autotrader.com",
-    searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string }) => {
+    searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string; location?: string }) => {
       const { displayMake, displayModel } = normalizeVehicleQuery(params.query);
       const searchTerm = displayModel ? `${displayMake} ${displayModel}` : displayMake;
       
@@ -20,6 +20,7 @@ const CAR_WEBSITES = [
       if (params.yearFrom) url += `&startYear=${params.yearFrom}`;
       if (params.yearTo) url += `&endYear=${params.yearTo}`;
       if (params.maxPrice) url += `&maxPrice=${params.maxPrice}`;
+      if (params.location) url += `&zip=${encodeURIComponent(params.location)}`;
       return url;
     },
     icon: Car,
@@ -28,7 +29,7 @@ const CAR_WEBSITES = [
   {
     name: "Cars.com",
     url: "https://www.cars.com",
-    searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string }) => {
+    searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string; location?: string }) => {
       const { displayMake, displayModel } = normalizeVehicleQuery(params.query);
       // Cars.com: lowercase, spaces→underscores, keep hyphens
       // "Mercedes-Benz" → "mercedes-benz", "Land Rover" → "land_rover"
@@ -42,6 +43,7 @@ const CAR_WEBSITES = [
       if (params.yearFrom) url += `&year_min=${params.yearFrom}`;
       if (params.yearTo) url += `&year_max=${params.yearTo}`;
       if (params.maxPrice) url += `&list_price_max=${params.maxPrice}`;
+      if (params.location) url += `&zip=${encodeURIComponent(params.location)}`;
       return url;
     },
     icon: Globe,
@@ -50,7 +52,7 @@ const CAR_WEBSITES = [
   {
     name: "CarGurus",
     url: "https://www.cargurus.com",
-    searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string }) => {
+    searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string; location?: string }) => {
       const { displayMake, displayModel } = normalizeVehicleQuery(params.query);
       const searchTerm = displayModel ? `${displayMake} ${displayModel}` : displayMake;
       
@@ -58,6 +60,7 @@ const CAR_WEBSITES = [
       if (params.yearFrom) url += `&minYear=${params.yearFrom}`;
       if (params.yearTo) url += `&maxYear=${params.yearTo}`;
       if (params.maxPrice) url += `&maxPrice=${params.maxPrice}`;
+      if (params.location) url += `&zip=${encodeURIComponent(params.location)}`;
       return url;
     },
     icon: Star,
@@ -66,7 +69,7 @@ const CAR_WEBSITES = [
   {
     name: "Edmunds",
     url: "https://www.edmunds.com",
-    searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string }) => {
+    searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string; location?: string }) => {
       const { displayMake, displayModel } = normalizeVehicleQuery(params.query);
       
       const filters = [];
@@ -75,6 +78,7 @@ const CAR_WEBSITES = [
       if (params.yearFrom) filters.push(`yearMin=${params.yearFrom}`);
       if (params.yearTo) filters.push(`yearMax=${params.yearTo}`);
       if (params.maxPrice) filters.push(`priceMax=${params.maxPrice}`);
+      if (params.location) filters.push(`zip=${encodeURIComponent(params.location)}`);
       
       return `https://www.edmunds.com/inventory/srp.html?${filters.join('&')}`;
     },
@@ -84,7 +88,7 @@ const CAR_WEBSITES = [
   {
     name: "CarMax",
     url: "https://www.carmax.com",
-    searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string }) => {
+    searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string; location?: string }) => {
       const { displayMake, displayModel } = normalizeVehicleQuery(params.query);
       const searchTerm = displayModel ? `${displayMake} ${displayModel}` : displayMake;
       
@@ -92,6 +96,7 @@ const CAR_WEBSITES = [
       if (params.yearFrom) url += `&yearFrom=${params.yearFrom}`;
       if (params.yearTo) url += `&yearTo=${params.yearTo}`;
       if (params.maxPrice) url += `&price=${params.maxPrice}`;
+      if (params.location) url += `&zip=${encodeURIComponent(params.location)}`;
       return url;
     },
     icon: Store,
@@ -100,7 +105,7 @@ const CAR_WEBSITES = [
   {
     name: "TrueCar",
     url: "https://www.truecar.com",
-    searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string }) => {
+    searchUrl: (params: { query: string; yearFrom?: string; yearTo?: string; maxPrice?: string; location?: string }) => {
       const { displayMake, displayModel } = normalizeVehicleQuery(params.query);
       
       const filters = [];
@@ -115,6 +120,7 @@ const CAR_WEBSITES = [
       }
       
       if (params.maxPrice) filters.push(`maxPrice=${params.maxPrice}`);
+      if (params.location) filters.push(`zip=${encodeURIComponent(params.location)}`);
       
       // Build hierarchical path: /make/model/ or just /make/ if no model
       const makeSlug = displayMake.toLowerCase().replace(/\s+/g, '-');
@@ -222,6 +228,7 @@ export default function CarFinder() {
   const [yearFrom, setYearFrom] = useState("");
   const [yearTo, setYearTo] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
+  const [location, setLocation] = useState("");
 
   const handleQuickSearch = (make: string) => {
     setSelectedMake(make);
@@ -425,6 +432,21 @@ export default function CarFinder() {
                 className="bg-background/50"
               />
             </div>
+
+            {/* Location - Square shape */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-primary" />
+                Location
+              </label>
+              <Input
+                placeholder="e.g., New York, NY"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                data-testid="input-location"
+                className="bg-background/50 rounded-md"
+              />
+            </div>
           </div>
 
           {/* Quick Search Buttons */}
@@ -456,7 +478,8 @@ export default function CarFinder() {
             query: searchTerm,
             yearFrom,
             yearTo,
-            maxPrice
+            maxPrice,
+            location
           }) : site.url;
           const SiteIcon = site.icon;
           
