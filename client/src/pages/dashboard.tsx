@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink } from "lucide-react";
+import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Video, Play, Eye, Music } from "lucide-react";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { Link } from "wouter";
 import type { Vehicle, MaintenanceRecord } from "@shared/schema";
@@ -628,6 +628,192 @@ export default function Dashboard() {
                   Explore
                 </Link>
               </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Car Reels & Edits */}
+      <Card className="border-primary/10 bg-card/50 backdrop-blur-sm relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-accent/5 via-destructive/5 to-primary/5" />
+        <div className="absolute -top-20 right-20 w-96 h-96 bg-accent/10 rounded-full blur-3xl animate-pulse" />
+        
+        <CardHeader className="relative z-10">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <Video className="h-5 w-5 text-accent" />
+                <CardTitle className="text-xl bg-gradient-to-r from-accent via-destructive to-primary bg-clip-text text-transparent">
+                  Reels
+                </CardTitle>
+              </div>
+              <CardDescription>
+                Viral car edits and cinematic content from top creators
+              </CardDescription>
+            </div>
+            <Badge variant="outline" className="border-accent/30 text-accent">
+              <Music className="h-3 w-3 mr-1" />
+              Phonk Edits
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="relative z-10">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {[
+              {
+                title: "BMW M4 Phonk Edit",
+                car: "BMW M4 Competition",
+                creator: "@carutopiaa",
+                sound: "9mm (Slowed + Reverb)",
+                views: "2.8M",
+                platform: "tiktok",
+                thumbnail: "linear-gradient(135deg, #1e40af 0%, #7c3aed 100%)",
+                duration: "0:24",
+                hashtags: "#bmw #m4 #phonk"
+              },
+              {
+                title: "GTR R35 Drift Compilation",
+                car: "Nissan GT-R R35",
+                creator: "@ThePro Video",
+                sound: "Tokyo Drift (Phonk Remix)",
+                views: "5.1M",
+                platform: "youtube",
+                thumbnail: "linear-gradient(135deg, #dc2626 0%, #000000 100%)",
+                duration: "1:02",
+                hashtags: "#gtr #r35 #drift"
+              },
+              {
+                title: "Supra MK4 4K Cinematic",
+                car: "Toyota Supra MK4",
+                creator: "@shokanvisuals",
+                sound: "MONTAGEM ALUCINANTE",
+                views: "3.9M",
+                platform: "instagram",
+                thumbnail: "linear-gradient(135deg, #f97316 0%, #fbbf24 100%)",
+                duration: "0:18",
+                hashtags: "#supra #mk4 #4k"
+              },
+              {
+                title: "McLaren P1 Transition Edit",
+                car: "McLaren P1",
+                creator: "@Rocars",
+                sound: "LAZA - RXTVATE",
+                views: "4.2M",
+                platform: "tiktok",
+                thumbnail: "linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%)",
+                duration: "0:15",
+                hashtags: "#mclaren #p1 #hypercar"
+              },
+              {
+                title: "Lightning McQueen Nostalgia",
+                car: "Pixar Cars Edit",
+                creator: "@TeamFX",
+                sound: "Dreamcore Funk (Slowed)",
+                views: "6.7M",
+                platform: "tiktok",
+                thumbnail: "linear-gradient(135deg, #dc2626 0%, #facc15 100%)",
+                duration: "0:30",
+                hashtags: "#lightningmcqueen #cars"
+              },
+              {
+                title: "Lamborghini Aventador 120fps",
+                car: "Lamborghini Aventador SVJ",
+                creator: "@carutopiaa",
+                sound: "VEM VEM EXTREME SLOWED",
+                views: "7.3M",
+                platform: "youtube",
+                thumbnail: "linear-gradient(135deg, #22c55e 0%, #0ea5e9 100%)",
+                duration: "0:45",
+                hashtags: "#lamborghini #aventador"
+              },
+            ].map((reel, index) => (
+              <Card 
+                key={index}
+                className="hover-elevate bg-gradient-to-br from-card to-card/50 relative overflow-hidden group cursor-pointer border-accent/20"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-background/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                
+                {/* Video Thumbnail */}
+                <div 
+                  className="relative w-full h-48 overflow-hidden"
+                  style={{ background: reel.thumbnail }}
+                >
+                  <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] group-hover:backdrop-blur-[1px] transition-all" />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="w-16 h-16 rounded-full bg-primary/90 backdrop-blur-sm flex items-center justify-center group-hover:scale-110 transition-transform shadow-2xl shadow-primary/50">
+                      <Play className="h-8 w-8 text-background ml-1" fill="currentColor" />
+                    </div>
+                  </div>
+                  
+                  {/* Duration Badge */}
+                  <div className="absolute bottom-2 right-2">
+                    <Badge variant="secondary" className="bg-black/80 backdrop-blur-sm text-white border-0 text-xs font-mono">
+                      {reel.duration}
+                    </Badge>
+                  </div>
+                  
+                  {/* Platform Badge */}
+                  <div className="absolute top-2 left-2">
+                    <Badge 
+                      variant="outline" 
+                      className={`text-xs ${
+                        reel.platform === "tiktok" 
+                          ? "border-destructive/60 text-destructive bg-destructive/10" 
+                          : reel.platform === "instagram"
+                          ? "border-accent/60 text-accent bg-accent/10"
+                          : "border-destructive/60 text-destructive bg-destructive/10"
+                      } backdrop-blur-sm`}
+                    >
+                      {reel.platform === "tiktok" && <SiTiktok className="h-3 w-3 mr-1" />}
+                      {reel.platform === "instagram" && <SiInstagram className="h-3 w-3 mr-1" />}
+                      {reel.platform === "youtube" && <SiYoutube className="h-3 w-3 mr-1" />}
+                      {reel.platform}
+                    </Badge>
+                  </div>
+                </div>
+                
+                <CardHeader className="pb-3 relative z-10">
+                  <CardTitle className="text-sm font-bold line-clamp-1">
+                    {reel.title}
+                  </CardTitle>
+                  <CardDescription className="text-xs line-clamp-1">
+                    {reel.car}
+                  </CardDescription>
+                </CardHeader>
+                
+                <CardContent className="relative z-10 space-y-3">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <Music className="h-3 w-3 text-accent" />
+                    <span className="truncate">{reel.sound}</span>
+                  </div>
+                  
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Eye className="h-3 w-3 text-primary" />
+                      <span className="font-mono font-bold text-foreground">{reel.views}</span>
+                    </div>
+                    <span className="text-[10px] text-muted-foreground">{reel.creator}</span>
+                  </div>
+                  
+                  <div className="text-[10px] text-primary font-mono">
+                    {reel.hashtags}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          
+          <div className="mt-6 p-4 rounded-lg border border-accent/20 bg-gradient-to-r from-accent/5 to-primary/5">
+            <div className="flex items-start gap-3">
+              <Bot className="h-5 w-5 text-purple-500 flex-shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium mb-1">EvoSync Content Analysis</p>
+                <p className="text-xs text-muted-foreground">
+                  Phonk edits are dominating car content with BMW M4, GTR R35, and Supra MK4 leading the pack. 
+                  4K cinematic videos and slowed music remixes are getting millions of views. 
+                  These edits showcase the best of automotive culture!
+                </p>
+              </div>
             </div>
           </div>
         </CardContent>
