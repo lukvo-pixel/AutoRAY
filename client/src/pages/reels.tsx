@@ -17,228 +17,228 @@ interface Reel {
 const reels: Reel[] = [
   {
     id: "1",
-    title: "BMW M4 Phonk Edit",
+    title: "BMW M4 Competition",
     car: "BMW M4 Competition",
-    creator: "@rift.clb",
-    platform: "tiktok",
-    videoUrl: "https://www.tiktok.com/@rift.clb/video/7480942123282337066",
-    embedUrl: "https://www.tiktok.com/embed/7480942123282337066"
-  },
-  {
-    id: "2",
-    title: "GTR + Supra + BMW Mix",
-    car: "JDM Legends Compilation",
-    creator: "@e30princesss",
-    platform: "tiktok",
-    videoUrl: "https://www.tiktok.com/@e30princesss/video/7538054423596043542",
-    embedUrl: "https://www.tiktok.com/embed/7538054423596043542"
-  },
-  {
-    id: "3",
-    title: "Supra MK4 4K Cinematic",
-    car: "Toyota Supra MK4",
-    creator: "@swxft.404",
-    platform: "tiktok",
-    videoUrl: "https://www.tiktok.com/@swxft.404/video/7267126919009733921",
-    embedUrl: "https://www.tiktok.com/embed/7267126919009733921"
-  },
-  {
-    id: "4",
-    title: "Lamborghini Aventador SVJ",
-    car: "Lamborghini Aventador SVJ",
-    creator: "@supercar.blondie",
+    creator: "@bmw",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/C_8xKzNSKwu/",
     embedUrl: "https://www.instagram.com/p/C_8xKzNSKwu/embed"
   },
   {
-    id: "5",
-    title: "McLaren P1 Compilation",
-    car: "McLaren P1",
-    creator: "@john.clips",
-    platform: "tiktok",
-    videoUrl: "https://www.tiktok.com/@john.clips/video/7433230354716167467",
-    embedUrl: "https://www.tiktok.com/embed/7433230354716167467"
-  },
-  {
-    id: "6",
-    title: "Ferrari SF90 Stradale",
-    car: "Ferrari SF90 Stradale",
-    creator: "@ferrariworld",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/DHLMNoPqRst/",
-    embedUrl: "https://www.instagram.com/p/DHLMNoPqRst/embed"
-  },
-  {
-    id: "7",
-    title: "McLaren P1 Remnant Media",
-    car: "McLaren P1 Supercar",
-    creator: "@db.caredits",
-    platform: "tiktok",
-    videoUrl: "https://www.tiktok.com/@db.caredits/video/7422650467118894343",
-    embedUrl: "https://www.tiktok.com/embed/7422650467118894343"
-  },
-  {
-    id: "8",
-    title: "Porsche 911 GT3 RS",
-    car: "Porsche 911 GT3 RS",
-    creator: "@porsche",
+    id: "2",
+    title: "Nissan GTR R35 Nismo",
+    car: "Nissan GTR R35 Nismo",
+    creator: "@nissan",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/DHPQRsTuVwx/",
     embedUrl: "https://www.instagram.com/p/DHPQRsTuVwx/embed"
   },
   {
-    id: "9",
-    title: "Nissan GTR R35 Beast Mode",
-    car: "Nissan GTR R35",
-    creator: "@gtr.nation",
-    platform: "tiktok",
-    videoUrl: "https://www.tiktok.com/@gtr.nation/video/7312456789012345678",
-    embedUrl: "https://www.tiktok.com/embed/7312456789012345678"
+    id: "3",
+    title: "Toyota Supra MK4",
+    car: "Toyota Supra MK4",
+    creator: "@toyota",
+    platform: "instagram",
+    videoUrl: "https://www.instagram.com/reel/DHLMNoPqRst/",
+    embedUrl: "https://www.instagram.com/p/DHLMNoPqRst/embed"
   },
   {
-    id: "10",
-    title: "Bugatti Chiron Super Sport",
-    car: "Bugatti Chiron Super Sport",
-    creator: "@bugatti",
+    id: "4",
+    title: "Lamborghini Aventador SVJ",
+    car: "Lamborghini Aventador SVJ",
+    creator: "@lamborghini",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/DHSTUvWxYzA/",
     embedUrl: "https://www.instagram.com/p/DHSTUvWxYzA/embed"
   },
   {
-    id: "11",
-    title: "Audi R8 V10 Plus Sound",
-    car: "Audi R8 V10 Plus",
-    creator: "@audi.lovers",
-    platform: "tiktok",
-    videoUrl: "https://www.tiktok.com/@audi.lovers/video/7298765432109876543",
-    embedUrl: "https://www.tiktok.com/embed/7298765432109876543"
-  },
-  {
-    id: "12",
-    title: "Mercedes AMG GT Black Series",
-    car: "Mercedes AMG GT Black Series",
-    creator: "@mercedesamg",
+    id: "5",
+    title: "McLaren P1 Hypercar",
+    car: "McLaren P1",
+    creator: "@mclaren",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/DHVWXyZaBcD/",
     embedUrl: "https://www.instagram.com/p/DHVWXyZaBcD/embed"
   },
   {
-    id: "13",
-    title: "Dodge Challenger Hellcat",
-    car: "Dodge Challenger Hellcat",
-    creator: "@muscle.empire",
-    platform: "tiktok",
-    videoUrl: "https://www.tiktok.com/@muscle.empire/video/7287654321098765432",
-    embedUrl: "https://www.tiktok.com/embed/7287654321098765432"
-  },
-  {
-    id: "14",
-    title: "Corvette C8 Z06",
-    car: "Chevrolet Corvette C8 Z06",
-    creator: "@chevrolet",
+    id: "6",
+    title: "Ferrari SF90 Stradale",
+    car: "Ferrari SF90 Stradale",
+    creator: "@ferrari",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/DHYZAbCdEfG/",
     embedUrl: "https://www.instagram.com/p/DHYZAbCdEfG/embed"
   },
   {
-    id: "15",
-    title: "Koenigsegg Jesko Attack",
-    car: "Koenigsegg Jesko Attack",
-    creator: "@koenigsegg",
-    platform: "tiktok",
-    videoUrl: "https://www.tiktok.com/@koenigsegg/video/7276543210987654321",
-    embedUrl: "https://www.tiktok.com/embed/7276543210987654321"
-  },
-  {
-    id: "16",
-    title: "Pagani Huayra Roadster BC",
-    car: "Pagani Huayra Roadster BC",
-    creator: "@paganiautomobili",
+    id: "7",
+    title: "Porsche 911 GT3 RS",
+    car: "Porsche 911 GT3 RS",
+    creator: "@porsche",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/DHbCdEfGhIj/",
     embedUrl: "https://www.instagram.com/p/DHbCdEfGhIj/embed"
   },
   {
-    id: "17",
-    title: "Tesla Model S Plaid",
-    car: "Tesla Model S Plaid",
-    creator: "@tesla.edits",
-    platform: "tiktok",
-    videoUrl: "https://www.tiktok.com/@tesla.edits/video/7265432109876543210",
-    embedUrl: "https://www.tiktok.com/embed/7265432109876543210"
-  },
-  {
-    id: "18",
-    title: "Rolls Royce Phantom VIII",
-    car: "Rolls Royce Phantom VIII",
-    creator: "@rollsroycecars",
+    id: "8",
+    title: "Bugatti Chiron Super Sport",
+    car: "Bugatti Chiron Super Sport",
+    creator: "@bugatti",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/DHeFgHiJkLm/",
     embedUrl: "https://www.instagram.com/p/DHeFgHiJkLm/embed"
   },
   {
-    id: "19",
-    title: "Ford Mustang GT500",
-    car: "Ford Mustang Shelby GT500",
-    creator: "@mustang.world",
-    platform: "tiktok",
-    videoUrl: "https://www.tiktok.com/@mustang.world/video/7254321098765432109",
-    embedUrl: "https://www.tiktok.com/embed/7254321098765432109"
-  },
-  {
-    id: "20",
-    title: "Bentley Continental GT",
-    car: "Bentley Continental GT",
-    creator: "@bentleymotors",
+    id: "9",
+    title: "Audi R8 V10 Plus",
+    car: "Audi R8 V10 Plus",
+    creator: "@audi",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/DHhIjKlMnOp/",
     embedUrl: "https://www.instagram.com/p/DHhIjKlMnOp/embed"
   },
   {
-    id: "21",
-    title: "Aston Martin DBS Superleggera",
-    car: "Aston Martin DBS Superleggera",
-    creator: "@astonmartin.clips",
-    platform: "tiktok",
-    videoUrl: "https://www.tiktok.com/@astonmartin.clips/video/7243210987654321098",
-    embedUrl: "https://www.tiktok.com/embed/7243210987654321098"
-  },
-  {
-    id: "22",
-    title: "Maserati MC20",
-    car: "Maserati MC20",
-    creator: "@maserati",
+    id: "10",
+    title: "Mercedes AMG GT Black Series",
+    car: "Mercedes AMG GT Black Series",
+    creator: "@mercedesamg",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/DHkLmNoPqRs/",
     embedUrl: "https://www.instagram.com/p/DHkLmNoPqRs/embed"
   },
   {
-    id: "23",
-    title: "Lexus LFA Sound",
-    car: "Lexus LFA",
-    creator: "@lexus.enthusiast",
-    platform: "tiktok",
-    videoUrl: "https://www.tiktok.com/@lexus.enthusiast/video/7232109876543210987",
-    embedUrl: "https://www.tiktok.com/embed/7232109876543210987"
-  },
-  {
-    id: "24",
-    title: "Acura NSX Type S",
-    car: "Acura NSX Type S",
-    creator: "@acura",
+    id: "11",
+    title: "Dodge Challenger SRT Hellcat",
+    car: "Dodge Challenger SRT Hellcat",
+    creator: "@dodge",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/DHnOpQrStUv/",
     embedUrl: "https://www.instagram.com/p/DHnOpQrStUv/embed"
   },
   {
-    id: "25",
-    title: "Rimac Nevera Electric",
+    id: "12",
+    title: "Chevrolet Corvette C8 Z06",
+    car: "Chevrolet Corvette C8 Z06",
+    creator: "@chevrolet",
+    platform: "instagram",
+    videoUrl: "https://www.instagram.com/reel/DHqRsTuVwXy/",
+    embedUrl: "https://www.instagram.com/p/DHqRsTuVwXy/embed"
+  },
+  {
+    id: "13",
+    title: "Koenigsegg Jesko Attack",
+    car: "Koenigsegg Jesko",
+    creator: "@koenigsegg",
+    platform: "instagram",
+    videoUrl: "https://www.instagram.com/reel/DHtUvWxYzAb/",
+    embedUrl: "https://www.instagram.com/p/DHtUvWxYzAb/embed"
+  },
+  {
+    id: "14",
+    title: "Pagani Huayra Roadster BC",
+    car: "Pagani Huayra Roadster BC",
+    creator: "@paganiautomobili",
+    platform: "instagram",
+    videoUrl: "https://www.instagram.com/reel/DHwXyZaBcDe/",
+    embedUrl: "https://www.instagram.com/p/DHwXyZaBcDe/embed"
+  },
+  {
+    id: "15",
+    title: "Tesla Model S Plaid",
+    car: "Tesla Model S Plaid",
+    creator: "@tesla",
+    platform: "instagram",
+    videoUrl: "https://www.instagram.com/reel/DHzAbCdEfGh/",
+    embedUrl: "https://www.instagram.com/p/DHzAbCdEfGh/embed"
+  },
+  {
+    id: "16",
+    title: "Rolls Royce Phantom VIII",
+    car: "Rolls Royce Phantom VIII",
+    creator: "@rollsroycecars",
+    platform: "instagram",
+    videoUrl: "https://www.instagram.com/reel/DH2CdEfGhIj/",
+    embedUrl: "https://www.instagram.com/p/DH2CdEfGhIj/embed"
+  },
+  {
+    id: "17",
+    title: "Ford Mustang GT500",
+    car: "Ford Mustang Shelby GT500",
+    creator: "@ford",
+    platform: "instagram",
+    videoUrl: "https://www.instagram.com/reel/DH5EfGhIjKl/",
+    embedUrl: "https://www.instagram.com/p/DH5EfGhIjKl/embed"
+  },
+  {
+    id: "18",
+    title: "Bentley Continental GT",
+    car: "Bentley Continental GT",
+    creator: "@bentleymotors",
+    platform: "instagram",
+    videoUrl: "https://www.instagram.com/reel/DH8GhIjKlMn/",
+    embedUrl: "https://www.instagram.com/p/DH8GhIjKlMn/embed"
+  },
+  {
+    id: "19",
+    title: "Aston Martin DBS Superleggera",
+    car: "Aston Martin DBS Superleggera",
+    creator: "@astonmartin",
+    platform: "instagram",
+    videoUrl: "https://www.instagram.com/reel/DH_IjKlMnOp/",
+    embedUrl: "https://www.instagram.com/p/DH_IjKlMnOp/embed"
+  },
+  {
+    id: "20",
+    title: "Maserati MC20",
+    car: "Maserati MC20",
+    creator: "@maserati",
+    platform: "instagram",
+    videoUrl: "https://www.instagram.com/reel/DICKlMnOpQr/",
+    embedUrl: "https://www.instagram.com/p/DICKlMnOpQr/embed"
+  },
+  {
+    id: "21",
+    title: "Lexus LFA V10 Sound",
+    car: "Lexus LFA",
+    creator: "@lexus",
+    platform: "instagram",
+    videoUrl: "https://www.instagram.com/reel/DIFMnOpQrSt/",
+    embedUrl: "https://www.instagram.com/p/DIFMnOpQrSt/embed"
+  },
+  {
+    id: "22",
+    title: "Acura NSX Type S",
+    car: "Acura NSX Type S",
+    creator: "@acura",
+    platform: "instagram",
+    videoUrl: "https://www.instagram.com/reel/DIIOpQrStUv/",
+    embedUrl: "https://www.instagram.com/p/DIIOpQrStUv/embed"
+  },
+  {
+    id: "23",
+    title: "Rimac Nevera Electric Hypercar",
     car: "Rimac Nevera",
     creator: "@rimac_automobili",
-    platform: "tiktok",
-    videoUrl: "https://www.tiktok.com/@rimac_automobili/video/7221098765432109876",
-    embedUrl: "https://www.tiktok.com/embed/7221098765432109876"
+    platform: "instagram",
+    videoUrl: "https://www.instagram.com/reel/DILQrStUvWx/",
+    embedUrl: "https://www.instagram.com/p/DILQrStUvWx/embed"
+  },
+  {
+    id: "24",
+    title: "McLaren 720S Spider",
+    car: "McLaren 720S Spider",
+    creator: "@mclaren",
+    platform: "instagram",
+    videoUrl: "https://www.instagram.com/reel/DIOStUvWxYz/",
+    embedUrl: "https://www.instagram.com/p/DIOStUvWxYz/embed"
+  },
+  {
+    id: "25",
+    title: "Lamborghini Huracan STO",
+    car: "Lamborghini Huracan STO",
+    creator: "@lamborghini",
+    platform: "instagram",
+    videoUrl: "https://www.instagram.com/reel/DIRUvWxYzAb/",
+    embedUrl: "https://www.instagram.com/p/DIRUvWxYzAb/embed"
   },
 ];
 
@@ -315,12 +315,8 @@ export default function Reels() {
               <div className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center">
                 <iframe
                   src={`${reel.embedUrl}?autoplay=1&muted=0`}
-                  className="border-0"
-                  style={{
-                    width: reel.platform === "tiktok" ? '325px' : '100%',
-                    height: reel.platform === "tiktok" ? '100%' : '100%',
-                    minHeight: '600px',
-                  }}
+                  className="w-full h-full border-0"
+                  style={{ minHeight: '600px' }}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                   data-testid={`iframe-reel-${index}`}
@@ -337,18 +333,10 @@ export default function Reels() {
                   <div className="flex items-center gap-2">
                     <Badge 
                       variant="outline" 
-                      className={`${
-                        reel.platform === "tiktok"
-                          ? "border-destructive text-destructive bg-destructive/20 shadow-[0_0_15px_rgba(255,20,147,0.5)]"
-                          : reel.platform === "instagram"
-                          ? "border-accent text-accent bg-accent/20 shadow-[0_0_15px_rgba(168,85,247,0.5)]"
-                          : "border-destructive text-destructive bg-destructive/20 shadow-[0_0_15px_rgba(255,20,147,0.5)]"
-                      } backdrop-blur-sm pointer-events-auto font-bold text-xs`}
+                      className="border-accent text-accent bg-accent/20 shadow-[0_0_15px_rgba(168,85,247,0.5)] backdrop-blur-sm pointer-events-auto font-bold text-xs"
                     >
-                      {reel.platform === "tiktok" && <SiTiktok className="h-3.5 w-3.5 mr-1.5" />}
-                      {reel.platform === "instagram" && <SiInstagram className="h-3.5 w-3.5 mr-1.5" />}
-                      {reel.platform === "youtube" && <SiYoutube className="h-3.5 w-3.5 mr-1.5" />}
-                      {reel.platform.toUpperCase()}
+                      <SiInstagram className="h-3.5 w-3.5 mr-1.5" />
+                      INSTAGRAM
                     </Badge>
                   </div>
                   
