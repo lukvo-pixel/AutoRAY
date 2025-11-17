@@ -233,32 +233,32 @@ export default function CarHologramPage() {
   }
 
   function createHologramMaterial() {
-    // Glowy transparent white hologram with wireframe
+    // Glowy transparent white hologram with filled surface
     return new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      metalness: 0.1,
-      roughness: 0.2,
+      metalness: 0.3,
+      roughness: 0.3,
       transparent: true,
-      opacity: 0.15,
+      opacity: 0.4,
       emissive: 0xffffff,
-      emissiveIntensity: 0.8,
+      emissiveIntensity: 0.5,
       side: THREE.DoubleSide,
-      wireframe: true,
+      wireframe: false,
     });
   }
 
   function createWheelMaterial() {
-    // Dark gray material for wheels
+    // Dark gray material for wheels with filled surface
     return new THREE.MeshStandardMaterial({
       color: 0x333333,
-      metalness: 0.3,
+      metalness: 0.4,
       roughness: 0.4,
       transparent: true,
-      opacity: 0.25,
+      opacity: 0.5,
       emissive: 0x222222,
-      emissiveIntensity: 0.5,
+      emissiveIntensity: 0.4,
       side: THREE.DoubleSide,
-      wireframe: true,
+      wireframe: false,
     });
   }
 

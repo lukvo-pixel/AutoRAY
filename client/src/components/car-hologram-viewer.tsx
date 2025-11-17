@@ -142,30 +142,30 @@ export function CarHologramViewer({
       platform.position.y = -0.99;
       scene.add(platform);
 
-      // Glowy transparent white hologram material with wireframe
+      // Glowy transparent white hologram material with filled surface
       const hologramMaterial = new THREE.MeshStandardMaterial({
         color: 0xffffff,
-        metalness: 0.1,
-        roughness: 0.2,
-        transparent: true,
-        opacity: 0.15,
-        emissive: 0xffffff,
-        emissiveIntensity: 0.8,
-        side: THREE.DoubleSide,
-        wireframe: true,
-      });
-
-      // Dark gray material for wheels
-      const wheelMaterial = new THREE.MeshStandardMaterial({
-        color: 0x333333,
         metalness: 0.3,
-        roughness: 0.4,
+        roughness: 0.3,
         transparent: true,
-        opacity: 0.25,
-        emissive: 0x222222,
+        opacity: 0.4,
+        emissive: 0xffffff,
         emissiveIntensity: 0.5,
         side: THREE.DoubleSide,
-        wireframe: true,
+        wireframe: false,
+      });
+
+      // Dark gray material for wheels with filled surface
+      const wheelMaterial = new THREE.MeshStandardMaterial({
+        color: 0x333333,
+        metalness: 0.4,
+        roughness: 0.4,
+        transparent: true,
+        opacity: 0.5,
+        emissive: 0x222222,
+        emissiveIntensity: 0.4,
+        side: THREE.DoubleSide,
+        wireframe: false,
       });
 
       // Load the 2012 Infiniti model
