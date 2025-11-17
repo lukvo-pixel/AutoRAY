@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 export default function CarHologramPage() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>("");
   const [autoRotate, setAutoRotate] = useState(true);
   const [webglError, setWebglError] = useState<string | null>(null);
@@ -227,9 +229,9 @@ export default function CarHologramPage() {
       };
     } catch (error) {
       console.error('WebGL initialization error:', error);
-      setWebglError('Failed to initialize 3D visualization. Your browser may not support WebGL.');
+      setWebglError(t('hologram.webglErrorDesc'));
     }
-  }, []);
+  }, [t]);
 
   const handleReset = () => {
     if (sceneRef.current) {
@@ -245,10 +247,10 @@ export default function CarHologramPage() {
         <div>
           <h1 className="text-4xl font-bold flex items-center gap-3 mb-2">
             <Sparkles className="h-10 w-10 text-primary" />
-            3D Holographic Visualization
+            {t('hologram.title')}
           </h1>
           <p className="text-lg text-muted-foreground">
-            Interactive wireframe hologram of your vehicle
+            {t('hologram.subtitle')}
           </p>
         </div>
       </div>
@@ -262,11 +264,11 @@ export default function CarHologramPage() {
                 <div className="flex items-center gap-3">
                   <Layers className="h-6 w-6 text-primary" />
                   <div>
-                    <CardTitle>Hologram View</CardTitle>
+                    <CardTitle>{t('hologram.hologramView')}</CardTitle>
                     <CardDescription>
                       {selectedVehicle 
                         ? `${selectedVehicle.year} ${selectedVehicle.make} ${selectedVehicle.model}`
-                        : 'Interactive 3D Wireframe Hologram'}
+                        : t('hologram.interactiveHologram')}
                     </CardDescription>
                   </div>
                 </div>
@@ -294,7 +296,7 @@ export default function CarHologramPage() {
               {webglError ? (
                 <div className="h-[600px] flex items-center justify-center bg-destructive/10 text-destructive p-6">
                   <div className="text-center space-y-2">
-                    <p className="font-semibold">WebGL Error</p>
+                    <p className="font-semibold">{t('hologram.webglError')}</p>
                     <p className="text-sm">{webglError}</p>
                   </div>
                 </div>
@@ -316,7 +318,7 @@ export default function CarHologramPage() {
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
                 <Car className="h-5 w-5" />
-                Select Vehicle
+                {t('hologram.selectVehicle')}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -325,7 +327,7 @@ export default function CarHologramPage() {
                 onValueChange={setSelectedVehicleId}
               >
                 <SelectTrigger data-testid="select-vehicle">
-                  <SelectValue placeholder="Choose a vehicle" />
+                  <SelectValue placeholder={t('hologram.chooseVehicle')} />
                 </SelectTrigger>
                 <SelectContent>
                   {vehicles.map((vehicle) => (
@@ -345,28 +347,28 @@ export default function CarHologramPage() {
           {/* Hologram Info */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Hologram Features</CardTitle>
+              <CardTitle className="text-lg">{t('hologram.hologramFeatures')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div className="flex items-start gap-2">
                 <Sparkles className="h-4 w-4 text-primary mt-0.5" />
                 <div>
-                  <p className="font-semibold">Wireframe Shader</p>
-                  <p className="text-muted-foreground">Custom GLSL shader for holographic effect</p>
+                  <p className="font-semibold">{t('hologram.wireframeShader')}</p>
+                  <p className="text-muted-foreground">{t('hologram.wireframeDesc')}</p>
                 </div>
               </div>
               <div className="flex items-start gap-2">
                 <Activity className="h-4 w-4 text-primary mt-0.5" />
                 <div>
-                  <p className="font-semibold">Infinite Rotation</p>
-                  <p className="text-muted-foreground">Continuous 360° vehicle rotation</p>
+                  <p className="font-semibold">{t('hologram.infiniteRotation')}</p>
+                  <p className="text-muted-foreground">{t('hologram.infiniteRotationDesc')}</p>
                 </div>
               </div>
               <div className="flex items-start gap-2">
                 <Layers className="h-4 w-4 text-primary mt-0.5" />
                 <div>
-                  <p className="font-semibold">Floating Animation</p>
-                  <p className="text-muted-foreground">Smooth sine wave vertical movement</p>
+                  <p className="font-semibold">{t('hologram.floatingAnimation')}</p>
+                  <p className="text-muted-foreground">{t('hologram.floatingAnimationDesc')}</p>
                 </div>
               </div>
             </CardContent>
@@ -375,19 +377,19 @@ export default function CarHologramPage() {
           {/* Controls Info */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Controls</CardTitle>
+              <CardTitle className="text-lg">{t('hologram.controls')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Auto-Rotate:</span>
-                <span className="font-semibold">{autoRotate ? 'ON' : 'OFF'}</span>
+                <span className="text-muted-foreground">{t('hologram.autoRotate')}:</span>
+                <span className="font-semibold">{autoRotate ? t('hologram.on') : t('hologram.off')}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Hologram Color:</span>
-                <span className="font-semibold text-primary">Cyan Blue</span>
+                <span className="text-muted-foreground">{t('hologram.hologramColor')}:</span>
+                <span className="font-semibold text-primary">{t('hologram.cyanBlue')}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Rendering:</span>
+                <span className="text-muted-foreground">{t('hologram.rendering')}:</span>
                 <span className="font-semibold">WebGL</span>
               </div>
             </CardContent>
