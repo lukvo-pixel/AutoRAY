@@ -98,17 +98,17 @@ export default function CarHologramPage() {
   }
 
   function createHologramMaterial() {
-    // Glowy transparent white hologram
+    // Glowy transparent white hologram with wireframe
     return new THREE.MeshStandardMaterial({
       color: 0xffffff,
       metalness: 0.1,
       roughness: 0.2,
       transparent: true,
-      opacity: 0.3,
+      opacity: 0.15,
       emissive: 0xffffff,
-      emissiveIntensity: 1.5,
+      emissiveIntensity: 0.8,
       side: THREE.DoubleSide,
-      wireframe: false,
+      wireframe: true,
     });
   }
 
@@ -189,6 +189,17 @@ export default function CarHologramPage() {
               }
             }
             mesh.material = createHologramMaterial();
+            
+            // Add bold edge lines
+            const edges = new THREE.EdgesGeometry(mesh.geometry);
+            const lineMaterial = new THREE.LineBasicMaterial({ 
+              color: 0xffffff, 
+              linewidth: 2,
+              transparent: true,
+              opacity: 0.9
+            });
+            const lineSegments = new THREE.LineSegments(edges, lineMaterial);
+            mesh.add(lineSegments);
           }
         });
 
