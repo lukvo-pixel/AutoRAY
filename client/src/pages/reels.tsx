@@ -1,17 +1,28 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronUp, ChevronDown, Volume2, VolumeX } from "lucide-react";
+import { ChevronUp, ChevronDown, Volume2, VolumeX, Upload, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { ObjectUploader } from "@/components/ObjectUploader";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import type { UploadResult } from "@uppy/core";
+import type { UserReel } from "@shared/schema";
 
 interface Reel {
   id: string;
   title: string;
   car: string;
   creator: string;
-  platform: "tiktok" | "instagram" | "youtube";
+  platform: "tiktok" | "instagram" | "youtube" | "user";
   videoUrl: string;
   embedUrl?: string;
+  isUserGenerated?: boolean;
 }
 
 const reels: Reel[] = [
@@ -247,6 +258,101 @@ export default function Reels() {
   const [isMuted, setIsMuted] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
   const reelsRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
+  const [uploadedVideoUrl, setUploadedVideoUrl] = useState("");
+  const [videoTitle, setVideoTitle] = useState("");
+  const [videoDescription, setVideoDescription] = useState("");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch user-generated reels
+  const { data: userReels = [] } = useQuery<UserReel[]>({
+    queryKey: ["/api/reels"],
+    refetchInterval: 30000, // Refresh every 30s
+  });
+
+  // Merge Instagram reels with user reels
+  const allReels: Reel[] = [
+    ...reels,
+    ...userReels.map((ur) => ({
+      id: ur.id,
+      title: ur.title,
+      car: ur.title.split("-")[0]?.trim() || "User Car",
+      creator: "Community Upload",
+      platform: "user" as const,
+      videoUrl: ur.videoUrl,
+      isUserGenerated: true,
+    }))
+  ];
+
+  // Create reel mutation
+  const createReelMutation = useMutation({
+    mutationFn: async (data: { videoUrl: string; title: string; description?: string }) => {
+      return apiRequest("/api/reels", "POST", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/reels"] });
+      toast({
+        title: "Success!",
+        description: "Your reel has been uploaded successfully.",
+      });
+      setUploadDialogOpen(false);
+      setUploadedVideoUrl("");
+      setVideoTitle("");
+      setVideoDescription("");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Upload Failed",
+        description: error.message || "Failed to upload reel. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful && result.successful.length > 0) {
+      const uploadedFile = result.successful[0];
+      const videoUrl = uploadedFile.uploadURL;
+      setUploadedVideoUrl(videoUrl);
+      toast({
+        title: "Video Uploaded",
+        description: "Please add a title and description for your reel.",
+      });
+    }
+  };
+
+  const handleGetUploadParameters = async () => {
+    const response = await fetch("/api/reels/upload", {
+      method: "POST",
+      credentials: "include",
+    });
+    if (!response.ok) {
+      throw new Error("Failed to get upload URL");
+    }
+    const data = await response.json();
+    return {
+      method: "PUT" as const,
+      url: data.uploadURL,
+    };
+  };
+
+  const handleSubmitReel = () => {
+    if (!uploadedVideoUrl || !videoTitle) {
+      toast({
+        title: "Missing Information",
+        description: "Please upload a video and provide a title.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createReelMutation.mutate({
+      videoUrl: uploadedVideoUrl,
+      title: videoTitle,
+      description: videoDescription || undefined,
+    });
+  };
   const currentIndexRef = useRef(0);
 
   const scrollToReel = (index: number) => {
@@ -336,7 +442,7 @@ export default function Reels() {
         className="h-screen overflow-y-scroll snap-y snap-mandatory scrollbar-hide relative z-10"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
-        {reels.map((reel, index) => (
+        {allReels.map((reel, index) => (
           <div
             key={reel.id}
             ref={(el) => (reelsRefs.current[index] = el)}
@@ -351,15 +457,28 @@ export default function Reels() {
               
               {/* Video Embed */}
               <div className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center">
-                <iframe
-                  key={`${reel.id}-${isMuted}`}
-                  src={`${reel.embedUrl}?autoplay=1&muted=${isMuted ? '1' : '0'}`}
-                  className="w-full h-full border-0"
-                  style={{ minHeight: '600px' }}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  data-testid={`iframe-reel-${index}`}
-                />
+                {reel.isUserGenerated ? (
+                  <video
+                    key={`${reel.id}-${isMuted}`}
+                    src={reel.videoUrl}
+                    className="w-full h-full object-contain"
+                    autoPlay
+                    loop
+                    muted={isMuted}
+                    playsInline
+                    data-testid={`video-reel-${index}`}
+                  />
+                ) : (
+                  <iframe
+                    key={`${reel.id}-${isMuted}`}
+                    src={`${reel.embedUrl}?autoplay=1&muted=${isMuted ? '1' : '0'}`}
+                    className="w-full h-full border-0"
+                    style={{ minHeight: '600px' }}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    data-testid={`iframe-reel-${index}`}
+                  />
+                )}
               </div>
               
               {/* Top Gradient Overlay */}
@@ -372,10 +491,22 @@ export default function Reels() {
                   <div className="flex items-center gap-2">
                     <Badge 
                       variant="outline" 
-                      className="border-accent text-accent bg-accent/20 shadow-[0_0_15px_rgba(168,85,247,0.5)] backdrop-blur-sm pointer-events-auto font-bold text-xs"
+                      className={reel.isUserGenerated 
+                        ? "border-primary text-primary bg-primary/20 shadow-[0_0_15px_rgba(0,229,255,0.5)] backdrop-blur-sm pointer-events-auto font-bold text-xs"
+                        : "border-accent text-accent bg-accent/20 shadow-[0_0_15px_rgba(168,85,247,0.5)] backdrop-blur-sm pointer-events-auto font-bold text-xs"
+                      }
                     >
-                      <SiInstagram className="h-3.5 w-3.5 mr-1.5" />
-                      INSTAGRAM
+                      {reel.isUserGenerated ? (
+                        <>
+                          <Upload className="h-3.5 w-3.5 mr-1.5" />
+                          COMMUNITY
+                        </>
+                      ) : (
+                        <>
+                          <SiInstagram className="h-3.5 w-3.5 mr-1.5" />
+                          INSTAGRAM
+                        </>
+                      )}
                     </Badge>
                   </div>
                   
@@ -415,7 +546,7 @@ export default function Reels() {
         </Button>
         
         <div className="flex flex-col gap-2 items-center py-4 px-2 rounded-full bg-black/60 backdrop-blur-md border border-primary/20 shadow-[0_0_20px_rgba(0,229,255,0.2)]">
-          {reels.map((_, index) => (
+          {allReels.map((_, index) => (
             <button
               key={index}
               onClick={() => scrollToReel(index)}
@@ -433,7 +564,7 @@ export default function Reels() {
           size="icon"
           variant="outline"
           onClick={handleNext}
-          disabled={currentIndex === reels.length - 1}
+          disabled={currentIndex === allReels.length - 1}
           className="rounded-full bg-black/80 backdrop-blur-md border-primary/40 hover:border-primary hover:bg-primary/10 shadow-[0_0_20px_rgba(0,229,255,0.3)] disabled:opacity-30 h-12 w-12"
           data-testid="button-next-reel"
         >
@@ -449,8 +580,82 @@ export default function Reels() {
         >
           <span className="text-white font-bold">{currentIndex + 1}</span>
           <span className="text-primary/60 mx-2">/</span>
-          <span className="text-white/60">{reels.length}</span>
+          <span className="text-white/60">{allReels.length}</span>
         </Badge>
+      </div>
+
+      {/* Upload Button - Top Left */}
+      <div className="fixed top-8 left-8 z-20">
+        <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
+          <DialogTrigger asChild>
+            <Button
+              size="default"
+              variant="default"
+              className="rounded-full bg-primary/90 backdrop-blur-md border-primary hover:bg-primary shadow-[0_0_20px_rgba(0,229,255,0.4)]"
+              data-testid="button-upload-reel"
+            >
+              <Plus className="h-5 w-5 mr-2" />
+              Upload Reel
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[500px] bg-background/95 backdrop-blur-md border-primary/20">
+            <DialogHeader>
+              <DialogTitle className="text-primary">Upload Your Car Reel</DialogTitle>
+              <DialogDescription>
+                Share your car content with the AutoRAY community. Upload a video and add details.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="video-upload">Video File</Label>
+                <ObjectUploader
+                  maxNumberOfFiles={1}
+                  maxFileSize={104857600}
+                  allowedFileTypes={["video/*"]}
+                  onGetUploadParameters={handleGetUploadParameters}
+                  onComplete={handleUploadComplete}
+                  buttonVariant="outline"
+                  buttonClassName="w-full border-primary/40 hover:border-primary"
+                >
+                  {uploadedVideoUrl ? "✓ Video Uploaded - Click to Change" : "Choose Video File"}
+                </ObjectUploader>
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="title">Title *</Label>
+                <Input
+                  id="title"
+                  placeholder="e.g., My BMW M3 - Track Day"
+                  value={videoTitle}
+                  onChange={(e) => setVideoTitle(e.target.value)}
+                  className="rounded-full border-primary/20 focus:border-primary"
+                  data-testid="input-reel-title"
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="description">Description (Optional)</Label>
+                <Textarea
+                  id="description"
+                  placeholder="Tell us about your car..."
+                  value={videoDescription}
+                  onChange={(e) => setVideoDescription(e.target.value)}
+                  className="border-primary/20 focus:border-primary resize-none"
+                  rows={3}
+                  data-testid="textarea-reel-description"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                onClick={handleSubmitReel}
+                disabled={!uploadedVideoUrl || !videoTitle || createReelMutation.isPending}
+                className="rounded-full bg-primary hover:bg-primary/90"
+                data-testid="button-submit-reel"
+              >
+                {createReelMutation.isPending ? "Uploading..." : "Publish Reel"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
 
       {/* Mute/Unmute Toggle - Cyberpunk Style */}
