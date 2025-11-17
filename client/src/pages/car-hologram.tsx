@@ -3,9 +3,10 @@ import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Loader2, Layers, RotateCcw } from "lucide-react";
+import { Search, Loader2, Layers } from "lucide-react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 export default function CarHologramPage() {
   const { t } = useTranslation();
@@ -14,15 +15,13 @@ export default function CarHologramPage() {
   const [currentSlug, setCurrentSlug] = useState<string | null>(null);
   const [parts, setParts] = useState<string[]>([]);
   const [visibleParts, setVisibleParts] = useState<Set<string>>(new Set());
-  const [autoRotate, setAutoRotate] = useState(true);
   const canvasContainerRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<{
     scene: THREE.Scene;
     camera: THREE.PerspectiveCamera;
     renderer: THREE.WebGLRenderer;
-    controls: { update: () => void };
+    controls: OrbitControls;
     model: THREE.Group | null;
-    ring: THREE.Mesh;
   } | null>(null);
 
   function normalizeQuery(q: string): string {
@@ -225,16 +224,15 @@ export default function CarHologramPage() {
     }
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x000000);
-    scene.fog = new THREE.Fog(0x00111f, 10, 40);
+    scene.background = new THREE.Color(0x001727);
 
     const camera = new THREE.PerspectiveCamera(
-      40,
+      50,
       canvasContainerRef.current.clientWidth / canvasContainerRef.current.clientHeight,
       0.1,
       1000
     );
-    camera.position.set(0, 1.5, 5);
+    camera.position.set(3, 2, 6);
 
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -248,40 +246,25 @@ export default function CarHologramPage() {
       return;
     }
 
-    const holoLight = new THREE.PointLight(0x00eaff, 3, 20);
-    holoLight.position.set(0, 3, 3);
-    scene.add(holoLight);
+    const ambient = new THREE.AmbientLight(0x00cfe8, 0.9);
+    scene.add(ambient);
+    
+    const directional = new THREE.DirectionalLight(0x00ffff, 0.6);
+    directional.position.set(5, 10, 7);
+    scene.add(directional);
 
-    const ambientLight = new THREE.AmbientLight(0x404060, 0.3);
-    scene.add(ambientLight);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.screenSpacePanning = false;
+    controls.minDistance = 2;
+    controls.maxDistance = 20;
+    controls.maxPolarAngle = Math.PI / 2;
 
-    const ringGeometry = new THREE.RingGeometry(1.2, 1.5, 64);
-    const ringMaterial = new THREE.MeshBasicMaterial({
-      color: 0x00eaff,
-      transparent: true,
-      opacity: 0.25,
-      side: THREE.DoubleSide,
-    });
-    const ring = new THREE.Mesh(ringGeometry, ringMaterial);
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.y = -0.01;
-    scene.add(ring);
+    sceneRef.current = { scene, camera, renderer, controls, model: null };
 
-    const controls = {
-      update: () => {},
-    };
-
-    sceneRef.current = { scene, camera, renderer, controls, model: null, ring };
-
-    let angle = 0;
     function animate() {
       requestAnimationFrame(animate);
-      
-      if (autoRotate && sceneRef.current?.model) {
-        angle += 0.005;
-        sceneRef.current.model.rotation.y = angle;
-      }
-
       controls.update();
       renderer.render(scene, camera);
     }
@@ -301,11 +284,12 @@ export default function CarHologramPage() {
     return () => {
       window.removeEventListener("resize", handleResize);
       if (sceneRef.current) {
+        sceneRef.current.controls.dispose();
         sceneRef.current.renderer.dispose();
         sceneRef.current = null;
       }
     };
-  }, [autoRotate]);
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-black p-6">
@@ -347,13 +331,6 @@ export default function CarHologramPage() {
                 ) : (
                   <Search className="h-4 w-4" />
                 )}
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => setAutoRotate(!autoRotate)}
-                data-testid="button-toggle-rotation"
-              >
-                <RotateCcw className={`h-4 w-4 ${autoRotate ? "animate-spin" : ""}`} />
               </Button>
             </div>
 
