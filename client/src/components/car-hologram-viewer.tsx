@@ -58,7 +58,21 @@ export function CarHologramViewer({
 
     try {
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x001727);
+      
+      // Cool cyberpunk background with gradient
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d')!;
+      const gradient = ctx.createRadialGradient(256, 256, 0, 256, 256, 512);
+      gradient.addColorStop(0, '#1a0000');
+      gradient.addColorStop(0.5, '#000000');
+      gradient.addColorStop(1, '#0d0000');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 512, 512);
+      
+      const bgTexture = new THREE.CanvasTexture(canvas);
+      scene.background = bgTexture;
 
       const camera = new THREE.PerspectiveCamera(
         50,
@@ -85,12 +99,30 @@ export function CarHologramViewer({
       controls.autoRotate = autoRotate;
       controls.autoRotateSpeed = 2.0;
 
-      const ambient = new THREE.AmbientLight(0x00cfe8, 0.9);
+      // Red and white lighting for hologram effect
+      const ambient = new THREE.AmbientLight(0xffffff, 0.5);
       scene.add(ambient);
       
-      const directional = new THREE.DirectionalLight(0x00ffff, 0.6);
-      directional.position.set(5, 10, 7);
-      scene.add(directional);
+      const redLight = new THREE.DirectionalLight(0xff0000, 1.2);
+      redLight.position.set(5, 10, 7);
+      scene.add(redLight);
+      
+      const whiteLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      whiteLight.position.set(-5, 5, -7);
+      scene.add(whiteLight);
+
+      // Create hologram material
+      const hologramMaterial = new THREE.MeshStandardMaterial({
+        color: 0xff0000,
+        metalness: 0.2,
+        roughness: 0.1,
+        transparent: true,
+        opacity: 0.4,
+        emissive: 0xff0000,
+        emissiveIntensity: 0.6,
+        side: THREE.DoubleSide,
+        wireframe: false,
+      });
 
       // Load the 2012 Infiniti model
       const loader = new GLTFLoader();
@@ -98,6 +130,24 @@ export function CarHologramViewer({
         modelPath,
         (gltf) => {
           const model = gltf.scene;
+          
+          // Apply hologram material to all meshes
+          model.traverse((node) => {
+            if ((node as THREE.Mesh).isMesh) {
+              const mesh = node as THREE.Mesh;
+              // Dispose old materials
+              if (mesh.material) {
+                if (Array.isArray(mesh.material)) {
+                  mesh.material.forEach(mat => disposeMaterial(mat));
+                } else {
+                  disposeMaterial(mesh.material);
+                }
+              }
+              mesh.material = hologramMaterial;
+              mesh.castShadow = true;
+              mesh.receiveShadow = true;
+            }
+          });
           
           // Center and scale the model
           const box = new THREE.Box3().setFromObject(model);
