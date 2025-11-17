@@ -723,3 +723,44 @@ export const partSearchResponseSchema = z.object({
 });
 
 export type PartSearchResponse = z.infer<typeof partSearchResponseSchema>;
+
+// User Reels table - user-generated video content for reels page
+export const userReels = pgTable("user_reels", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  videoUrl: text("video_url").notNull(), // Object storage URL
+  title: varchar("title", { length: 200 }).notNull(),
+  description: text("description"),
+  thumbnailUrl: text("thumbnail_url"), // Optional custom thumbnail
+  viewCount: integer("view_count").default(0).notNull(),
+  likeCount: integer("like_count").default(0).notNull(),
+  isPublic: integer("is_public").default(1).notNull(), // 1 = public, 0 = private
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_user_reels_user_id").on(table.userId),
+  index("idx_user_reels_created_at").on(table.createdAt),
+]);
+
+export const userReelsRelations = relations(userReels, ({ one }) => ({
+  user: one(users, {
+    fields: [userReels.userId],
+    references: [users.id],
+  }),
+}));
+
+export const insertUserReelSchema = createInsertSchema(userReels).omit({
+  id: true,
+  userId: true, // Server will set this from authenticated user
+  viewCount: true,
+  likeCount: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  title: z.string().min(1).max(200),
+  description: z.string().max(1000).optional(),
+  isPublic: z.number().int().min(0).max(1).default(1),
+});
+
+export type InsertUserReel = z.infer<typeof insertUserReelSchema>;
+export type UserReel = typeof userReels.$inferSelect;
