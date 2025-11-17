@@ -711,6 +711,22 @@ export default function CarHologramPage() {
                 2012 G37
               </Button>
               <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery("Ferrari SF90");
+                  requestModel("Ferrari SF90");
+                }}
+                className="text-xs"
+                data-testid="button-preset-ferrari"
+              >
+                Ferrari SF90
+              </Button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-muted-foreground">Quick Links:</span>
+              <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => window.open("/g37-hologram.html", "_blank")}
@@ -726,7 +742,7 @@ export default function CarHologramPage() {
                 className="text-xs text-destructive"
                 data-testid="button-infinite-ferrari"
               >
-                ∞ Infinite Ferrari
+                ∞ Infinite Ferrari SF90
               </Button>
             </div>
 
