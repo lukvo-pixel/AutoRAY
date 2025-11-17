@@ -33,24 +33,24 @@ import {
   Package
 } from "lucide-react";
 import { CostCalculator } from "@/components/cost-calculator";
-import autoZoneImage from "@assets/stock_images/autozone_auto_parts__bf062f66.jpg";
-import oReillyImage from "@assets/stock_images/o'reilly_auto_parts__a7c5b1b2.jpg";
-import napaImage from "@assets/stock_images/napa_auto_parts_stor_43216400.jpg";
-import advanceImage from "@assets/stock_images/advance_auto_parts_s_6d4194e5.jpg";
-import pepBoysImage from "@assets/stock_images/pep_boys_auto_parts__01e21441.jpg";
-import rockAutoImage from "@assets/stock_images/rockauto_auto_parts__763a5a0b.jpg";
-import amazonImage from "@assets/stock_images/amazon_logo_brand_11a38aed.jpg";
-import ebayImage from "@assets/stock_images/ebay_motors_logo_bra_5be41fe8.jpg";
-import offerUpImage from "@assets/stock_images/offerup_logo_marketp_7bb9fa91.jpg";
+import autoZoneImage from "@assets/stock_images/autozone_official_st_ce7460cf.jpg";
+import oReillyImage from "@assets/stock_images/o'reilly_auto_parts__7248f763.jpg";
+import napaImage from "@assets/stock_images/napa_auto_parts_offi_b70cf1d5.jpg";
+import advanceImage from "@assets/stock_images/advance_auto_parts_o_05418053.jpg";
+import pepBoysImage from "@assets/stock_images/pep_boys_official_lo_4648c51d.jpg";
+import rockAutoImage from "@assets/stock_images/rockauto_official_lo_6cbf2a77.jpg";
+import amazonImage from "@assets/stock_images/amazon_logo_brand_of_a8706c86.jpg";
+import ebayImage from "@assets/stock_images/ebay_motors_official_15712116.jpg";
+import offerUpImage from "@assets/stock_images/offerup_official_log_e47337f2.jpg";
 import mechanicImage from "@assets/stock_images/auto_mechanic_shop_g_41662502.jpg";
-import walmartImage from "@assets/stock_images/walmart_automotive_l_bf1a3e19.jpg";
-import carquestImage from "@assets/stock_images/carquest_auto_parts__6df6155f.jpg";
-import tireRackImage from "@assets/stock_images/tire_rack_automotive_15ff0ee6.jpg";
-import summitImage from "@assets/stock_images/summit_racing_auto_p_7c3b8ad6.jpg";
-import jegsImage from "@assets/stock_images/jegs_performance_aut_91674d77.jpg";
-import partsGeekImage from "@assets/stock_images/partsgeek_auto_parts_b40242e6.jpg";
-import fourWheelPartsImage from "@assets/stock_images/4_wheel_parts_truck__5987b03a.jpg";
-import caridImage from "@assets/stock_images/carid_automotive_par_9c9d42d0.jpg";
+import walmartImage from "@assets/stock_images/walmart_logo_brand_o_58a85655.jpg";
+import carquestImage from "@assets/stock_images/carquest_auto_parts__5a58a715.jpg";
+import tireRackImage from "@assets/stock_images/tire_rack_official_l_ad9ef8ef.jpg";
+import summitImage from "@assets/stock_images/summit_racing_offici_73589ce1.jpg";
+import jegsImage from "@assets/stock_images/jegs_performance_off_a774cfda.jpg";
+import partsGeekImage from "@assets/stock_images/partsgeek_official_l_94a9bb24.jpg";
+import fourWheelPartsImage from "@assets/stock_images/4_wheel_parts_offici_7837fee0.jpg";
+import caridImage from "@assets/stock_images/carid_official_logo__bbe8cd2e.jpg";
 
 interface MechanicResult {
   name: string;
