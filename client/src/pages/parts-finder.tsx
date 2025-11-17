@@ -847,7 +847,7 @@ export default function PartsFinder() {
 
       {/* Compact Combined Search Box */}
       <div className="max-w-2xl mx-auto">
-        <Card className="border-primary/30 bg-gradient-to-br from-primary/5 via-background to-transparent shadow-lg shadow-primary/10">
+        <Card className="glass-cyan shadow-lg shadow-primary/10">
           <CardContent className="pt-6 pb-6">
             {/* Combined Search + Location Input */}
             <div className="space-y-3">

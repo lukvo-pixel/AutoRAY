@@ -71,7 +71,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-8">
       {/* Header with EvoSync presence */}
-      <div className="relative overflow-hidden rounded-2xl border border-primary/20 p-8 bg-gradient-to-br from-primary/10 via-purple-500/5 to-background">
+      <div className="glass-strong relative overflow-hidden rounded-2xl p-8">
         <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse" />
         <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl" />
         
@@ -119,10 +119,10 @@ export default function Dashboard() {
         {statCards.map((stat, index) => (
           <Card 
             key={index} 
-            className="hover-elevate backdrop-blur-sm relative overflow-hidden group border-primary/10"
+            className="glass hover-elevate relative overflow-hidden group"
           >
-            <div className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-80`} />
-            <div className="absolute inset-0 bg-gradient-to-br from-background/0 via-background/0 to-background/80" />
+            <div className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-60`} />
+            <div className="absolute inset-0 bg-gradient-to-br from-background/0 via-background/0 to-background/70" />
             <div className="absolute -top-10 -right-10 w-32 h-32 bg-gradient-to-br from-primary/20 to-transparent rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             
             {/* AI Status Indicator */}
