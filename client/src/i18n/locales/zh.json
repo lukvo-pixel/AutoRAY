@@ -36,7 +36,8 @@
     "main": "主要",
     "maintenance": "维护",
     "tools": "工具",
-    "evoSyncActive": "EvoSync已启用"
+    "evoSyncActive": "EvoSync已启用",
+    "subtitle": "AI驱动的车队"
   },
   "landing": {
     "hero": {
@@ -126,7 +127,18 @@
     "aiMonitored": "AI监控",
     "manageFleet": "通过AI驱动的洞察管理您的车辆收藏",
     "viewAll": "查看全部",
-    "noData": "没有可用的维护数据"
+    "noData": "没有可用的维护数据",
+    "hologramActive": "全息图已激活",
+    "aiAnalysisReady": "AI分析准备就绪",
+    "viewAllHistory": "查看所有历史",
+    "noRecordsYet": "尚无维护记录",
+    "evoSyncWillTrack": "EvoSync将自动追踪您的服务历史",
+    "addFirstRecord": "添加第一条记录",
+    "evoSyncTrendAnalysis": "EvoSync趋势分析",
+    "evoSyncTrackingHealth": "EvoSync追踪健康状况",
+    "noVehiclesYet": "尚无车辆",
+    "startBuildingFleet": "开始构建您的AI驱动车队管理系统",
+    "addFirstVehicle": "添加您的第一辆车"
   },
   "vehicles": {
     "title": "我的车辆",

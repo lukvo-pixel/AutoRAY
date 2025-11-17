@@ -10,8 +10,10 @@ import { Badge } from "@/components/ui/badge";
 import { format, subMonths, startOfMonth } from "date-fns";
 import { CarHologramViewer } from "@/components/car-hologram-viewer";
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
+import { useTranslation } from "react-i18next";
 
 export default function Dashboard() {
+  const { t } = useTranslation();
   const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
   });
@@ -29,39 +31,39 @@ export default function Dashboard() {
 
   const statCards = [
     { 
-      title: "Total Vehicles", 
+      title: t('dashboard.totalVehicles'), 
       value: stats.totalVehicles, 
       icon: Car, 
       color: "primary",
       gradient: "from-primary/20 via-primary/10 to-primary/5",
-      description: "Registered vehicles",
+      description: t('dashboard.registeredVehicles'),
       accentColor: "bg-primary"
     },
     { 
-      title: "Services This Month", 
+      title: t('dashboard.servicesThisMonth'), 
       value: stats.servicesThisMonth, 
       icon: Wrench, 
       color: "accent",
       gradient: "from-accent/20 via-accent/10 to-accent/5",
-      description: "Completed services",
+      description: t('dashboard.completedServices'),
       accentColor: "bg-accent"
     },
     { 
-      title: "Next Service Due", 
+      title: t('dashboard.nextServiceDue'), 
       value: "--", 
       icon: Calendar, 
       color: "chart-2",
       gradient: "from-chart-2/20 via-chart-2/10 to-chart-2/5",
-      description: "No upcoming services",
+      description: t('dashboard.noUpcomingServices'),
       accentColor: "bg-chart-2"
     },
     { 
-      title: "Total Mileage", 
+      title: t('dashboard.totalMileage'), 
       value: stats.totalMileage.toLocaleString(), 
       icon: TrendingUp, 
       color: "purple-500",
       gradient: "from-purple-500/20 via-purple-500/10 to-purple-500/5",
-      description: "Across all vehicles",
+      description: t('dashboard.acrossAllVehicles'),
       accentColor: "bg-purple-500"
     },
   ];
@@ -82,16 +84,16 @@ export default function Dashboard() {
               </div>
               <div>
                 <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent">
-                  Command Center
+                  {t('dashboard.title')}
                 </h1>
                 <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-1">
                   <Activity className="h-3.5 w-3.5 text-primary animate-pulse" />
-                  EvoSync monitoring your fleet in real-time
+                  {t('dashboard.subtitle')}
                 </p>
               </div>
             </div>
             <p className="text-muted-foreground text-lg max-w-2xl">
-              Real-time overview of your fleet powered by advanced AI analytics and predictive maintenance intelligence
+              {t('dashboard.description')}
             </p>
           </div>
           
@@ -99,13 +101,13 @@ export default function Dashboard() {
             <Button asChild className="bg-gradient-to-r from-purple-500 to-primary hover-elevate shadow-lg shadow-primary/20">
               <Link href="/ai-assistant">
                 <Sparkles className="h-4 w-4 mr-2" />
-                Talk to EvoSync
+                {t('dashboard.talkToEvoSync')}
               </Link>
             </Button>
             <Button asChild variant="outline" className="border-primary/30 hover-elevate">
               <Link href="/car-hologram">
                 <Gauge className="h-4 w-4 mr-2" />
-                3D Hologram
+                {t('dashboard.hologramButton')}
               </Link>
             </Button>
           </div>
@@ -181,17 +183,17 @@ export default function Dashboard() {
               <div className="flex items-center gap-2 mb-1">
                 <Gauge className="h-5 w-5 text-primary" />
                 <CardTitle className="text-xl bg-gradient-to-r from-primary via-purple-500 to-primary bg-clip-text text-transparent">
-                  3D Hologram Preview
+                  {t('dashboard.hologramPreview')}
                 </CardTitle>
               </div>
               <CardDescription>
-                Real-time interactive visualization powered by EvoSync
+                {t('dashboard.realTimeVisualization')}
               </CardDescription>
             </div>
             <Button asChild variant="outline" className="border-primary/30 hover-elevate" size="sm">
               <Link href="/car-hologram">
                 <Sparkles className="h-4 w-4 mr-2" />
-                Full View
+                {t('dashboard.fullView')}
               </Link>
             </Button>
           </div>
@@ -205,11 +207,11 @@ export default function Dashboard() {
             <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between bg-black/60 backdrop-blur-md border border-primary/20 rounded-lg p-3">
               <div className="flex items-center gap-2">
                 <div className="h-2 w-2 bg-primary rounded-full animate-pulse" />
-                <span className="text-xs font-medium text-primary/90">HOLOGRAM ACTIVE</span>
+                <span className="text-xs font-medium text-primary/90">{t('dashboard.hologramActive')}</span>
               </div>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Bot className="h-3 w-3 text-purple-500" />
-                <span>AI Analysis Ready</span>
+                <span>{t('dashboard.aiAnalysisReady')}</span>
               </div>
             </div>
           </div>
@@ -224,14 +226,14 @@ export default function Dashboard() {
           <CardHeader className="relative z-10">
             <div className="flex items-center gap-2">
               <DollarSign className="h-5 w-5 text-primary" />
-              <CardTitle>Maintenance Cost Trends</CardTitle>
+              <CardTitle>{t('dashboard.costTrends')}</CardTitle>
               <Badge variant="outline" className="border-purple-500/30 text-purple-500 text-xs ml-auto">
                 <Bot className="h-2.5 w-2.5 mr-1" />
-                AI Insights
+                {t('dashboard.aiInsights')}
               </Badge>
             </div>
             <CardDescription>
-              Track your maintenance spending over time
+              {t('dashboard.trackSpending')}
             </CardDescription>
           </CardHeader>
           <CardContent className="relative z-10">
@@ -309,14 +311,14 @@ export default function Dashboard() {
           <CardHeader className="relative z-10">
             <div className="flex items-center gap-2">
               <BarChart3 className="h-5 w-5 text-accent" />
-              <CardTitle>Service Frequency</CardTitle>
+              <CardTitle>{t('dashboard.serviceFrequency')}</CardTitle>
               <Badge variant="outline" className="border-purple-500/30 text-purple-500 text-xs ml-auto">
                 <Bot className="h-2.5 w-2.5 mr-1" />
-                AI Tracked
+                {t('dashboard.aiTracked')}
               </Badge>
             </div>
             <CardDescription>
-              Monthly maintenance service count
+              {t('dashboard.monthlyServiceCount')}
             </CardDescription>
           </CardHeader>
           <CardContent className="relative z-10">
@@ -384,29 +386,29 @@ export default function Dashboard() {
           <CardHeader className="relative z-10">
             <div className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-primary" />
-              <CardTitle>Quick Actions</CardTitle>
+              <CardTitle>{t('dashboard.quickActions')}</CardTitle>
             </div>
             <CardDescription>
-              Common tasks to manage your vehicles
+              {t('dashboard.commonTasks')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 relative z-10">
             <Button asChild className="w-full justify-start hover-elevate bg-gradient-to-r from-primary to-primary/90 shadow-md shadow-primary/20" data-testid="button-add-vehicle">
               <Link href="/vehicles/new">
                 <Plus className="h-4 w-4 mr-2" />
-                Add New Vehicle
+                {t('dashboard.addNewVehicle')}
               </Link>
             </Button>
             <Button asChild variant="outline" className="w-full justify-start hover-elevate border-primary/20" data-testid="button-log-maintenance">
               <Link href="/maintenance/new">
                 <Wrench className="h-4 w-4 mr-2" />
-                Log Maintenance
+                {t('dashboard.logMaintenance')}
               </Link>
             </Button>
             <Button asChild variant="outline" className="w-full justify-start hover-elevate border-purple-500/20 bg-gradient-to-r from-purple-500/5 to-transparent">
               <Link href="/ai-assistant">
                 <Bot className="h-4 w-4 mr-2 text-purple-500" />
-                Ask EvoSync for Help
+                {t('dashboard.askEvoSync')}
               </Link>
             </Button>
           </CardContent>
@@ -417,10 +419,10 @@ export default function Dashboard() {
           <CardHeader className="relative z-10">
             <div className="flex items-center gap-2">
               <Activity className="h-5 w-5 text-accent" />
-              <CardTitle>Recent Activity</CardTitle>
+              <CardTitle>{t('dashboard.recentActivity')}</CardTitle>
             </div>
             <CardDescription>
-              Latest maintenance records
+              {t('dashboard.latestRecords')}
             </CardDescription>
           </CardHeader>
           <CardContent className="relative z-10">
@@ -447,7 +449,7 @@ export default function Dashboard() {
                 ))}
                 <Button asChild variant="ghost" className="w-full hover-elevate" data-testid="button-view-all-history">
                   <Link href="/history">
-                    View All History
+                    {t('dashboard.viewAllHistory')}
                     <ArrowRight className="h-4 w-4 ml-2" />
                   </Link>
                 </Button>
@@ -458,12 +460,12 @@ export default function Dashboard() {
                   <Wrench className="h-12 w-12 text-muted-foreground" />
                   <div className="absolute -inset-2 bg-primary/20 rounded-full blur-xl" />
                 </div>
-                <p className="text-sm text-muted-foreground mb-1">No maintenance records yet</p>
-                <p className="text-xs text-muted-foreground/60 mb-4">EvoSync will track your service history automatically</p>
+                <p className="text-sm text-muted-foreground mb-1">{t('dashboard.noRecordsYet')}</p>
+                <p className="text-xs text-muted-foreground/60 mb-4">{t('dashboard.evoSyncWillTrack')}</p>
                 <Button asChild variant="outline" className="mt-2 hover-elevate" size="sm" data-testid="button-add-first-maintenance">
                   <Link href="/maintenance/new">
                     <Plus className="h-4 w-4 mr-2" />
-                    Add First Record
+                    {t('dashboard.addFirstRecord')}
                   </Link>
                 </Button>
               </div>
@@ -483,17 +485,17 @@ export default function Dashboard() {
               <div className="flex items-center gap-2 mb-1">
                 <Flame className="h-5 w-5 text-destructive" />
                 <CardTitle className="text-xl bg-gradient-to-r from-destructive via-primary to-accent bg-clip-text text-transparent">
-                  Trending on Social Media
+                  {t('dashboard.trendingSocial')}
                 </CardTitle>
               </div>
               <CardDescription>
-                Hottest cars on TikTok, Instagram, and YouTube right now
+                {t('dashboard.hottestCars')}
               </CardDescription>
             </div>
             <div className="flex gap-2">
               <Badge variant="outline" className="border-destructive/30 text-destructive">
                 <Flame className="h-3 w-3 mr-1" />
-                Live Trends
+                {t('dashboard.liveTrends')}
               </Badge>
             </div>
           </div>
@@ -615,7 +617,7 @@ export default function Dashboard() {
             <div className="flex items-start gap-3">
               <Bot className="h-5 w-5 text-purple-500 flex-shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium mb-1">EvoSync Trend Analysis</p>
+                <p className="text-sm font-medium mb-1">{t('dashboard.evoSyncTrendAnalysis')}</p>
                 <p className="text-xs text-muted-foreground">
                   JDM classics like the R34 GT-R are dominating social media with 45.6M+ views. 
                   Electric vehicles and new 2025 models are gaining massive traction. 
@@ -642,19 +644,19 @@ export default function Dashboard() {
           <div>
             <div className="flex items-center gap-2 mb-1">
               <Car className="h-5 w-5 text-primary" />
-              <CardTitle className="text-xl">My Fleet</CardTitle>
+              <CardTitle className="text-xl">{t('dashboard.myFleet')}</CardTitle>
               <Badge variant="outline" className="border-purple-500/30 text-purple-500 text-xs">
                 <Bot className="h-2.5 w-2.5 mr-1" />
-                AI Monitored
+                {t('dashboard.aiMonitored')}
               </Badge>
             </div>
             <CardDescription>
-              Manage your vehicle collection with AI-powered insights
+              {t('dashboard.manageFleet')}
             </CardDescription>
           </div>
           <Button asChild size="sm" className="hover-elevate shadow-md shadow-primary/20" data-testid="button-view-all-vehicles">
             <Link href="/vehicles">
-              View All
+              {t('dashboard.viewAll')}
               <ArrowRight className="h-4 w-4 ml-2" />
             </Link>
           </Button>
@@ -712,7 +714,7 @@ export default function Dashboard() {
                     </div>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">
                       <Activity className="h-3 w-3 text-primary" />
-                      <span>EvoSync tracking health</span>
+                      <span>{t('dashboard.evoSyncTrackingHealth')}</span>
                     </div>
                   </CardContent>
                 </Card>
@@ -725,19 +727,19 @@ export default function Dashboard() {
                 <Car className="relative h-24 w-24 text-primary mx-auto" />
               </div>
               <h3 className="text-2xl font-semibold mb-2 bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-                No vehicles yet
+                {t('dashboard.noVehiclesYet')}
               </h3>
               <p className="text-sm text-muted-foreground mb-2 max-w-sm mx-auto">
-                Start building your AI-powered fleet management system
+                {t('dashboard.startBuildingFleet')}
               </p>
               <p className="text-xs text-muted-foreground/60 mb-6 flex items-center gap-1 justify-center">
                 <Bot className="h-3 w-3 text-purple-500" />
-                EvoSync will help you track everything automatically
+                {t('dashboard.evoSyncWillTrack')}
               </p>
               <Button asChild className="bg-gradient-to-r from-primary to-purple-500 hover-elevate shadow-lg shadow-primary/20" data-testid="button-add-first-vehicle">
                 <Link href="/vehicles/new">
                   <Plus className="h-4 w-4 mr-2" />
-                  Add Your First Vehicle
+                  {t('dashboard.addFirstVehicle')}
                 </Link>
               </Button>
             </div>

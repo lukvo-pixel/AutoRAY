@@ -36,7 +36,8 @@
     "main": "Principal",
     "maintenance": "Mantenimiento",
     "tools": "Herramientas",
-    "evoSyncActive": "EvoSync Activo"
+    "evoSyncActive": "EvoSync Activo",
+    "subtitle": "Flota Impulsada por IA"
   },
   "landing": {
     "hero": {
@@ -126,7 +127,18 @@
     "aiMonitored": "Monitoreado por IA",
     "manageFleet": "Administra tu colección de vehículos con información impulsada por IA",
     "viewAll": "Ver Todo",
-    "noData": "No hay datos de mantenimiento disponibles"
+    "noData": "No hay datos de mantenimiento disponibles",
+    "hologramActive": "HOLOGRAMA ACTIVO",
+    "aiAnalysisReady": "Análisis de IA Listo",
+    "viewAllHistory": "Ver Todo el Historial",
+    "noRecordsYet": "Aún no hay registros de mantenimiento",
+    "evoSyncWillTrack": "EvoSync rastreará tu historial de servicio automáticamente",
+    "addFirstRecord": "Agregar Primer Registro",
+    "evoSyncTrendAnalysis": "Análisis de Tendencias EvoSync",
+    "evoSyncTrackingHealth": "EvoSync rastreando salud",
+    "noVehiclesYet": "Aún no hay vehículos",
+    "startBuildingFleet": "Comienza a construir tu sistema de gestión de flota impulsado por IA",
+    "addFirstVehicle": "Agregar Tu Primer Vehículo"
   },
   "vehicles": {
     "title": "Mis Vehículos",

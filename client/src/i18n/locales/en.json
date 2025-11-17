@@ -36,7 +36,8 @@
     "main": "Main",
     "maintenance": "Maintenance",
     "tools": "Tools",
-    "evoSyncActive": "EvoSync Active"
+    "evoSyncActive": "EvoSync Active",
+    "subtitle": "AI-Powered Fleet"
   },
   "landing": {
     "hero": {
@@ -126,7 +127,18 @@
     "aiMonitored": "AI Monitored",
     "manageFleet": "Manage your vehicle collection with AI-powered insights",
     "viewAll": "View All",
-    "noData": "No maintenance data available"
+    "noData": "No maintenance data available",
+    "hologramActive": "HOLOGRAM ACTIVE",
+    "aiAnalysisReady": "AI Analysis Ready",
+    "viewAllHistory": "View All History",
+    "noRecordsYet": "No maintenance records yet",
+    "evoSyncWillTrack": "EvoSync will track your service history automatically",
+    "addFirstRecord": "Add First Record",
+    "evoSyncTrendAnalysis": "EvoSync Trend Analysis",
+    "evoSyncTrackingHealth": "EvoSync tracking health",
+    "noVehiclesYet": "No vehicles yet",
+    "startBuildingFleet": "Start building your AI-powered fleet management system",
+    "addFirstVehicle": "Add Your First Vehicle"
   },
   "vehicles": {
     "title": "My Vehicles",

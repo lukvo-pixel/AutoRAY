@@ -135,7 +135,7 @@ export function AppSidebar() {
               </h1>
               <p className="text-xs text-muted-foreground flex items-center gap-1">
                 <Bot className="h-3 w-3 text-purple-500" />
-                AI-Powered Fleet
+                {t('sidebar.subtitle')}
               </p>
             </div>
           </div>
