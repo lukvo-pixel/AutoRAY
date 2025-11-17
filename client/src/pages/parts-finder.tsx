@@ -845,153 +845,114 @@ export default function PartsFinder() {
         </p>
       </div>
 
-      {/* Main Search Section - Top of page */}
-      <Card className="border-primary/30 bg-gradient-to-br from-primary/5 via-background to-transparent shadow-lg shadow-primary/10">
-        <CardHeader className="relative overflow-hidden">
-          <div className="absolute top-0 right-0 h-40 w-40 bg-gradient-to-br from-primary/20 to-transparent blur-3xl" />
-          <CardTitle className="flex items-center gap-2 text-2xl relative z-10">
-            <Search className="h-6 w-6 text-primary" />
-            {t('partsFinder.searchParts')}
-          </CardTitle>
-          <CardDescription className="text-base relative z-10">
-            {t('partsFinder.aiRecommendationsDesc')}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="part-name-main" className="text-base font-medium flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-primary" />
-              {t('partsFinder.partName')}
-            </Label>
-            <div className="flex gap-2">
-              <Input
-                id="part-name-main"
-                placeholder={t('partsFinder.partNamePlaceholder')}
-                value={partName}
-                onChange={(e) => setPartName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleSearchParts();
-                  }
-                }}
-                className="text-base border-primary/20 focus:border-primary/40 focus:ring-primary/20"
-                data-testid="input-part-name"
-              />
-              <Button
-                onClick={handleSearchParts}
-                className="px-6 bg-gradient-to-r from-primary to-purple-500 hover-elevate shadow-lg shadow-primary/20"
-                disabled={searchPartsMutation.isPending || !partName.trim()}
-                data-testid="button-search-parts"
-                size="lg"
-              >
-                {searchPartsMutation.isPending ? (
-                  <div className="flex items-center gap-2">
-                    <div className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                    Searching...
-                  </div>
-                ) : (
-                  <>
-                    <Search className="h-4 w-4 mr-2" />
-                    {t('partsFinder.searchPartsBtn')}
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
-
-          {vehicles.length > 0 && (
-            <div className="space-y-2">
-              <Label htmlFor="vehicle-select" className="text-sm flex items-center gap-2">
-                <Car className="h-3.5 w-3.5 text-purple-500" />
-                {t('partsFinder.selectVehicle')}
-              </Label>
-              <Select value={selectedVehicleId} onValueChange={setSelectedVehicleId}>
-                <SelectTrigger id="vehicle-select" data-testid="select-vehicle" className="border-primary/20">
-                  <SelectValue placeholder={t('partsFinder.chooseVehicle')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {vehicles.map((vehicle) => (
-                    <SelectItem key={vehicle.id} value={vehicle.id}>
-                      {vehicle.year} {vehicle.make} {vehicle.model}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <div className="grid gap-6 md:grid-cols-2">
-        {/* Location Section */}
-        <Card data-testid="card-location" className="border-purple-500/20 shadow-lg shadow-purple-500/10">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-purple-500" />
-              {t('partsFinder.location')}
-            </CardTitle>
-            <CardDescription>
-              {t('partsFinder.aiRecommendations')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex gap-2">
-              <Button
-                onClick={getCurrentLocation}
-                variant="outline"
-                className="flex-1 hover-elevate border-primary/30"
-                data-testid="button-get-location"
-              >
-                <Navigation className="h-4 w-4 mr-2" />
-                {t('partsFinder.getCurrentLocation')}
-              </Button>
-              <Button
-                onClick={() => saveLocationMutation.mutate()}
-                variant="default"
-                className="bg-purple-500 hover:bg-purple-600 hover-elevate"
-                disabled={
-                  saveLocationMutation.isPending || 
-                  ((!latitude || !longitude) && !zipCode && !locationName)
-                }
-                data-testid="button-save-location"
-              >
-                {t('partsFinder.saveLocation')}
-              </Button>
+      {/* Compact Combined Search Box */}
+      <div className="max-w-2xl mx-auto">
+        <Card className="border-primary/30 bg-gradient-to-br from-primary/5 via-background to-transparent shadow-lg shadow-primary/10">
+          <CardContent className="pt-6 pb-6">
+            {/* Combined Search + Location Input */}
+            <div className="space-y-3">
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Part name (e.g., brake pads)"
+                    value={partName}
+                    onChange={(e) => setPartName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleSearchParts();
+                      }
+                    }}
+                    className="pl-10 pr-4 bg-background/50 rounded-md"
+                    data-testid="input-part-name"
+                  />
+                </div>
+                <div className="relative w-32">
+                  <Input
+                    placeholder="ZIP"
+                    value={zipCode}
+                    onChange={(e) => setZipCode(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleSearchParts();
+                      }
+                    }}
+                    className="bg-background/50 rounded-md text-center"
+                    data-testid="input-zip-code"
+                    maxLength={5}
+                  />
+                </div>
+              </div>
+              
+              <div className="flex gap-2">
+                <Button
+                  onClick={handleSearchParts}
+                  className="flex-1 bg-gradient-to-r from-primary to-purple-500 hover-elevate shadow-lg shadow-primary/20"
+                  disabled={searchPartsMutation.isPending || !partName.trim()}
+                  data-testid="button-search-parts"
+                >
+                  {searchPartsMutation.isPending ? (
+                    <div className="flex items-center gap-2">
+                      <div className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                      Searching...
+                    </div>
+                  ) : (
+                    <>
+                      <Search className="h-4 w-4 mr-2" />
+                      Search
+                    </>
+                  )}
+                </Button>
+                <Button
+                  onClick={getCurrentLocation}
+                  variant="outline"
+                  className="hover-elevate border-primary/30"
+                  data-testid="button-get-location"
+                  title="Get current location"
+                >
+                  <Navigation className="h-4 w-4" />
+                </Button>
+                <Button
+                  onClick={() => {
+                    // Only set locationName if it's empty and we have a zipCode
+                    if (zipCode && !locationName) setLocationName(zipCode);
+                    saveLocationMutation.mutate();
+                  }}
+                  variant="outline"
+                  className="hover-elevate border-purple-500/30"
+                  disabled={saveLocationMutation.isPending || ((!latitude || !longitude) && !zipCode)}
+                  data-testid="button-save-location"
+                  title="Save location"
+                >
+                  <MapPin className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="location-name">{t('partsFinder.location')}</Label>
-              <Input
-                id="location-name"
-                value={locationName}
-                onChange={(e) => setLocationName(e.target.value)}
-                placeholder={t('partsFinder.zipCodePlaceholder')}
-                data-testid="input-location-name"
-                className="border-purple-500/20"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="zip-code">{t('partsFinder.zipCodePlaceholder')}</Label>
-              <Input
-                id="zip-code"
-                value={zipCode}
-                onChange={(e) => setZipCode(e.target.value)}
-                placeholder={t('partsFinder.zipCodePlaceholder')}
-                data-testid="input-zip-code"
-                className="border-purple-500/20"
-              />
-            </div>
-
-            {latitude && longitude && (
-              <div className="text-sm text-muted-foreground">
-                Coordinates: {latitude}, {longitude}
+            {vehicles.length > 0 && (
+              <div className="space-y-2 mt-4">
+                <Label htmlFor="vehicle-select" className="text-sm flex items-center gap-2">
+                  <Car className="h-3.5 w-3.5 text-purple-500" />
+                  {t('partsFinder.selectVehicle')}
+                </Label>
+                <Select value={selectedVehicleId} onValueChange={setSelectedVehicleId}>
+                  <SelectTrigger id="vehicle-select" data-testid="select-vehicle" className="border-primary/20">
+                    <SelectValue placeholder={t('partsFinder.chooseVehicle')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {vehicles.map((vehicle) => (
+                      <SelectItem key={vehicle.id} value={vehicle.id}>
+                        {vehicle.year} {vehicle.make} {vehicle.model}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             )}
           </CardContent>
         </Card>
-
       </div>
 
       {/* Parts Comparison View */}
