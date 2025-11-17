@@ -671,7 +671,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Create maintenance records in database
         const createdRecords = await Promise.all(
           result.records.map(record => 
-            storage.createMaintenanceRecord(record as any, userId)
+            storage.createMaintenanceRecord(record as any)
           )
         );
 
@@ -709,7 +709,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Create maintenance records in database
         const createdRecords = await Promise.all(
           result.records.map(record => 
-            storage.createMaintenanceRecord(record as any, userId)
+            storage.createMaintenanceRecord(record as any)
           )
         );
 
