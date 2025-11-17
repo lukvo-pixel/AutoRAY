@@ -15,7 +15,9 @@ export default function CarHologramPage() {
   const [currentSlug, setCurrentSlug] = useState<string | null>(null);
   const [parts, setParts] = useState<string[]>([]);
   const [visibleParts, setVisibleParts] = useState<Set<string>>(new Set());
+  const [webGLSupported, setWebGLSupported] = useState(true);
   const canvasContainerRef = useRef<HTMLDivElement>(null);
+  const animationFrameRef = useRef<number | null>(null);
   const sceneRef = useRef<{
     scene: THREE.Scene;
     camera: THREE.PerspectiveCamera;
@@ -108,6 +110,41 @@ export default function CarHologramPage() {
     });
   }
 
+  function disposeMaterial(material: THREE.Material) {
+    // Recursively dispose textures from material properties
+    function disposeValue(value: any) {
+      if (value instanceof THREE.Texture) {
+        value.dispose();
+      } else if (Array.isArray(value)) {
+        value.forEach(item => disposeValue(item));
+      } else if (value && typeof value === 'object') {
+        // Recurse into nested objects (e.g., ShaderMaterial uniforms)
+        Object.values(value).forEach(nestedValue => disposeValue(nestedValue));
+      }
+    }
+    
+    // Iterate through all material properties
+    Object.values(material).forEach(value => disposeValue(value));
+    
+    material.dispose();
+  }
+
+  function disposeObject(object: THREE.Object3D) {
+    if ((object as THREE.Mesh).isMesh) {
+      const mesh = object as THREE.Mesh;
+      if (mesh.geometry) {
+        mesh.geometry.dispose();
+      }
+      if (mesh.material) {
+        if (Array.isArray(mesh.material)) {
+          mesh.material.forEach(mat => disposeMaterial(mat));
+        } else {
+          disposeMaterial(mesh.material);
+        }
+      }
+    }
+  }
+
   async function loadModelBySlug(slug: string, url: string, modelParts: string[]) {
     console.log("🔵 loadModelBySlug called:", { slug, url, modelParts });
     if (!sceneRef.current) {
@@ -120,11 +157,7 @@ export default function CarHologramPage() {
     if (currentModel) {
       console.log("🗑️ Removing old model");
       scene.remove(currentModel);
-      currentModel.traverse((obj) => {
-        if ((obj as THREE.Mesh).geometry) {
-          (obj as THREE.Mesh).geometry.dispose();
-        }
-      });
+      currentModel.traverse(disposeObject);
       sceneRef.current.model = null;
     }
 
@@ -143,8 +176,17 @@ export default function CarHologramPage() {
         
         model.traverse((obj) => {
           if ((obj as THREE.Mesh).isMesh) {
+            const mesh = obj as THREE.Mesh;
             console.log("🎨 Applying hologram material to:", obj.name);
-            (obj as THREE.Mesh).material = createHologramMaterial();
+            // Dispose old material before replacing
+            if (mesh.material) {
+              if (Array.isArray(mesh.material)) {
+                mesh.material.forEach(mat => disposeMaterial(mat));
+              } else {
+                disposeMaterial(mesh.material);
+              }
+            }
+            mesh.material = createHologramMaterial();
           }
         });
 
@@ -214,11 +256,13 @@ export default function CarHologramPage() {
       const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
       if (!gl) {
         console.error('WebGL not supported');
+        setWebGLSupported(false);
         canvasContainerRef.current.innerHTML = '<div class="flex items-center justify-center h-full text-muted-foreground">WebGL is not supported in your browser</div>';
         return;
       }
     } catch (e) {
       console.error('WebGL check failed:', e);
+      setWebGLSupported(false);
       canvasContainerRef.current.innerHTML = '<div class="flex items-center justify-center h-full text-muted-foreground">WebGL initialization failed</div>';
       return;
     }
@@ -264,7 +308,7 @@ export default function CarHologramPage() {
     sceneRef.current = { scene, camera, renderer, controls, model: null };
 
     function animate() {
-      requestAnimationFrame(animate);
+      animationFrameRef.current = requestAnimationFrame(animate);
       controls.update();
       renderer.render(scene, camera);
     }
@@ -282,8 +326,20 @@ export default function CarHologramPage() {
     window.addEventListener("resize", handleResize);
 
     return () => {
+      // Cancel animation frame
+      if (animationFrameRef.current !== null) {
+        cancelAnimationFrame(animationFrameRef.current);
+        animationFrameRef.current = null;
+      }
+      
       window.removeEventListener("resize", handleResize);
+      
       if (sceneRef.current) {
+        // Dispose current model
+        if (sceneRef.current.model) {
+          sceneRef.current.model.traverse(disposeObject);
+        }
+        
         sceneRef.current.controls.dispose();
         sceneRef.current.renderer.dispose();
         sceneRef.current = null;
@@ -323,7 +379,7 @@ export default function CarHologramPage() {
               />
               <Button
                 onClick={() => requestModel(searchQuery)}
-                disabled={!searchQuery.trim() || status === "generating..." || status === "queued"}
+                disabled={!webGLSupported || !searchQuery.trim() || status === "generating..." || status === "queued"}
                 data-testid="button-search-hologram"
               >
                 {status === "generating..." || status === "queued" ? (

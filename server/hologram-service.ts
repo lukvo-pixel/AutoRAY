@@ -16,16 +16,17 @@ const CAR_MODEL_FILES: Record<string, string> = {
   "bugatti": "buggy_sports_car.glb",
   
   // Sedans and regular cars
+  "infiniti": "2012_infiniti_g37_sedan.glb",
+  "g37": "2012_infiniti_g37_sedan.glb",
+  "2012 infiniti": "2012_infiniti_g37_sedan.glb",
   "tesla": "sedan_generic.glb",
   "mercedes": "sedan_generic.glb",
   "bmw": "sedan_generic.glb",
   "audi": "sedan_generic.glb",
-  "infiniti": "sedan_generic.glb",
   "honda": "sedan_generic.glb",
   "toyota": "sedan_generic.glb",
   "nissan": "sedan_generic.glb",
   "sedan": "sedan_generic.glb",
-  "g37": "sedan_generic.glb",
   
   // Trucks/SUVs
   "truck": "truck.glb",
