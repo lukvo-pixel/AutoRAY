@@ -722,6 +722,18 @@ export default function CarHologramPage() {
               >
                 Ferrari SF90
               </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery("2021 Toyota Corolla");
+                  requestModel("2021 Toyota Corolla");
+                }}
+                className="text-xs"
+                data-testid="button-preset-corolla"
+              >
+                2021 Corolla
+              </Button>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -743,6 +755,15 @@ export default function CarHologramPage() {
                 data-testid="button-infinite-ferrari"
               >
                 ∞ Infinite Ferrari SF90
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => window.open("/corolla-hologram.html", "_blank")}
+                className="text-xs text-green-500"
+                data-testid="button-infinite-corolla"
+              >
+                ∞ Infinite Corolla
               </Button>
             </div>
 
