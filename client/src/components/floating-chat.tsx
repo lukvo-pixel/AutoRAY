@@ -73,6 +73,20 @@ export function FloatingChat() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatHistory, streamingMessage]);
 
+  useEffect(() => {
+    const handlePageExit = () => {
+      navigator.sendBeacon('/api/ai/chat-history-clear');
+    };
+
+    window.addEventListener('beforeunload', handlePageExit);
+    window.addEventListener('pagehide', handlePageExit);
+
+    return () => {
+      window.removeEventListener('beforeunload', handlePageExit);
+      window.removeEventListener('pagehide', handlePageExit);
+    };
+  }, []);
+
   const chatMutation = useMutation({
     mutationFn: async (msg: string) => {
       const formData = new FormData();
