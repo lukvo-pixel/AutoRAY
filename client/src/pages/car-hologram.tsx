@@ -200,8 +200,14 @@ export default function CarHologramPage() {
 
   async function loadModelBySlug(slug: string, url: string, modelParts: string[]) {
     console.log("🔵 loadModelBySlug called:", { slug, url, modelParts });
+    
+    // Always update parts state, even if WebGL isn't available
+    setParts(modelParts);
+    setVisibleParts(new Set(modelParts));
+    
     if (!sceneRef.current) {
-      console.error("❌ sceneRef.current is null!");
+      console.error("❌ sceneRef.current is null! WebGL not available, but parts UI will still show.");
+      setStatus("ready (no 3D preview)");
       return;
     }
 
@@ -246,7 +252,7 @@ export default function CarHologramPage() {
         const modelSize = new THREE.Vector3();
         modelBox.getSize(modelSize);
         
-        // Second pass: apply materials
+        // Second pass: apply materials and categorize parts
         meshes.forEach((mesh) => {
           console.log("🎨 Processing mesh:", mesh.name);
           
@@ -254,6 +260,8 @@ export default function CarHologramPage() {
           const meshBox = new THREE.Box3().setFromObject(mesh);
           const meshCenter = new THREE.Vector3();
           meshBox.getCenter(meshCenter);
+          const meshSize = new THREE.Vector3();
+          meshBox.getSize(meshSize);
           
           // Detect wheels: meshes at bottom third of model AND at corners (high X or Z distance from center)
           const isAtBottom = meshCenter.y < (modelBox.min.y + modelSize.y * 0.4);
@@ -264,7 +272,49 @@ export default function CarHologramPage() {
           const isAtCorner = distFromCenterXZ > (Math.max(modelSize.x, modelSize.z) * 0.3);
           const isWheel = isAtBottom && isAtCorner;
           
-          console.log("  Position:", meshCenter, "isWheel:", isWheel, "isAtBottom:", isAtBottom, "isAtCorner:", isAtCorner);
+          // Categorize mesh into parts based on position and name
+          const categories: string[] = [];
+          const meshName = (mesh.name || "").toLowerCase();
+          
+          // Wheels detection
+          if (isWheel || meshName.includes("wheel") || meshName.includes("tire") || meshName.includes("rim")) {
+            categories.push("Wheels");
+          }
+          
+          // Engine/Interior detection (center, mid-height)
+          const isInterior = !isWheel && Math.abs(meshCenter.y - modelCenter.y) < modelSize.y * 0.3 && 
+                            distFromCenterXZ < Math.max(modelSize.x, modelSize.z) * 0.4;
+          if (isInterior || meshName.includes("engine") || meshName.includes("motor") || 
+              meshName.includes("seat") || meshName.includes("dashboard") || meshName.includes("interior")) {
+            categories.push("Interior");
+            if (meshName.includes("engine") || meshName.includes("motor")) {
+              categories.push("Engine");
+            }
+          }
+          
+          // Chassis detection (bottom structures)
+          if (isAtBottom && !isWheel || meshName.includes("chassis") || meshName.includes("frame") || 
+              meshName.includes("suspension") || meshName.includes("axle")) {
+            categories.push("Chassis");
+          }
+          
+          // Lighting detection
+          if (meshName.includes("light") || meshName.includes("lamp") || meshName.includes("headlight") || 
+              meshName.includes("taillight") || meshName.includes("indicator")) {
+            categories.push("Lighting");
+          }
+          
+          // Exterior (body panels, default for most meshes)
+          if (categories.length === 0 || meshName.includes("body") || meshName.includes("door") || 
+              meshName.includes("hood") || meshName.includes("roof") || meshName.includes("fender") || 
+              meshName.includes("bumper") || meshName.includes("panel")) {
+            categories.push("Exterior");
+          }
+          
+          // Store categories in mesh userData for later reference
+          mesh.userData.partCategories = categories;
+          
+          console.log("  Position:", meshCenter, "isWheel:", isWheel, "categories:", categories);
           
           // Dispose old material before replacing
           if (mesh.material) {
@@ -321,8 +371,6 @@ export default function CarHologramPage() {
         sceneRef.current.model = model;
         console.log("🎉 Model added to scene!");
 
-        setParts(modelParts);
-        setVisibleParts(new Set(modelParts));
         setStatus("ready");
       },
       (progress) => {
@@ -336,25 +384,37 @@ export default function CarHologramPage() {
   }
 
   function togglePart(partName: string) {
-    if (!sceneRef.current?.model) return;
-
     const newVisible = new Set(visibleParts);
     const isVisible = newVisible.has(partName);
 
-    sceneRef.current.model.traverse((node) => {
-      if (!node.name) return;
-      if (node.name.toLowerCase().includes(partName.toLowerCase())) {
-        node.visible = !isVisible;
-      }
-    });
-
+    // Update visibility state for UI (works even without WebGL)
     if (isVisible) {
       newVisible.delete(partName);
     } else {
       newVisible.add(partName);
     }
-
     setVisibleParts(newVisible);
+
+    // If WebGL is available, also toggle 3D model visibility
+    if (sceneRef.current?.model) {
+      sceneRef.current.model.traverse((node) => {
+        if ((node as THREE.Mesh).isMesh) {
+          const mesh = node as THREE.Mesh;
+          const categories = mesh.userData.partCategories as string[] | undefined;
+          
+          if (categories && categories.includes(partName)) {
+            mesh.visible = !isVisible;
+            
+            // Also toggle visibility of edge lines (children of the mesh)
+            mesh.children.forEach((child) => {
+              if (child instanceof THREE.LineSegments) {
+                child.visible = !isVisible;
+              }
+            });
+          }
+        }
+      });
+    }
   }
 
   // Update wireframe colors when selection changes
@@ -592,18 +652,22 @@ export default function CarHologramPage() {
                   <h3 className="font-semibold text-sm text-primary">
                     {t("hologram.parts", "Parts Toggle")}
                   </h3>
-                  {parts.map((part) => (
-                    <Button
-                      key={part}
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => togglePart(part)}
-                      className={`w-full justify-start ${!visibleParts.has(part) ? "opacity-40" : ""}`}
-                      data-testid={`button-toggle-part-${part.toLowerCase()}`}
-                    >
-                      {part}
-                    </Button>
-                  ))}
+                  {parts.map((part) => {
+                    const isVisible = visibleParts.has(part);
+                    return (
+                      <Button
+                        key={part}
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => togglePart(part)}
+                        className={`w-full justify-start ${!isVisible ? "opacity-40 line-through" : ""}`}
+                        data-testid={`button-toggle-part-${part.toLowerCase()}`}
+                        data-visible={isVisible ? "true" : "false"}
+                      >
+                        {part}
+                      </Button>
+                    );
+                  })}
                 </div>
               </Card>
             )}
