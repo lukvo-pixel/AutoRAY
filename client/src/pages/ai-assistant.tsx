@@ -403,7 +403,7 @@ export default function AIAssistant() {
 
           {/* Chat Tab */}
           <TabsContent value="chat" className="space-y-4">
-            <Card className="border-accent/20 bg-card/50 backdrop-blur-sm relative overflow-hidden">
+            <Card className="glass-purple relative overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent" />
               
               <CardHeader className="relative z-10">
@@ -471,8 +471,8 @@ export default function AIAssistant() {
                             <div
                               className={`max-w-[70%] rounded-2xl px-4 py-2 ${
                                 msg.role === "user"
-                                  ? "bg-primary/60 text-white rounded-br-sm"
-                                  : "bg-accent/10 border border-accent/20 text-foreground rounded-bl-sm"
+                                  ? "bg-primary/70 glass text-white rounded-br-sm"
+                                  : "bg-accent/10 glass border border-accent/20 text-foreground rounded-bl-sm"
                               }`}
                               data-testid={`message-${msg.role}-${msg.id}`}
                             >

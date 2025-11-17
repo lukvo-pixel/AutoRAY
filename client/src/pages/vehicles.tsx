@@ -150,7 +150,7 @@ export default function Vehicles() {
       ) : vehicles && vehicles.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {vehicles.map((vehicle) => (
-            <Card key={vehicle.id} className="hover-elevate" data-testid={`card-vehicle-${vehicle.id}`}>
+            <Card key={vehicle.id} className="glass hover-elevate" data-testid={`card-vehicle-${vehicle.id}`}>
               <CardHeader className="pb-4">
                 <div className="flex items-start justify-between gap-2 mb-3">
                   <div className="flex-1 min-w-0">

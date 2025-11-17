@@ -239,7 +239,7 @@ export default function CarFinder() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-2xl border border-primary/20 p-8 bg-gradient-to-br from-primary/10 via-purple-500/5 to-background">
+      <div className="glass-strong relative overflow-hidden rounded-2xl p-8">
         <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse" />
         <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl" />
         
@@ -266,7 +266,7 @@ export default function CarFinder() {
       </div>
 
       {/* Best Price Dealerships Section */}
-      <Card className="border-primary/20 bg-card/50 backdrop-blur-sm">
+      <Card className="glass-cyan">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-primary" />

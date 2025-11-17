@@ -109,7 +109,7 @@ export default function Landing() {
               transition={{ duration: 0.8, delay: 0.2 }}
               className="text-center mb-12"
             >
-              <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/30 bg-primary/10 backdrop-blur-md">
+              <div className="glass-cyan inline-flex items-center gap-2 px-5 py-2.5 rounded-full">
                 <Sparkles className="h-5 w-5 text-primary animate-pulse" />
                 <span className="text-sm font-semibold text-primary tracking-wide">POWERED BY ARTIFICIAL INTELLIGENCE</span>
               </div>
@@ -240,7 +240,7 @@ export default function Landing() {
                 viewport={{ once: true, margin: "-100px" }}
                 transition={{ delay: index * 0.1, duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
               >
-                <Card className={`hover-elevate border-2 border-primary/10 ${feature.gradientClass} backdrop-blur-sm relative overflow-hidden group h-full`}>
+                <Card className={`glass hover-elevate ${feature.gradientClass} relative overflow-hidden group h-full`}>
                   <div className="absolute inset-0 bg-gradient-to-br from-primary/0 via-primary/0 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   <CardHeader className="relative z-10">
                     <div className="mb-4 p-4 rounded-xl bg-background/50 backdrop-blur-sm w-fit group-hover:bg-primary/20 transition-colors">
@@ -263,7 +263,7 @@ export default function Landing() {
       {/* EvoSync Section - Enhanced */}
       <div id="evosync-section" className="container mx-auto px-6 py-32">
         <AnimatedSection>
-          <div className="relative rounded-3xl overflow-hidden border-2 border-accent/30 bg-gradient-to-br from-accent/5 via-background to-background shadow-2xl">
+          <div className="glass-purple relative rounded-3xl overflow-hidden shadow-2xl">
             <div className="absolute inset-0 bg-gradient-to-br from-accent/10 to-transparent" />
             
             <div className="relative z-10 grid md:grid-cols-2 gap-16 p-12 md:p-20 items-center">
