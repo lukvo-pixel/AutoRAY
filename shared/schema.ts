@@ -62,7 +62,7 @@ export const vehicles = pgTable("vehicles", {
   make: varchar("make", { length: 100 }).notNull(),
   model: varchar("model", { length: 100 }).notNull(),
   year: integer("year").notNull(),
-  vehicleType: varchar("vehicle_type", { length: 20 }).notNull(), // 'gas' or 'electric'
+  vehicleType: varchar("vehicle_type", { length: 20 }).notNull(), // 'gas', 'electric', or 'hybrid'
   currentMileage: integer("current_mileage").notNull().default(0),
   vin: varchar("vin", { length: 17 }),
   licensePlate: varchar("license_plate", { length: 20 }),
@@ -85,6 +85,8 @@ export const insertVehicleSchema = createInsertSchema(vehicles).omit({
   userId: true, // Server will set this from authenticated user
   createdAt: true,
   updatedAt: true,
+}).extend({
+  vehicleType: z.enum(["gas", "electric", "hybrid"]),
 });
 
 export type InsertVehicle = z.infer<typeof insertVehicleSchema>;
