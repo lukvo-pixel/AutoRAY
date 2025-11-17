@@ -224,18 +224,17 @@ function parseMakeModel(query: string): { make: string; model: string} {
 
 export default function CarFinder() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedMake, setSelectedMake] = useState("");
   const [yearFrom, setYearFrom] = useState("");
   const [yearTo, setYearTo] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [location, setLocation] = useState("");
 
   const handleQuickSearch = (make: string) => {
-    setSelectedMake(make);
     setSearchQuery(make);
+    setLocation('');
   };
 
-  const searchTerm = searchQuery || selectedMake;
+  const searchTerm = searchQuery;
 
   return (
     <div className="space-y-8">
@@ -359,116 +358,51 @@ export default function CarFinder() {
         </AlertDescription>
       </Alert>
 
-      {/* Search Filters */}
-      <Card className="border-primary/20 bg-card/50 backdrop-blur-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Search className="h-5 w-5 text-primary" />
-            Search Filters
-          </CardTitle>
-          <CardDescription>
-            Customize your search across all marketplaces
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {/* Make/Model */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Make / Model</label>
-              <Select value={selectedMake} onValueChange={(value) => { setSelectedMake(value); setSearchQuery(value); }}>
-                <SelectTrigger data-testid="select-make">
-                  <SelectValue placeholder="Select make" />
-                </SelectTrigger>
-                <SelectContent>
-                  {POPULAR_MAKES.map((make) => (
-                    <SelectItem key={make} value={make}>{make}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Custom Search */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Or Custom Search</label>
+      {/* Compact Search Box */}
+      <div className="max-w-xl mx-auto">
+        <Card className="border-primary/20 bg-card/50 backdrop-blur-sm">
+          <CardContent className="pt-4 pb-4">
+            {/* Single Combined Search Box */}
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <MapPin className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="e.g., Infiniti G37"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                data-testid="input-search-query"
-                className="bg-background/50"
+                placeholder="Search car and location (e.g., Infiniti G37 in New York)"
+                value={searchQuery + (location ? ` in ${location}` : '')}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  const inIndex = value.toLowerCase().lastIndexOf(' in ');
+                  if (inIndex > 0) {
+                    setSearchQuery(value.substring(0, inIndex).trim());
+                    setLocation(value.substring(inIndex + 4).trim());
+                  } else {
+                    setSearchQuery(value);
+                    setLocation('');
+                  }
+                }}
+                data-testid="input-search-combined"
+                className="px-10 bg-background/50 rounded-md h-11"
               />
             </div>
 
-            {/* Year Range */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Year Range</label>
-              <div className="flex gap-2">
-                <Input
-                  type="number"
-                  placeholder="From"
-                  value={yearFrom}
-                  onChange={(e) => setYearFrom(e.target.value)}
-                  className="bg-background/50"
-                />
-                <Input
-                  type="number"
-                  placeholder="To"
-                  value={yearTo}
-                  onChange={(e) => setYearTo(e.target.value)}
-                  className="bg-background/50"
-                />
-              </div>
-            </div>
-
-            {/* Max Price */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Max Price</label>
-              <Input
-                type="number"
-                placeholder="e.g., 25000"
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(e.target.value)}
-                data-testid="input-max-price"
-                className="bg-background/50"
-              />
-            </div>
-
-            {/* Location - Square shape */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-primary" />
-                Location
-              </label>
-              <Input
-                placeholder="e.g., New York, NY"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                data-testid="input-location"
-                className="bg-background/50 rounded-md"
-              />
-            </div>
-          </div>
-
-          {/* Quick Search Buttons */}
-          <div className="pt-4 border-t border-border">
-            <p className="text-sm font-medium mb-3">Quick Search:</p>
-            <div className="flex flex-wrap gap-2">
+            {/* Quick Search */}
+            <div className="flex flex-wrap gap-1.5 mt-3 justify-center">
               {POPULAR_MAKES.slice(0, 8).map((make) => (
                 <Button
                   key={make}
                   variant="outline"
                   size="sm"
                   onClick={() => handleQuickSearch(make)}
-                  className="hover-elevate border-primary/20"
+                  className="hover-elevate border-primary/20 text-xs h-7 px-2.5"
                   data-testid={`button-quick-search-${make.toLowerCase()}`}
                 >
                   {make}
                 </Button>
               ))}
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Search Results - External Links */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
