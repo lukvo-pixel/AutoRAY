@@ -8,9 +8,9 @@ import { Camera } from "lucide-react";
 type CameraAngle = "front" | "side" | "rear";
 
 const CAMERA_POSITIONS = {
-  front: { x: 2, y: 1.5, z: 4 },
-  side: { x: 5, y: 1.5, z: 0 },
-  rear: { x: -2, y: 1.5, z: -4 }
+  front: { x: 1.5, y: 1.2, z: 3 },
+  side: { x: 4, y: 1.2, z: 0 },
+  rear: { x: -1.5, y: 1.2, z: -3 }
 };
 
 interface CarHologramViewerProps {
@@ -81,7 +81,7 @@ export function CarHologramViewer({
         0.1,
         1000
       );
-      camera.position.set(2, 1.5, 4);
+      camera.position.set(1.5, 1.2, 3);
 
       renderer = new THREE.WebGLRenderer({
         canvas: canvasRef.current,
