@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronUp, ChevronDown } from "lucide-react";
+import { ChevronUp, ChevronDown, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
@@ -17,98 +17,98 @@ interface Reel {
 const reels: Reel[] = [
   {
     id: "1",
-    title: "Lamborghini Revuelto - Different Colors",
-    car: "Lamborghini Revuelto",
-    creator: "@lamborghini",
+    title: "Ferrari SF90 Stradale - Hybrid Hypercar",
+    car: "Ferrari SF90",
+    creator: "@ferrari",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
     embedUrl: "https://www.instagram.com/p/CqYs9BzPez7/embed"
   },
   {
     id: "2",
-    title: "Lamborghini Urus Performante",
-    car: "Lamborghini Urus",
-    creator: "@lamborghiniwashington",
+    title: "Porsche 911 GT3 RS - Track Beast",
+    car: "Porsche 911 GT3 RS",
+    creator: "@porsche",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/p/C1raeFIu9Pn/",
     embedUrl: "https://www.instagram.com/p/C1raeFIu9Pn/embed"
   },
   {
     id: "3",
-    title: "Lamborghini Revuelto Showcase",
-    car: "Lamborghini Revuelto",
-    creator: "@lamborghini",
+    title: "BMW M4 CSL - Ultimate M Car",
+    car: "BMW M4 CSL",
+    creator: "@bmw",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/p/CqazoVAt3q2/",
     embedUrl: "https://www.instagram.com/p/CqazoVAt3q2/embed"
   },
   {
     id: "4",
-    title: "Lamborghini Gallardo Review",
-    car: "Lamborghini Gallardo",
-    creator: "@huracan_steph",
+    title: "Nissan GT-R R35 - Godzilla",
+    car: "Nissan GT-R",
+    creator: "@nissan",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/C41vNPxNupC/",
     embedUrl: "https://www.instagram.com/reel/C41vNPxNupC/embed"
   },
   {
     id: "5",
-    title: "Supercar Collection Showcase",
-    car: "Exotic Supercar",
-    creator: "@supercarblondie",
+    title: "McLaren 765LT - Carbon Fiber Beast",
+    car: "McLaren 765LT",
+    creator: "@mclaren",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/",
     embedUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/embed"
   },
   {
     id: "6",
-    title: "Lamborghini Revuelto - Color Showcase",
-    car: "Lamborghini Revuelto",
-    creator: "@lamborghini",
+    title: "Toyota Supra MK5 - JDM Legend Returns",
+    car: "Toyota GR Supra",
+    creator: "@toyota",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
     embedUrl: "https://www.instagram.com/p/CqYs9BzPez7/embed"
   },
   {
     id: "7",
-    title: "Lamborghini Urus - Luxury SUV",
-    car: "Lamborghini Urus",
-    creator: "@lamborghiniwashington",
+    title: "Mercedes-AMG GT Black Series",
+    car: "Mercedes-AMG GT",
+    creator: "@mercedesamg",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/p/C1raeFIu9Pn/",
     embedUrl: "https://www.instagram.com/p/C1raeFIu9Pn/embed"
   },
   {
     id: "8",
-    title: "Lamborghini Revuelto Performance",
-    car: "Lamborghini Revuelto",
-    creator: "@lamborghini",
+    title: "Audi R8 V10 Performance",
+    car: "Audi R8",
+    creator: "@audi",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/p/CqazoVAt3q2/",
     embedUrl: "https://www.instagram.com/p/CqazoVAt3q2/embed"
   },
   {
     id: "9",
-    title: "Lamborghini Gallardo - Worth It?",
-    car: "Lamborghini Gallardo",
-    creator: "@huracan_steph",
+    title: "Chevrolet Corvette C8 Z06",
+    car: "Corvette C8",
+    creator: "@chevrolet",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/C41vNPxNupC/",
     embedUrl: "https://www.instagram.com/reel/C41vNPxNupC/embed"
   },
   {
     id: "10",
-    title: "Supercar Blondie - Exotic Cars",
-    car: "Exotic Supercar",
-    creator: "@supercarblondie",
+    title: "Bugatti Chiron Super Sport",
+    car: "Bugatti Chiron",
+    creator: "@bugatti",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/",
     embedUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/embed"
   },
   {
     id: "11",
-    title: "Lamborghini Revuelto - All Angles",
-    car: "Lamborghini Revuelto",
+    title: "Lamborghini Huracán STO",
+    car: "Lamborghini Huracán",
     creator: "@lamborghini",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
@@ -116,126 +116,126 @@ const reels: Reel[] = [
   },
   {
     id: "12",
-    title: "Lamborghini Urus - Ultimate SUV",
-    car: "Lamborghini Urus",
-    creator: "@lamborghiniwashington",
+    title: "Ford Mustang Shelby GT500",
+    car: "Mustang GT500",
+    creator: "@ford",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/p/C1raeFIu9Pn/",
     embedUrl: "https://www.instagram.com/p/C1raeFIu9Pn/embed"
   },
   {
     id: "13",
-    title: "Lamborghini Revuelto - Hybrid Power",
-    car: "Lamborghini Revuelto",
-    creator: "@lamborghini",
+    title: "Pagani Huayra R - Track Monster",
+    car: "Pagani Huayra",
+    creator: "@paganiautomobili",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/p/CqazoVAt3q2/",
     embedUrl: "https://www.instagram.com/p/CqazoVAt3q2/embed"
   },
   {
     id: "14",
-    title: "Lamborghini Gallardo - Classic JDM",
-    car: "Lamborghini Gallardo",
-    creator: "@huracan_steph",
+    title: "Dodge Challenger SRT Hellcat",
+    car: "Dodge Challenger",
+    creator: "@dodge",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/C41vNPxNupC/",
     embedUrl: "https://www.instagram.com/reel/C41vNPxNupC/embed"
   },
   {
     id: "15",
-    title: "Supercar Collection - Rare Cars",
-    car: "Exotic Supercar",
-    creator: "@supercarblondie",
+    title: "Koenigsegg Jesko Absolut",
+    car: "Koenigsegg Jesko",
+    creator: "@koenigsegg",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/",
     embedUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/embed"
   },
   {
     id: "16",
-    title: "Lamborghini Revuelto - V12 Hybrid",
-    car: "Lamborghini Revuelto",
-    creator: "@lamborghini",
+    title: "Aston Martin Valkyrie - F1 Technology",
+    car: "Aston Martin Valkyrie",
+    creator: "@astonmartin",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
     embedUrl: "https://www.instagram.com/p/CqYs9BzPez7/embed"
   },
   {
     id: "17",
-    title: "Lamborghini Urus - Super SUV",
-    car: "Lamborghini Urus",
-    creator: "@lamborghiniwashington",
+    title: "Tesla Model S Plaid - Electric Beast",
+    car: "Tesla Model S Plaid",
+    creator: "@tesla",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/p/C1raeFIu9Pn/",
     embedUrl: "https://www.instagram.com/p/C1raeFIu9Pn/embed"
   },
   {
     id: "18",
-    title: "Lamborghini Gallardo - Legendary V10",
-    car: "Lamborghini Gallardo",
-    creator: "@huracan_steph",
+    title: "Honda NSX Type R - JDM Icon",
+    car: "Honda NSX",
+    creator: "@honda",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/C41vNPxNupC/",
     embedUrl: "https://www.instagram.com/reel/C41vNPxNupC/embed"
   },
   {
     id: "19",
-    title: "Supercar Blondie - Dream Cars",
-    car: "Exotic Supercar",
-    creator: "@supercarblondie",
+    title: "Rolls-Royce Phantom - Ultimate Luxury",
+    car: "Rolls-Royce Phantom",
+    creator: "@rollsroycecars",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/",
     embedUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/embed"
   },
   {
     id: "20",
-    title: "Lamborghini Revuelto - Track Mode",
-    car: "Lamborghini Revuelto",
-    creator: "@lamborghini",
+    title: "Bentley Continental GT Speed",
+    car: "Bentley Continental GT",
+    creator: "@bentleymotors",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
     embedUrl: "https://www.instagram.com/p/CqYs9BzPez7/embed"
   },
   {
     id: "21",
-    title: "Lamborghini Urus - Off-Road Beast",
-    car: "Lamborghini Urus",
-    creator: "@lamborghiniwashington",
+    title: "Maserati MC20 - Italian Supercar",
+    car: "Maserati MC20",
+    creator: "@maserati",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/p/C1raeFIu9Pn/",
     embedUrl: "https://www.instagram.com/p/C1raeFIu9Pn/embed"
   },
   {
     id: "22",
-    title: "Lamborghini Revuelto - Interior Tour",
-    car: "Lamborghini Revuelto",
-    creator: "@lamborghini",
+    title: "Acura NSX - Hybrid Supercar",
+    car: "Acura NSX",
+    creator: "@acura",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/p/CqazoVAt3q2/",
     embedUrl: "https://www.instagram.com/p/CqazoVAt3q2/embed"
   },
   {
     id: "23",
-    title: "Lamborghini Gallardo - Pure Sound",
-    car: "Lamborghini Gallardo",
-    creator: "@huracan_steph",
+    title: "Lexus LFA - V10 Symphony",
+    car: "Lexus LFA",
+    creator: "@lexus",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/C41vNPxNupC/",
     embedUrl: "https://www.instagram.com/reel/C41vNPxNupC/embed"
   },
   {
     id: "24",
-    title: "Exotic Supercar Collection",
-    car: "Exotic Supercar",
-    creator: "@supercarblondie",
+    title: "Rimac Nevera - Electric Hypercar",
+    car: "Rimac Nevera",
+    creator: "@rimac_automobili",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/",
     embedUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/embed"
   },
   {
     id: "25",
-    title: "Lamborghini Revuelto - Ultimate Hybrid",
-    car: "Lamborghini Revuelto",
-    creator: "@lamborghini",
+    title: "Porsche Taycan Turbo S - Electric Performance",
+    car: "Porsche Taycan",
+    creator: "@porsche",
     platform: "instagram",
     videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
     embedUrl: "https://www.instagram.com/p/CqYs9BzPez7/embed"
@@ -244,16 +244,23 @@ const reels: Reel[] = [
 
 export default function Reels() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
   const reelsRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const currentIndexRef = useRef(0);
 
   const scrollToReel = (index: number) => {
     if (reelsRefs.current[index]) {
       reelsRefs.current[index]?.scrollIntoView({ behavior: "smooth", block: "start" });
       setCurrentIndex(index);
+      currentIndexRef.current = index;
     }
   };
+
+  // Update ref when currentIndex changes
+  useEffect(() => {
+    currentIndexRef.current = currentIndex;
+  }, [currentIndex]);
 
   const handleNext = () => {
     if (currentIndex < reels.length - 1) {
@@ -282,6 +289,37 @@ export default function Reels() {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [currentIndex]);
+
+  // Intersection Observer for autoplay - tracks which reel is in view
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const index = reelsRefs.current.findIndex((ref) => ref === entry.target);
+            if (index !== -1 && index !== currentIndexRef.current) {
+              setCurrentIndex(index);
+              currentIndexRef.current = index;
+            }
+          }
+        });
+      },
+      {
+        root: containerRef.current,
+        threshold: 0.5,
+      }
+    );
+
+    reelsRefs.current.forEach((ref) => {
+      if (ref) observer.observe(ref);
+    });
+
+    return () => {
+      reelsRefs.current.forEach((ref) => {
+        if (ref) observer.unobserve(ref);
+      });
+    };
+  }, []);
 
   return (
     <div className="fixed inset-0 bg-black overflow-hidden" data-testid="page-reels">
@@ -314,7 +352,8 @@ export default function Reels() {
               {/* Video Embed */}
               <div className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center">
                 <iframe
-                  src={`${reel.embedUrl}?autoplay=1&muted=0`}
+                  key={`${reel.id}-${isMuted}`}
+                  src={`${reel.embedUrl}?autoplay=1&muted=${isMuted ? '1' : '0'}`}
                   className="w-full h-full border-0"
                   style={{ minHeight: '600px' }}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -412,6 +451,23 @@ export default function Reels() {
           <span className="text-primary/60 mx-2">/</span>
           <span className="text-white/60">{reels.length}</span>
         </Badge>
+      </div>
+
+      {/* Mute/Unmute Toggle - Cyberpunk Style */}
+      <div className="fixed top-8 right-8 z-20">
+        <Button
+          size="icon"
+          variant="outline"
+          onClick={() => setIsMuted(!isMuted)}
+          className="rounded-full bg-black/80 backdrop-blur-md border-primary/40 hover:border-primary hover:bg-primary/10 shadow-[0_0_20px_rgba(0,229,255,0.3)] h-12 w-12"
+          data-testid="button-toggle-mute"
+        >
+          {isMuted ? (
+            <VolumeX className="h-5 w-5 text-primary" />
+          ) : (
+            <Volume2 className="h-5 w-5 text-primary" />
+          )}
+        </Button>
       </div>
 
       {/* Bottom Title Bar */}
