@@ -43,6 +43,14 @@ import amazonImage from "@assets/stock_images/amazon_logo_brand_11a38aed.jpg";
 import ebayImage from "@assets/stock_images/ebay_motors_logo_bra_5be41fe8.jpg";
 import offerUpImage from "@assets/stock_images/offerup_logo_marketp_7bb9fa91.jpg";
 import mechanicImage from "@assets/stock_images/auto_mechanic_shop_g_41662502.jpg";
+import walmartImage from "@assets/stock_images/walmart_automotive_l_bf1a3e19.jpg";
+import carquestImage from "@assets/stock_images/carquest_auto_parts__6df6155f.jpg";
+import tireRackImage from "@assets/stock_images/tire_rack_automotive_15ff0ee6.jpg";
+import summitImage from "@assets/stock_images/summit_racing_auto_p_7c3b8ad6.jpg";
+import jegsImage from "@assets/stock_images/jegs_performance_aut_91674d77.jpg";
+import partsGeekImage from "@assets/stock_images/partsgeek_auto_parts_b40242e6.jpg";
+import fourWheelPartsImage from "@assets/stock_images/4_wheel_parts_truck__5987b03a.jpg";
+import caridImage from "@assets/stock_images/carid_automotive_par_9c9d42d0.jpg";
 
 interface MechanicResult {
   name: string;
@@ -194,6 +202,94 @@ const trustedRetailers: TrustedRetailer[] = [
     ctaUrl: 'https://offerup.com',
     image: offerUpImage,
     icon: Package
+  },
+  {
+    id: 'walmart',
+    name: 'Walmart Automotive',
+    type: 'hybrid',
+    priceTier: 'low',
+    features: ['Everyday Low Prices', '4,700+ Stores', 'Free Pickup'],
+    evoEndorsed: true,
+    ctaUrl: 'https://www.walmart.com/auto',
+    image: walmartImage,
+    icon: Store
+  },
+  {
+    id: 'carquest',
+    name: 'CarQuest Auto Parts',
+    type: 'hybrid',
+    priceTier: 'mid',
+    features: ['Professional Quality', 'Technical Support', '3,000+ Stores'],
+    evoEndorsed: true,
+    ctaUrl: 'https://www.carquest.com',
+    image: carquestImage,
+    icon: Wrench
+  },
+  {
+    id: 'tirerack',
+    name: 'Tire Rack',
+    type: 'online',
+    priceTier: 'competitive',
+    features: ['Tire Specialists', 'Expert Reviews', 'Installation Network'],
+    evoEndorsed: true,
+    ctaUrl: 'https://www.tirerack.com',
+    image: tireRackImage,
+    icon: Globe
+  },
+  {
+    id: 'summit',
+    name: 'Summit Racing',
+    type: 'online',
+    priceTier: 'competitive',
+    features: ['Performance Parts', 'Fast Shipping', 'Expert Staff'],
+    evoEndorsed: true,
+    ctaUrl: 'https://www.summitracing.com',
+    image: summitImage,
+    icon: TrendingUp
+  },
+  {
+    id: 'jegs',
+    name: 'JEGS',
+    type: 'online',
+    priceTier: 'competitive',
+    features: ['Racing Performance', 'Guaranteed Fitment', 'Tech Support'],
+    evoEndorsed: true,
+    ctaUrl: 'https://www.jegs.com',
+    image: jegsImage,
+    icon: Star
+  },
+  {
+    id: 'partsgeek',
+    name: 'PartsGeek',
+    type: 'online',
+    priceTier: 'low',
+    features: ['Discount Prices', 'Huge Inventory', 'Fast Delivery'],
+    evoEndorsed: true,
+    ctaUrl: 'https://www.partsgeek.com',
+    image: partsGeekImage,
+    icon: DollarSign
+  },
+  {
+    id: '4wheelparts',
+    name: '4 Wheel Parts',
+    type: 'hybrid',
+    priceTier: 'competitive',
+    features: ['Truck & SUV Specialist', 'Lift Kits', '75+ Stores'],
+    evoEndorsed: false,
+    ctaUrl: 'https://www.4wheelparts.com',
+    image: fourWheelPartsImage,
+    icon: Car
+  },
+  {
+    id: 'carid',
+    name: 'CARiD',
+    type: 'online',
+    priceTier: 'competitive',
+    features: ['Custom Accessories', 'Virtual Fitment', '1M+ Products'],
+    evoEndorsed: false,
+    ctaUrl: 'https://www.carid.com',
+    image: caridImage,
+    icon: ShoppingCart
   }
 ];
 
