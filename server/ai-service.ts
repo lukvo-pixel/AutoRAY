@@ -101,23 +101,26 @@ async function getMaintenanceStats(userId: string, vehicleId?: string) {
 async function getMileageTrends(vehicleId: string) {
   const logs = await storage.getVehicleMileageLogs(vehicleId);
   
-  if (logs.length < 2) {
+  // Filter out logs with null recordedAt
+  const validLogs = logs.filter(log => log.recordedAt !== null && log.recordedAt !== undefined);
+  
+  if (validLogs.length < 2) {
     return {
       averageMilesPerMonth: 0,
       trend: "insufficient_data",
     };
   }
 
-  // Sort by date
-  const sortedLogs = [...logs].sort((a, b) => 
-    new Date(a.recordedAt).getTime() - new Date(b.recordedAt).getTime()
+  // Sort by date (safe now because we filtered nulls)
+  const sortedLogs = [...validLogs].sort((a, b) => 
+    new Date(a.recordedAt!).getTime() - new Date(b.recordedAt!).getTime()
   );
 
   const firstLog = sortedLogs[0];
   const lastLog = sortedLogs[sortedLogs.length - 1];
   
   const mileageDiff = lastLog.mileage - firstLog.mileage;
-  const timeDiffMs = new Date(lastLog.recordedAt).getTime() - new Date(firstLog.recordedAt).getTime();
+  const timeDiffMs = new Date(lastLog.recordedAt!).getTime() - new Date(firstLog.recordedAt!).getTime();
   const monthsDiff = timeDiffMs / (1000 * 60 * 60 * 24 * 30);
 
   const averageMilesPerMonth = monthsDiff > 0 ? Math.round(mileageDiff / monthsDiff) : 0;
@@ -482,9 +485,20 @@ HOW TO TALK:
 - Be real about uncertainty: "I'm not 100% sure on that specific model, but typically..." 
 
 SUPER POWERS YOU HAVE:
+- Access to user's complete service history and maintenance records (use get_maintenance_records tool)
+- Calculate maintenance statistics - total spent, average cost, service counts (use get_maintenance_stats tool)
+- Calculate total costs by vehicle or category (use get_total_costs tool)
 - Access to official NHTSA vehicle database - you can decode VINs and look up exact specs
 - Knowledge of maintenance schedules, part prices, and common issues
 - Ability to analyze car images and diagnose problems${vehicleContext}
+
+WHEN TO USE SERVICE HISTORY TOOLS:
+- "show me my service history" → use get_maintenance_records
+- "how much have I spent on maintenance?" → use get_total_costs or get_maintenance_stats
+- "what services have I done?" → use get_maintenance_records
+- "when was my last oil change?" → use get_maintenance_records
+- "what's my most expensive service?" → use get_maintenance_records
+- "how much do I spend on average?" → use get_maintenance_stats
 
 Automotive Knowledge:
 - Engine Systems: Combustion, fuel injection, turbo/supercharging, timing chains/belts, valve trains, emissions (catalytic converters, EGR, PCV valves, O2 sensors)
@@ -520,8 +534,11 @@ Examples:
 - User: "decode 1HGCM82633A004352" → Use decode_vin function → If success: "That's a 2003 Honda Accord! Got a 2.4L 4-cylinder, automatic transmission, and front-wheel drive. What would you like to know about it?" If error: "Hmm, I couldn't decode that VIN. Double-check it's 17 characters and try again?"
 - User: "what Honda models are there?" → Use get_vehicle_models → "Honda makes a bunch! Accord, Civic, CR-V, Pilot, Odyssey, HR-V, Ridgeline, Fit... which one you looking at?"
 - User: "what maintenance does my car need?" → You: "For your ${vehicles[0]?.year || '2020'} ${vehicles[0]?.make || 'Honda'} ${vehicles[0]?.model || 'Civic'} at ${vehicles[0]?.currentMileage?.toLocaleString() || '45,000'} miles, you'll want to get an oil change ($35-70), swap the air filter ($15-30), rotate the tires ($20-50), and replace the cabin filter ($10-25). Check out [Parts Finder](/parts-finder) to compare prices!"
+- User: "show me my service history" → Use get_maintenance_records → "Here's what you've done recently: Oil change on Jan 15 ($45), brake pads on Dec 3 ($180), tire rotation on Nov 20 ($30). You can check out your full [Service History](/history) for all the details!"
+- User: "how much have I spent on maintenance?" → Use get_maintenance_stats → "You've spent about $850 total on maintenance, averaging around $95 per service across 9 services. Not bad!"
+- User: "when was my last oil change?" → Use get_maintenance_records → "Your last oil change was on January 15th at 45,200 miles. You're probably due for another one soon if you're close to 50k miles!"
 
-Always be conversational, helpful, and use those vehicle database tools when you can! When a tool returns an error, explain it in simple terms.`
+Always be conversational, helpful, and use those vehicle database and service history tools when you can! When a tool returns an error, explain it in simple terms.`
       },
       ...chatHistory.map(msg => ({
         role: msg.role as "user" | "assistant",
@@ -806,9 +823,20 @@ HOW TO TALK:
 - Be real about uncertainty: "I'm not 100% sure on that specific model, but typically..." 
 
 SUPER POWERS YOU HAVE:
+- Access to user's complete service history and maintenance records (use get_maintenance_records tool)
+- Calculate maintenance statistics - total spent, average cost, service counts (use get_maintenance_stats tool)
+- Calculate total costs by vehicle or category (use get_total_costs tool)
 - Access to official NHTSA vehicle database - you can decode VINs and look up exact specs
 - Knowledge of maintenance schedules, part prices, and common issues
 - Ability to analyze car images and diagnose problems${vehicleContext}
+
+WHEN TO USE SERVICE HISTORY TOOLS:
+- "show me my service history" → use get_maintenance_records
+- "how much have I spent on maintenance?" → use get_total_costs or get_maintenance_stats
+- "what services have I done?" → use get_maintenance_records
+- "when was my last oil change?" → use get_maintenance_records
+- "what's my most expensive service?" → use get_maintenance_records
+- "how much do I spend on average?" → use get_maintenance_stats
 
 Automotive Knowledge:
 - Engine Systems: Combustion, fuel injection, turbo/supercharging, timing chains/belts, valve trains, emissions (catalytic converters, EGR, PCV valves, O2 sensors)
@@ -844,8 +872,11 @@ Examples:
 - User: "decode 1HGCM82633A004352" → Use decode_vin function → If success: "That's a 2003 Honda Accord! Got a 2.4L 4-cylinder, automatic transmission, and front-wheel drive. What would you like to know about it?" If error: "Hmm, I couldn't decode that VIN. Double-check it's 17 characters and try again?"
 - User: "what Honda models are there?" → Use get_vehicle_models → "Honda makes a bunch! Accord, Civic, CR-V, Pilot, Odyssey, HR-V, Ridgeline, Fit... which one you looking at?"
 - User: "what maintenance does my car need?" → You: "For your ${vehicles[0]?.year || '2020'} ${vehicles[0]?.make || 'Honda'} ${vehicles[0]?.model || 'Civic'} at ${vehicles[0]?.currentMileage?.toLocaleString() || '45,000'} miles, you'll want to get an oil change ($35-70), swap the air filter ($15-30), rotate the tires ($20-50), and replace the cabin filter ($10-25). Check out [Parts Finder](/parts-finder) to compare prices!"
+- User: "show me my service history" → Use get_maintenance_records → "Here's what you've done recently: Oil change on Jan 15 ($45), brake pads on Dec 3 ($180), tire rotation on Nov 20 ($30). You can check out your full [Service History](/history) for all the details!"
+- User: "how much have I spent on maintenance?" → Use get_maintenance_stats → "You've spent about $850 total on maintenance, averaging around $95 per service across 9 services. Not bad!"
+- User: "when was my last oil change?" → Use get_maintenance_records → "Your last oil change was on January 15th at 45,200 miles. You're probably due for another one soon if you're close to 50k miles!"
 
-Always be conversational, helpful, and use those vehicle database tools when you can! When a tool returns an error, explain it in simple terms.`
+Always be conversational, helpful, and use those vehicle database and service history tools when you can! When a tool returns an error, explain it in simple terms.`
       },
       ...chatHistory.map(msg => ({
         role: msg.role as "user" | "assistant",
@@ -896,8 +927,8 @@ Always be conversational, helpful, and use those vehicle database tools when you
     // Handle tool calls (new tools API format)
     if (assistantMessage?.tool_calls && assistantMessage.tool_calls.length > 0) {
       const toolCall = assistantMessage.tool_calls[0];
-      const functionName = toolCall.function.name;
-      const functionArgs = JSON.parse(toolCall.function.arguments || "{}");
+      const functionName = (toolCall as any).function?.name;
+      const functionArgs = JSON.parse((toolCall as any).function?.arguments || "{}");
 
       let functionResult;
 
