@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import { Loader2, User as UserIcon, Phone, Calendar, FileText } from "lucide-react";
+import { Loader2, User as UserIcon, Phone, Calendar, FileText, Mail, Instagram, Twitter, MapPin } from "lucide-react";
 import { format } from "date-fns";
 
 export default function Profile() {
@@ -54,6 +54,10 @@ export default function Profile() {
       firstName: user.firstName || "",
       lastName: user.lastName || "",
       phoneNumber: user.phoneNumber || "",
+      workEmail: user.workEmail || "",
+      instagram: user.instagram || "",
+      twitter: user.twitter || "",
+      location: user.location || "",
       birthday: user.birthday ? format(new Date(user.birthday), "yyyy-MM-dd") : "",
       bio: user.bio || "",
     } : undefined,
@@ -64,6 +68,10 @@ export default function Profile() {
     const cleanedData = {
       ...data,
       phoneNumber: data.phoneNumber === "" ? undefined : data.phoneNumber,
+      workEmail: data.workEmail === "" ? undefined : data.workEmail,
+      instagram: data.instagram === "" ? undefined : data.instagram,
+      twitter: data.twitter === "" ? undefined : data.twitter,
+      location: data.location === "" ? undefined : data.location,
       birthday: data.birthday === "" ? undefined : data.birthday,
       bio: data.bio === "" ? undefined : data.bio,
     };
@@ -91,7 +99,7 @@ export default function Profile() {
         <CardHeader>
           <CardTitle>Personal Information</CardTitle>
           <CardDescription>
-            Update your profile details below
+            Update your profile details below. Adding contact info helps other car enthusiasts connect with you about your reels and builds.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -145,52 +153,151 @@ export default function Profile() {
                 />
               </div>
 
-              <FormField
-                control={form.control}
-                name="phoneNumber"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      <div className="flex items-center gap-2">
-                        <Phone className="h-4 w-4" />
-                        Phone Number
-                      </div>
-                    </FormLabel>
-                    <FormControl>
-                      <Input 
-                        type="tel"
-                        placeholder="+1 (555) 123-4567" 
-                        {...field} 
-                        data-testid="input-phone"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="phoneNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        <div className="flex items-center gap-2">
+                          <Phone className="h-4 w-4" />
+                          Phone Number
+                        </div>
+                      </FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="tel"
+                          placeholder="+1 (555) 123-4567" 
+                          {...field} 
+                          data-testid="input-phone"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-              <FormField
-                control={form.control}
-                name="birthday"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      <div className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4" />
-                        Birthday
-                      </div>
-                    </FormLabel>
-                    <FormControl>
-                      <Input 
-                        type="date"
-                        {...field} 
-                        data-testid="input-birthday"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                <FormField
+                  control={form.control}
+                  name="workEmail"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        <div className="flex items-center gap-2">
+                          <Mail className="h-4 w-4" />
+                          Work Email
+                        </div>
+                      </FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="email"
+                          placeholder="work@example.com" 
+                          {...field} 
+                          data-testid="input-work-email"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="instagram"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        <div className="flex items-center gap-2">
+                          <Instagram className="h-4 w-4" />
+                          Instagram Username
+                        </div>
+                      </FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="@username" 
+                          {...field} 
+                          data-testid="input-instagram"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="twitter"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        <div className="flex items-center gap-2">
+                          <Twitter className="h-4 w-4" />
+                          Twitter/X Username
+                        </div>
+                      </FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="@username" 
+                          {...field} 
+                          data-testid="input-twitter"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="location"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        <div className="flex items-center gap-2">
+                          <MapPin className="h-4 w-4" />
+                          Location
+                        </div>
+                      </FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="City, State/Country" 
+                          {...field} 
+                          data-testid="input-location"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="birthday"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        <div className="flex items-center gap-2">
+                          <Calendar className="h-4 w-4" />
+                          Birthday
+                        </div>
+                      </FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="date"
+                          {...field} 
+                          data-testid="input-birthday"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
               <FormField
                 control={form.control}
