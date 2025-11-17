@@ -663,73 +663,80 @@ export default function Dashboard() {
               {
                 title: "BMW M4 Phonk Edit",
                 car: "BMW M4 Competition",
-                creator: "@carutopiaa",
+                creator: "@rift.clb",
                 sound: "9mm (Slowed + Reverb)",
                 views: "2.8M",
                 platform: "tiktok",
                 thumbnail: "linear-gradient(135deg, #1e40af 0%, #7c3aed 100%)",
                 duration: "0:24",
-                hashtags: "#bmw #m4 #phonk"
+                hashtags: "#bmw #m4 #phonk",
+                url: "https://www.tiktok.com/@rift.clb/video/7480942123282337066"
               },
               {
-                title: "GTR R35 Drift Compilation",
-                car: "Nissan GT-R R35",
-                creator: "@ThePro Video",
+                title: "GTR + Supra + BMW Mix",
+                car: "JDM Legends Compilation",
+                creator: "@e30princesss",
                 sound: "Tokyo Drift (Phonk Remix)",
                 views: "5.1M",
-                platform: "youtube",
+                platform: "tiktok",
                 thumbnail: "linear-gradient(135deg, #dc2626 0%, #000000 100%)",
                 duration: "1:02",
-                hashtags: "#gtr #r35 #drift"
+                hashtags: "#gtr #supra #bmw",
+                url: "https://www.tiktok.com/@e30princesss/video/7538054423596043542"
               },
               {
                 title: "Supra MK4 4K Cinematic",
                 car: "Toyota Supra MK4",
-                creator: "@shokanvisuals",
+                creator: "@swxft.404",
                 sound: "MONTAGEM ALUCINANTE",
-                views: "3.9M",
-                platform: "instagram",
+                views: "8.7M",
+                platform: "tiktok",
                 thumbnail: "linear-gradient(135deg, #f97316 0%, #fbbf24 100%)",
                 duration: "0:18",
-                hashtags: "#supra #mk4 #4k"
+                hashtags: "#supra #mk4 #4k",
+                url: "https://www.tiktok.com/@swxft.404/video/7267126919009733921"
               },
               {
-                title: "McLaren P1 Transition Edit",
+                title: "McLaren P1 Compilation",
                 car: "McLaren P1",
-                creator: "@Rocars",
+                creator: "@john.clips",
                 sound: "LAZA - RXTVATE",
                 views: "4.2M",
                 platform: "tiktok",
                 thumbnail: "linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%)",
-                duration: "0:15",
-                hashtags: "#mclaren #p1 #hypercar"
+                duration: "0:35",
+                hashtags: "#mclaren #p1 #hypercar",
+                url: "https://www.tiktok.com/@john.clips/video/7433230354716167467"
               },
               {
-                title: "Lightning McQueen Nostalgia",
-                car: "Pixar Cars Edit",
-                creator: "@TeamFX",
-                sound: "Dreamcore Funk (Slowed)",
-                views: "6.7M",
-                platform: "tiktok",
-                thumbnail: "linear-gradient(135deg, #dc2626 0%, #facc15 100%)",
+                title: "BMW M4 Adrenaline",
+                car: "BMW M4 F82",
+                creator: "Instagram Reels",
+                sound: "Phonk Adrenaline Mix",
+                views: "1.2M",
+                platform: "instagram",
+                thumbnail: "linear-gradient(135deg, #1e3a8a 0%, #ec4899 100%)",
                 duration: "0:30",
-                hashtags: "#lightningmcqueen #cars"
+                hashtags: "#bmw #m4 #adrenaline",
+                url: "https://www.instagram.com/reel/DHUKEsLSKwu/"
               },
               {
-                title: "Lamborghini Aventador 120fps",
-                car: "Lamborghini Aventador SVJ",
-                creator: "@carutopiaa",
+                title: "McLaren P1 Remnant Media",
+                car: "McLaren P1 Supercar",
+                creator: "@db.caredits",
                 sound: "VEM VEM EXTREME SLOWED",
-                views: "7.3M",
-                platform: "youtube",
+                views: "3.1M",
+                platform: "tiktok",
                 thumbnail: "linear-gradient(135deg, #22c55e 0%, #0ea5e9 100%)",
-                duration: "0:45",
-                hashtags: "#lamborghini #aventador"
+                duration: "0:25",
+                hashtags: "#mclaren #p1 #supercar",
+                url: "https://www.tiktok.com/@db.caredits/video/7422650467118894343"
               },
             ].map((reel, index) => (
               <Card 
                 key={index}
-                className="hover-elevate bg-gradient-to-br from-card to-card/50 relative overflow-hidden group cursor-pointer border-accent/20"
+                className="hover-elevate bg-gradient-to-br from-card to-card/50 relative overflow-hidden group border-accent/20"
+                data-testid={`card-reel-${index}`}
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-background/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                 
@@ -798,6 +805,23 @@ export default function Dashboard() {
                   <div className="text-[10px] text-primary font-mono">
                     {reel.hashtags}
                   </div>
+                  
+                  <Button 
+                    asChild
+                    size="sm" 
+                    className="w-full mt-2 bg-primary/10 hover:bg-primary/20 border border-primary/30"
+                  >
+                    <a 
+                      href={reel.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-testid={`button-watch-reel-${index}`}
+                    >
+                      <Play className="h-3 w-3 mr-1" />
+                      Watch on {reel.platform === "tiktok" ? "TikTok" : reel.platform === "instagram" ? "Instagram" : "YouTube"}
+                      <ExternalLink className="h-3 w-3 ml-1" />
+                    </a>
+                  </Button>
                 </CardContent>
               </Card>
             ))}
@@ -811,7 +835,7 @@ export default function Dashboard() {
                 <p className="text-xs text-muted-foreground">
                   Phonk edits are dominating car content with BMW M4, GTR R35, and Supra MK4 leading the pack. 
                   4K cinematic videos and slowed music remixes are getting millions of views. 
-                  These edits showcase the best of automotive culture!
+                  Click "Watch" to discover these trending car edits on TikTok, Instagram, and YouTube!
                 </p>
               </div>
             </div>
