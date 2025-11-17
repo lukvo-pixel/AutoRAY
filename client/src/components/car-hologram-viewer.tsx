@@ -155,15 +155,15 @@ export function CarHologramViewer({
         wireframe: false,
       });
 
-      // Dark gray material for wheels with filled surface
+      // Black material for wheels with filled surface
       const wheelMaterial = new THREE.MeshStandardMaterial({
-        color: 0x333333,
+        color: 0x000000,
         metalness: 0.4,
         roughness: 0.4,
         transparent: true,
-        opacity: 0.5,
-        emissive: 0x222222,
-        emissiveIntensity: 0.4,
+        opacity: 0.7,
+        emissive: 0x000000,
+        emissiveIntensity: 0.2,
         side: THREE.DoubleSide,
         wireframe: false,
       });
