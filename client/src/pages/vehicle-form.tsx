@@ -11,7 +11,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { insertVehicleSchema, type Vehicle, type InsertVehicle } from "@shared/schema";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Car, Loader2, Check, ChevronsUpDown } from "lucide-react";
+import { ArrowLeft, Car, Loader2, Check, ChevronsUpDown, Sparkles } from "lucide-react";
 import { Link } from "wouter";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -27,6 +27,7 @@ export default function VehicleForm() {
   const isEditing = !!params?.id;
   const [makeOpen, setMakeOpen] = useState(false);
   const [modelOpen, setModelOpen] = useState(false);
+  const [isDecodingVin, setIsDecodingVin] = useState(false);
 
   const { data: vehicle, isLoading: vehicleLoading } = useQuery<Vehicle>({
     queryKey: ["/api/vehicles", params?.id],
@@ -57,6 +58,63 @@ export default function VehicleForm() {
       nickname: "",
     },
   });
+
+  // VIN decoder function
+  const decodeVIN = async () => {
+    const vin = form.getValues("vin");
+    
+    if (!vin || vin.length !== 17) {
+      toast({
+        title: "Invalid VIN",
+        description: "Please enter a valid 17-character VIN",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsDecodingVin(true);
+
+    try {
+      const res = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVin/${vin}?format=json`);
+      const data = await res.json();
+
+      if (data.Results && data.Results.length > 0) {
+        const results = data.Results;
+        const getResult = (variableId: number) => 
+          results.find((r: any) => r.VariableId === variableId)?.Value || "";
+
+        const make = getResult(26) || getResult(27); // Make or Manufacturer Name
+        const model = getResult(28); // Model
+        const year = parseInt(getResult(29)) || new Date().getFullYear(); // Model Year
+
+        if (make && model) {
+          form.setValue("make", make);
+          form.setValue("model", model);
+          form.setValue("year", year);
+
+          toast({
+            title: "VIN decoded successfully!",
+            description: `Found: ${year} ${make} ${model}`,
+          });
+        } else {
+          toast({
+            title: "Could not decode VIN",
+            description: "Unable to extract vehicle information from this VIN",
+            variant: "destructive",
+          });
+        }
+      }
+    } catch (error) {
+      console.error("VIN decode error:", error);
+      toast({
+        title: "Error decoding VIN",
+        description: "Failed to connect to VIN decoder service",
+        variant: "destructive",
+      });
+    } finally {
+      setIsDecodingVin(false);
+    }
+  };
 
   const mutation = useMutation({
     mutationFn: async (data: InsertVehicle) => {
@@ -372,15 +430,34 @@ export default function VehicleForm() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>VIN</FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="Vehicle Identification Number"
-                            data-testid="input-vin"
-                            maxLength={17}
-                            {...field}
-                          />
-                        </FormControl>
+                        <div className="flex gap-2">
+                          <FormControl>
+                            <Input
+                              placeholder="Vehicle Identification Number"
+                              data-testid="input-vin"
+                              maxLength={17}
+                              {...field}
+                            />
+                          </FormControl>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={decodeVIN}
+                            disabled={isDecodingVin || !field.value || field.value.length !== 17}
+                            data-testid="button-decode-vin"
+                            className="flex-shrink-0"
+                          >
+                            {isDecodingVin ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Sparkles className="h-4 w-4" />
+                            )}
+                          </Button>
+                        </div>
                         <FormMessage />
+                        <p className="text-xs text-muted-foreground">
+                          Enter VIN and click the decode button to auto-fill vehicle details
+                        </p>
                       </FormItem>
                     )}
                   />
