@@ -728,9 +728,12 @@ export type PartSearchResponse = z.infer<typeof partSearchResponseSchema>;
 export const userReels = pgTable("user_reels", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  videoUrl: text("video_url").notNull(), // Object storage URL
+  mediaUrl: text("media_url").notNull(), // Object storage URL for photo or video
+  mediaType: varchar("media_type", { length: 20 }).notNull(), // 'photo' or 'video'
   title: varchar("title", { length: 200 }).notNull(),
   description: text("description"),
+  musicTrack: varchar("music_track", { length: 200 }), // Music track name/title
+  musicArtist: varchar("music_artist", { length: 200 }), // Music artist
   thumbnailUrl: text("thumbnail_url"), // Optional custom thumbnail
   viewCount: integer("view_count").default(0).notNull(),
   likeCount: integer("like_count").default(0).notNull(),
@@ -759,6 +762,9 @@ export const insertUserReelSchema = createInsertSchema(userReels).omit({
 }).extend({
   title: z.string().min(1).max(200),
   description: z.string().max(1000).optional(),
+  mediaType: z.enum(['photo', 'video']),
+  musicTrack: z.string().max(200).optional(),
+  musicArtist: z.string().max(200).optional(),
   isPublic: z.number().int().min(0).max(1).default(1),
 });
 

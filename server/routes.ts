@@ -1010,17 +1010,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const reelData = insertUserReelSchema.parse(req.body);
       
-      if (!req.body.videoUrl) {
-        return res.status(400).json({ error: "videoUrl is required" });
+      if (!req.body.mediaUrl) {
+        return res.status(400).json({ error: "mediaUrl is required" });
       }
 
       const objectStorageService = new ObjectStorageService();
       
       // Normalize the presigned URL to get the canonical object path
-      const normalizedPath = objectStorageService.normalizeObjectEntityPath(req.body.videoUrl);
+      const normalizedPath = objectStorageService.normalizeObjectEntityPath(req.body.mediaUrl);
       
       // Set ACL policy for the uploaded object
-      const videoPath = await objectStorageService.trySetObjectEntityAclPolicy(
+      const mediaPath = await objectStorageService.trySetObjectEntityAclPolicy(
         normalizedPath,
         {
           owner: userId,
@@ -1030,7 +1030,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const reel = await storage.createUserReel({
         ...reelData,
-        videoUrl: videoPath,
+        mediaUrl: mediaPath,
         userId,
       });
 

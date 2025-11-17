@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronUp, ChevronDown, Volume2, VolumeX, Upload, Plus } from "lucide-react";
+import { ChevronUp, ChevronDown, Volume2, VolumeX, Plus, Music, Heart, MessageCircle, Share2, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { ObjectUploader } from "@/components/ObjectUploader";
@@ -13,301 +12,39 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import type { UploadResult } from "@uppy/core";
 import type { UserReel } from "@shared/schema";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-interface Reel {
-  id: string;
-  title: string;
-  car: string;
-  creator: string;
-  platform: "tiktok" | "instagram" | "youtube" | "user";
-  videoUrl: string;
-  embedUrl?: string;
-  isUserGenerated?: boolean;
-}
-
-const reels: Reel[] = [
-  {
-    id: "1",
-    title: "Ferrari SF90 Stradale - Hybrid Hypercar",
-    car: "Ferrari SF90",
-    creator: "@ferrari",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
-    embedUrl: "https://www.instagram.com/p/CqYs9BzPez7/embed"
-  },
-  {
-    id: "2",
-    title: "Porsche 911 GT3 RS - Track Beast",
-    car: "Porsche 911 GT3 RS",
-    creator: "@porsche",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/p/C1raeFIu9Pn/",
-    embedUrl: "https://www.instagram.com/p/C1raeFIu9Pn/embed"
-  },
-  {
-    id: "3",
-    title: "BMW M4 CSL - Ultimate M Car",
-    car: "BMW M4 CSL",
-    creator: "@bmw",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/p/CqazoVAt3q2/",
-    embedUrl: "https://www.instagram.com/p/CqazoVAt3q2/embed"
-  },
-  {
-    id: "4",
-    title: "Nissan GT-R R35 - Godzilla",
-    car: "Nissan GT-R",
-    creator: "@nissan",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/C41vNPxNupC/",
-    embedUrl: "https://www.instagram.com/reel/C41vNPxNupC/embed"
-  },
-  {
-    id: "5",
-    title: "McLaren 765LT - Carbon Fiber Beast",
-    car: "McLaren 765LT",
-    creator: "@mclaren",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/",
-    embedUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/embed"
-  },
-  {
-    id: "6",
-    title: "Toyota Supra MK5 - JDM Legend Returns",
-    car: "Toyota GR Supra",
-    creator: "@toyota",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
-    embedUrl: "https://www.instagram.com/p/CqYs9BzPez7/embed"
-  },
-  {
-    id: "7",
-    title: "Mercedes-AMG GT Black Series",
-    car: "Mercedes-AMG GT",
-    creator: "@mercedesamg",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/p/C1raeFIu9Pn/",
-    embedUrl: "https://www.instagram.com/p/C1raeFIu9Pn/embed"
-  },
-  {
-    id: "8",
-    title: "Audi R8 V10 Performance",
-    car: "Audi R8",
-    creator: "@audi",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/p/CqazoVAt3q2/",
-    embedUrl: "https://www.instagram.com/p/CqazoVAt3q2/embed"
-  },
-  {
-    id: "9",
-    title: "Chevrolet Corvette C8 Z06",
-    car: "Corvette C8",
-    creator: "@chevrolet",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/C41vNPxNupC/",
-    embedUrl: "https://www.instagram.com/reel/C41vNPxNupC/embed"
-  },
-  {
-    id: "10",
-    title: "Bugatti Chiron Super Sport",
-    car: "Bugatti Chiron",
-    creator: "@bugatti",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/",
-    embedUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/embed"
-  },
-  {
-    id: "11",
-    title: "Lamborghini Huracán STO",
-    car: "Lamborghini Huracán",
-    creator: "@lamborghini",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
-    embedUrl: "https://www.instagram.com/p/CqYs9BzPez7/embed"
-  },
-  {
-    id: "12",
-    title: "Ford Mustang Shelby GT500",
-    car: "Mustang GT500",
-    creator: "@ford",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/p/C1raeFIu9Pn/",
-    embedUrl: "https://www.instagram.com/p/C1raeFIu9Pn/embed"
-  },
-  {
-    id: "13",
-    title: "Pagani Huayra R - Track Monster",
-    car: "Pagani Huayra",
-    creator: "@paganiautomobili",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/p/CqazoVAt3q2/",
-    embedUrl: "https://www.instagram.com/p/CqazoVAt3q2/embed"
-  },
-  {
-    id: "14",
-    title: "Dodge Challenger SRT Hellcat",
-    car: "Dodge Challenger",
-    creator: "@dodge",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/C41vNPxNupC/",
-    embedUrl: "https://www.instagram.com/reel/C41vNPxNupC/embed"
-  },
-  {
-    id: "15",
-    title: "Koenigsegg Jesko Absolut",
-    car: "Koenigsegg Jesko",
-    creator: "@koenigsegg",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/",
-    embedUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/embed"
-  },
-  {
-    id: "16",
-    title: "Aston Martin Valkyrie - F1 Technology",
-    car: "Aston Martin Valkyrie",
-    creator: "@astonmartin",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
-    embedUrl: "https://www.instagram.com/p/CqYs9BzPez7/embed"
-  },
-  {
-    id: "17",
-    title: "Tesla Model S Plaid - Electric Beast",
-    car: "Tesla Model S Plaid",
-    creator: "@tesla",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/p/C1raeFIu9Pn/",
-    embedUrl: "https://www.instagram.com/p/C1raeFIu9Pn/embed"
-  },
-  {
-    id: "18",
-    title: "Honda NSX Type R - JDM Icon",
-    car: "Honda NSX",
-    creator: "@honda",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/C41vNPxNupC/",
-    embedUrl: "https://www.instagram.com/reel/C41vNPxNupC/embed"
-  },
-  {
-    id: "19",
-    title: "Rolls-Royce Phantom - Ultimate Luxury",
-    car: "Rolls-Royce Phantom",
-    creator: "@rollsroycecars",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/",
-    embedUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/embed"
-  },
-  {
-    id: "20",
-    title: "Bentley Continental GT Speed",
-    car: "Bentley Continental GT",
-    creator: "@bentleymotors",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
-    embedUrl: "https://www.instagram.com/p/CqYs9BzPez7/embed"
-  },
-  {
-    id: "21",
-    title: "Maserati MC20 - Italian Supercar",
-    car: "Maserati MC20",
-    creator: "@maserati",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/p/C1raeFIu9Pn/",
-    embedUrl: "https://www.instagram.com/p/C1raeFIu9Pn/embed"
-  },
-  {
-    id: "22",
-    title: "Acura NSX - Hybrid Supercar",
-    car: "Acura NSX",
-    creator: "@acura",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/p/CqazoVAt3q2/",
-    embedUrl: "https://www.instagram.com/p/CqazoVAt3q2/embed"
-  },
-  {
-    id: "23",
-    title: "Lexus LFA - V10 Symphony",
-    car: "Lexus LFA",
-    creator: "@lexus",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/C41vNPxNupC/",
-    embedUrl: "https://www.instagram.com/reel/C41vNPxNupC/embed"
-  },
-  {
-    id: "24",
-    title: "Rimac Nevera - Electric Hypercar",
-    car: "Rimac Nevera",
-    creator: "@rimac_automobili",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/",
-    embedUrl: "https://www.instagram.com/reel/Cz_ja6pNZlz/embed"
-  },
-  {
-    id: "25",
-    title: "Porsche Taycan Turbo S - Electric Performance",
-    car: "Porsche Taycan",
-    creator: "@porsche",
-    platform: "instagram",
-    videoUrl: "https://www.instagram.com/p/CqYs9BzPez7/",
-    embedUrl: "https://www.instagram.com/p/CqYs9BzPez7/embed"
-  },
+const POPULAR_TRACKS = [
+  { id: "none", track: "No Music", artist: "" },
+  { id: "phonk1", track: "PHONK", artist: "Kordhell" },
+  { id: "phonk2", track: "Murder In My Mind", artist: "Kordhell" },
+  { id: "drift1", track: "Tokyo Drift", artist: "Teriyaki Boyz" },
+  { id: "drift2", track: "GAS GAS GAS", artist: "Manuel" },
+  { id: "drift3", track: "Running in the 90s", artist: "Max Coveri" },
+  { id: "trap1", track: "Goosebumps", artist: "Travis Scott" },
+  { id: "trap2", track: "SICKO MODE", artist: "Travis Scott" },
+  { id: "house1", track: "Kernkraft 400", artist: "Zombie Nation" },
+  { id: "house2", track: "Satisfaction", artist: "Benny Benassi" },
+  { id: "bass1", track: "X Gon' Give It To Ya", artist: "DMX" },
+  { id: "bass2", track: "Lose Yourself", artist: "Eminem" },
 ];
 
 export default function Reels() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const reelsRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
-  const [uploadedVideoUrl, setUploadedVideoUrl] = useState("");
-  const [videoTitle, setVideoTitle] = useState("");
-  const [videoDescription, setVideoDescription] = useState("");
+  const [uploadedMediaUrl, setUploadedMediaUrl] = useState("");
+  const [mediaType, setMediaType] = useState<"photo" | "video">("video");
+  const [mediaTitle, setMediaTitle] = useState("");
+  const [mediaDescription, setMediaDescription] = useState("");
+  const [selectedMusicTrack, setSelectedMusicTrack] = useState("none");
+  const reelsContainerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Fetch user-generated reels
-  const { data: userReels = [] } = useQuery<UserReel[]>({
+  // Fetch user reels
+  const { data: userReels = [], isLoading, refetch } = useQuery<UserReel[]>({
     queryKey: ["/api/reels"],
-    refetchInterval: 30000, // Refresh every 30s
-  });
-
-  // Merge Instagram reels with user reels
-  const allReels: Reel[] = [
-    ...reels,
-    ...userReels.map((ur) => ({
-      id: ur.id,
-      title: ur.title,
-      car: ur.title.split("-")[0]?.trim() || "User Car",
-      creator: "Community Upload",
-      platform: "user" as const,
-      videoUrl: ur.videoUrl,
-      isUserGenerated: true,
-    }))
-  ];
-
-  // Create reel mutation
-  const createReelMutation = useMutation({
-    mutationFn: async (data: { videoUrl: string; title: string; description?: string }) => {
-      return apiRequest("/api/reels", "POST", data);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/reels"] });
-      toast({
-        title: "Success!",
-        description: "Your reel has been uploaded successfully.",
-      });
-      setUploadDialogOpen(false);
-      setUploadedVideoUrl("");
-      setVideoTitle("");
-      setVideoDescription("");
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Upload Failed",
-        description: error.message || "Failed to upload reel. Please try again.",
-        variant: "destructive",
-      });
-    },
   });
 
   const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
@@ -315,28 +52,16 @@ export default function Reels() {
       const uploadedFile = result.successful[0];
       const presignedUrl = uploadedFile.uploadURL || "";
       
-      // Extract the object path from the presigned URL
-      // Format: https://storage.googleapis.com/bucket-name/path/to/object?signature...
-      // We need: /bucket-name/path/to/object
-      try {
-        const url = new URL(presignedUrl);
-        const objectPath = url.pathname; // Gets /bucket-name/path/to/object
-        setUploadedVideoUrl(presignedUrl); // Store presigned URL temporarily
-        setVideoTitle("");
-        setVideoDescription("");
-        
-        toast({
-          title: "Video Uploaded",
-          description: "Please add a title and description for your reel.",
-        });
-      } catch (error) {
-        console.error("Failed to parse upload URL:", error);
-        toast({
-          title: "Upload Error",
-          description: "Failed to process uploaded video.",
-          variant: "destructive",
-        });
-      }
+      // Detect media type from file
+      const file = uploadedFile.data as File;
+      const isVideo = file.type.startsWith('video/');
+      setMediaType(isVideo ? 'video' : 'photo');
+      setUploadedMediaUrl(presignedUrl);
+      
+      toast({
+        title: isVideo ? "Video Uploaded" : "Photo Uploaded",
+        description: "Add details and select music for your content.",
+      });
     }
   };
 
@@ -355,350 +80,357 @@ export default function Reels() {
     };
   };
 
-  const handleSubmitReel = () => {
-    if (!uploadedVideoUrl || !videoTitle) {
+  const createReelMutation = useMutation({
+    mutationFn: async (reelData: { mediaUrl: string; mediaType: string; title: string; description?: string; musicTrack?: string; musicArtist?: string }) => {
+      return apiRequest("/api/reels", {
+        method: "POST",
+        body: JSON.stringify(reelData),
+        headers: { "Content-Type": "application/json" },
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/reels"] });
+      setUploadDialogOpen(false);
+      setUploadedMediaUrl("");
+      setMediaTitle("");
+      setMediaDescription("");
+      setSelectedMusicTrack("none");
+      toast({
+        title: "Success!",
+        description: "Your content has been published.",
+      });
+      refetch();
+    },
+    onError: (error) => {
+      toast({
+        title: "Upload Failed",
+        description: error instanceof Error ? error.message : "Failed to publish content",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handlePublish = () => {
+    if (!uploadedMediaUrl || !mediaTitle) {
       toast({
         title: "Missing Information",
-        description: "Please upload a video and provide a title.",
+        description: "Please add a title for your content.",
         variant: "destructive",
       });
       return;
     }
 
+    const selectedTrack = POPULAR_TRACKS.find(t => t.id === selectedMusicTrack);
+    
     createReelMutation.mutate({
-      videoUrl: uploadedVideoUrl,
-      title: videoTitle,
-      description: videoDescription || undefined,
+      mediaUrl: uploadedMediaUrl,
+      mediaType,
+      title: mediaTitle,
+      description: mediaDescription || undefined,
+      musicTrack: selectedTrack?.track !== "No Music" ? selectedTrack?.track : undefined,
+      musicArtist: selectedTrack?.artist || undefined,
     });
   };
-  const currentIndexRef = useRef(0);
 
-  const scrollToReel = (index: number) => {
-    if (reelsRefs.current[index]) {
-      reelsRefs.current[index]?.scrollIntoView({ behavior: "smooth", block: "start" });
-      setCurrentIndex(index);
-      currentIndexRef.current = index;
+  const navigateReel = (direction: "up" | "down") => {
+    if (direction === "up" && currentIndex > 0) {
+      setCurrentIndex(currentIndex - 1);
+    } else if (direction === "down" && currentIndex < userReels.length - 1) {
+      setCurrentIndex(currentIndex + 1);
     }
   };
 
-  // Update ref when currentIndex changes
   useEffect(() => {
-    currentIndexRef.current = currentIndex;
-  }, [currentIndex]);
-
-  const handleNext = () => {
-    if (currentIndex < reels.length - 1) {
-      scrollToReel(currentIndex + 1);
-    }
-  };
-
-  const handlePrevious = () => {
-    if (currentIndex > 0) {
-      scrollToReel(currentIndex - 1);
-    }
-  };
-
-  // Keyboard navigation
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        handleNext();
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        handlePrevious();
-      }
+    const handleKeyPress = (e: KeyboardEvent) => {
+      if (e.key === "ArrowUp") navigateReel("up");
+      if (e.key === "ArrowDown") navigateReel("down");
     };
+    window.addEventListener("keydown", handleKeyPress);
+    return () => window.removeEventListener("keydown", handleKeyPress);
+  }, [currentIndex, userReels.length]);
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+  useEffect(() => {
+    if (reelsContainerRef.current && userReels.length > 0) {
+      const container = reelsContainerRef.current;
+      const targetScroll = currentIndex * window.innerHeight;
+      container.scrollTo({ top: targetScroll, behavior: "smooth" });
+    }
   }, [currentIndex]);
 
-  // Intersection Observer for autoplay - tracks which reel is in view
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const index = reelsRefs.current.findIndex((ref) => ref === entry.target);
-            if (index !== -1 && index !== currentIndexRef.current) {
-              setCurrentIndex(index);
-              currentIndexRef.current = index;
-            }
-          }
-        });
-      },
-      {
-        root: containerRef.current,
-        threshold: 0.5,
-      }
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-black">
+        <div className="text-center space-y-4">
+          <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-foreground">Loading your content...</p>
+        </div>
+      </div>
     );
-
-    reelsRefs.current.forEach((ref) => {
-      if (ref) observer.observe(ref);
-    });
-
-    return () => {
-      reelsRefs.current.forEach((ref) => {
-        if (ref) observer.unobserve(ref);
-      });
-    };
-  }, []);
+  }
 
   return (
-    <div className="fixed inset-0 bg-black overflow-hidden" data-testid="page-reels">
-      {/* Cyberpunk Background Effects */}
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-black to-accent/5 pointer-events-none" />
-      <div className="absolute top-0 left-0 w-full h-full">
-        <div className="absolute top-20 left-10 w-96 h-96 bg-primary/10 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-accent/10 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: "1s" }} />
-      </div>
-
-      {/* Reels Container */}
-      <div 
-        ref={containerRef}
-        className="h-screen overflow-y-scroll snap-y snap-mandatory scrollbar-hide relative z-10"
-        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-      >
-        {allReels.map((reel, index) => (
-          <div
-            key={reel.id}
-            ref={(el) => (reelsRefs.current[index] = el)}
-            className="h-screen w-full snap-start snap-always relative flex items-center justify-center"
-            data-testid={`reel-container-${index}`}
+    <div className="relative h-screen w-full bg-black overflow-hidden">
+      {/* Upload Dialog */}
+      <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
+        <DialogTrigger asChild>
+          <Button
+            size="icon"
+            className="fixed top-4 right-4 z-50 h-14 w-14 rounded-full bg-primary hover:bg-primary/90 shadow-[0_0_20px_rgba(0,229,255,0.5)]"
+            data-testid="button-create-reel"
           >
-            {/* Video Container with Cyberpunk Border */}
-            <div className="relative w-full h-full max-w-[600px] mx-auto">
-              {/* Neon Border Effect */}
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/30 via-transparent to-accent/30 blur-xl" />
-              <div className="absolute inset-0 border-2 border-primary/20 shadow-[0_0_30px_rgba(0,229,255,0.3)]" />
-              
-              {/* Video Embed */}
-              <div className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center">
-                {reel.isUserGenerated ? (
-                  <video
-                    key={`${reel.id}-${isMuted}`}
-                    src={reel.videoUrl}
-                    className="w-full h-full object-contain"
-                    autoPlay
-                    loop
-                    muted={isMuted}
-                    playsInline
-                    data-testid={`video-reel-${index}`}
-                  />
-                ) : (
-                  <iframe
-                    key={`${reel.id}-${isMuted}`}
-                    src={`${reel.embedUrl}?autoplay=1&muted=${isMuted ? '1' : '0'}`}
-                    className="w-full h-full border-0"
-                    style={{ minHeight: '600px' }}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    data-testid={`iframe-reel-${index}`}
-                  />
-                )}
-              </div>
-              
-              {/* Top Gradient Overlay */}
-              <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-black/60 via-black/30 to-transparent pointer-events-none z-10" />
-              
-              {/* Bottom Info Panel - Cyberpunk Style */}
-              <div className="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-black/95 via-black/70 to-transparent pointer-events-none z-10 border-t border-primary/20">
-                <div className="space-y-3">
-                  {/* Platform Badge */}
-                  <div className="flex items-center gap-2">
-                    <Badge 
-                      variant="outline" 
-                      className={reel.isUserGenerated 
-                        ? "border-primary text-primary bg-primary/20 shadow-[0_0_15px_rgba(0,229,255,0.5)] backdrop-blur-sm pointer-events-auto font-bold text-xs"
-                        : "border-accent text-accent bg-accent/20 shadow-[0_0_15px_rgba(168,85,247,0.5)] backdrop-blur-sm pointer-events-auto font-bold text-xs"
-                      }
-                    >
-                      {reel.isUserGenerated ? (
-                        <>
-                          <Upload className="h-3.5 w-3.5 mr-1.5" />
-                          COMMUNITY
-                        </>
-                      ) : (
-                        <>
-                          <SiInstagram className="h-3.5 w-3.5 mr-1.5" />
-                          INSTAGRAM
-                        </>
-                      )}
-                    </Badge>
-                  </div>
-                  
-                  {/* Title with Glow */}
-                  <h2 className="text-white font-bold text-2xl drop-shadow-[0_0_10px_rgba(0,229,255,0.5)] tracking-tight">
-                    {reel.title}
-                  </h2>
-                  
-                  {/* Car Model */}
-                  <p className="text-primary/90 text-base font-semibold drop-shadow-lg flex items-center gap-2">
-                    <span className="w-1 h-4 bg-primary shadow-[0_0_10px_rgba(0,229,255,0.8)]" />
-                    {reel.car}
-                  </p>
-                  
-                  {/* Creator */}
-                  <p className="text-white/60 text-sm font-mono drop-shadow-lg">
-                    by {reel.creator}
-                  </p>
-                </div>
-              </div>
+            <Plus className="h-8 w-8" />
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="max-w-2xl bg-background/95 backdrop-blur-xl border-primary/20">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">
+              Create Your Reel
+            </DialogTitle>
+            <DialogDescription>
+              Upload a photo or video and add music to share with the AutoRAY community.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-6">
+            {/* File Upload */}
+            <div>
+              <Label className="text-foreground font-medium mb-2 block">Media File</Label>
+              <ObjectUploader
+                onComplete={handleUploadComplete}
+                onGetUploadParameters={handleGetUploadParameters}
+                maxNumberOfFiles={1}
+                maxFileSize={100 * 1024 * 1024} // 100MB
+                allowedFileTypes={['image/*', 'video/*']}
+              >
+                <Button variant="outline" className="w-full border-primary/30 hover:border-primary" data-testid="button-choose-media">
+                  {uploadedMediaUrl ? "Change Media" : "Choose Photo or Video"}
+                </Button>
+              </ObjectUploader>
+            </div>
+
+            {/* Title */}
+            <div>
+              <Label htmlFor="media-title" className="text-foreground font-medium mb-2 block">
+                Title *
+              </Label>
+              <Input
+                id="media-title"
+                value={mediaTitle}
+                onChange={(e) => setMediaTitle(e.target.value)}
+                placeholder="Give your content a catchy title..."
+                className="border-primary/30 focus:border-primary rounded-full"
+                data-testid="input-reel-title"
+              />
+            </div>
+
+            {/* Description */}
+            <div>
+              <Label htmlFor="media-description" className="text-foreground font-medium mb-2 block">
+                Description (Optional)
+              </Label>
+              <Textarea
+                id="media-description"
+                value={mediaDescription}
+                onChange={(e) => setMediaDescription(e.target.value)}
+                placeholder="Tell us more about this content..."
+                className="border-primary/30 focus:border-primary rounded-md resize-none"
+                rows={3}
+                data-testid="textarea-reel-description"
+              />
+            </div>
+
+            {/* Music Selection */}
+            <div>
+              <Label className="text-foreground font-medium mb-2 flex items-center gap-2">
+                <Music className="h-4 w-4 text-primary" />
+                Background Music
+              </Label>
+              <Select value={selectedMusicTrack} onValueChange={setSelectedMusicTrack}>
+                <SelectTrigger className="border-primary/30 focus:border-primary rounded-full" data-testid="select-music-track">
+                  <SelectValue placeholder="Select a track..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {POPULAR_TRACKS.map((track) => (
+                    <SelectItem key={track.id} value={track.id}>
+                      {track.track} {track.artist && `- ${track.artist}`}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
-        ))}
-      </div>
 
-      {/* Navigation Controls - Cyberpunk Style */}
-      <div className="fixed right-8 top-1/2 -translate-y-1/2 flex flex-col gap-4 z-20">
-        <Button
-          size="icon"
-          variant="outline"
-          onClick={handlePrevious}
-          disabled={currentIndex === 0}
-          className="rounded-full bg-black/80 backdrop-blur-md border-primary/40 hover:border-primary hover:bg-primary/10 shadow-[0_0_20px_rgba(0,229,255,0.3)] disabled:opacity-30 h-12 w-12"
-          data-testid="button-previous-reel"
-        >
-          <ChevronUp className="h-6 w-6 text-primary" />
-        </Button>
-        
-        <div className="flex flex-col gap-2 items-center py-4 px-2 rounded-full bg-black/60 backdrop-blur-md border border-primary/20 shadow-[0_0_20px_rgba(0,229,255,0.2)]">
-          {allReels.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => scrollToReel(index)}
-              className={`rounded-full transition-all ${
-                index === currentIndex 
-                  ? "bg-primary w-2 h-8 shadow-[0_0_15px_rgba(0,229,255,0.8)]" 
-                  : "bg-primary/30 w-2 h-2 hover:bg-primary/60 hover:shadow-[0_0_10px_rgba(0,229,255,0.5)]"
-              }`}
-              data-testid={`button-nav-dot-${index}`}
-            />
-          ))}
-        </div>
-        
-        <Button
-          size="icon"
-          variant="outline"
-          onClick={handleNext}
-          disabled={currentIndex === allReels.length - 1}
-          className="rounded-full bg-black/80 backdrop-blur-md border-primary/40 hover:border-primary hover:bg-primary/10 shadow-[0_0_20px_rgba(0,229,255,0.3)] disabled:opacity-30 h-12 w-12"
-          data-testid="button-next-reel"
-        >
-          <ChevronDown className="h-6 w-6 text-primary" />
-        </Button>
-      </div>
-
-      {/* Progress Indicator - Cyberpunk Style */}
-      <div className="fixed top-8 left-1/2 -translate-x-1/2 z-20">
-        <Badge 
-          variant="outline" 
-          className="bg-black/80 backdrop-blur-md border-primary/40 text-primary font-mono text-base px-6 py-2 shadow-[0_0_20px_rgba(0,229,255,0.4)]"
-        >
-          <span className="text-white font-bold">{currentIndex + 1}</span>
-          <span className="text-primary/60 mx-2">/</span>
-          <span className="text-white/60">{allReels.length}</span>
-        </Badge>
-      </div>
-
-      {/* Upload Button - Top Left */}
-      <div className="fixed top-8 left-8 z-20">
-        <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
-          <DialogTrigger asChild>
+          <DialogFooter>
             <Button
-              size="default"
-              variant="default"
-              className="rounded-full bg-primary/90 backdrop-blur-md border-primary hover:bg-primary shadow-[0_0_20px_rgba(0,229,255,0.4)]"
-              data-testid="button-upload-reel"
+              onClick={handlePublish}
+              disabled={!uploadedMediaUrl || !mediaTitle || createReelMutation.isPending}
+              className="w-full rounded-full bg-gradient-to-r from-primary to-purple-500 hover:from-primary/90 hover:to-purple-600"
+              data-testid="button-publish-reel"
             >
-              <Plus className="h-5 w-5 mr-2" />
-              Upload Reel
+              {createReelMutation.isPending ? "Publishing..." : "Publish to Reels"}
             </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[500px] bg-background/95 backdrop-blur-md border-primary/20">
-            <DialogHeader>
-              <DialogTitle className="text-primary">Upload Your Car Reel</DialogTitle>
-              <DialogDescription>
-                Share your car content with the AutoRAY community. Upload a video and add details.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid gap-2">
-                <Label htmlFor="video-upload">Video File</Label>
-                <ObjectUploader
-                  maxNumberOfFiles={1}
-                  maxFileSize={104857600}
-                  allowedFileTypes={["video/*"]}
-                  onGetUploadParameters={handleGetUploadParameters}
-                  onComplete={handleUploadComplete}
-                  buttonVariant="outline"
-                  buttonClassName="w-full border-primary/40 hover:border-primary"
-                >
-                  {uploadedVideoUrl ? "✓ Video Uploaded - Click to Change" : "Choose Video File"}
-                </ObjectUploader>
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="title">Title *</Label>
-                <Input
-                  id="title"
-                  placeholder="e.g., My BMW M3 - Track Day"
-                  value={videoTitle}
-                  onChange={(e) => setVideoTitle(e.target.value)}
-                  className="rounded-full border-primary/20 focus:border-primary"
-                  data-testid="input-reel-title"
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="description">Description (Optional)</Label>
-                <Textarea
-                  id="description"
-                  placeholder="Tell us about your car..."
-                  value={videoDescription}
-                  onChange={(e) => setVideoDescription(e.target.value)}
-                  className="border-primary/20 focus:border-primary resize-none"
-                  rows={3}
-                  data-testid="textarea-reel-description"
-                />
-              </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Empty State */}
+      {userReels.length === 0 && (
+        <div className="flex flex-col items-center justify-center h-full text-center px-6 space-y-6">
+          <div className="space-y-4">
+            <div className="w-24 h-24 bg-gradient-to-br from-primary/20 to-purple-500/20 rounded-full flex items-center justify-center mx-auto border-2 border-primary/30">
+              <Plus className="h-12 w-12 text-primary" />
             </div>
-            <DialogFooter>
-              <Button
-                onClick={handleSubmitReel}
-                disabled={!uploadedVideoUrl || !videoTitle || createReelMutation.isPending}
-                className="rounded-full bg-primary hover:bg-primary/90"
-                data-testid="button-submit-reel"
-              >
-                {createReelMutation.isPending ? "Uploading..." : "Publish Reel"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
-
-      {/* Mute/Unmute Toggle - Cyberpunk Style */}
-      <div className="fixed top-8 right-8 z-20">
-        <Button
-          size="icon"
-          variant="outline"
-          onClick={() => setIsMuted(!isMuted)}
-          className="rounded-full bg-black/80 backdrop-blur-md border-primary/40 hover:border-primary hover:bg-primary/10 shadow-[0_0_20px_rgba(0,229,255,0.3)] h-12 w-12"
-          data-testid="button-toggle-mute"
-        >
-          {isMuted ? (
-            <VolumeX className="h-5 w-5 text-primary" />
-          ) : (
-            <Volume2 className="h-5 w-5 text-primary" />
-          )}
-        </Button>
-      </div>
-
-      {/* Bottom Title Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-20 pointer-events-none">
-        <div className="max-w-[600px] mx-auto">
-          <div className="h-1 bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_20px_rgba(0,229,255,0.6)]" />
+            <h2 className="text-3xl font-bold text-foreground">No Reels Yet</h2>
+            <p className="text-muted-foreground max-w-md">
+              Be the first to share your car content! Upload photos and videos with music to create amazing reels.
+            </p>
+          </div>
+          <Button
+            onClick={() => setUploadDialogOpen(true)}
+            size="lg"
+            className="rounded-full bg-gradient-to-r from-primary to-purple-500 hover:from-primary/90 hover:to-purple-600 px-8"
+          >
+            <Plus className="mr-2 h-5 w-5" />
+            Create Your First Reel
+          </Button>
         </div>
-      </div>
+      )}
+
+      {/* Reels Content */}
+      {userReels.length > 0 && (
+        <>
+          <div
+            ref={reelsContainerRef}
+            className="h-full w-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
+            style={{ scrollSnapType: "y mandatory" }}
+          >
+            {userReels.map((reel, index) => (
+              <div
+                key={reel.id}
+                className="relative h-screen w-full snap-start flex items-center justify-center bg-gradient-to-br from-black via-gray-900 to-black"
+              >
+                {/* Media Content */}
+                <div className="relative h-full w-full max-w-[600px] mx-auto">
+                  {reel.mediaType === 'video' ? (
+                    <video
+                      src={reel.mediaUrl}
+                      className="absolute inset-0 w-full h-full object-cover border-x border-primary/20"
+                      autoPlay
+                      loop
+                      muted={isMuted}
+                      playsInline
+                    />
+                  ) : (
+                    <div className="absolute inset-0 w-full h-full flex items-center justify-center bg-black border-x border-primary/20">
+                      <img
+                        src={reel.mediaUrl}
+                        alt={reel.title}
+                        className="max-w-full max-h-full object-contain"
+                      />
+                    </div>
+                  )}
+
+                  {/* Overlay Information */}
+                  <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/80 pointer-events-none" />
+                  
+                  <div className="absolute bottom-0 left-0 right-0 p-6 space-y-3 text-white">
+                    <h3 className="text-2xl font-bold drop-shadow-lg">{reel.title}</h3>
+                    {reel.description && (
+                      <p className="text-sm text-white/90 drop-shadow-md line-clamp-2">
+                        {reel.description}
+                      </p>
+                    )}
+                    {reel.musicTrack && (
+                      <div className="flex items-center gap-2 text-sm bg-black/40 backdrop-blur-sm px-3 py-2 rounded-full w-fit">
+                        <Music className="h-4 w-4 text-primary" />
+                        <span className="font-medium">{reel.musicTrack}</span>
+                        {reel.musicArtist && (
+                          <span className="text-white/70">• {reel.musicArtist}</span>
+                        )}
+                      </div>
+                    )}
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="bg-primary/20 border-primary text-primary backdrop-blur-sm">
+                        Community
+                      </Badge>
+                      <span className="text-xs text-white/60">
+                        {new Date(reel.createdAt!).toLocaleDateString()}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Interaction Buttons */}
+                  <div className="absolute right-4 bottom-32 flex flex-col gap-6">
+                    <button className="flex flex-col items-center gap-1 text-white hover:text-primary transition-colors">
+                      <div className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center">
+                        <Heart className="h-6 w-6" />
+                      </div>
+                      <span className="text-xs font-medium">{reel.likeCount}</span>
+                    </button>
+                    <button className="flex flex-col items-center gap-1 text-white hover:text-primary transition-colors">
+                      <div className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center">
+                        <MessageCircle className="h-6 w-6" />
+                      </div>
+                      <span className="text-xs font-medium">0</span>
+                    </button>
+                    <button className="flex flex-col items-center gap-1 text-white hover:text-primary transition-colors">
+                      <div className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center">
+                        <Share2 className="h-6 w-6" />
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Navigation Controls */}
+          <div className="fixed top-1/2 right-8 -translate-y-1/2 flex flex-col gap-4 z-40">
+            <Button
+              size="icon"
+              variant="outline"
+              onClick={() => navigateReel("up")}
+              disabled={currentIndex === 0}
+              className="h-12 w-12 rounded-full bg-black/40 backdrop-blur-sm border-primary/30 hover:bg-black/60 hover:border-primary disabled:opacity-30"
+            >
+              <ChevronUp className="h-6 w-6" />
+            </Button>
+            <Button
+              size="icon"
+              variant="outline"
+              onClick={() => navigateReel("down")}
+              disabled={currentIndex === userReels.length - 1}
+              className="h-12 w-12 rounded-full bg-black/40 backdrop-blur-sm border-primary/30 hover:bg-black/60 hover:border-primary disabled:opacity-30"
+            >
+              <ChevronDown className="h-6 w-6" />
+            </Button>
+          </div>
+
+          {/* Mute Toggle */}
+          <Button
+            size="icon"
+            onClick={() => setIsMuted(!isMuted)}
+            className="fixed top-4 left-4 h-12 w-12 rounded-full bg-black/40 backdrop-blur-sm border border-primary/30 hover:bg-black/60 hover:border-primary z-40"
+            data-testid="button-toggle-mute"
+          >
+            {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+          </Button>
+
+          {/* Scroll Indicator */}
+          <div className="fixed bottom-8 left-1/2 -translate-x-1/2 flex gap-2 z-40">
+            {userReels.map((_, index) => (
+              <div
+                key={index}
+                className={`h-2 rounded-full transition-all ${
+                  index === currentIndex 
+                    ? "w-8 bg-primary" 
+                    : "w-2 bg-white/30"
+                }`}
+              />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
