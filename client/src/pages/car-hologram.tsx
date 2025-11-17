@@ -1,399 +1,364 @@
 import { useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "react-i18next";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { 
-  Car, 
-  RotateCcw,
-  Sparkles,
-  Layers,
-  Activity
-} from "lucide-react";
-import type { Vehicle } from "@shared/schema";
+import { Input } from "@/components/ui/input";
+import { Search, Loader2, Layers, RotateCcw } from "lucide-react";
 import * as THREE from "three";
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 export default function CarHologramPage() {
-  const { user } = useAuth();
   const { t } = useTranslation();
-  const [selectedVehicleId, setSelectedVehicleId] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState("2012 Infiniti G37 Sedan");
+  const [status, setStatus] = useState("idle");
+  const [currentSlug, setCurrentSlug] = useState<string | null>(null);
+  const [parts, setParts] = useState<string[]>([]);
+  const [visibleParts, setVisibleParts] = useState<Set<string>>(new Set());
   const [autoRotate, setAutoRotate] = useState(true);
-  const [webglError, setWebglError] = useState<string | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const autoRotateRef = useRef(true);
+  const canvasContainerRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<{
     scene: THREE.Scene;
     camera: THREE.PerspectiveCamera;
     renderer: THREE.WebGLRenderer;
-    car: THREE.Group | null;
+    controls: { update: () => void };
+    model: THREE.Group | null;
     ring: THREE.Mesh;
-    time: number;
   } | null>(null);
-  
+
+  function normalizeQuery(q: string): string {
+    return q.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").replace(/_+/g, "_");
+  }
+
+  async function requestModel(query: string) {
+    setStatus("requesting...");
+    try {
+      const res = await fetch("/api/hologram/request-model", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ query }),
+      });
+
+      const data = await res.json();
+
+      if (res.status === 200 && data.status === "ready") {
+        setCurrentSlug(data.slug);
+        loadModelBySlug(data.slug, data.url, data.parts || []);
+        setStatus("ready");
+        return;
+      }
+
+      if (res.status === 202) {
+        setCurrentSlug(data.slug);
+        setStatus("queued");
+        pollStatus(data.slug);
+        return;
+      }
+
+      setStatus("error");
+      console.error(data);
+    } catch (error) {
+      console.error("Error requesting model:", error);
+      setStatus("error");
+    }
+  }
+
+  async function pollStatus(slug: string) {
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/hologram/status/${encodeURIComponent(slug)}`, {
+          credentials: "include",
+        });
+
+        if (res.status === 404) {
+          setStatus("not found");
+          clearInterval(interval);
+          return;
+        }
+
+        const data = await res.json();
+
+        if (data.status === "ready" && data.url) {
+          clearInterval(interval);
+          setStatus("loading model");
+          loadModelBySlug(slug, data.url, data.parts || []);
+        } else if (data.status === "failed") {
+          clearInterval(interval);
+          setStatus("failed");
+        } else {
+          setStatus("generating...");
+        }
+      } catch (error) {
+        console.error("Error polling status:", error);
+        clearInterval(interval);
+        setStatus("error");
+      }
+    }, 1500);
+  }
+
+  function createHologramMaterial() {
+    return new THREE.MeshStandardMaterial({
+      color: 0x00d7ff,
+      metalness: 0.0,
+      roughness: 0.3,
+      transparent: true,
+      opacity: 0.85,
+      emissive: 0x0077aa,
+      emissiveIntensity: 0.9,
+      side: THREE.DoubleSide,
+    });
+  }
+
+  async function loadModelBySlug(slug: string, url: string, modelParts: string[]) {
+    if (!sceneRef.current) return;
+
+    const { scene, model: currentModel } = sceneRef.current;
+
+    if (currentModel) {
+      scene.remove(currentModel);
+      currentModel.traverse((obj) => {
+        if ((obj as THREE.Mesh).geometry) {
+          (obj as THREE.Mesh).geometry.dispose();
+        }
+      });
+      sceneRef.current.model = null;
+    }
+
+    setStatus("loading " + slug);
+    const loader = new GLTFLoader();
+
+    loader.load(
+      url,
+      (gltf) => {
+        if (!sceneRef.current) return;
+
+        const model = gltf.scene;
+        model.traverse((obj) => {
+          if ((obj as THREE.Mesh).isMesh) {
+            (obj as THREE.Mesh).material = createHologramMaterial();
+          }
+        });
+
+        const box = new THREE.Box3().setFromObject(model);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const max = Math.max(size.x, size.y, size.z);
+        if (max > 0) {
+          const scale = 3 / max;
+          model.scale.setScalar(scale);
+        }
+
+        const center = new THREE.Vector3();
+        box.getCenter(center);
+        model.position.sub(center);
+
+        sceneRef.current.scene.add(model);
+        sceneRef.current.model = model;
+
+        setParts(modelParts);
+        setVisibleParts(new Set(modelParts));
+        setStatus("ready");
+      },
+      undefined,
+      (error) => {
+        console.error("Error loading model:", error);
+        setStatus("error loading model");
+      }
+    );
+  }
+
+  function togglePart(partName: string) {
+    if (!sceneRef.current?.model) return;
+
+    const newVisible = new Set(visibleParts);
+    const isVisible = newVisible.has(partName);
+
+    sceneRef.current.model.traverse((node) => {
+      if (!node.name) return;
+      if (node.name.toLowerCase().includes(partName.toLowerCase())) {
+        node.visible = !isVisible;
+      }
+    });
+
+    if (isVisible) {
+      newVisible.delete(partName);
+    } else {
+      newVisible.add(partName);
+    }
+
+    setVisibleParts(newVisible);
+  }
+
   useEffect(() => {
-    autoRotateRef.current = autoRotate;
+    if (!canvasContainerRef.current) return;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000);
+    scene.fog = new THREE.Fog(0x00111f, 10, 40);
+
+    const camera = new THREE.PerspectiveCamera(
+      40,
+      canvasContainerRef.current.clientWidth / canvasContainerRef.current.clientHeight,
+      0.1,
+      1000
+    );
+    camera.position.set(0, 1.5, 5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(canvasContainerRef.current.clientWidth, canvasContainerRef.current.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0x000000);
+    canvasContainerRef.current.appendChild(renderer.domElement);
+
+    const holoLight = new THREE.PointLight(0x00eaff, 3, 20);
+    holoLight.position.set(0, 3, 3);
+    scene.add(holoLight);
+
+    const ambientLight = new THREE.AmbientLight(0x404060, 0.3);
+    scene.add(ambientLight);
+
+    const ringGeometry = new THREE.RingGeometry(1.2, 1.5, 64);
+    const ringMaterial = new THREE.MeshBasicMaterial({
+      color: 0x00eaff,
+      transparent: true,
+      opacity: 0.25,
+      side: THREE.DoubleSide,
+    });
+    const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = -0.01;
+    scene.add(ring);
+
+    const controls = {
+      update: () => {},
+    };
+
+    sceneRef.current = { scene, camera, renderer, controls, model: null, ring };
+
+    let angle = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      
+      if (autoRotate && sceneRef.current?.model) {
+        angle += 0.005;
+        sceneRef.current.model.rotation.y = angle;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    const handleResize = () => {
+      if (!canvasContainerRef.current || !sceneRef.current) return;
+      const width = canvasContainerRef.current.clientWidth;
+      const height = canvasContainerRef.current.clientHeight;
+      sceneRef.current.camera.aspect = width / height;
+      sceneRef.current.camera.updateProjectionMatrix();
+      sceneRef.current.renderer.setSize(width, height);
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      if (sceneRef.current) {
+        sceneRef.current.renderer.dispose();
+        sceneRef.current = null;
+      }
+    };
   }, [autoRotate]);
 
-  const { data: vehicles = [] } = useQuery<Vehicle[]>({
-    queryKey: ['/api/vehicles'],
-    enabled: !!user,
-  });
-
-  const selectedVehicle = vehicles.find(v => v.id === selectedVehicleId);
-
-  // Initialize Three.js scene with holographic wireframe shader
-  useEffect(() => {
-    if (!canvasRef.current) return;
-
-    try {
-      const scene = new THREE.Scene();
-      scene.fog = new THREE.Fog(0x00111f, 10, 40);
-      scene.background = new THREE.Color(0x000000);
-
-      const camera = new THREE.PerspectiveCamera(
-        40,
-        canvasRef.current.clientWidth / canvasRef.current.clientHeight,
-        0.1,
-        1000
-      );
-      camera.position.set(0, 1.5, 5);
-
-      const renderer = new THREE.WebGLRenderer({
-        canvas: canvasRef.current,
-        antialias: true,
-      });
-      renderer.setSize(canvasRef.current.clientWidth, canvasRef.current.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setClearColor(0x000000);
-
-      // Blue hologram point light
-      const holoLight = new THREE.PointLight(0x00eaff, 3, 20);
-      holoLight.position.set(0, 3, 3);
-      scene.add(holoLight);
-
-      // Ambient light for visibility
-      const ambientLight = new THREE.AmbientLight(0x404060, 0.3);
-      scene.add(ambientLight);
-
-      // Ground hologram ring
-      const ringGeometry = new THREE.RingGeometry(1.2, 1.5, 64);
-      const ringMaterial = new THREE.MeshBasicMaterial({
-        color: 0x00eaff,
-        transparent: true,
-        opacity: 0.25,
-        side: THREE.DoubleSide,
-      });
-      const ring = new THREE.Mesh(ringGeometry, ringMaterial);
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.y = -0.01;
-      scene.add(ring);
-
-      // Load car model with hologram shader
-      let car: THREE.Group | null = null;
-      const loader = new GLTFLoader();
-      const carModelUrl = 'https://cdn.poly.pizza/models/unqqkULtRU/model.glb';
-
-      // Hologram shader material
-      const createHologramMaterial = () => {
-        return new THREE.ShaderMaterial({
-          uniforms: {
-            time: { value: 0.0 },
-            glowColor: { value: new THREE.Color(0x00eaff) }
-          },
-          transparent: true,
-          wireframe: true,
-          vertexShader: `
-            uniform float time;
-            varying float vGlow;
-            void main() {
-              vec3 pos = position;
-              pos.y += sin(time + position.x * 2.0) * 0.02;
-              vGlow = position.y * 0.5 + 0.5;
-              gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
-            }
-          `,
-          fragmentShader: `
-            uniform vec3 glowColor;
-            varying float vGlow;
-            void main() {
-              float alpha = 0.7;
-              float edge = vGlow * 1.5;
-              gl_FragColor = vec4(glowColor * edge, alpha);
-            }
-          `,
-        });
-      };
-
-      loader.load(
-        carModelUrl,
-        (gltf) => {
-          car = gltf.scene;
-          car.scale.set(1.4, 1.4, 1.4);
-          car.position.y = 0;
-
-          // Apply hologram shader to all meshes
-          car.traverse((obj) => {
-            if (obj instanceof THREE.Mesh) {
-              obj.material = createHologramMaterial();
-            }
-          });
-
-          scene.add(car);
-          if (sceneRef.current) {
-            sceneRef.current.car = car;
-          }
-        },
-        undefined,
-        (error) => {
-          console.error('Error loading car model:', error);
-          // Fallback: create simple car shape with hologram shader
-          const fallbackGeometry = new THREE.BoxGeometry(2, 0.8, 3);
-          const fallbackMesh = new THREE.Mesh(fallbackGeometry, createHologramMaterial());
-          fallbackMesh.position.y = 0.4;
-          
-          car = new THREE.Group();
-          car.add(fallbackMesh);
-          scene.add(car);
-          
-          if (sceneRef.current) {
-            sceneRef.current.car = car;
-          }
-        }
-      );
-
-      sceneRef.current = {
-        scene,
-        camera,
-        renderer,
-        car,
-        ring,
-        time: 0,
-      };
-
-      // Animation loop
-      let animationId: number;
-      const animate = () => {
-        animationId = requestAnimationFrame(animate);
-        
-        if (sceneRef.current) {
-          sceneRef.current.time += 0.016; // ~60fps
-          const t = sceneRef.current.time * 1000;
-
-          // Infinite rotation
-          if (sceneRef.current.car && autoRotateRef.current) {
-            sceneRef.current.car.rotation.y += 0.003;
-            
-            // Floating hologram effect
-            sceneRef.current.car.position.y = Math.sin(t * 0.001) * 0.05;
-
-            // Animate shader uniforms
-            sceneRef.current.car.traverse((obj) => {
-              if (obj instanceof THREE.Mesh && obj.material instanceof THREE.ShaderMaterial) {
-                if (obj.material.uniforms.time) {
-                  obj.material.uniforms.time.value = t * 0.002;
-                }
-              }
-            });
-          }
-
-          // Animate ring
-          sceneRef.current.ring.rotation.z += 0.001;
-
-          renderer.render(scene, camera);
-        }
-      };
-
-      animate();
-
-      // Handle window resize
-      const handleResize = () => {
-        if (!canvasRef.current || !sceneRef.current) return;
-        
-        const width = canvasRef.current.clientWidth;
-        const height = canvasRef.current.clientHeight;
-        
-        sceneRef.current.camera.aspect = width / height;
-        sceneRef.current.camera.updateProjectionMatrix();
-        sceneRef.current.renderer.setSize(width, height);
-      };
-
-      window.addEventListener('resize', handleResize);
-
-      return () => {
-        window.removeEventListener('resize', handleResize);
-        cancelAnimationFrame(animationId);
-        renderer.dispose();
-      };
-    } catch (error) {
-      console.error('WebGL initialization error:', error);
-      setWebglError(t('hologram.webglErrorDesc'));
-    }
-  }, [t]);
-
-  const handleReset = () => {
-    if (sceneRef.current) {
-      sceneRef.current.camera.position.set(0, 1.5, 5);
-      sceneRef.current.camera.lookAt(0, 0, 0);
-    }
-  };
-
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-4xl font-bold flex items-center gap-3 mb-2">
-            <Sparkles className="h-10 w-10 text-primary" />
-            {t('hologram.title')}
-          </h1>
-          <p className="text-lg text-muted-foreground">
-            {t('hologram.subtitle')}
-          </p>
-        </div>
-      </div>
-
-      <div className="grid lg:grid-cols-4 gap-6">
-        {/* Main 3D View */}
-        <div className="lg:col-span-3">
-          <Card className="overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-primary/10 to-accent/10 border-b">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <Layers className="h-6 w-6 text-primary" />
-                  <div>
-                    <CardTitle>{t('hologram.hologramView')}</CardTitle>
-                    <CardDescription>
-                      {selectedVehicle 
-                        ? `${selectedVehicle.year} ${selectedVehicle.make} ${selectedVehicle.model}`
-                        : t('hologram.interactiveHologram')}
-                    </CardDescription>
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    size="icon"
-                    variant={autoRotate ? "default" : "outline"}
-                    onClick={() => setAutoRotate(!autoRotate)}
-                    data-testid="button-auto-rotate"
-                  >
-                    <Activity className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="outline"
-                    onClick={handleReset}
-                    data-testid="button-reset-view"
-                  >
-                    <RotateCcw className="h-4 w-4" />
-                  </Button>
-                </div>
+    <div className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-black p-6">
+      <div className="max-w-7xl mx-auto space-y-4">
+        <Card className="border-primary/20 bg-card/80 backdrop-blur-sm">
+          <div className="p-6 space-y-4">
+            <div className="flex items-center gap-3">
+              <Layers className="h-8 w-8 text-primary" />
+              <div>
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
+                  {t("hologram.title", "3D Hologram Viewer")}
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                  {t("hologram.subtitle", "Search and visualize any vehicle in 3D holographic detail")}
+                </p>
               </div>
-            </CardHeader>
-            <CardContent className="p-0">
-              {webglError ? (
-                <div className="h-[600px] flex items-center justify-center bg-destructive/10 text-destructive p-6">
-                  <div className="text-center space-y-2">
-                    <p className="font-semibold">{t('hologram.webglError')}</p>
-                    <p className="text-sm">{webglError}</p>
-                  </div>
-                </div>
-              ) : (
-                <canvas 
-                  ref={canvasRef} 
-                  className="w-full h-[600px] bg-black"
-                  data-testid="canvas-hologram"
-                />
-              )}
-            </CardContent>
-          </Card>
-        </div>
+            </div>
 
-        {/* Side Panel */}
-        <div className="space-y-4">
-          {/* Vehicle Selector */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Car className="h-5 w-5" />
-                {t('hologram.selectVehicle')}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Select 
-                value={selectedVehicleId} 
-                onValueChange={setSelectedVehicleId}
+            <div className="flex gap-2">
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t("hologram.searchPlaceholder", "Search car (e.g., 2012 Infiniti G37 Sedan)")}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    requestModel(searchQuery);
+                  }
+                }}
+                className="flex-1"
+                data-testid="input-hologram-search"
+              />
+              <Button
+                onClick={() => requestModel(searchQuery)}
+                disabled={!searchQuery.trim() || status === "generating..." || status === "queued"}
+                data-testid="button-search-hologram"
               >
-                <SelectTrigger data-testid="select-vehicle">
-                  <SelectValue placeholder={t('hologram.chooseVehicle')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {vehicles.map((vehicle) => (
-                    <SelectItem 
-                      key={vehicle.id} 
-                      value={vehicle.id}
-                      data-testid={`option-vehicle-${vehicle.id}`}
+                {status === "generating..." || status === "queued" ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Search className="h-4 w-4" />
+                )}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setAutoRotate(!autoRotate)}
+                data-testid="button-toggle-rotation"
+              >
+                <RotateCcw className={`h-4 w-4 ${autoRotate ? "animate-spin" : ""}`} />
+              </Button>
+            </div>
+
+            <div className="text-sm text-muted-foreground">
+              {t("hologram.status", "Status")}: <span className="text-primary font-medium">{status}</span>
+            </div>
+          </div>
+        </Card>
+
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+          <div className="lg:col-span-1">
+            {parts.length > 0 && (
+              <Card className="border-primary/20 bg-card/80 backdrop-blur-sm">
+                <div className="p-4 space-y-2">
+                  <h3 className="font-semibold text-sm text-primary">
+                    {t("hologram.parts", "Parts Toggle")}
+                  </h3>
+                  {parts.map((part) => (
+                    <Button
+                      key={part}
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => togglePart(part)}
+                      className={`w-full justify-start ${!visibleParts.has(part) ? "opacity-40" : ""}`}
+                      data-testid={`button-toggle-part-${part.toLowerCase()}`}
                     >
-                      {vehicle.year} {vehicle.make} {vehicle.model}
-                    </SelectItem>
+                      {part}
+                    </Button>
                   ))}
-                </SelectContent>
-              </Select>
-            </CardContent>
-          </Card>
+                </div>
+              </Card>
+            )}
+          </div>
 
-          {/* Hologram Info */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">{t('hologram.hologramFeatures')}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="flex items-start gap-2">
-                <Sparkles className="h-4 w-4 text-primary mt-0.5" />
-                <div>
-                  <p className="font-semibold">{t('hologram.wireframeShader')}</p>
-                  <p className="text-muted-foreground">{t('hologram.wireframeDesc')}</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-2">
-                <Activity className="h-4 w-4 text-primary mt-0.5" />
-                <div>
-                  <p className="font-semibold">{t('hologram.infiniteRotation')}</p>
-                  <p className="text-muted-foreground">{t('hologram.infiniteRotationDesc')}</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-2">
-                <Layers className="h-4 w-4 text-primary mt-0.5" />
-                <div>
-                  <p className="font-semibold">{t('hologram.floatingAnimation')}</p>
-                  <p className="text-muted-foreground">{t('hologram.floatingAnimationDesc')}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Controls Info */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">{t('hologram.controls')}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">{t('hologram.autoRotate')}:</span>
-                <span className="font-semibold">{autoRotate ? t('hologram.on') : t('hologram.off')}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">{t('hologram.hologramColor')}:</span>
-                <span className="font-semibold text-primary">{t('hologram.cyanBlue')}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">{t('hologram.rendering')}:</span>
-                <span className="font-semibold">WebGL</span>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="lg:col-span-3">
+            <Card className="border-primary/20 bg-black/90 backdrop-blur-sm overflow-hidden">
+              <div
+                ref={canvasContainerRef}
+                className="w-full h-[600px] relative"
+                data-testid="hologram-canvas-container"
+              />
+            </Card>
+          </div>
         </div>
       </div>
     </div>

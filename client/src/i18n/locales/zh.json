@@ -141,8 +141,11 @@
     "addFirstVehicle": "添加您的第一辆车"
   },
   "hologram": {
-    "title": "3D全息可视化",
-    "subtitle": "您车辆的交互式线框全息图",
+    "title": "3D全息查看器",
+    "subtitle": "搜索并以3D全息细节可视化任何车辆",
+    "searchPlaceholder": "搜索汽车（例如：2012 Infiniti G37 Sedan）",
+    "status": "状态",
+    "parts": "部件切换",
     "hologramView": "全息图视图",
     "interactiveHologram": "交互式3D线框全息图",
     "selectVehicle": "选择车辆",

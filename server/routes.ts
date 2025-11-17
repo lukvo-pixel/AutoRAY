@@ -900,6 +900,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // 3D Hologram Model API
+  const { hologramRoutes } = await import("./hologram-service");
+  hologramRoutes(app);
+
   const httpServer = createServer(app);
   return httpServer;
 }

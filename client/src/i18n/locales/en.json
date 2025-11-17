@@ -141,8 +141,11 @@
     "addFirstVehicle": "Add Your First Vehicle"
   },
   "hologram": {
-    "title": "3D Holographic Visualization",
-    "subtitle": "Interactive wireframe hologram of your vehicle",
+    "title": "3D Hologram Viewer",
+    "subtitle": "Search and visualize any vehicle in 3D holographic detail",
+    "searchPlaceholder": "Search car (e.g., 2012 Infiniti G37 Sedan)",
+    "status": "Status",
+    "parts": "Parts Toggle",
     "hologramView": "Hologram View",
     "interactiveHologram": "Interactive 3D Wireframe Hologram",
     "selectVehicle": "Select Vehicle",
