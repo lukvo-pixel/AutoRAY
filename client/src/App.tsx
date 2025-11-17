@@ -49,6 +49,7 @@ function Router() {
           <Route path="/parts-finder" component={withTransition(PartsFinder)} />
           <Route path="/international-parts" component={withTransition(InternationalParts)} />
           <Route path="/car-finder" component={withTransition(CarFinder)} />
+          <Route path="/car-hologram" component={withTransition(CarHologram)} />
           <Route path="/reels" component={Reels} />
           
           {isLoading || !isAuthenticated ? (
@@ -63,7 +64,6 @@ function Router() {
               <Route path="/maintenance/import" component={withTransition(ImportMaintenance)} />
               <Route path="/history" component={withTransition(ServiceHistory)} />
               <Route path="/ai-assistant" component={withTransition(AIAssistant)} />
-              <Route path="/car-hologram" component={withTransition(CarHologram)} />
               <Route path="/payment" component={withTransition(Payment)} />
               <Route path="/profile" component={withTransition(Profile)} />
             </>

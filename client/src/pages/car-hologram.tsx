@@ -525,7 +525,7 @@ export default function CarHologramPage() {
               />
               <Button
                 onClick={() => requestModel(searchQuery)}
-                disabled={!webGLSupported || !searchQuery.trim() || status === "generating..." || status === "queued"}
+                disabled={!searchQuery.trim() || status === "generating..." || status === "queued"}
                 data-testid="button-search-hologram"
               >
                 {status === "generating..." || status === "queued" ? (
