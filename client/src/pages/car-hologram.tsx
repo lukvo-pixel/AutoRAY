@@ -271,20 +271,85 @@ export default function CarHologramPage() {
 
     const scene = new THREE.Scene();
     
-    // Cool cyberpunk background with gradient
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
-    const ctx = canvas.getContext('2d')!;
-    const gradient = ctx.createRadialGradient(256, 256, 0, 256, 256, 512);
-    gradient.addColorStop(0, '#1a0000');
-    gradient.addColorStop(0.5, '#000000');
-    gradient.addColorStop(1, '#0d0000');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 512, 512);
+    // Create animated cyberpunk grid background
+    const bgCanvas = document.createElement('canvas');
+    bgCanvas.width = 1024;
+    bgCanvas.height = 1024;
+    const bgCtx = bgCanvas.getContext('2d')!;
     
-    const bgTexture = new THREE.CanvasTexture(canvas);
+    const drawAnimatedBackground = (time: number) => {
+      // Base gradient
+      const gradient = bgCtx.createRadialGradient(512, 512, 0, 512, 512, 700);
+      gradient.addColorStop(0, '#0a0000');
+      gradient.addColorStop(0.5, '#000000');
+      gradient.addColorStop(1, '#050000');
+      bgCtx.fillStyle = gradient;
+      bgCtx.fillRect(0, 0, 1024, 1024);
+      
+      // Animated grid
+      bgCtx.strokeStyle = 'rgba(255, 0, 0, 0.15)';
+      bgCtx.lineWidth = 1;
+      
+      const gridSize = 50;
+      const offset = (time * 20) % gridSize;
+      
+      // Vertical lines
+      for (let x = -offset; x < 1024; x += gridSize) {
+        const alpha = 0.1 + Math.sin(time + x * 0.01) * 0.05;
+        bgCtx.strokeStyle = `rgba(255, 0, 0, ${alpha})`;
+        bgCtx.beginPath();
+        bgCtx.moveTo(x, 0);
+        bgCtx.lineTo(x, 1024);
+        bgCtx.stroke();
+      }
+      
+      // Horizontal lines
+      for (let y = -offset; y < 1024; y += gridSize) {
+        const alpha = 0.1 + Math.sin(time + y * 0.01) * 0.05;
+        bgCtx.strokeStyle = `rgba(255, 0, 0, ${alpha})`;
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, y);
+        bgCtx.lineTo(1024, y);
+        bgCtx.stroke();
+      }
+      
+      // Scan lines
+      const scanY = ((time * 100) % 1024);
+      bgCtx.strokeStyle = 'rgba(255, 0, 0, 0.3)';
+      bgCtx.lineWidth = 2;
+      bgCtx.beginPath();
+      bgCtx.moveTo(0, scanY);
+      bgCtx.lineTo(1024, scanY);
+      bgCtx.stroke();
+      
+      // Glow particles
+      for (let i = 0; i < 8; i++) {
+        const x = 512 + Math.sin(time + i * 0.8) * 400;
+        const y = 512 + Math.cos(time * 0.7 + i * 0.5) * 400;
+        const size = 3 + Math.sin(time * 2 + i) * 2;
+        
+        bgCtx.fillStyle = 'rgba(255, 0, 0, 0.4)';
+        bgCtx.beginPath();
+        bgCtx.arc(x, y, size, 0, Math.PI * 2);
+        bgCtx.fill();
+        
+        // Glow effect
+        const glowGradient = bgCtx.createRadialGradient(x, y, 0, x, y, size * 4);
+        glowGradient.addColorStop(0, 'rgba(255, 0, 0, 0.2)');
+        glowGradient.addColorStop(1, 'rgba(255, 0, 0, 0)');
+        bgCtx.fillStyle = glowGradient;
+        bgCtx.beginPath();
+        bgCtx.arc(x, y, size * 4, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+      
+      bgTexture.needsUpdate = true;
+    };
+    
+    const bgTexture = new THREE.CanvasTexture(bgCanvas);
     scene.background = bgTexture;
+    
+    let bgAnimationTime = 0;
 
     const camera = new THREE.PerspectiveCamera(
       50,
@@ -330,6 +395,11 @@ export default function CarHologramPage() {
     function animate() {
       animationFrameRef.current = requestAnimationFrame(animate);
       controls.update();
+      
+      // Update animated background
+      bgAnimationTime += 0.01;
+      drawAnimatedBackground(bgAnimationTime);
+      
       renderer.render(scene, camera);
     }
     animate();
