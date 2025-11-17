@@ -318,10 +318,12 @@ export default function Reels() {
                     src={`${reel.embedUrl}?autoplay=1&muted=0`}
                     className="border-0 absolute"
                     style={{
-                      width: '140%',
-                      height: '140%',
-                      top: '-20%',
-                      left: '-20%',
+                      width: '200%',
+                      height: '180%',
+                      top: '-40%',
+                      left: '-50%',
+                      transform: 'scale(1.3)',
+                      transformOrigin: 'center center',
                     }}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
