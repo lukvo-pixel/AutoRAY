@@ -1,4 +1,4 @@
-import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe } from "lucide-react";
+import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video } from "lucide-react";
 import { Link } from "wouter";
 import {
   Sidebar,
@@ -32,6 +32,13 @@ const menuItems = [
     url: "/ai-assistant",
     icon: Sparkles,
     testId: "link-ai-assistant",
+    category: "Main",
+  },
+  {
+    title: "Reels",
+    url: "/reels",
+    icon: Video,
+    testId: "link-reels",
     category: "Main",
   },
   {

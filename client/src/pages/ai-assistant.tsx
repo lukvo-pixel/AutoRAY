@@ -7,8 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { EvoAvatar } from "@/components/evo-avatar";
-import { Loader2, Send, Sparkles, TrendingUp, AlertTriangle, DollarSign, Clock, Wrench, Info, Brain, Zap, Activity, Plus, Camera, Mic, X, Image as ImageIcon, Video, Play, Eye, Music, ExternalLink } from "lucide-react";
-import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
+import { Loader2, Send, Sparkles, TrendingUp, AlertTriangle, DollarSign, Clock, Wrench, Info, Brain, Zap, Activity, Plus, Camera, Mic, X, Image as ImageIcon, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -375,7 +374,7 @@ export default function AIAssistant() {
 
         {/* Main Tabs with Futuristic Style */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4 bg-card/50 backdrop-blur-sm border border-primary/10">
+          <TabsList className="grid w-full grid-cols-3 bg-card/50 backdrop-blur-sm border border-primary/10">
             <TabsTrigger 
               value="chat" 
               data-testid="tab-chat"
@@ -399,14 +398,6 @@ export default function AIAssistant() {
             >
               <Activity className="h-4 w-4 mr-2" />
               Analytics
-            </TabsTrigger>
-            <TabsTrigger 
-              value="reels" 
-              data-testid="tab-reels"
-              className="data-[state=active]:bg-destructive/20 data-[state=active]:text-destructive"
-            >
-              <Video className="h-4 w-4 mr-2" />
-              Reels
             </TabsTrigger>
           </TabsList>
 
@@ -973,201 +964,6 @@ export default function AIAssistant() {
                     </AlertDescription>
                   </Alert>
                 )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Reels Tab */}
-          <TabsContent value="reels" className="space-y-4">
-            <Card className="border-destructive/20 bg-card/50 backdrop-blur-sm relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-accent/5 via-destructive/5 to-primary/5" />
-              <div className="absolute -top-20 right-20 w-96 h-96 bg-accent/10 rounded-full blur-3xl animate-pulse" />
-              
-              <CardHeader className="relative z-10">
-                <div className="flex items-center justify-between flex-wrap gap-4">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <Video className="h-5 w-5 text-accent" />
-                      <CardTitle className="text-xl bg-gradient-to-r from-accent via-destructive to-primary bg-clip-text text-transparent">
-                        Reels
-                      </CardTitle>
-                    </div>
-                    <CardDescription>
-                      Viral car edits and cinematic content from top creators
-                    </CardDescription>
-                  </div>
-                  <Badge variant="outline" className="border-accent/30 text-accent">
-                    <Music className="h-3 w-3 mr-1" />
-                    Phonk Edits
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="relative z-10">
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {[
-                    {
-                      title: "BMW M4 Phonk Edit",
-                      car: "BMW M4 Competition",
-                      creator: "@rift.clb",
-                      sound: "9mm (Slowed + Reverb)",
-                      views: "2.8M",
-                      platform: "tiktok" as const,
-                      thumbnail: "linear-gradient(135deg, #1e40af 0%, #7c3aed 100%)",
-                      duration: "0:24",
-                      hashtags: "#bmw #m4 #phonk",
-                      url: "https://www.tiktok.com/@rift.clb/video/7480942123282337066"
-                    },
-                    {
-                      title: "GTR + Supra + BMW Mix",
-                      car: "JDM Legends Compilation",
-                      creator: "@e30princesss",
-                      sound: "Tokyo Drift (Phonk Remix)",
-                      views: "5.1M",
-                      platform: "tiktok" as const,
-                      thumbnail: "linear-gradient(135deg, #dc2626 0%, #000000 100%)",
-                      duration: "1:02",
-                      hashtags: "#gtr #supra #bmw",
-                      url: "https://www.tiktok.com/@e30princesss/video/7538054423596043542"
-                    },
-                    {
-                      title: "Supra MK4 4K Cinematic",
-                      car: "Toyota Supra MK4",
-                      creator: "@swxft.404",
-                      sound: "MONTAGEM ALUCINANTE",
-                      views: "8.7M",
-                      platform: "tiktok" as const,
-                      thumbnail: "linear-gradient(135deg, #f97316 0%, #fbbf24 100%)",
-                      duration: "0:18",
-                      hashtags: "#supra #mk4 #4k",
-                      url: "https://www.tiktok.com/@swxft.404/video/7267126919009733921"
-                    },
-                    {
-                      title: "McLaren P1 Compilation",
-                      car: "McLaren P1",
-                      creator: "@john.clips",
-                      sound: "LAZA - RXTVATE",
-                      views: "4.2M",
-                      platform: "tiktok" as const,
-                      thumbnail: "linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%)",
-                      duration: "0:35",
-                      hashtags: "#mclaren #p1 #hypercar",
-                      url: "https://www.tiktok.com/@john.clips/video/7433230354716167467"
-                    },
-                    {
-                      title: "BMW M4 Adrenaline",
-                      car: "BMW M4 F82",
-                      creator: "Instagram Reels",
-                      sound: "Phonk Adrenaline Mix",
-                      views: "1.2M",
-                      platform: "instagram" as const,
-                      thumbnail: "linear-gradient(135deg, #1e3a8a 0%, #ec4899 100%)",
-                      duration: "0:30",
-                      hashtags: "#bmw #m4 #adrenaline",
-                      url: "https://www.instagram.com/reel/DHUKEsLSKwu/"
-                    },
-                    {
-                      title: "McLaren P1 Remnant Media",
-                      car: "McLaren P1 Supercar",
-                      creator: "@db.caredits",
-                      sound: "VEM VEM EXTREME SLOWED",
-                      views: "3.1M",
-                      platform: "tiktok" as const,
-                      thumbnail: "linear-gradient(135deg, #22c55e 0%, #0ea5e9 100%)",
-                      duration: "0:25",
-                      hashtags: "#mclaren #p1 #supercar",
-                      url: "https://www.tiktok.com/@db.caredits/video/7422650467118894343"
-                    },
-                  ].map((reel, index) => (
-                    <Card 
-                      key={index}
-                      className="hover-elevate bg-gradient-to-br from-card to-card/50 relative overflow-hidden group border-accent/20"
-                      data-testid={`card-reel-${index}`}
-                    >
-                      <div className="absolute inset-0 bg-gradient-to-r from-background/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                      
-                      {/* Video Thumbnail */}
-                      <div 
-                        className="relative w-full h-48 overflow-hidden"
-                        style={{ background: reel.thumbnail }}
-                      >
-                        <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] group-hover:backdrop-blur-[1px] transition-all" />
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="w-16 h-16 rounded-full bg-primary/90 backdrop-blur-sm flex items-center justify-center group-hover:scale-110 transition-transform shadow-2xl shadow-primary/50">
-                            <Play className="h-8 w-8 text-background ml-1" fill="currentColor" />
-                          </div>
-                        </div>
-                        
-                        {/* Duration Badge */}
-                        <div className="absolute bottom-2 right-2">
-                          <Badge variant="secondary" className="bg-black/80 backdrop-blur-sm text-white border-0 text-xs font-mono">
-                            {reel.duration}
-                          </Badge>
-                        </div>
-                        
-                        {/* Platform Badge */}
-                        <div className="absolute top-2 left-2">
-                          <Badge 
-                            variant="outline" 
-                            className={`text-xs ${
-                              reel.platform === "tiktok" 
-                                ? "border-destructive/60 text-destructive bg-destructive/10" 
-                                : "border-accent/60 text-accent bg-accent/10"
-                            } backdrop-blur-sm`}
-                          >
-                            {reel.platform === "tiktok" && <SiTiktok className="h-3 w-3 mr-1" />}
-                            {reel.platform === "instagram" && <SiInstagram className="h-3 w-3 mr-1" />}
-                            {reel.platform}
-                          </Badge>
-                        </div>
-                      </div>
-                      
-                      <CardHeader className="pb-3 relative z-10">
-                        <CardTitle className="text-sm font-bold line-clamp-1">
-                          {reel.title}
-                        </CardTitle>
-                        <CardDescription className="text-xs line-clamp-1">
-                          {reel.car}
-                        </CardDescription>
-                      </CardHeader>
-                      
-                      <CardContent className="relative z-10 space-y-3">
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <Music className="h-3 w-3 text-accent" />
-                          <span className="truncate">{reel.sound}</span>
-                        </div>
-                        
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <Eye className="h-3 w-3 text-primary" />
-                            <span className="font-mono font-bold text-foreground">{reel.views}</span>
-                          </div>
-                          <span className="text-[10px] text-muted-foreground">{reel.creator}</span>
-                        </div>
-                        
-                        <div className="text-[10px] text-primary font-mono">
-                          {reel.hashtags}
-                        </div>
-                        
-                        <Button 
-                          asChild
-                          size="sm" 
-                          className="w-full mt-2 bg-primary/10 hover:bg-primary/20 border border-primary/30"
-                        >
-                          <a 
-                            href={reel.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            data-testid={`button-watch-reel-${index}`}
-                          >
-                            <Play className="h-3 w-3 mr-1" />
-                            Watch on {reel.platform === "tiktok" ? "TikTok" : reel.platform === "instagram" ? "Instagram" : "YouTube"}
-                            <ExternalLink className="h-3 w-3 ml-1" />
-                          </a>
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
               </CardContent>
             </Card>
           </TabsContent>
