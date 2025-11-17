@@ -606,9 +606,21 @@ export default function CarHologramPage() {
                   requestModel("2021 Toyota Corolla");
                 }}
                 className="text-xs"
-                data-testid="button-preset-corolla"
+                data-testid="button-preset-corolla-2021"
               >
                 2021 Corolla
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery("2020 Toyota Corolla");
+                  requestModel("2020 Toyota Corolla");
+                }}
+                className="text-xs"
+                data-testid="button-preset-corolla-2020"
+              >
+                2020 Corolla
               </Button>
               <Button
                 variant="outline"
@@ -627,9 +639,18 @@ export default function CarHologramPage() {
                 size="sm"
                 onClick={() => window.open("/corolla-hologram.html", "_blank")}
                 className="text-xs text-primary"
-                data-testid="button-infinite-corolla"
+                data-testid="button-infinite-corolla-2021"
               >
-                ∞ Infinite Corolla
+                ∞ Infinite 2021
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => window.open("/corolla-2020-hologram.html", "_blank")}
+                className="text-xs text-primary"
+                data-testid="button-infinite-corolla-2020"
+              >
+                ∞ Infinite 2020
               </Button>
               <Button
                 variant="ghost"
