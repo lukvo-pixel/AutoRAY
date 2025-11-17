@@ -112,6 +112,21 @@ export default function CarHologramPage() {
     });
   }
 
+  function createWheelMaterial() {
+    // Dark gray material for wheels
+    return new THREE.MeshStandardMaterial({
+      color: 0x333333,
+      metalness: 0.3,
+      roughness: 0.4,
+      transparent: true,
+      opacity: 0.25,
+      emissive: 0x222222,
+      emissiveIntensity: 0.5,
+      side: THREE.DoubleSide,
+      wireframe: true,
+    });
+  }
+
   function disposeMaterial(material: THREE.Material) {
     // Recursively dispose textures from material properties
     function disposeValue(value: any) {
@@ -179,7 +194,12 @@ export default function CarHologramPage() {
         model.traverse((obj) => {
           if ((obj as THREE.Mesh).isMesh) {
             const mesh = obj as THREE.Mesh;
-            console.log("🎨 Applying hologram material to:", obj.name);
+            const isWheel = obj.name.toLowerCase().includes('wheel') || 
+                           obj.name.toLowerCase().includes('tire') ||
+                           obj.name.toLowerCase().includes('rim');
+            
+            console.log("🎨 Applying material to:", obj.name, "isWheel:", isWheel);
+            
             // Dispose old material before replacing
             if (mesh.material) {
               if (Array.isArray(mesh.material)) {
@@ -188,12 +208,15 @@ export default function CarHologramPage() {
                 disposeMaterial(mesh.material);
               }
             }
-            mesh.material = createHologramMaterial();
+            
+            // Apply different materials for wheels vs body
+            mesh.material = isWheel ? createWheelMaterial() : createHologramMaterial();
             
             // Add bold edge lines
             const edges = new THREE.EdgesGeometry(mesh.geometry);
+            const lineColor = isWheel ? 0x444444 : 0xffffff;
             const lineMaterial = new THREE.LineBasicMaterial({ 
-              color: 0xffffff, 
+              color: lineColor, 
               linewidth: 2,
               transparent: true,
               opacity: 0.9
@@ -302,17 +325,44 @@ export default function CarHologramPage() {
       return;
     }
 
-    // Red and white lighting for hologram effect
-    const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+    // Professional studio lighting setup
+    const ambient = new THREE.AmbientLight(0xffffff, 0.6);
     scene.add(ambient);
     
-    const redLight = new THREE.DirectionalLight(0xff0000, 1.2);
-    redLight.position.set(5, 10, 7);
-    scene.add(redLight);
+    // Key light (main)
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    keyLight.position.set(8, 10, 5);
+    scene.add(keyLight);
     
-    const whiteLight = new THREE.DirectionalLight(0xffffff, 0.8);
-    whiteLight.position.set(-5, 5, -7);
-    scene.add(whiteLight);
+    // Fill light (soften shadows)
+    const fillLight = new THREE.DirectionalLight(0xaaccff, 0.6);
+    fillLight.position.set(-8, 5, -5);
+    scene.add(fillLight);
+    
+    // Rim light (highlight edges)
+    const rimLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    rimLight.position.set(0, -5, -10);
+    scene.add(rimLight);
+    
+    // Add holographic platform grid
+    const gridHelper = new THREE.GridHelper(8, 20, 0x444444, 0x222222);
+    gridHelper.position.y = -1;
+    gridHelper.material.transparent = true;
+    gridHelper.material.opacity = 0.3;
+    scene.add(gridHelper);
+    
+    // Add circular platform glow
+    const platformGeometry = new THREE.CircleGeometry(3, 64);
+    const platformMaterial = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.05,
+      side: THREE.DoubleSide
+    });
+    const platform = new THREE.Mesh(platformGeometry, platformMaterial);
+    platform.rotation.x = -Math.PI / 2;
+    platform.position.y = -0.99;
+    scene.add(platform);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -439,7 +489,13 @@ export default function CarHologramPage() {
           </div>
 
           <div className="lg:col-span-3">
-            <Card className="border-red-500/30 bg-gradient-to-br from-black via-red-950/20 to-black backdrop-blur-sm overflow-hidden shadow-[0_0_30px_rgba(255,0,0,0.3)]">
+            <Card className="border-white/20 bg-black backdrop-blur-sm overflow-hidden shadow-[0_0_50px_rgba(255,255,255,0.1)]">
+              <div className="p-2 border-b border-white/10 bg-gradient-to-r from-black via-gray-900 to-black">
+                <div className="flex items-center gap-2">
+                  <div className="h-2 w-2 rounded-full bg-white/50 animate-pulse"></div>
+                  <span className="text-xs text-white/60 font-mono">HOLOGRAPHIC PROJECTION ACTIVE</span>
+                </div>
+              </div>
               <div
                 ref={canvasContainerRef}
                 className="w-full h-[600px] relative"

@@ -85,17 +85,44 @@ export function CarHologramViewer({
       controls.autoRotate = autoRotate;
       controls.autoRotateSpeed = 2.0;
 
-      // Red and white lighting for hologram effect
-      const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+      // Professional studio lighting setup
+      const ambient = new THREE.AmbientLight(0xffffff, 0.6);
       scene.add(ambient);
       
-      const redLight = new THREE.DirectionalLight(0xff0000, 1.2);
-      redLight.position.set(5, 10, 7);
-      scene.add(redLight);
+      // Key light (main)
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
+      keyLight.position.set(8, 10, 5);
+      scene.add(keyLight);
       
-      const whiteLight = new THREE.DirectionalLight(0xffffff, 0.8);
-      whiteLight.position.set(-5, 5, -7);
-      scene.add(whiteLight);
+      // Fill light (soften shadows)
+      const fillLight = new THREE.DirectionalLight(0xaaccff, 0.6);
+      fillLight.position.set(-8, 5, -5);
+      scene.add(fillLight);
+      
+      // Rim light (highlight edges)
+      const rimLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      rimLight.position.set(0, -5, -10);
+      scene.add(rimLight);
+      
+      // Add holographic platform grid
+      const gridHelper = new THREE.GridHelper(8, 20, 0x444444, 0x222222);
+      gridHelper.position.y = -1;
+      gridHelper.material.transparent = true;
+      gridHelper.material.opacity = 0.3;
+      scene.add(gridHelper);
+      
+      // Add circular platform glow
+      const platformGeometry = new THREE.CircleGeometry(3, 64);
+      const platformMaterial = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.05,
+        side: THREE.DoubleSide
+      });
+      const platform = new THREE.Mesh(platformGeometry, platformMaterial);
+      platform.rotation.x = -Math.PI / 2;
+      platform.position.y = -0.99;
+      scene.add(platform);
 
       // Glowy transparent white hologram material with wireframe
       const hologramMaterial = new THREE.MeshStandardMaterial({
@@ -106,6 +133,19 @@ export function CarHologramViewer({
         opacity: 0.15,
         emissive: 0xffffff,
         emissiveIntensity: 0.8,
+        side: THREE.DoubleSide,
+        wireframe: true,
+      });
+
+      // Dark gray material for wheels
+      const wheelMaterial = new THREE.MeshStandardMaterial({
+        color: 0x333333,
+        metalness: 0.3,
+        roughness: 0.4,
+        transparent: true,
+        opacity: 0.25,
+        emissive: 0x222222,
+        emissiveIntensity: 0.5,
         side: THREE.DoubleSide,
         wireframe: true,
       });
@@ -121,6 +161,10 @@ export function CarHologramViewer({
           model.traverse((node) => {
             if ((node as THREE.Mesh).isMesh) {
               const mesh = node as THREE.Mesh;
+              const isWheel = node.name.toLowerCase().includes('wheel') || 
+                             node.name.toLowerCase().includes('tire') ||
+                             node.name.toLowerCase().includes('rim');
+              
               // Dispose old materials
               if (mesh.material) {
                 if (Array.isArray(mesh.material)) {
@@ -129,14 +173,17 @@ export function CarHologramViewer({
                   disposeMaterial(mesh.material);
                 }
               }
-              mesh.material = hologramMaterial;
+              
+              // Apply different materials for wheels vs body
+              mesh.material = isWheel ? wheelMaterial : hologramMaterial;
               mesh.castShadow = true;
               mesh.receiveShadow = true;
               
               // Add bold edge lines
               const edges = new THREE.EdgesGeometry(mesh.geometry);
+              const lineColor = isWheel ? 0x444444 : 0xffffff;
               const lineMaterial = new THREE.LineBasicMaterial({ 
-                color: 0xffffff, 
+                color: lineColor, 
                 linewidth: 2,
                 transparent: true,
                 opacity: 0.9
