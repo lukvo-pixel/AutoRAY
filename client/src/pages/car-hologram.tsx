@@ -619,6 +619,15 @@ export default function CarHologramPage() {
               >
                 ∞ Infinite G37
               </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => window.open("/ferrari-hologram.html", "_blank")}
+                className="text-xs text-destructive"
+                data-testid="button-infinite-ferrari"
+              >
+                ∞ Infinite Ferrari
+              </Button>
             </div>
 
             <div className="text-sm text-muted-foreground">

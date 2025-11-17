@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Infinite 3D Ferrari Hologram</title>
+    <style>
+      body { margin: 0; background: black; overflow: hidden; font-family: monospace; }
+      canvas { display: block; }
+      #canvas-container { width: 100vw; height: 100vh; }
+      #fallback-message {
+        display: none;
+        color: #00ffff;
+        text-align: center;
+        padding: 50px;
+        font-size: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="canvas-container"></div>
+    <div id="fallback-message">
+      <h1>🏎️ Ferrari - Infinite Hologram Viewer</h1>
+      <p>WebGL is required to view this 3D hologram.</p>
+      <p>Please use a WebGL-enabled browser.</p>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.152/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="ferrari-hologram.js"></script>
+  </body>
+</html>
