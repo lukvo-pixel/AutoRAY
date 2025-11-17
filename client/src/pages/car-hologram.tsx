@@ -98,14 +98,14 @@ export default function CarHologramPage() {
   }
 
   function createHologramMaterial() {
-    // Glowy transparent red hologram
+    // Glowy transparent white hologram
     return new THREE.MeshStandardMaterial({
-      color: 0xff0000,
+      color: 0xffffff,
       metalness: 0.1,
       roughness: 0.2,
       transparent: true,
       opacity: 0.3,
-      emissive: 0xff0000,
+      emissive: 0xffffff,
       emissiveIntensity: 1.5,
       side: THREE.DoubleSide,
       wireframe: false,

@@ -97,14 +97,14 @@ export function CarHologramViewer({
       whiteLight.position.set(-5, 5, -7);
       scene.add(whiteLight);
 
-      // Glowy transparent red hologram material
+      // Glowy transparent white hologram material
       const hologramMaterial = new THREE.MeshStandardMaterial({
-        color: 0xff0000,
+        color: 0xffffff,
         metalness: 0.1,
         roughness: 0.2,
         transparent: true,
         opacity: 0.3,
-        emissive: 0xff0000,
+        emissive: 0xffffff,
         emissiveIntensity: 1.5,
         side: THREE.DoubleSide,
         wireframe: false,
