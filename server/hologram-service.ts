@@ -5,38 +5,51 @@ import express from "express";
 
 const MODELS_DIR = path.join(process.cwd(), "models");
 
-// Car model mapping - using free GLB models from various CDN sources
-const CAR_MODEL_URLS: Record<string, string> = {
-  // Fallback generic car models from Khronos and other free sources
-  "default_car": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
-  "generic_sedan": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
+// Pre-loaded car models stored locally - map query patterns to actual GLB filenames
+const CAR_MODEL_FILES: Record<string, string> = {
+  // Sports/Performance cars
+  "lamborghini": "buggy_sports_car.glb",
+  "ferrari": "buggy_sports_car.glb",
+  "porsche": "buggy_sports_car.glb",
+  "corvette": "buggy_sports_car.glb",
+  "mclaren": "buggy_sports_car.glb",
+  "bugatti": "buggy_sports_car.glb",
   
-  // Popular car searches
-  "tesla": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
-  "lamborghini": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
-  "ferrari": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
-  "porsche": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
-  "mercedes": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
-  "bmw": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
-  "audi": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
-  "infiniti": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
-  "honda": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
-  "toyota": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
-  "nissan": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/ToyCar/glTF-Binary/ToyCar.glb",
+  // Sedans and regular cars
+  "tesla": "sedan_generic.glb",
+  "mercedes": "sedan_generic.glb",
+  "bmw": "sedan_generic.glb",
+  "audi": "sedan_generic.glb",
+  "infiniti": "sedan_generic.glb",
+  "honda": "sedan_generic.glb",
+  "toyota": "sedan_generic.glb",
+  "nissan": "sedan_generic.glb",
+  "sedan": "sedan_generic.glb",
+  "g37": "sedan_generic.glb",
+  
+  // Trucks/SUVs
+  "truck": "truck.glb",
+  "pickup": "truck.glb",
+  "f150": "truck.glb",
+  "ram": "truck.glb",
+  "silverado": "truck.glb",
+  
+  // Default fallback
+  "default": "sedan_generic.glb",
 };
 
-function findCarModelUrl(query: string): string {
+function findCarModelFile(query: string): string {
   const lowerQuery = query.toLowerCase();
   
-  // Check for brand matches
-  for (const [brand, url] of Object.entries(CAR_MODEL_URLS)) {
-    if (lowerQuery.includes(brand)) {
-      return url;
+  // Check for pattern matches
+  for (const [pattern, filename] of Object.entries(CAR_MODEL_FILES)) {
+    if (lowerQuery.includes(pattern)) {
+      return filename;
     }
   }
   
-  // Default to generic car
-  return CAR_MODEL_URLS.default_car;
+  // Default to sedan
+  return CAR_MODEL_FILES.default;
 }
 
 if (!fs.existsSync(MODELS_DIR)) {
@@ -63,16 +76,17 @@ function normalizeQuery(query: string): string {
 
 async function downloadCarModel(slug: string, query: string): Promise<void> {
   const destPath = path.join(MODELS_DIR, `${slug}.glb`);
-  const modelUrl = findCarModelUrl(query);
+  const modelFilename = findCarModelFile(query);
+  const sourcePath = path.join(MODELS_DIR, modelFilename);
   
-  console.log(`Downloading car model for "${query}" (${slug}) from ${modelUrl}...`);
-  const response = await fetch(modelUrl);
-  if (!response.ok) {
-    throw new Error(`Failed to download model: ${response.statusText}`);
+  console.log(`Loading car model for "${query}" (${slug}) from ${modelFilename}...`);
+  
+  if (!fs.existsSync(sourcePath)) {
+    throw new Error(`Model file ${modelFilename} not found`);
   }
   
-  const buffer = await response.arrayBuffer();
-  fs.writeFileSync(destPath, Buffer.from(buffer));
+  // Copy the pre-loaded model to the slug-specific filename
+  fs.copyFileSync(sourcePath, destPath);
   
   const parts = [
     "Exterior",
