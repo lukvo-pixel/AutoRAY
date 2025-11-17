@@ -206,19 +206,19 @@ export default function Reels() {
   }
 
   return (
-    <div className="relative h-screen w-full bg-[#0a0a0f] overflow-hidden">
+    <div className="relative h-screen w-full bg-black overflow-hidden">
       {/* Upload Dialog */}
       <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
         <DialogTrigger asChild>
           <Button
             size="icon"
-            className="fixed top-4 right-4 z-50 h-14 w-14 rounded-full bg-primary hover:bg-primary/90 shadow-[0_0_20px_rgba(0,212,255,0.5)]"
+            className="fixed top-4 right-4 z-50 h-14 w-14 glow-primary"
             data-testid="button-create-reel"
           >
             <Plus className="h-8 w-8" />
           </Button>
         </DialogTrigger>
-        <DialogContent className="max-w-2xl bg-[#121218] backdrop-blur-xl border-t-2 border-t-primary/50">
+        <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle className="text-2xl font-semibold bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">
               Create Reel
@@ -230,11 +230,11 @@ export default function Reels() {
 
           <div className="space-y-6 py-4">
             {/* File Upload */}
-            <Card className="bg-[#1a1a24] border-primary/20">
+            <Card className="vibrancy-cyan">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base font-medium text-foreground flex items-center gap-2">
                   <Upload className="h-4 w-4 text-primary" />
-                  Media Upload {uploadedMediaUrl && <Badge variant="outline" className="text-xs bg-primary/20 text-primary border-primary/30">Uploaded</Badge>}
+                  Media Upload {uploadedMediaUrl && <Badge variant="outline" className="text-xs">Uploaded</Badge>}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -315,7 +315,7 @@ export default function Reels() {
             </div>
 
             {/* Music Selection */}
-            <Card className="bg-gradient-to-br from-purple-500/10 to-transparent border-purple-500/20">
+            <Card className="vibrancy-purple">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base font-medium text-foreground flex items-center gap-2">
                   <Music className="h-4 w-4 text-purple-400" />
@@ -324,7 +324,7 @@ export default function Reels() {
               </CardHeader>
               <CardContent>
                 <Select value={selectedMusicTrack} onValueChange={setSelectedMusicTrack}>
-                  <SelectTrigger className="bg-[#1a1a24]/60 border-purple-400/30 focus:border-purple-400 rounded-full" data-testid="select-music-track">
+                  <SelectTrigger className="glass-input border-purple-400/30 focus:border-purple-400" data-testid="select-music-track">
                     <SelectValue placeholder="Select a track..." />
                   </SelectTrigger>
                   <SelectContent className="bg-[#121218] border-purple-400/30">
