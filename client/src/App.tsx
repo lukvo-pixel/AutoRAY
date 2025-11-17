@@ -20,6 +20,7 @@ import VehicleForm from "@/pages/vehicle-form";
 import MaintenanceForm from "@/pages/maintenance-form";
 import ServiceHistory from "@/pages/service-history";
 import AIAssistant from "@/pages/ai-assistant";
+import ImportMaintenance from "@/pages/import-maintenance";
 import PartsFinder from "@/pages/parts-finder";
 import InternationalParts from "@/pages/international-parts";
 import CarHologram from "@/pages/car-hologram";
@@ -59,6 +60,7 @@ function Router() {
               <Route path="/vehicles/new" component={withTransition(VehicleForm)} />
               <Route path="/vehicles/:id/edit" component={withTransition(VehicleForm)} />
               <Route path="/maintenance/new" component={withTransition(MaintenanceForm)} />
+              <Route path="/maintenance/import" component={withTransition(ImportMaintenance)} />
               <Route path="/history" component={withTransition(ServiceHistory)} />
               <Route path="/ai-assistant" component={withTransition(AIAssistant)} />
               <Route path="/car-hologram" component={withTransition(CarHologram)} />

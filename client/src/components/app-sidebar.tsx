@@ -1,4 +1,4 @@
-import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video } from "lucide-react";
+import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, Upload } from "lucide-react";
 import { Link } from "wouter";
 import {
   Sidebar,
@@ -61,6 +61,13 @@ const menuItems = [
     url: "/maintenance/new",
     icon: Wrench,
     testId: "link-add-maintenance",
+    category: "Maintenance",
+  },
+  {
+    translationKey: "navigation.importMaintenance",
+    url: "/maintenance/import",
+    icon: Upload,
+    testId: "link-import-maintenance",
     category: "Maintenance",
   },
   {

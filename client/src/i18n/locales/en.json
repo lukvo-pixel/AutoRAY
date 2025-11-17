@@ -30,6 +30,7 @@
     "profile": "Profile",
     "reels": "Reels",
     "addMaintenance": "Add Maintenance",
+    "importMaintenance": "Import History",
     "history": "Service History"
   },
   "sidebar": {
