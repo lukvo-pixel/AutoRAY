@@ -356,156 +356,225 @@ export const internationalPartsSearchSchema = z.object({
 
 export type InternationalPartsSearch = z.infer<typeof internationalPartsSearchSchema>;
 
-// Parts catalog - organized by categories from the provided list
+// Parts catalog - organized by car systems for easier maintenance tracking
 export const PART_CATEGORIES = {
-  exterior: {
-    name: "Exterior",
+  engine: {
+    name: "Engine",
     subcategories: {
-      bodyPanels: {
-        name: "Body & Panels",
-        parts: ["Hood", "Front bumper", "Rear bumper", "Grille", "Fenders", "Quarter panels", "Roof", "Trunk lid / Tailgate", "Doors", "Side skirts", "Rocker panels"],
+      core: {
+        name: "Engine Core",
+        parts: ["Engine block", "Pistons", "Piston rings", "Connecting rods", "Crankshaft", "Crankshaft bearings", "Camshaft", "Camshaft bearings", "Timing chain", "Timing belt", "Timing gears", "Cylinder head", "Cylinder head gasket", "Valves", "Valve springs", "Valve guides", "Valve seals", "Rocker arms", "Lifters", "Pushrods", "Oil pan"],
       },
-      glassMirrors: {
+      lubrication: {
+        name: "Lubrication",
+        parts: ["Engine oil", "Oil pump", "Oil filter", "Oil cooler", "Oil pressure sensor", "Oil dipstick", "Oil cap"],
+      },
+      airIntake: {
+        name: "Air Intake",
+        parts: ["Air filter", "Air filter box", "Intake hose", "Throttle body", "Intake manifold", "Mass airflow sensor (MAF)", "Manifold absolute pressure sensor (MAP)", "Turbocharger", "Supercharger", "Intercooler"],
+      },
+      ignition: {
+        name: "Ignition System",
+        parts: ["Spark plugs", "Ignition coils", "Coil packs", "Distributor", "Ignition module", "Spark plug wires", "Glow plugs (diesel)"],
+      },
+    },
+  },
+  fuel: {
+    name: "Fuel System",
+    subcategories: {
+      delivery: {
+        name: "Fuel Delivery",
+        parts: ["Fuel tank", "Fuel pump", "Fuel lines", "Fuel injectors", "Fuel rail", "Fuel pressure regulator", "Fuel filter", "Fuel cap", "Fuel door"],
+      },
+      metering: {
+        name: "Fuel Metering",
+        parts: ["Throttle body", "Carburetor", "Fuel injection system", "Fuel gauge", "Fuel level sensor"],
+      },
+    },
+  },
+  exhaust: {
+    name: "Exhaust & Emissions",
+    subcategories: {
+      exhaust: {
+        name: "Exhaust System",
+        parts: ["Exhaust manifold", "Catalytic converter", "Muffler", "Resonator", "Exhaust pipes", "Exhaust tips", "Exhaust hangers", "Exhaust gaskets"],
+      },
+      emissions: {
+        name: "Emissions Control",
+        parts: ["Oxygen sensors (O2)", "EGR valve", "PCV valve", "Evaporative emissions canister", "DPF (diesel particulate filter)", "SCR system (diesel)", "DEF tank (diesel)"],
+      },
+    },
+  },
+  cooling: {
+    name: "Cooling System",
+    subcategories: {
+      cooling: {
+        name: "Cooling Components",
+        parts: ["Radiator", "Radiator fan", "Fan clutch", "Coolant reservoir", "Water pump", "Thermostat", "Coolant hoses", "Heater core", "Coolant", "Radiator cap", "Coolant temperature sensor"],
+      },
+    },
+  },
+  electrical: {
+    name: "Electrical System",
+    subcategories: {
+      power: {
+        name: "Power & Charging",
+        parts: ["Battery", "Alternator", "Starter motor", "Battery cables", "Battery terminals", "Voltage regulator"],
+      },
+      wiring: {
+        name: "Wiring & Controls",
+        parts: ["Fuse box", "Relays", "Wiring harness", "Ground straps", "ECU (engine control unit)", "TCM (transmission control module)", "BCM (body control module)"],
+      },
+      sensors: {
+        name: "Sensors",
+        parts: ["O2 sensor", "MAF sensor", "MAP sensor", "Crankshaft position sensor", "Camshaft position sensor", "Knock sensor", "Coolant temperature sensor", "Oil pressure sensor", "Throttle position sensor", "ABS wheel speed sensors", "Tire pressure sensors (TPMS)"],
+      },
+    },
+  },
+  transmission: {
+    name: "Transmission & Drivetrain",
+    subcategories: {
+      transmission: {
+        name: "Transmission",
+        parts: ["Transmission case", "Torque converter", "Clutch", "Flywheel", "Pressure plate", "Clutch disc", "Gear sets", "Valve body", "Transmission fluid", "Transmission filter", "Shift linkage", "Clutch master cylinder", "Clutch slave cylinder"],
+      },
+      drivetrain: {
+        name: "Drivetrain",
+        parts: ["Driveshaft", "CV axles", "CV joints", "CV boots", "U-joints", "Differential", "Axle shafts", "Transfer case", "Differential fluid"],
+      },
+    },
+  },
+  braking: {
+    name: "Braking System",
+    subcategories: {
+      brakes: {
+        name: "Brake Components",
+        parts: ["Brake pedal", "Brake master cylinder", "Brake booster", "Brake lines", "Brake hoses", "Brake fluid", "Brake fluid reservoir", "Brake calipers", "Brake pads", "Brake rotors", "Drum brakes", "Brake shoes", "Parking brake", "Parking brake cable"],
+      },
+      abs: {
+        name: "ABS & Safety",
+        parts: ["ABS module", "ABS sensors", "ABS pump", "Brake assist system"],
+      },
+    },
+  },
+  steering: {
+    name: "Steering System",
+    subcategories: {
+      steering: {
+        name: "Steering Components",
+        parts: ["Steering wheel", "Steering column", "Steering rack", "Rack and pinion", "Tie rods", "Tie rod ends", "Power steering pump", "Power steering fluid", "Power steering reservoir", "Power steering hoses", "Electric power steering motor", "Steering shaft", "Steering coupler"],
+      },
+    },
+  },
+  suspension: {
+    name: "Suspension System",
+    subcategories: {
+      suspension: {
+        name: "Suspension Components",
+        parts: ["Control arms", "Ball joints", "Sway bar", "Sway bar links", "Sway bar bushings", "Shock absorbers", "Struts", "Coil springs", "Leaf springs", "Air springs", "Bushings", "Subframe", "Strut mounts", "Spring seats"],
+      },
+    },
+  },
+  wheelsTires: {
+    name: "Wheels & Tires",
+    subcategories: {
+      wheels: {
+        name: "Wheels",
+        parts: ["Rims", "Wheels", "Wheel caps", "Lug nuts", "Lug bolts", "Wheel studs", "Wheel bearings", "Hub caps", "Center caps"],
+      },
+      tires: {
+        name: "Tires",
+        parts: ["Tires", "Tire pressure sensors (TPMS)", "Valve stems", "Tire weights"],
+      },
+    },
+  },
+  hvac: {
+    name: "HVAC System",
+    subcategories: {
+      ac: {
+        name: "Air Conditioning",
+        parts: ["AC compressor", "AC condenser", "AC evaporator", "AC lines", "AC hoses", "Refrigerant", "Expansion valve", "Receiver drier", "Accumulator"],
+      },
+      heating: {
+        name: "Heating & Ventilation",
+        parts: ["Heater core", "Blower motor", "Cabin air filter", "Blend door actuator", "Air ducts", "Climate control panel", "AC vents"],
+      },
+    },
+  },
+  body: {
+    name: "Body & Exterior",
+    subcategories: {
+      panels: {
+        name: "Body Panels",
+        parts: ["Hood", "Front bumper", "Rear bumper", "Grille", "Fenders", "Quarter panels", "Roof", "Trunk lid", "Tailgate", "Doors", "Side skirts", "Rocker panels", "Splash shields", "Mud flaps"],
+      },
+      glass: {
         name: "Glass & Mirrors",
-        parts: ["Windshield", "Rear windshield", "Side windows", "Sunroof / Moonroof", "Side mirrors", "Mirror turn signal lenses"],
-      },
-      lights: {
-        name: "Lights",
-        parts: ["Headlights", "LED / HID bulbs", "Fog lights", "Daytime running lights (DRLs)", "Turn signals", "Tail lights", "Brake lights", "Third brake light", "Reverse lights", "Marker lights", "License plate lights"],
-      },
-      wheelsTires: {
-        name: "Wheels & Tires",
-        parts: ["Tires", "Rims / Wheels", "Wheel caps", "Lug nuts", "Wheel bearings", "Brake calipers (visible through wheels)", "Brake rotors"],
-      },
-      frontEnd: {
-        name: "Front-End / Fascia Components",
-        parts: ["Front valance", "Front lip", "Air dam", "Radiator support", "Splash shields", "Mud flaps"],
-      },
-      rearEnd: {
-        name: "Rear-End Components",
-        parts: ["Rear valance", "Rear lip / diffuser", "Spoiler / Wing"],
-      },
-      underbody: {
-        name: "Underbody & Protection",
-        parts: ["Skid plate", "Underbody shield", "Fuel tank shield"],
+        parts: ["Windshield", "Rear windshield", "Side windows", "Sunroof", "Moonroof", "Side mirrors", "Mirror glass", "Mirror turn signal lenses", "Rearview mirror"],
       },
       trim: {
         name: "Trim & Molding",
-        parts: ["Door handles", "Window trim", "Fender trim", "Body molding", "Bumper trim", "Emblems & badges"],
+        parts: ["Door handles", "Window trim", "Fender trim", "Body molding", "Bumper trim", "Emblems", "Badges", "Antenna", "Wipers", "Wiper arms", "Wiper blades"],
       },
-      other: {
-        name: "Other Exterior Parts",
-        parts: ["Antenna / Shark fin antenna", "Wipers", "Wiper arms", "Wiper nozzles (washer jets)", "Fuel door", "Tow hook covers", "Side markers"],
+    },
+  },
+  lighting: {
+    name: "Lighting System",
+    subcategories: {
+      exterior: {
+        name: "Exterior Lights",
+        parts: ["Headlights", "LED bulbs", "HID bulbs", "Halogen bulbs", "Fog lights", "Daytime running lights (DRL)", "Turn signals", "Tail lights", "Brake lights", "Third brake light", "Reverse lights", "Marker lights", "License plate lights"],
+      },
+      interior: {
+        name: "Interior Lights",
+        parts: ["Dome light", "Map lights", "Footwell lights", "Trunk light", "Glove box light", "Door lights"],
       },
     },
   },
   interior: {
     name: "Interior",
     subcategories: {
+      seating: {
+        name: "Seats & Comfort",
+        parts: ["Front seats", "Rear seats", "Seat belts", "Seat tracks", "Headrests", "Armrests", "Center console", "Cup holders", "Seat covers"],
+      },
       dashboard: {
         name: "Dashboard & Controls",
-        parts: ["Dashboard", "Instrument cluster / Gauge cluster", "Speedometer", "Tachometer", "Fuel gauge", "Dashboard trim", "Steering wheel", "Steering column", "Gear shifter / Shift knob", "Handbrake / Electronic parking brake switch"],
-      },
-      seats: {
-        name: "Seats & Comfort",
-        parts: ["Front seats", "Rear seats", "Seat belts", "Seat tracks", "Headrests", "Armrests", "Center console", "Cup holders"],
-      },
-      doors: {
-        name: "Doors & Panels",
-        parts: ["Door panels", "Door handles", "Door locks", "Window switches", "Window regulators", "Tweeters/speakers in doors", "Interior lighting on doors"],
+        parts: ["Dashboard", "Instrument cluster", "Gauge cluster", "Speedometer", "Tachometer", "Fuel gauge", "Dashboard trim", "Gear shifter", "Shift knob", "Handbrake", "Parking brake switch"],
       },
       electronics: {
-        name: "Controls & Electronics",
-        parts: ["Infotainment screen", "Radio", "Speakers", "Subwoofer", "Amplifier", "Navigation unit", "Backup camera screen", "Climate control panel", "AC vents", "Hazard light switch", "Cruise control buttons", "Steering wheel buttons"],
+        name: "Infotainment & Electronics",
+        parts: ["Infotainment screen", "Radio", "Speakers", "Subwoofer", "Amplifier", "Navigation unit", "Backup camera", "Navigation system"],
       },
-      lighting: {
-        name: "Interior Lighting",
-        parts: ["Dome light", "Map lights", "Footwell lights", "Trunk light", "Glove box light"],
-      },
-      flooring: {
-        name: "Flooring & Storage",
-        parts: ["Carpet", "Floor mats", "Trunk carpet", "Cargo cover", "Glove box", "Center console storage", "Door pocket storage"],
-      },
-      safety: {
-        name: "Safety Systems",
-        parts: ["Airbags (driver, passenger, side, curtain)", "Seat belt tensioners", "Airbag sensors"],
-      },
-      hvac: {
-        name: "HVAC System (Inside Cabin)",
-        parts: ["Cabin air filter", "Blower motor", "Heater core", "AC evaporator", "Air ducts"],
-      },
-      pedals: {
-        name: "Pedals",
-        parts: ["Gas pedal", "Brake pedal", "Clutch pedal (manual)", "Pedal pads"],
-      },
-      otherInterior: {
-        name: "Other Interior Parts",
-        parts: ["Headliner", "Sun visors", "Sun visor mirrors", "Rearview mirror", "Grab handles", "Fuse box (interior)"],
+      comfort: {
+        name: "Comfort & Storage",
+        parts: ["Carpet", "Floor mats", "Trunk carpet", "Cargo cover", "Glove box", "Sun visors", "Sun visor mirrors", "Headliner", "Grab handles"],
       },
     },
   },
-  engine: {
-    name: "Engine & Mechanical",
+  safety: {
+    name: "Safety Systems",
     subcategories: {
-      engineBlock: {
-        name: "Engine Block & Internals",
-        parts: ["Engine block", "Pistons", "Piston rings", "Connecting rods", "Crankshaft", "Crankshaft bearings", "Camshaft", "Camshaft bearings", "Timing chain / Timing belt", "Timing gears", "Cylinder head", "Cylinder head gasket", "Valves (intake & exhaust)", "Valve springs", "Valve guides", "Valve seals", "Rocker arms", "Lifters / Tappets", "Pushrods (in pushrod engines)", "Oil pan", "Oil pump", "Water jacket (engine cooling passages)"],
+      passive: {
+        name: "Passive Safety",
+        parts: ["Airbags", "Airbag control unit", "Seat belt tensioners", "Airbag sensors", "Crash sensors"],
       },
-      fuelSystem: {
-        name: "Fuel System",
-        parts: ["Fuel tank", "Fuel pump", "Fuel lines", "Fuel injectors", "Fuel rail", "Carburetor (older engines)", "Fuel filter", "Throttle body", "Mass airflow sensor (MAF)", "Manifold absolute pressure sensor (MAP)", "Intake manifold"],
+      active: {
+        name: "Active Safety",
+        parts: ["Parking sensors", "Backup camera hardware", "Blind-spot sensors", "Lane departure sensors", "Radar module", "LIDAR module", "Adaptive cruise control"],
       },
-      airIntake: {
-        name: "Air Intake System",
-        parts: ["Air filter", "Air filter box", "Intake hose", "Throttle body", "Intake manifold"],
-      },
-      coolingSystem: {
-        name: "Cooling System",
-        parts: ["Radiator", "Radiator fan", "Fan clutch (older vehicles)", "Coolant reservoir", "Water pump", "Thermostat", "Coolant hoses", "Heater core (inside cabin but part of cooling system)"],
-      },
-      lubrication: {
-        name: "Lubrication System",
-        parts: ["Engine oil", "Oil pump", "Oil filter", "Oil cooler", "Oil pan", "Oil pressure sensor"],
-      },
-      exhaust: {
-        name: "Exhaust & Emissions System",
-        parts: ["Exhaust manifold", "Catalytic converter", "Muffler", "Resonator", "Exhaust pipes", "Oxygen sensors (O2 sensors)", "EGR valve (exhaust gas recirculation)", "PCV valve", "DPF (diesel particulate filter, diesel engines)", "SCR system (diesel emissions)"],
-      },
-      ignition: {
-        name: "Ignition System",
-        parts: ["Spark plugs", "Ignition coils", "Coil packs", "Distributor (older cars)", "Ignition module", "Spark plug wires"],
-      },
-      electrical: {
-        name: "Electrical System",
-        parts: ["Battery", "Alternator", "Starter motor", "Fuse box", "Relays", "Wiring harness", "ECU / ECM (engine control unit)", "TCM (transmission control module)", "BCM (body control module)", "O2 sensor", "MAF sensor", "MAP sensor", "Crankshaft position sensor", "Camshaft position sensor", "Knock sensor", "Coolant temperature sensor", "Oil pressure sensor", "ABS wheel speed sensors", "Airbag sensors", "Tire pressure sensors (TPMS)"],
-      },
-      transmission: {
-        name: "Transmission & Drivetrain",
-        parts: ["Transmission case", "Torque converter (automatic)", "Clutch (manual)", "Flywheel", "Pressure plate", "Clutch disc", "Gear sets", "Valve body", "Transmission fluid lines", "Transmission filter", "Driveshaft", "CV axles", "CV joints", "U-joints", "Differential", "Axle shafts", "Transfer case (4x4/AWD)"],
-      },
-      braking: {
-        name: "Braking System",
-        parts: ["Brake pedal", "Brake master cylinder", "Brake booster", "Brake lines", "Brake fluid reservoir", "Brake calipers", "Brake pads", "Brake rotors", "Drum brakes", "Brake shoes", "ABS module", "ABS sensors"],
-      },
-      steering: {
-        name: "Steering System",
-        parts: ["Steering wheel", "Steering column", "Steering rack / Rack & pinion", "Tie rods", "Power steering pump", "Power steering fluid reservoir", "Electric power steering motor (EPS systems)"],
-      },
-      suspension: {
-        name: "Suspension System",
-        parts: ["Control arms", "Ball joints", "Sway bar", "Sway bar links", "Shock absorbers", "Struts", "Coil springs", "Leaf springs (trucks)", "Bushings", "Subframe"],
-      },
+    },
+  },
+  fluids: {
+    name: "Fluids & Filters",
+    subcategories: {
       fluids: {
-        name: "Fluid Systems",
+        name: "Vehicle Fluids",
         parts: ["Engine oil", "Coolant", "Transmission fluid", "Brake fluid", "Power steering fluid", "Windshield washer fluid", "Differential fluid", "Transfer case fluid"],
       },
-      hvacMechanical: {
-        name: "HVAC (Heating & AC)",
-        parts: ["AC compressor", "AC condenser", "AC lines", "Evaporator core", "Blower motor", "Blend door actuator", "Heater core"],
-      },
-      bodyControl: {
-        name: "Body Control & Safety Systems",
-        parts: ["Body control module (BCM)", "Airbags", "Airbag control unit", "Seat belt tensioners", "Parking sensors", "Backup camera hardware", "Blind-spot sensors", "Radar module (for adaptive cruise control)", "LIDAR module (some vehicles)"],
+      filters: {
+        name: "Filters",
+        parts: ["Oil filter", "Air filter", "Cabin air filter", "Fuel filter", "Transmission filter"],
       },
     },
   },
