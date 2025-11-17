@@ -277,103 +277,97 @@ function RetailerShowcaseSection({ onQuickSearch, onTriggerSearch }: { onQuickSe
         </div>
       </div>
 
-      {/* Retailers Grid */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {/* Retailers Grid - Apple-style Premium Design */}
+      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
         {filteredRetailers.map((retailer) => (
           <Card 
             key={retailer.id}
-            className={`hover-elevate group relative overflow-hidden ${
-              retailer.evoEndorsed 
-                ? "border-l-4 border-l-accent bg-gradient-to-br from-accent/5 to-transparent" 
-                : "border-primary/10"
-            }`}
+            className="group relative overflow-hidden border-0 bg-card/50 backdrop-blur-sm shadow-sm hover:shadow-xl transition-all duration-500 ease-out"
             data-testid={`card-retailer-${retailer.id}`}
           >
-            {/* Hover overlay */}
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-            
-            {/* AI Best Price Badge - Priority over EvoSync badge when sorted by price */}
+            {/* AI Best Price Badge - Apple-style floating badge */}
             {aiBestPrice?.id === retailer.id ? (
-              <div className="absolute top-3 right-3 z-20">
-                <Badge className="bg-primary/90 text-primary-foreground border-primary animate-pulse-glow shadow-lg shadow-primary/50">
-                  <Sparkles className="h-3 w-3 mr-1" />
-                  {t('partsFinder.aiBestPrice')}
-                </Badge>
+              <div className="absolute top-4 right-4 z-20">
+                <div className="bg-white/90 dark:bg-black/90 backdrop-blur-md rounded-full px-3 py-1.5 shadow-lg">
+                  <div className="flex items-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5 text-primary" />
+                    <span className="text-xs font-semibold text-primary">{t('partsFinder.aiBestPrice')}</span>
+                  </div>
+                </div>
               </div>
             ) : retailer.evoEndorsed && (
-              <div className="absolute top-3 right-3 z-20">
-                <Badge className="bg-accent/20 text-accent border-accent/30 animate-pulse-glow shadow-lg shadow-purple-500/50">
-                  <Zap className="h-3 w-3 mr-1" />
-                  {t('partsFinder.evoSyncPick')}
-                </Badge>
+              <div className="absolute top-4 right-4 z-20">
+                <div className="bg-white/90 dark:bg-black/90 backdrop-blur-md rounded-full px-3 py-1.5 shadow-lg">
+                  <div className="flex items-center gap-1.5">
+                    <Zap className="h-3.5 w-3.5 text-purple-500" />
+                    <span className="text-xs font-semibold text-purple-500">{t('partsFinder.evoSyncPick')}</span>
+                  </div>
+                </div>
               </div>
             )}
 
-            {/* Image */}
-            <div className="relative h-40 overflow-hidden">
+            {/* Large Image - Apple-style prominent imagery */}
+            <div className="relative h-56 overflow-hidden bg-muted/30">
               <img 
                 src={retailer.image} 
                 alt={retailer.name}
-                className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-background/20 to-transparent" />
             </div>
 
-            <CardHeader className="relative z-10 pb-3">
-              <div className="flex items-start justify-between gap-2 mb-2">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <retailer.icon className="h-4 w-4 text-primary" />
+            {/* Content - Clean Apple-style spacing */}
+            <div className="p-6 space-y-4">
+              {/* Header */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 rounded-xl bg-muted/50">
+                    <retailer.icon className="h-5 w-5 text-foreground" />
                   </div>
-                  <CardTitle className="text-lg">{retailer.name}</CardTitle>
+                  <h3 className="text-xl font-semibold tracking-tight">{retailer.name}</h3>
+                </div>
+                
+                {/* Type & Price badges - Minimal Apple style */}
+                <div className="flex gap-2">
+                  <div className="px-3 py-1 rounded-full bg-muted/60 text-xs font-medium">
+                    {retailer.type === 'hybrid' ? t('partsFinder.onlineStore') : retailer.type === 'online' ? t('partsFinder.onlineOnly') : t('partsFinder.physical')}
+                  </div>
+                  <div className={`px-3 py-1 rounded-full text-xs font-medium ${
+                    retailer.priceTier === 'low' 
+                      ? 'bg-green-500/10 text-green-600 dark:text-green-400' 
+                      : 'bg-primary/10 text-primary'
+                  }`}>
+                    {retailer.priceTier === 'low' ? t('partsFinder.bestPrice') : retailer.priceTier === 'mid' ? t('partsFinder.midRange') : t('partsFinder.competitive')}
+                  </div>
                 </div>
               </div>
-              
-              <div className="flex flex-wrap gap-2">
-                <Badge variant="secondary" className="text-xs">
-                  {retailer.type === 'hybrid' ? t('partsFinder.onlineStore') : retailer.type === 'online' ? t('partsFinder.onlineOnly') : t('partsFinder.physical')}
-                </Badge>
-                <Badge 
-                  variant="outline" 
-                  className={`text-xs ${
-                    retailer.priceTier === 'low' 
-                      ? 'border-chart-2/50 text-chart-2' 
-                      : 'border-primary/50'
-                  }`}
-                >
-                  {retailer.priceTier === 'low' ? t('partsFinder.bestPrice') : retailer.priceTier === 'mid' ? t('partsFinder.midRange') : t('partsFinder.competitive')}
-                </Badge>
-              </div>
-            </CardHeader>
 
-            <CardContent className="relative z-10 space-y-4">
-              <ul className="space-y-1 text-sm text-muted-foreground">
+              {/* Features - Clean list */}
+              <ul className="space-y-2 text-sm text-muted-foreground">
                 {retailer.features.map((feature, idx) => (
-                  <li key={idx} className="flex items-center gap-2">
-                    <div className="h-1 w-1 rounded-full bg-primary" />
-                    {feature}
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <div className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary/60 flex-shrink-0" />
+                    <span className="leading-relaxed">{feature}</span>
                   </li>
                 ))}
               </ul>
 
+              {/* CTA Button - Apple-style prominent */}
               <Button 
                 onClick={() => {
                   if (retailer.id === 'mechanics') {
-                    // Scroll to mechanics section
                     document.getElementById('mechanics')?.scrollIntoView({ behavior: 'smooth' });
                   } else {
-                    // Trigger search with a popular part name
                     onTriggerSearch?.('brake pads');
                   }
                 }}
-                className="w-full bg-gradient-to-r from-primary/80 to-purple-500/80 hover-elevate shadow-md shadow-primary/20"
-                size="sm"
+                className="w-full h-11 rounded-xl bg-foreground text-background hover:bg-foreground/90 transition-all duration-300 font-medium"
                 data-testid={`button-visit-${retailer.id}`}
               >
                 {retailer.id === 'mechanics' ? t('partsFinder.findNearby') : t('partsFinder.searchPartsBtn')}
-                <Search className="h-3 w-3 ml-2" />
+                <Search className="h-4 w-4 ml-2" />
               </Button>
-            </CardContent>
+            </div>
           </Card>
         ))}
       </div>
