@@ -98,15 +98,11 @@ function categorizeMesh(mesh) {
   // Engine/Interior keywords
   if (name.includes('engine') || name.includes('motor')) return 'Engine';
   if (name.includes('seat') || name.includes('dashboard') || name.includes('interior')) return 'Interior';
-  if (name.includes('chassis') || name.includes('frame') || name.includes('suspension')) return 'Chassis';
   if (name.includes('light') || name.includes('lamp') || name.includes('headlight')) return 'Lighting';
   if (name.includes('door') || name.includes('hood') || name.includes('trunk')) return 'Body Panels';
   
   // Interior - center area
   if (Math.abs(pos.x) < 0.3 && Math.abs(pos.z) < 0.3) return 'Interior';
-  
-  // Chassis - low structures
-  if (pos.y < -0.2) return 'Chassis';
   
   return 'Exterior';
 }
