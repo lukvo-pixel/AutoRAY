@@ -740,8 +740,14 @@ export const userReels = pgTable("user_reels", {
   mediaType: varchar("media_type", { length: 20 }).notNull(), // 'photo' or 'video'
   title: varchar("title", { length: 200 }).notNull(),
   description: text("description"),
-  musicTrack: varchar("music_track", { length: 200 }), // Music track name/title
-  musicArtist: varchar("music_artist", { length: 200 }), // Music artist
+  musicTrack: varchar("music_track", { length: 200 }), // Music track name/title (for curated tracks or fallback)
+  musicArtist: varchar("music_artist", { length: 200 }), // Music artist (for curated tracks or fallback)
+  spotifyTrackId: varchar("spotify_track_id", { length: 100 }), // Spotify track ID
+  spotifyTrackName: varchar("spotify_track_name", { length: 300 }), // Official Spotify track name
+  spotifyArtistNames: text("spotify_artist_names").array(), // Array of artist names from Spotify
+  spotifyPreviewUrl: text("spotify_preview_url"), // 30-second preview URL
+  spotifyExternalUrl: text("spotify_external_url"), // Spotify deep link (spotify:track:ID)
+  spotifyAlbumArt: text("spotify_album_art"), // Album artwork URL
   thumbnailUrl: text("thumbnail_url"), // Optional custom thumbnail
   viewCount: integer("view_count").default(0).notNull(),
   likeCount: integer("like_count").default(0).notNull(),
@@ -773,6 +779,12 @@ export const insertUserReelSchema = createInsertSchema(userReels).omit({
   mediaType: z.enum(['photo', 'video']),
   musicTrack: z.string().max(200).optional(),
   musicArtist: z.string().max(200).optional(),
+  spotifyTrackId: z.string().max(100).optional(),
+  spotifyTrackName: z.string().max(300).optional(),
+  spotifyArtistNames: z.array(z.string()).optional(),
+  spotifyPreviewUrl: z.string().url().optional(),
+  spotifyExternalUrl: z.string().url().optional(),
+  spotifyAlbumArt: z.string().url().optional(),
   isPublic: z.number().int().min(0).max(1).default(1),
 });
 
