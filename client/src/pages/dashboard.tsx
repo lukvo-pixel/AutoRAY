@@ -293,6 +293,7 @@ export default function Dashboard() {
             <CarHologramViewer 
               className="w-full h-full"
               autoRotate={true}
+              initialDistance={0.65}
             />
             <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between bg-black/60 backdrop-blur-md border border-primary/20 rounded-lg p-3">
               <div className="flex items-center gap-2">

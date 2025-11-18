@@ -7,22 +7,18 @@ import { Camera } from "lucide-react";
 
 type CameraAngle = "front" | "side" | "rear";
 
-const CAMERA_POSITIONS = {
-  front: { x: 1.5, y: 1.2, z: 3 },
-  side: { x: 4, y: 1.2, z: 0 },
-  rear: { x: -1.5, y: 1.2, z: -3 }
-};
-
 interface CarHologramViewerProps {
   autoRotate?: boolean;
   className?: string;
   modelPath?: string;
+  initialDistance?: number;
 }
 
 export function CarHologramViewer({
   autoRotate = true,
   className = "",
-  modelPath = "/models/2012_infiniti_g37_sedan.glb"
+  modelPath = "/models/2012_infiniti_g37_sedan.glb",
+  initialDistance = 1.0
 }: CarHologramViewerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [cameraAngle, setCameraAngle] = useState<CameraAngle>("front");
@@ -30,6 +26,13 @@ export function CarHologramViewer({
     camera: THREE.PerspectiveCamera;
     controls: OrbitControls;
   } | null>(null);
+
+  // Scale camera positions based on initialDistance
+  const CAMERA_POSITIONS = {
+    front: { x: 1.5 * initialDistance, y: 1.2 * initialDistance, z: 3 * initialDistance },
+    side: { x: 4 * initialDistance, y: 1.2 * initialDistance, z: 0 },
+    rear: { x: -1.5 * initialDistance, y: 1.2 * initialDistance, z: -3 * initialDistance }
+  };
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -81,7 +84,7 @@ export function CarHologramViewer({
         0.1,
         1000
       );
-      camera.position.set(1.5, 1.2, 3);
+      camera.position.set(1.5 * initialDistance, 1.2 * initialDistance, 3 * initialDistance);
 
       renderer = new THREE.WebGLRenderer({
         canvas: canvasRef.current,
@@ -94,8 +97,8 @@ export function CarHologramViewer({
       controls.enableDamping = true;
       controls.dampingFactor = 0.05;
       controls.screenSpacePanning = false;
-      controls.minDistance = 2;
-      controls.maxDistance = 20;
+      controls.minDistance = 2 * initialDistance;
+      controls.maxDistance = 20 * initialDistance;
       controls.maxPolarAngle = Math.PI / 2;
       controls.autoRotate = autoRotate;
       controls.autoRotateSpeed = 2.0;
