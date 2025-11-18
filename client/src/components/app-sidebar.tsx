@@ -85,13 +85,6 @@ const menuItems = [
     category: "Tools",
   },
   {
-    translationKey: "navigation.internationalParts",
-    url: "/international-parts",
-    icon: Globe,
-    testId: "link-international-parts",
-    category: "Tools",
-  },
-  {
     translationKey: "navigation.carFinder",
     url: "/car-finder",
     icon: ShoppingCart,
@@ -103,6 +96,13 @@ const menuItems = [
     url: "/car-hologram",
     icon: Box,
     testId: "link-car-hologram",
+    category: "Tools",
+  },
+  {
+    translationKey: "navigation.internationalParts",
+    url: "/international-parts",
+    icon: Globe,
+    testId: "link-international-parts",
     category: "Tools",
   },
   {
