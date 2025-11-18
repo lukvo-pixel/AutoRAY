@@ -504,6 +504,7 @@ WHAT YOU CAN DO:${vehicleContext}
 - Check their service history (get_maintenance_records)
 - Calculate costs and stats (get_maintenance_stats, get_total_costs)
 - Decode VINs and look up vehicles (decode_vin, get_vehicle_models)
+- Recommend specific cars based on budget and needs (recommend_cars) - Use this when they ask "what car should I buy"
 - Analyze car images
 - Know maintenance schedules and part prices
 
@@ -540,8 +541,9 @@ Use the tools when helpful, keep answers short, talk like a human.`
       },
     ];
 
-    // Return the streaming response creator
-    const stream = await pRetry(
+    // Make API call - streaming doesn't support function calls well,
+    // so we use non-streaming for now to ensure function calls work
+    let response = await pRetry(
       async () => {
         return await openai.chat.completions.create({
           model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
@@ -549,7 +551,7 @@ Use the tools when helpful, keep answers short, talk like a human.`
           tools,
           tool_choice: "auto",
           max_completion_tokens: 8192,
-          stream: true, // Enable streaming
+          stream: false, // Disable streaming to handle function calls properly
         });
       },
       {
@@ -565,9 +567,250 @@ Use the tools when helpful, keep answers short, talk like a human.`
       }
     );
 
+    let assistantMessage = response.choices[0]?.message;
+
+    // Handle function/tool calls if present
+    while (assistantMessage?.tool_calls && assistantMessage.tool_calls.length > 0) {
+      const toolCall = assistantMessage.tool_calls[0];
+      if (toolCall.type !== 'function') continue;
+      const functionName = toolCall.function.name;
+      const functionArgs = JSON.parse(toolCall.function.arguments);
+
+      let functionResult: any;
+
+      // Execute the requested function
+      switch (functionName) {
+        case "get_vehicles":
+          const userVehicles = await storage.getVehicles(userId);
+          functionResult = {
+            success: true,
+            vehicles: userVehicles.map(v => ({
+              id: v.id,
+              year: v.year,
+              make: v.make,
+              model: v.model,
+              nickname: v.nickname,
+              currentMileage: v.currentMileage,
+              vehicleType: v.vehicleType,
+            })),
+          };
+          break;
+
+        case "get_maintenance_records":
+          const records = await storage.getMaintenanceRecords(userId, functionArgs.vehicleId);
+          functionResult = {
+            success: true,
+            records: records.slice(0, functionArgs.limit || 20).map(r => ({
+              date: r.date,
+              serviceType: r.serviceType,
+              cost: r.cost,
+              mileage: r.mileage,
+              notes: r.notes,
+            })),
+          };
+          break;
+
+        case "get_maintenance_stats":
+          const allRecords = await storage.getMaintenanceRecords(userId, functionArgs.vehicleId);
+          const totalCost = allRecords.reduce((sum, r) => sum + (r.cost || 0), 0);
+          const avgCost = allRecords.length > 0 ? totalCost / allRecords.length : 0;
+          functionResult = {
+            success: true,
+            totalRecords: allRecords.length,
+            totalCost: totalCost,
+            averageCost: avgCost,
+          };
+          break;
+
+        case "get_total_costs":
+          const costRecords = await storage.getMaintenanceRecords(userId, functionArgs.vehicleId);
+          functionResult = {
+            success: true,
+            totalCost: costRecords.reduce((sum, r) => sum + (r.cost || 0), 0),
+          };
+          break;
+
+        case "suggest_parts_finder":
+          functionResult = {
+            success: true,
+            message: `Check out the [Parts Finder](/parts-finder) to search for ${functionArgs.partName}. ${functionArgs.reason}`,
+          };
+          break;
+
+        case "suggest_car_finder":
+          functionResult = {
+            success: true,
+            message: `Browse available cars on the [Car Finder](/car-finder). ${functionArgs.reason}`,
+          };
+          break;
+
+        case "suggest_international_parts":
+          functionResult = {
+            success: true,
+            message: `Find ${functionArgs.partName} on the [International Parts Finder](/international-parts). ${functionArgs.reason}`,
+          };
+          break;
+
+        case "decode_vin":
+          const vinResult = await decodeVIN(functionArgs.vin, functionArgs.modelYear);
+          if (!vinResult) {
+            functionResult = { 
+              success: false, 
+              message: "VIN decode failed. The VIN might be invalid or incomplete.",
+              vin: functionArgs.vin,
+            };
+          } else if (vinResult.ErrorCode && vinResult.ErrorCode !== "0") {
+            functionResult = {
+              success: false,
+              message: vinResult.ErrorText || "VIN decode failed. The VIN might be invalid or incomplete.",
+              vin: functionArgs.vin,
+            };
+          } else {
+            functionResult = {
+              success: true,
+              vin: functionArgs.vin,
+              summary: formatVINResult(vinResult),
+              year: vinResult.ModelYear || "",
+              make: vinResult.Make || "",
+              model: vinResult.Model || "",
+              manufacturer: vinResult.ManufacturerName || "",
+              vehicleType: vinResult.VehicleType || "",
+              engine: vinResult.EngineModel || "",
+              transmission: vinResult.Transmission || "",
+              fuel: vinResult.FuelTypePrimary || "",
+              driveType: vinResult.DriveType || "",
+            };
+          }
+          break;
+
+        case "get_vehicle_models":
+          const models = await getModelsForMake(functionArgs.make);
+          functionResult = {
+            success: true,
+            make: functionArgs.make,
+            models: models.slice(0, 50).map(m => m.Model_Name),
+            count: models.length,
+          };
+          break;
+
+        case "recommend_cars":
+          const { budget, needs, preferences } = functionArgs;
+          
+          const recommendations = {
+            "under 15k": {
+              reliable_commuter: ["2012-2015 Honda Civic ($8k-14k) - 200k+ mile life, 30+ mpg, cheap parts", "2010-2014 Toyota Corolla ($7k-13k) - Ultra reliable, 35 mpg highway, $400/yr maintenance", "2011-2013 Mazda3 ($6k-11k) - Fun to drive, 32 mpg, affordable to own"],
+              family: ["2010-2014 Honda Odyssey ($9k-14k) - Best minivan, seats 8, sliding doors", "2011-2013 Toyota Sienna ($10k-14k) - Reliable family hauler, available AWD"],
+              first_car: ["2010-2013 Honda Fit ($6k-10k) - Great visibility, easy to park, 33 mpg", "2009-2012 Toyota Yaris ($5k-9k) - Simple, reliable, super cheap to run"],
+              truck: ["2008-2012 Ford F-150 ($10k-14k) - V8 or EcoBoost, towing champ", "2010-2013 Chevy Silverado ($9k-13k) - Solid work truck, parts everywhere"],
+            },
+            "15k-25k": {
+              reliable_commuter: ["2016-2018 Honda Civic ($14k-22k) - Turbo models fun, 36+ mpg, modern tech", "2015-2017 Toyota Camry ($13k-20k) - Midsize comfort, 178hp V6 option, tank-like", "2016-2018 Mazda6 ($15k-21k) - Most fun sedan, 26/35 mpg, gorgeous interior"],
+              family: ["2015-2017 Honda CR-V ($16k-24k) - Perfect family SUV, spacious, 34 mpg highway", "2015-2017 Toyota RAV4 ($15k-23k) - Rugged AWD, huge cargo space", "2014-2016 Mazda CX-5 ($14k-21k) - Best handling SUV, nice interior"],
+              sporty: ["2015-2017 Mazda MX-5 Miata ($16k-24k) - Pure driving joy, 35 mpg, reliable", "2013-2015 Subaru BRZ/Toyota 86 ($16k-24k) - RWD fun, manual gearbox", "2014-2016 Ford Mustang EcoBoost ($17k-24k) - 310hp turbo, 28 mpg highway"],
+              truck: ["2015-2017 Ford F-150 ($20k-25k) - EcoBoost V6, 23 mpg highway, modern tech", "2014-2016 Toyota Tacoma ($20k-25k) - Holds value best, off-road ready"],
+            },
+            "25k-35k": {
+              reliable_commuter: ["2019-2021 Honda Accord ($23k-32k) - Spacious, 1.5T or 2.0T, 38 mpg", "2018-2020 Toyota Camry Hybrid ($25k-33k) - 52 mpg combined, crazy reliable", "2019-2021 Mazda3 Premium ($22k-30k) - Luxury feel, AWD option, Bose audio"],
+              family: ["2018-2020 Honda Pilot ($28k-35k) - 3-row SUV, seats 8, V6 power", "2018-2020 Subaru Ascent ($27k-34k) - AWD standard, 3-row, super safe", "2017-2019 Mazda CX-9 ($25k-33k) - Luxury feel, turbo power, captain chairs"],
+              electric: ["2019-2021 Chevy Bolt ($18k-28k) - 259 mile range, $30 to 'fill up'", "2020-2021 Nissan Leaf Plus ($25k-32k) - 226 mile range, ProPilot Assist"],
+              sporty: ["2018-2020 Subaru WRX ($26k-33k) - 268hp turbo, AWD, rally heritage", "2016-2018 Mustang GT ($28k-35k) - 435hp V8, track-ready, 25 mpg highway", "2019-2021 Mazda MX-5 RF ($28k-34k) - Retractable hardtop, premium interior"],
+            },
+            "over 35k": {
+              luxury: ["2020-2022 Genesis G70 ($35k-45k) - BMW quality, 10yr warranty, 365hp V6", "2019-2021 Mazda CX-5 Signature ($33k-38k) - Luxury SUV feel, Nappa leather", "2020-2022 Lexus ES 350 ($38k-48k) - Ultra smooth V6, bulletproof reliability"],
+              electric: ["2020-2022 Tesla Model 3 ($35k-50k) - 358 mile range, Autopilot, Supercharger network", "2021-2022 Ford Mustang Mach-E ($40k-55k) - 305 mile range, sporty handling", "2022-2023 Hyundai Ioniq 5 ($40k-50k) - 303 mile range, ultra-fast charging"],
+              performance: ["2020-2022 Supra 3.0 ($45k-55k) - 382hp inline-6, BMW power, iconic", "2019-2021 Corvette C8 ($60k-80k) - Mid-engine supercar, 495hp, 0-60 in 2.9s", "2020-2022 Porsche Cayman ($60k-75k) - Best handling car, flat-six engine"],
+            },
+          };
+          
+          let matchedCars: string[] = [];
+          const budgetKey = budget?.toLowerCase().includes("15") ? "15k-25k" : 
+                           budget?.toLowerCase().includes("25") ? "25k-35k" :
+                           budget?.toLowerCase().includes("35") || budget?.toLowerCase().includes("40") || budget?.toLowerCase().includes("50") ? "over 35k" : "under 15k";
+          
+          const needsKey = needs.toLowerCase().includes("family") ? "family" :
+                          needs.toLowerCase().includes("sport") || needs.toLowerCase().includes("fun") ? "sporty" :
+                          needs.toLowerCase().includes("truck") || needs.toLowerCase().includes("haul") ? "truck" :
+                          needs.toLowerCase().includes("electric") || needs.toLowerCase().includes("ev") ? "electric" :
+                          needs.toLowerCase().includes("luxury") || needs.toLowerCase().includes("premium") ? "luxury" :
+                          needs.toLowerCase().includes("performance") || needs.toLowerCase().includes("fast") ? "performance" :
+                          needs.toLowerCase().includes("first") ? "first_car" : "reliable_commuter";
+          
+          const budgetRecs = recommendations[budgetKey] as any;
+          if (budgetRecs && budgetRecs[needsKey]) {
+            matchedCars = budgetRecs[needsKey];
+          }
+          
+          if (matchedCars.length === 0) {
+            matchedCars = budgetRecs?.["reliable_commuter"] || recommendations["under 15k"]["reliable_commuter"];
+          }
+          
+          functionResult = {
+            success: true,
+            recommendations: matchedCars,
+            budget: budgetKey,
+            category: needsKey,
+            note: "Prices are estimates for used cars in good condition. Check [Car Finder](/car-finder) to search current listings.",
+          };
+          break;
+
+        default:
+          functionResult = { error: "Unknown function" };
+      }
+
+      // Call AI again with tool result
+      messages.push(assistantMessage);
+      messages.push({
+        role: "tool",
+        tool_call_id: toolCall.id,
+        content: JSON.stringify(functionResult),
+      });
+
+      response = await pRetry(
+        async () => {
+          return await openai.chat.completions.create({
+            model: "gpt-5",
+            messages,
+            max_completion_tokens: 8192,
+          });
+        },
+        {
+          retries: 7,
+          minTimeout: 2000,
+          maxTimeout: 128000,
+          factor: 2,
+          onFailedAttempt: (error) => {
+            if (!isRateLimitError(error)) {
+              throw new AbortError(error);
+            }
+          },
+        }
+      );
+
+      assistantMessage = response.choices[0]?.message;
+    }
+
+    const responseContent = assistantMessage?.content || "I'm sorry, I couldn't process that request.";
+
+    // Convert the non-streaming response into a simple async generator that streams chunks
+    async function* createChunkedStream() {
+      const chunkSize = 10; // characters per chunk
+      for (let i = 0; i < responseContent.length; i += chunkSize) {
+        const chunk = responseContent.slice(i, i + chunkSize);
+        yield {
+          choices: [{
+            delta: {
+              content: chunk,
+            },
+          }],
+        };
+        // Small delay to simulate streaming
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+    }
+
     return {
       success: true,
-      stream,
+      stream: createChunkedStream(),
       userId,
       message,
     };
@@ -821,6 +1064,7 @@ WHAT YOU CAN DO:${vehicleContext}
 - Check their service history (get_maintenance_records)
 - Calculate costs and stats (get_maintenance_stats, get_total_costs)
 - Decode VINs and look up vehicles (decode_vin, get_vehicle_models)
+- Recommend specific cars based on budget and needs (recommend_cars) - Use this when they ask "what car should I buy"
 - Analyze car images
 - Know maintenance schedules and part prices
 
