@@ -55,6 +55,7 @@ export default function MaintenanceForm() {
       // Invalidate and refetch to ensure data is fresh
       await queryClient.invalidateQueries({ queryKey: ["/api/maintenance"], refetchType: 'all' });
       await queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recent"], refetchType: 'all' });
+      await queryClient.invalidateQueries({ queryKey: ["/api/maintenance/upcoming"], refetchType: 'all' });
       toast({
         title: "Success",
         description: "Maintenance record added successfully",

@@ -325,6 +325,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
               lastServiceMileage = lastRecord.mileage;
             }
 
+            // Skip items that have never been serviced to avoid overwhelming the user
+            if (isNeverServiced) {
+              continue;
+            }
+
             // Calculate next due based on BOTH mileage AND time
             let nextDueMileage: number | null = null;
             let nextDueDate: Date | null = null;
