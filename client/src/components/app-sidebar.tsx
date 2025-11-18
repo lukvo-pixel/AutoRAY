@@ -36,10 +36,10 @@ const menuItems = [
     category: "Main",
   },
   {
-    translationKey: "navigation.reels",
-    url: "/reels",
+    translationKey: "navigation.vizo",
+    url: "/vizo",
     icon: Video,
-    testId: "link-reels",
+    testId: "link-vizo",
     category: "Main",
   },
   {

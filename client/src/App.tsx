@@ -27,7 +27,7 @@ import CarHologram from "@/pages/car-hologram";
 import CarFinder from "@/pages/car-finder";
 import Payment from "@/pages/payment";
 import Profile from "@/pages/profile";
-import Reels from "@/pages/reels";
+import Vizo from "@/pages/vizo";
 import PrivacyPolicy from "@/pages/privacy-policy";
 import TermsOfService from "@/pages/terms-of-service";
 import "@/i18n/config";
@@ -52,7 +52,7 @@ function Router() {
           <Route path="/international-parts" component={withTransition(InternationalParts)} />
           <Route path="/car-finder" component={withTransition(CarFinder)} />
           <Route path="/car-hologram" component={withTransition(CarHologram)} />
-          <Route path="/reels" component={Reels} />
+          <Route path="/vizo" component={Vizo} />
           <Route path="/privacy-policy" component={withTransition(PrivacyPolicy)} />
           <Route path="/terms-of-service" component={withTransition(TermsOfService)} />
           

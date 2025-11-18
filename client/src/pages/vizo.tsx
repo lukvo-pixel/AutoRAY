@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import type { UserReel } from "@shared/schema";
+import type { UserVizo } from "@shared/schema";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -47,7 +47,7 @@ interface SpotifyTrack {
   spotifyAlbumArt: string | null;
 }
 
-export default function Reels() {
+export default function Vizo() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
@@ -62,13 +62,13 @@ export default function Reels() {
   const [selectedSpotifyTrack, setSelectedSpotifyTrack] = useState<SpotifyTrack | null>(null);
   const [playingPreview, setPlayingPreview] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const reelsContainerRef = useRef<HTMLDivElement>(null);
+  const vizosContainerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Fetch user reels
-  const { data: userReels = [], isLoading, refetch } = useQuery<UserReel[]>({
-    queryKey: ["/api/reels"],
+  // Fetch user vizos
+  const { data: userVizos = [], isLoading, refetch } = useQuery<UserVizo[]>({
+    queryKey: ["/api/vizos"],
   });
 
   // Debounced Spotify search
@@ -178,7 +178,7 @@ export default function Reels() {
     try {
       setIsUploading(true);
       
-      const response = await fetch("/api/reels/upload", {
+      const response = await fetch("/api/vizos/upload", {
         method: "POST",
         credentials: "include",
       });
@@ -210,8 +210,8 @@ export default function Reels() {
     }
   };
 
-  const createReelMutation = useMutation({
-    mutationFn: async (reelData: { 
+  const createVizoMutation = useMutation({
+    mutationFn: async (vizoData: { 
       mediaUrl: string; 
       mediaType: "photo" | "video";
       title: string; 
@@ -226,21 +226,21 @@ export default function Reels() {
       spotifyAlbumArt?: string;
       isPublic: number;
     }) => {
-      const response = await fetch("/api/reels", {
+      const response = await fetch("/api/vizos", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(reelData),
+        body: JSON.stringify(vizoData),
       });
-      if (!response.ok) throw new Error("Failed to create reel");
+      if (!response.ok) throw new Error("Failed to create vizo");
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/reels"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/vizos"] });
       handleCancelUpload();
       toast({
         title: "Published Successfully!",
-        description: "Your content is now live in the reels feed.",
+        description: "Your content is now live in the Vizo feed.",
       });
       refetch();
     },
@@ -272,7 +272,7 @@ export default function Reels() {
       return;
     }
 
-    let reelData: any = {
+    let vizoData: any = {
       mediaUrl: uploadedMediaUrl,
       mediaType,
       title: mediaTitle.trim(),
@@ -282,8 +282,8 @@ export default function Reels() {
 
     if (musicSource === 'spotify' && selectedSpotifyTrack) {
       // Use Spotify track data
-      reelData = {
-        ...reelData,
+      vizoData = {
+        ...vizoData,
         spotifyTrackId: selectedSpotifyTrack.spotifyTrackId,
         spotifyTrackName: selectedSpotifyTrack.spotifyTrackName,
         spotifyArtistNames: selectedSpotifyTrack.spotifyArtistNames,
@@ -298,12 +298,12 @@ export default function Reels() {
       // Use popular track data
       const selectedTrack = POPULAR_TRACKS.find(t => t.id === selectedMusicTrack);
       if (selectedTrack && selectedTrack.track !== "No Music") {
-        reelData.musicTrack = selectedTrack.track;
-        reelData.musicArtist = selectedTrack.artist;
+        vizoData.musicTrack = selectedTrack.track;
+        vizoData.musicArtist = selectedTrack.artist;
       }
     }
     
-    createReelMutation.mutate(reelData);
+    createVizoMutation.mutate(vizoData);
   };
 
   const handleCancelUpload = () => {
@@ -321,26 +321,26 @@ export default function Reels() {
     audioRef.current?.pause();
   };
 
-  const navigateReel = (direction: "up" | "down") => {
+  const navigateVizo = (direction: "up" | "down") => {
     if (direction === "up" && currentIndex > 0) {
       setCurrentIndex(currentIndex - 1);
-    } else if (direction === "down" && currentIndex < userReels.length - 1) {
+    } else if (direction === "down" && currentIndex < userVizos.length - 1) {
       setCurrentIndex(currentIndex + 1);
     }
   };
 
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
-      if (e.key === "ArrowUp") navigateReel("up");
-      if (e.key === "ArrowDown") navigateReel("down");
+      if (e.key === "ArrowUp") navigateVizo("up");
+      if (e.key === "ArrowDown") navigateVizo("down");
     };
     window.addEventListener("keydown", handleKeyPress);
     return () => window.removeEventListener("keydown", handleKeyPress);
-  }, [currentIndex, userReels.length]);
+  }, [currentIndex, userVizos.length]);
 
   useEffect(() => {
-    if (reelsContainerRef.current && userReels.length > 0) {
-      const container = reelsContainerRef.current;
+    if (vizosContainerRef.current && userVizos.length > 0) {
+      const container = vizosContainerRef.current;
       const targetScroll = currentIndex * window.innerHeight;
       container.scrollTo({ top: targetScroll, behavior: "smooth" });
     }
@@ -351,7 +351,7 @@ export default function Reels() {
       <div className="flex items-center justify-center min-h-screen bg-[#0a0a0f]">
         <div className="text-center space-y-4">
           <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" style={{ boxShadow: '0 0 20px rgba(0,212,255,0.5)' }} />
-          <p className="text-foreground font-mono">Loading reels...</p>
+          <p className="text-foreground font-mono">Loading vizos...</p>
         </div>
       </div>
     );
@@ -365,7 +365,7 @@ export default function Reels() {
           <Button
             size="icon"
             className="fixed top-4 right-4 z-50 h-14 w-14 glow-primary"
-            data-testid="button-create-reel"
+            data-testid="button-create-vizo"
           >
             <Plus className="h-8 w-8" />
           </Button>
@@ -373,7 +373,7 @@ export default function Reels() {
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle className="text-2xl font-semibold bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">
-              Create Reel
+              Create Vizo
             </DialogTitle>
             <DialogDescription className="text-muted-foreground">
               Share your car content with the AutoRAY community
@@ -435,7 +435,7 @@ export default function Reels() {
                           setIsUploading(true);
                           
                           // Get upload URL
-                          const response = await fetch("/api/reels/upload", {
+                          const response = await fetch("/api/vizos/upload", {
                             method: "POST",
                             credentials: "include",
                           });
@@ -517,9 +517,9 @@ export default function Reels() {
                   id="media-title"
                   value={mediaTitle}
                   onChange={(e) => setMediaTitle(e.target.value)}
-                  placeholder="Give your reel a title..."
+                  placeholder="Give your vizo a title..."
                   className="bg-[#1a1a24]/60 border-primary/30 focus:border-primary rounded-full"
-                  data-testid="input-reel-title"
+                  data-testid="input-vizo-title"
                 />
               </div>
 
@@ -534,7 +534,7 @@ export default function Reels() {
                   placeholder="Tell us about your content..."
                   className="bg-[#1a1a24]/60 border-primary/30 focus:border-primary rounded-md resize-none"
                   rows={3}
-                  data-testid="textarea-reel-description"
+                  data-testid="textarea-vizo-description"
                 />
               </div>
             </div>
@@ -716,7 +716,7 @@ export default function Reels() {
             <Button
               variant="outline"
               onClick={handleCancelUpload}
-              disabled={createReelMutation.isPending}
+              disabled={createVizoMutation.isPending}
               className="rounded-full"
               data-testid="button-cancel-upload"
             >
@@ -728,19 +728,19 @@ export default function Reels() {
                 !uploadedMediaUrl || 
                 !mediaTitle.trim() || 
                 (musicSource === 'spotify' && !selectedSpotifyTrack) ||
-                createReelMutation.isPending
+                createVizoMutation.isPending
               }
               className="rounded-full bg-gradient-to-r from-primary to-purple-500 hover:from-primary/90 hover:to-purple-600 shadow-[0_0_20px_rgba(0,212,255,0.3)]"
-              data-testid="button-publish-reel"
+              data-testid="button-publish-vizo"
             >
-              {createReelMutation.isPending ? "Publishing..." : "Publish Reel"}
+              {createVizoMutation.isPending ? "Publishing..." : "Publish Vizo"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Empty State */}
-      {userReels.length === 0 && (
+      {userVizos.length === 0 && (
         <div className="flex flex-col items-center justify-center h-full text-center px-6 space-y-6">
           <Card className="max-w-md bg-gradient-to-br from-[#1a1a24] to-[#121218] border-primary/20">
             <CardContent className="pt-12 pb-8 space-y-6">
@@ -748,9 +748,9 @@ export default function Reels() {
                 <Plus className="h-12 w-12 text-primary" />
               </div>
               <div className="space-y-2">
-                <h2 className="text-2xl font-semibold text-foreground">No Reels Yet</h2>
+                <h2 className="text-2xl font-semibold text-foreground">No Vizos Yet</h2>
                 <p className="text-muted-foreground text-sm">
-                  Share your car moments with the community. Upload photos and videos with music to create engaging reels.
+                  Share your car moments with the community. Upload photos and videos with music to create engaging vizos.
                 </p>
               </div>
               <Button
@@ -759,31 +759,31 @@ export default function Reels() {
                 className="rounded-full bg-gradient-to-r from-primary to-purple-500 hover:from-primary/90 hover:to-purple-600 px-8 shadow-[0_0_20px_rgba(0,212,255,0.4)]"
               >
                 <Plus className="mr-2 h-5 w-5" />
-                Create First Reel
+                Create First Vizo
               </Button>
             </CardContent>
           </Card>
         </div>
       )}
 
-      {/* Reels Content */}
-      {userReels.length > 0 && (
+      {/* Vizos Content */}
+      {userVizos.length > 0 && (
         <>
           <div
-            ref={reelsContainerRef}
+            ref={vizosContainerRef}
             className="h-full w-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
             style={{ scrollSnapType: "y mandatory" }}
           >
-            {userReels.map((reel, index) => (
+            {userVizos.map((vizo, index) => (
               <div
-                key={reel.id}
+                key={vizo.id}
                 className="relative h-screen w-full snap-start flex items-center justify-center bg-gradient-to-br from-[#0a0a0f] via-[#121218] to-[#0a0a0f]"
               >
                 {/* Media Content */}
                 <div className="relative h-full w-full max-w-[600px] mx-auto">
-                  {reel.mediaType === 'video' ? (
+                  {vizo.mediaType === 'video' ? (
                     <video
-                      src={reel.mediaUrl}
+                      src={vizo.mediaUrl}
                       className="absolute inset-0 w-full h-full object-cover border-x-2 border-primary/10"
                       autoPlay
                       loop
@@ -793,8 +793,8 @@ export default function Reels() {
                   ) : (
                     <div className="absolute inset-0 w-full h-full flex items-center justify-center bg-[#0a0a0f] border-x-2 border-primary/10">
                       <img
-                        src={reel.mediaUrl}
-                        alt={reel.title}
+                        src={vizo.mediaUrl}
+                        alt={vizo.title}
                         className="max-w-full max-h-full object-contain"
                       />
                     </div>
@@ -806,34 +806,34 @@ export default function Reels() {
                   {/* Content Information */}
                   <div className="absolute bottom-0 left-0 right-0 p-6 space-y-3 text-white">
                     <h3 className="text-2xl font-semibold drop-shadow-lg" style={{ textShadow: '0 0 10px rgba(0,212,255,0.3)' }}>
-                      {reel.title}
+                      {vizo.title}
                     </h3>
-                    {reel.description && (
+                    {vizo.description && (
                       <p className="text-sm text-white/90 drop-shadow-md line-clamp-2">
-                        {reel.description}
+                        {vizo.description}
                       </p>
                     )}
-                    {(reel.musicTrack || reel.spotifyTrackName) && (
+                    {(vizo.musicTrack || vizo.spotifyTrackName) && (
                       <div className="flex items-center gap-2 text-sm bg-purple-500/20 backdrop-blur-sm px-3 py-2 rounded-full w-fit border border-purple-400/30">
-                        {reel.spotifyAlbumArt && (
+                        {vizo.spotifyAlbumArt && (
                           <img
-                            src={reel.spotifyAlbumArt}
-                            alt={reel.spotifyTrackName || reel.musicTrack || "Track"}
+                            src={vizo.spotifyAlbumArt}
+                            alt={vizo.spotifyTrackName || vizo.musicTrack || "Track"}
                             className="w-6 h-6 rounded object-cover"
                           />
                         )}
                         <Music className="h-4 w-4 text-purple-400" />
                         <span className="font-medium text-purple-200">
-                          {reel.spotifyTrackName || reel.musicTrack}
+                          {vizo.spotifyTrackName || vizo.musicTrack}
                         </span>
-                        {(reel.spotifyArtistNames?.length ? reel.spotifyArtistNames.join(", ") : reel.musicArtist) && (
+                        {(vizo.spotifyArtistNames?.length ? vizo.spotifyArtistNames.join(", ") : vizo.musicArtist) && (
                           <span className="text-purple-300/70">
-                            • {reel.spotifyArtistNames?.length ? reel.spotifyArtistNames.join(", ") : reel.musicArtist}
+                            • {vizo.spotifyArtistNames?.length ? vizo.spotifyArtistNames.join(", ") : vizo.musicArtist}
                           </span>
                         )}
-                        {reel.spotifyExternalUrl && (
+                        {vizo.spotifyExternalUrl && (
                           <a
-                            href={reel.spotifyExternalUrl}
+                            href={vizo.spotifyExternalUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="ml-1"
@@ -849,7 +849,7 @@ export default function Reels() {
                         Community
                       </Badge>
                       <span className="text-xs text-white/60 font-mono">
-                        {new Date(reel.createdAt!).toLocaleDateString()}
+                        {new Date(vizo.createdAt!).toLocaleDateString()}
                       </span>
                     </div>
                   </div>
@@ -860,7 +860,7 @@ export default function Reels() {
                       <div className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center border border-primary/20 group-hover:border-primary/50 group-hover:shadow-[0_0_15px_rgba(0,212,255,0.3)]">
                         <Heart className="h-6 w-6" />
                       </div>
-                      <span className="text-xs font-medium font-mono">{reel.likeCount}</span>
+                      <span className="text-xs font-medium font-mono">{vizo.likeCount}</span>
                     </button>
                     <button className="flex flex-col items-center gap-1 text-white hover:text-primary transition-colors group">
                       <div className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center border border-primary/20 group-hover:border-primary/50 group-hover:shadow-[0_0_15px_rgba(0,212,255,0.3)]">
