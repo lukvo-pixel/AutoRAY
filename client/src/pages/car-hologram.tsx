@@ -59,7 +59,7 @@ export default function CarHologramPage() {
   const [parts, setParts] = useState<string[]>([]);
   const [visibleParts, setVisibleParts] = useState<Set<string>>(new Set());
   const [webGLSupported, setWebGLSupported] = useState(true);
-  const [wireframeColor, setWireframeColor] = useState<WireframeColor>("white");
+  const [wireframeColor, setWireframeColor] = useState<WireframeColor>("black");
   const [backgroundTheme, setBackgroundTheme] = useState<BackgroundTheme>(() => {
     return (localStorage.getItem("hologram-background") as BackgroundTheme) || "void";
   });
