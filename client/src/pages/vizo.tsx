@@ -416,7 +416,7 @@ export default function Vizo() {
                       type="file"
                       id="media-file-input"
                       accept="image/*,video/*"
-                      data-testid="input-reel-media"
+                      data-testid="input-vizo-media"
                       onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (!file) return;
@@ -884,7 +884,7 @@ export default function Vizo() {
             <Button
               size="icon"
               variant="outline"
-              onClick={() => navigateReel("up")}
+              onClick={() => navigateVizo("up")}
               disabled={currentIndex === 0}
               className="h-12 w-12 rounded-full bg-black/60 backdrop-blur-sm border-primary/30 hover:bg-black/80 hover:border-primary hover:shadow-[0_0_15px_rgba(0,212,255,0.4)] disabled:opacity-30"
             >
@@ -893,8 +893,8 @@ export default function Vizo() {
             <Button
               size="icon"
               variant="outline"
-              onClick={() => navigateReel("down")}
-              disabled={currentIndex === userReels.length - 1}
+              onClick={() => navigateVizo("down")}
+              disabled={currentIndex === userVizos.length - 1}
               className="h-12 w-12 rounded-full bg-black/60 backdrop-blur-sm border-primary/30 hover:bg-black/80 hover:border-primary hover:shadow-[0_0_15px_rgba(0,212,255,0.4)] disabled:opacity-30"
             >
               <ChevronDown className="h-6 w-6" />
@@ -913,7 +913,7 @@ export default function Vizo() {
 
           {/* Scroll Indicator */}
           <div className="fixed bottom-8 left-1/2 -translate-x-1/2 flex gap-2 z-40">
-            {userReels.map((_, index) => (
+            {userVizos.map((_, index) => (
               <div
                 key={index}
                 className={`h-2 rounded-full transition-all ${
