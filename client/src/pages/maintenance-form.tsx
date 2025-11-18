@@ -301,12 +301,7 @@ export default function MaintenanceForm() {
                         <SelectContent className="max-h-[300px]">
                           {availableItems.map((item) => (
                             <SelectItem key={item.name} value={item.name}>
-                              <div className="flex items-center justify-between gap-4 w-full">
-                                <span>{item.name}</span>
-                                <span className="text-xs text-muted-foreground">
-                                  {formatInterval(item.intervalMiles, item.intervalMonths)}
-                                </span>
-                              </div>
+                              {item.name} {formatInterval(item.intervalMiles, item.intervalMonths)}
                             </SelectItem>
                           ))}
                         </SelectContent>
