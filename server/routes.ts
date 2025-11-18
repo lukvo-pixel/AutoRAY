@@ -1067,6 +1067,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Spotify integration - Search tracks for reels
+  app.get("/api/spotify/search", async (req, res) => {
+    try {
+      const { q, limit } = req.query;
+      
+      if (!q || typeof q !== 'string') {
+        return res.status(400).json({ message: "Query parameter 'q' is required" });
+      }
+
+      const { spotifyService } = await import("./spotify-service.js");
+      const tracks = await spotifyService.searchTracks(
+        q, 
+        limit ? parseInt(limit as string, 10) : 10
+      );
+
+      res.json({ tracks });
+    } catch (error: any) {
+      console.error("Spotify search error:", error);
+      if (error.message.includes('not configured')) {
+        return res.status(503).json({ 
+          message: "Spotify integration is not configured" 
+        });
+      }
+      res.status(500).json({ 
+        message: "Failed to search Spotify tracks",
+        error: error.message 
+      });
+    }
+  });
+
   // 3D Hologram Model API
   const hologramService = await import("./hologram-service.js");
   hologramService.hologramRoutes(app);
