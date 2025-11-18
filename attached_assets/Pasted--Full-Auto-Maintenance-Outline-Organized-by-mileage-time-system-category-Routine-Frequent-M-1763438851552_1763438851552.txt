@@ -1,0 +1,59 @@
+🚗 Full Auto Maintenance Outline
+Organized by mileage/time & system category
+🔧 Routine / Frequent Maintenance
+Item	Interval	Why It Matters
+Engine Oil & Filter	Every 5,000 – 7,500 miles	Prevents engine wear & overheating
+Tire Rotation	Every 5,000 – 7,500 miles	Even tire wear & longer tire life
+Tire Pressure Check	Monthly	Fuel efficiency & safety
+Replace Engine Air Filter	15,000 – 30,000 miles	Better acceleration & fuel economy
+Replace Cabin Air Filter	15,000 – 30,000 miles	Cleaner air inside vehicle
+Windshield Wiper Blades	6 – 12 months	Visibility & safety
+Wheel Alignment	Every 12 months / 15,000 miles	Prevents uneven tire wear and drift
+🛢️ Fluids
+Fluid	Interval	Notes
+Transmission Fluid	30,000 – 60,000 miles	Extends transmission life
+Brake Fluid	2 years or 24,000 miles	Prevents soft brakes/corrosion
+Coolant / Antifreeze	50,000 – 100,000 miles	Prevents overheating
+Power Steering Fluid	50,000 miles	Smooth steering operation
+Differential / Gear Oil	30,000 – 60,000 miles	For RWD / 4WD trucks & SUVs
+Transfer Case Fluid (4x4)	30,000 miles	Needed for AWD/4WD systems
+🚘 Tires & Brakes
+Item	Interval	Notes
+Brake Pads	30,000 – 70,000 miles	Depending on driving style
+Brake Rotors	50,000 – 70,000 miles	Replace or resurface
+Tires	40,000 – 60,000 miles	Or if tread depth is < 2/32"
+Brake Calipers	75,000 – 100,000 miles	Possible rebuild/replacement
+⚙️ Engine Components
+Part	Interval	Notes
+Spark Plugs	60,000 – 100,000 miles	Misfires & poor MPG if ignored
+Timing Belt	60,000 – 100,000 miles	Can destroy engine if it snaps
+Timing Chain	Usually lifetime (120,000+)	Check if engine rattles
+Serpentine Belt	60,000 miles	Controls alternator, AC, power steering
+Fuel Filter	30,000 – 60,000 miles	Protects injectors
+Battery	3 – 5 years	Weak starts / electrical issues
+💨 Exhaust & Air Systems
+Part	Interval / Condition
+O2 (Oxygen) Sensors	60,000 – 90,000 miles
+PCV Valve	60,000 miles
+Catalytic Converter	Lifetime / failure
+Muffler & Exhaust Piping	Replace if rusted / loud
+🛻 Suspension & Steering
+Part	Interval
+Shocks & Struts	50,000 – 100,000 miles
+Ball Joints	70,000 – 100,000 miles
+Control Arms / Bushings	80,000 miles
+Tie Rods	80,000 miles
+Wheel Bearings	100,000 miles
+Sway Bar Links	60,000 miles
+⚡ Electrical
+Component	Interval
+Alternator	100,000 – 150,000 miles
+Starter	100,000 miles
+Headlights / Bulbs	As needed
+Fuses	As needed
+❄️ AC & Heating
+Part	Interval
+A/C Recharge	Every 2–3 years
+Cabin HVAC System Clean	Annually
+Heater Core	Replace on failure
+AC Compressor	120,000 miles

@@ -70,6 +70,34 @@ export class ObjectStorageService {
     return dir;
   }
 
+  /**
+   * Normalize PRIVATE_OBJECT_DIR by removing:
+   * 1. /objects/ façade prefix if present
+   * 2. Leading slash
+   * 3. Trailing slash
+   * This ensures parseObjectPath correctly identifies the bucket name.
+   */
+  private normalizePrivateObjectDir(privateObjectDir: string): string {
+    let normalized = privateObjectDir;
+    
+    // Strip /objects/ prefix if it exists
+    if (normalized.startsWith("/objects/")) {
+      normalized = normalized.slice("/objects/".length);
+    }
+    
+    // Remove leading slash
+    if (normalized.startsWith("/")) {
+      normalized = normalized.slice(1);
+    }
+    
+    // Remove trailing slash
+    if (normalized.endsWith("/")) {
+      normalized = normalized.slice(0, -1);
+    }
+    
+    return normalized;
+  }
+
   async searchPublicObject(filePath: string): Promise<File | null> {
     for (const searchPath of this.getPublicObjectSearchPaths()) {
       const fullPath = `${searchPath}/${filePath}`;
@@ -113,7 +141,7 @@ export class ObjectStorageService {
     }
   }
 
-  async getObjectEntityUploadURL(): Promise<string> {
+  async getObjectEntityUploadURL(): Promise<{ uploadURL: string; fileURL: string }> {
     const privateObjectDir = this.getPrivateObjectDir();
     if (!privateObjectDir) {
       throw new Error(
@@ -123,15 +151,32 @@ export class ObjectStorageService {
     }
 
     const objectId = randomUUID();
-    const fullPath = `${privateObjectDir}/uploads/${objectId}`;
+    
+    // Normalize the private object directory for consistent path handling
+    const normalizedPrivateDir = this.normalizePrivateObjectDir(privateObjectDir);
+    
+    const fullPath = `${normalizedPrivateDir}/uploads/${objectId}`;
     const { bucketName, objectName } = parseObjectPath(fullPath);
 
-    return signObjectURL({
+    const uploadURL = await signObjectURL({
       bucketName,
       objectName,
       method: "PUT",
       ttlSec: 900,
     });
+    
+    // Strip the normalized privateObjectDir prefix to get the relative path
+    // fullPath is: normalizedPrivateDir + "/uploads/" + objectId
+    // We want: "uploads/" + objectId
+    let relativePath = fullPath.slice(normalizedPrivateDir.length);
+    // Remove leading slash if present
+    if (relativePath.startsWith("/")) {
+      relativePath = relativePath.slice(1);
+    }
+    
+    const fileURL = `/objects/${relativePath}`;
+    
+    return { uploadURL, fileURL };
   }
 
   async getObjectEntityFile(objectPath: string): Promise<File> {
@@ -145,11 +190,9 @@ export class ObjectStorageService {
     }
 
     const entityId = parts.slice(1).join("/");
-    let entityDir = this.getPrivateObjectDir();
-    if (!entityDir.endsWith("/")) {
-      entityDir = `${entityDir}/`;
-    }
-    const objectEntityPath = `${entityDir}${entityId}`;
+    const privateObjectDir = this.getPrivateObjectDir();
+    const normalizedPrivateDir = this.normalizePrivateObjectDir(privateObjectDir);
+    const objectEntityPath = `${normalizedPrivateDir}/${entityId}`;
     const { bucketName, objectName } = parseObjectPath(objectEntityPath);
     const bucket = objectStorageClient.bucket(bucketName);
     const objectFile = bucket.file(objectName);
@@ -168,14 +211,11 @@ export class ObjectStorageService {
     const url = new URL(rawPath);
     const rawObjectPath = url.pathname; // e.g., "/bucket-name/private/uploads/<id>"
 
-    let objectEntityDir = this.getPrivateObjectDir();
-    // Ensure objectEntityDir has leading slash for comparison with pathname
-    if (!objectEntityDir.startsWith("/")) {
-      objectEntityDir = `/${objectEntityDir}`;
-    }
-    if (!objectEntityDir.endsWith("/")) {
-      objectEntityDir = `${objectEntityDir}/`;
-    }
+    const privateObjectDir = this.getPrivateObjectDir();
+    const normalizedPrivateDir = this.normalizePrivateObjectDir(privateObjectDir);
+    
+    // Ensure normalized directory has leading slash for comparison with pathname
+    const objectEntityDir = `/${normalizedPrivateDir}/`;
 
     if (!rawObjectPath.startsWith(objectEntityDir)) {
       return rawObjectPath;

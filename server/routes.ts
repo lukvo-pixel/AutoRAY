@@ -997,8 +997,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/reels/upload", isAuthenticated, async (req, res) => {
     try {
       const objectStorageService = new ObjectStorageService();
-      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
-      res.json({ uploadURL });
+      const { uploadURL, fileURL } = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL, fileURL });
     } catch (error) {
       console.error("Error getting upload URL:", error);
       res.status(500).json({ message: "Failed to get upload URL" });

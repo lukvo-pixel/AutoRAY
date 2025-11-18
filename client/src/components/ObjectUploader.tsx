@@ -55,20 +55,29 @@ export function ObjectUploader({
   return (
     <div>
       <Button 
-        onClick={() => setShowModal(true)} 
+        onClick={() => {
+          console.log("Upload button clicked, opening modal...");
+          setShowModal(true);
+        }} 
         className={buttonClassName}
         variant={buttonVariant}
         data-testid="button-upload-file"
+        type="button"
       >
         {children}
       </Button>
 
-      <DashboardModal
-        uppy={uppy}
-        open={showModal}
-        onRequestClose={() => setShowModal(false)}
-        proudlyDisplayPoweredByUppy={false}
-      />
+      {showModal && (
+        <DashboardModal
+          uppy={uppy}
+          open={showModal}
+          onRequestClose={() => {
+            console.log("Modal close requested");
+            setShowModal(false);
+          }}
+          proudlyDisplayPoweredByUppy={false}
+        />
+      )}
     </div>
   );
 }

@@ -413,20 +413,97 @@ export default function Reels() {
                     </div>
                   </div>
                 ) : (
-                  <ObjectUploader
-                    onComplete={handleUploadComplete}
-                    onGetUploadParameters={handleGetUploadParameters}
-                    maxNumberOfFiles={1}
-                    maxFileSize={100 * 1024 * 1024} // 100MB
-                    allowedFileTypes={['image/*', 'video/*']}
-                    buttonClassName="w-full border-primary/30 hover:border-primary hover:bg-primary/10 h-20"
-                    buttonVariant="outline"
-                  >
-                    <div className="flex flex-col items-center gap-2">
-                      <Upload className="h-6 w-6 text-primary" />
-                      <span className="text-sm">{isUploading ? "Uploading..." : "Choose Photo or Video"}</span>
-                    </div>
-                  </ObjectUploader>
+                  <div className="space-y-3">
+                    <input
+                      type="file"
+                      id="media-file-input"
+                      accept="image/*,video/*"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        
+                        // Check file size (100MB max)
+                        if (file.size > 100 * 1024 * 1024) {
+                          toast({
+                            title: "File Too Large",
+                            description: "Please select a file smaller than 100MB.",
+                            variant: "destructive",
+                          });
+                          return;
+                        }
+                        
+                        try {
+                          setIsUploading(true);
+                          
+                          // Get upload URL
+                          const response = await fetch("/api/reels/upload", {
+                            method: "POST",
+                            credentials: "include",
+                          });
+                          
+                          if (!response.ok) {
+                            throw new Error("Failed to get upload URL");
+                          }
+                          
+                          const { uploadURL, fileURL } = await response.json();
+                          
+                          // Upload file to presigned URL
+                          const uploadResponse = await fetch(uploadURL, {
+                            method: "PUT",
+                            body: file,
+                            headers: {
+                              "Content-Type": file.type,
+                            },
+                          });
+                          
+                          if (!uploadResponse.ok) {
+                            throw new Error("Failed to upload file");
+                          }
+                          
+                          // Success - save the permanent file URL
+                          const isVideo = file.type.startsWith('video/');
+                          setMediaType(isVideo ? 'video' : 'photo');
+                          setUploadedMediaUrl(fileURL);
+                          setIsUploading(false);
+                          
+                          toast({
+                            title: "Upload Complete",
+                            description: `${isVideo ? "Video" : "Photo"} uploaded successfully. Add details and publish!`,
+                          });
+                          
+                          // Reset input
+                          e.target.value = '';
+                        } catch (error) {
+                          console.error("Upload error:", error);
+                          setIsUploading(false);
+                          toast({
+                            title: "Upload Failed",
+                            description: "Failed to upload media. Please try again.",
+                            variant: "destructive",
+                          });
+                        }
+                      }}
+                      className="hidden"
+                      disabled={isUploading}
+                    />
+                    <label htmlFor="media-file-input">
+                      <Button
+                        variant="outline"
+                        className="w-full border-primary/30 hover:border-primary hover:bg-primary/10 h-20 cursor-pointer"
+                        data-testid="button-choose-media"
+                        disabled={isUploading}
+                        type="button"
+                        asChild
+                      >
+                        <span>
+                          <div className="flex flex-col items-center gap-2">
+                            <Upload className="h-6 w-6 text-primary" />
+                            <span className="text-sm">{isUploading ? "Uploading..." : "Choose Photo or Video"}</span>
+                          </div>
+                        </span>
+                      </Button>
+                    </label>
+                  </div>
                 )}
               </CardContent>
             </Card>
