@@ -28,6 +28,19 @@ export default function Dashboard() {
     queryKey: ["/api/maintenance/recent"],
   });
 
+  const { data: upcomingMaintenance, isLoading: upcomingLoading } = useQuery<any[]>({
+    queryKey: ["/api/maintenance/upcoming"],
+  });
+
+  // Get next service due from upcoming maintenance
+  const nextServiceDue = upcomingMaintenance?.[0];
+  const nextServiceText = nextServiceDue 
+    ? nextServiceDue.partName
+    : "--";
+  const nextServiceDescription = nextServiceDue
+    ? `${nextServiceDue.vehicleName} - ${nextServiceDue.dueStatus === 'overdue' ? 'Overdue!' : nextServiceDue.dueStatus === 'due_soon' ? 'Due Soon' : 'Upcoming'}`
+    : t('dashboard.noUpcomingServices');
+
   const stats = {
     totalVehicles: vehicles?.length || 0,
     servicesThisMonth: 0,
@@ -77,12 +90,12 @@ export default function Dashboard() {
     },
     { 
       title: t('dashboard.nextServiceDue'), 
-      value: "--", 
+      value: nextServiceText, 
       icon: Calendar, 
-      color: "chart-2",
-      gradient: "from-chart-2/20 via-chart-2/10 to-chart-2/5",
-      description: t('dashboard.noUpcomingServices'),
-      accentColor: "bg-chart-2"
+      color: nextServiceDue?.dueStatus === 'overdue' ? "destructive" : nextServiceDue?.dueStatus === 'due_soon' ? "yellow-500" : "chart-2",
+      gradient: nextServiceDue?.dueStatus === 'overdue' ? "from-destructive/20 via-destructive/10 to-destructive/5" : nextServiceDue?.dueStatus === 'due_soon' ? "from-yellow-500/20 via-yellow-500/10 to-yellow-500/5" : "from-chart-2/20 via-chart-2/10 to-chart-2/5",
+      description: nextServiceDescription,
+      accentColor: nextServiceDue?.dueStatus === 'overdue' ? "bg-destructive" : nextServiceDue?.dueStatus === 'due_soon' ? "bg-yellow-500" : "bg-chart-2"
     },
     { 
       title: t('dashboard.totalMileage'), 
@@ -564,6 +577,142 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Upcoming Maintenance */}
+      <Card className="border-primary/10 hover-elevate relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent" />
+        <CardHeader className="relative z-10">
+          <div className="flex items-center gap-2">
+            <Calendar className="h-5 w-5 text-primary" />
+            <CardTitle>Upcoming Maintenance</CardTitle>
+          </div>
+          <CardDescription>
+            Track your scheduled and overdue maintenance
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="relative z-10">
+          {upcomingLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-24 w-full" />
+              ))}
+            </div>
+          ) : upcomingMaintenance && upcomingMaintenance.length > 0 ? (
+            <div className="space-y-3">
+              {/* Overdue Items */}
+              {upcomingMaintenance.filter(item => item.dueStatus === 'overdue').length > 0 && (
+                <div>
+                  <h3 className="text-sm font-semibold text-destructive mb-2">Overdue</h3>
+                  <div className="space-y-2">
+                    {upcomingMaintenance.filter(item => item.dueStatus === 'overdue').map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-start justify-between p-3 rounded-lg border border-destructive/30 bg-destructive/10"
+                        data-testid={`upcoming-maintenance-${idx}`}
+                      >
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-destructive">{item.partName}</p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {item.vehicleName} • {item.category}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {item.isNeverServiced ? (
+                              "Never serviced"
+                            ) : (
+                              <>
+                                Last: {item.lastServiceMileage?.toLocaleString()} mi
+                                {item.lastServiceDate && ` • ${format(new Date(item.lastServiceDate), "MMM d, yyyy")}`}
+                              </>
+                            )}
+                          </p>
+                          <p className="text-xs font-medium text-destructive mt-1">
+                            {item.nextDueMileage && `Due at ${item.nextDueMileage.toLocaleString()} mi`}
+                            {item.nextDueMileage && item.nextDueDate && " • "}
+                            {item.nextDueDate && `Due ${format(new Date(item.nextDueDate), "MMM d, yyyy")}`}
+                          </p>
+                        </div>
+                        <Badge variant="destructive" className="ml-2">Overdue</Badge>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Due Soon Items */}
+              {upcomingMaintenance.filter(item => item.dueStatus === 'due_soon').length > 0 && (
+                <div>
+                  <h3 className="text-sm font-semibold text-yellow-500 mb-2">Due Soon</h3>
+                  <div className="space-y-2">
+                    {upcomingMaintenance.filter(item => item.dueStatus === 'due_soon').slice(0, 5).map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-start justify-between p-3 rounded-lg border border-yellow-500/30 bg-yellow-500/10"
+                        data-testid={`upcoming-maintenance-${idx}`}
+                      >
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium">{item.partName}</p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {item.vehicleName} • {item.category}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Last: {item.lastServiceMileage?.toLocaleString()} mi
+                            {item.lastServiceDate && ` • ${format(new Date(item.lastServiceDate), "MMM d, yyyy")}`}
+                          </p>
+                          <p className="text-xs font-medium text-yellow-600 dark:text-yellow-500 mt-1">
+                            {item.nextDueMileage && `Due at ${item.nextDueMileage.toLocaleString()} mi`}
+                            {item.nextDueMileage && item.nextDueDate && " • "}
+                            {item.nextDueDate && `Due ${format(new Date(item.nextDueDate), "MMM d, yyyy")}`}
+                          </p>
+                        </div>
+                        <Badge className="ml-2 bg-yellow-500 text-white">Due Soon</Badge>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Upcoming Items (show fewer) */}
+              {upcomingMaintenance.filter(item => item.dueStatus === 'upcoming').length > 0 && (
+                <div>
+                  <h3 className="text-sm font-semibold mb-2">Upcoming (Next 3 Months)</h3>
+                  <div className="space-y-2">
+                    {upcomingMaintenance.filter(item => item.dueStatus === 'upcoming').slice(0, 3).map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-start justify-between p-3 rounded-lg border border-border/50 hover-elevate bg-gradient-to-r from-background to-primary/5"
+                        data-testid={`upcoming-maintenance-${idx}`}
+                      >
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium">{item.partName}</p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {item.vehicleName} • {item.category}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Last: {item.lastServiceMileage?.toLocaleString()} mi
+                            {item.lastServiceDate && ` • ${format(new Date(item.lastServiceDate), "MMM d, yyyy")}`}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {item.nextDueMileage && `Due at ${item.nextDueMileage.toLocaleString()} mi`}
+                            {item.nextDueMileage && item.nextDueDate && " • "}
+                            {item.nextDueDate && `Due ${format(new Date(item.nextDueDate), "MMM d, yyyy")}`}
+                          </p>
+                        </div>
+                        <Badge variant="outline" className="ml-2">Upcoming</Badge>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="text-center py-8">
+              <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <p className="text-sm text-muted-foreground">No upcoming maintenance scheduled</p>
+              <p className="text-xs text-muted-foreground/60 mt-1">Add maintenance records to track schedules</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Trending Cars on Social Media */}
       <Card className="border-primary/10 bg-card/50 backdrop-blur-sm relative overflow-hidden">

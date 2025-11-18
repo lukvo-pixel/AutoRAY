@@ -365,6 +365,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
               dueStatus = "due_soon";
             }
 
+            // Calculate urgency metrics for sorting
+            let daysRemaining: number | null = null;
+            let milesRemaining: number | null = null;
+
+            if (nextDueDate) {
+              daysRemaining = Math.floor((nextDueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+            }
+
+            if (nextDueMileage) {
+              milesRemaining = nextDueMileage - currentMileage;
+            }
+
             upcomingItems.push({
               vehicleId: vehicle.id,
               vehicleName: vehicle.nickname || `${vehicle.year} ${vehicle.make} ${vehicle.model}`,
@@ -379,18 +391,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
               intervalMonths: item.intervalMonths,
               dueStatus,
               isNeverServiced,
+              daysRemaining,
+              milesRemaining,
             });
           }
         }
       }
 
       // Sort by urgency: overdue first, then due_soon, then upcoming
-      const statusOrder = { overdue: 0, due_soon: 1, upcoming: 2 };
+      // Within each status, sort by most urgent (earliest date or closest mileage)
+      const statusOrder: Record<string, number> = { overdue: 0, due_soon: 1, upcoming: 2 };
       upcomingItems.sort((a, b) => {
-        const statusDiff = statusOrder[a.dueStatus] - statusOrder[b.dueStatus];
+        // First by status
+        const statusDiff = (statusOrder[a.dueStatus] || 999) - (statusOrder[b.dueStatus] || 999);
         if (statusDiff !== 0) return statusDiff;
         
-        // Within same status, sort by vehicle name, then category
+        // Within same status, sort by urgency (earliest date or closest mileage)
+        // Use the most urgent metric if both exist
+        let aUrgency = Infinity;
+        let bUrgency = Infinity;
+
+        if (a.daysRemaining !== null && a.daysRemaining !== undefined) {
+          aUrgency = Math.min(aUrgency, a.daysRemaining);
+        }
+        if (a.milesRemaining !== null && a.milesRemaining !== undefined) {
+          aUrgency = Math.min(aUrgency, a.milesRemaining / 1000); // Normalize to similar scale as days
+        }
+
+        if (b.daysRemaining !== null && b.daysRemaining !== undefined) {
+          bUrgency = Math.min(bUrgency, b.daysRemaining);
+        }
+        if (b.milesRemaining !== null && b.milesRemaining !== undefined) {
+          bUrgency = Math.min(bUrgency, b.milesRemaining / 1000);
+        }
+
+        const urgencyDiff = aUrgency - bUrgency;
+        if (urgencyDiff !== 0) return urgencyDiff;
+        
+        // Finally sort by vehicle name, then category as fallback
         const vehicleDiff = a.vehicleName.localeCompare(b.vehicleName);
         if (vehicleDiff !== 0) return vehicleDiff;
         
