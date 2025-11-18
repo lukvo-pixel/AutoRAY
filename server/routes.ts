@@ -3,7 +3,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserReelSchema } from "@shared/schema";
+import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserReelSchema, MAINTENANCE_CATEGORIES } from "@shared/schema";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData } from "./ai-service";
 import { generatePartListings, findNearbyMechanics } from "./parts-service";
@@ -271,6 +271,136 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching recent maintenance records:", error);
       res.status(500).json({ message: "Failed to fetch recent maintenance records" });
+    }
+  });
+
+  app.get("/api/maintenance/upcoming", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const records = await storage.getMaintenanceRecords(userId);
+      const vehicles = await storage.getVehicles(userId);
+
+      // Group records by partName + category + vehicleId to find the last service for each item
+      const lastServiceMap = new Map<string, any>();
+      
+      for (const record of records) {
+        const key = `${record.vehicleId}|${record.category}|${record.partName}`;
+        const existing = lastServiceMap.get(key);
+        
+        if (!existing || new Date(record.date) > new Date(existing.date)) {
+          lastServiceMap.set(key, record);
+        }
+      }
+
+      // Calculate upcoming maintenance for each vehicle
+      const upcomingItems: any[] = [];
+      const now = new Date();
+
+      for (const vehicle of vehicles) {
+        const currentMileage = vehicle.currentMileage || 0;
+
+        // Process all items from MAINTENANCE_CATEGORIES for this vehicle
+        for (const [categoryKey, categoryData] of Object.entries(MAINTENANCE_CATEGORIES)) {
+          for (const item of categoryData.items) {
+            // Skip items without intervals
+            if (!item.intervalMiles && !item.intervalMonths) {
+              continue;
+            }
+
+            // Find the last service record for this item on this vehicle
+            const recordKey = `${vehicle.id}|${categoryData.name}|${item.name}`;
+            const lastRecord = lastServiceMap.get(recordKey);
+
+            let lastServiceDate: Date;
+            let lastServiceMileage: number;
+            let isNeverServiced = false;
+
+            if (!lastRecord) {
+              // Never serviced - use vehicle purchase date or creation date as baseline
+              lastServiceDate = new Date(0); // Epoch time to indicate overdue
+              lastServiceMileage = 0;
+              isNeverServiced = true;
+            } else {
+              lastServiceDate = new Date(lastRecord.date);
+              lastServiceMileage = lastRecord.mileage;
+            }
+
+            // Calculate next due based on BOTH mileage AND time
+            let nextDueMileage: number | null = null;
+            let nextDueDate: Date | null = null;
+            let mileageStatus = "upcoming";
+            let timeStatus = "upcoming";
+
+            // Mileage-based calculation
+            if (item.intervalMiles) {
+              nextDueMileage = lastServiceMileage + item.intervalMiles;
+              const mileageRemaining = nextDueMileage - currentMileage;
+              
+              if (mileageRemaining <= 0) {
+                mileageStatus = "overdue";
+              } else if (mileageRemaining <= item.intervalMiles * 0.1) {
+                mileageStatus = "due_soon";
+              }
+            }
+
+            // Time-based calculation
+            if (item.intervalMonths) {
+              nextDueDate = new Date(lastServiceDate);
+              nextDueDate.setMonth(nextDueDate.getMonth() + item.intervalMonths);
+              
+              const daysRemaining = Math.floor((nextDueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+              
+              if (daysRemaining <= 0) {
+                timeStatus = "overdue";
+              } else if (daysRemaining <= 30) {
+                timeStatus = "due_soon";
+              }
+            }
+
+            // Combine statuses - take the more urgent one
+            let dueStatus = "upcoming";
+            if (mileageStatus === "overdue" || timeStatus === "overdue") {
+              dueStatus = "overdue";
+            } else if (mileageStatus === "due_soon" || timeStatus === "due_soon") {
+              dueStatus = "due_soon";
+            }
+
+            upcomingItems.push({
+              vehicleId: vehicle.id,
+              vehicleName: vehicle.nickname || `${vehicle.year} ${vehicle.make} ${vehicle.model}`,
+              partName: item.name,
+              category: categoryData.name,
+              lastServiceDate: isNeverServiced ? null : lastServiceDate.toISOString(),
+              lastServiceMileage: isNeverServiced ? null : lastServiceMileage,
+              currentMileage,
+              nextDueMileage,
+              nextDueDate: nextDueDate?.toISOString() || null,
+              intervalMiles: item.intervalMiles,
+              intervalMonths: item.intervalMonths,
+              dueStatus,
+              isNeverServiced,
+            });
+          }
+        }
+      }
+
+      // Sort by urgency: overdue first, then due_soon, then upcoming
+      const statusOrder = { overdue: 0, due_soon: 1, upcoming: 2 };
+      upcomingItems.sort((a, b) => {
+        const statusDiff = statusOrder[a.dueStatus] - statusOrder[b.dueStatus];
+        if (statusDiff !== 0) return statusDiff;
+        
+        // Within same status, sort by vehicle name, then category
+        const vehicleDiff = a.vehicleName.localeCompare(b.vehicleName);
+        if (vehicleDiff !== 0) return vehicleDiff;
+        
+        return a.category.localeCompare(b.category);
+      });
+
+      res.json(upcomingItems);
+    } catch (error) {
+      console.error("Error calculating upcoming maintenance:", error);
+      res.status(500).json({ message: "Failed to calculate upcoming maintenance" });
     }
   });
 
