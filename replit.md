@@ -11,7 +11,7 @@ Preferred communication style: Simple, everyday language.
 ### UI/UX Decisions
 The platform utilizes an Apple-inspired glassmorphism aesthetic with frosted glass effects, backdrop blur, semi-transparent surfaces, and rounded corners. It supports dark mode with an Apple-inspired visual hierarchy. Key UI components include:
 - **Dashboard Analytics**: Interactive Recharts graphs for cost trends and service frequency, responsive design, and a cyberpunk aesthetic. Features trending cars from social media and AI-driven upcoming maintenance predictions with urgency indicators.
-- **Car Reels**: A user-generated content platform with TikTok-style vertical scrolling, cyberpunk design, and integrated Spotify music selection. Supports photo/video uploads, music metadata display, and interactive elements.
+- **Vizo**: A user-generated content platform with TikTok-style vertical scrolling, cyberpunk design, and integrated Spotify music selection. Supports photo/video uploads, music metadata display, and interactive elements.
 - **Landing Page**: Features Apple-style scroll animations using `framer-motion` and detailed feature showcases.
 - **Car Finder**: Integrates multiple marketplaces with intelligent parsing, advanced filters, and dealership recommendations.
 - **Parts Finder**: AI-powered price sorting, prioritizing low-tier retailers and highlighting "AI Best Price" recommendations.
@@ -28,7 +28,7 @@ The platform utilizes an Apple-inspired glassmorphism aesthetic with frosted gla
 - **Frontend**: React with TypeScript, Vite, Wouter for routing, Shadcn UI (Radix UI + Tailwind CSS) for components, TanStack Query for state management, React Hook Form with Zod validation. Styling uses Tailwind CSS with custom glassmorphism utilities and a primary electric cyan color with purple accents for AI features. Typography uses Inter and Roboto Mono.
 - **Backend**: Express.js server with TypeScript, modular, route-based architecture. OIDC authentication with Replit Auth via Passport.js and PostgreSQL-backed sessions. RESTful APIs for all platform features including `/api/maintenance/upcoming` for predictive maintenance tracking based on service history. Replit Object Storage for user-uploaded content.
 - **AI Service**: GPT-5 streaming chat with function tools for vehicle data access, maintenance stats, smart navigation, and intelligent car recommendations based on budget, needs, and preferences.
-- **Database**: PostgreSQL (Neon serverless driver) with Drizzle ORM for type-safe operations. Schema includes `users`, `vehicles`, `maintenanceRecords`, `userReels`, etc. Drizzle Kit for migrations.
+- **Database**: PostgreSQL (Neon serverless driver) with Drizzle ORM for type-safe operations. Schema includes `users`, `vehicles`, `maintenanceRecords`, `userVizos`, etc. Drizzle Kit for migrations.
 - **Authentication**: Replit OAuth using OpenID Connect (OIDC) with HTTP-only, secure cookies and resource-based access control.
 
 ## External Dependencies
@@ -38,7 +38,7 @@ The platform utilizes an Apple-inspired glassmorphism aesthetic with frosted gla
 - **Neon Database**: Serverless PostgreSQL hosting.
 - **OpenAI**: GPT-5 and Vision API for AI Assistant and receipt analysis.
 - **Stripe**: Payment processing.
-- **Spotify Web API**: Music track search and metadata for reels.
+- **Spotify Web API**: Music track search and metadata for vizos.
 - **NHTSA vPIC API**: Vehicle information lookup and VIN decoding (free, no API key).
 
 ### Key NPM Packages
