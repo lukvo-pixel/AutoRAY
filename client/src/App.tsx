@@ -12,25 +12,39 @@ import { useAuth } from "@/hooks/useAuth";
 import { PartsSearchHeader } from "@/components/parts-search-header";
 import { PageTransition } from "@/components/page-transition";
 import { AnimatePresence } from "framer-motion";
+import { lazy, Suspense } from "react";
+import { Loader2 } from "lucide-react";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
-import Dashboard from "@/pages/dashboard";
-import Vehicles from "@/pages/vehicles";
-import VehicleForm from "@/pages/vehicle-form";
-import MaintenanceForm from "@/pages/maintenance-form";
-import ServiceHistory from "@/pages/service-history";
-import AIAssistant from "@/pages/ai-assistant";
-import ImportMaintenance from "@/pages/import-maintenance";
-import PartsFinder from "@/pages/parts-finder";
-import InternationalParts from "@/pages/international-parts";
-import CarHologram from "@/pages/car-hologram";
-import CarFinder from "@/pages/car-finder";
-import Payment from "@/pages/payment";
-import Profile from "@/pages/profile";
-import Vizo from "@/pages/vizo";
 import PrivacyPolicy from "@/pages/privacy-policy";
 import TermsOfService from "@/pages/terms-of-service";
 import "@/i18n/config";
+
+// Lazy load heavy components
+const Dashboard = lazy(() => import("@/pages/dashboard"));
+const Vehicles = lazy(() => import("@/pages/vehicles"));
+const VehicleForm = lazy(() => import("@/pages/vehicle-form"));
+const MaintenanceForm = lazy(() => import("@/pages/maintenance-form"));
+const ServiceHistory = lazy(() => import("@/pages/service-history"));
+const AIAssistant = lazy(() => import("@/pages/ai-assistant"));
+const ImportMaintenance = lazy(() => import("@/pages/import-maintenance"));
+const PartsFinder = lazy(() => import("@/pages/parts-finder"));
+const InternationalParts = lazy(() => import("@/pages/international-parts"));
+const CarHologram = lazy(() => import("@/pages/car-hologram"));
+const CarFinder = lazy(() => import("@/pages/car-finder"));
+const Payment = lazy(() => import("@/pages/payment"));
+const Profile = lazy(() => import("@/pages/profile"));
+const Vizo = lazy(() => import("@/pages/vizo"));
+
+// Loading fallback component
+const PageLoader = () => (
+  <div className="flex items-center justify-center h-screen w-full bg-background">
+    <div className="flex flex-col items-center gap-4">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <p className="text-sm text-muted-foreground">Loading...</p>
+    </div>
+  </div>
+);
 
 // Wrap components with PageTransition
 const withTransition = (Component: any) => () => (
@@ -46,34 +60,36 @@ function Router() {
   return (
     <div key={location}>
       <AnimatePresence mode="wait">
-        <Switch>
-          {/* Public routes */}
-          <Route path="/parts-finder" component={withTransition(PartsFinder)} />
-          <Route path="/international-parts" component={withTransition(InternationalParts)} />
-          <Route path="/car-finder" component={withTransition(CarFinder)} />
-          <Route path="/car-hologram" component={withTransition(CarHologram)} />
-          <Route path="/vizo" component={Vizo} />
-          <Route path="/privacy-policy" component={withTransition(PrivacyPolicy)} />
-          <Route path="/terms-of-service" component={withTransition(TermsOfService)} />
-          
-          {isLoading || !isAuthenticated ? (
-            <Route path="/" component={withTransition(Landing)} />
-          ) : (
-            <>
-              <Route path="/" component={withTransition(Dashboard)} />
-              <Route path="/vehicles" component={withTransition(Vehicles)} />
-              <Route path="/vehicles/new" component={withTransition(VehicleForm)} />
-              <Route path="/vehicles/:id/edit" component={withTransition(VehicleForm)} />
-              <Route path="/maintenance/new" component={withTransition(MaintenanceForm)} />
-              <Route path="/maintenance/import" component={withTransition(ImportMaintenance)} />
-              <Route path="/history" component={withTransition(ServiceHistory)} />
-              <Route path="/ai-assistant" component={withTransition(AIAssistant)} />
-              <Route path="/payment" component={withTransition(Payment)} />
-              <Route path="/profile" component={withTransition(Profile)} />
-            </>
-          )}
-          <Route component={withTransition(NotFound)} />
-        </Switch>
+        <Suspense fallback={<PageLoader />}>
+          <Switch>
+            {/* Public routes */}
+            <Route path="/parts-finder" component={withTransition(PartsFinder)} />
+            <Route path="/international-parts" component={withTransition(InternationalParts)} />
+            <Route path="/car-finder" component={withTransition(CarFinder)} />
+            <Route path="/car-hologram" component={withTransition(CarHologram)} />
+            <Route path="/vizo" component={withTransition(Vizo)} />
+            <Route path="/privacy-policy" component={withTransition(PrivacyPolicy)} />
+            <Route path="/terms-of-service" component={withTransition(TermsOfService)} />
+            
+            {isLoading || !isAuthenticated ? (
+              <Route path="/" component={withTransition(Landing)} />
+            ) : (
+              <>
+                <Route path="/" component={withTransition(Dashboard)} />
+                <Route path="/vehicles" component={withTransition(Vehicles)} />
+                <Route path="/vehicles/new" component={withTransition(VehicleForm)} />
+                <Route path="/vehicles/:id/edit" component={withTransition(VehicleForm)} />
+                <Route path="/maintenance/new" component={withTransition(MaintenanceForm)} />
+                <Route path="/maintenance/import" component={withTransition(ImportMaintenance)} />
+                <Route path="/history" component={withTransition(ServiceHistory)} />
+                <Route path="/ai-assistant" component={withTransition(AIAssistant)} />
+                <Route path="/payment" component={withTransition(Payment)} />
+                <Route path="/profile" component={withTransition(Profile)} />
+              </>
+            )}
+            <Route component={withTransition(NotFound)} />
+          </Switch>
+        </Suspense>
       </AnimatePresence>
     </div>
   );
