@@ -734,6 +734,18 @@ export default function CarHologramPage() {
               >
                 2021 Corolla
               </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery("Toyota Prius");
+                  requestModel("Toyota Prius");
+                }}
+                className="text-xs"
+                data-testid="button-preset-prius"
+              >
+                Toyota Prius
+              </Button>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-sm">
