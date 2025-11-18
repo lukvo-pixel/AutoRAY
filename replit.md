@@ -22,7 +22,7 @@ Preferred communication style: Simple, everyday language.
 **Design Patterns**: Component composition, custom hooks for authentication and mobile detection, centralized query client configuration, and reusable UI components.
 **UI/UX Decisions**:
 - **Dashboard Analytics**: Interactive graphs (Cost Trends, Service Frequency) using Recharts, responsive design, and cyberpunk aesthetic. Features trending cars section showing popular vehicles on TikTok, Instagram, and YouTube with real-time social media data, platform badges, view counts, hashtags, and EvoSync AI trend analysis.
-- **Car Reels**: User-generated content platform (/reels) with TikTok-style vertical scrolling. Features prominent + upload button (top-right, fixed, cyan glow), upload dialog with cyberpunk Card design (#1a1a24 backgrounds, cyan/purple accents, neon shadows), photo/video support (max 100MB), music selection from 20 popular tracks (PHONK, Tokyo Drift, Goosebumps, etc.), and upload validation preventing empty posts. Music section uses purple gradient theming (#b366ff) with confirmation UI showing selected track/artist. Media types auto-detected from file upload (photo or video). Upload flow: ObjectUploader → presigned URL → backend normalization → ACL policy → canonical /objects/ path storage. Database schema includes mediaUrl, mediaType (photo/video enum), musicTrack, musicArtist, title, description, viewCount, likeCount, isPublic. Reels display with fullscreen 600px max-width content, gradient overlays, music metadata badges (purple-themed with Music icon), interaction buttons (Heart, MessageCircle, Share2) with cyberpunk hover glows, navigation controls (ChevronUp/Down with cyan borders), mute toggle (VolumeX/Volume2), and scroll indicator dots. Empty state shows Card-based prompt with neon glows encouraging first upload. Complete cyberpunk aesthetic throughout: deep black (#0a0a0f) background, card surfaces (#121218, #1a1a24), cyan primary (#00d4ff) for interactive elements with 0 0 20px rgba(0,212,255,0.5) glows, purple accents for music features, rounded-full buttons with gradients, and proper shadcn component usage (Card, Dialog, Input, Textarea, Select).
+- **Car Reels**: User-generated content platform (/reels) with TikTok-style vertical scrolling. Features prominent + upload button (top-right, fixed, cyan glow), upload dialog with cyberpunk Card design (#1a1a24 backgrounds, cyan/purple accents, neon shadows), photo/video support (max 100MB), dual-source music selection (Popular Tracks and Spotify Search), and upload validation preventing empty posts. Music section uses purple gradient theming (#b366ff) with tabbed interface, confirmation UI showing selected track/artist, and Spotify preview playback. Media types auto-detected from file upload (photo or video). Upload flow: ObjectUploader → presigned URL → backend normalization → ACL policy → canonical /objects/ path storage. Database schema includes mediaUrl, mediaType (photo/video enum), musicTrack, musicArtist (for popular tracks), spotifyTrackId, spotifyTrackName, spotifyArtistNames, spotifyPreviewUrl, spotifyExternalUrl, spotifyAlbumArt (for Spotify integration), title, description, viewCount, likeCount, isPublic. Reels display with fullscreen 600px max-width content, gradient overlays, music metadata badges (purple-themed with Music icon, album art thumbnails for Spotify tracks, "Listen on Spotify" deep links), interaction buttons (Heart, MessageCircle, Share2) with cyberpunk hover glows, navigation controls (ChevronUp/Down with cyan borders), mute toggle (VolumeX/Volume2), and scroll indicator dots. Empty state shows Card-based prompt with neon glows encouraging first upload. Complete cyberpunk aesthetic throughout: deep black (#0a0a0f) background, card surfaces (#121218, #1a1a24), cyan primary (#00d4ff) for interactive elements with 0 0 20px rgba(0,212,255,0.5) glows, purple accents for music features, rounded-full buttons with gradients, and proper shadcn component usage (Card, Dialog, Input, Textarea, Select, Tabs). Spotify integration features Client Credentials OAuth flow, token caching (60-min TTL), debounced search (min 2 characters, 30s cache), audio preview playback with cleanup on tab switch/dialog close, and mutually exclusive state management between popular and Spotify sources.
 - **Landing Page**: Apple-style scroll animations using `framer-motion`, detailed feature showcases, and staggered animations.
 - **Car Finder**: Multi-marketplace integration with intelligent make/model parsing, advanced filters, and Best Price Dealerships section featuring new/used car dealer recommendations with ratings and estimated savings.
 - **Parts Finder**: AI-powered price sorting prioritizing low-tier retailers by default, with "AI Best Price" badge highlighting the top recommendation. Best price stores always shown at the top of the recommended list.
@@ -60,12 +60,13 @@ Preferred communication style: Simple, everyday language.
 **Session Management**: PostgreSQL-backed sessions using `connect-pg-simple`, with a 7-day TTL.
 **AI Service**: GPT-5 streaming chat with enhanced conversational personality. Function tools include vehicle data access, maintenance stats, smart navigation (suggest_parts_finder, suggest_car_finder, suggest_international_parts), and NHTSA vehicle database integration (VIN decoder, vehicle models lookup). Personality is friendly and conversational, matching response style to user input.
 **Vehicle Database Service**: Integration with NHTSA vPIC API (free government database) providing VIN decoding, vehicle specifications lookup, and make/model searches. No API key required.
+**Spotify Service**: Integration with Spotify Web API using Client Credentials OAuth flow for music track search. Features token caching (60-min TTL), track search endpoint (/api/spotify/search), and metadata retrieval (track names, artists, album art, preview URLs, external URLs). Credentials stored as SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET environment variables.
 
 ### Data Storage
 
 **Database**: PostgreSQL (via Neon serverless driver).
 **ORM**: Drizzle ORM for type-safe database operations with TypeScript inference.
-**Schema Design**: `users`, `sessions`, `vehicles`, `maintenanceTemplates`, `maintenanceRecords`, `vehicleMileageLogs`, `aiChatMessages`, `aiInsights`, `internationalParts`, `userReels`.
+**Schema Design**: `users`, `sessions`, `vehicles`, `maintenanceTemplates`, `maintenanceRecords`, `vehicleMileageLogs`, `aiChatMessages`, `aiInsights`, `internationalParts`, `userReels` (with Spotify metadata fields).
 **Migrations**: Managed through Drizzle Kit.
 **Validation**: Shared Zod schemas for consistent validation.
 
@@ -83,6 +84,7 @@ Preferred communication style: Simple, everyday language.
 **Neon Database**: Serverless PostgreSQL hosting.
 **OpenAI**: GPT-5 and Vision API for AI Assistant.
 **Stripe**: Payment processing.
+**Spotify Web API**: Music track search and metadata for reels music selection.
 
 ### Key NPM Packages
 
@@ -99,3 +101,6 @@ Preferred communication style: Simple, everyday language.
 - `ISSUER_URL`
 - `REPL_ID`
 - `NODE_ENV`
+- `SPOTIFY_CLIENT_ID`
+- `SPOTIFY_CLIENT_SECRET`
+- `OPENAI_API_KEY`

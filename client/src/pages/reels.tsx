@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { ChevronUp, ChevronDown, Volume2, VolumeX, Plus, Music, Heart, MessageCircle, Share2, Upload, X } from "lucide-react";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { ChevronUp, ChevronDown, Volume2, VolumeX, Plus, Music, Heart, MessageCircle, Share2, Upload, X, Search, Play, Pause, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +14,8 @@ import { useToast } from "@/hooks/use-toast";
 import type { UploadResult } from "@uppy/core";
 import type { UserReel } from "@shared/schema";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const POPULAR_TRACKS = [
   { id: "none", track: "No Music", artist: "" },
@@ -38,6 +40,15 @@ const POPULAR_TRACKS = [
   { id: "bass4", track: "Remember The Name", artist: "Fort Minor" },
 ];
 
+interface SpotifyTrack {
+  spotifyTrackId: string;
+  spotifyTrackName: string;
+  spotifyArtistNames: string[];
+  spotifyPreviewUrl: string | null;
+  spotifyExternalUrl: string;
+  spotifyAlbumArt: string | null;
+}
+
 export default function Reels() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
@@ -48,6 +59,11 @@ export default function Reels() {
   const [mediaDescription, setMediaDescription] = useState("");
   const [selectedMusicTrack, setSelectedMusicTrack] = useState("none");
   const [isUploading, setIsUploading] = useState(false);
+  const [musicSource, setMusicSource] = useState<"popular" | "spotify">("popular");
+  const [spotifyQuery, setSpotifyQuery] = useState("");
+  const [selectedSpotifyTrack, setSelectedSpotifyTrack] = useState<SpotifyTrack | null>(null);
+  const [playingPreview, setPlayingPreview] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const reelsContainerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -56,6 +72,72 @@ export default function Reels() {
   const { data: userReels = [], isLoading, refetch } = useQuery<UserReel[]>({
     queryKey: ["/api/reels"],
   });
+
+  // Debounced Spotify search
+  const { data: spotifySearchResults = [], isLoading: isSearchingSpotify } = useQuery<SpotifyTrack[]>({
+    queryKey: ['/api/spotify/search', spotifyQuery],
+    queryFn: async () => {
+      if (!spotifyQuery || spotifyQuery.length < 2) return [];
+      const response = await fetch(`/api/spotify/search?q=${encodeURIComponent(spotifyQuery)}&limit=10`);
+      if (!response.ok) throw new Error('Spotify search failed');
+      const data = await response.json();
+      return data.tracks || [];
+    },
+    enabled: musicSource === 'spotify' && spotifyQuery.length >= 2,
+    staleTime: 30000,
+  });
+
+  // Play/pause Spotify preview
+  const togglePreview = useCallback((previewUrl: string | null) => {
+    if (!previewUrl) return;
+    
+    if (playingPreview === previewUrl) {
+      audioRef.current?.pause();
+      audioRef.current = null;
+      setPlayingPreview(null);
+    } else {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      const audio = new Audio(previewUrl);
+      audio.volume = 0.5;
+      audio.play();
+      audio.onended = () => {
+        setPlayingPreview(null);
+        audioRef.current = null;
+      };
+      audioRef.current = audio;
+      setPlayingPreview(previewUrl);
+    }
+  }, [playingPreview]);
+
+  // Stop preview when switching tabs
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+      setPlayingPreview(null);
+    }
+  }, [musicSource]);
+
+  // Clean up audio on unmount and dialog close
+  useEffect(() => {
+    if (!uploadDialogOpen && audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+      setPlayingPreview(null);
+    }
+  }, [uploadDialogOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
 
   const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
     if (result.successful && result.successful.length > 0) {
@@ -101,13 +183,22 @@ export default function Reels() {
       description?: string; 
       musicTrack?: string; 
       musicArtist?: string;
+      spotifyTrackId?: string;
+      spotifyTrackName?: string;
+      spotifyArtistNames?: string[];
+      spotifyPreviewUrl?: string;
+      spotifyExternalUrl?: string;
+      spotifyAlbumArt?: string;
       isPublic: number;
     }) => {
-      return apiRequest("/api/reels", {
+      const response = await fetch("/api/reels", {
         method: "POST",
-        body: JSON.stringify(reelData),
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(reelData),
       });
+      if (!response.ok) throw new Error("Failed to create reel");
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/reels"] });
@@ -146,17 +237,38 @@ export default function Reels() {
       return;
     }
 
-    const selectedTrack = POPULAR_TRACKS.find(t => t.id === selectedMusicTrack);
-    
-    createReelMutation.mutate({
+    let reelData: any = {
       mediaUrl: uploadedMediaUrl,
       mediaType,
       title: mediaTitle.trim(),
       description: mediaDescription.trim() || undefined,
-      musicTrack: selectedTrack?.track !== "No Music" ? selectedTrack?.track : undefined,
-      musicArtist: selectedTrack?.artist || undefined,
       isPublic: 1,
-    });
+    };
+
+    if (musicSource === 'spotify' && selectedSpotifyTrack) {
+      // Use Spotify track data
+      reelData = {
+        ...reelData,
+        spotifyTrackId: selectedSpotifyTrack.spotifyTrackId,
+        spotifyTrackName: selectedSpotifyTrack.spotifyTrackName,
+        spotifyArtistNames: selectedSpotifyTrack.spotifyArtistNames,
+        spotifyPreviewUrl: selectedSpotifyTrack.spotifyPreviewUrl || undefined,
+        spotifyExternalUrl: selectedSpotifyTrack.spotifyExternalUrl,
+        spotifyAlbumArt: selectedSpotifyTrack.spotifyAlbumArt || undefined,
+        // Also set fallback fields for backwards compatibility
+        musicTrack: selectedSpotifyTrack.spotifyTrackName,
+        musicArtist: selectedSpotifyTrack.spotifyArtistNames.join(", "),
+      };
+    } else if (musicSource === 'popular') {
+      // Use popular track data
+      const selectedTrack = POPULAR_TRACKS.find(t => t.id === selectedMusicTrack);
+      if (selectedTrack && selectedTrack.track !== "No Music") {
+        reelData.musicTrack = selectedTrack.track;
+        reelData.musicArtist = selectedTrack.artist;
+      }
+    }
+    
+    createReelMutation.mutate(reelData);
   };
 
   const handleCancelUpload = () => {
@@ -167,6 +279,11 @@ export default function Reels() {
     setSelectedMusicTrack("none");
     setMediaType("video");
     setIsUploading(false);
+    setMusicSource("popular");
+    setSpotifyQuery("");
+    setSelectedSpotifyTrack(null);
+    setPlayingPreview(null);
+    audioRef.current?.pause();
   };
 
   const navigateReel = (direction: "up" | "down") => {
@@ -323,34 +440,166 @@ export default function Reels() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <Select value={selectedMusicTrack} onValueChange={setSelectedMusicTrack}>
-                  <SelectTrigger className="glass-input border-purple-400/30 focus:border-purple-400" data-testid="select-music-track">
-                    <SelectValue placeholder="Select a track..." />
-                  </SelectTrigger>
-                  <SelectContent className="bg-[#121218] border-purple-400/30">
-                    {POPULAR_TRACKS.map((track) => (
-                      <SelectItem key={track.id} value={track.id} className="focus:bg-purple-500/20">
-                        <span className="font-medium">{track.track}</span>
-                        {track.artist && <span className="text-muted-foreground ml-2">• {track.artist}</span>}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {selectedMusicTrack !== "none" && (
-                  <div className="mt-3 p-2 bg-purple-500/10 rounded-lg border border-purple-500/20">
-                    <div className="flex items-center gap-2 text-sm">
-                      <Music className="h-3 w-3 text-purple-400" />
-                      <span className="text-purple-300 font-medium">
-                        {POPULAR_TRACKS.find(t => t.id === selectedMusicTrack)?.track}
-                      </span>
-                      {POPULAR_TRACKS.find(t => t.id === selectedMusicTrack)?.artist && (
-                        <span className="text-muted-foreground">
-                          by {POPULAR_TRACKS.find(t => t.id === selectedMusicTrack)?.artist}
-                        </span>
-                      )}
+                <Tabs value={musicSource} onValueChange={(v) => {
+                  setMusicSource(v as "popular" | "spotify");
+                  // Clear opposite selection when switching tabs
+                  if (v === "popular") {
+                    setSelectedSpotifyTrack(null);
+                    setSpotifyQuery("");
+                  } else {
+                    setSelectedMusicTrack("none");
+                  }
+                }}>
+                  <TabsList className="grid w-full grid-cols-2 bg-purple-500/10 border border-purple-500/20">
+                    <TabsTrigger value="popular" className="data-[state=active]:bg-purple-500/30">Popular Tracks</TabsTrigger>
+                    <TabsTrigger value="spotify" className="data-[state=active]:bg-purple-500/30">Search Spotify</TabsTrigger>
+                  </TabsList>
+                  
+                  <TabsContent value="popular" className="space-y-3">
+                    <Select value={selectedMusicTrack} onValueChange={setSelectedMusicTrack}>
+                      <SelectTrigger className="glass-input border-purple-400/30 focus:border-purple-400" data-testid="select-music-track">
+                        <SelectValue placeholder="Select a track..." />
+                      </SelectTrigger>
+                      <SelectContent className="bg-[#121218] border-purple-400/30">
+                        {POPULAR_TRACKS.map((track) => (
+                          <SelectItem key={track.id} value={track.id} className="focus:bg-purple-500/20">
+                            <span className="font-medium">{track.track}</span>
+                            {track.artist && <span className="text-muted-foreground ml-2">• {track.artist}</span>}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {selectedMusicTrack !== "none" && (
+                      <div className="p-2 bg-purple-500/10 rounded-lg border border-purple-500/20">
+                        <div className="flex items-center gap-2 text-sm">
+                          <Music className="h-3 w-3 text-purple-400" />
+                          <span className="text-purple-300 font-medium">
+                            {POPULAR_TRACKS.find(t => t.id === selectedMusicTrack)?.track}
+                          </span>
+                          {POPULAR_TRACKS.find(t => t.id === selectedMusicTrack)?.artist && (
+                            <span className="text-muted-foreground">
+                              by {POPULAR_TRACKS.find(t => t.id === selectedMusicTrack)?.artist}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </TabsContent>
+                  
+                  <TabsContent value="spotify" className="space-y-3">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        value={spotifyQuery}
+                        onChange={(e) => setSpotifyQuery(e.target.value)}
+                        placeholder="Search for tracks on Spotify..."
+                        className="glass-input border-purple-400/30 focus:border-purple-400 pl-10"
+                        data-testid="input-spotify-search"
+                      />
                     </div>
-                  </div>
-                )}
+                    
+                    {isSearchingSpotify && (
+                      <div className="text-center py-4 text-sm text-muted-foreground">
+                        Searching Spotify...
+                      </div>
+                    )}
+                    
+                    {spotifySearchResults.length > 0 && (
+                      <ScrollArea className="h-64 rounded-md border border-purple-500/20">
+                        <div className="space-y-2 p-2">
+                          {spotifySearchResults.map((track) => (
+                            <div
+                              key={track.spotifyTrackId}
+                              className={`p-3 rounded-lg border cursor-pointer transition-all hover-elevate ${
+                                selectedSpotifyTrack?.spotifyTrackId === track.spotifyTrackId
+                                  ? 'bg-purple-500/30 border-purple-400'
+                                  : 'bg-purple-500/5 border-purple-500/20'
+                              }`}
+                              onClick={() => {
+                                setSelectedSpotifyTrack(track);
+                                setSelectedMusicTrack("none"); // Clear popular track selection
+                              }}
+                              data-testid={`spotify-track-${track.spotifyTrackId}`}
+                            >
+                              <div className="flex items-center gap-3">
+                                {track.spotifyAlbumArt && (
+                                  <img
+                                    src={track.spotifyAlbumArt}
+                                    alt={track.spotifyTrackName}
+                                    className="w-12 h-12 rounded object-cover"
+                                  />
+                                )}
+                                <div className="flex-1 min-w-0">
+                                  <p className="font-medium text-sm text-foreground truncate">
+                                    {track.spotifyTrackName}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground truncate">
+                                    {track.spotifyArtistNames.join(", ")}
+                                  </p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  {track.spotifyPreviewUrl && (
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        togglePreview(track.spotifyPreviewUrl);
+                                      }}
+                                      className="h-8 w-8"
+                                    >
+                                      {playingPreview === track.spotifyPreviewUrl ? (
+                                        <Pause className="h-4 w-4 text-purple-400" />
+                                      ) : (
+                                        <Play className="h-4 w-4 text-purple-400" />
+                                      )}
+                                    </Button>
+                                  )}
+                                  <a
+                                    href={track.spotifyExternalUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    <Button size="icon" variant="ghost" className="h-8 w-8">
+                                      <ExternalLink className="h-4 w-4 text-purple-400" />
+                                    </Button>
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </ScrollArea>
+                    )}
+                    
+                    {spotifyQuery.length >= 2 && !isSearchingSpotify && spotifySearchResults.length === 0 && (
+                      <div className="text-center py-8 text-sm text-muted-foreground">
+                        No tracks found. Try a different search.
+                      </div>
+                    )}
+                    
+                    {selectedSpotifyTrack && (
+                      <div className="p-3 bg-purple-500/10 rounded-lg border border-purple-500/20 flex items-center gap-3">
+                        {selectedSpotifyTrack.spotifyAlbumArt && (
+                          <img
+                            src={selectedSpotifyTrack.spotifyAlbumArt}
+                            alt={selectedSpotifyTrack.spotifyTrackName}
+                            className="w-10 h-10 rounded object-cover"
+                          />
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-purple-300 truncate">
+                            {selectedSpotifyTrack.spotifyTrackName}
+                          </p>
+                          <p className="text-xs text-muted-foreground truncate">
+                            by {selectedSpotifyTrack.spotifyArtistNames.join(", ")}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </TabsContent>
+                </Tabs>
               </CardContent>
             </Card>
           </div>
@@ -367,7 +616,12 @@ export default function Reels() {
             </Button>
             <Button
               onClick={handlePublish}
-              disabled={!uploadedMediaUrl || !mediaTitle.trim() || createReelMutation.isPending}
+              disabled={
+                !uploadedMediaUrl || 
+                !mediaTitle.trim() || 
+                (musicSource === 'spotify' && !selectedSpotifyTrack) ||
+                createReelMutation.isPending
+              }
               className="rounded-full bg-gradient-to-r from-primary to-purple-500 hover:from-primary/90 hover:to-purple-600 shadow-[0_0_20px_rgba(0,212,255,0.3)]"
               data-testid="button-publish-reel"
             >
@@ -451,12 +705,34 @@ export default function Reels() {
                         {reel.description}
                       </p>
                     )}
-                    {reel.musicTrack && (
+                    {(reel.musicTrack || reel.spotifyTrackName) && (
                       <div className="flex items-center gap-2 text-sm bg-purple-500/20 backdrop-blur-sm px-3 py-2 rounded-full w-fit border border-purple-400/30">
+                        {reel.spotifyAlbumArt && (
+                          <img
+                            src={reel.spotifyAlbumArt}
+                            alt={reel.spotifyTrackName || reel.musicTrack || "Track"}
+                            className="w-6 h-6 rounded object-cover"
+                          />
+                        )}
                         <Music className="h-4 w-4 text-purple-400" />
-                        <span className="font-medium text-purple-200">{reel.musicTrack}</span>
-                        {reel.musicArtist && (
-                          <span className="text-purple-300/70">• {reel.musicArtist}</span>
+                        <span className="font-medium text-purple-200">
+                          {reel.spotifyTrackName || reel.musicTrack}
+                        </span>
+                        {(reel.spotifyArtistNames?.length ? reel.spotifyArtistNames.join(", ") : reel.musicArtist) && (
+                          <span className="text-purple-300/70">
+                            • {reel.spotifyArtistNames?.length ? reel.spotifyArtistNames.join(", ") : reel.musicArtist}
+                          </span>
+                        )}
+                        {reel.spotifyExternalUrl && (
+                          <a
+                            href={reel.spotifyExternalUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="ml-1"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <ExternalLink className="h-3.5 w-3.5 text-purple-400 hover:text-purple-300 transition-colors" />
+                          </a>
                         )}
                       </div>
                     )}
