@@ -83,6 +83,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get presigned URL for profile picture upload
+  app.post('/api/profile/picture/upload-url', isAuthenticated, async (req, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const { uploadURL, fileURL } = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL, fileURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ message: "Failed to get upload URL" });
+    }
+  });
+
+  // Confirm profile picture upload and update user profile
+  app.post('/api/profile/picture', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      if (!req.body.profileImageUrl) {
+        return res.status(400).json({ error: "profileImageUrl is required" });
+      }
+
+      const objectStorageService = new ObjectStorageService();
+      
+      // Normalize the presigned URL to get the canonical object path
+      const normalizedPath = objectStorageService.normalizeObjectEntityPath(req.body.profileImageUrl);
+      
+      // Set ACL policy for the uploaded object
+      const imagePath = await objectStorageService.trySetObjectEntityAclPolicy(
+        normalizedPath,
+        {
+          owner: userId,
+          visibility: "public",
+        }
+      );
+
+      // Update user profile with new image URL
+      const updatedUser = await storage.updateUser(userId, {
+        profileImageUrl: imagePath
+      });
+
+      res.json({ 
+        message: "Profile picture updated successfully",
+        profileImageUrl: imagePath,
+        user: updatedUser
+      });
+    } catch (error) {
+      console.error("Error updating profile picture:", error);
+      res.status(500).json({ message: "Failed to update profile picture" });
+    }
+  });
+
   // Vehicle routes
   app.get("/api/vehicles", isAuthenticated, async (req: any, res) => {
     try {

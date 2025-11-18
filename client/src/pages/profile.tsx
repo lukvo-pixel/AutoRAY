@@ -7,17 +7,90 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import { Loader2, User as UserIcon, Phone, Calendar, FileText, Mail, Instagram, Twitter, MapPin } from "lucide-react";
+import { Loader2, User as UserIcon, Phone, Calendar, FileText, Mail, Instagram, Twitter, MapPin, Camera, CheckCircle2, Upload } from "lucide-react";
 import { format } from "date-fns";
+import { useState } from "react";
+import { ObjectUploader } from "@/components/ObjectUploader";
+import type { UploadResult } from "@uppy/core";
 
 export default function Profile() {
   const { toast } = useToast();
+  const [isUploading, setIsUploading] = useState(false);
 
   const { data: user, isLoading } = useQuery<User>({
     queryKey: ["/api/profile"],
   });
+
+  const handleGetUploadParameters = async () => {
+    try {
+      setIsUploading(true);
+      
+      const response = await fetch("/api/profile/picture/upload-url", {
+        method: "POST",
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        setIsUploading(false);
+        throw new Error(`Failed to get upload URL: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      
+      return {
+        method: "PUT" as const,
+        url: data.uploadURL,
+      };
+    } catch (error) {
+      setIsUploading(false);
+      toast({
+        title: "Upload Error",
+        description: "Failed to initialize upload. Please check your connection.",
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
+  const handleUploadComplete = async (result: UploadResult) => {
+    try {
+      const uploadedFile = result.successful[0];
+      if (!uploadedFile?.uploadURL) {
+        throw new Error("No upload URL found");
+      }
+
+      const response = await fetch("/api/profile/picture", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profileImageUrl: uploadedFile.uploadURL }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to update profile picture");
+      }
+
+      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+
+      toast({
+        title: "Success",
+        description: "Profile picture updated successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to update profile picture",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: UpdateProfile) => {
@@ -88,13 +161,102 @@ export default function Profile() {
 
   return (
     <div className="container max-w-4xl mx-auto p-6 space-y-6">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Profile Settings</h1>
-        <p className="text-muted-foreground">
-          Manage your personal information and preferences
-        </p>
-      </div>
+      {/* LinkedIn-style Profile Header */}
+      <Card className="overflow-hidden">
+        {/* Cover Background */}
+        <div className="relative h-32 bg-gradient-to-br from-primary/20 via-purple-500/10 to-primary/20">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/20 via-transparent to-transparent" />
+        </div>
+        
+        {/* Profile Section */}
+        <CardContent className="relative -mt-16 pb-6">
+          <div className="flex flex-col md:flex-row gap-6 items-start md:items-end">
+            {/* Profile Picture */}
+            <div className="relative group">
+              <Avatar className="h-32 w-32 ring-4 ring-background border-2 border-primary/20">
+                <AvatarImage 
+                  src={user?.profileImageUrl || undefined} 
+                  className="object-cover"
+                />
+                <AvatarFallback className="bg-primary/10 text-primary text-4xl font-bold">
+                  {user?.firstName?.charAt(0) || user?.email?.charAt(0) || "U"}
+                </AvatarFallback>
+              </Avatar>
+              
+              {/* Verified Badge */}
+              {user?.profileImageUrl && (
+                <div className="absolute -bottom-1 -right-1 bg-background rounded-full p-1">
+                  <CheckCircle2 className="h-6 w-6 text-primary fill-primary/20" />
+                </div>
+              )}
+              
+              {/* Upload Button Overlay */}
+              <div className="absolute inset-0 flex items-center justify-center bg-black/60 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                {isUploading ? (
+                  <Loader2 className="h-8 w-8 text-white animate-spin" />
+                ) : (
+                  <Camera className="h-8 w-8 text-white" />
+                )}
+              </div>
+            </div>
+            
+            {/* User Info */}
+            <div className="flex-1 space-y-2">
+              <div className="flex items-center gap-3 flex-wrap">
+                <h1 className="text-2xl font-bold" data-testid="text-profile-name">
+                  {user?.firstName && user?.lastName
+                    ? `${user.firstName} ${user.lastName}`
+                    : user?.firstName || "Your Name"}
+                </h1>
+                {user?.profileImageUrl && (
+                  <Badge variant="outline" className="gap-1">
+                    <CheckCircle2 className="h-3 w-3" />
+                    Verified
+                  </Badge>
+                )}
+              </div>
+              
+              {user?.bio && (
+                <p className="text-muted-foreground" data-testid="text-profile-bio">
+                  {user.bio}
+                </p>
+              )}
+              
+              <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+                {user?.location && (
+                  <div className="flex items-center gap-1">
+                    <MapPin className="h-4 w-4" />
+                    <span>{user.location}</span>
+                  </div>
+                )}
+                {user?.email && (
+                  <div className="flex items-center gap-1">
+                    <Mail className="h-4 w-4" />
+                    <span>{user.email}</span>
+                  </div>
+                )}
+              </div>
+              
+              <div className="flex items-center gap-2 pt-2">
+                <ObjectUploader
+                  maxNumberOfFiles={1}
+                  maxFileSize={5 * 1024 * 1024} // 5MB
+                  allowedFileTypes={["image/*"]}
+                  onGetUploadParameters={handleGetUploadParameters}
+                  onComplete={handleUploadComplete}
+                  buttonVariant="outline"
+                  buttonClassName="h-9"
+                >
+                  <Upload className="h-4 w-4 mr-2" />
+                  {user?.profileImageUrl ? "Change Picture" : "Upload Picture"}
+                </ObjectUploader>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
+      {/* Profile Form */}
       <Card>
         <CardHeader>
           <CardTitle>Personal Information</CardTitle>
