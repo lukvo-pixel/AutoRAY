@@ -226,16 +226,16 @@ export class DatabaseStorage implements IStorage {
   async getAllUniqueMakesModels(): Promise<Array<{ make: string; model: string; years: number[]; count: number }>> {
     const allVehicles = await db.select().from(vehicles);
     
-    const makeModelMap = new Map<string, { years: Set<number>; count: number }>();
+    const makeModelMap = new Map<string, { years: Set<number>; users: Set<string> }>();
     
     allVehicles.forEach(vehicle => {
       const key = `${vehicle.make}|${vehicle.model}`;
       if (!makeModelMap.has(key)) {
-        makeModelMap.set(key, { years: new Set(), count: 0 });
+        makeModelMap.set(key, { years: new Set(), users: new Set() });
       }
       const entry = makeModelMap.get(key)!;
       entry.years.add(vehicle.year);
-      entry.count++;
+      entry.users.add(vehicle.userId);
     });
     
     return Array.from(makeModelMap.entries()).map(([key, data]) => {
@@ -244,7 +244,7 @@ export class DatabaseStorage implements IStorage {
         make,
         model,
         years: Array.from(data.years).sort((a, b) => a - b),
-        count: data.count,
+        count: data.users.size,
       };
     }).sort((a, b) => b.count - a.count);
   }
