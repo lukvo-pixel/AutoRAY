@@ -8,8 +8,13 @@ import carStockImage from "@assets/stock_images/modern_luxury_car_se_a65009cf.jp
 import carEyesGif from "@assets/9aaf222eb95daf713c85604407af0462_1763260169809.gif";
 import { motion, useScroll, useTransform, useInView } from "framer-motion";
 import { useRef } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { useLocation } from "wouter";
 
 export default function Landing() {
+  const { isAuthenticated, isLoading } = useAuth();
+  const [, setLocation] = useLocation();
+
   const handleLogin = () => {
     window.location.href = "/api/login";
   };
@@ -22,7 +27,11 @@ export default function Landing() {
   };
 
   const handleTalkToEvoSync = () => {
-    window.location.href = "/api/login";
+    if (isAuthenticated) {
+      setLocation("/ai-assistant");
+    } else {
+      window.location.href = "/api/login";
+    }
   };
 
   const handleSeeDemo = () => {
@@ -396,7 +405,7 @@ export default function Landing() {
                     size="lg"
                     className="glow-accent h-14 px-8 font-semibold"
                     onClick={handleTalkToEvoSync}
-                    data-testid="button-talk-evosync"
+                    data-testid="button-talk-to-evosync"
                   >
                     <Brain className="mr-2 h-5 w-5" />
                     Talk to EvoSync
