@@ -140,6 +140,17 @@ export default function Reels() {
   }, []);
 
   const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.failed && result.failed.length > 0) {
+      const error = result.failed[0].error;
+      toast({
+        title: "Upload Failed",
+        description: error || "Failed to upload media. Please try again.",
+        variant: "destructive",
+      });
+      setIsUploading(false);
+      return;
+    }
+    
     if (result.successful && result.successful.length > 0) {
       const uploadedFile = result.successful[0];
       const presignedUrl = uploadedFile.uploadURL || "";
@@ -155,24 +166,50 @@ export default function Reels() {
         title: "Upload Complete",
         description: `${isVideo ? "Video" : "Photo"} uploaded successfully. Add details and publish!`,
       });
+    } else {
+      toast({
+        title: "Upload Issue",
+        description: "No file was uploaded. Please try again.",
+        variant: "destructive",
+      });
+      setIsUploading(false);
     }
   };
 
   const handleGetUploadParameters = async () => {
-    setIsUploading(true);
-    const response = await fetch("/api/reels/upload", {
-      method: "POST",
-      credentials: "include",
-    });
-    if (!response.ok) {
+    try {
+      setIsUploading(true);
+      
+      const response = await fetch("/api/reels/upload", {
+        method: "POST",
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        setIsUploading(false);
+        toast({
+          title: "Upload Error",
+          description: "Failed to initialize upload. Please try again.",
+          variant: "destructive",
+        });
+        throw new Error(`Failed to get upload URL: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      
+      return {
+        method: "PUT" as const,
+        url: data.uploadURL,
+      };
+    } catch (error) {
       setIsUploading(false);
-      throw new Error("Failed to get upload URL");
+      toast({
+        title: "Upload Error",
+        description: "Failed to initialize upload. Please check your connection.",
+        variant: "destructive",
+      });
+      throw error;
     }
-    const data = await response.json();
-    return {
-      method: "PUT" as const,
-      url: data.uploadURL,
-    };
   };
 
   const createReelMutation = useMutation({
@@ -382,18 +419,13 @@ export default function Reels() {
                     maxNumberOfFiles={1}
                     maxFileSize={100 * 1024 * 1024} // 100MB
                     allowedFileTypes={['image/*', 'video/*']}
+                    buttonClassName="w-full border-primary/30 hover:border-primary hover:bg-primary/10 h-20"
+                    buttonVariant="outline"
                   >
-                    <Button 
-                      variant="outline" 
-                      className="w-full border-primary/30 hover:border-primary hover:bg-primary/10 h-20" 
-                      data-testid="button-choose-media"
-                      disabled={isUploading}
-                    >
-                      <div className="flex flex-col items-center gap-2">
-                        <Upload className="h-6 w-6 text-primary" />
-                        <span className="text-sm">{isUploading ? "Uploading..." : "Choose Photo or Video"}</span>
-                      </div>
-                    </Button>
+                    <div className="flex flex-col items-center gap-2">
+                      <Upload className="h-6 w-6 text-primary" />
+                      <span className="text-sm">{isUploading ? "Uploading..." : "Choose Photo or Video"}</span>
+                    </div>
                   </ObjectUploader>
                 )}
               </CardContent>
