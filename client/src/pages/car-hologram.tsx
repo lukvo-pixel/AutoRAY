@@ -3,7 +3,10 @@ import { useTranslation } from "react-i18next";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Loader2, Layers } from "lucide-react";
+import { Search, Loader2, Layers, Car } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useQuery } from "@tanstack/react-query";
+import type { Vehicle } from "@shared/schema";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -23,12 +26,34 @@ export default function CarHologramPage() {
   const { t } = useTranslation();
   const [location] = useLocation();
   
+  // Fetch user's vehicles
+  const { data: vehicles = [] } = useQuery<Vehicle[]>({
+    queryKey: ["/api/vehicles"],
+  });
+  
   // Read car parameter from URL
   const urlParams = new URLSearchParams(window.location.search);
   const carParam = urlParams.get('car');
   
   const [searchQuery, setSearchQuery] = useState(carParam || "2012 Infiniti G37 Sedan");
   const [hasAutoSearched, setHasAutoSearched] = useState(false);
+  const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
+  
+  // Function to generate search query from vehicle
+  function getVehicleSearchQuery(vehicle: Vehicle): string {
+    return `${vehicle.year || ""} ${vehicle.make || ""} ${vehicle.model || ""}`.trim();
+  }
+  
+  // Handle vehicle selection
+  function handleVehicleSelect(vehicleId: string) {
+    setSelectedVehicleId(vehicleId);
+    const vehicle = vehicles.find(v => v.id === vehicleId);
+    if (vehicle) {
+      const query = getVehicleSearchQuery(vehicle);
+      setSearchQuery(query);
+      requestModel(query);
+    }
+  }
   const [status, setStatus] = useState("idle");
   const [currentSlug, setCurrentSlug] = useState<string | null>(null);
   const [parts, setParts] = useState<string[]>([]);
@@ -670,6 +695,31 @@ export default function CarHologramPage() {
               </div>
             </div>
 
+            {/* Vehicle Selector - Show only if user has 2+ vehicles */}
+            {vehicles.length >= 2 && (
+              <div className="flex items-center gap-2 p-3 rounded-lg bg-primary/5 border border-primary/20">
+                <Car className="h-4 w-4 text-primary" />
+                <span className="text-sm font-medium text-primary">My Vehicles:</span>
+                <Select value={selectedVehicleId || ""} onValueChange={handleVehicleSelect}>
+                  <SelectTrigger className="flex-1" data-testid="select-my-vehicle">
+                    <SelectValue placeholder="Select your vehicle to view in 3D" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {vehicles.map((vehicle) => (
+                      <SelectItem 
+                        key={vehicle.id} 
+                        value={vehicle.id}
+                        data-testid={`option-vehicle-${vehicle.id}`}
+                      >
+                        {vehicle.year} {vehicle.make} {vehicle.model} 
+                        {vehicle.nickname ? ` (${vehicle.nickname})` : ""}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+
             <div className="flex gap-2">
               <Input
                 value={searchQuery}
@@ -754,9 +804,33 @@ export default function CarHologramPage() {
                   requestModel("Acura ILX");
                 }}
                 className="text-xs"
-                data-testid="button-preset-acura"
+                data-testid="button-preset-ilx"
               >
                 Acura ILX
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery("Acura TLX");
+                  requestModel("Acura TLX");
+                }}
+                className="text-xs"
+                data-testid="button-preset-tlx"
+              >
+                Acura TLX
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery("Acura RLX");
+                  requestModel("Acura RLX");
+                }}
+                className="text-xs"
+                data-testid="button-preset-rlx"
+              >
+                Acura RLX
               </Button>
             </div>
 
