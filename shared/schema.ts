@@ -819,8 +819,8 @@ export const partSearchResponseSchema = z.object({
 
 export type PartSearchResponse = z.infer<typeof partSearchResponseSchema>;
 
-// User Reels table - user-generated video content for reels page
-export const userReels = pgTable("user_reels", {
+// User Vizos table - user-generated video content for Vizo page
+export const userVizos = pgTable("user_vizos", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   mediaUrl: text("media_url").notNull(), // Object storage URL for photo or video
@@ -842,18 +842,18 @@ export const userReels = pgTable("user_reels", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
-  index("idx_user_reels_user_id").on(table.userId),
-  index("idx_user_reels_created_at").on(table.createdAt),
+  index("idx_user_vizos_user_id").on(table.userId),
+  index("idx_user_vizos_created_at").on(table.createdAt),
 ]);
 
-export const userReelsRelations = relations(userReels, ({ one }) => ({
+export const userVizosRelations = relations(userVizos, ({ one }) => ({
   user: one(users, {
-    fields: [userReels.userId],
+    fields: [userVizos.userId],
     references: [users.id],
   }),
 }));
 
-export const insertUserReelSchema = createInsertSchema(userReels).omit({
+export const insertUserVizoSchema = createInsertSchema(userVizos).omit({
   id: true,
   userId: true, // Server will set this from authenticated user
   viewCount: true,
@@ -875,5 +875,5 @@ export const insertUserReelSchema = createInsertSchema(userReels).omit({
   isPublic: z.number().int().min(0).max(1).default(1),
 });
 
-export type InsertUserReel = z.infer<typeof insertUserReelSchema>;
-export type UserReel = typeof userReels.$inferSelect;
+export type InsertUserVizo = z.infer<typeof insertUserVizoSchema>;
+export type UserVizo = typeof userVizos.$inferSelect;

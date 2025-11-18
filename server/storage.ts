@@ -8,7 +8,7 @@ import {
   aiChatMessages,
   aiInsights,
   carComponents,
-  userReels,
+  userVizos,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -25,8 +25,8 @@ import {
   type InsertAiInsight,
   type CarComponent,
   type InsertCarComponent,
-  type UserReel,
-  type InsertUserReel,
+  type UserVizo,
+  type InsertUserVizo,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or } from "drizzle-orm";
@@ -88,12 +88,12 @@ export interface IStorage {
   getAllSystemCarComponents(): Promise<CarComponent[]>;
   createCarComponent(component: InsertCarComponent): Promise<CarComponent>;
 
-  // User reels operations
-  getUserReels(): Promise<UserReel[]>;
-  getUserReelsByUserId(userId: string): Promise<UserReel[]>;
-  getUserReel(id: string): Promise<UserReel | undefined>;
-  createUserReel(reel: InsertUserReel & { userId: string }): Promise<UserReel>;
-  deleteUserReel(id: string): Promise<void>;
+  // User vizos operations
+  getUserVizos(): Promise<UserVizo[]>;
+  getUserVizosByUserId(userId: string): Promise<UserVizo[]>;
+  getUserVizo(id: string): Promise<UserVizo | undefined>;
+  createUserVizo(vizo: InsertUserVizo & { userId: string }): Promise<UserVizo>;
+  deleteUserVizo(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -524,41 +524,41 @@ export class DatabaseStorage implements IStorage {
     return component;
   }
 
-  // User reels operations
-  async getUserReels(): Promise<UserReel[]> {
+  // User vizos operations
+  async getUserVizos(): Promise<UserVizo[]> {
     return await db
       .select()
-      .from(userReels)
-      .where(eq(userReels.isPublic, 1))
-      .orderBy(desc(userReels.createdAt));
+      .from(userVizos)
+      .where(eq(userVizos.isPublic, 1))
+      .orderBy(desc(userVizos.createdAt));
   }
 
-  async getUserReelsByUserId(userId: string): Promise<UserReel[]> {
+  async getUserVizosByUserId(userId: string): Promise<UserVizo[]> {
     return await db
       .select()
-      .from(userReels)
-      .where(eq(userReels.userId, userId))
-      .orderBy(desc(userReels.createdAt));
+      .from(userVizos)
+      .where(eq(userVizos.userId, userId))
+      .orderBy(desc(userVizos.createdAt));
   }
 
-  async getUserReel(id: string): Promise<UserReel | undefined> {
-    const [reel] = await db
+  async getUserVizo(id: string): Promise<UserVizo | undefined> {
+    const [vizo] = await db
       .select()
-      .from(userReels)
-      .where(eq(userReels.id, id));
-    return reel;
+      .from(userVizos)
+      .where(eq(userVizos.id, id));
+    return vizo;
   }
 
-  async createUserReel(reelData: InsertUserReel & { userId: string }): Promise<UserReel> {
-    const [reel] = await db
-      .insert(userReels)
-      .values(reelData)
+  async createUserVizo(vizoData: InsertUserVizo & { userId: string }): Promise<UserVizo> {
+    const [vizo] = await db
+      .insert(userVizos)
+      .values(vizoData)
       .returning();
-    return reel;
+    return vizo;
   }
 
-  async deleteUserReel(id: string): Promise<void> {
-    await db.delete(userReels).where(eq(userReels.id, id));
+  async deleteUserVizo(id: string): Promise<void> {
+    await db.delete(userVizos).where(eq(userVizos.id, id));
   }
 }
 

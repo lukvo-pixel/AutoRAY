@@ -3,7 +3,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserReelSchema, MAINTENANCE_CATEGORIES } from "@shared/schema";
+import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, MAINTENANCE_CATEGORIES } from "@shared/schema";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData } from "./ai-service";
 import { generatePartListings, findNearbyMechanics } from "./parts-service";
@@ -1207,18 +1207,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // User Reels routes - Object storage for user-generated video content
-  app.get("/api/reels", async (req, res) => {
+  // User Vizos routes - Object storage for user-generated video content
+  app.get("/api/vizos", async (req, res) => {
     try {
-      const reels = await storage.getUserReels();
-      res.json(reels);
+      const vizos = await storage.getUserVizos();
+      res.json(vizos);
     } catch (error) {
-      console.error("Error fetching reels:", error);
-      res.status(500).json({ message: "Failed to fetch reels" });
+      console.error("Error fetching vizos:", error);
+      res.status(500).json({ message: "Failed to fetch vizos" });
     }
   });
 
-  app.post("/api/reels/upload", isAuthenticated, async (req, res) => {
+  app.post("/api/vizos/upload", isAuthenticated, async (req, res) => {
     try {
       const objectStorageService = new ObjectStorageService();
       const { uploadURL, fileURL } = await objectStorageService.getObjectEntityUploadURL();
@@ -1229,10 +1229,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/reels", isAuthenticated, async (req: any, res) => {
+  app.post("/api/vizos", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const reelData = insertUserReelSchema.parse(req.body);
+      const vizoData = insertUserVizoSchema.parse(req.body);
       
       if (!req.body.mediaUrl) {
         return res.status(400).json({ error: "mediaUrl is required" });
@@ -1252,19 +1252,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       );
 
-      const reel = await storage.createUserReel({
-        ...reelData,
+      const vizo = await storage.createUserVizo({
+        ...vizoData,
         mediaUrl: mediaPath,
         userId,
       });
 
-      res.status(201).json(reel);
+      res.status(201).json(vizo);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid reel data", errors: error.errors });
+        return res.status(400).json({ message: "Invalid vizo data", errors: error.errors });
       }
-      console.error("Error creating reel:", error);
-      res.status(500).json({ message: "Failed to create reel" });
+      console.error("Error creating vizo:", error);
+      res.status(500).json({ message: "Failed to create vizo" });
     }
   });
 
@@ -1291,7 +1291,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Spotify integration - Search tracks for reels
+  // Spotify integration - Search tracks for Vizos
   app.get("/api/spotify/search", async (req, res) => {
     try {
       const { q, limit } = req.query;
