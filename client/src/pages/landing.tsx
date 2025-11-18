@@ -12,7 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useLocation } from "wouter";
 
 export default function Landing() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
 
   const handleLogin = () => {
