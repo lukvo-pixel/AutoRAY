@@ -9,7 +9,8 @@
   --opaque-button-border-intensity: 12;
   --elevate-1: rgba(0, 212, 255, .08);
   --elevate-2: rgba(0, 212, 255, .15);
-  --background: 240 13% 4%;
+  --background: 240 15% 3%;
+  --background-secondary: 260 25% 8%;
   --foreground: 240 5% 91%;
   --border: 240 8% 12%;
   --card: 240 10% 8%;
@@ -93,7 +94,8 @@
   --opaque-button-border-intensity: 12;
   --elevate-1: rgba(0, 212, 255, .08);
   --elevate-2: rgba(0, 212, 255, .15);
-  --background: 240 13% 4%;
+  --background: 240 15% 3%;
+  --background-secondary: 260 25% 8%;
   --foreground: 240 5% 91%;
   --border: 240 8% 12%;
   --card: 240 10% 8%;
@@ -165,13 +167,119 @@
   --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
 }
 
+/* Ocean Blue Theme */
+.theme-ocean {
+  --button-outline: rgba(59, 130, 246, .20);
+  --badge-outline: rgba(59, 130, 246, .10);
+  --elevate-1: rgba(59, 130, 246, .08);
+  --elevate-2: rgba(59, 130, 246, .15);
+  --background: 215 40% 4%;
+  --background-secondary: 210 50% 10%;
+  --primary: 217 91% 60%;
+  --accent: 195 77% 65%;
+  --sidebar-primary: 217 91% 60%;
+  --ring: 217 91% 60%;
+  --chart-1: 217 91% 60%;
+  --chart-3: 195 77% 65%;
+}
+
+/* Sunset Theme */
+.theme-sunset {
+  --button-outline: rgba(251, 146, 60, .20);
+  --badge-outline: rgba(251, 146, 60, .10);
+  --elevate-1: rgba(251, 146, 60, .08);
+  --elevate-2: rgba(251, 146, 60, .15);
+  --background: 20 40% 4%;
+  --background-secondary: 340 50% 10%;
+  --primary: 24 95% 61%;
+  --accent: 340 82% 62%;
+  --sidebar-primary: 24 95% 61%;
+  --ring: 24 95% 61%;
+  --chart-1: 24 95% 61%;
+  --chart-3: 340 82% 62%;
+}
+
+/* Matrix Green Theme */
+.theme-matrix {
+  --button-outline: rgba(34, 197, 94, .20);
+  --badge-outline: rgba(34, 197, 94, .10);
+  --elevate-1: rgba(34, 197, 94, .08);
+  --elevate-2: rgba(34, 197, 94, .15);
+  --background: 145 30% 3%;
+  --background-secondary: 150 40% 8%;
+  --primary: 142 76% 45%;
+  --accent: 160 84% 50%;
+  --sidebar-primary: 142 76% 45%;
+  --ring: 142 76% 45%;
+  --chart-1: 142 76% 45%;
+  --chart-3: 160 84% 50%;
+}
+
+/* Purple Haze Theme */
+.theme-purple {
+  --button-outline: rgba(168, 85, 247, .20);
+  --badge-outline: rgba(168, 85, 247, .10);
+  --elevate-1: rgba(168, 85, 247, .08);
+  --elevate-2: rgba(168, 85, 247, .15);
+  --background: 270 40% 4%;
+  --background-secondary: 280 50% 10%;
+  --primary: 271 81% 65%;
+  --accent: 291 77% 70%;
+  --sidebar-primary: 271 81% 65%;
+  --ring: 271 81% 65%;
+  --chart-1: 271 81% 65%;
+  --chart-3: 291 77% 70%;
+}
+
+/* Cyberpunk Theme (default) */
+.theme-cyberpunk {
+  --button-outline: rgba(0, 212, 255, .20);
+  --badge-outline: rgba(0, 212, 255, .10);
+  --elevate-1: rgba(0, 212, 255, .08);
+  --elevate-2: rgba(0, 212, 255, .15);
+  --background: 240 15% 3%;
+  --background-secondary: 260 25% 8%;
+  --primary: 190 100% 50%;
+  --accent: 269 77% 65%;
+  --sidebar-primary: 190 100% 50%;
+  --ring: 190 100% 50%;
+  --chart-1: 190 100% 50%;
+  --chart-3: 269 77% 65%;
+}
+
 @layer base {
   * {
     @apply border-border;
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans antialiased text-foreground;
+    position: relative;
+    background: linear-gradient(135deg, 
+      hsl(var(--background)) 0%,
+      hsl(var(--background-secondary)) 50%,
+      hsl(var(--background)) 100%
+    );
+    background-size: 400% 400%;
+    animation: gradientShift 15s ease infinite;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(circle at 20% 30%, rgba(0, 212, 255, 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(179, 102, 255, 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(0, 212, 255, 0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    animation: ambientGlow 20s ease infinite;
+  }
+
+  body > * {
+    position: relative;
+    z-index: 1;
   }
 }
 
@@ -430,6 +538,32 @@
   .neon-border {
     border-color: hsl(190 100% 50% / 0.3);
     box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+  }
+
+  /* Background gradient shift animation */
+  @keyframes gradientShift {
+    0%, 100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  /* Ambient glow animation */
+  @keyframes ambientGlow {
+    0%, 100% {
+      opacity: 1;
+    }
+    25% {
+      opacity: 0.8;
+    }
+    50% {
+      opacity: 0.6;
+    }
+    75% {
+      opacity: 0.9;
+    }
   }
 
   /* Animated gradient for text */
