@@ -9,7 +9,6 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageSelector } from "@/components/language-selector";
 import { FloatingChat } from "@/components/floating-chat";
 import { useAuth } from "@/hooks/useAuth";
-import { PartsSearchHeader } from "@/components/parts-search-header";
 import { PageTransition } from "@/components/page-transition";
 import { AnimatePresence } from "framer-motion";
 import { lazy, Suspense } from "react";
@@ -121,10 +120,7 @@ function AppContent() {
           <div className="flex flex-col flex-1 overflow-hidden">
             <header className="flex items-center justify-between gap-4 p-4 border-b bg-background">
               <SidebarTrigger data-testid="button-sidebar-toggle" />
-              <div className="flex-1 flex justify-center">
-                <PartsSearchHeader />
-              </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 ml-auto">
                 <LanguageSelector />
                 <ThemeToggle />
               </div>
