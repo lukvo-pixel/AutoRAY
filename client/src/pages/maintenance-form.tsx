@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { insertMaintenanceRecordSchema, type Vehicle, type InsertMaintenanceRecord, PART_CATEGORIES } from "@shared/schema";
+import { insertMaintenanceRecordSchema, type Vehicle, type InsertMaintenanceRecord, MAINTENANCE_CATEGORIES } from "@shared/schema";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ArrowLeft, Wrench, Loader2 } from "lucide-react";
@@ -113,18 +113,24 @@ export default function MaintenanceForm() {
     );
   }
 
-  // Get all parts from selected category
-  const availableParts: string[] = [];
+  // Get all maintenance items from selected category
+  const availableItems: Array<{ name: string; intervalMiles: number | null; intervalMonths: number | null }> = [];
   if (selectedCategory) {
-    for (const [categoryKey, category] of Object.entries(PART_CATEGORIES)) {
+    for (const [categoryKey, category] of Object.entries(MAINTENANCE_CATEGORIES)) {
       if (category.name === selectedCategory) {
-        Object.values(category.subcategories).forEach((subcategory) => {
-          availableParts.push(...subcategory.parts);
-        });
+        availableItems.push(...category.items);
         break;
       }
     }
   }
+  
+  // Helper function to format interval
+  const formatInterval = (miles: number | null, months: number | null): string => {
+    const parts = [];
+    if (miles) parts.push(`${miles.toLocaleString()} mi`);
+    if (months) parts.push(`${months} mo`);
+    return parts.length > 0 ? `(${parts.join(" / ")})` : "(as needed)";
+  };
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -243,13 +249,13 @@ export default function MaintenanceForm() {
                 />
               </div>
 
-              {/* Category and Part Selection */}
+              {/* Category and Maintenance Item Selection */}
               <FormField
                 control={form.control}
                 name="category"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Part Category *</FormLabel>
+                    <FormLabel>Maintenance Category *</FormLabel>
                     <Select
                       onValueChange={(value) => {
                         field.onChange(value);
@@ -264,7 +270,7 @@ export default function MaintenanceForm() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {Object.values(PART_CATEGORIES).map((category) => (
+                        {Object.values(MAINTENANCE_CATEGORIES).map((category) => (
                           <SelectItem key={category.name} value={category.name}>
                             {category.name}
                           </SelectItem>
@@ -281,21 +287,26 @@ export default function MaintenanceForm() {
                 name="partName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Part Name *</FormLabel>
-                    {selectedCategory && availableParts.length > 0 ? (
+                    <FormLabel>Maintenance Item *</FormLabel>
+                    {selectedCategory && availableItems.length > 0 ? (
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
                       >
                         <FormControl>
                           <SelectTrigger data-testid="select-part">
-                            <SelectValue placeholder="Select a part" />
+                            <SelectValue placeholder="Select an item" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent className="max-h-[300px]">
-                          {availableParts.map((part) => (
-                            <SelectItem key={part} value={part}>
-                              {part}
+                          {availableItems.map((item) => (
+                            <SelectItem key={item.name} value={item.name}>
+                              <div className="flex items-center justify-between gap-4 w-full">
+                                <span>{item.name}</span>
+                                <span className="text-xs text-muted-foreground">
+                                  {formatInterval(item.intervalMiles, item.intervalMonths)}
+                                </span>
+                              </div>
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -303,14 +314,14 @@ export default function MaintenanceForm() {
                     ) : (
                       <FormControl>
                         <Input
-                          placeholder="Enter part name or select a category first"
+                          placeholder="Enter item name or select a category first"
                           data-testid="input-part-name"
                           {...field}
                         />
                       </FormControl>
                     )}
                     <FormDescription>
-                      {selectedCategory ? "Select from catalog or type custom part name" : "Select a category to see available parts"}
+                      {selectedCategory ? "Select from recommended items or type custom item name" : "Select a category to see maintenance items"}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
