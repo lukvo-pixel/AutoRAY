@@ -361,14 +361,12 @@ export default function MaintenanceForm() {
                       <FormLabel>Cost (optional)</FormLabel>
                       <FormControl>
                         <Input
-                          type="number"
-                          placeholder="0.00"
-                          step="0.01"
-                          min="0"
+                          type="text"
+                          placeholder="0"
                           data-testid="input-cost"
-                          value={field.value !== null && field.value !== undefined ? (field.value / 100).toFixed(2) : ""}
+                          value={field.value !== null && field.value !== undefined && field.value !== 0 ? (field.value / 100).toString().replace(/\.0+$/, '') : ""}
                           onChange={(e) => {
-                            const value = e.target.value;
+                            const value = e.target.value.replace(/[^0-9.]/g, '');
                             if (value === "" || value === null) {
                               field.onChange(0);
                             } else {
@@ -380,7 +378,7 @@ export default function MaintenanceForm() {
                           }}
                         />
                       </FormControl>
-                      <FormDescription>Enter cost in dollars (e.g., 25.50)</FormDescription>
+                      <FormDescription>Enter cost in dollars (e.g., 25 or 25.50)</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
