@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Car, Plus, Edit, Trash2, Fuel, Zap, Gauge } from "lucide-react";
+import { Car, Plus, Edit, Trash2, Fuel, Zap, Gauge, Layers } from "lucide-react";
 import { Link } from "wouter";
 import type { Vehicle, VehicleMileageLog } from "@shared/schema";
 import { useState, useEffect } from "react";
@@ -14,6 +14,24 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { format } from "date-fns";
+import { CarHologramViewer } from "@/components/car-hologram-viewer";
+
+// Helper function to get hologram model path based on vehicle
+function getVehicleModelPath(vehicle: Vehicle): string {
+  const query = `${vehicle.year || ""} ${vehicle.make || ""} ${vehicle.model || ""}`.trim().toLowerCase();
+  
+  // Map specific vehicles to models
+  if (query.includes("acura") && query.includes("tlx")) return "/models/acura_tlx.glb";
+  if (query.includes("acura") && query.includes("rlx")) return "/models/acura_rlx.glb";
+  if (query.includes("acura") && query.includes("ilx")) return "/models/acura_ilx.glb";
+  if (query.includes("infiniti") || query.includes("g37")) return "/models/2012_infiniti_g37_sedan.glb";
+  if (query.includes("corolla")) return "/models/2021_toyota_corolla.glb";
+  if (query.includes("prius")) return "/models/toyota_prius.glb";
+  if (query.includes("ferrari")) return "/models/buggy_sports_car.glb";
+  
+  // Default
+  return "/models/sedan_generic.glb";
+}
 
 export default function Vehicles() {
   const { data: vehicles, isLoading } = useQuery<Vehicle[]>({
@@ -174,6 +192,24 @@ export default function Vehicles() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
+                {/* 3D Hologram Preview */}
+                <Link href={`/car-hologram?car=${encodeURIComponent(`${vehicle.year} ${vehicle.make} ${vehicle.model}`)}`}>
+                  <div className="relative rounded-lg overflow-hidden bg-black/40 border border-primary/20 hover-elevate cursor-pointer group" data-testid={`hologram-preview-${vehicle.id}`}>
+                    <div className="h-48 relative">
+                      <CarHologramViewer 
+                        modelPath={getVehicleModelPath(vehicle)}
+                        autoRotate={true}
+                        initialDistance={1.0}
+                        className="w-full h-full"
+                      />
+                      <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-sm px-2 py-1 rounded-md flex items-center gap-1.5 text-xs text-primary border border-primary/30">
+                        <Layers className="h-3 w-3" />
+                        <span>View 3D</span>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+                
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
                     <p className="text-muted-foreground mb-1">Year</p>
@@ -306,7 +342,7 @@ export default function Vehicles() {
                         {log.mileage.toLocaleString()} miles
                       </span>
                       <span className="text-muted-foreground" data-testid={`mileage-date-${index}`}>
-                        {format(new Date(log.recordedAt), "MMM d, yyyy 'at' h:mm a")}
+                        {log.recordedAt ? format(new Date(log.recordedAt), "MMM d, yyyy 'at' h:mm a") : "Unknown date"}
                       </span>
                     </div>
                   ))}
