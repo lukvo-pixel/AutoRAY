@@ -240,11 +240,16 @@ export function AppSidebar() {
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate" data-testid="text-user-name">
-                  {user.firstName && user.lastName
-                    ? `${user.firstName} ${user.lastName}`
-                    : user.firstName || user.email}
-                </p>
+                <div className="flex items-center gap-1">
+                  <p className="text-sm font-medium truncate" data-testid="text-user-name">
+                    {user.firstName && user.lastName
+                      ? `${user.firstName} ${user.lastName}`
+                      : user.firstName || user.email}
+                  </p>
+                  {user.role === "founder" && (
+                    <span className="text-sm" title="Founder">👑</span>
+                  )}
+                </div>
                 <div className="flex items-center gap-1">
                   <Bot className="h-2.5 w-2.5 text-purple-500" />
                   <p className="text-[10px] text-muted-foreground truncate" data-testid="text-user-email">

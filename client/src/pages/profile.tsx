@@ -15,7 +15,7 @@ import { Loader2, User as UserIcon, Phone, Calendar, FileText, Mail, Instagram, 
 import { format } from "date-fns";
 import { useState } from "react";
 import { ObjectUploader } from "@/components/ObjectUploader";
-import type { UploadResult } from "@uppy/core";
+import type { UploadResult, Meta, Body } from "@uppy/core";
 
 export default function Profile() {
   const { toast } = useToast();
@@ -56,9 +56,9 @@ export default function Profile() {
     }
   };
 
-  const handleUploadComplete = async (result: UploadResult) => {
+  const handleUploadComplete = async (result: UploadResult<Meta, Body>) => {
     try {
-      const uploadedFile = result.successful[0];
+      const uploadedFile = result.successful?.[0];
       if (!uploadedFile?.uploadURL) {
         throw new Error("No upload URL found");
       }
@@ -212,6 +212,12 @@ export default function Profile() {
                   <Badge variant="outline" className="gap-1">
                     <CheckCircle2 className="h-3 w-3" />
                     Verified
+                  </Badge>
+                )}
+                {user?.role === "founder" && (
+                  <Badge className="gap-1 bg-gradient-to-r from-primary to-purple-500 text-white border-none">
+                    <span className="text-lg">👑</span>
+                    Founder
                   </Badge>
                 )}
               </div>

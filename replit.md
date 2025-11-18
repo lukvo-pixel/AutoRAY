@@ -22,6 +22,7 @@ The platform utilizes an Apple-inspired glassmorphism aesthetic with frosted gla
 - **VIN Decoder Integration**: Auto-fills vehicle information using the NHTSA vPIC API.
 - **Multilingual Support**: i18n infrastructure with language selection.
 - **Payment Integration**: Stripe Elements for multi-payment method processing.
+- **User Profile System**: LinkedIn-style professional profile with large avatar (132x132px), verification badges when profile picture is uploaded, and role-based badges (e.g., Founder badge with crown emoji and gradient styling) displayed prominently on profile page and sidebar.
 
 ### Technical Implementations
 - **Frontend**: React with TypeScript, Vite, Wouter for routing, Shadcn UI (Radix UI + Tailwind CSS) for components, TanStack Query for state management, React Hook Form with Zod validation. Styling uses Tailwind CSS with custom glassmorphism utilities and a primary electric cyan color with purple accents for AI features. Typography uses Inter and Roboto Mono.
