@@ -6,7 +6,8 @@ import heroImage from "@assets/generated_images/Futuristic_automotive_AI_hero_22
 import vehicleImage from "@assets/generated_images/Vehicle_holographic_diagnostic_view_9cc3e82b.png";
 import carStockImage from "@assets/stock_images/modern_luxury_car_se_a65009cf.jpg";
 import carEyesGif from "@assets/9aaf222eb95daf713c85604407af0462_1763260169809.gif";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform, useInView } from "framer-motion";
+import { useRef } from "react";
 
 export default function Landing() {
   const handleLogin = () => {
@@ -32,6 +33,15 @@ export default function Landing() {
       evoSyncSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
+
+  const heroRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"]
+  });
+
+  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const scale = useTransform(scrollYProgress, [0, 0.5], [1, 0.8]);
 
   const features = [
     {
@@ -60,9 +70,21 @@ export default function Landing() {
     },
   ];
 
-  // Simplified section component - no animations for better performance
-  const AnimatedSection = ({ children }: { children: React.ReactNode }) => {
-    return <div>{children}</div>;
+  // Animated section component with Apple-style easing
+  const AnimatedSection = ({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) => {
+    const ref = useRef(null);
+    const isInView = useInView(ref, { once: true, margin: "-100px" });
+
+    return (
+      <motion.div
+        ref={ref}
+        initial={{ opacity: 0, y: 30 }}
+        animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+        transition={{ duration: 0.8, delay, ease: [0.4, 0, 0.2, 1] }}
+      >
+        {children}
+      </motion.div>
+    );
   };
 
   return (
@@ -83,7 +105,10 @@ export default function Landing() {
         </div>
 
         {/* Hero Content */}
-        <div className="relative z-10 container mx-auto px-6 py-24">
+        <motion.div 
+          className="relative z-10 container mx-auto px-6 py-24"
+          style={{ opacity, scale }}
+        >
           <div className="max-w-6xl mx-auto">
             {/* Top Badge */}
             <motion.div
@@ -199,7 +224,7 @@ export default function Landing() {
               ))}
             </motion.div>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Features Grid */}
@@ -443,7 +468,7 @@ export default function Landing() {
 
           <div className="grid md:grid-cols-2 gap-8">
             {/* 3D Hologram Feature */}
-            <AnimatedSection>
+            <AnimatedSection delay={0.1}>
               <Card className="hover-elevate border-2 border-primary/10 bg-gradient-to-br from-primary/5 to-background backdrop-blur-sm relative overflow-hidden group h-full">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/0 via-primary/0 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <CardHeader className="relative z-10">
@@ -475,7 +500,7 @@ export default function Landing() {
             </AnimatedSection>
 
             {/* Car Finder Feature */}
-            <AnimatedSection>
+            <AnimatedSection delay={0.2}>
               <Card className="hover-elevate border-2 border-accent/10 bg-gradient-to-br from-accent/5 to-background backdrop-blur-sm relative overflow-hidden group h-full">
                 <div className="absolute inset-0 bg-gradient-to-br from-accent/0 via-accent/0 to-accent/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <CardHeader className="relative z-10">
@@ -507,7 +532,7 @@ export default function Landing() {
             </AnimatedSection>
 
             {/* Parts Finder Feature */}
-            <AnimatedSection>
+            <AnimatedSection delay={0.3}>
               <Card className="hover-elevate border-2 border-chart-2/10 bg-gradient-to-br from-chart-2/5 to-background backdrop-blur-sm relative overflow-hidden group h-full">
                 <div className="absolute inset-0 bg-gradient-to-br from-chart-2/0 via-chart-2/0 to-chart-2/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <CardHeader className="relative z-10">
@@ -539,7 +564,7 @@ export default function Landing() {
             </AnimatedSection>
 
             {/* Analytics & Insights */}
-            <AnimatedSection>
+            <AnimatedSection delay={0.4}>
               <Card className="hover-elevate border-2 border-purple-500/10 bg-gradient-to-br from-purple-500/5 to-background backdrop-blur-sm relative overflow-hidden group h-full">
                 <div className="absolute inset-0 bg-gradient-to-br from-purple-500/0 via-purple-500/0 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <CardHeader className="relative z-10">
