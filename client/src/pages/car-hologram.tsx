@@ -17,9 +17,9 @@ type BackgroundTheme = "void" | "neon" | "cyberpunk" | "matrix" | "sunset";
 type CameraAngle = "front" | "side" | "rear";
 
 const CAMERA_POSITIONS = {
-  front: { x: 2, y: 1.5, z: 4 },
-  side: { x: 5, y: 1.5, z: 0 },
-  rear: { x: -2, y: 1.5, z: -4 }
+  front: { x: 1.3, y: 1.0, z: 2.5 },
+  side: { x: 3.0, y: 1.0, z: 0 },
+  rear: { x: -1.3, y: 1.0, z: -2.5 }
 };
 
 export default function CarHologramPage() {
@@ -576,7 +576,7 @@ export default function CarHologramPage() {
       0.1,
       1000
     );
-    camera.position.set(2, 1.5, 4);
+    camera.position.set(1.3, 1.0, 2.5);
 
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true });

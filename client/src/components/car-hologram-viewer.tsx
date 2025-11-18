@@ -27,11 +27,11 @@ export function CarHologramViewer({
     controls: OrbitControls;
   } | null>(null);
 
-  // Scale camera positions based on initialDistance
+  // Scale camera positions based on initialDistance - closer camera
   const CAMERA_POSITIONS = {
-    front: { x: 1.5 * initialDistance, y: 1.2 * initialDistance, z: 3 * initialDistance },
-    side: { x: 4 * initialDistance, y: 1.2 * initialDistance, z: 0 },
-    rear: { x: -1.5 * initialDistance, y: 1.2 * initialDistance, z: -3 * initialDistance }
+    front: { x: 1.0 * initialDistance, y: 0.8 * initialDistance, z: 2.0 * initialDistance },
+    side: { x: 2.5 * initialDistance, y: 0.8 * initialDistance, z: 0 },
+    rear: { x: -1.0 * initialDistance, y: 0.8 * initialDistance, z: -2.0 * initialDistance }
   };
 
   useEffect(() => {
@@ -84,7 +84,7 @@ export function CarHologramViewer({
         0.1,
         1000
       );
-      camera.position.set(1.5 * initialDistance, 1.2 * initialDistance, 3 * initialDistance);
+      camera.position.set(1.0 * initialDistance, 0.8 * initialDistance, 2.0 * initialDistance);
 
       renderer = new THREE.WebGLRenderer({
         canvas: canvasRef.current,

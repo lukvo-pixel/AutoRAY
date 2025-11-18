@@ -43,6 +43,8 @@ export default function Vehicles() {
   const [newMileage, setNewMileage] = useState("");
   const [mileageHistory, setMileageHistory] = useState<VehicleMileageLog[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [vehicleToDelete, setVehicleToDelete] = useState<Vehicle | null>(null);
 
   // Fetch mileage history when a vehicle is selected
   useEffect(() => {
@@ -101,6 +103,41 @@ export default function Vehicles() {
       toast({
         title: "Error",
         description: error.message || "Failed to update mileage",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (vehicleId: string) => {
+      return await apiRequest("DELETE", `/api/vehicles/${vehicleId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/vehicles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recent"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/maintenance/upcoming"] });
+      toast({
+        title: "Success",
+        description: "Vehicle deleted successfully",
+      });
+      setDeleteDialogOpen(false);
+      setVehicleToDelete(null);
+    },
+    onError: (error: Error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete vehicle",
         variant: "destructive",
       });
     },
@@ -256,6 +293,17 @@ export default function Vehicles() {
                       Edit
                     </Link>
                   </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => {
+                      setVehicleToDelete(vehicle);
+                      setDeleteDialogOpen(true);
+                    }}
+                    data-testid={`button-delete-${vehicle.id}`}
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -368,6 +416,42 @@ export default function Vehicles() {
               data-testid="button-save-mileage"
             >
               {updateMileageMutation.isPending ? "Updating..." : "Update Mileage"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent data-testid="dialog-delete-vehicle">
+          <DialogHeader>
+            <DialogTitle>Delete Vehicle</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete {vehicleToDelete?.nickname || `${vehicleToDelete?.year} ${vehicleToDelete?.make} ${vehicleToDelete?.model}`}? This will also delete all associated maintenance records and cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex gap-3 justify-end pt-4">
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                setDeleteDialogOpen(false);
+                setVehicleToDelete(null);
+              }}
+              data-testid="button-cancel-delete"
+            >
+              Cancel
+            </Button>
+            <Button 
+              variant="destructive"
+              onClick={() => {
+                if (vehicleToDelete) {
+                  deleteMutation.mutate(vehicleToDelete.id);
+                }
+              }}
+              disabled={deleteMutation.isPending}
+              data-testid="button-confirm-delete"
+            >
+              {deleteMutation.isPending ? "Deleting..." : "Delete Vehicle"}
             </Button>
           </div>
         </DialogContent>
