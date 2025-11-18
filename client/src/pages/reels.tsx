@@ -416,6 +416,7 @@ export default function Reels() {
                       type="file"
                       id="media-file-input"
                       accept="image/*,video/*"
+                      data-testid="input-reel-media"
                       onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (!file) return;

@@ -366,7 +366,93 @@ export const internationalPartsSearchSchema = z.object({
 
 export type InternationalPartsSearch = z.infer<typeof internationalPartsSearchSchema>;
 
-// Parts catalog - organized by car systems for easier maintenance tracking
+// Maintenance categories - organized by maintenance schedule and system
+// Based on comprehensive auto maintenance outline
+export const MAINTENANCE_CATEGORIES = {
+  routineMaintenance: {
+    name: "Routine / Frequent Maintenance",
+    items: [
+      { name: "Engine Oil & Filter", intervalMiles: 6000, intervalMonths: 6 },
+      { name: "Tire Rotation", intervalMiles: 6000, intervalMonths: 6 },
+      { name: "Tire Pressure Check", intervalMiles: null, intervalMonths: 1 },
+      { name: "Engine Air Filter", intervalMiles: 22500, intervalMonths: 24 },
+      { name: "Cabin Air Filter", intervalMiles: 22500, intervalMonths: 24 },
+      { name: "Windshield Wiper Blades", intervalMiles: null, intervalMonths: 9 },
+      { name: "Wheel Alignment", intervalMiles: 15000, intervalMonths: 12 },
+    ],
+  },
+  fluids: {
+    name: "Fluids",
+    items: [
+      { name: "Transmission Fluid", intervalMiles: 45000, intervalMonths: 48 },
+      { name: "Brake Fluid", intervalMiles: 24000, intervalMonths: 24 },
+      { name: "Coolant / Antifreeze", intervalMiles: 75000, intervalMonths: 60 },
+      { name: "Power Steering Fluid", intervalMiles: 50000, intervalMonths: 48 },
+      { name: "Differential / Gear Oil", intervalMiles: 45000, intervalMonths: 48 },
+      { name: "Transfer Case Fluid", intervalMiles: 30000, intervalMonths: 36 },
+    ],
+  },
+  tiresBrakes: {
+    name: "Tires & Brakes",
+    items: [
+      { name: "Brake Pads", intervalMiles: 50000, intervalMonths: 36 },
+      { name: "Brake Rotors", intervalMiles: 60000, intervalMonths: 48 },
+      { name: "Tires", intervalMiles: 50000, intervalMonths: 60 },
+      { name: "Brake Calipers", intervalMiles: 87500, intervalMonths: 84 },
+    ],
+  },
+  engineComponents: {
+    name: "Engine Components",
+    items: [
+      { name: "Spark Plugs", intervalMiles: 80000, intervalMonths: 72 },
+      { name: "Timing Belt", intervalMiles: 80000, intervalMonths: 72 },
+      { name: "Timing Chain", intervalMiles: 120000, intervalMonths: 120 },
+      { name: "Serpentine Belt", intervalMiles: 60000, intervalMonths: 60 },
+      { name: "Fuel Filter", intervalMiles: 45000, intervalMonths: 48 },
+      { name: "Battery", intervalMiles: null, intervalMonths: 48 },
+    ],
+  },
+  exhaustAir: {
+    name: "Exhaust & Air Systems",
+    items: [
+      { name: "Oxygen Sensors (O2)", intervalMiles: 75000, intervalMonths: 72 },
+      { name: "PCV Valve", intervalMiles: 60000, intervalMonths: 60 },
+      { name: "Catalytic Converter", intervalMiles: null, intervalMonths: null },
+      { name: "Muffler & Exhaust Piping", intervalMiles: null, intervalMonths: null },
+    ],
+  },
+  suspensionSteering: {
+    name: "Suspension & Steering",
+    items: [
+      { name: "Shocks & Struts", intervalMiles: 75000, intervalMonths: 72 },
+      { name: "Ball Joints", intervalMiles: 85000, intervalMonths: 84 },
+      { name: "Control Arms / Bushings", intervalMiles: 80000, intervalMonths: 72 },
+      { name: "Tie Rods", intervalMiles: 80000, intervalMonths: 72 },
+      { name: "Wheel Bearings", intervalMiles: 100000, intervalMonths: 96 },
+      { name: "Sway Bar Links", intervalMiles: 60000, intervalMonths: 60 },
+    ],
+  },
+  electrical: {
+    name: "Electrical",
+    items: [
+      { name: "Alternator", intervalMiles: 125000, intervalMonths: 120 },
+      { name: "Starter", intervalMiles: 100000, intervalMonths: 96 },
+      { name: "Headlights / Bulbs", intervalMiles: null, intervalMonths: null },
+      { name: "Fuses", intervalMiles: null, intervalMonths: null },
+    ],
+  },
+  acHeating: {
+    name: "AC & Heating",
+    items: [
+      { name: "A/C Recharge", intervalMiles: null, intervalMonths: 30 },
+      { name: "Cabin HVAC System Clean", intervalMiles: null, intervalMonths: 12 },
+      { name: "Heater Core", intervalMiles: null, intervalMonths: null },
+      { name: "AC Compressor", intervalMiles: 120000, intervalMonths: 120 },
+    ],
+  },
+} as const;
+
+// Legacy PART_CATEGORIES for parts finder - organized by car systems
 export const PART_CATEGORIES = {
   engine: {
     name: "Engine",
