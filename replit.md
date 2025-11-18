@@ -27,7 +27,7 @@ The platform utilizes an Apple-inspired glassmorphism aesthetic with frosted gla
 ### Technical Implementations
 - **Frontend**: React with TypeScript, Vite, Wouter for routing, Shadcn UI (Radix UI + Tailwind CSS) for components, TanStack Query for state management, React Hook Form with Zod validation. Styling uses Tailwind CSS with custom glassmorphism utilities and a primary electric cyan color with purple accents for AI features. Typography uses Inter and Roboto Mono.
 - **Backend**: Express.js server with TypeScript, modular, route-based architecture. OIDC authentication with Replit Auth via Passport.js and PostgreSQL-backed sessions. RESTful APIs for all platform features including `/api/maintenance/upcoming` for predictive maintenance tracking based on service history. Replit Object Storage for user-uploaded content.
-- **AI Service**: GPT-5 streaming chat with function tools for vehicle data access, maintenance stats, and smart navigation.
+- **AI Service**: GPT-5 streaming chat with function tools for vehicle data access, maintenance stats, smart navigation, and intelligent car recommendations based on budget, needs, and preferences.
 - **Database**: PostgreSQL (Neon serverless driver) with Drizzle ORM for type-safe operations. Schema includes `users`, `vehicles`, `maintenanceRecords`, `userReels`, etc. Drizzle Kit for migrations.
 - **Authentication**: Replit OAuth using OpenID Connect (OIDC) with HTTP-only, secure cookies and resource-based access control.
 
