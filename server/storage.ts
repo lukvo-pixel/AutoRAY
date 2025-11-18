@@ -49,6 +49,8 @@ export interface IStorage {
   createVehicle(vehicle: InsertVehicle): Promise<Vehicle>;
   updateVehicle(id: string, vehicle: Partial<InsertVehicle>): Promise<Vehicle>;
   deleteVehicle(id: string): Promise<void>;
+  getAllUniqueMakesModels(): Promise<Array<{ make: string; model: string; years: number[]; count: number }>>;
+  getVehiclesByMakeModel(make: string, model?: string): Promise<Vehicle[]>;
 
   // Maintenance record operations
   getMaintenanceRecords(userId: string, vehicleId?: string): Promise<MaintenanceRecord[]>;
@@ -219,6 +221,52 @@ export class DatabaseStorage implements IStorage {
 
   async deleteVehicle(id: string): Promise<void> {
     await db.delete(vehicles).where(eq(vehicles.id, id));
+  }
+
+  async getAllUniqueMakesModels(): Promise<Array<{ make: string; model: string; years: number[]; count: number }>> {
+    const allVehicles = await db.select().from(vehicles);
+    
+    const makeModelMap = new Map<string, { years: Set<number>; count: number }>();
+    
+    allVehicles.forEach(vehicle => {
+      const key = `${vehicle.make}|${vehicle.model}`;
+      if (!makeModelMap.has(key)) {
+        makeModelMap.set(key, { years: new Set(), count: 0 });
+      }
+      const entry = makeModelMap.get(key)!;
+      entry.years.add(vehicle.year);
+      entry.count++;
+    });
+    
+    return Array.from(makeModelMap.entries()).map(([key, data]) => {
+      const [make, model] = key.split('|');
+      return {
+        make,
+        model,
+        years: Array.from(data.years).sort((a, b) => a - b),
+        count: data.count,
+      };
+    }).sort((a, b) => b.count - a.count);
+  }
+
+  async getVehiclesByMakeModel(make: string, model?: string): Promise<Vehicle[]> {
+    if (model) {
+      return await db
+        .select()
+        .from(vehicles)
+        .where(
+          and(
+            eq(vehicles.make, make),
+            eq(vehicles.model, model)
+          )
+        )
+        .orderBy(desc(vehicles.year));
+    }
+    return await db
+      .select()
+      .from(vehicles)
+      .where(eq(vehicles.make, make))
+      .orderBy(desc(vehicles.year));
   }
 
   // Maintenance record operations

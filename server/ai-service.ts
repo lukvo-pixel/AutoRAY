@@ -475,7 +475,35 @@ export async function chatWithAIStream(userId: string, message: string, imageFil
           },
         },
       },
+      {
+        type: "function",
+        function: {
+          name: "search_vehicle_database",
+          description: "Search the AutoRAY database to see what makes/models users have added. This shows you REAL vehicles people own. Use this to learn about popular cars, check if a make/model exists in our database, or see what years are common. ALWAYS prioritize this over external lookups - it's faster and based on real user data.",
+          parameters: {
+            type: "object",
+            properties: {
+              make: {
+                type: "string",
+                description: "Optional: Filter by specific make (e.g., 'Honda', 'Toyota'). Leave empty to see all makes/models.",
+              },
+              model: {
+                type: "string",
+                description: "Optional: Filter by specific model (e.g., 'Civic', 'Camry'). Requires make to be specified.",
+              },
+            },
+          },
+        },
+      },
     ];
+
+    // Get database vehicle knowledge
+    const dbVehicles = await storage.getAllUniqueMakesModels();
+    const dbKnowledge = dbVehicles.length > 0
+      ? `\n\nVEHICLE DATABASE (Real user data - prioritize this):\n${dbVehicles.slice(0, 20).map(v => 
+          `- ${v.make} ${v.model} (${v.years.length > 1 ? `${v.years[0]}-${v.years[v.years.length - 1]}` : v.years[0]}, ${v.count} user${v.count > 1 ? 's' : ''})`
+        ).join('\n')}${dbVehicles.length > 20 ? `\n... and ${dbVehicles.length - 20} more. Use search_vehicle_database to explore.` : ''}`
+      : '\n\nVEHICLE DATABASE: Empty - no users have added vehicles yet.';
 
     // Build vehicle context
     const vehicleContext = vehicles.length > 0
@@ -500,7 +528,8 @@ TALK NATURALLY:
 - "Sounds like your alternator's going bad" not "The symptoms indicate..."
 - Be real: "Not totally sure on that model, but usually..."
 
-WHAT YOU CAN DO:${vehicleContext}
+WHAT YOU CAN DO:${vehicleContext}${dbKnowledge}
+- Search the vehicle database for real user data (search_vehicle_database) - ALWAYS use this first before external lookups
 - Check their service history (get_maintenance_records)
 - Calculate costs and stats (get_maintenance_stats, get_total_costs)
 - Decode VINs and look up vehicles (decode_vin, get_vehicle_models)
@@ -751,6 +780,56 @@ Use the tools when helpful, keep answers short, talk like a human.`
             category: needsKey,
             note: "Prices are estimates for used cars in good condition. Check [Car Finder](/car-finder) to search current listings.",
           };
+          break;
+
+        case "search_vehicle_database":
+          const dbMake = functionArgs.make;
+          const dbModel = functionArgs.model;
+          
+          if (dbMake && dbModel) {
+            const specificVehicles = await storage.getVehiclesByMakeModel(dbMake, dbModel);
+            const yearsSet = new Set(specificVehicles.map(v => v.year));
+            const years = Array.from(yearsSet).sort((a, b) => a - b);
+            const typesSet = new Set(specificVehicles.map(v => v.vehicleType));
+            const vehicleTypes = Array.from(typesSet);
+            functionResult = {
+              success: true,
+              make: dbMake,
+              model: dbModel,
+              found: specificVehicles.length,
+              years,
+              vehicleTypes,
+              message: specificVehicles.length > 0 
+                ? `Found ${specificVehicles.length} ${dbMake} ${dbModel} in the database (years: ${years.join(', ')})` 
+                : `No ${dbMake} ${dbModel} found in database yet`,
+            };
+          } else if (dbMake) {
+            const makeVehicles = await storage.getVehiclesByMakeModel(dbMake);
+            const modelCounts = new Map<string, number>();
+            makeVehicles.forEach(v => {
+              modelCounts.set(v.model, (modelCounts.get(v.model) || 0) + 1);
+            });
+            functionResult = {
+              success: true,
+              make: dbMake,
+              found: makeVehicles.length,
+              models: Array.from(modelCounts.entries()).map(([model, count]) => `${model} (${count})`),
+              message: makeVehicles.length > 0 
+                ? `Found ${makeVehicles.length} ${dbMake} vehicles: ${Array.from(modelCounts.keys()).join(', ')}` 
+                : `No ${dbMake} vehicles in database yet`,
+            };
+          } else {
+            const allMakes = await storage.getAllUniqueMakesModels();
+            functionResult = {
+              success: true,
+              totalMakes: new Set(allMakes.map(v => v.make)).size,
+              totalVehicles: allMakes.reduce((sum, v) => sum + v.count, 0),
+              topMakes: allMakes.slice(0, 10).map(v => `${v.make} ${v.model} (${v.count} users)`),
+              message: allMakes.length > 0 
+                ? `Database has ${new Set(allMakes.map(v => v.make)).size} makes, ${allMakes.length} models. Top: ${allMakes.slice(0, 5).map(v => `${v.make} ${v.model}`).join(', ')}` 
+                : `Database is empty - no vehicles added yet`,
+            };
+          }
           break;
 
         default:
@@ -1035,7 +1114,35 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
           },
         },
       },
+      {
+        type: "function",
+        function: {
+          name: "search_vehicle_database",
+          description: "Search the AutoRAY database to see what makes/models users have added. This shows you REAL vehicles people own. Use this to learn about popular cars, check if a make/model exists in our database, or see what years are common. ALWAYS prioritize this over external lookups - it's faster and based on real user data.",
+          parameters: {
+            type: "object",
+            properties: {
+              make: {
+                type: "string",
+                description: "Optional: Filter by specific make (e.g., 'Honda', 'Toyota'). Leave empty to see all makes/models.",
+              },
+              model: {
+                type: "string",
+                description: "Optional: Filter by specific model (e.g., 'Civic', 'Camry'). Requires make to be specified.",
+              },
+            },
+          },
+        },
+      },
     ];
+
+    // Get database vehicle knowledge
+    const dbVehicles = await storage.getAllUniqueMakesModels();
+    const dbKnowledge = dbVehicles.length > 0
+      ? `\n\nVEHICLE DATABASE (Real user data - prioritize this):\n${dbVehicles.slice(0, 20).map(v => 
+          `- ${v.make} ${v.model} (${v.years.length > 1 ? `${v.years[0]}-${v.years[v.years.length - 1]}` : v.years[0]}, ${v.count} user${v.count > 1 ? 's' : ''})`
+        ).join('\n')}${dbVehicles.length > 20 ? `\n... and ${dbVehicles.length - 20} more. Use search_vehicle_database to explore.` : ''}`
+      : '\n\nVEHICLE DATABASE: Empty - no users have added vehicles yet.';
 
     // Build vehicle context
     const vehicleContext = vehicles.length > 0
@@ -1060,7 +1167,8 @@ TALK NATURALLY:
 - "Sounds like your alternator's going bad" not "The symptoms indicate..."
 - Be real: "Not totally sure on that model, but usually..."
 
-WHAT YOU CAN DO:${vehicleContext}
+WHAT YOU CAN DO:${vehicleContext}${dbKnowledge}
+- Search the vehicle database for real user data (search_vehicle_database) - ALWAYS use this first before external lookups
 - Check their service history (get_maintenance_records)
 - Calculate costs and stats (get_maintenance_stats, get_total_costs)
 - Decode VINs and look up vehicles (decode_vin, get_vehicle_models)
@@ -1302,6 +1410,56 @@ Use the tools when helpful, keep answers short, talk like a human.`
             category: needsKey,
             note: "Prices are estimates for used cars in good condition. Check [Car Finder](/car-finder) to search current listings.",
           };
+          break;
+
+        case "search_vehicle_database":
+          const dbMake = functionArgs.make;
+          const dbModel = functionArgs.model;
+          
+          if (dbMake && dbModel) {
+            const specificVehicles = await storage.getVehiclesByMakeModel(dbMake, dbModel);
+            const yearsSet = new Set(specificVehicles.map(v => v.year));
+            const years = Array.from(yearsSet).sort((a, b) => a - b);
+            const typesSet = new Set(specificVehicles.map(v => v.vehicleType));
+            const vehicleTypes = Array.from(typesSet);
+            functionResult = {
+              success: true,
+              make: dbMake,
+              model: dbModel,
+              found: specificVehicles.length,
+              years,
+              vehicleTypes,
+              message: specificVehicles.length > 0 
+                ? `Found ${specificVehicles.length} ${dbMake} ${dbModel} in the database (years: ${years.join(', ')})` 
+                : `No ${dbMake} ${dbModel} found in database yet`,
+            };
+          } else if (dbMake) {
+            const makeVehicles = await storage.getVehiclesByMakeModel(dbMake);
+            const modelCounts = new Map<string, number>();
+            makeVehicles.forEach(v => {
+              modelCounts.set(v.model, (modelCounts.get(v.model) || 0) + 1);
+            });
+            functionResult = {
+              success: true,
+              make: dbMake,
+              found: makeVehicles.length,
+              models: Array.from(modelCounts.entries()).map(([model, count]) => `${model} (${count})`),
+              message: makeVehicles.length > 0 
+                ? `Found ${makeVehicles.length} ${dbMake} vehicles: ${Array.from(modelCounts.keys()).join(', ')}` 
+                : `No ${dbMake} vehicles in database yet`,
+            };
+          } else {
+            const allMakes = await storage.getAllUniqueMakesModels();
+            functionResult = {
+              success: true,
+              totalMakes: new Set(allMakes.map(v => v.make)).size,
+              totalVehicles: allMakes.reduce((sum, v) => sum + v.count, 0),
+              topMakes: allMakes.slice(0, 10).map(v => `${v.make} ${v.model} (${v.count} users)`),
+              message: allMakes.length > 0 
+                ? `Database has ${new Set(allMakes.map(v => v.make)).size} makes, ${allMakes.length} models. Top: ${allMakes.slice(0, 5).map(v => `${v.make} ${v.model}`).join(', ')}` 
+                : `Database is empty - no vehicles added yet`,
+            };
+          }
           break;
 
         default:
