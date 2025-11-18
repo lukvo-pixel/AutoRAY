@@ -16,7 +16,7 @@ The platform utilizes an Apple-inspired glassmorphism aesthetic with frosted gla
 - **Car Finder**: Integrates multiple marketplaces with intelligent parsing, advanced filters, and dealership recommendations.
 - **Parts Finder**: AI-powered price sorting, prioritizing low-tier retailers and highlighting "AI Best Price" recommendations.
 - **International Parts Finder**: Sourcing OEM and manufacturer parts globally with country/manufacturer filters and detailed parts information.
-- **3D Holographic Visualization**: An advanced search-based hologram viewer allowing users to view vehicles in 3D with holographic materials, customizable wireframe colors, and functional parts toggles.
+- **3D Holographic Visualization**: An advanced search-based hologram viewer allowing users to view vehicles in 3D with holographic materials, customizable wireframe colors, and functional parts toggles. Custom user-uploaded models supported (MagiScan .glb files). Available models include Acura ILX, TLX, RLX, Infiniti G37, Toyota Corolla, Prius, and performance cars.
 - **AI Assistant UI**: An iMessage-style chat interface with a cyberpunk theme, bubble-style messages, typing indicators, animated AI avatar, and smart navigation based on user intent. Supports multi-source file uploads with previews and privacy-first media handling.
 - **Maintenance History Import**: A three-method system for populating records: Photo Receipt Analysis (OpenAI Vision API), Conversational Import, and VIN Auto-Fill (NHTSA API).
 - **VIN Decoder Integration**: Auto-fills vehicle information using the NHTSA vPIC API.

@@ -24,6 +24,8 @@ const CAR_MODEL_FILES: Record<string, string> = {
   "toyota corolla": "2021_toyota_corolla.glb",
   "prius": "toyota_prius.glb",
   "toyota prius": "toyota_prius.glb",
+  "rlx": "acura_rlx.glb",
+  "acura rlx": "acura_rlx.glb",
   "tlx": "acura_tlx.glb",
   "acura tlx": "acura_tlx.glb",
   "acura": "acura_tlx.glb",
