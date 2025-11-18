@@ -746,6 +746,18 @@ export default function CarHologramPage() {
               >
                 Toyota Prius
               </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery("Acura ILX");
+                  requestModel("Acura ILX");
+                }}
+                className="text-xs"
+                data-testid="button-preset-acura"
+              >
+                Acura ILX
+              </Button>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-sm">
