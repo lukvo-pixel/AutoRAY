@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { ChevronUp, ChevronDown, Volume2, VolumeX, Plus, Music, Heart, MessageCircle, Share2, Upload, X, Search, Play, Pause, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -61,9 +61,8 @@ export default function Vizo() {
   const [spotifyQuery, setSpotifyQuery] = useState("");
   const [selectedSpotifyTrack, setSelectedSpotifyTrack] = useState<SpotifyTrack | null>(null);
   const [playingPreview, setPlayingPreview] = useState<string | null>(null);
-  const [commentsDialogOpen, setCommentsDialogOpen] = useState(false);
-  const [selectedVizoForComments, setSelectedVizoForComments] = useState<UserVizo | null>(null);
   const [commentText, setCommentText] = useState("");
+  const [mobileCommentsOpen, setMobileCommentsOpen] = useState(false);
   const [userLikes, setUserLikes] = useState<Set<string>>(new Set());
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -87,7 +86,12 @@ export default function Vizo() {
     setUserLikes(new Set(likedVizoIds));
   }, [likedVizoIds]);
 
-  // Fetch comments for selected vizo
+  // Derive current vizo from index - updates when scrolling
+  const currentVizo = useMemo(() => {
+    return userVizos[currentIndex];
+  }, [userVizos, currentIndex]);
+
+  // Fetch comments for current vizo
   const { data: comments = [] } = useQuery<Array<{
     id: string;
     vizoId: string;
@@ -97,8 +101,8 @@ export default function Vizo() {
     userName: string;
     userAvatar: string | null;
   }>>({
-    queryKey: ["/api/vizos", selectedVizoForComments?.id, "comments"],
-    enabled: !!selectedVizoForComments,
+    queryKey: ["/api/vizos", currentVizo?.id, "comments"],
+    enabled: !!currentVizo,
   });
 
   // Like mutation
@@ -177,7 +181,7 @@ export default function Vizo() {
       return response;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/vizos", selectedVizoForComments?.id, "comments"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/vizos", currentVizo?.id, "comments"] });
       setCommentText("");
       toast({
         title: "Comment added!",
@@ -513,7 +517,7 @@ export default function Vizo() {
   }
 
   return (
-    <div className="relative h-screen w-full bg-black overflow-hidden">
+    <div className="relative h-screen w-full bg-black overflow-hidden flex">
       {/* Upload Dialog */}
       <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
         <DialogTrigger asChild>
@@ -924,9 +928,10 @@ export default function Vizo() {
       {/* Vizos Content */}
       {userVizos.length > 0 && (
         <>
+          {/* Video Section - Left Side */}
           <div
             ref={vizosContainerRef}
-            className="h-full w-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
+            className="h-full w-full lg:w-0 lg:flex-[0_0_65%] overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
             style={{ scrollSnapType: "y mandatory" }}
           >
             {userVizos.map((vizo, index) => (
@@ -1029,21 +1034,6 @@ export default function Vizo() {
                       <span className="text-xs font-medium font-mono">{vizo.likeCount}</span>
                     </button>
                     
-                    {/* Comments Button */}
-                    <button 
-                      onClick={() => {
-                        setSelectedVizoForComments(vizo);
-                        setCommentsDialogOpen(true);
-                      }}
-                      className="flex flex-col items-center gap-1 text-white hover:text-primary transition-colors group"
-                      data-testid={`button-comments-${vizo.id}`}
-                    >
-                      <div className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center border border-primary/20 group-hover:border-primary/50 group-hover:shadow-[0_0_15px_rgba(0,212,255,0.3)]">
-                        <MessageCircle className="h-6 w-6" />
-                      </div>
-                      <span className="text-xs font-medium font-mono">💬</span>
-                    </button>
-                    
                     {/* Share Button */}
                     <button 
                       onClick={async () => {
@@ -1080,8 +1070,95 @@ export default function Vizo() {
             ))}
           </div>
 
+          {/* Comments Sidebar - Desktop */}
+          <div className="hidden lg:flex lg:flex-[0_0_35%] h-screen flex-col bg-gradient-to-br from-[#1a1a24] to-[#121218] border-l border-primary/20">
+            {/* Sidebar Header */}
+            <div className="p-6 border-b border-primary/20">
+              <h2 className="text-xl font-semibold text-foreground mb-1">Comments</h2>
+              <p className="text-sm text-muted-foreground line-clamp-1">{currentVizo?.title || "No video selected"}</p>
+            </div>
+
+            {/* Comments List */}
+            <ScrollArea className="flex-1 px-6 py-4">
+              <div className="space-y-4">
+                {comments.length === 0 ? (
+                  <div className="text-center py-12 text-muted-foreground">
+                    <MessageCircle className="h-12 w-12 mx-auto mb-3 opacity-30" />
+                    <p className="text-sm">No comments yet.</p>
+                    <p className="text-xs mt-1">Be the first to comment!</p>
+                  </div>
+                ) : (
+                  comments.map((comment) => (
+                    <div key={comment.id} className="flex gap-3 p-3 rounded-lg bg-black/20 border border-primary/10 hover-elevate">
+                      <div className="flex-shrink-0">
+                        {comment.userAvatar ? (
+                          <img 
+                            src={comment.userAvatar} 
+                            alt={comment.userName}
+                            className="w-10 h-10 rounded-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                            <span className="text-primary font-semibold">
+                              {comment.userName.charAt(0).toUpperCase()}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="font-medium text-foreground text-sm">{comment.userName}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {comment.createdAt ? new Date(comment.createdAt).toLocaleDateString() : ''}
+                          </span>
+                        </div>
+                        <p className="text-sm text-foreground/90">{comment.text}</p>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </ScrollArea>
+
+            {/* Add Comment Form */}
+            <div className="p-6 border-t border-primary/20">
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Add a comment..."
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && commentText.trim() && currentVizo) {
+                      commentMutation.mutate({
+                        vizoId: currentVizo.id,
+                        text: commentText.trim(),
+                      });
+                    }
+                  }}
+                  className="flex-1 bg-black/40 border-primary/20"
+                  data-testid="input-comment"
+                />
+                <Button
+                  onClick={() => {
+                    if (currentVizo && commentText.trim()) {
+                      commentMutation.mutate({
+                        vizoId: currentVizo.id,
+                        text: commentText.trim(),
+                      });
+                    }
+                  }}
+                  disabled={!commentText.trim() || commentMutation.isPending || !currentVizo}
+                  className="bg-gradient-to-r from-primary to-purple-500 hover:from-primary/90 hover:to-purple-600"
+                  data-testid="button-post-comment"
+                >
+                  {commentMutation.isPending ? "..." : "Post"}
+                </Button>
+              </div>
+            </div>
+          </div>
+
           {/* Navigation Controls */}
-          <div className="fixed top-1/2 right-8 -translate-y-1/2 flex flex-col gap-4 z-40">
+          <div className="fixed top-1/2 lg:right-[calc(35%+2rem)] right-8 -translate-y-1/2 flex flex-col gap-4 z-40">
             <Button
               size="icon"
               variant="outline"
@@ -1113,7 +1190,7 @@ export default function Vizo() {
           </Button>
 
           {/* Scroll Indicator */}
-          <div className="fixed bottom-8 left-1/2 -translate-x-1/2 flex gap-2 z-40">
+          <div className="fixed bottom-8 left-8 lg:left-1/3 flex gap-2 z-40">
             {userVizos.map((_, index) => (
               <div
                 key={index}
@@ -1125,18 +1202,28 @@ export default function Vizo() {
               />
             ))}
           </div>
+
+          {/* Mobile Comments Button - Only on mobile */}
+          <Button
+            size="icon"
+            onClick={() => setMobileCommentsOpen(true)}
+            className="lg:hidden fixed bottom-24 right-4 h-14 w-14 rounded-full bg-black/60 backdrop-blur-sm border border-primary/30 hover:bg-black/80 hover:border-primary hover:shadow-[0_0_15px_rgba(0,212,255,0.4)] z-40"
+            data-testid="button-mobile-comments"
+          >
+            <MessageCircle className="h-6 w-6" />
+          </Button>
         </>
       )}
 
-      {/* Comments Dialog */}
-      <Dialog open={commentsDialogOpen} onOpenChange={setCommentsDialogOpen}>
+      {/* Mobile Comments Dialog */}
+      <Dialog open={mobileCommentsOpen} onOpenChange={setMobileCommentsOpen}>
         <DialogContent className="sm:max-w-[500px] bg-gradient-to-br from-[#1a1a24] to-[#121218] border-primary/20">
           <DialogHeader>
             <DialogTitle className="text-xl font-semibold text-foreground">
               Comments
             </DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              {selectedVizoForComments?.title}
+              {currentVizo?.title}
             </DialogDescription>
           </DialogHeader>
 
@@ -1145,7 +1232,9 @@ export default function Vizo() {
             <div className="space-y-4">
               {comments.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
-                  No comments yet. Be the first to comment!
+                  <MessageCircle className="h-12 w-12 mx-auto mb-3 opacity-30" />
+                  <p className="text-sm">No comments yet.</p>
+                  <p className="text-xs mt-1">Be the first to comment!</p>
                 </div>
               ) : (
                 comments.map((comment) => (
@@ -1167,7 +1256,7 @@ export default function Vizo() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="font-medium text-foreground">{comment.userName}</span>
+                        <span className="font-medium text-foreground text-sm">{comment.userName}</span>
                         <span className="text-xs text-muted-foreground">
                           {comment.createdAt ? new Date(comment.createdAt).toLocaleDateString() : ''}
                         </span>
@@ -1187,30 +1276,30 @@ export default function Vizo() {
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && commentText.trim() && selectedVizoForComments) {
+                if (e.key === 'Enter' && commentText.trim() && currentVizo) {
                   commentMutation.mutate({
-                    vizoId: selectedVizoForComments.id,
+                    vizoId: currentVizo.id,
                     text: commentText.trim(),
                   });
                 }
               }}
               className="flex-1 bg-black/40 border-primary/20"
-              data-testid="input-comment"
+              data-testid="input-comment-mobile"
             />
             <Button
               onClick={() => {
-                if (selectedVizoForComments && commentText.trim()) {
+                if (currentVizo && commentText.trim()) {
                   commentMutation.mutate({
-                    vizoId: selectedVizoForComments.id,
+                    vizoId: currentVizo.id,
                     text: commentText.trim(),
                   });
                 }
               }}
               disabled={!commentText.trim() || commentMutation.isPending}
               className="bg-gradient-to-r from-primary to-purple-500 hover:from-primary/90 hover:to-purple-600"
-              data-testid="button-post-comment"
+              data-testid="button-post-comment-mobile"
             >
-              {commentMutation.isPending ? "Posting..." : "Post"}
+              {commentMutation.isPending ? "..." : "Post"}
             </Button>
           </div>
         </DialogContent>
