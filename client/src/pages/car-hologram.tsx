@@ -746,193 +746,33 @@ export default function CarHologramPage() {
               </Button>
             </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-primary">Quick Options</span>
-                <div className="h-px flex-1 bg-primary/20" />
-              </div>
-              
-              {/* Scrollable container */}
-              <div className="max-h-48 overflow-y-auto pr-2 space-y-3 scrollbar-thin">
-                {/* Acura Models */}
-                <div className="space-y-2">
-                  <span className="text-xs text-muted-foreground font-medium">Acura</span>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSearchQuery("Acura ILX");
-                        requestModel("Acura ILX");
-                      }}
-                      className="text-xs"
-                      data-testid="button-preset-ilx"
-                    >
-                      ILX
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSearchQuery("Acura TLX");
-                        requestModel("Acura TLX");
-                      }}
-                      className="text-xs"
-                      data-testid="button-preset-tlx"
-                    >
-                      TLX
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSearchQuery("Acura RLX");
-                        requestModel("Acura RLX");
-                      }}
-                      className="text-xs"
-                      data-testid="button-preset-rlx"
-                    >
-                      RLX
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSearchQuery("Acura MDX");
-                        requestModel("Acura MDX");
-                      }}
-                      className="text-xs"
-                      data-testid="button-preset-mdx"
-                    >
-                      MDX
-                    </Button>
-                  </div>
-                </div>
-
-                {/* Toyota Models */}
-                <div className="space-y-2">
-                  <span className="text-xs text-muted-foreground font-medium">Toyota</span>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSearchQuery("2021 Toyota Corolla");
-                        requestModel("2021 Toyota Corolla");
-                      }}
-                      className="text-xs"
-                      data-testid="button-preset-corolla"
-                    >
-                      Corolla
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSearchQuery("Toyota Prius");
-                        requestModel("Toyota Prius");
-                      }}
-                      className="text-xs"
-                      data-testid="button-preset-prius"
-                    >
-                      Prius
-                    </Button>
-                  </div>
-                </div>
-
-                {/* Infiniti Models */}
-                <div className="space-y-2">
-                  <span className="text-xs text-muted-foreground font-medium">Infiniti</span>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSearchQuery("2012 Infiniti G37 Sedan");
-                        requestModel("2012 Infiniti G37 Sedan");
-                      }}
-                      className="text-xs"
-                      data-testid="button-preset-g37"
-                    >
-                      G37 Sedan
-                    </Button>
-                  </div>
-                </div>
-
-                {/* Performance/Sports */}
-                <div className="space-y-2">
-                  <span className="text-xs text-muted-foreground font-medium">Performance</span>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSearchQuery("Ferrari SF90");
-                        requestModel("Ferrari SF90");
-                      }}
-                      className="text-xs"
-                      data-testid="button-preset-ferrari"
-                    >
-                      Ferrari SF90
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSearchQuery("Lamborghini Huracan");
-                        requestModel("Lamborghini Huracan");
-                      }}
-                      className="text-xs"
-                      data-testid="button-preset-lamborghini"
-                    >
-                      Lamborghini
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSearchQuery("Porsche 911");
-                        requestModel("Porsche 911");
-                      }}
-                      className="text-xs"
-                      data-testid="button-preset-porsche"
-                    >
-                      Porsche 911
-                    </Button>
-                  </div>
-                </div>
-
-                {/* Trucks */}
-                <div className="space-y-2">
-                  <span className="text-xs text-muted-foreground font-medium">Trucks</span>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSearchQuery("Ford F-150");
-                        requestModel("Ford F-150");
-                      }}
-                      className="text-xs"
-                      data-testid="button-preset-f150"
-                    >
-                      F-150
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setSearchQuery("Chevrolet Silverado");
-                        requestModel("Chevrolet Silverado");
-                      }}
-                      className="text-xs"
-                      data-testid="button-preset-silverado"
-                    >
-                      Silverado
-                    </Button>
-                  </div>
-                </div>
-              </div>
+            <div className="flex items-center gap-2">
+              <Car className="h-4 w-4 text-primary" />
+              <Select
+                onValueChange={(value) => {
+                  setSearchQuery(value);
+                  requestModel(value);
+                }}
+                data-testid="select-quick-options"
+              >
+                <SelectTrigger className="flex-1">
+                  <SelectValue placeholder="Quick Options - Select a car..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Acura ILX">Acura ILX</SelectItem>
+                  <SelectItem value="Acura TLX">Acura TLX</SelectItem>
+                  <SelectItem value="Acura RLX">Acura RLX</SelectItem>
+                  <SelectItem value="Acura MDX">Acura MDX</SelectItem>
+                  <SelectItem value="2021 Toyota Corolla">Toyota Corolla</SelectItem>
+                  <SelectItem value="Toyota Prius">Toyota Prius</SelectItem>
+                  <SelectItem value="2012 Infiniti G37 Sedan">Infiniti G37 Sedan</SelectItem>
+                  <SelectItem value="Ferrari SF90">Ferrari SF90</SelectItem>
+                  <SelectItem value="Lamborghini Huracan">Lamborghini Huracan</SelectItem>
+                  <SelectItem value="Porsche 911">Porsche 911</SelectItem>
+                  <SelectItem value="Ford F-150">Ford F-150</SelectItem>
+                  <SelectItem value="Chevrolet Silverado">Chevrolet Silverado</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-sm">
