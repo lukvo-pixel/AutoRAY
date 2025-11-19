@@ -696,8 +696,8 @@ export default function Vizo() {
               key={vizo.id}
               className="relative h-screen w-full snap-start flex items-center justify-center"
             >
-              {/* Glassmorphic Frame */}
-              <div className="absolute inset-8 rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
+              {/* Glassmorphic Frame - Tighter Crop */}
+              <div className="absolute inset-x-4 inset-y-16 rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
                 {/* Media */}
                 {vizo.mediaType === "video" ? (
                   <video
@@ -720,7 +720,7 @@ export default function Vizo() {
               </div>
 
               {/* Right Action Bar - Glassmorphic */}
-              <div className="absolute right-12 bottom-52 flex flex-col items-center gap-5 z-40">
+              <div className="absolute right-6 bottom-32 flex flex-col items-center gap-5 z-40">
                 {/* Like */}
                 <div className="flex flex-col items-center gap-2">
                   <Button
@@ -785,9 +785,9 @@ export default function Vizo() {
                 </Button>
               </div>
 
-              {/* Bottom Overlay - Glassmorphic */}
-              <div className="absolute bottom-24 left-12 right-12 p-5 rounded-3xl backdrop-blur-2xl bg-gradient-to-br from-black/60 via-black/40 to-black/50 border border-white/10 shadow-2xl z-30">
-                <div className="flex items-start gap-4">
+              {/* Bottom Info - TikTok Style (No Rectangle) */}
+              <div className="absolute bottom-24 left-6 right-28 z-30 space-y-3">
+                <div className="flex items-center gap-3">
                   <button
                     onClick={() => {
                       setSelectedProfile({
@@ -800,58 +800,55 @@ export default function Vizo() {
                     className="flex-shrink-0 transition-transform hover:scale-105 active:scale-95"
                     data-testid={`button-profile-${vizo.id}`}
                   >
-                    <Avatar className="h-16 w-16 border-3 border-primary/60 shadow-[0_0_20px_rgba(0,229,255,0.4)] cursor-pointer ring-2 ring-white/20" data-testid={`avatar-${vizo.id}`}>
+                    <Avatar className="h-12 w-12 border-2 border-white shadow-lg cursor-pointer" data-testid={`avatar-${vizo.id}`}>
                       <AvatarImage src={vizo.userProfileImage || `https://api.dicebear.com/7.x/avataaars/svg?seed=${vizo.userId}`} />
-                      <AvatarFallback className="text-lg font-bold bg-gradient-to-br from-primary/20 to-purple-500/20">{vizo.userName.substring(0, 2).toUpperCase()}</AvatarFallback>
+                      <AvatarFallback className="text-sm font-bold">{vizo.userName.substring(0, 2).toUpperCase()}</AvatarFallback>
                     </Avatar>
                   </button>
 
-                  <div className="flex-1 min-w-0 space-y-2.5">
-                    <div className="flex items-center gap-3 flex-wrap">
-                      <button
-                        onClick={() => {
-                          setSelectedProfile({
-                            name: vizo.userName,
-                            image: vizo.userProfileImage,
-                            userId: vizo.userId
-                          });
-                          setShowProfileDialog(true);
-                        }}
-                        className="text-white font-bold text-lg hover:text-primary transition-colors drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
-                        data-testid={`username-${vizo.id}`}
-                      >
-                        {vizo.userName}
-                      </button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-8 px-5 text-white font-bold border-2 border-primary/60 rounded-full bg-primary/10 hover:bg-primary/20 hover:border-primary hover:shadow-[0_0_15px_rgba(0,229,255,0.4)] flex-shrink-0 transition-all active:scale-95"
-                        data-testid={`button-follow-${vizo.id}`}
-                      >
-                        Follow
-                      </Button>
-                    </div>
+                  <button
+                    onClick={() => {
+                      setSelectedProfile({
+                        name: vizo.userName,
+                        image: vizo.userProfileImage,
+                        userId: vizo.userId
+                      });
+                      setShowProfileDialog(true);
+                    }}
+                    className="text-white font-bold text-base hover:text-primary transition-colors drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
+                    data-testid={`username-${vizo.id}`}
+                  >
+                    {vizo.userName}
+                  </button>
 
-                    <p className="text-white font-semibold text-base drop-shadow-lg" data-testid={`title-${vizo.id}`}>
-                      {vizo.title}
-                    </p>
-
-                    {vizo.description && (
-                      <p className="text-white/90 text-sm line-clamp-2 drop-shadow-md" data-testid={`caption-${vizo.id}`}>
-                        {vizo.description}
-                      </p>
-                    )}
-
-                    {(vizo.musicTrack || vizo.spotifyTrackName) && (
-                      <div className="flex items-center gap-2 text-white/80 text-xs">
-                        <Music className="h-3 w-3" />
-                        <span className="truncate" data-testid={`music-${vizo.id}`}>
-                          {vizo.spotifyTrackName || vizo.musicTrack} • {vizo.spotifyArtistNames?.[0] || vizo.musicArtist}
-                        </span>
-                      </div>
-                    )}
-                  </div>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-8 px-4 text-white text-xs font-bold border border-white rounded-md hover:bg-white/20 flex-shrink-0 transition-all active:scale-95 drop-shadow-lg"
+                    data-testid={`button-follow-${vizo.id}`}
+                  >
+                    Follow
+                  </Button>
                 </div>
+
+                <p className="text-white font-medium text-sm drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] line-clamp-2" data-testid={`title-${vizo.id}`}>
+                  {vizo.title}
+                </p>
+
+                {vizo.description && (
+                  <p className="text-white/90 text-sm drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] line-clamp-2" data-testid={`caption-${vizo.id}`}>
+                    {vizo.description}
+                  </p>
+                )}
+
+                {(vizo.musicTrack || vizo.spotifyTrackName) && (
+                  <div className="flex items-center gap-2 text-white text-xs drop-shadow-lg">
+                    <Music className="h-3.5 w-3.5" />
+                    <span className="truncate font-medium" data-testid={`music-${vizo.id}`}>
+                      {vizo.spotifyTrackName || vizo.musicTrack} • {vizo.spotifyArtistNames?.[0] || vizo.musicArtist}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Mute Button */}
