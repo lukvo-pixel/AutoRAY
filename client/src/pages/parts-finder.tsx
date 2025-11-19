@@ -640,7 +640,7 @@ export default function PartsFinder() {
       }
       
       console.log("[Save Location] Payload:", payload);
-      const result = await apiRequest("/api/users/location", "PATCH", payload);
+      const result = await apiRequest("PATCH", "/api/users/location", payload);
       console.log("[Save Location] Success:", result);
       return result;
     },

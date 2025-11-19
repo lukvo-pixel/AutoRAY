@@ -35,7 +35,11 @@ import {
   type InsertVizoComment,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, or, sql as drizzleSql } from "drizzle-orm";
+import { eq, desc, and, or, sql as drizzleSql, sql, count } from "drizzle-orm";
+import { getTableColumns } from "drizzle-orm";
+
+// Type for UserVizo with aggregated comment count from API
+export type UserVizoWithCounts = UserVizo & { commentCount: number };
 
 export interface IStorage {
   // User operations (required for Replit Auth)
@@ -95,7 +99,7 @@ export interface IStorage {
   createCarComponent(component: InsertCarComponent): Promise<CarComponent>;
 
   // User vizos operations
-  getUserVizos(): Promise<UserVizo[]>;
+  getUserVizos(): Promise<UserVizoWithCounts[]>;
   getUserVizosByUserId(userId: string): Promise<UserVizo[]>;
   getUserVizo(id: string): Promise<UserVizo | undefined>;
   createUserVizo(vizo: InsertUserVizo & { userId: string }): Promise<UserVizo>;
@@ -540,12 +544,19 @@ export class DatabaseStorage implements IStorage {
   }
 
   // User vizos operations
-  async getUserVizos(): Promise<UserVizo[]> {
-    return await db
-      .select()
+  async getUserVizos(): Promise<UserVizoWithCounts[]> {
+    const results = await db
+      .select({
+        ...getTableColumns(userVizos),
+        commentCount: sql<number>`CAST(COUNT(DISTINCT ${vizoComments.id}) AS INTEGER)`,
+      })
       .from(userVizos)
+      .leftJoin(vizoComments, eq(userVizos.id, vizoComments.vizoId))
       .where(eq(userVizos.isPublic, 1))
+      .groupBy(userVizos.id)
       .orderBy(desc(userVizos.createdAt));
+    
+    return results as UserVizoWithCounts[];
   }
 
   async getUserVizosByUserId(userId: string): Promise<UserVizo[]> {
