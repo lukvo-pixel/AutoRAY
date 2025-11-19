@@ -1,4 +1,4 @@
-import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, Upload } from "lucide-react";
+import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, Upload, BookOpen } from "lucide-react";
 import { Link } from "wouter";
 import {
   Sidebar,
@@ -76,6 +76,13 @@ const menuItems = [
     icon: History,
     testId: "link-history",
     category: "Maintenance",
+  },
+  {
+    translationKey: "navigation.partsEncyclopedia",
+    url: "/parts-encyclopedia",
+    icon: BookOpen,
+    testId: "link-parts-encyclopedia",
+    category: "Tools",
   },
   {
     translationKey: "navigation.partsFinder",

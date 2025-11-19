@@ -28,6 +28,7 @@ const ServiceHistory = lazy(() => import("@/pages/service-history"));
 const AIAssistant = lazy(() => import("@/pages/ai-assistant"));
 const ImportMaintenance = lazy(() => import("@/pages/import-maintenance"));
 const PartsFinder = lazy(() => import("@/pages/parts-finder"));
+const PartsEncyclopedia = lazy(() => import("@/pages/parts-encyclopedia"));
 const InternationalParts = lazy(() => import("@/pages/international-parts"));
 const CarHologram = lazy(() => import("@/pages/car-hologram"));
 const CarFinder = lazy(() => import("@/pages/car-finder"));
@@ -62,6 +63,7 @@ function Router() {
         <Suspense fallback={<PageLoader />}>
           <Switch>
             {/* Public routes */}
+            <Route path="/parts-encyclopedia" component={withTransition(PartsEncyclopedia)} />
             <Route path="/parts-finder" component={withTransition(PartsFinder)} />
             <Route path="/international-parts" component={withTransition(InternationalParts)} />
             <Route path="/car-finder" component={withTransition(CarFinder)} />
