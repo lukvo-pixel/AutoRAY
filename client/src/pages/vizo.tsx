@@ -480,6 +480,54 @@ export default function Vizo() {
     }
   }, [currentIndex]);
 
+  // Animated gradient background effect
+  useEffect(() => {
+    const canvas = backgroundCanvasRef.current;
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    
+    let animationId: number;
+    let frame = 0;
+    
+    const animate = () => {
+      frame += 0.005;
+      
+      // Create animated gradient background
+      const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      gradient.addColorStop(0, `hsla(${180 + Math.sin(frame) * 30}, 70%, 15%, 1)`);
+      gradient.addColorStop(0.5, `hsla(${270 + Math.cos(frame) * 20}, 60%, 10%, 1)`);
+      gradient.addColorStop(1, `hsla(${220 + Math.sin(frame * 1.5) * 25}, 65%, 12%, 1)`);
+      
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Add ambient glow circles
+      for (let i = 0; i < 3; i++) {
+        const x = (Math.sin(frame + i * 2) * 0.3 + 0.5) * canvas.width;
+        const y = (Math.cos(frame * 0.7 + i * 2) * 0.3 + 0.5) * canvas.height;
+        const radius = 300 + Math.sin(frame * 2 + i) * 100;
+        
+        const glowGradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+        glowGradient.addColorStop(0, `hsla(${180 + i * 40}, 80%, 50%, 0.08)`);
+        glowGradient.addColorStop(1, 'hsla(0, 0%, 0%, 0)');
+        
+        ctx.fillStyle = glowGradient;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      
+      animationId = requestAnimationFrame(animate);
+    };
+    
+    animate();
+    
+    return () => cancelAnimationFrame(animationId);
+  }, []);
+
   const formatCount = (count: number) => {
     if (count >= 1000000) {
       return `${(count / 1000000).toFixed(1)}M`;
@@ -558,54 +606,6 @@ export default function Vizo() {
       </div>
     );
   }
-
-  // Animated gradient background effect
-  useEffect(() => {
-    const canvas = backgroundCanvasRef.current;
-    if (!canvas) return;
-    
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    
-    let animationId: number;
-    let frame = 0;
-    
-    const animate = () => {
-      frame += 0.005;
-      
-      // Create animated gradient background
-      const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      gradient.addColorStop(0, `hsla(${180 + Math.sin(frame) * 30}, 70%, 15%, 1)`);
-      gradient.addColorStop(0.5, `hsla(${270 + Math.cos(frame) * 20}, 60%, 10%, 1)`);
-      gradient.addColorStop(1, `hsla(${220 + Math.sin(frame * 1.5) * 25}, 65%, 12%, 1)`);
-      
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      
-      // Add ambient glow circles
-      for (let i = 0; i < 3; i++) {
-        const x = (Math.sin(frame + i * 2) * 0.3 + 0.5) * canvas.width;
-        const y = (Math.cos(frame * 0.7 + i * 2) * 0.3 + 0.5) * canvas.height;
-        const radius = 300 + Math.sin(frame * 2 + i) * 100;
-        
-        const glowGradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
-        glowGradient.addColorStop(0, `hsla(${180 + i * 40}, 80%, 50%, 0.08)`);
-        glowGradient.addColorStop(1, 'hsla(0, 0%, 0%, 0)');
-        
-        ctx.fillStyle = glowGradient;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
-      
-      animationId = requestAnimationFrame(animate);
-    };
-    
-    animate();
-    
-    return () => cancelAnimationFrame(animationId);
-  }, []);
 
   return (
     <div className="relative h-screen w-full overflow-hidden">
