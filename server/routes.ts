@@ -1385,17 +1385,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const content = response.choices[0]?.message?.content || "{}";
       // Remove markdown code blocks if present
       const jsonStr = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-      const enhancements = JSON.parse(jsonStr);
+      
+      let enhancements;
+      try {
+        enhancements = JSON.parse(jsonStr);
+      } catch (parseError) {
+        console.error("Failed to parse OpenAI response:", jsonStr);
+        // Return default enhancements if parsing fails
+        enhancements = {
+          brightness: 0,
+          contrast: 5,
+          saturation: 5,
+          colorGrading: 'neutral',
+          sharpness: 60,
+          qualityScore: 75
+        };
+      }
 
       res.json({
         success: true,
         enhancements: {
-          brightness: enhancements.brightness || 0,
-          contrast: enhancements.contrast || 0,
-          saturation: enhancements.saturation || 0,
+          brightness: typeof enhancements.brightness === 'number' ? enhancements.brightness : 0,
+          contrast: typeof enhancements.contrast === 'number' ? enhancements.contrast : 0,
+          saturation: typeof enhancements.saturation === 'number' ? enhancements.saturation : 0,
           colorGrading: enhancements.colorGrading || 'neutral',
-          sharpness: enhancements.sharpness || 50,
-          qualityScore: enhancements.qualityScore || 70
+          sharpness: typeof enhancements.sharpness === 'number' ? enhancements.sharpness : 50,
+          qualityScore: typeof enhancements.qualityScore === 'number' ? enhancements.qualityScore : 70
         }
       });
     } catch (error: any) {

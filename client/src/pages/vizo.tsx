@@ -447,11 +447,13 @@ export default function Vizo() {
     audioRef.current?.pause();
     // Reset enhancement state
     setShowEnhancements(false);
+    setVideoQuality("high");
     setBrightness(0);
     setContrast(0);
     setSaturation(0);
     setSharpness(50);
     setQualityScore(null);
+    setAiEnhancing(false);
   };
 
   // AI-powered video enhancement analysis
@@ -464,23 +466,41 @@ export default function Vizo() {
         videoFrameUrl: uploadedMediaUrl
       });
       
+      if (!response.ok) {
+        throw new Error("Failed to analyze video");
+      }
+      
       const data = await response.json();
       
       if (data.success && data.enhancements) {
-        setBrightness(data.enhancements.brightness);
-        setContrast(data.enhancements.contrast);
-        setSaturation(data.enhancements.saturation);
-        setSharpness(data.enhancements.sharpness);
-        setQualityScore(data.enhancements.qualityScore);
+        // Apply AI-suggested enhancements with fallbacks
+        const newBrightness = typeof data.enhancements.brightness === 'number' ? data.enhancements.brightness : 0;
+        const newContrast = typeof data.enhancements.contrast === 'number' ? data.enhancements.contrast : 0;
+        const newSaturation = typeof data.enhancements.saturation === 'number' ? data.enhancements.saturation : 0;
+        const newSharpness = typeof data.enhancements.sharpness === 'number' ? data.enhancements.sharpness : 50;
+        const newQualityScore = typeof data.enhancements.qualityScore === 'number' ? data.enhancements.qualityScore : 70;
+        
+        setBrightness(newBrightness);
+        setContrast(newContrast);
+        setSaturation(newSaturation);
+        setSharpness(newSharpness);
+        setQualityScore(newQualityScore);
+        
+        // Open the enhancements panel to show the adjustments
+        setShowEnhancements(true);
+        
         toast({
-          title: "AI Analysis Complete",
-          description: `Quality Score: ${data.enhancements.qualityScore}/100. Enhancements suggested!`
+          title: "✨ AI Analysis Complete",
+          description: `Quality Score: ${newQualityScore}/100. Enhancements applied!`
         });
+      } else {
+        throw new Error("Invalid response from enhancement API");
       }
-    } catch (error) {
+    } catch (error: any) {
+      console.error("Video enhancement error:", error);
       toast({
         title: "Enhancement Failed",
-        description: "Could not analyze video quality. Try manual adjustments.",
+        description: error.message || "Could not analyze video quality. Try manual adjustments.",
         variant: "destructive"
       });
     } finally {
