@@ -12,8 +12,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import type { UserVizo as BaseUserVizo } from "@shared/schema";
 
-// Extend UserVizo with commentCount from backend LEFT JOIN aggregation
-type UserVizo = BaseUserVizo & { commentCount: number };
+// Extend UserVizo with aggregated fields from backend LEFT JOINs
+type UserVizo = BaseUserVizo & { 
+  commentCount: number;
+  userName: string;
+  userProfileImage: string | null;
+};
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -74,6 +78,8 @@ export default function Vizo() {
   const [activeTab, setActiveTab] = useState<"reels" | "friends">("reels");
   const [showManualCopyDialog, setShowManualCopyDialog] = useState(false);
   const [manualCopyUrl, setManualCopyUrl] = useState("");
+  const [showProfileDialog, setShowProfileDialog] = useState(false);
+  const [selectedProfile, setSelectedProfile] = useState<{ name: string; image: string | null; userId: string } | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
   const vizosContainerRef = useRef<HTMLDivElement>(null);
@@ -618,7 +624,7 @@ export default function Vizo() {
               {vizo.mediaType === "video" ? (
                 <video
                   src={vizo.mediaUrl}
-                  className="absolute inset-0 w-full h-full object-contain"
+                  className="absolute inset-0 w-full h-full object-cover"
                   autoPlay
                   loop
                   muted={isMuted}
@@ -629,7 +635,7 @@ export default function Vizo() {
                 <img
                   src={vizo.mediaUrl}
                   alt={vizo.title}
-                  className="absolute inset-0 w-full h-full object-contain"
+                  className="absolute inset-0 w-full h-full object-cover"
                   data-testid={`image-vizo-${vizo.id}`}
                 />
               )}
@@ -695,31 +701,61 @@ export default function Vizo() {
               </div>
 
               {/* Bottom Overlay */}
-              <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/80 via-black/40 to-transparent z-30">
-                <div className="flex items-end gap-3">
-                  <Avatar className="h-12 w-12 border-2 border-white" data-testid={`avatar-${vizo.id}`}>
-                    <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${vizo.userId}`} />
-                    <AvatarFallback>U</AvatarFallback>
-                  </Avatar>
+              <div className="absolute bottom-0 left-0 right-0 p-4 pb-6 bg-gradient-to-t from-black/90 via-black/50 to-transparent z-30">
+                <div className="flex items-start gap-3">
+                  <button
+                    onClick={() => {
+                      setSelectedProfile({
+                        name: vizo.userName,
+                        image: vizo.userProfileImage,
+                        userId: vizo.userId
+                      });
+                      setShowProfileDialog(true);
+                    }}
+                    className="flex-shrink-0"
+                    data-testid={`button-profile-${vizo.id}`}
+                  >
+                    <Avatar className="h-14 w-14 border-2 border-white cursor-pointer hover:scale-105 transition-transform" data-testid={`avatar-${vizo.id}`}>
+                      <AvatarImage src={vizo.userProfileImage || `https://api.dicebear.com/7.x/avataaars/svg?seed=${vizo.userId}`} />
+                      <AvatarFallback>{vizo.userName.substring(0, 2).toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                  </button>
 
-                  <div className="flex-1 space-y-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-white font-semibold" data-testid={`username-${vizo.id}`}>
-                        {vizo.title} 
-                      </span>
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <button
+                        onClick={() => {
+                          setSelectedProfile({
+                            name: vizo.userName,
+                            image: vizo.userProfileImage,
+                            userId: vizo.userId
+                          });
+                          setShowProfileDialog(true);
+                        }}
+                        className="text-white font-bold text-base hover:underline"
+                        data-testid={`username-${vizo.id}`}
+                      >
+                        {vizo.userName}
+                      </button>
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-7 px-4 text-white font-semibold border border-white/40 rounded-full hover:bg-white/20"
+                        className="h-7 px-4 text-white font-semibold border border-white/60 rounded-full hover:bg-white/20 flex-shrink-0"
                         data-testid={`button-follow-${vizo.id}`}
                       >
                         Follow
                       </Button>
                     </div>
 
-                    <p className="text-white text-sm line-clamp-2" data-testid={`caption-${vizo.id}`}>
-                      {vizo.description || ""}
+                    <p className="text-white/90 text-sm font-medium" data-testid={`title-${vizo.id}`}>
+                      {vizo.title}
                     </p>
+
+                    {vizo.description && (
+                      <p className="text-white/80 text-sm line-clamp-2" data-testid={`caption-${vizo.id}`}>
+                        {vizo.description}
+                      </p>
+                    )}
 
                     {(vizo.musicTrack || vizo.spotifyTrackName) && (
                       <div className="flex items-center gap-2 text-white/80 text-xs">
@@ -1136,6 +1172,54 @@ export default function Vizo() {
               </Button>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Profile Dialog */}
+      <Dialog open={showProfileDialog} onOpenChange={setShowProfileDialog}>
+        <DialogContent className="max-w-md bg-[#1a1a1a] border-white/10">
+          <DialogHeader>
+            <DialogTitle className="text-white">Vizo Profile</DialogTitle>
+          </DialogHeader>
+
+          {selectedProfile && (
+            <div className="space-y-6">
+              <div className="flex flex-col items-center gap-4">
+                <Avatar className="h-24 w-24 border-4 border-primary" data-testid="dialog-profile-avatar">
+                  <AvatarImage src={selectedProfile.image || `https://api.dicebear.com/7.x/avataaars/svg?seed=${selectedProfile.userId}`} />
+                  <AvatarFallback className="text-2xl">{selectedProfile.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+                </Avatar>
+                
+                <div className="text-center space-y-2">
+                  <h3 className="text-2xl font-bold text-white" data-testid="dialog-profile-name">
+                    {selectedProfile.name}
+                  </h3>
+                  <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 border border-primary/30 rounded-full">
+                    <span className="text-primary font-semibold text-sm" data-testid="dialog-vizo-name">
+                      Vizo Name: @{selectedProfile.name.toLowerCase().replace(/\s+/g, '_')}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-2">
+                <Button
+                  className="flex-1 bg-primary text-black hover:bg-primary/80"
+                  data-testid="button-follow-profile"
+                >
+                  Follow
+                </Button>
+                <Button
+                  variant="outline"
+                  className="flex-1 border-white/10 text-white hover:bg-white/5"
+                  onClick={() => setShowProfileDialog(false)}
+                  data-testid="button-close-profile"
+                >
+                  Close
+                </Button>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

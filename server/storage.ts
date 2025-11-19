@@ -38,8 +38,12 @@ import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count } from "drizzle-orm";
 import { getTableColumns } from "drizzle-orm";
 
-// Type for UserVizo with aggregated comment count from API
-export type UserVizoWithCounts = UserVizo & { commentCount: number };
+// Type for UserVizo with aggregated comment count and user info from API
+export type UserVizoWithCounts = UserVizo & { 
+  commentCount: number;
+  userName: string;
+  userProfileImage: string | null;
+};
 
 export interface IStorage {
   // User operations (required for Replit Auth)
@@ -549,11 +553,14 @@ export class DatabaseStorage implements IStorage {
       .select({
         ...getTableColumns(userVizos),
         commentCount: sql<number>`CAST(COUNT(DISTINCT ${vizoComments.id}) AS INTEGER)`,
+        userName: sql<string>`COALESCE(${users.firstName} || ' ' || ${users.lastName}, ${users.email}, 'User')`,
+        userProfileImage: users.profileImageUrl,
       })
       .from(userVizos)
       .leftJoin(vizoComments, eq(userVizos.id, vizoComments.vizoId))
+      .leftJoin(users, eq(userVizos.userId, users.id))
       .where(eq(userVizos.isPublic, 1))
-      .groupBy(userVizos.id)
+      .groupBy(userVizos.id, users.firstName, users.lastName, users.email, users.profileImageUrl)
       .orderBy(desc(userVizos.createdAt));
     
     return results as UserVizoWithCounts[];
