@@ -1350,6 +1350,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Video enhancement API - AI-powered quality analysis  
+  app.post("/api/vizos/enhance-video", async (req: any, res) => {
+    try {
+      const { videoFrameUrl } = req.body;
+      
+      if (!videoFrameUrl) {
+        return res.status(400).json({ error: "Video frame URL required" });
+      }
+
+      // Use OpenAI Vision to analyze video quality
+      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+      
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: "Analyze this video frame and provide enhancement recommendations. Return ONLY a valid JSON object (no markdown) with: brightness (number -50 to 50), contrast (number -50 to 50), saturation (number -50 to 50), colorGrading (string: 'warm'|'cool'|'neutral'|'vivid'), sharpness (number 0 to 100), and qualityScore (number 0-100)."
+              },
+              {
+                type: "image_url",
+                image_url: { url: videoFrameUrl }
+              }
+            ]
+          }
+        ],
+        max_tokens: 300
+      });
+
+      const content = response.choices[0]?.message?.content || "{}";
+      // Remove markdown code blocks if present
+      const jsonStr = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+      const enhancements = JSON.parse(jsonStr);
+
+      res.json({
+        success: true,
+        enhancements: {
+          brightness: enhancements.brightness || 0,
+          contrast: enhancements.contrast || 0,
+          saturation: enhancements.saturation || 0,
+          colorGrading: enhancements.colorGrading || 'neutral',
+          sharpness: enhancements.sharpness || 50,
+          qualityScore: enhancements.qualityScore || 70
+        }
+      });
+    } catch (error: any) {
+      console.error("Video enhancement analysis failed:", error);
+      res.status(500).json({ error: "Failed to analyze video", details: error.message });
+    }
+  });
+
   // Spotify integration - Search tracks for Vizos
   app.get("/api/spotify/search", async (req, res) => {
     try {

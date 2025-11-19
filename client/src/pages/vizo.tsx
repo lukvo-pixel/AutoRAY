@@ -23,6 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Slider } from "@/components/ui/slider";
 
 const POPULAR_TRACKS = [
   { id: "none", track: "No Music", artist: "" },
@@ -80,6 +81,16 @@ export default function Vizo() {
   const [manualCopyUrl, setManualCopyUrl] = useState("");
   const [showProfileDialog, setShowProfileDialog] = useState(false);
   const [selectedProfile, setSelectedProfile] = useState<{ name: string; image: string | null; userId: string } | null>(null);
+  
+  // Video enhancement state
+  const [showEnhancements, setShowEnhancements] = useState(false);
+  const [aiEnhancing, setAiEnhancing] = useState(false);
+  const [videoQuality, setVideoQuality] = useState<"high" | "medium" | "low">("high");
+  const [brightness, setBrightness] = useState(0);
+  const [contrast, setContrast] = useState(0);
+  const [saturation, setSaturation] = useState(0);
+  const [sharpness, setSharpness] = useState(50);
+  const [qualityScore, setQualityScore] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
   const vizosContainerRef = useRef<HTMLDivElement>(null);
@@ -434,6 +445,47 @@ export default function Vizo() {
     setSelectedSpotifyTrack(null);
     setPlayingPreview(null);
     audioRef.current?.pause();
+    // Reset enhancement state
+    setShowEnhancements(false);
+    setBrightness(0);
+    setContrast(0);
+    setSaturation(0);
+    setSharpness(50);
+    setQualityScore(null);
+  };
+
+  // AI-powered video enhancement analysis
+  const analyzeVideoQuality = async () => {
+    if (!uploadedMediaUrl || mediaType !== 'video') return;
+    
+    setAiEnhancing(true);
+    try {
+      const response = await apiRequest("POST", "/api/vizos/enhance-video", {
+        videoFrameUrl: uploadedMediaUrl
+      });
+      
+      const data = await response.json();
+      
+      if (data.success && data.enhancements) {
+        setBrightness(data.enhancements.brightness);
+        setContrast(data.enhancements.contrast);
+        setSaturation(data.enhancements.saturation);
+        setSharpness(data.enhancements.sharpness);
+        setQualityScore(data.enhancements.qualityScore);
+        toast({
+          title: "AI Analysis Complete",
+          description: `Quality Score: ${data.enhancements.qualityScore}/100. Enhancements suggested!`
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Enhancement Failed",
+        description: "Could not analyze video quality. Try manual adjustments.",
+        variant: "destructive"
+      });
+    } finally {
+      setAiEnhancing(false);
+    }
   };
 
   const navigateVizo = (direction: "up" | "down") => {
@@ -1172,6 +1224,145 @@ export default function Vizo() {
                 </TabsContent>
               </Tabs>
             </div>
+
+            {/* Video Enhancement Controls */}
+            {uploadedMediaUrl && mediaType === 'video' && (
+              <div className="space-y-4 pt-4 border-t border-white/10">
+                <div className="flex items-center justify-between">
+                  <Label className="text-white">Video Enhancement</Label>
+                  <div className="flex items-center gap-2">
+                    {qualityScore && (
+                      <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
+                        Quality: {qualityScore}/100
+                      </Badge>
+                    )}
+                    <Button
+                      onClick={analyzeVideoQuality}
+                      disabled={aiEnhancing}
+                      size="sm"
+                      className="bg-gradient-to-r from-primary to-purple-500 text-black hover:opacity-90"
+                      data-testid="button-ai-enhance"
+                    >
+                      {aiEnhancing ? "Analyzing..." : "✨ AI Enhance"}
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <Button
+                    onClick={() => setVideoQuality("high")}
+                    variant={videoQuality === "high" ? "default" : "outline"}
+                    size="sm"
+                    className={videoQuality === "high" ? "bg-primary text-black" : "border-white/10 text-white/60"}
+                  >
+                    High (1080p)
+                  </Button>
+                  <Button
+                    onClick={() => setVideoQuality("medium")}
+                    variant={videoQuality === "medium" ? "default" : "outline"}
+                    size="sm"
+                    className={videoQuality === "medium" ? "bg-primary text-black" : "border-white/10 text-white/60"}
+                  >
+                    Medium (720p)
+                  </Button>
+                  <Button
+                    onClick={() => setVideoQuality("low")}
+                    variant={videoQuality === "low" ? "default" : "outline"}
+                    size="sm"
+                    className={videoQuality === "low" ? "bg-primary text-black" : "border-white/10 text-white/60"}
+                  >
+                    Low (480p)
+                  </Button>
+                </div>
+
+                <Button
+                  onClick={() => setShowEnhancements(!showEnhancements)}
+                  variant="ghost"
+                  className="w-full justify-between text-white hover:bg-white/5"
+                >
+                  <span>Manual Adjustments</span>
+                  <ChevronDown className={`h-4 w-4 transition-transform ${showEnhancements ? "rotate-180" : ""}`} />
+                </Button>
+
+                {showEnhancements && (
+                  <div className="space-y-3 p-4 bg-white/5 rounded-lg border border-white/10">
+                    <div className="space-y-2">
+                      <div className="flex justify-between">
+                        <Label className="text-white text-xs">Brightness</Label>
+                        <span className="text-white/60 text-xs">{brightness > 0 ? `+${brightness}` : brightness}</span>
+                      </div>
+                      <Slider
+                        value={[brightness]}
+                        onValueChange={(v) => setBrightness(v[0])}
+                        min={-50}
+                        max={50}
+                        step={1}
+                        className="w-full"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex justify-between">
+                        <Label className="text-white text-xs">Contrast</Label>
+                        <span className="text-white/60 text-xs">{contrast > 0 ? `+${contrast}` : contrast}</span>
+                      </div>
+                      <Slider
+                        value={[contrast]}
+                        onValueChange={(v) => setContrast(v[0])}
+                        min={-50}
+                        max={50}
+                        step={1}
+                        className="w-full"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex justify-between">
+                        <Label className="text-white text-xs">Saturation</Label>
+                        <span className="text-white/60 text-xs">{saturation > 0 ? `+${saturation}` : saturation}</span>
+                      </div>
+                      <Slider
+                        value={[saturation]}
+                        onValueChange={(v) => setSaturation(v[0])}
+                        min={-50}
+                        max={50}
+                        step={1}
+                        className="w-full"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex justify-between">
+                        <Label className="text-white text-xs">Sharpness</Label>
+                        <span className="text-white/60 text-xs">{sharpness}%</span>
+                      </div>
+                      <Slider
+                        value={[sharpness]}
+                        onValueChange={(v) => setSharpness(v[0])}
+                        min={0}
+                        max={100}
+                        step={1}
+                        className="w-full"
+                      />
+                    </div>
+
+                    <Button
+                      onClick={() => {
+                        setBrightness(0);
+                        setContrast(0);
+                        setSaturation(0);
+                        setSharpness(50);
+                      }}
+                      variant="outline"
+                      size="sm"
+                      className="w-full border-white/10 text-white/60 hover:bg-white/5"
+                    >
+                      Reset All
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <DialogFooter className="gap-2">

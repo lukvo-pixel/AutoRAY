@@ -226,7 +226,7 @@ export class DatabaseStorage implements IStorage {
   async createVehicle(vehicleData: InsertVehicle): Promise<Vehicle> {
     const [vehicle] = await db
       .insert(vehicles)
-      .values(vehicleData)
+      .values([vehicleData])
       .returning();
     return vehicle;
   }
@@ -334,18 +334,25 @@ export class DatabaseStorage implements IStorage {
   async createMaintenanceRecord(recordData: InsertMaintenanceRecord): Promise<MaintenanceRecord> {
     const [record] = await db
       .insert(maintenanceRecords)
-      .values(recordData)
+      .values([recordData])
       .returning();
     return record;
   }
 
   async updateMaintenanceRecord(id: string, recordData: Partial<InsertMaintenanceRecord>): Promise<MaintenanceRecord> {
+    // Convert string dates to Date objects
+    const updateData: any = {
+      ...recordData,
+      updatedAt: new Date(),
+    };
+    
+    if (updateData.date && typeof updateData.date === 'string') {
+      updateData.date = new Date(updateData.date);
+    }
+    
     const [record] = await db
       .update(maintenanceRecords)
-      .set({
-        ...recordData,
-        updatedAt: new Date(),
-      })
+      .set(updateData)
       .where(eq(maintenanceRecords.id, id))
       .returning();
     return record;
