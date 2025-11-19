@@ -646,8 +646,9 @@ export class DatabaseStorage implements IStorage {
         userId: vizoComments.userId,
         text: vizoComments.text,
         createdAt: vizoComments.createdAt,
-        userName: users.name,
-        userAvatar: users.avatarUrl,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        userAvatar: users.profileImageUrl,
       })
       .from(vizoComments)
       .leftJoin(users, eq(vizoComments.userId, users.id))
@@ -655,8 +656,12 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(vizoComments.createdAt));
     
     return comments.map(c => ({
-      ...c,
-      userName: c.userName || 'Anonymous',
+      id: c.id,
+      vizoId: c.vizoId,
+      userId: c.userId,
+      text: c.text,
+      createdAt: c.createdAt,
+      userName: c.firstName && c.lastName ? `${c.firstName} ${c.lastName}` : c.firstName || 'Anonymous',
       userAvatar: c.userAvatar || null,
     }));
   }
