@@ -110,6 +110,13 @@ export default function Vizo() {
       return response;
     },
     onMutate: async (vizoId) => {
+      // Cancel any outgoing refetches to prevent them from overwriting our optimistic update
+      await queryClient.cancelQueries({ queryKey: ["/api/vizos"] });
+
+      // Snapshot the previous values for rollback
+      const previousVizos = queryClient.getQueryData<UserVizo[]>(["/api/vizos"]);
+      const previousLikes = new Set(userLikes);
+      
       // Optimistic update
       const isLiked = userLikes.has(vizoId);
       const newLikes = new Set(userLikes);
@@ -128,6 +135,9 @@ export default function Vizo() {
           likeCount: isLiked ? v.likeCount - 1 : v.likeCount + 1
         } : v);
       });
+
+      // Return the previous state for rollback
+      return { previousVizos, previousLikes };
     },
     onSuccess: (data, vizoId) => {
       // Update with actual server data
@@ -140,15 +150,14 @@ export default function Vizo() {
       });
       queryClient.invalidateQueries({ queryKey: ["/api/vizos/likes"] });
     },
-    onError: (error, vizoId) => {
-      // Revert on error
-      const newLikes = new Set(userLikes);
-      if (userLikes.has(vizoId)) {
-        newLikes.delete(vizoId);
-      } else {
-        newLikes.add(vizoId);
+    onError: (error, vizoId, context) => {
+      // Restore previous state on error
+      if (context?.previousVizos) {
+        queryClient.setQueryData(["/api/vizos"], context.previousVizos);
       }
-      setUserLikes(newLikes);
+      if (context?.previousLikes) {
+        setUserLikes(context.previousLikes);
+      }
       toast({
         title: "Error",
         description: "Failed to update like. Please try again.",
