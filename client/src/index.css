@@ -752,3 +752,20 @@
     -webkit-backdrop-filter: blur(20px) saturate(150%);
   }
 }
+
+/* Animated gradient shift for AI Enhance button */
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-gradient-shift {
+  animation: gradientShift 3s ease infinite;
+}

@@ -1260,7 +1260,11 @@ export default function Vizo() {
                       onClick={analyzeVideoQuality}
                       disabled={aiEnhancing}
                       size="sm"
-                      className="bg-gradient-to-r from-primary to-purple-500 text-black hover:opacity-90"
+                      className="relative overflow-hidden text-black font-semibold animate-gradient-shift"
+                      style={{
+                        background: 'linear-gradient(90deg, #00d4ff, #ff00ff, #00ff88, #ffaa00, #00d4ff)',
+                        backgroundSize: '400% 100%',
+                      }}
                       data-testid="button-ai-enhance"
                     >
                       {aiEnhancing ? "Analyzing..." : "✨ AI Enhance"}
