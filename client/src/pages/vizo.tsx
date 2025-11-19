@@ -575,7 +575,7 @@ export default function Vizo() {
             className={`text-lg font-semibold ${activeTab === "reels" ? "text-white" : "text-white/60"}`}
             data-testid="tab-reels"
           >
-            Reels
+            Vizo
           </Button>
           <Button
             variant="ghost"
@@ -583,7 +583,7 @@ export default function Vizo() {
             className={`text-lg font-semibold ${activeTab === "friends" ? "text-white" : "text-white/60"}`}
             data-testid="tab-friends"
           >
-            Friends
+            Network
           </Button>
         </div>
 
