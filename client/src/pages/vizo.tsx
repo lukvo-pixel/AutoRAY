@@ -641,7 +641,7 @@ export default function Vizo() {
               )}
 
               {/* Right Action Bar */}
-              <div className="absolute right-4 bottom-32 flex flex-col items-center gap-6 z-40">
+              <div className="absolute right-4 bottom-52 flex flex-col items-center gap-6 z-40">
                 {/* Like */}
                 <div className="flex flex-col items-center gap-1">
                   <Button
@@ -701,7 +701,7 @@ export default function Vizo() {
               </div>
 
               {/* Bottom Overlay */}
-              <div className="absolute bottom-0 left-0 right-0 p-4 pb-6 bg-gradient-to-t from-black/90 via-black/50 to-transparent z-30">
+              <div className="absolute bottom-20 left-0 right-0 p-4 pb-6 bg-gradient-to-t from-black/90 via-black/50 to-transparent z-30">
                 <div className="flex items-start gap-3">
                   <button
                     onClick={() => {
