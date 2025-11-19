@@ -61,7 +61,12 @@ export default function Vizo() {
   const [spotifyQuery, setSpotifyQuery] = useState("");
   const [selectedSpotifyTrack, setSelectedSpotifyTrack] = useState<SpotifyTrack | null>(null);
   const [playingPreview, setPlayingPreview] = useState<string | null>(null);
+  const [commentsDialogOpen, setCommentsDialogOpen] = useState(false);
+  const [selectedVizoForComments, setSelectedVizoForComments] = useState<UserVizo | null>(null);
+  const [commentText, setCommentText] = useState("");
+  const [userLikes, setUserLikes] = useState<Set<string>>(new Set());
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
   const vizosContainerRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -70,6 +75,147 @@ export default function Vizo() {
   const { data: userVizos = [], isLoading, refetch } = useQuery<UserVizo[]>({
     queryKey: ["/api/vizos"],
   });
+
+  // Fetch user likes
+  const { data: likedVizoIds = [] } = useQuery<string[]>({
+    queryKey: ["/api/vizos/likes"],
+    staleTime: 30000,
+  });
+
+  // Update userLikes when likedVizoIds changes
+  useEffect(() => {
+    setUserLikes(new Set(likedVizoIds));
+  }, [likedVizoIds]);
+
+  // Fetch comments for selected vizo
+  const { data: comments = [] } = useQuery<Array<{
+    id: string;
+    vizoId: string;
+    userId: string;
+    text: string;
+    createdAt: Date | null;
+    userName: string;
+    userAvatar: string | null;
+  }>>({
+    queryKey: ["/api/vizos", selectedVizoForComments?.id, "comments"],
+    enabled: !!selectedVizoForComments,
+  });
+
+  // Like mutation
+  const likeMutation = useMutation({
+    mutationFn: async (vizoId: string) => {
+      const response = await apiRequest(`/api/vizos/${vizoId}/like`, {
+        method: "POST",
+      });
+      return response;
+    },
+    onMutate: async (vizoId) => {
+      // Optimistic update
+      const isLiked = userLikes.has(vizoId);
+      const newLikes = new Set(userLikes);
+      if (isLiked) {
+        newLikes.delete(vizoId);
+      } else {
+        newLikes.add(vizoId);
+      }
+      setUserLikes(newLikes);
+
+      // Update the vizo likeCount optimistically
+      queryClient.setQueryData<UserVizo[]>(["/api/vizos"], (old) => {
+        if (!old) return old;
+        return old.map(v => v.id === vizoId ? {
+          ...v,
+          likeCount: isLiked ? v.likeCount - 1 : v.likeCount + 1
+        } : v);
+      });
+    },
+    onSuccess: (data, vizoId) => {
+      // Update with actual server data
+      queryClient.setQueryData<UserVizo[]>(["/api/vizos"], (old) => {
+        if (!old) return old;
+        return old.map(v => v.id === vizoId ? {
+          ...v,
+          likeCount: data.likeCount
+        } : v);
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/vizos/likes"] });
+    },
+    onError: (error, vizoId) => {
+      // Revert on error
+      const newLikes = new Set(userLikes);
+      if (userLikes.has(vizoId)) {
+        newLikes.delete(vizoId);
+      } else {
+        newLikes.add(vizoId);
+      }
+      setUserLikes(newLikes);
+      toast({
+        title: "Error",
+        description: "Failed to update like. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Comment mutation
+  const commentMutation = useMutation({
+    mutationFn: async ({ vizoId, text }: { vizoId: string; text: string }) => {
+      const response = await apiRequest(`/api/vizos/${vizoId}/comments`, {
+        method: "POST",
+        body: JSON.stringify({ text }),
+        headers: { "Content-Type": "application/json" },
+      });
+      return response;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/vizos", selectedVizoForComments?.id, "comments"] });
+      setCommentText("");
+      toast({
+        title: "Comment added!",
+        description: "Your comment has been posted.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to post comment. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Audio playback for current vizo
+  useEffect(() => {
+    if (!userVizos || userVizos.length === 0) return;
+    
+    const currentVizo = userVizos[currentIndex];
+    if (!currentVizo) return;
+
+    // Stop any existing audio
+    if (vizoAudioRef.current) {
+      vizoAudioRef.current.pause();
+      vizoAudioRef.current = null;
+    }
+
+    // Play audio if Spotify preview URL exists and not muted
+    if (currentVizo.spotifyPreviewUrl && !isMuted) {
+      const audio = new Audio(currentVizo.spotifyPreviewUrl);
+      audio.volume = 0.5;
+      audio.loop = true;
+      audio.play().catch(() => {
+        // Ignore autoplay errors
+      });
+      vizoAudioRef.current = audio;
+    }
+
+    // Cleanup on unmount or index change
+    return () => {
+      if (vizoAudioRef.current) {
+        vizoAudioRef.current.pause();
+        vizoAudioRef.current = null;
+      }
+    };
+  }, [currentIndex, userVizos, isMuted]);
 
   // Debounced Spotify search
   const { data: spotifySearchResults = [], isLoading: isSearchingSpotify } = useQuery<SpotifyTrack[]>({
@@ -856,19 +1002,65 @@ export default function Vizo() {
 
                   {/* Interaction Buttons */}
                   <div className="absolute right-4 bottom-32 flex flex-col gap-6">
-                    <button className="flex flex-col items-center gap-1 text-white hover:text-primary transition-colors group">
-                      <div className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center border border-primary/20 group-hover:border-primary/50 group-hover:shadow-[0_0_15px_rgba(0,212,255,0.3)]">
-                        <Heart className="h-6 w-6" />
+                    {/* Like Button */}
+                    <button 
+                      onClick={() => likeMutation.mutate(vizo.id)}
+                      className={`flex flex-col items-center gap-1 transition-colors group ${
+                        userLikes.has(vizo.id) ? 'text-red-500' : 'text-white hover:text-primary'
+                      }`}
+                      data-testid={`button-like-${vizo.id}`}
+                    >
+                      <div className={`w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center border group-hover:shadow-[0_0_15px_rgba(0,212,255,0.3)] ${
+                        userLikes.has(vizo.id) 
+                          ? 'border-red-500/50 bg-red-500/20' 
+                          : 'border-primary/20 group-hover:border-primary/50'
+                      }`}>
+                        <Heart className={`h-6 w-6 ${userLikes.has(vizo.id) ? 'fill-current' : ''}`} />
                       </div>
                       <span className="text-xs font-medium font-mono">{vizo.likeCount}</span>
                     </button>
-                    <button className="flex flex-col items-center gap-1 text-white hover:text-primary transition-colors group">
+                    
+                    {/* Comments Button */}
+                    <button 
+                      onClick={() => {
+                        setSelectedVizoForComments(vizo);
+                        setCommentsDialogOpen(true);
+                      }}
+                      className="flex flex-col items-center gap-1 text-white hover:text-primary transition-colors group"
+                      data-testid={`button-comments-${vizo.id}`}
+                    >
                       <div className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center border border-primary/20 group-hover:border-primary/50 group-hover:shadow-[0_0_15px_rgba(0,212,255,0.3)]">
                         <MessageCircle className="h-6 w-6" />
                       </div>
-                      <span className="text-xs font-medium font-mono">0</span>
+                      <span className="text-xs font-medium font-mono">💬</span>
                     </button>
-                    <button className="flex flex-col items-center gap-1 text-white hover:text-primary transition-colors group">
+                    
+                    {/* Share Button */}
+                    <button 
+                      onClick={async () => {
+                        const url = window.location.origin + `/vizo/${vizo.id}`;
+                        if (navigator.share) {
+                          try {
+                            await navigator.share({
+                              title: vizo.title,
+                              text: vizo.description || vizo.title,
+                              url: url,
+                            });
+                          } catch (err) {
+                            // User cancelled share
+                          }
+                        } else {
+                          // Fallback: copy to clipboard
+                          navigator.clipboard.writeText(url);
+                          toast({
+                            title: "Link copied!",
+                            description: "Share link copied to clipboard.",
+                          });
+                        }
+                      }}
+                      className="flex flex-col items-center gap-1 text-white hover:text-primary transition-colors group"
+                      data-testid={`button-share-${vizo.id}`}
+                    >
                       <div className="w-12 h-12 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center border border-primary/20 group-hover:border-primary/50 group-hover:shadow-[0_0_15px_rgba(0,212,255,0.3)]">
                         <Share2 className="h-6 w-6" />
                       </div>
@@ -926,6 +1118,94 @@ export default function Vizo() {
           </div>
         </>
       )}
+
+      {/* Comments Dialog */}
+      <Dialog open={commentsDialogOpen} onOpenChange={setCommentsDialogOpen}>
+        <DialogContent className="sm:max-w-[500px] bg-gradient-to-br from-[#1a1a24] to-[#121218] border-primary/20">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold text-foreground">
+              Comments
+            </DialogTitle>
+            <DialogDescription className="text-muted-foreground">
+              {selectedVizoForComments?.title}
+            </DialogDescription>
+          </DialogHeader>
+
+          {/* Comments List */}
+          <ScrollArea className="h-[400px] pr-4">
+            <div className="space-y-4">
+              {comments.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  No comments yet. Be the first to comment!
+                </div>
+              ) : (
+                comments.map((comment) => (
+                  <div key={comment.id} className="flex gap-3 p-3 rounded-lg bg-black/20 border border-primary/10">
+                    <div className="flex-shrink-0">
+                      {comment.userAvatar ? (
+                        <img 
+                          src={comment.userAvatar} 
+                          alt={comment.userName}
+                          className="w-10 h-10 rounded-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                          <span className="text-primary font-semibold">
+                            {comment.userName.charAt(0).toUpperCase()}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="font-medium text-foreground">{comment.userName}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {comment.createdAt ? new Date(comment.createdAt).toLocaleDateString() : ''}
+                        </span>
+                      </div>
+                      <p className="text-sm text-foreground/90">{comment.text}</p>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </ScrollArea>
+
+          {/* Add Comment Form */}
+          <div className="flex gap-2 pt-4 border-t border-primary/10">
+            <Input
+              placeholder="Add a comment..."
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && commentText.trim() && selectedVizoForComments) {
+                  commentMutation.mutate({
+                    vizoId: selectedVizoForComments.id,
+                    text: commentText.trim(),
+                  });
+                }
+              }}
+              className="flex-1 bg-black/40 border-primary/20"
+              data-testid="input-comment"
+            />
+            <Button
+              onClick={() => {
+                if (selectedVizoForComments && commentText.trim()) {
+                  commentMutation.mutate({
+                    vizoId: selectedVizoForComments.id,
+                    text: commentText.trim(),
+                  });
+                }
+              }}
+              disabled={!commentText.trim() || commentMutation.isPending}
+              className="bg-gradient-to-r from-primary to-purple-500 hover:from-primary/90 hover:to-purple-600"
+              data-testid="button-post-comment"
+            >
+              {commentMutation.isPending ? "Posting..." : "Post"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
