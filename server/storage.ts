@@ -9,6 +9,8 @@ import {
   aiInsights,
   carComponents,
   userVizos,
+  vizoLikes,
+  vizoComments,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -27,9 +29,13 @@ import {
   type InsertCarComponent,
   type UserVizo,
   type InsertUserVizo,
+  type VizoLike,
+  type InsertVizoLike,
+  type VizoComment,
+  type InsertVizoComment,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, or } from "drizzle-orm";
+import { eq, desc, and, or, sql as drizzleSql } from "drizzle-orm";
 
 export interface IStorage {
   // User operations (required for Replit Auth)
@@ -94,6 +100,15 @@ export interface IStorage {
   getUserVizo(id: string): Promise<UserVizo | undefined>;
   createUserVizo(vizo: InsertUserVizo & { userId: string }): Promise<UserVizo>;
   deleteUserVizo(id: string): Promise<void>;
+  
+  // Vizo likes operations
+  toggleVizoLike(vizoId: string, userId: string): Promise<{ liked: boolean; likeCount: number }>;
+  getUserVizoLikes(userId: string): Promise<string[]>; // Returns array of vizo IDs
+  
+  // Vizo comments operations
+  getVizoComments(vizoId: string): Promise<Array<VizoComment & { userName: string; userAvatar: string | null }>>;
+  createVizoComment(comment: InsertVizoComment & { userId: string }): Promise<VizoComment>;
+  deleteVizoComment(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -559,6 +574,85 @@ export class DatabaseStorage implements IStorage {
 
   async deleteUserVizo(id: string): Promise<void> {
     await db.delete(userVizos).where(eq(userVizos.id, id));
+  }
+
+  // Vizo likes operations
+  async toggleVizoLike(vizoId: string, userId: string): Promise<{ liked: boolean; likeCount: number }> {
+    // Check if user already liked this vizo
+    const [existingLike] = await db
+      .select()
+      .from(vizoLikes)
+      .where(and(eq(vizoLikes.vizoId, vizoId), eq(vizoLikes.userId, userId)));
+
+    if (existingLike) {
+      // Unlike: remove the like
+      await db.delete(vizoLikes).where(eq(vizoLikes.id, existingLike.id));
+      
+      // Decrement like count
+      await db
+        .update(userVizos)
+        .set({ likeCount: drizzleSql`${userVizos.likeCount} - 1` })
+        .where(eq(userVizos.id, vizoId));
+      
+      const [vizo] = await db.select().from(userVizos).where(eq(userVizos.id, vizoId));
+      return { liked: false, likeCount: vizo?.likeCount || 0 };
+    } else {
+      // Like: add the like
+      await db.insert(vizoLikes).values({ vizoId, userId });
+      
+      // Increment like count
+      await db
+        .update(userVizos)
+        .set({ likeCount: drizzleSql`${userVizos.likeCount} + 1` })
+        .where(eq(userVizos.id, vizoId));
+      
+      const [vizo] = await db.select().from(userVizos).where(eq(userVizos.id, vizoId));
+      return { liked: true, likeCount: vizo?.likeCount || 0 };
+    }
+  }
+
+  async getUserVizoLikes(userId: string): Promise<string[]> {
+    const likes = await db
+      .select({ vizoId: vizoLikes.vizoId })
+      .from(vizoLikes)
+      .where(eq(vizoLikes.userId, userId));
+    return likes.map(like => like.vizoId);
+  }
+
+  // Vizo comments operations
+  async getVizoComments(vizoId: string): Promise<Array<VizoComment & { userName: string; userAvatar: string | null }>> {
+    const comments = await db
+      .select({
+        id: vizoComments.id,
+        vizoId: vizoComments.vizoId,
+        userId: vizoComments.userId,
+        text: vizoComments.text,
+        createdAt: vizoComments.createdAt,
+        userName: users.name,
+        userAvatar: users.avatarUrl,
+      })
+      .from(vizoComments)
+      .leftJoin(users, eq(vizoComments.userId, users.id))
+      .where(eq(vizoComments.vizoId, vizoId))
+      .orderBy(desc(vizoComments.createdAt));
+    
+    return comments.map(c => ({
+      ...c,
+      userName: c.userName || 'Anonymous',
+      userAvatar: c.userAvatar || null,
+    }));
+  }
+
+  async createVizoComment(commentData: InsertVizoComment & { userId: string }): Promise<VizoComment> {
+    const [comment] = await db
+      .insert(vizoComments)
+      .values(commentData)
+      .returning();
+    return comment;
+  }
+
+  async deleteVizoComment(id: string): Promise<void> {
+    await db.delete(vizoComments).where(eq(vizoComments.id, id));
   }
 }
 

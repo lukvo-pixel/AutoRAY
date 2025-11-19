@@ -1268,6 +1268,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Vizo likes routes
+  app.get("/api/vizos/likes", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const likedVizoIds = await storage.getUserVizoLikes(userId);
+      res.json(likedVizoIds);
+    } catch (error) {
+      console.error("Error fetching user likes:", error);
+      res.status(500).json({ message: "Failed to fetch likes" });
+    }
+  });
+
+  app.post("/api/vizos/:vizoId/like", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { vizoId } = req.params;
+      const result = await storage.toggleVizoLike(vizoId, userId);
+      res.json(result);
+    } catch (error) {
+      console.error("Error toggling like:", error);
+      res.status(500).json({ message: "Failed to toggle like" });
+    }
+  });
+
+  // Vizo comments routes
+  app.get("/api/vizos/:vizoId/comments", async (req, res) => {
+    try {
+      const { vizoId } = req.params;
+      const comments = await storage.getVizoComments(vizoId);
+      res.json(comments);
+    } catch (error) {
+      console.error("Error fetching comments:", error);
+      res.status(500).json({ message: "Failed to fetch comments" });
+    }
+  });
+
+  app.post("/api/vizos/:vizoId/comments", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { vizoId } = req.params;
+      const { text } = req.body;
+      
+      if (!text || text.trim().length === 0) {
+        return res.status(400).json({ message: "Comment text is required" });
+      }
+
+      const comment = await storage.createVizoComment({
+        vizoId,
+        userId,
+        text: text.trim(),
+      });
+
+      res.status(201).json(comment);
+    } catch (error) {
+      console.error("Error creating comment:", error);
+      res.status(500).json({ message: "Failed to create comment" });
+    }
+  });
+
   // Serve video objects with ACL check
   app.get("/objects/:objectPath(*)", async (req: any, res) => {
     const userId = req.user?.claims?.sub;

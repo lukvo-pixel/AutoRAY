@@ -877,3 +877,71 @@ export const insertUserVizoSchema = createInsertSchema(userVizos).omit({
 
 export type InsertUserVizo = z.infer<typeof insertUserVizoSchema>;
 export type UserVizo = typeof userVizos.$inferSelect;
+
+// Vizo Likes table - track which users liked which vizos
+export const vizoLikes = pgTable("vizo_likes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vizoId: varchar("vizo_id").notNull().references(() => userVizos.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_vizo_likes_vizo_id").on(table.vizoId),
+  index("idx_vizo_likes_user_id").on(table.userId),
+  // Ensure one like per user per vizo
+  index("idx_vizo_likes_unique").on(table.vizoId, table.userId),
+]);
+
+export const vizoLikesRelations = relations(vizoLikes, ({ one }) => ({
+  vizo: one(userVizos, {
+    fields: [vizoLikes.vizoId],
+    references: [userVizos.id],
+  }),
+  user: one(users, {
+    fields: [vizoLikes.userId],
+    references: [users.id],
+  }),
+}));
+
+export const insertVizoLikeSchema = createInsertSchema(vizoLikes).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+});
+
+export type InsertVizoLike = z.infer<typeof insertVizoLikeSchema>;
+export type VizoLike = typeof vizoLikes.$inferSelect;
+
+// Vizo Comments table
+export const vizoComments = pgTable("vizo_comments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vizoId: varchar("vizo_id").notNull().references(() => userVizos.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  text: text("text").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_vizo_comments_vizo_id").on(table.vizoId),
+  index("idx_vizo_comments_user_id").on(table.userId),
+  index("idx_vizo_comments_created_at").on(table.createdAt),
+]);
+
+export const vizoCommentsRelations = relations(vizoComments, ({ one }) => ({
+  vizo: one(userVizos, {
+    fields: [vizoComments.vizoId],
+    references: [userVizos.id],
+  }),
+  user: one(users, {
+    fields: [vizoComments.userId],
+    references: [users.id],
+  }),
+}));
+
+export const insertVizoCommentSchema = createInsertSchema(vizoComments).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+}).extend({
+  text: z.string().min(1).max(500),
+});
+
+export type InsertVizoComment = z.infer<typeof insertVizoCommentSchema>;
+export type VizoComment = typeof vizoComments.$inferSelect;
