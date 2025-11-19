@@ -197,13 +197,8 @@ export default function Vizo() {
     },
   });
 
-  // Audio playback for current vizo
-  useEffect(() => {
-    if (!userVizos || userVizos.length === 0) return;
-    
-    const currentVizo = userVizos[currentIndex];
-    if (!currentVizo) return;
-
+  // Handle audio playback - start/stop audio when unmuted or index changes
+  const playCurrentAudio = useCallback(() => {
     // Stop any existing audio
     if (vizoAudioRef.current) {
       vizoAudioRef.current.pause();
@@ -211,14 +206,26 @@ export default function Vizo() {
     }
 
     // Play audio if Spotify preview URL exists and not muted
-    if (currentVizo.spotifyPreviewUrl && !isMuted) {
+    if (currentVizo?.spotifyPreviewUrl && !isMuted) {
       const audio = new Audio(currentVizo.spotifyPreviewUrl);
       audio.volume = 0.5;
       audio.loop = true;
-      audio.play().catch(() => {
-        // Ignore autoplay errors
+      audio.play().catch((error) => {
+        console.error("Audio playback failed:", error);
+        toast({
+          title: "Audio playback failed",
+          description: "Unable to play audio. Try clicking the unmute button.",
+          variant: "destructive",
+        });
       });
       vizoAudioRef.current = audio;
+    }
+  }, [currentVizo, isMuted, toast]);
+
+  // Update audio when index changes (while unmuted)
+  useEffect(() => {
+    if (!isMuted) {
+      playCurrentAudio();
     }
 
     // Cleanup on unmount or index change
@@ -228,7 +235,47 @@ export default function Vizo() {
         vizoAudioRef.current = null;
       }
     };
-  }, [currentIndex, userVizos, isMuted]);
+  }, [currentIndex, isMuted, playCurrentAudio]);
+
+  // Handle mute toggle - this is a user gesture
+  const toggleMute = useCallback(() => {
+    const newMutedState = !isMuted;
+    setIsMuted(newMutedState);
+    
+    if (!newMutedState) {
+      // User is unmuting - start audio in this click handler (user gesture)
+      if (vizoAudioRef.current) {
+        vizoAudioRef.current.pause();
+        vizoAudioRef.current = null;
+      }
+
+      if (currentVizo?.spotifyPreviewUrl) {
+        const audio = new Audio(currentVizo.spotifyPreviewUrl);
+        audio.volume = 0.5;
+        audio.loop = true;
+        audio.play().catch((error) => {
+          console.error("Audio playback failed:", error);
+          toast({
+            title: "Audio playback failed",
+            description: "Unable to play audio. The preview URL may be unavailable.",
+            variant: "destructive",
+          });
+        });
+        vizoAudioRef.current = audio;
+      } else {
+        toast({
+          title: "No audio available",
+          description: "This video doesn't have music attached.",
+        });
+      }
+    } else {
+      // User is muting - stop audio
+      if (vizoAudioRef.current) {
+        vizoAudioRef.current.pause();
+        vizoAudioRef.current = null;
+      }
+    }
+  }, [isMuted, currentVizo, toast]);
 
   // Debounced Spotify search
   const { data: spotifySearchResults = [], isLoading: isSearchingSpotify } = useQuery<SpotifyTrack[]>({
@@ -1182,7 +1229,7 @@ export default function Vizo() {
           {/* Mute Toggle */}
           <Button
             size="icon"
-            onClick={() => setIsMuted(!isMuted)}
+            onClick={toggleMute}
             className="fixed top-4 left-4 h-12 w-12 rounded-full bg-black/60 backdrop-blur-sm border border-primary/30 hover:bg-black/80 hover:border-primary hover:shadow-[0_0_15px_rgba(0,212,255,0.4)] z-40"
             data-testid="button-toggle-mute"
           >
