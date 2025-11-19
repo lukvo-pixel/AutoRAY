@@ -84,6 +84,7 @@ export default function Vizo() {
   const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
   const vizosContainerRef = useRef<HTMLDivElement>(null);
   const backgroundCanvasRef = useRef<HTMLCanvasElement>(null);
+  const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -237,6 +238,19 @@ export default function Vizo() {
     const newMutedState = !isMuted;
     setIsMuted(newMutedState);
     
+    // Handle video unmuting
+    if (currentVizo && currentVizo.mediaType === 'video') {
+      const currentVideoElement = videoRefs.current.get(currentVizo.id);
+      if (currentVideoElement) {
+        currentVideoElement.muted = newMutedState;
+        if (!newMutedState) {
+          // Ensure video plays when unmuted
+          currentVideoElement.play().catch(() => {});
+        }
+      }
+    }
+    
+    // Handle Spotify audio
     if (!newMutedState) {
       if (vizoAudioRef.current) {
         vizoAudioRef.current.pause();
@@ -701,11 +715,16 @@ export default function Vizo() {
                 {/* Media */}
                 {vizo.mediaType === "video" ? (
                   <video
+                    ref={(el) => {
+                      if (el) {
+                        videoRefs.current.set(vizo.id, el);
+                      }
+                    }}
                     src={vizo.mediaUrl}
                     className="w-full h-full object-cover"
                     autoPlay
                     loop
-                    muted={isMuted}
+                    muted={index !== currentIndex || isMuted}
                     playsInline
                     data-testid={`video-vizo-${vizo.id}`}
                   />
