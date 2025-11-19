@@ -1030,6 +1030,32 @@ export default function PartsEncyclopedia() {
     }
   };
 
+  // Group parts by category
+  const partsByCategory = Object.entries(partsDatabase).reduce((acc, [key, part]) => {
+    const category = part.category;
+    if (!acc[category]) {
+      acc[category] = [];
+    }
+    acc[category].push({ key, part });
+    return acc;
+  }, {} as Record<string, Array<{ key: string; part: PartInfo }>>);
+
+  // Define category order for consistent display
+  const categoryOrder = [
+    "Engine System",
+    "Fuel System",
+    "Ignition System",
+    "Transmission & Drivetrain",
+    "Brake System",
+    "Suspension & Steering",
+    "Electrical & Charging System",
+    "Cooling System",
+    "Exhaust & Emissions System",
+    "HVAC System"
+  ];
+
+  const sortedCategories = categoryOrder.filter(cat => partsByCategory[cat]);
+
   return (
     <div className="container mx-auto p-6 max-w-6xl space-y-6">
       {/* Header */}
@@ -1063,24 +1089,33 @@ export default function PartsEncyclopedia() {
             </Button>
           </div>
           
-          {/* Quick suggestions */}
-          <div className="flex flex-wrap gap-2">
-            <span className="text-xs text-muted-foreground">Quick search:</span>
-            {Object.keys(partsDatabase).map((partKey) => (
-              <Button
-                key={partKey}
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setSearchQuery(partKey);
-                  setSelectedPart(partsDatabase[partKey]);
-                }}
-                className="text-xs"
-                data-testid={`button-quick-${partKey.replace(/\s/g, '-')}`}
-              >
-                {partsDatabase[partKey].name}
-              </Button>
-            ))}
+          {/* Browse by Category */}
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold">Browse by System:</h3>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+              {sortedCategories.map((category) => (
+                <div key={category} className="space-y-2">
+                  <h4 className="text-xs font-medium text-primary">{category}</h4>
+                  <div className="flex flex-col gap-1">
+                    {partsByCategory[category].map(({ key, part }) => (
+                      <Button
+                        key={key}
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setSearchQuery(key);
+                          setSelectedPart(part);
+                        }}
+                        className="text-xs justify-start h-auto py-1 px-2"
+                        data-testid={`button-part-${key.replace(/\s/g, '-')}`}
+                      >
+                        {part.name}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </Card>
