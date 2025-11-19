@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -360,6 +360,12 @@ export default function PartsEncyclopedia() {
   const [difficultyFilter, setDifficultyFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("name");
   const [expandedSubcategories, setExpandedSubcategories] = useState<Record<string, boolean>>({});
+
+  // Reset view when component mounts (e.g., when navigating from sidebar)
+  useEffect(() => {
+    setSelectedPart(null);
+    setSelectedCategory(null);
+  }, []);
 
   // Group parts by category
   const partsByCategory = useMemo(() => {
