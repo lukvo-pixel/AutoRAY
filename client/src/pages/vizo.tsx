@@ -203,27 +203,23 @@ export default function Vizo() {
     },
   });
 
-  // Audio playback
-  const playCurrentAudio = useCallback(() => {
+  // Audio playback - play Spotify audio for images or unmuted state
+  useEffect(() => {
+    // Clean up any existing Spotify audio
     if (vizoAudioRef.current) {
       vizoAudioRef.current.pause();
       vizoAudioRef.current = null;
     }
 
-    if (currentVizo?.spotifyPreviewUrl && !isMuted) {
+    // Play Spotify audio only for images (photos don't have video audio)
+    if (currentVizo && currentVizo.mediaType === 'photo' && currentVizo.spotifyPreviewUrl && !isMuted) {
       const audio = new Audio(currentVizo.spotifyPreviewUrl);
       audio.volume = 0.5;
       audio.loop = true;
       audio.play().catch((error) => {
-        console.error("Audio playback failed:", error);
+        console.error("Spotify audio playback failed:", error);
       });
       vizoAudioRef.current = audio;
-    }
-  }, [currentVizo, isMuted]);
-
-  useEffect(() => {
-    if (!isMuted) {
-      playCurrentAudio();
     }
 
     return () => {
@@ -232,45 +228,21 @@ export default function Vizo() {
         vizoAudioRef.current = null;
       }
     };
-  }, [currentIndex, isMuted, playCurrentAudio]);
+  }, [currentIndex, currentVizo, isMuted]);
+
+  // Handle video playback when visibility changes
+  useEffect(() => {
+    if (currentVizo && currentVizo.mediaType === 'video') {
+      const videoElement = videoRefs.current.get(currentVizo.id);
+      if (videoElement) {
+        videoElement.play().catch(() => {});
+      }
+    }
+  }, [currentIndex, currentVizo]);
 
   const toggleMute = useCallback(() => {
-    const newMutedState = !isMuted;
-    setIsMuted(newMutedState);
-    
-    // Handle video unmuting
-    if (currentVizo && currentVizo.mediaType === 'video') {
-      const currentVideoElement = videoRefs.current.get(currentVizo.id);
-      if (currentVideoElement) {
-        currentVideoElement.muted = newMutedState;
-        if (!newMutedState) {
-          // Ensure video plays when unmuted
-          currentVideoElement.play().catch(() => {});
-        }
-      }
-    }
-    
-    // Handle Spotify audio
-    if (!newMutedState) {
-      if (vizoAudioRef.current) {
-        vizoAudioRef.current.pause();
-        vizoAudioRef.current = null;
-      }
-
-      if (currentVizo?.spotifyPreviewUrl) {
-        const audio = new Audio(currentVizo.spotifyPreviewUrl);
-        audio.volume = 0.5;
-        audio.loop = true;
-        audio.play().catch(() => {});
-        vizoAudioRef.current = audio;
-      }
-    } else {
-      if (vizoAudioRef.current) {
-        vizoAudioRef.current.pause();
-        vizoAudioRef.current = null;
-      }
-    }
-  }, [isMuted, currentVizo]);
+    setIsMuted(prev => !prev);
+  }, []);
 
   // Spotify search
   const { data: spotifySearchResults = [], isLoading: isSearchingSpotify } = useQuery<SpotifyTrack[]>({
@@ -724,7 +696,7 @@ export default function Vizo() {
                     className="w-full h-full object-cover"
                     autoPlay
                     loop
-                    muted={index !== currentIndex || isMuted}
+                    muted={index !== currentIndex ? true : isMuted}
                     playsInline
                     data-testid={`video-vizo-${vizo.id}`}
                   />
