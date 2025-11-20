@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Car, Wrench, History, BarChart3, CheckCircle2, Zap, Sparkles, Brain, Shield, Crown, Gem, TrendingUp, Clock, DollarSign, AlertTriangle, Lightbulb, MessageSquare, Gauge, Calendar, FileText } from "lucide-react";
+import { Car, Wrench, History, BarChart3, CheckCircle2, Zap, Sparkles, Brain, Shield, Crown, Gem, TrendingUp, Clock, DollarSign, AlertTriangle, Lightbulb, MessageSquare, Gauge, Calendar, FileText, HelpCircle, Send, ChevronDown } from "lucide-react";
 import heroImage from "@assets/generated_images/Futuristic_automotive_AI_hero_22ca773e.png";
 import vehicleImage from "@assets/generated_images/Vehicle_holographic_diagnostic_view_9cc3e82b.png";
 import carStockImage from "@assets/stock_images/modern_luxury_car_se_a65009cf.jpg";
@@ -814,6 +814,44 @@ export default function Landing() {
         </AnimatedSection>
       </div>
 
+      {/* Ready for the Future CTA - Before Pricing */}
+      <div className="container mx-auto px-6 py-32">
+        <AnimatedSection>
+          <div className="max-w-4xl mx-auto">
+            <div className="relative rounded-3xl overflow-hidden border border-primary/20 bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 backdrop-blur-sm">
+              <div className="absolute inset-0 opacity-50" style={{
+                backgroundImage: `radial-gradient(circle at 50% 50%, rgba(0, 212, 255, 0.05) 0%, transparent 50%)`,
+              }} />
+              
+              <div className="relative z-10 p-16 text-center">
+                <motion.div
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  whileInView={{ scale: 1, opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5 }}
+                  className="inline-flex p-4 rounded-2xl bg-primary/10 mb-8"
+                >
+                  <Zap className="h-10 w-10 text-primary" />
+                </motion.div>
+                <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">Ready for the Future?</h2>
+                <p className="text-xl text-foreground/60 mb-10 max-w-2xl mx-auto leading-relaxed">
+                  Join thousands of drivers using AI-powered intelligence for smarter vehicle maintenance.
+                </p>
+                <Button
+                  size="lg"
+                  onClick={handleLogin}
+                  className="text-lg px-12 h-16 glow-primary font-semibold rounded-full"
+                  data-testid="button-cta-ready-future"
+                >
+                  <Sparkles className="mr-2 h-5 w-5" />
+                  Start Free Today
+                </Button>
+              </div>
+            </div>
+          </div>
+        </AnimatedSection>
+      </div>
+
       {/* Pricing Section */}
       <div className="container mx-auto px-6 py-32">
         <AnimatedSection>
@@ -994,40 +1032,115 @@ export default function Landing() {
         </AnimatedSection>
       </div>
 
-      {/* CTA Section */}
+      {/* Q&A / FAQ Section */}
       <div className="container mx-auto px-6 py-32">
         <AnimatedSection>
           <div className="max-w-4xl mx-auto">
-            <div className="relative rounded-3xl overflow-hidden border border-primary/20 bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 backdrop-blur-sm">
-              <div className="absolute inset-0 opacity-50" style={{
-                backgroundImage: `radial-gradient(circle at 50% 50%, rgba(0, 212, 255, 0.05) 0%, transparent 50%)`,
-              }} />
-              
-              <div className="relative z-10 p-16 text-center">
+            {/* Header */}
+            <div className="text-center mb-16">
+              <motion.div
+                initial={{ scale: 0.9 }}
+                whileInView={{ scale: 1 }}
+                viewport={{ once: true }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-accent/20 bg-accent/5 backdrop-blur-md mb-8"
+              >
+                <HelpCircle className="h-5 w-5 text-accent" />
+                <span className="text-sm font-semibold tracking-wide text-accent">GOT QUESTIONS?</span>
+              </motion.div>
+              <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+                Frequently Asked Questions
+              </h2>
+              <p className="text-xl text-foreground/60 leading-relaxed max-w-2xl mx-auto">
+                Find answers to common questions or ask us anything
+              </p>
+            </div>
+
+            {/* FAQ Cards */}
+            <div className="space-y-4 mb-12">
+              {[
+                {
+                  question: "How does EvoSync AI predict maintenance issues?",
+                  answer: "EvoSync uses advanced machine learning algorithms trained on millions of vehicle data points. It analyzes your service history, driving patterns, and vehicle specifications to identify patterns and predict potential issues before they become expensive problems.",
+                  color: "primary"
+                },
+                {
+                  question: "Can I manage multiple vehicles with one account?",
+                  answer: "Absolutely! Free accounts can track up to 2 vehicles, while Premium and Diamond plans offer unlimited vehicle tracking. Each vehicle gets its own detailed dashboard, maintenance schedule, and AI-powered insights.",
+                  color: "accent"
+                },
+                {
+                  question: "How accurate is the 3D holographic visualization?",
+                  answer: "Our 3D models are built from actual vehicle CAD data and manufacturer specifications. The holographic visualization is accurate enough to help you identify component locations and understand repairs before visiting a mechanic.",
+                  color: "purple-500"
+                },
+                {
+                  question: "Is my vehicle data secure and private?",
+                  answer: "Yes! We use bank-level encryption (AES-256) for all data storage and transmission. Your information is never shared with third parties without your explicit consent. We're fully GDPR and CCPA compliant.",
+                  color: "chart-2"
+                },
+                {
+                  question: "Can I import existing maintenance records?",
+                  answer: "Yes! You can import records in three ways: upload receipt photos (our AI extracts the data), paste text descriptions (AI parses it), or manually enter details. You can also use VIN lookup to auto-populate vehicle information.",
+                  color: "primary"
+                },
+              ].map((faq, index) => (
                 <motion.div
-                  initial={{ scale: 0.9, opacity: 0 }}
-                  whileInView={{ scale: 1, opacity: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5 }}
-                  className="inline-flex p-4 rounded-2xl bg-primary/10 mb-8"
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-50px" }}
+                  transition={{ duration: 0.5, delay: index * 0.08, ease: [0.4, 0, 0.2, 1] }}
                 >
-                  <Zap className="h-10 w-10 text-primary" />
+                  <details className="group" data-testid={`faq-item-${index}`}>
+                    <summary className="flex items-center justify-between p-6 rounded-2xl border cursor-pointer list-none hover-elevate transition-all duration-300" style={{
+                      borderColor: `hsl(var(--${faq.color}) / 0.2)`,
+                      background: `linear-gradient(to bottom right, hsl(var(--${faq.color}) / 0.05), hsl(var(--background)))`
+                    }}>
+                      <div className="flex items-center gap-4 flex-1">
+                        <div className="p-2.5 rounded-xl" style={{
+                          background: `hsl(var(--${faq.color}) / 0.1)`
+                        }}>
+                          <HelpCircle className="h-5 w-5" style={{
+                            color: `hsl(var(--${faq.color}))`
+                          }} />
+                        </div>
+                        <span className="font-semibold text-base">{faq.question}</span>
+                      </div>
+                      <ChevronDown className="h-5 w-5 text-foreground/60 transition-transform duration-300 group-open:rotate-180 flex-shrink-0 ml-4" />
+                    </summary>
+                    <div className="px-6 pb-6 pt-4 text-foreground/60 leading-relaxed">
+                      {faq.answer}
+                    </div>
+                  </details>
                 </motion.div>
-                <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">Ready for the Future?</h2>
-                <p className="text-xl text-foreground/60 mb-10 max-w-2xl mx-auto leading-relaxed">
-                  Join thousands of drivers using AI-powered intelligence for smarter vehicle maintenance.
+              ))}
+            </div>
+
+            {/* Ask a Question CTA */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.4 }}
+              className="relative rounded-2xl overflow-hidden border border-primary/20 bg-gradient-to-r from-primary/5 to-accent/5 p-8"
+            >
+              <div className="text-center">
+                <MessageSquare className="h-10 w-10 text-primary mx-auto mb-4" />
+                <h3 className="text-2xl font-bold mb-3">Still have questions?</h3>
+                <p className="text-foreground/60 mb-6 max-w-md mx-auto">
+                  Can't find what you're looking for? Our support team is ready to help.
                 </p>
                 <Button
                   size="lg"
                   onClick={handleLogin}
-                  className="text-lg px-12 h-16 glow-primary font-semibold rounded-full"
-                  data-testid="button-cta-login"
+                  className="glow-primary font-semibold rounded-full"
+                  data-testid="button-ask-question"
                 >
-                  <Sparkles className="mr-2 h-5 w-5" />
-                  Start Free Today
+                  <Send className="mr-2 h-4 w-4" />
+                  Ask Us Anything
                 </Button>
               </div>
-            </div>
+            </motion.div>
           </div>
         </AnimatedSection>
       </div>
