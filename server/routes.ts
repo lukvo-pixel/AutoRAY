@@ -37,6 +37,7 @@ interface MaintenanceRecommendation {
   task: string;
   priority: "routine" | "due_soon" | "critical";
   mileageThreshold: number;
+  mileageRange?: string;
 }
 
 // Intelligent interval calculation based on oil type and driving behavior
@@ -94,7 +95,7 @@ function calculateMaintenanceRecommendations(mileage: number | null | undefined)
   if (mileage == null || !Number.isFinite(mileage) || mileage < 0) {
     return {
       recommendations: [
-        { task: "Update vehicle mileage to get recommendations", priority: "routine", mileageThreshold: 0 }
+        { task: "Update vehicle mileage to get recommendations", priority: "routine", mileageThreshold: 0, mileageRange: "N/A" }
       ],
       hasCriticalAlert: false
     };
@@ -106,97 +107,43 @@ function calculateMaintenanceRecommendations(mileage: number | null | undefined)
   let hasCriticalAlert = false;
   let criticalMessage = "";
 
-  // Determine primary mileage bracket for mutually exclusive routine maintenance
-  if (validMileage < 5000) {
-    // 0 – 4,999 miles: Break-in period
+  // Universal maintenance recommendations with realistic mileage ranges
+  // These apply to all vehicles regardless of current mileage
+  
+  // Routine Maintenance (always shown)
+  recommendations.push(
+    { task: "Oil & Filter Change", priority: "routine", mileageThreshold: 6250, mileageRange: "5,000–7,500 miles" },
+    { task: "Tire Rotation & Inspection", priority: "routine", mileageThreshold: 7000, mileageRange: "6,000–8,000 miles" },
+    { task: "Fluid Level Check", priority: "routine", mileageThreshold: 12500, mileageRange: "10,000–15,000 miles" }
+  );
+
+  // Major Service Items (show for all vehicles with mileage context)
+  if (validMileage >= 30000) {
     recommendations.push(
-      { task: "Initial Inspection", priority: "routine", mileageThreshold: 1000 },
-      { task: "Fluid Level Check", priority: "routine", mileageThreshold: 1000 },
-      { task: "Tire Pressure Check", priority: "routine", mileageThreshold: 1000 }
-    );
-  } else if (validMileage >= 5000 && validMileage < 15000) {
-    // 5,000 – 14,999 miles
-    recommendations.push(
-      { task: "Oil & Filter Change", priority: "routine", mileageThreshold: 5000 },
-      { task: "Tire Rotation", priority: "routine", mileageThreshold: 5000 },
-      { task: "Fluid Level Inspection", priority: "routine", mileageThreshold: 5000 }
-    );
-  } else if (validMileage >= 15000 && validMileage < 30000) {
-    // 15,000 – 29,999 miles
-    recommendations.push(
-      { task: "Oil & Filter Change", priority: "routine", mileageThreshold: 15000 },
-      { task: "Cabin Air Filter Replacement", priority: "routine", mileageThreshold: 15000 },
-      { task: "Brake Inspection", priority: "routine", mileageThreshold: 15000 },
-      { task: "Battery Test", priority: "routine", mileageThreshold: 15000 }
-    );
-  } else if (validMileage >= 30000 && validMileage < 50000) {
-    // 30,000 – 49,999 miles
-    recommendations.push(
-      { task: "Oil & Filter Change", priority: "routine", mileageThreshold: 30000 },
-      { task: "Engine Air Filter Replacement", priority: "due_soon", mileageThreshold: 30000 },
-      { task: "Transmission Fluid Inspection", priority: "due_soon", mileageThreshold: 30000 }
-    );
-  } else if (validMileage >= 50000 && validMileage < 75000) {
-    // 50,000 – 74,999 miles
-    recommendations.push(
-      { task: "Oil & Filter Change", priority: "routine", mileageThreshold: 50000 },
-      { task: "Brake Pads Replacement", priority: "due_soon", mileageThreshold: 50000 },
-      { task: "Coolant Flush", priority: "due_soon", mileageThreshold: 50000 },
-      { task: "Wheel Alignment", priority: "due_soon", mileageThreshold: 50000 }
-    );
-  } else if (validMileage >= 75000 && validMileage < 90000) {
-    // 75,000 – 89,999 miles
-    recommendations.push(
-      { task: "Oil & Filter Change", priority: "routine", mileageThreshold: 75000 },
-      { task: "Spark Plugs Replacement", priority: "due_soon", mileageThreshold: 75000 },
-      { task: "Suspension Check", priority: "due_soon", mileageThreshold: 75000 }
-    );
-  } else {
-    // 90,000+ miles: Continue routine maintenance alongside critical alerts
-    recommendations.push(
-      { task: "Regular Oil & Filter Change", priority: "routine", mileageThreshold: 90000 },
-      { task: "Tire Rotation & Inspection", priority: "routine", mileageThreshold: 90000 },
-      { task: "Fluid Level Check", priority: "routine", mileageThreshold: 90000 }
+      { task: "Timing Belt/Chain Inspection", priority: validMileage >= 80000 ? "critical" : "routine", mileageThreshold: 80000, mileageRange: "60,000–100,000 miles" },
+      { task: "Water Pump Inspection", priority: validMileage >= 75000 ? "critical" : "routine", mileageThreshold: 75000, mileageRange: "60,000–90,000 miles" },
+      { task: "Serpentine Belt Replacement", priority: validMileage >= 80000 ? "critical" : "routine", mileageThreshold: 80000, mileageRange: "60,000–100,000 miles" },
+      { task: "Spark Plugs Replacement", priority: validMileage >= 80000 ? "critical" : "routine", mileageThreshold: 80000, mileageRange: "60,000–100,000 miles" },
+      { task: "Coolant Flush", priority: validMileage >= 75000 ? "critical" : "routine", mileageThreshold: 75000, mileageRange: "50,000–100,000 miles" },
+      { task: "Full Drivetrain Service", priority: validMileage >= 80000 ? "critical" : "routine", mileageThreshold: 80000, mileageRange: "60,000–100,000 miles" }
     );
   }
 
-  // Critical maintenance alerts (additive for high mileage)
-  if (validMileage >= 90000) {
+  // Inspection items (always shown with descriptive guidance)
+  recommendations.push(
+    { task: "Brake System Inspection", priority: "routine", mileageThreshold: 0, mileageRange: "During regular major services or if symptoms appear" },
+    { task: "Suspension & Steering Check", priority: "routine", mileageThreshold: 0, mileageRange: "During regular major services or if symptoms appear" },
+    { task: "Battery & Electrical Test", priority: "routine", mileageThreshold: 0, mileageRange: "During regular major services or if symptoms appear" }
+  );
+
+  // Set critical alert for high mileage vehicles
+  if (validMileage >= 80000) {
     hasCriticalAlert = true;
-    
-    // Set appropriate critical message
-    if (validMileage >= 120000) {
-      criticalMessage = "Safety Alert: Major Service Overdue - Critical Inspection Required";
-    } else if (validMileage >= 100000) {
-      criticalMessage = "Safety Alert: Timing Belt Replacement Overdue";
+    if (validMileage >= 100000) {
+      criticalMessage = "High Mileage Alert: Major maintenance items are critical - schedule service soon";
     } else {
-      criticalMessage = "Safety Alert: Timing Belt Replacement Recommended";
+      criticalMessage = "Approaching High Mileage: Major maintenance items becoming critical";
     }
-    
-    // Timing belt critical tasks (persist for all ≥90k vehicles)
-    recommendations.push(
-      { task: "Timing Belt/Chain Inspection", priority: "critical", mileageThreshold: 90000 },
-      { task: "Water Pump Inspection", priority: "critical", mileageThreshold: 90000 },
-      { task: "Serpentine Belt Replacement", priority: "critical", mileageThreshold: 90000 }
-    );
-  }
-
-  // Additional critical overdue items for very high mileage (100k+)
-  if (validMileage >= 100000) {
-    recommendations.push(
-      { task: "Spark Plugs Overdue", priority: "critical", mileageThreshold: 75000 },
-      { task: "Coolant Flush Overdue", priority: "critical", mileageThreshold: 50000 }
-    );
-  }
-
-  // Major service items for highest mileage vehicles (120k+)
-  if (validMileage >= 120000) {
-    recommendations.push(
-      { task: "Full Drivetrain Service", priority: "critical", mileageThreshold: 120000 },
-      { task: "Motor Mounts Inspection", priority: "critical", mileageThreshold: 120000 },
-      { task: "Wheel Bearings Inspection", priority: "critical", mileageThreshold: 120000 },
-      { task: "Comprehensive Safety Inspection", priority: "critical", mileageThreshold: 120000 }
-    );
   }
 
   return {

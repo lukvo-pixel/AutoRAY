@@ -11,6 +11,7 @@ type MaintenanceRecommendation = {
   task: string;
   priority: "routine" | "due_soon" | "critical";
   mileageThreshold: number;
+  mileageRange?: string;
 };
 
 type VehicleRecommendations = {
@@ -201,71 +202,98 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
   const priorityConfig = {
     critical: {
       icon: AlertTriangle,
-      color: "text-destructive",
-      bg: "bg-destructive/10",
-      border: "border-destructive/30",
-      badge: "bg-destructive text-white"
+      color: "text-red-500",
+      iconBg: "bg-red-500/15",
+      cardBg: "bg-gradient-to-br from-red-500/5 via-background to-background",
+      border: "border-red-500/30",
+      shadow: "shadow-[0_0_15px_rgba(239,68,68,0.15)]",
+      badgeBg: "bg-red-500/20",
+      badgeText: "text-red-400",
+      badgeBorder: "border-red-500/40",
+      badgeGlow: "shadow-[0_0_10px_rgba(239,68,68,0.3)]"
     },
     due_soon: {
       icon: Clock,
-      color: "text-yellow-600 dark:text-yellow-500",
-      bg: "bg-yellow-500/10",
+      color: "text-yellow-500",
+      iconBg: "bg-yellow-500/15",
+      cardBg: "bg-gradient-to-br from-yellow-500/5 via-background to-background",
       border: "border-yellow-500/30",
-      badge: "bg-yellow-500 text-white"
+      shadow: "shadow-[0_0_15px_rgba(234,179,8,0.15)]",
+      badgeBg: "bg-yellow-500/20",
+      badgeText: "text-yellow-400",
+      badgeBorder: "border-yellow-500/40",
+      badgeGlow: "shadow-[0_0_10px_rgba(234,179,8,0.3)]"
     },
     routine: {
       icon: CheckCircle2,
-      color: "text-green-600 dark:text-green-500",
-      bg: "bg-green-500/10",
-      border: "border-green-500/30",
-      badge: "bg-green-500 text-white"
+      color: "text-primary",
+      iconBg: "bg-primary/15",
+      cardBg: "bg-gradient-to-br from-primary/5 via-background to-background",
+      border: "border-primary/30",
+      shadow: "shadow-[0_0_15px_rgba(0,212,255,0.15)]",
+      badgeBg: "bg-primary/20",
+      badgeText: "text-primary",
+      badgeBorder: "border-primary/40",
+      badgeGlow: "shadow-[0_0_10px_rgba(0,212,255,0.3)]"
     }
   };
 
   return (
-    <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent" />
-      <CardHeader className="relative z-10">
+    <Card className="border-primary/20 hover-elevate relative overflow-hidden backdrop-blur-md bg-gradient-to-br from-card/80 via-card to-card/60">
+      {/* Cyberpunk gradient background layers */}
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 pointer-events-none" />
+      <div className="absolute inset-0 opacity-30 pointer-events-none" style={{
+        backgroundImage: `radial-gradient(circle at 20% 30%, rgba(0, 212, 255, 0.08) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.08) 0%, transparent 50%)`
+      }} />
+      
+      <CardHeader className="relative z-10 border-b border-primary/10">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
-            <div className="flex items-center gap-2">
-              <Car className="h-5 w-5 text-primary" />
-              <CardTitle>
-                {vehicle.year} {vehicle.make} {vehicle.model}
-              </CardTitle>
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-primary/15 backdrop-blur-sm border border-primary/20">
+                <Car className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <CardTitle className="text-xl">
+                  {vehicle.year} {vehicle.make} {vehicle.model}
+                </CardTitle>
+                <CardDescription className="flex items-center gap-2 mt-1">
+                  <Gauge className="h-3.5 w-3.5" />
+                  <span className="font-medium">{recommendations.currentMileage.toLocaleString()} miles</span>
+                </CardDescription>
+              </div>
             </div>
-            <CardDescription className="flex items-center gap-2 mt-1">
-              <Gauge className="h-3 w-3" />
-              {recommendations.currentMileage.toLocaleString()} miles
-            </CardDescription>
           </div>
-          <Button asChild variant="ghost" size="sm" data-testid={`button-view-vehicle-${vehicle.id}`}>
+          <Button asChild variant="outline" size="sm" className="border-primary/30" data-testid={`button-view-vehicle-${vehicle.id}`}>
             <Link href={`/vehicles/${vehicle.id}/edit`}>
               View Vehicle
             </Link>
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="relative z-10">
+      
+      <CardContent className="relative z-10 pt-6">
         {/* Critical Safety Alert */}
         {recommendations.hasCriticalAlert && (
-          <div className="p-4 rounded-lg border-2 border-destructive/50 bg-destructive/10 backdrop-blur-sm mb-4">
+          <div className="p-4 rounded-xl border-2 border-red-500/40 bg-gradient-to-br from-red-500/15 via-red-500/10 to-background backdrop-blur-md mb-6 shadow-[0_0_20px_rgba(239,68,68,0.2)]">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+              <div className="p-2 rounded-lg bg-red-500/20 border border-red-500/30">
+                <AlertTriangle className="h-5 w-5 text-red-500 flex-shrink-0" />
+              </div>
               <div className="flex-1">
-                <p className="font-semibold text-destructive text-sm mb-1">
+                <p className="font-semibold text-red-400 text-sm mb-1.5">
                   {recommendations.criticalMessage}
                 </p>
-                <p className="text-xs text-muted-foreground">
-                  Critical maintenance due. Do not ignore - schedule service immediately.
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Critical maintenance items require immediate attention. Schedule service as soon as possible.
                 </p>
               </div>
             </div>
           </div>
         )}
 
-        {/* Recommendations List */}
-        <div className="space-y-2">
+        {/* Recommendations Grid */}
+        <div className="grid gap-3">
           {recommendations.recommendations.map((rec, idx) => {
             const config = priorityConfig[rec.priority];
             const Icon = config.icon;
@@ -273,21 +301,39 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
             return (
               <div
                 key={idx}
-                className={`flex items-center justify-between p-3 rounded-lg border ${config.border} ${config.bg}`}
+                className={`group relative rounded-xl border ${config.border} ${config.cardBg} ${config.shadow} backdrop-blur-sm transition-all duration-300 overflow-hidden hover-elevate`}
                 data-testid={`vehicle-${vehicle.id}-recommendation-${idx}`}
               >
-                <div className="flex items-start gap-3 flex-1">
-                  <Icon className={`h-4 w-4 ${config.color} flex-shrink-0 mt-0.5`} />
-                  <div className="flex-1 min-w-0">
-                    <p className={`text-sm font-medium ${config.color}`}>{rec.task}</p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Recommended at {rec.mileageThreshold.toLocaleString()} miles
-                    </p>
+                {/* Subtle neon edge glow */}
+                <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${config.shadow} pointer-events-none`} />
+                
+                <div className="relative z-10 p-4">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start gap-3 flex-1 min-w-0">
+                      {/* Icon with neon background */}
+                      <div className={`p-2.5 rounded-lg ${config.iconBg} border ${config.border} flex-shrink-0`}>
+                        <Icon className={`h-4 w-4 ${config.color}`} />
+                      </div>
+                      
+                      {/* Task info */}
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-foreground mb-1.5">
+                          {rec.task}
+                        </p>
+                        <p className={`text-xs font-medium ${config.color}`}>
+                          {rec.mileageRange || `${rec.mileageThreshold.toLocaleString()} miles`}
+                        </p>
+                      </div>
+                    </div>
+                    
+                    {/* Neon-themed badge with glow */}
+                    <div className={`px-3 py-1.5 rounded-full ${config.badgeBg} border ${config.badgeBorder} ${config.badgeGlow} backdrop-blur-sm flex-shrink-0`}>
+                      <span className={`text-xs font-bold tracking-wide ${config.badgeText} uppercase`}>
+                        {rec.priority.replace('_', ' ')}
+                      </span>
+                    </div>
                   </div>
                 </div>
-                <Badge className={`ml-2 ${config.badge} capitalize`}>
-                  {rec.priority.replace('_', ' ')}
-                </Badge>
               </div>
             );
           })}
