@@ -1,0 +1,70 @@
+Implement full intelligent mileage-based maintenance recommendations using hybrid logic that considers:
+• Universal baseline service intervals
+• Oil type selection
+• Driving behavior
+• Vehicle usage conditions
+• Total vehicle mileage
+• Safety risk priority
+
+Fix Oil Change & Filter interval to 5,000 miles instead of 6,000 miles and propagate that update across the entire application including:
+- Dashboard "Next Service Due" card
+- Mileage-Based Service Alerts
+- Full Maintenance Plan screen
+- Maintenance schedule database config
+- Notifications and overdue/due-soon logic
+- Display text
+
+Correct interval rule:
+• Oil Change & Filter recommended every 5,000 miles
+• Due Soon at 4,000–5,000 miles since last service
+• Overdue after 6,000 miles since last service
+
+Make text updates consistent everywhere:
+"Recommended at 5,000 miles"
+"Due soon at 5,000 miles"
+"Overdue after 6,000 miles"
+
+After updating logic, recalculate all active vehicles (including the 2012 Infiniti G37 at 140,000 mi) and refresh overdue and due-soon statuses to reflect accurate recommendations.
+
+Add Oil Type intelligence to maintenance settings:
+• Conventional Oil: 3,000-mile interval
+• Synthetic Blend: 5,000-mile interval
+• Full Synthetic: 7,500–10,000-mile interval
+Automatically adjust recommendations and overdue thresholds using selected oil type.
+
+Add Driving Behavior AI adjustment:
+If vehicle is mostly highway: +1,500 miles to interval
+If mostly city/stop-and-go: –1,000 miles
+If aggressive driving patterns: –1,500 miles
+If towing/heavy load: –2,000 miles
+
+Apply the most conservative (shortest) interval when combining driving behavior and oil type if safety risk exists.
+
+Update Dashboard UI:
+Create and display a new smart card titled "Mileage-Based Service Alerts"
+Show only highest priority items:
+- Red = Critical safety or overdue
+- Yellow = Due soon
+- Green = Routine good condition
+
+If any item is red, show only red items first.
+If none are red, show yellow due-soon items.
+If none are due, show green: "No service required at this time."
+
+Example card layout:
+----------------------------------------------------
+🚨 Mileage-Based Service Alerts
+Total Mileage: 140,000
+
+⚠ Safety Alert: Major Service Overdue
+• Timing Belt Overdue
+• Water Pump Inspection Needed
+• Wheel Bearings Safety Risk
+
+[ View Full Maintenance Plan → ]
+----------------------------------------------------
+
+Automatically recalc and update alerts when mileage value changes.
+
+Ensure visual style matches dashboard cards: gradient, shadow, icons, neon theme.
+Place new card near Total Mileage and Next Service Due.

@@ -39,6 +39,52 @@ interface MaintenanceRecommendation {
   mileageThreshold: number;
 }
 
+// Intelligent interval calculation based on oil type and driving behavior
+function calculateIntelligentOilInterval(
+  oilType: string | null | undefined,
+  drivingBehavior: string | null | undefined
+): number {
+  // Base intervals by oil type
+  let baseInterval: number;
+  switch (oilType) {
+    case "conventional":
+      baseInterval = 3000;
+      break;
+    case "synthetic_blend":
+      baseInterval = 5000;
+      break;
+    case "full_synthetic":
+      baseInterval = 7500;
+      break;
+    default:
+      baseInterval = 5000; // Default to synthetic blend
+  }
+
+  // Adjust for driving behavior
+  let behaviorAdjustment = 0;
+  switch (drivingBehavior) {
+    case "highway":
+      behaviorAdjustment = 1500;
+      break;
+    case "city":
+      behaviorAdjustment = -1000;
+      break;
+    case "aggressive":
+      behaviorAdjustment = -1500;
+      break;
+    case "towing":
+      behaviorAdjustment = -2000;
+      break;
+    case "normal":
+    default:
+      behaviorAdjustment = 0;
+  }
+
+  // Apply conservative logic: if adjustment would reduce interval below 3000, cap at 3000
+  const calculatedInterval = baseInterval + behaviorAdjustment;
+  return Math.max(3000, calculatedInterval);
+}
+
 function calculateMaintenanceRecommendations(mileage: number | null | undefined): {
   recommendations: MaintenanceRecommendation[];
   hasCriticalAlert: boolean;
@@ -550,16 +596,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
             let mileageStatus = "upcoming";
             let timeStatus = "upcoming";
 
-            // Mileage-based calculation
+            // Mileage-based calculation with intelligent interval for oil changes
+            let calculatedIntervalMiles: number | null = item.intervalMiles;
+            
             if (item.intervalMiles) {
-              nextDueMileage = lastServiceMileage + item.intervalMiles;
+              let intelligentInterval: number = item.intervalMiles;
+              
+              // Use intelligent interval calculation for Engine Oil & Filter
+              if (item.name === "Engine Oil & Filter") {
+                intelligentInterval = calculateIntelligentOilInterval(vehicle.oilType, vehicle.drivingBehavior);
+                calculatedIntervalMiles = intelligentInterval; // Store for response
+              }
+              
+              nextDueMileage = lastServiceMileage + intelligentInterval;
               const mileageRemaining = nextDueMileage - currentMileage;
               
-              if (mileageRemaining <= 0) {
-                mileageStatus = "overdue";
-              } else if (mileageRemaining <= item.intervalMiles * 0.2) {
-                // Due soon when within 20% of interval (1,000 miles for 5,000-mile oil changes)
-                mileageStatus = "due_soon";
+              // Special logic for oil changes with intelligent intervals and 6,000-mile absolute overdue cap
+              if (item.name === "Engine Oil & Filter") {
+                const milesSinceService = currentMileage - lastServiceMileage;
+                
+                // Priority 1: Check 6,000-mile absolute cap or past interval (safety-critical)
+                if (milesSinceService >= 6000 || mileageRemaining <= 0) {
+                  mileageStatus = "overdue";
+                }
+                // Priority 2: Check due-soon (within 20% of intelligent interval)
+                else if (mileageRemaining <= intelligentInterval * 0.2) {
+                  mileageStatus = "due_soon";
+                }
+                // Priority 3: Upcoming (default)
+              } else {
+                // Standard logic for non-oil items
+                if (mileageRemaining <= 0) {
+                  mileageStatus = "overdue";
+                } else if (mileageRemaining <= intelligentInterval * 0.2) {
+                  // Due soon when within 20% of interval
+                  mileageStatus = "due_soon";
+                }
               }
             }
 
@@ -607,7 +679,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               currentMileage,
               nextDueMileage,
               nextDueDate: nextDueDate?.toISOString() || null,
-              intervalMiles: item.intervalMiles,
+              intervalMiles: calculatedIntervalMiles, // Use calculated intelligent interval
               intervalMonths: item.intervalMonths,
               dueStatus,
               isNeverServiced,

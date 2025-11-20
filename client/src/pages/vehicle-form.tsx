@@ -46,6 +46,8 @@ export default function VehicleForm() {
       licensePlate: vehicle?.licensePlate || "",
       color: vehicle?.color || "",
       nickname: vehicle?.nickname || "",
+      oilType: (vehicle?.oilType as "conventional" | "synthetic_blend" | "full_synthetic") || "synthetic_blend",
+      drivingBehavior: (vehicle?.drivingBehavior as "highway" | "city" | "aggressive" | "towing" | "normal") || "normal",
     },
   });
 
@@ -203,6 +205,64 @@ export default function VehicleForm() {
                         <SelectItem value="gas">Gas</SelectItem>
                         <SelectItem value="electric">Electric</SelectItem>
                         <SelectItem value="hybrid">Hybrid</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Oil Type - Only for gas and hybrid vehicles */}
+              {(form.watch("vehicleType") === "gas" || form.watch("vehicleType") === "hybrid") && (
+                <FormField
+                  control={form.control}
+                  name="oilType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Oil Type</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger data-testid="select-oil-type">
+                            <SelectValue placeholder="Select oil type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="conventional">Conventional (3,000 mi interval)</SelectItem>
+                          <SelectItem value="synthetic_blend">Synthetic Blend (5,000 mi interval)</SelectItem>
+                          <SelectItem value="full_synthetic">Full Synthetic (7,500 mi interval)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+
+              {/* Driving Behavior */}
+              <FormField
+                control={form.control}
+                name="drivingBehavior"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Driving Behavior</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger data-testid="select-driving-behavior">
+                          <SelectValue placeholder="Select driving behavior" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="normal">Normal (standard adjustment)</SelectItem>
+                        <SelectItem value="highway">Mostly Highway (+1,500 mi)</SelectItem>
+                        <SelectItem value="city">Mostly City/Stop-and-Go (-1,000 mi)</SelectItem>
+                        <SelectItem value="aggressive">Aggressive Driving (-1,500 mi)</SelectItem>
+                        <SelectItem value="towing">Towing/Heavy Load (-2,000 mi)</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />

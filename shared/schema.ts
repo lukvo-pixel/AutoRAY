@@ -77,6 +77,8 @@ export const vehicles = pgTable("vehicles", {
   licensePlate: varchar("license_plate", { length: 20 }),
   color: varchar("color", { length: 50 }),
   nickname: varchar("nickname", { length: 100 }),
+  oilType: varchar("oil_type", { length: 30 }).default("synthetic_blend"), // 'conventional', 'synthetic_blend', 'full_synthetic'
+  drivingBehavior: varchar("driving_behavior", { length: 30 }).default("normal"), // 'highway', 'city', 'aggressive', 'towing', 'normal'
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -96,6 +98,8 @@ export const insertVehicleSchema = createInsertSchema(vehicles).omit({
   updatedAt: true,
 }).extend({
   vehicleType: z.enum(["gas", "electric", "hybrid"]),
+  oilType: z.enum(["conventional", "synthetic_blend", "full_synthetic"]).optional(),
+  drivingBehavior: z.enum(["highway", "city", "aggressive", "towing", "normal"]).optional(),
 });
 
 export type InsertVehicle = z.infer<typeof insertVehicleSchema>;
