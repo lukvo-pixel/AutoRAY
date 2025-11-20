@@ -127,7 +127,7 @@ const menuItems = [
 export function AppSidebar() {
   const { user } = useAuth();
   const { t } = useTranslation();
-  const [vizoOpen, setVizoOpen] = useState(true);
+  const [vizoOpen, setVizoOpen] = useState(false);
 
   const handleLogout = () => {
     window.location.href = "/api/logout";
