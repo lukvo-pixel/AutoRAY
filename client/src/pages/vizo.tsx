@@ -885,10 +885,10 @@ export default function Vizo() {
                     size="icon"
                     variant="ghost"
                     onClick={() => likeMutation.mutate(vizo.id)}
-                    className={`h-12 w-12 rounded-full backdrop-blur-xl border transition-all duration-300 ease-out ${
+                    className={`rounded-full backdrop-blur-xl border transition-all duration-300 ease-out ${
                       userLikes.has(vizo.id) 
-                        ? 'bg-red-500/25 border-red-400/50 ring-4 ring-red-400/30 shadow-[0_0_35px_rgba(239,68,68,0.5)] hover:scale-110 active:scale-95' 
-                        : 'bg-white/8 border-white/15 hover:bg-white/15 hover:ring-2 hover:ring-white/20 hover:scale-110 active:scale-95'
+                        ? 'bg-red-500/25 border-red-400/50 ring-4 ring-red-400/30 shadow-[0_0_35px_rgba(239,68,68,0.5)]' 
+                        : 'bg-white/8 border-white/15 hover:bg-white/15 hover:ring-2 hover:ring-white/20'
                     }`}
                     data-testid={`button-like-${vizo.id}`}
                   >
@@ -909,7 +909,7 @@ export default function Vizo() {
                     size="icon"
                     variant="ghost"
                     onClick={() => setCommentsDrawerOpen(true)}
-                    className="h-12 w-12 rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-cyan-400/20 hover:border-cyan-400/40 hover:ring-2 hover:ring-cyan-400/30 hover:shadow-[0_0_25px_rgba(0,229,255,0.4)] transition-all duration-300 ease-out hover:scale-110 active:scale-95"
+                    className="rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-cyan-400/20 hover:border-cyan-400/40 hover:ring-2 hover:ring-cyan-400/30 hover:shadow-[0_0_25px_rgba(0,229,255,0.4)] transition-all duration-300 ease-out"
                     data-testid={`button-comment-${vizo.id}`}
                   >
                     <MessageCircle className="h-6 w-6 text-white" />
@@ -925,7 +925,7 @@ export default function Vizo() {
                     size="icon"
                     variant="ghost"
                     onClick={handleShare}
-                    className="h-12 w-12 rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-purple-400/20 hover:border-purple-400/40 hover:ring-2 hover:ring-purple-400/30 hover:shadow-[0_0_25px_rgba(179,102,255,0.4)] transition-all duration-300 ease-out hover:scale-110 active:scale-95"
+                    className="rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-purple-400/20 hover:border-purple-400/40 hover:ring-2 hover:ring-purple-400/30 hover:shadow-[0_0_25px_rgba(179,102,255,0.4)] transition-all duration-300 ease-out"
                     data-testid={`button-share-${vizo.id}`}
                   >
                     <Send className="h-6 w-6 text-white" />
@@ -936,7 +936,7 @@ export default function Vizo() {
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-12 w-12 rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-white/15 hover:ring-2 hover:ring-white/20 transition-all duration-300 ease-out hover:scale-110 active:scale-95"
+                  className="rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-white/15 hover:ring-2 hover:ring-white/20 transition-all duration-300 ease-out"
                   data-testid={`button-menu-${vizo.id}`}
                 >
                   <MoreHorizontal className="h-6 w-6 text-white" />
