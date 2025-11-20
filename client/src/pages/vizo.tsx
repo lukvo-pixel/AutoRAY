@@ -773,36 +773,24 @@ export default function Vizo() {
       <div className="absolute inset-0 bg-gradient-radial from-transparent via-transparent to-black/40 pointer-events-none" style={{ zIndex: 1 }} />
 
       {/* Top Navigation */}
-      <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-4 backdrop-blur-xl bg-black/30 border-b border-white/10">
+      <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-4">
         <div className="flex items-center gap-4">
           <Button
             size="icon"
             variant="ghost"
             onClick={() => setUploadDialogOpen(true)}
-            className="h-10 w-10 text-white"
+            className="h-10 w-10 text-white backdrop-blur-xl bg-white/5 hover:bg-white/10 border border-white/10"
             data-testid="button-create-vizo"
           >
             <Plus className="h-6 w-6" />
           </Button>
         </div>
 
-        <div className="flex items-center gap-6">
-          <Button
-            variant="ghost"
-            onClick={() => setActiveTab("reels")}
-            className={`text-lg font-semibold ${activeTab === "reels" ? "text-white" : "text-white/60"}`}
-            data-testid="tab-reels"
-          >
-            Vizo
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => setActiveTab("friends")}
-            className={`text-lg font-semibold ${activeTab === "friends" ? "text-white" : "text-white/60"}`}
-            data-testid="tab-friends"
-          >
-            Network
-          </Button>
+        {/* Glassmorphic Pill Tab */}
+        <div className="rounded-full px-6 py-2 backdrop-blur-2xl bg-gradient-to-r from-cyan-400/20 via-purple-500/20 to-cyan-400/20 border border-white/15 shadow-[0_0_30px_rgba(0,212,255,0.3),0_0_60px_rgba(179,102,255,0.2)]">
+          <span className="text-white font-bold text-lg tracking-wide bg-gradient-to-r from-cyan-300 via-white to-purple-300 bg-clip-text text-transparent" data-testid="tab-vizo-feed">
+            Vizo Feed
+          </span>
         </div>
 
         <div className="w-10" />
