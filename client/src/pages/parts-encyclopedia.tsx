@@ -7,7 +7,7 @@ import {
   Clock, ChevronRight, ChevronDown, Settings, Zap, 
   Wind, Gauge, CircuitBoard, Droplets, CloudRain, Disc, Car, 
   Battery, Cpu, TrendingUp, Sparkles, Target, Rocket, ArrowUp, Flame, Wifi,
-  Link as LinkIcon
+  Link as LinkIcon, Lightbulb, Navigation, CameraIcon, Package, Armchair, Filter
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -27,13 +27,19 @@ import { partsDatabase, type PartInfo, performanceMetrics, type PerformanceMetri
 
 // Embedded parts database removed - now imported from @/data/parts
 
-// System category configuration with icons and descriptions
+// System category configuration with icons and descriptions - 18 major automotive systems
 const systemCategories = {
   "Engine System": {
     icon: Settings,
     description: "Core engine components and lubrication",
     color: "from-blue-500/20 to-cyan-500/20",
     borderColor: "border-blue-500/30"
+  },
+  "Cooling System": {
+    icon: Wind,
+    description: "Temperature regulation and coolant",
+    color: "from-cyan-500/20 to-blue-500/20",
+    borderColor: "border-cyan-500/30"
   },
   "Fuel System": {
     icon: Droplets,
@@ -59,56 +65,14 @@ const systemCategories = {
     color: "from-rose-500/20 to-red-500/20",
     borderColor: "border-rose-500/30"
   },
-  "Suspension & Steering": {
-    icon: Car,
-    description: "Ride comfort and vehicle control",
-    color: "from-teal-500/20 to-green-500/20",
-    borderColor: "border-teal-500/30"
-  },
   "Electrical & Charging System": {
     icon: Battery,
     description: "Power generation and distribution",
     color: "from-yellow-500/20 to-amber-500/20",
     borderColor: "border-yellow-500/30"
   },
-  "Cooling System": {
-    icon: Wind,
-    description: "Temperature regulation and coolant",
-    color: "from-cyan-500/20 to-blue-500/20",
-    borderColor: "border-cyan-500/30"
-  },
-  "Exhaust & Emissions System": {
-    icon: CloudRain,
-    description: "Emissions control and exhaust flow",
-    color: "from-gray-500/20 to-slate-500/20",
-    borderColor: "border-gray-500/30"
-  },
-  "HVAC System": {
-    icon: Flame,
-    description: "Climate control and air conditioning",
-    color: "from-orange-500/20 to-red-500/20",
-    borderColor: "border-orange-500/30"
-  },
-  "Tires & Wheels System": {
-    icon: CircuitBoard,
-    description: "Tire pressure, wheels, and alignment",
-    color: "from-indigo-500/20 to-purple-500/20",
-    borderColor: "border-indigo-500/30"
-  },
-  "Body / Interior / Safety System": {
-    icon: AlertTriangle,
-    description: "Safety features and body components",
-    color: "from-pink-500/20 to-rose-500/20",
-    borderColor: "border-pink-500/30"
-  },
-  "Computer / Sensors / ADAS System": {
-    icon: Cpu,
-    description: "Electronics, sensors, and driver assistance",
-    color: "from-violet-500/20 to-purple-500/20",
-    borderColor: "border-violet-500/30"
-  },
   "Hybrid / EV High-Voltage System": {
-    icon: Battery,
+    icon: Zap,
     description: "Electric and hybrid powertrain",
     color: "from-green-500/20 to-emerald-500/20",
     borderColor: "border-green-500/30"
@@ -118,6 +82,66 @@ const systemCategories = {
     description: "Turbo, supercharger, performance upgrades",
     color: "from-red-500/20 via-orange-500/20 to-yellow-500/20",
     borderColor: "border-red-500/30"
+  },
+  "Suspension System": {
+    icon: Activity,
+    description: "Shocks, struts, springs, and ride comfort",
+    color: "from-teal-500/20 to-green-500/20",
+    borderColor: "border-teal-500/30"
+  },
+  "Steering System": {
+    icon: Navigation,
+    description: "Steering components and control",
+    color: "from-emerald-500/20 to-teal-500/20",
+    borderColor: "border-emerald-500/30"
+  },
+  "HVAC System": {
+    icon: Flame,
+    description: "Climate control and air conditioning",
+    color: "from-orange-500/20 to-red-500/20",
+    borderColor: "border-orange-500/30"
+  },
+  "Intake & Air Filtration System": {
+    icon: Filter,
+    description: "Air intake, filters, and airflow management",
+    color: "from-sky-500/20 to-blue-500/20",
+    borderColor: "border-sky-500/30"
+  },
+  "Lighting System": {
+    icon: Lightbulb,
+    description: "Headlights, taillights, and lighting control",
+    color: "from-yellow-500/20 to-orange-500/20",
+    borderColor: "border-yellow-500/30"
+  },
+  "Tires & Wheels System": {
+    icon: CircuitBoard,
+    description: "Tires, wheels, and TPMS sensors",
+    color: "from-indigo-500/20 to-purple-500/20",
+    borderColor: "border-indigo-500/30"
+  },
+  "Body & Exterior Components": {
+    icon: Package,
+    description: "Body panels, windows, mirrors, wipers",
+    color: "from-slate-500/20 to-gray-500/20",
+    borderColor: "border-slate-500/30"
+  },
+  "Interior & Controls": {
+    icon: Armchair,
+    description: "Interior components and control systems",
+    color: "from-pink-500/20 to-rose-500/20",
+    borderColor: "border-pink-500/30"
+  },
+  "Sensors & ADAS Safety Systems": {
+    icon: CameraIcon,
+    description: "Advanced safety, sensors, and driver assistance",
+    color: "from-violet-500/20 to-purple-500/20",
+    borderColor: "border-violet-500/30"
+  },
+  "Exhaust & Emissions System": {
+    icon: CloudRain,
+    description: "Emissions control and exhaust flow",
+    color: "from-gray-500/20 to-zinc-500/20",
+    borderColor: "border-gray-500/30"
   }
 };
 
