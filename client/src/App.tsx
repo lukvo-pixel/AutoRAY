@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { ModeToggle } from "@/components/mode-toggle";
 import { LanguageSelector } from "@/components/language-selector";
 import { FloatingChat } from "@/components/floating-chat";
 import { useAuth } from "@/hooks/useAuth";
@@ -128,6 +129,7 @@ function AppContent() {
               <SidebarTrigger data-testid="button-sidebar-toggle" />
               <div className="flex items-center gap-2 ml-auto">
                 <LanguageSelector />
+                <ModeToggle />
                 <ThemeToggle />
               </div>
             </header>
