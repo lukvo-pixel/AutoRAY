@@ -1332,6 +1332,1558 @@ export const partsDatabase: Record<string, PartInfo> = {
     relatedParts: ["ECU", "Wideband O2 Sensor", "Turbocharger/Supercharger", "Fuel Injectors"],
     safetyWarnings: "Bad tune can destroy engine. Use reputable tuner. Monitor air-fuel ratio. May void warranty. Emissions compliance varies by location.",
     vehicleType: ["Performance"]
+  },
+
+  // ========== SUSPENSION SYSTEM (8 parts) ==========
+  "shock absorbers": {
+    name: "Shock Absorbers (Dampers)",
+    category: "Suspension System",
+    function: "Control spring oscillation and dampening to provide smooth ride, maintain tire contact with road.",
+    location: "Inside or alongside coil springs at each wheel.",
+    howItWorks: "Hydraulic or gas-charged piston moves through oil-filled cylinder. Valving controls fluid flow, resisting compression and extension. Converts kinetic energy to heat, preventing excessive bouncing.",
+    symptomsOfFailure: [
+      "Excessive bouncing after bumps",
+      "Nose dive when braking",
+      "Body roll in turns",
+      "Tire cupping or uneven wear",
+      "Fluid leaking from shock",
+      "Harsh or bouncy ride"
+    ],
+    maintenanceInterval: "Replace every 50,000-100,000 miles depending on driving conditions.",
+    averageCost: "$200-$800 per pair (Parts: $100-$500, Labor: $100-$300)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Coil Springs", "Struts", "Sway Bar", "Control Arms"],
+    safetyWarnings: "Worn shocks reduce vehicle control and increase stopping distance. Always replace in pairs (both front or both rear).",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "struts": {
+    name: "Struts (MacPherson Strut Assembly)",
+    category: "Suspension System",
+    function: "Combines shock absorber, coil spring, and structural support in one unit, providing suspension and steering pivot.",
+    location: "Front suspension on most FWD vehicles, some RWD vehicles.",
+    howItWorks: "Shock absorber cartridge inside structural housing with coil spring wrapped around it. Upper strut mount attaches to body, lower mounts to steering knuckle. Provides damping while supporting vehicle weight.",
+    symptomsOfFailure: [
+      "Clunking noise over bumps",
+      "Excessive bouncing",
+      "Uneven tire wear",
+      "Steering wander",
+      "Visible fluid leak",
+      "Poor ride quality"
+    ],
+    maintenanceInterval: "Replace every 50,000-100,000 miles. Inspect mounts and boots regularly.",
+    averageCost: "$400-$900 per pair (Parts: $250-$600, Labor: $150-$300). Includes alignment.",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Strut Mounts", "Coil Springs", "Sway Bar Links", "Wheel Alignment"],
+    safetyWarnings: "Compressing strut springs is dangerous - requires special tools. Failed strut affects steering and stability.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel"]
+  },
+
+  "coil springs": {
+    name: "Coil Springs",
+    category: "Suspension System",
+    function: "Support vehicle weight and absorb road impacts by compressing and extending.",
+    location: "Around struts (front) or separate from shocks (rear).",
+    howItWorks: "Tempered steel wound in helix shape. Compresses under load, extends when unloaded. Spring rate determines stiffness. Works with shocks/struts to control suspension movement.",
+    symptomsOfFailure: [
+      "Sagging vehicle height",
+      "Bottoming out over bumps",
+      "Uneven vehicle stance",
+      "Cracked or broken spring",
+      "Harsh ride quality",
+      "Alignment issues"
+    ],
+    maintenanceInterval: "Should last vehicle lifetime. Replace if broken, sagging, or rusted. Performance springs optional upgrade.",
+    averageCost: "$200-$600 per pair (Parts: $100-$400, Labor: $100-$200)",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Shock Absorbers", "Struts", "Spring Compressor Tool"],
+    safetyWarnings: "Compressed spring stores enormous energy - can cause serious injury. Always use proper spring compressor tool.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "control arms": {
+    name: "Control Arms (A-Arms / Wishbones)",
+    category: "Suspension System",
+    function: "Connect wheel hub to chassis, control wheel motion and maintain proper geometry during suspension travel.",
+    location: "Between frame and steering knuckle/wheel hub. Upper and/or lower arms depending on suspension design.",
+    howItWorks: "Pivoting arms with bushings at chassis end, ball joint at wheel end. Allow vertical wheel movement while maintaining alignment angles. Double-wishbone uses upper and lower arms for superior control.",
+    symptomsOfFailure: [
+      "Clunking noise from suspension",
+      "Wandering or loose steering",
+      "Uneven tire wear",
+      "Vehicle pulls to one side",
+      "Torn bushings visible",
+      "Failed alignment"
+    ],
+    maintenanceInterval: "Bushings: 80,000-120,000 miles. Arms: 150,000+ miles unless damaged. Inspect annually.",
+    averageCost: "$300-$700 per arm (Parts: $100-$400, Labor: $200-$300). Includes alignment.",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Ball Joints", "Bushings", "Sway Bar", "Wheel Alignment"],
+    safetyWarnings: "Failed control arm can cause loss of steering control. Worn bushings affect handling and alignment.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "sway bar": {
+    name: "Sway Bar (Anti-Roll Bar / Stabilizer Bar)",
+    category: "Suspension System",
+    function: "Reduces body roll during cornering by linking left and right suspension, transferring force between wheels.",
+    location: "Runs across vehicle width, connected to frame via bushings and to suspension via end links.",
+    howItWorks: "Torsion bar twists when one wheel moves differently than opposite wheel. During cornering, compressed outer spring and extended inner spring cause bar to twist, resisting body roll. Increases roll stiffness without affecting ride over bumps.",
+    symptomsOfFailure: [
+      "Excessive body roll in corners",
+      "Clunking noise over bumps",
+      "Knocking from suspension",
+      "Loose or worn end links",
+      "Cracked bushings",
+      "Uneven handling"
+    ],
+    maintenanceInterval: "Bar: lifetime. End links: 50,000-100,000 miles. Bushings: 80,000-120,000 miles.",
+    averageCost: "$150-$400 (Parts: $50-$200, Labor: $100-$200 for links/bushings)",
+    difficultyLevel: "Beginner",
+    relatedParts: ["Sway Bar Links", "Sway Bar Bushings", "Control Arms", "Struts"],
+    safetyWarnings: "Broken sway bar link causes clunking but doesn't immediately affect control. Disconnected sway bar increases rollover risk.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "ball joints": {
+    name: "Ball Joints",
+    category: "Suspension System",
+    function: "Pivot points connecting control arms to steering knuckles, allowing suspension movement while enabling steering.",
+    location: "At outer end of control arms where they meet steering knuckle/wheel hub.",
+    howItWorks: "Ball-and-socket joint sealed with rubber boot. Allows rotation in multiple axes for suspension travel and steering input. Grease-filled socket reduces friction. Load-bearing or follower types depending on suspension design.",
+    symptomsOfFailure: [
+      "Clunking noise from front end",
+      "Steering wander",
+      "Uneven tire wear",
+      "Loose or vibrating steering",
+      "Torn rubber boot",
+      "Vehicle pulls to one side"
+    ],
+    maintenanceInterval: "70,000-150,000 miles. Greaseable types: lubricate annually. Non-serviceable: replace when worn.",
+    averageCost: "$200-$500 per joint (Parts: $50-$200, Labor: $150-$300). Includes alignment.",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Control Arms", "Steering Knuckle", "Tie Rods", "Wheel Alignment"],
+    safetyWarnings: "CRITICAL: Failed ball joint can cause wheel to separate from vehicle. Inspect regularly. Replace if excessive play.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "bushings": {
+    name: "Suspension Bushings",
+    category: "Suspension System",
+    function: "Rubber or polyurethane isolators that cushion metal-to-metal contact in suspension components, absorb vibration.",
+    location: "Control arms, sway bars, subframe mounts, differential mounts.",
+    howItWorks: "Flexible material bonded between metal sleeves. Allows limited movement while isolating vibration. Rubber: softer, quieter. Polyurethane: firmer, more precise, longer-lasting.",
+    symptomsOfFailure: [
+      "Clunking from suspension",
+      "Wandering steering",
+      "Uneven tire wear",
+      "Excessive vibration",
+      "Cracked or torn bushings visible",
+      "Alignment won't hold"
+    ],
+    maintenanceInterval: "Replace every 80,000-120,000 miles or when cracked/torn. Performance polyurethane upgrades last longer.",
+    averageCost: "$200-$600 for full set (Parts: $100-$300, Labor: $100-$300)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Control Arms", "Sway Bar", "Subframe", "Differential"],
+    safetyWarnings: "Worn bushings allow excessive suspension movement, affecting alignment and control. Replace when deteriorated.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "wheel bearings": {
+    name: "Wheel Bearings (Hub Bearings)",
+    category: "Suspension System",
+    function: "Allow wheels to rotate smoothly with minimal friction while supporting vehicle weight.",
+    location: "Inside wheel hub assembly at each wheel.",
+    howItWorks: "Precision ball or roller bearings in races, sealed with grease. Supports radial and axial loads. Pressed into hub, spins with wheel. Modern sealed units non-serviceable.",
+    symptomsOfFailure: [
+      "Humming or grinding noise (increases with speed)",
+      "Wheel wobble or play",
+      "ABS warning light",
+      "Uneven tire wear",
+      "Loose or vibrating steering",
+      "Wheel feels hot after driving"
+    ],
+    maintenanceInterval: "75,000-150,000+ miles. Sealed units: replace when failed. Serviceable types: inspect/repack every 30,000 miles.",
+    averageCost: "$200-$500 per wheel (Parts: $75-$250, Labor: $125-$250)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Hub Assembly", "ABS Sensor", "CV Axle", "Brake Rotor"],
+    safetyWarnings: "CRITICAL: Failed bearing can cause wheel to lock up or detach. Replace immediately if noisy or loose.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  // ========== STEERING SYSTEM (6 parts) ==========
+  "steering rack": {
+    name: "Steering Rack & Pinion",
+    category: "Steering System",
+    function: "Converts rotary steering wheel motion into lateral movement to turn wheels left or right.",
+    location: "Mounted across vehicle width below engine, connected to front wheels via tie rods.",
+    howItWorks: "Pinion gear on steering shaft meshes with rack (toothed bar). Turning wheel rotates pinion, moving rack side-to-side. Tie rods transfer motion to steering knuckles. Power steering adds hydraulic or electric assist.",
+    symptomsOfFailure: [
+      "Steering wheel hard to turn",
+      "Leaking power steering fluid",
+      "Grinding noise when turning",
+      "Loose or wandering steering",
+      "Uneven tire wear",
+      "Steering not centered"
+    ],
+    maintenanceInterval: "Should last 100,000-200,000+ miles. Check boots for tears, fluid for leaks.",
+    averageCost: "$800-$1,800 (Parts: $400-$1,200, Labor: $400-$600). Includes alignment.",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Tie Rods", "Power Steering Pump", "Steering Column", "Wheel Alignment"],
+    safetyWarnings: "Rack failure causes loss of steering control. Leaking fluid eliminates power assist. Address leaks immediately.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel"]
+  },
+
+  "tie rods": {
+    name: "Tie Rods (Inner & Outer)",
+    category: "Steering System",
+    function: "Transfer steering motion from rack to steering knuckles, turning the wheels. Adjustable for alignment.",
+    location: "Connect steering rack ends to steering knuckles at each front wheel.",
+    howItWorks: "Ball-and-socket joints allow angular movement. Inner tie rod threads onto rack end, outer tie rod threads onto inner with jam nut for adjustment. Turning adjusts toe angle during alignment.",
+    symptomsOfFailure: [
+      "Loose or wandering steering",
+      "Steering wheel vibration",
+      "Uneven or rapid tire wear",
+      "Clunking noise when turning",
+      "Vehicle pulls to one side",
+      "Steering not responsive"
+    ],
+    maintenanceInterval: "Outer: 70,000-120,000 miles. Inner: 100,000-150,000 miles. Inspect boots annually.",
+    averageCost: "$150-$400 per side (Parts: $50-$150, Labor: $100-$250). Includes alignment.",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Steering Rack", "Steering Knuckle", "Wheel Alignment", "Ball Joints"],
+    safetyWarnings: "Failed tie rod can cause loss of steering control. Replace immediately if excessive play. Always align after replacement.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "power steering pump": {
+    name: "Power Steering Pump (Hydraulic)",
+    category: "Steering System",
+    function: "Generates hydraulic pressure to assist steering effort, making turning easier.",
+    location: "Engine-driven, mounted to engine block or accessory bracket.",
+    howItWorks: "Belt-driven vane or gear pump pressurizes power steering fluid. Sends fluid to steering rack/box. Steering input controls valve directing fluid to assist left or right turns. Returns fluid to reservoir.",
+    symptomsOfFailure: [
+      "Whining noise when turning",
+      "Hard steering especially at low speed",
+      "Fluid leaks under vehicle",
+      "Groaning or squealing from pump",
+      "Jerky or erratic steering assist",
+      "Low fluid level in reservoir"
+    ],
+    maintenanceInterval: "Check fluid level/condition annually. Pump: 100,000-150,000+ miles. Flush fluid every 50,000-75,000 miles.",
+    averageCost: "$300-$600 (Parts: $150-$350, Labor: $150-$250)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Power Steering Fluid", "Steering Rack", "Pressure Hoses", "Reservoir"],
+    safetyWarnings: "Low fluid causes pump damage and steering difficulty. Address leaks promptly. Use correct fluid type.",
+    vehicleType: ["Gas", "Diesel"]
+  },
+
+  "power steering fluid": {
+    name: "Power Steering Fluid",
+    category: "Steering System",
+    function: "Hydraulic fluid transmitting pressure from pump to steering rack/box while lubricating components.",
+    location: "Reservoir under hood, circulates through pump, hoses, and steering rack/box.",
+    howItWorks: "Mineral oil or synthetic ATF-based fluid. Pump pressurizes fluid, control valve directs it to assist steering. Lubricate seals, prevents corrosion. Returns to reservoir to cool and degas.",
+    symptomsOfFailure: [
+      "Low fluid level (leak)",
+      "Dark or burnt fluid (overheated)",
+      "Whining pump noise",
+      "Hard steering",
+      "Foamy or aerated fluid",
+      "Steering feels notchy or jerky"
+    ],
+    maintenanceInterval: "Check level monthly. Flush and replace every 50,000-75,000 miles or per manufacturer schedule.",
+    averageCost: "$100-$200 (Parts: $15-$40, Labor: $85-$160 for flush)",
+    difficultyLevel: "Beginner",
+    relatedParts: ["Power Steering Pump", "Steering Rack", "Pressure Hoses", "Reservoir"],
+    safetyWarnings: "Low or contaminated fluid damages pump and rack. Use only specified fluid type. Don't mix different fluids.",
+    vehicleType: ["Gas", "Diesel"]
+  },
+
+  "electric power steering": {
+    name: "Electric Power Steering (EPS) Motor",
+    category: "Steering System",
+    function: "Electric motor provides steering assist, eliminating hydraulic pump for improved efficiency.",
+    location: "Column-mounted, pinion-mounted, or rack-mounted depending on design.",
+    howItWorks: "Torque sensor detects steering input. ECU calculates required assist based on speed, angle, rate. Electric motor applies force to column, pinion, or rack. More assist at low speed, less at high speed.",
+    symptomsOfFailure: [
+      "EPS warning light",
+      "Heavy or stiff steering",
+      "Jerky or notchy steering feel",
+      "Steering assist cuts out",
+      "Whining or buzzing from motor",
+      "Reduced assist at startup (cold)"
+    ],
+    maintenanceInterval: "Should last vehicle lifetime. No regular maintenance. Software updates may improve performance.",
+    averageCost: "$800-$2,000 (Parts: $500-$1,500, Labor: $300-$500). Often includes rack assembly.",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Steering Rack", "Torque Sensor", "Steering Column", "Vehicle Computer"],
+    safetyWarnings: "EPS failure leaves manual steering (very heavy at low speeds). Safe to drive to service center. Recalibration required after replacement.",
+    vehicleType: ["Gas", "Hybrid", "EV"]
+  },
+
+  "steering column": {
+    name: "Steering Column",
+    category: "Steering System",
+    function: "Connects steering wheel to steering rack/box, houses airbag wiring, turn signal, and other controls.",
+    location: "Runs from steering wheel through firewall to steering rack/box.",
+    howItWorks: "Collapsible shaft with universal joints transfers steering input. Tilt and telescoping mechanisms adjust wheel position. Airbag clock spring maintains electrical connection while turning. Ignition lock typically integrated.",
+    symptomsOfFailure: [
+      "Steering wheel doesn't return to center",
+      "Clicking or popping when turning wheel",
+      "Airbag warning light",
+      "Turn signals don't cancel",
+      "Excessive play in wheel",
+      "Binding when adjusting tilt/telescope"
+    ],
+    maintenanceInterval: "Should last vehicle lifetime. Lubricate if specified. Replace clock spring if airbag light on.",
+    averageCost: "$400-$1,200 (Parts: $200-$800, Labor: $200-$400). Clock spring: $150-$400.",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Steering Wheel", "Airbag Clock Spring", "Ignition Lock", "Steering Rack"],
+    safetyWarnings: "Disconnect battery before removing steering wheel (airbag). Collapsible column designed to absorb crash impact - don't bend or repair.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  // ========== HVAC SYSTEM (8 parts) ==========
+  "ac compressor": {
+    name: "A/C Compressor",
+    category: "HVAC System",
+    function: "Compresses refrigerant gas, increasing pressure and temperature for heat transfer in air conditioning system.",
+    location: "Engine-driven (belt), mounted to engine block or bracket. EVs use electric compressor.",
+    howItWorks: "Clutch engages compressor when A/C requested. Piston or scroll mechanism compresses low-pressure refrigerant gas into high-pressure hot gas. Sends to condenser for cooling. PAG oil lubricates internal components.",
+    symptomsOfFailure: [
+      "No cold air from vents",
+      "Loud noise when A/C on",
+      "Clutch not engaging",
+      "Compressor seized",
+      "Refrigerant leak",
+      "Belt squealing"
+    ],
+    maintenanceInterval: "Should last 100,000-150,000 miles. Check refrigerant level annually. Replace if seized or leaking.",
+    averageCost: "$600-$1,200 (Parts: $300-$800, Labor: $300-$400). Includes evacuation and recharge.",
+    difficultyLevel: "Advanced",
+    relatedParts: ["A/C Condenser", "Refrigerant", "Compressor Clutch", "Expansion Valve"],
+    safetyWarnings: "R-134a or R-1234yf refrigerant must be recovered by certified technician. Compressor failure can contaminate entire A/C system.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel"]
+  },
+
+  "ac condenser": {
+    name: "A/C Condenser",
+    category: "HVAC System",
+    function: "Radiator-like heat exchanger that cools high-pressure refrigerant gas, condensing it into liquid.",
+    location: "In front of radiator behind grille.",
+    howItWorks: "Hot high-pressure gas from compressor flows through condenser tubes. Airflow from driving and condenser fan removes heat, condensing gas to liquid. Cooled liquid refrigerant flows to receiver-drier then evaporator.",
+    symptomsOfFailure: [
+      "Weak cooling performance",
+      "A/C cycles on and off frequently",
+      "Overheating engine (blocked airflow)",
+      "Visible damage to fins",
+      "Refrigerant leak",
+      "High-pressure reading"
+    ],
+    maintenanceInterval: "Clean fins annually. Should last vehicle lifetime unless damaged by debris or corrosion.",
+    averageCost: "$400-$900 (Parts: $200-$600, Labor: $200-$300). Includes evacuation and recharge.",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["A/C Compressor", "Cooling Fan", "Refrigerant", "Radiator"],
+    safetyWarnings: "Damaged condenser leaks refrigerant. Blocks radiator airflow causing overheating. Repair rock chips promptly.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel"]
+  },
+
+  "evaporator core": {
+    name: "Evaporator Core",
+    category: "HVAC System",
+    function: "Absorbs heat from cabin air, cooling and dehumidifying it before blowing into vehicle.",
+    location: "Inside dashboard behind glove box, part of HVAC box.",
+    howItWorks: "Cold liquid refrigerant from expansion valve enters evaporator. Blower forces cabin air over cold fins. Refrigerant absorbs heat, evaporating to gas. Moisture condenses on fins, draining outside. Cool dry air enters cabin.",
+    symptomsOfFailure: [
+      "No cold air from vents",
+      "Musty odor from vents",
+      "Water leaking in passenger footwell",
+      "Windows fogging excessively",
+      "Weak airflow",
+      "Refrigerant leak (oil stains)"
+    ],
+    maintenanceInterval: "Should last vehicle lifetime. Clean drain tube if clogged. Replace cabin air filter regularly to protect evaporator.",
+    averageCost: "$800-$1,500 (Parts: $200-$600, Labor: $600-$900). Requires dashboard removal.",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Expansion Valve", "Blower Motor", "Cabin Air Filter", "Evaporator Drain Tube"],
+    safetyWarnings: "Evaporator inside dash - expensive repair. Musty smell often from mold on evaporator. Leak causes sweet smell and oily residue.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel"]
+  },
+
+  "blower motor": {
+    name: "Blower Motor",
+    category: "HVAC System",
+    function: "Circulates air through HVAC system into cabin at variable speeds.",
+    location: "Inside HVAC box, typically passenger side under dashboard.",
+    howItWorks: "Electric motor with squirrel cage fan. Resistor or electronic module controls speed. Draws air through cabin filter, blows over evaporator or heater core, outputs through vents.",
+    symptomsOfFailure: [
+      "No air from vents",
+      "Only works on high speed",
+      "Loud squealing or grinding",
+      "Weak airflow",
+      "Burning smell",
+      "Intermittent operation"
+    ],
+    maintenanceInterval: "Should last 100,000-150,000 miles. Replace cabin filter regularly to prevent motor strain.",
+    averageCost: "$200-$450 (Parts: $75-$250, Labor: $125-$200)",
+    difficultyLevel: "Beginner",
+    relatedParts: ["Blower Motor Resistor", "Cabin Air Filter", "HVAC Controls", "Fuse"],
+    safetyWarnings: "Failed blower prevents defrosting windshield - safety hazard. Burning smell indicates bearing failure - replace immediately.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "cabin air filter": {
+    name: "Cabin Air Filter",
+    category: "HVAC System",
+    function: "Filters dust, pollen, and pollutants from outside air before entering cabin.",
+    location: "Behind glove box, under hood, or under dashboard.",
+    howItWorks: "Pleated paper or synthetic filter media traps particles as air passes through. Some include activated charcoal for odor removal. Airflow resistance increases as filter loads with debris.",
+    symptomsOfFailure: [
+      "Reduced airflow from vents",
+      "Musty odor in cabin",
+      "Whistling noise from HVAC",
+      "Windows fogging quickly",
+      "Poor heating or cooling",
+      "Excessive dust in cabin"
+    ],
+    maintenanceInterval: "Replace every 12,000-15,000 miles or annually. More often in dusty or high-pollen areas.",
+    averageCost: "$25-$75 (Parts: $10-$40, Labor: $15-$35). Often DIY.",
+    difficultyLevel: "Beginner",
+    relatedParts: ["Blower Motor", "Evaporator Core", "HVAC Box"],
+    safetyWarnings: "Clogged filter strains blower motor, reduces visibility (fogging), and allows allergens into cabin.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "blend door actuator": {
+    name: "Blend Door Actuator",
+    category: "HVAC System",
+    function: "Electric motor that controls temperature blend door, mixing hot and cold air for desired cabin temperature.",
+    location: "Attached to HVAC box behind dashboard.",
+    howItWorks: "Stepper motor or servo motor rotates blend door. HVAC computer commands position based on temperature setting. Door blends airflow between heater core (hot) and evaporator (cold).",
+    symptomsOfFailure: [
+      "Clicking or tapping from dashboard",
+      "Temperature stuck on hot or cold",
+      "Temperature fluctuates randomly",
+      "Different temps from different vents",
+      "HVAC controls don't change temperature",
+      "Battery drain (stuck motor)"
+    ],
+    maintenanceInterval: "Should last 100,000-150,000 miles. No regular maintenance.",
+    averageCost: "$150-$400 (Parts: $50-$200, Labor: $100-$200). Some require dash removal.",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Heater Core", "Evaporator Core", "HVAC Controls", "Mode Door Actuator"],
+    safetyWarnings: "Stuck actuator can prevent defrosting. Clicking noise indicates gear failure - replace before complete failure.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel"]
+  },
+
+  "refrigerant": {
+    name: "A/C Refrigerant (R-134a / R-1234yf)",
+    category: "HVAC System",
+    function: "Heat transfer fluid in air conditioning system, absorbs heat from cabin and releases it outside.",
+    location: "Circulates through compressor, condenser, expansion valve, and evaporator.",
+    howItWorks: "Compressor pressurizes gas (hot). Condenser cools it to liquid. Expansion valve drops pressure (cold). Evaporator absorbs cabin heat, evaporating to gas. Cycle repeats. Low-pressure side (~30 psi), high-pressure side (~250 psi).",
+    symptomsOfFailure: [
+      "Weak or no cooling",
+      "A/C cycles frequently",
+      "Hissing sound (leak)",
+      "Oily residue at fittings",
+      "Low system pressure",
+      "Compressor won't engage"
+    ],
+    maintenanceInterval: "Check annually. Recharge if low. System should be sealed - leaks indicate component failure.",
+    averageCost: "$150-$300 for recharge (includes leak detection and oil). Leak repair: $200-$800+ depending on location.",
+    difficultyLevel: "Advanced",
+    relatedParts: ["A/C Compressor", "A/C Condenser", "Evaporator Core", "Expansion Valve"],
+    safetyWarnings: "R-134a and R-1234yf must be recovered by EPA-certified technician. R-1234yf is mildly flammable. Low refrigerant damages compressor. Don't mix refrigerant types.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel"]
+  },
+
+  // ========== INTAKE & AIR FILTRATION SYSTEM (6 parts) ==========
+  "air filter": {
+    name: "Engine Air Filter",
+    category: "Intake & Air Filtration System",
+    function: "Filters dirt, dust, and debris from incoming air before entering engine.",
+    location: "Air filter box near front of engine compartment.",
+    howItWorks: "Pleated paper, foam, or cotton filter media traps particles as air flows to throttle body and intake manifold. Clean air ensures proper combustion and protects engine internals from abrasive particles.",
+    symptomsOfFailure: [
+      "Reduced acceleration and power",
+      "Check engine light (MAF codes)",
+      "Poor fuel economy",
+      "Black smoke from exhaust",
+      "Engine running rough",
+      "Visibly dirty or clogged filter"
+    ],
+    maintenanceInterval: "Replace every 12,000-15,000 miles or annually. More often in dusty conditions. Performance filters can be cleaned and reused.",
+    averageCost: "$20-$60 (Parts: $10-$40, Labor: $10-$20). Usually DIY.",
+    difficultyLevel: "Beginner",
+    relatedParts: ["MAF Sensor", "Throttle Body", "Intake Tube", "Air Filter Box"],
+    safetyWarnings: "Dirty filter reduces power and fuel economy. No filter allows dirt into engine, causing premature wear.",
+    vehicleType: ["Gas", "Hybrid", "Diesel", "Performance"]
+  },
+
+  "maf sensor": {
+    name: "Mass Airflow (MAF) Sensor",
+    category: "Intake & Air Filtration System",
+    function: "Measures mass of air entering engine so ECU can calculate proper fuel injection amount.",
+    location: "Between air filter and throttle body in intake tube.",
+    howItWorks: "Hot-wire or hot-film sensor measures air density and temperature. Air flowing past sensor cools heated element. More airflow = more cooling. ECU monitors voltage/resistance change to calculate air mass in grams/second.",
+    symptomsOfFailure: [
+      "Check engine light (MAF codes)",
+      "Rough idle or stalling",
+      "Hesitation during acceleration",
+      "Poor fuel economy",
+      "Black smoke from exhaust",
+      "Hard starting"
+    ],
+    maintenanceInterval: "Clean with MAF cleaner every 30,000-50,000 miles. Replace if damaged or reading incorrectly. Should last 100,000+ miles.",
+    averageCost: "$200-$400 (Parts: $150-$350, Labor: $50-$100)",
+    difficultyLevel: "Beginner",
+    relatedParts: ["Air Filter", "Throttle Body", "O2 Sensors", "ECU"],
+    safetyWarnings: "Dirty or failed MAF causes rich/lean running, damaging catalytic converter. Clean carefully - sensor element is fragile.",
+    vehicleType: ["Gas", "Hybrid", "Performance"]
+  },
+
+  "throttle body": {
+    name: "Throttle Body",
+    category: "Intake & Air Filtration System",
+    function: "Controls airflow into engine based on accelerator pedal input, regulating engine speed and power.",
+    location: "Between intake tube and intake manifold.",
+    howItWorks: "Butterfly valve opens/closes electronically (drive-by-wire) or via cable (older vehicles). Throttle position sensor monitors valve angle. Idle air control or electronic motor maintains idle speed. More open = more air = more power.",
+    symptomsOfFailure: [
+      "Rough or high idle",
+      "Hesitation or stumble on acceleration",
+      "Check engine light (throttle codes)",
+      "Reduced power",
+      "Stalling",
+      "Poor fuel economy"
+    ],
+    maintenanceInterval: "Clean carbon buildup every 50,000-75,000 miles. Should last vehicle lifetime unless electronic failure.",
+    averageCost: "$300-$600 (Parts: $200-$450, Labor: $100-$150). Cleaning: $75-$150.",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["MAF Sensor", "Intake Manifold", "Accelerator Pedal", "IAC Valve"],
+    safetyWarnings: "Electronic throttle body failure can cause sudden loss of power or stuck throttle. Carbon buildup affects idle quality and response.",
+    vehicleType: ["Gas", "Hybrid", "Performance"]
+  },
+
+  "intake manifold": {
+    name: "Intake Manifold",
+    category: "Intake & Air Filtration System",
+    function: "Distributes air (or air/fuel mixture) evenly from throttle body to each cylinder.",
+    location: "Top or side of engine, bolted to cylinder head(s).",
+    howItWorks: "Aluminum or plastic plenum with runners to each intake port. Variable-length intake uses flaps/valves to optimize airflow at different RPM. Port fuel injection sprays fuel at intake ports. Direct injection has no fuel in manifold.",
+    symptomsOfFailure: [
+      "Rough idle or misfires",
+      "Vacuum leaks (hissing sound)",
+      "Check engine light",
+      "Loss of power",
+      "Poor fuel economy",
+      "Coolant leak (if integrated coolant passages)"
+    ],
+    maintenanceInterval: "Inspect gaskets every 60,000-100,000 miles. Carbon cleaning for direct injection engines. Replace if cracked.",
+    averageCost: "$400-$800 (Parts: $200-$500, Labor: $200-$300)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Throttle Body", "Fuel Injectors", "PCV Valve", "Intake Gaskets"],
+    safetyWarnings: "Vacuum leaks cause lean condition and rough running. Cracked plastic manifolds common on some engines. Carbon buildup reduces power in direct injection engines.",
+    vehicleType: ["Gas", "Hybrid", "Diesel", "Performance"]
+  },
+
+  "pcv valve": {
+    name: "PCV Valve (Positive Crankcase Ventilation)",
+    category: "Intake & Air Filtration System",
+    function: "Vents crankcase pressure and blow-by gases back into intake for combustion, preventing oil leaks and emissions.",
+    location: "In valve cover or crankcase, connected to intake manifold via hose.",
+    howItWorks: "One-way valve allows crankcase vapors to flow into intake during vacuum (idle/cruise). Prevents backflow during boost or acceleration. Reduces crankcase pressure, preventing oil seal leaks. Burns vapors instead of venting to atmosphere.",
+    symptomsOfFailure: [
+      "Oil leaks from seals or gaskets",
+      "Excessive oil consumption",
+      "Rough idle",
+      "Whistling or hissing noise",
+      "Check engine light",
+      "Sludge buildup in engine"
+    ],
+    maintenanceInterval: "Replace every 30,000-60,000 miles. Inexpensive preventive maintenance.",
+    averageCost: "$20-$75 (Parts: $10-$30, Labor: $10-$45). Often DIY.",
+    difficultyLevel: "Beginner",
+    relatedParts: ["Valve Cover", "Intake Manifold", "Crankcase Breather", "Engine Oil"],
+    safetyWarnings: "Stuck PCV valve causes pressure buildup, blowing out gaskets and seals. Replace regularly to prevent expensive oil leaks.",
+    vehicleType: ["Gas", "Hybrid", "Diesel", "Performance"]
+  },
+
+  "egr valve": {
+    name: "EGR Valve (Exhaust Gas Recirculation)",
+    category: "Intake & Air Filtration System",
+    function: "Recirculates small amount of exhaust gas into intake to reduce combustion temperature and NOx emissions.",
+    location: "Between exhaust manifold and intake manifold.",
+    howItWorks: "ECU-controlled valve opens under cruise/light load, allowing inert exhaust gas to dilute intake charge. Lower combustion temps reduce nitrogen oxide formation. Closed at idle and wide-open throttle for performance.",
+    symptomsOfFailure: [
+      "Check engine light (EGR codes)",
+      "Rough idle",
+      "Engine knocking or pinging",
+      "Reduced fuel economy",
+      "Failed emissions test",
+      "Loss of power"
+    ],
+    maintenanceInterval: "Clean carbon buildup every 50,000-80,000 miles. Replace if valve sticks. Diesel EGR systems clog faster.",
+    averageCost: "$250-$500 (Parts: $150-$350, Labor: $100-$150). Cleaning: $75-$150.",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Intake Manifold", "Exhaust Manifold", "EGR Cooler (diesel)", "Catalytic Converter"],
+    safetyWarnings: "Stuck-open EGR causes rough idle and power loss. Stuck-closed causes higher combustion temps, potential knock, and failed emissions. Common failure on high-mileage diesels.",
+    vehicleType: ["Gas", "Diesel"]
+  },
+
+  // ========== LIGHTING SYSTEM (6 parts) ==========
+  "headlight bulbs": {
+    name: "Headlight Bulbs (Halogen / HID / LED)",
+    category: "Lighting System",
+    function: "Illuminate road ahead for nighttime and low-visibility driving.",
+    location: "Front of vehicle in headlight assemblies.",
+    howItWorks: "Halogen: tungsten filament heated to incandescence (~1,000-1,500 lumens). HID: electric arc through xenon gas (~3,000 lumens, takes time to warm up). LED: semiconductor diodes (~2,000-4,000 lumens, instant on, long-lasting).",
+    symptomsOfFailure: [
+      "Dim or flickering light",
+      "One headlight out",
+      "Yellowish or discolored output",
+      "Condensation in housing",
+      "Bulb warning light",
+      "Intermittent operation"
+    ],
+    maintenanceInterval: "Halogen: 500-1,000 hours. HID: 2,000-3,000 hours. LED: 10,000-50,000+ hours. Replace in pairs for even output.",
+    averageCost: "$20-$200 per pair (Halogen: $20-$60, HID: $50-$150, LED: $100-$300)",
+    difficultyLevel: "Beginner",
+    relatedParts: ["Headlight Assembly", "Headlight Switch", "Ballast (HID)", "Wiring Harness"],
+    safetyWarnings: "Driving with one headlight is illegal and dangerous. Don't touch halogen bulb glass with bare fingers - oils cause hot spots and failure. HID ballasts operate at high voltage.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "taillight bulbs": {
+    name: "Taillight / Brake Light Bulbs",
+    category: "Lighting System",
+    function: "Signal vehicle presence, braking, and turning to drivers behind you.",
+    location: "Rear of vehicle in taillight assemblies.",
+    howItWorks: "Dual-filament bulbs: dim filament for taillights, bright filament for brake lights. Separate bulbs for turn signals (amber or red). LED taillights use multiple diodes per function. Activated by light switch, brake pedal, or turn signal stalk.",
+    symptomsOfFailure: [
+      "Bulb out warning light",
+      "Non-functional brake/tail/turn lights",
+      "Hyperflashing turn signals (bulb out)",
+      "Dim lights",
+      "Flickering",
+      "Failed inspection"
+    ],
+    maintenanceInterval: "Replace as needed. Bulbs: 500-2,000 hours. LED: 10,000-50,000+ hours.",
+    averageCost: "$10-$40 per bulb (Incandescent: $5-$15, LED: $20-$80)",
+    difficultyLevel: "Beginner",
+    relatedParts: ["Taillight Assembly", "Turn Signal Switch", "Brake Light Switch", "Wiring"],
+    safetyWarnings: "Non-functional brake lights extremely dangerous - rear-end collision risk. Check lights regularly. Hyperflashing usually indicates bulb out.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "headlight assembly": {
+    name: "Headlight Assembly (Housing & Lens)",
+    category: "Lighting System",
+    function: "Contains and focuses headlight bulbs, provides mounting and weather sealing.",
+    location: "Front corners of vehicle.",
+    howItWorks: "Reflective housing focuses light forward. Clear polycarbonate or glass lens protects bulbs. Projector-style uses lens and cutoff shield for sharp beam pattern. Reflector-style uses parabolic mirror. Sealed beam = bulb and housing are one unit.",
+    symptomsOfFailure: [
+      "Cloudy, yellowed, or hazy lens",
+      "Moisture or condensation inside",
+      "Cracked or broken lens",
+      "Poor light output",
+      "Misaligned beam pattern",
+      "Damaged mounting tabs"
+    ],
+    maintenanceInterval: "Lens restoration every 3-5 years if oxidized. Assembly: lifetime unless damaged. Restore or replace for best light output.",
+    averageCost: "$150-$600 per assembly (Economy: $100-$250, OEM: $300-$1,000+). Restoration: $50-$150.",
+    difficultyLevel: "Beginner",
+    relatedParts: ["Headlight Bulbs", "Headlight Adjuster", "Turn Signal", "Fog Lights"],
+    safetyWarnings: "Yellowed lenses reduce light output by 50%+. Moisture inside indicates failed seal. Aftermarket assemblies may have poor beam pattern or DOT compliance.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "turn signal lights": {
+    name: "Turn Signal / Indicator Lights",
+    category: "Lighting System",
+    function: "Signal lane changes and turns to other drivers.",
+    location: "Front, side, and rear of vehicle.",
+    howItWorks: "Flasher relay pulses current on/off at ~1 Hz. Amber (or red at rear) bulbs flash. Side markers repeat signal on fenders. Some use dedicated flasher module or controlled by body computer.",
+    symptomsOfFailure: [
+      "Hyperflashing (double-speed flashing)",
+      "No flashing or staying solid",
+      "One side not working",
+      "Bulb out indicator",
+      "Dim or flickering",
+      "No clicking sound"
+    ],
+    maintenanceInterval: "Replace bulbs as needed. Flasher relay: lifetime unless failed.",
+    averageCost: "$10-$30 per bulb. Flasher relay: $10-$40.",
+    difficultyLevel: "Beginner",
+    relatedParts: ["Flasher Relay", "Turn Signal Switch", "Hazard Switch", "Body Control Module"],
+    safetyWarnings: "Non-functional turn signals illegal and dangerous. Hyperflashing indicates bulb out. Some LED bulb upgrades require load resistors or LED flasher relay.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "fog lights": {
+    name: "Fog Lights / Driving Lights",
+    category: "Lighting System",
+    function: "Low-mounted auxiliary lights that illuminate road surface in fog, rain, or snow without reflecting back.",
+    location: "Front bumper, below headlights.",
+    howItWorks: "Wide, flat beam pattern aimed low and outward. Yellow/selective yellow filters reduce glare in fog (optional). Activated by separate switch, usually only with headlights on low beam.",
+    symptomsOfFailure: [
+      "One or both fog lights not working",
+      "Flickering lights",
+      "Broken lens",
+      "Moisture inside housing",
+      "Aim too high (glare)",
+      "Switch not activating lights"
+    ],
+    maintenanceInterval: "Replace bulbs as needed. Housing: lifetime unless damaged.",
+    averageCost: "$20-$150 per bulb/assembly (Halogen: $20-$60, LED: $50-$150)",
+    difficultyLevel: "Beginner",
+    relatedParts: ["Fog Light Switch", "Headlight Switch", "Wiring Relay", "Bumper"],
+    safetyWarnings: "Fog lights aimed too high cause glare. Use only in poor visibility. Not for normal night driving. Some jurisdictions restrict use.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "daytime running lights": {
+    name: "Daytime Running Lights (DRL)",
+    category: "Lighting System",
+    function: "Automatic low-intensity lights that improve vehicle visibility during daylight hours.",
+    location: "Front of vehicle, often integrated with headlights or separate LED strips.",
+    howItWorks: "Automatically illuminate when vehicle running and transmission in gear. Usually dimmed headlights (~50-80% power) or dedicated LED strips. Turn off when headlights on or parking brake engaged.",
+    symptomsOfFailure: [
+      "DRLs not illuminating",
+      "DRLs stay on with headlights",
+      "One side not working",
+      "DRL warning light",
+      "Blown fuse",
+      "Module failure"
+    ],
+    maintenanceInterval: "LED DRLs: 10,000-50,000 hours. Halogen: 500-1,000 hours. Module: lifetime unless failed.",
+    averageCost: "$50-$300 (DRL module: $50-$150, LED strips: $100-$400)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["DRL Module/Relay", "Headlights", "Body Control Module", "Light Switch"],
+    safetyWarnings: "DRLs reduce daytime accidents by improving visibility. Required by law in Canada and Europe. Common module failure in some vehicles.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  // ========== TIRES & WHEELS SYSTEM (5 parts) ==========
+  "tires": {
+    name: "Tires",
+    category: "Tires & Wheels System",
+    function: "Provide traction, support vehicle weight, absorb road shocks, and transmit steering/braking/acceleration forces.",
+    location: "Mounted on wheels at all four corners.",
+    howItWorks: "Rubber compound with tread pattern molded into carcass (plies/belts). Air pressure provides load support. Tread grooves channel water (hydroplaning prevention). Contact patch transfers forces between vehicle and road.",
+    symptomsOfFailure: [
+      "Uneven or excessive tread wear",
+      "Vibration or shaking",
+      "Bulges or bubbles in sidewall",
+      "Cracks or dry rot",
+      "Low tire pressure warning",
+      "Poor traction in rain/snow"
+    ],
+    maintenanceInterval: "Replace when tread depth below 4/32\" (2/32\" legal minimum). Rotate every 5,000-7,500 miles. Typical lifespan: 25,000-60,000 miles.",
+    averageCost: "$400-$1,200 for set of 4 (Economy: $300-$600, Mid-range: $600-$1,000, Performance/truck: $800-$2,000+)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Wheels", "TPMS Sensors", "Wheel Alignment", "Tire Valve Stems"],
+    safetyWarnings: "Worn tires lose wet traction dramatically. Check tread depth with penny test. Maintain proper pressure for even wear and fuel economy. Aged tires (6+ years) become dangerous even with good tread.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "wheels": {
+    name: "Wheels (Rims)",
+    category: "Tires & Wheels System",
+    function: "Mount tires, transfer forces from hub to tire, and support vehicle weight.",
+    location: "Bolted to wheel hubs at each corner.",
+    howItWorks: "Steel or aluminum alloy disc with rim flange for tire bead. Lug nuts/bolts secure wheel to hub. Center bore aligns with hub. Offset determines wheel position relative to suspension. Proper fitment critical for handling and clearance.",
+    symptomsOfFailure: [
+      "Bent or cracked wheel",
+      "Vibration while driving",
+      "Air leaks at bead",
+      "Corrosion or flaking finish",
+      "Wobbling wheel",
+      "Noise from wheel area"
+    ],
+    maintenanceInterval: "Inspect for damage annually or after hitting potholes. Clean regularly to prevent brake dust buildup. Should last vehicle lifetime unless damaged.",
+    averageCost: "$100-$500 per wheel (Steel: $50-$150, Alloy: $100-$300, Forged performance: $300-$1,000+)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Tires", "Lug Nuts", "Wheel Bearings", "Hub Caps"],
+    safetyWarnings: "Bent wheel causes vibration and tire damage. Cracked wheel can fail catastrophically. Use torque wrench for proper lug nut torque. Aftermarket wheels must match OEM specs (diameter, width, offset, center bore, bolt pattern).",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "tpms sensors": {
+    name: "Tire Pressure Monitoring System (TPMS) Sensors",
+    category: "Tires & Wheels System",
+    function: "Monitor tire pressure and temperature, alerting driver to underinflation.",
+    location: "Inside tire, attached to valve stem or mounted to wheel.",
+    howItWorks: "Battery-powered sensor transmits pressure/temperature data wirelessly to vehicle computer at ~60-second intervals. Direct TPMS: sensor in each wheel. Indirect TPMS: uses ABS sensors to detect rolling radius differences. Warning light illuminates if pressure drops 25% below recommended.",
+    symptomsOfFailure: [
+      "TPMS warning light",
+      "Sensor not reading pressure",
+      "Dead battery in sensor",
+      "Sensor damaged during tire service",
+      "Intermittent readings",
+      "Fault code after tire rotation"
+    ],
+    maintenanceInterval: "Battery lasts 5-10 years. Replace sensor when battery dies. Relearn procedure required after rotation or replacement.",
+    averageCost: "$50-$150 per sensor (Parts: $30-$100, Labor: $20-$50). Relearn: $20-$40.",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Tires", "Valve Stems", "Wheels", "Vehicle Computer"],
+    safetyWarnings: "Underinflated tires cause poor handling, increased wear, and blowout risk. Don't ignore TPMS warning. Properly functioning TPMS required for safety and may be required for inspection.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "wheel alignment": {
+    name: "Wheel Alignment",
+    category: "Tires & Wheels System",
+    function: "Adjustment of suspension angles to ensure wheels point in optimal direction for even tire wear and straight tracking.",
+    location: "Service procedure adjusting suspension components.",
+    howItWorks: "Technician adjusts camber (vertical tilt), caster (steering axis tilt), and toe (parallel alignment). Alignment machine measures angles. Adjustments made via eccentric bolts, shims, or adjustment sleeves. Proper alignment ensures tires roll straight and parallel.",
+    symptomsOfFailure: [
+      "Vehicle pulls to one side",
+      "Uneven or rapid tire wear",
+      "Steering wheel off-center when driving straight",
+      "Steering wheel vibration",
+      "Wandering or loose steering",
+      "Squealing tires in turns"
+    ],
+    maintenanceInterval: "Check alignment annually or every 10,000-12,000 miles. Always align after suspension work, hitting curbs/potholes, or with uneven tire wear.",
+    averageCost: "$75-$200 (Front: $50-$100, Four-wheel: $100-$200). Lifetime alignment packages available.",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Tires", "Suspension Components", "Steering Components", "Control Arms"],
+    safetyWarnings: "Improper alignment causes rapid tire wear, costing hundreds in premature replacement. Reduces fuel economy and handling. Always align after suspension repairs.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "wheel hub assembly": {
+    name: "Wheel Hub Assembly",
+    category: "Tires & Wheels System",
+    function: "Houses wheel bearing, provides mounting surface for wheel and brake rotor, contains ABS sensor.",
+    location: "Behind wheel, connects suspension to wheel.",
+    howItWorks: "Sealed unit with pressed-in bearing, studs or bolt holes for wheel mounting, flange for brake rotor. ABS tone ring or magnetic encoder provides wheel speed signal. Non-serviceable on modern vehicles - replace as assembly when bearing fails.",
+    symptomsOfFailure: [
+      "Grinding or humming noise",
+      "Wheel play or wobble",
+      "ABS warning light",
+      "Vibration through steering",
+      "Uneven tire wear",
+      "Excessive heat from wheel area"
+    ],
+    maintenanceInterval: "Sealed bearings last 75,000-150,000+ miles. Replace when noisy or loose. No regular maintenance.",
+    averageCost: "$150-$400 per hub (Parts: $75-$250, Labor: $75-$150)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Wheel Bearings", "ABS Sensor", "Brake Rotor", "Suspension"],
+    safetyWarnings: "CRITICAL: Failed hub bearing can cause wheel to separate. Replace immediately if noisy or loose. Torque hub nut to specification.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  // ========== EXHAUST & EMISSIONS SYSTEM (6 parts) ==========
+  "catalytic converter": {
+    name: "Catalytic Converter",
+    category: "Exhaust & Emissions System",
+    function: "Converts harmful exhaust gases (CO, NOx, HC) into less harmful emissions (CO2, N2, H2O) through chemical reaction.",
+    location: "In exhaust system between engine and muffler.",
+    howItWorks: "Honeycomb ceramic substrate coated with platinum, palladium, rhodium. High temperature (400-800°F) activates catalysts. Oxidation catalyst converts CO and HC to CO2 and H2O. Reduction catalyst converts NOx to N2 and O2. Three-way catalyst does both.",
+    symptomsOfFailure: [
+      "Check engine light (catalyst efficiency codes)",
+      "Rotten egg smell",
+      "Reduced power and acceleration",
+      "Failed emissions test",
+      "Rattling noise from exhaust",
+      "Overheating exhaust"
+    ],
+    maintenanceInterval: "Should last 100,000-150,000+ miles. No regular maintenance. Replace if damaged or efficiency low.",
+    averageCost: "$800-$2,500 (OEM: $1,200-$2,500, Aftermarket: $400-$1,200, Labor: $100-$400)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["O2 Sensors", "Exhaust Manifold", "Muffler", "Exhaust Pipes"],
+    safetyWarnings: "Removed or gutted cat is illegal and causes CEL. Stolen cats common (contains precious metals). Failed cat can melt down, causing exhaust blockage. Running rich/misfires damages cat.",
+    vehicleType: ["Gas", "Hybrid", "Diesel"]
+  },
+
+  "oxygen sensors": {
+    name: "Oxygen (O2) Sensors",
+    category: "Exhaust & Emissions System",
+    function: "Monitor oxygen content in exhaust to help ECU maintain optimal air-fuel ratio for emissions and performance.",
+    location: "Before catalyst (upstream) and after catalyst (downstream) in exhaust system.",
+    howItWorks: "Zirconia sensor generates voltage based on O2 difference between exhaust and atmosphere. Upstream sensor provides real-time feedback for fuel trim. Downstream monitors catalyst efficiency. Wideband sensors measure precise air-fuel ratio.",
+    symptomsOfFailure: [
+      "Check engine light (O2 sensor codes)",
+      "Poor fuel economy",
+      "Rough idle",
+      "Failed emissions test",
+      "Sluggish acceleration",
+      "Black smoke from exhaust"
+    ],
+    maintenanceInterval: "Replace every 60,000-100,000 miles. Upstream sensors fail sooner due to heat/contamination.",
+    averageCost: "$150-$400 per sensor (Parts: $50-$250, Labor: $50-$150)",
+    difficultyLevel: "Beginner",
+    relatedParts: ["Catalytic Converter", "ECU", "Exhaust Manifold", "Fuel Injectors"],
+    safetyWarnings: "Failed O2 sensor causes rich running, damaging catalytic converter ($1,000+ repair). Don't ignore codes. Silicone and leaded fuel contaminate sensors.",
+    vehicleType: ["Gas", "Hybrid"]
+  },
+
+  "muffler": {
+    name: "Muffler (Silencer)",
+    category: "Exhaust & Emissions System",
+    function: "Reduces exhaust noise through sound-dampening chambers and perforated tubes.",
+    location: "Near rear of vehicle in exhaust system, before tailpipe.",
+    howItWorks: "Sound waves enter chambers with baffles and perforations. Waves reflect, cancel (destructive interference), and absorb. Chambered mufflers use reflection. Straight-through (glasspacks) use absorption material. Balances noise reduction with flow restriction.",
+    symptomsOfFailure: [
+      "Loud exhaust noise",
+      "Rattling or buzzing sound",
+      "Rust holes visible",
+      "Exhaust leaks",
+      "Dragging muffler",
+      "Reduced fuel economy"
+    ],
+    maintenanceInterval: "Should last 5-10 years depending on climate and driving. Rust-prone in salt/moisture climates. Stainless steel lasts longer.",
+    averageCost: "$150-$500 (Parts: $75-$350, Labor: $75-$150)",
+    difficultyLevel: "Beginner",
+    relatedParts: ["Exhaust Pipes", "Resonator", "Tailpipe", "Exhaust Hangers"],
+    safetyWarnings: "Loud exhaust may violate noise ordinances. Exhaust leaks allow CO into cabin. Rusted muffler can fall off while driving.",
+    vehicleType: ["Gas", "Hybrid", "Diesel", "Performance"]
+  },
+
+  "exhaust manifold": {
+    name: "Exhaust Manifold / Headers",
+    category: "Exhaust & Emissions System",
+    function: "Collects exhaust gases from cylinders and directs them into exhaust system.",
+    location: "Bolted directly to cylinder head.",
+    howItWorks: "Cast iron or stainless steel tubes merge individual cylinder exhaust ports into one collector. Tubular headers use longer equal-length tubes to reduce backpressure and improve scavenging. Manifold withstands extreme heat (1,400°F+).",
+    symptomsOfFailure: [
+      "Loud ticking or hissing at engine",
+      "Exhaust leak smell in cabin",
+      "Check engine light (O2 codes)",
+      "Loss of power",
+      "Failed emissions test",
+      "Visible cracks in manifold"
+    ],
+    maintenanceInterval: "Should last vehicle lifetime. Cast iron manifolds crack from thermal cycling. Replace gaskets if leaking.",
+    averageCost: "$400-$1,200 (Manifold: $150-$600, Headers: $300-$1,500, Labor: $250-$600)",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Exhaust Gaskets", "Catalytic Converter", "O2 Sensors", "Turbocharger"],
+    safetyWarnings: "Exhaust leaks before catalyst allow toxic fumes (CO) into cabin. Cracked manifolds common on some engines. Aftermarket headers may not pass emissions.",
+    vehicleType: ["Gas", "Diesel", "Performance"]
+  },
+
+  "dpf filter": {
+    name: "Diesel Particulate Filter (DPF)",
+    category: "Exhaust & Emissions System",
+    function: "Traps and burns diesel soot particulates to reduce emissions, required on modern diesel vehicles.",
+    location: "In exhaust system after turbocharger, often integrated with catalytic converter.",
+    howItWorks: "Ceramic or silicon carbide filter captures soot particles. Active regeneration: ECU injects extra fuel to raise exhaust temp to 1,100°F+, burning soot to ash. Passive regeneration: occurs during highway driving at high temps. Ash accumulates over time, requiring cleaning.",
+    symptomsOfFailure: [
+      "DPF warning light",
+      "Frequent regeneration cycles",
+      "Loss of power (clogged filter)",
+      "Poor fuel economy",
+      "Limp mode activation",
+      "Excessive exhaust smoke"
+    ],
+    maintenanceInterval: "Should last 100,000-200,000 miles. May need cleaning at 80,000-120,000 miles. Short trips prevent regeneration, clogging filter faster.",
+    averageCost: "$2,000-$4,000 replacement (Parts: $1,500-$3,000, Labor: $500-$1,000). Cleaning: $300-$600.",
+    difficultyLevel: "Advanced",
+    relatedParts: ["DEF System", "Turbocharger", "EGR Valve", "DPF Sensors"],
+    safetyWarnings: "CRITICAL: Removing DPF illegal in most areas. Clogged DPF causes severe power loss. Regeneration creates extreme exhaust heat - park away from flammable materials. Use low-ash diesel oil to extend DPF life.",
+    vehicleType: ["Diesel"]
+  },
+
+  "egr cooler": {
+    name: "EGR Cooler",
+    category: "Exhaust & Emissions System",
+    function: "Cools exhaust gases before recirculation to intake, reducing combustion temperatures and NOx emissions.",
+    location: "Between exhaust manifold and EGR valve, uses engine coolant.",
+    howItWorks: "Heat exchanger with exhaust flowing through tubes, coolant flowing around them. Reduces exhaust temp from 1,200°F+ to 300-400°F before entering intake. Cooler exhaust more effectively reduces combustion temps.",
+    symptomsOfFailure: [
+      "Coolant loss with no visible leak",
+      "White smoke from exhaust",
+      "Overheating engine",
+      "Rough idle",
+      "Check engine light (EGR codes)",
+      "Coolant in exhaust (failed cooler)"
+    ],
+    maintenanceInterval: "Should last 100,000-150,000 miles. Common failure on some diesel engines. No regular maintenance.",
+    averageCost: "$600-$1,500 (Parts: $300-$900, Labor: $300-$600)",
+    difficultyLevel: "Advanced",
+    relatedParts: ["EGR Valve", "Coolant", "Exhaust Manifold", "Intake Manifold"],
+    safetyWarnings: "Failed EGR cooler dumps coolant into exhaust and cylinders, causing hydrolock risk. White smoke indicates coolant burning. Common failure on Ford 6.0L diesel and others.",
+    vehicleType: ["Diesel"]
+  },
+
+  // ========== ELECTRICAL & CHARGING SYSTEM (6 parts) ==========
+  "battery": {
+    name: "12V Battery (Lead-Acid / AGM)",
+    category: "Electrical & Charging System",
+    function: "Stores electrical energy to start engine and power accessories when engine off.",
+    location: "Engine bay, trunk, or under rear seat.",
+    howItWorks: "Lead-acid chemistry: lead plates in sulfuric acid electrolyte. Discharging produces electricity. Charging reverses chemical reaction. AGM (Absorbed Glass Mat) uses glass fiber separator for better performance. Typical capacity: 40-80 amp-hours.",
+    symptomsOfFailure: [
+      "Slow engine cranking",
+      "Clicking when turning key",
+      "Electrical accessories weak/dim",
+      "Battery warning light",
+      "Sulfur smell (overcharging)",
+      "Swollen battery case"
+    ],
+    maintenanceInterval: "Replace every 3-5 years. Test annually after 2 years. Keep terminals clean and tight.",
+    averageCost: "$100-$300 (Economy: $80-$150, AGM: $150-$350)",
+    difficultyLevel: "Beginner",
+    relatedParts: ["Alternator", "Starter Motor", "Battery Cables", "Battery Terminals"],
+    safetyWarnings: "Battery produces hydrogen gas - explosive. No sparks near battery. Always disconnect negative first. Wear eye protection. AGM batteries required for start-stop systems.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "alternator": {
+    name: "Alternator",
+    category: "Electrical & Charging System",
+    function: "Converts mechanical energy from engine into electrical energy to charge battery and power electrical systems.",
+    location: "Engine-driven by serpentine belt.",
+    howItWorks: "Spinning rotor creates rotating magnetic field. Stator windings cut by field generate AC current. Diode bridge rectifies AC to DC. Voltage regulator maintains ~14.2-14.7V output. Typical output: 80-200 amps depending on vehicle electrical loads.",
+    symptomsOfFailure: [
+      "Battery warning light",
+      "Dim headlights",
+      "Dead battery",
+      "Grinding or whining noise",
+      "Electrical accessories failing",
+      "Burning smell from alternator"
+    ],
+    maintenanceInterval: "Should last 100,000-150,000 miles. No regular maintenance. Inspect belt tension regularly.",
+    averageCost: "$400-$800 (Parts: $200-$500, Labor: $150-$300). Remanufactured: $150-$350.",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Battery", "Serpentine Belt", "Voltage Regulator", "Belt Tensioner"],
+    safetyWarnings: "Never disconnect battery while engine running - voltage spike damages electronics. Worn bearings cause noise. Belt-driven - ensure proper belt tension.",
+    vehicleType: ["Gas", "Hybrid", "Diesel", "Performance"]
+  },
+
+  "starter motor": {
+    name: "Starter Motor",
+    category: "Electrical & Charging System",
+    function: "Electric motor that cranks engine to start combustion cycle.",
+    location: "Mounted to engine block or transmission bellhousing.",
+    howItWorks: "High-torque DC motor. Ignition switch energizes solenoid, engaging drive gear (Bendix) with flywheel ring gear. Motor spins flywheel/crankshaft until engine fires. Disengages when key released. Draws 100-400 amps during cranking.",
+    symptomsOfFailure: [
+      "Clicking noise when turning key (solenoid)",
+      "Grinding noise during start",
+      "Engine doesn't crank",
+      "Slow cranking",
+      "Starter stays engaged (grinding after start)",
+      "Smoke from starter"
+    ],
+    maintenanceInterval: "Should last 100,000-200,000+ miles. No regular maintenance. Replace when failed.",
+    averageCost: "$300-$600 (Parts: $150-$400, Labor: $150-$200). Remanufactured: $100-$250.",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Battery", "Ignition Switch", "Flywheel", "Starter Solenoid"],
+    safetyWarnings: "Ensure transmission in Park/Neutral before starting. Failed starter can cause no-start. Grinding indicates Bendix gear damage or flywheel teeth damage.",
+    vehicleType: ["Gas", "Hybrid", "Diesel", "Performance"]
+  },
+
+  "fuse box": {
+    name: "Fuse Box / Fuse Panel",
+    category: "Electrical & Charging System",
+    function: "Houses fuses and relays to protect electrical circuits from overcurrent damage.",
+    location: "Under hood and/or under dashboard.",
+    howItWorks: "Fuses: thin wire designed to melt and break circuit if current exceeds rating. Blade fuses (ATO/ATC): 5-30A common. Maxi fuses: 30-100A. Relays: electromechanical switches controlling high-current circuits (headlights, fuel pump, cooling fans) with low-current signal.",
+    symptomsOfFailure: [
+      "Specific circuit not working",
+      "Blown fuse (visual inspection)",
+      "Intermittent electrical issues",
+      "Multiple fuses blowing",
+      "Relay clicking but circuit not working",
+      "Melted fuse box (serious fault)"
+    ],
+    maintenanceInterval: "Replace fuses as needed. Inspect for corrosion. Never use wrong amperage fuse.",
+    averageCost: "$5-$20 per fuse/relay. Fuse box replacement: $200-$800 if damaged.",
+    difficultyLevel: "Beginner",
+    relatedParts: ["Wiring Harness", "Relays", "Battery", "Body Control Module"],
+    safetyWarnings: "NEVER use higher amperage fuse than specified - fire hazard. Repeatedly blown fuse indicates short circuit - diagnose before replacing. Always disconnect battery before working on fuse box.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "wiring harness": {
+    name: "Wiring Harness",
+    category: "Electrical & Charging System",
+    function: "Network of wires, connectors, and terminals distributing electrical power and signals throughout vehicle.",
+    location: "Throughout entire vehicle.",
+    howItWorks: "Insulated copper wires bundled together with protective sheathing. Connectors join harness segments. Color-coded wires identify circuits. CAN bus network allows modules to communicate. Main harness connects battery to fuse box, then branches to all systems.",
+    symptomsOfFailure: [
+      "Intermittent electrical problems",
+      "Multiple warning lights",
+      "Circuits not working",
+      "Burning smell",
+      "Corrosion on connectors",
+      "Rodent damage to wires"
+    ],
+    maintenanceInterval: "Should last vehicle lifetime. Inspect for damage, corrosion, chafing. Dielectric grease on connectors prevents corrosion.",
+    averageCost: "$200-$2,000+ depending on harness section (Main engine harness: $800-$2,000+, Individual circuits: $100-$500)",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Fuse Box", "ECU/Computers", "Sensors", "All Electrical Components"],
+    safetyWarnings: "Damaged wiring causes shorts, fires, or system failures. Rodent damage common. Never splice into airbag or ABS wiring. Corrosion causes intermittent faults.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "body control module": {
+    name: "Body Control Module (BCM)",
+    category: "Electrical & Charging System",
+    function: "Computer that controls and monitors body electrical systems: lights, locks, windows, wipers, HVAC, gauges.",
+    location: "Under dashboard, behind kick panel, or in trunk.",
+    howItWorks: "Microprocessor receives inputs from switches/sensors, executes programmed logic, outputs commands to relays/actuators. Communicates with other modules via CAN bus. Stores fault codes. Controls convenience features like auto-lock, delayed headlights, remote start.",
+    symptomsOfFailure: [
+      "Lights not working correctly",
+      "Power windows/locks inoperative",
+      "Gauges not working",
+      "Warning lights staying on",
+      "No response to switches",
+      "Battery drain (BCM not sleeping)"
+    ],
+    maintenanceInterval: "Should last vehicle lifetime. No regular maintenance. Reprogram after battery disconnect on some vehicles.",
+    averageCost: "$400-$1,200 (Parts: $250-$900, Labor: $150-$300). Programming: $100-$200.",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Fuse Box", "Wiring Harness", "All Body Electrical Systems", "Vehicle Computer Network"],
+    safetyWarnings: "BCM failure causes multiple electrical issues. Water damage common. Requires programming to vehicle VIN. Parasitic battery drain if module doesn't sleep.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  // ========== BODY & EXTERIOR COMPONENTS (6 parts) ==========
+  "windshield": {
+    name: "Windshield (Front Glass)",
+    category: "Body & Exterior Components",
+    function: "Provides visibility, structural support, protects occupants from wind/debris, supports airbag deployment.",
+    location: "Front of vehicle.",
+    howItWorks: "Laminated safety glass: two layers of glass with plastic interlayer (PVB). Prevents shattering into sharp pieces. Often includes sensors (rain, light, camera), heating elements, tinting. Bonded to frame with urethane adhesive for structural integrity.",
+    symptomsOfFailure: [
+      "Cracks or chips",
+      "Delamination (cloudy areas)",
+      "Leaking water into cabin",
+      "Wind noise",
+      "Wipers not clearing properly",
+      "Sensors not working"
+    ],
+    maintenanceInterval: "Replace if cracked (safety issue). Repair chips before they spread. Clean regularly. Should last vehicle lifetime.",
+    averageCost: "$200-$600 (Economy: $150-$300, OEM with sensors: $400-$1,000+). Mobile service available.",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Windshield Wipers", "Rain Sensor", "Washer Fluid", "ADAS Camera"],
+    safetyWarnings: "Windshield provides 45%+ of cabin structure in rollover. Improper installation risks ejection. Cracks compromise structural integrity and airbag deployment. Many states require replacement for cracks in driver's view.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "windshield wipers": {
+    name: "Windshield Wipers & Blades",
+    category: "Body & Exterior Components",
+    function: "Clear rain, snow, and debris from windshield for visibility.",
+    location: "Front windshield, driven by wiper motor.",
+    howItWorks: "Wiper motor drives linkage moving wiper arms in sweeping motion. Rubber blade edge wipes glass. Washer pump sprays cleaning fluid. Variable speed control via switch. Rain sensors auto-activate wipers. Beam blades: frameless design. Traditional: metal frame with pivots.",
+    symptomsOfFailure: [
+      "Streaking or chattering",
+      "Worn/cracked rubber blade",
+      "Wipers not moving",
+      "Slow wipers",
+      "Wipers stuck in up position",
+      "No washer fluid spray"
+    ],
+    maintenanceInterval: "Replace blades every 6-12 months. More often in hot/sunny climates. Wiper motor/linkage: 100,000+ miles.",
+    averageCost: "$15-$50 per blade pair. Wiper motor: $100-$300 (Parts: $50-$150, Labor: $50-$150).",
+    difficultyLevel: "Beginner",
+    relatedParts: ["Wiper Motor", "Washer Fluid Reservoir", "Wiper Linkage", "Rain Sensor"],
+    safetyWarnings: "Worn wipers reduce visibility dangerously in rain. Replace before rainy season. Frozen wipers can damage linkage. Clean windshield regularly to extend blade life.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "side mirrors": {
+    name: "Side Mirrors (Door Mirrors)",
+    category: "Body & Exterior Components",
+    function: "Provide rearward and side visibility to eliminate blind spots and aid lane changes.",
+    location: "Attached to front doors.",
+    howItWorks: "Convex glass mirror for wide view. Power adjustment: motors tilt mirror via switch. Heating element defogs/deices. Turn signal integrated in housing. Puddle lights illuminate ground. Blind spot indicators in glass. Auto-dimming reduces headlight glare. Power folding for parking.",
+    symptomsOfFailure: [
+      "Broken glass",
+      "Cracked housing",
+      "Adjustment not working",
+      "Heating not working",
+      "Turn signal not working",
+      "Mirror won't fold",
+      "Loose or vibrating mirror"
+    ],
+    maintenanceInterval: "Replace glass if cracked. Housing: as needed if damaged. Motors: 100,000+ miles. Clean and adjust regularly.",
+    averageCost: "$100-$400 per mirror (Manual: $50-$150, Power with features: $200-$600)",
+    difficultyLevel: "Beginner",
+    relatedParts: ["Mirror Switch", "Wiring Harness", "Turn Signal", "Blind Spot Sensors"],
+    safetyWarnings: "Properly adjusted mirrors critical for safe lane changes. Convex mirrors show objects closer than they appear. Broken mirror illegal in most jurisdictions.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "door handles": {
+    name: "Door Handles (Exterior & Interior)",
+    category: "Body & Exterior Components",
+    function: "Allow entry/exit and door opening from inside/outside vehicle.",
+    location: "Exterior on doors, interior door panels.",
+    howItWorks: "Mechanical linkage or cable connects handle to door latch. Exterior: key cylinder for manual unlock. Keyless entry: capacitive sensor detects touch, unlocks via body control module. Power locks: actuator locks/unlocks latch. Interior: mechanical release for safety (even when locked).",
+    symptomsOfFailure: [
+      "Handle broken or loose",
+      "Door won't open from outside",
+      "Keyless entry not working",
+      "Handle sticking",
+      "Cable detached (door won't open)",
+      "Frozen handle (winter)"
+    ],
+    maintenanceInterval: "Lubricate annually. Replace if broken. Should last 10+ years unless damaged.",
+    averageCost: "$50-$300 per handle (Basic: $30-$100, Keyless: $150-$400)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Door Latch", "Lock Actuator", "Keyless Entry Module", "Door Panel"],
+    safetyWarnings: "Interior handle must always work (emergency exit). Frozen exterior handles common in winter - don't force. Broken exterior handle leaves vehicle accessible if unlocked.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "window regulator": {
+    name: "Power Window Regulator",
+    category: "Body & Exterior Components",
+    function: "Raises and lowers door glass via electric motor.",
+    location: "Inside door, behind door panel.",
+    howItWorks: "Electric motor drives regulator mechanism (cable or scissors-type) that moves window glass up/down in channels. Anti-pinch feature reverses direction if obstruction detected. Express up/down feature: single touch fully opens/closes.",
+    symptomsOfFailure: [
+      "Window won't move",
+      "Slow window movement",
+      "Window drops into door",
+      "Grinding or clicking noise",
+      "Window goes down but not up",
+      "Off-track or crooked window"
+    ],
+    maintenanceInterval: "Lubricate tracks annually. Should last 100,000+ miles. Replacement needed when motor or cables fail.",
+    averageCost: "$200-$500 per window (Parts: $100-$300, Labor: $100-$200)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Window Motor", "Window Switch", "Door Panel", "Window Channels"],
+    safetyWarnings: "Broken regulator can cause window to fall into door. Anti-pinch feature required by law - prevents injury. Don't force stuck window.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "door locks": {
+    name: "Door Lock Actuators",
+    category: "Body & Exterior Components",
+    function: "Electronically lock and unlock doors via key fob, switch, or body control module.",
+    location: "Inside door, connected to door latch.",
+    howItWorks: "Electric motor or solenoid moves latch mechanism to locked/unlocked position. Body control module triggers actuators when receiving signal from key fob, door switch, or automatic lock feature (speed-sensitive, shift-to-park).",
+    symptomsOfFailure: [
+      "Door won't lock/unlock electrically",
+      "Clicking or buzzing from door",
+      "One door not locking with others",
+      "Key fob not working on one door",
+      "Intermittent locking",
+      "Stuck in locked position"
+    ],
+    maintenanceInterval: "Should last 100,000-150,000 miles. No regular maintenance. Replace when failed.",
+    averageCost: "$150-$400 per door (Parts: $50-$200, Labor: $100-$200)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Door Latch", "Key Fob", "Body Control Module", "Door Wiring"],
+    safetyWarnings: "Child safety locks prevent rear doors from opening from inside. Failed actuator may trap occupants - test interior manual release.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  // ========== INTERIOR & CONTROLS (6 parts) ==========
+  "seats": {
+    name: "Seats (Driver/Passenger)",
+    category: "Interior & Controls",
+    function: "Provide seating, comfort, support, and safety (airbags, belt anchors) for occupants.",
+    location: "Cabin interior.",
+    howItWorks: "Frame with padding, upholstery (cloth/leather), reclining mechanism. Power seats: motors adjust position (fore/aft, height, recline, lumbar). Heated seats: heating elements in cushion/back. Ventilated: fans blow air through perforated leather. Memory: stores positions. Side airbags integrated.",
+    symptomsOfFailure: [
+      "Seat won't adjust (power)",
+      "Heating not working",
+      "Torn upholstery",
+      "Broken recline mechanism",
+      "Squeaking or creaking",
+      "Seat airbag light"
+    ],
+    maintenanceInterval: "Clean/condition leather regularly. Repair tears promptly. Motors: 100,000+ miles. Should last vehicle lifetime with care.",
+    averageCost: "$200-$2,000+ per seat (Manual mechanism: $100-$400, Power motor: $200-$600, Complete seat: $500-$2,000+)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Seat Belt", "Seat Heater", "Seat Motors", "Airbag Module"],
+    safetyWarnings: "Seat must be securely bolted to floor. Side airbags deploy from seat - only use compatible seat covers. Don't modify seat structure - affects crash safety.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "seat belts": {
+    name: "Seat Belts (Safety Belts)",
+    category: "Interior & Controls",
+    function: "Restrain occupants during collision, preventing ejection and reducing injury.",
+    location: "All seating positions.",
+    howItWorks: "3-point belt: lap and shoulder strap. Retractor with locking mechanism. Pre-tensioner: pyrotechnic charge tightens belt in crash. Load limiter: allows controlled belt stretch to reduce chest injury. Buckle latch releases belt.",
+    symptomsOfFailure: [
+      "Belt won't retract",
+      "Won't lock during sudden stop",
+      "Frayed or cut webbing",
+      "Buckle won't latch",
+      "Seat belt light on",
+      "Pre-tensioner deployed (after crash)"
+    ],
+    maintenanceInterval: "Inspect regularly for wear. Replace after any crash (pre-tensioner fires once). Should last vehicle lifetime if undamaged.",
+    averageCost: "$150-$400 per belt assembly (Pre-tensioner replacement: $200-$500)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Airbag System", "Seat Belt Buckle", "Retractor", "Anchor Points"],
+    safetyWarnings: "CRITICAL: Seat belt is primary safety device. Never ride unbuckled. Replace after crash. Twisted or frayed belt won't protect properly. Pre-tensioner contains explosive charge.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "airbag system": {
+    name: "Airbag System (SRS)",
+    category: "Interior & Controls",
+    function: "Supplemental Restraint System - deploys airbags in collision to reduce occupant injury.",
+    location: "Steering wheel, dashboard, seats, pillars, roof (curtain), knees.",
+    howItWorks: "Crash sensors detect rapid deceleration. Airbag control module determines if/which airbags to deploy. Inflator ignites chemical propellant, inflating bag in 20-30 milliseconds. Front, side, curtain, knee airbags protect different impact scenarios. Deploys at 200+ mph.",
+    symptomsOfFailure: [
+      "Airbag warning light on",
+      "Clock spring failure (steering wheel)",
+      "Seat belt buckle sensor fault",
+      "Crash sensor fault",
+      "Previously deployed airbag",
+      "Connector issues"
+    ],
+    maintenanceInterval: "No regular maintenance. Replace all deployed airbags and sensors after crash. System monitors itself - light indicates fault.",
+    averageCost: "$1,000-$5,000+ after deployment (Steering wheel: $800-$1,500, Dash: $500-$1,200, Side/curtain: $400-$1,000 each, Sensors: $100-$400)",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Crash Sensors", "Clock Spring", "Seat Belt Pretensioner", "Airbag Control Module"],
+    safetyWarnings: "CRITICAL: Airbags contain explosive charges. Only qualified technicians. Disconnect battery and wait 15+ minutes before working near airbags. Deployed airbags must be professionally replaced. Never drive with airbag light on.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "infotainment system": {
+    name: "Infotainment System / Head Unit",
+    category: "Interior & Controls",
+    function: "Central control for audio, navigation, phone, vehicle settings, climate, and connectivity.",
+    location: "Center dashboard.",
+    howItWorks: "Touchscreen or physical controls. Processes audio from various sources (radio, streaming, USB, Bluetooth). GPS navigation with real-time traffic. Smartphone integration (Apple CarPlay, Android Auto). Climate control interface. Backup camera display. Voice commands.",
+    symptomsOfFailure: [
+      "Screen not responding",
+      "No audio output",
+      "System frozen or slow",
+      "Bluetooth not connecting",
+      "GPS not working",
+      "Display goes blank"
+    ],
+    maintenanceInterval: "Software updates as available. Should last vehicle lifetime. Replace if failed.",
+    averageCost: "$400-$2,000+ (Aftermarket: $200-$1,000, OEM replacement: $800-$3,000+)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Speakers", "Amplifier", "Backup Camera", "GPS Antenna", "Steering Wheel Controls"],
+    safetyWarnings: "Don't modify while driving. Ensure backup camera and safety features work after replacement. Some features (climate, vehicle settings) may be integrated - verify compatibility.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "instrument cluster": {
+    name: "Instrument Cluster (Gauge Cluster / Dash)",
+    category: "Interior & Controls",
+    function: "Displays vehicle speed, RPM, fuel level, temperature, warning lights, and trip information to driver.",
+    location: "Behind steering wheel.",
+    howItWorks: "Analog gauges: mechanical or stepper motor-driven needles. Digital: LCD/TFT screen. Receives data from vehicle computer via CAN bus. Warning lights illuminate for system faults. Driver information center shows trip, fuel economy, maintenance reminders. Reconfigurable displays in modern vehicles.",
+    symptomsOfFailure: [
+      "Gauges not working",
+      "Speedometer stuck or erratic",
+      "Warning lights stay on",
+      "Display flickering or dim",
+      "Odometer not recording",
+      "Backlight not working"
+    ],
+    maintenanceInterval: "No regular maintenance. Should last vehicle lifetime. Replace if failed.",
+    averageCost: "$300-$1,500 (Parts: $200-$1,000, Labor/programming: $100-$500)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Vehicle Speed Sensor", "Engine Control Module", "Body Control Module", "Wiring Harness"],
+    safetyWarnings: "Non-functional speedometer illegal. Warning lights critical for safety - investigate immediately. Odometer tampering illegal. Replacement requires programming to match VIN/mileage.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "steering wheel": {
+    name: "Steering Wheel & Controls",
+    category: "Interior & Controls",
+    function: "Provides steering input to vehicle and houses controls for cruise, audio, phone, and driver assistance.",
+    location: "Driver position, connected to steering column.",
+    howItWorks: "Padded wheel with grip surface. Airbag module in center. Multi-function switches on spokes control audio, cruise control, phone, voice commands, driver information display, ADAS features. Heating element in rim (optional). Paddles for transmission shifts (performance/sporty models).",
+    symptomsOfFailure: [
+      "Airbag warning light (clock spring)",
+      "Controls not working",
+      "Horn not working",
+      "Vibration through wheel",
+      "Off-center when driving straight",
+      "Cruise control not engaging"
+    ],
+    maintenanceInterval: "No regular maintenance. Clean regularly. Replace wheel if damaged or airbag deployed.",
+    averageCost: "$200-$800 (Basic: $100-$300, With controls/heated: $300-$1,000+). Clock spring: $150-$400.",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Airbag Module", "Clock Spring", "Steering Column", "Cruise Control Module"],
+    safetyWarnings: "Airbag in wheel - only qualified service. Disconnect battery before removal. Clock spring maintains electrical connection while steering - failure disables horn, airbag, controls.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  // ========== SENSORS & ADAS SAFETY SYSTEMS (8 parts) ==========
+  "abs sensors": {
+    name: "ABS Wheel Speed Sensors",
+    category: "Sensors & ADAS Safety Systems",
+    function: "Monitor wheel rotation speed to prevent lock-up during braking (ABS), enable traction/stability control.",
+    location: "At each wheel hub, near brake rotor or in wheel bearing.",
+    howItWorks: "Magnetic or Hall-effect sensor reads tone ring/reluctor wheel teeth as wheel rotates. Generates AC signal proportional to wheel speed. ABS module compares all wheel speeds. If one wheel slowing faster (locking), ABS pulses brake pressure to that wheel.",
+    symptomsOfFailure: [
+      "ABS warning light",
+      "Traction control light",
+      "Speedometer not working",
+      "ABS not functioning",
+      "Stability control disabled",
+      "Fault codes for specific wheel"
+    ],
+    maintenanceInterval: "Clean sensors if contaminated with metal shavings. Replace if failed. Should last 100,000+ miles.",
+    averageCost: "$100-$300 per sensor (Parts: $30-$150, Labor: $70-$150)",
+    difficultyLevel: "Beginner",
+    relatedParts: ["ABS Module", "Wheel Hub", "Brake System", "Traction Control"],
+    safetyWarnings: "ABS prevents loss of steering during hard braking. Failed sensor disables ABS and traction/stability control - reduced safety. Clean wheel speed sensor rings during brake service.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "parking sensors": {
+    name: "Parking Sensors (Ultrasonic Sensors)",
+    category: "Sensors & ADAS Safety Systems",
+    function: "Detect obstacles near vehicle during parking, alerting driver with beeps or visual display.",
+    location: "Front and/or rear bumpers.",
+    howItWorks: "Ultrasonic transducers emit high-frequency sound waves (40kHz). Measures time for echo to return from obstacles. Module calculates distance. Beeping frequency increases as obstacle approaches. Display shows object location and distance.",
+    symptomsOfFailure: [
+      "No beeping when reversing",
+      "Constant beeping",
+      "One sensor not working",
+      "False alerts",
+      "Damaged sensor in bumper",
+      "Fault message"
+    ],
+    maintenanceInterval: "Clean sensors regularly. Should last vehicle lifetime. Replace if damaged.",
+    averageCost: "$100-$400 per sensor (Parts: $30-$150, Labor: $70-$250). Module: $200-$600.",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Backup Camera", "Parking Assist Module", "Bumper", "Reverse Lights"],
+    safetyWarnings: "Don't rely solely on sensors - check mirrors and blind spots. Sensors have blind spots (narrow objects, low obstacles). Ice/dirt buildup causes false alerts.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "backup camera": {
+    name: "Backup Camera (Rearview Camera)",
+    category: "Sensors & ADAS Safety Systems",
+    function: "Provides rearward video view when reversing, preventing backup collisions.",
+    location: "Rear of vehicle (tailgate, bumper, or license plate).",
+    howItWorks: "CMOS camera activates when transmission in reverse. Sends video to infotainment display. Wide-angle lens (120-180°). Often includes dynamic guidelines showing projected path. Night vision via infrared or low-light sensor. Washer jets keep lens clean.",
+    symptomsOfFailure: [
+      "No image when reversing",
+      "Blurry or dark image",
+      "Guidelines misaligned",
+      "Image frozen",
+      "Cracked lens",
+      "Dirty lens"
+    ],
+    maintenanceInterval: "Clean lens regularly. Should last vehicle lifetime. Replace if damaged.",
+    averageCost: "$150-$500 (Parts: $50-$250, Labor: $100-$250)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["Infotainment System", "Reverse Lights", "Wiring Harness", "Tailgate/Bumper"],
+    safetyWarnings: "Required on all new vehicles (US). Don't rely solely on camera - check blind spots. Camera has limited field of view. Clean regularly for best visibility.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "blind spot monitor": {
+    name: "Blind Spot Monitoring (BSM) System",
+    category: "Sensors & ADAS Safety Systems",
+    function: "Warns driver of vehicles in blind spots during lane changes.",
+    location: "Radar sensors in rear bumper or side mirrors.",
+    howItWorks: "Radar or camera sensors monitor blind spot zones. When vehicle detected, warning indicator lights in side mirror. If turn signal activated with vehicle in blind spot, visual/audible alert intensifies. Rear cross-traffic alert uses same sensors for backing up.",
+    symptomsOfFailure: [
+      "BSM warning light on",
+      "Indicators not lighting",
+      "False alerts",
+      "No alerts",
+      "System disabled message",
+      "Dirty or misaligned sensors"
+    ],
+    maintenanceInterval: "Keep sensors clean. Calibration after bumper work. Should last vehicle lifetime.",
+    averageCost: "$300-$800 per sensor (Parts: $200-$500, Labor/calibration: $100-$300)",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Side Mirrors", "Radar Sensors", "Body Control Module", "Turn Signals"],
+    safetyWarnings: "BSM is driver aid, not replacement for checking mirrors and blind spots. System may not detect motorcycles or fast-approaching vehicles. Dirty sensors reduce effectiveness.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "lane departure warning": {
+    name: "Lane Departure Warning (LDW) / Lane Keep Assist (LKA)",
+    category: "Sensors & ADAS Safety Systems",
+    function: "Warns driver or provides steering input to prevent unintentional lane departure.",
+    location: "Camera behind windshield (often shared with other ADAS).",
+    howItWorks: "Forward camera detects lane markings. If vehicle crosses line without turn signal, system warns (LDW: visual/audible/haptic) or provides gentle steering correction (LKA). Active above ~40 mph. Some systems tighten seat belt as warning.",
+    symptomsOfFailure: [
+      "LDW/LKA unavailable message",
+      "No warnings when crossing lanes",
+      "Excessive warnings",
+      "Camera obstructed alert",
+      "System disabled",
+      "Incorrect lane detection"
+    ],
+    maintenanceInterval: "Keep windshield clean in camera area. Calibration after windshield replacement. No regular maintenance.",
+    averageCost: "$400-$1,200 (Camera: $200-$600, Calibration: $200-$600). Shared with other ADAS.",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Forward Camera", "ADAS Module", "Steering System", "Windshield"],
+    safetyWarnings: "LKA is driver aid - keep hands on wheel. System requires visible lane markings. Snow/rain reduces effectiveness. Windshield replacement requires professional calibration.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "adaptive cruise control": {
+    name: "Adaptive Cruise Control (ACC) / Radar Cruise",
+    category: "Sensors & ADAS Safety Systems",
+    function: "Maintains set speed and automatically adjusts to maintain safe following distance from vehicle ahead.",
+    location: "Radar sensor in front grille or bumper.",
+    howItWorks: "Forward radar detects vehicles ahead, measures distance and relative speed. ACC module controls throttle and brakes to maintain set following distance (time gap). Slows for traffic, accelerates when clear. Some versions work down to stop-and-go (0 mph). Often paired with forward collision warning.",
+    symptomsOfFailure: [
+      "ACC unavailable message",
+      "Won't maintain following distance",
+      "Radar blocked warning",
+      "System braking unexpectedly",
+      "Not detecting vehicles",
+      "Calibration needed"
+    ],
+    maintenanceInterval: "Keep radar area clean and unobstructed. Calibration after front-end collision/repair. No regular maintenance.",
+    averageCost: "$600-$1,500 (Radar sensor: $400-$1,000, Calibration: $200-$500)",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Forward Radar", "Cruise Control Stalk", "ADAS Module", "Brake System"],
+    safetyWarnings: "ACC is driver aid - stay alert and ready to brake. Reduced effectiveness in heavy rain/snow. Radar can't detect stationary objects at highway speeds (some systems). Calibration critical after sensor replacement.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "forward collision warning": {
+    name: "Forward Collision Warning (FCW) / Automatic Emergency Braking (AEB)",
+    category: "Sensors & ADAS Safety Systems",
+    function: "Warns of imminent collision and automatically applies brakes to prevent or mitigate crash.",
+    location: "Camera and/or radar in front of vehicle.",
+    howItWorks: "Camera and radar detect vehicles, pedestrians, cyclists ahead. Calculates collision risk based on closing speed and distance. FCW: visual/audible alert if collision imminent. AEB: if driver doesn't respond, automatically applies brakes. Pedestrian detection often included.",
+    symptomsOfFailure: [
+      "FCW/AEB unavailable",
+      "False alerts",
+      "No warning before near-collision",
+      "Unexpected braking",
+      "Sensor obstructed message",
+      "System fault"
+    ],
+    maintenanceInterval: "Keep sensors clean. Calibration after windshield/bumper repair. No regular maintenance.",
+    averageCost: "$600-$1,800 (Camera/radar: $400-$1,200, Calibration: $200-$600)",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Forward Camera", "Forward Radar", "Brake System", "ADAS Module"],
+    safetyWarnings: "AEB is last-resort backup - driver always responsible. System may not prevent all collisions. Reduced effectiveness in poor weather. Sensor cleaning critical for function.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "tire pressure monitoring": {
+    name: "Tire Pressure Monitoring System (TPMS)",
+    category: "Sensors & ADAS Safety Systems",
+    function: "Monitors and displays individual tire pressures, alerts driver to underinflation.",
+    location: "Wireless sensors in each tire or integrated with ABS system.",
+    howItWorks: "Direct TPMS: battery-powered sensors in each tire transmit pressure/temperature to receiver. Indirect TPMS: uses ABS wheel speed sensors to detect rolling radius differences (underinflated tire rotates faster). Warning light if pressure drops 25% below recommended.",
+    symptomsOfFailure: [
+      "TPMS warning light flashing",
+      "Inaccurate pressure readings",
+      "Sensor battery dead",
+      "Sensor damaged during tire service",
+      "System not reading all tires",
+      "Fault after tire rotation"
+    ],
+    maintenanceInterval: "Direct: sensor batteries last 5-10 years. Replace sensors with batteries. Relearn after tire rotation/replacement. Indirect: no maintenance.",
+    averageCost: "See TPMS Sensors under Tires & Wheels System",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["TPMS Sensors", "Tires", "Valve Stems", "Receiver Module"],
+    safetyWarnings: "Required by law on vehicles 2008+. Underinflated tires cause blowouts and poor fuel economy. Don't ignore warning. Proper tire pressure critical for safety and tire life.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
   }
 
 };
