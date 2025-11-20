@@ -133,8 +133,7 @@ export default function MaintenanceForm() {
   // Text import mutation
   const textImportMutation = useMutation({
     mutationFn: async ({ text, vehicleId }: { text: string; vehicleId?: string }) => {
-      const res = await apiRequest("POST", "/api/maintenance/import/text", { text, vehicleId });
-      return await res.json();
+      return await apiRequest("POST", "/api/maintenance/import/text", { text, vehicleId });
     },
     onSuccess: (data: any) => {
       toast({
