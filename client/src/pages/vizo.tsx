@@ -290,8 +290,8 @@ export default function Vizo() {
       queryClient.invalidateQueries({ queryKey: ["/api/vizos"] });
       setShowDeleteDialog(false);
       toast({
-        title: "Vizo Deleted",
-        description: "Your vizo has been deleted successfully",
+        title: "Vizo Clip Deleted",
+        description: "Your vizo clip has been deleted successfully",
       });
       // Navigate to first vizo or previous if possible
       if (currentIndex > 0) {
@@ -1171,7 +1171,7 @@ export default function Vizo() {
       <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
         <DialogContent className="max-w-2xl bg-[#1a1a1a] border-white/10">
           <DialogHeader>
-            <DialogTitle className="text-white">Create Vizo</DialogTitle>
+            <DialogTitle className="text-white">Create Vizo Clip</DialogTitle>
             <DialogDescription className="text-white/60">
               Share your car content with the AutoRAY community
             </DialogDescription>
@@ -1543,7 +1543,7 @@ export default function Vizo() {
                       await navigator.clipboard.writeText(manualCopyUrl);
                       toast({
                         title: "Link Copied",
-                        description: "Vizo link copied to clipboard",
+                        description: "Vizo Clip link copied to clipboard",
                       });
                       setShowManualCopyDialog(false);
                     }
@@ -1577,7 +1577,7 @@ export default function Vizo() {
       <Dialog open={showProfileDialog} onOpenChange={setShowProfileDialog}>
         <DialogContent className="max-w-md bg-[#1a1a1a] border-white/10">
           <DialogHeader>
-            <DialogTitle className="text-white">Vizo Profile</DialogTitle>
+            <DialogTitle className="text-white">Vizo Clips Profile</DialogTitle>
           </DialogHeader>
 
           {selectedProfile && (
@@ -1635,9 +1635,9 @@ export default function Vizo() {
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <AlertDialogContent className="bg-[#1a1a1a] border-white/10">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-white">Delete Vizo?</AlertDialogTitle>
+            <AlertDialogTitle className="text-white">Delete Vizo Clip?</AlertDialogTitle>
             <AlertDialogDescription className="text-white/60">
-              Are you sure you want to delete this vizo? This action cannot be undone and will permanently remove your video, likes, and comments.
+              Are you sure you want to delete this vizo clip? This action cannot be undone and will permanently remove your video, likes, and comments.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

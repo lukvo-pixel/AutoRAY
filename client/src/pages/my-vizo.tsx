@@ -41,8 +41,8 @@ export default function MyVizo() {
       queryClient.invalidateQueries({ queryKey: ["/api/vizos/my-vizos"] });
       queryClient.invalidateQueries({ queryKey: ["/api/vizos"] });
       toast({
-        title: "Vizo deleted!",
-        description: "Your vizo has been deleted successfully.",
+        title: "Vizo Clip deleted!",
+        description: "Your vizo clip has been deleted successfully.",
       });
       setDeleteDialogOpen(false);
       setSelectedVizoId(null);
@@ -50,7 +50,7 @@ export default function MyVizo() {
     onError: () => {
       toast({
         title: "Error",
-        description: "Failed to delete vizo. Please try again.",
+        description: "Failed to delete vizo clip. Please try again.",
         variant: "destructive",
       });
     },
@@ -72,7 +72,7 @@ export default function MyVizo() {
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading your Vizos...</p>
+          <p className="text-muted-foreground">Loading your Vizo Clips...</p>
         </div>
       </div>
     );
@@ -85,15 +85,15 @@ export default function MyVizo() {
           <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
             <Play className="w-12 h-12 text-primary" />
           </div>
-          <h2 className="text-2xl font-bold mb-2">No Vizos Yet</h2>
+          <h2 className="text-2xl font-bold mb-2">No Vizo Clips Yet</h2>
           <p className="text-muted-foreground mb-6">
-            You haven't posted any Vizos yet. Head to the Vizo feed to create your first one!
+            You haven't posted any Vizo Clips yet. Head to the Vizo Clips feed to create your first one!
           </p>
           <Button
             onClick={() => window.location.href = "/vizo"}
             data-testid="button-goto-vizo"
           >
-            Go to Vizo Feed
+            Go to Vizo Clips Feed
           </Button>
         </div>
       </div>
@@ -106,10 +106,10 @@ export default function MyVizo() {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-2">
-            My Vizos
+            My Vizo Clips
           </h1>
           <p className="text-muted-foreground">
-            {myVizos.length} {myVizos.length === 1 ? 'Vizo' : 'Vizos'}
+            {myVizos.length} {myVizos.length === 1 ? 'Vizo Clip' : 'Vizo Clips'}
           </p>
         </div>
 
@@ -194,9 +194,9 @@ export default function MyVizo() {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Vizo?</AlertDialogTitle>
+            <AlertDialogTitle>Delete Vizo Clip?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete your vizo and all associated likes and comments.
+              This action cannot be undone. This will permanently delete your vizo clip and all associated likes and comments.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

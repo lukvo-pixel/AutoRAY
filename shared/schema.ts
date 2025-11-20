@@ -952,3 +952,33 @@ export type InsertVizoComment = z.infer<typeof insertVizoCommentSchema>;
 export type VizoComment = typeof vizoComments.$inferSelect;
 
 // User Follows table - social networking for Vizo
+export const userFollows = pgTable("user_follows", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  followerId: varchar("follower_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  followingId: varchar("following_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_user_follows_follower_id").on(table.followerId),
+  index("idx_user_follows_following_id").on(table.followingId),
+  uniqueIndex("idx_user_follows_unique").on(table.followerId, table.followingId),
+]);
+
+export const userFollowsRelations = relations(userFollows, ({ one }) => ({
+  follower: one(users, {
+    fields: [userFollows.followerId],
+    references: [users.id],
+  }),
+  following: one(users, {
+    fields: [userFollows.followingId],
+    references: [users.id],
+  }),
+}));
+
+export const insertUserFollowSchema = createInsertSchema(userFollows).omit({
+  id: true,
+  followerId: true,
+  createdAt: true,
+});
+
+export type InsertUserFollow = z.infer<typeof insertUserFollowSchema>;
+export type UserFollow = typeof userFollows.$inferSelect;
