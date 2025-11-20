@@ -557,7 +557,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
               
               if (mileageRemaining <= 0) {
                 mileageStatus = "overdue";
-              } else if (mileageRemaining <= item.intervalMiles * 0.1) {
+              } else if (mileageRemaining <= item.intervalMiles * 0.2) {
+                // Due soon when within 20% of interval (1,000 miles for 5,000-mile oil changes)
                 mileageStatus = "due_soon";
               }
             }

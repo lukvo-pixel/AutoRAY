@@ -373,8 +373,8 @@ export const MAINTENANCE_CATEGORIES = {
   routineMaintenance: {
     name: "Routine / Frequent Maintenance",
     items: [
-      { name: "Engine Oil & Filter", intervalMiles: 6000, intervalMonths: 6 },
-      { name: "Tire Rotation", intervalMiles: 6000, intervalMonths: 6 },
+      { name: "Engine Oil & Filter", intervalMiles: 5000, intervalMonths: 6 },
+      { name: "Tire Rotation", intervalMiles: 5000, intervalMonths: 6 },
       { name: "Tire Pressure Check", intervalMiles: null, intervalMonths: 1 },
       { name: "Engine Air Filter", intervalMiles: 22500, intervalMonths: 24 },
       { name: "Cabin Air Filter", intervalMiles: 22500, intervalMonths: 24 },
