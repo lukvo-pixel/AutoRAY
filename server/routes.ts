@@ -32,6 +32,107 @@ const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2025-10-29.clover" })
   : null;
 
+// Mileage-based maintenance recommendation logic
+interface MaintenanceRecommendation {
+  task: string;
+  priority: "routine" | "due_soon" | "critical";
+  mileageThreshold: number;
+}
+
+function calculateMaintenanceRecommendations(mileage: number): {
+  recommendations: MaintenanceRecommendation[];
+  hasCriticalAlert: boolean;
+  criticalMessage?: string;
+} {
+  const recommendations: MaintenanceRecommendation[] = [];
+  let hasCriticalAlert = false;
+  let criticalMessage = "";
+
+  // 5,000 – 10,000 miles: Oil & Filter Change, Tire Rotation, Fluid Level Inspection
+  if (mileage >= 5000 && mileage <= 10000) {
+    recommendations.push(
+      { task: "Oil & Filter Change", priority: "routine", mileageThreshold: 5000 },
+      { task: "Tire Rotation", priority: "routine", mileageThreshold: 5000 },
+      { task: "Fluid Level Inspection", priority: "routine", mileageThreshold: 5000 }
+    );
+  }
+
+  // 15,000 – 20,000 miles: Cabin Air Filter, Brake Inspection, Battery Test
+  if (mileage >= 15000 && mileage <= 20000) {
+    recommendations.push(
+      { task: "Cabin Air Filter Replacement", priority: "routine", mileageThreshold: 15000 },
+      { task: "Brake Inspection", priority: "routine", mileageThreshold: 15000 },
+      { task: "Battery Test", priority: "routine", mileageThreshold: 15000 }
+    );
+  }
+
+  // 30,000 miles: Engine Air Filter, Transmission Fluid Inspection
+  if (mileage >= 30000 && mileage < 50000) {
+    recommendations.push(
+      { task: "Engine Air Filter Replacement", priority: "due_soon", mileageThreshold: 30000 },
+      { task: "Transmission Fluid Inspection", priority: "due_soon", mileageThreshold: 30000 }
+    );
+  }
+
+  // 50,000 – 60,000 miles: Brake Pads, Coolant Flush, Wheel Alignment
+  if (mileage >= 50000 && mileage <= 60000) {
+    recommendations.push(
+      { task: "Brake Pads Replacement", priority: "due_soon", mileageThreshold: 50000 },
+      { task: "Coolant Flush", priority: "due_soon", mileageThreshold: 50000 },
+      { task: "Wheel Alignment", priority: "due_soon", mileageThreshold: 50000 }
+    );
+  }
+
+  // 75,000 miles: Spark Plugs, Suspension Check
+  if (mileage >= 75000 && mileage < 90000) {
+    recommendations.push(
+      { task: "Spark Plugs Replacement", priority: "due_soon", mileageThreshold: 75000 },
+      { task: "Suspension Check", priority: "due_soon", mileageThreshold: 75000 }
+    );
+  }
+
+  // 90,000 – 100,000 miles: Timing Belt/Chain Inspection, Water Pump, Serpentine Belt (CRITICAL)
+  if (mileage >= 90000 && mileage <= 100000) {
+    hasCriticalAlert = true;
+    criticalMessage = "Safety Alert: Timing Belt Replacement Recommended";
+    recommendations.push(
+      { task: "Timing Belt/Chain Inspection", priority: "critical", mileageThreshold: 90000 },
+      { task: "Water Pump Inspection", priority: "critical", mileageThreshold: 90000 },
+      { task: "Serpentine Belt Replacement", priority: "critical", mileageThreshold: 90000 }
+    );
+  }
+
+  // 120,000 miles+: Full Drivetrain Service, Motor Mounts, Wheel Bearings, Safety Inspection (CRITICAL)
+  if (mileage >= 120000) {
+    hasCriticalAlert = true;
+    criticalMessage = "Safety Alert: Major Service Overdue - Critical Inspection Required";
+    recommendations.push(
+      { task: "Full Drivetrain Service", priority: "critical", mileageThreshold: 120000 },
+      { task: "Motor Mounts Inspection", priority: "critical", mileageThreshold: 120000 },
+      { task: "Wheel Bearings Inspection", priority: "critical", mileageThreshold: 120000 },
+      { task: "Comprehensive Safety Inspection", priority: "critical", mileageThreshold: 120000 }
+    );
+  }
+
+  // Overdue alerts for critical services
+  if (mileage > 100000 && mileage < 120000) {
+    recommendations.push(
+      { task: "Spark Plugs Overdue", priority: "critical", mileageThreshold: 75000 },
+      { task: "Coolant Flush Overdue", priority: "critical", mileageThreshold: 50000 }
+    );
+    if (!hasCriticalAlert) {
+      hasCriticalAlert = true;
+      criticalMessage = "Safety Alert: Multiple Services Overdue";
+    }
+  }
+
+  return {
+    recommendations,
+    hasCriticalAlert,
+    criticalMessage: hasCriticalAlert ? criticalMessage : undefined
+  };
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication middleware
   await setupAuth(app);
@@ -298,6 +399,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching mileage history:", error);
       res.status(500).json({ message: "Failed to fetch mileage history" });
+    }
+  });
+
+  // Mileage-based maintenance recommendations
+  app.get("/api/maintenance/recommendations/:vehicleId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { vehicleId } = req.params;
+      const userId = req.user.claims.sub;
+      
+      const vehicle = await storage.getVehicle(vehicleId);
+      
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      // Verify ownership
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const mileage = vehicle.currentMileage;
+      const recommendations = calculateMaintenanceRecommendations(mileage);
+      
+      res.json({
+        vehicleId: vehicle.id,
+        make: vehicle.make,
+        model: vehicle.model,
+        year: vehicle.year,
+        currentMileage: mileage,
+        ...recommendations
+      });
+    } catch (error) {
+      console.error("Error fetching maintenance recommendations:", error);
+      res.status(500).json({ message: "Failed to fetch maintenance recommendations" });
     }
   });
 
