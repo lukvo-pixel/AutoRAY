@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
-import { Heart, MessageCircle, Send, MoreHorizontal, Volume2, VolumeX, Plus, Music, Upload, X, Search, Play, Pause, ExternalLink, ChevronDown, Smile, Gift } from "lucide-react";
+import { Heart, MessageCircle, Send, MoreHorizontal, Volume2, VolumeX, Plus, Music, Upload, X, Search, Play, Pause, ExternalLink, ChevronDown, Smile, Gift, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,6 +24,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Slider } from "@/components/ui/slider";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { useAuth } from "@/hooks/useAuth";
 
 const POPULAR_TRACKS = [
   { id: "none", track: "No Music", artist: "" },
@@ -91,11 +93,13 @@ export default function Vizo() {
   const [saturation, setSaturation] = useState(0);
   const [sharpness, setSharpness] = useState(50);
   const [qualityScore, setQualityScore] = useState<number | null>(null);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
   const vizosContainerRef = useRef<HTMLDivElement>(null);
   const backgroundCanvasRef = useRef<HTMLCanvasElement>(null);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
+  const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -212,6 +216,40 @@ export default function Vizo() {
         variant: "destructive",
       });
     },
+  });
+
+  // Delete vizo mutation
+  const deleteVizoMutation = useMutation({
+    mutationFn: async (vizoId: string) => {
+      const response = await apiRequest("DELETE", `/api/vizos/${vizoId}`, {});
+      // Handle both JSON responses and 204 No Content
+      const contentType = response.headers.get('content-type');
+      if (response.status === 204 || !contentType?.includes('application/json')) {
+        return { success: true };
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/vizos"] });
+      setShowDeleteDialog(false);
+      toast({
+        title: "Vizo Deleted",
+        description: "Your vizo has been deleted successfully",
+      });
+      // Navigate to first vizo or previous if possible
+      if (currentIndex > 0) {
+        setCurrentIndex(currentIndex - 1);
+      } else {
+        setCurrentIndex(0);
+      }
+    },
+    onError: () => {
+      toast({
+        title: "Delete Failed",
+        description: "Could not delete the vizo. Please try again.",
+        variant: "destructive"
+      });
+    }
   });
 
   // Audio playback - play Spotify audio for images or unmuted state
@@ -836,6 +874,21 @@ export default function Vizo() {
                     <Send className="h-7 w-7 text-white" />
                   </Button>
                 </div>
+
+                {/* Delete (Owner Only) */}
+                {user && user.id === vizo.userId && (
+                  <div className="flex flex-col items-center gap-2">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => setShowDeleteDialog(true)}
+                      className="h-14 w-14 rounded-2xl backdrop-blur-2xl bg-white/10 border border-white/20 hover:bg-red-500/30 hover:border-red-500/60 hover:shadow-[0_0_20px_rgba(239,68,68,0.4)] transition-all duration-200 hover:scale-95 active:scale-90"
+                      data-testid={`button-delete-${vizo.id}`}
+                    >
+                      <Trash2 className="h-7 w-7 text-white" />
+                    </Button>
+                  </div>
+                )}
 
                 {/* Menu */}
                 <Button
@@ -1510,6 +1563,38 @@ export default function Vizo() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent className="bg-[#1a1a1a] border-white/10">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-white">Delete Vizo?</AlertDialogTitle>
+            <AlertDialogDescription className="text-white/60">
+              Are you sure you want to delete this vizo? This action cannot be undone and will permanently remove your video, likes, and comments.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel 
+              className="border-white/10 text-white hover:bg-white/5"
+              data-testid="button-cancel-delete"
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (currentVizo) {
+                  deleteVizoMutation.mutate(currentVizo.id);
+                }
+              }}
+              disabled={deleteVizoMutation.isPending}
+              className="bg-red-500 text-white hover:bg-red-600"
+              data-testid="button-confirm-delete"
+            >
+              {deleteVizoMutation.isPending ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

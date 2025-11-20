@@ -11,6 +11,7 @@ import { searchInternationalParts, getAvailableCountries, getAllManufacturers, g
 import Stripe from "stripe";
 import multer from "multer";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import OpenAI from "openai";
 
 // Configure multer for in-memory file uploads (images for AI analysis)
 const upload = multer({ 
@@ -1265,6 +1266,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.error("Error creating vizo:", error);
       res.status(500).json({ message: "Failed to create vizo" });
+    }
+  });
+
+  // Delete a vizo (owner only)
+  app.delete("/api/vizos/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const vizoId = req.params.id;
+
+      // Get the vizo to check ownership
+      const vizo = await storage.getUserVizo(vizoId);
+      
+      if (!vizo) {
+        return res.status(404).json({ message: "Vizo not found" });
+      }
+
+      // Check if the user is the owner
+      if (vizo.userId !== userId) {
+        return res.status(403).json({ message: "You don't have permission to delete this vizo" });
+      }
+
+      // Delete the vizo
+      await storage.deleteUserVizo(vizoId);
+
+      res.json({ message: "Vizo deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting vizo:", error);
+      res.status(500).json({ message: "Failed to delete vizo" });
     }
   });
 
