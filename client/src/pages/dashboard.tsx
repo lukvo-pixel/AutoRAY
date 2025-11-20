@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette } from "lucide-react";
+import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, CheckCircle2, Clock } from "lucide-react";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { Link } from "wouter";
 import type { Vehicle, MaintenanceRecord } from "@shared/schema";
@@ -30,6 +30,26 @@ export default function Dashboard() {
 
   const { data: upcomingMaintenance, isLoading: upcomingLoading } = useQuery<any[]>({
     queryKey: ["/api/maintenance/upcoming"],
+  });
+
+  // Fetch mileage-based recommendations for primary vehicle
+  const primaryVehicle = vehicles?.[0];
+  const { data: mileageRecommendations, isLoading: recommendationsLoading } = useQuery<{
+    vehicleId: string;
+    make: string;
+    model: string;
+    year: number;
+    currentMileage: number;
+    recommendations: Array<{
+      task: string;
+      priority: "routine" | "due_soon" | "critical";
+      mileageThreshold: number;
+    }>;
+    hasCriticalAlert: boolean;
+    criticalMessage?: string;
+  }>({
+    queryKey: ["/api/maintenance/recommendations", primaryVehicle?.id],
+    enabled: !!primaryVehicle?.id,
   });
 
   // Get next service due from upcoming maintenance
@@ -713,6 +733,129 @@ export default function Dashboard() {
           )}
         </CardContent>
       </Card>
+
+      {/* Mileage-Based Service Alerts */}
+      {primaryVehicle && (
+        <Card className="border-primary/10 hover-elevate relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent" />
+          <CardHeader className="relative z-10">
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Gauge className="h-5 w-5 text-primary" />
+                  <CardTitle>Mileage-Based Service Alerts</CardTitle>
+                </div>
+                <CardDescription>
+                  Recommended maintenance based on {primaryVehicle.year} {primaryVehicle.make} {primaryVehicle.model}'s current mileage
+                </CardDescription>
+              </div>
+              <div className="text-sm font-semibold text-muted-foreground">
+                {mileageRecommendations?.currentMileage.toLocaleString()} miles
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="relative z-10">
+            {recommendationsLoading ? (
+              <div className="space-y-3">
+                {[1, 2, 3].map((i) => (
+                  <Skeleton key={i} className="h-16 w-full" />
+                ))}
+              </div>
+            ) : mileageRecommendations?.recommendations && mileageRecommendations.recommendations.length > 0 ? (
+              <div className="space-y-4">
+                {/* Critical Safety Alert */}
+                {mileageRecommendations.hasCriticalAlert && (
+                  <div className="p-4 rounded-lg border-2 border-destructive/50 bg-destructive/10 backdrop-blur-sm">
+                    <div className="flex items-start gap-3">
+                      <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+                      <div className="flex-1">
+                        <p className="font-semibold text-destructive text-sm mb-1">
+                          {mileageRecommendations.criticalMessage}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Critical maintenance due. Do not ignore - schedule service immediately.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Recommendations List */}
+                <div className="space-y-2">
+                  {mileageRecommendations.recommendations.map((rec, idx) => {
+                    const priorityConfig = {
+                      critical: {
+                        icon: AlertTriangle,
+                        color: "text-destructive",
+                        bg: "bg-destructive/10",
+                        border: "border-destructive/30",
+                        badge: "bg-destructive text-white"
+                      },
+                      due_soon: {
+                        icon: Clock,
+                        color: "text-yellow-600 dark:text-yellow-500",
+                        bg: "bg-yellow-500/10",
+                        border: "border-yellow-500/30",
+                        badge: "bg-yellow-500 text-white"
+                      },
+                      routine: {
+                        icon: CheckCircle2,
+                        color: "text-green-600 dark:text-green-500",
+                        bg: "bg-green-500/10",
+                        border: "border-green-500/30",
+                        badge: "bg-green-500 text-white"
+                      }
+                    };
+
+                    const config = priorityConfig[rec.priority];
+                    const Icon = config.icon;
+
+                    return (
+                      <div
+                        key={idx}
+                        className={`flex items-center justify-between p-3 rounded-lg border ${config.border} ${config.bg}`}
+                        data-testid={`mileage-recommendation-${idx}`}
+                      >
+                        <div className="flex items-start gap-3 flex-1">
+                          <Icon className={`h-4 w-4 ${config.color} flex-shrink-0 mt-0.5`} />
+                          <div className="flex-1 min-w-0">
+                            <p className={`text-sm font-medium ${config.color}`}>{rec.task}</p>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              Recommended at {rec.mileageThreshold.toLocaleString()} miles
+                            </p>
+                          </div>
+                        </div>
+                        <Badge className={`ml-2 ${config.badge} capitalize`}>
+                          {rec.priority.replace('_', ' ')}
+                        </Badge>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* View Full Plan Button */}
+                <Button 
+                  asChild 
+                  variant="outline" 
+                  className="w-full hover-elevate border-primary/20 mt-4"
+                  data-testid="button-view-maintenance-plan"
+                >
+                  <Link href="/maintenance">
+                    View Full Maintenance Plan
+                    <ArrowRight className="h-4 w-4 ml-2" />
+                  </Link>
+                </Button>
+              </div>
+            ) : (
+              <div className="text-center py-8">
+                <Gauge className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <p className="text-sm text-muted-foreground">No mileage-based recommendations</p>
+                <p className="text-xs text-muted-foreground/60 mt-1">Keep tracking your mileage to get service alerts</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Trending Cars on Social Media */}
       <Card className="border-primary/10 bg-card/50 backdrop-blur-sm relative overflow-hidden">
