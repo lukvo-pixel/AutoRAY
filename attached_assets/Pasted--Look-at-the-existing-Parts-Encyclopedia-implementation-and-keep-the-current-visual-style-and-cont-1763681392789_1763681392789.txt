@@ -1,0 +1,74 @@
+**“Look at the existing Parts Encyclopedia implementation and keep the current visual style and content, but expand and complete it into a full professional automotive reference.
+Keep the theme & layout
+Preserve the cyberpunk neon-dark aesthetic, glassmorphism cards, and centered ‘Parts Encyclopedia’ header.
+Keep the current card design (difficulty tags, cost ranges, ‘View Details’), but make spacing and grid alignment consistent across all systems.
+Make sure ALL major systems exist as top-level categories
+If any of these systems are missing, add them as their own category cards and hook them into the filters:
+Engine System
+Cooling System
+Fuel System
+Ignition System
+Transmission & Drivetrain
+Brake System
+Electrical & Charging System
+Hybrid / EV High-Voltage System
+Performance & Sports Car Systems
+Suspension System
+Steering System
+HVAC / Air Conditioning System
+Intake & Air Filtration System
+Lighting System
+Tires & Wheels System
+Body & Exterior Components
+Interior & Controls
+Sensors & ADAS Safety Systems
+Expand the parts list so the encyclopedia feels complete
+Target 100–150 components total. For each system, add all commonly referenced service/repair parts. Examples of important parts to include if they aren’t already present:
+Engine / Intake / Ignition / Fuel:
+Air filter, MAF sensor, MAP sensor, throttle body, PCV valve, EGR valve, timing belt, timing chain, camshaft phasers, motor mounts, high-pressure fuel pump (GDI), fuel sending unit, spark plug wires, glow plugs (diesel), etc.
+Cooling:
+Radiator, radiator fan, fan clutch, coolant reservoir, heater core, radiator hoses, thermostat, electric water pump (for modern / hybrid), cooling fan controller.
+Transmission & Drivetrain:
+Torque converter, valve body, transmission cooler, clutch kit, release bearing, axle seals, wheel hubs, differential bearings, center support bearing, etc.
+Brakes:
+Brake rotors (standard and performance/vented), brake lines/hoses, parking brake assembly, wheel speed sensors (ABS), proportioning valve.
+Steering & Suspension:
+Tie-rod ends, inner tie rods, rack and pinion / steering gear, power steering pump, control arms, ball joints, sway bar links, struts, shocks, bushings, coil springs.
+HVAC:
+A/C compressor, A/C condenser, evaporator core, expansion valve or orifice tube, blower motor, cabin air filter, blend door actuators.
+Electrical & Lighting:
+Starter motor, battery, alternator (if not already), main fuse box, relays, headlight bulbs/assemblies, taillights, fog lights, DRL module, ignition switch.
+Tires & Wheels:
+Tire, wheel, TPMS sensor, wheel bearing, hub assembly.
+Body / Interior / ADAS:
+Window regulator, door lock actuator, mirror assembly, wiper motor, wiper blades, steering angle sensor, radar sensor, camera module, parking sensors, airbag control module.
+Hybrid / EV High-Voltage:
+High-voltage battery, BMS, inverter, DC-DC converter, onboard charger, charge port / inlet, high-voltage cables, electric traction motor, electric A/C compressor, coolant pump for EV battery, etc.
+Performance & Sports Systems:
+Turbocharger, supercharger, intercooler, boost control solenoid, blow-off valve, performance intake, performance exhaust, big brake kit, coilovers, limited-slip differential, launch control module, active aero components, performance ECU tune, oil cooler, transmission cooler, etc.
+For every part, ensure the data model is fully populated and accurate
+Each part card and detail view should include:
+Name
+System it belongs to
+Short function description (plain-language, technically accurate)
+Typical symptoms of failure
+Approximate maintenance interval (if applicable)
+Typical cost range (parts + labor)
+Difficulty level: Beginner / Intermediate / Advanced
+Related parts and systems
+Any important safety warnings (e.g., high voltage, airbag, pressurized systems)
+Make sure the descriptions for existing parts (like Camshaft, Crankshaft, Fuel Injectors, Power Inverter, ABS Module, etc.) are technically accurate and consistent in tone.
+Add a dedicated Performance Metrics explainer
+Create a ‘Performance & Metrics’ info section (or card) under Performance & Sports Car Systems that clearly explains:
+Horsepower and how it affects acceleration and top speed
+Torque and low-end vs high-RPM torque
+Power-to-weight ratio and why it matters more than raw HP
+0–60 mph times and what influences them (traction, gearing, power)
+Quarter-mile times
+Top speed and aerodynamic drag
+Turbo boost, turbo lag, and difference between turbocharger and supercharger
+Launch control and traction control
+RWD vs FWD vs AWD for performance behavior
+This section is informational (no parts list) and should read like an educational guide within the encyclopedia.
+Keep everything consistent
+Do not remove working content — just expand it. Ensure all systems and parts are categorized under the right system, the counts displayed on each system card are correct, and the header (‘X+ components across Y systems’) updates to match the final numbers.”**
