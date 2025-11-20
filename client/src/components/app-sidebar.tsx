@@ -1,4 +1,6 @@
-import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, Upload, BookOpen, Calendar, Film, Users } from "lucide-react";
+import { useState } from "react";
+import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, Upload, BookOpen, Calendar, Film, Users, ChevronDown, ChevronRight } from "lucide-react";
+import { FiFilm, FiUser, FiUsers } from "react-icons/fi";
 import { Link } from "wouter";
 import {
   Sidebar,
@@ -17,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import { Separator } from "@/components/ui/separator";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Logo } from "@/components/logo";
 import { useTranslation } from "react-i18next";
 
@@ -33,27 +36,6 @@ const menuItems = [
     url: "/ai-assistant",
     icon: Sparkles,
     testId: "link-ai-assistant",
-    category: "Main",
-  },
-  {
-    translationKey: "navigation.vizo",
-    url: "/vizo",
-    icon: Video,
-    testId: "link-vizo",
-    category: "Main",
-  },
-  {
-    translationKey: "navigation.myVizo",
-    url: "/my-vizo",
-    icon: Film,
-    testId: "link-my-vizo",
-    category: "Main",
-  },
-  {
-    translationKey: "navigation.network",
-    url: "/network",
-    icon: Users,
-    testId: "link-network",
     category: "Main",
   },
   {
@@ -145,6 +127,7 @@ const menuItems = [
 export function AppSidebar() {
   const { user } = useAuth();
   const { t } = useTranslation();
+  const [vizoOpen, setVizoOpen] = useState(true);
 
   const handleLogout = () => {
     window.location.href = "/api/logout";
@@ -197,6 +180,65 @@ export function AppSidebar() {
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
+
+            {/* Vizo Clips Collapsible Section */}
+            <Collapsible open={vizoOpen} onOpenChange={setVizoOpen} className="mt-2">
+              <CollapsibleTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="w-full justify-between px-2 py-1.5 h-auto hover-elevate"
+                  data-testid="button-vizo-collapse"
+                >
+                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                    Vizo Clips
+                  </span>
+                  <ChevronDown 
+                    className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${
+                      vizoOpen ? "" : "-rotate-90"
+                    }`} 
+                  />
+                </Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
+                <div className="pl-3 mt-1 space-y-1">
+                  {/* Feed */}
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                    asChild
+                  >
+                    <Link href="/vizo" data-testid="link-vizo-feed">
+                      <FiFilm className="h-4 w-4 text-blue-400" />
+                      <span>Feed</span>
+                    </Link>
+                  </Button>
+                  
+                  {/* My Vizo */}
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                    asChild
+                  >
+                    <Link href="/my-vizo" data-testid="link-my-vizo">
+                      <FiUser className="h-4 w-4 text-purple-400" />
+                      <span>{t('navigation.myVizo')}</span>
+                    </Link>
+                  </Button>
+                  
+                  {/* Network */}
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                    asChild
+                  >
+                    <Link href="/network" data-testid="link-network">
+                      <FiUsers className="h-4 w-4 text-pink-400" />
+                      <span>{t('navigation.network')}</span>
+                    </Link>
+                  </Button>
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
           </SidebarGroupContent>
         </SidebarGroup>
 

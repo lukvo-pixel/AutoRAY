@@ -1,0 +1,102 @@
+Here is the design you want:
+Vizo (parent)
+   → Feed
+   → My Vizo
+   → Network
+But modern, animated, smooth, and matching your current dark neon AutoRAY theme.
+Below is the exact code AND design you can paste into Replit to make it look 🔥.
+🎨 🔥 COOL, MODERN SIDEBAR DESIGN FOR “Vizo” SECTION
+Here is your improved sidebar JSX with:
+✔ collapsible animation
+✔ neon glow
+✔ smooth transition
+✔ matching your dark theme
+✔ icons
+✔ consistent spacing
+✔ looks professional
+✔ matches TikTok-level modern UI
+✅ PASTE THIS INTO YOUR SIDEBAR COMPONENT (React)
+import { useState } from "react";
+import { FiFilm, FiUser, FiUsers } from "react-icons/fi";
+import { ChevronDown, ChevronRight } from "lucide-react";
+
+export default function SidebarVizoGroup() {
+  const [open, setOpen] = useState(true);
+
+  return (
+    <div className="text-white w-full">
+      {/* Parent Section */}
+      <div
+        className="flex items-center justify-between px-4 py-3 mb-1 rounded-xl cursor-pointer 
+          hover:bg-[#1d1f27] transition-all duration-300"
+        onClick={() => setOpen(!open)}
+      >
+        <span className="font-semibold tracking-wide text-[15px] 
+          bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+          Vizo
+        </span>
+
+        {open ? (
+          <ChevronDown className="text-gray-300 transition-all duration-200" />
+        ) : (
+          <ChevronRight className="text-gray-300 transition-all duration-200" />
+        )}
+      </div>
+
+      {/* Collapsible Content */}
+      <div
+        className={`overflow-hidden transition-all duration-300 pl-4 ${
+          open ? "max-h-40 opacity-100" : "max-h-0 opacity-0"
+        }`}
+      >
+        {/* Feed */}
+        <a
+          href="/vizo/feed"
+          className="flex items-center gap-3 px-3 py-2 mb-1 text-sm text-gray-300 rounded-lg 
+            hover:bg-[#171922] hover:text-white transition-all duration-200"
+        >
+          <FiFilm className="text-blue-400" />
+          Feed
+        </a>
+
+        {/* My Vizo */}
+        <a
+          href="/vizo/my"
+          className="flex items-center gap-3 px-3 py-2 mb-1 text-sm text-gray-300 rounded-lg 
+            hover:bg-[#171922] hover:text-white transition-all duration-200"
+        >
+          <FiUser className="text-purple-400" />
+          My Vizo
+        </a>
+
+        {/* Network */}
+        <a
+          href="/vizo/network"
+          className="flex items-center gap-3 px-3 py-2 text-sm text-gray-300 rounded-lg 
+            hover:bg-[#171922] hover:text-white transition-all duration-200"
+        >
+          <FiUsers className="text-pink-400" />
+          Network
+        </a>
+      </div>
+    </div>
+  );
+}
+🎨 WHAT THIS LOOKS LIKE (DESCRIPTION)
+🔹 Parent “Vizo” section
+Gradient text (blue → purple)
+Clean glow
+Expands/collapses with animation
+Chevron rotates smoothly
+🔹 Sub-items
+Modern icons
+Subtle neon colors
+Smooth hover
+Soft rounded edges
+Perfect spacing
+Mobile-friendly
+Matches your current AutoRAY aesthetic
+🔹 Transitions
+max-height + opacity animation to look premium
+Like Apple or Tesla UI smoothness
+Fast but fluid
