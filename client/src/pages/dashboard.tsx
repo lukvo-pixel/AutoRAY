@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, CheckCircle2, Clock } from "lucide-react";
+import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, CheckCircle2, Clock, Brain } from "lucide-react";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { Link } from "wouter";
 import type { Vehicle, MaintenanceRecord } from "@shared/schema";
@@ -30,6 +30,17 @@ export default function Dashboard() {
 
   const { data: upcomingMaintenance, isLoading: upcomingLoading } = useQuery<any[]>({
     queryKey: ["/api/maintenance/upcoming"],
+  });
+
+  // Fetch AI predictions and analytics
+  const { data: aiPredictions, isLoading: predictionsLoading } = useQuery<any>({
+    queryKey: ["/api/ai/predictions-cache"],
+    enabled: !!vehicles && vehicles.length > 0,
+  });
+
+  const { data: aiAnalytics, isLoading: analyticsLoading } = useQuery<any>({
+    queryKey: ["/api/ai/analytics-cache"],
+    enabled: !!vehicles && vehicles.length > 0,
   });
 
   // Fetch mileage-based recommendations for primary vehicle
@@ -234,6 +245,239 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
+
+      {/* EvoSync AI Insights - Direct predictions and analytics */}
+      {vehicles && vehicles.length > 0 && (
+        <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm relative overflow-hidden">
+          <div className="absolute -top-20 -right-20 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse" />
+          <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-primary/20 rounded-full blur-3xl" />
+          
+          <CardHeader className="relative z-10">
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="relative">
+                    <Bot className="h-6 w-6 text-purple-500" />
+                    <div className="absolute -bottom-1 -right-1 h-2 w-2 bg-primary rounded-full animate-pulse" />
+                  </div>
+                  <CardTitle className="text-xl bg-gradient-to-r from-purple-500 via-primary to-purple-400 bg-clip-text text-transparent">
+                    EvoSync AI Insights
+                  </CardTitle>
+                  <Badge variant="outline" className="border-purple-500/30 text-purple-500 text-xs">
+                    <Sparkles className="h-2.5 w-2.5 mr-1" />
+                    Live
+                  </Badge>
+                </div>
+                <CardDescription>
+                  Intelligent predictions and analysis powered by your vehicle data
+                </CardDescription>
+              </div>
+              <Button asChild variant="outline" className="border-purple-500/30 hover-elevate">
+                <Link href="/ai-assistant">
+                  <Bot className="h-4 w-4 mr-2 text-purple-500" />
+                  Talk to EvoSync
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Link>
+              </Button>
+            </div>
+          </CardHeader>
+          
+          <CardContent className="relative z-10">
+            <div className="grid gap-4 md:grid-cols-2">
+              {/* AI Predictions */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 mb-3">
+                  <TrendingUp className="h-4 w-4 text-primary" />
+                  <h3 className="text-sm font-semibold">Predictive Maintenance</h3>
+                </div>
+                
+                {predictionsLoading ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-20 w-full" />
+                    <Skeleton className="h-20 w-full" />
+                  </div>
+                ) : aiPredictions?.success && aiPredictions?.predictions?.length > 0 ? (
+                  <div className="space-y-2">
+                    {aiPredictions.predictions.slice(0, 3).map((pred: any, idx: number) => (
+                      <div
+                        key={idx}
+                        className={`p-3 rounded-lg border ${
+                          pred.priority === 'high' 
+                            ? 'border-destructive/30 bg-destructive/10' 
+                            : pred.priority === 'medium'
+                            ? 'border-yellow-500/30 bg-yellow-500/10'
+                            : 'border-primary/30 bg-primary/10'
+                        }`}
+                        data-testid={`ai-prediction-${idx}`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex-1 min-w-0">
+                            <p className={`text-sm font-medium ${
+                              pred.priority === 'high' ? 'text-destructive' : ''
+                            }`}>
+                              {pred.serviceName}
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              {pred.dueIn} • {pred.estimatedCost}
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                              {pred.reason}
+                            </p>
+                          </div>
+                          <Badge 
+                            className={`capitalize ${
+                              pred.priority === 'high' 
+                                ? 'bg-destructive text-white' 
+                                : pred.priority === 'medium'
+                                ? 'bg-yellow-500 text-white'
+                                : 'bg-primary text-white'
+                            }`}
+                          >
+                            {pred.priority}
+                          </Badge>
+                        </div>
+                      </div>
+                    ))}
+                    
+                    {aiPredictions.predictions.length > 3 && (
+                      <Button asChild variant="ghost" size="sm" className="w-full hover-elevate mt-2">
+                        <Link href="/ai-assistant?tab=insights">
+                          View all {aiPredictions.predictions.length} predictions
+                          <ArrowRight className="h-3 w-3 ml-2" />
+                        </Link>
+                      </Button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="text-center py-6 px-4 rounded-lg border border-dashed border-purple-500/30">
+                    <Brain className="h-8 w-8 text-purple-500/50 mx-auto mb-2" />
+                    <p className="text-xs text-muted-foreground mb-3">
+                      No predictions yet
+                    </p>
+                    <Button asChild size="sm" variant="outline" className="border-purple-500/30">
+                      <Link href="/ai-assistant?tab=insights">
+                        <Sparkles className="h-3 w-3 mr-2" />
+                        Generate Predictions
+                      </Link>
+                    </Button>
+                  </div>
+                )}
+              </div>
+
+              {/* AI Analytics */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 mb-3">
+                  <Activity className="h-4 w-4 text-chart-2" />
+                  <h3 className="text-sm font-semibold">Smart Analytics</h3>
+                </div>
+                
+                {analyticsLoading ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-20 w-full" />
+                    <Skeleton className="h-20 w-full" />
+                  </div>
+                ) : aiAnalytics?.success && aiAnalytics?.anomalies?.length > 0 ? (
+                  <div className="space-y-2">
+                    {aiAnalytics.anomalies.slice(0, 3).map((anomaly: any, idx: number) => (
+                      <div
+                        key={idx}
+                        className={`p-3 rounded-lg border ${
+                          anomaly.severity === 'high' 
+                            ? 'border-destructive/30 bg-destructive/10' 
+                            : anomaly.severity === 'medium'
+                            ? 'border-yellow-500/30 bg-yellow-500/10'
+                            : 'border-chart-2/30 bg-chart-2/10'
+                        }`}
+                        data-testid={`ai-anomaly-${idx}`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-1">
+                              <AlertTriangle className={`h-3 w-3 ${
+                                anomaly.severity === 'high' ? 'text-destructive' : 
+                                anomaly.severity === 'medium' ? 'text-yellow-500' :
+                                'text-chart-2'
+                              }`} />
+                              <p className="text-xs font-medium capitalize">{anomaly.type.replace('_', ' ')}</p>
+                            </div>
+                            <p className="text-xs text-muted-foreground line-clamp-2">
+                              {anomaly.description}
+                            </p>
+                          </div>
+                          <Badge 
+                            variant="outline"
+                            className={`capitalize text-xs ${
+                              anomaly.severity === 'high' 
+                                ? 'border-destructive/50 text-destructive' 
+                                : anomaly.severity === 'medium'
+                                ? 'border-yellow-500/50 text-yellow-500'
+                                : 'border-chart-2/50 text-chart-2'
+                            }`}
+                          >
+                            {anomaly.severity}
+                          </Badge>
+                        </div>
+                      </div>
+                    ))}
+                    
+                    {aiAnalytics.anomalies.length > 3 && (
+                      <Button asChild variant="ghost" size="sm" className="w-full hover-elevate mt-2">
+                        <Link href="/ai-assistant?tab=analytics">
+                          View all {aiAnalytics.anomalies.length} insights
+                          <ArrowRight className="h-3 w-3 ml-2" />
+                        </Link>
+                      </Button>
+                    )}
+                  </div>
+                ) : aiAnalytics?.success && aiAnalytics?.summary ? (
+                  <div className="p-4 rounded-lg border border-chart-2/30 bg-chart-2/10">
+                    <div className="flex items-center gap-2 mb-2">
+                      <CheckCircle2 className="h-4 w-4 text-chart-2" />
+                      <p className="text-xs font-medium text-chart-2">System Healthy</p>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {aiAnalytics.summary}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="text-center py-6 px-4 rounded-lg border border-dashed border-chart-2/30">
+                    <Activity className="h-8 w-8 text-chart-2/50 mx-auto mb-2" />
+                    <p className="text-xs text-muted-foreground mb-3">
+                      No analytics yet
+                    </p>
+                    <Button asChild size="sm" variant="outline" className="border-chart-2/30">
+                      <Link href="/ai-assistant?tab=analytics">
+                        <BarChart3 className="h-3 w-3 mr-2" />
+                        Run Analysis
+                      </Link>
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Quick AI Actions */}
+            {(aiPredictions?.predictions?.length > 0 || aiAnalytics?.anomalies?.length > 0) && (
+              <div className="mt-4 pt-4 border-t border-purple-500/20">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Button asChild size="sm" className="bg-gradient-to-r from-purple-500 to-primary hover-elevate">
+                    <Link href="/ai-assistant">
+                      <Bot className="h-3 w-3 mr-2" />
+                      Ask EvoSync about these insights
+                    </Link>
+                  </Button>
+                  <Button asChild size="sm" variant="outline" className="border-primary/30 hover-elevate">
+                    <Link href="/maintenance/new">
+                      <Wrench className="h-3 w-3 mr-2" />
+                      Log Maintenance
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Quick Stats - Enhanced with AI indicators */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">

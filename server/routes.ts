@@ -1071,6 +1071,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get cached AI predictions for dashboard (most recent, not expired)
+  app.get("/api/ai/predictions-cache", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Get prediction insights
+      const insights = await storage.getAiInsights(userId, "prediction");
+      
+      if (insights.length > 0) {
+        const insight = insights[0]; // Most recent first (ordered by createdAt desc)
+        // Check if insight has expired
+        if (insight.expiresAt && new Date(insight.expiresAt) > new Date()) {
+          res.json(insight.data);
+        } else {
+          // Expired - return empty state
+          res.json({ success: false, predictions: [] });
+        }
+      } else {
+        // No insights yet
+        res.json({ success: false, predictions: [] });
+      }
+    } catch (error) {
+      console.error("Error fetching AI predictions cache:", error);
+      res.status(500).json({ message: "Failed to fetch predictions" });
+    }
+  });
+
+  // Get cached AI analytics for dashboard (most recent, not expired)
+  app.get("/api/ai/analytics-cache", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Get analytics insights (stored as "anomaly" type)
+      const insights = await storage.getAiInsights(userId, "anomaly");
+      
+      if (insights.length > 0) {
+        const insight = insights[0]; // Most recent first (ordered by createdAt desc)
+        // Check if insight has expired
+        if (insight.expiresAt && new Date(insight.expiresAt) > new Date()) {
+          res.json(insight.data);
+        } else {
+          // Expired - return empty state
+          res.json({ success: false, anomalies: [] });
+        }
+      } else {
+        // No insights yet
+        res.json({ success: false, anomalies: [] });
+      }
+    } catch (error) {
+      console.error("Error fetching AI analytics cache:", error);
+      res.status(500).json({ message: "Failed to fetch analytics" });
+    }
+  });
+
   app.get("/api/ai/chat-history", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
