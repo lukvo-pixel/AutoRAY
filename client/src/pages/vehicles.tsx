@@ -77,8 +77,10 @@ export default function Vehicles() {
     mutationFn: async ({ vehicleId, mileage }: { vehicleId: string; mileage: number }) => {
       return await apiRequest("PATCH", `/api/vehicles/${vehicleId}/mileage`, { mileage });
     },
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/vehicles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recommendations", variables.vehicleId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/maintenance/upcoming"] });
       toast({
         title: "Success",
         description: "Vehicle mileage updated successfully",

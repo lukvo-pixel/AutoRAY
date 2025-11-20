@@ -115,6 +115,10 @@ export default function VehicleForm() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/vehicles"] });
+      queryClient.invalidateQueries({ 
+        predicate: (query) => query.queryKey[0] === "/api/maintenance/recommendations"
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/maintenance/upcoming"] });
       toast({
         title: "Success",
         description: `Vehicle ${isEditing ? "updated" : "added"} successfully`,
