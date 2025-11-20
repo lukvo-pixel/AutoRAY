@@ -36,6 +36,8 @@ const CarFinder = lazy(() => import("@/pages/car-finder"));
 const Payment = lazy(() => import("@/pages/payment"));
 const Profile = lazy(() => import("@/pages/profile"));
 const Vizo = lazy(() => import("@/pages/vizo"));
+const MyVizo = lazy(() => import("@/pages/my-vizo"));
+const Network = lazy(() => import("@/pages/network"));
 
 // Loading fallback component
 const PageLoader = () => (
@@ -70,6 +72,8 @@ function Router() {
             <Route path="/car-finder" component={withTransition(CarFinder)} />
             <Route path="/car-hologram" component={withTransition(CarHologram)} />
             <Route path="/vizo" component={withTransition(Vizo)} />
+            <Route path="/my-vizo" component={withTransition(MyVizo)} />
+            <Route path="/network" component={withTransition(Network)} />
             <Route path="/privacy-policy" component={withTransition(PrivacyPolicy)} />
             <Route path="/terms-of-service" component={withTransition(TermsOfService)} />
             

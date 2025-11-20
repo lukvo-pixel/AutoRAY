@@ -1,0 +1,218 @@
+import { useState } from "react";
+import { Heart, MessageCircle, Trash2, Play, Music2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import type { UserVizo as BaseUserVizo } from "@shared/schema";
+
+type UserVizo = BaseUserVizo & { 
+  commentCount: number;
+  userName: string;
+  userProfileImage: string | null;
+};
+
+export default function MyVizo() {
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [selectedVizoId, setSelectedVizoId] = useState<string | null>(null);
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch all vizos
+  const { data: allVizos = [], isLoading } = useQuery<UserVizo[]>({
+    queryKey: ["/api/vizos"],
+  });
+
+  // Filter for current user's vizos
+  const myVizos = allVizos.filter(vizo => vizo.userId === user?.id);
+
+  // Delete vizo mutation
+  const deleteVizoMutation = useMutation({
+    mutationFn: async (vizoId: string) => {
+      const response = await apiRequest("DELETE", `/api/vizos/${vizoId}`, {});
+      if (response.status === 204) {
+        return null;
+      }
+      const data = await response.json();
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/vizos"] });
+      toast({
+        title: "Vizo deleted!",
+        description: "Your vizo has been deleted successfully.",
+      });
+      setDeleteDialogOpen(false);
+      setSelectedVizoId(null);
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete vizo. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDeleteClick = (vizoId: string) => {
+    setSelectedVizoId(vizoId);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = () => {
+    if (selectedVizoId) {
+      deleteVizoMutation.mutate(selectedVizoId);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading your Vizos...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (myVizos.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center max-w-md p-8">
+          <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+            <Play className="w-12 h-12 text-primary" />
+          </div>
+          <h2 className="text-2xl font-bold mb-2">No Vizos Yet</h2>
+          <p className="text-muted-foreground mb-6">
+            You haven't posted any Vizos yet. Head to the Vizo feed to create your first one!
+          </p>
+          <Button
+            onClick={() => window.location.href = "/vizo"}
+            data-testid="button-goto-vizo"
+          >
+            Go to Vizo Feed
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-accent/5 p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-2">
+            My Vizos
+          </h1>
+          <p className="text-muted-foreground">
+            {myVizos.length} {myVizos.length === 1 ? 'Vizo' : 'Vizos'}
+          </p>
+        </div>
+
+        {/* Vizos Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {myVizos.map((vizo) => (
+            <Card 
+              key={vizo.id} 
+              className="glass-elevated group relative overflow-hidden hover-elevate active-elevate-2"
+              data-testid={`card-vizo-${vizo.id}`}
+            >
+              <CardContent className="p-0">
+                {/* Media Container */}
+                <div className="relative aspect-[9/16] bg-black/20">
+                  {vizo.mediaType === "video" ? (
+                    <video
+                      src={vizo.mediaUrl}
+                      className="w-full h-full object-cover"
+                      poster={vizo.thumbnailUrl || undefined}
+                      data-testid={`video-${vizo.id}`}
+                    />
+                  ) : (
+                    <img
+                      src={vizo.mediaUrl}
+                      alt={vizo.title}
+                      className="w-full h-full object-cover"
+                      data-testid={`img-${vizo.id}`}
+                    />
+                  )}
+                  
+                  {/* Overlay gradient */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                  
+                  {/* Content Overlay */}
+                  <div className="absolute bottom-0 left-0 right-0 p-4 space-y-2">
+                    {/* Title */}
+                    <h3 className="text-white font-semibold line-clamp-2 text-sm">
+                      {vizo.title}
+                    </h3>
+                    
+                    {/* Music Info */}
+                    {vizo.spotifyTrackName && (
+                      <div className="flex items-center gap-1 text-xs text-white/80">
+                        <Music2 className="w-3 h-3" />
+                        <span className="truncate">
+                          {vizo.spotifyTrackName}
+                        </span>
+                      </div>
+                    )}
+                    
+                    {/* Stats */}
+                    <div className="flex items-center gap-4 text-xs text-white/90">
+                      <div className="flex items-center gap-1">
+                        <Heart className="w-4 h-4" />
+                        <span>{vizo.likeCount}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <MessageCircle className="w-4 h-4" />
+                        <span>{vizo.commentCount}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Delete Button */}
+                  <Button
+                    variant="destructive"
+                    size="icon"
+                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={() => handleDeleteClick(vizo.id)}
+                    data-testid={`button-delete-${vizo.id}`}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Vizo?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete your vizo and all associated likes and comments.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteConfirm}
+              className="bg-red-500 text-white hover:bg-red-600"
+              data-testid="button-confirm-delete"
+            >
+              {deleteVizoMutation.isPending ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

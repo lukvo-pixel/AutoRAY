@@ -1,4 +1,4 @@
-import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, Upload, BookOpen, Calendar } from "lucide-react";
+import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, Upload, BookOpen, Calendar, Film, Users } from "lucide-react";
 import { Link } from "wouter";
 import {
   Sidebar,
@@ -40,6 +40,20 @@ const menuItems = [
     url: "/vizo",
     icon: Video,
     testId: "link-vizo",
+    category: "Main",
+  },
+  {
+    translationKey: "navigation.myVizo",
+    url: "/my-vizo",
+    icon: Film,
+    testId: "link-my-vizo",
+    category: "Main",
+  },
+  {
+    translationKey: "navigation.network",
+    url: "/network",
+    icon: Users,
+    testId: "link-network",
     category: "Main",
   },
   {

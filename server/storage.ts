@@ -732,16 +732,7 @@ export class DatabaseStorage implements IStorage {
   async getFollowing(userId: string): Promise<Array<User & { followedAt: Date }>> {
     const following = await db
       .select({
-        id: users.id,
-        email: users.email,
-        firstName: users.firstName,
-        lastName: users.lastName,
-        profileImageUrl: users.profileImageUrl,
-        zipCode: users.zipCode,
-        locationName: users.locationName,
-        latitude: users.latitude,
-        longitude: users.longitude,
-        role: users.role,
+        ...getTableColumns(users),
         followedAt: userFollows.createdAt,
       })
       .from(userFollows)
@@ -750,16 +741,7 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(userFollows.createdAt));
     
     return following.map(f => ({
-      id: f.id,
-      email: f.email,
-      firstName: f.firstName,
-      lastName: f.lastName,
-      profileImageUrl: f.profileImageUrl,
-      zipCode: f.zipCode,
-      locationName: f.locationName,
-      latitude: f.latitude,
-      longitude: f.longitude,
-      role: f.role,
+      ...f,
       followedAt: f.followedAt || new Date(),
     }));
   }
@@ -767,16 +749,7 @@ export class DatabaseStorage implements IStorage {
   async getFollowers(userId: string): Promise<Array<User & { followedAt: Date }>> {
     const followers = await db
       .select({
-        id: users.id,
-        email: users.email,
-        firstName: users.firstName,
-        lastName: users.lastName,
-        profileImageUrl: users.profileImageUrl,
-        zipCode: users.zipCode,
-        locationName: users.locationName,
-        latitude: users.latitude,
-        longitude: users.longitude,
-        role: users.role,
+        ...getTableColumns(users),
         followedAt: userFollows.createdAt,
       })
       .from(userFollows)
@@ -785,16 +758,7 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(userFollows.createdAt));
     
     return followers.map(f => ({
-      id: f.id,
-      email: f.email,
-      firstName: f.firstName,
-      lastName: f.lastName,
-      profileImageUrl: f.profileImageUrl,
-      zipCode: f.zipCode,
-      locationName: f.locationName,
-      latitude: f.latitude,
-      longitude: f.longitude,
-      role: f.role,
+      ...f,
       followedAt: f.followedAt || new Date(),
     }));
   }

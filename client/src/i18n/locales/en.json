@@ -30,6 +30,8 @@
     "payment": "Payment",
     "profile": "Profile",
     "vizo": "Vizo",
+    "myVizo": "My Vizos",
+    "network": "Network",
     "maintenancePlan": "Maintenance Plan",
     "addMaintenance": "Add Maintenance",
     "importMaintenance": "Import History",
