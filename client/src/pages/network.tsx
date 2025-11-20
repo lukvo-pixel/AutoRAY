@@ -28,26 +28,29 @@ export default function Network() {
 
   // Fetch following list
   const { data: following = [], isLoading } = useQuery<FollowedUser[]>({
-    queryKey: ["/api/users", user?.id, "following"],
+    queryKey: ["/api/follows/following"],
     enabled: !!user?.id,
   });
 
   // Fetch follow counts
   const { data: followCounts } = useQuery<{ followersCount: number; followingCount: number }>({
-    queryKey: ["/api/users", user?.id, "follow-counts"],
+    queryKey: ["/api/follows/counts", user?.id],
     enabled: !!user?.id,
   });
 
   // Unfollow mutation
   const unfollowMutation = useMutation({
     mutationFn: async (userId: string) => {
-      const response = await apiRequest("DELETE", `/api/users/${userId}/follow`, {});
-      const data = await response.json();
-      return data;
+      const response = await apiRequest("DELETE", `/api/follows/${userId}`, {});
+      // Handle 204 No Content response (no body to parse)
+      if (response.status === 204) {
+        return null;
+      }
+      return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "follow-counts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/follows/following"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/follows/counts", user?.id] });
       toast({
         title: "Unfollowed!",
         description: `You unfollowed ${selectedUserName}.`,

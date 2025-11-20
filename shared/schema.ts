@@ -7,6 +7,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   varchar,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
@@ -960,7 +961,7 @@ export const userFollows = pgTable("user_follows", {
   index("idx_user_follows_follower_id").on(table.followerId),
   index("idx_user_follows_following_id").on(table.followingId),
   // Ensure one follow relationship per user pair
-  index("idx_user_follows_unique").on(table.followerId, table.followingId),
+  uniqueIndex("idx_user_follows_unique").on(table.followerId, table.followingId),
 ]);
 
 export const userFollowsRelations = relations(userFollows, ({ one }) => ({

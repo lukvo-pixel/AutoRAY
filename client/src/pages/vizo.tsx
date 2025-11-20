@@ -218,6 +218,63 @@ export default function Vizo() {
     },
   });
 
+  // Check if following
+  const { data: followData } = useQuery<{ isFollowing: boolean }>({
+    queryKey: ["/api/follows/is-following", selectedProfile?.userId],
+    enabled: !!selectedProfile?.userId && selectedProfile.userId !== user?.id,
+  });
+  
+  const isFollowing = followData?.isFollowing ?? false;
+
+  // Follow/unfollow mutation
+  const followMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      const response = await apiRequest("POST", `/api/follows/${userId}`, {});
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/follows/is-following", selectedProfile?.userId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/follows/following"] });
+      toast({
+        title: "Success",
+        description: "You are now following this user!",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to follow user. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const unfollowMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      const response = await apiRequest("DELETE", `/api/follows/${userId}`, {});
+      // Handle 204 No Content response (no body to parse)
+      if (response.status === 204) {
+        return null;
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/follows/is-following", selectedProfile?.userId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/follows/following"] });
+      toast({
+        title: "Unfollowed",
+        description: "You have unfollowed this user.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to unfollow user. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Delete vizo mutation
   const deleteVizoMutation = useMutation({
     mutationFn: async (vizoId: string) => {
@@ -1544,12 +1601,22 @@ export default function Vizo() {
               </div>
 
               <div className="flex gap-2">
-                <Button
-                  className="flex-1 bg-primary text-black hover:bg-primary/80"
-                  data-testid="button-follow-profile"
-                >
-                  Follow
-                </Button>
+                {selectedProfile.userId !== user?.id && (
+                  <Button
+                    className={isFollowing ? "flex-1 bg-white/10 text-white hover:bg-white/20" : "flex-1 bg-primary text-black hover:bg-primary/80"}
+                    onClick={() => {
+                      if (isFollowing) {
+                        unfollowMutation.mutate(selectedProfile.userId);
+                      } else {
+                        followMutation.mutate(selectedProfile.userId);
+                      }
+                    }}
+                    disabled={followMutation.isPending || unfollowMutation.isPending}
+                    data-testid="button-follow-profile"
+                  >
+                    {followMutation.isPending || unfollowMutation.isPending ? "Loading..." : isFollowing ? "Following" : "Follow"}
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   className="flex-1 border-white/10 text-white hover:bg-white/5"

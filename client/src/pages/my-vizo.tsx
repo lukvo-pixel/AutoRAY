@@ -22,13 +22,10 @@ export default function MyVizo() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Fetch all vizos
-  const { data: allVizos = [], isLoading } = useQuery<UserVizo[]>({
-    queryKey: ["/api/vizos"],
+  // Fetch current user's vizos from backend (filtered server-side)
+  const { data: myVizos = [], isLoading } = useQuery<UserVizo[]>({
+    queryKey: ["/api/vizos/my-vizos"],
   });
-
-  // Filter for current user's vizos
-  const myVizos = allVizos.filter(vizo => vizo.userId === user?.id);
 
   // Delete vizo mutation
   const deleteVizoMutation = useMutation({
@@ -41,6 +38,7 @@ export default function MyVizo() {
       return data;
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/vizos/my-vizos"] });
       queryClient.invalidateQueries({ queryKey: ["/api/vizos"] });
       toast({
         title: "Vizo deleted!",

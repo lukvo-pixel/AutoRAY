@@ -107,7 +107,7 @@ export interface IStorage {
 
   // User vizos operations
   getUserVizos(): Promise<UserVizoWithCounts[]>;
-  getUserVizosByUserId(userId: string): Promise<UserVizo[]>;
+  getUserVizosByUserId(userId: string): Promise<UserVizoWithCounts[]>;
   getUserVizo(id: string): Promise<UserVizo | undefined>;
   createUserVizo(vizo: InsertUserVizo & { userId: string }): Promise<UserVizo>;
   deleteUserVizo(id: string): Promise<void>;
@@ -585,12 +585,22 @@ export class DatabaseStorage implements IStorage {
     return results as UserVizoWithCounts[];
   }
 
-  async getUserVizosByUserId(userId: string): Promise<UserVizo[]> {
-    return await db
-      .select()
+  async getUserVizosByUserId(userId: string): Promise<UserVizoWithCounts[]> {
+    const results = await db
+      .select({
+        ...getTableColumns(userVizos),
+        commentCount: sql<number>`CAST(COUNT(DISTINCT ${vizoComments.id}) AS INTEGER)`,
+        userName: sql<string>`COALESCE(${users.firstName} || ' ' || ${users.lastName}, ${users.email}, 'User')`,
+        userProfileImage: users.profileImageUrl,
+      })
       .from(userVizos)
+      .leftJoin(vizoComments, eq(userVizos.id, vizoComments.vizoId))
+      .leftJoin(users, eq(userVizos.userId, users.id))
       .where(eq(userVizos.userId, userId))
+      .groupBy(userVizos.id, users.firstName, users.lastName, users.email, users.profileImageUrl)
       .orderBy(desc(userVizos.createdAt));
+    
+    return results as UserVizoWithCounts[];
   }
 
   async getUserVizo(id: string): Promise<UserVizo | undefined> {

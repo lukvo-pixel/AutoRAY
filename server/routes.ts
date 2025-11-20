@@ -1454,6 +1454,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/vizos/my-vizos", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const vizos = await storage.getUserVizosByUserId(userId);
+      res.json(vizos);
+    } catch (error) {
+      console.error("Error fetching user's vizos:", error);
+      res.status(500).json({ message: "Failed to fetch your vizos" });
+    }
+  });
+
   app.post("/api/vizos/upload", isAuthenticated, async (req, res) => {
     try {
       const objectStorageService = new ObjectStorageService();
@@ -1665,6 +1676,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error checking follow status:", error);
       res.status(500).json({ message: "Failed to check follow status" });
+    }
+  });
+
+  // Follow API routes (alternate paths for frontend compatibility)
+  app.post("/api/follows/:userId", isAuthenticated, async (req: any, res) => {
+    try {
+      const followerId = req.user.claims.sub;
+      const followingId = req.params.userId;
+
+      if (followerId === followingId) {
+        return res.status(400).json({ message: "You cannot follow yourself" });
+      }
+
+      const follow = await storage.followUser(followerId, followingId);
+      res.status(201).json(follow);
+    } catch (error: any) {
+      console.error("Error following user:", error);
+      // Check if it's a unique constraint violation (duplicate follow)
+      if (error.code === '23505' || error.message?.includes('duplicate')) {
+        return res.status(409).json({ message: "You are already following this user" });
+      }
+      res.status(500).json({ message: "Failed to follow user" });
+    }
+  });
+
+  app.delete("/api/follows/:userId", isAuthenticated, async (req: any, res) => {
+    try {
+      const followerId = req.user.claims.sub;
+      const followingId = req.params.userId;
+
+      await storage.unfollowUser(followerId, followingId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error unfollowing user:", error);
+      res.status(500).json({ message: "Failed to unfollow user" });
+    }
+  });
+
+  app.get("/api/follows/is-following/:userId", isAuthenticated, async (req: any, res) => {
+    try {
+      const followerId = req.user.claims.sub;
+      const followingId = req.params.userId;
+      
+      const isFollowing = await storage.isFollowing(followerId, followingId);
+      res.json({ isFollowing });
+    } catch (error) {
+      console.error("Error checking follow status:", error);
+      res.status(500).json({ message: "Failed to check follow status" });
+    }
+  });
+
+  app.get("/api/follows/following", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const following = await storage.getFollowing(userId);
+      res.json(following);
+    } catch (error) {
+      console.error("Error fetching following:", error);
+      res.status(500).json({ message: "Failed to fetch following" });
+    }
+  });
+
+  app.get("/api/follows/counts/:userId", async (req, res) => {
+    try {
+      const userId = req.params.userId;
+      const counts = await storage.getFollowCounts(userId);
+      res.json(counts);
+    } catch (error) {
+      console.error("Error fetching follow counts:", error);
+      res.status(500).json({ message: "Failed to fetch follow counts" });
     }
   });
 
