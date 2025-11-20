@@ -11,6 +11,7 @@ import {
   userVizos,
   vizoLikes,
   vizoComments,
+  userFollows,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -33,6 +34,8 @@ import {
   type InsertVizoLike,
   type VizoComment,
   type InsertVizoComment,
+  type UserFollow,
+  type InsertUserFollow,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count } from "drizzle-orm";
@@ -117,6 +120,14 @@ export interface IStorage {
   getVizoComments(vizoId: string): Promise<Array<VizoComment & { userName: string; userAvatar: string | null }>>;
   createVizoComment(comment: InsertVizoComment & { userId: string }): Promise<VizoComment>;
   deleteVizoComment(id: string): Promise<void>;
+  
+  // User follows operations
+  followUser(followerId: string, followingId: string): Promise<UserFollow>;
+  unfollowUser(followerId: string, followingId: string): Promise<void>;
+  getFollowing(userId: string): Promise<Array<User & { followedAt: Date }>>;
+  getFollowers(userId: string): Promise<Array<User & { followedAt: Date }>>;
+  isFollowing(followerId: string, followingId: string): Promise<boolean>;
+  getFollowCounts(userId: string): Promise<{ followersCount: number; followingCount: number }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -684,6 +695,136 @@ export class DatabaseStorage implements IStorage {
 
   async deleteVizoComment(id: string): Promise<void> {
     await db.delete(vizoComments).where(eq(vizoComments.id, id));
+  }
+
+  // User follows operations
+  async followUser(followerId: string, followingId: string): Promise<UserFollow> {
+    // Check if already following
+    const [existing] = await db
+      .select()
+      .from(userFollows)
+      .where(and(
+        eq(userFollows.followerId, followerId),
+        eq(userFollows.followingId, followingId)
+      ));
+    
+    if (existing) {
+      return existing;
+    }
+    
+    // Create new follow relationship
+    const [follow] = await db
+      .insert(userFollows)
+      .values({ followerId, followingId })
+      .returning();
+    return follow;
+  }
+
+  async unfollowUser(followerId: string, followingId: string): Promise<void> {
+    await db
+      .delete(userFollows)
+      .where(and(
+        eq(userFollows.followerId, followerId),
+        eq(userFollows.followingId, followingId)
+      ));
+  }
+
+  async getFollowing(userId: string): Promise<Array<User & { followedAt: Date }>> {
+    const following = await db
+      .select({
+        id: users.id,
+        email: users.email,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        profileImageUrl: users.profileImageUrl,
+        zipCode: users.zipCode,
+        locationName: users.locationName,
+        latitude: users.latitude,
+        longitude: users.longitude,
+        role: users.role,
+        followedAt: userFollows.createdAt,
+      })
+      .from(userFollows)
+      .innerJoin(users, eq(userFollows.followingId, users.id))
+      .where(eq(userFollows.followerId, userId))
+      .orderBy(desc(userFollows.createdAt));
+    
+    return following.map(f => ({
+      id: f.id,
+      email: f.email,
+      firstName: f.firstName,
+      lastName: f.lastName,
+      profileImageUrl: f.profileImageUrl,
+      zipCode: f.zipCode,
+      locationName: f.locationName,
+      latitude: f.latitude,
+      longitude: f.longitude,
+      role: f.role,
+      followedAt: f.followedAt || new Date(),
+    }));
+  }
+
+  async getFollowers(userId: string): Promise<Array<User & { followedAt: Date }>> {
+    const followers = await db
+      .select({
+        id: users.id,
+        email: users.email,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        profileImageUrl: users.profileImageUrl,
+        zipCode: users.zipCode,
+        locationName: users.locationName,
+        latitude: users.latitude,
+        longitude: users.longitude,
+        role: users.role,
+        followedAt: userFollows.createdAt,
+      })
+      .from(userFollows)
+      .innerJoin(users, eq(userFollows.followerId, users.id))
+      .where(eq(userFollows.followingId, userId))
+      .orderBy(desc(userFollows.createdAt));
+    
+    return followers.map(f => ({
+      id: f.id,
+      email: f.email,
+      firstName: f.firstName,
+      lastName: f.lastName,
+      profileImageUrl: f.profileImageUrl,
+      zipCode: f.zipCode,
+      locationName: f.locationName,
+      latitude: f.latitude,
+      longitude: f.longitude,
+      role: f.role,
+      followedAt: f.followedAt || new Date(),
+    }));
+  }
+
+  async isFollowing(followerId: string, followingId: string): Promise<boolean> {
+    const [follow] = await db
+      .select()
+      .from(userFollows)
+      .where(and(
+        eq(userFollows.followerId, followerId),
+        eq(userFollows.followingId, followingId)
+      ));
+    return !!follow;
+  }
+
+  async getFollowCounts(userId: string): Promise<{ followersCount: number; followingCount: number }> {
+    const [followersResult] = await db
+      .select({ count: count() })
+      .from(userFollows)
+      .where(eq(userFollows.followingId, userId));
+    
+    const [followingResult] = await db
+      .select({ count: count() })
+      .from(userFollows)
+      .where(eq(userFollows.followerId, userId));
+    
+    return {
+      followersCount: followersResult?.count || 0,
+      followingCount: followingResult?.count || 0,
+    };
   }
 }
 
