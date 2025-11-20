@@ -6,7 +6,8 @@ import {
   Search, BookOpen, AlertTriangle, DollarSign, Wrench, MapPin, Activity, 
   Clock, ChevronRight, ChevronDown, Settings, Zap, 
   Wind, Gauge, CircuitBoard, Droplets, CloudRain, Disc, Car, 
-  Battery, Cpu, TrendingUp, Sparkles, Target, Rocket, ArrowUp, Flame, Wifi
+  Battery, Cpu, TrendingUp, Sparkles, Target, Rocket, ArrowUp, Flame, Wifi,
+  Link as LinkIcon
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
