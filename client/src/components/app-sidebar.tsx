@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, Upload, BookOpen, Calendar, Film, Users, ChevronDown, ChevronRight } from "lucide-react";
+import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, BookOpen, Calendar, Film, Users, ChevronDown, ChevronRight } from "lucide-react";
 import { FiFilm, FiUser, FiUsers } from "react-icons/fi";
 import { Link } from "wouter";
 import {
@@ -64,13 +64,6 @@ const menuItems = [
     url: "/maintenance/new",
     icon: Wrench,
     testId: "link-add-maintenance",
-    category: "Maintenance",
-  },
-  {
-    translationKey: "navigation.importMaintenance",
-    url: "/maintenance/import",
-    icon: Upload,
-    testId: "link-import-maintenance",
     category: "Maintenance",
   },
   {
