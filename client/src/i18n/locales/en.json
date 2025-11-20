@@ -30,6 +30,7 @@
     "payment": "Payment",
     "profile": "Profile",
     "vizo": "Vizo",
+    "maintenancePlan": "Maintenance Plan",
     "addMaintenance": "Add Maintenance",
     "importMaintenance": "Import History",
     "history": "Service History"

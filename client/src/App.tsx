@@ -24,6 +24,7 @@ const Dashboard = lazy(() => import("@/pages/dashboard"));
 const Vehicles = lazy(() => import("@/pages/vehicles"));
 const VehicleForm = lazy(() => import("@/pages/vehicle-form"));
 const MaintenanceForm = lazy(() => import("@/pages/maintenance-form"));
+const Maintenance = lazy(() => import("@/pages/maintenance"));
 const ServiceHistory = lazy(() => import("@/pages/service-history"));
 const AIAssistant = lazy(() => import("@/pages/ai-assistant"));
 const ImportMaintenance = lazy(() => import("@/pages/import-maintenance"));
@@ -80,6 +81,7 @@ function Router() {
                 <Route path="/vehicles" component={withTransition(Vehicles)} />
                 <Route path="/vehicles/new" component={withTransition(VehicleForm)} />
                 <Route path="/vehicles/:id/edit" component={withTransition(VehicleForm)} />
+                <Route path="/maintenance" component={withTransition(Maintenance)} />
                 <Route path="/maintenance/new" component={withTransition(MaintenanceForm)} />
                 <Route path="/maintenance/import" component={withTransition(ImportMaintenance)} />
                 <Route path="/history" component={withTransition(ServiceHistory)} />
