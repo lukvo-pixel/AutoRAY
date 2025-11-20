@@ -246,6 +246,55 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {/* 3D Hologram Visualization */}
+      <Card className="border-primary/20 bg-black/40 backdrop-blur-sm relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-purple-500/10 to-transparent" />
+        <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-pulse" />
+        
+        <CardHeader className="relative z-10">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <Gauge className="h-5 w-5 text-primary" />
+                <CardTitle className="text-xl bg-gradient-to-r from-primary via-purple-500 to-primary bg-clip-text text-transparent">
+                  {t('dashboard.hologramPreview')}
+                </CardTitle>
+              </div>
+              <CardDescription>
+                {t('dashboard.realTimeVisualization')}
+              </CardDescription>
+            </div>
+            <Button asChild variant="outline" className="border-primary/30 hover-elevate" size="sm">
+              <Link href={vehicles && vehicles.length > 0 
+                ? `/car-hologram?car=${encodeURIComponent(`${vehicles[0].year} ${vehicles[0].make} ${vehicles[0].model}`)}`
+                : "/car-hologram"}>
+                <Sparkles className="h-4 w-4 mr-2" />
+                {t('dashboard.fullView')}
+              </Link>
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="relative z-10">
+          <div className="relative w-full h-96 rounded-xl overflow-hidden border border-primary/20 bg-black shadow-2xl shadow-primary/10">
+            <CarHologramViewer 
+              className="w-full h-full"
+              autoRotate={true}
+              initialDistance={0.65}
+            />
+            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between bg-black/60 backdrop-blur-md border border-primary/20 rounded-lg p-3">
+              <div className="flex items-center gap-2">
+                <div className="h-2 w-2 bg-primary rounded-full animate-pulse" />
+                <span className="text-xs font-medium text-primary/90">{t('dashboard.hologramActive')}</span>
+              </div>
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Bot className="h-3 w-3 text-purple-500" />
+                <span>{t('dashboard.aiAnalysisReady')}</span>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* EvoSync AI Insights - Direct predictions and analytics */}
       {vehicles && vehicles.length > 0 && (
         <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm relative overflow-hidden">
@@ -673,55 +722,6 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       )}
-
-      {/* 3D Hologram Visualization */}
-      <Card className="border-primary/20 bg-black/40 backdrop-blur-sm relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-purple-500/10 to-transparent" />
-        <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-pulse" />
-        
-        <CardHeader className="relative z-10">
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <Gauge className="h-5 w-5 text-primary" />
-                <CardTitle className="text-xl bg-gradient-to-r from-primary via-purple-500 to-primary bg-clip-text text-transparent">
-                  {t('dashboard.hologramPreview')}
-                </CardTitle>
-              </div>
-              <CardDescription>
-                {t('dashboard.realTimeVisualization')}
-              </CardDescription>
-            </div>
-            <Button asChild variant="outline" className="border-primary/30 hover-elevate" size="sm">
-              <Link href={vehicles && vehicles.length > 0 
-                ? `/car-hologram?car=${encodeURIComponent(`${vehicles[0].year} ${vehicles[0].make} ${vehicles[0].model}`)}`
-                : "/car-hologram"}>
-                <Sparkles className="h-4 w-4 mr-2" />
-                {t('dashboard.fullView')}
-              </Link>
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="relative z-10">
-          <div className="relative w-full h-96 rounded-xl overflow-hidden border border-primary/20 bg-black shadow-2xl shadow-primary/10">
-            <CarHologramViewer 
-              className="w-full h-full"
-              autoRotate={true}
-              initialDistance={0.65}
-            />
-            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between bg-black/60 backdrop-blur-md border border-primary/20 rounded-lg p-3">
-              <div className="flex items-center gap-2">
-                <div className="h-2 w-2 bg-primary rounded-full animate-pulse" />
-                <span className="text-xs font-medium text-primary/90">{t('dashboard.hologramActive')}</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Bot className="h-3 w-3 text-purple-500" />
-                <span>{t('dashboard.aiAnalysisReady')}</span>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Analytics & Insights Graphs */}
       <div className="grid gap-6 md:grid-cols-2">
