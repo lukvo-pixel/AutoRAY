@@ -89,140 +89,187 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Hero Section - Minimal & Focused */}
-      <div ref={heroRef} className="relative overflow-hidden min-h-screen flex items-center bg-black">
-        {/* Subtle Grid Background */}
-        <div className="absolute inset-0 opacity-20" style={{
-          backgroundImage: `linear-gradient(rgba(0, 212, 255, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 212, 255, 0.1) 1px, transparent 1px)`,
-          backgroundSize: '50px 50px',
-        }} />
+      {/* Hero Section - Cluely Style */}
+      <div ref={heroRef} className="relative overflow-hidden min-h-screen flex flex-col">
+        {/* Soft Blue-to-White Gradient Background */}
+        <div className="absolute inset-0 bg-gradient-to-b from-blue-50 via-white to-blue-50/30" />
         
-        {/* Static Gradient Orbs - No animation for performance */}
+        {/* Subtle animated gradient orbs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-3xl" />
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-accent/20 rounded-full blur-3xl" />
-          <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-purple-500/15 rounded-full blur-3xl" />
+          <div className="absolute top-20 left-1/4 w-96 h-96 bg-blue-200/30 rounded-full blur-3xl" />
+          <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-purple-200/20 rounded-full blur-3xl" />
         </div>
 
-        {/* Hero Content */}
+        {/* Minimal Top Navigation */}
+        <motion.nav
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="relative z-20 w-full px-8 py-6"
+        >
+          <div className="max-w-7xl mx-auto flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                <Car className="h-6 w-6 text-white" />
+              </div>
+              <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                AutoRAY
+              </span>
+            </div>
+            <Button
+              variant="ghost"
+              size="lg"
+              onClick={handleLogin}
+              className="text-gray-700 hover:text-blue-600 font-medium"
+              data-testid="button-nav-login"
+            >
+              Sign In
+            </Button>
+          </div>
+        </motion.nav>
+
+        {/* Centered Hero Content */}
         <motion.div 
-          className="relative z-10 container mx-auto px-6 py-24"
+          className="relative z-10 flex-1 flex items-center justify-center px-6 pb-20"
           style={{ opacity, scale }}
         >
-          <div className="max-w-6xl mx-auto">
-            {/* Top Badge */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
+          <div className="max-w-4xl mx-auto text-center space-y-10">
+            {/* Main Headline - Large Serif */}
+            <motion.h1
+              initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-center mb-12"
+              className="text-6xl md:text-7xl lg:text-8xl font-serif font-bold text-gray-900 leading-tight tracking-tight"
             >
-              <div className="glass-cyan inline-flex items-center gap-2 px-5 py-2.5 rounded-full">
-                <Sparkles className="h-5 w-5 text-primary animate-pulse" />
-                <span className="text-sm font-semibold text-primary tracking-wide">POWERED BY ARTIFICIAL INTELLIGENCE</span>
-              </div>
-            </motion.div>
+              Your vehicle's{" "}
+              <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">
+                intelligent copilot
+              </span>
+            </motion.h1>
 
-            {/* Main Content Grid */}
-            <div className="grid md:grid-cols-2 gap-16 items-center">
-              {/* Left: Text Content */}
-              <motion.div
-                initial={{ opacity: 0, x: -30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.8, delay: 0.4 }}
-                className="space-y-8 text-center md:text-left"
-              >
-                <h1 className="text-5xl md:text-7xl font-bold tracking-tight leading-tight">
-                  The Future of{" "}
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-accent to-primary animate-gradient-x">
-                    Vehicle Maintenance
-                  </span>
-                </h1>
-                
-                <p className="text-xl md:text-2xl text-foreground/70 leading-relaxed font-light">
-                  Meet <span className="text-accent font-bold">EvoSync</span> — your intelligent automotive copilot that learns from your driving patterns, predicts maintenance needs, and saves you thousands in unexpected repairs. Experience the future where AI handles the complexity while you enjoy the drive.
-                </p>
-                
-                <div className="flex flex-col sm:flex-row gap-4 md:justify-start justify-center pt-4">
-                  <Button
-                    size="lg"
-                    onClick={handleLogin}
-                    className="text-lg px-12 h-16 glow-primary text-white font-semibold"
-                    data-testid="button-login"
-                  >
-                    <Zap className="mr-2 h-6 w-6" />
-                    Start Free
-                  </Button>
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    onClick={handleExploreFeatures}
-                    className="text-lg px-12 h-16 backdrop-blur-md border-2 font-semibold"
-                    data-testid="button-learn-more"
-                  >
-                    Explore Features
-                  </Button>
-                </div>
+            {/* Subtitle */}
+            <motion.p
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
+              className="text-xl md:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed font-light"
+            >
+              AI-powered maintenance tracking that predicts issues before they happen. 
+              Save thousands in repairs with EvoSync's intelligent insights.
+            </motion.p>
 
-                <p className="text-sm text-muted-foreground mt-6">
-                  By signing up, you agree to our{" "}
-                  <a href="/terms-of-service" className="text-primary hover:underline" data-testid="link-terms">
-                    Terms of Service
-                  </a>
-                  {" "}and{" "}
-                  <a href="/privacy-policy" className="text-primary hover:underline" data-testid="link-privacy">
-                    Privacy Policy
-                  </a>
-                </p>
-              </motion.div>
-
-              {/* Right: Animated Car Eyes GIF */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 1.0, delay: 0.6, ease: [0.4, 0, 0.2, 1] }}
-                className="flex justify-center"
-              >
-                <div className="relative">
-                  {/* Glow Effect */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary/30 via-accent/30 to-primary/30 blur-3xl rounded-full" />
-                  
-                  {/* GIF Container */}
-                  <div className="relative rounded-3xl overflow-hidden border border-primary/20 bg-black/40 backdrop-blur-sm p-8">
-                    <img 
-                      src={carEyesGif} 
-                      alt="EvoSync AI" 
-                      className="w-full max-w-md h-auto"
-                    />
-                  </div>
-                  
-                  {/* Subtle Ring Animation */}
-                  <div className="absolute inset-0 rounded-3xl border-2 border-primary/20 animate-pulse" />
-                </div>
-              </motion.div>
-            </div>
-
-            {/* Stats Row */}
+            {/* CTA Buttons with Glow */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 1.0, ease: [0.4, 0, 0.2, 1] }}
-              className="grid grid-cols-3 gap-12 pt-20 max-w-2xl mx-auto"
+              transition={{ duration: 0.8, delay: 0.6 }}
+              className="flex flex-col sm:flex-row gap-4 justify-center pt-4"
             >
-              {[
-                { value: "AI", label: "Powered", icon: Brain },
-                { value: "∞", label: "Vehicles", icon: Car },
-                { value: "24/7", label: "Support", icon: Shield },
-              ].map((stat, i) => (
-                <div key={i} className="text-center group">
-                  <div className="mb-3 flex justify-center">
-                    <stat.icon className="h-8 w-8 text-primary group-hover:scale-110 transition-transform" />
-                  </div>
-                  <div className="text-4xl md:text-5xl font-bold text-primary mb-2">{stat.value}</div>
-                  <div className="text-sm text-muted-foreground uppercase tracking-wider">{stat.label}</div>
-                </div>
-              ))}
+              <Button
+                size="lg"
+                onClick={handleLogin}
+                className="text-lg px-10 h-14 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold rounded-full shadow-xl shadow-blue-500/30 border-0"
+                data-testid="button-login"
+              >
+                <Zap className="mr-2 h-5 w-5" />
+                Get Started Free
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={handleExploreFeatures}
+                className="text-lg px-10 h-14 bg-white/80 backdrop-blur-sm text-gray-700 hover:bg-white border-2 border-gray-300 rounded-full font-semibold shadow-lg"
+                data-testid="button-learn-more"
+              >
+                See How It Works
+              </Button>
             </motion.div>
+
+            {/* Small trust indicators */}
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.8 }}
+              className="text-sm text-gray-500 pt-2"
+            >
+              No credit card required · Free forever plan available
+            </motion.p>
+          </div>
+        </motion.div>
+
+        {/* Floating UI Bubbles - Vehicle Maintenance Related */}
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 1 }}
+          className="absolute bottom-32 left-10 md:left-20 lg:left-32 z-20"
+        >
+          <div className="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl shadow-blue-500/10 p-6 border border-gray-200/50 max-w-xs">
+            <div className="flex items-start gap-4">
+              <div className="p-3 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 flex-shrink-0">
+                <CheckCircle2 className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <div className="text-sm font-semibold text-gray-900 mb-1">Oil Change Alert</div>
+                <div className="text-xs text-gray-600">Due in 450 miles</div>
+                <div className="mt-2 text-xs text-emerald-600 font-medium">✓ Scheduled for Tuesday</div>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 1.2 }}
+          className="absolute bottom-48 right-10 md:right-20 lg:right-32 z-20"
+        >
+          <div className="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl shadow-purple-500/10 p-6 border border-gray-200/50 max-w-xs">
+            <div className="flex items-start gap-4">
+              <div className="p-3 rounded-2xl bg-gradient-to-br from-blue-600 to-purple-600 flex-shrink-0">
+                <Brain className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <div className="text-sm font-semibold text-gray-900 mb-1">AI Insight</div>
+                <div className="text-xs text-gray-600">Brake pads at 35% life remaining</div>
+                <div className="mt-2 flex items-center gap-2">
+                  <DollarSign className="h-3 w-3 text-blue-600" />
+                  <span className="text-xs text-blue-600 font-medium">Save $240 with early service</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 1.4 }}
+          className="absolute top-1/3 right-8 md:right-16 lg:right-24 z-20 hidden md:block"
+        >
+          <div className="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl shadow-blue-500/10 p-5 border border-gray-200/50">
+            <div className="flex items-center gap-3 mb-2">
+              <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse shadow-lg shadow-green-500/50" />
+              <div className="text-xs font-semibold text-gray-900">EvoSync Online</div>
+            </div>
+            <div className="text-xs text-gray-600">Monitoring 3 vehicles</div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 1.6 }}
+          className="absolute top-1/2 left-8 md:left-16 lg:left-24 z-20 hidden lg:block"
+        >
+          <div className="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl shadow-purple-500/10 p-5 border border-gray-200/50">
+            <div className="flex items-center gap-3">
+              <Gauge className="h-5 w-5 text-purple-600" />
+              <div>
+                <div className="text-xs font-semibold text-gray-900">Next Service</div>
+                <div className="text-xs text-gray-600">2,400 miles away</div>
+              </div>
+            </div>
           </div>
         </motion.div>
       </div>
