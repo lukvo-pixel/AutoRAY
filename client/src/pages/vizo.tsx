@@ -835,88 +835,100 @@ export default function Vizo() {
           userVizos.map((vizo, index) => (
             <div
               key={vizo.id}
-              className="relative h-screen w-full snap-start flex items-center justify-center"
+              className="relative h-screen w-full snap-start snap-center flex items-center justify-center transition-all duration-300 ease-out"
             >
-              {/* Glassmorphic Frame - Tighter Crop */}
-              <div className="absolute inset-x-4 inset-y-16 rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
-                {/* Media */}
-                {vizo.mediaType === "video" ? (
-                  <video
-                    ref={(el) => {
-                      if (el) {
-                        videoRefs.current.set(vizo.id, el);
-                      }
-                    }}
-                    src={vizo.mediaUrl}
-                    className="w-full h-full object-cover"
-                    autoPlay
-                    loop
-                    muted={index !== currentIndex ? true : isMuted}
-                    playsInline
-                    data-testid={`video-vizo-${vizo.id}`}
-                  />
-                ) : (
-                  <img
-                    src={vizo.mediaUrl}
-                    alt={vizo.title}
-                    className="w-full h-full object-cover"
-                    data-testid={`image-vizo-${vizo.id}`}
-                  />
-                )}
+              {/* Enhanced Glassmorphic Container */}
+              <div className="relative w-full max-w-[min(420px,90vw)] mx-auto h-[calc(100vh-120px)] my-auto">
+                {/* Gradient Outline Glow */}
+                <div className="absolute inset-[-2px] rounded-3xl bg-gradient-to-b from-cyan-400/40 via-transparent to-purple-500/40 blur-sm" />
+                
+                {/* Main Glass Card */}
+                <div className="relative h-full rounded-3xl overflow-hidden border border-white/10 bg-[rgba(18,18,24,0.55)] backdrop-blur-3xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
+                  {/* Media Container with Aspect Ratio */}
+                  <div className="relative w-full h-full overflow-hidden">
+                    {/* Inner Gradient Accent */}
+                    <div className="absolute inset-[-3px] rounded-[inherit] bg-gradient-to-b from-cyan-400/20 via-transparent to-purple-500/20 pointer-events-none" />
+                    
+                    {/* Media */}
+                    {vizo.mediaType === "video" ? (
+                      <video
+                        ref={(el) => {
+                          if (el) {
+                            videoRefs.current.set(vizo.id, el);
+                          }
+                        }}
+                        src={vizo.mediaUrl}
+                        className="relative w-full h-full object-cover rounded-2xl"
+                        autoPlay
+                        loop
+                        muted={index !== currentIndex ? true : isMuted}
+                        playsInline
+                        data-testid={`video-vizo-${vizo.id}`}
+                      />
+                    ) : (
+                      <img
+                        src={vizo.mediaUrl}
+                        alt={vizo.title}
+                        className="relative w-full h-full object-cover rounded-2xl"
+                        data-testid={`image-vizo-${vizo.id}`}
+                      />
+                    )}
+                  </div>
+                </div>
               </div>
 
-              {/* Right Action Bar - Glassmorphic */}
-              <div className="absolute right-6 bottom-32 flex flex-col items-center gap-5 z-40">
+              {/* Right Action Bar - Enhanced Glassmorphic */}
+              <div className="absolute right-6 bottom-32 flex flex-col items-center gap-4 z-40 p-3 rounded-full bg-white/5 backdrop-blur-xl border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.5)]">
                 {/* Like */}
-                <div className="flex flex-col items-center gap-2">
+                <div className="flex flex-col items-center gap-1.5">
                   <Button
                     size="icon"
                     variant="ghost"
                     onClick={() => likeMutation.mutate(vizo.id)}
-                    className={`h-14 w-14 rounded-2xl backdrop-blur-2xl border transition-all duration-200 ${
+                    className={`h-12 w-12 rounded-full backdrop-blur-xl border transition-all duration-300 ease-out ${
                       userLikes.has(vizo.id) 
-                        ? 'bg-red-500/20 border-red-500/40 shadow-[0_0_20px_rgba(239,68,68,0.4)] hover:scale-95 active:scale-90' 
-                        : 'bg-white/10 border-white/20 hover:bg-white/20 hover:scale-95 active:scale-90'
+                        ? 'bg-red-500/25 border-red-400/50 ring-4 ring-red-400/30 shadow-[0_0_35px_rgba(239,68,68,0.5)] hover:scale-110 active:scale-95' 
+                        : 'bg-white/8 border-white/15 hover:bg-white/15 hover:ring-2 hover:ring-white/20 hover:scale-110 active:scale-95'
                     }`}
                     data-testid={`button-like-${vizo.id}`}
                   >
                     <Heart
-                      className={`h-7 w-7 transition-all duration-200 ${
-                        userLikes.has(vizo.id) ? "fill-red-500 text-red-500 animate-pulse" : "text-white"
+                      className={`h-6 w-6 transition-all duration-300 ${
+                        userLikes.has(vizo.id) ? "fill-red-400 text-red-400 drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]" : "text-white"
                       }`}
                     />
                   </Button>
-                  <span className="text-white text-sm font-bold drop-shadow-lg" data-testid={`text-likes-${vizo.id}`}>
+                  <span className="text-white text-xs font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" data-testid={`text-likes-${vizo.id}`}>
                     {formatCount(vizo.likeCount)}
                   </span>
                 </div>
 
                 {/* Comment */}
-                <div className="flex flex-col items-center gap-2">
+                <div className="flex flex-col items-center gap-1.5">
                   <Button
                     size="icon"
                     variant="ghost"
                     onClick={() => setCommentsDrawerOpen(true)}
-                    className="h-14 w-14 rounded-2xl backdrop-blur-2xl bg-white/10 border border-white/20 hover:bg-primary/20 hover:border-primary/40 hover:shadow-[0_0_20px_rgba(0,229,255,0.3)] transition-all duration-200 hover:scale-95 active:scale-90"
+                    className="h-12 w-12 rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-cyan-400/20 hover:border-cyan-400/40 hover:ring-2 hover:ring-cyan-400/30 hover:shadow-[0_0_25px_rgba(0,229,255,0.4)] transition-all duration-300 ease-out hover:scale-110 active:scale-95"
                     data-testid={`button-comment-${vizo.id}`}
                   >
-                    <MessageCircle className="h-7 w-7 text-white" />
+                    <MessageCircle className="h-6 w-6 text-white" />
                   </Button>
-                  <span className="text-white text-sm font-bold drop-shadow-lg" data-testid={`text-comments-${vizo.id}`}>
+                  <span className="text-white text-xs font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" data-testid={`text-comments-${vizo.id}`}>
                     {vizo.commentCount || 0}
                   </span>
                 </div>
 
                 {/* Share */}
-                <div className="flex flex-col items-center gap-2">
+                <div className="flex flex-col items-center gap-1.5">
                   <Button
                     size="icon"
                     variant="ghost"
                     onClick={handleShare}
-                    className="h-14 w-14 rounded-2xl backdrop-blur-2xl bg-white/10 border border-white/20 hover:bg-primary/20 hover:border-primary/40 hover:shadow-[0_0_20px_rgba(0,229,255,0.3)] transition-all duration-200 hover:scale-95 active:scale-90"
+                    className="h-12 w-12 rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-purple-400/20 hover:border-purple-400/40 hover:ring-2 hover:ring-purple-400/30 hover:shadow-[0_0_25px_rgba(179,102,255,0.4)] transition-all duration-300 ease-out hover:scale-110 active:scale-95"
                     data-testid={`button-share-${vizo.id}`}
                   >
-                    <Send className="h-7 w-7 text-white" />
+                    <Send className="h-6 w-6 text-white" />
                   </Button>
                 </div>
 
@@ -924,10 +936,10 @@ export default function Vizo() {
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-14 w-14 rounded-2xl backdrop-blur-2xl bg-white/10 border border-white/20 hover:bg-white/20 transition-all duration-200 hover:scale-95 active:scale-90"
+                  className="h-12 w-12 rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-white/15 hover:ring-2 hover:ring-white/20 transition-all duration-300 ease-out hover:scale-110 active:scale-95"
                   data-testid={`button-menu-${vizo.id}`}
                 >
-                  <MoreHorizontal className="h-7 w-7 text-white" />
+                  <MoreHorizontal className="h-6 w-6 text-white" />
                 </Button>
               </div>
 
