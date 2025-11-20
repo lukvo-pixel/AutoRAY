@@ -272,48 +272,48 @@ export default function Landing() {
         </motion.div>
       </div>
 
-      {/* Features Grid */}
+      {/* Features Grid - Cluely Style */}
       <div id="features-section" className="container mx-auto px-6 py-32">
         <AnimatedSection>
-          <div className="text-center mb-20">
+          <div className="text-center mb-20 max-w-4xl mx-auto">
             <motion.div
               initial={{ scale: 0.9 }}
               whileInView={{ scale: 1 }}
               viewport={{ once: true }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 border-primary/30 bg-primary/10 backdrop-blur-md mb-6"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/20 bg-primary/5 backdrop-blur-md mb-8"
             >
               <Shield className="h-5 w-5 text-primary" />
-              <span className="text-sm font-bold tracking-wider">NEXT-GEN FEATURES</span>
+              <span className="text-sm font-semibold tracking-wide text-primary">NEXT-GEN FEATURES</span>
             </motion.div>
-            <h2 className="text-5xl md:text-6xl font-bold mb-6">
+            <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
               Everything You Need,
               <br />
-              <span className="text-primary">Powered by AI</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">Powered by AI</span>
             </h2>
-            <p className="text-foreground/70 text-xl md:text-2xl max-w-3xl mx-auto font-light">
+            <p className="text-foreground/60 text-xl max-w-2xl mx-auto leading-relaxed">
               Professional-grade tools with intelligent automation for the modern driver
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
             {features.map((feature, index) => (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-100px" }}
-                transition={{ delay: index * 0.1, duration: 0.8, ease: [0.4, 0, 0.2, 1] }}
+                transition={{ delay: index * 0.08, duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
               >
-                <Card className={`glass hover-elevate ${feature.gradientClass} relative overflow-hidden group h-full`}>
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/0 via-primary/0 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  <CardHeader className="relative z-10">
-                    <div className="mb-4 p-4 rounded-xl bg-background/50 backdrop-blur-sm w-fit group-hover:bg-primary/20 transition-colors">
-                      <feature.icon className="h-10 w-10 text-primary" />
+                <Card className="glass hover-elevate relative overflow-hidden group h-full border border-primary/10">
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <CardHeader className="relative z-10 text-center pb-4">
+                    <div className="mb-4 mx-auto p-4 rounded-2xl bg-primary/10 w-fit group-hover:bg-primary/20 transition-colors">
+                      <feature.icon className="h-8 w-8 text-primary" />
                     </div>
-                    <CardTitle className="text-2xl font-bold">{feature.title}</CardTitle>
+                    <CardTitle className="text-xl font-bold">{feature.title}</CardTitle>
                   </CardHeader>
-                  <CardContent className="relative z-10">
-                    <CardDescription className="text-base leading-relaxed text-foreground/70">
+                  <CardContent className="relative z-10 text-center">
+                    <CardDescription className="text-sm leading-relaxed text-foreground/60">
                       {feature.description}
                     </CardDescription>
                   </CardContent>
@@ -324,209 +324,192 @@ export default function Landing() {
         </AnimatedSection>
       </div>
 
-      {/* EvoSync Section - Enhanced */}
+      {/* EvoSync Section - Cluely Style */}
       <div id="evosync-section" className="container mx-auto px-6 py-32">
         <AnimatedSection>
-          <div className="glass-purple relative rounded-3xl overflow-hidden shadow-2xl">
-            <div className="absolute inset-0 bg-gradient-to-br from-accent/10 to-transparent" />
-            
-            <div className="relative z-10 grid md:grid-cols-2 gap-16 p-12 md:p-20 items-center">
-              <div className="space-y-8">
-                <motion.div
-                  initial={{ scale: 0.9 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5 }}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 border-accent/40 bg-accent/10 backdrop-blur-md"
-                >
-                  <Brain className="h-5 w-5 text-accent animate-pulse" />
-                  <span className="text-sm font-bold text-accent tracking-wider">EVOSYNC ASSISTANT</span>
-                </motion.div>
-                
-                <h2 className="text-5xl md:text-6xl font-bold leading-tight">
-                  Meet <span className="text-accent drop-shadow-lg">EvoSync</span>
-                  <br />
-                  <span className="text-3xl md:text-4xl text-muted-foreground font-light">Your Automotive Copilot</span>
-                </h2>
-                
-                <p className="text-xl text-foreground/80 leading-relaxed">
-                  EvoSync is your intelligent automotive assistant powered by advanced AI. Think of it as having a master mechanic, 
-                  data analyst, and cost optimizer working 24/7 to keep your vehicles in peak condition. It analyzes thousands of data points 
-                  from your driving patterns, service history, and vehicle specifications to deliver insights that save you time and money.
-                </p>
-                
-                <div className="p-6 rounded-xl bg-accent/5 border border-accent/20">
-                  <div className="flex items-start gap-4">
-                    <div className="p-3 rounded-lg bg-accent/10 flex-shrink-0">
-                      <Sparkles className="h-6 w-6 text-accent" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-lg mb-2 text-accent">Smart Learning Engine</h3>
-                      <p className="text-sm text-muted-foreground leading-relaxed">
-                        EvoSync continuously learns from your maintenance patterns and driving habits. The more you use it, the smarter 
-                        it becomes at predicting issues, optimizing service schedules, and recommending cost-effective solutions tailored 
-                        specifically to your vehicles.
-                      </p>
-                    </div>
-                  </div>
-                </div>
+          <div className="max-w-6xl mx-auto">
+            {/* Centered Header */}
+            <div className="text-center mb-16">
+              <motion.div
+                initial={{ scale: 0.9 }}
+                whileInView={{ scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5 }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-accent/20 bg-accent/5 backdrop-blur-md mb-8"
+              >
+                <Brain className="h-5 w-5 text-accent animate-pulse" />
+                <span className="text-sm font-semibold text-accent tracking-wide">EVOSYNC ASSISTANT</span>
+              </motion.div>
+              
+              <h2 className="text-5xl md:text-6xl font-bold leading-tight mb-6">
+                Meet <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-purple-500">EvoSync</span>
+                <br />
+                <span className="text-2xl md:text-3xl text-foreground/60 font-light">Your Automotive Copilot</span>
+              </h2>
+              
+              <p className="text-xl text-foreground/60 leading-relaxed max-w-3xl mx-auto">
+                EvoSync is your intelligent automotive assistant powered by advanced AI. Think of it as having a master mechanic, 
+                data analyst, and cost optimizer working 24/7 to keep your vehicles in peak condition.
+              </p>
+            </div>
 
-                <div className="grid grid-cols-1 gap-4">
-                  {[
-                    {
-                      icon: AlertTriangle,
-                      title: "Predictive Maintenance",
-                      desc: "AI analyzes your driving patterns and predicts issues before they happen"
-                    },
-                    {
-                      icon: MessageSquare,
-                      title: "Natural Conversations",
-                      desc: "Ask questions in plain English and get expert answers instantly"
-                    },
-                    {
-                      icon: TrendingUp,
-                      title: "Cost Intelligence",
-                      desc: "Smart budgeting with maintenance cost predictions and trend analysis"
-                    },
-                    {
-                      icon: Lightbulb,
-                      title: "Smart Recommendations",
-                      desc: "Personalized parts and service suggestions based on your vehicle"
-                    },
-                  ].map((feature, i) => (
-                    <motion.div
-                      key={i}
-                      initial={{ opacity: 0, y: 30 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, margin: "-100px" }}
-                      transition={{ duration: 0.8, delay: i * 0.1, ease: [0.4, 0, 0.2, 1] }}
-                      className="flex items-start gap-4 p-4 rounded-xl bg-accent/5 hover-elevate group"
-                    >
-                      <div className="p-3 rounded-lg bg-accent/20 group-hover:bg-accent/30 transition-colors">
-                        <feature.icon className="h-6 w-6 text-accent" />
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-lg mb-1">{feature.title}</h3>
-                        <p className="text-sm text-muted-foreground">{feature.desc}</p>
-                      </div>
-                    </motion.div>
-                  ))}
+            {/* Image with Floating Cards */}
+            <div className="relative mb-16">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8 }}
+                className="relative rounded-3xl overflow-hidden border border-primary/20 shadow-2xl shadow-primary/10"
+              >
+                <img 
+                  src={vehicleImage} 
+                  alt="AI-powered vehicle diagnostics" 
+                  className="w-full h-auto"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
+              </motion.div>
+              
+              {/* Floating AI Status Card */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.3 }}
+                className="absolute -top-6 -right-6 p-6 rounded-2xl border border-primary/20 bg-card/95 backdrop-blur-xl shadow-xl shadow-primary/10"
+              >
+                <div className="text-sm text-muted-foreground mb-2 font-medium">AI Status</div>
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="h-3 w-3 rounded-full bg-green-500 animate-pulse shadow-lg shadow-green-500/50" />
+                  <span className="text-base font-bold">Online & Learning</span>
                 </div>
+                <div className="text-xs text-muted-foreground">Processing 1,247 data points</div>
+              </motion.div>
 
-                <div className="flex gap-4">
-                  <Button
-                    size="lg"
-                    className="glow-accent h-14 px-8 font-semibold"
-                    onClick={handleTalkToEvoSync}
-                    data-testid="button-talk-to-evosync"
-                  >
-                    <Brain className="mr-2 h-5 w-5" />
-                    Talk to EvoSync
-                  </Button>
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    onClick={handleSeeDemo}
-                    className="h-14 px-8 font-semibold border-2"
-                    data-testid="button-see-demo"
-                  >
-                    See Demo
-                  </Button>
+              {/* Floating Prediction Card */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.5 }}
+                className="absolute -bottom-6 -left-6 p-6 rounded-2xl border border-accent/20 bg-card/95 backdrop-blur-xl shadow-xl shadow-accent/10"
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <Clock className="h-4 w-4 text-accent" />
+                  <span className="text-sm font-bold">Next Service</span>
                 </div>
-              </div>
+                <div className="text-2xl font-bold text-accent mb-1">2,400 miles</div>
+                <div className="text-xs text-muted-foreground">Oil change recommended</div>
+              </motion.div>
+            </div>
 
-              <div className="relative">
+            {/* Feature Grid */}
+            <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+              {[
+                {
+                  icon: AlertTriangle,
+                  title: "Predictive Maintenance",
+                  desc: "AI analyzes your driving patterns and predicts issues before they happen"
+                },
+                {
+                  icon: MessageSquare,
+                  title: "Natural Conversations",
+                  desc: "Ask questions in plain English and get expert answers instantly"
+                },
+                {
+                  icon: TrendingUp,
+                  title: "Cost Intelligence",
+                  desc: "Smart budgeting with maintenance cost predictions and trend analysis"
+                },
+                {
+                  icon: Lightbulb,
+                  title: "Smart Recommendations",
+                  desc: "Personalized parts and service suggestions based on your vehicle"
+                },
+              ].map((feature, i) => (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.8 }}
-                  className="relative rounded-2xl overflow-hidden border-2 border-primary/30 shadow-2xl"
-                >
-                  <img 
-                    src={vehicleImage} 
-                    alt="AI-powered vehicle diagnostics" 
-                    className="w-full h-auto"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
-                </motion.div>
-                
-                {/* Floating AI Status Card */}
-                <motion.div
+                  key={i}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.4 }}
-                  className="absolute -top-6 -right-6 p-5 rounded-xl border-2 border-primary/30 bg-background/95 backdrop-blur-md shadow-xl"
+                  viewport={{ once: true, margin: "-100px" }}
+                  transition={{ duration: 0.6, delay: i * 0.1, ease: [0.4, 0, 0.2, 1] }}
+                  className="flex items-start gap-4 p-6 rounded-2xl bg-accent/5 border border-accent/10 hover-elevate group"
                 >
-                  <div className="text-sm text-muted-foreground mb-2 font-medium">AI Status</div>
-                  <div className="flex items-center gap-3">
-                    <div className="h-3 w-3 rounded-full bg-green-500 animate-pulse shadow-lg shadow-green-500/50" />
-                    <span className="text-base font-bold">Online & Learning</span>
+                  <div className="p-3 rounded-xl bg-accent/10 group-hover:bg-accent/20 transition-colors flex-shrink-0">
+                    <feature.icon className="h-6 w-6 text-accent" />
                   </div>
-                  <div className="text-xs text-muted-foreground mt-2">Processing 1,247 data points</div>
+                  <div>
+                    <h3 className="font-bold text-base mb-1">{feature.title}</h3>
+                    <p className="text-sm text-foreground/60">{feature.desc}</p>
+                  </div>
                 </motion.div>
+              ))}
+            </div>
 
-                {/* Floating Prediction Card */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.6 }}
-                  className="absolute -bottom-6 -left-6 p-5 rounded-xl border-2 border-accent/30 bg-background/95 backdrop-blur-md shadow-xl"
-                >
-                  <div className="flex items-center gap-2 mb-2">
-                    <Clock className="h-4 w-4 text-accent" />
-                    <span className="text-sm font-bold">Next Service</span>
-                  </div>
-                  <div className="text-2xl font-bold text-accent">2,400 miles</div>
-                  <div className="text-xs text-muted-foreground mt-1">Oil change recommended</div>
-                </motion.div>
-              </div>
+            {/* CTA Buttons */}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center mt-12">
+              <Button
+                size="lg"
+                className="glow-accent h-14 px-8 font-semibold"
+                onClick={handleTalkToEvoSync}
+                data-testid="button-talk-to-evosync"
+              >
+                <Brain className="mr-2 h-5 w-5" />
+                Talk to EvoSync
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={handleSeeDemo}
+                className="h-14 px-8 font-semibold border-2"
+                data-testid="button-see-demo"
+              >
+                See Demo
+              </Button>
             </div>
           </div>
         </AnimatedSection>
       </div>
 
-      {/* Advanced Features Showcase */}
+      {/* Advanced Features Showcase - Cluely Style */}
       <div className="container mx-auto px-6 py-32">
         <AnimatedSection>
-          <div className="text-center mb-20">
+          <div className="text-center mb-20 max-w-4xl mx-auto">
             <motion.div
               initial={{ scale: 0.9 }}
               whileInView={{ scale: 1 }}
               viewport={{ once: true }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 border-primary/30 bg-primary/10 backdrop-blur-md mb-6"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/20 bg-primary/5 backdrop-blur-md mb-8"
             >
               <TrendingUp className="h-5 w-5 text-primary" />
-              <span className="text-sm font-bold tracking-wider">ADVANCED CAPABILITIES</span>
+              <span className="text-sm font-semibold tracking-wide text-primary">ADVANCED CAPABILITIES</span>
             </motion.div>
-            <h2 className="text-5xl md:text-6xl font-bold mb-6">
+            <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
               Tools That Work
               <br />
-              <span className="text-primary">Smarter Than Ever</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">Smarter Than Ever</span>
             </h2>
-            <p className="text-foreground/70 text-xl md:text-2xl max-w-3xl mx-auto font-light">
+            <p className="text-foreground/60 text-xl max-w-2xl mx-auto leading-relaxed">
               Every feature designed to save you time, money, and stress
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid md:grid-cols-2 gap-6 max-w-6xl mx-auto">
             {/* 3D Hologram Feature */}
             <AnimatedSection delay={0.1}>
-              <Card className="hover-elevate border-2 border-primary/10 bg-gradient-to-br from-primary/5 to-background backdrop-blur-sm relative overflow-hidden group h-full">
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/0 via-primary/0 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <CardHeader className="relative z-10">
-                  <div className="mb-4 p-4 rounded-xl bg-background/50 backdrop-blur-sm w-fit group-hover:bg-primary/20 transition-colors">
-                    <Gauge className="h-10 w-10 text-primary" />
+              <Card className="hover-elevate border border-primary/10 bg-gradient-to-br from-primary/5 to-background relative overflow-hidden group h-full">
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <CardHeader className="relative z-10 text-center pb-4">
+                  <div className="mb-4 mx-auto p-4 rounded-2xl bg-primary/10 w-fit group-hover:bg-primary/20 transition-colors">
+                    <Gauge className="h-8 w-8 text-primary" />
                   </div>
-                  <CardTitle className="text-2xl font-bold mb-2">3D Holographic Visualization</CardTitle>
-                  <CardDescription className="text-base leading-relaxed text-foreground/70">
+                  <CardTitle className="text-xl font-bold mb-3">3D Holographic Visualization</CardTitle>
+                  <CardDescription className="text-sm leading-relaxed text-foreground/60">
                     Experience your vehicles like never before with interactive 3D holographic displays. Rotate, zoom, and inspect every detail in stunning cyberpunk-styled graphics that make diagnostics feel futuristic.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="relative z-10">
-                  <ul className="space-y-2 text-sm text-muted-foreground">
+                  <ul className="space-y-2 text-sm text-foreground/60">
                     <li className="flex items-center gap-2">
                       <div className="h-1.5 w-1.5 rounded-full bg-primary" />
                       Real-time 360° vehicle rotation
@@ -546,19 +529,19 @@ export default function Landing() {
 
             {/* Car Finder Feature */}
             <AnimatedSection delay={0.2}>
-              <Card className="hover-elevate border-2 border-accent/10 bg-gradient-to-br from-accent/5 to-background backdrop-blur-sm relative overflow-hidden group h-full">
-                <div className="absolute inset-0 bg-gradient-to-br from-accent/0 via-accent/0 to-accent/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <CardHeader className="relative z-10">
-                  <div className="mb-4 p-4 rounded-xl bg-background/50 backdrop-blur-sm w-fit group-hover:bg-accent/20 transition-colors">
-                    <Car className="h-10 w-10 text-accent" />
+              <Card className="hover-elevate border border-accent/10 bg-gradient-to-br from-accent/5 to-background relative overflow-hidden group h-full">
+                <div className="absolute inset-0 bg-gradient-to-br from-accent/0 to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <CardHeader className="relative z-10 text-center pb-4">
+                  <div className="mb-4 mx-auto p-4 rounded-2xl bg-accent/10 w-fit group-hover:bg-accent/20 transition-colors">
+                    <Car className="h-8 w-8 text-accent" />
                   </div>
-                  <CardTitle className="text-2xl font-bold mb-2">Multi-Marketplace Car Finder</CardTitle>
-                  <CardDescription className="text-base leading-relaxed text-foreground/70">
+                  <CardTitle className="text-xl font-bold mb-3">Multi-Marketplace Car Finder</CardTitle>
+                  <CardDescription className="text-sm leading-relaxed text-foreground/60">
                     Search across 6 major car marketplaces instantly. Our intelligent system understands complex queries, handles multi-word makes, and automatically resolves branded variants like Mercedes-AMG to Mercedes-Benz.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="relative z-10">
-                  <ul className="space-y-2 text-sm text-muted-foreground">
+                  <ul className="space-y-2 text-sm text-foreground/60">
                     <li className="flex items-center gap-2">
                       <div className="h-1.5 w-1.5 rounded-full bg-accent" />
                       Searches Autotrader, Cars.com, CarGurus, Edmunds, CarMax, TrueCar
@@ -578,19 +561,19 @@ export default function Landing() {
 
             {/* Parts Finder Feature */}
             <AnimatedSection delay={0.3}>
-              <Card className="hover-elevate border-2 border-chart-2/10 bg-gradient-to-br from-chart-2/5 to-background backdrop-blur-sm relative overflow-hidden group h-full">
-                <div className="absolute inset-0 bg-gradient-to-br from-chart-2/0 via-chart-2/0 to-chart-2/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <CardHeader className="relative z-10">
-                  <div className="mb-4 p-4 rounded-xl bg-background/50 backdrop-blur-sm w-fit group-hover:bg-chart-2/20 transition-colors">
-                    <Wrench className="h-10 w-10 text-chart-2" />
+              <Card className="hover-elevate border border-chart-2/10 bg-gradient-to-br from-chart-2/5 to-background relative overflow-hidden group h-full">
+                <div className="absolute inset-0 bg-gradient-to-br from-chart-2/0 to-chart-2/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <CardHeader className="relative z-10 text-center pb-4">
+                  <div className="mb-4 mx-auto p-4 rounded-2xl bg-chart-2/10 w-fit group-hover:bg-chart-2/20 transition-colors">
+                    <Wrench className="h-8 w-8 text-chart-2" />
                   </div>
-                  <CardTitle className="text-2xl font-bold mb-2">Smart Parts Finder</CardTitle>
-                  <CardDescription className="text-base leading-relaxed text-foreground/70">
+                  <CardTitle className="text-xl font-bold mb-3">Smart Parts Finder</CardTitle>
+                  <CardDescription className="text-sm leading-relaxed text-foreground/60">
                     Find the right parts at the best prices across 9 major retailers including AutoZone, Advance Auto Parts, O'Reilly, NAPA, RockAuto, and Amazon. Compare prices instantly and get EvoSync's smart recommendations.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="relative z-10">
-                  <ul className="space-y-2 text-sm text-muted-foreground">
+                  <ul className="space-y-2 text-sm text-foreground/60">
                     <li className="flex items-center gap-2">
                       <div className="h-1.5 w-1.5 rounded-full bg-chart-2" />
                       Real-time price comparison
@@ -610,19 +593,19 @@ export default function Landing() {
 
             {/* Analytics & Insights */}
             <AnimatedSection delay={0.4}>
-              <Card className="hover-elevate border-2 border-purple-500/10 bg-gradient-to-br from-purple-500/5 to-background backdrop-blur-sm relative overflow-hidden group h-full">
-                <div className="absolute inset-0 bg-gradient-to-br from-purple-500/0 via-purple-500/0 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <CardHeader className="relative z-10">
-                  <div className="mb-4 p-4 rounded-xl bg-background/50 backdrop-blur-sm w-fit group-hover:bg-purple-500/20 transition-colors">
-                    <BarChart3 className="h-10 w-10 text-purple-500" />
+              <Card className="hover-elevate border border-purple-500/10 bg-gradient-to-br from-purple-500/5 to-background relative overflow-hidden group h-full">
+                <div className="absolute inset-0 bg-gradient-to-br from-purple-500/0 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <CardHeader className="relative z-10 text-center pb-4">
+                  <div className="mb-4 mx-auto p-4 rounded-2xl bg-purple-500/10 w-fit group-hover:bg-purple-500/20 transition-colors">
+                    <BarChart3 className="h-8 w-8 text-purple-500" />
                   </div>
-                  <CardTitle className="text-2xl font-bold mb-2">Analytics & Insights</CardTitle>
-                  <CardDescription className="text-base leading-relaxed text-foreground/70">
+                  <CardTitle className="text-xl font-bold mb-3">Analytics & Insights</CardTitle>
+                  <CardDescription className="text-sm leading-relaxed text-foreground/60">
                     Beautiful, interactive charts track your maintenance costs and service frequency over time. Spot trends, predict future expenses, and make data-driven decisions about your fleet.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="relative z-10">
-                  <ul className="space-y-2 text-sm text-muted-foreground">
+                  <ul className="space-y-2 text-sm text-foreground/60">
                     <li className="flex items-center gap-2">
                       <div className="h-1.5 w-1.5 rounded-full bg-purple-500" />
                       Cost trends over time
@@ -646,82 +629,76 @@ export default function Landing() {
       {/* Benefits Section */}
       <div className="container mx-auto px-6 py-32">
         <AnimatedSection>
-          <Card className="border-primary/10 bg-gradient-to-br from-primary/5 to-background backdrop-blur-sm relative overflow-hidden">
-            <div className="absolute -top-32 -right-32 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
-            <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl" />
-            
-            <CardHeader className="text-center pb-12 relative z-10">
+          <div className="text-center mb-20 max-w-4xl mx-auto">
+            <motion.div
+              initial={{ scale: 0.9 }}
+              whileInView={{ scale: 1 }}
+              viewport={{ once: true }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/20 bg-primary/5 backdrop-blur-md mb-8"
+            >
+              <CheckCircle2 className="h-5 w-5 text-primary" />
+              <span className="text-sm font-semibold tracking-wide text-primary">COMPREHENSIVE PLATFORM</span>
+            </motion.div>
+            <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+              Why Choose AutoRAY?
+            </h2>
+            <p className="text-xl text-foreground/60 leading-relaxed max-w-2xl mx-auto">
+              The most advanced vehicle maintenance platform ever built
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            {[
+              { text: "Unlimited vehicle tracking", icon: Car },
+              { text: "AI-powered predictions", icon: Brain },
+              { text: "Never miss maintenance", icon: Calendar },
+              { text: "Real-time cost tracking", icon: DollarSign },
+              { text: "Multi-marketplace search", icon: TrendingUp },
+              { text: "Complete service history", icon: History },
+              { text: "Intelligent reminders", icon: Clock },
+              { text: "3D holographic views", icon: Gem },
+              { text: "Secure data storage", icon: Shield },
+            ].map((benefit, index) => (
               <motion.div
-                initial={{ scale: 0.9 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 border-primary/30 bg-primary/10 backdrop-blur-md mb-6"
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-100px" }}
+                transition={{ duration: 0.6, delay: index * 0.05, ease: [0.4, 0, 0.2, 1] }}
+                className="flex items-start gap-3 p-5 rounded-2xl border border-primary/10 bg-primary/5 hover-elevate group"
               >
-                <CheckCircle2 className="h-5 w-5 text-primary" />
-                <span className="text-sm font-bold tracking-wider">COMPREHENSIVE PLATFORM</span>
+                <div className="p-2.5 rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors flex-shrink-0">
+                  <benefit.icon className="h-5 w-5 text-primary" />
+                </div>
+                <span className="text-base font-medium">{benefit.text}</span>
               </motion.div>
-              <CardTitle className="text-5xl md:text-6xl font-bold mb-6">
-                Why Choose AutoRAY?
-              </CardTitle>
-              <CardDescription className="text-xl md:text-2xl font-light">
-                The most advanced vehicle maintenance platform ever built
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="pb-12 relative z-10">
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
-                {[
-                  { text: "Unlimited vehicle tracking", icon: Car },
-                  { text: "AI-powered predictions", icon: Brain },
-                  { text: "Never miss maintenance", icon: Calendar },
-                  { text: "Real-time cost tracking", icon: DollarSign },
-                  { text: "Multi-marketplace search", icon: TrendingUp },
-                  { text: "Complete service history", icon: History },
-                  { text: "Intelligent reminders", icon: Clock },
-                  { text: "3D holographic views", icon: Gem },
-                  { text: "Secure data storage", icon: Shield },
-                ].map((benefit, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-100px" }}
-                    transition={{ duration: 0.6, delay: index * 0.05, ease: [0.4, 0, 0.2, 1] }}
-                    className="flex items-start gap-3 p-4 rounded-lg bg-background/50 hover-elevate group"
-                  >
-                    <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                      <benefit.icon className="h-5 w-5 text-primary" />
-                    </div>
-                    <span className="text-base font-medium">{benefit.text}</span>
-                  </motion.div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+            ))}
+          </div>
         </AnimatedSection>
       </div>
 
       {/* Testimonials / Social Proof Section */}
       <div className="container mx-auto px-6 py-32">
         <AnimatedSection>
-          <div className="text-center mb-20">
+          <div className="text-center mb-20 max-w-4xl mx-auto">
             <motion.div
               initial={{ scale: 0.9 }}
               whileInView={{ scale: 1 }}
               viewport={{ once: true }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 border-accent/30 bg-accent/10 backdrop-blur-md mb-6"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-accent/20 bg-accent/5 backdrop-blur-md mb-8"
             >
               <Sparkles className="h-5 w-5 text-accent" />
-              <span className="text-sm font-bold tracking-wider">TRUSTED BY THOUSANDS</span>
+              <span className="text-sm font-semibold tracking-wide text-accent">TRUSTED BY THOUSANDS</span>
             </motion.div>
-            <h2 className="text-5xl md:text-6xl font-bold mb-6">
+            <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
               Drivers Love AutoRAY
             </h2>
-            <p className="text-foreground/70 text-xl md:text-2xl max-w-3xl mx-auto font-light">
+            <p className="text-xl text-foreground/60 leading-relaxed max-w-2xl mx-auto">
               Join thousands of smart drivers who've transformed their vehicle maintenance experience
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
             {[
               {
                 quote: "EvoSync predicted my transmission issue 2 weeks before it would've left me stranded. Saved me $3,000 in towing and emergency repairs!",
@@ -747,12 +724,12 @@ export default function Landing() {
             ].map((testimonial, index) => (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.8, delay: index * 0.1, ease: [0.4, 0, 0.2, 1] }}
+                transition={{ duration: 0.6, delay: index * 0.1, ease: [0.4, 0, 0.2, 1] }}
               >
-                <Card className="hover-elevate h-full border-2 relative overflow-hidden group" style={{
+                <Card className="hover-elevate h-full border relative overflow-hidden group" style={{
                   borderColor: `hsl(var(--${testimonial.color}) / 0.2)`
                 }}>
                   <div className="absolute top-0 right-0 w-32 h-32 opacity-5" style={{
@@ -773,7 +750,7 @@ export default function Landing() {
                         </motion.div>
                       ))}
                     </div>
-                    <CardDescription className="text-base leading-relaxed text-foreground italic">
+                    <CardDescription className="text-base leading-relaxed text-foreground/60 italic">
                       "{testimonial.quote}"
                     </CardDescription>
                   </CardHeader>
@@ -781,9 +758,9 @@ export default function Landing() {
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="font-bold">{testimonial.author}</p>
-                        <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                        <p className="text-sm text-foreground/60">{testimonial.role}</p>
                       </div>
-                      <Badge variant="outline" className="font-bold" style={{
+                      <Badge variant="outline" className="font-semibold" style={{
                         borderColor: `hsl(var(--${testimonial.color}) / 0.3)`,
                         color: `hsl(var(--${testimonial.color}))`
                       }}>
@@ -798,10 +775,10 @@ export default function Landing() {
 
           {/* Stats Bar */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: 0.4 }}
+            transition={{ delay: 0.3 }}
             className="mt-20 p-12 rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/5 via-accent/5 to-purple-500/5 backdrop-blur-sm"
           >
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
@@ -813,21 +790,21 @@ export default function Landing() {
               ].map((stat, i) => (
                 <motion.div
                   key={i}
-                  initial={{ scale: 0.8, opacity: 0 }}
+                  initial={{ scale: 0.9, opacity: 0 }}
                   whileInView={{ scale: 1, opacity: 1 }}
                   viewport={{ once: true }}
-                  transition={{ delay: 0.5 + i * 0.1 }}
+                  transition={{ delay: 0.4 + i * 0.08 }}
                   className="text-center"
                 >
                   <div className="mb-3 flex justify-center">
-                    <div className="p-3 rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                    <div className="p-3 rounded-xl bg-primary/10">
                       <stat.icon className="h-6 w-6 text-primary" />
                     </div>
                   </div>
                   <div className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-primary via-accent to-purple-500 bg-clip-text text-transparent mb-2">
                     {stat.value}
                   </div>
-                  <div className="text-sm text-muted-foreground uppercase tracking-wider">
+                  <div className="text-sm text-foreground/60 uppercase tracking-wide">
                     {stat.label}
                   </div>
                 </motion.div>
@@ -838,219 +815,258 @@ export default function Landing() {
       </div>
 
       {/* Pricing Section */}
-      <div className="container mx-auto px-6 py-24">
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/20 bg-primary/5 mb-4">
-            <Crown className="h-4 w-4 text-primary" />
-            <span className="text-sm font-medium">Subscription Plans</span>
+      <div className="container mx-auto px-6 py-32">
+        <AnimatedSection>
+          <div className="text-center mb-20 max-w-4xl mx-auto">
+            <motion.div
+              initial={{ scale: 0.9 }}
+              whileInView={{ scale: 1 }}
+              viewport={{ once: true }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/20 bg-primary/5 backdrop-blur-md mb-8"
+            >
+              <Crown className="h-5 w-5 text-primary" />
+              <span className="text-sm font-semibold tracking-wide text-primary">SUBSCRIPTION PLANS</span>
+            </motion.div>
+            <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+              Choose Your Plan
+            </h2>
+            <p className="text-xl text-foreground/60 leading-relaxed max-w-2xl mx-auto">
+              From hobbyists to professionals, we have a plan that fits your needs
+            </p>
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            Choose Your Plan
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            From hobbyists to professionals, we have a plan that fits your needs
-          </p>
-        </div>
 
-        <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {/* Free Plan */}
-          <Card className="relative border-primary/20 bg-gradient-to-b from-card/50 to-background hover-elevate" data-testid="card-plan-free">
-            <CardHeader className="text-center pb-8">
-              <div className="mx-auto mb-4 p-3 rounded-full bg-muted/50 w-fit">
-                <Zap className="h-8 w-8 text-muted-foreground" />
-              </div>
-              <CardTitle className="text-2xl mb-2">Free</CardTitle>
-              <div className="mb-4">
-                <span className="text-5xl font-bold">$0</span>
-                <span className="text-muted-foreground">/month</span>
-              </div>
-              <CardDescription className="text-base">Perfect for getting started</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <ul className="space-y-3">
-                {[
-                  "Up to 2 vehicles",
-                  "Basic maintenance tracking",
-                  "Service history",
-                  "Parts search",
-                  "Mobile access",
-                ].map((feature, i) => (
-                  <li key={i} className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-muted-foreground flex-shrink-0" />
-                    <span className="text-sm">{feature}</span>
-                  </li>
-                ))}
-              </ul>
-              <Button 
-                className="w-full" 
-                variant="outline"
-                onClick={handleLogin}
-                data-testid="button-plan-free"
-              >
-                Start Free
-              </Button>
-            </CardContent>
-          </Card>
+          <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            {/* Free Plan */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.6, delay: 0.1, ease: [0.4, 0, 0.2, 1] }}
+            >
+              <Card className="relative border border-primary/10 bg-gradient-to-b from-card/50 to-background hover-elevate h-full" data-testid="card-plan-free">
+                <CardHeader className="text-center pb-6">
+                  <div className="mx-auto mb-4 p-4 rounded-2xl bg-primary/5 w-fit">
+                    <Zap className="h-8 w-8 text-foreground/60" />
+                  </div>
+                  <CardTitle className="text-2xl mb-3">Free</CardTitle>
+                  <div className="mb-4">
+                    <span className="text-5xl font-bold">$0</span>
+                    <span className="text-foreground/60">/month</span>
+                  </div>
+                  <CardDescription className="text-base text-foreground/60">Perfect for getting started</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <ul className="space-y-3">
+                    {[
+                      "Up to 2 vehicles",
+                      "Basic maintenance tracking",
+                      "Service history",
+                      "Parts search",
+                      "Mobile access",
+                    ].map((feature, i) => (
+                      <li key={i} className="flex items-center gap-3">
+                        <CheckCircle2 className="h-5 w-5 text-foreground/60 flex-shrink-0" />
+                        <span className="text-sm text-foreground/60">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Button 
+                    className="w-full" 
+                    variant="outline"
+                    onClick={handleLogin}
+                    data-testid="button-plan-free"
+                  >
+                    Start Free
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
 
-          {/* Premium Plan */}
-          <Card className="relative border-primary bg-gradient-to-b from-primary/10 to-background hover-elevate scale-105 shadow-lg shadow-primary/20" data-testid="card-plan-premium">
-            <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-              <Badge className="bg-primary text-primary-foreground px-4 py-1 animate-pulse-glow">
-                Most Popular
-              </Badge>
-            </div>
-            <CardHeader className="text-center pb-8 pt-8">
-              <div className="mx-auto mb-4 p-3 rounded-full bg-primary/20 w-fit">
-                <Crown className="h-8 w-8 text-primary" />
-              </div>
-              <CardTitle className="text-2xl mb-2">Premium</CardTitle>
-              <div className="mb-4">
-                <span className="text-5xl font-bold text-primary">$10</span>
-                <span className="text-muted-foreground">/month</span>
-              </div>
-              <CardDescription className="text-base">For serious enthusiasts</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <ul className="space-y-3">
-                {[
-                  "Unlimited vehicles",
-                  "EvoSync Assistant access",
-                  "Predictive maintenance",
-                  "Advanced analytics",
-                  "Cost tracking & trends",
-                  "Priority support",
-                  "Export reports",
-                ].map((feature, i) => (
-                  <li key={i} className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-primary flex-shrink-0" />
-                    <span className="text-sm font-medium">{feature}</span>
-                  </li>
-                ))}
-              </ul>
-              <Button 
-                className="w-full glow-primary" 
-                onClick={handleLogin}
-                data-testid="button-plan-premium"
-              >
-                <Crown className="mr-2 h-4 w-4" />
-                Upgrade to Premium
-              </Button>
-            </CardContent>
-          </Card>
+            {/* Premium Plan */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.6, delay: 0.2, ease: [0.4, 0, 0.2, 1] }}
+            >
+              <Card className="relative border border-primary/20 bg-gradient-to-b from-primary/5 to-background hover-elevate scale-105 shadow-xl shadow-primary/10 h-full" data-testid="card-plan-premium">
+                <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+                  <Badge className="bg-primary text-primary-foreground px-4 py-1.5 font-semibold tracking-wide">
+                    Most Popular
+                  </Badge>
+                </div>
+                <CardHeader className="text-center pb-6 pt-8">
+                  <div className="mx-auto mb-4 p-4 rounded-2xl bg-primary/10 w-fit">
+                    <Crown className="h-8 w-8 text-primary" />
+                  </div>
+                  <CardTitle className="text-2xl mb-3">Premium</CardTitle>
+                  <div className="mb-4">
+                    <span className="text-5xl font-bold text-primary">$10</span>
+                    <span className="text-foreground/60">/month</span>
+                  </div>
+                  <CardDescription className="text-base text-foreground/60">For serious enthusiasts</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <ul className="space-y-3">
+                    {[
+                      "Unlimited vehicles",
+                      "EvoSync Assistant access",
+                      "Predictive maintenance",
+                      "Advanced analytics",
+                      "Cost tracking & trends",
+                      "Priority support",
+                      "Export reports",
+                    ].map((feature, i) => (
+                      <li key={i} className="flex items-center gap-3">
+                        <CheckCircle2 className="h-5 w-5 text-primary flex-shrink-0" />
+                        <span className="text-sm font-medium">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Button 
+                    className="w-full glow-primary" 
+                    onClick={handleLogin}
+                    data-testid="button-plan-premium"
+                  >
+                    <Crown className="mr-2 h-4 w-4" />
+                    Upgrade to Premium
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
 
-          {/* Diamond Plan */}
-          <Card className="relative border-accent bg-gradient-to-b from-accent/10 to-background hover-elevate" data-testid="card-plan-diamond">
-            <CardHeader className="text-center pb-8">
-              <div className="mx-auto mb-4 p-3 rounded-full bg-accent/20 w-fit">
-                <Gem className="h-8 w-8 text-accent" />
-              </div>
-              <CardTitle className="text-2xl mb-2">Diamond</CardTitle>
-              <div className="mb-4">
-                <span className="text-5xl font-bold text-accent">$15</span>
-                <span className="text-muted-foreground">/month</span>
-              </div>
-              <CardDescription className="text-base">For professionals & fleets</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <ul className="space-y-3">
-                {[
-                  "Everything in Premium",
-                  "Fleet management tools",
-                  "Multi-user collaboration",
-                  "Custom maintenance schedules",
-                  "API access",
-                  "White-label reports",
-                  "Dedicated account manager",
-                  "24/7 priority support",
-                ].map((feature, i) => (
-                  <li key={i} className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-accent flex-shrink-0" />
-                    <span className="text-sm font-medium">{feature}</span>
-                  </li>
-                ))}
-              </ul>
-              <Button 
-                className="w-full glow-accent bg-accent hover:bg-accent/90" 
-                onClick={handleLogin}
-                data-testid="button-plan-diamond"
-              >
-                <Gem className="mr-2 h-4 w-4" />
-                Go Diamond
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
+            {/* Diamond Plan */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.6, delay: 0.3, ease: [0.4, 0, 0.2, 1] }}
+            >
+              <Card className="relative border border-accent/20 bg-gradient-to-b from-accent/5 to-background hover-elevate h-full" data-testid="card-plan-diamond">
+                <CardHeader className="text-center pb-6">
+                  <div className="mx-auto mb-4 p-4 rounded-2xl bg-accent/10 w-fit">
+                    <Gem className="h-8 w-8 text-accent" />
+                  </div>
+                  <CardTitle className="text-2xl mb-3">Diamond</CardTitle>
+                  <div className="mb-4">
+                    <span className="text-5xl font-bold text-accent">$15</span>
+                    <span className="text-foreground/60">/month</span>
+                  </div>
+                  <CardDescription className="text-base text-foreground/60">For professionals & fleets</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <ul className="space-y-3">
+                    {[
+                      "Everything in Premium",
+                      "Fleet management tools",
+                      "Multi-user collaboration",
+                      "Custom maintenance schedules",
+                      "API access",
+                      "White-label reports",
+                      "Dedicated account manager",
+                      "24/7 priority support",
+                    ].map((feature, i) => (
+                      <li key={i} className="flex items-center gap-3">
+                        <CheckCircle2 className="h-5 w-5 text-accent flex-shrink-0" />
+                        <span className="text-sm font-medium">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Button 
+                    className="w-full glow-accent bg-accent hover:bg-accent/90" 
+                    onClick={handleLogin}
+                    data-testid="button-plan-diamond"
+                  >
+                    <Gem className="mr-2 h-4 w-4" />
+                    Go Diamond
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
 
-        {/* Pricing Note */}
-        <div className="text-center mt-12">
-          <p className="text-sm text-muted-foreground">
-            All plans include secure data storage and regular updates. Cancel anytime.
-          </p>
-        </div>
+          {/* Pricing Note */}
+          <div className="text-center mt-12">
+            <p className="text-sm text-foreground/60">
+              All plans include secure data storage and regular updates. Cancel anytime.
+            </p>
+          </div>
+        </AnimatedSection>
       </div>
 
       {/* CTA Section */}
-      <div className="container mx-auto px-6 py-24">
-        <div className="relative rounded-2xl overflow-hidden border border-primary/20">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10" />
-          <div className="absolute inset-0" style={{
-            backgroundImage: `radial-gradient(circle at 50% 50%, rgba(0, 212, 255, 0.1) 0%, transparent 50%)`,
-          }} />
-          
-          <div className="relative z-10 p-16 text-center">
-            <div className="inline-flex p-4 rounded-full bg-primary/10 mb-6">
-              <Zap className="h-12 w-12 text-primary" />
+      <div className="container mx-auto px-6 py-32">
+        <AnimatedSection>
+          <div className="max-w-4xl mx-auto">
+            <div className="relative rounded-3xl overflow-hidden border border-primary/20 bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 backdrop-blur-sm">
+              <div className="absolute inset-0 opacity-50" style={{
+                backgroundImage: `radial-gradient(circle at 50% 50%, rgba(0, 212, 255, 0.05) 0%, transparent 50%)`,
+              }} />
+              
+              <div className="relative z-10 p-16 text-center">
+                <motion.div
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  whileInView={{ scale: 1, opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5 }}
+                  className="inline-flex p-4 rounded-2xl bg-primary/10 mb-8"
+                >
+                  <Zap className="h-10 w-10 text-primary" />
+                </motion.div>
+                <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">Ready for the Future?</h2>
+                <p className="text-xl text-foreground/60 mb-10 max-w-2xl mx-auto leading-relaxed">
+                  Join thousands of drivers using AI-powered intelligence for smarter vehicle maintenance.
+                </p>
+                <Button
+                  size="lg"
+                  onClick={handleLogin}
+                  className="text-lg px-12 h-16 glow-primary font-semibold rounded-full"
+                  data-testid="button-cta-login"
+                >
+                  <Sparkles className="mr-2 h-5 w-5" />
+                  Start Free Today
+                </Button>
+              </div>
             </div>
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">Ready for the Future?</h2>
-            <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
-              Join thousands of drivers using AI-powered intelligence for smarter vehicle maintenance.
-            </p>
-            <Button
-              size="lg"
-              onClick={handleLogin}
-              className="text-lg px-12 h-14 glow-primary"
-              data-testid="button-cta-login"
-            >
-              <Sparkles className="mr-2 h-5 w-5" />
-              Start Free Today
-            </Button>
           </div>
-        </div>
+        </AnimatedSection>
       </div>
 
       {/* Footer */}
-      <footer className="border-t border-primary/10 mt-16 bg-card/30 backdrop-blur-sm">
-        <div className="container mx-auto px-6 py-12">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-            <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-primary/10">
-                <Car className="h-5 w-5 text-primary" />
+      <footer className="border-t border-primary/10 mt-24 bg-card/50 backdrop-blur-sm">
+        <div className="container mx-auto px-6 py-16">
+          <div className="max-w-6xl mx-auto">
+            <div className="flex flex-col md:flex-row justify-between items-center gap-8">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 rounded-xl bg-primary/10">
+                  <Car className="h-6 w-6 text-primary" />
+                </div>
+                <span className="font-bold text-xl">AutoRAY</span>
               </div>
-              <span className="font-bold text-lg">AutoRAY</span>
-            </div>
-            
-            <div className="flex items-center gap-6 text-sm">
-              <a 
-                href="/privacy-policy" 
-                className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
-                data-testid="link-footer-privacy"
-              >
-                <Shield className="h-4 w-4" />
-                Privacy Policy
-              </a>
-              <a 
-                href="/terms-of-service" 
-                className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
-                data-testid="link-footer-terms"
-              >
-                <FileText className="h-4 w-4" />
-                Terms of Service
-              </a>
-            </div>
+              
+              <div className="flex items-center gap-8 text-sm">
+                <a 
+                  href="/privacy-policy" 
+                  className="text-foreground/60 hover:text-primary transition-colors flex items-center gap-2"
+                  data-testid="link-footer-privacy"
+                >
+                  <Shield className="h-4 w-4" />
+                  Privacy Policy
+                </a>
+                <a 
+                  href="/terms-of-service" 
+                  className="text-foreground/60 hover:text-primary transition-colors flex items-center gap-2"
+                  data-testid="link-footer-terms"
+                >
+                  <FileText className="h-4 w-4" />
+                  Terms of Service
+                </a>
+              </div>
 
-            <p className="text-sm text-muted-foreground">
-              © 2025 AutoRAY. Powered by AI. All rights reserved.
-            </p>
+              <p className="text-sm text-foreground/60">
+                © 2025 AutoRAY. Powered by AI. All rights reserved.
+              </p>
+            </div>
           </div>
         </div>
       </footer>
