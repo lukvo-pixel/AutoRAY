@@ -78,6 +78,7 @@ function calculateMaintenanceRecommendations(mileage: number | null | undefined)
   } else if (validMileage >= 15000 && validMileage < 30000) {
     // 15,000 – 29,999 miles
     recommendations.push(
+      { task: "Oil & Filter Change", priority: "routine", mileageThreshold: 15000 },
       { task: "Cabin Air Filter Replacement", priority: "routine", mileageThreshold: 15000 },
       { task: "Brake Inspection", priority: "routine", mileageThreshold: 15000 },
       { task: "Battery Test", priority: "routine", mileageThreshold: 15000 }
@@ -85,12 +86,14 @@ function calculateMaintenanceRecommendations(mileage: number | null | undefined)
   } else if (validMileage >= 30000 && validMileage < 50000) {
     // 30,000 – 49,999 miles
     recommendations.push(
+      { task: "Oil & Filter Change", priority: "routine", mileageThreshold: 30000 },
       { task: "Engine Air Filter Replacement", priority: "due_soon", mileageThreshold: 30000 },
       { task: "Transmission Fluid Inspection", priority: "due_soon", mileageThreshold: 30000 }
     );
   } else if (validMileage >= 50000 && validMileage < 75000) {
     // 50,000 – 74,999 miles
     recommendations.push(
+      { task: "Oil & Filter Change", priority: "routine", mileageThreshold: 50000 },
       { task: "Brake Pads Replacement", priority: "due_soon", mileageThreshold: 50000 },
       { task: "Coolant Flush", priority: "due_soon", mileageThreshold: 50000 },
       { task: "Wheel Alignment", priority: "due_soon", mileageThreshold: 50000 }
@@ -98,6 +101,7 @@ function calculateMaintenanceRecommendations(mileage: number | null | undefined)
   } else if (validMileage >= 75000 && validMileage < 90000) {
     // 75,000 – 89,999 miles
     recommendations.push(
+      { task: "Oil & Filter Change", priority: "routine", mileageThreshold: 75000 },
       { task: "Spark Plugs Replacement", priority: "due_soon", mileageThreshold: 75000 },
       { task: "Suspension Check", priority: "due_soon", mileageThreshold: 75000 }
     );
