@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
-import { Heart, MessageCircle, Send, MoreHorizontal, Volume2, VolumeX, Plus, Music, Upload, X, Search, Play, Pause, ExternalLink, ChevronDown, Smile, Gift, Trash2 } from "lucide-react";
+import { Heart, MessageCircle, Send, MoreHorizontal, Volume2, VolumeX, Plus, Music, Upload, X, Search, Play, Pause, ExternalLink, ChevronDown, Smile, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -931,21 +931,6 @@ export default function Vizo() {
                     <Send className="h-7 w-7 text-white" />
                   </Button>
                 </div>
-
-                {/* Delete (Owner Only) */}
-                {user && user.id === vizo.userId && (
-                  <div className="flex flex-col items-center gap-2">
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => setShowDeleteDialog(true)}
-                      className="h-14 w-14 rounded-2xl backdrop-blur-2xl bg-white/10 border border-white/20 hover:bg-red-500/30 hover:border-red-500/60 hover:shadow-[0_0_20px_rgba(239,68,68,0.4)] transition-all duration-200 hover:scale-95 active:scale-90"
-                      data-testid={`button-delete-${vizo.id}`}
-                    >
-                      <Trash2 className="h-7 w-7 text-white" />
-                    </Button>
-                  </div>
-                )}
 
                 {/* Menu */}
                 <Button
