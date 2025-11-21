@@ -375,6 +375,40 @@ export default function PartsEncyclopedia() {
               </CardContent>
             </Card>
 
+            {/* Performance Impact */}
+            {selectedPart.performanceImpact && (
+              <Card className="backdrop-blur-xl bg-gradient-to-br from-cyan-500/10 via-purple-500/5 to-primary/10 border-cyan-500/30 relative overflow-hidden">
+                {/* Neon glow effect */}
+                <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none" />
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-cyan-400">
+                    <Rocket className="h-5 w-5" />
+                    Performance Impact
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-foreground/80 text-sm leading-relaxed">{selectedPart.performanceImpact}</p>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Sports Car Variations */}
+            {selectedPart.sportsCarVariations && (
+              <Card className="backdrop-blur-xl bg-gradient-to-br from-orange-500/10 via-red-500/5 to-purple-500/10 border-orange-500/30 relative overflow-hidden">
+                {/* Neon glow effect */}
+                <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/20 rounded-full blur-3xl pointer-events-none" />
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-orange-400">
+                    <Flame className="h-5 w-5" />
+                    High-Performance & Sports Car Variations
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-foreground/80 text-sm leading-relaxed">{selectedPart.sportsCarVariations}</p>
+                </CardContent>
+              </Card>
+            )}
+
             {/* Safety Warnings */}
             {selectedPart.safetyWarnings && (
               <Card className="backdrop-blur-xl bg-red-500/5 border-red-500/30">
