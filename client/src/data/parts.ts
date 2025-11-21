@@ -2884,6 +2884,193 @@ export const partsDatabase: Record<string, PartInfo> = {
     relatedParts: ["TPMS Sensors", "Tires", "Valve Stems", "Receiver Module"],
     safetyWarnings: "Required by law on vehicles 2008+. Underinflated tires cause blowouts and poor fuel economy. Don't ignore warning. Proper tire pressure critical for safety and tire life.",
     vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  // ========== DIAGNOSTICS & VEHICLE ELECTRONICS (8 parts) ==========
+  "obd-ii port": {
+    name: "OBD-II Diagnostic Port",
+    category: "Diagnostics & Vehicle Electronics",
+    function: "Standard 16-pin connector providing access to vehicle diagnostic data, emissions status, and fault codes.",
+    location: "Under dashboard on driver's side, usually near steering column or center console.",
+    howItWorks: "Mandated on all 1996+ vehicles. Connects to vehicle's Controller Area Network (CAN bus). Provides real-time data streams (RPM, speed, coolant temp, O2 sensors, fuel trim) and Diagnostic Trouble Codes (DTCs). Scan tools read/clear codes, freeze frame data, monitor readiness status for emissions testing.",
+    symptomsOfFailure: [
+      "Physical damage to port pins",
+      "Blown fuse preventing communication",
+      "Cannot connect scan tool",
+      "Intermittent connection",
+      "Check Engine Light won't clear",
+      "Failed emissions test due to port issue"
+    ],
+    maintenanceInterval: "No scheduled maintenance. Inspect if connection issues occur.",
+    averageCost: "$50-$150 (Port connector: $20-$50, Diagnostic: $30-$100)",
+    difficultyLevel: "Beginner",
+    relatedParts: ["ECU", "CAN Bus System", "Scan Tool", "Fuse Box"],
+    safetyWarnings: "Never force connectors. Ensure ignition off when connecting/disconnecting scan tools to prevent electrical damage. Some aftermarket devices may void warranty.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "ecu": {
+    name: "Engine Control Unit (ECU / PCM)",
+    category: "Diagnostics & Vehicle Electronics",
+    function: "Main computer controlling engine operation, fuel injection, ignition timing, emissions, and performance parameters.",
+    location: "Engine bay, under dashboard, or near firewall. Often in weatherproof enclosure.",
+    howItWorks: "Receives inputs from dozens of sensors (MAF, O2, coolant temp, crank/cam position, throttle position, knock sensors). Processes data in real-time using lookup tables and algorithms. Outputs control signals to injectors, ignition coils, variable valve timing, throttle body, fuel pump. Monitors emissions, sets DTCs, adapts to driving conditions. Modern ECUs have 100+ MHz processors with 1-4 MB memory.",
+    symptomsOfFailure: [
+      "Check Engine Light on",
+      "Engine won't start or stalls",
+      "Poor fuel economy",
+      "Hesitation or rough idle",
+      "Transmission shifting problems",
+      "Failed emissions test",
+      "Limp mode (reduced power)"
+    ],
+    maintenanceInterval: "Lifetime component unless failure. Software updates available at dealer. Reprogram after major repairs.",
+    averageCost: "$400-$2,500 (New ECU: $300-$2,000, Programming: $100-$500. Reflash/tune: $400-$1,500)",
+    difficultyLevel: "Advanced",
+    relatedParts: ["All Engine Sensors", "Fuel Injectors", "Ignition Coils", "TCM", "OBD-II Port"],
+    safetyWarnings: "ECU failures can cause sudden power loss. Always use proper anti-static procedures when handling. Aftermarket ECU tuning may void warranty and increase emissions. ECU replacement requires VIN programming and theft deterrent relearn.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "tcm": {
+    name: "Transmission Control Module (TCM)",
+    category: "Diagnostics & Vehicle Electronics",
+    function: "Computer controlling automatic transmission shifting, torque converter lockup, and transmission protection strategies.",
+    location: "Inside transmission, under vehicle near transmission, or in engine bay.",
+    howItWorks: "Monitors transmission fluid temperature, turbine speed, vehicle speed, throttle position, and engine load. Commands shift solenoids to engage clutches/bands for gear changes. Controls line pressure for smooth shifts. Implements adaptive learning to adjust shift points based on driving style. Communicates with ECU for torque reduction during shifts.",
+    symptomsOfFailure: [
+      "Transmission stuck in gear",
+      "No shifting or erratic shifts",
+      "Check Engine Light / Transmission warning",
+      "Limp mode (3rd gear only)",
+      "Harsh or delayed shifts",
+      "Transmission overheating",
+      "No reverse or forward gears"
+    ],
+    maintenanceInterval: "Lifetime component unless failure. May need reprogramming after transmission rebuild or software update.",
+    averageCost: "$500-$1,800 (New TCM: $400-$1,500, Programming: $100-$300)",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Transmission", "Shift Solenoids", "Speed Sensors", "ECU"],
+    safetyWarnings: "TCM failure can cause sudden loss of drive or reverse. May strand vehicle. Never ignore transmission warning lights. Some TCMs integrated with valve body - very expensive.",
+    vehicleType: ["Gas", "Hybrid", "Diesel", "Performance"]
+  },
+
+  "bcm": {
+    name: "Body Control Module (BCM)",
+    category: "Diagnostics & Vehicle Electronics",
+    function: "Centralized computer managing electrical accessories, lighting, locks, windows, wipers, and comfort features.",
+    location: "Under dashboard, behind kick panel, or in fuse box area.",
+    howItWorks: "Interfaces with door modules, instrument cluster, HVAC controls, and other control modules via CAN bus. Controls interior/exterior lighting, power windows, door locks, remote keyless entry, horn, wipers, seat heaters. Monitors switches and sends commands to relays/motors. Manages power distribution to reduce wiring complexity.",
+    symptomsOfFailure: [
+      "Power windows not working",
+      "Door locks malfunction",
+      "Interior lights stay on or won't turn on",
+      "Remote key fob not working",
+      "Gauges not working correctly",
+      "Battery drain from parasitic draw",
+      "Wipers not functioning",
+      "Multiple electrical issues simultaneously"
+    ],
+    maintenanceInterval: "Lifetime component unless failure. May need reprogram after battery replacement or electrical work.",
+    averageCost: "$300-$1,200 (New BCM: $250-$1,000, Programming: $50-$200)",
+    difficultyLevel: "Advanced",
+    relatedParts: ["Fuse Box", "Door Lock Actuators", "Window Motors", "Instrument Cluster"],
+    safetyWarnings: "BCM controls safety-critical lighting. Always diagnose properly before replacement - many 'BCM failures' are actually corroded connectors or bad grounds. BCM must be programmed with VIN and vehicle configuration.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "abs-ecm": {
+    name: "ABS Electronic Control Module",
+    category: "Diagnostics & Vehicle Electronics",
+    function: "Electronic control unit for Anti-lock Braking System, traction control, and stability control.",
+    location: "Near master cylinder/ABS pump assembly in engine bay or under vehicle.",
+    howItWorks: "Monitors wheel speed sensors at each wheel. During hard braking, if wheel speed sensor detects wheel locking (rotating slower than others), ABS module commands hydraulic control unit to pulse brake pressure 15-20 times per second. Prevents wheel lockup, maintains steering control, reduces stopping distance on most surfaces. Also controls traction control (prevents wheel spin) and stability control (prevents oversteer/understeer).",
+    symptomsOfFailure: [
+      "ABS warning light on",
+      "Traction control light on",
+      "Stability control disabled",
+      "Brakes lock up during hard braking",
+      "Pulsing brake pedal when not braking",
+      "Reduced braking performance",
+      "Module clicking/buzzing noise"
+    ],
+    maintenanceInterval: "Lifetime component unless failure. Brake fluid replacement every 2-3 years helps prevent internal corrosion.",
+    averageCost: "$500-$2,500 (Remanufactured module: $300-$1,800, New: $800-$2,500, Programming: included)",
+    difficultyLevel: "Advanced",
+    relatedParts: ["ABS Pump", "Wheel Speed Sensors", "Brake System", "Stability Control"],
+    safetyWarnings: "ABS failure reduces crash avoidance capability. Module contains high-pressure brake fluid - proper bleeding required after replacement. Corrosion from water intrusion is common failure mode - keep connections clean and sealed.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "digital-dashboard-module": {
+    name: "Digital Dashboard Module",
+    category: "Diagnostics & Vehicle Electronics",
+    function: "Display panel showing speed, RPM, fuel level, coolant temperature, warning lights, and trip information.",
+    location: "Behind steering wheel in driver's gauge pod.",
+    howItWorks: "Receives data from BCM, ECU, TCM, and other modules via CAN bus. Analog gauges use stepper motors driven by control board. Digital/LCD clusters use microprocessor to display graphics. Indicates vehicle speed (from ABS module), engine RPM (from ECU), fuel level (from fuel sender), temperature (from ECU), plus warning/indicator lights. Stores odometer, trip meters, service reminders.",
+    symptomsOfFailure: [
+      "Gauges not working or erratic",
+      "Warning lights all on or all off",
+      "Odometer blank or incorrect",
+      "Dim or flickering display",
+      "Intermittent gauge operation",
+      "Stuck needle",
+      "LCD screen failure",
+      "No response to ignition"
+    ],
+    maintenanceInterval: "Lifetime component unless failure. No scheduled maintenance.",
+    averageCost: "$300-$1,500 (Remanufactured: $250-$800, New OEM: $500-$1,500, Programming: $50-$200)",
+    difficultyLevel: "Intermediate",
+    relatedParts: ["BCM", "ECU", "Speed Sensors", "Fuel Sender"],
+    safetyWarnings: "Non-functioning speedometer is illegal in most jurisdictions. Odometer fraud is federal crime - ensure mileage transfer during replacement. Many clusters require programming/VIN matching. Some have security lockouts preventing DIY replacement.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "scan tool": {
+    name: "OBD-II Scan Tool / Code Reader",
+    category: "Diagnostics & Vehicle Electronics",
+    function: "Diagnostic tool for reading fault codes, viewing live data, and performing system tests via OBD-II port.",
+    location: "Portable tool - not installed in vehicle. Connects to OBD-II diagnostic port.",
+    howItWorks: "Communicates with vehicle ECU and other control modules via OBD-II protocols (ISO 9141, ISO 14230, ISO 15765 CAN). Basic code readers show Diagnostic Trouble Codes (DTCs) and freeze frame data. Advanced scan tools display live sensor data streams, perform bi-directional controls (activate components), run system tests, program modules, perform key programming and calibrations. Bluetooth/Wi-Fi models connect to smartphone apps.",
+    symptomsOfFailure: [
+      "Tool won't power on",
+      "Cannot connect to vehicle",
+      "Incomplete data reading",
+      "Software crashes",
+      "Outdated vehicle coverage",
+      "Battery died (portable units)",
+      "Cracked screen or buttons"
+    ],
+    maintenanceInterval: "Keep software updated for new vehicle coverage. Charge battery regularly on portable units.",
+    averageCost: "$20-$5,000+ (Basic code reader: $20-$100, Mid-range: $100-$500, Professional: $500-$5,000+, Dealer-level: $5,000+)",
+    difficultyLevel: "Beginner",
+    relatedParts: ["OBD-II Port", "ECU", "All Control Modules"],
+    safetyWarnings: "Scan tool is diagnostic aid only - does not replace proper diagnosis. Clearing codes without fixing problem can mask safety issues. Some bi-directional controls (like fuel pump activation) can be dangerous if misused. Always follow manufacturer procedures.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
+  },
+
+  "can bus system": {
+    name: "Controller Area Network (CAN Bus)",
+    category: "Diagnostics & Vehicle Electronics",
+    function: "High-speed communication network connecting all vehicle electronic control modules, enabling data sharing and coordination.",
+    location: "Wiring harness throughout vehicle - twisted pair wires connecting all modules.",
+    howItWorks: "Serial communication protocol allowing multiple controllers to communicate without host computer. Operates at 500 kbps (high-speed CAN) or 125 kbps (low-speed CAN). Uses two wires: CAN-High and CAN-Low with differential signaling for noise immunity. Each module can broadcast messages that other modules subscribe to. Example: ECU broadcasts RPM, which TCM, instrument cluster, and ABS module all use. 120-ohm terminating resistors at each end of bus prevent signal reflections.",
+    symptomsOfFailure: [
+      "Multiple warning lights on simultaneously",
+      "Complete electrical system failure",
+      "Check Engine Light on",
+      "Communication lost with modules",
+      "Intermittent gauge or accessory operation",
+      "No-start condition",
+      "OBD-II scanner cannot communicate",
+      "U-codes (network communication codes)"
+    ],
+    maintenanceInterval: "No scheduled maintenance. Diagnose if communication faults occur.",
+    averageCost: "$100-$1,500+ (Diagnosis: $100-$300, Wiring repair: $200-$1,500+ depending on location)",
+    difficultyLevel: "Advanced",
+    relatedParts: ["All Control Modules", "OBD-II Port", "Wiring Harness"],
+    safetyWarnings: "CAN bus failure can disable critical safety systems simultaneously. Aftermarket accessories tapping into CAN bus (remote starts, tracking devices) can cause network faults. Water intrusion in connectors is common failure point. Requires specialized diagnostic equipment and knowledge.",
+    vehicleType: ["Gas", "Hybrid", "EV", "Diesel", "Performance"]
   }
 
 };

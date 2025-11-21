@@ -137,6 +137,12 @@ const systemCategories = {
     color: "from-violet-500/20 to-purple-500/20",
     borderColor: "border-violet-500/30"
   },
+  "Diagnostics & Vehicle Electronics": {
+    icon: Database,
+    description: "OBD-II, ECU, control modules, and diagnostic systems",
+    color: "from-cyan-500/20 to-blue-500/20",
+    borderColor: "border-cyan-500/30"
+  },
   "Exhaust & Emissions System": {
     icon: CloudRain,
     description: "Emissions control and exhaust flow",
@@ -559,12 +565,17 @@ export default function PartsEncyclopedia() {
               <BookOpen className="h-10 w-10 text-primary" />
             </div>
           </div>
-          <div className="max-w-3xl space-y-2">
+          <div className="max-w-3xl space-y-3">
+            <div className="inline-block">
+              <p className="text-sm font-semibold tracking-wider uppercase bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent mb-2">
+                Ready for the Future?
+              </p>
+            </div>
             <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-cyan-400 via-primary to-purple-400 bg-clip-text text-transparent">
               Parts Encyclopedia
             </h1>
             <p className="text-base text-foreground/60 max-w-2xl mx-auto">
-              Comprehensive automotive knowledge base with {totalParts} components across {totalSystems} systems, plus detailed performance metrics and EV technology
+              Discover the world's smartest automotive encyclopedia powered by AI — {totalParts} components across {totalSystems} systems, plus detailed performance metrics and EV technology
             </p>
           </div>
           {(selectedCategory || selectedPart || selectedMetric || view !== "categories") && (

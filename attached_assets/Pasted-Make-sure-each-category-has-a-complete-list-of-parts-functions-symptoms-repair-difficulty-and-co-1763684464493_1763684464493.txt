@@ -1,0 +1,123 @@
+Make sure each category has a complete list of parts, functions, symptoms, repair difficulty, and cost ranges.
+Required categories:
+Engine System
+Cooling System
+Fuel System
+Ignition System
+Transmission & Drivetrain
+Brake System
+Hybrid / EV High-Voltage System
+Performance & Sports Car Systems
+Suspension System
+Steering System
+HVAC System
+Intake & Air Filtration System
+Lighting System
+Tires & Wheels / TPMS System
+Exhaust & Emissions System
+Electrical & Charging System
+Body & Exterior Components
+Interior & Controls
+Sensors & ADAS Safety Systems
+Diagnostics & Vehicle Electronics
+For each part include:
+What it does
+Location
+How it works
+Common failure symptoms
+Maintenance interval
+Cost range (parts + labor)
+Related systems
+2. Add FULL performance metrics for sports cars and tuners
+Every performance-related category MUST include:
+Engine/Boost Performance
+Turbo boost PSI tables
+Supercharger boost curves
+Airflow CFM requirements
+Intake restriction math
+Exhaust backpressure effects
+HP/TQ gain ranges for each upgrade
+Dyno behavior (NA vs Turbo vs Supercharged vs Hybrid Turbo-Electric)
+Acceleration Metrics
+0–60
+1/4 mile estimate
+Top-speed limit factors
+Drag coefficient
+Weight-to-power ratio
+Drivetrain / Weight / Grip
+Drivetrain loss charts (FWD, RWD, AWD)
+Tire grip multipliers
+Brake fade performance loss
+ECU / Tuning
+Timing advance effects
+Fuel octane requirements
+AFR tables
+Knock behavior
+Hybrid electric torque-fill effects
+3. Add FULL EV / Hybrid Technical Coverage
+All EV and Hybrid systems must include:
+High-voltage battery chemistries (NMC, LFP, NCA, Solid-State)
+Charging curve behavior (0–80%, tapering)
+Battery degradation models
+Thermal management principles
+Inverter operation
+Regen braking physics
+Safety protocols up to 800V
+4. Ensure FULL maintenance accuracy
+Use reliable real-world intervals:
+Engine & Fluids
+Oil: 5,000–10,000 miles
+Coolant: 50,000–100,000 miles
+Serpentine Belt: 60,000–100,000 miles
+Timing Belt: 60,000–105,000 miles
+Spark Plugs: 30,000–100,000 miles
+Brakes
+Pads: 20,000–60,000 miles
+Rotors: 50,000–70,000 miles
+Brake Fluid: 2–3 years
+Transmission
+Fluid: 30,000–60,000 miles
+Clutch: 100,000 miles (varies by driving style)
+Suspension
+Struts/Shocks: 50,000–100,000 miles
+EV
+Coolant: 100,000 miles
+Battery: no scheduled replacement
+Inverter/Motor: lifetime unless failure
+Maintenance must be auto-calculated based on the vehicle.
+5. Improve the UI layout using the same cyber-punk neon theme
+Apply:
+Glassmorphism cards
+Neon cyan & purple highlights
+Soft glow around icons
+AI-cleaned spacing
+Better grid alignment
+Consistent typography
+Clear section headers
+Performance-oriented info blocks
+Make it match the user's current AutoRAY theme.
+6. Add advanced filtering
+Create filters for:
+Vehicle type (Gas / Diesel / Hybrid / EV)
+Difficulty (Beginner / Intermediate / Advanced)
+Cost range
+Symptoms
+Related systems
+Performance upgrades only
+OEM vs Aftermarket parts
+EV-only parts
+Drivetrain type (FWD/RWD/AWD/4WD)
+7. Everything must be accurate, properly categorized, and complete
+No missing systems.
+No missing parts.
+No repeated data.
+No placeholders.
+8. Insert the phrase “Ready for the Future?” in the recommended location
+Place it at the top of the Parts Encyclopedia intro, as a small header subtitle like:
+Ready for the Future?
+Discover the world’s smartest automotive encyclopedia powered by AI.
+Keep the cyber-punk glowing style.
+9. Final Output Format
+Structure everything like:
+Category → Parts → Part Details
+Also include performance tables, EV tables, cost charts, maintenance intervals, and safety warnings.
