@@ -849,8 +849,8 @@ export default function Vizo() {
               key={vizo.id}
               className="relative h-screen w-full snap-start snap-center flex items-center justify-center transition-all duration-300 ease-out"
             >
-              {/* Enhanced Glassmorphic Container - Larger Reel (450px) */}
-              <div className="relative w-full max-w-[450px] mx-auto h-[calc(100vh-120px)] my-auto">
+              {/* Enhanced Glassmorphic Container - Larger Reel (500px) */}
+              <div className="relative w-full max-w-[500px] mx-auto h-[calc(100vh-120px)] my-auto">
                 {/* Gradient Outline Glow */}
                 <div className="absolute inset-[-2px] rounded-3xl bg-gradient-to-b from-cyan-400/40 via-transparent to-purple-500/40 blur-sm" />
                 
@@ -1024,16 +1024,16 @@ export default function Vizo() {
                 )}
               </div>
 
-              {/* Mute Button */}
+              {/* Mute Button - Positioned to left side to avoid comments panel overlap */}
               {index === currentIndex && (
                 <Button
                   size="icon"
                   variant="ghost"
                   onClick={toggleMute}
-                  className="absolute top-20 right-4 h-10 w-10 rounded-full bg-black/40 backdrop-blur-sm hover:bg-black/60 z-40"
+                  className="absolute top-24 left-6 h-12 w-12 rounded-full bg-black/50 backdrop-blur-xl border border-white/20 hover:bg-black/70 hover:border-cyan-400/50 transition-all z-50 shadow-lg"
                   data-testid="button-toggle-mute"
                 >
-                  {isMuted ? <VolumeX className="h-5 w-5 text-white" /> : <Volume2 className="h-5 w-5 text-white" />}
+                  {isMuted ? <VolumeX className="h-6 w-6 text-white" /> : <Volume2 className="h-6 w-6 text-white" />}
                 </Button>
               )}
             </div>
@@ -1076,9 +1076,9 @@ export default function Vizo() {
           </p>
         </div>
 
-        {/* Comments Scrollable Area */}
-        <ScrollArea className="h-[calc(100vh-240px)]">
-            <div className="space-y-4 pr-4">
+        {/* Comments Scrollable Area - Adjusted height for input visibility */}
+        <ScrollArea className="h-[calc(100vh-280px)] px-4">
+            <div className="space-y-4">
               {comments.length === 0 ? (
                 <div className="text-center py-8">
                   <MessageCircle className="h-12 w-12 mx-auto text-white/20 mb-2" />
@@ -1125,67 +1125,57 @@ export default function Vizo() {
             </div>
         </ScrollArea>
 
-        {/* Comment Input Area */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-[#1a1a2e]/98 to-transparent border-t border-cyan-400/20 backdrop-blur-xl">
-          {/* Emoji Reactions */}
-          <div className="flex items-center gap-2 mb-3 overflow-x-auto scrollbar-hide">
-            {REACTION_EMOJIS.map((emoji, i) => (
-              <Button
-                key={i}
-                variant="ghost"
-                size="sm"
-                className="h-8 px-3 text-lg hover:bg-white/10 hover-elevate"
-                data-testid={`button-emoji-${i}`}
-              >
-                {emoji}
-              </Button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Avatar className="h-8 w-8">
+        {/* Comment Input Area - Always Visible Instagram/TikTok Style */}
+        <div className="absolute bottom-0 left-0 right-0 p-5 bg-gradient-to-t from-[#1a1a2e] via-[#1a1a2e]/98 to-[#1a1a2e]/90 border-t-2 border-cyan-400/30 backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.5)]">
+          <div className="flex items-center gap-3">
+            <Avatar className="h-9 w-9 flex-shrink-0 border-2 border-cyan-400/30">
               <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=current-user`} />
-              <AvatarFallback>U</AvatarFallback>
+              <AvatarFallback className="bg-gradient-to-br from-cyan-400/20 to-purple-500/20 text-white text-sm">U</AvatarFallback>
             </Avatar>
 
-            <Input
-              value={commentText}
-              onChange={(e) => setCommentText(e.target.value)}
-              placeholder={`Add a comment for ${currentVizo?.title || "this vizo"}...`}
-              className="flex-1 bg-white/10 border-cyan-400/20 text-white placeholder:text-white/40 focus:border-cyan-400/50"
-              data-testid="input-comment"
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && commentText.trim() && currentVizo) {
-                  commentMutation.mutate({
-                    vizoId: currentVizo.id,
-                    text: commentText.trim(),
-                  });
-                }
-              }}
-            />
+            <div className="flex-1 flex items-center gap-2 bg-white/10 backdrop-blur-md border border-cyan-400/30 rounded-full px-4 py-2.5 focus-within:border-cyan-400/60 focus-within:ring-2 focus-within:ring-cyan-400/20 transition-all">
+              <Input
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+                placeholder="Add a comment..."
+                className="flex-1 bg-transparent border-0 text-white placeholder:text-white/50 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 h-auto"
+                data-testid="input-comment"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && commentText.trim() && currentVizo) {
+                    commentMutation.mutate({
+                      vizoId: currentVizo.id,
+                      text: commentText.trim(),
+                    });
+                  }
+                }}
+              />
+              
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-7 w-7 flex-shrink-0 text-white/60 hover:text-white hover-elevate rounded-full"
+                data-testid="button-emoji-picker"
+              >
+                <Smile className="h-4 w-4" />
+              </Button>
+            </div>
 
             <Button
               size="icon"
-              variant="ghost"
-              className="h-9 w-9 text-white/60 hover:text-white hover-elevate"
-              data-testid="button-gift"
-            >
-              <Gift className="h-5 w-5" />
-            </Button>
-
-            <Button
-              size="icon"
-              variant="ghost"
               disabled={!commentText.trim() || commentMutation.isPending}
               onClick={() => {
-                if (currentVizo && commentText.trim()) {
+                if (commentText.trim() && currentVizo) {
                   commentMutation.mutate({
                     vizoId: currentVizo.id,
                     text: commentText.trim(),
                   });
                 }
               }}
-              className="h-9 w-9 text-cyan-400 hover:text-cyan-300 disabled:opacity-40 hover-elevate"
+              className={`h-10 w-10 flex-shrink-0 rounded-full transition-all ${
+                commentText.trim() 
+                  ? 'bg-gradient-to-r from-cyan-400 to-purple-500 text-white shadow-[0_0_20px_rgba(0,229,255,0.5)] hover:shadow-[0_0_30px_rgba(0,229,255,0.7)]' 
+                  : 'bg-white/5 text-white/30'
+              }`}
               data-testid="button-post-comment"
             >
               <Send className="h-5 w-5" />
