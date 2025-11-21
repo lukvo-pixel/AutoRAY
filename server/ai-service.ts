@@ -495,6 +495,74 @@ export async function chatWithAIStream(userId: string, message: string, imageFil
           },
         },
       },
+      {
+        type: "function",
+        function: {
+          name: "generate_predictive_maintenance",
+          description: "Generate comprehensive AI-powered predictive maintenance forecasts for a vehicle using advanced machine learning. Creates detailed predictions with failure risk percentages, severity levels, cost estimates, timeframes, OEM recommendations, system health scores, and 30k mile forecasts. Use when user asks about future maintenance needs, what might break soon, predictive analysis, or wants AI predictions.",
+          parameters: {
+            type: "object",
+            properties: {
+              vehicleId: {
+                type: "string",
+                description: "Vehicle ID to generate predictions for",
+              },
+            },
+            required: ["vehicleId"],
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "get_predictive_maintenance",
+          description: "Get existing predictive maintenance predictions for a vehicle including failure risks, severity levels, costs, and timeframes. Use when user asks about existing predictions, what's predicted to fail, or maintenance forecasts.",
+          parameters: {
+            type: "object",
+            properties: {
+              vehicleId: {
+                type: "string",
+                description: "Vehicle ID to get predictions for",
+              },
+            },
+            required: ["vehicleId"],
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "get_system_health",
+          description: "Get comprehensive system health scores for all major vehicle systems (engine, transmission, brakes, electrical, etc.) with strengths, concerns, and recommendations. Use when user asks about vehicle health, system status, or which systems need attention.",
+          parameters: {
+            type: "object",
+            properties: {
+              vehicleId: {
+                type: "string",
+                description: "Vehicle ID to get system health for",
+              },
+            },
+            required: ["vehicleId"],
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "suggest_predictive_maintenance",
+          description: "Suggest the Predictive Maintenance page when user asks about AI predictions, future maintenance needs, what might fail, system health analysis, or wants to see comprehensive predictive insights.",
+          parameters: {
+            type: "object",
+            properties: {
+              reason: {
+                type: "string",
+                description: "Why you're suggesting Predictive Maintenance page",
+              },
+            },
+            required: ["reason"],
+          },
+        },
+      },
     ];
 
     // Get database vehicle knowledge
@@ -832,6 +900,69 @@ Use the tools when helpful, keep answers short, talk like a human.`
           }
           break;
 
+        case "generate_predictive_maintenance":
+          try {
+            const predictiveResult = await generateComprehensivePredictiveMaintenance(userId, functionArgs.vehicleId);
+            functionResult = {
+              success: true,
+              message: "Generated comprehensive predictive maintenance analysis with risk percentages, severity levels, and forecasts. Check the [Predictive Maintenance](/predictive-maintenance) page for details.",
+              predictionsCount: predictiveResult.predictionsCount || 0,
+              systemHealthCount: predictiveResult.systemHealthCount || 0,
+            };
+          } catch (error: any) {
+            functionResult = {
+              success: false,
+              message: `Failed to generate predictions: ${error.message}`,
+            };
+          }
+          break;
+
+        case "get_predictive_maintenance":
+          const predictions = await storage.getPredictiveMaintenancePredictions(functionArgs.vehicleId);
+          functionResult = {
+            success: true,
+            predictions: predictions.slice(0, 5).map(p => ({
+              component: p.componentName,
+              category: p.componentCategory,
+              severity: p.severity,
+              failureRisk: `${p.failureRiskPercent}%`,
+              costRange: `$${p.estimatedCostMin}-$${p.estimatedCostMax}`,
+              timeframe: `${p.timeframeMiles} miles (~${p.timeframeDays} days)`,
+              description: p.description,
+            })),
+            totalPredictions: predictions.length,
+            message: predictions.length > 0 
+              ? `Found ${predictions.length} predictive maintenance alerts. View all on [Predictive Maintenance](/predictive-maintenance).`
+              : "No predictions available yet. Generate predictions to see AI-powered forecasts.",
+          };
+          break;
+
+        case "get_system_health":
+          const systemHealth = await storage.getSystemHealthScores(functionArgs.vehicleId);
+          functionResult = {
+            success: true,
+            systems: systemHealth.map(s => ({
+              system: s.systemCategory,
+              healthScore: s.healthScore,
+              status: s.healthScore >= 90 ? "Excellent" : s.healthScore >= 75 ? "Good" : s.healthScore >= 50 ? "Fair" : "Poor",
+              strengths: s.strengths,
+              concerns: s.concerns,
+              recommendation: s.recommendation,
+            })),
+            totalSystems: systemHealth.length,
+            message: systemHealth.length > 0
+              ? `Analyzed ${systemHealth.length} vehicle systems. View detailed health scores on [Predictive Maintenance](/predictive-maintenance).`
+              : "No system health data available yet. Generate predictions to see system health analysis.",
+          };
+          break;
+
+        case "suggest_predictive_maintenance":
+          functionResult = {
+            success: true,
+            message: `Check out the [Predictive Maintenance](/predictive-maintenance) page for comprehensive AI-powered forecasts. ${functionArgs.reason}`,
+          };
+          break;
+
         default:
           functionResult = { error: "Unknown function" };
       }
@@ -1131,6 +1262,74 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
                 description: "Optional: Filter by specific model (e.g., 'Civic', 'Camry'). Requires make to be specified.",
               },
             },
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "generate_predictive_maintenance",
+          description: "Generate comprehensive AI-powered predictive maintenance forecasts for a vehicle using advanced machine learning. Creates detailed predictions with failure risk percentages, severity levels, cost estimates, timeframes, OEM recommendations, system health scores, and 30k mile forecasts. Use when user asks about future maintenance needs, what might break soon, predictive analysis, or wants AI predictions.",
+          parameters: {
+            type: "object",
+            properties: {
+              vehicleId: {
+                type: "string",
+                description: "Vehicle ID to generate predictions for",
+              },
+            },
+            required: ["vehicleId"],
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "get_predictive_maintenance",
+          description: "Get existing predictive maintenance predictions for a vehicle including failure risks, severity levels, costs, and timeframes. Use when user asks about existing predictions, what's predicted to fail, or maintenance forecasts.",
+          parameters: {
+            type: "object",
+            properties: {
+              vehicleId: {
+                type: "string",
+                description: "Vehicle ID to get predictions for",
+              },
+            },
+            required: ["vehicleId"],
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "get_system_health",
+          description: "Get comprehensive system health scores for all major vehicle systems (engine, transmission, brakes, electrical, etc.) with strengths, concerns, and recommendations. Use when user asks about vehicle health, system status, or which systems need attention.",
+          parameters: {
+            type: "object",
+            properties: {
+              vehicleId: {
+                type: "string",
+                description: "Vehicle ID to get system health for",
+              },
+            },
+            required: ["vehicleId"],
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "suggest_predictive_maintenance",
+          description: "Suggest the Predictive Maintenance page when user asks about AI predictions, future maintenance needs, what might fail, system health analysis, or wants to see comprehensive predictive insights.",
+          parameters: {
+            type: "object",
+            properties: {
+              reason: {
+                type: "string",
+                description: "Why you're suggesting Predictive Maintenance page",
+              },
+            },
+            required: ["reason"],
           },
         },
       },
@@ -1460,6 +1659,69 @@ Use the tools when helpful, keep answers short, talk like a human.`
                 : `Database is empty - no vehicles added yet`,
             };
           }
+          break;
+
+        case "generate_predictive_maintenance":
+          try {
+            const predictiveResult = await generateComprehensivePredictiveMaintenance(userId, functionArgs.vehicleId);
+            functionResult = {
+              success: true,
+              message: "Generated comprehensive predictive maintenance analysis with risk percentages, severity levels, and forecasts. Check the [Predictive Maintenance](/predictive-maintenance) page for details.",
+              predictionsCount: predictiveResult.predictionsCount || 0,
+              systemHealthCount: predictiveResult.systemHealthCount || 0,
+            };
+          } catch (error: any) {
+            functionResult = {
+              success: false,
+              message: `Failed to generate predictions: ${error.message}`,
+            };
+          }
+          break;
+
+        case "get_predictive_maintenance":
+          const predictions = await storage.getPredictiveMaintenancePredictions(functionArgs.vehicleId);
+          functionResult = {
+            success: true,
+            predictions: predictions.slice(0, 5).map(p => ({
+              component: p.componentName,
+              category: p.componentCategory,
+              severity: p.severity,
+              failureRisk: `${p.failureRiskPercent}%`,
+              costRange: `$${p.estimatedCostMin}-$${p.estimatedCostMax}`,
+              timeframe: `${p.timeframeMiles} miles (~${p.timeframeDays} days)`,
+              description: p.description,
+            })),
+            totalPredictions: predictions.length,
+            message: predictions.length > 0 
+              ? `Found ${predictions.length} predictive maintenance alerts. View all on [Predictive Maintenance](/predictive-maintenance).`
+              : "No predictions available yet. Generate predictions to see AI-powered forecasts.",
+          };
+          break;
+
+        case "get_system_health":
+          const systemHealth = await storage.getSystemHealthScores(functionArgs.vehicleId);
+          functionResult = {
+            success: true,
+            systems: systemHealth.map(s => ({
+              system: s.systemCategory,
+              healthScore: s.healthScore,
+              status: s.healthScore >= 90 ? "Excellent" : s.healthScore >= 75 ? "Good" : s.healthScore >= 50 ? "Fair" : "Poor",
+              strengths: s.strengths,
+              concerns: s.concerns,
+              recommendation: s.recommendation,
+            })),
+            totalSystems: systemHealth.length,
+            message: systemHealth.length > 0
+              ? `Analyzed ${systemHealth.length} vehicle systems. View detailed health scores on [Predictive Maintenance](/predictive-maintenance).`
+              : "No system health data available yet. Generate predictions to see system health analysis.",
+          };
+          break;
+
+        case "suggest_predictive_maintenance":
+          functionResult = {
+            success: true,
+            message: `Check out the [Predictive Maintenance](/predictive-maintenance) page for comprehensive AI-powered forecasts. ${functionArgs.reason}`,
+          };
           break;
 
         default:
