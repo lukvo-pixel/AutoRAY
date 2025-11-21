@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -152,6 +153,7 @@ const systemCategories = {
 };
 
 export default function PartsEncyclopedia() {
+  const [, navigate] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedPart, setSelectedPart] = useState<PartInfo | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -578,17 +580,28 @@ export default function PartsEncyclopedia() {
               Discover the world's smartest automotive encyclopedia powered by AI — {totalParts} components across {totalSystems} systems, plus detailed performance metrics and EV technology
             </p>
           </div>
-          {(selectedCategory || selectedPart || selectedMetric || view !== "categories") && (
+          <div className="flex items-center gap-2">
             <Button 
               variant="outline" 
-              onClick={resetView} 
+              onClick={() => navigate("/")} 
               data-testid="button-back-home"
               className="gap-2"
             >
               <ChevronRight className="h-4 w-4 rotate-180" />
               Back to Home
             </Button>
-          )}
+            {(selectedCategory || selectedPart || selectedMetric || view !== "categories") && (
+              <Button 
+                variant="outline" 
+                onClick={resetView} 
+                data-testid="button-reset-view"
+                className="gap-2"
+              >
+                <ChevronRight className="h-4 w-4 rotate-180" />
+                Back to Categories
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
