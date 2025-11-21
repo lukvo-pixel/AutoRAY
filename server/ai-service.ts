@@ -1643,3 +1643,207 @@ Provide analysis in JSON format:
     };
   }
 }
+
+export async function generateComprehensivePredictiveMaintenance(userId: string, vehicleId: string) {
+  try {
+    const vehicle = await storage.getVehicle(vehicleId);
+    if (!vehicle) {
+      return {
+        success: false,
+        message: "Vehicle not found",
+      };
+    }
+
+    const [maintenanceHistory, mileageTrends, maintenanceStats] = await Promise.all([
+      storage.getMaintenanceRecords(userId, vehicleId),
+      getMileageTrends(vehicleId),
+      getMaintenanceStats(userId, vehicleId),
+    ]);
+
+    const sanitizedVehicle = sanitizeVehicle(vehicle);
+    const sanitizedRecords = sanitizeMaintenanceRecords(maintenanceHistory);
+
+    const prompt = `You are EvoSync, an advanced AI assistant specializing in predictive vehicle maintenance analytics. Generate a comprehensive predictive maintenance analysis for this specific vehicle using EXACT vehicle specifications and historical data.
+
+**VEHICLE SPECIFICATIONS:**
+${JSON.stringify(sanitizedVehicle, null, 2)}
+
+**MAINTENANCE HISTORY:**
+Total Services: ${maintenanceStats.totalRecords}
+Total Cost: $${(maintenanceStats.totalCost / 100).toFixed(2)}
+Recent Services: ${JSON.stringify(maintenanceStats.recentServices, null, 2)}
+Full History: ${JSON.stringify(sanitizedRecords, null, 2)}
+
+**MILEAGE TRENDS:**
+${JSON.stringify(mileageTrends, null, 2)}
+
+Generate a comprehensive predictive maintenance analysis with the following structure:
+
+{
+  "predictions": [
+    {
+      "componentName": "Specific part name (e.g., 'Spark Plugs', 'Brake Pads')",
+      "componentCategory": "Engine|Brake|Transmission|Cooling|Electrical|Suspension|Fuel|HVAC|Hybrid/EV",
+      "failureRiskPercent": 0-100,
+      "severity": "critical|high|moderate|low",
+      "estimatedCostMin": number,
+      "estimatedCostMax": number,
+      "timeframeMiles": number,
+      "timeframeDays": number,
+      "description": "Detailed explanation of the issue",
+      "oemRecommendation": "OEM-specific guidance for ${vehicle.year} ${vehicle.make} ${vehicle.model}",
+      "performanceImpact": "How this affects vehicle performance",
+      "relatedComponents": ["Related parts that may be affected"]
+    }
+  ],
+  "systemHealthScores": [
+    {
+      "systemName": "Engine|Cooling|Fuel System|Ignition|Transmission|Brake System|Electrical|Hybrid/EV System|Performance|Suspension|Steering|HVAC|Intake & Air|Lighting|Tires & Wheels|Exhaust|Body|Interior|Sensors & ADAS|Diagnostics",
+      "healthScore": 0-100,
+      "baseline": "Expected health score for ${vehicle.year} ${vehicle.make} ${vehicle.model} at ${vehicle.currentMileage} miles",
+      "issues": ["Specific issues found in this system"],
+      "recommendations": ["Actionable recommendations"]
+    }
+  ],
+  "maintenanceForecasts": [
+    {
+      "forecastMileage": number,
+      "services": [
+        {
+          "serviceName": "Service name",
+          "category": "Engine|Brake|Transmission|etc",
+          "estimatedCost": number,
+          "priority": "critical|high|moderate|low",
+          "oemBased": true|false
+        }
+      ],
+      "totalEstimatedCost": number,
+      "notes": "Additional context for this mileage interval"
+    }
+  ],
+  "vehicleAnalytics": {
+    "drivingBehaviorAnalysis": "Analysis based on mileage trends and service patterns",
+    "wearPatterns": ["Identified wear patterns from maintenance history"],
+    "fuelEfficiencyTrends": "Analysis of fuel system maintenance and efficiency",
+    "knownWeakPoints": ["Known weak points for ${vehicle.year} ${vehicle.make} ${vehicle.model}"],
+    "anomaliesDetected": ["Unusual patterns or issues"],
+    "recommendedActions": ["Top 3-5 recommended actions"],
+    "summaryInsight": "Overall vehicle health summary",
+    "performanceFlags": ["Performance-related observations"]
+  }
+}
+
+**REQUIREMENTS:**
+1. Generate 5-10 predictions based on current mileage ${vehicle.currentMileage} and maintenance history
+2. Provide health scores for ALL 20 major vehicle systems
+3. Create forecasts for: current mileage + 5k, +10k, +15k, +20k, +25k, +30k miles
+4. Use OEM-specific recommendations for ${vehicle.year} ${vehicle.make} ${vehicle.model}
+5. Calculate realistic cost estimates based on vehicle type (${vehicle.vehicleType})
+6. Consider vehicle age (${new Date().getFullYear() - vehicle.year} years old)
+7. Identify model-specific weak points and common issues
+8. Analyze driving behavior from mileage trends
+
+Generate comprehensive, accurate analysis that reflects real-world maintenance needs for this specific vehicle.`;
+
+    const response = await pRetry(
+      async () => {
+        const completion = await openai.chat.completions.create({
+          model: "gpt-5",
+          messages: [{ role: "user", content: prompt }],
+          response_format: { type: "json_object" },
+          max_completion_tokens: 16000,
+        });
+        return completion.choices[0]?.message?.content || "{}";
+      },
+      {
+        retries: 7,
+        onFailedAttempt: (error) => {
+          console.log(`Attempt ${error.attemptNumber} failed for comprehensive predictions. Retries left: ${error.retriesLeft}`);
+          if (isRateLimitError(error)) {
+            throw new AbortError("Rate limit exceeded");
+          }
+        },
+      }
+    );
+
+    const parsedResponse = JSON.parse(response);
+
+    const expiresAt = new Date();
+    expiresAt.setHours(expiresAt.getHours() + 24);
+
+    await Promise.all([
+      storage.updatePredictiveMaintenancePredictions(
+        vehicleId,
+        parsedResponse.predictions?.map((p: any) => ({
+          vehicleId,
+          componentName: p.componentName,
+          componentCategory: p.componentCategory,
+          failureRiskPercent: p.failureRiskPercent,
+          severity: p.severity,
+          estimatedCostMin: p.estimatedCostMin,
+          estimatedCostMax: p.estimatedCostMax,
+          timeframeMiles: p.timeframeMiles,
+          timeframeDays: p.timeframeDays,
+          description: p.description,
+          oemRecommendation: p.oemRecommendation,
+          performanceImpact: p.performanceImpact,
+          relatedComponents: p.relatedComponents,
+          expiresAt,
+        })) || [],
+        userId
+      ),
+
+      storage.updateSystemHealthScores(
+        vehicleId,
+        parsedResponse.systemHealthScores?.map((s: any) => ({
+          vehicleId,
+          systemName: s.systemName,
+          healthScore: s.healthScore,
+          baseline: s.baseline,
+          issues: s.issues,
+          recommendations: s.recommendations,
+          expiresAt,
+        })) || [],
+        userId
+      ),
+
+      storage.updateMaintenanceForecasts(
+        vehicleId,
+        parsedResponse.maintenanceForecasts?.map((f: any) => ({
+          vehicleId,
+          forecastMileage: f.forecastMileage,
+          services: f.services,
+          totalEstimatedCost: f.totalEstimatedCost,
+          notes: f.notes,
+          expiresAt,
+        })) || [],
+        userId
+      ),
+
+      parsedResponse.vehicleAnalytics ? storage.upsertVehicleAnalytics({
+        vehicleId,
+        drivingBehaviorAnalysis: parsedResponse.vehicleAnalytics.drivingBehaviorAnalysis,
+        wearPatterns: parsedResponse.vehicleAnalytics.wearPatterns,
+        fuelEfficiencyTrends: parsedResponse.vehicleAnalytics.fuelEfficiencyTrends,
+        knownWeakPoints: parsedResponse.vehicleAnalytics.knownWeakPoints,
+        anomaliesDetected: parsedResponse.vehicleAnalytics.anomaliesDetected,
+        recommendedActions: parsedResponse.vehicleAnalytics.recommendedActions,
+        summaryInsight: parsedResponse.vehicleAnalytics.summaryInsight,
+        performanceFlags: parsedResponse.vehicleAnalytics.performanceFlags,
+        expiresAt,
+      }, userId) : Promise.resolve(),
+    ]);
+
+    return {
+      success: true,
+      ...parsedResponse,
+    };
+  } catch (error) {
+    console.error("Error in generateComprehensivePredictiveMaintenance:", error);
+    return {
+      success: false,
+      message: "Failed to generate comprehensive predictions",
+      error: String(error),
+    };
+  }
+}
