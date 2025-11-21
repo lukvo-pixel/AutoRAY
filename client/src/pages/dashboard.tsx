@@ -32,6 +32,9 @@ export default function Dashboard() {
     queryKey: ["/api/maintenance/upcoming"],
   });
 
+  // Get primary vehicle first (used by multiple queries)
+  const primaryVehicle = vehicles?.[0];
+
   // Fetch AI predictions and analytics
   const { data: aiPredictions, isLoading: predictionsLoading } = useQuery<any>({
     queryKey: ["/api/ai/predictions-cache"],
@@ -43,8 +46,23 @@ export default function Dashboard() {
     enabled: !!vehicles && vehicles.length > 0,
   });
 
+  // Fetch comprehensive predictive maintenance data
+  const { data: comprehensivePredictions, isLoading: comprehensivePredictionsLoading } = useQuery<any[]>({
+    queryKey: ["/api/predictions", primaryVehicle?.id],
+    enabled: !!primaryVehicle?.id,
+  });
+
+  const { data: systemHealth, isLoading: systemHealthLoading } = useQuery<any[]>({
+    queryKey: ["/api/system-health", primaryVehicle?.id],
+    enabled: !!primaryVehicle?.id,
+  });
+
+  const { data: vehicleAnalytics, isLoading: vehicleAnalyticsLoading } = useQuery<any>({
+    queryKey: ["/api/analytics", primaryVehicle?.id],
+    enabled: !!primaryVehicle?.id,
+  });
+
   // Fetch mileage-based recommendations for primary vehicle
-  const primaryVehicle = vehicles?.[0];
   const { data: mileageRecommendations, isLoading: recommendationsLoading } = useQuery<{
     vehicleId: string;
     make: string;
@@ -333,82 +351,119 @@ export default function Dashboard() {
           
           <CardContent className="relative z-10">
             <div className="grid gap-4 md:grid-cols-2">
-              {/* AI Predictions */}
+              {/* Comprehensive Predictive Maintenance */}
               <div className="space-y-3">
                 <div className="flex items-center gap-2 mb-3">
                   <TrendingUp className="h-4 w-4 text-primary" />
                   <h3 className="text-sm font-semibold">Predictive Maintenance</h3>
+                  {comprehensivePredictions && comprehensivePredictions.length > 0 && (
+                    <Badge variant="outline" className="text-xs border-primary/30">
+                      {comprehensivePredictions.length} alerts
+                    </Badge>
+                  )}
                 </div>
                 
-                {predictionsLoading ? (
+                {comprehensivePredictionsLoading ? (
                   <div className="space-y-2">
-                    <Skeleton className="h-20 w-full" />
-                    <Skeleton className="h-20 w-full" />
+                    <Skeleton className="h-24 w-full" />
+                    <Skeleton className="h-24 w-full" />
                   </div>
-                ) : aiPredictions?.success && aiPredictions?.predictions?.length > 0 ? (
+                ) : comprehensivePredictions && comprehensivePredictions.length > 0 ? (
                   <div className="space-y-2">
-                    {aiPredictions.predictions.slice(0, 3).map((pred: any, idx: number) => (
-                      <div
-                        key={idx}
-                        className={`p-3 rounded-lg border ${
-                          pred.priority === 'high' 
-                            ? 'border-destructive/30 bg-destructive/10' 
-                            : pred.priority === 'medium'
-                            ? 'border-yellow-500/30 bg-yellow-500/10'
-                            : 'border-primary/30 bg-primary/10'
-                        }`}
-                        data-testid={`ai-prediction-${idx}`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex-1 min-w-0">
-                            <p className={`text-sm font-medium ${
-                              pred.priority === 'high' ? 'text-destructive' : ''
-                            }`}>
-                              {pred.serviceName}
-                            </p>
-                            <p className="text-xs text-muted-foreground mt-1">
-                              {pred.dueIn} • {pred.estimatedCost}
-                            </p>
-                            <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                              {pred.reason}
-                            </p>
+                    {comprehensivePredictions.slice(0, 3).map((pred: any, idx: number) => {
+                      const getSeverityColor = (severity: string) => {
+                        switch (severity) {
+                          case 'critical': return 'border-red-500/40 bg-red-500/10';
+                          case 'high': return 'border-orange-500/40 bg-orange-500/10';
+                          case 'moderate': return 'border-yellow-500/40 bg-yellow-500/10';
+                          case 'low': return 'border-green-500/40 bg-green-500/10';
+                          default: return 'border-primary/30 bg-primary/10';
+                        }
+                      };
+                      
+                      const getSeverityTextColor = (severity: string) => {
+                        switch (severity) {
+                          case 'critical': return 'text-red-500';
+                          case 'high': return 'text-orange-500';
+                          case 'moderate': return 'text-yellow-500';
+                          case 'low': return 'text-green-500';
+                          default: return 'text-primary';
+                        }
+                      };
+
+                      return (
+                        <div
+                          key={idx}
+                          className={`p-3 rounded-lg border backdrop-blur-sm ${getSeverityColor(pred.severity)}`}
+                          data-testid={`comprehensive-prediction-${idx}`}
+                        >
+                          <div className="flex items-start justify-between gap-2 mb-2">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-1">
+                                <Flame className={`h-3.5 w-3.5 ${getSeverityTextColor(pred.severity)}`} />
+                                <p className="text-sm font-semibold">{pred.componentName}</p>
+                              </div>
+                              <div className="flex items-center gap-2 mb-1">
+                                <Badge variant="outline" className="text-xs border-primary/30">
+                                  {pred.componentCategory}
+                                </Badge>
+                                <span className={`text-xs font-bold ${getSeverityTextColor(pred.severity)}`}>
+                                  {pred.failureRiskPercent}% Risk
+                                </span>
+                              </div>
+                            </div>
+                            <Badge 
+                              className={`capitalize text-xs ${getSeverityTextColor(pred.severity)} border-current`}
+                              variant="outline"
+                            >
+                              {pred.severity}
+                            </Badge>
                           </div>
-                          <Badge 
-                            className={`capitalize ${
-                              pred.priority === 'high' 
-                                ? 'bg-destructive text-white' 
-                                : pred.priority === 'medium'
-                                ? 'bg-yellow-500 text-white'
-                                : 'bg-primary text-white'
-                            }`}
-                          >
-                            {pred.priority}
-                          </Badge>
+                          
+                          <div className="space-y-1 text-xs text-muted-foreground">
+                            <p className="line-clamp-2">{pred.description}</p>
+                            <div className="flex items-center gap-3 pt-1">
+                              <span className="flex items-center gap-1">
+                                <DollarSign className="h-3 w-3" />
+                                ${pred.estimatedCostMin}-${pred.estimatedCostMax}
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <Gauge className="h-3 w-3" />
+                                {pred.timeframeMiles.toLocaleString()} mi
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <Clock className="h-3 w-3" />
+                                ~{pred.timeframeDays} days
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                     
-                    {aiPredictions.predictions.length > 3 && (
+                    {comprehensivePredictions.length > 3 && (
                       <Button asChild variant="ghost" size="sm" className="w-full hover-elevate mt-2">
-                        <Link href="/ai-assistant?tab=insights">
-                          View all {aiPredictions.predictions.length} predictions
+                        <Link href="/predictive-maintenance">
+                          View all {comprehensivePredictions.length} predictions
                           <ArrowRight className="h-3 w-3 ml-2" />
                         </Link>
                       </Button>
                     )}
                   </div>
                 ) : (
-                  <div className="text-center py-6 px-4 rounded-lg border border-dashed border-purple-500/30">
+                  <div className="text-center py-6 px-4 rounded-lg border border-dashed border-purple-500/30 backdrop-blur-sm">
                     <Brain className="h-8 w-8 text-purple-500/50 mx-auto mb-2" />
                     <p className="text-xs text-muted-foreground mb-3">
-                      No predictions yet
+                      {primaryVehicle ? 'No predictions yet - generate AI analysis' : 'Add a vehicle to get started'}
                     </p>
-                    <Button asChild size="sm" variant="outline" className="border-purple-500/30">
-                      <Link href="/ai-assistant?tab=insights">
-                        <Sparkles className="h-3 w-3 mr-2" />
-                        Generate Predictions
-                      </Link>
-                    </Button>
+                    {primaryVehicle && (
+                      <Button asChild size="sm" variant="outline" className="border-purple-500/30 hover-elevate">
+                        <Link href="/predictive-maintenance">
+                          <Sparkles className="h-3 w-3 mr-2" />
+                          Generate Predictions
+                        </Link>
+                      </Button>
+                    )}
                   </div>
                 )}
               </div>
