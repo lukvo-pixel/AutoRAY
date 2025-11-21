@@ -5,7 +5,7 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, MAINTENANCE_CATEGORIES } from "@shared/schema";
 import { z } from "zod";
-import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData } from "./ai-service";
+import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance } from "./ai-service";
 import { generatePartListings, findNearbyMechanics } from "./parts-service";
 import { searchInternationalParts, getAvailableCountries, getAllManufacturers, getManufacturersByCountry } from "./international-parts-service";
 import Stripe from "stripe";
@@ -1107,6 +1107,117 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error clearing chat history:", error);
       res.status(500).json({ message: "Failed to clear chat history" });
+    }
+  });
+
+  // Predictive Maintenance routes
+  app.post("/api/predictions/:vehicleId/generate", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { vehicleId } = req.params;
+
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+
+      const result = await generateComprehensivePredictiveMaintenance(userId, vehicleId);
+      res.json(result);
+    } catch (error) {
+      console.error("Error generating predictions:", error);
+      res.status(500).json({ message: "Failed to generate predictions" });
+    }
+  });
+
+  app.get("/api/predictions/:vehicleId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { vehicleId } = req.params;
+
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+
+      const predictions = await storage.getPredictiveMaintenancePredictions(vehicleId);
+      res.json(predictions);
+    } catch (error) {
+      console.error("Error fetching predictions:", error);
+      res.status(500).json({ message: "Failed to fetch predictions" });
+    }
+  });
+
+  app.get("/api/system-health/:vehicleId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { vehicleId } = req.params;
+
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+
+      const systemHealth = await storage.getSystemHealthScores(vehicleId);
+      res.json(systemHealth);
+    } catch (error) {
+      console.error("Error fetching system health:", error);
+      res.status(500).json({ message: "Failed to fetch system health scores" });
+    }
+  });
+
+  app.get("/api/forecasts/:vehicleId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { vehicleId } = req.params;
+
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+
+      const forecasts = await storage.getMaintenanceForecasts(vehicleId);
+      res.json(forecasts);
+    } catch (error) {
+      console.error("Error fetching forecasts:", error);
+      res.status(500).json({ message: "Failed to fetch forecasts" });
+    }
+  });
+
+  app.get("/api/analytics/:vehicleId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { vehicleId } = req.params;
+
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+
+      const analytics = await storage.getVehicleAnalytics(vehicleId);
+      res.json(analytics || null);
+    } catch (error) {
+      console.error("Error fetching analytics:", error);
+      res.status(500).json({ message: "Failed to fetch vehicle analytics" });
     }
   });
 
