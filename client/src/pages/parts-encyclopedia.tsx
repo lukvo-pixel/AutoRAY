@@ -574,10 +574,10 @@ export default function PartsEncyclopedia() {
               </p>
             </div>
             <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-cyan-400 via-primary to-purple-400 bg-clip-text text-transparent">
-              Parts Encyclopedia
+              VizoTech Knowledge Grid
             </h1>
             <p className="text-base text-foreground/60 max-w-2xl mx-auto">
-              Discover the world's smartest automotive encyclopedia powered by AI — {totalParts} components across {totalSystems} systems, plus detailed performance metrics and EV technology
+              Discover the world's smartest automotive knowledge grid powered by AI — {totalParts} components across {totalSystems} systems, plus detailed performance metrics and EV technology
             </p>
           </div>
           <div className="flex items-center gap-2">
