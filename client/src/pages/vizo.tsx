@@ -771,7 +771,7 @@ export default function Vizo() {
   }
 
   return (
-    <div className="relative h-screen w-full overflow-hidden flex" style={{ background: currentGradient }}>
+    <div className="relative h-screen w-full overflow-hidden flex bg-black">
       {/* Animated Background Canvas */}
       <canvas 
         ref={backgroundCanvasRef}
