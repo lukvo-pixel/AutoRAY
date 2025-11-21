@@ -287,6 +287,180 @@ export const insertAiInsightSchema = createInsertSchema(aiInsights).omit({
 export type InsertAiInsight = z.infer<typeof insertAiInsightSchema>;
 export type AiInsight = typeof aiInsights.$inferSelect;
 
+// Predictive Maintenance Predictions table - stores individual maintenance predictions with risk analysis
+export const predictiveMaintenancePredictions = pgTable("predictive_maintenance_predictions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+  componentName: varchar("component_name", { length: 200 }).notNull(),
+  failureRiskPercent: integer("failure_risk_percent").notNull(), // 0-100
+  severity: varchar("severity", { length: 20 }).notNull(), // 'low', 'moderate', 'critical'
+  estimatedMileageRemaining: integer("estimated_mileage_remaining"),
+  estimatedTimeRemaining: varchar("estimated_time_remaining", { length: 100 }),
+  predictionReason: text("prediction_reason").notNull(), // Why this is predicted (model-specific)
+  costEstimateCents: integer("cost_estimate_cents"), // Estimated cost in cents
+  relatedComponents: text("related_components").array(), // Array of related component names
+  isOemRecommended: integer("is_oem_recommended").default(0), // 1 if OEM recommends at this interval
+  confidenceScore: integer("confidence_score"), // 0-100 confidence in prediction
+  expiresAt: timestamp("expires_at"), // When prediction should be refreshed
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_predictive_predictions_user_id").on(table.userId),
+  index("idx_predictive_predictions_vehicle_id").on(table.vehicleId),
+  index("idx_predictive_predictions_severity").on(table.severity),
+  index("idx_predictive_predictions_expires_at").on(table.expiresAt),
+]);
+
+export const predictiveMaintenancePredictionsRelations = relations(predictiveMaintenancePredictions, ({ one }) => ({
+  user: one(users, {
+    fields: [predictiveMaintenancePredictions.userId],
+    references: [users.id],
+  }),
+  vehicle: one(vehicles, {
+    fields: [predictiveMaintenancePredictions.vehicleId],
+    references: [vehicles.id],
+  }),
+}));
+
+export const insertPredictiveMaintenancePredictionSchema = createInsertSchema(predictiveMaintenancePredictions).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertPredictiveMaintenancePrediction = z.infer<typeof insertPredictiveMaintenancePredictionSchema>;
+export type PredictiveMaintenancePrediction = typeof predictiveMaintenancePredictions.$inferSelect;
+
+// System Health Scores table - tracks health ratings for each major vehicle system
+export const systemHealthScores = pgTable("system_health_scores", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+  systemName: varchar("system_name", { length: 100 }).notNull(), // 'engine', 'transmission', 'brakes', etc.
+  healthScore: integer("health_score").notNull(), // 0-100 rating
+  baseline: integer("baseline"), // Model-specific baseline score
+  issues: jsonb("issues"), // Array of detected issues
+  recommendations: text("recommendations").array(),
+  lastAssessedAt: timestamp("last_assessed_at").defaultNow(),
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_system_health_user_id").on(table.userId),
+  index("idx_system_health_vehicle_id").on(table.vehicleId),
+  index("idx_system_health_system_name").on(table.systemName),
+  uniqueIndex("idx_system_health_unique").on(table.vehicleId, table.systemName),
+]);
+
+export const systemHealthScoresRelations = relations(systemHealthScores, ({ one }) => ({
+  user: one(users, {
+    fields: [systemHealthScores.userId],
+    references: [users.id],
+  }),
+  vehicle: one(vehicles, {
+    fields: [systemHealthScores.vehicleId],
+    references: [vehicles.id],
+  }),
+}));
+
+export const insertSystemHealthScoreSchema = createInsertSchema(systemHealthScores).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSystemHealthScore = z.infer<typeof insertSystemHealthScoreSchema>;
+export type SystemHealthScore = typeof systemHealthScores.$inferSelect;
+
+// Maintenance Forecasts table - stores 30k mile forecasts with timing and costs
+export const maintenanceForecasts = pgTable("maintenance_forecasts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+  serviceName: varchar("service_name", { length: 200 }).notNull(),
+  forecastMileage: integer("forecast_mileage").notNull(), // Predicted mileage when service needed
+  timing: varchar("timing", { length: 100 }), // "3 months", "6,000 miles", etc.
+  severity: varchar("severity", { length: 20 }).notNull(), // 'low', 'moderate', 'critical'
+  estimatedCostCents: integer("estimated_cost_cents"),
+  isOemInterval: integer("is_oem_interval").default(0), // 1 if matches OEM schedule
+  forecastPeriod: varchar("forecast_period", { length: 50 }).default("30000_miles"), // "30000_miles", "12_months", etc.
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_maintenance_forecast_user_id").on(table.userId),
+  index("idx_maintenance_forecast_vehicle_id").on(table.vehicleId),
+  index("idx_maintenance_forecast_mileage").on(table.forecastMileage),
+  index("idx_maintenance_forecast_severity").on(table.severity),
+]);
+
+export const maintenanceForecastsRelations = relations(maintenanceForecasts, ({ one }) => ({
+  user: one(users, {
+    fields: [maintenanceForecasts.userId],
+    references: [users.id],
+  }),
+  vehicle: one(vehicles, {
+    fields: [maintenanceForecasts.vehicleId],
+    references: [vehicles.id],
+  }),
+}));
+
+export const insertMaintenanceForecastSchema = createInsertSchema(maintenanceForecasts).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertMaintenanceForecast = z.infer<typeof insertMaintenanceForecastSchema>;
+export type MaintenanceForecast = typeof maintenanceForecasts.$inferSelect;
+
+// Vehicle Analytics table - stores smart analytics and insights for each vehicle
+export const vehicleAnalytics = pgTable("vehicle_analytics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+  drivingBehaviorAnalysis: text("driving_behavior_analysis"),
+  wearPatterns: text("wear_patterns"), // Model-specific wear patterns
+  fuelEfficiencyTrends: text("fuel_efficiency_trends"),
+  knownWeakPoints: text("known_weak_points").array(), // Model-specific weak points
+  anomaliesDetected: jsonb("anomalies_detected"), // Array of detected anomalies
+  recommendedActions: text("recommended_actions").array(),
+  summaryInsight: text("summary_insight"), // One-sentence summary
+  performanceFlags: jsonb("performance_flags"), // Performance-affecting issues
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_vehicle_analytics_user_id").on(table.userId),
+  index("idx_vehicle_analytics_vehicle_id").on(table.vehicleId),
+  uniqueIndex("idx_vehicle_analytics_unique").on(table.vehicleId),
+]);
+
+export const vehicleAnalyticsRelations = relations(vehicleAnalytics, ({ one }) => ({
+  user: one(users, {
+    fields: [vehicleAnalytics.userId],
+    references: [users.id],
+  }),
+  vehicle: one(vehicles, {
+    fields: [vehicleAnalytics.vehicleId],
+    references: [vehicles.id],
+  }),
+}));
+
+export const insertVehicleAnalyticsSchema = createInsertSchema(vehicleAnalytics).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertVehicleAnalytics = z.infer<typeof insertVehicleAnalyticsSchema>;
+export type VehicleAnalytics = typeof vehicleAnalytics.$inferSelect;
+
 // International Parts table - stores OEM and manufacturer parts from external databases
 export const internationalParts = pgTable("international_parts", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
