@@ -1,0 +1,127 @@
+I want you to completely rebuild and improve my Parts Encyclopedia using the dark cyberpunk neon-glassmorphism theme that is already in the design. The goal is to create the most complete automotive database possible across gas, diesel, hybrid, and EV vehicles, including performance cars and sports cars.
+1. UI & Layout Requirements
+Keep the same neon cyberpunk theme (blue/cyan/purple glow)
+Maintain consistent spacing, shadow, radiuses, and header hierarchy
+Use improved grid layout–ensure alignment and equal vertical spacing
+Add soft glow hover states and smoother transitions
+Category cards must all match size and layout
+Add clearly visible icons for each system
+Include system component counts
+Add better structure for long component lists
+Add “Back to Categories” button on every component page
+On detail pages, display:
+What It Does
+Related Systems
+Location on Vehicle
+Maintenance Interval
+Symptoms of Failure
+Average Cost (accurate ranges)
+Safety Warnings (if needed)
+Performance Impact (if relevant)
+2. Systems to Include (15 total)
+Create or expand each of these systems, each with complete component lists:
+Engine System
+Cooling System
+Fuel System
+Ignition System
+Transmission & Drivetrain
+Brake System
+Hybrid / EV High-Voltage System
+Performance & Sports Car Systems
+Suspension System
+Steering System
+HVAC System
+Intake & Air Filtration System
+Exhaust & Emissions System
+Electrical & Charging System
+Body Sensors / Electronics / Safety Systems (NEW)
+Each system must have at least 6–12 components.
+3. Component Accuracy Requirements
+For every single component:
+Provide accurate mechanical explanation
+Provide correct real-world function
+Provide cost ranges
+Provide failure symptoms
+Provide typical maintenance interval
+Provide performance impact if it applies
+Explain differences for:
+sports cars
+hybrid systems
+fully electric vehicles
+turbocharged and supercharged systems
+older vs. modern vehicles
+4. Performance Data System (NEW)
+Add a dedicated "Performance Metrics" category containing:
+A. Engine Performance
+Horsepower vs torque explanations
+Drivetrain loss charts (FWD/RWD/AWD)
+0–60, 1/4 mile, and top-speed factors
+Volumetric efficiency
+Cylinder pressure basics
+B. Forced Induction
+Turbo boost pressure tables
+Supercharger types & boost curves
+Intercooler effectiveness
+Airflow (CFM) charts
+Wastegate / blow-off valve functions
+C. Airflow & Intake
+MAF/MAP sensor roles
+Intake temperature effects
+Performance air filter differences
+D. Exhaust Performance
+Backpressure explanation
+Catalytic impact
+Muffler types
+E. Gear Ratios / Acceleration
+Final drive ratio effects
+Gear ratio calculators
+Wheel/tire size impact on speed
+5. EV Performance & Technical Metrics (NEW)
+Include:
+Battery chemistry types (NMC, LFP, Solid State)
+Charging curves (Level 1 / Level 2 / DC fast charge)
+Regen braking system mechanics
+Electric motor torque curves
+Power inverter operation
+DC–DC converters
+Cooling systems for EV batteries
+High-voltage safety warnings
+6. Full Maintenance Interval Database (NEW)
+For each component, include:
+Maintenance every X miles or years
+Different rules for EVs, hybrids, sports cars, and trucks
+Wear items lifespan
+Fluids change intervals
+Belts and timing intervals
+Safety-critical inspection schedules
+7. Filters & Sorting
+Add full filtering support:
+Type: Gas / Hybrid / EV / Sports / Diesel
+Level: Beginner / Intermediate / Advanced
+Sort by: A–Z, Cost, Difficulty, System
+Symptoms filter: user can type “car shakes at idle”
+Performance filter: “HP upgrades,” “Boost,” “Airflow,” etc.
+8. Accuracy Priority
+Use real-world mechanical accuracy, including:
+SAE standards
+OEM average maintenance intervals
+Industry-accurate cost ranges
+Correct part functions for all vehicles
+Correct performance physics
+Correct EV electrical system behavior
+9. Output Format Required
+You must output:
+Phase 1:
+Redesigned encyclopedia layout
+All system categories
+All component lists
+Phase 2:
+Fully detailed component pages (all components)
+Phase 3:
+Performance metrics page
+EV metrics page
+Maintenance interval database
+Phase 4:
+Final UI summary and code cleanup
+Final Requirement
+Make the entire system visually cleaner, fully accurate, logically categorized, and consistent with the cyberpunk dark neon-glow theme already in the design.

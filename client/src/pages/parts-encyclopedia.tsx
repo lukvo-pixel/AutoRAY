@@ -7,7 +7,8 @@ import {
   Clock, ChevronRight, ChevronDown, Settings, Zap, 
   Wind, Gauge, CircuitBoard, Droplets, CloudRain, Disc, Car, 
   Battery, Cpu, TrendingUp, Sparkles, Target, Rocket, ArrowUp, Flame, Wifi,
-  Link as LinkIcon, Lightbulb, Navigation, CameraIcon, Package, Armchair, Filter
+  Link as LinkIcon, Lightbulb, Navigation, CameraIcon, Package, Armchair, Filter,
+  Dumbbell, Hammer, Calendar, Database, Layers
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -23,9 +24,8 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { partsDatabase, type PartInfo, performanceMetrics, type PerformanceMetric } from "@/data/parts";
-
-// Embedded parts database removed - now imported from @/data/parts
 
 // System category configuration with icons and descriptions - 18 major automotive systems
 const systemCategories = {
@@ -149,15 +149,17 @@ export default function PartsEncyclopedia() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedPart, setSelectedPart] = useState<PartInfo | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedMetric, setSelectedMetric] = useState<PerformanceMetric | null>(null);
   const [vehicleFilter, setVehicleFilter] = useState<string>("all");
   const [difficultyFilter, setDifficultyFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("name");
-  const [expandedSubcategories, setExpandedSubcategories] = useState<Record<string, boolean>>({});
+  const [view, setView] = useState<"categories" | "performance" | "ev-tech" | "maintenance">("categories");
 
-  // Reset view when component mounts (e.g., when navigating from sidebar)
+  // Reset view when component mounts
   useEffect(() => {
     setSelectedPart(null);
     setSelectedCategory(null);
+    setSelectedMetric(null);
   }, []);
 
   // Group parts by category
@@ -172,6 +174,10 @@ export default function PartsEncyclopedia() {
     }, {} as Record<string, Array<{ key: string; part: PartInfo }>>);
   }, []);
 
+  // Count total parts
+  const totalParts = Object.keys(partsDatabase).length;
+  const totalSystems = Object.keys(systemCategories).length;
+
   // Apply filters
   const filteredCategories = useMemo(() => {
     const filtered: Record<string, Array<{ key: string; part: PartInfo }>> = {};
@@ -184,7 +190,8 @@ export default function PartsEncyclopedia() {
           const matchesSearch = 
             part.name.toLowerCase().includes(query) ||
             part.function.toLowerCase().includes(query) ||
-            part.symptomsOfFailure.some(s => s.toLowerCase().includes(query));
+            part.symptomsOfFailure.some(s => s.toLowerCase().includes(query)) ||
+            part.location.toLowerCase().includes(query);
           if (!matchesSearch) return false;
         }
 
@@ -218,7 +225,6 @@ export default function PartsEncyclopedia() {
         if (sortBy === "name") {
           return a.part.name.localeCompare(b.part.name);
         } else if (sortBy === "cost") {
-          // Extract numeric cost value for sorting
           const getCost = (cost: string) => {
             const match = cost.match(/\$(\d+)/);
             return match ? parseInt(match[1]) : 0;
@@ -246,34 +252,304 @@ export default function PartsEncyclopedia() {
   };
 
   const handleCategoryClick = (category: string) => {
-    if (selectedCategory === category) {
-      setSelectedCategory(null);
-    } else {
-      setSelectedCategory(category);
-      setSelectedPart(null);
-    }
+    setSelectedCategory(category);
+    setSelectedPart(null);
+    setSelectedMetric(null);
   };
 
   const handlePartClick = (part: PartInfo) => {
     setSelectedPart(part);
   };
 
-  const toggleSubcategory = (key: string) => {
-    setExpandedSubcategories(prev => ({
-      ...prev,
-      [key]: !prev[key]
-    }));
+  const handleMetricClick = (metric: PerformanceMetric) => {
+    setSelectedMetric(metric);
   };
 
-  // Reset to category view
+  // Reset to main view
   const resetView = () => {
     setSelectedCategory(null);
     setSelectedPart(null);
+    setSelectedMetric(null);
+    setView("categories");
+  };
+
+  // Render Part Detail View
+  const renderPartDetail = () => {
+    if (!selectedPart) return null;
+
+    return (
+      <div className="space-y-6">
+        {/* Back Button */}
+        <Button 
+          variant="outline" 
+          onClick={() => setSelectedPart(null)} 
+          data-testid="button-back-to-list"
+          className="gap-2"
+        >
+          <ChevronRight className="h-4 w-4 rotate-180" />
+          Back to {selectedCategory}
+        </Button>
+
+        {/* Part Header */}
+        <Card className="backdrop-blur-xl bg-gradient-to-br from-primary/10 via-background/50 to-purple-500/10 border-border/50">
+          <CardHeader className="space-y-4">
+            <div className="flex items-start justify-between flex-wrap gap-4">
+              <div className="space-y-2 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Badge variant="secondary" className="text-xs">
+                    {selectedPart.category}
+                  </Badge>
+                  <Badge className={getDifficultyColor(selectedPart.difficultyLevel)}>
+                    {selectedPart.difficultyLevel}
+                  </Badge>
+                  {selectedPart.vehicleType?.map(type => (
+                    <Badge key={type} variant="outline" className="text-xs">
+                      {type}
+                    </Badge>
+                  ))}
+                </div>
+                <CardTitle className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-cyan-400 via-primary to-purple-400 bg-clip-text text-transparent">
+                  {selectedPart.name}
+                </CardTitle>
+              </div>
+              <div className="flex items-center gap-2 bg-primary/10 px-4 py-2 rounded-full border border-primary/30">
+                <DollarSign className="h-5 w-5 text-primary" />
+                <span className="font-semibold text-lg">{selectedPart.averageCost.split('(')[0].trim()}</span>
+              </div>
+            </div>
+          </CardHeader>
+        </Card>
+
+        {/* Main Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left Column - Primary Info */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* What It Does */}
+            <Card className="backdrop-blur-xl bg-card/50 border-border/50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Settings className="h-5 w-5 text-primary" />
+                  What It Does
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-foreground/80 leading-relaxed">{selectedPart.function}</p>
+                
+                <Separator />
+                
+                <div>
+                  <h4 className="font-semibold mb-2 flex items-center gap-2">
+                    <Cpu className="h-4 w-4 text-primary" />
+                    How It Works
+                  </h4>
+                  <p className="text-foreground/70 text-sm leading-relaxed">{selectedPart.howItWorks}</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Symptoms of Failure */}
+            <Card className="backdrop-blur-xl bg-card/50 border-border/50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <AlertTriangle className="h-5 w-5 text-yellow-500" />
+                  Symptoms of Failure
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2">
+                  {selectedPart.symptomsOfFailure.map((symptom, idx) => (
+                    <li key={idx} className="flex items-start gap-2 text-sm">
+                      <ChevronRight className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                      <span className="text-foreground/70">{symptom}</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+
+            {/* Safety Warnings */}
+            {selectedPart.safetyWarnings && (
+              <Card className="backdrop-blur-xl bg-red-500/5 border-red-500/30">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-red-500">
+                    <AlertTriangle className="h-5 w-5" />
+                    Safety Warnings
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-red-400/90 text-sm leading-relaxed">{selectedPart.safetyWarnings}</p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+
+          {/* Right Column - Quick Info */}
+          <div className="space-y-6">
+            {/* Location */}
+            <Card className="backdrop-blur-xl bg-card/50 border-border/50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <MapPin className="h-4 w-4 text-primary" />
+                  Location
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-foreground/70">{selectedPart.location}</p>
+              </CardContent>
+            </Card>
+
+            {/* Maintenance Interval */}
+            <Card className="backdrop-blur-xl bg-card/50 border-border/50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Clock className="h-4 w-4 text-primary" />
+                  Maintenance Interval
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-foreground/70">{selectedPart.maintenanceInterval}</p>
+              </CardContent>
+            </Card>
+
+            {/* Cost Breakdown */}
+            <Card className="backdrop-blur-xl bg-card/50 border-border/50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <DollarSign className="h-4 w-4 text-primary" />
+                  Cost Details
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-foreground/70">{selectedPart.averageCost}</p>
+              </CardContent>
+            </Card>
+
+            {/* Difficulty */}
+            <Card className="backdrop-blur-xl bg-card/50 border-border/50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Wrench className="h-4 w-4 text-primary" />
+                  Repair Difficulty
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Badge className={`${getDifficultyColor(selectedPart.difficultyLevel)} text-sm px-3 py-1`}>
+                  {selectedPart.difficultyLevel}
+                </Badge>
+              </CardContent>
+            </Card>
+
+            {/* Related Parts */}
+            {selectedPart.relatedParts.length > 0 && (
+              <Card className="backdrop-blur-xl bg-card/50 border-border/50">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <LinkIcon className="h-4 w-4 text-primary" />
+                    Related Parts
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedPart.relatedParts.map((part, idx) => (
+                      <Badge key={idx} variant="outline" className="text-xs">
+                        {part}
+                      </Badge>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Render Performance Metric Detail View
+  const renderMetricDetail = () => {
+    if (!selectedMetric) return null;
+
+    return (
+      <div className="space-y-6">
+        {/* Back Button */}
+        <Button 
+          variant="outline" 
+          onClick={() => setSelectedMetric(null)} 
+          className="gap-2"
+        >
+          <ChevronRight className="h-4 w-4 rotate-180" />
+          Back to Performance Metrics
+        </Button>
+
+        {/* Metric Header */}
+        <Card className="backdrop-blur-xl bg-gradient-to-br from-primary/10 via-background/50 to-purple-500/10 border-border/50">
+          <CardHeader>
+            <CardTitle className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-cyan-400 via-primary to-purple-400 bg-clip-text text-transparent">
+              {selectedMetric.name}
+            </CardTitle>
+            <CardDescription className="text-base mt-2">
+              {selectedMetric.description}
+            </CardDescription>
+          </CardHeader>
+        </Card>
+
+        {/* Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card className="backdrop-blur-xl bg-card/50 border-border/50">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Cpu className="h-5 w-5 text-primary" />
+                What It Means
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-foreground/70 leading-relaxed">{selectedMetric.whatItMeans}</p>
+            </CardContent>
+          </Card>
+
+          <Card className="backdrop-blur-xl bg-card/50 border-border/50">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Gauge className="h-5 w-5 text-primary" />
+                Typical Values
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-foreground/70 leading-relaxed whitespace-pre-line">{selectedMetric.typicalValues}</p>
+            </CardContent>
+          </Card>
+
+          <Card className="backdrop-blur-xl bg-card/50 border-border/50">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Target className="h-5 w-5 text-primary" />
+                Why It Matters
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-foreground/70 leading-relaxed">{selectedMetric.whyItMatters}</p>
+            </CardContent>
+          </Card>
+
+          <Card className="backdrop-blur-xl bg-card/50 border-border/50">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Car className="h-5 w-5 text-primary" />
+                Real-World Example
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-foreground/70 leading-relaxed">{selectedMetric.example}</p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
   };
 
   return (
     <div className="container mx-auto p-4 md:p-8 max-w-7xl space-y-8">
-      {/* Header - Centered Cluely-style with Cyberpunk Aesthetic */}
+      {/* Header */}
       <div className="space-y-6">
         <div className="flex flex-col items-center justify-center text-center space-y-4">
           <div className="relative">
@@ -288,394 +564,491 @@ export default function PartsEncyclopedia() {
               Parts Encyclopedia
             </h1>
             <p className="text-base text-foreground/60 max-w-2xl mx-auto">
-              Comprehensive automotive knowledge base with 59+ components across 15 systems, plus detailed performance metrics
+              Comprehensive automotive knowledge base with {totalParts} components across {totalSystems} systems, plus detailed performance metrics and EV technology
             </p>
           </div>
-          {(selectedCategory || selectedPart) && (
+          {(selectedCategory || selectedPart || selectedMetric || view !== "categories") && (
             <Button 
               variant="outline" 
               onClick={resetView} 
-              data-testid="button-back-categories"
+              data-testid="button-back-home"
               className="gap-2"
             >
               <ChevronRight className="h-4 w-4 rotate-180" />
-              Back to Categories
+              Back to Home
             </Button>
           )}
         </div>
       </div>
 
-      {/* Search and Filters */}
-      <Card className="backdrop-blur-xl bg-card/50 border-border/50">
-        <CardContent className="p-4 space-y-4">
-          <div className="flex flex-col md:flex-row gap-4">
-            {/* Search */}
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search parts (e.g., brake pads, oxygen sensor, battery)..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
-                  data-testid="input-search-parts"
-                />
-              </div>
-            </div>
-
-            {/* Filters */}
-            <div className="flex flex-wrap gap-2">
-              <Select value={vehicleFilter} onValueChange={setVehicleFilter}>
-                <SelectTrigger className="w-[140px]" data-testid="select-vehicle-filter">
-                  <SelectValue placeholder="Vehicle Type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="Gas">Gas</SelectItem>
-                  <SelectItem value="Hybrid">Hybrid</SelectItem>
-                  <SelectItem value="EV">Electric</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Select value={difficultyFilter} onValueChange={setDifficultyFilter}>
-                <SelectTrigger className="w-[150px]" data-testid="select-difficulty-filter">
-                  <SelectValue placeholder="Difficulty" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Levels</SelectItem>
-                  <SelectItem value="Beginner">Beginner</SelectItem>
-                  <SelectItem value="Intermediate">Intermediate</SelectItem>
-                  <SelectItem value="Advanced">Advanced</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-[140px]" data-testid="select-sort">
-                  <SelectValue placeholder="Sort By" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="name">Name (A-Z)</SelectItem>
-                  <SelectItem value="cost">Cost (Low-High)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          {/* Active Filters Display */}
-          <div className="flex flex-wrap gap-2">
-            {searchQuery && (
-              <Badge variant="secondary" className="gap-1">
-                Search: {searchQuery}
-                <button
-                  onClick={() => setSearchQuery("")}
-                  className="ml-1 hover:text-destructive"
-                >
-                  ×
-                </button>
-              </Badge>
-            )}
-            {vehicleFilter !== "all" && (
-              <Badge variant="secondary" className="gap-1">
-                {vehicleFilter}
-                <button
-                  onClick={() => setVehicleFilter("all")}
-                  className="ml-1 hover:text-destructive"
-                >
-                  ×
-                </button>
-              </Badge>
-            )}
-            {difficultyFilter !== "all" && (
-              <Badge variant="secondary" className="gap-1">
-                {difficultyFilter}
-                <button
-                  onClick={() => setDifficultyFilter("all")}
-                  className="ml-1 hover:text-destructive"
-                >
-                  ×
-                </button>
-              </Badge>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Content Area */}
-      {!selectedCategory && !selectedPart ? (
-        /* Category Grid View */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {Object.entries(sortedCategories).map(([category, parts]) => {
-            const config = systemCategories[category as keyof typeof systemCategories];
-            if (!config) return null;
-
-            const Icon = config.icon;
-
-            return (
-              <div key={category} className="relative group">
-                {/* Neon glow backdrop on hover */}
-                <div className="absolute -inset-1 bg-gradient-to-br from-cyan-500/20 via-purple-500/20 to-primary/20 rounded-3xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-                <Card
-                  className={`relative cursor-pointer transition-all duration-300 backdrop-blur-md bg-gradient-to-br ${config.color} border ${config.borderColor} rounded-3xl hover-elevate active-elevate-2 overflow-hidden`}
-                  onClick={() => handleCategoryClick(category)}
-                  data-testid={`card-category-${category.toLowerCase().replace(/\s+/g, '-')}`}
-                >
-                  {/* Radial gradient overlay */}
-                  <div className="absolute inset-0 bg-gradient-radial from-primary/5 via-transparent to-transparent pointer-events-none" />
-                  <CardHeader className="relative pb-3">
-                    <div className="flex items-start justify-between">
-                      <div className="p-3 rounded-full bg-gradient-to-br from-primary/20 to-purple-500/20 border border-primary/30 backdrop-blur-sm">
-                        <Icon className="h-5 w-5 text-primary" />
-                      </div>
-                      <Badge variant="secondary" className="rounded-full text-xs font-semibold px-3 bg-background/80 backdrop-blur-sm">
-                        {parts.length}
-                      </Badge>
-                    </div>
-                    <CardTitle className="text-lg mt-4 font-semibold tracking-wide">{category}</CardTitle>
-                    <CardDescription className="text-xs line-clamp-2 text-foreground/60">
-                      {config.description}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="relative pt-0">
-                    <Button 
-                      variant="ghost" 
-                      className="w-full justify-between group-hover:bg-primary/10 transition-colors rounded-full"
-                      data-testid={`button-view-${category.toLowerCase().replace(/\s+/g, '-')}`}
-                    >
-                      <span className="text-sm font-medium">View Parts</span>
-                      <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </Button>
-                  </CardContent>
-                </Card>
-              </div>
-            );
-          })}
-        </div>
-      ) : selectedPart ? (
-        /* Part Detail View */
-        <Card className="backdrop-blur-xl bg-card/50 border-border/50">
-          <CardHeader className="space-y-4">
-            <div className="flex items-start justify-between">
-              <div className="space-y-2 flex-1">
-                <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="text-xs">
-                    {selectedPart.category}
-                  </Badge>
-                  <Badge className={getDifficultyColor(selectedPart.difficultyLevel)}>
-                    {selectedPart.difficultyLevel}
-                  </Badge>
-                </div>
-                <h2 className="text-3xl font-bold">{selectedPart.name}</h2>
-              </div>
-              <Button variant="outline" onClick={() => setSelectedPart(null)} data-testid="button-close-detail">
-                Close
-              </Button>
-            </div>
-          </CardHeader>
-
-          <CardContent className="space-y-6">
-            {/* Function */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                <Activity className="h-4 w-4" />
-                What It Does
-              </div>
-              <p className="text-base leading-relaxed">{selectedPart.function}</p>
-            </div>
-
-            <Separator />
-
-            {/* Location */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                <MapPin className="h-4 w-4" />
-                Location on Vehicle
-              </div>
-              <p className="text-base leading-relaxed">{selectedPart.location}</p>
-            </div>
-
-            <Separator />
-
-            {/* How It Works */}
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                <Settings className="h-4 w-4" />
-                How It Works
-              </div>
-              <p className="text-base leading-relaxed">{selectedPart.howItWorks}</p>
-            </div>
-
-            <Separator />
-
-            {/* Symptoms of Failure */}
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                <AlertTriangle className="h-4 w-4" />
-                Symptoms of Failure
-              </div>
-              <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                {selectedPart.symptomsOfFailure.map((symptom, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-sm">
-                    <span className="text-destructive mt-1">•</span>
-                    <span className="flex-1">{symptom}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <Separator />
-
-            {/* Maintenance Info */}
-            <div className="grid md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                  <Clock className="h-4 w-4" />
-                  Maintenance Interval
-                </div>
-                <p className="text-sm leading-relaxed">{selectedPart.maintenanceInterval}</p>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                  <DollarSign className="h-4 w-4" />
-                  Average Cost
-                </div>
-                <p className="text-sm leading-relaxed font-semibold text-primary">
-                  {selectedPart.averageCost}
-                </p>
-              </div>
-            </div>
-
-            <Separator />
-
-            {/* Related Parts */}
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                <LinkIcon className="h-4 w-4" />
-                Related Parts & Systems
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {selectedPart.relatedParts.map((part, idx) => (
-                  <Badge key={idx} variant="secondary" className="text-xs">
-                    {part}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-
-            {/* Safety Warnings */}
-            {selectedPart.safetyWarnings && (
-              <>
-                <Separator />
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-destructive">
-                    <AlertTriangle className="h-4 w-4" />
-                    Safety Warnings
-                  </div>
-                  <Card className="bg-destructive/5 border-destructive/20">
-                    <CardContent className="p-4">
-                      <p className="text-sm leading-relaxed text-destructive-foreground">
-                        {selectedPart.safetyWarnings}
-                      </p>
-                    </CardContent>
-                  </Card>
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
+      {/* Main Content */}
+      {selectedPart ? (
+        renderPartDetail()
+      ) : selectedMetric ? (
+        renderMetricDetail()
       ) : selectedCategory ? (
-        /* Parts List View for Selected Category */
-        <div className="space-y-4">
-          <Card className="backdrop-blur-xl bg-card/50 border-border/50">
-            <CardHeader>
-              <div className="flex items-center gap-3">
-                {(() => {
-                  const config = systemCategories[selectedCategory as keyof typeof systemCategories];
-                  if (config) {
-                    const Icon = config.icon;
-                    return (
-                      <div className={`p-2.5 rounded-lg bg-gradient-to-br ${config.color} border ${config.borderColor}`}>
-                        <Icon className="h-6 w-6 text-primary" />
-                      </div>
-                    );
-                  }
-                  return null;
-                })()}
-                <div className="flex-1">
-                  <CardTitle className="text-2xl">{selectedCategory}</CardTitle>
-                  <CardDescription>
-                    {sortedCategories[selectedCategory]?.length || 0} components in this system
-                  </CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-          </Card>
+        /* Category Parts List */
+        <div className="space-y-6">
+          <Button 
+            variant="outline" 
+            onClick={() => setSelectedCategory(null)} 
+            data-testid="button-back-categories"
+            className="gap-2"
+          >
+            <ChevronRight className="h-4 w-4 rotate-180" />
+            Back to Categories
+          </Button>
 
-          {/* Parts Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {sortedCategories[selectedCategory]?.map(({ key, part }) => (
               <Card
                 key={key}
-                className="group cursor-pointer transition-all duration-300 hover:shadow-lg hover:-translate-y-1 backdrop-blur-xl bg-card/50 border-border/50 hover-elevate active-elevate-2"
+                className="cursor-pointer transition-all duration-300 backdrop-blur-md bg-card/50 border-border/50 rounded-2xl hover-elevate active-elevate-2"
                 onClick={() => handlePartClick(part)}
                 data-testid={`card-part-${key}`}
               >
                 <CardHeader>
-                  <div className="flex items-start justify-between mb-2">
-                    <Wrench className="h-5 w-5 text-primary" />
-                    <Badge className={getDifficultyColor(part.difficultyLevel)} data-testid={`badge-difficulty-${key}`}>
-                      {part.difficultyLevel}
+                  <div className="flex items-start justify-between gap-2">
+                    <CardTitle className="text-base font-semibold">{part.name}</CardTitle>
+                    <Badge className={getDifficultyColor(part.difficultyLevel)} variant="outline">
+                      {part.difficultyLevel[0]}
                     </Badge>
                   </div>
-                  <CardTitle className="text-lg line-clamp-2">{part.name}</CardTitle>
-                  <CardDescription className="text-xs line-clamp-3">
+                  <CardDescription className="text-xs line-clamp-2">
                     {part.function}
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <CardContent className="space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-foreground/60 flex items-center gap-1">
                       <DollarSign className="h-3 w-3" />
-                      <span className="line-clamp-1">{part.averageCost.split('.')[0]}</span>
-                    </div>
-                    <Button 
-                      variant="ghost" 
-                      className="w-full justify-between group-hover:bg-background/50 text-xs"
-                      data-testid={`button-view-details-${key}`}
-                    >
-                      View Details
-                      <ChevronRight className="h-3 w-3 transition-transform group-hover:translate-x-1" />
-                    </Button>
+                      {part.averageCost.split('(')[0].trim()}
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-primary" />
                   </div>
                 </CardContent>
               </Card>
             ))}
           </div>
         </div>
-      ) : null}
+      ) : (
+        /* Tabs View */
+        <Tabs value={view} onValueChange={(v) => setView(v as any)} className="w-full">
+          <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 bg-card/50 backdrop-blur-xl border border-border/50">
+            <TabsTrigger value="categories" className="gap-2" data-testid="tab-categories">
+              <Layers className="h-4 w-4" />
+              <span className="hidden sm:inline">Parts Categories</span>
+              <span className="sm:hidden">Parts</span>
+            </TabsTrigger>
+            <TabsTrigger value="performance" className="gap-2" data-testid="tab-performance">
+              <Rocket className="h-4 w-4" />
+              <span className="hidden sm:inline">Performance</span>
+              <span className="sm:hidden">Perf</span>
+            </TabsTrigger>
+            <TabsTrigger value="ev-tech" className="gap-2" data-testid="tab-ev-tech">
+              <Battery className="h-4 w-4" />
+              <span className="hidden sm:inline">EV Tech</span>
+              <span className="sm:hidden">EV</span>
+            </TabsTrigger>
+            <TabsTrigger value="maintenance" className="gap-2" data-testid="tab-maintenance">
+              <Calendar className="h-4 w-4" />
+              <span className="hidden sm:inline">Maintenance</span>
+              <span className="sm:hidden">Maint</span>
+            </TabsTrigger>
+          </TabsList>
 
-      {/* No Results Message */}
-      {Object.keys(sortedCategories).length === 0 && (
-        <Card className="backdrop-blur-xl bg-card/50 border-border/50">
-          <CardContent className="p-12 text-center">
-            <Search className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-50" />
-            <h3 className="text-lg font-semibold mb-2">No parts found</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              Try adjusting your search or filters
-            </p>
-            <Button 
-              variant="outline" 
-              onClick={() => {
-                setSearchQuery("");
-                setVehicleFilter("all");
-                setDifficultyFilter("all");
-              }}
-              data-testid="button-clear-filters"
-            >
-              Clear All Filters
-            </Button>
-          </CardContent>
-        </Card>
+          <TabsContent value="categories" className="mt-6 space-y-6">
+          {/* Search and Filters */}
+          <Card className="backdrop-blur-xl bg-card/50 border-border/50">
+            <CardContent className="p-4 space-y-4">
+              <div className="flex flex-col md:flex-row gap-4">
+                {/* Search */}
+                <div className="flex-1">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      placeholder="Search parts or symptoms (e.g., brake pads, car shakes, battery)..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-10"
+                      data-testid="input-search-parts"
+                    />
+                  </div>
+                </div>
+
+                {/* Filters */}
+                <div className="flex flex-wrap gap-2">
+                  <Select value={vehicleFilter} onValueChange={setVehicleFilter}>
+                    <SelectTrigger className="w-[140px]" data-testid="select-vehicle-filter">
+                      <SelectValue placeholder="Vehicle Type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Types</SelectItem>
+                      <SelectItem value="Gas">Gas</SelectItem>
+                      <SelectItem value="Hybrid">Hybrid</SelectItem>
+                      <SelectItem value="EV">Electric</SelectItem>
+                      <SelectItem value="Diesel">Diesel</SelectItem>
+                      <SelectItem value="Performance">Performance</SelectItem>
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={difficultyFilter} onValueChange={setDifficultyFilter}>
+                    <SelectTrigger className="w-[150px]" data-testid="select-difficulty-filter">
+                      <SelectValue placeholder="Difficulty" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Levels</SelectItem>
+                      <SelectItem value="Beginner">Beginner</SelectItem>
+                      <SelectItem value="Intermediate">Intermediate</SelectItem>
+                      <SelectItem value="Advanced">Advanced</SelectItem>
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={sortBy} onValueChange={setSortBy}>
+                    <SelectTrigger className="w-[140px]" data-testid="select-sort">
+                      <SelectValue placeholder="Sort By" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="name">Name (A-Z)</SelectItem>
+                      <SelectItem value="cost">Cost (Low-High)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {/* Active Filters Display */}
+              <div className="flex flex-wrap gap-2">
+                {searchQuery && (
+                  <Badge variant="secondary" className="gap-1">
+                    Search: {searchQuery}
+                    <button
+                      onClick={() => setSearchQuery("")}
+                      className="ml-1 hover:text-destructive"
+                    >
+                      ×
+                    </button>
+                  </Badge>
+                )}
+                {vehicleFilter !== "all" && (
+                  <Badge variant="secondary" className="gap-1">
+                    {vehicleFilter}
+                    <button
+                      onClick={() => setVehicleFilter("all")}
+                      className="ml-1 hover:text-destructive"
+                    >
+                      ×
+                    </button>
+                  </Badge>
+                )}
+                {difficultyFilter !== "all" && (
+                  <Badge variant="secondary" className="gap-1">
+                    {difficultyFilter}
+                    <button
+                      onClick={() => setDifficultyFilter("all")}
+                      className="ml-1 hover:text-destructive"
+                    >
+                      ×
+                    </button>
+                  </Badge>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Category Grid View */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {Object.entries(sortedCategories).map(([category, parts]) => {
+              const config = systemCategories[category as keyof typeof systemCategories];
+              if (!config) return null;
+
+              const Icon = config.icon;
+
+              return (
+                <div key={category} className="relative group">
+                  {/* Neon glow backdrop on hover */}
+                  <div className="absolute -inset-1 bg-gradient-to-br from-cyan-500/20 via-purple-500/20 to-primary/20 rounded-3xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                  <Card
+                    className={`relative cursor-pointer transition-all duration-300 backdrop-blur-md bg-gradient-to-br ${config.color} border ${config.borderColor} rounded-3xl hover-elevate active-elevate-2 overflow-hidden h-full`}
+                    onClick={() => handleCategoryClick(category)}
+                    data-testid={`card-category-${category.toLowerCase().replace(/\s+/g, '-')}`}
+                  >
+                    {/* Radial gradient overlay */}
+                    <div className="absolute inset-0 bg-gradient-radial from-primary/5 via-transparent to-transparent pointer-events-none" />
+                    <CardHeader className="relative pb-3">
+                      <div className="flex items-start justify-between">
+                        <div className="p-3 rounded-full bg-gradient-to-br from-primary/20 to-purple-500/20 border border-primary/30 backdrop-blur-sm">
+                          <Icon className="h-5 w-5 text-primary" />
+                        </div>
+                        <Badge variant="secondary" className="rounded-full text-xs font-semibold px-3 bg-background/80 backdrop-blur-sm">
+                          {parts.length}
+                        </Badge>
+                      </div>
+                      <CardTitle className="text-lg mt-4 font-semibold tracking-wide">{category}</CardTitle>
+                      <CardDescription className="text-xs line-clamp-2 text-foreground/60">
+                        {config.description}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="relative pt-0">
+                      <Button 
+                        variant="ghost" 
+                        className="w-full justify-between group-hover:bg-primary/10 transition-colors rounded-full"
+                        data-testid={`button-view-${category.toLowerCase().replace(/\s+/g, '-')}`}
+                      >
+                        <span className="text-sm font-medium">View Parts</span>
+                        <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </div>
+              );
+            })}
+          </div>
+          </TabsContent>
+
+          <TabsContent value="performance" className="mt-6 space-y-6">
+          <Card className="backdrop-blur-xl bg-gradient-to-br from-orange-500/10 via-background/50 to-red-500/10 border-orange-500/30">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <Rocket className="h-8 w-8 text-orange-500" />
+                <div>
+                  <CardTitle className="text-2xl">Performance Metrics Database</CardTitle>
+                  <CardDescription>
+                    Comprehensive performance data, specs, and technical explanations
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+          </Card>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {Object.entries(performanceMetrics).map(([key, metric]) => (
+              <Card
+                key={key}
+                className="cursor-pointer transition-all duration-300 backdrop-blur-md bg-card/50 border-border/50 rounded-2xl hover-elevate active-elevate-2"
+                onClick={() => handleMetricClick(metric)}
+                data-testid={`card-metric-${key}`}
+              >
+                <CardHeader>
+                  <div className="flex items-start gap-3">
+                    <div className="p-2 rounded-full bg-primary/20 border border-primary/30">
+                      <Gauge className="h-5 w-5 text-primary" />
+                    </div>
+                    <div className="flex-1">
+                      <CardTitle className="text-base font-semibold">{metric.name}</CardTitle>
+                      <CardDescription className="text-xs mt-1 line-clamp-2">
+                        {metric.description}
+                      </CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <Button variant="ghost" className="w-full justify-between rounded-full" size="sm">
+                    <span className="text-xs">Learn More</span>
+                    <ChevronRight className="h-3 w-3" />
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          </TabsContent>
+
+          <TabsContent value="ev-tech" className="mt-6 space-y-6">
+          <Card className="backdrop-blur-xl bg-gradient-to-br from-green-500/10 via-background/50 to-emerald-500/10 border-green-500/30">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <Battery className="h-8 w-8 text-green-500" />
+                <div>
+                  <CardTitle className="text-2xl">EV Performance & Technical Metrics</CardTitle>
+                  <CardDescription>
+                    Electric vehicle technology, battery systems, and performance characteristics
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+          </Card>
+
+          {/* EV Technical Topics Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[
+              {
+                title: "Battery Chemistry Types",
+                description: "NMC, LFP, NCA, and Solid State battery technologies, energy density, longevity, and performance characteristics",
+                icon: Database
+              },
+              {
+                title: "Charging Systems",
+                description: "Level 1 (120V), Level 2 (240V), and DC Fast Charging curves, power delivery, and charging speeds",
+                icon: Zap
+              },
+              {
+                title: "Regenerative Braking",
+                description: "Energy recovery mechanics, one-pedal driving, brake blend systems, and efficiency optimization",
+                icon: ArrowUp
+              },
+              {
+                title: "Electric Motor Torque",
+                description: "Instant torque delivery, motor types (AC induction, permanent magnet), power curves, and performance advantages",
+                icon: Gauge
+              },
+              {
+                title: "Power Electronics",
+                description: "Inverters, DC-DC converters, onboard chargers, and voltage management systems",
+                icon: Cpu
+              },
+              {
+                title: "Battery Thermal Management",
+                description: "Active cooling/heating systems, temperature optimization, and battery longevity protection",
+                icon: Wind
+              },
+              {
+                title: "Range & Efficiency",
+                description: "EPA range ratings, real-world factors, aerodynamics, rolling resistance, and energy consumption",
+                icon: TrendingUp
+              },
+              {
+                title: "High-Voltage Safety",
+                description: "Electrical safety systems, insulation monitoring, emergency disconnect, and service precautions",
+                icon: AlertTriangle
+              },
+              {
+                title: "Battery Degradation",
+                description: "Capacity fade over time, cycle life, depth of discharge effects, and warranty coverage",
+                icon: Clock
+              }
+            ].map((topic, idx) => {
+              const Icon = topic.icon;
+              return (
+                <Card
+                  key={idx}
+                  className="backdrop-blur-md bg-card/50 border-border/50 rounded-2xl hover-elevate"
+                  data-testid={`card-ev-topic-${idx}`}
+                >
+                  <CardHeader>
+                    <div className="flex items-start gap-3">
+                      <div className="p-2 rounded-full bg-green-500/20 border border-green-500/30">
+                        <Icon className="h-5 w-5 text-green-500" />
+                      </div>
+                      <div className="flex-1">
+                        <CardTitle className="text-base font-semibold">{topic.title}</CardTitle>
+                        <CardDescription className="text-xs mt-1">
+                          {topic.description}
+                        </CardDescription>
+                      </div>
+                    </div>
+                  </CardHeader>
+                </Card>
+              );
+            })}
+          </div>
+          </TabsContent>
+
+          <TabsContent value="maintenance" className="mt-6 space-y-6">
+          <Card className="backdrop-blur-xl bg-gradient-to-br from-blue-500/10 via-background/50 to-cyan-500/10 border-blue-500/30">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <Calendar className="h-8 w-8 text-blue-500" />
+                <div>
+                  <CardTitle className="text-2xl">Maintenance Interval Database</CardTitle>
+                  <CardDescription>
+                    Recommended service schedules by vehicle type and component
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+          </Card>
+
+          {/* Maintenance Categories */}
+          <div className="space-y-4">
+            {[
+              {
+                category: "Engine & Fluids",
+                items: [
+                  { task: "Engine Oil & Filter", gas: "5,000-7,500 miles", hybrid: "10,000 miles", ev: "N/A", sports: "3,000-5,000 miles" },
+                  { task: "Air Filter", gas: "15,000-30,000 miles", hybrid: "30,000 miles", ev: "N/A", sports: "15,000 miles" },
+                  { task: "Coolant Flush", gas: "30,000-50,000 miles", hybrid: "50,000 miles", ev: "50,000 miles", sports: "30,000 miles" },
+                  { task: "Transmission Fluid", gas: "30,000-60,000 miles", hybrid: "60,000 miles", ev: "N/A", sports: "30,000 miles" }
+                ]
+              },
+              {
+                category: "Brake System",
+                items: [
+                  { task: "Brake Pads", gas: "30,000-70,000 miles", hybrid: "50,000-100,000 miles (regen)", ev: "60,000-120,000 miles (regen)", sports: "20,000-40,000 miles" },
+                  { task: "Brake Fluid", gas: "Every 2-3 years", hybrid: "Every 3 years", ev: "Every 3 years", sports: "Every 1-2 years" },
+                  { task: "Brake Rotors", gas: "50,000-70,000 miles", hybrid: "70,000-100,000 miles", ev: "80,000-120,000 miles", sports: "40,000-60,000 miles" }
+                ]
+              },
+              {
+                category: "Tires & Wheels",
+                items: [
+                  { task: "Tire Rotation", gas: "5,000-7,500 miles", hybrid: "7,500 miles", ev: "6,000-7,500 miles (heavier)", sports: "5,000 miles" },
+                  { task: "Tire Replacement", gas: "25,000-60,000 miles", hybrid: "40,000-60,000 miles", ev: "25,000-40,000 miles (heavier)", sports: "15,000-30,000 miles" },
+                  { task: "Wheel Alignment", gas: "Annually or as needed", hybrid: "Annually", ev: "Every 10,000 miles", sports: "Twice yearly" }
+                ]
+              },
+              {
+                category: "Electrical & Battery",
+                items: [
+                  { task: "12V Battery", gas: "3-5 years", hybrid: "4-6 years", ev: "5-7 years", sports: "3-4 years" },
+                  { task: "EV Battery Health Check", gas: "N/A", hybrid: "Annually", ev: "Annually", sports: "N/A" },
+                  { task: "Spark Plugs", gas: "30,000-100,000 miles", hybrid: "60,000-100,000 miles", ev: "N/A", sports: "15,000-30,000 miles" }
+                ]
+              }
+            ].map((section, idx) => (
+              <Card key={idx} className="backdrop-blur-xl bg-card/50 border-border/50">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <Wrench className="h-5 w-5 text-primary" />
+                    {section.category}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-border">
+                          <th className="text-left py-2 pr-4 font-semibold">Component</th>
+                          <th className="text-left py-2 px-2 font-semibold">Gas</th>
+                          <th className="text-left py-2 px-2 font-semibold">Hybrid</th>
+                          <th className="text-left py-2 px-2 font-semibold">EV</th>
+                          <th className="text-left py-2 pl-2 font-semibold">Sports/Performance</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {section.items.map((item, itemIdx) => (
+                          <tr key={itemIdx} className="border-b border-border/50 hover:bg-primary/5">
+                            <td className="py-3 pr-4 font-medium">{item.task}</td>
+                            <td className="py-3 px-2 text-foreground/70">{item.gas}</td>
+                            <td className="py-3 px-2 text-foreground/70">{item.hybrid}</td>
+                            <td className="py-3 px-2 text-foreground/70">{item.ev}</td>
+                            <td className="py-3 pl-2 text-foreground/70">{item.sports}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* Important Notes */}
+          <Card className="backdrop-blur-xl bg-yellow-500/5 border-yellow-500/30">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-yellow-500">
+                <AlertTriangle className="h-5 w-5" />
+                Important Notes
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm text-foreground/70">
+              <p>• Always consult your vehicle's owner manual for manufacturer-specific recommendations</p>
+              <p>• Severe driving conditions (towing, extreme weather, short trips) may require more frequent service</p>
+              <p>• EV vehicles require less maintenance overall due to fewer moving parts</p>
+              <p>• Performance vehicles typically require more frequent maintenance due to higher stress components</p>
+              <p>• Hybrid vehicles benefit from regenerative braking, extending brake component life significantly</p>
+            </CardContent>
+          </Card>
+          </TabsContent>
+        </Tabs>
       )}
     </div>
   );
