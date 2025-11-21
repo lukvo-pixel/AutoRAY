@@ -584,11 +584,11 @@ export default function PartsEncyclopedia() {
             <Button 
               variant="outline" 
               onClick={() => navigate("/")} 
-              data-testid="button-back-home"
+              data-testid="button-back-dashboard"
               className="gap-2"
             >
               <ChevronRight className="h-4 w-4 rotate-180" />
-              Back to Home
+              Back to Dashboard
             </Button>
             {(selectedCategory || selectedPart || selectedMetric || view !== "categories") && (
               <Button 
