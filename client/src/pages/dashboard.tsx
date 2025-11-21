@@ -580,8 +580,8 @@ export default function Dashboard() {
       )}
 
       {/* System Health Card */}
-      {primaryVehicle && systemHealth && systemHealth.length > 0 && (
-        <Card className="border-orange-500/20 bg-gradient-to-br from-orange-500/5 via-primary/5 to-transparent backdrop-blur-sm relative overflow-hidden">
+      {primaryVehicle && (
+        <Card className="border-orange-500/20 bg-gradient-to-br from-orange-500/5 via-primary/5 to-transparent backdrop-blur-sm relative overflow-hidden" data-testid="card-system-health">
           <div className="absolute -top-20 -right-20 w-96 h-96 bg-orange-500/20 rounded-full blur-3xl animate-pulse" />
           <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-primary/20 rounded-full blur-3xl" />
           
@@ -593,10 +593,12 @@ export default function Dashboard() {
                   <CardTitle className="text-xl bg-gradient-to-r from-orange-500 via-primary to-orange-400 bg-clip-text text-transparent">
                     System Health
                   </CardTitle>
-                  <Badge variant="outline" className="border-orange-500/30 text-orange-500 text-xs">
-                    <Zap className="h-2.5 w-2.5 mr-1" />
-                    {systemHealth.length} Systems
-                  </Badge>
+                  {systemHealth && systemHealth.length > 0 && (
+                    <Badge variant="outline" className="border-orange-500/30 text-orange-500 text-xs">
+                      <Zap className="h-2.5 w-2.5 mr-1" />
+                      {systemHealth.length} Systems
+                    </Badge>
+                  )}
                 </div>
                 <CardDescription>
                   Real-time health scores across all vehicle systems
@@ -606,13 +608,15 @@ export default function Dashboard() {
           </CardHeader>
           
           <CardContent className="relative z-10">
-            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-              {systemHealthLoading ? (
-                Array.from({ length: 6 }).map((_, idx) => (
+            {systemHealthLoading ? (
+              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, idx) => (
                   <Skeleton key={idx} className="h-24 w-full" />
-                ))
-              ) : (
-                systemHealth.slice(0, 6).map((system: any, idx: number) => {
+                ))}
+              </div>
+            ) : systemHealth && systemHealth.length > 0 ? (
+              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                {systemHealth.slice(0, 6).map((system: any, idx: number) => {
                   const getHealthColor = (score: number) => {
                     if (score >= 90) return 'border-green-500/40 bg-green-500/10 text-green-500';
                     if (score >= 70) return 'border-yellow-500/40 bg-yellow-500/10 text-yellow-500';
@@ -649,15 +653,28 @@ export default function Dashboard() {
                     </div>
                   );
                 })
-              )}
-            </div>
+              </div>
+            ) : (
+              <div className="text-center py-6 px-4 rounded-lg border border-dashed border-orange-500/30 backdrop-blur-sm" data-testid="system-health-empty">
+                <Activity className="h-8 w-8 text-orange-500/50 mx-auto mb-2" />
+                <p className="text-xs text-muted-foreground mb-3">
+                  No system health data yet - ask EvoSync to analyze your vehicle
+                </p>
+                <Button asChild size="sm" variant="outline" className="border-orange-500/30 hover-elevate">
+                  <Link href="/ai-assistant">
+                    <Bot className="h-3 w-3 mr-2" />
+                    Talk to EvoSync
+                  </Link>
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
 
       {/* Forecasts Card */}
-      {primaryVehicle && forecasts && forecasts.length > 0 && (
-        <Card className="border-cyan-500/20 bg-gradient-to-br from-cyan-500/5 via-primary/5 to-transparent backdrop-blur-sm relative overflow-hidden">
+      {primaryVehicle && (
+        <Card className="border-cyan-500/20 bg-gradient-to-br from-cyan-500/5 via-primary/5 to-transparent backdrop-blur-sm relative overflow-hidden" data-testid="card-forecasts">
           <div className="absolute -top-20 -right-20 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl animate-pulse" />
           <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-primary/20 rounded-full blur-3xl" />
           
@@ -669,10 +686,12 @@ export default function Dashboard() {
                   <CardTitle className="text-xl bg-gradient-to-r from-cyan-500 via-primary to-cyan-400 bg-clip-text text-transparent">
                     Long-Term Forecasts
                   </CardTitle>
-                  <Badge variant="outline" className="border-cyan-500/30 text-cyan-500 text-xs">
-                    <Clock className="h-2.5 w-2.5 mr-1" />
-                    30k+ miles
-                  </Badge>
+                  {forecasts && forecasts.length > 0 && (
+                    <Badge variant="outline" className="border-cyan-500/30 text-cyan-500 text-xs">
+                      <Clock className="h-2.5 w-2.5 mr-1" />
+                      {forecasts.length} Items
+                    </Badge>
+                  )}
                 </div>
                 <CardDescription>
                   Predicted maintenance needs over the next 30,000 miles
@@ -682,12 +701,14 @@ export default function Dashboard() {
           </CardHeader>
           
           <CardContent className="relative z-10">
-            <div className="space-y-3">
-              {forecastsLoading ? (
-                Array.from({ length: 4 }).map((_, idx) => (
+            {forecastsLoading ? (
+              <div className="space-y-3">
+                {Array.from({ length: 4 }).map((_, idx) => (
                   <Skeleton key={idx} className="h-20 w-full" />
-                ))
-              ) : (
+                ))}
+              </div>
+            ) : forecasts && forecasts.length > 0 ? (
+              <div className="space-y-3">{
                 forecasts.slice(0, 6).map((forecast: any, idx: number) => {
                   const getPriorityColor = (priority: string) => {
                     switch (priority) {
@@ -736,15 +757,28 @@ export default function Dashboard() {
                     </div>
                   );
                 })
-              )}
-            </div>
+              </div>
+            ) : (
+              <div className="text-center py-6 px-4 rounded-lg border border-dashed border-cyan-500/30 backdrop-blur-sm" data-testid="forecasts-empty">
+                <TrendingUp className="h-8 w-8 text-cyan-500/50 mx-auto mb-2" />
+                <p className="text-xs text-muted-foreground mb-3">
+                  No forecasts yet - ask EvoSync to generate predictions
+                </p>
+                <Button asChild size="sm" variant="outline" className="border-cyan-500/30 hover-elevate">
+                  <Link href="/ai-assistant">
+                    <Bot className="h-3 w-3 mr-2" />
+                    Talk to EvoSync
+                  </Link>
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
 
       {/* Predictive Analytics Card */}
-      {primaryVehicle && vehicleAnalytics && (
-        <Card className="border-blue-500/20 bg-gradient-to-br from-blue-500/5 via-primary/5 to-transparent backdrop-blur-sm relative overflow-hidden">
+      {primaryVehicle && (
+        <Card className="border-blue-500/20 bg-gradient-to-br from-blue-500/5 via-primary/5 to-transparent backdrop-blur-sm relative overflow-hidden" data-testid="card-analytics">
           <div className="absolute -top-20 -right-20 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl animate-pulse" />
           <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-primary/20 rounded-full blur-3xl" />
           
@@ -774,7 +808,7 @@ export default function Dashboard() {
                 <Skeleton className="h-24 w-full" />
                 <Skeleton className="h-24 w-full" />
               </div>
-            ) : (
+            ) : vehicleAnalytics && (vehicleAnalytics.totalPredictions !== undefined || vehicleAnalytics.criticalCount !== undefined || vehicleAnalytics.avgHealthScore !== undefined || vehicleAnalytics.estimatedCosts !== undefined) ? (
               <div className="grid gap-4 md:grid-cols-2">
                 {vehicleAnalytics.totalPredictions !== undefined && (
                   <div className="p-4 rounded-lg border border-blue-500/30 bg-blue-500/10 backdrop-blur-sm">
@@ -812,6 +846,19 @@ export default function Dashboard() {
                     <p className="text-3xl font-bold font-mono">${vehicleAnalytics.estimatedCosts}</p>
                   </div>
                 )}
+              </div>
+            ) : (
+              <div className="text-center py-6 px-4 rounded-lg border border-dashed border-blue-500/30 backdrop-blur-sm" data-testid="analytics-empty">
+                <BarChart3 className="h-8 w-8 text-blue-500/50 mx-auto mb-2" />
+                <p className="text-xs text-muted-foreground mb-3">
+                  No analytics yet - ask EvoSync to generate predictions
+                </p>
+                <Button asChild size="sm" variant="outline" className="border-blue-500/30 hover-elevate">
+                  <Link href="/ai-assistant">
+                    <Bot className="h-3 w-3 mr-2" />
+                    Talk to EvoSync
+                  </Link>
+                </Button>
               </div>
             )}
           </CardContent>

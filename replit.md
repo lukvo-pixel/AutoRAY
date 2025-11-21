@@ -10,8 +10,7 @@ Preferred communication style: Simple, everyday language.
 
 ### UI/UX Decisions
 The platform features an Apple-inspired glassmorphism aesthetic with frosted glass effects, backdrop blur, semi-transparent surfaces, and rounded corners, complemented by 5 animated gradient themes. Key UI components include:
-- **Dashboard Analytics**: Interactive Recharts graphs with a cyberpunk aesthetic, integrating EvoSync AI Insights for predictive maintenance forecasts, smart analytics, anomaly detection, and quick actions, displaying severity indicators, failure risk percentages, estimated costs, and timeframes.
-- **Predictive Maintenance Page**: A dedicated four-tab interface at `/predictive-maintenance` for detailed predictions, system health visualizations (radar chart), long-term forecasts (30,000+ miles), and comprehensive analytics. All tabs feature cyberpunk glassmorphism styling with neon accents and multilingual support.
+- **Dashboard Analytics**: Interactive Recharts graphs with a cyberpunk aesthetic, integrating EvoSync AI Insights with comprehensive predictive maintenance displayed directly in the Dashboard. Features include predictions with severity indicators and failure risk percentages, system health scores across all vehicle systems, long-term forecasts (30,000+ miles), and predictive analytics - all presented as separate cyberpunk glassmorphism cards with orange/cyan/blue neon accents and proper loading/empty states.
 - **Mileage-Based Service Alerts**: Priority-filtered dashboard alerts with an intelligent oil interval system.
 - **Full Maintenance Plan**: Universal mileage-based recommendations with a cyberpunk glassmorphism design.
 - **Vizo Clips**: A TikTok-style user-generated content platform with a premium glassmorphism aesthetic, vertical scrolling, and social features.
