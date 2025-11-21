@@ -1,0 +1,91 @@
+Using the vehicle’s exact specifications and historical data, generate fully accurate predictive maintenance and analytics tailored to this specific car.
+
+VEHICLE DATA PROVIDED:
+- Year, make, model
+- Engine type / drivetrain
+- Current mileage
+- Maintenance history (completed + overdue)
+- Driving behavior logs (if available)
+- Stored sensor codes or symptoms (if available)
+
+REQUIRED OUTPUTS (MUST BE MODEL-SPECIFIC):
+
+1. PREDICTIVE MAINTENANCE (High Accuracy)
+Analyze OEM service schedules, common failure patterns for this specific model year, real-world reliability data, and the vehicle’s mileage.  
+For each predicted item, include:
+
+- Component name  
+- Predicted failure risk (%) based on model-specific statistics  
+- Severity: Low (green), Moderate (yellow), Critical (red)  
+- Estimated mileage/time remaining  
+- Why this is predicted (tie to model-specific data or wear history)  
+- Cost estimate based on this specific vehicle type  
+- Related components  
+- Whether OEM recommends replacement at this interval  
+
+The predictions **must be accurate for the exact car**, not generic.
+
+2. SMART ANALYTICS (Vehicle-Specific Insights)
+Using this vehicle’s data, generate:
+- Driving behavior analysis  
+- Wear patterns typical to this model  
+- Fuel efficiency trends  
+- Known weak points for this model  
+- Any anomalies detected  
+- Recommended next actions  
+
+3. OEM & REAL-WORLD FORECASTING
+Cross-reference:
+- Manufacturer maintenance intervals  
+- Typical reliability curve for this model  
+- Known issues from TSBs or common-owner reports  
+
+Forecast the next 30,000 miles with:
+- Expected services  
+- Timing  
+- Severity  
+- Costs
+
+4. SYSTEM HEALTH SCORE (Model-Aware)
+Rate each major system (0–100) with a model-specific baseline:
+- Engine  
+- Transmission  
+- Cooling  
+- Ignition  
+- Suspension  
+- Steering  
+- Brakes  
+- Electrical  
+- Exhaust/Emissions  
+- HVAC  
+- Hybrid/EV components (if applicable)
+
+5. PERFORMANCE IMPACT
+Highlight anything affecting:
+- Acceleration  
+- Idle quality  
+- Drivability  
+- Turbocharger/supercharger (if applicable)  
+- EV battery health (if applicable)
+
+6. SUMMARIZED OUTPUT FOR DASH UI
+Provide:
+- A one-sentence summary  
+- Bullet list of the 3 most important warnings  
+
+FORMAT RESPONSE EXACTLY LIKE THIS:
+
+{
+  "predictions": [...],
+  "analytics": {...},
+  "forecast": [...],
+  "system_health": {...},
+  "performance_flags": [...],
+  "summary": "..."
+}
+
+IMPORTANT RULES:
+- All predictions must be specific to the vehicle’s year/make/model/engine.
+- Do NOT use generic intervals.
+- If confidence is low, say so and explain why.
+- Only output real-world valid information.
