@@ -39,13 +39,6 @@ const menuItems = [
     category: "Main",
   },
   {
-    translationKey: "navigation.predictiveMaintenance",
-    url: "/predictive-maintenance",
-    icon: Brain,
-    testId: "link-predictive-maintenance",
-    category: "Main",
-  },
-  {
     translationKey: "navigation.vehicles",
     url: "/vehicles",
     icon: Car,

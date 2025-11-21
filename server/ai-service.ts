@@ -1983,7 +1983,7 @@ Generate a comprehensive predictive maintenance analysis with the following stru
       "notes": "Additional context for this mileage interval"
     }
   ],
-  "vehicleAnalytics": {
+  "predictiveAnalytics": {
     "drivingBehaviorAnalysis": "Analysis based on mileage trends and service patterns",
     "wearPatterns": ["Identified wear patterns from maintenance history"],
     "fuelEfficiencyTrends": "Analysis of fuel system maintenance and efficiency",
@@ -2082,16 +2082,16 @@ Generate comprehensive, accurate analysis that reflects real-world maintenance n
         userId
       ),
 
-      parsedResponse.vehicleAnalytics ? storage.upsertPredictiveAnalytics({
+      parsedResponse.predictiveAnalytics ? storage.upsertPredictiveAnalytics({
         vehicleId,
-        drivingBehaviorAnalysis: parsedResponse.vehicleAnalytics.drivingBehaviorAnalysis,
-        wearPatterns: parsedResponse.vehicleAnalytics.wearPatterns,
-        fuelEfficiencyTrends: parsedResponse.vehicleAnalytics.fuelEfficiencyTrends,
-        knownWeakPoints: parsedResponse.vehicleAnalytics.knownWeakPoints,
-        anomaliesDetected: parsedResponse.vehicleAnalytics.anomaliesDetected,
-        recommendedActions: parsedResponse.vehicleAnalytics.recommendedActions,
-        summaryInsight: parsedResponse.vehicleAnalytics.summaryInsight,
-        performanceFlags: parsedResponse.vehicleAnalytics.performanceFlags,
+        drivingBehaviorAnalysis: parsedResponse.predictiveAnalytics.drivingBehaviorAnalysis,
+        wearPatterns: parsedResponse.predictiveAnalytics.wearPatterns,
+        fuelEfficiencyTrends: parsedResponse.predictiveAnalytics.fuelEfficiencyTrends,
+        knownWeakPoints: parsedResponse.predictiveAnalytics.knownWeakPoints,
+        anomaliesDetected: parsedResponse.predictiveAnalytics.anomaliesDetected,
+        recommendedActions: parsedResponse.predictiveAnalytics.recommendedActions,
+        summaryInsight: parsedResponse.predictiveAnalytics.summaryInsight,
+        performanceFlags: parsedResponse.predictiveAnalytics.performanceFlags,
         expiresAt,
       }, userId) : Promise.resolve(),
     ]);
