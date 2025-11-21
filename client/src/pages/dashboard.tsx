@@ -652,7 +652,7 @@ export default function Dashboard() {
                       )}
                     </div>
                   );
-                })
+                })}
               </div>
             ) : (
               <div className="text-center py-6 px-4 rounded-lg border border-dashed border-orange-500/30 backdrop-blur-sm" data-testid="system-health-empty">
@@ -708,8 +708,8 @@ export default function Dashboard() {
                 ))}
               </div>
             ) : forecasts && forecasts.length > 0 ? (
-              <div className="space-y-3">{
-                forecasts.slice(0, 6).map((forecast: any, idx: number) => {
+              <div className="space-y-3">
+                {forecasts.slice(0, 6).map((forecast: any, idx: number) => {
                   const getPriorityColor = (priority: string) => {
                     switch (priority) {
                       case 'high': return 'border-red-500/40 bg-red-500/10 text-red-500';
@@ -756,7 +756,7 @@ export default function Dashboard() {
                       </div>
                     </div>
                   );
-                })
+                })}
               </div>
             ) : (
               <div className="text-center py-6 px-4 rounded-lg border border-dashed border-cyan-500/30 backdrop-blur-sm" data-testid="forecasts-empty">
