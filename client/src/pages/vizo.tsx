@@ -620,10 +620,20 @@ export default function Vizo() {
     return () => window.removeEventListener("keydown", handleKeyPress);
   }, [currentIndex, userVizos.length]);
 
-  // Close comments drawer when switching vizos
+  // Close comments panel when switching vizos
   useEffect(() => {
     setCommentsDrawerOpen(false);
   }, [currentIndex]);
+
+  // Handle video click to unmute and play
+  const handleVideoClick = useCallback((vizoId: string) => {
+    const videoElement = videoRefs.current.get(vizoId);
+    if (videoElement) {
+      videoElement.muted = false;
+      setIsMuted(false);
+      videoElement.play().catch(() => {});
+    }
+  }, []);
 
   useEffect(() => {
     if (vizosContainerRef.current && userVizos.length > 0) {
@@ -837,8 +847,8 @@ export default function Vizo() {
               key={vizo.id}
               className="relative h-screen w-full snap-start snap-center flex items-center justify-center transition-all duration-300 ease-out"
             >
-              {/* Enhanced Glassmorphic Container */}
-              <div className="relative w-full max-w-[min(420px,90vw)] mx-auto h-[calc(100vh-120px)] my-auto">
+              {/* Enhanced Glassmorphic Container - Larger Reel (450px) */}
+              <div className="relative w-full max-w-[450px] mx-auto h-[calc(100vh-120px)] my-auto">
                 {/* Gradient Outline Glow */}
                 <div className="absolute inset-[-2px] rounded-3xl bg-gradient-to-b from-cyan-400/40 via-transparent to-purple-500/40 blur-sm" />
                 
@@ -858,12 +868,14 @@ export default function Vizo() {
                           }
                         }}
                         src={vizo.mediaUrl}
-                        className="relative w-full h-full object-cover rounded-2xl"
+                        className="relative w-full h-full object-cover rounded-2xl cursor-pointer"
                         autoPlay
                         loop
                         muted={index !== currentIndex ? true : isMuted}
                         playsInline
+                        onClick={() => handleVideoClick(vizo.id)}
                         data-testid={`video-vizo-${vizo.id}`}
+                        style={{ objectFit: 'cover' }}
                       />
                     ) : (
                       <img
@@ -871,6 +883,7 @@ export default function Vizo() {
                         alt={vizo.title}
                         className="relative w-full h-full object-cover rounded-2xl"
                         data-testid={`image-vizo-${vizo.id}`}
+                        style={{ objectFit: 'cover' }}
                       />
                     )}
                   </div>
@@ -1026,15 +1039,37 @@ export default function Vizo() {
         )}
       </div>
 
-      {/* Comments Drawer - Glassmorphic */}
-      <Sheet open={commentsDrawerOpen} onOpenChange={setCommentsDrawerOpen}>
-        <SheetContent side="bottom" className="h-[80vh] backdrop-blur-3xl bg-gradient-to-b from-[#1a1a2e]/95 to-[#0f0f1a]/98 border-t-2 border-primary/30 rounded-t-3xl shadow-[0_-10px_40px_rgba(0,229,255,0.2)]">
-          <SheetHeader className="pb-4 border-b border-primary/20">
-            <SheetTitle className="text-white text-center text-xl font-bold">Comments</SheetTitle>
-            <p className="text-primary/80 text-sm text-center font-semibold">{comments.length} {comments.length === 1 ? 'comment' : 'comments'}</p>
-          </SheetHeader>
+      {/* Right-Side Comments Panel - Glassmorphic Slide-In */}
+      <div
+        className={`fixed top-0 right-0 h-screen w-[350px] backdrop-blur-3xl bg-gradient-to-br from-[#1a1a2e]/95 via-[#16213e]/95 to-[#0f0f1a]/98 border-l-2 border-cyan-400/30 shadow-[-20px_0_60px_rgba(0,229,255,0.25)] z-50 transition-transform duration-300 ease-out ${
+          commentsDrawerOpen ? 'translate-x-0' : 'translate-x-full'
+        }`}
+        data-testid="comments-panel"
+      >
+        {/* Neon Accent Edge */}
+        <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-gradient-to-b from-cyan-400 via-purple-500 to-cyan-400 opacity-50" />
+        
+        {/* Panel Header */}
+        <div className="p-6 border-b border-cyan-400/20 bg-gradient-to-r from-cyan-400/10 to-purple-500/10">
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="text-white text-xl font-bold">Comments</h3>
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={() => setCommentsDrawerOpen(false)}
+              className="h-8 w-8 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all"
+              data-testid="button-close-comments"
+            >
+              <X className="h-5 w-5" />
+            </Button>
+          </div>
+          <p className="text-cyan-400 text-sm font-semibold">
+            {comments.length} {comments.length === 1 ? 'comment' : 'comments'}
+          </p>
+        </div>
 
-          <ScrollArea className="h-[calc(80vh-180px)] mt-4">
+        {/* Comments Scrollable Area */}
+        <ScrollArea className="h-[calc(100vh-240px)]">
             <div className="space-y-4 pr-4">
               {comments.length === 0 ? (
                 <div className="text-center py-8">
@@ -1080,77 +1115,76 @@ export default function Vizo() {
                 ))
               )}
             </div>
-          </ScrollArea>
+        </ScrollArea>
 
-          {/* Comment Input */}
-          <div className="absolute bottom-0 left-0 right-0 p-4 bg-[#1a1a1a] border-t border-white/10">
-            {/* Emoji Reactions */}
-            <div className="flex items-center gap-2 mb-3 overflow-x-auto scrollbar-hide">
-              {REACTION_EMOJIS.map((emoji, i) => (
-                <Button
-                  key={i}
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 px-3 text-lg hover:bg-white/10"
-                  data-testid={`button-emoji-${i}`}
-                >
-                  {emoji}
-                </Button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Avatar className="h-8 w-8">
-                <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=current-user`} />
-                <AvatarFallback>U</AvatarFallback>
-              </Avatar>
-
-              <Input
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
-                placeholder={`Add a comment for ${currentVizo?.title || "this vizo"}...`}
-                className="flex-1 bg-white/10 border-white/20 text-white placeholder:text-white/40"
-                data-testid="input-comment"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && commentText.trim() && currentVizo) {
-                    commentMutation.mutate({
-                      vizoId: currentVizo.id,
-                      text: commentText.trim(),
-                    });
-                  }
-                }}
-              />
-
+        {/* Comment Input Area */}
+        <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-[#1a1a2e]/98 to-transparent border-t border-cyan-400/20 backdrop-blur-xl">
+          {/* Emoji Reactions */}
+          <div className="flex items-center gap-2 mb-3 overflow-x-auto scrollbar-hide">
+            {REACTION_EMOJIS.map((emoji, i) => (
               <Button
-                size="icon"
+                key={i}
                 variant="ghost"
-                className="h-9 w-9 text-white/60 hover:text-white"
-                data-testid="button-gift"
+                size="sm"
+                className="h-8 px-3 text-lg hover:bg-white/10 hover-elevate"
+                data-testid={`button-emoji-${i}`}
               >
-                <Gift className="h-5 w-5" />
+                {emoji}
               </Button>
-
-              <Button
-                size="icon"
-                variant="ghost"
-                disabled={!commentText.trim() || commentMutation.isPending}
-                onClick={() => {
-                  if (currentVizo && commentText.trim()) {
-                    commentMutation.mutate({
-                      vizoId: currentVizo.id,
-                      text: commentText.trim(),
-                    });
-                  }
-                }}
-                className="h-9 w-9 text-primary hover:text-primary/80 disabled:opacity-40"
-                data-testid="button-post-comment"
-              >
-                <Send className="h-5 w-5" />
-              </Button>
-            </div>
+            ))}
           </div>
-        </SheetContent>
-      </Sheet>
+
+          <div className="flex items-center gap-2">
+            <Avatar className="h-8 w-8">
+              <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=current-user`} />
+              <AvatarFallback>U</AvatarFallback>
+            </Avatar>
+
+            <Input
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+              placeholder={`Add a comment for ${currentVizo?.title || "this vizo"}...`}
+              className="flex-1 bg-white/10 border-cyan-400/20 text-white placeholder:text-white/40 focus:border-cyan-400/50"
+              data-testid="input-comment"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && commentText.trim() && currentVizo) {
+                  commentMutation.mutate({
+                    vizoId: currentVizo.id,
+                    text: commentText.trim(),
+                  });
+                }
+              }}
+            />
+
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-9 w-9 text-white/60 hover:text-white hover-elevate"
+              data-testid="button-gift"
+            >
+              <Gift className="h-5 w-5" />
+            </Button>
+
+            <Button
+              size="icon"
+              variant="ghost"
+              disabled={!commentText.trim() || commentMutation.isPending}
+              onClick={() => {
+                if (currentVizo && commentText.trim()) {
+                  commentMutation.mutate({
+                    vizoId: currentVizo.id,
+                    text: commentText.trim(),
+                  });
+                }
+              }}
+              className="h-9 w-9 text-cyan-400 hover:text-cyan-300 disabled:opacity-40 hover-elevate"
+              data-testid="button-post-comment"
+            >
+              <Send className="h-5 w-5" />
+            </Button>
+          </div>
+        </div>
+      </div>
 
       {/* Upload Dialog */}
       <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
