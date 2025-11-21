@@ -1,0 +1,46 @@
+“Improve the layout and information clarity of the Scheduled Maintenance page while keeping the exact same theme and colors.
+Use my screenshot as reference:
+/mnt/data/Screenshot 2025-11-21 at 3.38.46 PM.png
+Apply the following improvements while fully preserving my dark neon AutoRAY style:
+1. Improve Information Hierarchy
+Make section titles more readable with slightly larger font and consistent spacing.
+Improve the visual separation between:
+Section header
+Vehicle card
+Alert banner
+Routine/Critical maintenance items
+Ensure urgency levels (ROUTINE vs CRITICAL) are instantly visible.
+2. Enhance Layout Spacing
+Add consistent padding on all cards and sections.
+Reduce empty space at the top; bring content higher.
+Ensure left/right padding matches across all elements.
+Align mileage text, titles, and badges cleanly.
+3. Keep the Same Theme But Polish the Visuals
+Maintain the cyber-neon dark theme exactly as is.
+Keep all the gradients, glows, and blur effects.
+Only refine spacing, alignment, and card structure for a more premium feel.
+Add subtle left color accents:
+Teal for routine items
+Red for critical items
+Keep all colors in the current palette (do not introduce new colors).
+4. Improve the Alert Banner (High Mileage Alert)
+Make it visually distinct from normal cards.
+Slightly increase padding and glow.
+Add a subtle red accent bar on the left (matching theme).
+5. Improve the Maintenance Cards
+Reduce mileage text size slightly and lower opacity to improve readability hierarchy.
+Ensure icon, title, mileage, and status badge all align perfectly.
+Keep the blur glass background but make spacing consistent.
+6. Guarantee Full-Screen Background Coverage
+Ensure the background gradient fills the entire viewport width and height with no cropping.
+7. Do NOT Change the Theme or Design System
+Do NOT replace colors.
+Do NOT remove or redesign elements.
+Keep the same neon glow look and dark backgrounds.
+Only enhance readability, organization, spacing, and structure.
+Deliverables
+Return:
+Updated HTML/JSX
+Updated CSS (or Tailwind classes)
+Any improved layout structure
+Ensure the page looks cleaner, more readable, more balanced, and more premium, while still 100% in the AutoRAY neon aesthetic.”

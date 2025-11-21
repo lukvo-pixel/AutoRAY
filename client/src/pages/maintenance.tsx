@@ -74,29 +74,33 @@ export default function Maintenance() {
   }
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="text-3xl font-bold" data-testid="text-page-title">Full Maintenance Plan</h1>
-          <p className="text-muted-foreground mt-1">
-            Comprehensive maintenance overview for all your vehicles
-          </p>
+    <div className="min-h-screen w-full bg-gradient-to-br from-background via-background to-background/95">
+      {/* Background gradient layer for full coverage */}
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 pointer-events-none" />
+      
+      <div className="relative space-y-8 px-6 py-6">
+        <div className="flex items-center justify-between flex-wrap gap-4">
+          <div>
+            <h1 className="text-4xl font-bold tracking-tight" data-testid="text-page-title">Full Maintenance Plan</h1>
+            <p className="text-muted-foreground/90 mt-2 text-base">
+              Comprehensive maintenance overview for all your vehicles
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Button asChild variant="outline" data-testid="button-add-maintenance">
+              <Link href="/maintenance/new">
+                <Plus className="h-4 w-4 mr-2" />
+                Add Maintenance
+              </Link>
+            </Button>
+            <Button asChild data-testid="button-view-history">
+              <Link href="/history">
+                <Wrench className="h-4 w-4 mr-2" />
+                View History
+              </Link>
+            </Button>
+          </div>
         </div>
-        <div className="flex gap-2">
-          <Button asChild variant="outline" data-testid="button-add-maintenance">
-            <Link href="/maintenance/new">
-              <Plus className="h-4 w-4 mr-2" />
-              Add Maintenance
-            </Link>
-          </Button>
-          <Button asChild data-testid="button-view-history">
-            <Link href="/history">
-              <Wrench className="h-4 w-4 mr-2" />
-              View History
-            </Link>
-          </Button>
-        </div>
-      </div>
 
       {/* Upcoming Scheduled Maintenance */}
       {upcomingMaintenance && upcomingMaintenance.length > 0 && (
@@ -163,11 +167,12 @@ export default function Maintenance() {
         </Card>
       )}
 
-      {/* Mileage-Based Recommendations for Each Vehicle */}
-      <div className="space-y-6">
-        {vehicles.map((vehicle) => (
-          <VehicleMaintenancePlan key={vehicle.id} vehicle={vehicle} />
-        ))}
+        {/* Mileage-Based Recommendations for Each Vehicle */}
+        <div className="space-y-6">
+          {vehicles.map((vehicle) => (
+            <VehicleMaintenancePlan key={vehicle.id} vehicle={vehicle} />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -246,25 +251,25 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
         backgroundImage: `radial-gradient(circle at 20% 30%, rgba(0, 212, 255, 0.08) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.08) 0%, transparent 50%)`
       }} />
       
-      <CardHeader className="relative z-10 border-b border-primary/10">
+      <CardHeader className="relative z-10 border-b border-primary/20 pb-5">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-primary/15 backdrop-blur-sm border border-primary/20">
-                <Car className="h-5 w-5 text-primary" />
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-xl bg-primary/20 backdrop-blur-sm border border-primary/30 shadow-[0_0_15px_rgba(0,212,255,0.2)]">
+                <Car className="h-6 w-6 text-primary" />
               </div>
               <div>
-                <CardTitle className="text-xl">
+                <CardTitle className="text-2xl font-bold tracking-tight mb-1.5">
                   {vehicle.year} {vehicle.make} {vehicle.model}
                 </CardTitle>
-                <CardDescription className="flex items-center gap-2 mt-1">
-                  <Gauge className="h-3.5 w-3.5" />
-                  <span className="font-medium">{recommendations.currentMileage.toLocaleString()} miles</span>
+                <CardDescription className="flex items-center gap-2 text-sm">
+                  <Gauge className="h-4 w-4" />
+                  <span className="font-semibold text-muted-foreground/90">{recommendations.currentMileage.toLocaleString()} miles</span>
                 </CardDescription>
               </div>
             </div>
           </div>
-          <Button asChild variant="outline" size="sm" className="border-primary/30" data-testid={`button-view-vehicle-${vehicle.id}`}>
+          <Button asChild variant="outline" size="sm" className="border-primary/40 hover:border-primary/60" data-testid={`button-view-vehicle-${vehicle.id}`}>
             <Link href={`/vehicles/${vehicle.id}/edit`}>
               View Vehicle
             </Link>
@@ -273,18 +278,21 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
       </CardHeader>
       
       <CardContent className="relative z-10 pt-6">
-        {/* Critical Safety Alert */}
+        {/* Critical Safety Alert - Enhanced with left accent bar */}
         {recommendations.hasCriticalAlert && (
-          <div className="p-4 rounded-xl border-2 border-red-500/40 bg-gradient-to-br from-red-500/15 via-red-500/10 to-background backdrop-blur-md mb-6 shadow-[0_0_20px_rgba(239,68,68,0.2)]">
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-lg bg-red-500/20 border border-red-500/30">
-                <AlertTriangle className="h-5 w-5 text-red-500 flex-shrink-0" />
+          <div className="relative p-5 rounded-xl border-2 border-red-500/50 bg-gradient-to-br from-red-500/20 via-red-500/12 to-background backdrop-blur-md mb-6 shadow-[0_0_30px_rgba(239,68,68,0.3)] overflow-hidden">
+            {/* Left red accent bar */}
+            <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-red-500 via-red-400 to-red-500" />
+            
+            <div className="flex items-start gap-4 ml-3">
+              <div className="p-2.5 rounded-lg bg-red-500/25 border border-red-500/40 shadow-[0_0_15px_rgba(239,68,68,0.3)]">
+                <AlertTriangle className="h-6 w-6 text-red-400 flex-shrink-0" />
               </div>
               <div className="flex-1">
-                <p className="font-semibold text-red-400 text-sm mb-1.5">
+                <p className="font-bold text-red-300 text-base mb-2">
                   {recommendations.criticalMessage}
                 </p>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-sm text-muted-foreground/90 leading-relaxed">
                   Critical maintenance items require immediate attention. Schedule service as soon as possible.
                 </p>
               </div>
@@ -292,11 +300,18 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
           </div>
         )}
 
-        {/* Recommendations Grid */}
-        <div className="grid gap-3">
+        {/* Recommendations Grid - Enhanced with left accent bars */}
+        <div className="grid gap-4">
           {recommendations.recommendations.map((rec, idx) => {
             const config = priorityConfig[rec.priority];
             const Icon = config.icon;
+            
+            // Determine left accent bar color
+            const accentColor = rec.priority === 'critical' 
+              ? 'bg-gradient-to-b from-red-500 via-red-400 to-red-500'
+              : rec.priority === 'due_soon'
+              ? 'bg-gradient-to-b from-yellow-500 via-yellow-400 to-yellow-500'
+              : 'bg-gradient-to-b from-cyan-400 via-cyan-300 to-cyan-400';
 
             return (
               <div
@@ -304,31 +319,34 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
                 className={`group relative rounded-xl border ${config.border} ${config.cardBg} ${config.shadow} backdrop-blur-sm transition-all duration-300 overflow-hidden hover-elevate`}
                 data-testid={`vehicle-${vehicle.id}-recommendation-${idx}`}
               >
-                {/* Subtle neon edge glow */}
+                {/* Left accent bar (teal for routine, red for critical) */}
+                <div className={`absolute left-0 top-0 bottom-0 w-1 ${accentColor}`} />
+                
+                {/* Subtle neon edge glow on hover */}
                 <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${config.shadow} pointer-events-none`} />
                 
-                <div className="relative z-10 p-4">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-start gap-3 flex-1 min-w-0">
+                <div className="relative z-10 p-5 ml-3">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-4 flex-1 min-w-0">
                       {/* Icon with neon background */}
-                      <div className={`p-2.5 rounded-lg ${config.iconBg} border ${config.border} flex-shrink-0`}>
-                        <Icon className={`h-4 w-4 ${config.color}`} />
+                      <div className={`p-2.5 rounded-lg ${config.iconBg} border ${config.border} flex-shrink-0 shadow-md`}>
+                        <Icon className={`h-5 w-5 ${config.color}`} />
                       </div>
                       
-                      {/* Task info */}
+                      {/* Task info with improved hierarchy */}
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-foreground mb-1.5">
+                        <p className="text-base font-bold text-foreground mb-2 leading-tight">
                           {rec.task}
                         </p>
-                        <p className={`text-xs font-medium ${config.color}`}>
+                        <p className={`text-xs font-medium ${config.color} opacity-80`}>
                           {rec.mileageRange || `${rec.mileageThreshold.toLocaleString()} miles`}
                         </p>
                       </div>
                     </div>
                     
-                    {/* Neon-themed badge with glow */}
-                    <div className={`px-3 py-1.5 rounded-full ${config.badgeBg} border ${config.badgeBorder} ${config.badgeGlow} backdrop-blur-sm flex-shrink-0`}>
-                      <span className={`text-xs font-bold tracking-wide ${config.badgeText} uppercase`}>
+                    {/* Neon-themed badge with glow - More prominent */}
+                    <div className={`px-4 py-2 rounded-full ${config.badgeBg} border ${config.badgeBorder} ${config.badgeGlow} backdrop-blur-sm flex-shrink-0`}>
+                      <span className={`text-xs font-extrabold tracking-wider ${config.badgeText} uppercase`}>
                         {rec.priority.replace('_', ' ')}
                       </span>
                     </div>
