@@ -418,8 +418,8 @@ export const insertMaintenanceForecastSchema = createInsertSchema(maintenanceFor
 export type InsertMaintenanceForecast = z.infer<typeof insertMaintenanceForecastSchema>;
 export type MaintenanceForecast = typeof maintenanceForecasts.$inferSelect;
 
-// Vehicle Analytics table - stores smart analytics and insights for each vehicle
-export const vehicleAnalytics = pgTable("vehicle_analytics", {
+// Predictive Analytics table - stores smart analytics and insights for each vehicle
+export const predictiveAnalytics = pgTable("vehicle_analytics", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
@@ -440,26 +440,26 @@ export const vehicleAnalytics = pgTable("vehicle_analytics", {
   uniqueIndex("idx_vehicle_analytics_unique").on(table.vehicleId),
 ]);
 
-export const vehicleAnalyticsRelations = relations(vehicleAnalytics, ({ one }) => ({
+export const predictiveAnalyticsRelations = relations(predictiveAnalytics, ({ one }) => ({
   user: one(users, {
-    fields: [vehicleAnalytics.userId],
+    fields: [predictiveAnalytics.userId],
     references: [users.id],
   }),
   vehicle: one(vehicles, {
-    fields: [vehicleAnalytics.vehicleId],
+    fields: [predictiveAnalytics.vehicleId],
     references: [vehicles.id],
   }),
 }));
 
-export const insertVehicleAnalyticsSchema = createInsertSchema(vehicleAnalytics).omit({
+export const insertPredictiveAnalyticsSchema = createInsertSchema(predictiveAnalytics).omit({
   id: true,
   userId: true,
   createdAt: true,
   updatedAt: true,
 });
 
-export type InsertVehicleAnalytics = z.infer<typeof insertVehicleAnalyticsSchema>;
-export type VehicleAnalytics = typeof vehicleAnalytics.$inferSelect;
+export type InsertPredictiveAnalytics = z.infer<typeof insertPredictiveAnalyticsSchema>;
+export type PredictiveAnalytics = typeof predictiveAnalytics.$inferSelect;
 
 // International Parts table - stores OEM and manufacturer parts from external databases
 export const internationalParts = pgTable("international_parts", {

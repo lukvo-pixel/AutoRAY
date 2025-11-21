@@ -2082,7 +2082,7 @@ Generate comprehensive, accurate analysis that reflects real-world maintenance n
         userId
       ),
 
-      parsedResponse.vehicleAnalytics ? storage.upsertVehicleAnalytics({
+      parsedResponse.vehicleAnalytics ? storage.upsertPredictiveAnalytics({
         vehicleId,
         drivingBehaviorAnalysis: parsedResponse.vehicleAnalytics.drivingBehaviorAnalysis,
         wearPatterns: parsedResponse.vehicleAnalytics.wearPatterns,

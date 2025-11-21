@@ -15,7 +15,7 @@ import {
   predictiveMaintenancePredictions,
   systemHealthScores,
   maintenanceForecasts,
-  vehicleAnalytics,
+  predictiveAnalytics,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -46,8 +46,8 @@ import {
   type InsertSystemHealthScore,
   type MaintenanceForecast,
   type InsertMaintenanceForecast,
-  type VehicleAnalytics,
-  type InsertVehicleAnalytics,
+  type PredictiveAnalytics,
+  type InsertPredictiveAnalytics,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count } from "drizzle-orm";
@@ -157,9 +157,9 @@ export interface IStorage {
   createMaintenanceForecast(forecast: InsertMaintenanceForecast, userId: string): Promise<MaintenanceForecast>;
   updateMaintenanceForecasts(vehicleId: string, forecasts: Array<InsertMaintenanceForecast>, userId: string): Promise<MaintenanceForecast[]>;
 
-  // Vehicle analytics operations
-  getVehicleAnalytics(vehicleId: string): Promise<VehicleAnalytics | undefined>;
-  upsertVehicleAnalytics(analytics: InsertVehicleAnalytics, userId: string): Promise<VehicleAnalytics>;
+  // Predictive analytics operations
+  getPredictiveAnalytics(vehicleId: string): Promise<PredictiveAnalytics | undefined>;
+  upsertPredictiveAnalytics(analytics: InsertPredictiveAnalytics, userId: string): Promise<PredictiveAnalytics>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -942,21 +942,21 @@ export class DatabaseStorage implements IStorage {
     return newForecasts;
   }
 
-  // Vehicle analytics operations
-  async getVehicleAnalytics(vehicleId: string): Promise<VehicleAnalytics | undefined> {
+  // Predictive analytics operations
+  async getPredictiveAnalytics(vehicleId: string): Promise<PredictiveAnalytics | undefined> {
     const [analytics] = await db
       .select()
-      .from(vehicleAnalytics)
-      .where(eq(vehicleAnalytics.vehicleId, vehicleId));
+      .from(predictiveAnalytics)
+      .where(eq(predictiveAnalytics.vehicleId, vehicleId));
     return analytics;
   }
 
-  async upsertVehicleAnalytics(analytics: InsertVehicleAnalytics, userId: string): Promise<VehicleAnalytics> {
+  async upsertPredictiveAnalytics(analytics: InsertPredictiveAnalytics, userId: string): Promise<PredictiveAnalytics> {
     const [upsertedAnalytics] = await db
-      .insert(vehicleAnalytics)
+      .insert(predictiveAnalytics)
       .values({ ...analytics, userId })
       .onConflictDoUpdate({
-        target: vehicleAnalytics.vehicleId,
+        target: predictiveAnalytics.vehicleId,
         set: {
           drivingBehaviorAnalysis: analytics.drivingBehaviorAnalysis,
           wearPatterns: analytics.wearPatterns,

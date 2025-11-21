@@ -1213,7 +1213,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Unauthorized" });
       }
 
-      const analytics = await storage.getVehicleAnalytics(vehicleId);
+      const analytics = await storage.getPredictiveAnalytics(vehicleId);
       res.json(analytics || null);
     } catch (error) {
       console.error("Error fetching analytics:", error);
