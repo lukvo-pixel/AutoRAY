@@ -771,7 +771,7 @@ export default function Vizo() {
   }
 
   return (
-    <div className="relative h-screen w-full overflow-hidden">
+    <div className="relative h-screen w-full overflow-hidden flex" style={{ background: currentGradient }}>
       {/* Animated Background Canvas */}
       <canvas 
         ref={backgroundCanvasRef}
@@ -782,8 +782,10 @@ export default function Vizo() {
       {/* Vignette Overlay */}
       <div className="absolute inset-0 bg-gradient-radial from-transparent via-transparent to-black/40 pointer-events-none" style={{ zIndex: 1 }} />
 
-      {/* Top Navigation */}
-      <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-4">
+      {/* Left Side: Main Vizo Feed */}
+      <div className="relative flex-1 h-full overflow-hidden">
+        {/* Top Navigation */}
+        <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-4">
         <div className="flex items-center gap-4">
           <Button
             size="icon"
@@ -1038,19 +1040,25 @@ export default function Vizo() {
           ))
         )}
       </div>
+      </div>
 
-      {/* Right-Side Comments Panel - Glassmorphic Slide-In */}
+      {/* Right-Side Comments Panel - Glassmorphic (Flex Sibling with Width Transition) */}
       <div
-        className={`fixed top-0 right-0 h-screen w-[350px] backdrop-blur-3xl bg-gradient-to-br from-[#1a1a2e]/95 via-[#16213e]/95 to-[#0f0f1a]/98 border-l-2 border-cyan-400/30 shadow-[-20px_0_60px_rgba(0,229,255,0.25)] z-50 transition-transform duration-300 ease-out ${
-          commentsDrawerOpen ? 'translate-x-0' : 'translate-x-full'
+        className={`relative flex-shrink-0 h-screen overflow-hidden z-40 transition-[width] duration-500 ease-in-out ${
+          commentsDrawerOpen ? 'w-[350px]' : 'w-0'
         }`}
-        data-testid="comments-panel"
+        data-testid="comments-panel-container"
       >
-        {/* Neon Accent Edge */}
-        <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-gradient-to-b from-cyan-400 via-purple-500 to-cyan-400 opacity-50" />
-        
-        {/* Panel Header */}
-        <div className="p-6 border-b border-cyan-400/20 bg-gradient-to-r from-cyan-400/10 to-purple-500/10">
+        {/* Inner fixed-width content wrapper */}
+        <div
+          className="w-[350px] h-full backdrop-blur-3xl bg-gradient-to-br from-[#1a1a2e]/95 via-[#16213e]/95 to-[#0f0f1a]/98 border-l-2 border-cyan-400/30 shadow-[-20px_0_60px_rgba(0,229,255,0.25)]"
+          data-testid="comments-panel"
+        >
+          {/* Neon Accent Edge */}
+          <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-gradient-to-b from-cyan-400 via-purple-500 to-cyan-400 opacity-50" />
+          
+          {/* Panel Header */}
+          <div className="p-6 border-b border-cyan-400/20 bg-gradient-to-r from-cyan-400/10 to-purple-500/10">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-white text-xl font-bold">Comments</h3>
             <Button
@@ -1183,6 +1191,7 @@ export default function Vizo() {
               <Send className="h-5 w-5" />
             </Button>
           </div>
+        </div>
         </div>
       </div>
 
