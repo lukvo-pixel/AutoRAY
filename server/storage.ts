@@ -12,6 +12,10 @@ import {
   vizoLikes,
   vizoComments,
   userFollows,
+  predictiveMaintenancePredictions,
+  systemHealthScores,
+  maintenanceForecasts,
+  vehicleAnalytics,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -36,6 +40,14 @@ import {
   type InsertVizoComment,
   type UserFollow,
   type InsertUserFollow,
+  type PredictiveMaintenancePrediction,
+  type InsertPredictiveMaintenancePrediction,
+  type SystemHealthScore,
+  type InsertSystemHealthScore,
+  type MaintenanceForecast,
+  type InsertMaintenanceForecast,
+  type VehicleAnalytics,
+  type InsertVehicleAnalytics,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count } from "drizzle-orm";
@@ -128,6 +140,26 @@ export interface IStorage {
   getFollowers(userId: string): Promise<Array<User & { followedAt: Date }>>;
   isFollowing(followerId: string, followingId: string): Promise<boolean>;
   getFollowCounts(userId: string): Promise<{ followersCount: number; followingCount: number }>;
+
+  // Predictive maintenance predictions operations
+  getPredictiveMaintenancePredictions(vehicleId: string): Promise<PredictiveMaintenancePrediction[]>;
+  createPredictiveMaintenancePrediction(prediction: InsertPredictiveMaintenancePrediction, userId: string): Promise<PredictiveMaintenancePrediction>;
+  updatePredictiveMaintenancePredictions(vehicleId: string, predictions: Array<InsertPredictiveMaintenancePrediction>, userId: string): Promise<PredictiveMaintenancePrediction[]>;
+  deleteExpiredPredictions(): Promise<void>;
+
+  // System health scores operations
+  getSystemHealthScores(vehicleId: string): Promise<SystemHealthScore[]>;
+  upsertSystemHealthScore(score: InsertSystemHealthScore, userId: string): Promise<SystemHealthScore>;
+  updateSystemHealthScores(vehicleId: string, scores: Array<InsertSystemHealthScore>, userId: string): Promise<SystemHealthScore[]>;
+
+  // Maintenance forecasts operations
+  getMaintenanceForecasts(vehicleId: string): Promise<MaintenanceForecast[]>;
+  createMaintenanceForecast(forecast: InsertMaintenanceForecast, userId: string): Promise<MaintenanceForecast>;
+  updateMaintenanceForecasts(vehicleId: string, forecasts: Array<InsertMaintenanceForecast>, userId: string): Promise<MaintenanceForecast[]>;
+
+  // Vehicle analytics operations
+  getVehicleAnalytics(vehicleId: string): Promise<VehicleAnalytics | undefined>;
+  upsertVehicleAnalytics(analytics: InsertVehicleAnalytics, userId: string): Promise<VehicleAnalytics>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -799,6 +831,147 @@ export class DatabaseStorage implements IStorage {
       followersCount: followersResult?.count || 0,
       followingCount: followingResult?.count || 0,
     };
+  }
+
+  // Predictive maintenance predictions operations
+  async getPredictiveMaintenancePredictions(vehicleId: string): Promise<PredictiveMaintenancePrediction[]> {
+    const predictions = await db
+      .select()
+      .from(predictiveMaintenancePredictions)
+      .where(eq(predictiveMaintenancePredictions.vehicleId, vehicleId))
+      .orderBy(desc(predictiveMaintenancePredictions.failureRiskPercent));
+    return predictions;
+  }
+
+  async createPredictiveMaintenancePrediction(prediction: InsertPredictiveMaintenancePrediction, userId: string): Promise<PredictiveMaintenancePrediction> {
+    const [newPrediction] = await db
+      .insert(predictiveMaintenancePredictions)
+      .values({ ...prediction, userId })
+      .returning();
+    return newPrediction;
+  }
+
+  async updatePredictiveMaintenancePredictions(vehicleId: string, predictions: Array<InsertPredictiveMaintenancePrediction>, userId: string): Promise<PredictiveMaintenancePrediction[]> {
+    await db.delete(predictiveMaintenancePredictions).where(eq(predictiveMaintenancePredictions.vehicleId, vehicleId));
+    
+    if (predictions.length === 0) {
+      return [];
+    }
+    
+    const newPredictions = await db
+      .insert(predictiveMaintenancePredictions)
+      .values(predictions.map(p => ({ ...p, userId })))
+      .returning();
+    return newPredictions;
+  }
+
+  async deleteExpiredPredictions(): Promise<void> {
+    await db
+      .delete(predictiveMaintenancePredictions)
+      .where(drizzleSql`${predictiveMaintenancePredictions.expiresAt} < NOW()`);
+  }
+
+  // System health scores operations
+  async getSystemHealthScores(vehicleId: string): Promise<SystemHealthScore[]> {
+    const scores = await db
+      .select()
+      .from(systemHealthScores)
+      .where(eq(systemHealthScores.vehicleId, vehicleId))
+      .orderBy(systemHealthScores.systemName);
+    return scores;
+  }
+
+  async upsertSystemHealthScore(score: InsertSystemHealthScore, userId: string): Promise<SystemHealthScore> {
+    const [upsertedScore] = await db
+      .insert(systemHealthScores)
+      .values({ ...score, userId })
+      .onConflictDoUpdate({
+        target: [systemHealthScores.vehicleId, systemHealthScores.systemName],
+        set: {
+          healthScore: score.healthScore,
+          baseline: score.baseline,
+          issues: score.issues,
+          recommendations: score.recommendations,
+          lastAssessedAt: new Date(),
+          expiresAt: score.expiresAt,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return upsertedScore;
+  }
+
+  async updateSystemHealthScores(vehicleId: string, scores: Array<InsertSystemHealthScore>, userId: string): Promise<SystemHealthScore[]> {
+    const updatedScores: SystemHealthScore[] = [];
+    for (const score of scores) {
+      const updated = await this.upsertSystemHealthScore(score, userId);
+      updatedScores.push(updated);
+    }
+    return updatedScores;
+  }
+
+  // Maintenance forecasts operations
+  async getMaintenanceForecasts(vehicleId: string): Promise<MaintenanceForecast[]> {
+    const forecasts = await db
+      .select()
+      .from(maintenanceForecasts)
+      .where(eq(maintenanceForecasts.vehicleId, vehicleId))
+      .orderBy(maintenanceForecasts.forecastMileage);
+    return forecasts;
+  }
+
+  async createMaintenanceForecast(forecast: InsertMaintenanceForecast, userId: string): Promise<MaintenanceForecast> {
+    const [newForecast] = await db
+      .insert(maintenanceForecasts)
+      .values({ ...forecast, userId })
+      .returning();
+    return newForecast;
+  }
+
+  async updateMaintenanceForecasts(vehicleId: string, forecasts: Array<InsertMaintenanceForecast>, userId: string): Promise<MaintenanceForecast[]> {
+    await db.delete(maintenanceForecasts).where(eq(maintenanceForecasts.vehicleId, vehicleId));
+    
+    if (forecasts.length === 0) {
+      return [];
+    }
+    
+    const newForecasts = await db
+      .insert(maintenanceForecasts)
+      .values(forecasts.map(f => ({ ...f, userId })))
+      .returning();
+    return newForecasts;
+  }
+
+  // Vehicle analytics operations
+  async getVehicleAnalytics(vehicleId: string): Promise<VehicleAnalytics | undefined> {
+    const [analytics] = await db
+      .select()
+      .from(vehicleAnalytics)
+      .where(eq(vehicleAnalytics.vehicleId, vehicleId));
+    return analytics;
+  }
+
+  async upsertVehicleAnalytics(analytics: InsertVehicleAnalytics, userId: string): Promise<VehicleAnalytics> {
+    const [upsertedAnalytics] = await db
+      .insert(vehicleAnalytics)
+      .values({ ...analytics, userId })
+      .onConflictDoUpdate({
+        target: vehicleAnalytics.vehicleId,
+        set: {
+          drivingBehaviorAnalysis: analytics.drivingBehaviorAnalysis,
+          wearPatterns: analytics.wearPatterns,
+          fuelEfficiencyTrends: analytics.fuelEfficiencyTrends,
+          knownWeakPoints: analytics.knownWeakPoints,
+          anomaliesDetected: analytics.anomaliesDetected,
+          recommendedActions: analytics.recommendedActions,
+          summaryInsight: analytics.summaryInsight,
+          performanceFlags: analytics.performanceFlags,
+          expiresAt: analytics.expiresAt,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return upsertedAnalytics;
   }
 }
 
