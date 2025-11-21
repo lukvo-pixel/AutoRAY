@@ -57,6 +57,11 @@ export default function Dashboard() {
     enabled: !!primaryVehicle?.id,
   });
 
+  const { data: forecasts, isLoading: forecastsLoading } = useQuery<any[]>({
+    queryKey: ["/api/forecasts", primaryVehicle?.id],
+    enabled: !!primaryVehicle?.id,
+  });
+
   const { data: vehicleAnalytics, isLoading: vehicleAnalyticsLoading } = useQuery<any>({
     queryKey: ["/api/analytics", primaryVehicle?.id],
     enabled: !!primaryVehicle?.id,
@@ -440,27 +445,18 @@ export default function Dashboard() {
                         </div>
                       );
                     })}
-                    
-                    {comprehensivePredictions.length > 3 && (
-                      <Button asChild variant="ghost" size="sm" className="w-full hover-elevate mt-2">
-                        <Link href="/predictive-maintenance">
-                          View all {comprehensivePredictions.length} predictions
-                          <ArrowRight className="h-3 w-3 ml-2" />
-                        </Link>
-                      </Button>
-                    )}
                   </div>
                 ) : (
                   <div className="text-center py-6 px-4 rounded-lg border border-dashed border-purple-500/30 backdrop-blur-sm">
                     <Brain className="h-8 w-8 text-purple-500/50 mx-auto mb-2" />
                     <p className="text-xs text-muted-foreground mb-3">
-                      {primaryVehicle ? 'No predictions yet - generate AI analysis' : 'Add a vehicle to get started'}
+                      {primaryVehicle ? 'No predictions yet - ask EvoSync to generate predictions' : 'Add a vehicle to get started'}
                     </p>
                     {primaryVehicle && (
                       <Button asChild size="sm" variant="outline" className="border-purple-500/30 hover-elevate">
-                        <Link href="/predictive-maintenance">
-                          <Sparkles className="h-3 w-3 mr-2" />
-                          Generate Predictions
+                        <Link href="/ai-assistant">
+                          <Bot className="h-3 w-3 mr-2" />
+                          Talk to EvoSync
                         </Link>
                       </Button>
                     )}
@@ -577,6 +573,245 @@ export default function Dashboard() {
                     </Link>
                   </Button>
                 </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* System Health Card */}
+      {primaryVehicle && systemHealth && systemHealth.length > 0 && (
+        <Card className="border-orange-500/20 bg-gradient-to-br from-orange-500/5 via-primary/5 to-transparent backdrop-blur-sm relative overflow-hidden">
+          <div className="absolute -top-20 -right-20 w-96 h-96 bg-orange-500/20 rounded-full blur-3xl animate-pulse" />
+          <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-primary/20 rounded-full blur-3xl" />
+          
+          <CardHeader className="relative z-10">
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <Activity className="h-6 w-6 text-orange-500" />
+                  <CardTitle className="text-xl bg-gradient-to-r from-orange-500 via-primary to-orange-400 bg-clip-text text-transparent">
+                    System Health
+                  </CardTitle>
+                  <Badge variant="outline" className="border-orange-500/30 text-orange-500 text-xs">
+                    <Zap className="h-2.5 w-2.5 mr-1" />
+                    {systemHealth.length} Systems
+                  </Badge>
+                </div>
+                <CardDescription>
+                  Real-time health scores across all vehicle systems
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          
+          <CardContent className="relative z-10">
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {systemHealthLoading ? (
+                Array.from({ length: 6 }).map((_, idx) => (
+                  <Skeleton key={idx} className="h-24 w-full" />
+                ))
+              ) : (
+                systemHealth.slice(0, 6).map((system: any, idx: number) => {
+                  const getHealthColor = (score: number) => {
+                    if (score >= 90) return 'border-green-500/40 bg-green-500/10 text-green-500';
+                    if (score >= 70) return 'border-yellow-500/40 bg-yellow-500/10 text-yellow-500';
+                    if (score >= 50) return 'border-orange-500/40 bg-orange-500/10 text-orange-500';
+                    return 'border-red-500/40 bg-red-500/10 text-red-500';
+                  };
+                  
+                  return (
+                    <div
+                      key={idx}
+                      className={`p-4 rounded-lg border backdrop-blur-sm ${getHealthColor(system.healthScore)}`}
+                      data-testid={`system-health-${idx}`}
+                    >
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <p className="text-sm font-semibold">{system.systemName}</p>
+                        <div className="text-2xl font-bold font-mono">{system.healthScore}</div>
+                      </div>
+                      <div className="w-full bg-background/50 rounded-full h-2 mb-2">
+                        <div 
+                          className={`h-2 rounded-full transition-all ${
+                            system.healthScore >= 90 ? 'bg-green-500' :
+                            system.healthScore >= 70 ? 'bg-yellow-500' :
+                            system.healthScore >= 50 ? 'bg-orange-500' :
+                            'bg-red-500'
+                          }`}
+                          style={{ width: `${system.healthScore}%` }}
+                        />
+                      </div>
+                      {system.recommendations && system.recommendations.length > 0 && (
+                        <p className="text-xs text-muted-foreground line-clamp-2">
+                          {system.recommendations[0]}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Forecasts Card */}
+      {primaryVehicle && forecasts && forecasts.length > 0 && (
+        <Card className="border-cyan-500/20 bg-gradient-to-br from-cyan-500/5 via-primary/5 to-transparent backdrop-blur-sm relative overflow-hidden">
+          <div className="absolute -top-20 -right-20 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl animate-pulse" />
+          <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-primary/20 rounded-full blur-3xl" />
+          
+          <CardHeader className="relative z-10">
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <TrendingUp className="h-6 w-6 text-cyan-500" />
+                  <CardTitle className="text-xl bg-gradient-to-r from-cyan-500 via-primary to-cyan-400 bg-clip-text text-transparent">
+                    Long-Term Forecasts
+                  </CardTitle>
+                  <Badge variant="outline" className="border-cyan-500/30 text-cyan-500 text-xs">
+                    <Clock className="h-2.5 w-2.5 mr-1" />
+                    30k+ miles
+                  </Badge>
+                </div>
+                <CardDescription>
+                  Predicted maintenance needs over the next 30,000 miles
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          
+          <CardContent className="relative z-10">
+            <div className="space-y-3">
+              {forecastsLoading ? (
+                Array.from({ length: 4 }).map((_, idx) => (
+                  <Skeleton key={idx} className="h-20 w-full" />
+                ))
+              ) : (
+                forecasts.slice(0, 6).map((forecast: any, idx: number) => {
+                  const getPriorityColor = (priority: string) => {
+                    switch (priority) {
+                      case 'high': return 'border-red-500/40 bg-red-500/10 text-red-500';
+                      case 'medium': return 'border-yellow-500/40 bg-yellow-500/10 text-yellow-500';
+                      case 'low': return 'border-green-500/40 bg-green-500/10 text-green-500';
+                      default: return 'border-cyan-500/40 bg-cyan-500/10 text-cyan-500';
+                    }
+                  };
+                  
+                  return (
+                    <div
+                      key={idx}
+                      className={`p-3 rounded-lg border backdrop-blur-sm ${getPriorityColor(forecast.priority)}`}
+                      data-testid={`forecast-${idx}`}
+                    >
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <Gauge className="h-3.5 w-3.5" />
+                            <p className="text-sm font-semibold">{forecast.componentName}</p>
+                          </div>
+                          <p className="text-xs text-muted-foreground line-clamp-1">
+                            {forecast.description || forecast.recommendation}
+                          </p>
+                        </div>
+                        <Badge 
+                          variant="outline" 
+                          className={`capitalize text-xs ${getPriorityColor(forecast.priority)}`}
+                        >
+                          {forecast.priority}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs">
+                        <span className="flex items-center gap-1">
+                          <Gauge className="h-3 w-3" />
+                          {forecast.mileageInterval?.toLocaleString() || forecast.forecastMiles?.toLocaleString()} mi
+                        </span>
+                        {forecast.estimatedCost && (
+                          <span className="flex items-center gap-1">
+                            <DollarSign className="h-3 w-3" />
+                            ${forecast.estimatedCost}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Predictive Analytics Card */}
+      {primaryVehicle && vehicleAnalytics && (
+        <Card className="border-blue-500/20 bg-gradient-to-br from-blue-500/5 via-primary/5 to-transparent backdrop-blur-sm relative overflow-hidden">
+          <div className="absolute -top-20 -right-20 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl animate-pulse" />
+          <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-primary/20 rounded-full blur-3xl" />
+          
+          <CardHeader className="relative z-10">
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <BarChart3 className="h-6 w-6 text-blue-500" />
+                  <CardTitle className="text-xl bg-gradient-to-r from-blue-500 via-primary to-blue-400 bg-clip-text text-transparent">
+                    Predictive Analytics
+                  </CardTitle>
+                  <Badge variant="outline" className="border-blue-500/30 text-blue-500 text-xs">
+                    <Brain className="h-2.5 w-2.5 mr-1" />
+                    AI Powered
+                  </Badge>
+                </div>
+                <CardDescription>
+                  Advanced insights and trends from your maintenance data
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          
+          <CardContent className="relative z-10">
+            {vehicleAnalyticsLoading ? (
+              <div className="space-y-3">
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-24 w-full" />
+              </div>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2">
+                {vehicleAnalytics.totalPredictions !== undefined && (
+                  <div className="p-4 rounded-lg border border-blue-500/30 bg-blue-500/10 backdrop-blur-sm">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Sparkles className="h-4 w-4 text-blue-500" />
+                      <p className="text-sm font-semibold text-blue-500">Total Predictions</p>
+                    </div>
+                    <p className="text-3xl font-bold font-mono">{vehicleAnalytics.totalPredictions}</p>
+                  </div>
+                )}
+                {vehicleAnalytics.criticalCount !== undefined && (
+                  <div className="p-4 rounded-lg border border-red-500/30 bg-red-500/10 backdrop-blur-sm">
+                    <div className="flex items-center gap-2 mb-2">
+                      <AlertTriangle className="h-4 w-4 text-red-500" />
+                      <p className="text-sm font-semibold text-red-500">Critical Issues</p>
+                    </div>
+                    <p className="text-3xl font-bold font-mono">{vehicleAnalytics.criticalCount}</p>
+                  </div>
+                )}
+                {vehicleAnalytics.avgHealthScore !== undefined && (
+                  <div className="p-4 rounded-lg border border-green-500/30 bg-green-500/10 backdrop-blur-sm">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Activity className="h-4 w-4 text-green-500" />
+                      <p className="text-sm font-semibold text-green-500">Avg Health Score</p>
+                    </div>
+                    <p className="text-3xl font-bold font-mono">{vehicleAnalytics.avgHealthScore?.toFixed(1)}</p>
+                  </div>
+                )}
+                {vehicleAnalytics.estimatedCosts !== undefined && (
+                  <div className="p-4 rounded-lg border border-yellow-500/30 bg-yellow-500/10 backdrop-blur-sm">
+                    <div className="flex items-center gap-2 mb-2">
+                      <DollarSign className="h-4 w-4 text-yellow-500" />
+                      <p className="text-sm font-semibold text-yellow-500">Estimated Costs</p>
+                    </div>
+                    <p className="text-3xl font-bold font-mono">${vehicleAnalytics.estimatedCosts}</p>
+                  </div>
+                )}
               </div>
             )}
           </CardContent>
