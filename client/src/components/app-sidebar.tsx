@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, BookOpen, Calendar, Film, Users, ChevronDown, ChevronRight } from "lucide-react";
+import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, BookOpen, Calendar, Film, Users, ChevronDown, ChevronRight, Brain } from "lucide-react";
 import { FiFilm, FiUser, FiUsers } from "react-icons/fi";
 import { Link } from "wouter";
 import {
@@ -36,6 +36,13 @@ const menuItems = [
     url: "/ai-assistant",
     icon: Sparkles,
     testId: "link-ai-assistant",
+    category: "Main",
+  },
+  {
+    translationKey: "navigation.predictiveMaintenance",
+    url: "/predictive-maintenance",
+    icon: Brain,
+    testId: "link-predictive-maintenance",
     category: "Main",
   },
   {
