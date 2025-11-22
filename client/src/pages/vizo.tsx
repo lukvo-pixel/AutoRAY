@@ -99,6 +99,7 @@ export default function Vizo() {
   const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
   const activePhotoIdRef = useRef<string | null>(null); // Track which photo's audio is playing
   const activeVizoIdRef = useRef<string | null>(null); // Track currently active vizo for retry validation
+  const audioUnlocked = useRef(false); // Track if user has unlocked audio with first interaction
   const pendingActivationListeners = useRef<Map<string, () => void>>(new Map()); // Track loadeddata listeners
   const vizosContainerRef = useRef<HTMLDivElement>(null);
   const backgroundCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -161,12 +162,22 @@ export default function Vizo() {
 
   // Cycle through volume levels: 0 (muted) -> 0.3 (low) -> 1.0 (high) -> 0 (muted)
   const toggleMute = (vizoId: string, mediaType: 'video' | 'photo') => {
+    // CRITICAL: Only allow volume changes for the currently visible/active video
+    // Derive current vizo from userVizos and currentIndex
+    const currentVizo = userVizosRef.current[currentIndex];
+    if (!currentVizo || currentVizo.id !== vizoId) {
+      console.log('[Vizo] Ignoring volume toggle for non-active video:', vizoId);
+      return;
+    }
+    
     const currentVolume = volumeLevels.get(vizoId) ?? 0;
     let newVolume: number;
     
     // Cycle: 0 -> 0.3 -> 1.0 -> 0
     if (currentVolume === 0) {
       newVolume = 0.3;
+      // Mark audio as unlocked on first unmute (allows future audio playback)
+      audioUnlocked.current = true;
     } else if (currentVolume === 0.3) {
       newVolume = 1.0;
     } else {
@@ -188,38 +199,37 @@ export default function Vizo() {
       return newState;
     });
 
-    // If this is the currently active reel, immediately apply the new volume WITHOUT restarting playback
-    if (currentVizo && currentVizo.id === vizoId) {
-      if (mediaType === 'video') {
-        const videoElement = videoRefs.current.get(vizoId);
-        if (videoElement) {
-          videoElement.volume = newVolume;
-          videoElement.muted = newMutedValue;
-          // Don't restart playback - just adjust volume
+    // Since we already validated this is the active vizo, immediately apply volume
+    if (mediaType === 'video') {
+      const videoElement = videoRefs.current.get(vizoId);
+      if (videoElement) {
+        videoElement.volume = newVolume;
+        videoElement.muted = newMutedValue;
+        // Don't restart playback - just adjust volume
+      }
+    } else {
+      // For photos, adjust Spotify audio volume or start/stop it
+      const activeVizo = userVizosRef.current[currentIndex];
+      if (newMutedValue) {
+        // Muting - stop audio
+        if (vizoAudioRef.current) {
+          vizoAudioRef.current.pause();
+          vizoAudioRef.current = null;
+          activePhotoIdRef.current = null;
         }
       } else {
-        // For photos, adjust Spotify audio volume or start/stop it
-        if (newMutedValue) {
-          // Muting - stop audio
-          if (vizoAudioRef.current) {
-            vizoAudioRef.current.pause();
-            vizoAudioRef.current = null;
-            activePhotoIdRef.current = null;
-          }
-        } else {
-          // Unmuting or changing volume
-          if (vizoAudioRef.current && activePhotoIdRef.current === vizoId) {
-            // Audio already playing for this photo - just adjust volume
-            vizoAudioRef.current.volume = newVolume;
-          } else if (currentVizo.spotifyPreviewUrl) {
-            // Audio not playing or different photo - start it
-            const audio = new Audio(currentVizo.spotifyPreviewUrl);
-            audio.volume = newVolume;
-            audio.loop = true;
-            audio.play().catch(() => {});
-            vizoAudioRef.current = audio;
-            activePhotoIdRef.current = vizoId;
-          }
+        // Unmuting or changing volume
+        if (vizoAudioRef.current && activePhotoIdRef.current === vizoId) {
+          // Audio already playing for this photo - just adjust volume
+          vizoAudioRef.current.volume = newVolume;
+        } else if (activeVizo && activeVizo.spotifyPreviewUrl && activeVizo.id === vizoId) {
+          // Audio not playing or different photo - start it (use activeVizo data)
+          const audio = new Audio(activeVizo.spotifyPreviewUrl);
+          audio.volume = newVolume;
+          audio.loop = true;
+          audio.play().catch(() => {});
+          vizoAudioRef.current = audio;
+          activePhotoIdRef.current = vizoId;
         }
       }
     }
@@ -251,7 +261,8 @@ export default function Vizo() {
     // Update the currently active vizo ID for retry validation
     activeVizoIdRef.current = newVizo.id;
     
-    // Clear ALL pending listeners for OTHER videos to prevent stale activations
+    // CRITICAL: Clear pending listeners ONLY for videos that are NOT the newly activated one
+    // This prevents stale listeners from restarting old videos while preserving the active clip's listener
     pendingActivationListeners.current.forEach((listener, vizoId) => {
       if (vizoId !== newVizo.id) {
         const videoEl = videoRefs.current.get(vizoId);
@@ -262,20 +273,48 @@ export default function Vizo() {
       }
     });
     
-    // Pause and mute ONLY non-active videos (don't reset currentTime to preserve position)
+    // CRITICAL: Aggressively pause, mute, and reset ALL videos except the active one
+    // This prevents any outstanding play() promises from resuming audio
     vizos.forEach((vizo) => {
-      if (vizo.id !== newVizo.id) {
+      if (vizo.id !== newVizo.id && vizo.mediaType === 'video') {
         const videoElement = videoRefs.current.get(vizo.id);
         if (videoElement) {
+          // Pause immediately to cancel any pending play() operations
           videoElement.pause();
+          // Force mute to prevent audio leakage
           videoElement.muted = true;
+          videoElement.volume = 0;
         }
       }
     });
     
-    // Stop Spotify audio if switching to a different photo or to a video
-    if (vizoAudioRef.current && activePhotoIdRef.current !== newVizo.id) {
+    // Reset volume state for ALL inactive videos (sync React state with DOM)
+    setVolumeLevels(prev => {
+      const newLevels = new Map(prev);
+      vizos.forEach((vizo) => {
+        if (vizo.id !== newVizo.id) {
+          newLevels.set(vizo.id, 0);
+        }
+      });
+      return newLevels;
+    });
+    
+    setReelMuteState(prev => {
+      const newState = new Map(prev);
+      vizos.forEach((vizo) => {
+        if (vizo.id !== newVizo.id) {
+          const current = newState.get(vizo.id) || { mediaType: vizo.mediaType as 'video' | 'photo', muted: true };
+          newState.set(vizo.id, { ...current, muted: true });
+        }
+      });
+      return newState;
+    });
+    
+    // CRITICAL: Always stop any existing Spotify audio before starting new audio
+    // This prevents photo audio overlap
+    if (vizoAudioRef.current) {
       vizoAudioRef.current.pause();
+      vizoAudioRef.current.currentTime = 0;
       vizoAudioRef.current = null;
       activePhotoIdRef.current = null;
     }
@@ -285,32 +324,46 @@ export default function Vizo() {
       const videoElement = videoRefs.current.get(newVizo.id);
       
       if (videoElement) {
-        const volume = volumeLevelsRef.current.get(newVizo.id) ?? 0;
-        videoElement.volume = volume;
-        videoElement.muted = volume === 0;
+        // Get the stored volume for this video
+        const storedVolume = volumeLevelsRef.current.get(newVizo.id) ?? 0;
         
-        // Clear any existing pending activation listener for this video
-        const existingListener = pendingActivationListeners.current.get(newVizo.id);
-        if (existingListener) {
-          videoElement.removeEventListener('loadeddata', existingListener);
-          pendingActivationListeners.current.delete(newVizo.id);
-        }
+        // Apply volume immediately
+        videoElement.volume = storedVolume;
+        videoElement.muted = storedVolume === 0;
         
         if (videoElement.readyState >= 2) { // HAVE_CURRENT_DATA - ready to play
           // Play if paused
           if (videoElement.paused) {
             const playPromise = videoElement.play();
             if (playPromise !== undefined) {
-              playPromise.catch((error) => {
-                // Ignore NotAllowedError - it's expected when browser blocks autoplay
-                if (error.name !== 'NotAllowedError') {
-                  console.error('[Vizo] Unexpected play error:', error);
-                }
-              });
+              playPromise
+                .then(() => {
+                  // Play succeeded - verify this is still the active clip
+                  if (activeVizoIdRef.current !== newVizo.id) {
+                    // We scrolled away - pause immediately
+                    videoElement.pause();
+                    videoElement.muted = true;
+                  }
+                })
+                .catch((error) => {
+                  // Ignore NotAllowedError - it's expected when browser blocks autoplay
+                  if (error.name !== 'NotAllowedError') {
+                    console.error('[Vizo] Play error:', error);
+                  }
+                  // On any error, ensure video is paused
+                  videoElement.pause();
+                });
             }
           }
         } else {
           // Metadata not loaded yet - register one-time listener
+          // CRITICAL: Remove any existing listener first to prevent stacking
+          const existingListener = pendingActivationListeners.current.get(newVizo.id);
+          if (existingListener) {
+            videoElement.removeEventListener('loadeddata', existingListener);
+            pendingActivationListeners.current.delete(newVizo.id);
+          }
+          
           const retryHandler = () => {
             // Only retry if this is STILL the currently active clip
             if (activeVizoIdRef.current === newVizo.id) {
@@ -319,16 +372,31 @@ export default function Vizo() {
               videoElement.muted = vol === 0;
               
               if (videoElement.paused) {
-                videoElement.play().catch((error) => {
-                  if (error.name !== 'NotAllowedError') {
-                    console.error('[Vizo] Retry play error:', error);
-                  }
-                });
+                const retryPromise = videoElement.play();
+                if (retryPromise !== undefined) {
+                  retryPromise
+                    .then(() => {
+                      // Verify still active after play succeeds
+                      if (activeVizoIdRef.current !== newVizo.id) {
+                        videoElement.pause();
+                        videoElement.muted = true;
+                      }
+                    })
+                    .catch((error) => {
+                      if (error.name !== 'NotAllowedError') {
+                        console.error('[Vizo] Retry play error:', error);
+                      }
+                      videoElement.pause();
+                    });
+                }
               }
+            } else {
+              // Not active anymore - ensure paused
+              videoElement.pause();
+              videoElement.muted = true;
             }
             
             // Clean up listener
-            videoElement.removeEventListener('loadeddata', retryHandler);
             pendingActivationListeners.current.delete(newVizo.id);
           };
           
@@ -337,24 +405,32 @@ export default function Vizo() {
         }
       }
     } else if (newVizo.mediaType === 'photo' && newVizo.spotifyPreviewUrl) {
-      // Start or resume Spotify audio for photos if not muted
+      // Start Spotify audio for photos if not muted
       const volume = volumeLevelsRef.current.get(newVizo.id) ?? 0;
-      if (volume > 0) {
-        // Only create new audio if not already playing this exact photo
-        if (!vizoAudioRef.current || activePhotoIdRef.current !== newVizo.id) {
-          const audio = new Audio(newVizo.spotifyPreviewUrl);
-          audio.volume = volume;
-          audio.loop = true;
-          audio.play().catch(() => {});
-          vizoAudioRef.current = audio;
-          activePhotoIdRef.current = newVizo.id;
-        }
-      } else {
-        // Muted - stop any existing audio
-        if (vizoAudioRef.current) {
-          vizoAudioRef.current.pause();
-          vizoAudioRef.current = null;
-          activePhotoIdRef.current = null;
+      
+      if (volume > 0 && audioUnlocked.current) {
+        // Create new audio object (we already cleared old one above)
+        const audio = new Audio(newVizo.spotifyPreviewUrl);
+        audio.volume = volume;
+        audio.loop = true;
+        
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              // Verify this is still the active photo
+              if (activeVizoIdRef.current === newVizo.id) {
+                vizoAudioRef.current = audio;
+                activePhotoIdRef.current = newVizo.id;
+              } else {
+                // Scrolled away - stop audio
+                audio.pause();
+              }
+            })
+            .catch((error) => {
+              console.log('[Vizo] Photo audio play blocked:', error.name);
+              audio.pause();
+            });
         }
       }
     }
