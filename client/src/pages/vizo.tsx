@@ -145,29 +145,31 @@ export default function Vizo() {
 
   // Unified toggle mute for any reel (video or photo)
   const toggleMute = (vizoId: string, mediaType: 'video' | 'photo') => {
+    // Compute the post-toggle mute state inside the state updater
+    let newMutedValue = true;
+    
     setReelMuteState(prev => {
       const newState = new Map(prev);
       const current = newState.get(vizoId) || { mediaType, muted: true };
-      newState.set(vizoId, { ...current, muted: !current.muted });
+      newMutedValue = !current.muted;  // Capture the post-toggle value
+      newState.set(vizoId, { ...current, muted: newMutedValue });
       return newState;
     });
 
-    // If this is the currently active reel, immediately toggle media element
+    // If this is the currently active reel, immediately apply the new mute state
     if (currentVizo && currentVizo.id === vizoId) {
       if (mediaType === 'video') {
         const videoElement = videoRefs.current.get(vizoId);
         if (videoElement) {
-          const currentMuted = reelMuteState.get(vizoId)?.muted ?? true;
-          videoElement.muted = !currentMuted;
+          videoElement.muted = newMutedValue;
         }
       } else {
-        // For photos, pause/restart Spotify audio
+        // For photos, immediately start/stop Spotify audio based on new state
         if (vizoAudioRef.current) {
           vizoAudioRef.current.pause();
           vizoAudioRef.current = null;
         }
-        const currentMuted = reelMuteState.get(vizoId)?.muted ?? true;
-        if (!currentMuted && currentVizo.spotifyPreviewUrl) {
+        if (!newMutedValue && currentVizo.spotifyPreviewUrl) {
           const audio = new Audio(currentVizo.spotifyPreviewUrl);
           audio.volume = 0.5;
           audio.loop = true;
@@ -377,6 +379,7 @@ export default function Vizo() {
     }
 
     // Play Spotify audio only for images (photos don't have video audio)
+    // Only rebuild audio when currentVizo changes, not when mute state changes
     if (currentVizo && currentVizo.mediaType === 'photo' && currentVizo.spotifyPreviewUrl) {
       const muteState = reelMuteState.get(currentVizo.id);
       const isMuted = muteState?.muted ?? true;
@@ -398,7 +401,7 @@ export default function Vizo() {
         vizoAudioRef.current = null;
       }
     };
-  }, [currentIndex, currentVizo, reelMuteState]);
+  }, [currentIndex, currentVizo]);  // Only depend on currentIndex and currentVizo, not reelMuteState
 
   // Handle video playback when visibility changes
   useEffect(() => {
@@ -686,33 +689,42 @@ export default function Vizo() {
   }, [currentIndex]);
 
   // Cleanup and enforce mute state when currentIndex changes
+  const prevIndexRef = useRef(currentIndex);
   useEffect(() => {
-    // Pause any Spotify audio from previous photo
-    if (vizoAudioRef.current) {
-      vizoAudioRef.current.pause();
-      vizoAudioRef.current = null;
-    }
+    const currentVizo = userVizos[currentIndex];
+    if (!currentVizo) return;
 
-    // Pause/mute all videos except the current one
-    videoRefs.current.forEach((videoElement, vizoId) => {
-      if (currentVizo && vizoId !== currentVizo.id) {
-        videoElement.pause();
-        videoElement.muted = true;
+    // Only run if index actually changed
+    if (prevIndexRef.current !== currentIndex) {
+      // Pause any Spotify audio from previous photo
+      if (vizoAudioRef.current) {
+        vizoAudioRef.current.pause();
+        vizoAudioRef.current = null;
       }
-    });
 
-    // Enforce stored mute state on newly active reel
-    if (currentVizo) {
+      // Pause/mute all videos except the current one
+      videoRefs.current.forEach((videoElement, vizoId) => {
+        if (vizoId !== currentVizo.id) {
+          videoElement.pause();
+          videoElement.muted = true;
+        }
+      });
+
+      // Enforce mute state and start playback for newly active reel
       const muteState = reelMuteState.get(currentVizo.id);
+      const isMuted = muteState?.muted ?? true;
+
       if (currentVizo.mediaType === 'video') {
         const videoElement = videoRefs.current.get(currentVizo.id);
         if (videoElement) {
-          videoElement.muted = muteState?.muted ?? true;
+          videoElement.muted = isMuted;
           videoElement.play().catch(() => {});
         }
       }
+
+      prevIndexRef.current = currentIndex;
     }
-  }, [currentIndex, currentVizo, reelMuteState]);
+  }, [currentIndex, userVizos]);  // Only depend on currentIndex and userVizos
 
   // Handle video click to unmute and play
   const handleVideoClick = useCallback((vizoId: string) => {
