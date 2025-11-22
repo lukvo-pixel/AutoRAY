@@ -240,9 +240,23 @@ export default function Vizo() {
   const activateClip = useCallback((newIndex: number) => {
     const vizos = userVizosRef.current;
     
-    if (newIndex < 0 || newIndex >= vizos.length) return;
+    console.log('[Vizo] activateClip called:', {
+      newIndex,
+      totalVizos: vizos.length,
+      videoRefsCount: videoRefs.current.size
+    });
+    
+    if (newIndex < 0 || newIndex >= vizos.length) {
+      console.log('[Vizo] Invalid index, aborting');
+      return;
+    }
     
     const newVizo = vizos[newIndex];
+    console.log('[Vizo] Activating vizo:', {
+      id: newVizo.id,
+      mediaType: newVizo.mediaType,
+      hasVideoElement: videoRefs.current.has(newVizo.id)
+    });
     
     // Pause, reset, and mute ONLY non-active videos
     vizos.forEach((vizo, idx) => {
@@ -266,14 +280,33 @@ export default function Vizo() {
     // Start or resume playback for the active clip
     if (newVizo.mediaType === 'video') {
       const videoElement = videoRefs.current.get(newVizo.id);
+      console.log('[Vizo] Video element:', {
+        found: !!videoElement,
+        paused: videoElement?.paused,
+        readyState: videoElement?.readyState
+      });
+      
       if (videoElement) {
         const volume = volumeLevelsRef.current.get(newVizo.id) ?? 0;
         videoElement.volume = volume;
         videoElement.muted = volume === 0;
+        
+        console.log('[Vizo] Attempting to play video:', {
+          volume,
+          muted: volume === 0,
+          paused: videoElement.paused
+        });
+        
         // Only play if not already playing
         if (videoElement.paused) {
-          videoElement.play().catch(() => {});
+          videoElement.play()
+            .then(() => console.log('[Vizo] Video playing successfully'))
+            .catch((error) => console.error('[Vizo] Video play failed:', error));
+        } else {
+          console.log('[Vizo] Video already playing');
         }
+      } else {
+        console.error('[Vizo] Video element not found in refs!');
       }
     } else if (newVizo.mediaType === 'photo' && newVizo.spotifyPreviewUrl) {
       // Start or resume Spotify audio for photos if not muted
@@ -510,8 +543,19 @@ export default function Vizo() {
       const indexChanged = prevIndexRef.current !== currentIndex;
       const vizoIdChanged = prevVizoIdRef.current !== currentVizoId;
       
+      console.log('[Vizo] Activation check:', {
+        currentIndex,
+        prevIndex: prevIndexRef.current,
+        currentVizoId,
+        prevVizoId: prevVizoIdRef.current,
+        indexChanged,
+        vizoIdChanged,
+        willActivate: indexChanged || vizoIdChanged
+      });
+      
       // Activate if index changed OR if the video at this index is different (data reordering)
       if (indexChanged || vizoIdChanged) {
+        console.log('[Vizo] Activating clip at index:', currentIndex);
         activateClip(currentIndex);
         prevIndexRef.current = currentIndex;
         prevVizoIdRef.current = currentVizoId;
