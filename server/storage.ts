@@ -127,6 +127,7 @@ export interface IStorage {
   // Vizo likes operations
   toggleVizoLike(vizoId: string, userId: string): Promise<{ liked: boolean; likeCount: number }>;
   getUserVizoLikes(userId: string): Promise<string[]>; // Returns array of vizo IDs
+  incrementVizoViewCount(vizoId: string): Promise<void>;
   
   // Vizo comments operations
   getVizoComments(vizoId: string): Promise<Array<VizoComment & { userName: string; userAvatar: string | null }>>;
@@ -696,6 +697,13 @@ export class DatabaseStorage implements IStorage {
       .from(vizoLikes)
       .where(eq(vizoLikes.userId, userId));
     return likes.map(like => like.vizoId);
+  }
+
+  async incrementVizoViewCount(vizoId: string): Promise<void> {
+    await db
+      .update(userVizos)
+      .set({ viewCount: drizzleSql`${userVizos.viewCount} + 1` })
+      .where(eq(userVizos.id, vizoId));
   }
 
   // Vizo comments operations

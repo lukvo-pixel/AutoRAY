@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heart, MessageCircle, Trash2, Play, Music2 } from "lucide-react";
+import { Heart, MessageCircle, Trash2, Play, Music2, Eye, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -170,18 +170,28 @@ export default function MyVizo() {
                         <MessageCircle className="w-4 h-4" />
                         <span>{vizo.commentCount}</span>
                       </div>
+                      <div className="flex items-center gap-1 relative group/views">
+                        <Eye className="w-4 h-4" />
+                        <span>{vizo.viewCount || 0}</span>
+                        <Lock className="w-2.5 h-2.5 text-white/60 ml-0.5" />
+                      </div>
+                    </div>
+                    
+                    {/* Private View Counter Label */}
+                    <div className="flex items-center gap-1.5 text-[10px] text-white/50 bg-black/30 rounded px-2 py-0.5 w-fit">
+                      <Lock className="w-2.5 h-2.5" />
+                      <span>Views are private (only you can see this)</span>
                     </div>
                   </div>
 
-                  {/* Delete Button */}
+                  {/* Delete Button - Bigger for easier tapping */}
                   <Button
                     variant="destructive"
-                    size="icon"
-                    className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="absolute top-2 right-2 h-12 w-12 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl shadow-lg"
                     onClick={() => handleDeleteClick(vizo.id)}
                     data-testid={`button-delete-${vizo.id}`}
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-5 h-5" />
                   </Button>
                 </div>
               </CardContent>

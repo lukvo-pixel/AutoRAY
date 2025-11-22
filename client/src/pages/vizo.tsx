@@ -104,6 +104,7 @@ export default function Vizo() {
   const audioUnlockAttempted = useRef(false); // Track if we've tried to set up unlock listeners
   const pendingActivationListeners = useRef<Map<string, () => void>>(new Map()); // Track loadeddata listeners
   const currentIndexRef = useRef(0); // Track current index for unlock handler
+  const viewedVizosRef = useRef<Set<string>>(new Set()); // Track which vizos have been counted as viewed
   const vizosContainerRef = useRef<HTMLDivElement>(null);
   const backgroundCanvasRef = useRef<HTMLCanvasElement>(null);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
@@ -339,6 +340,12 @@ export default function Vizo() {
     
     // Update the currently active vizo ID for retry validation
     activeVizoIdRef.current = newVizo.id;
+    
+    // Track view if not already viewed
+    if (!viewedVizosRef.current.has(newVizo.id)) {
+      viewedVizosRef.current.add(newVizo.id);
+      trackViewMutation.mutate(newVizo.id);
+    }
     
     // CRITICAL: Clear pending listeners ONLY for videos that are NOT the newly activated one
     // This prevents stale listeners from restarting old videos while preserving the active clip's listener
@@ -616,6 +623,13 @@ export default function Vizo() {
         description: "Failed to post comment. Please try again.",
         variant: "destructive",
       });
+    },
+  });
+
+  // View tracking mutation (fire and forget - no UI feedback needed)
+  const trackViewMutation = useMutation({
+    mutationFn: async (vizoId: string) => {
+      await apiRequest("POST", `/api/vizos/${vizoId}/view`);
     },
   });
 

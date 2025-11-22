@@ -1799,6 +1799,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Increment vizo view count
+  app.post("/api/vizos/:vizoId/view", async (req, res) => {
+    try {
+      const { vizoId } = req.params;
+      await storage.incrementVizoViewCount(vizoId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error incrementing view count:", error);
+      res.status(500).json({ message: "Failed to increment view count" });
+    }
+  });
+
   // Vizo comments routes
   app.get("/api/vizos/:vizoId/comments", async (req, res) => {
     try {
