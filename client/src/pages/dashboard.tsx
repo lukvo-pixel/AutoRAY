@@ -21,6 +21,7 @@ export default function Dashboard() {
   const [backgroundTheme, setBackgroundTheme] = useState<BackgroundTheme>(() => {
     return (localStorage.getItem("dashboard-background") as BackgroundTheme) || "default";
   });
+  const [hologramModelPath, setHologramModelPath] = useState<string | null>(null);
   const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
   });
@@ -91,6 +92,41 @@ export default function Dashboard() {
         .catch((error) => console.error("❌ Failed to trigger deep analysis:", error));
     }
   }, [primaryVehicle?.id, systemHealth, vehicleAnalytics, forecasts]);
+
+  // Auto-request hologram model for primary vehicle
+  const hologramRequestedRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!primaryVehicle) {
+      setHologramModelPath(null);
+      return;
+    }
+    
+    const vehicleQuery = `${primaryVehicle.year || ""} ${primaryVehicle.make || ""} ${primaryVehicle.model || ""}`.trim();
+    const vehicleKey = `${primaryVehicle.id}-${vehicleQuery}`;
+    
+    // Only request once per vehicle
+    if (hologramRequestedRef.current.has(vehicleKey)) return;
+    hologramRequestedRef.current.add(vehicleKey);
+    
+    console.log("🎨 Requesting hologram model for:", vehicleQuery);
+    
+    // Request the hologram model
+    fetch("/api/hologram/request-model", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ query: vehicleQuery }),
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "ready" && data.slug) {
+          const modelPath = `/models/${data.slug}.glb`;
+          console.log("✓ Hologram model ready:", modelPath);
+          setHologramModelPath(modelPath);
+        }
+      })
+      .catch(error => console.error("❌ Failed to request hologram model:", error));
+  }, [primaryVehicle]);
 
   // Fetch mileage-based recommendations for primary vehicle
   const { data: mileageRecommendations, isLoading: recommendationsLoading } = useQuery<{
@@ -328,6 +364,7 @@ export default function Dashboard() {
               className="w-full h-full"
               autoRotate={true}
               initialDistance={0.65}
+              modelPath={hologramModelPath || undefined}
             />
             <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between bg-black/60 backdrop-blur-md border border-primary/20 rounded-lg p-3">
               <div className="flex items-center gap-2">

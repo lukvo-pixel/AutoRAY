@@ -536,16 +536,24 @@ export default function CarHologramPage() {
     updateWireframeColors(wireframeColor);
   }, [wireframeColor]);
 
-  // Auto-search when car parameter is present in URL
+  // Auto-search when car parameter is present in URL OR when first vehicle loads (only once)
   useEffect(() => {
-    if (carParam && !hasAutoSearched) {
+    if (hasAutoSearched) return;
+    
+    const queryToSearch = carParam || (vehicles.length > 0 ? `${vehicles[0].year || ""} ${vehicles[0].make || ""} ${vehicles[0].model || ""}`.trim() : null);
+    
+    if (queryToSearch) {
       setHasAutoSearched(true);
+      setSearchQuery(queryToSearch);
+      if (!carParam && vehicles.length > 0) {
+        setSelectedVehicleId(vehicles[0].id);
+      }
       // Small delay to ensure the scene is initialized
       setTimeout(() => {
-        requestModel(carParam);
+        requestModel(queryToSearch);
       }, 500);
     }
-  }, [carParam, hasAutoSearched]);
+  }, [carParam, hasAutoSearched, vehicles]);
 
   useEffect(() => {
     if (!canvasContainerRef.current) return;
