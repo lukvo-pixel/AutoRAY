@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
-import { Heart, MessageCircle, Send, MoreHorizontal, Volume2, VolumeX, Plus, Music, Upload, X, Search, Play, Pause, ExternalLink, ChevronDown, Smile, Gift } from "lucide-react";
+import { Heart, MessageCircle, Send, MoreHorizontal, Volume2, VolumeX, Volume1, Plus, Music, Upload, X, Search, Play, Pause, ExternalLink, ChevronDown, Smile, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -64,6 +64,7 @@ const REACTION_EMOJIS = ["😂", "🔥", "❤️", "👍", "😮", "😍", "🎉
 export default function Vizo() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [reelMuteState, setReelMuteState] = useState<Map<string, { mediaType: 'video' | 'photo'; muted: boolean }>>(new Map());
+  const [volumeLevels, setVolumeLevels] = useState<Map<string, number>>(new Map()); // 0 = muted, 0.3 = low, 1.0 = high
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
   const [uploadedMediaUrl, setUploadedMediaUrl] = useState("");
   const [mediaType, setMediaType] = useState<"photo" | "video">("video");
@@ -124,10 +125,13 @@ export default function Vizo() {
   useEffect(() => {
     if (userVizos.length > 0 && !initializedRef.current) {
       const initialState = new Map<string, { mediaType: 'video' | 'photo'; muted: boolean }>();
+      const initialVolumes = new Map<string, number>();
       userVizos.forEach(vizo => {
         initialState.set(vizo.id, { mediaType: vizo.mediaType as 'video' | 'photo', muted: true });
+        initialVolumes.set(vizo.id, 0); // Start all muted
       });
       setReelMuteState(initialState);
+      setVolumeLevels(initialVolumes);
       initializedRef.current = true;
     } else if (userVizos.length > 0 && initializedRef.current) {
       // Add mute state for any new reels that appear after initial load
@@ -140,28 +144,54 @@ export default function Vizo() {
         });
         return newState;
       });
+      setVolumeLevels(prev => {
+        const newVolumes = new Map(prev);
+        userVizos.forEach(vizo => {
+          if (!prev.has(vizo.id)) {
+            newVolumes.set(vizo.id, 0);
+          }
+        });
+        return newVolumes;
+      });
     }
   }, [userVizos]);
 
-  // Unified toggle mute for any reel (video or photo)
+  // Cycle through volume levels: 0 (muted) -> 0.3 (low) -> 1.0 (high) -> 0 (muted)
   const toggleMute = (vizoId: string, mediaType: 'video' | 'photo') => {
-    // Compute the post-toggle mute state inside the state updater
-    let newMutedValue = true;
+    const currentVolume = volumeLevels.get(vizoId) ?? 0;
+    let newVolume: number;
+    
+    // Cycle: 0 -> 0.3 -> 1.0 -> 0
+    if (currentVolume === 0) {
+      newVolume = 0.3;
+    } else if (currentVolume === 0.3) {
+      newVolume = 1.0;
+    } else {
+      newVolume = 0;
+    }
+    
+    const newMutedValue = newVolume === 0;
+    
+    setVolumeLevels(prev => {
+      const newLevels = new Map(prev);
+      newLevels.set(vizoId, newVolume);
+      return newLevels;
+    });
     
     setReelMuteState(prev => {
       const newState = new Map(prev);
       const current = newState.get(vizoId) || { mediaType, muted: true };
-      newMutedValue = !current.muted;  // Capture the post-toggle value
       newState.set(vizoId, { ...current, muted: newMutedValue });
       return newState;
     });
 
-    // If this is the currently active reel, immediately apply the new mute state
+    // If this is the currently active reel, immediately apply the new volume
     if (currentVizo && currentVizo.id === vizoId) {
       if (mediaType === 'video') {
         const videoElement = videoRefs.current.get(vizoId);
         if (videoElement) {
           videoElement.muted = newMutedValue;
+          videoElement.volume = newVolume;
         }
       } else {
         // For photos, immediately start/stop Spotify audio based on new state
@@ -171,7 +201,7 @@ export default function Vizo() {
         }
         if (!newMutedValue && currentVizo.spotifyPreviewUrl) {
           const audio = new Audio(currentVizo.spotifyPreviewUrl);
-          audio.volume = 0.5;
+          audio.volume = newVolume;
           audio.loop = true;
           audio.play().catch(() => {});
           vizoAudioRef.current = audio;
@@ -408,10 +438,64 @@ export default function Vizo() {
     if (currentVizo && currentVizo.mediaType === 'video') {
       const videoElement = videoRefs.current.get(currentVizo.id);
       if (videoElement) {
+        const volume = volumeLevels.get(currentVizo.id) ?? 0;
+        videoElement.volume = volume;
+        videoElement.muted = volume === 0;
         videoElement.play().catch(() => {});
       }
     }
-  }, [currentIndex, currentVizo]);
+  }, [currentIndex, currentVizo, volumeLevels]);
+
+  // IntersectionObserver to stop and mute videos when scrolling away
+  useEffect(() => {
+    const options = {
+      root: vizosContainerRef.current,
+      threshold: 0.5, // Video must be at least 50% visible
+    };
+
+    const callback: IntersectionObserverCallback = (entries) => {
+      entries.forEach((entry) => {
+        const vizoElement = entry.target as HTMLElement;
+        const vizoId = vizoElement.dataset.vizoId;
+        
+        if (!vizoId) return;
+        
+        const videoElement = videoRefs.current.get(vizoId);
+        
+        if (entry.isIntersecting) {
+          // Video is visible - play it
+          if (videoElement) {
+            const volume = volumeLevels.get(vizoId) ?? 0;
+            videoElement.volume = volume;
+            videoElement.muted = volume === 0;
+            videoElement.play().catch(() => {});
+          }
+        } else {
+          // Video is not visible - pause and mute it
+          if (videoElement) {
+            videoElement.pause();
+            videoElement.currentTime = 0;
+            videoElement.muted = true;
+          }
+          // Also stop Spotify audio for photos
+          if (vizoAudioRef.current) {
+            vizoAudioRef.current.pause();
+            vizoAudioRef.current = null;
+          }
+        }
+      });
+    };
+
+    const observer = new IntersectionObserver(callback, options);
+
+    // Observe all vizo containers
+    const vizoElements = document.querySelectorAll('[data-vizo-id]');
+    vizoElements.forEach((el) => observer.observe(el));
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [userVizos, volumeLevels]);
 
   // Spotify search
   const { data: spotifySearchResults = [], isLoading: isSearchingSpotify } = useQuery<SpotifyTrack[]>({
@@ -956,14 +1040,15 @@ export default function Vizo() {
           userVizos.map((vizo, index) => (
             <div
               key={vizo.id}
+              data-vizo-id={vizo.id}
               className="relative h-screen w-full snap-start snap-center flex items-center justify-center transition-all duration-500 ease-out"
             >
-              {/* TikTok-Style Vertical Reel Container (420-480px width, 9:16 aspect ratio, clipped height) */}
+              {/* TikTok-Style Vertical Reel Container (420-480px width, 9:16 aspect ratio, increased height to 95vh) */}
               <div 
                 className="relative transition-all duration-500 ease-out flex items-center justify-center"
                 style={{
                   width: 'clamp(420px, 45vw, 480px)',
-                  height: 'min(90vh, calc(clamp(420px, 45vw, 480px) * 16 / 9))',
+                  height: 'min(95vh, calc(clamp(420px, 45vw, 480px) * 16 / 9))',
                   transform: commentsDrawerOpen ? 'translateX(calc(-350px / 2))' : 'translateX(0)'
                 }}
               >
@@ -1011,35 +1096,30 @@ export default function Vizo() {
                       />
                     )}
                     
-                    {/* Permanent Volume/Mute Button - BIG, Middle Right, Always Visible */}
+                    {/* Modern Transparent Volume Button - Bottom-Right Corner */}
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         toggleMute(vizo.id, vizo.mediaType as 'video' | 'photo');
                       }}
-                      className="absolute backdrop-blur-xl bg-gradient-to-br from-cyan-400/30 via-purple-500/30 to-cyan-400/30 border-2 border-white/40 hover:border-cyan-400/80 hover:shadow-[0_0_40px_rgba(0,229,255,0.8),0_0_80px_rgba(179,102,255,0.5)] transition-all duration-300 ease-out shadow-[0_8px_32px_rgba(0,0,0,0.6)] pointer-events-auto"
+                      className="group absolute bottom-6 right-6 flex items-center justify-center backdrop-blur-md bg-black/20 hover:bg-black/40 border border-white/10 hover:border-cyan-400/50 rounded-full transition-all duration-300 ease-out hover:shadow-[0_0_30px_rgba(0,229,255,0.6)] active:scale-95"
                       style={{
-                        position: 'absolute',
-                        top: '50%',
-                        right: '20px',
-                        transform: 'translateY(-50%)',
-                        zIndex: 9999,
-                        width: '55px',
-                        height: '55px',
-                        borderRadius: '50%',
-                        fontSize: '28px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        pointerEvents: 'auto'
+                        zIndex: 50,
+                        width: '48px',
+                        height: '48px',
                       }}
                       data-testid={`button-volume-${vizo.id}`}
                     >
-                      {(reelMuteState.get(vizo.id)?.muted ?? true) ? (
-                        <span className="drop-shadow-[0_0_12px_rgba(255,255,255,1)]">🔇</span>
-                      ) : (
-                        <span className="drop-shadow-[0_0_20px_rgba(0,229,255,1)]">🔊</span>
-                      )}
+                      {(() => {
+                        const volume = volumeLevels.get(vizo.id) ?? 0;
+                        if (volume === 0) {
+                          return <VolumeX className="h-5 w-5 text-white/80 group-hover:text-white transition-colors drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]" />;
+                        } else if (volume === 0.3) {
+                          return <Volume1 className="h-5 w-5 text-cyan-400/90 group-hover:text-cyan-400 transition-colors drop-shadow-[0_0_12px_rgba(0,229,255,0.8)]" />;
+                        } else {
+                          return <Volume2 className="h-5 w-5 text-cyan-400 group-hover:text-cyan-300 transition-colors drop-shadow-[0_0_16px_rgba(0,229,255,1)]" />;
+                        }
+                      })()}
                     </button>
                   </div>
                 </div>
