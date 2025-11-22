@@ -302,6 +302,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       const vehicle = await storage.createVehicle(vehicleData);
+      
+      // Auto-trigger comprehensive predictions for new vehicle
+      // Run in background to not delay response
+      generateComprehensivePredictiveMaintenance(userId, vehicle.id)
+        .then(() => console.log(`Auto-generated predictions for new vehicle ${vehicle.id}`))
+        .catch(error => console.error("Auto-prediction generation failed:", error));
+      
       res.status(201).json(vehicle);
     } catch (error) {
       if (error instanceof z.ZodError) {
