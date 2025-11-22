@@ -1494,7 +1494,7 @@ export default function Vizo() {
               </div>
 
               {/* Bottom Info - TikTok Style (No Rectangle) */}
-              <div className="absolute bottom-24 left-6 right-28 z-30 space-y-3">
+              <div className="absolute bottom-24 left-12 right-28 z-30 space-y-3">
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => {
