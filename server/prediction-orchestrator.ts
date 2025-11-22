@@ -10,52 +10,10 @@ import {
   type EstimatedService,
 } from "./vehicle-fallback-data";
 import { enrichVehicleData } from "./vehicle-detection";
-import { generateComprehensivePredictiveMaintenance } from "./ai-service";
+import { addSSEClient, removeSSEClient, notifySSEClients } from "./sse-manager";
 
-// SSE clients tracking
-const sseClients = new Map<string, Set<(data: string) => void>>();
-
-export function addSSEClient(userId: string, sendFn: (data: string) => void) {
-  if (!sseClients.has(userId)) {
-    sseClients.set(userId, new Set());
-  }
-  sseClients.get(userId)!.add(sendFn);
-}
-
-export function removeSSEClient(userId: string, sendFn: (data: string) => void) {
-  const clients = sseClients.get(userId);
-  if (clients) {
-    clients.delete(sendFn);
-    if (clients.size === 0) {
-      sseClients.delete(userId);
-    }
-  }
-}
-
-export function notifySSEClients(userId: string, event: string, data: any) {
-  const clients = sseClients.get(userId);
-  if (clients) {
-    const message = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
-    const failedClients = new Set<(data: string) => void>();
-    
-    clients.forEach(send => {
-      try {
-        send(message);
-      } catch (error) {
-        console.error('Failed to send SSE message, removing client:', error);
-        failedClients.add(send);
-      }
-    });
-    
-    // Remove clients that failed to receive the message
-    failedClients.forEach(send => clients.delete(send));
-    
-    // Clean up empty client sets
-    if (clients.size === 0) {
-      sseClients.delete(userId);
-    }
-  }
-}
+// Re-export SSE functions for backwards compatibility
+export { addSSEClient, removeSSEClient, notifySSEClients };
 
 // Phase 1: Generate instant fallback predictions (≤250ms)
 export async function generateFastFallbackPredictions(
@@ -309,6 +267,13 @@ export async function generateFastFallbackPredictions(
       })
       .catch(error => {
         console.error(`Failed to persist fallback predictions for vehicle ${vehicleId}:`, error);
+        // Notify SSE clients about the persistence failure
+        notifySSEClients(userId, 'prediction:error', {
+          vehicleId,
+          phase: 'fallback',
+          error: error.message || "Failed to persist predictions",
+          timestamp: new Date().toISOString(),
+        });
       });
     });
     
@@ -334,58 +299,16 @@ function adjustSystemHealthDescription(scores: any[]): string {
   return "needs attention";
 }
 
-// Phase 2: Async AI refinement (runs in background)
-export async function refineWithAI(userId: string, vehicleId: string) {
-  try {
-    console.log(`⚙ Starting AI refinement for vehicle ${vehicleId}...`);
-    const startTime = Date.now();
-    
-    const result = await generateComprehensivePredictiveMaintenance(userId, vehicleId);
-    
-    const duration = Date.now() - startTime;
-    console.log(`✓ AI refinement completed in ${duration}ms for vehicle ${vehicleId}`);
-    
-    // Notify SSE clients
-    notifySSEClients(userId, 'prediction:refined', {
-      vehicleId,
-      phase: 'ai',
-      predictionsCount: result.predictionsCount,
-      systemHealthCount: result.systemHealthCount,
-      forecastsCount: result.forecastsCount,
-      duration,
-    });
-    
-    return result;
-  } catch (error) {
-    console.error("AI refinement failed:", error);
-    // Don't throw - fallback predictions are already in place
-  }
-}
-
-// Main orchestrator: Fast fallback + async AI refinement
+// Simplified orchestrator - just generates fallback predictions
+// AI refinement is handled separately via the chat interface
 export async function orchestratePredictions(userId: string, vehicleId: string) {
   try {
-    // Phase 1: Instant fallback (≤250ms)
-    const fallbackResult = await generateFastFallbackPredictions(userId, vehicleId);
-    
-    // Phase 2: AI refinement in background (completely fire-and-forget)
-    // Wrapped in try-catch to never reject the HTTP response
-    setImmediate(() => {
-      refineWithAI(userId, vehicleId).catch(err => 
-        console.error(`Background AI refinement failed for ${vehicleId}:`, err)
-      );
-    });
-    
-    return fallbackResult;
+    // Generate fast fallback predictions (≤250ms)
+    const result = await generateFastFallbackPredictions(userId, vehicleId);
+    return result;
   } catch (error) {
-    console.error("Orchestrator failed, using minimal fallback:", error);
-    // Even if fallback generation fails, return success to never block
-    return {
-      success: true,
-      predictionsCount: 0,
-      systemHealthCount: 0,
-      forecastsCount: 0,
-      usedFallback: true,
-    };
+    console.error("Orchestrator failed:", error);
+    // Return error - don't silently succeed on failure
+    throw error;
   }
 }

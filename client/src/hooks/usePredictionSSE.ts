@@ -98,6 +98,19 @@ export function usePredictionSSE(isAuthenticated: boolean) {
           }
         });
 
+        // Listen for prediction errors
+        eventSource.addEventListener("prediction:error", (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            console.error(`✗ Prediction failed:`, data);
+            
+            // Could show a toast notification here if needed
+            // For now, just log the error - predictions will retry on next request
+          } catch (error) {
+            console.error("Error parsing prediction:error event:", error);
+          }
+        });
+
         eventSource.addEventListener("error", (error) => {
           console.error("SSE connection error:", error);
           eventSource?.close();

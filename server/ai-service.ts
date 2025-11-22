@@ -907,20 +907,32 @@ Use the tools when helpful, keep answers short, talk like a human.`
           break;
 
         case "generate_predictive_maintenance":
-          try {
-            const predictiveResult = await generateComprehensivePredictiveMaintenance(userId, functionArgs.vehicleId);
-            functionResult = {
-              success: true,
-              message: "Generated comprehensive predictive maintenance analysis with risk percentages, severity levels, and forecasts. Check the [Predictive Maintenance](/predictive-maintenance) page for details.",
-              predictionsCount: predictiveResult.predictionsCount || 0,
-              systemHealthCount: predictiveResult.systemHealthCount || 0,
-            };
-          } catch (error: any) {
-            functionResult = {
-              success: false,
-              message: `Failed to generate predictions: ${error.message}`,
-            };
-          }
+          // Fire-and-forget: Start predictions in background without awaiting
+          // This ensures predictions continue even if user navigates away from chat
+          // Import SSE manager at top of file to avoid circular dependency
+          (async () => {
+            try {
+              await generateComprehensivePredictiveMaintenance(userId, functionArgs.vehicleId);
+            } catch (error: any) {
+              console.error(`Background prediction failed for vehicle ${functionArgs.vehicleId}:`, error);
+              // Send SSE error notification for ANY failure (generation or persistence)
+              // Using direct import from sse-manager (no circular dependency)
+              const { notifySSEClients } = await import("./sse-manager");
+              notifySSEClients(userId, 'prediction:error', {
+                vehicleId: functionArgs.vehicleId,
+                phase: 'generation',
+                error: error.message || "Prediction generation failed",
+                timestamp: new Date().toISOString(),
+              });
+            }
+          })();
+          
+          functionResult = {
+            success: true,
+            message: "🚀 **Prediction analysis started!** Processing comprehensive maintenance forecasts in the background. Your dashboard will automatically update when complete (2-3 seconds). Feel free to navigate away - predictions will continue processing.",
+            status: "processing",
+            vehicleId: functionArgs.vehicleId,
+          };
           break;
 
         case "get_predictive_maintenance":
@@ -1668,20 +1680,32 @@ Use the tools when helpful, keep answers short, talk like a human.`
           break;
 
         case "generate_predictive_maintenance":
-          try {
-            const predictiveResult = await generateComprehensivePredictiveMaintenance(userId, functionArgs.vehicleId);
-            functionResult = {
-              success: true,
-              message: "Generated comprehensive predictive maintenance analysis with risk percentages, severity levels, and forecasts. Check the [Predictive Maintenance](/predictive-maintenance) page for details.",
-              predictionsCount: predictiveResult.predictionsCount || 0,
-              systemHealthCount: predictiveResult.systemHealthCount || 0,
-            };
-          } catch (error: any) {
-            functionResult = {
-              success: false,
-              message: `Failed to generate predictions: ${error.message}`,
-            };
-          }
+          // Fire-and-forget: Start predictions in background without awaiting
+          // This ensures predictions continue even if user navigates away from chat
+          // Import SSE manager at top of file to avoid circular dependency
+          (async () => {
+            try {
+              await generateComprehensivePredictiveMaintenance(userId, functionArgs.vehicleId);
+            } catch (error: any) {
+              console.error(`Background prediction failed for vehicle ${functionArgs.vehicleId}:`, error);
+              // Send SSE error notification for ANY failure (generation or persistence)
+              // Using direct import from sse-manager (no circular dependency)
+              const { notifySSEClients } = await import("./sse-manager");
+              notifySSEClients(userId, 'prediction:error', {
+                vehicleId: functionArgs.vehicleId,
+                phase: 'generation',
+                error: error.message || "Prediction generation failed",
+                timestamp: new Date().toISOString(),
+              });
+            }
+          })();
+          
+          functionResult = {
+            success: true,
+            message: "🚀 **Prediction analysis started!** Processing comprehensive maintenance forecasts in the background. Your dashboard will automatically update when complete (2-3 seconds). Feel free to navigate away - predictions will continue processing.",
+            status: "processing",
+            vehicleId: functionArgs.vehicleId,
+          };
           break;
 
         case "get_predictive_maintenance":
