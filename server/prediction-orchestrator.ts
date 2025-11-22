@@ -85,7 +85,7 @@ export async function generateFastFallbackPredictions(
       performanceImpact: "Ensures optimal vehicle performance and reliability",
       relatedComponents: [],
       predictionReason: `Based on ${enrichedData.vehicleType} vehicle maintenance schedule at ${enrichedData.currentMileage} miles`,
-      isOemRecommended: true,
+      isOemRecommended: 1,
       confidenceScore: 85,
     }));
     
@@ -199,7 +199,7 @@ export async function generateFastFallbackPredictions(
     
     const predictiveAnalytics = {
       drivingBehaviorAnalysis: `Based on estimated ${Math.round(enrichedData.currentMileage / Math.max(1, vehicleAge))} miles/year usage pattern`,
-      wearPatterns: maintenanceProfile.commonIssues,
+      wearPatterns: maintenanceProfile.commonIssues.join(", "),
       fuelEfficiencyTrends: `${enrichedData.vehicleType} vehicle with typical efficiency for age and mileage`,
       knownWeakPoints: maintenanceProfile.commonIssues,
       anomaliesDetected,
@@ -242,16 +242,6 @@ export async function generateFastFallbackPredictions(
           ...predictiveAnalytics,
           expiresAt,
         }, userId),
-        // Store Smart Analytics anomaly data for dashboard
-        storage.storeAiInsight(userId, "anomaly", {
-          success: true,
-          anomalies: anomaliesDetected,
-          summary: anomaliesDetected.length === 0 
-            ? `All systems nominal. Vehicle in ${adjustSystemHealthDescription(systemHealthScores)} condition.`
-            : `${anomaliesDetected.length} attention item${anomaliesDetected.length > 1 ? 's' : ''} detected`,
-          vehicleId,
-          generatedAt: new Date().toISOString(),
-        }, expiresAt),
       ])
       .then(() => {
         console.log(`✓ Fallback predictions persisted to database for vehicle ${vehicleId}`);
