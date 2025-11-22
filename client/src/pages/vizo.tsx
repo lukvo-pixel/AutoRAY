@@ -1228,7 +1228,7 @@ export default function Vizo() {
   }
 
   return (
-    <div className="relative min-h-screen w-full flex bg-black">
+    <div className="relative h-screen w-full flex overflow-hidden bg-black">
       {/* Animated Background Canvas */}
       <canvas 
         ref={backgroundCanvasRef}
@@ -1240,7 +1240,7 @@ export default function Vizo() {
       <div className="absolute inset-0 bg-gradient-radial from-transparent via-transparent to-black/40 pointer-events-none" style={{ zIndex: 1 }} />
 
       {/* Left Side: Main Vizo Feed */}
-      <div className="relative flex-1 h-full overflow-hidden">
+      <div className="relative flex-1 h-screen overflow-hidden">
         {/* Top Navigation */}
         <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-4">
         <div className="flex items-center gap-4">
@@ -1435,7 +1435,10 @@ export default function Vizo() {
                   <Button
                     size="icon"
                     variant="ghost"
-                    onClick={() => setCommentsDrawerOpen(true)}
+                    onClick={() => {
+                      console.log('[Vizo] Opening comments panel for vizo:', vizo.id);
+                      setCommentsDrawerOpen(true);
+                    }}
                     className="rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-cyan-400/20 hover:border-cyan-400/40 hover:ring-2 hover:ring-cyan-400/30 hover:shadow-[0_0_25px_rgba(0,229,255,0.4)] transition-all duration-300 ease-out"
                     data-testid={`button-comment-${vizo.id}`}
                   >
@@ -1544,10 +1547,14 @@ export default function Vizo() {
 
       {/* Right-Side Comments Panel - Glassmorphic (Flex Sibling with Width Transition) */}
       <div
-        className={`relative flex-shrink-0 h-screen overflow-hidden z-40 transition-[width] duration-500 ease-in-out ${
-          commentsDrawerOpen ? 'w-[350px]' : 'w-0'
+        className={`relative flex-shrink-0 h-screen overflow-hidden transition-[width] duration-500 ease-in-out ${
+          commentsDrawerOpen ? 'w-[350px] z-50' : 'w-0 z-0'
         }`}
         data-testid="comments-panel-container"
+        style={{
+          display: 'block',
+          position: 'relative'
+        }}
       >
         {/* Inner fixed-width content wrapper */}
         <div
