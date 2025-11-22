@@ -1021,10 +1021,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/ai/analyze", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { vehicleId } = req.body;
+      let { vehicleId } = req.body;
       
-      const result = await analyzeMaintenanceData(userId, vehicleId);
-      res.json(result);
+      // If no vehicleId provided, use primary vehicle
+      if (!vehicleId) {
+        const vehicles = await storage.getVehicles(userId);
+        if (vehicles.length === 0) {
+          return res.json({
+            success: false,
+            message: "No vehicles found. Please add a vehicle first.",
+          });
+        }
+        vehicleId = vehicles[0].id;
+      }
+      
+      // Run both analytics AND comprehensive predictions to update all dashboard sections
+      const [analyticsResult, predictionsResult] = await Promise.all([
+        analyzeMaintenanceData(userId, vehicleId),
+        generateComprehensivePredictiveMaintenance(userId, vehicleId),
+      ]);
+      
+      // Return analytics result (predictions are saved to DB and will be fetched by dashboard)
+      res.json(analyticsResult);
     } catch (error) {
       console.error("Error in AI analyze:", error);
       res.status(500).json({ message: "Failed to analyze data" });

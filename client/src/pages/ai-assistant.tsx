@@ -213,13 +213,16 @@ export default function AIAssistant() {
       await queryClient.invalidateQueries({ queryKey: ["/api/ai/chat-history"] });
       await queryClient.refetchQueries({ queryKey: ["/api/ai/chat-history"] });
       
-      // Also invalidate dashboard AI insight queries in case chat triggered predictive maintenance
-      queryClient.invalidateQueries({ queryKey: ["/api/ai/predictions-cache"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/ai/analytics-cache"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/predictions"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/system-health"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/forecasts"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/analytics"] });
+      // Invalidate all dashboard AI insight queries using predicate to match all vehicle IDs
+      queryClient.invalidateQueries({ 
+        predicate: (query) => 
+          query.queryKey[0] === "/api/ai/predictions-cache" ||
+          query.queryKey[0] === "/api/ai/analytics-cache" ||
+          query.queryKey[0] === "/api/predictions" ||
+          query.queryKey[0] === "/api/system-health" ||
+          query.queryKey[0] === "/api/forecasts" ||
+          query.queryKey[0] === "/api/analytics"
+      });
       
       // Now safe to clear - new data is loaded
       setStreamingMessage("");
@@ -250,13 +253,16 @@ export default function AIAssistant() {
           variant: "destructive",
         });
       } else {
-        // Invalidate all dashboard AI insight queries to auto-refresh
-        queryClient.invalidateQueries({ queryKey: ["/api/ai/predictions-cache"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/ai/analytics-cache"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/predictions"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/system-health"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/forecasts"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/analytics"] });
+        // Invalidate all dashboard AI insight queries using predicate to match all vehicle IDs
+        queryClient.invalidateQueries({ 
+          predicate: (query) => 
+            query.queryKey[0] === "/api/ai/predictions-cache" ||
+            query.queryKey[0] === "/api/ai/analytics-cache" ||
+            query.queryKey[0] === "/api/predictions" ||
+            query.queryKey[0] === "/api/system-health" ||
+            query.queryKey[0] === "/api/forecasts" ||
+            query.queryKey[0] === "/api/analytics"
+        });
         
         toast({
           title: "Predictions Generated",
@@ -288,13 +294,16 @@ export default function AIAssistant() {
           variant: "destructive",
         });
       } else {
-        // Invalidate all dashboard AI insight queries to auto-refresh
-        queryClient.invalidateQueries({ queryKey: ["/api/ai/predictions-cache"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/ai/analytics-cache"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/predictions"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/system-health"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/forecasts"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/analytics"] });
+        // Invalidate all dashboard AI insight queries using predicate to match all vehicle IDs
+        queryClient.invalidateQueries({ 
+          predicate: (query) => 
+            query.queryKey[0] === "/api/ai/predictions-cache" ||
+            query.queryKey[0] === "/api/ai/analytics-cache" ||
+            query.queryKey[0] === "/api/predictions" ||
+            query.queryKey[0] === "/api/system-health" ||
+            query.queryKey[0] === "/api/forecasts" ||
+            query.queryKey[0] === "/api/analytics"
+        });
         
         toast({
           title: "Analysis Complete",
