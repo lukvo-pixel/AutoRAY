@@ -102,6 +102,8 @@ export default function Vizo() {
   const audioUnlocked = useRef(false); // Track if user has unlocked audio with first interaction
   const audioUnlockAttempted = useRef(false); // Track if we've tried to set up unlock listeners
   const pendingActivationListeners = useRef<Map<string, () => void>>(new Map()); // Track loadeddata listeners
+  const activateClipRef = useRef<((index: number) => void) | null>(null); // Store activateClip for unlock handler
+  const currentIndexRef = useRef(0); // Track current index for unlock handler
   const vizosContainerRef = useRef<HTMLDivElement>(null);
   const backgroundCanvasRef = useRef<HTMLCanvasElement>(null);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
@@ -125,14 +127,25 @@ export default function Vizo() {
     setUserLikes(new Set(likedVizoIds));
   }, [likedVizoIds]);
 
-  // SAFARI COMPATIBILITY: Unlock audio on ANY user interaction (tap, touch, scroll, click)
-  // This allows videos to play with sound after the user interacts with the page
+  // Update currentIndexRef when currentIndex changes
+  useEffect(() => {
+    currentIndexRef.current = currentIndex;
+  }, [currentIndex]);
+
+  // AUTOPLAY UNLOCK: Single tap, click, or scroll unlocks autoplay and audio
+  // Videos autoplay muted immediately, then audio is enabled after first interaction
   useEffect(() => {
     const unlockAudio = () => {
       if (!audioUnlocked.current) {
         console.log('[Vizo] Audio unlocked via user interaction');
         audioUnlocked.current = true;
         audioUnlockAttempted.current = true;
+        
+        // Immediately trigger playback of current video if activateClip is available
+        if (activateClipRef.current) {
+          console.log('[Vizo] Triggering playback after unlock');
+          activateClipRef.current(currentIndexRef.current);
+        }
         
         // Show toast to inform user that audio is now enabled
         toast({
@@ -146,9 +159,9 @@ export default function Vizo() {
     // Only set up listeners if we haven't unlocked audio yet
     if (audioUnlockAttempted.current) return;
     
-    // Listen for ANY user interaction to unlock audio
-    // Safari requires a user gesture to enable audio playback
-    const events = ['touchstart', 'touchend', 'click', 'scroll', 'mousedown'];
+    // Listen for click or scroll (no touchstart/touchend to avoid hold-down behavior)
+    // Using pointerup for better cross-device support (works on touch and mouse)
+    const events = ['pointerup', 'click', 'scroll'];
     events.forEach(event => {
       document.addEventListener(event, unlockAudio, { once: true, passive: true });
     });
@@ -286,6 +299,7 @@ export default function Vizo() {
   // Centralized function to activate a clip and stop all others
   // Stable callback - doesn't recreate on userVizos or volumeLevels changes
   const activateClip = useCallback((newIndex: number) => {
+    console.log('[Vizo] activateClip called for index:', newIndex);
     const vizos = userVizosRef.current;
     
     if (newIndex < 0 || newIndex >= vizos.length) {
@@ -471,6 +485,11 @@ export default function Vizo() {
       }
     }
   }, []); // No dependencies - completely stable
+
+  // Store activateClip in ref for unlock handler
+  useEffect(() => {
+    activateClipRef.current = activateClip;
+  }, [activateClip]);
 
   // Derive current vizo from index
   const currentVizo = useMemo(() => {
