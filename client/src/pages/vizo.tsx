@@ -1228,7 +1228,7 @@ export default function Vizo() {
   }
 
   return (
-    <div className="relative h-screen w-full flex overflow-hidden bg-black">
+    <div className="fixed inset-0 w-full h-full overflow-hidden bg-black">
       {/* Animated Background Canvas */}
       <canvas 
         ref={backgroundCanvasRef}
@@ -1239,8 +1239,8 @@ export default function Vizo() {
       {/* Vignette Overlay */}
       <div className="absolute inset-0 bg-gradient-radial from-transparent via-transparent to-black/40 pointer-events-none" style={{ zIndex: 1 }} />
 
-      {/* Left Side: Main Vizo Feed */}
-      <div className="relative flex-1 h-screen overflow-hidden">
+      {/* Main Vizo Feed Container - Centered */}
+      <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
         {/* Top Navigation */}
         <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-4">
         <div className="flex items-center gap-4">
@@ -1544,27 +1544,26 @@ export default function Vizo() {
       </div>
       </div>
 
-      {/* Right-Side Comments Panel - Glassmorphic (Flex Sibling with Width Transition) */}
+      {/* Right-Side Comments Panel - Glassmorphic Overlay (Absolute Positioned) */}
       <div
-        className={`relative flex-shrink-0 h-screen overflow-hidden transition-[width] duration-500 ease-in-out ${
-          commentsDrawerOpen ? 'w-[350px] z-50' : 'w-0 z-0'
+        className={`fixed top-0 right-0 h-full overflow-hidden transition-[transform] duration-500 ease-in-out ${
+          commentsDrawerOpen ? 'translate-x-0 z-50' : 'translate-x-full z-0'
         }`}
-        data-testid="comments-panel-container"
         style={{
-          display: 'block',
-          position: 'relative'
+          width: '350px'
         }}
+        data-testid="comments-panel-container"
       >
         {/* Inner fixed-width content wrapper */}
         <div
-          className="w-[350px] h-full backdrop-blur-3xl bg-gradient-to-br from-[#1a1a2e]/95 via-[#16213e]/95 to-[#0f0f1a]/98 border-l-2 border-cyan-400/30 shadow-[-20px_0_60px_rgba(0,229,255,0.25)]"
+          className="w-[350px] h-full backdrop-blur-3xl bg-gradient-to-br from-[#1a1a2e]/95 via-[#16213e]/95 to-[#0f0f1a]/98 border-l-2 border-cyan-400/30 shadow-[-20px_0_60px_rgba(0,229,255,0.25)] flex flex-col"
           data-testid="comments-panel"
         >
           {/* Neon Accent Edge */}
-          <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-gradient-to-b from-cyan-400 via-purple-500 to-cyan-400 opacity-50" />
+          <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-gradient-to-b from-cyan-400 via-purple-500 to-cyan-400 opacity-50 pointer-events-none" />
           
           {/* Panel Header */}
-          <div className="p-6 border-b border-cyan-400/20 bg-gradient-to-r from-cyan-400/10 to-purple-500/10">
+          <div className="flex-shrink-0 p-6 border-b border-cyan-400/20 bg-gradient-to-r from-cyan-400/10 to-purple-500/10">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-white text-xl font-bold">Comments</h3>
             <Button
@@ -1583,7 +1582,8 @@ export default function Vizo() {
         </div>
 
         {/* Comments Scrollable Area - Adjusted height for input visibility */}
-        <ScrollArea className="h-[calc(100vh-280px)] px-4">
+        <div className="flex-1 overflow-hidden">
+          <ScrollArea className="h-full px-4 py-4">
             <div className="space-y-4">
               {comments.length === 0 ? (
                 <div className="text-center py-8">
@@ -1629,10 +1629,16 @@ export default function Vizo() {
                 ))
               )}
             </div>
-        </ScrollArea>
+          </ScrollArea>
+        </div>
 
         {/* Comment Input Area - Always Visible Instagram/TikTok Style */}
-        <div className="absolute bottom-0 left-0 right-0 p-5 bg-gradient-to-t from-[#1a1a2e] via-[#1a1a2e]/98 to-[#1a1a2e]/90 border-t-2 border-cyan-400/30 backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.5)]">
+        <div 
+          className="flex-shrink-0 px-4 py-4 bg-gradient-to-t from-[#1a1a2e] via-[#1a1a2e]/98 to-[#1a1a2e]/90 border-t-2 border-cyan-400/30 backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.5)]"
+          style={{
+            paddingBottom: 'max(1rem, env(safe-area-inset-bottom))'
+          }}
+        >
           <div className="flex items-center gap-3">
             <Avatar className="h-9 w-9 flex-shrink-0 border-2 border-cyan-400/30">
               <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=current-user`} />
