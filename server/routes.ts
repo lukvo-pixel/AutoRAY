@@ -900,9 +900,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/ai/predict", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { vehicleId } = req.body;
+      let { vehicleId } = req.body;
       
-      const result = await predictMaintenance(userId, vehicleId);
+      // If no vehicleId provided, use primary vehicle
+      if (!vehicleId) {
+        const vehicles = await storage.getVehicles(userId);
+        if (vehicles.length === 0) {
+          return res.json({
+            success: false,
+            message: "No vehicles found. Please add a vehicle first.",
+          });
+        }
+        vehicleId = vehicles[0].id;
+      }
+      
+      // Generate comprehensive predictions to fill ALL insight categories
+      const result = await generateComprehensivePredictiveMaintenance(userId, vehicleId);
       res.json(result);
     } catch (error) {
       console.error("Error in AI predict:", error);

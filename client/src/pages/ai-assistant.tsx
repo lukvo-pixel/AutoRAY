@@ -212,6 +212,15 @@ export default function AIAssistant() {
       // Invalidate and wait for query to complete before clearing streaming message
       await queryClient.invalidateQueries({ queryKey: ["/api/ai/chat-history"] });
       await queryClient.refetchQueries({ queryKey: ["/api/ai/chat-history"] });
+      
+      // Also invalidate dashboard AI insight queries in case chat triggered predictive maintenance
+      queryClient.invalidateQueries({ queryKey: ["/api/ai/predictions-cache"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/ai/analytics-cache"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/predictions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/system-health"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/forecasts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics"] });
+      
       // Now safe to clear - new data is loaded
       setStreamingMessage("");
     },
@@ -240,6 +249,19 @@ export default function AIAssistant() {
           description: data.message || "Failed to generate predictions",
           variant: "destructive",
         });
+      } else {
+        // Invalidate all dashboard AI insight queries to auto-refresh
+        queryClient.invalidateQueries({ queryKey: ["/api/ai/predictions-cache"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/ai/analytics-cache"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/predictions"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/system-health"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/forecasts"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/analytics"] });
+        
+        toast({
+          title: "Predictions Generated",
+          description: "Dashboard insights have been updated with new predictions",
+        });
       }
     },
     onError: (error: Error) => {
@@ -264,6 +286,19 @@ export default function AIAssistant() {
           title: "Analytics Error",
           description: data.message || "Failed to analyze data",
           variant: "destructive",
+        });
+      } else {
+        // Invalidate all dashboard AI insight queries to auto-refresh
+        queryClient.invalidateQueries({ queryKey: ["/api/ai/predictions-cache"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/ai/analytics-cache"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/predictions"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/system-health"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/forecasts"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/analytics"] });
+        
+        toast({
+          title: "Analysis Complete",
+          description: "Dashboard insights have been updated with new analytics",
         });
       }
     },

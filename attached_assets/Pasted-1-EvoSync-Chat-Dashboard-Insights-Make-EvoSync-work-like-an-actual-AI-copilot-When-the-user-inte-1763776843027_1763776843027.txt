@@ -1,0 +1,55 @@
+1. EvoSync Chat → Dashboard Insights
+Make EvoSync work like an actual AI copilot:
+When the user interacts with EvoSync Chat, the AI responses should automatically populate the insights sections inside EvoSync AI Insights on the dashboard.
+These insights include:
+System Health
+Long-Term Forecasts
+Predictive Analytics
+Smart Analytics
+Predictive Maintenance
+Every time the AI generates new information → update these boxes.
+2. Predictions Tab → Generate System Health, Forecasts, Predictive Analytics
+Inside the EvoSync Predictions panel:
+When the user presses Generate Predictions:
+Run EvoSync’s internal logic
+Fill ALL insight categories with real generated messages
+Push the results to the Dashboard EvoSync Insights box
+When the user presses Run Analysis:
+Analyze vehicle health
+Update the System Health card on Dashboard
+Update Smart Analytics & Predictive Analytics
+The dashboard should refresh with each new prediction.
+3. Combine insight categories into ONE unified EvoSync Insights box
+Instead of four big panels, combine them into one compact AI Insights section containing:
+Predictive Maintenance
+Smart Analytics
+System Health
+Long-Term Forecasts
+Predictive Analytics
+Make them neatly stacked or 2-column inside ONE card.
+Keep same cyber-neon theme.
+4. Sync data between EvoSync Pages
+EvoSync Predictions (second screenshot page) should directly power:
+Predictive Maintenance
+Predictions & Analytics
+System Health
+Long-Term Forecasts
+Alerts
+Any AI-generated maintenance info
+All EvoSync outputs → feed the dashboard automatically.
+5. Must maintain visual theme
+Do NOT redesign the theme.
+Use same neon glow, rounded corners, blur, gradients.
+Only update the content flow and logic.
+6. Deliverables
+Return updated:
+React/JSX structure for EvoSync Insights
+State logic for syncing AI chat → dashboard
+Functions for Generate Predictions & Run Analysis → update all categories
+CSS/Tailwind to merge insights into one compact card
+The final result:
+✔ EvoSync Chat powers every insight
+✔ Predictions & Analytics auto-fill dashboard sections
+✔ Everything shown cleanly inside one unified EvoSync Insights card
+✔ No wasted space or duplicated panels
+”**
