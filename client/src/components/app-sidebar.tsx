@@ -294,7 +294,7 @@ export function AppSidebar() {
 
       <SidebarFooter>
         {user && (
-          <div className="px-4 py-4 space-y-4">
+          <div className="px-2 py-4 space-y-4">
             <div className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-br from-primary/5 to-purple-500/5 border border-primary/10">
               <Avatar className="h-10 w-10 ring-2 ring-primary/20">
                 <AvatarImage src={user.profileImageUrl || undefined} className="object-cover" />
