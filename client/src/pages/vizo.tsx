@@ -1309,11 +1309,10 @@ export default function Vizo() {
             >
               {/* TikTok-Style Vertical Reel Container - Increased height for better visibility */}
               <div 
-                className="relative transition-all duration-500 ease-out flex items-center justify-center"
+                className="relative flex items-center justify-center"
                 style={{
                   width: 'clamp(420px, 45vw, 480px)',
-                  height: 'min(97vh, calc(clamp(420px, 45vw, 480px) * 16 / 9))',
-                  transform: commentsDrawerOpen ? 'translateX(calc(-350px / 2))' : 'translateX(0)'
+                  height: 'min(97vh, calc(clamp(420px, 45vw, 480px) * 16 / 9))'
                 }}
               >
                 <div 
