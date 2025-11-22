@@ -847,7 +847,7 @@ export default function Vizo() {
           userVizos.map((vizo, index) => (
             <div
               key={vizo.id}
-              className="relative min-h-screen w-full snap-start snap-center flex items-center justify-center py-10 transition-all duration-300 ease-out overflow-auto"
+              className="relative h-screen w-full snap-start snap-center flex items-center justify-center transition-all duration-300 ease-out"
             >
               {/* TikTok-Style Vertical Reel Container (420-480px width, 9:16 aspect ratio) */}
               <div 
@@ -859,13 +859,8 @@ export default function Vizo() {
                   {/* Gradient Outline Glow */}
                   <div className="absolute inset-[-2px] rounded-3xl bg-gradient-to-b from-cyan-400/40 via-transparent to-purple-500/40 blur-sm" />
                   
-                  {/* Main Glass Card */}
+                  {/* Main Glass Card Frame - Clean Full Bleed */}
                   <div className="relative w-full h-full rounded-3xl overflow-hidden border border-white/10 bg-[rgba(18,18,24,0.3)] backdrop-blur-3xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
-                    {/* Media Container - Full Size */}
-                    <div className="relative w-full h-full overflow-hidden">
-                      {/* Inner Gradient Accent */}
-                      <div className="absolute inset-[-3px] rounded-[inherit] bg-gradient-to-b from-cyan-400/20 via-transparent to-purple-500/20 pointer-events-none" />
-                    
                     {/* Media - Full Bleed with object-fit: cover (TikTok-style) */}
                     {vizo.mediaType === "video" ? (
                       <video
@@ -875,7 +870,7 @@ export default function Vizo() {
                           }
                         }}
                         src={vizo.mediaUrl}
-                        className="relative w-full h-full rounded-3xl cursor-pointer"
+                        className="relative w-full h-full cursor-pointer"
                         style={{ 
                           objectFit: 'cover'
                         }}
@@ -890,7 +885,7 @@ export default function Vizo() {
                       <img
                         src={vizo.mediaUrl}
                         alt={vizo.title}
-                        className="relative w-full h-full rounded-3xl"
+                        className="relative w-full h-full"
                         style={{ 
                           objectFit: 'cover'
                         }}
@@ -898,7 +893,6 @@ export default function Vizo() {
                       />
                     )}
                   </div>
-                </div>
               </div>
 
               {/* Right Action Bar - Enhanced Glassmorphic */}
