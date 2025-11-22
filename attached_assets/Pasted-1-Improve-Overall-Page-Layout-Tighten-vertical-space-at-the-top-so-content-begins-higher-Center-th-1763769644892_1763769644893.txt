@@ -1,0 +1,60 @@
+1. Improve Overall Page Layout
+Tighten vertical space at the top so content begins higher.
+Center the entire maintenance list a bit more to the left so the visual weight is balanced.
+Make sure all sections align perfectly with the left margin of the vehicle card.
+Add consistent spacing between sections so the page flows smoothly.
+2. Polish the High Mileage Alert Banner
+Reduce top/bottom padding by ~20% (it is slightly too tall).
+Add a subtle shadow so it floats above the routine cards.
+Keep the red glow, but soften the inner background so text is clearer.
+Ensure the left red accent bar is visible and consistent with critical items.
+3. Improve Routine & Critical Item Cards
+Enhance the readability and visual separation of each card:
+Card Structure Improvements
+Add 4–6px vertical spacing between each card so they feel like individual blocks.
+Add a soft shadow so each item “floats” instead of touching each other.
+Use the same blurred glass panel theme but enhance it slightly:
+background: rgba(8, 15, 32, 0.6);
+backdrop-filter: blur(18px);
+border: 1px solid rgba(255,255,255,0.05);
+border-radius: 14px;
+Text Hierarchy Improvements
+Increase title text slightly (+1px).
+Reduce mileage text opacity to 0.65–0.7 for better visual hierarchy.
+Ensure icons and titles align perfectly on the left.
+Keep Routine = teal glow / Critical = red glow.
+4. Improve the “View Vehicle” Header Card
+Keep the same style, but refine spacing:
+Slightly tighten top padding.
+Ensure the mileage text under “2012 Infiniti G37” has slightly reduced opacity.
+Make the “View Vehicle” button sit flush inside the corner instead of floating.
+5. Ensure Full-Screen Background Coverage
+Expand the background gradient to fully fill the viewport width and height.
+No cropping, no cut-offs.
+Apply:
+width: 100%;
+height: 100%;
+background-size: cover;
+6. Overall Visual Polish
+Apply small refinements to achieve a premium automotive dashboard feel:
+Uniform left/right padding across every section.
+Perfectly consistent spacing between title, description, and mileage.
+Smooth, clean transitions between Routine and Critical zones.
+Reduce overly strong glow where needed to improve readability.
+Ensure long lists scroll smoothly without visual breaks.
+7. Preserve the AutoRAY Theme
+Keep ALL colors the same.
+Keep the dark neon cyber style.
+Do NOT redesign the theme — only refine layout and readability.
+Deliverables
+Return updated:
+HTML/JSX structure
+CSS/Tailwind classes
+Component layout improvements
+Final result should look:
+cleaner
+more premium
+better spaced
+easier to read
+visually balanced
+while still matching the exact AutoRAY neon style.”**
