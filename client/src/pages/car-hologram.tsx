@@ -35,7 +35,7 @@ export default function CarHologramPage() {
   const urlParams = new URLSearchParams(window.location.search);
   const carParam = urlParams.get('car');
   
-  const [searchQuery, setSearchQuery] = useState(carParam || "2012 Infiniti G37 Sedan");
+  const [searchQuery, setSearchQuery] = useState(carParam || "");
   const [hasAutoSearched, setHasAutoSearched] = useState(false);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   
