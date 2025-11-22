@@ -63,7 +63,8 @@ const REACTION_EMOJIS = ["😂", "🔥", "❤️", "👍", "😮", "😍", "🎉
 
 export default function Vizo() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isMuted, setIsMuted] = useState(true);
+  const [mutedVideos, setMutedVideos] = useState<Set<string>>(new Set());
+  const [photoAudioMuted, setPhotoAudioMuted] = useState(true);
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
   const [uploadedMediaUrl, setUploadedMediaUrl] = useState("");
   const [mediaType, setMediaType] = useState<"photo" | "video">("video");
@@ -118,6 +119,39 @@ export default function Vizo() {
   useEffect(() => {
     setUserLikes(new Set(likedVizoIds));
   }, [likedVizoIds]);
+
+  // Initialize all videos as muted by default (only on first load)
+  const initializedRef = useRef(false);
+  useEffect(() => {
+    if (userVizos.length > 0 && !initializedRef.current) {
+      setMutedVideos(new Set(userVizos.filter(v => v.mediaType === 'video').map(v => v.id)));
+      initializedRef.current = true;
+    } else if (userVizos.length > 0 && initializedRef.current) {
+      // Add mute state for any new videos that appear after initial load
+      setMutedVideos(prev => {
+        const newMuted = new Set(prev);
+        userVizos.forEach(vizo => {
+          if (vizo.mediaType === 'video' && !prev.has(vizo.id)) {
+            newMuted.add(vizo.id);
+          }
+        });
+        return newMuted;
+      });
+    }
+  }, [userVizos]);
+
+  // Toggle mute for individual video
+  const toggleVideoMute = (vizoId: string) => {
+    setMutedVideos(prev => {
+      const newMuted = new Set(prev);
+      if (newMuted.has(vizoId)) {
+        newMuted.delete(vizoId);
+      } else {
+        newMuted.add(vizoId);
+      }
+      return newMuted;
+    });
+  };
 
   // Derive current vizo from index
   const currentVizo = useMemo(() => {
@@ -318,7 +352,7 @@ export default function Vizo() {
     }
 
     // Play Spotify audio only for images (photos don't have video audio)
-    if (currentVizo && currentVizo.mediaType === 'photo' && currentVizo.spotifyPreviewUrl && !isMuted) {
+    if (currentVizo && currentVizo.mediaType === 'photo' && currentVizo.spotifyPreviewUrl && !photoAudioMuted) {
       const audio = new Audio(currentVizo.spotifyPreviewUrl);
       audio.volume = 0.5;
       audio.loop = true;
@@ -334,7 +368,7 @@ export default function Vizo() {
         vizoAudioRef.current = null;
       }
     };
-  }, [currentIndex, currentVizo, isMuted]);
+  }, [currentIndex, currentVizo, photoAudioMuted]);
 
   // Handle video playback when visibility changes
   useEffect(() => {
@@ -345,10 +379,6 @@ export default function Vizo() {
       }
     }
   }, [currentIndex, currentVizo]);
-
-  const toggleMute = useCallback(() => {
-    setIsMuted(prev => !prev);
-  }, []);
 
   // Spotify search
   const { data: spotifySearchResults = [], isLoading: isSearchingSpotify } = useQuery<SpotifyTrack[]>({
@@ -629,8 +659,12 @@ export default function Vizo() {
   const handleVideoClick = useCallback((vizoId: string) => {
     const videoElement = videoRefs.current.get(vizoId);
     if (videoElement) {
-      videoElement.muted = false;
-      setIsMuted(false);
+      // Unmute this video by removing it from mutedVideos
+      setMutedVideos(prev => {
+        const newMuted = new Set(prev);
+        newMuted.delete(vizoId);
+        return newMuted;
+      });
       videoElement.play().catch(() => {});
     }
   }, []);
@@ -885,7 +919,7 @@ export default function Vizo() {
                         }}
                         autoPlay
                         loop
-                        muted={index !== currentIndex ? true : isMuted}
+                        muted={index !== currentIndex ? true : mutedVideos.has(vizo.id)}
                         playsInline
                         onClick={() => handleVideoClick(vizo.id)}
                         data-testid={`video-vizo-${vizo.id}`}
@@ -903,31 +937,33 @@ export default function Vizo() {
                     )}
                     
                     {/* Permanent Volume/Mute Button - Middle Right - Always Visible */}
-                    {vizo.mediaType === "video" && (
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setIsMuted(!isMuted);
-                        }}
-                        className="absolute z-50 h-13 w-13 rounded-full backdrop-blur-xl bg-white/10 border-2 border-white/30 hover:bg-white/20 hover:ring-4 hover:ring-cyan-400/40 hover:shadow-[0_0_35px_rgba(0,229,255,0.6)] transition-all duration-300 ease-out shadow-[0_4px_20px_rgba(0,0,0,0.4)]"
-                        style={{
-                          right: '12px',
-                          top: '50%',
-                          transform: 'translateY(-50%)',
-                          height: '52px',
-                          width: '52px'
-                        }}
-                        data-testid={`button-volume-${vizo.id}`}
-                      >
-                        {isMuted ? (
-                          <VolumeX className="h-7 w-7 text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.9)]" />
-                        ) : (
-                          <Volume2 className="h-7 w-7 text-cyan-400 drop-shadow-[0_0_15px_rgba(0,229,255,1)]" />
-                        )}
-                      </Button>
-                    )}
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (vizo.mediaType === "video") {
+                          toggleVideoMute(vizo.id);
+                        } else {
+                          setPhotoAudioMuted(prev => !prev);
+                        }
+                      }}
+                      className="absolute z-50 h-13 w-13 rounded-full backdrop-blur-xl bg-white/10 border-2 border-white/30 hover:bg-white/20 hover:ring-4 hover:ring-cyan-400/40 hover:shadow-[0_0_35px_rgba(0,229,255,0.6)] transition-all duration-300 ease-out shadow-[0_4px_20px_rgba(0,0,0,0.4)]"
+                      style={{
+                        right: '12px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        height: '52px',
+                        width: '52px'
+                      }}
+                      data-testid={`button-volume-${vizo.id}`}
+                    >
+                      {(vizo.mediaType === "video" ? mutedVideos.has(vizo.id) : photoAudioMuted) ? (
+                        <VolumeX className="h-7 w-7 text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.9)]" />
+                      ) : (
+                        <Volume2 className="h-7 w-7 text-cyan-400 drop-shadow-[0_0_15px_rgba(0,229,255,1)]" />
+                      )}
+                    </Button>
                   </div>
                 </div>
               </div>
