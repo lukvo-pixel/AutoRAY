@@ -1046,7 +1046,7 @@ export default function Vizo() {
       {/* Vizos Container */}
       <div
         ref={vizosContainerRef}
-        className="h-full w-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
+        className="relative h-full w-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
         style={{ scrollSnapType: "y mandatory", zIndex: 10 }}
       >
         {userVizos.length === 0 ? (
@@ -1102,9 +1102,7 @@ export default function Vizo() {
                         style={{ 
                           objectFit: 'cover'
                         }}
-                        autoPlay
                         loop
-                        muted={index !== currentIndex ? true : (reelMuteState.get(vizo.id)?.muted ?? true)}
                         playsInline
                         onClick={() => handleVideoClick(vizo.id)}
                         data-testid={`video-vizo-${vizo.id}`}
