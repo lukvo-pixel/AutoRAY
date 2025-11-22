@@ -74,7 +74,7 @@ export default function Maintenance() {
   }
 
   return (
-    <div className="min-h-screen w-full h-full bg-gradient-to-br from-background via-background to-background/95" style={{ backgroundSize: 'cover' }}>
+    <div className="relative min-h-screen w-full h-full bg-gradient-to-br from-background via-background to-background/95" style={{ backgroundSize: 'cover' }}>
       {/* Background gradient layer for full viewport coverage */}
       <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-primary/5 via-transparent to-accent/5 pointer-events-none" />
       
