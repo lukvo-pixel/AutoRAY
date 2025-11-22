@@ -563,6 +563,8 @@ export default function Vizo() {
   // Track previous index AND vizoId to detect both navigation and data reordering
   const prevIndexRef = useRef(-1);
   const prevVizoIdRef = useRef<string | null>(null);
+  const initialActivationDone = useRef(false);
+  const shownAudioHint = useRef(false);
   
   // Handle video playback when currentIndex or active vizoId changes
   useEffect(() => {
@@ -572,13 +574,27 @@ export default function Vizo() {
       const vizoIdChanged = prevVizoIdRef.current !== currentVizoId;
       
       // Activate if index changed OR if the video at this index is different (data reordering)
-      if (indexChanged || vizoIdChanged) {
+      // OR if this is the first time and we have videos (initial activation)
+      if (indexChanged || vizoIdChanged || !initialActivationDone.current) {
         activateClip(currentIndex);
         prevIndexRef.current = currentIndex;
         prevVizoIdRef.current = currentVizoId;
+        initialActivationDone.current = true;
+        
+        // Show audio hint on first video load
+        if (!shownAudioHint.current && userVizos.length > 0) {
+          setTimeout(() => {
+            toast({
+              title: "Tap to Unmute",
+              description: "Click the volume button in the bottom-right to hear audio",
+              duration: 4000,
+            });
+          }, 1000);
+          shownAudioHint.current = true;
+        }
       }
     }
-  }, [currentIndex, userVizos, activateClip]);
+  }, [currentIndex, userVizos, activateClip, toast]);
 
   // IntersectionObserver to detect active video via scroll and update currentIndex
   useEffect(() => {
