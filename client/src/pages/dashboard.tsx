@@ -352,6 +352,27 @@ export default function Dashboard() {
                 </Link>
               </Button>
             </div>
+            
+            {/* Prominent Loading Indicator */}
+            {(comprehensivePredictionsLoading || analyticsLoading || systemHealthLoading || forecastsLoading || vehicleAnalyticsLoading) && (
+              <div className="mt-3 p-3 rounded-lg bg-gradient-to-r from-purple-500/20 via-primary/20 to-purple-500/20 border border-purple-500/30 backdrop-blur-sm animate-pulse">
+                <div className="flex items-center gap-3">
+                  <div className="relative">
+                    <Brain className="h-4 w-4 text-purple-500 animate-spin" />
+                    <div className="absolute inset-0 h-4 w-4 rounded-full border-2 border-purple-500/30 border-t-purple-500 animate-spin" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-purple-500">
+                      EvoSync is analyzing your vehicle...
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Generating comprehensive predictions and insights
+                    </p>
+                  </div>
+                  <Sparkles className="h-4 w-4 text-primary animate-pulse" />
+                </div>
+              </div>
+            )}
           </CardHeader>
           
           <CardContent className="relative z-10 space-y-3 pt-0">
