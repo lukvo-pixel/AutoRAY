@@ -84,6 +84,7 @@ export default function Vizo() {
   const [manualCopyUrl, setManualCopyUrl] = useState("");
   const [showProfileDialog, setShowProfileDialog] = useState(false);
   const [selectedProfile, setSelectedProfile] = useState<{ name: string; image: string | null; userId: string } | null>(null);
+  const [keyboardOffset, setKeyboardOffset] = useState(0);
   
   // Video enhancement state
   const [showEnhancements, setShowEnhancements] = useState(false);
@@ -173,6 +174,30 @@ export default function Vizo() {
       });
     };
   }, [toast]);
+
+  // Handle mobile keyboard visibility with visualViewport API
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.visualViewport) return;
+
+    const handleViewportResize = () => {
+      const viewport = window.visualViewport;
+      if (!viewport) return;
+
+      // Calculate keyboard height (difference between window and viewport)
+      const keyboardHeight = window.innerHeight - viewport.height;
+      setKeyboardOffset(keyboardHeight > 100 ? keyboardHeight : 0);
+    };
+
+    window.visualViewport.addEventListener('resize', handleViewportResize);
+    window.visualViewport.addEventListener('scroll', handleViewportResize);
+
+    return () => {
+      if (window.visualViewport) {
+        window.visualViewport.removeEventListener('resize', handleViewportResize);
+        window.visualViewport.removeEventListener('scroll', handleViewportResize);
+      }
+    };
+  }, []);
 
   // Initialize all reels as muted by default (only on first load)
   const initializedRef = useRef(false);
@@ -1307,19 +1332,15 @@ export default function Vizo() {
               data-vizo-id={vizo.id}
               className="relative h-screen w-full snap-start snap-center flex items-center justify-center"
             >
-              {/* TikTok-Style Vertical Reel Container - Increased height for better visibility */}
+              {/* TikTok-Style Vertical Reel Container - Responsive size for all devices */}
               <div 
-                className="relative flex items-center justify-center"
-                style={{
-                  width: 'clamp(420px, 45vw, 480px)',
-                  height: 'min(97vh, calc(clamp(420px, 45vw, 480px) * 16 / 9))'
-                }}
+                className="relative flex items-center justify-center w-full h-full px-4"
               >
                 <div 
-                  className="relative w-full"
+                  className="relative w-full max-w-[600px]"
                   style={{
                     aspectRatio: '9/16',
-                    height: '96%'
+                    maxHeight: '95vh'
                   }}
                 >
                   {/* Gradient Outline Glow */}
@@ -1546,11 +1567,13 @@ export default function Vizo() {
 
       {/* Right-Side Comments Panel - Glassmorphic Overlay (Absolute Positioned) */}
       <div
-        className={`fixed top-0 right-0 h-full overflow-hidden transition-[transform] duration-500 ease-in-out ${
+        className={`fixed top-0 right-0 overflow-hidden transition-[transform] duration-500 ease-in-out ${
           commentsDrawerOpen ? 'translate-x-0 z-50' : 'translate-x-full z-0'
         }`}
         style={{
-          width: '350px'
+          width: '350px',
+          height: keyboardOffset > 0 ? `calc(100% - ${keyboardOffset}px)` : '100%',
+          bottom: keyboardOffset > 0 ? `${keyboardOffset}px` : '0'
         }}
         data-testid="comments-panel-container"
       >
