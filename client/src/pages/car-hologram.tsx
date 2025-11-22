@@ -538,20 +538,31 @@ export default function CarHologramPage() {
 
   // Auto-search when car parameter is present in URL OR when first vehicle loads (only once)
   useEffect(() => {
-    if (hasAutoSearched) return;
+    console.log("🚗 Auto-load effect running:", { hasAutoSearched, carParam, vehiclesCount: vehicles.length });
+    
+    if (hasAutoSearched) {
+      console.log("⏭️ Already auto-searched, skipping");
+      return;
+    }
     
     const queryToSearch = carParam || (vehicles.length > 0 ? `${vehicles[0].year || ""} ${vehicles[0].make || ""} ${vehicles[0].model || ""}`.trim() : null);
+    
+    console.log("🔍 Query to search:", queryToSearch);
     
     if (queryToSearch) {
       setHasAutoSearched(true);
       setSearchQuery(queryToSearch);
       if (!carParam && vehicles.length > 0) {
+        console.log("🎯 Setting selected vehicle ID:", vehicles[0].id);
         setSelectedVehicleId(vehicles[0].id);
       }
       // Small delay to ensure the scene is initialized
       setTimeout(() => {
+        console.log("⏰ Requesting model after delay:", queryToSearch);
         requestModel(queryToSearch);
       }, 500);
+    } else {
+      console.log("⚠️ No query to search, waiting for vehicles to load");
     }
   }, [carParam, hasAutoSearched, vehicles]);
 
