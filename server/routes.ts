@@ -7,6 +7,7 @@ import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTe
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance } from "./ai-service";
 import { orchestratePredictions, addSSEClient, removeSSEClient } from "./prediction-orchestrator";
+import { orchestrateDeepAnalysis } from "./deep-analysis-orchestrator";
 import { generatePartListings, findNearbyMechanics } from "./parts-service";
 import { searchInternationalParts, getAvailableCountries, getAllManufacturers, getManufacturersByCountry } from "./international-parts-service";
 import Stripe from "stripe";
@@ -1219,6 +1220,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error generating predictions:", error);
       res.status(500).json({ message: "Failed to generate predictions" });
+    }
+  });
+
+  // Deep Analytics Generation (fire-and-forget)
+  app.post("/api/deep-analysis/:vehicleId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { vehicleId } = req.params;
+
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+
+      // Fire-and-forget: Start analysis in background, return immediately
+      orchestrateDeepAnalysis(userId, vehicleId).catch((error: any) => {
+        console.error("Deep analysis background error:", error);
+      });
+
+      res.json({ 
+        success: true, 
+        message: "Deep analysis started. Analytics will be available in 2-3 seconds." 
+      });
+    } catch (error) {
+      console.error("Error starting deep analysis:", error);
+      res.status(500).json({ message: "Failed to start deep analysis" });
     }
   });
 

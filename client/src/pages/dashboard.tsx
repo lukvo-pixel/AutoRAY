@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, CheckCircle2, Clock, Brain } from "lucide-react";
@@ -66,6 +67,30 @@ export default function Dashboard() {
     queryKey: ["/api/analytics", primaryVehicle?.id],
     enabled: !!primaryVehicle?.id,
   });
+
+  // Auto-trigger deep analysis when analytics are missing
+  const analyticsTriggeredRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!primaryVehicle?.id) return;
+    
+    // Check if analytics are missing
+    const hasSystemHealth = systemHealth && systemHealth.length > 0;
+    const hasSmartAnalytics = vehicleAnalytics && Object.keys(vehicleAnalytics).length > 0;
+    const hasForecasts = forecasts && forecasts.length > 0;
+    
+    const analyticsExist = hasSystemHealth && hasSmartAnalytics && hasForecasts;
+    
+    // If analytics missing and not already triggered for this vehicle
+    if (!analyticsExist && !analyticsTriggeredRef.current.has(primaryVehicle.id)) {
+      console.log("🚀 Auto-triggering deep analysis for vehicle", primaryVehicle.id);
+      analyticsTriggeredRef.current.add(primaryVehicle.id);
+      
+      // Fire-and-forget API call
+      apiRequest(`/api/deep-analysis/${primaryVehicle.id}`, "POST")
+        .then(() => console.log("✓ Deep analysis triggered"))
+        .catch((error) => console.error("❌ Failed to trigger deep analysis:", error));
+    }
+  }, [primaryVehicle?.id, systemHealth, vehicleAnalytics, forecasts]);
 
   // Fetch mileage-based recommendations for primary vehicle
   const { data: mileageRecommendations, isLoading: recommendationsLoading } = useQuery<{
