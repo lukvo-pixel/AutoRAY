@@ -34,17 +34,19 @@ export function usePredictionSSE(isAuthenticated: boolean) {
                     (firstKey.startsWith("/api/predictions") ||
                       firstKey.startsWith("/api/system-health") ||
                       firstKey.startsWith("/api/forecasts") ||
-                      firstKey.startsWith("/api/analytics")) &&
-                    query.queryKey.includes(data.vehicleId)
+                      firstKey.startsWith("/api/analytics") ||
+                      firstKey.startsWith("/api/ai/")) &&
+                    (query.queryKey.includes(data.vehicleId) || firstKey.startsWith("/api/ai/"))
                   );
                 }
-                // Fall back to invalidating all if no vehicleId
+                // Fall back to invalidating all prediction/analytics queries if no vehicleId
                 return (
                   typeof firstKey === "string" &&
                   (firstKey.startsWith("/api/predictions") ||
                     firstKey.startsWith("/api/system-health") ||
                     firstKey.startsWith("/api/forecasts") ||
-                    firstKey.startsWith("/api/analytics"))
+                    firstKey.startsWith("/api/analytics") ||
+                    firstKey.startsWith("/api/ai/"))
                 );
               },
             });
@@ -73,17 +75,19 @@ export function usePredictionSSE(isAuthenticated: boolean) {
                     (firstKey.startsWith("/api/predictions") ||
                       firstKey.startsWith("/api/system-health") ||
                       firstKey.startsWith("/api/forecasts") ||
-                      firstKey.startsWith("/api/analytics")) &&
-                    query.queryKey.includes(data.vehicleId)
+                      firstKey.startsWith("/api/analytics") ||
+                      firstKey.startsWith("/api/ai/")) &&
+                    (query.queryKey.includes(data.vehicleId) || firstKey.startsWith("/api/ai/"))
                   );
                 }
-                // Fall back to invalidating all if no vehicleId
+                // Fall back to invalidating all prediction/analytics queries if no vehicleId
                 return (
                   typeof firstKey === "string" &&
                   (firstKey.startsWith("/api/predictions") ||
                     firstKey.startsWith("/api/system-health") ||
                     firstKey.startsWith("/api/forecasts") ||
-                    firstKey.startsWith("/api/analytics"))
+                    firstKey.startsWith("/api/analytics") ||
+                    firstKey.startsWith("/api/ai/"))
                 );
               },
             });

@@ -148,40 +148,111 @@ export async function generateFastFallbackPredictions(
       };
     });
     
-    // Generate maintenance forecasts
+    // Generate maintenance forecasts - flatten into individual items for dashboard
     const forecastMileages = [5000, 10000, 15000, 20000, 25000, 30000];
-    const maintenanceForecasts = forecastMileages.map(offset => {
+    const maintenanceForecasts: any[] = [];
+    
+    forecastMileages.forEach(offset => {
       const forecastMileage = enrichedData.currentMileage + offset;
       const servicesAtMileage = maintenanceProfile.maintenanceIntervals.filter(interval => 
         interval.mileageInterval && forecastMileage % interval.mileageInterval === 0
       );
       
-      return {
-        forecastMileage,
-        services: servicesAtMileage.map(service => ({
-          serviceName: service.serviceName,
+      // Add each service as a separate forecast item
+      servicesAtMileage.forEach(service => {
+        maintenanceForecasts.push({
+          forecastMileage,
+          forecastMiles: forecastMileage,
+          mileageInterval: service.mileageInterval,
+          componentName: service.serviceName,
           category: service.category,
           estimatedCost: Math.round((service.estimatedCost.min + service.estimatedCost.max) / 2),
           priority: service.priority,
           oemBased: true,
-        })),
-        totalEstimatedCost: servicesAtMileage.reduce((sum, s) => 
-          sum + Math.round((s.estimatedCost.min + s.estimatedCost.max) / 2), 0
-        ),
-        notes: `Scheduled maintenance for ${forecastMileage} miles`,
-      };
+          notes: `Scheduled at ${forecastMileage.toLocaleString()} miles`,
+        });
+      });
+      
+      // If no specific services at this mileage, add generic inspection
+      if (servicesAtMileage.length === 0) {
+        maintenanceForecasts.push({
+          forecastMileage,
+          forecastMiles: forecastMileage,
+          mileageInterval: offset,
+          componentName: "General Inspection",
+          category: "Inspection",
+          estimatedCost: 75,
+          priority: "low",
+          oemBased: true,
+          notes: `Routine inspection at ${forecastMileage.toLocaleString()} miles`,
+        });
+      }
     });
     
-    // Generate predictive analytics
+    // Generate anomalies based on system health and predictions
+    const anomaliesDetected = [];
+    const lowHealthSystems = systemHealthScores.filter(s => s.healthScore < 70);
+    const criticalPredictions = predictions.filter(p => p.severity === 'critical' || p.failureRiskPercent > 75);
+    
+    // Add anomalies for low health systems
+    lowHealthSystems.forEach(system => {
+      anomaliesDetected.push({
+        type: 'system_degradation',
+        severity: system.healthScore < 60 ? 'high' : 'medium',
+        description: `${system.systemName} health at ${system.healthScore}% - ${system.healthScore < 60 ? 'immediate attention recommended' : 'monitor closely'}`,
+        affectedComponent: system.systemName,
+      });
+    });
+    
+    // Add anomalies for critical predictions
+    if (criticalPredictions.length > 0) {
+      anomaliesDetected.push({
+        type: 'critical_maintenance',
+        severity: 'high',
+        description: `${criticalPredictions.length} critical maintenance item${criticalPredictions.length > 1 ? 's' : ''} detected - schedule service soon`,
+        affectedComponent: criticalPredictions[0].componentName,
+      });
+    }
+    
+    // Add mileage-based anomaly if high mileage
+    if (enrichedData.currentMileage > 100000) {
+      anomaliesDetected.push({
+        type: 'high_mileage',
+        severity: enrichedData.currentMileage > 150000 ? 'high' : 'medium',
+        description: `Vehicle has ${enrichedData.currentMileage.toLocaleString()} miles - increased maintenance vigilance recommended`,
+        affectedComponent: 'General',
+      });
+    }
+    
+    // Add age-based anomaly if old vehicle
+    const vehicleAge = new Date().getFullYear() - enrichedData.year;
+    if (vehicleAge > 10) {
+      anomaliesDetected.push({
+        type: 'vehicle_age',
+        severity: vehicleAge > 15 ? 'high' : 'medium',
+        description: `${vehicleAge}-year-old vehicle - aging components may require more frequent inspection`,
+        affectedComponent: 'General',
+      });
+    }
+    
+    // Generate predictive analytics with metrics
+    const avgHealthScore = systemHealthScores.reduce((sum, s) => sum + s.healthScore, 0) / systemHealthScores.length;
+    const totalEstimatedCosts = predictions.reduce((sum, p) => sum + ((p.estimatedCostMin + p.estimatedCostMax) / 2), 0);
+    
     const predictiveAnalytics = {
-      drivingBehaviorAnalysis: `Based on estimated ${Math.round(enrichedData.currentMileage / (new Date().getFullYear() - enrichedData.year))} miles/year usage pattern`,
+      drivingBehaviorAnalysis: `Based on estimated ${Math.round(enrichedData.currentMileage / Math.max(1, vehicleAge))} miles/year usage pattern`,
       wearPatterns: maintenanceProfile.commonIssues,
       fuelEfficiencyTrends: `${enrichedData.vehicleType} vehicle with typical efficiency for age and mileage`,
       knownWeakPoints: maintenanceProfile.commonIssues,
-      anomaliesDetected: [],
+      anomaliesDetected,
       recommendedActions: upcomingServices.slice(0, 3).map(s => `Schedule ${s.serviceName} soon`),
-      summaryInsight: `${enrichedData.year} ${enrichedData.make} ${enrichedData.model} at ${enrichedData.currentMileage} miles - ${enrichedData.vehicleType} vehicle in ${adjustSystemHealthDescription(systemHealthScores)} condition`,
+      summaryInsight: `${enrichedData.year} ${enrichedData.make} ${enrichedData.model} at ${enrichedData.currentMileage.toLocaleString()} miles - ${enrichedData.vehicleType} vehicle in ${adjustSystemHealthDescription(systemHealthScores)} condition`,
       performanceFlags: [],
+      // Add metrics for dashboard analytics section
+      totalPredictions: predictions.length,
+      criticalCount: criticalPredictions.length,
+      avgHealthScore: Math.round(avgHealthScore),
+      estimatedCosts: Math.round(totalEstimatedCosts),
     };
     
     const expiresAt = new Date();
@@ -213,6 +284,16 @@ export async function generateFastFallbackPredictions(
           ...predictiveAnalytics,
           expiresAt,
         }, userId),
+        // Store Smart Analytics anomaly data for dashboard
+        storage.storeAiInsight(userId, "anomaly", {
+          success: true,
+          anomalies: anomaliesDetected,
+          summary: anomaliesDetected.length === 0 
+            ? `All systems nominal. Vehicle in ${adjustSystemHealthDescription(systemHealthScores)} condition.`
+            : `${anomaliesDetected.length} attention item${anomaliesDetected.length > 1 ? 's' : ''} detected`,
+          vehicleId,
+          generatedAt: new Date().toISOString(),
+        }, expiresAt),
       ])
       .then(() => {
         console.log(`✓ Fallback predictions persisted to database for vehicle ${vehicleId}`);
