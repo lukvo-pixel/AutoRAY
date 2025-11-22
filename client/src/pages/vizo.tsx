@@ -849,19 +849,19 @@ export default function Vizo() {
               key={vizo.id}
               className="relative h-screen w-full snap-start snap-center flex items-center justify-center transition-all duration-300 ease-out"
             >
-              {/* Enhanced Glassmorphic Container - Larger Reel (500px) */}
-              <div className="relative w-full max-w-[500px] mx-auto h-[calc(100vh-120px)] my-auto">
+              {/* Enhanced Glassmorphic Container - Enlarged Reel (70% width) */}
+              <div className="relative w-full max-w-[70%] mx-auto h-[calc(100vh-80px)] my-auto">
                 {/* Gradient Outline Glow */}
                 <div className="absolute inset-[-2px] rounded-3xl bg-gradient-to-b from-cyan-400/40 via-transparent to-purple-500/40 blur-sm" />
                 
                 {/* Main Glass Card */}
-                <div className="relative h-full rounded-3xl overflow-hidden border border-white/10 bg-[rgba(18,18,24,0.55)] backdrop-blur-3xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
-                  {/* Media Container with Aspect Ratio */}
+                <div className="relative h-full rounded-3xl overflow-hidden border border-white/10 bg-[rgba(18,18,24,0.3)] backdrop-blur-3xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
+                  {/* Media Container - Full Size */}
                   <div className="relative w-full h-full overflow-hidden">
                     {/* Inner Gradient Accent */}
                     <div className="absolute inset-[-3px] rounded-[inherit] bg-gradient-to-b from-cyan-400/20 via-transparent to-purple-500/20 pointer-events-none" />
                     
-                    {/* Media */}
+                    {/* Media - Optimized for larger display */}
                     {vizo.mediaType === "video" ? (
                       <video
                         ref={(el) => {
@@ -870,22 +870,30 @@ export default function Vizo() {
                           }
                         }}
                         src={vizo.mediaUrl}
-                        className="relative w-full h-full object-cover rounded-2xl cursor-pointer"
+                        className="relative rounded-2xl cursor-pointer"
+                        style={{ 
+                          objectFit: 'cover',
+                          width: '100%',
+                          height: '100%'
+                        }}
                         autoPlay
                         loop
                         muted={index !== currentIndex ? true : isMuted}
                         playsInline
                         onClick={() => handleVideoClick(vizo.id)}
                         data-testid={`video-vizo-${vizo.id}`}
-                        style={{ objectFit: 'cover' }}
                       />
                     ) : (
                       <img
                         src={vizo.mediaUrl}
                         alt={vizo.title}
-                        className="relative w-full h-full object-cover rounded-2xl"
+                        className="relative rounded-2xl"
+                        style={{ 
+                          objectFit: 'cover',
+                          width: '100%',
+                          height: '100%'
+                        }}
                         data-testid={`image-vizo-${vizo.id}`}
-                        style={{ objectFit: 'cover' }}
                       />
                     )}
                   </div>
