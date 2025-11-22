@@ -745,40 +745,37 @@ export default function Vizo() {
     
     console.log('[Vizo] Setting up IntersectionObserver for', userVizos.length, 'vizos');
     
+    let scrollTimeout: NodeJS.Timeout | null = null;
+    
     const options = {
       root: vizosContainerRef.current,
-      threshold: 0.3, // Lower threshold to trigger earlier (30% visible)
-      rootMargin: '0px', // No margin adjustment
+      threshold: 0.5, // Only trigger when 50% visible (more stable)
+      rootMargin: '0px',
     };
 
     const callback: IntersectionObserverCallback = (entries) => {
-      console.log('[Vizo] IntersectionObserver callback fired with', entries.length, 'entries');
-      entries.forEach((entry) => {
-        const vizoElement = entry.target as HTMLElement;
-        const vizoId = vizoElement.dataset.vizoId;
-        console.log('[Vizo] Intersection entry:', {
-          vizoId,
-          isIntersecting: entry.isIntersecting,
-          intersectionRatio: entry.intersectionRatio
+      // Debounce to prevent rapid updates during scroll
+      if (scrollTimeout) {
+        clearTimeout(scrollTimeout);
+      }
+      
+      scrollTimeout = setTimeout(() => {
+        entries.forEach((entry) => {
+          const vizoElement = entry.target as HTMLElement;
+          const vizoId = vizoElement.dataset.vizoId;
+          
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+            if (!vizoId) return;
+            
+            const newIndex = userVizos.findIndex(v => v.id === vizoId);
+            
+            if (newIndex !== -1 && newIndex !== currentIndex) {
+              console.log('[Vizo] Updating currentIndex from', currentIndex, 'to', newIndex);
+              setCurrentIndex(newIndex);
+            }
+          }
         });
-        
-        if (entry.isIntersecting) {
-          if (!vizoId) {
-            console.log('[Vizo] Warning: No vizoId on intersecting element');
-            return;
-          }
-          
-          // Find the index of this vizo
-          const newIndex = userVizos.findIndex(v => v.id === vizoId);
-          console.log('[Vizo] Found intersecting vizo at index:', newIndex, 'current:', currentIndex);
-          
-          if (newIndex !== -1 && newIndex !== currentIndex) {
-            console.log('[Vizo] Updating currentIndex from', currentIndex, 'to', newIndex);
-            // Update currentIndex - this will trigger activateClip via the other useEffect
-            setCurrentIndex(newIndex);
-          }
-        }
-      });
+      }, 150); // Wait 150ms after scroll stops before updating
     };
 
     const observer = new IntersectionObserver(callback, options);
@@ -793,6 +790,9 @@ export default function Vizo() {
 
     return () => {
       console.log('[Vizo] Disconnecting IntersectionObserver');
+      if (scrollTimeout) {
+        clearTimeout(scrollTimeout);
+      }
       observer.disconnect();
     };
   }, [userVizos, currentIndex]);
