@@ -1421,6 +1421,72 @@ export default function Vizo() {
                       })()}
                     </button>
                   </div>
+
+                  {/* Bottom Info - TikTok Style (No Rectangle) */}
+                  <div className="absolute bottom-6 left-4 right-20 z-30 space-y-2">
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={() => {
+                          setSelectedProfile({
+                            name: vizo.userName,
+                            image: vizo.userProfileImage,
+                            userId: vizo.userId
+                          });
+                          setShowProfileDialog(true);
+                        }}
+                        className="flex-shrink-0 transition-transform hover:scale-105 active:scale-95"
+                        data-testid={`button-profile-${vizo.id}`}
+                      >
+                        <Avatar className="h-12 w-12 border-2 border-white shadow-lg cursor-pointer" data-testid={`avatar-${vizo.id}`}>
+                          <AvatarImage src={vizo.userProfileImage || `https://api.dicebear.com/7.x/avataaars/svg?seed=${vizo.userId}`} />
+                          <AvatarFallback className="text-sm font-bold">{vizo.userName.substring(0, 2).toUpperCase()}</AvatarFallback>
+                        </Avatar>
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setSelectedProfile({
+                            name: vizo.userName,
+                            image: vizo.userProfileImage,
+                            userId: vizo.userId
+                          });
+                          setShowProfileDialog(true);
+                        }}
+                        className="text-white font-bold text-base hover:text-primary transition-colors drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
+                        data-testid={`username-${vizo.id}`}
+                      >
+                        {vizo.userName}
+                      </button>
+
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-8 px-4 text-white text-xs font-bold border border-white rounded-md hover:bg-white/20 flex-shrink-0 transition-all active:scale-95 drop-shadow-lg"
+                        data-testid={`button-follow-${vizo.id}`}
+                      >
+                        Follow
+                      </Button>
+                    </div>
+
+                    <p className="text-white font-medium text-sm drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] line-clamp-2" data-testid={`title-${vizo.id}`}>
+                      {vizo.title}
+                    </p>
+
+                    {vizo.description && (
+                      <p className="text-white/90 text-sm drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] line-clamp-2" data-testid={`caption-${vizo.id}`}>
+                        {vizo.description}
+                      </p>
+                    )}
+
+                    {(vizo.musicTrack || vizo.spotifyTrackName) && (
+                      <div className="flex items-center gap-2 text-white text-xs drop-shadow-lg">
+                        <Music className="h-3.5 w-3.5" />
+                        <span className="truncate font-medium" data-testid={`music-${vizo.id}`}>
+                          {vizo.spotifyTrackName || vizo.musicTrack} • {vizo.spotifyArtistNames?.[0] || vizo.musicArtist}
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -1491,72 +1557,6 @@ export default function Vizo() {
                 >
                   <MoreHorizontal className="h-6 w-6 text-white" />
                 </Button>
-              </div>
-
-              {/* Bottom Info - TikTok Style (No Rectangle) */}
-              <div className="absolute bottom-24 left-12 right-28 z-30 space-y-3">
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={() => {
-                      setSelectedProfile({
-                        name: vizo.userName,
-                        image: vizo.userProfileImage,
-                        userId: vizo.userId
-                      });
-                      setShowProfileDialog(true);
-                    }}
-                    className="flex-shrink-0 transition-transform hover:scale-105 active:scale-95"
-                    data-testid={`button-profile-${vizo.id}`}
-                  >
-                    <Avatar className="h-12 w-12 border-2 border-white shadow-lg cursor-pointer" data-testid={`avatar-${vizo.id}`}>
-                      <AvatarImage src={vizo.userProfileImage || `https://api.dicebear.com/7.x/avataaars/svg?seed=${vizo.userId}`} />
-                      <AvatarFallback className="text-sm font-bold">{vizo.userName.substring(0, 2).toUpperCase()}</AvatarFallback>
-                    </Avatar>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setSelectedProfile({
-                        name: vizo.userName,
-                        image: vizo.userProfileImage,
-                        userId: vizo.userId
-                      });
-                      setShowProfileDialog(true);
-                    }}
-                    className="text-white font-bold text-base hover:text-primary transition-colors drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
-                    data-testid={`username-${vizo.id}`}
-                  >
-                    {vizo.userName}
-                  </button>
-
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-8 px-4 text-white text-xs font-bold border border-white rounded-md hover:bg-white/20 flex-shrink-0 transition-all active:scale-95 drop-shadow-lg"
-                    data-testid={`button-follow-${vizo.id}`}
-                  >
-                    Follow
-                  </Button>
-                </div>
-
-                <p className="text-white font-medium text-sm drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] line-clamp-2" data-testid={`title-${vizo.id}`}>
-                  {vizo.title}
-                </p>
-
-                {vizo.description && (
-                  <p className="text-white/90 text-sm drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] line-clamp-2" data-testid={`caption-${vizo.id}`}>
-                    {vizo.description}
-                  </p>
-                )}
-
-                {(vizo.musicTrack || vizo.spotifyTrackName) && (
-                  <div className="flex items-center gap-2 text-white text-xs drop-shadow-lg">
-                    <Music className="h-3.5 w-3.5" />
-                    <span className="truncate font-medium" data-testid={`music-${vizo.id}`}>
-                      {vizo.spotifyTrackName || vizo.musicTrack} • {vizo.spotifyArtistNames?.[0] || vizo.musicArtist}
-                    </span>
-                  </div>
-                )}
               </div>
 
             </div>
