@@ -102,7 +102,6 @@ export default function Vizo() {
   const audioUnlocked = useRef(false); // Track if user has unlocked audio with first interaction
   const audioUnlockAttempted = useRef(false); // Track if we've tried to set up unlock listeners
   const pendingActivationListeners = useRef<Map<string, () => void>>(new Map()); // Track loadeddata listeners
-  const activateClipRef = useRef<((index: number) => void) | null>(null); // Store activateClip for unlock handler
   const currentIndexRef = useRef(0); // Track current index for unlock handler
   const vizosContainerRef = useRef<HTMLDivElement>(null);
   const backgroundCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -141,11 +140,13 @@ export default function Vizo() {
         audioUnlocked.current = true;
         audioUnlockAttempted.current = true;
         
-        // Immediately trigger playback of current video if activateClip is available
-        if (activateClipRef.current) {
-          console.log('[Vizo] Triggering playback after unlock');
-          activateClipRef.current(currentIndexRef.current);
-        }
+        // Immediately trigger playback of current video
+        console.log('[Vizo] Triggering playback after unlock for index:', currentIndexRef.current);
+        // Note: activateClip will be defined by the time this runs due to hoisting
+        setCurrentIndex(prev => {
+          activateClip(prev);
+          return prev;
+        });
         
         // Show toast to inform user that audio is now enabled
         toast({
@@ -211,11 +212,12 @@ export default function Vizo() {
 
   // Cycle through volume levels: 0 (muted) -> 0.3 (low) -> 1.0 (high) -> 0 (muted)
   const toggleMute = (vizoId: string, mediaType: 'video' | 'photo') => {
-    // CRITICAL: Only allow volume changes for the currently visible/active video
-    // Derive current vizo from userVizos and currentIndex
+    console.log('[Vizo] toggleMute called for:', vizoId, 'mediaType:', mediaType);
+    
+    // Allow volume toggle for the currently visible video OR if refs aren't set up yet
     const currentVizo = userVizosRef.current[currentIndex];
-    if (!currentVizo || currentVizo.id !== vizoId) {
-      console.log('[Vizo] Ignoring volume toggle for non-active video:', vizoId);
+    if (currentVizo && currentVizo.id !== vizoId) {
+      console.log('[Vizo] Ignoring volume toggle for offscreen video:', vizoId, 'current:', currentVizo.id);
       return;
     }
     
@@ -493,11 +495,6 @@ export default function Vizo() {
     }
   }, []); // No dependencies - completely stable
 
-  // Store activateClip in ref for unlock handler
-  useEffect(() => {
-    activateClipRef.current = activateClip;
-  }, [activateClip]);
-
   // Derive current vizo from index
   const currentVizo = useMemo(() => {
     return userVizos[currentIndex];
@@ -725,16 +722,13 @@ export default function Vizo() {
       });
       
       // Activate if index changed OR if the video at this index is different (data reordering)
-      // OR if this is the first time and we have videos (initial activation)
-      if (indexChanged || vizoIdChanged || isFirstActivation) {
+      if (indexChanged || vizoIdChanged) {
         console.log('[Vizo] Triggering activateClip for index:', currentIndex);
         activateClip(currentIndex);
         prevIndexRef.current = currentIndex;
         prevVizoIdRef.current = currentVizoId;
-        initialActivationDone.current = true;
         
         // Audio hint is now shown via the unlockAudio function above
-        // No need to show it here since it will appear on first interaction
         shownAudioHint.current = true;
       } else {
         console.log('[Vizo] No playback trigger needed');
@@ -753,7 +747,8 @@ export default function Vizo() {
     
     const options = {
       root: vizosContainerRef.current,
-      threshold: 0.5, // Video must be at least 50% visible
+      threshold: 0.3, // Lower threshold to trigger earlier (30% visible)
+      rootMargin: '0px', // No margin adjustment
     };
 
     const callback: IntersectionObserverCallback = (entries) => {
@@ -1342,7 +1337,18 @@ export default function Vizo() {
                             // Safari iOS compatibility - set playsinline attribute
                             el.setAttribute('playsinline', 'true');
                             el.setAttribute('webkit-playsinline', 'true');
-                            console.log('[Vizo] Video element registered:', vizo.id);
+                            console.log('[Vizo] Video element registered:', vizo.id, 'index:', index);
+                            
+                            // CRITICAL: Trigger playback for the first video immediately after ref registers
+                            if (index === 0 && !initialActivationDone.current) {
+                              console.log('[Vizo] First video registered, triggering initial playback');
+                              // Use setTimeout to ensure the ref is fully registered
+                              setTimeout(() => {
+                                console.log('[Vizo] Executing delayed activateClip for first video');
+                                activateClip(0);
+                                initialActivationDone.current = true;
+                              }, 100);
+                            }
                           }
                         }}
                         src={vizo.mediaUrl}
