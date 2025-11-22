@@ -100,6 +100,7 @@ export default function Vizo() {
   const activePhotoIdRef = useRef<string | null>(null); // Track which photo's audio is playing
   const activeVizoIdRef = useRef<string | null>(null); // Track currently active vizo for retry validation
   const audioUnlocked = useRef(false); // Track if user has unlocked audio with first interaction
+  const audioUnlockAttempted = useRef(false); // Track if we've tried to set up unlock listeners
   const pendingActivationListeners = useRef<Map<string, () => void>>(new Map()); // Track loadeddata listeners
   const vizosContainerRef = useRef<HTMLDivElement>(null);
   const backgroundCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -123,6 +124,41 @@ export default function Vizo() {
   useEffect(() => {
     setUserLikes(new Set(likedVizoIds));
   }, [likedVizoIds]);
+
+  // SAFARI COMPATIBILITY: Unlock audio on ANY user interaction (tap, touch, scroll, click)
+  // This allows videos to play with sound after the user interacts with the page
+  useEffect(() => {
+    const unlockAudio = () => {
+      if (!audioUnlocked.current) {
+        console.log('[Vizo] Audio unlocked via user interaction');
+        audioUnlocked.current = true;
+        audioUnlockAttempted.current = true;
+        
+        // Show toast to inform user that audio is now enabled
+        toast({
+          title: "Audio Enabled",
+          description: "Tap the volume button to hear audio on videos",
+          duration: 3000,
+        });
+      }
+    };
+    
+    // Only set up listeners if we haven't unlocked audio yet
+    if (audioUnlockAttempted.current) return;
+    
+    // Listen for ANY user interaction to unlock audio
+    // Safari requires a user gesture to enable audio playback
+    const events = ['touchstart', 'touchend', 'click', 'scroll', 'mousedown'];
+    events.forEach(event => {
+      document.addEventListener(event, unlockAudio, { once: true, passive: true });
+    });
+    
+    return () => {
+      events.forEach(event => {
+        document.removeEventListener(event, unlockAudio);
+      });
+    };
+  }, [toast]);
 
   // Initialize all reels as muted by default (only on first load)
   const initializedRef = useRef(false);
@@ -657,17 +693,9 @@ export default function Vizo() {
         prevVizoIdRef.current = currentVizoId;
         initialActivationDone.current = true;
         
-        // Show audio hint on first video load
-        if (!shownAudioHint.current && userVizos.length > 0) {
-          setTimeout(() => {
-            toast({
-              title: "Tap to Unmute",
-              description: "Click the volume button in the bottom-right to hear audio",
-              duration: 4000,
-            });
-          }, 1000);
-          shownAudioHint.current = true;
-        }
+        // Audio hint is now shown via the unlockAudio function above
+        // No need to show it here since it will appear on first interaction
+        shownAudioHint.current = true;
       }
     }
   }, [currentIndex, userVizos, activateClip, toast]);
@@ -1248,6 +1276,9 @@ export default function Vizo() {
                         ref={(el) => {
                           if (el) {
                             videoRefs.current.set(vizo.id, el);
+                            // Safari iOS compatibility - set playsinline attribute
+                            el.setAttribute('playsinline', 'true');
+                            el.setAttribute('webkit-playsinline', 'true');
                           }
                         }}
                         src={vizo.mediaUrl}
@@ -1259,6 +1290,7 @@ export default function Vizo() {
                         muted
                         loop
                         playsInline
+                        preload="auto"
                         onClick={() => handleVideoClick(vizo.id)}
                         data-testid={`video-vizo-${vizo.id}`}
                       />
