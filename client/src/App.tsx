@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageSelector } from "@/components/language-selector";
 import { FloatingChat } from "@/components/floating-chat";
 import { useAuth } from "@/hooks/useAuth";
+import { usePredictionSSE } from "@/hooks/usePredictionSSE";
 import { PageTransition } from "@/components/page-transition";
 import { AnimatePresence } from "framer-motion";
 import { lazy, Suspense } from "react";
@@ -102,6 +103,9 @@ function Router() {
 
 function AppContent() {
   const { isAuthenticated, isLoading } = useAuth();
+  
+  // SSE listener for real-time prediction updates (continues even when tab changes)
+  usePredictionSSE(isAuthenticated);
 
   // Custom sidebar width for automotive application
   const style = {

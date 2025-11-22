@@ -1,0 +1,123 @@
+import { useEffect } from "react";
+import { queryClient } from "@/lib/queryClient";
+
+// Custom hook to listen for prediction SSE events and auto-invalidate queries
+export function usePredictionSSE(isAuthenticated: boolean) {
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    let eventSource: EventSource | null = null;
+
+    const connectSSE = () => {
+      try {
+        eventSource = new EventSource("/api/predictions/events");
+
+        eventSource.addEventListener("open", () => {
+          console.log("✓ SSE connected - listening for prediction updates");
+        });
+
+        // Listen for prediction completion events
+        eventSource.addEventListener("prediction:completed", (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            console.log(`✓ Prediction completed (${data.phase}):`, data);
+
+            // Invalidate prediction-related queries for this specific vehicle
+            // Handle both string and array query keys (TanStack Query v5)
+            queryClient.invalidateQueries({
+              predicate: (query) => {
+                const firstKey = Array.isArray(query.queryKey) ? query.queryKey[0] : query.queryKey;
+                // If vehicleId is in the event, only invalidate queries for that vehicle
+                if (data.vehicleId && Array.isArray(query.queryKey)) {
+                  return (
+                    typeof firstKey === "string" &&
+                    (firstKey.startsWith("/api/predictions") ||
+                      firstKey.startsWith("/api/system-health") ||
+                      firstKey.startsWith("/api/forecasts") ||
+                      firstKey.startsWith("/api/analytics")) &&
+                    query.queryKey.includes(data.vehicleId)
+                  );
+                }
+                // Fall back to invalidating all if no vehicleId
+                return (
+                  typeof firstKey === "string" &&
+                  (firstKey.startsWith("/api/predictions") ||
+                    firstKey.startsWith("/api/system-health") ||
+                    firstKey.startsWith("/api/forecasts") ||
+                    firstKey.startsWith("/api/analytics"))
+                );
+              },
+            });
+
+            console.log("Dashboard queries invalidated - will auto-refresh");
+          } catch (error) {
+            console.error("Error parsing prediction:completed event:", error);
+          }
+        });
+
+        // Listen for AI refinement completion
+        eventSource.addEventListener("prediction:refined", (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            console.log(`✓ AI refinement completed:`, data);
+
+            // Invalidate queries again to show refined AI predictions
+            // Handle both string and array query keys (TanStack Query v5)
+            queryClient.invalidateQueries({
+              predicate: (query) => {
+                const firstKey = Array.isArray(query.queryKey) ? query.queryKey[0] : query.queryKey;
+                // If vehicleId is in the event, only invalidate queries for that vehicle
+                if (data.vehicleId && Array.isArray(query.queryKey)) {
+                  return (
+                    typeof firstKey === "string" &&
+                    (firstKey.startsWith("/api/predictions") ||
+                      firstKey.startsWith("/api/system-health") ||
+                      firstKey.startsWith("/api/forecasts") ||
+                      firstKey.startsWith("/api/analytics")) &&
+                    query.queryKey.includes(data.vehicleId)
+                  );
+                }
+                // Fall back to invalidating all if no vehicleId
+                return (
+                  typeof firstKey === "string" &&
+                  (firstKey.startsWith("/api/predictions") ||
+                    firstKey.startsWith("/api/system-health") ||
+                    firstKey.startsWith("/api/forecasts") ||
+                    firstKey.startsWith("/api/analytics"))
+                );
+              },
+            });
+
+            console.log("Dashboard queries refreshed with AI-refined predictions");
+          } catch (error) {
+            console.error("Error parsing prediction:refined event:", error);
+          }
+        });
+
+        eventSource.addEventListener("error", (error) => {
+          console.error("SSE connection error:", error);
+          eventSource?.close();
+          
+          // Reconnect after 5 seconds
+          setTimeout(() => {
+            if (isAuthenticated) {
+              connectSSE();
+            }
+          }, 5000);
+        });
+      } catch (error) {
+        console.error("Failed to establish SSE connection:", error);
+      }
+    };
+
+    connectSSE();
+
+    // Cleanup on unmount or auth change
+    return () => {
+      if (eventSource) {
+        console.log("Closing SSE connection");
+        eventSource.close();
+      }
+    };
+  }, [isAuthenticated]);
+}

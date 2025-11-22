@@ -6,6 +6,7 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, MAINTENANCE_CATEGORIES } from "@shared/schema";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance } from "./ai-service";
+import { orchestratePredictions, addSSEClient, removeSSEClient } from "./prediction-orchestrator";
 import { generatePartListings, findNearbyMechanics } from "./parts-service";
 import { searchInternationalParts, getAvailableCountries, getAllManufacturers, getManufacturersByCountry } from "./international-parts-service";
 import Stripe from "stripe";
@@ -256,6 +257,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // SSE endpoint for real-time prediction updates
+  app.get("/api/predictions/events", isAuthenticated, (req: any, res) => {
+    const userId = req.user.claims.sub;
+    
+    // Set headers for SSE
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no'); // Disable nginx buffering
+    
+    // Flush headers to establish connection
+    res.flushHeaders();
+    
+    // Send initial connection message
+    res.write(`data: ${JSON.stringify({ type: 'connected' })}\n\n`);
+    
+    // Function to send data to this client
+    const sendData = (data: string) => {
+      try {
+        res.write(data);
+      } catch (error) {
+        console.error('SSE write error:', error);
+      }
+    };
+    
+    // Add client to SSE clients list
+    addSSEClient(userId, sendData);
+    
+    // Heartbeat to keep connection alive and detect disconnects
+    const heartbeat = setInterval(() => {
+      try {
+        res.write(`: heartbeat\n\n`);
+      } catch (error) {
+        clearInterval(heartbeat);
+        removeSSEClient(userId, sendData);
+      }
+    }, 30000); // 30 second heartbeat
+    
+    // Remove client on all connection close events
+    const cleanup = () => {
+      clearInterval(heartbeat);
+      removeSSEClient(userId, sendData);
+    };
+    
+    req.on('close', cleanup);
+    req.on('end', cleanup);
+    req.on('error', cleanup);
+  });
+
   // Vehicle routes
   app.get("/api/vehicles", isAuthenticated, async (req: any, res) => {
     try {
@@ -303,11 +353,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const vehicle = await storage.createVehicle(vehicleData);
       
-      // Auto-trigger comprehensive predictions for new vehicle
-      // Run in background to not delay response
-      generateComprehensivePredictiveMaintenance(userId, vehicle.id)
-        .then(() => console.log(`Auto-generated predictions for new vehicle ${vehicle.id}`))
-        .catch(error => console.error("Auto-prediction generation failed:", error));
+      // Auto-trigger fast predictions (Phase 1: ≤250ms fallback + Phase 2: background AI)
+      // orchestratePredictions returns immediately with fallback, AI refines in background
+      orchestratePredictions(userId, vehicle.id)
+        .then(() => console.log(`✓ Fast predictions generated for new vehicle ${vehicle.id}`))
+        .catch(error => console.error("Auto-prediction orchestration failed:", error));
       
       res.status(201).json(vehicle);
     } catch (error) {
@@ -1163,7 +1213,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Unauthorized" });
       }
 
-      const result = await generateComprehensivePredictiveMaintenance(userId, vehicleId);
+      // Use fast 2-phase orchestrator: instant fallback + async AI refinement
+      const result = await orchestratePredictions(userId, vehicleId);
       res.json(result);
     } catch (error) {
       console.error("Error generating predictions:", error);
