@@ -97,6 +97,7 @@ export default function Vizo() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
+  const activePhotoIdRef = useRef<string | null>(null); // Track which photo's audio is playing
   const vizosContainerRef = useRef<HTMLDivElement>(null);
   const backgroundCanvasRef = useRef<HTMLCanvasElement>(null);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
@@ -185,30 +186,118 @@ export default function Vizo() {
       return newState;
     });
 
-    // If this is the currently active reel, immediately apply the new volume
+    // If this is the currently active reel, immediately apply the new volume WITHOUT restarting playback
     if (currentVizo && currentVizo.id === vizoId) {
       if (mediaType === 'video') {
         const videoElement = videoRefs.current.get(vizoId);
         if (videoElement) {
-          videoElement.muted = newMutedValue;
           videoElement.volume = newVolume;
+          videoElement.muted = newMutedValue;
+          // Don't restart playback - just adjust volume
         }
       } else {
-        // For photos, immediately start/stop Spotify audio based on new state
-        if (vizoAudioRef.current) {
-          vizoAudioRef.current.pause();
-          vizoAudioRef.current = null;
-        }
-        if (!newMutedValue && currentVizo.spotifyPreviewUrl) {
-          const audio = new Audio(currentVizo.spotifyPreviewUrl);
-          audio.volume = newVolume;
-          audio.loop = true;
-          audio.play().catch(() => {});
-          vizoAudioRef.current = audio;
+        // For photos, adjust Spotify audio volume or start/stop it
+        if (newMutedValue) {
+          // Muting - stop audio
+          if (vizoAudioRef.current) {
+            vizoAudioRef.current.pause();
+            vizoAudioRef.current = null;
+            activePhotoIdRef.current = null;
+          }
+        } else {
+          // Unmuting or changing volume
+          if (vizoAudioRef.current && activePhotoIdRef.current === vizoId) {
+            // Audio already playing for this photo - just adjust volume
+            vizoAudioRef.current.volume = newVolume;
+          } else if (currentVizo.spotifyPreviewUrl) {
+            // Audio not playing or different photo - start it
+            const audio = new Audio(currentVizo.spotifyPreviewUrl);
+            audio.volume = newVolume;
+            audio.loop = true;
+            audio.play().catch(() => {});
+            vizoAudioRef.current = audio;
+            activePhotoIdRef.current = vizoId;
+          }
         }
       }
     }
   };
+
+  // Use refs to avoid recreating activateClip on data changes
+  const volumeLevelsRef = useRef(volumeLevels);
+  const userVizosRef = useRef(userVizos);
+  
+  useEffect(() => {
+    volumeLevelsRef.current = volumeLevels;
+  }, [volumeLevels]);
+  
+  useEffect(() => {
+    userVizosRef.current = userVizos;
+  }, [userVizos]);
+
+  // Centralized function to activate a clip and stop all others
+  // Stable callback - doesn't recreate on userVizos or volumeLevels changes
+  const activateClip = useCallback((newIndex: number) => {
+    const vizos = userVizosRef.current;
+    
+    if (newIndex < 0 || newIndex >= vizos.length) return;
+    
+    const newVizo = vizos[newIndex];
+    
+    // Pause, reset, and mute ONLY non-active videos
+    vizos.forEach((vizo, idx) => {
+      if (vizo.id !== newVizo.id) {
+        const videoElement = videoRefs.current.get(vizo.id);
+        if (videoElement) {
+          videoElement.pause();
+          videoElement.currentTime = 0;
+          videoElement.muted = true;
+        }
+      }
+    });
+    
+    // Stop Spotify audio if switching to a different photo or to a video
+    if (vizoAudioRef.current && activePhotoIdRef.current !== newVizo.id) {
+      vizoAudioRef.current.pause();
+      vizoAudioRef.current = null;
+      activePhotoIdRef.current = null;
+    }
+    
+    // Start or resume playback for the active clip
+    if (newVizo.mediaType === 'video') {
+      const videoElement = videoRefs.current.get(newVizo.id);
+      if (videoElement) {
+        const volume = volumeLevelsRef.current.get(newVizo.id) ?? 0;
+        videoElement.volume = volume;
+        videoElement.muted = volume === 0;
+        // Only play if not already playing
+        if (videoElement.paused) {
+          videoElement.play().catch(() => {});
+        }
+      }
+    } else if (newVizo.mediaType === 'photo' && newVizo.spotifyPreviewUrl) {
+      // Start or resume Spotify audio for photos if not muted
+      const volume = volumeLevelsRef.current.get(newVizo.id) ?? 0;
+      if (volume > 0) {
+        // Only create new audio if not already playing this exact photo
+        if (!vizoAudioRef.current || activePhotoIdRef.current !== newVizo.id) {
+          const audio = new Audio(newVizo.spotifyPreviewUrl);
+          audio.volume = volume;
+          audio.loop = true;
+          audio.play().catch(() => {});
+          vizoAudioRef.current = audio;
+          activePhotoIdRef.current = newVizo.id;
+        }
+      } else {
+        // Muted - stop any existing audio
+        if (vizoAudioRef.current) {
+          vizoAudioRef.current.pause();
+          vizoAudioRef.current = null;
+          activePhotoIdRef.current = null;
+        }
+      }
+    }
+  }, []); // No dependencies - completely stable
 
   // Derive current vizo from index
   const currentVizo = useMemo(() => {
@@ -400,54 +489,40 @@ export default function Vizo() {
     }
   });
 
-  // Audio playback - play Spotify audio for images or unmuted state
+  // Photo audio is now handled by activateClip - this cleanup ensures no conflicts
   useEffect(() => {
-    // Clean up any existing Spotify audio
-    if (vizoAudioRef.current) {
-      vizoAudioRef.current.pause();
-      vizoAudioRef.current = null;
-    }
-
-    // Play Spotify audio only for images (photos don't have video audio)
-    // Only rebuild audio when currentVizo changes, not when mute state changes
-    if (currentVizo && currentVizo.mediaType === 'photo' && currentVizo.spotifyPreviewUrl) {
-      const muteState = reelMuteState.get(currentVizo.id);
-      const isMuted = muteState?.muted ?? true;
-      
-      if (!isMuted) {
-        const audio = new Audio(currentVizo.spotifyPreviewUrl);
-        audio.volume = 0.5;
-        audio.loop = true;
-        audio.play().catch((error) => {
-          console.error("Spotify audio playback failed:", error);
-        });
-        vizoAudioRef.current = audio;
-      }
-    }
-
     return () => {
       if (vizoAudioRef.current) {
         vizoAudioRef.current.pause();
         vizoAudioRef.current = null;
       }
     };
-  }, [currentIndex, currentVizo]);  // Only depend on currentIndex and currentVizo, not reelMuteState
+  }, []);
 
-  // Handle video playback when visibility changes
+  // Track previous index AND vizoId to detect both navigation and data reordering
+  const prevIndexRef = useRef(-1);
+  const prevVizoIdRef = useRef<string | null>(null);
+  
+  // Handle video playback when currentIndex or active vizoId changes
   useEffect(() => {
-    if (currentVizo && currentVizo.mediaType === 'video') {
-      const videoElement = videoRefs.current.get(currentVizo.id);
-      if (videoElement) {
-        const volume = volumeLevels.get(currentVizo.id) ?? 0;
-        videoElement.volume = volume;
-        videoElement.muted = volume === 0;
-        videoElement.play().catch(() => {});
+    if (userVizos.length > 0 && currentIndex >= 0 && currentIndex < userVizos.length) {
+      const currentVizoId = userVizos[currentIndex]?.id;
+      const indexChanged = prevIndexRef.current !== currentIndex;
+      const vizoIdChanged = prevVizoIdRef.current !== currentVizoId;
+      
+      // Activate if index changed OR if the video at this index is different (data reordering)
+      if (indexChanged || vizoIdChanged) {
+        activateClip(currentIndex);
+        prevIndexRef.current = currentIndex;
+        prevVizoIdRef.current = currentVizoId;
       }
     }
-  }, [currentIndex, currentVizo, volumeLevels]);
+  }, [currentIndex, userVizos, activateClip]);
 
-  // IntersectionObserver to stop and mute videos when scrolling away
+  // IntersectionObserver to detect active video via scroll and update currentIndex
   useEffect(() => {
+    if (userVizos.length === 0) return;
+    
     const options = {
       root: vizosContainerRef.current,
       threshold: 0.5, // Video must be at least 50% visible
@@ -455,32 +530,18 @@ export default function Vizo() {
 
     const callback: IntersectionObserverCallback = (entries) => {
       entries.forEach((entry) => {
-        const vizoElement = entry.target as HTMLElement;
-        const vizoId = vizoElement.dataset.vizoId;
-        
-        if (!vizoId) return;
-        
-        const videoElement = videoRefs.current.get(vizoId);
-        
         if (entry.isIntersecting) {
-          // Video is visible - play it
-          if (videoElement) {
-            const volume = volumeLevels.get(vizoId) ?? 0;
-            videoElement.volume = volume;
-            videoElement.muted = volume === 0;
-            videoElement.play().catch(() => {});
-          }
-        } else {
-          // Video is not visible - pause and mute it
-          if (videoElement) {
-            videoElement.pause();
-            videoElement.currentTime = 0;
-            videoElement.muted = true;
-          }
-          // Also stop Spotify audio for photos
-          if (vizoAudioRef.current) {
-            vizoAudioRef.current.pause();
-            vizoAudioRef.current = null;
+          const vizoElement = entry.target as HTMLElement;
+          const vizoId = vizoElement.dataset.vizoId;
+          
+          if (!vizoId) return;
+          
+          // Find the index of this vizo
+          const newIndex = userVizos.findIndex(v => v.id === vizoId);
+          
+          if (newIndex !== -1 && newIndex !== currentIndex) {
+            // Update currentIndex - this will trigger activateClip via the other useEffect
+            setCurrentIndex(newIndex);
           }
         }
       });
@@ -488,14 +549,14 @@ export default function Vizo() {
 
     const observer = new IntersectionObserver(callback, options);
 
-    // Observe all vizo containers
-    const vizoElements = document.querySelectorAll('[data-vizo-id]');
-    vizoElements.forEach((el) => observer.observe(el));
+    // Observe all current vizo containers
+    const vizoElements = vizosContainerRef.current?.querySelectorAll('[data-vizo-id]');
+    vizoElements?.forEach((el) => observer.observe(el));
 
     return () => {
       observer.disconnect();
     };
-  }, [userVizos, volumeLevels]);
+  }, [userVizos, currentIndex]);
 
   // Spotify search
   const { data: spotifySearchResults = [], isLoading: isSearchingSpotify } = useQuery<SpotifyTrack[]>({
@@ -772,43 +833,7 @@ export default function Vizo() {
     setCommentsDrawerOpen(false);
   }, [currentIndex]);
 
-  // Cleanup and enforce mute state when currentIndex changes
-  const prevIndexRef = useRef(currentIndex);
-  useEffect(() => {
-    const currentVizo = userVizos[currentIndex];
-    if (!currentVizo) return;
-
-    // Only run if index actually changed
-    if (prevIndexRef.current !== currentIndex) {
-      // Pause any Spotify audio from previous photo
-      if (vizoAudioRef.current) {
-        vizoAudioRef.current.pause();
-        vizoAudioRef.current = null;
-      }
-
-      // Pause/mute all videos except the current one
-      videoRefs.current.forEach((videoElement, vizoId) => {
-        if (vizoId !== currentVizo.id) {
-          videoElement.pause();
-          videoElement.muted = true;
-        }
-      });
-
-      // Enforce mute state and start playback for newly active reel
-      const muteState = reelMuteState.get(currentVizo.id);
-      const isMuted = muteState?.muted ?? true;
-
-      if (currentVizo.mediaType === 'video') {
-        const videoElement = videoRefs.current.get(currentVizo.id);
-        if (videoElement) {
-          videoElement.muted = isMuted;
-          videoElement.play().catch(() => {});
-        }
-      }
-
-      prevIndexRef.current = currentIndex;
-    }
-  }, [currentIndex, userVizos]);  // Only depend on currentIndex and userVizos
+  // Old cleanup useEffect removed - now handled by activateClip function
 
   // Handle video click to unmute and play
   const handleVideoClick = useCallback((vizoId: string) => {
