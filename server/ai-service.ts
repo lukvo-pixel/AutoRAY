@@ -569,6 +569,23 @@ export async function chatWithAIStream(userId: string, message: string, imageFil
           },
         },
       },
+      {
+        type: "function",
+        function: {
+          name: "run_deep_analysis",
+          description: "Run comprehensive deep analytics for a vehicle - generates System Health (iPhone Battery Health style with 0-100% score, degradation rate, weakness indicators), Smart Analytics (anomaly detection, efficiency trends, behavioral patterns), Long-Term Forecasts (30k mile projections, cost progression), and Predictive Analytics. Use when user asks to 'run deep analysis', 'analyze my car', 'full system check', or wants comprehensive vehicle insights. Results appear automatically on Dashboard within 2-3 seconds.",
+          parameters: {
+            type: "object",
+            properties: {
+              vehicleId: {
+                type: "string",
+                description: "Vehicle ID to run deep analysis for",
+              },
+            },
+            required: ["vehicleId"],
+          },
+        },
+      },
     ];
 
     // Get database vehicle knowledge
@@ -981,6 +998,35 @@ Use the tools when helpful, keep answers short, talk like a human.`
           };
           break;
 
+        case "run_deep_analysis":
+          // Fire-and-forget: Start deep analysis in background without awaiting
+          // This ensures analysis continues even if user navigates away from chat
+          (async () => {
+            try {
+              const { orchestrateDeepAnalysis } = await import("./deep-analysis-orchestrator");
+              await orchestrateDeepAnalysis(userId, functionArgs.vehicleId);
+            } catch (error: any) {
+              console.error(`Background deep analysis failed for vehicle ${functionArgs.vehicleId}:`, error);
+              // Send SSE error notification for ANY failure
+              const { notifySSEClients } = await import("./sse-manager");
+              notifySSEClients(userId, 'analysis:error', {
+                vehicleId: functionArgs.vehicleId,
+                phase: 'generation',
+                error: error.message || "Deep analysis failed",
+                timestamp: new Date().toISOString(),
+              });
+            }
+          })();
+          
+          // Return immediately to chat
+          functionResult = {
+            success: true,
+            message: "🔍 Deep Analysis initiated! Processing in background...\n\nGenerating:\n✅ System Health (Battery Health style)\n✅ Smart Analytics (anomaly detection, efficiency trends)\n✅ Long-Term Forecasts (30k mile projections)\n✅ Predictive Analytics\n\nResults will appear on your Dashboard within 2-3 seconds!",
+            status: "processing",
+            vehicleId: functionArgs.vehicleId,
+          };
+          break;
+
         default:
           functionResult = { error: "Unknown function" };
       }
@@ -1348,6 +1394,23 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
               },
             },
             required: ["reason"],
+          },
+        },
+      },
+      {
+        type: "function",
+        function: {
+          name: "run_deep_analysis",
+          description: "Run comprehensive deep analytics for a vehicle - generates System Health (iPhone Battery Health style with 0-100% score, degradation rate, weakness indicators), Smart Analytics (anomaly detection, efficiency trends, behavioral patterns), Long-Term Forecasts (30k mile projections, cost progression), and Predictive Analytics. Use when user asks to 'run deep analysis', 'analyze my car', 'full system check', or wants comprehensive vehicle insights. Results appear automatically on Dashboard within 2-3 seconds.",
+          parameters: {
+            type: "object",
+            properties: {
+              vehicleId: {
+                type: "string",
+                description: "Vehicle ID to run deep analysis for",
+              },
+            },
+            required: ["vehicleId"],
           },
         },
       },
@@ -1751,6 +1814,35 @@ Use the tools when helpful, keep answers short, talk like a human.`
           functionResult = {
             success: true,
             message: `Check out the [Predictive Maintenance](/predictive-maintenance) page for comprehensive AI-powered forecasts. ${functionArgs.reason}`,
+          };
+          break;
+
+        case "run_deep_analysis":
+          // Fire-and-forget: Start deep analysis in background without awaiting
+          // This ensures analysis continues even if user navigates away from chat
+          (async () => {
+            try {
+              const { orchestrateDeepAnalysis } = await import("./deep-analysis-orchestrator");
+              await orchestrateDeepAnalysis(userId, functionArgs.vehicleId);
+            } catch (error: any) {
+              console.error(`Background deep analysis failed for vehicle ${functionArgs.vehicleId}:`, error);
+              // Send SSE error notification for ANY failure
+              const { notifySSEClients } = await import("./sse-manager");
+              notifySSEClients(userId, 'analysis:error', {
+                vehicleId: functionArgs.vehicleId,
+                phase: 'generation',
+                error: error.message || "Deep analysis failed",
+                timestamp: new Date().toISOString(),
+              });
+            }
+          })();
+          
+          // Return immediately to chat
+          functionResult = {
+            success: true,
+            message: "🔍 Deep Analysis initiated! Processing in background...\n\nGenerating:\n✅ System Health (Battery Health style)\n✅ Smart Analytics (anomaly detection, efficiency trends)\n✅ Long-Term Forecasts (30k mile projections)\n✅ Predictive Analytics\n\nResults will appear on your Dashboard within 2-3 seconds!",
+            status: "processing",
+            vehicleId: functionArgs.vehicleId,
           };
           break;
 
