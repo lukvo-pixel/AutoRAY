@@ -416,6 +416,37 @@ export default function AIAssistant() {
           </div>
         </div>
 
+        {/* Prominent AI Processing Banner */}
+        {isAIActive && (
+          <div className="relative rounded-xl overflow-hidden border border-primary/30 bg-gradient-to-r from-purple-500/20 via-primary/20 to-chart-2/20 backdrop-blur-md">
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent animate-shimmer" />
+            <div className="relative z-10 p-4">
+              <div className="flex items-center gap-4">
+                <div className="relative flex-shrink-0">
+                  <Brain className="h-6 w-6 text-accent animate-pulse" />
+                  <div className="absolute inset-0 h-6 w-6 rounded-full border-2 border-accent/30 border-t-accent animate-spin" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold bg-gradient-to-r from-accent via-primary to-chart-2 bg-clip-text text-transparent">
+                    {chatMutation.isPending && 'EvoSync is processing your message...'}
+                    {predictMutation.isPending && 'Generating comprehensive vehicle predictions across all systems...'}
+                    {analyzeMutation.isPending && 'Running deep analysis on maintenance patterns and trends...'}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    This may take a moment • Dashboard will auto-update when complete
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="h-1.5 w-20 bg-background/50 rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-accent via-primary to-chart-2 rounded-full animate-progress" />
+                  </div>
+                  <Sparkles className="h-5 w-5 text-primary animate-pulse flex-shrink-0" />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Main Tabs with Futuristic Style */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-3 bg-card/50 backdrop-blur-sm border border-primary/10">
