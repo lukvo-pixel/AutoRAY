@@ -490,93 +490,98 @@ export default function Dashboard() {
                 )}
               </div>
 
-              {/* AI Analytics */}
+              {/* Smart Analytics */}
               <div className="space-y-3">
                 <div className="flex items-center gap-2 mb-3">
                   <Activity className="h-4 w-4 text-chart-2" />
                   <h3 className="text-sm font-semibold">Smart Analytics</h3>
+                  {vehicleAnalytics && (
+                    <Badge variant="outline" className="border-chart-2/30 text-chart-2 text-xs">
+                      <Sparkles className="h-2.5 w-2.5 mr-1" />
+                      AI Insights
+                    </Badge>
+                  )}
                 </div>
                 
-                {analyticsLoading ? (
+                {vehicleAnalyticsLoading ? (
                   <div className="space-y-2">
                     <Skeleton className="h-20 w-full" />
                     <Skeleton className="h-20 w-full" />
                   </div>
-                ) : aiAnalytics?.success && aiAnalytics?.anomalies?.length > 0 ? (
+                ) : vehicleAnalytics?.summaryInsight ? (
                   <div className="space-y-2">
-                    {aiAnalytics.anomalies.slice(0, 3).map((anomaly: any, idx: number) => (
-                      <div
-                        key={idx}
-                        className={`p-3 rounded-lg border ${
-                          anomaly.severity === 'high' 
-                            ? 'border-destructive/30 bg-destructive/10' 
-                            : anomaly.severity === 'medium'
-                            ? 'border-yellow-500/30 bg-yellow-500/10'
-                            : 'border-chart-2/30 bg-chart-2/10'
-                        }`}
-                        data-testid={`ai-anomaly-${idx}`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 mb-1">
-                              <AlertTriangle className={`h-3 w-3 ${
-                                anomaly.severity === 'high' ? 'text-destructive' : 
-                                anomaly.severity === 'medium' ? 'text-yellow-500' :
-                                'text-chart-2'
-                              }`} />
-                              <p className="text-xs font-medium capitalize">{anomaly.type.replace('_', ' ')}</p>
-                            </div>
-                            <p className="text-xs text-muted-foreground line-clamp-2">
-                              {anomaly.description}
-                            </p>
-                          </div>
-                          <Badge 
-                            variant="outline"
-                            className={`capitalize text-xs ${
-                              anomaly.severity === 'high' 
-                                ? 'border-destructive/50 text-destructive' 
-                                : anomaly.severity === 'medium'
-                                ? 'border-yellow-500/50 text-yellow-500'
-                                : 'border-chart-2/50 text-chart-2'
-                            }`}
-                          >
-                            {anomaly.severity}
-                          </Badge>
-                        </div>
+                    {/* Summary Insight */}
+                    <div className="p-3 rounded-lg border border-chart-2/30 bg-chart-2/10 backdrop-blur-sm">
+                      <div className="flex items-center gap-2 mb-1">
+                        <CheckCircle2 className="h-3 w-3 text-chart-2" />
+                        <p className="text-xs font-semibold text-chart-2">Summary</p>
                       </div>
-                    ))}
-                    
-                    {aiAnalytics.anomalies.length > 3 && (
-                      <Button asChild variant="ghost" size="sm" className="w-full hover-elevate mt-2">
-                        <Link href="/ai-assistant?tab=analytics">
-                          View all {aiAnalytics.anomalies.length} insights
-                          <ArrowRight className="h-3 w-3 ml-2" />
-                        </Link>
-                      </Button>
-                    )}
-                  </div>
-                ) : aiAnalytics?.success && aiAnalytics?.summary ? (
-                  <div className="p-4 rounded-lg border border-chart-2/30 bg-chart-2/10">
-                    <div className="flex items-center gap-2 mb-2">
-                      <CheckCircle2 className="h-4 w-4 text-chart-2" />
-                      <p className="text-xs font-medium text-chart-2">System Healthy</p>
+                      <p className="text-xs text-muted-foreground line-clamp-2">
+                        {vehicleAnalytics.summaryInsight}
+                      </p>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      {aiAnalytics.summary}
-                    </p>
+                    
+                    {/* Driving Behavior Analysis */}
+                    {vehicleAnalytics.drivingBehaviorAnalysis && (
+                      <div className="p-3 rounded-lg border border-blue-500/30 bg-blue-500/10 backdrop-blur-sm">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Gauge className="h-3 w-3 text-blue-500" />
+                          <p className="text-xs font-semibold text-blue-500">Driving Behavior</p>
+                        </div>
+                        <p className="text-xs text-muted-foreground line-clamp-2">
+                          {vehicleAnalytics.drivingBehaviorAnalysis}
+                        </p>
+                      </div>
+                    )}
+                    
+                    {/* Fuel/Battery Efficiency Trends */}
+                    {vehicleAnalytics.fuelEfficiencyTrends && (
+                      <div className="p-3 rounded-lg border border-green-500/30 bg-green-500/10 backdrop-blur-sm">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Zap className="h-3 w-3 text-green-500" />
+                          <p className="text-xs font-semibold text-green-500">Efficiency Trends</p>
+                        </div>
+                        <p className="text-xs text-muted-foreground line-clamp-2">
+                          {vehicleAnalytics.fuelEfficiencyTrends}
+                        </p>
+                      </div>
+                    )}
+                    
+                    {/* Anomalies Detected */}
+                    {vehicleAnalytics.anomaliesDetected && (
+                      <div className="p-3 rounded-lg border border-yellow-500/30 bg-yellow-500/10 backdrop-blur-sm">
+                        <div className="flex items-center gap-2 mb-1">
+                          <AlertTriangle className="h-3 w-3 text-yellow-500" />
+                          <p className="text-xs font-semibold text-yellow-500">Anomalies Detected</p>
+                        </div>
+                        <p className="text-xs text-muted-foreground line-clamp-2">
+                          {vehicleAnalytics.anomaliesDetected}
+                        </p>
+                      </div>
+                    )}
+                    
+                    {/* Recommended Actions */}
+                    {vehicleAnalytics.recommendedActions && (
+                      <div className="p-3 rounded-lg border border-purple-500/30 bg-purple-500/10 backdrop-blur-sm">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Wrench className="h-3 w-3 text-purple-500" />
+                          <p className="text-xs font-semibold text-purple-500">Recommended Actions</p>
+                        </div>
+                        <p className="text-xs text-muted-foreground line-clamp-2">
+                          {vehicleAnalytics.recommendedActions}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="text-center py-6 px-4 rounded-lg border border-dashed border-chart-2/30">
                     <Activity className="h-8 w-8 text-chart-2/50 mx-auto mb-2" />
                     <p className="text-xs text-muted-foreground mb-3">
-                      No analytics yet
+                      Generating analytics...
                     </p>
-                    <Button asChild size="sm" variant="outline" className="border-chart-2/30">
-                      <Link href="/ai-assistant?tab=analytics">
-                        <BarChart3 className="h-3 w-3 mr-2" />
-                        Run Analysis
-                      </Link>
-                    </Button>
+                    <p className="text-xs text-muted-foreground/70">
+                      Ask EvoSync to run deep analysis
+                    </p>
                   </div>
                 )}
               </div>
