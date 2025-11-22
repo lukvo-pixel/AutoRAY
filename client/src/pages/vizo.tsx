@@ -902,8 +902,8 @@ export default function Vizo() {
                       />
                     )}
                     
-                    {/* Large Volume/Mute Button - Middle Right */}
-                    {vizo.mediaType === "video" && index === currentIndex && (
+                    {/* Permanent Volume/Mute Button - Middle Right - Always Visible */}
+                    {vizo.mediaType === "video" && (
                       <Button
                         size="icon"
                         variant="ghost"
@@ -911,13 +911,20 @@ export default function Vizo() {
                           e.stopPropagation();
                           setIsMuted(!isMuted);
                         }}
-                        className="absolute top-1/2 right-4 -translate-y-1/2 z-50 h-14 w-14 rounded-full backdrop-blur-xl bg-white/10 border border-white/20 hover:bg-white/20 hover:ring-4 hover:ring-cyan-400/30 hover:shadow-[0_0_30px_rgba(0,229,255,0.5)] transition-all duration-300 ease-out"
+                        className="absolute z-50 h-13 w-13 rounded-full backdrop-blur-xl bg-white/10 border-2 border-white/30 hover:bg-white/20 hover:ring-4 hover:ring-cyan-400/40 hover:shadow-[0_0_35px_rgba(0,229,255,0.6)] transition-all duration-300 ease-out shadow-[0_4px_20px_rgba(0,0,0,0.4)]"
+                        style={{
+                          right: '12px',
+                          top: '50%',
+                          transform: 'translateY(-50%)',
+                          height: '52px',
+                          width: '52px'
+                        }}
                         data-testid={`button-volume-${vizo.id}`}
                       >
                         {isMuted ? (
-                          <VolumeX className="h-7 w-7 text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
+                          <VolumeX className="h-7 w-7 text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.9)]" />
                         ) : (
-                          <Volume2 className="h-7 w-7 text-cyan-400 drop-shadow-[0_0_12px_rgba(0,229,255,0.8)]" />
+                          <Volume2 className="h-7 w-7 text-cyan-400 drop-shadow-[0_0_15px_rgba(0,229,255,1)]" />
                         )}
                       </Button>
                     )}
