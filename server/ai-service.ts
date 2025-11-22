@@ -2018,7 +2018,7 @@ Generate comprehensive, accurate analysis that reflects real-world maintenance n
         return completion.choices[0]?.message?.content || "{}";
       },
       {
-        retries: 7,
+        retries: 2,
         onFailedAttempt: (error) => {
           console.log(`Attempt ${error.attemptNumber} failed for comprehensive predictions. Retries left: ${error.retriesLeft}`);
           if (isRateLimitError(error)) {
