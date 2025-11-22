@@ -98,6 +98,8 @@ export default function Vizo() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
   const activePhotoIdRef = useRef<string | null>(null); // Track which photo's audio is playing
+  const activeVizoIdRef = useRef<string | null>(null); // Track currently active vizo for retry validation
+  const pendingActivationListeners = useRef<Map<string, () => void>>(new Map()); // Track loadeddata listeners
   const vizosContainerRef = useRef<HTMLDivElement>(null);
   const backgroundCanvasRef = useRef<HTMLCanvasElement>(null);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
@@ -240,31 +242,32 @@ export default function Vizo() {
   const activateClip = useCallback((newIndex: number) => {
     const vizos = userVizosRef.current;
     
-    console.log('[Vizo] activateClip called:', {
-      newIndex,
-      totalVizos: vizos.length,
-      videoRefsCount: videoRefs.current.size
-    });
-    
     if (newIndex < 0 || newIndex >= vizos.length) {
-      console.log('[Vizo] Invalid index, aborting');
       return;
     }
     
     const newVizo = vizos[newIndex];
-    console.log('[Vizo] Activating vizo:', {
-      id: newVizo.id,
-      mediaType: newVizo.mediaType,
-      hasVideoElement: videoRefs.current.has(newVizo.id)
+    
+    // Update the currently active vizo ID for retry validation
+    activeVizoIdRef.current = newVizo.id;
+    
+    // Clear ALL pending listeners for OTHER videos to prevent stale activations
+    pendingActivationListeners.current.forEach((listener, vizoId) => {
+      if (vizoId !== newVizo.id) {
+        const videoEl = videoRefs.current.get(vizoId);
+        if (videoEl) {
+          videoEl.removeEventListener('loadeddata', listener);
+        }
+        pendingActivationListeners.current.delete(vizoId);
+      }
     });
     
-    // Pause, reset, and mute ONLY non-active videos
-    vizos.forEach((vizo, idx) => {
+    // Pause and mute ONLY non-active videos (don't reset currentTime to preserve position)
+    vizos.forEach((vizo) => {
       if (vizo.id !== newVizo.id) {
         const videoElement = videoRefs.current.get(vizo.id);
         if (videoElement) {
           videoElement.pause();
-          videoElement.currentTime = 0;
           videoElement.muted = true;
         }
       }
@@ -280,33 +283,58 @@ export default function Vizo() {
     // Start or resume playback for the active clip
     if (newVizo.mediaType === 'video') {
       const videoElement = videoRefs.current.get(newVizo.id);
-      console.log('[Vizo] Video element:', {
-        found: !!videoElement,
-        paused: videoElement?.paused,
-        readyState: videoElement?.readyState
-      });
       
       if (videoElement) {
         const volume = volumeLevelsRef.current.get(newVizo.id) ?? 0;
         videoElement.volume = volume;
         videoElement.muted = volume === 0;
         
-        console.log('[Vizo] Attempting to play video:', {
-          volume,
-          muted: volume === 0,
-          paused: videoElement.paused
-        });
-        
-        // Only play if not already playing
-        if (videoElement.paused) {
-          videoElement.play()
-            .then(() => console.log('[Vizo] Video playing successfully'))
-            .catch((error) => console.error('[Vizo] Video play failed:', error));
-        } else {
-          console.log('[Vizo] Video already playing');
+        // Clear any existing pending activation listener for this video
+        const existingListener = pendingActivationListeners.current.get(newVizo.id);
+        if (existingListener) {
+          videoElement.removeEventListener('loadeddata', existingListener);
+          pendingActivationListeners.current.delete(newVizo.id);
         }
-      } else {
-        console.error('[Vizo] Video element not found in refs!');
+        
+        if (videoElement.readyState >= 2) { // HAVE_CURRENT_DATA - ready to play
+          // Play if paused
+          if (videoElement.paused) {
+            const playPromise = videoElement.play();
+            if (playPromise !== undefined) {
+              playPromise.catch((error) => {
+                // Ignore NotAllowedError - it's expected when browser blocks autoplay
+                if (error.name !== 'NotAllowedError') {
+                  console.error('[Vizo] Unexpected play error:', error);
+                }
+              });
+            }
+          }
+        } else {
+          // Metadata not loaded yet - register one-time listener
+          const retryHandler = () => {
+            // Only retry if this is STILL the currently active clip
+            if (activeVizoIdRef.current === newVizo.id) {
+              const vol = volumeLevelsRef.current.get(newVizo.id) ?? 0;
+              videoElement.volume = vol;
+              videoElement.muted = vol === 0;
+              
+              if (videoElement.paused) {
+                videoElement.play().catch((error) => {
+                  if (error.name !== 'NotAllowedError') {
+                    console.error('[Vizo] Retry play error:', error);
+                  }
+                });
+              }
+            }
+            
+            // Clean up listener
+            videoElement.removeEventListener('loadeddata', retryHandler);
+            pendingActivationListeners.current.delete(newVizo.id);
+          };
+          
+          videoElement.addEventListener('loadeddata', retryHandler, { once: true });
+          pendingActivationListeners.current.set(newVizo.id, retryHandler);
+        }
       }
     } else if (newVizo.mediaType === 'photo' && newVizo.spotifyPreviewUrl) {
       // Start or resume Spotify audio for photos if not muted
@@ -543,19 +571,8 @@ export default function Vizo() {
       const indexChanged = prevIndexRef.current !== currentIndex;
       const vizoIdChanged = prevVizoIdRef.current !== currentVizoId;
       
-      console.log('[Vizo] Activation check:', {
-        currentIndex,
-        prevIndex: prevIndexRef.current,
-        currentVizoId,
-        prevVizoId: prevVizoIdRef.current,
-        indexChanged,
-        vizoIdChanged,
-        willActivate: indexChanged || vizoIdChanged
-      });
-      
       // Activate if index changed OR if the video at this index is different (data reordering)
       if (indexChanged || vizoIdChanged) {
-        console.log('[Vizo] Activating clip at index:', currentIndex);
         activateClip(currentIndex);
         prevIndexRef.current = currentIndex;
         prevVizoIdRef.current = currentVizoId;
@@ -1112,12 +1129,12 @@ export default function Vizo() {
               data-vizo-id={vizo.id}
               className="relative h-screen w-full snap-start snap-center flex items-center justify-center transition-all duration-500 ease-out"
             >
-              {/* TikTok-Style Vertical Reel Container (420-480px width, 9:16 aspect ratio, increased height to 95vh) */}
+              {/* TikTok-Style Vertical Reel Container - Increased height for better visibility */}
               <div 
                 className="relative transition-all duration-500 ease-out flex items-center justify-center"
                 style={{
                   width: 'clamp(420px, 45vw, 480px)',
-                  height: 'min(95vh, calc(clamp(420px, 45vw, 480px) * 16 / 9))',
+                  height: 'min(97vh, calc(clamp(420px, 45vw, 480px) * 16 / 9))',
                   transform: commentsDrawerOpen ? 'translateX(calc(-350px / 2))' : 'translateX(0)'
                 }}
               >
@@ -1125,7 +1142,7 @@ export default function Vizo() {
                   className="relative w-full"
                   style={{
                     aspectRatio: '9/16',
-                    height: '92%'
+                    height: '96%'
                   }}
                 >
                   {/* Gradient Outline Glow */}
@@ -1146,6 +1163,8 @@ export default function Vizo() {
                         style={{ 
                           objectFit: 'cover'
                         }}
+                        autoPlay
+                        muted
                         loop
                         playsInline
                         onClick={() => handleVideoClick(vizo.id)}
