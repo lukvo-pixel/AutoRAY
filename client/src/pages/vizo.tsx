@@ -125,7 +125,7 @@ export default function Vizo() {
     if (userVizos.length > 0 && !initializedRef.current) {
       const initialState = new Map<string, { mediaType: 'video' | 'photo'; muted: boolean }>();
       userVizos.forEach(vizo => {
-        initialState.set(vizo.id, { mediaType: vizo.mediaType, muted: true });
+        initialState.set(vizo.id, { mediaType: vizo.mediaType as 'video' | 'photo', muted: true });
       });
       setReelMuteState(initialState);
       initializedRef.current = true;
@@ -135,7 +135,7 @@ export default function Vizo() {
         const newState = new Map(prev);
         userVizos.forEach(vizo => {
           if (!prev.has(vizo.id)) {
-            newState.set(vizo.id, { mediaType: vizo.mediaType, muted: true });
+            newState.set(vizo.id, { mediaType: vizo.mediaType as 'video' | 'photo', muted: true });
           }
         });
         return newState;
@@ -1011,30 +1011,36 @@ export default function Vizo() {
                       />
                     )}
                     
-                    {/* Permanent Volume/Mute Button - Middle Right - Always Visible */}
-                    <Button
-                      size="icon"
-                      variant="ghost"
+                    {/* Permanent Volume/Mute Button - BIG, Middle Right, Always Visible */}
+                    <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        toggleMute(vizo.id, vizo.mediaType);
+                        toggleMute(vizo.id, vizo.mediaType as 'video' | 'photo');
                       }}
-                      className="absolute z-50 h-13 w-13 rounded-full backdrop-blur-xl bg-white/10 border-2 border-white/30 hover:bg-white/20 hover:ring-4 hover:ring-cyan-400/40 hover:shadow-[0_0_35px_rgba(0,229,255,0.6)] transition-all duration-300 ease-out shadow-[0_4px_20px_rgba(0,0,0,0.4)]"
+                      className="absolute backdrop-blur-xl bg-gradient-to-br from-cyan-400/30 via-purple-500/30 to-cyan-400/30 border-2 border-white/40 hover:border-cyan-400/80 hover:shadow-[0_0_40px_rgba(0,229,255,0.8),0_0_80px_rgba(179,102,255,0.5)] transition-all duration-300 ease-out shadow-[0_8px_32px_rgba(0,0,0,0.6)] pointer-events-auto"
                       style={{
-                        right: '12px',
+                        position: 'absolute',
                         top: '50%',
+                        right: '20px',
                         transform: 'translateY(-50%)',
-                        height: '52px',
-                        width: '52px'
+                        zIndex: 9999,
+                        width: '55px',
+                        height: '55px',
+                        borderRadius: '50%',
+                        fontSize: '28px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        pointerEvents: 'auto'
                       }}
                       data-testid={`button-volume-${vizo.id}`}
                     >
                       {(reelMuteState.get(vizo.id)?.muted ?? true) ? (
-                        <VolumeX className="h-7 w-7 text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.9)]" />
+                        <span className="drop-shadow-[0_0_12px_rgba(255,255,255,1)]">🔇</span>
                       ) : (
-                        <Volume2 className="h-7 w-7 text-cyan-400 drop-shadow-[0_0_15px_rgba(0,229,255,1)]" />
+                        <span className="drop-shadow-[0_0_20px_rgba(0,229,255,1)]">🔊</span>
                       )}
-                    </Button>
+                    </button>
                   </div>
                 </div>
               </div>
