@@ -1305,7 +1305,7 @@ export default function Vizo() {
             <div
               key={vizo.id}
               data-vizo-id={vizo.id}
-              className="relative h-screen w-full snap-start snap-center flex items-center justify-center transition-all duration-500 ease-out"
+              className="relative h-screen w-full snap-start snap-center flex items-center justify-center"
             >
               {/* TikTok-Style Vertical Reel Container - Increased height for better visibility */}
               <div 
