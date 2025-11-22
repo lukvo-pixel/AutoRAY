@@ -627,6 +627,7 @@ WHAT YOU CAN DO:${vehicleContext}${dbKnowledge}
 - Recommend specific cars based on budget and needs (recommend_cars) - Use this when they ask "what car should I buy"
 - Analyze car images
 - Know maintenance schedules and part prices
+- Run deep analytics (run_deep_analysis) - ALWAYS use this tool when user asks for analytics, vehicle analysis, health check, or system analysis. NEVER generate analytics in chat - the tool runs in background and results appear on dashboard automatically
 
 BASICS:
 Oil change: 3k-7k mi, $25-60 | Brakes: $30-80 pads, $40-100 rotors | Battery: $100-200 | Alternator: $150-400 | Tires: $80-300
@@ -1021,7 +1022,7 @@ Use the tools when helpful, keep answers short, talk like a human.`
           // Return immediately to chat
           functionResult = {
             success: true,
-            message: "🔍 Deep Analysis initiated! Processing in background...\n\nGenerating:\n✅ System Health (Battery Health style)\n✅ Smart Analytics (anomaly detection, efficiency trends)\n✅ Long-Term Forecasts (30k mile projections)\n✅ Predictive Analytics\n\nResults will appear on your Dashboard within 2-3 seconds!",
+            message: "Analytics running — results will appear on your dashboard when ready.",
             status: "processing",
             vehicleId: functionArgs.vehicleId,
           };
@@ -1455,6 +1456,7 @@ WHAT YOU CAN DO:${vehicleContext}${dbKnowledge}
 - Recommend specific cars based on budget and needs (recommend_cars) - Use this when they ask "what car should I buy"
 - Analyze car images
 - Know maintenance schedules and part prices
+- Run deep analytics (run_deep_analysis) - ALWAYS use this tool when user asks for analytics, vehicle analysis, health check, or system analysis. NEVER generate analytics in chat - the tool runs in background and results appear on dashboard automatically
 
 BASICS:
 Oil change: 3k-7k mi, $25-60 | Brakes: $30-80 pads, $40-100 rotors | Battery: $100-200 | Alternator: $150-400 | Tires: $80-300
@@ -1840,7 +1842,7 @@ Use the tools when helpful, keep answers short, talk like a human.`
           // Return immediately to chat
           functionResult = {
             success: true,
-            message: "🔍 Deep Analysis initiated! Processing in background...\n\nGenerating:\n✅ System Health (Battery Health style)\n✅ Smart Analytics (anomaly detection, efficiency trends)\n✅ Long-Term Forecasts (30k mile projections)\n✅ Predictive Analytics\n\nResults will appear on your Dashboard within 2-3 seconds!",
+            message: "Analytics running — results will appear on your dashboard when ready.",
             status: "processing",
             vehicleId: functionArgs.vehicleId,
           };
