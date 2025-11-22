@@ -299,14 +299,16 @@ export default function Vizo() {
   // Centralized function to activate a clip and stop all others
   // Stable callback - doesn't recreate on userVizos or volumeLevels changes
   const activateClip = useCallback((newIndex: number) => {
-    console.log('[Vizo] activateClip called for index:', newIndex);
+    console.log('[Vizo] ===== activateClip called for index:', newIndex);
     const vizos = userVizosRef.current;
     
     if (newIndex < 0 || newIndex >= vizos.length) {
+      console.log('[Vizo] Invalid index, returning');
       return;
     }
     
     const newVizo = vizos[newIndex];
+    console.log('[Vizo] Activating vizo:', newVizo.id, 'mediaType:', newVizo.mediaType);
     
     // Update the currently active vizo ID for retry validation
     activeVizoIdRef.current = newVizo.id;
@@ -383,29 +385,34 @@ export default function Vizo() {
         
         if (videoElement.readyState >= 2) { // HAVE_CURRENT_DATA - ready to play
           // Play if paused
+          console.log('[Vizo] Video ready, paused:', videoElement.paused, 'readyState:', videoElement.readyState);
           if (videoElement.paused) {
+            console.log('[Vizo] Calling play() on video');
             const playPromise = videoElement.play();
             if (playPromise !== undefined) {
               playPromise
                 .then(() => {
+                  console.log('[Vizo] Play succeeded for video:', newVizo.id);
                   // Play succeeded - verify this is still the active clip
                   if (activeVizoIdRef.current !== newVizo.id) {
                     // We scrolled away - pause immediately
+                    console.log('[Vizo] Scrolled away, pausing video');
                     videoElement.pause();
                     videoElement.muted = true;
                   }
                 })
                 .catch((error) => {
-                  // Ignore NotAllowedError - it's expected when browser blocks autoplay
-                  if (error.name !== 'NotAllowedError') {
-                    console.error('[Vizo] Play error:', error);
-                  }
+                  // Log ALL errors to see what's blocking playback
+                  console.error('[Vizo] Play error:', error.name, error.message);
                   // On any error, ensure video is paused
                   videoElement.pause();
                 });
             }
+          } else {
+            console.log('[Vizo] Video already playing');
           }
         } else {
+          console.log('[Vizo] Video not ready yet, readyState:', videoElement.readyState);
           // Metadata not loaded yet - register one-time listener
           // CRITICAL: Remove any existing listener first to prevent stacking
           const existingListener = pendingActivationListeners.current.get(newVizo.id);
@@ -699,14 +706,28 @@ export default function Vizo() {
   
   // Handle video playback when currentIndex or active vizoId changes
   useEffect(() => {
+    console.log('[Vizo] Playback effect triggered, userVizos.length:', userVizos.length, 'currentIndex:', currentIndex);
+    
     if (userVizos.length > 0 && currentIndex >= 0 && currentIndex < userVizos.length) {
       const currentVizoId = userVizos[currentIndex]?.id;
       const indexChanged = prevIndexRef.current !== currentIndex;
       const vizoIdChanged = prevVizoIdRef.current !== currentVizoId;
+      const isFirstActivation = !initialActivationDone.current;
+      
+      console.log('[Vizo] Playback check:', {
+        indexChanged,
+        vizoIdChanged,
+        isFirstActivation,
+        prevIndex: prevIndexRef.current,
+        currentIndex,
+        prevVizoId: prevVizoIdRef.current,
+        currentVizoId
+      });
       
       // Activate if index changed OR if the video at this index is different (data reordering)
       // OR if this is the first time and we have videos (initial activation)
-      if (indexChanged || vizoIdChanged || !initialActivationDone.current) {
+      if (indexChanged || vizoIdChanged || isFirstActivation) {
+        console.log('[Vizo] Triggering activateClip for index:', currentIndex);
         activateClip(currentIndex);
         prevIndexRef.current = currentIndex;
         prevVizoIdRef.current = currentVizoId;
@@ -715,13 +736,20 @@ export default function Vizo() {
         // Audio hint is now shown via the unlockAudio function above
         // No need to show it here since it will appear on first interaction
         shownAudioHint.current = true;
+      } else {
+        console.log('[Vizo] No playback trigger needed');
       }
     }
   }, [currentIndex, userVizos, activateClip, toast]);
 
   // IntersectionObserver to detect active video via scroll and update currentIndex
   useEffect(() => {
-    if (userVizos.length === 0) return;
+    if (userVizos.length === 0) {
+      console.log('[Vizo] IntersectionObserver: No vizos to observe');
+      return;
+    }
+    
+    console.log('[Vizo] Setting up IntersectionObserver for', userVizos.length, 'vizos');
     
     const options = {
       root: vizosContainerRef.current,
@@ -729,17 +757,28 @@ export default function Vizo() {
     };
 
     const callback: IntersectionObserverCallback = (entries) => {
+      console.log('[Vizo] IntersectionObserver callback fired with', entries.length, 'entries');
       entries.forEach((entry) => {
+        const vizoElement = entry.target as HTMLElement;
+        const vizoId = vizoElement.dataset.vizoId;
+        console.log('[Vizo] Intersection entry:', {
+          vizoId,
+          isIntersecting: entry.isIntersecting,
+          intersectionRatio: entry.intersectionRatio
+        });
+        
         if (entry.isIntersecting) {
-          const vizoElement = entry.target as HTMLElement;
-          const vizoId = vizoElement.dataset.vizoId;
-          
-          if (!vizoId) return;
+          if (!vizoId) {
+            console.log('[Vizo] Warning: No vizoId on intersecting element');
+            return;
+          }
           
           // Find the index of this vizo
           const newIndex = userVizos.findIndex(v => v.id === vizoId);
+          console.log('[Vizo] Found intersecting vizo at index:', newIndex, 'current:', currentIndex);
           
           if (newIndex !== -1 && newIndex !== currentIndex) {
+            console.log('[Vizo] Updating currentIndex from', currentIndex, 'to', newIndex);
             // Update currentIndex - this will trigger activateClip via the other useEffect
             setCurrentIndex(newIndex);
           }
@@ -751,9 +790,14 @@ export default function Vizo() {
 
     // Observe all current vizo containers
     const vizoElements = vizosContainerRef.current?.querySelectorAll('[data-vizo-id]');
-    vizoElements?.forEach((el) => observer.observe(el));
+    console.log('[Vizo] Found', vizoElements?.length, 'elements to observe');
+    vizoElements?.forEach((el, idx) => {
+      console.log('[Vizo] Observing element', idx, 'with vizoId:', (el as HTMLElement).dataset.vizoId);
+      observer.observe(el);
+    });
 
     return () => {
+      console.log('[Vizo] Disconnecting IntersectionObserver');
       observer.disconnect();
     };
   }, [userVizos, currentIndex]);
@@ -1247,7 +1291,7 @@ export default function Vizo() {
       <div
         ref={vizosContainerRef}
         className="relative h-full w-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
-        style={{ scrollSnapType: "y mandatory", zIndex: 10 }}
+        style={{ scrollSnapType: "y mandatory", zIndex: 10, position: 'relative' }}
       >
         {userVizos.length === 0 ? (
           <div className="h-screen flex items-center justify-center">
@@ -1298,6 +1342,7 @@ export default function Vizo() {
                             // Safari iOS compatibility - set playsinline attribute
                             el.setAttribute('playsinline', 'true');
                             el.setAttribute('webkit-playsinline', 'true');
+                            console.log('[Vizo] Video element registered:', vizo.id);
                           }
                         }}
                         src={vizo.mediaUrl}
@@ -1305,7 +1350,6 @@ export default function Vizo() {
                         style={{ 
                           objectFit: 'cover'
                         }}
-                        autoPlay
                         muted
                         loop
                         playsInline
