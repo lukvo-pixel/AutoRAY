@@ -771,7 +771,7 @@ export default function Vizo() {
   }
 
   return (
-    <div className="relative h-screen w-full overflow-hidden flex bg-black">
+    <div className="relative min-h-screen w-full flex bg-black">
       {/* Animated Background Canvas */}
       <canvas 
         ref={backgroundCanvasRef}
@@ -847,21 +847,26 @@ export default function Vizo() {
           userVizos.map((vizo, index) => (
             <div
               key={vizo.id}
-              className="relative h-screen w-full snap-start snap-center flex items-center justify-center transition-all duration-300 ease-out"
+              className="relative min-h-screen w-full snap-start snap-center flex items-center justify-center py-10 transition-all duration-300 ease-out overflow-auto"
             >
-              {/* Enhanced Glassmorphic Container - Enlarged Reel (70% width) */}
-              <div className="relative w-full max-w-[70%] mx-auto h-[calc(100vh-80px)] my-auto">
-                {/* Gradient Outline Glow */}
-                <div className="absolute inset-[-2px] rounded-3xl bg-gradient-to-b from-cyan-400/40 via-transparent to-purple-500/40 blur-sm" />
-                
-                {/* Main Glass Card */}
-                <div className="relative h-full rounded-3xl overflow-hidden border border-white/10 bg-[rgba(18,18,24,0.3)] backdrop-blur-3xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
-                  {/* Media Container - Full Size */}
-                  <div className="relative w-full h-full overflow-hidden">
-                    {/* Inner Gradient Accent */}
-                    <div className="absolute inset-[-3px] rounded-[inherit] bg-gradient-to-b from-cyan-400/20 via-transparent to-purple-500/20 pointer-events-none" />
+              {/* Enhanced Glassmorphic Container - Enlarged Reel (70% width, full frame visible) */}
+              <div 
+                className="relative mx-auto aspect-[9/16]"
+                style={{
+                  width: 'max(320px, 70vw)'
+                }}
+              >
+                  {/* Gradient Outline Glow */}
+                  <div className="absolute inset-[-2px] rounded-3xl bg-gradient-to-b from-cyan-400/40 via-transparent to-purple-500/40 blur-sm" />
+                  
+                  {/* Main Glass Card */}
+                  <div className="relative w-full h-full rounded-3xl overflow-hidden border border-white/10 bg-[rgba(18,18,24,0.3)] backdrop-blur-3xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
+                    {/* Media Container - Full Size */}
+                    <div className="relative w-full h-full overflow-hidden">
+                      {/* Inner Gradient Accent */}
+                      <div className="absolute inset-[-3px] rounded-[inherit] bg-gradient-to-b from-cyan-400/20 via-transparent to-purple-500/20 pointer-events-none" />
                     
-                    {/* Media - Optimized for larger display */}
+                    {/* Media - Optimized for larger display with full frame visibility */}
                     {vizo.mediaType === "video" ? (
                       <video
                         ref={(el) => {
@@ -870,9 +875,9 @@ export default function Vizo() {
                           }
                         }}
                         src={vizo.mediaUrl}
-                        className="relative rounded-2xl cursor-pointer"
+                        className="relative rounded-2xl cursor-pointer bg-black/20"
                         style={{ 
-                          objectFit: 'cover',
+                          objectFit: 'contain',
                           width: '100%',
                           height: '100%'
                         }}
@@ -887,9 +892,9 @@ export default function Vizo() {
                       <img
                         src={vizo.mediaUrl}
                         alt={vizo.title}
-                        className="relative rounded-2xl"
+                        className="relative rounded-2xl bg-black/20"
                         style={{ 
-                          objectFit: 'cover',
+                          objectFit: 'contain',
                           width: '100%',
                           height: '100%'
                         }}
