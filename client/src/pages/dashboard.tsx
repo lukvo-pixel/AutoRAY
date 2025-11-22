@@ -454,14 +454,18 @@ export default function Dashboard() {
                                 <DollarSign className="h-3 w-3" />
                                 ${pred.estimatedCostMin}-${pred.estimatedCostMax}
                               </span>
-                              <span className="flex items-center gap-1">
-                                <Gauge className="h-3 w-3" />
-                                {pred.timeframeMiles.toLocaleString()} mi
-                              </span>
-                              <span className="flex items-center gap-1">
-                                <Clock className="h-3 w-3" />
-                                ~{pred.timeframeDays} days
-                              </span>
+                              {pred.timeframeMiles != null && (
+                                <span className="flex items-center gap-1">
+                                  <Gauge className="h-3 w-3" />
+                                  {pred.timeframeMiles.toLocaleString()} mi
+                                </span>
+                              )}
+                              {pred.timeframeDays != null && (
+                                <span className="flex items-center gap-1">
+                                  <Clock className="h-3 w-3" />
+                                  ~{pred.timeframeDays} days
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>

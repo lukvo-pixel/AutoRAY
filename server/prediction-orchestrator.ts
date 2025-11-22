@@ -119,11 +119,16 @@ export async function generateFastFallbackPredictions(
       estimatedCostMax: service.estimatedCost.max,
       timeframeMiles: service.milesUntilDue,
       timeframeDays: Math.round(service.milesUntilDue / 40),
+      estimatedMileageRemaining: service.milesUntilDue,
+      estimatedTimeRemaining: `~${Math.round(service.milesUntilDue / 40)} days`,
+      costEstimateCents: Math.round((service.estimatedCost.min + service.estimatedCost.max) / 2 * 100),
       description: service.description,
       oemRecommendation: `Standard ${enrichedData.vehicleType} maintenance interval for ${enrichedData.year} ${enrichedData.make} ${enrichedData.model}`,
       performanceImpact: "Ensures optimal vehicle performance and reliability",
       relatedComponents: [],
       predictionReason: `Based on ${enrichedData.vehicleType} vehicle maintenance schedule at ${enrichedData.currentMileage} miles`,
+      isOemRecommended: true,
+      confidenceScore: 85,
     }));
     
     // Generate system health scores from profile defaults
