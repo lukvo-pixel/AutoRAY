@@ -580,7 +580,9 @@ export default function Dashboard() {
                           <p className="text-xs font-semibold text-yellow-500">Anomalies Detected</p>
                         </div>
                         <p className="text-xs text-muted-foreground line-clamp-2">
-                          {vehicleAnalytics.anomaliesDetected}
+                          {Array.isArray(vehicleAnalytics.anomaliesDetected) 
+                            ? vehicleAnalytics.anomaliesDetected.map((a: any) => a.description || a.type).join(', ')
+                            : vehicleAnalytics.anomaliesDetected}
                         </p>
                       </div>
                     )}
@@ -593,7 +595,9 @@ export default function Dashboard() {
                           <p className="text-xs font-semibold text-purple-500">Recommended Actions</p>
                         </div>
                         <p className="text-xs text-muted-foreground line-clamp-2">
-                          {vehicleAnalytics.recommendedActions}
+                          {Array.isArray(vehicleAnalytics.recommendedActions)
+                            ? vehicleAnalytics.recommendedActions.join(', ')
+                            : vehicleAnalytics.recommendedActions}
                         </p>
                       </div>
                     )}
