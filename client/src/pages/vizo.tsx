@@ -848,19 +848,23 @@ export default function Vizo() {
             <div
               key={vizo.id}
               className="relative h-screen w-full snap-start snap-center flex items-center justify-center transition-all duration-500 ease-out"
-              style={{
-                paddingRight: commentsDrawerOpen ? '175px' : '0px'
-              }}
             >
               {/* TikTok-Style Vertical Reel Container (420-480px width, 9:16 aspect ratio, clipped height) */}
               <div 
-                className="relative mx-auto transition-all duration-500 ease-out"
+                className="relative transition-all duration-500 ease-out flex items-center justify-center"
                 style={{
                   width: 'clamp(420px, 45vw, 480px)',
-                  aspectRatio: '9/16',
-                  maxHeight: '90vh'
+                  height: 'min(90vh, calc(clamp(420px, 45vw, 480px) * 16 / 9))',
+                  transform: commentsDrawerOpen ? 'translateX(calc(-350px / 2))' : 'translateX(0)'
                 }}
               >
+                <div 
+                  className="relative w-full"
+                  style={{
+                    aspectRatio: '9/16',
+                    height: '92%'
+                  }}
+                >
                   {/* Gradient Outline Glow */}
                   <div className="absolute inset-[-2px] rounded-3xl bg-gradient-to-b from-cyan-400/40 via-transparent to-purple-500/40 blur-sm" />
                   
@@ -918,6 +922,7 @@ export default function Vizo() {
                       </Button>
                     )}
                   </div>
+                </div>
               </div>
 
               {/* Right Action Bar - Enhanced Glassmorphic */}
@@ -1052,18 +1057,6 @@ export default function Vizo() {
                 )}
               </div>
 
-              {/* Mute Button - Positioned to left side to avoid comments panel overlap */}
-              {index === currentIndex && (
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  onClick={toggleMute}
-                  className="absolute top-24 left-6 h-12 w-12 rounded-full bg-black/50 backdrop-blur-xl border border-white/20 hover:bg-black/70 hover:border-cyan-400/50 transition-all z-50 shadow-lg"
-                  data-testid="button-toggle-mute"
-                >
-                  {isMuted ? <VolumeX className="h-6 w-6 text-white" /> : <Volume2 className="h-6 w-6 text-white" />}
-                </Button>
-              )}
             </div>
           ))
         )}
