@@ -105,6 +105,7 @@ export default function Vizo() {
   const pendingActivationListeners = useRef<Map<string, () => void>>(new Map()); // Track loadeddata listeners
   const currentIndexRef = useRef(0); // Track current index for unlock handler
   const viewedVizosRef = useRef<Set<string>>(new Set()); // Track which vizos have been counted as viewed
+  const globalVolumePreference = useRef<number>(0); // Track global audio preference: 0 = muted, 0.3 = low, 1.0 = high
   const vizosContainerRef = useRef<HTMLDivElement>(null);
   const backgroundCanvasRef = useRef<HTMLCanvasElement>(null);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
@@ -261,6 +262,10 @@ export default function Vizo() {
       newVolume = 0;
     }
     
+    // Update global volume preference so all future vizos use this setting
+    globalVolumePreference.current = newVolume;
+    console.log('[Vizo] Global volume preference updated to:', newVolume);
+    
     const newMutedValue = newVolume === 0;
     
     setVolumeLevels(prev => {
@@ -374,25 +379,18 @@ export default function Vizo() {
       }
     });
     
-    // Reset volume state for ALL inactive videos (sync React state with DOM)
+    // Apply global volume preference to the newly activated vizo
+    const preferredVolume = globalVolumePreference.current;
     setVolumeLevels(prev => {
       const newLevels = new Map(prev);
-      vizos.forEach((vizo) => {
-        if (vizo.id !== newVizo.id) {
-          newLevels.set(vizo.id, 0);
-        }
-      });
+      newLevels.set(newVizo.id, preferredVolume);
       return newLevels;
     });
     
     setReelMuteState(prev => {
       const newState = new Map(prev);
-      vizos.forEach((vizo) => {
-        if (vizo.id !== newVizo.id) {
-          const current = newState.get(vizo.id) || { mediaType: vizo.mediaType as 'video' | 'photo', muted: true };
-          newState.set(vizo.id, { ...current, muted: true });
-        }
-      });
+      const current = newState.get(newVizo.id) || { mediaType: newVizo.mediaType as 'video' | 'photo', muted: true };
+      newState.set(newVizo.id, { ...current, muted: preferredVolume === 0 });
       return newState;
     });
     
@@ -410,12 +408,12 @@ export default function Vizo() {
       const videoElement = videoRefs.current.get(newVizo.id);
       
       if (videoElement) {
-        // Get the stored volume for this video
-        const storedVolume = volumeLevelsRef.current.get(newVizo.id) ?? 0;
+        // Apply the global volume preference to this video
+        const volume = globalVolumePreference.current;
         
         // Apply volume immediately
-        videoElement.volume = storedVolume;
-        videoElement.muted = storedVolume === 0;
+        videoElement.volume = volume;
+        videoElement.muted = volume === 0;
         
         if (videoElement.readyState >= 2) { // HAVE_CURRENT_DATA - ready to play
           // Play if paused
@@ -458,7 +456,7 @@ export default function Vizo() {
           const retryHandler = () => {
             // Only retry if this is STILL the currently active clip
             if (activeVizoIdRef.current === newVizo.id) {
-              const vol = volumeLevelsRef.current.get(newVizo.id) ?? 0;
+              const vol = globalVolumePreference.current;
               videoElement.volume = vol;
               videoElement.muted = vol === 0;
               
@@ -496,8 +494,8 @@ export default function Vizo() {
         }
       }
     } else if (newVizo.mediaType === 'photo' && newVizo.spotifyPreviewUrl) {
-      // Start Spotify audio for photos if not muted
-      const volume = volumeLevelsRef.current.get(newVizo.id) ?? 0;
+      // Start Spotify audio for photos using global preference
+      const volume = globalVolumePreference.current;
       
       if (volume > 0 && audioUnlocked.current) {
         // Create new audio object (we already cleared old one above)
