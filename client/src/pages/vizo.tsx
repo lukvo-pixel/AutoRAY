@@ -847,13 +847,18 @@ export default function Vizo() {
           userVizos.map((vizo, index) => (
             <div
               key={vizo.id}
-              className="relative h-screen w-full snap-start snap-center flex items-center justify-center transition-all duration-300 ease-out"
+              className="relative h-screen w-full snap-start snap-center flex items-center justify-center transition-all duration-500 ease-out"
+              style={{
+                paddingRight: commentsDrawerOpen ? '175px' : '0px'
+              }}
             >
-              {/* TikTok-Style Vertical Reel Container (420-480px width, 9:16 aspect ratio) */}
+              {/* TikTok-Style Vertical Reel Container (420-480px width, 9:16 aspect ratio, clipped height) */}
               <div 
-                className="relative mx-auto aspect-[9/16]"
+                className="relative mx-auto transition-all duration-500 ease-out"
                 style={{
-                  width: 'clamp(420px, 45vw, 480px)'
+                  width: 'clamp(420px, 45vw, 480px)',
+                  aspectRatio: '9/16',
+                  maxHeight: '90vh'
                 }}
               >
                   {/* Gradient Outline Glow */}
@@ -891,6 +896,26 @@ export default function Vizo() {
                         }}
                         data-testid={`image-vizo-${vizo.id}`}
                       />
+                    )}
+                    
+                    {/* Large Volume/Mute Button - Middle Right */}
+                    {vizo.mediaType === "video" && index === currentIndex && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsMuted(!isMuted);
+                        }}
+                        className="absolute top-1/2 right-4 -translate-y-1/2 z-50 h-14 w-14 rounded-full backdrop-blur-xl bg-white/10 border border-white/20 hover:bg-white/20 hover:ring-4 hover:ring-cyan-400/30 hover:shadow-[0_0_30px_rgba(0,229,255,0.5)] transition-all duration-300 ease-out"
+                        data-testid={`button-volume-${vizo.id}`}
+                      >
+                        {isMuted ? (
+                          <VolumeX className="h-7 w-7 text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]" />
+                        ) : (
+                          <Volume2 className="h-7 w-7 text-cyan-400 drop-shadow-[0_0_12px_rgba(0,229,255,0.8)]" />
+                        )}
+                      </Button>
                     )}
                   </div>
               </div>
