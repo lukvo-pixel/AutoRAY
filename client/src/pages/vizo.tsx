@@ -849,11 +849,11 @@ export default function Vizo() {
               key={vizo.id}
               className="relative min-h-screen w-full snap-start snap-center flex items-center justify-center py-10 transition-all duration-300 ease-out overflow-auto"
             >
-              {/* Enhanced Glassmorphic Container - Enlarged Reel (70% width, full frame visible) */}
+              {/* TikTok-Style Vertical Reel Container (420-480px width, 9:16 aspect ratio) */}
               <div 
                 className="relative mx-auto aspect-[9/16]"
                 style={{
-                  width: 'max(320px, 70vw)'
+                  width: 'clamp(420px, 45vw, 480px)'
                 }}
               >
                   {/* Gradient Outline Glow */}
@@ -866,7 +866,7 @@ export default function Vizo() {
                       {/* Inner Gradient Accent */}
                       <div className="absolute inset-[-3px] rounded-[inherit] bg-gradient-to-b from-cyan-400/20 via-transparent to-purple-500/20 pointer-events-none" />
                     
-                    {/* Media - Optimized for larger display with full frame visibility */}
+                    {/* Media - Full Bleed with object-fit: cover (TikTok-style) */}
                     {vizo.mediaType === "video" ? (
                       <video
                         ref={(el) => {
@@ -875,11 +875,9 @@ export default function Vizo() {
                           }
                         }}
                         src={vizo.mediaUrl}
-                        className="relative rounded-2xl cursor-pointer bg-black/20"
+                        className="relative w-full h-full rounded-3xl cursor-pointer"
                         style={{ 
-                          objectFit: 'contain',
-                          width: '100%',
-                          height: '100%'
+                          objectFit: 'cover'
                         }}
                         autoPlay
                         loop
@@ -892,11 +890,9 @@ export default function Vizo() {
                       <img
                         src={vizo.mediaUrl}
                         alt={vizo.title}
-                        className="relative rounded-2xl bg-black/20"
+                        className="relative w-full h-full rounded-3xl"
                         style={{ 
-                          objectFit: 'contain',
-                          width: '100%',
-                          height: '100%'
+                          objectFit: 'cover'
                         }}
                         data-testid={`image-vizo-${vizo.id}`}
                       />
