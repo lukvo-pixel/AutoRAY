@@ -2,6 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Ensure proper viewport scaling and prevent zoom-in on load */
+html {
+  width: 100%;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+body {
+  width: 100%;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
 /* DEFAULT MODE - Futuristic Dark Theme */
 :root {
   --button-outline: rgba(0, 212, 255, .20);
