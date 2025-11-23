@@ -4,4 +4,9 @@ import "./index.css";
 import "@uppy/core/css/style.min.css";
 import "@uppy/dashboard/css/style.min.css";
 
+// Set default zoom to 87% on initial page load
+if (document.body.style.zoom === '') {
+  document.body.style.zoom = '87%';
+}
+
 createRoot(document.getElementById("root")!).render(<App />);
