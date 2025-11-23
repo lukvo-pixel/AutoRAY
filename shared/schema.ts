@@ -97,8 +97,10 @@ export const insertVehicleSchema = createInsertSchema(vehicles).omit({
   userId: true, // Server will set this from authenticated user
   createdAt: true,
   updatedAt: true,
+  licensePlate: true, // Remove license plate from form
 }).extend({
   vehicleType: z.enum(["gas", "electric", "hybrid"]),
+  vin: z.string().max(17).optional(), // VIN is optional for convenience only
   oilType: z.enum(["conventional", "synthetic_blend", "full_synthetic"]).optional(),
   drivingBehavior: z.enum(["highway", "city", "aggressive", "towing", "normal"]).optional(),
 });

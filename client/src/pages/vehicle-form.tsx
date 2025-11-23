@@ -43,7 +43,6 @@ export default function VehicleForm() {
       vehicleType: (vehicle?.vehicleType as "gas" | "electric" | "hybrid") || "gas",
       currentMileage: vehicle?.currentMileage || 0,
       vin: vehicle?.vin || "",
-      licensePlate: vehicle?.licensePlate || "",
       color: vehicle?.color || "",
       nickname: vehicle?.nickname || "",
       oilType: (vehicle?.oilType as "conventional" | "synthetic_blend" | "full_synthetic") || "synthetic_blend",
@@ -83,6 +82,8 @@ export default function VehicleForm() {
           form.setValue("make", make);
           form.setValue("model", model);
           form.setValue("year", year);
+          // Clear the VIN field after decoding - only the specs are saved, not the VIN
+          form.setValue("vin", "");
 
           toast({
             title: "VIN decoded successfully!",
@@ -477,17 +478,33 @@ export default function VehicleForm() {
                       </FormItem>
                     )}
                   />
+                </div>
+
+                {/* VIN Section */}
+                <div className="space-y-3 border-t pt-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="text-sm font-medium">Auto-fill with VIN (Optional)</h4>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => form.setValue("vin", "")}
+                      data-testid="button-skip-vin"
+                      className="text-xs"
+                    >
+                      Skip VIN
+                    </Button>
+                  </div>
 
                   <FormField
                     control={form.control}
                     name="vin"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>VIN</FormLabel>
                         <div className="flex gap-2">
                           <FormControl>
                             <Input
-                              placeholder="Vehicle Identification Number"
+                              placeholder="Enter 17-character VIN (optional)"
                               data-testid="input-vin"
                               maxLength={17}
                               {...field}
@@ -510,26 +527,8 @@ export default function VehicleForm() {
                         </div>
                         <FormMessage />
                         <p className="text-xs text-muted-foreground">
-                          Enter VIN and click the decode button to auto-fill vehicle details
+                          VIN is optional and is only used to auto-fill vehicle specifications. It is not stored and not used to access ownership or history information.
                         </p>
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="licensePlate"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>License Plate</FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="ABC-1234"
-                            data-testid="input-license-plate"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
                       </FormItem>
                     )}
                   />
