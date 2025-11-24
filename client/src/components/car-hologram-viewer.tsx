@@ -20,7 +20,7 @@ interface CarHologramViewerProps {
 export function CarHologramViewer({
   autoRotate = true,
   className = "",
-  modelPath = "/models/2012_infiniti_g37_sedan.glb",
+  modelPath = "/g37-2012.glb",
   initialDistance = 1.0,
   hologramColor = "#00ffff",
   glowIntensity = 0.8,
@@ -90,12 +90,16 @@ export function CarHologramViewer({
     }
 
     try {
+      // Ensure canvas has dimensions
+      const width = canvasRef.current.clientWidth || 800;
+      const height = canvasRef.current.clientHeight || 600;
+      
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x000000);
 
       const camera = new THREE.PerspectiveCamera(
         50,
-        canvasRef.current.clientWidth / canvasRef.current.clientHeight,
+        width / height,
         0.1,
         1000
       );
@@ -104,9 +108,11 @@ export function CarHologramViewer({
       renderer = new THREE.WebGLRenderer({
         canvas: canvasRef.current,
         antialias: true,
+        alpha: true
       });
-      renderer.setSize(canvasRef.current.clientWidth, canvasRef.current.clientHeight);
+      renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setClearColor(0x000000, 0.1);
 
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
@@ -332,11 +338,14 @@ export function CarHologramViewer({
         scene.add(ring);
       }
 
-      // Load the 2012 Infiniti model
+      // Load the vehicle model with fallback
       const loader = new GLTFLoader();
+      let modelLoaded = false;
+      
       loader.load(
         modelPath,
         (gltf) => {
+          modelLoaded = true;
           const model = gltf.scene;
           
           // First pass: collect meshes and map zones
@@ -430,10 +439,28 @@ export function CarHologramViewer({
           model.position.sub(center.multiplyScalar(scale));
           
           scene.add(model);
+          console.log('[Hologram] Model loaded successfully:', modelPath);
         },
         undefined,
         (error) => {
-          console.error("Error loading 3D model:", error);
+          console.error("Error loading 3D model from", modelPath, ":", error);
+          
+          // Fallback: Create a simple wireframe box so something renders
+          if (!modelLoaded) {
+            const fallbackGeo = new THREE.BoxGeometry(1, 1.5, 2);
+            const fallbackMaterial = new THREE.ShaderMaterial({
+              uniforms: { time: { value: 0 } },
+              vertexShader: `varying vec3 vNormal; void main() { vNormal = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+              fragmentShader: `varying vec3 vNormal; uniform float time; void main() { vec3 color = vec3(0.0, 1.0, 1.0); float pulse = sin(time * 2.0) * 0.3 + 0.7; gl_FragColor = vec4(color, 0.6 * pulse); }`,
+              transparent: true,
+              side: THREE.DoubleSide,
+              depthWrite: false
+            });
+            const fallbackBox = new THREE.Mesh(fallbackGeo, fallbackMaterial);
+            scene.add(fallbackBox);
+            sceneRef.current!.model = fallbackBox;
+            console.log('[Hologram] Using fallback wireframe box');
+          }
         }
       );
 
@@ -589,8 +616,8 @@ export function CarHologramViewer({
       
       <canvas
         ref={canvasRef}
-        className={className}
-        style={{ width: "100%", height: "100%" }}
+        className={`${className || ""}`}
+        style={{ width: "100%", height: "100%", minHeight: "400px", minWidth: "400px", display: "block" }}
         data-testid="canvas-hologram"
       />
       
