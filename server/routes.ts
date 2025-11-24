@@ -1675,6 +1675,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Stripe subscription payment route for mechanics tier upgrades
+  app.post("/api/create-subscription-payment", isAuthenticated, async (req, res) => {
+    try {
+      if (!stripe) {
+        return res.status(503).json({ 
+          message: "Payment processing is not configured. Please set up Stripe API keys." 
+        });
+      }
+
+      const { amount, tier } = req.body;
+      
+      if (!amount || amount <= 0) {
+        return res.status(400).json({ message: "Invalid subscription amount" });
+      }
+
+      if (!tier || !["pro", "premium"].includes(tier)) {
+        return res.status(400).json({ message: "Invalid subscription tier" });
+      }
+
+      const tierLabels: Record<string, string> = {
+        pro: "AutoRAY Pro ($29/month)",
+        premium: "AutoRAY Premium ($79/month)"
+      };
+
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(amount), // Already in cents
+        currency: "usd",
+        description: `Mechanic Directory ${tierLabels[tier]}`,
+        metadata: {
+          tier: tier,
+          product: "mechanic_subscription"
+        },
+        automatic_payment_methods: {
+          enabled: true,
+        },
+      });
+
+      res.json({ 
+        clientSecret: paymentIntent.client_secret,
+        tier: tier,
+        amount: amount
+      });
+    } catch (error: any) {
+      console.error("Stripe subscription payment error:", error);
+      res.status(500).json({ 
+        message: "Error creating subscription payment: " + error.message 
+      });
+    }
+  });
+
   // User Vizos routes - Object storage for user-generated video content
   app.get("/api/vizos", async (req, res) => {
     try {
