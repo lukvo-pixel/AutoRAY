@@ -54,6 +54,9 @@ export function CarHologramViewer({
 
     let renderer: THREE.WebGLRenderer;
     let animationId: number;
+    let resizeObserver: ResizeObserver | null = null;
+    let initTimeoutId: NodeJS.Timeout | null = null;
+    let initialized = false;
 
     function disposeMaterial(material: THREE.Material) {
       // Recursively dispose textures from material properties
@@ -89,88 +92,109 @@ export function CarHologramViewer({
       }
     }
 
-    try {
-      // Ensure canvas has dimensions
-      const width = canvasRef.current.clientWidth || 800;
-      const height = canvasRef.current.clientHeight || 600;
+    function initializeRenderer() {
+      if (initialized || !canvasRef.current) return;
       
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x000000);
+      // Check for valid canvas dimensions
+      const width = canvasRef.current.clientWidth;
+      const height = canvasRef.current.clientHeight;
+      
+      if (width <= 0 || height <= 0) {
+        console.warn('[Hologram] Canvas dimensions invalid:', { width, height });
+        return;
+      }
 
-      const camera = new THREE.PerspectiveCamera(
-        50,
-        width / height,
-        0.1,
-        1000
-      );
-      camera.position.set(1.0 * initialDistance, 0.8 * initialDistance, 2.0 * initialDistance);
+      console.log('[Hologram] Initializing renderer with dimensions:', { width, height });
+      initialized = true;
 
-      renderer = new THREE.WebGLRenderer({
-        canvas: canvasRef.current,
-        antialias: true,
-        alpha: true
-      });
-      renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setClearColor(0x000000, 0.1);
+      // Clean up timeout and observer
+      if (initTimeoutId) clearTimeout(initTimeoutId);
+      if (resizeObserver) resizeObserver.disconnect();
 
-      const controls = new OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
-      controls.dampingFactor = 0.05;
-      controls.screenSpacePanning = false;
-      controls.minDistance = 2 * initialDistance;
-      controls.maxDistance = 20 * initialDistance;
-      controls.maxPolarAngle = Math.PI / 2;
-      controls.autoRotate = autoRotate;
-      controls.autoRotateSpeed = 2.0;
+      try {
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x000000);
 
-      // Store references for camera control
-      sceneRef.current = { camera, controls };
+        const camera = new THREE.PerspectiveCamera(
+          50,
+          width / height,
+          0.1,
+          1000
+        );
+        camera.position.set(1.0 * initialDistance, 0.8 * initialDistance, 2.0 * initialDistance);
 
-      // Cyberpunk lighting setup with glow emphasis
-      const ambient = new THREE.AmbientLight(0xffffff, 0.5);
-      scene.add(ambient);
-      
-      // Key light with cyan accent
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.3);
-      keyLight.position.set(8, 10, 5);
-      scene.add(keyLight);
-      
-      // Cyan accent light for cyberpunk feel
-      const accentLight = new THREE.DirectionalLight(0x00ffff, 0.5);
-      accentLight.position.set(-8, 5, 8);
-      scene.add(accentLight);
-      
-      // Rim light for edge definition
-      const rimLight = new THREE.DirectionalLight(0x00ccff, 0.6);
-      rimLight.position.set(0, -5, -10);
-      scene.add(rimLight);
-      
-      // Add holographic platform grid with better glow
-      const gridHelper = new THREE.GridHelper(8, 20, 0x00ffff, 0x0044aa);
-      gridHelper.position.y = -1;
-      gridHelper.material.transparent = true;
-      gridHelper.material.opacity = 0.25;
-      scene.add(gridHelper);
-      
-      // Animated circular platform glow
-      const platformGeometry = new THREE.CircleGeometry(3, 64);
-      const platformMaterial = new THREE.MeshBasicMaterial({
-        color: 0x00ffff,
-        transparent: true,
-        opacity: 0.1,
-        side: THREE.DoubleSide
-      });
-      const platform = new THREE.Mesh(platformGeometry, platformMaterial);
-      platform.rotation.x = -Math.PI / 2;
-      platform.position.y = -0.99;
-      scene.add(platform);
+        renderer = new THREE.WebGLRenderer({
+          canvas: canvasRef.current!,
+          antialias: true,
+          alpha: true
+        });
+        
+        if (!renderer.domElement) {
+          console.error('[Hologram] Failed to bind renderer to canvas element');
+          return;
+        }
+        
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setClearColor(0x000000, 0.1);
 
-      // Parse hologram color
-      const colorObj = new THREE.Color(hologramColor);
-      
-      // Enhanced hologram shader with gradient shimmer and advanced effects
-      const hologramMaterial = new THREE.ShaderMaterial({
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.screenSpacePanning = false;
+        controls.minDistance = 2 * initialDistance;
+        controls.maxDistance = 20 * initialDistance;
+        controls.maxPolarAngle = Math.PI / 2;
+        controls.autoRotate = autoRotate;
+        controls.autoRotateSpeed = 2.0;
+
+        // Store references for camera control
+        sceneRef.current = { camera, controls };
+
+        // Cyberpunk lighting setup with glow emphasis
+        const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambient);
+        
+        // Key light with cyan accent
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.3);
+        keyLight.position.set(8, 10, 5);
+        scene.add(keyLight);
+        
+        // Cyan accent light for cyberpunk feel
+        const accentLight = new THREE.DirectionalLight(0x00ffff, 0.5);
+        accentLight.position.set(-8, 5, 8);
+        scene.add(accentLight);
+        
+        // Rim light for edge definition
+        const rimLight = new THREE.DirectionalLight(0x00ccff, 0.6);
+        rimLight.position.set(0, -5, -10);
+        scene.add(rimLight);
+        
+        // Add holographic platform grid with better glow
+        const gridHelper = new THREE.GridHelper(8, 20, 0x00ffff, 0x0044aa);
+        gridHelper.position.y = -1;
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.25;
+        scene.add(gridHelper);
+        
+        // Animated circular platform glow
+        const platformGeometry = new THREE.CircleGeometry(3, 64);
+        const platformMaterial = new THREE.MeshBasicMaterial({
+          color: 0x00ffff,
+          transparent: true,
+          opacity: 0.1,
+          side: THREE.DoubleSide
+        });
+        const platform = new THREE.Mesh(platformGeometry, platformMaterial);
+        platform.rotation.x = -Math.PI / 2;
+        platform.position.y = -0.99;
+        scene.add(platform);
+
+          // Parse hologram color
+        const colorObj = new THREE.Color(hologramColor);
+        
+        // Enhanced hologram shader with gradient shimmer and advanced effects
+        const hologramMaterial = new THREE.ShaderMaterial({
         uniforms: {
           time: { value: 0 },
           baseColor: { value: colorObj },
@@ -280,8 +304,8 @@ export function CarHologramViewer({
         depthWrite: false
       });
 
-      // Create particle system for ambient effect
-      const particleGeometry = new THREE.BufferGeometry();
+        // Create particle system for ambient effect
+        const particleGeometry = new THREE.BufferGeometry();
       const particleCount = 200;
       const positions = new Float32Array(particleCount * 3);
       const velocities = new Float32Array(particleCount * 3);
@@ -313,9 +337,9 @@ export function CarHologramViewer({
       // Store particle animation data in closure
       const particleAnimationData = { positions, velocities, initialPositions, particleCount };
 
-      // Create animated scan rings
-      const ringCount = 3;
-      for (let i = 0; i < ringCount; i++) {
+        // Create animated scan rings
+        const ringCount = 3;
+        for (let i = 0; i < ringCount; i++) {
         const ringGeometry = new THREE.BufferGeometry();
         const ringSegments = 64;
         const ringPositions = new Float32Array((ringSegments + 1) * 3);
@@ -338,11 +362,11 @@ export function CarHologramViewer({
         scene.add(ring);
       }
 
-      // Load the vehicle model with fallback
-      const loader = new GLTFLoader();
-      let modelLoaded = false;
-      
-      loader.load(
+        // Load the vehicle model with fallback
+        const loader = new GLTFLoader();
+        let modelLoaded = false;
+        
+        loader.load(
         modelPath,
         (gltf) => {
           modelLoaded = true;
@@ -464,94 +488,135 @@ export function CarHologramViewer({
         }
       );
 
-      const handleResize = () => {
-        if (!canvasRef.current) return;
-        camera.aspect = canvasRef.current.clientWidth / canvasRef.current.clientHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(canvasRef.current.clientWidth, canvasRef.current.clientHeight);
-      };
-
-      window.addEventListener("resize", handleResize);
-
-      // Mouse move handler for zone detection
-      const handleMouseMove = (event: MouseEvent) => {
-        if (!canvasRef.current) return;
-        const rect = canvasRef.current.getBoundingClientRect();
-        mouseRef.current.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-        mouseRef.current.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-      };
-      renderer.domElement.addEventListener('mousemove', handleMouseMove);
-
-      const animate = () => {
-        animationId = requestAnimationFrame(animate);
-        
-        // Update time for shader animations
-        timeRef.current += 0.016;
-        
-        // Update all shader materials with time
-        scene.traverse((object: any) => {
-          if (object.material && object.material.uniforms && object.material.uniforms.time) {
-            object.material.uniforms.time.value = timeRef.current * animationSpeed;
-          }
-          // Animate scan rings
-          if (object.userData && object.userData.ringIndex !== undefined) {
-            const material = object.material as THREE.LineBasicMaterial;
-            const ringIndex = object.userData.ringIndex;
-            object.rotation.z = (timeRef.current * 0.3 + ringIndex * Math.PI * 0.66) % (Math.PI * 2);
-            material.opacity = 0.1 + Math.sin(timeRef.current * 2.0 + ringIndex) * 0.1;
-          }
-        });
-        
-        // Animate particles
-        if (sceneRef.current?.particles && particleAnimationData) {
-          const { positions, velocities } = particleAnimationData;
-          for (let i = 0; i < positions.length; i += 3) {
-            positions[i] += velocities[i];
-            positions[i + 1] += velocities[i + 1];
-            positions[i + 2] += velocities[i + 2];
-            
-            // Wrap around
-            if (Math.abs(positions[i]) > 3) positions[i] *= -0.8;
-            if (Math.abs(positions[i + 1]) > 2) positions[i + 1] *= -0.8;
-            if (Math.abs(positions[i + 2]) > 3) positions[i + 2] *= -0.8;
-          }
-          (sceneRef.current.particles.geometry.attributes.position as any).needsUpdate = true;
-          const material = sceneRef.current.particles.material as THREE.PointsMaterial;
-          material.opacity = 0.3 + Math.sin(timeRef.current * 0.8) * 0.15;
-        }
-        
-        // Model hovering and zone detection
-        if (sceneRef.current?.model) {
-          const model = sceneRef.current.model;
-          model.position.y = Math.sin(timeRef.current * 0.7) * 0.08;
+        const handleResize = () => {
+          if (!canvasRef.current) return;
+          const newWidth = canvasRef.current.clientWidth;
+          const newHeight = canvasRef.current.clientHeight;
           
-          // Manual rotation
-          if (autoRotate && !rotationPaused) {
-            model.rotation.y += 0.002 * animationSpeed;
+          if (newWidth > 0 && newHeight > 0) {
+            camera.aspect = newWidth / newHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(newWidth, newHeight);
+          }
+        };
+
+        window.addEventListener("resize", handleResize);
+
+        // Mouse move handler for zone detection
+        const handleMouseMove = (event: MouseEvent) => {
+          if (!canvasRef.current) return;
+          const rect = canvasRef.current.getBoundingClientRect();
+          mouseRef.current.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+          mouseRef.current.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+        };
+        renderer.domElement.addEventListener('mousemove', handleMouseMove);
+
+        const animate = () => {
+          animationId = requestAnimationFrame(animate);
+          
+          // Update time for shader animations
+          timeRef.current += 0.016;
+          
+          // Update all shader materials with time
+          scene.traverse((object: any) => {
+            if (object.material && object.material.uniforms && object.material.uniforms.time) {
+              object.material.uniforms.time.value = timeRef.current * animationSpeed;
+            }
+            // Animate scan rings
+            if (object.userData && object.userData.ringIndex !== undefined) {
+              const material = object.material as THREE.LineBasicMaterial;
+              const ringIndex = object.userData.ringIndex;
+              object.rotation.z = (timeRef.current * 0.3 + ringIndex * Math.PI * 0.66) % (Math.PI * 2);
+              material.opacity = 0.1 + Math.sin(timeRef.current * 2.0 + ringIndex) * 0.1;
+            }
+          });
+          
+          // Animate particles
+          if (sceneRef.current?.particles && particleAnimationData) {
+            const { positions, velocities } = particleAnimationData;
+            for (let i = 0; i < positions.length; i += 3) {
+              positions[i] += velocities[i];
+              positions[i + 1] += velocities[i + 1];
+              positions[i + 2] += velocities[i + 2];
+              
+              // Wrap around
+              if (Math.abs(positions[i]) > 3) positions[i] *= -0.8;
+              if (Math.abs(positions[i + 1]) > 2) positions[i + 1] *= -0.8;
+              if (Math.abs(positions[i + 2]) > 3) positions[i + 2] *= -0.8;
+            }
+            (sceneRef.current.particles.geometry.attributes.position as any).needsUpdate = true;
+            const material = sceneRef.current.particles.material as THREE.PointsMaterial;
+            material.opacity = 0.3 + Math.sin(timeRef.current * 0.8) * 0.15;
+          }
+          
+          // Model hovering and zone detection
+          if (sceneRef.current?.model) {
+            const model = sceneRef.current.model;
+            model.position.y = Math.sin(timeRef.current * 0.7) * 0.08;
+            
+            // Manual rotation
+            if (autoRotate && !rotationPaused) {
+              model.rotation.y += 0.002 * animationSpeed;
+            }
+          }
+          
+          // Update platform glow
+          if (platform.material instanceof THREE.MeshBasicMaterial) {
+            platform.material.opacity = 0.08 + Math.sin(timeRef.current * 1.5) * 0.06;
+          }
+          
+          controls.update();
+          renderer.render(scene, camera);
+        };
+        animate();
+
+        return () => {
+          cancelAnimationFrame(animationId);
+          window.removeEventListener("resize", handleResize);
+          renderer.domElement.removeEventListener('mousemove', handleMouseMove);
+          controls.dispose();
+          renderer.dispose();
+          scene.traverse(disposeObject);
+        };
+      } catch (error) {
+        console.error('[Hologram] WebGL initialization error:', error);
+      }
+    }
+
+    // Wait for valid canvas dimensions before initializing
+    const initTimer = Date.now();
+    const maxWaitTime = 1000; // 1 second timeout
+
+    if (canvasRef.current.clientWidth > 0 && canvasRef.current.clientHeight > 0) {
+      // Canvas already has dimensions, initialize immediately
+      initializeRenderer();
+    } else {
+      // Use ResizeObserver to wait for dimensions
+      resizeObserver = new ResizeObserver(() => {
+        if (canvasRef.current && canvasRef.current.clientWidth > 0 && canvasRef.current.clientHeight > 0) {
+          initializeRenderer();
+        }
+      });
+      resizeObserver.observe(canvasRef.current);
+
+      // Timeout fallback: if dimensions never appear, log warning
+      initTimeoutId = setTimeout(() => {
+        if (!initialized && canvasRef.current) {
+          console.warn('[Hologram] Canvas dimensions not established after 1 second. Attempting fallback with default dimensions.');
+          const width = canvasRef.current.clientWidth || 800;
+          const height = canvasRef.current.clientHeight || 600;
+          if (width > 0 && height > 0) {
+            initializeRenderer();
+          } else {
+            console.error('[Hologram] Canvas failed to initialize - dimensions remain zero');
           }
         }
-        
-        // Update platform glow
-        if (platform.material instanceof THREE.MeshBasicMaterial) {
-          platform.material.opacity = 0.08 + Math.sin(timeRef.current * 1.5) * 0.06;
-        }
-        
-        controls.update();
-        renderer.render(scene, camera);
-      };
-      animate();
-
-      return () => {
-        cancelAnimationFrame(animationId);
-        window.removeEventListener("resize", handleResize);
-        renderer.domElement.removeEventListener('mousemove', handleMouseMove);
-        controls.dispose();
-        renderer.dispose();
-        scene.traverse(disposeObject);
-      };
-    } catch (error) {
-      console.error('WebGL initialization error in CarHologramViewer:', error);
+      }, maxWaitTime);
     }
+
+    return () => {
+      if (initTimeoutId) clearTimeout(initTimeoutId);
+      if (resizeObserver) resizeObserver.disconnect();
   }, [autoRotate, modelPath, rotationPaused, animationSpeed]);
 
   function changeCameraAngle(angle: CameraAngle) {
