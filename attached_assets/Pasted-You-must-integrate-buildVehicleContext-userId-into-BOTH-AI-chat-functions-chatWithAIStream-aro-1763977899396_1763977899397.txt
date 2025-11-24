@@ -1,0 +1,109 @@
+You must integrate buildVehicleContext(userId) into BOTH AI chat functions:
+
+chatWithAIStream() (around lines 659–726)
+
+chatWithAI() (around lines 1165+)
+
+The goal is to:
+✅ remove duplicated context-building code
+✅ inject vehicleContext into the system prompt
+✅ ensure model selection uses the full composed prompt
+✅ keep streaming behavior intact
+✅ keep hybrid model switching intact
+
+✅ STEP 1 — Update chatWithAIStream()
+
+Replace lines 659–726 with:
+
+Call:
+
+const vehicleContext = await buildVehicleContext(userId);
+
+
+Build the system prompt conditionally:
+
+If vehicleContext is non-empty:
+You are EvoSync, an intelligent automotive assistant.
+
+Vehicle Context:
+${vehicleContext}
+
+User Question:
+${userMessage}
+
+Provide a precise, vehicle-specific answer that considers mileage, maintenance history, predictive maintenance, cost implications, and safety priority.
+
+If empty:
+
+Use the previous system prompt unchanged.
+
+THEN run model selection using the full composed prompt, NOT the raw message.
+
+✅ STEP 2 — Update chatWithAI()
+
+Apply the same logic, replacing the parallel section starting around line 1165+, ensuring:
+
+vehicle context is added
+
+system prompt is replaced the same way
+
+hybrid model selection evaluates the composed prompt
+
+✅ STEP 3 — Maintain Hybrid Model Switching
+
+Ensure:
+
+selectModel(composedPrompt)
+
+
+NOT:
+
+selectModel(userMessage)
+
+
+Do NOT remove:
+
+keyword detection
+
+fallback usage of gpt-4.1-mini
+
+advanced escalation to gpt-4.1
+
+✅ STEP 4 — Preserve Streaming Behavior
+
+Do NOT modify:
+
+✅ stream handling
+✅ chunk emitters
+✅ response pipelines
+
+Only change:
+
+✅ prompt assembly
+✅ model selection input source
+
+✅ STEP 5 — DO NOT CHANGE ANYTHING ELSE
+
+Do NOT modify:
+
+❌ UI
+❌ routes
+❌ dashboard components
+❌ data models
+❌ pricing logic
+❌ OBD placeholders
+❌ analytics
+
+✅ SUCCESS CRITERIA
+
+Integration is complete only when:
+
+✅ both chat functions use buildVehicleContext
+✅ context appears in system prompt
+✅ model selection uses composed prompt
+✅ streaming and non-streaming replies work
+✅ no duplicated code remains
+✅ no TypeScript errors
+✅ no console errors
+
+End of instructions.
