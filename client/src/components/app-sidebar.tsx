@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, BookOpen, Calendar, Film, Users, ChevronDown, ChevronRight, Brain, Zap } from "lucide-react";
 import { FiFilm, FiUser, FiUsers } from "react-icons/fi";
 import { Link, useLocation } from "wouter";
@@ -124,6 +124,16 @@ export function AppSidebar() {
   const [location] = useLocation();
   const [vizoOpen, setVizoOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const toolsDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll Tools dropdown into view when expanded
+  useEffect(() => {
+    if (toolsOpen && toolsDropdownRef.current) {
+      setTimeout(() => {
+        toolsDropdownRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 50);
+    }
+  }, [toolsOpen]);
 
   const handleLogout = () => {
     window.location.href = "/api/logout";
@@ -137,7 +147,7 @@ export function AppSidebar() {
   return (
     <Sidebar>
       <SidebarHeader>
-        <div className="px-4 py-6 relative overflow-hidden">
+        <div className="px-4 py-3 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-purple-500/5 to-transparent" />
           <div className="relative flex items-center gap-3">
             <div className="relative">
@@ -159,7 +169,7 @@ export function AppSidebar() {
 
       <SidebarContent>
         {/* Main Navigation */}
-        <SidebarGroup>
+        <SidebarGroup className="py-2">
           <SidebarGroupLabel className="flex items-center gap-2">
             <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
             {t('sidebar.main')}
@@ -242,7 +252,7 @@ export function AppSidebar() {
         <Separator />
 
         {/* Maintenance Section with AI indicator */}
-        <SidebarGroup>
+        <SidebarGroup className="py-2">
           <SidebarGroupLabel className="flex items-center gap-2">
             <div className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
             {t('sidebar.maintenance')}
@@ -270,9 +280,9 @@ export function AppSidebar() {
         <Separator />
 
         {/* Tools Section - Overlay Dropdown (matches Vizo Clips styling) */}
-        <SidebarGroup>
+        <SidebarGroup className="py-1.5">
           <SidebarGroupContent>
-            <Collapsible open={toolsOpen} onOpenChange={setToolsOpen} className="mt-2">
+            <Collapsible open={toolsOpen} onOpenChange={setToolsOpen} className="mt-1">
               <CollapsibleTrigger asChild>
                 <Button
                   variant="ghost"
@@ -290,7 +300,10 @@ export function AppSidebar() {
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
-                <div className="pl-3 mt-1 space-y-1">
+                <div 
+                  ref={toolsDropdownRef}
+                  className="pl-3 mt-1 space-y-1 max-h-96 overflow-y-auto"
+                >
                   {toolsItems.map((item) => (
                     <Button
                       key={item.translationKey}
