@@ -1,6 +1,7 @@
 // Database schema following javascript_log_in_with_replit and javascript_database blueprints
 import { sql, relations } from 'drizzle-orm';
 import {
+  boolean,
   index,
   integer,
   jsonb,
@@ -356,6 +357,42 @@ export const insertAiInsightSchema = createInsertSchema(aiInsights).omit({
 
 export type InsertAiInsight = z.infer<typeof insertAiInsightSchema>;
 export type AiInsight = typeof aiInsights.$inferSelect;
+
+// AI Feedback table - tracks user feedback on AI responses for continuous improvement
+export const aiFeedback = pgTable("ai_feedback", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  vehicleId: varchar("vehicle_id").references(() => vehicles.id, { onDelete: "set null" }),
+  isPositive: boolean("is_positive").notNull(),
+  rawPrompt: text("raw_prompt"),
+  aiResponse: jsonb("ai_response"),
+  confidence: varchar("confidence", { length: 20 }),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_ai_feedback_user_id").on(table.userId),
+  index("idx_ai_feedback_created_at").on(table.createdAt),
+]);
+
+export const aiFeedbackRelations = relations(aiFeedback, ({ one }) => ({
+  user: one(users, {
+    fields: [aiFeedback.userId],
+    references: [users.id],
+  }),
+  vehicle: one(vehicles, {
+    fields: [aiFeedback.vehicleId],
+    references: [vehicles.id],
+  }),
+}));
+
+export const insertAiFeedbackSchema = createInsertSchema(aiFeedback).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+});
+
+export type InsertAiFeedback = z.infer<typeof insertAiFeedbackSchema>;
+export type AiFeedback = typeof aiFeedback.$inferSelect;
 
 // Predictive Maintenance Predictions table - stores individual maintenance predictions with risk analysis
 export const predictiveMaintenancePredictions = pgTable("predictive_maintenance_predictions", {

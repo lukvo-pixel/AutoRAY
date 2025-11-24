@@ -21,6 +21,47 @@ const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY
 });
 
+// Type for EvoSync AI responses with confidence metadata
+export type EvoSyncAiResponse = {
+  message: string;
+  confidence: "low" | "medium" | "high";
+  reasoningSummary?: string;
+  dataUsed?: {
+    make?: string;
+    model?: string;
+    year?: number;
+    currentMileage?: number;
+    lastServiceMileage?: number;
+    lastServiceDate?: string;
+    drivingBehavior?: string;
+    climate?: string;
+  };
+};
+
+// Helper: Calculate confidence level based on vehicle data completeness
+function computePredictionConfidence(vehicle: any): "low" | "medium" | "high" {
+  const criticalFields = [
+    vehicle.currentMileage !== null && vehicle.currentMileage !== undefined,
+    vehicle.lastServiceMileage !== null && vehicle.lastServiceMileage !== undefined,
+    vehicle.lastServiceDate !== null && vehicle.lastServiceDate !== undefined,
+  ];
+  
+  const criticalFieldsPresent = criticalFields.filter(Boolean).length;
+  
+  // High: All critical fields present
+  if (criticalFieldsPresent === 3) {
+    return "high";
+  }
+  
+  // Medium: Some critical fields present
+  if (criticalFieldsPresent >= 1) {
+    return "medium";
+  }
+  
+  // Low: Missing critical fields
+  return "low";
+}
+
 // Helper function to check if error is rate limit or quota violation
 function isRateLimitError(error: any): boolean {
   const errorMsg = error?.message || String(error);

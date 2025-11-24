@@ -19,6 +19,7 @@ import {
   predictiveAnalytics,
   mechanics,
   vehicleDocuments,
+  aiFeedback,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -57,6 +58,8 @@ import {
   type InsertMechanics,
   type VehicleDocument,
   type InsertVehicleDocument,
+  type AiFeedback,
+  type InsertAiFeedback,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count } from "drizzle-orm";
@@ -119,6 +122,10 @@ export interface IStorage {
   getAiChatMessages(userId: string, limit?: number): Promise<AiChatMessage[]>;
   createAiChatMessage(message: InsertAiChatMessage, userId: string): Promise<AiChatMessage>;
   clearAiChatHistory(userId: string): Promise<void>;
+  
+  // AI feedback operations
+  createAiFeedback(feedback: InsertAiFeedback & { userId: string }): Promise<AiFeedback>;
+  getAiFeedback(userId: string): Promise<AiFeedback[]>;
 
   // AI insight operations
   getAiInsights(userId: string, insightType?: string): Promise<AiInsight[]>;
