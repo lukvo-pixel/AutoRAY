@@ -103,6 +103,7 @@ const menuItems = [
   },
   {
     translationKey: "navigation.findMechanics",
+    label: "Find Mechanics",
     url: "/find-mechanics",
     icon: Wrench,
     testId: "link-find-mechanics",
@@ -303,7 +304,7 @@ export function AppSidebar() {
                     >
                       <Link href={item.url} data-testid={item.testId}>
                         <item.icon className="h-4 w-4" />
-                        <span>{t(item.translationKey)}</span>
+                        <span>{(item as any).label || t(item.translationKey)}</span>
                       </Link>
                     </Button>
                   ))}
