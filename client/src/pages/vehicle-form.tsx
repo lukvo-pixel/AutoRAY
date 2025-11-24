@@ -280,15 +280,22 @@ export default function VehicleForm() {
                 <FormField
                   control={form.control}
                   name="oilType"
-                  render={({ field }) => (
-                    <FormItem>
+                  render={({ field }) => {
+                    const isInvalid = touchedFields.has("oilType") && form.formState.errors.oilType;
+                    return (
+                    <FormItem data-field="oilType">
                       <FormLabel className={form.formState.errors.oilType ? "text-red-500 font-semibold" : ""}>Oil Type * {form.formState.errors.oilType && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
                       >
                         <FormControl>
-                          <SelectTrigger data-testid="select-oil-type">
+                          <SelectTrigger 
+                            data-testid="select-oil-type"
+                            className={isInvalid ? "validation-invalid" : ""}
+                            onBlur={() => handleFieldBlur("oilType")}
+                            aria-invalid={isInvalid}
+                          >
                             <SelectValue placeholder="Select oil type" />
                           </SelectTrigger>
                         </FormControl>
@@ -298,9 +305,16 @@ export default function VehicleForm() {
                           <SelectItem value="full_synthetic">Full Synthetic (7,500 mi interval)</SelectItem>
                         </SelectContent>
                       </Select>
+                      {isInvalid && (
+                        <div className="validation-error-message">
+                          <AlertCircle className="h-4 w-4 validation-invalid-icon" />
+                          EvoSync needs this information to analyze your vehicle accurately
+                        </div>
+                      )}
                       <FormMessage />
                     </FormItem>
-                  )}
+                    );
+                  }}
                 />
               )}
 
@@ -333,15 +347,22 @@ export default function VehicleForm() {
               <FormField
                 control={form.control}
                 name="drivingBehavior"
-                render={({ field }) => (
-                  <FormItem>
+                render={({ field }) => {
+                  const isInvalid = touchedFields.has("drivingBehavior") && form.formState.errors.drivingBehavior;
+                  return (
+                  <FormItem data-field="drivingBehavior">
                     <FormLabel className={form.formState.errors.drivingBehavior ? "text-red-500 font-semibold" : ""}>Driving Behavior * {form.formState.errors.drivingBehavior && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
                     <Select
                       onValueChange={field.onChange}
                       defaultValue={field.value}
                     >
                       <FormControl>
-                        <SelectTrigger data-testid="select-driving-behavior">
+                        <SelectTrigger 
+                          data-testid="select-driving-behavior"
+                          className={isInvalid ? "validation-invalid" : ""}
+                          onBlur={() => handleFieldBlur("drivingBehavior")}
+                          aria-invalid={isInvalid}
+                        >
                           <SelectValue placeholder="Select driving behavior" />
                         </SelectTrigger>
                       </FormControl>
@@ -351,9 +372,16 @@ export default function VehicleForm() {
                         <SelectItem value="aggressive">Aggressive (city, stop-and-go, towing)</SelectItem>
                       </SelectContent>
                     </Select>
+                    {isInvalid && (
+                      <div className="validation-error-message">
+                        <AlertCircle className="h-4 w-4 validation-invalid-icon" />
+                        EvoSync needs this information to analyze your vehicle accurately
+                      </div>
+                    )}
                     <FormMessage />
                   </FormItem>
-                )}
+                  );
+                }}
               />
 
               {/* Basic Information */}
@@ -579,39 +607,63 @@ export default function VehicleForm() {
                   <FormField
                     control={form.control}
                     name="lastServiceMileage"
-                    render={({ field }) => (
-                      <FormItem>
+                    render={({ field }) => {
+                      const isInvalid = touchedFields.has("lastServiceMileage") && form.formState.errors.lastServiceMileage;
+                      return (
+                      <FormItem data-field="lastServiceMileage">
                         <FormLabel className={form.formState.errors.lastServiceMileage ? "text-red-500 font-semibold" : ""}>Last Service Mileage * {form.formState.errors.lastServiceMileage && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
                         <FormControl>
                           <Input
                             type="number"
                             placeholder="0"
                             data-testid="input-last-service-mileage"
+                            className={isInvalid ? "validation-invalid" : ""}
+                            onBlur={() => handleFieldBlur("lastServiceMileage")}
+                            aria-invalid={isInvalid}
                             {...field}
                             onChange={(e) => field.onChange(parseInt(e.target.value))}
                           />
                         </FormControl>
+                        {isInvalid && (
+                          <div className="validation-error-message">
+                            <AlertCircle className="h-4 w-4 validation-invalid-icon" />
+                            EvoSync needs this information to analyze your vehicle accurately
+                          </div>
+                        )}
                         <FormMessage />
                       </FormItem>
-                    )}
+                      );
+                    }}
                   />
 
                   <FormField
                     control={form.control}
                     name="lastServiceDate"
-                    render={({ field }) => (
-                      <FormItem>
+                    render={({ field }) => {
+                      const isInvalid = touchedFields.has("lastServiceDate") && form.formState.errors.lastServiceDate;
+                      return (
+                      <FormItem data-field="lastServiceDate">
                         <FormLabel className={form.formState.errors.lastServiceDate ? "text-red-500 font-semibold" : ""}>Last Service Date * {form.formState.errors.lastServiceDate && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
                         <FormControl>
                           <Input
                             type="date"
                             data-testid="input-last-service-date"
+                            className={isInvalid ? "validation-invalid" : ""}
+                            onBlur={() => handleFieldBlur("lastServiceDate")}
+                            aria-invalid={isInvalid}
                             {...field}
                           />
                         </FormControl>
+                        {isInvalid && (
+                          <div className="validation-error-message">
+                            <AlertCircle className="h-4 w-4 validation-invalid-icon" />
+                            EvoSync needs this information to analyze your vehicle accurately
+                          </div>
+                        )}
                         <FormMessage />
                       </FormItem>
-                    )}
+                      );
+                    }}
                   />
                 </div>
               </div>

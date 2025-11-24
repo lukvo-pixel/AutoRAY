@@ -11,7 +11,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { insertMaintenanceRecordSchema, type Vehicle, type InsertMaintenanceRecord, MAINTENANCE_CATEGORIES } from "@shared/schema";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Wrench, Loader2, Upload, Camera, MessageSquare, FileText, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Wrench, Loader2, Upload, Camera, MessageSquare, FileText, CheckCircle2, AlertCircle } from "lucide-react";
 import { Link } from "wouter";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -29,6 +29,7 @@ export default function MaintenanceForm() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
   
   // Import states
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -196,8 +197,48 @@ export default function MaintenanceForm() {
     });
   };
 
+  const requiredFields = ["vehicleId", "date", "mileage", "category"];
+
+  const getInvalidFields = () => {
+    return requiredFields.filter(field => {
+      const error = form.formState.errors[field as keyof typeof form.formState.errors];
+      return !!error;
+    });
+  };
+
   const onSubmit = (data: InsertMaintenanceRecord) => {
+    const invalidFields = getInvalidFields();
+    
+    if (invalidFields.length > 0) {
+      const button = document.querySelector("[data-testid='button-submit']") as HTMLElement;
+      if (button) {
+        button.classList.add("button-shake");
+        setTimeout(() => button.classList.remove("button-shake"), 400);
+      }
+      
+      const newTouched = new Set(invalidFields);
+      setTouchedFields(newTouched);
+      
+      const firstInvalidElement = document.querySelector(
+        `[data-field="${invalidFields[0]}"]`
+      ) as HTMLElement;
+      if (firstInvalidElement) {
+        firstInvalidElement.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      
+      toast({
+        title: "Missing Information",
+        description: "EvoSync needs this info to generate accurate predictions.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     mutation.mutate(data);
+  };
+
+  const handleFieldBlur = (fieldName: string) => {
+    setTouchedFields(prev => new Set([...prev, fieldName]));
   };
 
   if (vehiclesLoading) {
@@ -320,9 +361,11 @@ export default function MaintenanceForm() {
                     <FormField
                       control={form.control}
                       name="date"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Service Date *</FormLabel>
+                      render={({ field }) => {
+                        const isInvalid = touchedFields.has("date") && form.formState.errors.date;
+                        return (
+                        <FormItem data-field="date">
+                          <FormLabel className={form.formState.errors.date ? "text-red-500 font-semibold" : ""}>Service Date * {form.formState.errors.date && <span className="text-red-500">— EvoSync needs this info</span>}</FormLabel>
                           <Popover>
                             <PopoverTrigger asChild>
                               <FormControl>
@@ -330,9 +373,12 @@ export default function MaintenanceForm() {
                                   variant="outline"
                                   className={cn(
                                     "w-full pl-3 text-left font-normal",
-                                    !field.value && "text-muted-foreground"
+                                    !field.value && "text-muted-foreground",
+                                    isInvalid && "validation-invalid"
                                   )}
                                   data-testid="button-date-picker"
+                                  onBlur={() => handleFieldBlur("date")}
+                                  aria-invalid={isInvalid}
                                 >
                                   {field.value ? (
                                     format(new Date(field.value), "PPP")
@@ -353,29 +399,48 @@ export default function MaintenanceForm() {
                               />
                             </PopoverContent>
                           </Popover>
+                          {isInvalid && (
+                            <div className="validation-error-message">
+                              <AlertCircle className="h-4 w-4 validation-invalid-icon" />
+                              EvoSync needs this information to generate accurate predictions
+                            </div>
+                          )}
                           <FormMessage />
                         </FormItem>
-                      )}
+                        );
+                      }}
                     />
 
                     <FormField
                       control={form.control}
                       name="mileage"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Mileage at Service *</FormLabel>
+                      render={({ field }) => {
+                        const isInvalid = touchedFields.has("mileage") && form.formState.errors.mileage;
+                        return (
+                        <FormItem data-field="mileage">
+                          <FormLabel className={form.formState.errors.mileage ? "text-red-500 font-semibold" : ""}>Mileage at Service * {form.formState.errors.mileage && <span className="text-red-500">— EvoSync needs this info</span>}</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
                               placeholder="0"
                               data-testid="input-mileage"
+                              className={isInvalid ? "validation-invalid" : ""}
+                              onBlur={() => handleFieldBlur("mileage")}
+                              aria-invalid={isInvalid}
                               {...field}
                               onChange={(e) => field.onChange(parseInt(e.target.value))}
                             />
                           </FormControl>
+                          {isInvalid && (
+                            <div className="validation-error-message">
+                              <AlertCircle className="h-4 w-4 validation-invalid-icon" />
+                              EvoSync needs this information to generate accurate predictions
+                            </div>
+                          )}
                           <FormMessage />
                         </FormItem>
-                      )}
+                      );
+                      }}
                     />
                   </div>
 
@@ -383,9 +448,11 @@ export default function MaintenanceForm() {
                   <FormField
                     control={form.control}
                     name="category"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Maintenance Category *</FormLabel>
+                    render={({ field }) => {
+                      const isInvalid = touchedFields.has("category") && form.formState.errors.category;
+                      return (
+                      <FormItem data-field="category">
+                        <FormLabel className={form.formState.errors.category ? "text-red-500 font-semibold" : ""}>Maintenance Category * {form.formState.errors.category && <span className="text-red-500">— EvoSync needs this info</span>}</FormLabel>
                         <Select
                           onValueChange={(value) => {
                             field.onChange(value);
