@@ -1,0 +1,68 @@
+Update the app with the following fixes and feature changes:
+
+────────────────────────
+1. FIX VEHICLE DATA USED BY AI
+────────────────────────
+The EvoSync Assistant should ONLY respond using the currently selected vehicle's data.
+
+Make these corrections:
+- In both chatWithAIStream() and chatWithAI(), replace the placeholder or default vehicle values with the actual vehicle record pulled from the database
+- Ensure it uses: year, make, model, mileage, fuel type, last service, maintenance history, and health score
+- Remove hardcoded examples like Acura MDX or Tesla unless they match the user’s real vehicle
+- Verify buildVehicleContext(userId) is called BEFORE response generation
+- Confirm that the composed system prompt includes the real vehicle data
+
+The goal: The AI must always give recommendations based on the user’s active vehicle, not sample data.
+
+────────────────────────
+2. UPDATE TOOLS MENU
+────────────────────────
+Modify the sidebar Tools section:
+
+REMOVE:
+- “International Parts”
+
+ADD:
+- “Find Mechanics”
+
+Ensure:
+- Matching icon style
+- Hover and active states match other tools
+- Works in both light/dark themes (if applicable)
+
+────────────────────────
+3. CREATE ‘FIND MECHANICS’ FEATURE SHELL
+────────────────────────
+Add a new page and route for Find Mechanics where auto shops can list themselves.
+
+Initial requirements:
+- Page title: “Find Local Mechanics”
+- Button for shop owners: “List Your Shop”
+- Placeholder list area labeled “Nearby Verified Mechanics”
+- Uses same glassmorphic styling as Vizo Clips and Knowledge Grid
+- Add a db table or placeholder for:
+    mechanics:
+      id
+      businessName
+      address
+      services
+      phone
+      website
+      rating (optional later)
+
+No functionality is required yet — just UI + structure.
+
+────────────────────────
+4. CLEAN UP NAVIGATION REFERENCES
+────────────────────────
+Ensure:
+- No links point to International Parts anymore
+- Find Mechanics appears in both mobile + desktop nav
+- Icons align properly with spacing
+
+────────────────────────
+DO NOT CHANGE:
+- Vizo Clips
+- 3D Hologram system
+- Dashboard layout
+- AI model switching logic

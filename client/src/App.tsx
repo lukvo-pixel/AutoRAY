@@ -30,7 +30,7 @@ const ServiceHistory = lazy(() => import("@/pages/service-history"));
 const AIAssistant = lazy(() => import("@/pages/ai-assistant"));
 const PartsFinder = lazy(() => import("@/pages/parts-finder"));
 const PartsEncyclopedia = lazy(() => import("@/pages/parts-encyclopedia"));
-const InternationalParts = lazy(() => import("@/pages/international-parts"));
+const FindMechanics = lazy(() => import("@/pages/find-mechanics"));
 const CarHologram = lazy(() => import("@/pages/car-hologram"));
 const CarFinder = lazy(() => import("@/pages/car-finder"));
 const Payment = lazy(() => import("@/pages/payment"));
@@ -68,7 +68,7 @@ function Router() {
             {/* Public routes */}
             <Route path="/parts-encyclopedia" component={withTransition(PartsEncyclopedia)} />
             <Route path="/parts-finder" component={withTransition(PartsFinder)} />
-            <Route path="/international-parts" component={withTransition(InternationalParts)} />
+            <Route path="/find-mechanics" component={withTransition(FindMechanics)} />
             <Route path="/car-finder" component={withTransition(CarFinder)} />
             <Route path="/car-hologram" component={withTransition(CarHologram)} />
             <Route path="/vizo" component={withTransition(Vizo)} />

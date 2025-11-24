@@ -102,10 +102,10 @@ const menuItems = [
     category: "Tools",
   },
   {
-    translationKey: "navigation.internationalParts",
-    url: "/international-parts",
-    icon: Globe,
-    testId: "link-international-parts",
+    translationKey: "navigation.findMechanics",
+    url: "/find-mechanics",
+    icon: Wrench,
+    testId: "link-find-mechanics",
     category: "Tools",
   },
   {
