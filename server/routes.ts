@@ -360,10 +360,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       // Validate client data first (without userId)
       const validatedData = insertVehicleSchema.parse(req.body);
-      // Add userId after validation
+      
+      // Convert date string to Date object if it's a string
       const vehicleData = {
         ...validatedData,
         userId,
+        lastServiceDate: typeof validatedData.lastServiceDate === 'string' 
+          ? new Date(validatedData.lastServiceDate)
+          : validatedData.lastServiceDate,
       };
       
       const vehicle = await storage.createVehicle(vehicleData);
