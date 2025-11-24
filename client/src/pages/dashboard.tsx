@@ -168,20 +168,20 @@ export default function Dashboard() {
     enabled: !!activeVehicle?.id,
   });
 
-  // Get next service due from upcoming maintenance
-  const nextServiceDue = upcomingMaintenance?.[0];
-  const nextServiceText = nextServiceDue 
-    ? nextServiceDue.partName
+  // Get next service due from upcoming maintenance (filter to active vehicle)
+  const nextServiceDueForActiveVehicle = upcomingMaintenance?.find(m => m.vehicleId === activeVehicle?.id);
+  const nextServiceText = nextServiceDueForActiveVehicle 
+    ? nextServiceDueForActiveVehicle.partName
     : "--";
-  const nextServiceDescription = nextServiceDue
-    ? `${nextServiceDue.vehicleName} - ${nextServiceDue.dueStatus === 'overdue' ? 'Overdue!' : nextServiceDue.dueStatus === 'due_soon' ? 'Due Soon' : 'Upcoming'}`
+  const nextServiceDescription = nextServiceDueForActiveVehicle
+    ? `${nextServiceDueForActiveVehicle.vehicleName} - ${nextServiceDueForActiveVehicle.dueStatus === 'overdue' ? 'Overdue!' : nextServiceDueForActiveVehicle.dueStatus === 'due_soon' ? 'Due Soon' : 'Upcoming'}`
     : t('dashboard.noUpcomingServices');
 
   const stats = {
     totalVehicles: vehicles?.length || 0,
     servicesThisMonth: 0,
     nextServiceDue: null,
-    totalMileage: vehicles?.reduce((sum, v) => sum + v.currentMileage, 0) || 0,
+    totalMileage: activeVehicle?.currentMileage || 0,
   };
 
   function getBackgroundClasses(theme: BackgroundTheme): string {
@@ -228,10 +228,10 @@ export default function Dashboard() {
       title: t('dashboard.nextServiceDue'), 
       value: nextServiceText, 
       icon: Calendar, 
-      color: nextServiceDue?.dueStatus === 'overdue' ? "destructive" : nextServiceDue?.dueStatus === 'due_soon' ? "yellow-500" : "chart-2",
-      gradient: nextServiceDue?.dueStatus === 'overdue' ? "from-destructive/20 via-destructive/10 to-destructive/5" : nextServiceDue?.dueStatus === 'due_soon' ? "from-yellow-500/20 via-yellow-500/10 to-yellow-500/5" : "from-chart-2/20 via-chart-2/10 to-chart-2/5",
+      color: nextServiceDueForActiveVehicle?.dueStatus === 'overdue' ? "destructive" : nextServiceDueForActiveVehicle?.dueStatus === 'due_soon' ? "yellow-500" : "chart-2",
+      gradient: nextServiceDueForActiveVehicle?.dueStatus === 'overdue' ? "from-destructive/20 via-destructive/10 to-destructive/5" : nextServiceDueForActiveVehicle?.dueStatus === 'due_soon' ? "from-yellow-500/20 via-yellow-500/10 to-yellow-500/5" : "from-chart-2/20 via-chart-2/10 to-chart-2/5",
       description: nextServiceDescription,
-      accentColor: nextServiceDue?.dueStatus === 'overdue' ? "bg-destructive" : nextServiceDue?.dueStatus === 'due_soon' ? "bg-yellow-500" : "bg-chart-2"
+      accentColor: nextServiceDueForActiveVehicle?.dueStatus === 'overdue' ? "bg-destructive" : nextServiceDueForActiveVehicle?.dueStatus === 'due_soon' ? "bg-yellow-500" : "bg-chart-2"
     },
     { 
       title: t('dashboard.totalMileage'), 
@@ -239,7 +239,7 @@ export default function Dashboard() {
       icon: TrendingUp, 
       color: "purple-500",
       gradient: "from-purple-500/20 via-purple-500/10 to-purple-500/5",
-      description: t('dashboard.acrossAllVehicles'),
+      description: activeVehicle ? `${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}` : t('dashboard.acrossAllVehicles'),
       accentColor: "bg-purple-500"
     },
   ];
