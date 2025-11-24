@@ -47,7 +47,7 @@ function selectModel(message: string): "gpt-4.1" | "gpt-4.1-mini" {
 }
 
 // Build vehicle context from user's vehicle and maintenance history
-async function buildVehicleContext(userId: string): Promise<string> {
+async function buildVehicleContext(userId: string, activeVehicleId?: string): Promise<string> {
   try {
     const vehicles = await storage.getVehicles(userId);
     
@@ -56,8 +56,14 @@ async function buildVehicleContext(userId: string): Promise<string> {
       return "";
     }
 
-    // Get the first vehicle (primary vehicle)
-    const vehicle = vehicles[0];
+    // Get the active vehicle by ID, or fall back to first vehicle
+    let vehicle = vehicles[0];
+    if (activeVehicleId) {
+      const activeVehicle = vehicles.find(v => v.id === activeVehicleId);
+      if (activeVehicle) {
+        vehicle = activeVehicle;
+      }
+    }
     
     // Get last 10 maintenance records for this vehicle
     const maintenanceRecords = await storage.getMaintenanceRecords(userId, vehicle.id);
@@ -330,13 +336,16 @@ function imageToDataUrl(buffer: Buffer, mimeType: string): string {
  * Natural language interface for querying maintenance data
  * Supports both text messages and image analysis with streaming responses
  */
-export async function chatWithAIStream(userId: string, message: string, imageFiles?: Array<{ buffer: Buffer; mimeType: string }>) {
+export async function chatWithAIStream(userId: string, message: string, imageFiles?: Array<{ buffer: Buffer; mimeType: string }>, activeVehicleId?: string) {
   try {
     // Get user's vehicle data and chat history
     const [chatHistory, vehicles] = await Promise.all([
       storage.getAiChatMessages(userId, 10),
       storage.getVehicles(userId),
     ]);
+    
+    // Build vehicle context with active vehicle ID - BEFORE system prompt
+    const vehicleContext = await buildVehicleContext(userId, activeVehicleId);
     
     // Define tools the AI can call (new tools API format)
     const tools: OpenAI.Chat.ChatCompletionTool[] = [
@@ -648,8 +657,7 @@ export async function chatWithAIStream(userId: string, message: string, imageFil
       },
     ];
 
-    // Build detailed vehicle context with maintenance history - INJECTED BEFORE MODEL SELECTION
-    const vehicleContext = await buildVehicleContext(userId);
+
     
     // Get database vehicle knowledge
     const dbVehicles = await storage.getAllUniqueMakesModels();
@@ -1180,13 +1188,16 @@ Use the tools when helpful, keep answers short, talk like a human.`;
  * AI CHATBOT (Non-streaming fallback)
  * For backwards compatibility
  */
-export async function chatWithAI(userId: string, message: string, imageFiles?: Array<{ buffer: Buffer; mimeType: string }>) {
+export async function chatWithAI(userId: string, message: string, imageFiles?: Array<{ buffer: Buffer; mimeType: string }>, activeVehicleId?: string) {
   try {
     // Get user's vehicle data and chat history
     const [chatHistory, vehicles] = await Promise.all([
       storage.getAiChatMessages(userId, 10),
       storage.getVehicles(userId),
     ]);
+    
+    // Build vehicle context with active vehicle ID - BEFORE system prompt
+    const vehicleContext = await buildVehicleContext(userId, activeVehicleId);
     
     // Define tools the AI can call (new tools API format)
     const tools: OpenAI.Chat.ChatCompletionTool[] = [
@@ -1498,8 +1509,7 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
       },
     ];
 
-    // Build detailed vehicle context with maintenance history - INJECTED BEFORE MODEL SELECTION
-    const vehicleContext = await buildVehicleContext(userId);
+
     
     // Get database vehicle knowledge
     const dbVehicles = await storage.getAllUniqueMakesModels();
