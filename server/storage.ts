@@ -11,6 +11,7 @@ import {
   userVizos,
   vizoLikes,
   vizoComments,
+  vizoCommentLikes,
   userFollows,
   predictiveMaintenancePredictions,
   systemHealthScores,
@@ -38,6 +39,8 @@ import {
   type InsertVizoLike,
   type VizoComment,
   type InsertVizoComment,
+  type VizoCommentLike,
+  type InsertVizoCommentLike,
   type UserFollow,
   type InsertUserFollow,
   type PredictiveMaintenancePrediction,
@@ -130,9 +133,13 @@ export interface IStorage {
   incrementVizoViewCount(vizoId: string): Promise<void>;
   
   // Vizo comments operations
-  getVizoComments(vizoId: string): Promise<Array<VizoComment & { userName: string; userAvatar: string | null }>>;
-  createVizoComment(comment: InsertVizoComment & { userId: string }): Promise<VizoComment>;
+  getVizoComments(vizoId: string): Promise<Array<VizoComment & { userName: string; userAvatar: string | null; likeCount: number; replies?: Array<VizoComment & { userName: string; userAvatar: string | null; likeCount: number }> }>>;
+  createVizoComment(comment: InsertVizoComment & { userId: string; parentCommentId?: string }): Promise<VizoComment>;
   deleteVizoComment(id: string): Promise<void>;
+  
+  // Vizo comment likes operations
+  toggleCommentLike(commentId: string, userId: string): Promise<{ liked: boolean; likeCount: number }>;
+  getUserCommentLikes(userId: string, vizoId: string): Promise<string[]>; // Returns array of comment IDs
   
   // User follows operations
   followUser(followerId: string, followingId: string): Promise<UserFollow>;
@@ -707,35 +714,54 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Vizo comments operations
-  async getVizoComments(vizoId: string): Promise<Array<VizoComment & { userName: string; userAvatar: string | null }>> {
+  async getVizoComments(vizoId: string): Promise<Array<VizoComment & { userName: string; userAvatar: string | null; likeCount: number; replies?: Array<VizoComment & { userName: string; userAvatar: string | null; likeCount: number }> }>> {
     const comments = await db
       .select({
         id: vizoComments.id,
         vizoId: vizoComments.vizoId,
         userId: vizoComments.userId,
+        parentCommentId: vizoComments.parentCommentId,
         text: vizoComments.text,
         createdAt: vizoComments.createdAt,
         firstName: users.firstName,
         lastName: users.lastName,
         userAvatar: users.profileImageUrl,
+        likeCount: count(vizoCommentLikes.id).as('likeCount'),
       })
       .from(vizoComments)
       .leftJoin(users, eq(vizoComments.userId, users.id))
+      .leftJoin(vizoCommentLikes, eq(vizoComments.id, vizoCommentLikes.commentId))
       .where(eq(vizoComments.vizoId, vizoId))
+      .groupBy(vizoComments.id, vizoComments.vizoId, vizoComments.userId, vizoComments.parentCommentId, vizoComments.text, vizoComments.createdAt, users.firstName, users.lastName, users.profileImageUrl)
       .orderBy(desc(vizoComments.createdAt));
     
-    return comments.map(c => ({
+    // Map comments to proper structure
+    const mappedComments = comments.map(c => ({
       id: c.id,
       vizoId: c.vizoId,
       userId: c.userId,
+      parentCommentId: c.parentCommentId,
       text: c.text,
       createdAt: c.createdAt,
       userName: c.firstName && c.lastName ? `${c.firstName} ${c.lastName}` : c.firstName || 'Anonymous',
       userAvatar: c.userAvatar || null,
+      likeCount: Number(c.likeCount) || 0,
+    }));
+
+    // Organize comments into threaded structure
+    const parentComments = mappedComments.filter(c => !c.parentCommentId);
+    const replyComments = mappedComments.filter(c => c.parentCommentId);
+    
+    // Attach replies to their parent comments - always include replies array (empty if no replies)
+    return parentComments.map(parent => ({
+      ...parent,
+      replies: replyComments
+        .filter(reply => reply.parentCommentId === parent.id)
+        .sort((a, b) => (a.createdAt && b.createdAt) ? new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() : 0) // Sort replies oldest first - filter().sort() always returns array
     }));
   }
 
-  async createVizoComment(commentData: InsertVizoComment & { userId: string }): Promise<VizoComment> {
+  async createVizoComment(commentData: InsertVizoComment & { userId: string; parentCommentId?: string }): Promise<VizoComment> {
     const [comment] = await db
       .insert(vizoComments)
       .values(commentData)
@@ -745,6 +771,59 @@ export class DatabaseStorage implements IStorage {
 
   async deleteVizoComment(id: string): Promise<void> {
     await db.delete(vizoComments).where(eq(vizoComments.id, id));
+  }
+
+  // Vizo comment likes operations
+  async toggleCommentLike(commentId: string, userId: string): Promise<{ liked: boolean; likeCount: number }> {
+    // Check if already liked
+    const [existingLike] = await db
+      .select()
+      .from(vizoCommentLikes)
+      .where(and(
+        eq(vizoCommentLikes.commentId, commentId),
+        eq(vizoCommentLikes.userId, userId)
+      ));
+
+    if (existingLike) {
+      // Unlike - remove the like
+      await db
+        .delete(vizoCommentLikes)
+        .where(and(
+          eq(vizoCommentLikes.commentId, commentId),
+          eq(vizoCommentLikes.userId, userId)
+        ));
+      
+      // Get updated like count
+      const [likeCountResult] = await db
+        .select({ count: count() })
+        .from(vizoCommentLikes)
+        .where(eq(vizoCommentLikes.commentId, commentId));
+      
+      return { liked: false, likeCount: Number(likeCountResult?.count) || 0 };
+    } else {
+      // Like - add a new like
+      await db.insert(vizoCommentLikes).values({ commentId, userId });
+      
+      // Get updated like count
+      const [likeCountResult] = await db
+        .select({ count: count() })
+        .from(vizoCommentLikes)
+        .where(eq(vizoCommentLikes.commentId, commentId));
+      
+      return { liked: true, likeCount: Number(likeCountResult?.count) || 0 };
+    }
+  }
+
+  async getUserCommentLikes(userId: string, vizoId: string): Promise<string[]> {
+    const likes = await db
+      .select({ commentId: vizoCommentLikes.commentId })
+      .from(vizoCommentLikes)
+      .innerJoin(vizoComments, eq(vizoCommentLikes.commentId, vizoComments.id))
+      .where(and(
+        eq(vizoCommentLikes.userId, userId),
+        eq(vizoComments.vizoId, vizoId)
+      ));
+    return likes.map(like => like.commentId);
   }
 
   // User follows operations

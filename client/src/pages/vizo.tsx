@@ -77,8 +77,10 @@ export default function Vizo() {
   const [selectedSpotifyTrack, setSelectedSpotifyTrack] = useState<SpotifyTrack | null>(null);
   const [playingPreview, setPlayingPreview] = useState<string | null>(null);
   const [commentText, setCommentText] = useState("");
+  const [replyingToCommentId, setReplyingToCommentId] = useState<string | null>(null);
   const [commentsDrawerOpen, setCommentsDrawerOpen] = useState(false);
   const [userLikes, setUserLikes] = useState<Set<string>>(new Set());
+  const [userCommentLikes, setUserCommentLikes] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState<"reels" | "friends">("reels");
   const [showManualCopyDialog, setShowManualCopyDialog] = useState(false);
   const [manualCopyUrl, setManualCopyUrl] = useState("");
@@ -125,6 +127,18 @@ export default function Vizo() {
     queryKey: ["/api/vizos/likes"],
     staleTime: 30000,
   });
+
+  // Fetch following list to check if following vizo authors
+  const { data: followingList = [] } = useQuery<Array<{ id: string }>>({
+    queryKey: ["/api/follows/following"],
+    enabled: !!user?.id,
+    staleTime: 30000,
+  });
+
+  // Create a Set of followed user IDs for quick lookup
+  const followedUserIds = useMemo(() => {
+    return new Set(followingList.map(f => f.id));
+  }, [followingList]);
 
   // Update userLikes when likedVizoIds changes
   useEffect(() => {
@@ -541,10 +555,33 @@ export default function Vizo() {
     createdAt: Date | null;
     userName: string;
     userAvatar: string | null;
+    likeCount: number;
+    replies?: Array<{
+      id: string;
+      vizoId: string;
+      userId: string;
+      text: string;
+      createdAt: Date | null;
+      userName: string;
+      userAvatar: string | null;
+      likeCount: number;
+    }>;
   }>>({
     queryKey: ["/api/vizos", currentVizo?.id, "comments"],
     enabled: !!currentVizo,
   });
+
+  // Fetch user's liked comments for current vizo
+  const { data: likedCommentIds = [] } = useQuery<string[]>({
+    queryKey: ["/api/vizos", currentVizo?.id, "comments/liked"],
+    enabled: !!currentVizo && !!user,
+    staleTime: 30000,
+  });
+
+  // Update userCommentLikes when likedCommentIds changes
+  useEffect(() => {
+    setUserCommentLikes(new Set(likedCommentIds));
+  }, [likedCommentIds]);
 
   // Like mutation with optimistic updates
   const likeMutation = useMutation({
@@ -604,17 +641,18 @@ export default function Vizo() {
 
   // Comment mutation
   const commentMutation = useMutation({
-    mutationFn: async ({ vizoId, text }: { vizoId: string; text: string }) => {
-      const response = await apiRequest("POST", `/api/vizos/${vizoId}/comments`, { text });
+    mutationFn: async ({ vizoId, text, parentCommentId }: { vizoId: string; text: string; parentCommentId?: string }) => {
+      const response = await apiRequest("POST", `/api/vizos/${vizoId}/comments`, { text, parentCommentId });
       const data = await response.json();
       return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/vizos", currentVizo?.id, "comments"] });
       setCommentText("");
+      setReplyingToCommentId(null);
       toast({
-        title: "Comment added!",
-        description: "Your comment has been posted.",
+        title: replyingToCommentId ? "Reply added!" : "Comment added!",
+        description: replyingToCommentId ? "Your reply has been posted." : "Your comment has been posted.",
       });
     },
     onError: () => {
@@ -623,6 +661,57 @@ export default function Vizo() {
         description: "Failed to post comment. Please try again.",
         variant: "destructive",
       });
+    },
+  });
+
+  // Comment like mutation with optimistic updates
+  const commentLikeMutation = useMutation({
+    mutationFn: async ({ vizoId, commentId }: { vizoId: string; commentId: string }) => {
+      const response = await apiRequest("POST", `/api/vizos/${vizoId}/comments/${commentId}/like`);
+      const data = await response.json();
+      return data;
+    },
+    onMutate: async ({ commentId }) => {
+      await queryClient.cancelQueries({ queryKey: ["/api/vizos", currentVizo?.id, "comments"] });
+      const previousComments = queryClient.getQueryData(["/api/vizos", currentVizo?.id, "comments"]);
+      const previousLikes = new Set(userCommentLikes);
+      
+      const isLiked = userCommentLikes.has(commentId);
+      const newLikes = new Set(userCommentLikes);
+      if (isLiked) {
+        newLikes.delete(commentId);
+      } else {
+        newLikes.add(commentId);
+      }
+      setUserCommentLikes(newLikes);
+
+      queryClient.setQueryData(["/api/vizos", currentVizo?.id, "comments"], (old: any) => {
+        if (!old) return old;
+        return old.map((c: any) => c.id === commentId ? {
+          ...c,
+          likeCount: isLiked ? c.likeCount - 1 : c.likeCount + 1
+        } : c);
+      });
+
+      return { previousComments, previousLikes };
+    },
+    onSuccess: (data, { commentId }) => {
+      queryClient.setQueryData(["/api/vizos", currentVizo?.id, "comments"], (old: any) => {
+        if (!old) return old;
+        return old.map((c: any) => c.id === commentId ? {
+          ...c,
+          likeCount: data.likeCount
+        } : c);
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/vizos", currentVizo?.id, "comments/liked"] });
+    },
+    onError: (error, variables, context) => {
+      if (context?.previousComments) {
+        queryClient.setQueryData(["/api/vizos", currentVizo?.id, "comments"], context.previousComments);
+      }
+      if (context?.previousLikes) {
+        setUserCommentLikes(context.previousLikes);
+      }
     },
   });
 
@@ -644,49 +733,27 @@ export default function Vizo() {
   // Follow/unfollow mutation
   const followMutation = useMutation({
     mutationFn: async (userId: string) => {
-      const response = await apiRequest("POST", `/api/follows/${userId}`, {});
+      const response = await apiRequest("POST", `/api/users/${userId}/follow`, {});
       return response.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/follows/is-following", selectedProfile?.userId] });
+    onSuccess: (_, userId) => {
       queryClient.invalidateQueries({ queryKey: ["/api/follows/following"] });
-      toast({
-        title: "Success",
-        description: "You are now following this user!",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to follow user. Please try again.",
-        variant: "destructive",
-      });
+      queryClient.invalidateQueries({ queryKey: ["/api/vizos"] });
     },
   });
 
   const unfollowMutation = useMutation({
     mutationFn: async (userId: string) => {
-      const response = await apiRequest("DELETE", `/api/follows/${userId}`, {});
+      const response = await apiRequest("DELETE", `/api/users/${userId}/follow`, {});
       // Handle 204 No Content response (no body to parse)
       if (response.status === 204) {
         return null;
       }
       return response.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/follows/is-following", selectedProfile?.userId] });
+    onSuccess: (_, userId) => {
       queryClient.invalidateQueries({ queryKey: ["/api/follows/following"] });
-      toast({
-        title: "Unfollowed",
-        description: "You have unfollowed this user.",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to unfollow user. Please try again.",
-        variant: "destructive",
-      });
+      queryClient.invalidateQueries({ queryKey: ["/api/vizos"] });
     },
   });
 
@@ -1501,14 +1568,27 @@ export default function Vizo() {
                         {vizo.userName}
                       </button>
 
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-8 px-4 text-white text-xs font-bold border border-white rounded-md hover:bg-white/20 flex-shrink-0 transition-all active:scale-95 drop-shadow-lg"
-                        data-testid={`button-follow-${vizo.id}`}
-                      >
-                        Follow
-                      </Button>
+                      {user && vizo.userId !== user.id && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => {
+                            if (followedUserIds.has(vizo.userId)) {
+                              unfollowMutation.mutate(vizo.userId);
+                            } else {
+                              followMutation.mutate(vizo.userId);
+                            }
+                          }}
+                          className={`h-8 px-4 text-xs font-bold border rounded-md flex-shrink-0 transition-all active:scale-95 drop-shadow-lg ${
+                            followedUserIds.has(vizo.userId)
+                              ? 'bg-white/20 border-white/50 text-white hover:bg-white/30'
+                              : 'border-white text-white hover:bg-white/20'
+                          }`}
+                          data-testid={`button-follow-${vizo.id}`}
+                        >
+                          {followedUserIds.has(vizo.userId) ? 'Following' : 'Follow'}
+                        </Button>
+                      )}
                     </div>
 
                     <p className="text-white font-medium text-sm drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] line-clamp-2" data-testid={`title-${vizo.id}`}>
@@ -1678,6 +1758,10 @@ export default function Vizo() {
                       <Button
                         variant="ghost"
                         size="sm"
+                        onClick={() => {
+                          setReplyingToCommentId(comment.id);
+                          setCommentText("");
+                        }}
                         className="h-6 px-3 py-0 text-white/60 hover:text-cyan-400 hover:bg-cyan-400/10 text-xs font-medium rounded-full transition-all"
                         data-testid={`button-reply-${comment.id}`}
                       >
@@ -1685,14 +1769,71 @@ export default function Vizo() {
                       </Button>
                     </div>
 
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8 text-white/50 hover:text-red-400 hover:bg-red-400/10 transition-all flex-shrink-0"
-                      data-testid={`button-like-comment-${comment.id}`}
-                    >
-                      <Heart className="h-4 w-4" />
-                    </Button>
+                    <div className="flex flex-col items-center gap-0.5 flex-shrink-0">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => currentVizo && commentLikeMutation.mutate({ vizoId: currentVizo.id, commentId: comment.id })}
+                        className={`h-8 w-8 transition-all ${
+                          userCommentLikes.has(comment.id)
+                            ? 'text-red-400 hover:text-red-400 hover:bg-red-400/10'
+                            : 'text-white/50 hover:text-red-400 hover:bg-red-400/10'
+                        }`}
+                        data-testid={`button-like-comment-${comment.id}`}
+                      >
+                        <Heart className={`h-4 w-4 ${userCommentLikes.has(comment.id) ? 'fill-red-400' : ''}`} />
+                      </Button>
+                      {comment.likeCount > 0 && (
+                        <span className="text-white/60 text-xs font-medium" data-testid={`text-comment-likes-${comment.id}`}>
+                          {comment.likeCount}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Nested Replies - Indented */}
+                    {comment.replies && comment.replies.length > 0 && (
+                      <div className="ml-12 mt-3 space-y-3 border-l-2 border-cyan-400/20 pl-3">
+                        {comment.replies.map((reply) => (
+                          <div key={reply.id} className="flex gap-3" data-testid={`reply-${reply.id}`}>
+                            <Avatar className="h-8 w-8 flex-shrink-0 border border-cyan-400/20">
+                              <AvatarImage src={reply.userAvatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${reply.userId}`} />
+                              <AvatarFallback className="bg-gradient-to-br from-cyan-400/10 to-purple-500/10 text-white text-xs">U</AvatarFallback>
+                            </Avatar>
+
+                            <div className="flex-1 space-y-1">
+                              <div className="flex items-center gap-2">
+                                <span className="text-white/90 font-medium text-sm">{reply.userName}</span>
+                                <span className="text-white/30 text-xs">
+                                  {reply.createdAt ? new Date(reply.createdAt).toLocaleDateString() : ""}
+                                </span>
+                              </div>
+                              <p className="text-white/70 text-sm leading-relaxed">{reply.text}</p>
+                            </div>
+
+                            <div className="flex flex-col items-center gap-0.5 flex-shrink-0">
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => currentVizo && commentLikeMutation.mutate({ vizoId: currentVizo.id, commentId: reply.id })}
+                                className={`h-7 w-7 transition-all ${
+                                  userCommentLikes.has(reply.id)
+                                    ? 'text-red-400 hover:text-red-400 hover:bg-red-400/10'
+                                    : 'text-white/40 hover:text-red-400 hover:bg-red-400/10'
+                                }`}
+                                data-testid={`button-like-reply-${reply.id}`}
+                              >
+                                <Heart className={`h-3.5 w-3.5 ${userCommentLikes.has(reply.id) ? 'fill-red-400' : ''}`} />
+                              </Button>
+                              {reply.likeCount > 0 && (
+                                <span className="text-white/50 text-xs font-medium" data-testid={`text-reply-likes-${reply.id}`}>
+                                  {reply.likeCount}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))
               )}
@@ -1707,6 +1848,28 @@ export default function Vizo() {
             paddingBottom: 'max(1rem, env(safe-area-inset-bottom))'
           }}
         >
+          {/* Reply Indicator */}
+          {replyingToCommentId && (
+            <div className="mb-3 flex items-center gap-2 text-sm text-cyan-400 bg-cyan-400/10 rounded-lg px-3 py-2 border border-cyan-400/30">
+              <ChevronRight className="h-3.5 w-3.5" />
+              <span className="flex-1">
+                Replying to {comments.find(c => c.id === replyingToCommentId)?.userName}
+              </span>
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => {
+                  setReplyingToCommentId(null);
+                  setCommentText("");
+                }}
+                className="h-6 w-6 text-cyan-400 hover:text-white hover:bg-cyan-400/20"
+                data-testid="button-cancel-reply"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+
           <div className="flex items-center gap-3">
             <Avatar className="h-9 w-9 flex-shrink-0 border-2 border-cyan-400/30">
               <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=current-user`} />
@@ -1717,7 +1880,7 @@ export default function Vizo() {
               <Input
                 value={commentText}
                 onChange={(e) => setCommentText(e.target.value)}
-                placeholder="Add a comment..."
+                placeholder={replyingToCommentId ? "Write a reply..." : "Add a comment..."}
                 className="flex-1 bg-transparent border-0 text-white placeholder:text-white/50 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 h-auto"
                 data-testid="input-comment"
                 onKeyDown={(e) => {
@@ -1725,6 +1888,7 @@ export default function Vizo() {
                     commentMutation.mutate({
                       vizoId: currentVizo.id,
                       text: commentText.trim(),
+                      parentCommentId: replyingToCommentId || undefined,
                     });
                   }
                 }}
@@ -1748,6 +1912,7 @@ export default function Vizo() {
                   commentMutation.mutate({
                     vizoId: currentVizo.id,
                     text: commentText.trim(),
+                    parentCommentId: replyingToCommentId || undefined,
                   });
                 }
               }}

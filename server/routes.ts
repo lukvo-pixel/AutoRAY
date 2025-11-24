@@ -1846,6 +1846,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Comment likes routes
+  app.post("/api/vizos/:vizoId/comments/:commentId/like", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { commentId } = req.params;
+      const result = await storage.toggleCommentLike(commentId, userId);
+      res.json(result);
+    } catch (error) {
+      console.error("Error toggling comment like:", error);
+      res.status(500).json({ message: "Failed to toggle comment like" });
+    }
+  });
+
+  app.get("/api/vizos/:vizoId/comments/likes", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { vizoId } = req.params;
+      const likedCommentIds = await storage.getUserCommentLikes(userId, vizoId);
+      res.json(likedCommentIds);
+    } catch (error) {
+      console.error("Error fetching comment likes:", error);
+      res.status(500).json({ message: "Failed to fetch comment likes" });
+    }
+  });
+
   // User follow/unfollow routes
   app.post("/api/users/:userId/follow", isAuthenticated, async (req: any, res) => {
     try {

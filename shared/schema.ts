@@ -1097,11 +1097,13 @@ export const vizoComments = pgTable("vizo_comments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   vizoId: varchar("vizo_id").notNull().references(() => userVizos.id, { onDelete: "cascade" }),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  parentCommentId: varchar("parent_comment_id").references((): any => vizoComments.id, { onDelete: "cascade" }),
   text: text("text").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   index("idx_vizo_comments_vizo_id").on(table.vizoId),
   index("idx_vizo_comments_user_id").on(table.userId),
+  index("idx_vizo_comments_parent_id").on(table.parentCommentId),
   index("idx_vizo_comments_created_at").on(table.createdAt),
 ]);
 
@@ -1126,6 +1128,38 @@ export const insertVizoCommentSchema = createInsertSchema(vizoComments).omit({
 
 export type InsertVizoComment = z.infer<typeof insertVizoCommentSchema>;
 export type VizoComment = typeof vizoComments.$inferSelect;
+
+// Vizo Comment Likes table
+export const vizoCommentLikes = pgTable("vizo_comment_likes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  commentId: varchar("comment_id").notNull().references(() => vizoComments.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_vizo_comment_likes_comment_id").on(table.commentId),
+  index("idx_vizo_comment_likes_user_id").on(table.userId),
+  uniqueIndex("idx_vizo_comment_likes_unique").on(table.commentId, table.userId),
+]);
+
+export const vizoCommentLikesRelations = relations(vizoCommentLikes, ({ one }) => ({
+  comment: one(vizoComments, {
+    fields: [vizoCommentLikes.commentId],
+    references: [vizoComments.id],
+  }),
+  user: one(users, {
+    fields: [vizoCommentLikes.userId],
+    references: [users.id],
+  }),
+}));
+
+export const insertVizoCommentLikeSchema = createInsertSchema(vizoCommentLikes).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+});
+
+export type InsertVizoCommentLike = z.infer<typeof insertVizoCommentLikeSchema>;
+export type VizoCommentLike = typeof vizoCommentLikes.$inferSelect;
 
 // User Follows table - social networking for Vizo
 export const userFollows = pgTable("user_follows", {
