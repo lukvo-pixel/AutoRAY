@@ -29,12 +29,18 @@ export function CarHologramViewer({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [cameraAngle, setCameraAngle] = useState<CameraAngle>("front");
   const [rotationPaused, setRotationPaused] = useState(false);
+  const [hoveredZone, setHoveredZone] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<{
     camera: THREE.PerspectiveCamera;
     controls: OrbitControls;
     model?: THREE.Object3D;
+    particles?: THREE.Points;
+    vehicleZones?: Map<string, THREE.Box3>;
   } | null>(null);
   const timeRef = useRef(0);
+  const raycasterRef = useRef(new THREE.Raycaster());
+  const mouseRef = useRef(new THREE.Vector2());
 
   // Scale camera positions based on initialDistance - closer camera
   const CAMERA_POSITIONS = {
@@ -157,25 +163,28 @@ export function CarHologramViewer({
       // Parse hologram color
       const colorObj = new THREE.Color(hologramColor);
       
-      // Hologram shader material with custom effects
+      // Enhanced hologram shader with gradient shimmer and advanced effects
       const hologramMaterial = new THREE.ShaderMaterial({
         uniforms: {
           time: { value: 0 },
           baseColor: { value: colorObj },
           glowIntensity: { value: glowIntensity },
-          scanlineIntensity: { value: 0.3 }
+          scanlineIntensity: { value: 0.4 }
         },
         vertexShader: `
           varying vec3 vNormal;
           varying vec3 vPosition;
           varying float vHeight;
+          varying vec3 vViewDir;
           
           void main() {
             vNormal = normalize(normalMatrix * normal);
             vec4 worldPos = modelMatrix * vec4(position, 1.0);
             vPosition = worldPos.xyz;
             vHeight = position.y;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+            vViewDir = normalize(-mvPos.xyz);
+            gl_Position = projectionMatrix * mvPos;
           }
         `,
         fragmentShader: `
@@ -187,31 +196,38 @@ export function CarHologramViewer({
           varying vec3 vNormal;
           varying vec3 vPosition;
           varying float vHeight;
+          varying vec3 vViewDir;
           
           void main() {
             vec3 normal = normalize(vNormal);
             
-            // Scanline effect
-            float scanline = sin(vPosition.y * 50.0 + time * 3.0) * 0.5 + 0.5;
+            // Enhanced scanline with wave effect
+            float scanline = sin(vPosition.y * 80.0 + time * 3.0) * 0.5 + 0.5;
+            scanline = mix(scanline, sin(vPosition.z * 40.0 + time * 2.0) * 0.5 + 0.5, 0.3);
             float scanlineEffect = mix(1.0, scanline, scanlineIntensity);
             
-            // Pulsing effect
+            // Advanced pulsing effect
             float pulse = sin(time * 2.0) * 0.3 + 0.7;
+            float subPulse = sin(time * 3.5) * 0.2 + 0.9;
             
-            // Color shift effect
-            vec3 color = baseColor;
-            color = mix(color, vec3(0.0, 1.0, 1.0), sin(time * 0.5) * 0.1);
+            // Turquoise to purple gradient shimmer
+            vec3 turquoise = vec3(0.0, 1.0, 1.0);
+            vec3 purple = vec3(0.8, 0.0, 1.0);
+            float shimmerPhase = sin(time * 1.2 + vPosition.x * 3.0) * 0.5 + 0.5;
+            vec3 color = mix(turquoise, purple, shimmerPhase);
+            color = mix(color, baseColor, 0.5);
             
-            // Rim lighting
-            float rimFactor = 1.0 - dot(normalize(-vPosition), normal);
-            rimFactor = pow(rimFactor, 2.0);
+            // Fresnel rim light (bloom effect)
+            float fresnel = 1.0 - dot(normal, vViewDir);
+            fresnel = pow(fresnel, 3.0) * 0.8;
+            vec3 rimGlow = mix(turquoise, purple, shimmerPhase) * fresnel;
             
             // Final composition
-            vec3 finalColor = color * (0.6 + pulse * 0.4);
-            finalColor += rimFactor * 0.5 * baseColor;
+            vec3 finalColor = color * (0.6 + pulse * 0.4) * subPulse;
+            finalColor += rimGlow * 0.6 * glowIntensity;
             finalColor *= scanlineEffect;
             
-            float alpha = 0.5 * pulse * glowIntensity * (0.7 + 0.3 * scanlineEffect);
+            float alpha = 0.5 * pulse * subPulse * glowIntensity * (0.7 + 0.3 * scanlineEffect);
             
             gl_FragColor = vec4(finalColor, alpha);
           }
@@ -221,7 +237,7 @@ export function CarHologramViewer({
         depthWrite: false
       });
 
-      // Wheel material with dark hologram style
+      // Enhanced wheel material with pulsing glow
       const wheelMaterial = new THREE.ShaderMaterial({
         uniforms: {
           time: { value: 0 },
@@ -229,8 +245,10 @@ export function CarHologramViewer({
         },
         vertexShader: `
           varying vec3 vNormal;
+          varying vec3 vPosition;
           void main() {
             vNormal = normalize(normalMatrix * normal);
+            vPosition = (modelMatrix * vec4(position, 1.0)).xyz;
             gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
           }
         `,
@@ -238,19 +256,73 @@ export function CarHologramViewer({
           uniform float time;
           uniform float glowIntensity;
           varying vec3 vNormal;
+          varying vec3 vPosition;
           
           void main() {
             vec3 normal = normalize(vNormal);
-            float pulse = sin(time * 2.0) * 0.2 + 0.8;
-            vec3 darkColor = vec3(0.1, 0.2, 0.25) * pulse;
-            float alpha = 0.6 * glowIntensity;
-            gl_FragColor = vec4(darkColor, alpha);
+            float pulse = sin(time * 3.0) * 0.3 + 0.7;
+            float subPulse = sin(time * 5.0) * 0.15 + 0.85;
+            vec3 darkColor = vec3(0.05, 0.15, 0.25) * pulse;
+            vec3 accentColor = vec3(0.0, 0.6, 1.0) * subPulse * 0.3;
+            vec3 finalColor = darkColor + accentColor;
+            float alpha = 0.7 * glowIntensity * pulse;
+            gl_FragColor = vec4(finalColor, alpha);
           }
         `,
         transparent: true,
         side: THREE.DoubleSide,
         depthWrite: false
       });
+
+      // Create particle system for ambient effect
+      const particleGeometry = new THREE.BufferGeometry();
+      const particleCount = 200;
+      const positions = new Float32Array(particleCount * 3);
+      const velocities = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount; i++) {
+        positions[i * 3] = (Math.random() - 0.5) * 6;
+        positions[i * 3 + 1] = (Math.random() - 0.5) * 4;
+        positions[i * 3 + 2] = (Math.random() - 0.5) * 6;
+        velocities[i * 3] = (Math.random() - 0.5) * 0.01;
+        velocities[i * 3 + 1] = Math.random() * 0.01;
+        velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.01;
+      }
+      particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const particleMaterial = new THREE.PointsMaterial({
+        color: 0x00ffff,
+        size: 0.05,
+        transparent: true,
+        opacity: 0.4,
+        sizeAttenuation: true
+      });
+      const particles = new THREE.Points(particleGeometry, particleMaterial);
+      scene.add(particles);
+      sceneRef.current!.particles = particles;
+
+      // Create animated scan rings
+      const ringCount = 3;
+      for (let i = 0; i < ringCount; i++) {
+        const ringGeometry = new THREE.BufferGeometry();
+        const ringSegments = 64;
+        const ringPositions = new Float32Array((ringSegments + 1) * 3);
+        const radius = 2 + i * 0.8;
+        for (let j = 0; j <= ringSegments; j++) {
+          const angle = (j / ringSegments) * Math.PI * 2;
+          ringPositions[j * 3] = Math.cos(angle) * radius;
+          ringPositions[j * 3 + 1] = -1;
+          ringPositions[j * 3 + 2] = Math.sin(angle) * radius;
+        }
+        ringGeometry.setAttribute('position', new THREE.BufferAttribute(ringPositions, 3));
+        const ringMaterial = new THREE.LineBasicMaterial({
+          color: new THREE.Color().setHSL(0.55 + i * 0.05, 1, 0.5),
+          transparent: true,
+          opacity: 0.15,
+          linewidth: 1
+        });
+        const ring = new THREE.Line(ringGeometry, ringMaterial);
+        ring.userData.ringIndex = i;
+        scene.add(ring);
+      }
 
       // Load the 2012 Infiniti model
       const loader = new GLTFLoader();
@@ -259,29 +331,47 @@ export function CarHologramViewer({
         (gltf) => {
           const model = gltf.scene;
           
-          // First pass: collect meshes
+          // First pass: collect meshes and map zones
           const meshes: THREE.Mesh[] = [];
+          const vehicleZones = new Map<string, THREE.Box3>();
           model.traverse((node) => {
             if ((node as THREE.Mesh).isMesh) {
               meshes.push(node as THREE.Mesh);
             }
           });
           
-          // Calculate model bounding box to find wheels
+          // Calculate model bounding box
           const modelBox = new THREE.Box3().setFromObject(model);
           const modelCenter = new THREE.Vector3();
           modelBox.getCenter(modelCenter);
           const modelSize = new THREE.Vector3();
           modelBox.getSize(modelSize);
           
+          // Define vehicle zones for hover detection
+          vehicleZones.set('engine', new THREE.Box3(
+            new THREE.Vector3(modelCenter.x - modelSize.x * 0.2, modelCenter.y + modelSize.y * 0.1, modelCenter.z + modelSize.z * 0.15),
+            new THREE.Vector3(modelCenter.x + modelSize.x * 0.2, modelCenter.y + modelSize.y * 0.4, modelCenter.z + modelSize.z * 0.35)
+          ));
+          vehicleZones.set('battery', new THREE.Box3(
+            new THREE.Vector3(modelCenter.x - modelSize.x * 0.25, modelCenter.y - modelSize.y * 0.3, modelCenter.z - modelSize.z * 0.15),
+            new THREE.Vector3(modelCenter.x + modelSize.x * 0.25, modelCenter.y - modelSize.y * 0.1, modelCenter.z + modelSize.z * 0.15)
+          ));
+          vehicleZones.set('cooling', new THREE.Box3(
+            new THREE.Vector3(modelCenter.x - modelSize.x * 0.3, modelCenter.y + modelSize.y * 0.05, modelCenter.z - modelSize.z * 0.25),
+            new THREE.Vector3(modelCenter.x + modelSize.x * 0.3, modelCenter.y + modelSize.y * 0.25, modelCenter.z - modelSize.z * 0.05)
+          ));
+          vehicleZones.set('brakes', new THREE.Box3(
+            new THREE.Vector3(modelCenter.x - modelSize.x * 0.35, modelCenter.y - modelSize.y * 0.35, modelCenter.z - modelSize.z * 0.3),
+            new THREE.Vector3(modelCenter.x + modelSize.x * 0.35, modelCenter.y - modelSize.y * 0.2, modelCenter.z + modelSize.z * 0.3)
+          ));
+          
           // Second pass: apply materials
           meshes.forEach((mesh) => {
-            // Get mesh world position
             const meshBox = new THREE.Box3().setFromObject(mesh);
             const meshCenter = new THREE.Vector3();
             meshBox.getCenter(meshCenter);
             
-            // Detect wheels: meshes at bottom third AND at corners
+            // Detect wheels
             const isAtBottom = meshCenter.y < (modelBox.min.y + modelSize.y * 0.4);
             const distFromCenterXZ = Math.sqrt(
               Math.pow(meshCenter.x - modelCenter.x, 2) + 
@@ -299,32 +389,32 @@ export function CarHologramViewer({
               }
             }
             
-            // Apply different materials for wheels vs body
+            // Apply different materials
             mesh.material = isWheel ? wheelMaterial.clone() : hologramMaterial.clone();
             mesh.castShadow = true;
             mesh.receiveShadow = true;
             
-            // Add neon edge outlines
+            // Add enhanced neon edge outlines with higher density
             const edges = new THREE.EdgesGeometry(mesh.geometry);
             const edgeColor = isWheel ? 0x0088ff : 0x00ffff;
             const lineMaterial = new THREE.LineBasicMaterial({ 
               color: edgeColor,
-              linewidth: 2,
+              linewidth: 2.5,
               transparent: true,
-              opacity: 0.6
+              opacity: 0.8
             });
             const lineSegments = new THREE.LineSegments(edges, lineMaterial);
             mesh.add(lineSegments);
           });
           
-          // Store model reference
+          // Store model and zones
           sceneRef.current!.model = model;
+          sceneRef.current!.vehicleZones = vehicleZones;
           
-          // Center and scale the model
+          // Center and scale
           const box = new THREE.Box3().setFromObject(model);
           const center = box.getCenter(new THREE.Vector3());
           const size = box.getSize(new THREE.Vector3());
-          
           const maxDim = Math.max(size.x, size.y, size.z);
           const scale = 2 / maxDim;
           
@@ -348,6 +438,15 @@ export function CarHologramViewer({
 
       window.addEventListener("resize", handleResize);
 
+      // Mouse move handler for zone detection
+      const handleMouseMove = (event: MouseEvent) => {
+        if (!canvasRef.current) return;
+        const rect = canvasRef.current.getBoundingClientRect();
+        mouseRef.current.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        mouseRef.current.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      };
+      renderer.domElement.addEventListener('mousemove', handleMouseMove);
+
       const animate = () => {
         animationId = requestAnimationFrame(animate);
         
@@ -359,22 +458,47 @@ export function CarHologramViewer({
           if (object.material && object.material.uniforms && object.material.uniforms.time) {
             object.material.uniforms.time.value = timeRef.current * animationSpeed;
           }
+          // Animate scan rings
+          if (object.userData && object.userData.ringIndex !== undefined) {
+            const material = object.material as THREE.LineBasicMaterial;
+            const ringIndex = object.userData.ringIndex;
+            object.rotation.z = (timeRef.current * 0.3 + ringIndex * Math.PI * 0.66) % (Math.PI * 2);
+            material.opacity = 0.1 + Math.sin(timeRef.current * 2.0 + ringIndex) * 0.1;
+          }
         });
         
-        // Add subtle hovering motion to model
+        // Animate particles
+        if (sceneRef.current?.particles) {
+          const positions = sceneRef.current.particles.geometry.attributes.position.array as Float32Array;
+          for (let i = 0; i < positions.length; i += 3) {
+            positions[i] += velocities[i % velocities.length];
+            positions[i + 1] += velocities[(i + 1) % velocities.length];
+            positions[i + 2] += velocities[(i + 2) % velocities.length];
+            
+            // Wrap around
+            if (Math.abs(positions[i]) > 3) positions[i] *= -1;
+            if (Math.abs(positions[i + 1]) > 2) positions[i + 1] *= -1;
+            if (Math.abs(positions[i + 2]) > 3) positions[i + 2] *= -1;
+          }
+          (sceneRef.current.particles.geometry.attributes.position as any).needsUpdate = true;
+          const material = sceneRef.current.particles.material as THREE.PointsMaterial;
+          material.opacity = 0.3 + Math.sin(timeRef.current * 0.8) * 0.15;
+        }
+        
+        // Model hovering and zone detection
         if (sceneRef.current?.model) {
           const model = sceneRef.current.model;
-          model.position.y = Math.sin(timeRef.current * 0.7) * 0.1;
+          model.position.y = Math.sin(timeRef.current * 0.7) * 0.08;
+          
+          // Manual rotation
+          if (autoRotate && !rotationPaused) {
+            model.rotation.y += 0.002 * animationSpeed;
+          }
         }
         
-        // Update platform glow animation
+        // Update platform glow
         if (platform.material instanceof THREE.MeshBasicMaterial) {
-          platform.material.opacity = 0.05 + Math.sin(timeRef.current * 1.5) * 0.05;
-        }
-        
-        // Manual rotation if not paused and autoRotate enabled
-        if (autoRotate && !rotationPaused && sceneRef.current?.model) {
-          sceneRef.current.model.rotation.y += 0.002 * animationSpeed;
+          platform.material.opacity = 0.08 + Math.sin(timeRef.current * 1.5) * 0.06;
         }
         
         controls.update();
@@ -385,6 +509,7 @@ export function CarHologramViewer({
       return () => {
         cancelAnimationFrame(animationId);
         window.removeEventListener("resize", handleResize);
+        renderer.domElement.removeEventListener('mousemove', handleMouseMove);
         controls.dispose();
         renderer.dispose();
         scene.traverse(disposeObject);
@@ -430,7 +555,30 @@ export function CarHologramViewer({
   }
 
   return (
-    <div className="relative w-full h-full">
+    <div 
+      ref={containerRef}
+      className="relative w-full h-full overflow-hidden"
+      data-testid="container-hologram-viewer"
+    >
+      {/* Glassmorphism background with vignette */}
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 pointer-events-none">
+        {/* Vignette effect */}
+        <div className="absolute inset-0 bg-radial-gradient opacity-40 pointer-events-none" 
+          style={{
+            background: 'radial-gradient(circle at center, rgba(0,255,255,0.1) 0%, rgba(0,0,0,0.8) 100%)'
+          }}
+        />
+        {/* Soft glow ring */}
+        <div className="absolute inset-0 pointer-events-none"
+          style={{
+            background: 'radial-gradient(circle at center, transparent 20%, rgba(0,204,255,0.05) 50%, transparent 100%)'
+          }}
+        />
+      </div>
+
+      {/* Enhanced glassmorphism panel */}
+      <div className="absolute inset-0 backdrop-blur-xl bg-white/[0.02] pointer-events-none border border-white/[0.08] rounded-lg" />
+      
       <canvas
         ref={canvasRef}
         className={className}
@@ -440,7 +588,7 @@ export function CarHologramViewer({
       
       {/* Rotation Control */}
       {autoRotate && (
-        <div className="absolute top-4 right-4">
+        <div className="absolute top-4 right-4 z-10">
           <Button
             variant="outline"
             size="sm"
@@ -464,7 +612,7 @@ export function CarHologramViewer({
       )}
       
       {/* Camera Angle Controls */}
-      <div className="absolute bottom-4 right-4 flex gap-2">
+      <div className="absolute bottom-4 right-4 flex gap-2 z-10">
         <Button
           variant={cameraAngle === "front" ? "default" : "outline"}
           size="sm"
