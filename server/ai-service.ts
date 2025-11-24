@@ -76,15 +76,24 @@ async function buildVehicleContext(userId: string, activeVehicleId?: string): Pr
         ).join('\n')
       : "No maintenance records yet";
 
-    // Build formatted vehicle context
+    // Build formatted vehicle context with complete EvoSync data
+    const lastServiceDate = vehicle.lastServiceDate ? new Date(vehicle.lastServiceDate).toLocaleDateString() : 'not recorded';
+    const daysSinceService = vehicle.lastServiceDate 
+      ? Math.floor((Date.now() - new Date(vehicle.lastServiceDate).getTime()) / (1000 * 60 * 60 * 24))
+      : null;
+    
     const vehicleContext = `
 Year: ${vehicle.year}
 Make: ${vehicle.make}
 Model: ${vehicle.model}
 Fuel Type: ${vehicle.vehicleType}
 Current Mileage: ${vehicle.currentMileage?.toLocaleString() || 'unknown'} miles
-Driving Style: ${vehicle.drivingBehavior || 'normal'}
-Oil Type: ${vehicle.oilType || 'not specified'}
+Last Service Mileage: ${vehicle.lastServiceMileage?.toLocaleString() || 'unknown'} miles
+Last Service Date: ${lastServiceDate} (${daysSinceService ? daysSinceService + ' days ago' : 'unknown'})
+Miles Since Service: ${vehicle.currentMileage && vehicle.lastServiceMileage ? (vehicle.currentMileage - vehicle.lastServiceMileage).toLocaleString() : 'unknown'} miles
+Driving Behavior: ${vehicle.drivingBehavior || 'normal'}
+Oil Type: ${vehicle.vehicleType === 'electric' ? 'N/A (Electric)' : vehicle.oilType || 'not specified'}
+${vehicle.vehicleType === 'electric' && vehicle.batteryHealthPercentage ? `Battery Health: ${vehicle.batteryHealthPercentage}%` : ''}
 
 Recent Maintenance History:
 ${maintenanceEntries}`;

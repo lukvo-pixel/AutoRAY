@@ -72,14 +72,17 @@ export const vehicles = pgTable("vehicles", {
   make: varchar("make", { length: 100 }).notNull(),
   model: varchar("model", { length: 100 }).notNull(),
   year: integer("year").notNull(),
-  vehicleType: varchar("vehicle_type", { length: 20 }).notNull(), // 'gas', 'electric', or 'hybrid'
+  vehicleType: varchar("vehicle_type", { length: 20 }).notNull(), // 'gas', 'diesel', 'electric', or 'hybrid'
   currentMileage: integer("current_mileage").notNull().default(0),
+  lastServiceMileage: integer("last_service_mileage"), // Required for EvoSync AI accuracy
+  lastServiceDate: timestamp("last_service_date"), // Required for EvoSync AI accuracy
   vin: varchar("vin", { length: 17 }),
   licensePlate: varchar("license_plate", { length: 20 }),
   color: varchar("color", { length: 50 }),
   nickname: varchar("nickname", { length: 100 }),
-  oilType: varchar("oil_type", { length: 30 }).default("synthetic_blend"), // 'conventional', 'synthetic_blend', 'full_synthetic'
-  drivingBehavior: varchar("driving_behavior", { length: 30 }).default("normal"), // 'highway', 'city', 'aggressive', 'towing', 'normal'
+  oilType: varchar("oil_type", { length: 30 }), // Now required for non-EV vehicles
+  drivingBehavior: varchar("driving_behavior", { length: 30 }), // Now required
+  batteryHealthPercentage: integer("battery_health_percentage"), // For EV only
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -99,15 +102,30 @@ export const insertVehicleSchema = createInsertSchema(vehicles).omit({
   updatedAt: true,
   licensePlate: true, // Remove license plate from form
 }).extend({
-  year: z.number().int().min(1900, "Year is required for EvoSync").max(new Date().getFullYear() + 1, "Year must be valid"),
+  year: z.number().int().min(1900, "Year is required").max(new Date().getFullYear(), "Year cannot be in the future"),
   make: z.string().min(1, "Make is required for EvoSync").trim(),
   model: z.string().min(1, "Model is required for EvoSync").trim(),
   currentMileage: z.number().int().min(0, "Mileage is required for EvoSync").refine(val => val !== undefined && val !== null, "Mileage is required for EvoSync"),
-  vehicleType: z.enum(["gas", "electric", "hybrid"], { errorMap: () => ({ message: "Fuel Type is required for EvoSync" }) }),
+  lastServiceMileage: z.number().int().min(0, "Last service mileage is required for EvoSync"),
+  lastServiceDate: z.date().or(z.string()).refine(val => val !== undefined && val !== null, "Last service date is required for EvoSync"),
+  vehicleType: z.enum(["gas", "diesel", "electric", "hybrid"], { errorMap: () => ({ message: "Fuel Type is required for EvoSync" }) }),
   vin: z.string().max(17).optional(), // VIN is optional for convenience only
-  oilType: z.enum(["conventional", "synthetic_blend", "full_synthetic"]).optional(),
-  drivingBehavior: z.enum(["highway", "city", "aggressive", "towing", "normal"]).optional(),
-});
+  oilType: z.string().optional(), // Will be required conditionally for non-EV
+  drivingBehavior: z.enum(["normal", "light", "aggressive"], { errorMap: () => ({ message: "Driving Behavior is required for EvoSync" }) }),
+  batteryHealthPercentage: z.number().int().min(0).max(100).optional(), // For EV only
+}).refine(
+  (data) => data.currentMileage >= data.lastServiceMileage,
+  {
+    message: "Current mileage must be greater than or equal to last service mileage",
+    path: ["currentMileage"],
+  }
+).refine(
+  (data) => data.vehicleType === "electric" || (data.oilType && data.oilType.length > 0),
+  {
+    message: "Oil type is required for non-electric vehicles",
+    path: ["oilType"],
+  }
+);
 
 export type InsertVehicle = z.infer<typeof insertVehicleSchema>;
 export type Vehicle = typeof vehicles.$inferSelect;

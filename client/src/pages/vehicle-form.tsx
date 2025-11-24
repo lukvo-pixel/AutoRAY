@@ -40,13 +40,16 @@ export default function VehicleForm() {
       make: vehicle?.make || "",
       model: vehicle?.model || "",
       year: vehicle?.year || new Date().getFullYear(),
-      vehicleType: (vehicle?.vehicleType as "gas" | "electric" | "hybrid") || "gas",
+      vehicleType: (vehicle?.vehicleType as "gas" | "diesel" | "electric" | "hybrid") || "gas",
       currentMileage: vehicle?.currentMileage !== undefined ? vehicle.currentMileage : undefined,
+      lastServiceMileage: vehicle?.lastServiceMileage !== undefined ? vehicle.lastServiceMileage : undefined,
+      lastServiceDate: vehicle?.lastServiceDate ? new Date(vehicle.lastServiceDate).toISOString().split('T')[0] : undefined,
       vin: vehicle?.vin || "",
       color: vehicle?.color || "",
       nickname: vehicle?.nickname || "",
-      oilType: (vehicle?.oilType as "conventional" | "synthetic_blend" | "full_synthetic") || "synthetic_blend",
-      drivingBehavior: (vehicle?.drivingBehavior as "highway" | "city" | "aggressive" | "towing" | "normal") || "normal",
+      oilType: vehicle?.oilType || "",
+      drivingBehavior: (vehicle?.drivingBehavior as "normal" | "light" | "aggressive") || "normal",
+      batteryHealthPercentage: vehicle?.batteryHealthPercentage || undefined,
     },
   });
 
@@ -192,20 +195,21 @@ export default function VehicleForm() {
                 name="vehicleType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className={form.formState.errors.vehicleType ? "text-red-500 font-semibold" : ""}>Vehicle Type * {form.formState.errors.vehicleType && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
+                    <FormLabel className={form.formState.errors.vehicleType ? "text-red-500 font-semibold" : ""}>Fuel Type * {form.formState.errors.vehicleType && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
                     <Select
                       onValueChange={field.onChange}
                       defaultValue={field.value}
                     >
                       <FormControl>
                         <SelectTrigger data-testid="select-vehicle-type">
-                          <SelectValue placeholder="Select vehicle type" />
+                          <SelectValue placeholder="Select fuel type" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="gas">Gas</SelectItem>
-                        <SelectItem value="electric">Electric</SelectItem>
+                        <SelectItem value="diesel">Diesel</SelectItem>
                         <SelectItem value="hybrid">Hybrid</SelectItem>
+                        <SelectItem value="electric">Electric</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -213,14 +217,14 @@ export default function VehicleForm() {
                 )}
               />
 
-              {/* Oil Type - Only for gas and hybrid vehicles */}
-              {(form.watch("vehicleType") === "gas" || form.watch("vehicleType") === "hybrid") && (
+              {/* Oil Type - Only for gas, diesel, and hybrid vehicles */}
+              {(form.watch("vehicleType") === "gas" || form.watch("vehicleType") === "diesel" || form.watch("vehicleType") === "hybrid") && (
                 <FormField
                   control={form.control}
                   name="oilType"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Oil Type</FormLabel>
+                      <FormLabel className={form.formState.errors.oilType ? "text-red-500 font-semibold" : ""}>Oil Type * {form.formState.errors.oilType && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
@@ -242,13 +246,38 @@ export default function VehicleForm() {
                 />
               )}
 
+              {/* Battery Health - Only for electric vehicles */}
+              {form.watch("vehicleType") === "electric" && (
+                <FormField
+                  control={form.control}
+                  name="batteryHealthPercentage"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Battery Health (%)</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          placeholder="100"
+                          min="0"
+                          max="100"
+                          data-testid="input-battery-health"
+                          {...field}
+                          onChange={(e) => field.onChange(parseInt(e.target.value))}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+
               {/* Driving Behavior */}
               <FormField
                 control={form.control}
                 name="drivingBehavior"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Driving Behavior</FormLabel>
+                    <FormLabel className={form.formState.errors.drivingBehavior ? "text-red-500 font-semibold" : ""}>Driving Behavior * {form.formState.errors.drivingBehavior && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
                     <Select
                       onValueChange={field.onChange}
                       defaultValue={field.value}
@@ -259,11 +288,9 @@ export default function VehicleForm() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="normal">Normal (standard adjustment)</SelectItem>
-                        <SelectItem value="highway">Mostly Highway (+1,500 mi)</SelectItem>
-                        <SelectItem value="city">Mostly City/Stop-and-Go (-1,000 mi)</SelectItem>
-                        <SelectItem value="aggressive">Aggressive Driving (-1,500 mi)</SelectItem>
-                        <SelectItem value="towing">Towing/Heavy Load (-2,000 mi)</SelectItem>
+                        <SelectItem value="light">Light (conservative, highway)</SelectItem>
+                        <SelectItem value="normal">Normal (mixed, moderate)</SelectItem>
+                        <SelectItem value="aggressive">Aggressive (city, stop-and-go, towing)</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -437,6 +464,52 @@ export default function VehicleForm() {
                     </FormItem>
                   )}
                 />
+              </div>
+
+              {/* Service History Section - Required for EvoSync AI Accuracy */}
+              <div className="space-y-4 border-t pt-6">
+                <h3 className="text-sm font-semibold text-primary">Service History (Required for EvoSync AI Accuracy)</h3>
+                <p className="text-xs text-muted-foreground">This information helps EvoSync predict maintenance needs accurately</p>
+                
+                <div className="grid gap-6 md:grid-cols-2">
+                  <FormField
+                    control={form.control}
+                    name="lastServiceMileage"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className={form.formState.errors.lastServiceMileage ? "text-red-500 font-semibold" : ""}>Last Service Mileage * {form.formState.errors.lastServiceMileage && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            placeholder="0"
+                            data-testid="input-last-service-mileage"
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value))}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="lastServiceDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className={form.formState.errors.lastServiceDate ? "text-red-500 font-semibold" : ""}>Last Service Date * {form.formState.errors.lastServiceDate && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="date"
+                            data-testid="input-last-service-date"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
               </div>
 
               {/* Optional Information */}
