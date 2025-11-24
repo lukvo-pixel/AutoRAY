@@ -485,26 +485,52 @@ export default function AIAssistant() {
           </TabsList>
 
           {/* Chat Tab */}
-          <TabsContent value="chat" className="flex justify-center">
-            <div className="w-[65%] flex flex-col">
-              <Card className="glass-purple relative overflow-hidden shadow-lg">
-                <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent" />
-                <div className="absolute inset-0 box-shadow-inner" />
-                
-                <CardHeader className="relative z-10 py-3 px-4">
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <div className="p-1.5 rounded-lg bg-accent/10">
-                      <Sparkles className="h-4 w-4 text-accent" />
+          <TabsContent value="chat" className="space-y-4">
+            <Card className="glass-purple relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent" />
+              
+              <CardHeader className="relative z-10">
+                <CardTitle className="flex items-center gap-2">
+                  <div className="p-2 rounded-lg bg-accent/10">
+                    <Sparkles className="h-5 w-5 text-accent" />
+                  </div>
+                  Neural Interface
+                </CardTitle>
+                <CardDescription>
+                  Communicate with EvoSync using natural language
+                </CardDescription>
+              </CardHeader>
+              
+              <CardContent className="space-y-4 relative z-10">
+                {/* Quick Action Buttons - Above Chat */}
+                {chatHistory.length === 0 && !isStreaming && !loadingHistory && (
+                  <div className="px-4 pt-4 pb-2 border-b border-accent/10">
+                    <div className="flex gap-2 justify-center flex-wrap">
+                      {[
+                        { text: "Check oil interval", icon: Droplet, delay: "0s" },
+                        { text: "Cost analysis", icon: Calculator, delay: "0.1s" },
+                        { text: "Vehicle health", icon: Heart, delay: "0.2s" },
+                      ].map((prompt, i) => {
+                        const IconComponent = prompt.icon;
+                        return (
+                          <button
+                            key={i}
+                            onClick={() => setChatMessage(prompt.text)}
+                            style={{ animationDelay: prompt.delay }}
+                            className="pill-prompt px-3 py-2 rounded-full border flex items-center gap-2 text-xs font-medium transition-all hover:scale-105 active:scale-95 whitespace-nowrap"
+                            data-testid={`prompt-${i}`}
+                          >
+                            <IconComponent className="h-3.5 w-3.5" />
+                            {prompt.text}
+                          </button>
+                        );
+                      })}
                     </div>
-                    Neural Interface
-                  </CardTitle>
-                </CardHeader>
-                
-                <CardContent className="space-y-2 relative z-10 p-0 flex flex-col h-[600px]">
-                  {/* Removed Quick Action Buttons from above - moved to below input */}
+                  </div>
+                )}
 
                 {/* Chat Messages - Cyberpunk Style */}
-                <div className="flex-1 rounded-lg border border-primary/10 bg-background/30 backdrop-blur-sm overflow-hidden relative holographic-grid" data-testid="scroll-chat-messages">
+                <div className="h-[450px] w-full rounded-lg border border-primary/10 bg-background/30 backdrop-blur-sm overflow-hidden" data-testid="scroll-chat-messages">
                   {loadingHistory ? (
                     <div className="flex items-center justify-center h-full">
                       <div className="text-center space-y-3">
@@ -513,52 +539,65 @@ export default function AIAssistant() {
                       </div>
                     </div>
                   ) : chatHistory.length === 0 && !isStreaming ? (
-                    <div className="flex flex-col items-center justify-center h-full text-center space-y-4 p-4">
+                    <div className="flex flex-col items-center justify-center h-full text-center space-y-6 p-4">
                       <div className="relative">
-                        <div className="absolute inset-0 w-32 h-32 bg-accent/30 blur-3xl rounded-full evo-halo-pulse" />
-                        <div className="relative z-10">
-                          <EvoAvatar size="lg" />
-                        </div>
+                        <div className="absolute inset-0 bg-accent/20 blur-2xl" />
+                        <EvoAvatar size="lg" />
                         {chatMutation.isPending && (
-                          <p className="text-xs text-primary/60 mt-3 font-medium animate-pulse">
-                            Analyzing your vehicle data…
+                          <p className="text-xs text-primary/60 mt-2 font-medium animate-pulse">
+                            Analyzing deeper system data…
                           </p>
                         )}
                       </div>
-                      <div className="space-y-2">
-                        <p className="text-base font-semibold">EvoSync</p>
-                        <p className="text-xs text-muted-foreground max-w-xs">
-                          Your intelligent automotive companion
+                      <div className="space-y-3">
+                        <p className="text-lg font-semibold">EvoSync</p>
+                        <p className="text-sm text-muted-foreground max-w-md">
+                          I'm your intelligent automotive companion. Try asking:
                         </p>
+                          <div className="flex flex-col gap-2 max-w-sm mx-auto">
+                          {[
+                            { text: "Check oil interval", icon: Droplet, delay: "0s" },
+                            { text: "Cost analysis", icon: Calculator, delay: "0.1s" },
+                            { text: "Vehicle health", icon: Heart, delay: "0.2s" },
+                          ].map((prompt, i) => {
+                            const IconComponent = prompt.icon;
+                            return (
+                              <button
+                                key={i}
+                                onClick={() => setChatMessage(prompt.text)}
+                                style={{ animationDelay: prompt.delay }}
+                                className="pill-prompt px-4 py-2.5 rounded-full border flex items-center justify-center gap-2 text-sm font-medium transition-all hover:scale-105 active:scale-95"
+                                data-testid={`prompt-${i}`}
+                              >
+                                <IconComponent className="h-4 w-4" />
+                                {prompt.text}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
                   ) : (
                     <ScrollArea className="h-full">
-                      <div className="p-4 space-y-2">
+                      <div className="p-4 space-y-3">
                         {chatHistory.map((msg) => (
                           <div
                             key={msg.id}
                             className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"} items-end gap-2`}
                           >
-                            {/* AI Avatar and Label on Left */}
+                            {/* AI Avatar on Left */}
                             {msg.role === "assistant" && (
-                              <div className="flex flex-col items-start gap-0.5 flex-shrink-0">
-                                <p className="text-xs font-semibold text-accent px-2">EvoSync</p>
-                                <div className="relative">
-                                  <div className="absolute inset-0 w-10 h-10 bg-accent/20 blur-lg rounded-full" />
-                                  <div className="relative z-10">
-                                    <EvoAvatar size="sm" />
-                                  </div>
-                                </div>
+                              <div className="flex-shrink-0">
+                                <EvoAvatar size="sm" />
                               </div>
                             )}
                             
                             {/* Message Bubble */}
                             <div
-                              className={`max-w-[65%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                              className={`max-w-[70%] rounded-2xl px-4 py-2 ${
                                 msg.role === "user"
-                                  ? "chat-message-user text-white rounded-br-sm"
-                                  : "chat-message-assistant text-foreground rounded-bl-sm"
+                                  ? "bg-primary/70 glass text-white rounded-br-sm"
+                                  : "bg-accent/10 glass border border-accent/20 text-foreground rounded-bl-sm"
                               }`}
                               data-testid={`message-${msg.role}-${msg.id}`}
                             >
@@ -570,16 +609,10 @@ export default function AIAssistant() {
                         {/* Streaming Message */}
                         {isStreaming && streamingMessage && (
                           <div className="flex justify-start items-end gap-2">
-                            <div className="flex flex-col items-start gap-0.5 flex-shrink-0">
-                              <p className="text-xs font-semibold text-accent px-2">EvoSync</p>
-                              <div className="relative">
-                                <div className="absolute inset-0 w-10 h-10 bg-accent/20 blur-lg rounded-full" />
-                                <div className="relative z-10">
-                                  <EvoAvatar size="sm" />
-                                </div>
-                              </div>
+                            <div className="flex-shrink-0">
+                              <EvoAvatar size="sm" />
                             </div>
-                            <div className="max-w-[65%] rounded-2xl px-4 py-2.5 text-sm chat-message-assistant text-foreground rounded-bl-sm">
+                            <div className="max-w-[70%] rounded-2xl px-4 py-2 bg-accent/10 border border-accent/20 text-foreground rounded-bl-sm">
                               <MarkdownMessage content={streamingMessage} />
                               <span className="inline-block w-1 h-4 ml-0.5 bg-accent animate-pulse" />
                             </div>
@@ -589,18 +622,11 @@ export default function AIAssistant() {
                         {/* Typing Indicator */}
                         {chatMutation.isPending && !streamingMessage && (
                           <div className="flex justify-start items-end gap-2">
-                            <div className="flex flex-col items-start gap-0.5 flex-shrink-0">
-                              <p className="text-xs font-semibold text-accent px-2">EvoSync</p>
-                              <div className="relative">
-                                <div className="absolute inset-0 w-10 h-10 bg-accent/20 blur-lg rounded-full" />
-                                <div className="relative z-10">
-                                  <EvoAvatar size="sm" />
-                                </div>
-                              </div>
+                            <div className="flex-shrink-0">
+                              <EvoAvatar size="sm" />
                             </div>
-                            <div className="rounded-2xl px-4 py-3 text-sm chat-message-assistant rounded-bl-sm" data-testid="ai-typing-indicator">
-                              <p className="text-xs text-primary/70 font-medium">EvoSync is analyzing your vehicle systems…</p>
-                              <div className="flex items-center gap-1.5 mt-2">
+                            <div className="rounded-2xl px-4 py-3 bg-accent/10 border border-accent/20 rounded-bl-sm" data-testid="ai-typing-indicator">
+                              <div className="flex items-center gap-1.5">
                                 <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
                                 <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
                                 <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
@@ -617,7 +643,7 @@ export default function AIAssistant() {
                 </div>
 
                 {/* iMessage-Style Input Area */}
-                <form onSubmit={handleSendMessage} className="space-y-3 px-4 pt-4 pb-4 border-t border-accent/10">
+                <form onSubmit={handleSendMessage} className="space-y-2">
                   {/* File Previews */}
                   {uploadedFiles.length > 0 && (
                     <div className="flex gap-2 flex-wrap p-2 bg-muted/50 rounded-lg">
@@ -790,35 +816,9 @@ export default function AIAssistant() {
                       <Send className="h-4 w-4" />
                     </Button>
                   </div>
-
-                  {/* Quick Action Buttons - Below Input */}
-                  {chatHistory.length > 0 && !chatMutation.isPending && (
-                    <div className="flex gap-2 justify-center flex-wrap pt-2">
-                      {[
-                        { text: "Check oil interval", icon: Droplet, delay: "0s" },
-                        { text: "Cost analysis", icon: Calculator, delay: "0.1s" },
-                        { text: "Vehicle health", icon: Heart, delay: "0.2s" },
-                      ].map((prompt, i) => {
-                        const IconComponent = prompt.icon;
-                        return (
-                          <button
-                            key={i}
-                            onClick={() => setChatMessage(prompt.text)}
-                            style={{ animationDelay: prompt.delay }}
-                            className="pill-prompt px-2.5 py-1.5 rounded-full border flex items-center gap-1.5 text-xs font-medium transition-all hover:scale-105 active:scale-95 whitespace-nowrap"
-                            data-testid={`prompt-${i}`}
-                          >
-                            <IconComponent className="h-3 w-3" />
-                            {prompt.text}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
                 </form>
               </CardContent>
             </Card>
-            </div>
           </TabsContent>
 
           {/* Insights Tab - Predictive Maintenance */}
