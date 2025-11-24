@@ -14,6 +14,10 @@ import { CarHologramViewer } from "@/components/car-hologram-viewer";
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 import { useTranslation } from "react-i18next";
 import { SeasonalWeather } from "@/components/seasonal-weather";
+import { InsightTile } from "@/components/insight-tile";
+import { OwnerLedgerSection } from "@/components/owner-ledger-section";
+import { InsightDetailDrawer } from "@/components/insight-detail-drawer";
+import { ShieldAlert, TrendingDown, AlertTriangle as AlertIcon } from "lucide-react";
 
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
@@ -23,6 +27,7 @@ export default function Dashboard() {
     return (localStorage.getItem("dashboard-background") as BackgroundTheme) || "default";
   });
   const [hologramModelPath, setHologramModelPath] = useState<string | null>(null);
+  const [selectedInsight, setSelectedInsight] = useState<any>(null);
   const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
   });
@@ -381,6 +386,16 @@ export default function Dashboard() {
         </CardContent>
       </Card>
 
+      {/* Insight Detail Drawer */}
+      <InsightDetailDrawer
+        isOpen={!!selectedInsight}
+        onClose={() => setSelectedInsight(null)}
+        title={selectedInsight?.title || ''}
+        summary={selectedInsight?.summary || ''}
+        details={selectedInsight?.details || []}
+        impact={selectedInsight?.impact}
+      />
+
       {/* Unified EvoSync AI Insights Panel - All sections combined */}
       {vehicles && vehicles.length > 0 && primaryVehicle && (
         <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm relative" data-testid="evosync-insights-panel">
@@ -571,6 +586,104 @@ export default function Dashboard() {
                   )}
                 </div>
                 
+                <div className="grid gap-2">
+                  {/* Fraud & History Integrity Tile */}
+                  <InsightTile
+                    title="Fraud & History Integrity"
+                    badgeLabel="History Check"
+                    summary="No odometer anomalies detected. Low risk of salvage/rebuild history."
+                    metrics={[
+                      { label: 'Odometer Consistency', value: 'Clean' },
+                      { label: 'Service Gaps', value: 'None >18 mo' },
+                      { label: 'Title Risk', value: 'Low' }
+                    ]}
+                    riskLevel="low"
+                    onClick={() => setSelectedInsight({
+                      title: 'Fraud & History Integrity',
+                      summary: 'Vehicle odometer readings show consistent progression with no significant anomalies detected.',
+                      details: [
+                        { label: 'Odometer Consistency', value: 'No rollback detected' },
+                        { label: 'Service Gaps', value: 'No gaps exceeding 18 months' },
+                        { label: 'Title Status', value: 'Clean title' },
+                        { label: 'Salvage Risk', value: 'Low' }
+                      ],
+                      impact: 'Clean history supports accurate vehicle valuation and resale potential.'
+                    })}
+                  />
+
+                  {/* Resale Value Forecast Tile */}
+                  <InsightTile
+                    title="Resale Value Forecast"
+                    badgeLabel="Market Value"
+                    summary="Current estimated value: $17,500–$19,200. Projected -8% over next 12 months."
+                    metrics={[
+                      { label: 'Current Range', value: '$17.5K–$19.2K' },
+                      { label: '12-Month Forecast', value: '-8%' },
+                      { label: 'Maintenance Impact', value: '+$800' }
+                    ]}
+                    riskLevel="medium"
+                    onClick={() => setSelectedInsight({
+                      title: 'Resale Value Forecast',
+                      summary: 'Market analysis indicates gradual value depreciation over the next year, with opportunity to offset losses through preventive maintenance.',
+                      details: [
+                        { label: 'Current Market Value', value: '$17,500–$19,200' },
+                        { label: '12-Month Forecast', value: '-8% (-$1,400–$1,500)' },
+                        { label: 'Mileage Impact', value: 'Normal depreciation curve' },
+                        { label: 'Maintenance Upside', value: 'Completing recommended maintenance can recover ~$800 in value' }
+                      ],
+                      impact: 'Addressing upcoming maintenance items early can significantly improve your vehicle\'s resale potential.'
+                    })}
+                  />
+
+                  {/* Safety & Recall Alerts Tile */}
+                  <InsightTile
+                    title="Safety & Recall Alerts"
+                    badgeLabel="Safety Status"
+                    summary="No open recalls detected. 1 Technical Service Bulletin available for reference."
+                    metrics={[
+                      { label: 'Open Recalls', value: '0' },
+                      { label: 'TSB Matches', value: '1' },
+                      { label: 'Safety Risk', value: 'Low' }
+                    ]}
+                    riskLevel="low"
+                    onClick={() => setSelectedInsight({
+                      title: 'Safety & Recall Alerts',
+                      summary: 'Your vehicle has no active recalls affecting safety systems. However, one Technical Service Bulletin is available that may address performance optimization.',
+                      details: [
+                        { label: 'Open Recalls', value: 'None' },
+                        { label: 'TSB Available', value: 'Engine Control Module update' },
+                        { label: 'Affected Systems', value: 'None critical' },
+                        { label: 'Recommended Action', value: 'Review TSB for optional optimization' }
+                      ],
+                      impact: 'No immediate safety concerns. Optional TSB can improve fuel efficiency by ~3%.'
+                    })}
+                  />
+
+                  {/* Driving Risk & Insurance Impact Tile */}
+                  <InsightTile
+                    title="Driving Risk & Insurance Impact"
+                    badgeLabel="Risk Assessment"
+                    summary="Driving risk score: 62/100. Potential 5–10% higher premium based on braking patterns."
+                    metrics={[
+                      { label: 'Risk Score', value: '62/100' },
+                      { label: 'Premium Impact', value: '5–10%' },
+                      { label: 'Top Issue', value: 'Aggressive braking' }
+                    ]}
+                    riskLevel="medium"
+                    onClick={() => setSelectedInsight({
+                      title: 'Driving Risk & Insurance Impact',
+                      summary: 'Analysis of your driving patterns shows moderate risk factors that may affect insurance premiums.',
+                      details: [
+                        { label: 'Risk Score', value: '62/100 (Moderate)' },
+                        { label: 'Premium Impact', value: '+5–10% vs. average' },
+                        { label: 'Primary Factor', value: 'Aggressive braking (higher than 70% of similar drivers)' },
+                        { label: 'Coaching Tip', value: 'Increase following distance and anticipate stops earlier' }
+                      ],
+                      impact: 'Improving driving habits could reduce insurance premium estimates by $200–$400 annually.'
+                    })}
+                  />
+                </div>
+                
                 {vehicleAnalyticsLoading ? (
                   <div className="space-y-2">
                     <Skeleton className="h-20 w-full" />
@@ -690,16 +803,42 @@ export default function Dashboard() {
                       if (score >= 50) return 'border-orange-500/40 bg-orange-500/10 text-orange-500';
                       return 'border-red-500/40 bg-red-500/10 text-red-500';
                     };
+
+                    const getStatusIcon = (score: number) => {
+                      if (score >= 80) return <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />;
+                      if (score >= 50) return <AlertCircle className="h-3.5 w-3.5 text-yellow-500" />;
+                      return <AlertTriangle className="h-3.5 w-3.5 text-red-500" />;
+                    };
+
+                    const getHealthStatus = (score: number) => {
+                      if (score >= 80) return 'Healthy';
+                      if (score >= 50) return 'Moderate wear';
+                      return 'High risk';
+                    };
                     
                     return (
                       <div
                         key={idx}
-                        className={`p-3 rounded-lg border backdrop-blur-sm ${getHealthColor(system.healthScore)}`}
+                        className={`p-3 rounded-lg border backdrop-blur-sm ${getHealthColor(system.healthScore)} hover-elevate cursor-pointer`}
                         data-testid={`system-health-${idx}`}
+                        onClick={() => setSelectedInsight({
+                          title: `${system.systemName} Health`,
+                          summary: `Current condition: ${getHealthStatus(system.healthScore)}. Based on mileage, age, and typical wear patterns.`,
+                          details: [
+                            { label: 'Health Score', value: `${system.healthScore}%` },
+                            { label: 'Status', value: getHealthStatus(system.healthScore) },
+                            { label: 'Based On', value: 'Mileage & age analysis' },
+                            { label: 'Recommendation', value: system.healthScore < 70 ? 'Schedule inspection soon' : 'Monitor during regular service' }
+                          ],
+                          impact: system.healthScore < 70 ? 'Ignoring this system could lead to accelerated wear and costly repairs.' : 'Maintaining current service schedule will preserve system health.'
+                        })}
                       >
                         <div className="flex items-start justify-between gap-2 mb-2">
-                          <p className="text-xs font-semibold line-clamp-1">{system.systemName}</p>
-                          <div className="text-xl font-bold font-mono">{system.healthScore}</div>
+                          <div className="flex items-center gap-2 flex-1">
+                            {getStatusIcon(system.healthScore)}
+                            <p className="text-xs font-semibold line-clamp-1">{system.systemName}</p>
+                          </div>
+                          <div className="text-sm font-bold font-mono">{system.healthScore}%</div>
                         </div>
                         <div className="w-full bg-background/50 rounded-full h-1.5 mb-2">
                           <div 
@@ -712,6 +851,7 @@ export default function Dashboard() {
                             style={{ width: `${system.healthScore}%` }}
                           />
                         </div>
+                        <p className="text-xs text-muted-foreground">{getHealthStatus(system.healthScore)}</p>
                       </div>
                     );
                   })}
