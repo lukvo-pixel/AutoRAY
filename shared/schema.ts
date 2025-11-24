@@ -99,10 +99,10 @@ export const insertVehicleSchema = createInsertSchema(vehicles).omit({
   updatedAt: true,
   licensePlate: true, // Remove license plate from form
 }).extend({
-  year: z.number().min(1900, "Year is required for EvoSync").max(new Date().getFullYear() + 1),
-  make: z.string().min(1, "Make is required for EvoSync"),
-  model: z.string().min(1, "Model is required for EvoSync"),
-  currentMileage: z.number().min(0, "Mileage is required for EvoSync"),
+  year: z.number().int().min(1900, "Year is required for EvoSync").max(new Date().getFullYear() + 1, "Year must be valid"),
+  make: z.string().min(1, "Make is required for EvoSync").trim(),
+  model: z.string().min(1, "Model is required for EvoSync").trim(),
+  currentMileage: z.number().int().min(0, "Mileage is required for EvoSync").refine(val => val !== undefined && val !== null, "Mileage is required for EvoSync"),
   vehicleType: z.enum(["gas", "electric", "hybrid"], { errorMap: () => ({ message: "Fuel Type is required for EvoSync" }) }),
   vin: z.string().max(17).optional(), // VIN is optional for convenience only
   oilType: z.enum(["conventional", "synthetic_blend", "full_synthetic"]).optional(),

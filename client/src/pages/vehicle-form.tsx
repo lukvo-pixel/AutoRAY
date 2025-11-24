@@ -41,7 +41,7 @@ export default function VehicleForm() {
       model: vehicle?.model || "",
       year: vehicle?.year || new Date().getFullYear(),
       vehicleType: (vehicle?.vehicleType as "gas" | "electric" | "hybrid") || "gas",
-      currentMileage: vehicle?.currentMileage || 0,
+      currentMileage: vehicle?.currentMileage !== undefined ? vehicle.currentMileage : undefined,
       vin: vehicle?.vin || "",
       color: vehicle?.color || "",
       nickname: vehicle?.nickname || "",
