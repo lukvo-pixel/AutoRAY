@@ -462,7 +462,12 @@ export default function MaintenanceForm() {
                           defaultValue={field.value}
                         >
                           <FormControl>
-                            <SelectTrigger data-testid="select-category">
+                            <SelectTrigger 
+                              data-testid="select-category"
+                              className={isInvalid ? "validation-invalid" : ""}
+                              onBlur={() => handleFieldBlur("category")}
+                              aria-invalid={isInvalid}
+                            >
                               <SelectValue placeholder="Select a category" />
                             </SelectTrigger>
                           </FormControl>
@@ -474,9 +479,16 @@ export default function MaintenanceForm() {
                             ))}
                           </SelectContent>
                         </Select>
+                        {isInvalid && (
+                          <div className="validation-error-message">
+                            <AlertCircle className="h-4 w-4 validation-invalid-icon" />
+                            EvoSync needs this information to generate accurate predictions
+                          </div>
+                        )}
                         <FormMessage />
                       </FormItem>
-                    )}
+                      );
+                    }}
                   />
 
                   <FormField
