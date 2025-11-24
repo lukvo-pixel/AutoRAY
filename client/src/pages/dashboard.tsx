@@ -13,6 +13,7 @@ import { format, subMonths, startOfMonth } from "date-fns";
 import { CarHologramViewer } from "@/components/car-hologram-viewer";
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 import { useTranslation } from "react-i18next";
+import { SeasonalWeather } from "@/components/seasonal-weather";
 
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
@@ -438,6 +439,9 @@ export default function Dashboard() {
           </CardHeader>
           
           <CardContent className="relative z-10 space-y-3 pt-0">
+            {/* Seasonal Weather Display */}
+            <SeasonalWeather />
+            
             {/* Section 1: Predictive Maintenance & Smart Analytics */}
             <div className="grid gap-3 md:grid-cols-2">
               {/* Comprehensive Predictive Maintenance */}

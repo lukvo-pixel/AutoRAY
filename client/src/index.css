@@ -790,3 +790,224 @@ body {
 .animate-gradient-shift {
   animation: gradientShift 3s ease infinite;
 }
+
+/* ========================================
+   SEASONAL WEATHER ANIMATIONS
+   ======================================== */
+
+/* Winter - Snow */
+.seasonal-snow {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    radial-gradient(2px 2px at 20% 30%, white, transparent),
+    radial-gradient(2px 2px at 60% 70%, white, transparent),
+    radial-gradient(1px 1px at 50% 50%, white, transparent),
+    radial-gradient(1px 1px at 80% 10%, white, transparent),
+    radial-gradient(2px 2px at 90% 60%, white, transparent),
+    radial-gradient(1px 1px at 33% 80%, white, transparent),
+    radial-gradient(1px 1px at 66% 33%, white, transparent);
+  background-size: 200% 200%;
+  animation: snowfall 20s linear infinite;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+@keyframes snowfall {
+  0% {
+    background-position: 0% 0%, 0% 0%, 0% 0%, 0% 0%, 0% 0%, 0% 0%, 0% 0%;
+  }
+  100% {
+    background-position: 200% 200%, 180% 220%, 190% 210%, 220% 190%, 210% 180%, 195% 205%, 185% 215%;
+  }
+}
+
+/* Winter - Fog */
+.seasonal-fog {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(135, 206, 250, 0.1) 0%,
+    rgba(176, 224, 230, 0.05) 30%,
+    transparent 60%
+  );
+  animation: fogDrift 15s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes fogDrift {
+  0%, 100% {
+    opacity: 0.3;
+    transform: translateX(0);
+  }
+  50% {
+    opacity: 0.5;
+    transform: translateX(20px);
+  }
+}
+
+/* Rain - Raindrops */
+.seasonal-rain {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(transparent 90%, rgba(135, 206, 250, 0.3) 90%),
+    linear-gradient(transparent 85%, rgba(135, 206, 250, 0.2) 85%),
+    linear-gradient(transparent 88%, rgba(135, 206, 250, 0.25) 88%);
+  background-size: 1% 50%, 1.5% 60%, 1.2% 55%;
+  background-position: 
+    10% 0%, 
+    40% 0%, 
+    70% 0%;
+  animation: rainfall 1.5s linear infinite;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+@keyframes rainfall {
+  0% {
+    background-position: 10% 0%, 40% 0%, 70% 0%;
+  }
+  100% {
+    background-position: 10% 100%, 40% 100%, 70% 100%;
+  }
+}
+
+/* Rain - Clouds */
+.seasonal-clouds {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(169, 169, 169, 0.15) 0%,
+    transparent 40%
+  );
+  animation: cloudMove 25s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes cloudMove {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(30px);
+  }
+}
+
+/* Summer - Sun Rays */
+.seasonal-sun-rays {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at top right,
+    rgba(255, 215, 0, 0.15) 0%,
+    rgba(255, 165, 0, 0.1) 30%,
+    transparent 60%
+  );
+  animation: sunPulse 8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sunPulse {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.05);
+  }
+}
+
+/* Summer - Heat Shimmer */
+.seasonal-heat-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    transparent 0%,
+    rgba(255, 140, 0, 0.05) 50%,
+    transparent 100%
+  );
+  animation: heatWave 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes heatWave {
+  0%, 100% {
+    transform: translateY(0) scaleY(1);
+  }
+  33% {
+    transform: translateY(-2px) scaleY(0.98);
+  }
+  66% {
+    transform: translateY(2px) scaleY(1.02);
+  }
+}
+
+/* Fall - Leaves */
+.seasonal-leaves {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    radial-gradient(3px 2px at 25% 20%, rgba(210, 105, 30, 0.6), transparent),
+    radial-gradient(2px 3px at 65% 40%, rgba(255, 140, 0, 0.6), transparent),
+    radial-gradient(3px 2px at 45% 70%, rgba(139, 69, 19, 0.5), transparent),
+    radial-gradient(2px 2px at 85% 30%, rgba(255, 140, 0, 0.5), transparent),
+    radial-gradient(2px 3px at 15% 60%, rgba(210, 105, 30, 0.5), transparent);
+  background-size: 100% 100%;
+  animation: leavesfall 18s linear infinite;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+@keyframes leavesfall {
+  0% {
+    background-position: 0% 0%, 0% 0%, 0% 0%, 0% 0%, 0% 0%;
+    transform: rotate(0deg);
+  }
+  100% {
+    background-position: -10% 100%, 15% 110%, -5% 105%, 20% 100%, -15% 108%;
+    transform: rotate(5deg);
+  }
+}
+
+/* Fall - Amber Haze */
+.seasonal-fall-haze {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 140, 0, 0.08) 0%,
+    rgba(210, 105, 30, 0.05) 40%,
+    transparent 70%
+  );
+  animation: hazeFloat 12s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes hazeFloat {
+  0%, 100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* Performance optimization for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-snow,
+  .seasonal-fog,
+  .seasonal-rain,
+  .seasonal-clouds,
+  .seasonal-sun-rays,
+  .seasonal-heat-shimmer,
+  .seasonal-leaves,
+  .seasonal-fall-haze {
+    animation: none;
+    opacity: 0.2;
+  }
+}
