@@ -1,0 +1,140 @@
+🔧 COMPLETE SOCIAL INTERACTIONS (FOLLOW, COMMENT LIKES, REPLIES)
+
+There are three features that must now be implemented. The backend partially supports them, but the frontend is not wired, and comment-like routes do not exist yet. Here is what needs to be built:
+
+✅ 1. FOLLOW BUTTON ON REEL (vizo.tsx lines ~1504–1511)
+Current Issue:
+
+The Follow button is hardcoded and always shows "Follow"
+
+It does not call follow/unfollow mutations
+
+It does not check isFollowing state
+
+What to implement:
+
+✅ On load, call isFollowing(userId) to determine state
+✅ If already following → button should display "Following"
+✅ If not following → "Follow"
+✅ On click:
+
+If not following → call followUser() mutation
+
+If following → call unfollowUser() mutation
+✅ Update UI state without page reload
+
+✅ 2. COMMENT LIKE SYSTEM (Backend + UI)
+Current Issue:
+
+There are NO backend routes for comment likes
+
+UI heart icons are not connected to any logic
+
+vizo likes routes cannot be reused directly
+
+What to add:
+✅ BACKEND:
+
+Add new routes:
+
+POST /comment-likes
+
+body: { commentId, userId }
+
+inserts like if not already existing
+
+DELETE /comment-likes
+
+body: { commentId, userId }
+
+removes like entry
+
+GET /comment-likes/:commentId
+
+returns count + whether user liked
+
+Store in table:
+
+vizoCommentLikes {
+  id
+  commentId
+  userId
+  createdAt
+}
+
+✅ FRONTEND:
+
+Heart icon should toggle filled/unfilled
+
+Like count updates instantly
+
+Persist per-user state
+
+Prevent duplicate likes
+
+✅ 3. COMMENT REPLY THREADING
+Current Issue:
+
+UI shows “Reply” button
+
+No data structure for hierarchy
+
+No rendering logic for nesting
+
+What to implement:
+✅ DATABASE / DATA MODEL
+
+Modify comment schema to include:
+
+parentCommentId (nullable)
+
+✅ QUERY UPDATES
+
+Fetch comments grouped by parentCommentId
+
+Return structure:
+
+parentComment {
+   ...commentData
+   replies: [...]
+}
+
+✅ UI UPDATES
+
+Replies appear indented under parent
+
+Reply input references parentCommentId
+
+Sorted oldest → newest inside each thread
+
+✅ IMPLEMENTATION ORDER (IMPORTANT)
+
+To avoid breaking things:
+
+✅ Step 1 — Follow Button Wiring
+
+(frontend only, easiest win)
+
+✅ Step 2 — Build Comment Like Routes
+
+(backend first, then UI toggle)
+
+✅ Step 3 — Add Reply Threading Infrastructure
+
+(model → query → UI)
+
+✅ FILES LIKELY TO MODIFY
+/app/vizo.tsx               (Follow button)
+/services/socialService.ts (follow/unfollow logic)
+/routes/commentLikes.ts     (new routes)
+/components/CommentItem.tsx (heart toggle + replies)
+/components/CommentList.tsx (thread rendering)
+/db/schema.ts               (parentCommentId field)
+
+✅ DONE WHEN:
+
+✅ Follow button toggles and persists
+✅ Comment likes can be added/removed
+✅ Hearts update visually
+✅ Replies can be posted and displayed nested
+✅ No reload required
