@@ -1170,6 +1170,50 @@ body {
   animation: circuitry 20s ease-in-out infinite;
 }
 
+/* Holographic grid for chat background */
+.holographic-grid {
+  background-image: 
+    linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: hologrid-shift 30s linear infinite;
+}
+
+@keyframes hologrid-shift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 40px 40px;
+  }
+}
+
+/* Chat message styling */
+.chat-message-assistant {
+  animation: messageAppear 0.3s ease-out;
+  background: rgba(0, 212, 255, 0.08) !important;
+  border: 1px solid rgba(0, 212, 255, 0.25) !important;
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.2), inset 0 0 15px rgba(0, 212, 255, 0.08) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+.chat-message-user {
+  animation: messageAppear 0.3s ease-out;
+  background: rgba(179, 102, 255, 0.35) !important;
+  border: none !important;
+}
+
+@keyframes messageAppear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Performance optimization for reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .seasonal-snow,
