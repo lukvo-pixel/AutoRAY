@@ -1,0 +1,86 @@
+You need to complete the integration of the vehicle context into the EvoSync AI chat pipeline. The function buildVehicleContext(userId: string): Promise<string> is already implemented, but it is NOT yet being used.
+
+Modify the chatWithAIStream() function in ai-service.ts so that:
+
+✅ 1. Call buildVehicleContext at the START
+
+At the beginning of chatWithAIStream():
+
+const vehicleContext = await buildVehicleContext(userId);
+
+
+Use the same userId already being passed through the function.
+
+✅ 2. IF vehicleContext exists, inject it into the system prompt
+
+Update the system message formatting so it becomes:
+
+You are EvoSync, an intelligent automotive assistant.
+
+Vehicle Context:
+{{vehicleContext}}
+
+User Question:
+{{userMessage}}
+
+Provide a precise, vehicle-specific answer that considers mileage, maintenance history, safety, and predictive insights.
+
+
+Replace the existing system prompt with this template.
+
+✅ 3. IF vehicleContext is EMPTY, do NOT break behavior
+
+Instead:
+
+keep the existing system prompt
+
+AND set a boolean hasContext = false
+
+assistant should be able to ask for missing info later, but DO NOT force a blocking step
+
+✅ 4. Model selection must happen AFTER context formatting
+
+The Hybrid AI Model Selection must stay intact:
+
+use keyword detection
+
+choose between gpt-4.1-mini and gpt-4.1
+
+based on the full composed prompt, not the raw user message
+
+Do NOT remove, replace, or bypass the selector.
+
+✅ 5. Streaming behavior must remain unchanged
+
+Ensure:
+
+✅ streaming still works
+✅ response pipeline untouched
+✅ no TypeScript errors
+✅ no console warnings
+
+✅ 6. Do NOT modify anything else
+
+Do NOT change:
+
+❌ routing
+❌ frontend chat UI
+❌ predictive dashboards
+❌ ledger
+❌ analytics
+❌ auth
+❌ database models
+
+Only update chatWithAIStream().
+
+✅ 7. Completion criteria
+
+The task is only complete when:
+
+✅ chat replies reference vehicle data automatically
+✅ system prompt includes vehicle context when available
+✅ generic answers only appear when no context exists
+✅ hybrid model switching still functions
+✅ streaming output still works
+
+End of instructions.
