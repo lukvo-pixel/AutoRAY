@@ -135,6 +135,25 @@ function WinterAnimation() {
     <>
       <div className="seasonal-snow" />
       <div className="seasonal-fog" />
+      <div className="absolute inset-0 pointer-events-none">
+        {[...Array(8)].map((_, i) => (
+          <div
+            key={`snowflake-${i}`}
+            className="absolute"
+            style={{
+              left: `${(i * 12.5)}%`,
+              top: `${(i * 10) % 100}%`,
+              width: `${8 + (i % 3) * 4}px`,
+              height: `${8 + (i % 3) * 4}px`,
+              background: 'radial-gradient(circle, rgba(255,255,255,0.8), transparent)',
+              borderRadius: '50%',
+              animation: `snowswirl ${12 + i * 2}s linear infinite`,
+              animationDelay: `${i * 1.5}s`,
+              opacity: 0.6
+            }}
+          />
+        ))}
+      </div>
     </>
   );
 }
@@ -144,6 +163,24 @@ function RainAnimation() {
     <>
       <div className="seasonal-rain" />
       <div className="seasonal-clouds" />
+      <div className="absolute inset-0 pointer-events-none">
+        {[...Array(12)].map((_, i) => (
+          <div
+            key={`raindrop-${i}`}
+            className="absolute"
+            style={{
+              left: `${(i * 8.3)}%`,
+              top: `${(i * 5) % 100}%`,
+              width: '2px',
+              height: `${4 + (i % 3) * 2}px`,
+              background: 'linear-gradient(to bottom, rgba(135, 206, 250, 0.8), transparent)',
+              animation: `rainfall ${1.2 + (i % 3) * 0.3}s linear infinite`,
+              animationDelay: `${i * 0.1}s`,
+              opacity: 0.7
+            }}
+          />
+        ))}
+      </div>
     </>
   );
 }
@@ -153,6 +190,24 @@ function SummerAnimation() {
     <>
       <div className="seasonal-sun-rays" />
       <div className="seasonal-heat-shimmer" />
+      <div className="absolute inset-0 pointer-events-none">
+        {[...Array(5)].map((_, i) => (
+          <div
+            key={`sunflare-${i}`}
+            className="absolute rounded-full"
+            style={{
+              right: `${10 + i * 8}%`,
+              top: `${8 + i * 5}%`,
+              width: `${30 + i * 15}px`,
+              height: `${30 + i * 15}px`,
+              background: `radial-gradient(circle, rgba(255, ${215 - i * 20}, 0, ${0.3 - i * 0.05}), transparent)`,
+              animation: `sunflare ${4 + i}s ease-in-out infinite`,
+              animationDelay: `${i * 0.5}s`,
+              filter: 'blur(8px)'
+            }}
+          />
+        ))}
+      </div>
     </>
   );
 }
@@ -162,6 +217,26 @@ function FallAnimation() {
     <>
       <div className="seasonal-leaves" />
       <div className="seasonal-fall-haze" />
+      <div className="absolute inset-0 pointer-events-none">
+        {[...Array(10)].map((_, i) => (
+          <div
+            key={`leaf-${i}`}
+            className="absolute"
+            style={{
+              left: `${(i * 10)}%`,
+              top: `${(i * 8) % 100}%`,
+              width: `${6 + (i % 4) * 3}px`,
+              height: `${6 + (i % 4) * 3}px`,
+              background: ['rgba(210, 105, 30, 0.7)', 'rgba(255, 140, 0, 0.7)', 'rgba(139, 69, 19, 0.7)', 'rgba(184, 92, 23, 0.7)'][i % 4],
+              borderRadius: '50% 0%',
+              animation: `leavesfall ${18 + i * 2}s linear infinite`,
+              animationDelay: `${i * 1.8}s`,
+              transform: `rotate(${i * 36}deg)`,
+              opacity: 0.7
+            }}
+          />
+        ))}
+      </div>
     </>
   );
 }
