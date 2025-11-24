@@ -244,6 +244,88 @@ export default function Dashboard() {
     },
   ];
 
+  // If no vehicles exist, show add vehicle prompt
+  if (!vehiclesLoading && (!vehicles || vehicles.length === 0)) {
+    return (
+      <div className={`min-h-screen space-y-8 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500 flex items-center justify-center`}>
+        <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
+          <CardHeader className="text-center">
+            <div className="flex justify-center mb-4">
+              <div className="relative">
+                <Car className="h-16 w-16 text-primary" />
+                <div className="absolute -bottom-2 -right-2 h-5 w-5 bg-purple-500 rounded-full" />
+              </div>
+            </div>
+            <CardTitle className="text-2xl bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
+              {t('dashboard.noVehiclesYet')}
+            </CardTitle>
+            <CardDescription className="mt-2">
+              {t('dashboard.startBuildingFleet')}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="text-center space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Add your first vehicle to start tracking maintenance and get AI-powered insights with EvoSync.
+            </p>
+            <Button asChild size="lg" className="w-full bg-gradient-to-r from-primary to-purple-500 hover-elevate shadow-lg shadow-primary/20">
+              <Link href="/vehicles/new">
+                <Plus className="h-4 w-4 mr-2" />
+                {t('dashboard.addFirstVehicle')}
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // If no active vehicle selected, show selection prompt
+  if (!activeVehicle && vehicles && vehicles.length > 0) {
+    return (
+      <div className={`min-h-screen space-y-8 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500 flex items-center justify-center`}>
+        <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
+          <CardHeader className="text-center">
+            <div className="flex justify-center mb-4">
+              <div className="relative">
+                <Car className="h-16 w-16 text-primary" />
+                <div className="absolute inset-0 animate-pulse bg-primary/20 rounded-full blur-xl -z-10" />
+              </div>
+            </div>
+            <CardTitle className="text-2xl bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
+              Select Your Vehicle
+            </CardTitle>
+            <CardDescription className="mt-2">
+              Choose a vehicle to view your dashboard and AI insights
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Select 
+              onValueChange={(vehicleId) => {
+                setActiveVehicleId(vehicleId);
+                localStorage.setItem("dashboard-activeVehicleId", vehicleId);
+              }}
+            >
+              <SelectTrigger className="h-10 text-base" data-testid="select-vehicle-prompt">
+                <SelectValue placeholder="Choose a vehicle..." />
+              </SelectTrigger>
+              <SelectContent>
+                {vehicles.map((vehicle) => (
+                  <SelectItem key={vehicle.id} value={vehicle.id}>
+                    {vehicle.year} {vehicle.make} {vehicle.model}
+                    {vehicle.nickname && ` - ${vehicle.nickname}`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground text-center">
+              Or <Link href="/vehicles/new" className="text-primary hover:underline">add a new vehicle</Link>
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className={`min-h-screen space-y-8 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500`}>
       {/* Background Theme Selector */}
@@ -1547,7 +1629,7 @@ export default function Dashboard() {
               </div>
             ) : recentMaintenance && recentMaintenance.length > 0 ? (
               <div className="space-y-3">
-                {recentMaintenance.slice(0, 4).map((record) => (
+                {recentMaintenance.filter(r => r.vehicleId === activeVehicle?.id).slice(0, 4).map((record) => (
                   <div
                     key={record.id}
                     className="flex items-center justify-between p-3 rounded-lg border border-border/50 hover-elevate bg-gradient-to-r from-background to-primary/5"
@@ -1607,14 +1689,17 @@ export default function Dashboard() {
                 <Skeleton key={i} className="h-24 w-full" />
               ))}
             </div>
-          ) : upcomingMaintenance && upcomingMaintenance.length > 0 ? (
+          ) : (
+            <>
+              {activeVehicle ? (
+                upcomingMaintenance && upcomingMaintenance.filter(m => m.vehicleId === activeVehicle.id).length > 0 ? (
             <div className="space-y-3">
               {/* Overdue Items */}
-              {upcomingMaintenance.filter(item => item.dueStatus === 'overdue').length > 0 && (
+              {upcomingMaintenance.filter(item => item.vehicleId === activeVehicle.id && item.dueStatus === 'overdue').length > 0 && (
                 <div>
                   <h3 className="text-sm font-semibold text-destructive mb-2">Overdue</h3>
                   <div className="space-y-2">
-                    {upcomingMaintenance.filter(item => item.dueStatus === 'overdue').map((item, idx) => (
+                    {upcomingMaintenance.filter(item => item.vehicleId === activeVehicle.id && item.dueStatus === 'overdue').map((item, idx) => (
                       <div
                         key={idx}
                         className="flex items-start justify-between p-3 rounded-lg border border-destructive/30 bg-destructive/10"
@@ -1649,11 +1734,11 @@ export default function Dashboard() {
               )}
 
               {/* Due Soon Items */}
-              {upcomingMaintenance.filter(item => item.dueStatus === 'due_soon').length > 0 && (
+              {upcomingMaintenance.filter(item => item.vehicleId === activeVehicle.id && item.dueStatus === 'due_soon').length > 0 && (
                 <div>
                   <h3 className="text-sm font-semibold text-yellow-500 mb-2">Due Soon</h3>
                   <div className="space-y-2">
-                    {upcomingMaintenance.filter(item => item.dueStatus === 'due_soon').slice(0, 5).map((item, idx) => (
+                    {upcomingMaintenance.filter(item => item.vehicleId === activeVehicle.id && item.dueStatus === 'due_soon').slice(0, 5).map((item, idx) => (
                       <div
                         key={idx}
                         className="flex items-start justify-between p-3 rounded-lg border border-yellow-500/30 bg-yellow-500/10"
@@ -1682,11 +1767,11 @@ export default function Dashboard() {
               )}
 
               {/* Upcoming Items (show fewer) */}
-              {upcomingMaintenance.filter(item => item.dueStatus === 'upcoming').length > 0 && (
+              {upcomingMaintenance.filter(item => item.vehicleId === activeVehicle.id && item.dueStatus === 'upcoming').length > 0 && (
                 <div>
                   <h3 className="text-sm font-semibold mb-2">Upcoming (Next 3 Months)</h3>
                   <div className="space-y-2">
-                    {upcomingMaintenance.filter(item => item.dueStatus === 'upcoming').slice(0, 3).map((item, idx) => (
+                    {upcomingMaintenance.filter(item => item.vehicleId === activeVehicle.id && item.dueStatus === 'upcoming').slice(0, 3).map((item, idx) => (
                       <div
                         key={idx}
                         className="flex items-start justify-between p-3 rounded-lg border border-border/50 hover-elevate bg-gradient-to-r from-background to-primary/5"
@@ -1714,12 +1799,20 @@ export default function Dashboard() {
                 </div>
               )}
             </div>
-          ) : (
-            <div className="text-center py-8">
-              <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-              <p className="text-sm text-muted-foreground">No upcoming maintenance scheduled</p>
-              <p className="text-xs text-muted-foreground/60 mt-1">Add maintenance records to track schedules</p>
-            </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-sm text-muted-foreground">No upcoming maintenance for this vehicle</p>
+                    <p className="text-xs text-muted-foreground/60 mt-1">Add maintenance records to track schedules</p>
+                  </div>
+                )
+              ) : (
+                <div className="text-center py-8">
+                  <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <p className="text-sm text-muted-foreground">Select a vehicle to view maintenance</p>
+                </div>
+              )}
+            </>
           )}
         </CardContent>
       </Card>
