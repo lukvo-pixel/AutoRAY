@@ -53,6 +53,11 @@ export default function VehicleForm() {
       oilType: vehicle?.oilType || "",
       drivingBehavior: (vehicle?.drivingBehavior as "normal" | "light" | "aggressive") || "normal",
       batteryHealthPercentage: vehicle?.batteryHealthPercentage || undefined,
+      warningLights: vehicle?.warningLights || "",
+      drivingEnvironmentCity: vehicle?.drivingEnvironmentCity || undefined,
+      drivingEnvironmentHighway: vehicle?.drivingEnvironmentHighway || undefined,
+      climate: vehicle?.climate || "",
+      vehicleConditionNotes: vehicle?.vehicleConditionNotes || "",
     },
   });
 

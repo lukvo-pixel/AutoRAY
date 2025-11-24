@@ -82,6 +82,29 @@ async function buildVehicleContext(userId: string, activeVehicleId?: string): Pr
       ? Math.floor((Date.now() - new Date(vehicle.lastServiceDate).getTime()) / (1000 * 60 * 60 * 24))
       : null;
     
+    // Build optional sections
+    const optionalSections: string[] = [];
+    if (recentMaintenance.length > 0) {
+      const lastService = recentMaintenance[0];
+      optionalSections.push(`Last Service Type: ${lastService.serviceType || 'not specified'}`);
+    }
+    if (vehicle.warningLights) {
+      optionalSections.push(`Warning Lights: ${vehicle.warningLights}`);
+    }
+    if (vehicle.climate) {
+      optionalSections.push(`Climate/Environment: ${vehicle.climate}`);
+    }
+    if (vehicle.drivingEnvironmentCity || vehicle.drivingEnvironmentHighway) {
+      const city = vehicle.drivingEnvironmentCity || 0;
+      const highway = vehicle.drivingEnvironmentHighway || 0;
+      optionalSections.push(`Driving Environment: ${city}% city, ${highway}% highway`);
+    }
+    if (vehicle.vehicleConditionNotes) {
+      optionalSections.push(`Vehicle Condition: ${vehicle.vehicleConditionNotes}`);
+    }
+    
+    const optionalContext = optionalSections.length > 0 ? '\n' + optionalSections.join('\n') : '';
+    
     const vehicleContext = `
 Year: ${vehicle.year}
 Make: ${vehicle.make}
@@ -93,7 +116,7 @@ Last Service Date: ${lastServiceDate} (${daysSinceService ? daysSinceService + '
 Miles Since Service: ${vehicle.currentMileage && vehicle.lastServiceMileage ? (vehicle.currentMileage - vehicle.lastServiceMileage).toLocaleString() : 'unknown'} miles
 Driving Behavior: ${vehicle.drivingBehavior || 'normal'}
 Oil Type: ${vehicle.vehicleType === 'electric' ? 'N/A (Electric)' : vehicle.oilType || 'not specified'}
-${vehicle.vehicleType === 'electric' && vehicle.batteryHealthPercentage ? `Battery Health: ${vehicle.batteryHealthPercentage}%` : ''}
+${vehicle.vehicleType === 'electric' && vehicle.batteryHealthPercentage ? `Battery Health: ${vehicle.batteryHealthPercentage}%` : ''}${optionalContext}
 
 Recent Maintenance History:
 ${maintenanceEntries}`;

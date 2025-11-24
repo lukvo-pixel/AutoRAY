@@ -83,6 +83,12 @@ export const vehicles = pgTable("vehicles", {
   oilType: varchar("oil_type", { length: 30 }), // Now required for non-EV vehicles
   drivingBehavior: varchar("driving_behavior", { length: 30 }), // Now required
   batteryHealthPercentage: integer("battery_health_percentage"), // For EV only
+  warningLights: text("warning_lights"), // Optional: indicator lights status (e.g., "check engine, battery warning")
+  drivingEnvironmentCity: integer("driving_environment_city"), // Optional: percentage (0-100) for city driving
+  drivingEnvironmentHighway: integer("driving_environment_highway"), // Optional: percentage (0-100) for highway driving
+  climate: varchar("climate", { length: 100 }), // Optional: climate/weather conditions (e.g., "hot/humid", "cold/snowy")
+  vehicleConditionNotes: text("vehicle_condition_notes"), // Optional: user notes about vehicle condition
+  lastServiceType: varchar("last_service_type", { length: 50 }), // Track last service type for AI context
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -113,6 +119,13 @@ export const insertVehicleSchema = createInsertSchema(vehicles).omit({
   oilType: z.string().optional(), // Will be required conditionally for non-EV
   drivingBehavior: z.enum(["normal", "light", "aggressive"], { errorMap: () => ({ message: "Driving Behavior is required for EvoSync" }) }),
   batteryHealthPercentage: z.number().int().min(0).max(100).optional(), // For EV only
+  // Optional fields for improved AI accuracy
+  warningLights: z.string().max(500).optional(),
+  drivingEnvironmentCity: z.number().int().min(0).max(100).optional(),
+  drivingEnvironmentHighway: z.number().int().min(0).max(100).optional(),
+  climate: z.string().max(100).optional(),
+  vehicleConditionNotes: z.string().max(1000).optional(),
+  lastServiceType: z.string().max(50).optional(),
 }).refine(
   (data) => data.currentMileage >= data.lastServiceMileage,
   {
@@ -216,7 +229,7 @@ export const maintenanceRecords = pgTable("maintenance_records", {
   mileage: integer("mileage").notNull(),
   category: varchar("category", { length: 100 }).notNull(),
   partName: varchar("part_name", { length: 200 }).notNull(),
-  serviceType: varchar("service_type", { length: 50 }).notNull(), // 'Inspection', 'Replacement', 'Repair', 'Cleaning', 'Adjustment'
+  serviceType: varchar("service_type", { length: 50 }).notNull(), // 'oil change', 'tire rotation', 'brake service', 'battery service', 'transmission service', 'inspection'
   cost: integer("cost"), // stored in cents
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
@@ -245,6 +258,7 @@ export const insertMaintenanceRecordSchema = createInsertSchema(maintenanceRecor
   updatedAt: true,
 }).extend({
   date: z.string().or(z.date()),
+  serviceType: z.enum(["oil change", "tire rotation", "brake service", "battery service", "transmission service", "inspection"], { errorMap: () => ({ message: "Service type is required" }) }),
 });
 
 export type InsertMaintenanceRecord = z.infer<typeof insertMaintenanceRecordSchema>;
