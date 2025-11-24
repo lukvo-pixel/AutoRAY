@@ -17,6 +17,7 @@ import { SeasonalWeather } from "@/components/seasonal-weather";
 import { InsightTile } from "@/components/insight-tile";
 import { OwnerLedgerSection } from "@/components/owner-ledger-section";
 import { InsightDetailDrawer } from "@/components/insight-detail-drawer";
+import { PredictiveMaintenanceCard } from "@/components/predictive-maintenance-card";
 import { ShieldAlert, TrendingDown, AlertTriangle as AlertIcon } from "lucide-react";
 
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
@@ -480,80 +481,28 @@ export default function Dashboard() {
                   </div>
                 ) : comprehensivePredictions && comprehensivePredictions.length > 0 ? (
                   <div className="space-y-2">
-                    {comprehensivePredictions.slice(0, 3).map((pred: any, idx: number) => {
-                      const getSeverityColor = (severity: string) => {
-                        switch (severity) {
-                          case 'critical': return 'border-red-500/40 bg-red-500/10';
-                          case 'high': return 'border-orange-500/40 bg-orange-500/10';
-                          case 'moderate': return 'border-yellow-500/40 bg-yellow-500/10';
-                          case 'low': return 'border-green-500/40 bg-green-500/10';
-                          default: return 'border-primary/30 bg-primary/10';
-                        }
-                      };
-                      
-                      const getSeverityTextColor = (severity: string) => {
-                        switch (severity) {
-                          case 'critical': return 'text-red-500';
-                          case 'high': return 'text-orange-500';
-                          case 'moderate': return 'text-yellow-500';
-                          case 'low': return 'text-green-500';
-                          default: return 'text-primary';
-                        }
-                      };
-
-                      return (
-                        <div
-                          key={idx}
-                          className={`p-3 rounded-lg border backdrop-blur-sm ${getSeverityColor(pred.severity)}`}
-                          data-testid={`comprehensive-prediction-${idx}`}
-                        >
-                          <div className="flex items-start justify-between gap-2 mb-2">
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 mb-1">
-                                <Flame className={`h-3.5 w-3.5 ${getSeverityTextColor(pred.severity)}`} />
-                                <p className="text-sm font-semibold">{pred.componentName}</p>
-                              </div>
-                              <div className="flex items-center gap-2 mb-1">
-                                <Badge variant="outline" className="text-xs border-primary/30">
-                                  {pred.componentCategory}
-                                </Badge>
-                                <span className={`text-xs font-bold ${getSeverityTextColor(pred.severity)}`}>
-                                  {pred.failureRiskPercent}% Risk
-                                </span>
-                              </div>
-                            </div>
-                            <Badge 
-                              className={`capitalize text-xs ${getSeverityTextColor(pred.severity)} border-current`}
-                              variant="outline"
-                            >
-                              {pred.severity}
-                            </Badge>
-                          </div>
-                          
-                          <div className="space-y-1 text-xs text-muted-foreground">
-                            <p className="line-clamp-2">{pred.description}</p>
-                            <div className="flex items-center gap-3 pt-1">
-                              <span className="flex items-center gap-1">
-                                <DollarSign className="h-3 w-3" />
-                                ${pred.estimatedCostMin}-${pred.estimatedCostMax}
-                              </span>
-                              {pred.timeframeMiles != null && (
-                                <span className="flex items-center gap-1">
-                                  <Gauge className="h-3 w-3" />
-                                  {pred.timeframeMiles.toLocaleString()} mi
-                                </span>
-                              )}
-                              {pred.timeframeDays != null && (
-                                <span className="flex items-center gap-1">
-                                  <Clock className="h-3 w-3" />
-                                  ~{pred.timeframeDays} days
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
+                    {comprehensivePredictions.slice(0, 3).map((pred: any, idx: number) => (
+                      <PredictiveMaintenanceCard
+                        key={idx}
+                        title={pred.componentName}
+                        riskLevel={pred.severity === 'moderate' ? 'medium' : pred.severity}
+                        riskPercent={pred.failureRiskPercent}
+                        timeLeft={pred.timeframeDays ? `~${pred.timeframeDays} days` : undefined}
+                        costRange={`$${pred.estimatedCostMin}-${pred.estimatedCostMax}`}
+                        earlySavings={`Save ${Math.round((pred.estimatedCostMax - pred.estimatedCostMin) * 0.3)}`}
+                        onClick={() => setSelectedInsight({
+                          title: pred.componentName,
+                          summary: pred.description,
+                          details: [
+                            { label: 'Risk Level', value: pred.severity },
+                            { label: 'Failure Risk', value: `${pred.failureRiskPercent}%` },
+                            { label: 'Estimated Cost', value: `$${pred.estimatedCostMin}-${pred.estimatedCostMax}` },
+                            { label: 'Category', value: pred.componentCategory }
+                          ],
+                          impact: `Risk of failure increases by ${Math.min(30, pred.failureRiskPercent)}% if deferred maintenance occurs.`
+                        })}
+                      />
+                    ))}
                   </div>
                 ) : (
                   <div className="text-center py-6 px-4 rounded-lg border border-dashed border-purple-500/30 backdrop-blur-sm">

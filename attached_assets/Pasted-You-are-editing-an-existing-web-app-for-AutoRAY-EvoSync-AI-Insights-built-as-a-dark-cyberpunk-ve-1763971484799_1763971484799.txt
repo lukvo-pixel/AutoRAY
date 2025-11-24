@@ -1,0 +1,250 @@
+You are editing an existing web app for AutoRAY / EvoSync AI Insights, built as a dark, cyberpunk vehicle-maintenance dashboard. The goal is to add new analytics that directly target the weaknesses of Carfax while preserving the current styling and layout.
+
+Assume the project is React + Tailwind (or similar). Work within the existing components and patterns instead of rewriting everything.
+
+Overall requirements
+
+Keep the same dark glassmorphism + neon accent theme that already exists.
+
+Do not remove any existing cards (Fall Season, Predictive Maintenance, Smart Analytics, System Health, etc.).
+
+Make your changes modular: new components should be reusable and data-driven with props.
+
+Use placeholder data where real API data doesn’t exist yet, but shape it like something we can hook real data into later.
+
+1. Enhance “Predictive Maintenance” cards
+
+Update the existing “Predictive Maintenance” section (Tire Rotation, Engine Oil & Filter Change, etc.) to include richer information per card:
+
+For each maintenance card:
+
+Keep the current layout, but extend the content area to show:
+
+Risk Level (already there, like “Medium”, “Critical”)
+
+Time Left (e.g., “Estimated 3 months / 4,500 miles remaining”)
+
+Estimated Cost Range (e.g., “$120–$180”)
+
+Savings if done early (e.g., “Save up to $250 vs. deferred repair”)
+
+Implementation details:
+
+Create a reusable PredictiveMaintenanceCard component that accepts:
+
+title
+
+riskLevel
+
+riskPercent
+
+timeLeft
+
+costRange
+
+earlySavings
+
+Display these values inside the card in a clean, stacked layout.
+
+Keep the colored risk indication (blue for medium, red for critical, etc.) consistent with the current design.
+
+2. Upgrade “Smart Analytics” into richer tiles
+
+In the Smart Analytics / AI Insights area (Summary, Driving Behavior, Efficiency Trends, Anomalies Detected, Recommended Actions), keep all existing tiles but:
+
+Convert them into a flexible grid (2 columns on desktop, 1 column on mobile).
+
+For each existing tile, add a short “Insight Highlight” line under the description.
+Example:
+
+Summary: “Vehicle in good condition for its age and mileage.”
+
+Driving Behavior: “Braking events higher than 70% of similar drivers.”
+
+Efficiency Trends: “Fuel efficiency 5% below optimal for this vehicle class.”
+
+Add new analytics tiles that specifically target Carfax weaknesses:
+
+a. “Fraud & History Integrity”
+
+Fields:
+
+odometerConsistency (e.g., “No anomalies detected” or “Possible rollback detected”)
+
+titleRisk (e.g., “Low risk of salvage/rebuild history”)
+
+serviceGaps (e.g., “Service gaps larger than 18 months detected”)
+
+Display a small badge like “History Check” and a risk color.
+
+b. “Resale Value Forecast”
+
+Fields:
+
+currentValueRange (e.g., “$17,500 – $19,200”)
+
+valueNext12Months (e.g., “Projected -8% over next 12 months”)
+
+impactOfUpcomingRepairs (e.g., “Completing recommended maintenance can improve resale by ~ $800”)
+
+c. “Safety & Recall Alerts”
+
+Fields:
+
+openRecallsCount
+
+tsbMatchesCount (Technical Service Bulletins)
+
+safetyRiskSummary (e.g., “1 open recall affecting braking system”)
+
+d. “Driving Risk & Insurance Impact”
+
+Fields:
+
+drivingRiskScore (0–100)
+
+insuranceImpact (e.g., “Potential 5–10% higher premium based on aggressive braking”)
+
+coachingTip (short suggestion to improve)
+
+Implementation details:
+
+Create a reusable InsightTile component that accepts:
+
+title
+
+badgeLabel (optional)
+
+summary
+
+metrics (array of label/value pairs)
+
+Use this component for both existing and new tiles to unify the UI.
+
+3. Add “Owner Maintenance Ledger” with receipt upload
+
+Carfax’s weakness: missing or incomplete service records. We want owners to log and verify their own maintenance.
+
+Add a new section within the main dashboard page, below Smart Analytics, called:
+
+Owner Maintenance Ledger
+
+Features:
+
+A compact table listing:
+
+Date
+
+Mileage
+
+Service Performed
+
+Location/Shop
+
+Cost
+
+Verification status (e.g., “Self-logged”, “Receipt verified”)
+
+An “Add Service Entry” button that opens a modal.
+
+Modal: Add Service Entry
+
+Form fields:
+
+Date (date input)
+
+Mileage (number)
+
+Service summary (text)
+
+Shop name/location (text)
+
+Cost (number)
+
+Upload receipt (file input – just store file name/URL placeholder)
+
+Button: “Save Entry”
+
+For now, you can manage this with local React state (no backend required yet). Create OwnerLedgerSection, OwnerLedgerTable, and AddServiceModal components.
+
+Styling:
+
+Match the existing glassmorphism cards.
+
+Use subtle borders and rounded corners.
+
+Use minimal accent colors to keep it consistent.
+
+4. System Health: more explicit scoring
+
+The existing System Health section with bars (Brakes, Cooling, Electrical, etc.) should be enhanced to emphasize that we’re giving current condition, not just history.
+
+For each system bar:
+
+Keep the bar, but add:
+
+A small percentage label (e.g., “76% · Moderate wear”)
+
+An icon indicating status: ✅, ⚠️, or ⛔ depending on thresholds.
+
+Logic (placeholder):
+
+80–100 → “Healthy” (✅)
+
+50–79 → “Moderate wear” (⚠️)
+
+0–49 → “High risk / service soon” (⛔)
+
+Optional: show a tiny tooltip or hover text with a short phrase like “Based on mileage, age, and typical wear curve.”
+
+5. Modal / Drawer for detailed insight
+
+When a user clicks any Predictive Maintenance card or Smart Analytics tile:
+
+Open a right-side drawer or centered modal that shows more detailed data:
+
+A short explanation of why this item is flagged.
+
+Historical notes (fake placeholder text is fine).
+
+Forecasted impact if ignored (e.g., “Risk of brake fade increases by 30% in 6 months”).
+
+Implement a single InsightDetailDrawer component that accepts:
+
+isOpen
+
+onClose
+
+title
+
+summary
+
+details (list of strings or key/value bullets)
+
+Wire up click handlers from the cards/tiles to open this drawer with relevant placeholder props.
+
+6. Code organization
+
+Keep components under a logical folder like components/dashboard/.
+
+Avoid hard-coding everything into a single page file – use config arrays and map() to render cards/tiles.
+
+Export any new components cleanly and keep prop types consistent.
+
+7. Do NOT change
+
+Do not alter navigation items (Main, Dashboard, EvoSync Assistant, My Vehicles, Profile, Vizo Clips, etc.).
+
+Do not remove the seasonal banner (“Fall Season” with seasonal tip).
+
+Do not change global typography or background gradients.
+
+After making these changes, ensure:
+
+The dashboard still renders cleanly without TypeScript/JSX errors.
+
+Layout remains responsive on smaller widths (no overflow or broken cards).
+
+There are no console errors.
+
+Use realistic example data for all new fields to showcase the concept.

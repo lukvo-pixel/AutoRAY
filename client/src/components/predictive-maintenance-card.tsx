@@ -1,0 +1,91 @@
+import { Badge } from "@/components/ui/badge";
+import { Clock, DollarSign, TrendingUp, Flame } from "lucide-react";
+
+interface PredictiveMaintenanceCardProps {
+  title: string;
+  riskLevel: 'low' | 'medium' | 'high' | 'critical';
+  riskPercent: number;
+  timeLeft?: string;
+  costRange?: string;
+  earlySavings?: string;
+  onClick?: () => void;
+}
+
+export function PredictiveMaintenanceCard({
+  title,
+  riskLevel,
+  riskPercent,
+  timeLeft,
+  costRange,
+  earlySavings,
+  onClick
+}: PredictiveMaintenanceCardProps) {
+  const getSeverityColor = (severity: string) => {
+    switch (severity) {
+      case 'critical': return 'border-red-500/40 bg-red-500/10';
+      case 'high': return 'border-orange-500/40 bg-orange-500/10';
+      case 'medium': return 'border-yellow-500/40 bg-yellow-500/10';
+      case 'low': return 'border-green-500/40 bg-green-500/10';
+      default: return 'border-primary/30 bg-primary/10';
+    }
+  };
+
+  const getSeverityTextColor = (severity: string) => {
+    switch (severity) {
+      case 'critical': return 'text-red-500';
+      case 'high': return 'text-orange-500';
+      case 'medium': return 'text-yellow-500';
+      case 'low': return 'text-green-500';
+      default: return 'text-primary';
+    }
+  };
+
+  return (
+    <div
+      onClick={onClick}
+      className={`p-3 rounded-lg border backdrop-blur-sm ${getSeverityColor(riskLevel)} ${onClick ? 'cursor-pointer hover-elevate' : ''}`}
+      data-testid={`predictive-maintenance-${title.toLowerCase().replace(/\s+/g, '-')}`}
+    >
+      <div className="flex items-start justify-between gap-2 mb-2">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <Flame className={`h-3.5 w-3.5 ${getSeverityTextColor(riskLevel)}`} />
+            <p className="text-sm font-semibold">{title}</p>
+          </div>
+          <span className={`text-xs font-bold ${getSeverityTextColor(riskLevel)}`}>
+            {riskPercent}% Risk
+          </span>
+        </div>
+        <Badge 
+          className={`capitalize text-xs ${getSeverityTextColor(riskLevel)} border-current`}
+          variant="outline"
+        >
+          {riskLevel}
+        </Badge>
+      </div>
+
+      <div className="space-y-1 text-xs text-muted-foreground">
+        {timeLeft && (
+          <div className="flex items-center gap-1">
+            <Clock className="h-3 w-3" />
+            <span>{timeLeft}</span>
+          </div>
+        )}
+        
+        {costRange && (
+          <div className="flex items-center gap-1">
+            <DollarSign className="h-3 w-3" />
+            <span>{costRange}</span>
+          </div>
+        )}
+
+        {earlySavings && (
+          <div className="flex items-center gap-1">
+            <TrendingUp className="h-3 w-3" />
+            <span className="text-green-500/80">{earlySavings}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
