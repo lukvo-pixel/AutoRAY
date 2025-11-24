@@ -192,7 +192,7 @@ export default function VehicleForm() {
                 name="vehicleType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Vehicle Type *</FormLabel>
+                    <FormLabel className={form.formState.errors.vehicleType ? "text-red-500 font-semibold" : ""}>Vehicle Type * {form.formState.errors.vehicleType && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
                     <Select
                       onValueChange={field.onChange}
                       defaultValue={field.value}
@@ -278,7 +278,7 @@ export default function VehicleForm() {
                   name="make"
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
-                      <FormLabel>Make *</FormLabel>
+                      <FormLabel className={form.formState.errors.make ? "text-red-500 font-semibold" : ""}>Make * {form.formState.errors.make && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
                       <Popover open={makeOpen} onOpenChange={setMakeOpen}>
                         <PopoverTrigger asChild>
                           <FormControl>
@@ -342,7 +342,7 @@ export default function VehicleForm() {
                     
                     return (
                       <FormItem className="flex flex-col">
-                        <FormLabel>Model *</FormLabel>
+                        <FormLabel className={form.formState.errors.model ? "text-red-500 font-semibold" : ""}>Model * {form.formState.errors.model && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
                         <Popover open={modelOpen} onOpenChange={setModelOpen}>
                           <PopoverTrigger asChild>
                             <FormControl>
@@ -403,7 +403,7 @@ export default function VehicleForm() {
                   name="year"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Year *</FormLabel>
+                      <FormLabel className={form.formState.errors.year ? "text-red-500 font-semibold" : ""}>Year * {form.formState.errors.year && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
@@ -423,7 +423,7 @@ export default function VehicleForm() {
                   name="currentMileage"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Current Mileage *</FormLabel>
+                      <FormLabel className={form.formState.errors.currentMileage ? "text-red-500 font-semibold" : ""}>Current Mileage * {form.formState.errors.currentMileage && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
@@ -538,7 +538,7 @@ export default function VehicleForm() {
               <div className="flex gap-4 pt-4">
                 <Button
                   type="submit"
-                  disabled={mutation.isPending || !form.formState.isValid}
+                  disabled={mutation.isPending}
                   className="flex-1"
                   data-testid="button-submit"
                 >
