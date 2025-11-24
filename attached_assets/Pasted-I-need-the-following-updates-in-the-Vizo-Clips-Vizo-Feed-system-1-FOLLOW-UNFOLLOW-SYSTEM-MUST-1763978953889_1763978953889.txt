@@ -1,0 +1,126 @@
+I need the following updates in the Vizo Clips / Vizo Feed system:
+
+1. FOLLOW / UNFOLLOW SYSTEM MUST WORK
+Fix the backend + frontend:
+
+✅ When a user taps Follow, it should:
+
+write to followers and following collections/tables
+
+update counts in real-time
+
+prevent duplicates
+
+persist after refresh
+
+✅ The Network Page should update:
+
+Followers count
+
+Following count
+
+List of users
+
+Ability to unfollow
+
+✅ In the Reel viewer:
+
+If following → button should show Following
+
+If not → Follow
+
+2. COMMENT SYSTEM MUST FUNCTION LIKE SOCIAL APPS
+Fix the following:
+
+✅ Like a comment
+
+Heart icon toggles ON/OFF
+
+Updates count
+
+Saves per-user state
+
+✅ Reply to a comment
+
+Reply button opens nested reply input
+
+Replies appear threaded under parent
+
+Indentation styling
+
+Shows username + timestamp
+
+✅ Real-time updates
+
+When any user comments/likes/replies, it updates without refresh
+
+✅ No page reloads
+
+Should use existing websocket / live query pattern
+
+3. COMMENT PANEL REDESIGN
+
+Make the comment section visually match the reel aesthetic:
+
+Style requirements:
+
+✅ Dark, glossy, glass-neon style
+✅ Rounded floating panel
+✅ Slight blur + glow
+✅ Larger profile icons
+✅ Better spacing and padding
+✅ Smooth slide-in / slide-out animation
+
+UX improvements:
+
+✅ When viewing comments:
+
+the video should continue playing
+
+user should NOT need to press X to return
+
+✅ Tapping outside comment drawer should close it
+
+✅ Scroll should be smooth and independent from the video
+
+4. VIDEO TAP-TO-PLAY/PAUSE
+
+Update Vizo Reel behavior:
+
+✅ Single tap → play
+✅ Tap again → pause
+✅ Should work on Safari + Chrome
+✅ Should not require holding press
+✅ Sound toggle stays visible and working
+
+5. OPTIONAL POLISH IF EASY
+
+(not mandatory but preferred)
+
+⬜ Show typing indicator in comments
+⬜ Show “User is replying to…” tag
+⬜ Auto-scroll to newest comment
+⬜ Haptic tap feedback (mobile only)
+
+IMPORTANT
+
+Do not break:
+
+reel swipe navigation
+
+existing layout scaling
+
+backend media storage
+
+authentication flow
+
+Files likely involved
+
+/components/vizo/ReelViewer.vue
+/components/vizo/CommentPanel.vue
+/components/vizo/UserActions.ts
+/services/socialService.ts
+/db/followers.ts
+/db/comments.ts
+
+If locations differ, adjust based on current structure.
