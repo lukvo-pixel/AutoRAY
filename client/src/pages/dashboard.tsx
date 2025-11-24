@@ -439,7 +439,7 @@ export default function Dashboard() {
       />
 
       {/* Unified EvoSync AI Insights Panel - All sections combined */}
-      {vehicles && vehicles.length > 0 && primaryVehicle && (
+      {vehicles && vehicles.length > 0 && activeVehicle && (
         <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm relative" data-testid="evosync-insights-panel">
           <div className="absolute -top-20 -right-20 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse -z-10 pointer-events-none" />
           <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-primary/20 rounded-full blur-3xl -z-10 pointer-events-none" />
@@ -558,9 +558,9 @@ export default function Dashboard() {
                   <div className="text-center py-6 px-4 rounded-lg border border-dashed border-purple-500/30 backdrop-blur-sm">
                     <Brain className="h-8 w-8 text-purple-500/50 mx-auto mb-2" />
                     <p className="text-xs text-muted-foreground mb-3">
-                      {primaryVehicle ? 'No predictions yet - ask EvoSync to generate predictions' : 'Add a vehicle to get started'}
+                      {activeVehicle ? 'No predictions yet - ask EvoSync to generate predictions' : 'Add a vehicle to get started'}
                     </p>
-                    {primaryVehicle && (
+                    {activeVehicle && (
                       <Button asChild size="sm" variant="outline" className="border-purple-500/30 hover-elevate">
                         <Link href="/ai-assistant">
                           <Bot className="h-3 w-3 mr-2" />
@@ -1196,7 +1196,7 @@ export default function Dashboard() {
       </div>
 
       {/* Mileage-Based Service Alerts */}
-      {primaryVehicle && (
+      {activeVehicle && (
         <Card className="border-primary/10 hover-elevate relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
           <CardHeader className="relative z-10">
@@ -1207,7 +1207,7 @@ export default function Dashboard() {
                   <CardTitle>Mileage-Based Service Alerts</CardTitle>
                 </div>
                 <CardDescription>
-                  Recommended maintenance based on {primaryVehicle.year} {primaryVehicle.make} {primaryVehicle.model}'s current mileage
+                  Recommended maintenance based on {activeVehicle.year} {activeVehicle.make} {activeVehicle.model}'s current mileage
                 </CardDescription>
               </div>
               <div className="text-sm font-semibold text-muted-foreground">
