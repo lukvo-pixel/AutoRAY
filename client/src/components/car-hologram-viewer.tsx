@@ -95,6 +95,8 @@ export function CarHologramViewer({
     function initializeRenderer() {
       if (initialized || !canvasRef.current) return;
       
+      console.log('[Hologram] Canvas mounted');
+      
       // Check for valid canvas dimensions
       const width = canvasRef.current.clientWidth;
       const height = canvasRef.current.clientHeight;
@@ -114,6 +116,7 @@ export function CarHologramViewer({
       try {
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x000000);
+        console.log('[Hologram] Scene created');
 
         const camera = new THREE.PerspectiveCamera(
           50,
@@ -122,6 +125,7 @@ export function CarHologramViewer({
           1000
         );
         camera.position.set(1.0 * initialDistance, 0.8 * initialDistance, 2.0 * initialDistance);
+        console.log('[Hologram] Camera initialized');
 
         renderer = new THREE.WebGLRenderer({
           canvas: canvasRef.current!,
@@ -137,6 +141,7 @@ export function CarHologramViewer({
         renderer.setSize(width, height);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setClearColor(0x000000, 0.1);
+        console.log('[Hologram] Renderer initialized');
 
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
@@ -363,14 +368,16 @@ export function CarHologramViewer({
       }
 
         // Load the vehicle model with fallback
+        console.log('[Hologram] Model load started for:', modelPath);
         const loader = new GLTFLoader();
         let modelLoaded = false;
         
         loader.load(
-        modelPath,
-        (gltf) => {
-          modelLoaded = true;
-          const model = gltf.scene;
+          modelPath,
+          (gltf) => {
+            modelLoaded = true;
+            console.log('[Hologram] Model load success:', modelPath);
+            const model = gltf.scene;
           
           // First pass: collect meshes and map zones
           const meshes: THREE.Mesh[] = [];
@@ -463,11 +470,15 @@ export function CarHologramViewer({
           model.position.sub(center.multiplyScalar(scale));
           
           scene.add(model);
-          console.log('[Hologram] Model loaded successfully:', modelPath);
+          console.log('[Hologram] Model added to scene');
+          console.log('[Hologram] Model meshes count:', 
+            Array.from(model.children || []).filter((child: any) => child.isMesh).length
+          );
+          console.log('[Hologram] Scene children count:', scene.children.length);
         },
-        undefined,
-        (error) => {
-          console.error("Error loading 3D model from", modelPath, ":", error);
+          undefined,
+          (error) => {
+            console.error('[Hologram] Model load error:', modelPath, error);
           
           // Fallback: Create a simple wireframe box so something renders
           if (!modelLoaded) {
@@ -511,8 +522,17 @@ export function CarHologramViewer({
         };
         renderer.domElement.addEventListener('mousemove', handleMouseMove);
 
+        let renderCount = 0;
         const animate = () => {
           animationId = requestAnimationFrame(animate);
+          
+          if (renderCount === 0) {
+            console.log('[Hologram] Starting render loop');
+          }
+          renderCount++;
+          if (renderCount % 300 === 0) {
+            console.log('[Hologram] Render loop running, frames rendered:', renderCount);
+          }
           
           // Update time for shader animations
           timeRef.current += 0.016;
@@ -567,7 +587,16 @@ export function CarHologramViewer({
           
           controls.update();
           renderer.render(scene, camera);
+          
+          if (renderCount === 1) {
+            console.log('[Hologram] First render call completed');
+            console.log('[Hologram] Scene visible:', scene.visible);
+            console.log('[Hologram] Scene children:', scene.children.length);
+            console.log('[Hologram] Camera position:', camera.position);
+            console.log('[Hologram] Renderer clear color:', renderer.getClearColor());
+          }
         };
+        console.log('[Hologram] Calling animate function');
         animate();
 
         return () => {
