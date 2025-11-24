@@ -1,0 +1,84 @@
+PHASE 1 — Fix AI Vehicle Accuracy (must be done first)
+
+Goal: EvoSync ALWAYS responds using the user’s real vehicle data.
+
+✅ Replit AI Prompt #1
+Fix the vehicle context injection so EvoSync always answers using the user's actual registered vehicle.
+
+Requirements:
+1. In both chatWithAIStream() and chatWithAI():
+   - Call buildVehicleContext(userId) BEFORE composing the systemPrompt
+   - Store the returned context string in vehicleContext
+   - Inject `${vehicleContext}` directly into the systemPrompt template
+2. Update model selection so it evaluates the full composed prompt, not only the user message
+3. Restart the workflow after changes
+
+
+✅ When working, these questions should reference the REAL vehicle:
+
+“What vehicle do I own?”
+
+“When is my next service due?”
+
+“What’s my mileage?”
+
+“What’s my oil interval?”
+
+PHASE 2 — Mechanics Directory Infrastructure
+
+Goal: Mechanics can list their shops, and users can browse them.
+
+✅ Replit AI Prompt #2
+Add backend + database support for Mechanics Directory.
+
+DATABASE TABLE:
+mechanics
+- id (uuid)
+- ownerUserId
+- businessName
+- address
+- phone
+- website
+- services
+- latitude
+- longitude
+- createdAt
+- updatedAt
+
+BACKEND ROUTES:
+POST /mechanics (create listing)
+GET /mechanics (all listings)
+GET /mechanics/nearby (filter by zip or geolocation)
+GET /mechanics/:id (detail view)
+
+PHASE 3 — Frontend UI for Mechanics
+
+Goal: Users can view mechanics, and shop owners can add listings.
+
+✅ Replit AI Prompt #3
+Add frontend UI for the Mechanics Directory:
+
+1. In the sidebar under Tools:
+   - Replace “International Parts” with “Find Mechanics”
+2. On Find Mechanics page:
+   - Display mechanic listings in responsive card grid
+3. Add “List Your Shop” button:
+   - Opens modal form to submit mechanic details
+4. After submission:
+   - Show confirmation display
+
+PHASE 4 — AI-Powered Mechanic Matching
+
+Goal: EvoSync recommends nearby mechanics based on maintenance alerts.
+
+✅ Replit AI Prompt #4
+Integrate mechanic recommendations into EvoSync:
+
+1. When user has maintenance alerts,
+   call GET /mechanics/nearby
+2. Display top 3 matches with:
+   - distance
+   - service relevance
+   - ratings placeholder
+3. Add button:
+   “Book With Recommended Mechanic”
