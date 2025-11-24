@@ -6,9 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Car, Plus, Edit, Trash2, Fuel, Zap, Gauge, Layers } from "lucide-react";
+import { Car, Plus, Edit, Trash2, Fuel, Zap, Gauge, Layers, FileText, Image, Download, X, ChevronDown, ChevronUp } from "lucide-react";
 import { Link } from "wouter";
-import type { Vehicle, VehicleMileageLog } from "@shared/schema";
+import type { Vehicle, VehicleMileageLog, VehicleDocument } from "@shared/schema";
 import { useState, useEffect } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -45,14 +45,52 @@ export default function Vehicles() {
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [vehicleToDelete, setVehicleToDelete] = useState<Vehicle | null>(null);
+  const [vehicleDocuments, setVehicleDocuments] = useState<Record<string, VehicleDocument[]>>({});
+  const [expandedDocuments, setExpandedDocuments] = useState<Set<string>>(new Set());
+  const [loadingDocs, setLoadingDocs] = useState<Set<string>>(new Set());
 
   // Set active vehicle to first vehicle when page loads
   useEffect(() => {
     if (vehicles && vehicles.length > 0) {
       const firstVehicleId = vehicles[0].id;
       localStorage.setItem("dashboard-activeVehicleId", firstVehicleId);
+      // Fetch documents for all vehicles on initial load
+      vehicles.forEach(vehicle => fetchDocumentsForVehicle(vehicle.id));
     }
   }, [vehicles]);
+
+  const fetchDocumentsForVehicle = async (vehicleId: string) => {
+    try {
+      setLoadingDocs(prev => new Set([...prev, vehicleId]));
+      const response = await fetch(`/api/vehicles/${vehicleId}/documents`, {
+        credentials: 'include',
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setVehicleDocuments(prev => ({ ...prev, [vehicleId]: data }));
+      }
+    } catch (error) {
+      console.error("Failed to fetch documents:", error);
+    } finally {
+      setLoadingDocs(prev => {
+        const updated = new Set(prev);
+        updated.delete(vehicleId);
+        return updated;
+      });
+    }
+  };
+
+  const toggleDocumentsExpanded = (vehicleId: string) => {
+    setExpandedDocuments(prev => {
+      const updated = new Set(prev);
+      if (updated.has(vehicleId)) {
+        updated.delete(vehicleId);
+      } else {
+        updated.add(vehicleId);
+      }
+      return updated;
+    });
+  };
 
   // Fetch mileage history when a vehicle is selected
   useEffect(() => {
@@ -115,6 +153,29 @@ export default function Vehicles() {
       toast({
         title: "Error",
         description: error.message || "Failed to update mileage",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteDocumentMutation = useMutation({
+    mutationFn: async ({ vehicleId, docId }: { vehicleId: string; docId: string }) => {
+      return await apiRequest("DELETE", `/api/vehicles/${vehicleId}/documents/${docId}`);
+    },
+    onSuccess: (_data, variables) => {
+      setVehicleDocuments(prev => ({
+        ...prev,
+        [variables.vehicleId]: prev[variables.vehicleId]?.filter(doc => doc.id !== variables.docId) || [],
+      }));
+      toast({
+        title: "Success",
+        description: "Document deleted successfully",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete document",
         variant: "destructive",
       });
     },
@@ -288,6 +349,62 @@ export default function Vehicles() {
                     </div>
                   )}
                 </div>
+                
+                {/* Documents Section */}
+                {(vehicleDocuments[vehicle.id]?.length ?? 0) > 0 && (
+                  <div className="border-t pt-4 space-y-2">
+                    <button
+                      onClick={() => toggleDocumentsExpanded(vehicle.id)}
+                      className="flex items-center justify-between w-full text-sm font-medium hover:text-primary transition-colors"
+                      data-testid={`button-toggle-docs-${vehicle.id}`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <FileText className="h-4 w-4 text-primary opacity-70" />
+                        <span>Documents ({vehicleDocuments[vehicle.id]?.length || 0})</span>
+                      </div>
+                      {expandedDocuments.has(vehicle.id) ? (
+                        <ChevronUp className="h-4 w-4" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4" />
+                      )}
+                    </button>
+                    {expandedDocuments.has(vehicle.id) && (
+                      <div className="space-y-2 mt-2">
+                        {vehicleDocuments[vehicle.id]?.map((doc) => (
+                          <div
+                            key={doc.id}
+                            className="flex items-center justify-between gap-2 bg-muted/50 p-2 rounded text-xs border border-muted"
+                            data-testid={`item-document-${doc.id}`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              {['jpg', 'jpeg', 'png', 'heic'].includes(doc.fileType?.toLowerCase()) ? (
+                                <Image className="h-3.5 w-3.5 text-primary flex-shrink-0" />
+                              ) : (
+                                <FileText className="h-3.5 w-3.5 text-primary flex-shrink-0" />
+                              )}
+                              <div className="min-w-0">
+                                <p className="truncate">{doc.fileName}</p>
+                                <p className="text-muted-foreground text-xs">
+                                  {(doc.fileSize / 1024 / 1024).toFixed(2)} MB
+                                </p>
+                              </div>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => deleteDocumentMutation.mutate({ vehicleId: vehicle.id, docId: doc.id })}
+                              disabled={deleteDocumentMutation.isPending}
+                              data-testid={`button-delete-doc-${doc.id}`}
+                              className="flex-shrink-0 h-6 w-6 p-0"
+                            >
+                              <X className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
                 
                 <div className="flex gap-2 pt-2 flex-wrap">
                   <Button 
