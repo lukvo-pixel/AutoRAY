@@ -213,8 +213,22 @@ export default function VehicleForm() {
       return;
     }
     
+    // Convert date strings to Date objects if needed
+    const vehicleData = {
+      ...data,
+      lastServiceDate: typeof data.lastServiceDate === 'string' 
+        ? new Date(data.lastServiceDate) 
+        : data.lastServiceDate,
+      lastServiceMileage: typeof data.lastServiceMileage === 'string'
+        ? parseInt(data.lastServiceMileage as any)
+        : data.lastServiceMileage,
+      currentMileage: typeof data.currentMileage === 'string'
+        ? parseInt(data.currentMileage as any)
+        : data.currentMileage,
+    };
+    
     // Save vehicle first, then upload documents if any
-    mutation.mutate(data);
+    mutation.mutate(vehicleData);
   };
 
   const handleFieldBlur = (fieldName: string) => {
