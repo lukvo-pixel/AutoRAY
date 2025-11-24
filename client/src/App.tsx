@@ -127,15 +127,15 @@ function AppContent() {
       <SidebarProvider style={style as React.CSSProperties}>
         <div className="flex h-screen w-full">
           <AppSidebar />
-          <div className="flex flex-col flex-1 overflow-hidden">
-            <header className="flex items-center justify-between gap-4 p-4 border-b bg-background">
+          <div className="flex flex-col flex-1">
+            <header className="flex items-center justify-between gap-4 p-4 border-b bg-background flex-shrink-0">
               <SidebarTrigger data-testid="button-sidebar-toggle" />
               <div className="flex items-center gap-2 ml-auto">
                 <LanguageSelector />
                 <ThemeToggle />
               </div>
             </header>
-            <main className="flex-1 overflow-auto p-8">
+            <main className="flex-1 overflow-y-auto p-8">
               <Router />
             </main>
           </div>
