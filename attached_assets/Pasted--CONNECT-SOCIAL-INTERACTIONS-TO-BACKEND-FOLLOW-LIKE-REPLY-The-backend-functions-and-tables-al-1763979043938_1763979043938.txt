@@ -1,0 +1,102 @@
+🔧 CONNECT SOCIAL INTERACTIONS TO BACKEND (FOLLOW, LIKE, REPLY)
+
+The backend functions and tables already exist, but the frontend is not wired to them.
+I need the following implemented and connected:
+
+✅ 1. FOLLOW / UNFOLLOW FUNCTIONALITY
+Current state:
+
+Backend functions exist: followUser(), unfollowUser(), isFollowing()
+
+Frontend Follow button in vizo.tsx (lines ~1504–1511) is NOT connected
+
+What to implement:
+
+✅ Call followUser() when Follow button is pressed
+✅ Call unfollowUser() when already following
+✅ Use isFollowing() to determine button state on load
+✅ Button text should toggle:
+
+Follow → when not following
+
+Following → when already following
+✅ Update follower/following counts without refresh
+
+✅ 2. COMMENT LIKE FUNCTIONALITY
+Current state:
+
+vizoCommentLikes table exists
+
+Backend routes exist
+
+UI does not toggle or store likes
+
+What to implement:
+
+✅ Add per-user like toggling for comment heart icon
+✅ Update like count visually
+✅ Prevent duplicate likes
+✅ Unlike removes entry
+✅ Persist after refresh
+
+✅ 3. COMMENT REPLY SYSTEM
+Current state:
+
+No reply threading yet
+
+UI shows Reply button but does nothing
+
+What to implement:
+
+✅ Add parentCommentId to replies
+✅ Modify comment fetch to return threaded structure
+✅ Display nested replies indented under parent
+✅ Reply input should auto-associate parentCommentId
+✅ Sorting: parent → replies (chronological)
+
+✅ 4. REAL-TIME COMMENT + FOLLOW UPDATES
+Current state:
+
+No websocket or live query
+
+What to implement:
+
+✅ When a new comment is added → update UI automatically
+✅ When likes change → update UI automatically
+✅ When follow state changes → follower/following counts update live
+✅ Suggested approach:
+
+reuse existing realtime feed listener
+
+or lightweight websocket channel
+
+or supabase-style subscription if available
+
+✅ 5. UI POLISH (MINIMUM REQUIRED)
+Not a full redesign — just necessary adjustments
+
+✅ Comment list should feel connected to Vizo Reel styling
+✅ Keep video playing when comments open
+✅ Tapping outside panel should close comments
+✅ Reply threads visually distinct (indent + subtle line)
+✅ Heart animation small pulse when liked
+
+✅ IMPORTANT — DO NOT CHANGE OR BREAK:
+
+❗ Reel swipe navigation
+❗ Video play behavior
+❗ Existing database schema
+❗ Authentication flow
+❗ User profiles
+
+✅ FILES LIKELY TO MODIFY
+/components/vizo/vizo.tsx
+/components/vizo/CommentList.tsx
+/components/vizo/CommentItem.tsx
+/components/vizo/FollowButton.tsx
+/services/vizoSocialService.ts
+/hooks/useFollow.ts
+/hooks/useComments.ts
+
+
+If file names differ, locate equivalent components.
