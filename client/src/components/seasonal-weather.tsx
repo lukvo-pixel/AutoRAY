@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getSeasonalInfo, getSeasonColors, type Season } from "@/lib/seasonUtils";
-import { Snowflake, Cloud, Sun, Leaf, Eye, EyeOff } from "lucide-react";
+import { Snowflake, Cloud, Sun, Leaf, Eye, EyeOff, Lightbulb } from "lucide-react";
 
 export function SeasonalWeather() {
   const [animationsEnabled, setAnimationsEnabled] = useState<boolean>(() => {
@@ -105,8 +105,9 @@ export function SeasonalWeather() {
           }}
           data-testid="season-tip"
         >
-          <p className="text-muted-foreground">
-            💡 <span className="font-medium">Seasonal Tip:</span> {seasonTip}
+          <p className="text-muted-foreground flex items-start gap-2">
+            <Lightbulb className="h-4 w-4 mt-0.5 flex-shrink-0 text-yellow-500" />
+            <span><span className="font-medium">Seasonal Tip:</span> {seasonTip}</span>
           </p>
         </div>
       </CardContent>
