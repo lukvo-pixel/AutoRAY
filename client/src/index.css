@@ -1380,6 +1380,54 @@ body {
 }
 
 /* Performance optimization for reduced motion */
+/* Validation indicator styles */
+@keyframes validation-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 2px hsl(var(--input)), 0 0 8px rgba(255, 77, 109, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 2px hsl(var(--input)), 0 0 16px rgba(255, 77, 109, 0.6);
+  }
+}
+
+@keyframes pulse-invalid {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes button-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+.validation-invalid {
+  animation: validation-glow 1.5s ease-in-out infinite;
+  border-color: hsl(336 100% 51%) !important;
+}
+
+.validation-invalid-icon {
+  animation: pulse-invalid 1.5s ease-in-out infinite;
+  color: hsl(336 100% 51%);
+}
+
+.button-shake {
+  animation: button-shake 0.4s ease-in-out;
+}
+
+.validation-error-message {
+  color: hsl(336 100% 51%);
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .seasonal-snow,
   .seasonal-fog,
@@ -1395,7 +1443,10 @@ body {
   .pill-prompt,
   .tab-glow-underline,
   .waveform-bg,
-  .circuitry-pattern {
+  .circuitry-pattern,
+  .validation-invalid,
+  .validation-invalid-icon,
+  .button-shake {
     animation: none;
     opacity: 0.2;
   }

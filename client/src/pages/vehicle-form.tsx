@@ -11,7 +11,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { insertVehicleSchema, type Vehicle, type InsertVehicle } from "@shared/schema";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Car, Loader2, Check, ChevronsUpDown, Sparkles } from "lucide-react";
+import { ArrowLeft, Car, Loader2, Check, ChevronsUpDown, Sparkles, AlertCircle } from "lucide-react";
 import { Link } from "wouter";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -28,6 +28,7 @@ export default function VehicleForm() {
   const [makeOpen, setMakeOpen] = useState(false);
   const [modelOpen, setModelOpen] = useState(false);
   const [isDecodingVin, setIsDecodingVin] = useState(false);
+  const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
 
   const { data: vehicle, isLoading: vehicleLoading } = useQuery<Vehicle>({
     queryKey: ["/api/vehicles", params?.id],
@@ -151,8 +152,51 @@ export default function VehicleForm() {
     },
   });
 
+  const requiredFields = ["vehicleType", "make", "model", "year", "currentMileage", "lastServiceMileage", "lastServiceDate", "oilType", "drivingBehavior"];
+  
+  const getInvalidFields = () => {
+    return requiredFields.filter(field => {
+      const error = form.formState.errors[field as keyof typeof form.formState.errors];
+      return !!error;
+    });
+  };
+
   const onSubmit = (data: InsertVehicle) => {
+    const invalidFields = getInvalidFields();
+    
+    if (invalidFields.length > 0) {
+      // Add shake animation to button
+      const button = document.querySelector("[data-testid='button-submit']") as HTMLElement;
+      if (button) {
+        button.classList.add("button-shake");
+        setTimeout(() => button.classList.remove("button-shake"), 400);
+      }
+      
+      // Mark all fields as touched to show errors
+      const newTouched = new Set(invalidFields);
+      setTouchedFields(newTouched);
+      
+      // Scroll to first invalid field
+      const firstInvalidElement = document.querySelector(
+        `[data-field="${invalidFields[0]}"]`
+      ) as HTMLElement;
+      if (firstInvalidElement) {
+        firstInvalidElement.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      
+      toast({
+        title: "Missing Information",
+        description: "EvoSync needs this info to generate accurate predictions.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     mutation.mutate(data);
+  };
+
+  const handleFieldBlur = (fieldName: string) => {
+    setTouchedFields(prev => new Set([...prev, fieldName]));
   };
 
   if (isEditing && vehicleLoading) {
@@ -193,28 +237,42 @@ export default function VehicleForm() {
               <FormField
                 control={form.control}
                 name="vehicleType"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className={form.formState.errors.vehicleType ? "text-red-500 font-semibold" : ""}>Fuel Type * {form.formState.errors.vehicleType && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger data-testid="select-vehicle-type">
-                          <SelectValue placeholder="Select fuel type" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="gas">Gas</SelectItem>
-                        <SelectItem value="diesel">Diesel</SelectItem>
-                        <SelectItem value="hybrid">Hybrid</SelectItem>
-                        <SelectItem value="electric">Electric</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                render={({ field }) => {
+                  const isInvalid = touchedFields.has("vehicleType") && form.formState.errors.vehicleType;
+                  return (
+                    <FormItem data-field="vehicleType">
+                      <FormLabel className={form.formState.errors.vehicleType ? "text-red-500 font-semibold" : ""}>Fuel Type * {form.formState.errors.vehicleType && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger 
+                            data-testid="select-vehicle-type"
+                            className={isInvalid ? "validation-invalid" : ""}
+                            onBlur={() => handleFieldBlur("vehicleType")}
+                            aria-invalid={isInvalid}
+                          >
+                            <SelectValue placeholder="Select fuel type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="gas">Gas</SelectItem>
+                          <SelectItem value="diesel">Diesel</SelectItem>
+                          <SelectItem value="hybrid">Hybrid</SelectItem>
+                          <SelectItem value="electric">Electric</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      {isInvalid && (
+                        <div className="validation-error-message">
+                          <AlertCircle className="h-4 w-4 validation-invalid-icon" />
+                          EvoSync needs this information to analyze your vehicle accurately
+                        </div>
+                      )}
+                      <FormMessage />
+                    </FormItem>
+                  );
+                }}
               />
 
               {/* Oil Type - Only for gas, diesel, and hybrid vehicles */}
@@ -303,8 +361,10 @@ export default function VehicleForm() {
                 <FormField
                   control={form.control}
                   name="make"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col">
+                  render={({ field }) => {
+                    const isInvalid = touchedFields.has("make") && form.formState.errors.make;
+                    return (
+                    <FormItem className="flex flex-col" data-field="make">
                       <FormLabel className={form.formState.errors.make ? "text-red-500 font-semibold" : ""}>Make * {form.formState.errors.make && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
                       <Popover open={makeOpen} onOpenChange={setMakeOpen}>
                         <PopoverTrigger asChild>
@@ -315,9 +375,12 @@ export default function VehicleForm() {
                               aria-expanded={makeOpen}
                               className={cn(
                                 "justify-between",
-                                !field.value && "text-muted-foreground"
+                                !field.value && "text-muted-foreground",
+                                isInvalid && "validation-invalid"
                               )}
                               data-testid="button-make-combobox"
+                              onBlur={() => handleFieldBlur("make")}
+                              aria-invalid={isInvalid}
                             >
                               {field.value || "Select make..."}
                               <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -353,11 +416,18 @@ export default function VehicleForm() {
                               </CommandGroup>
                             </CommandList>
                           </Command>
-                        </PopoverContent>
-                      </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                          </PopoverContent>
+                        </Popover>
+                        {isInvalid && (
+                          <div className="validation-error-message">
+                            <AlertCircle className="h-4 w-4 validation-invalid-icon" />
+                            EvoSync needs this information to analyze your vehicle accurately
+                          </div>
+                        )}
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
                 />
 
                 <FormField
@@ -366,9 +436,10 @@ export default function VehicleForm() {
                   render={({ field }) => {
                     const selectedMake = form.watch("make");
                     const availableModels = selectedMake ? getModelsForMake(selectedMake) : [];
+                    const isInvalid = touchedFields.has("model") && form.formState.errors.model;
                     
                     return (
-                      <FormItem className="flex flex-col">
+                      <FormItem className="flex flex-col" data-field="model">
                         <FormLabel className={form.formState.errors.model ? "text-red-500 font-semibold" : ""}>Model * {form.formState.errors.model && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
                         <Popover open={modelOpen} onOpenChange={setModelOpen}>
                           <PopoverTrigger asChild>
@@ -380,9 +451,12 @@ export default function VehicleForm() {
                                 disabled={!selectedMake}
                                 className={cn(
                                   "justify-between",
-                                  !field.value && "text-muted-foreground"
+                                  !field.value && "text-muted-foreground",
+                                  isInvalid && "validation-invalid"
                                 )}
                                 data-testid="button-model-combobox"
+                                onBlur={() => handleFieldBlur("model")}
+                                aria-invalid={isInvalid}
                               >
                                 {field.value || (selectedMake ? "Select model..." : "Select make first")}
                                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -419,6 +493,12 @@ export default function VehicleForm() {
                             </Command>
                           </PopoverContent>
                         </Popover>
+                        {isInvalid && (
+                          <div className="validation-error-message">
+                            <AlertCircle className="h-4 w-4 validation-invalid-icon" />
+                            EvoSync needs this information to analyze your vehicle accurately
+                          </div>
+                        )}
                         <FormMessage />
                       </FormItem>
                     );
@@ -428,41 +508,65 @@ export default function VehicleForm() {
                 <FormField
                   control={form.control}
                   name="year"
-                  render={({ field }) => (
-                    <FormItem>
+                  render={({ field }) => {
+                    const isInvalid = touchedFields.has("year") && form.formState.errors.year;
+                    return (
+                    <FormItem data-field="year">
                       <FormLabel className={form.formState.errors.year ? "text-red-500 font-semibold" : ""}>Year * {form.formState.errors.year && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           placeholder="2024"
                           data-testid="input-year"
+                          className={isInvalid ? "validation-invalid" : ""}
+                          onBlur={() => handleFieldBlur("year")}
+                          aria-invalid={isInvalid}
                           {...field}
                           onChange={(e) => field.onChange(parseInt(e.target.value))}
                         />
                       </FormControl>
+                      {isInvalid && (
+                        <div className="validation-error-message">
+                          <AlertCircle className="h-4 w-4 validation-invalid-icon" />
+                          EvoSync needs this information to analyze your vehicle accurately
+                        </div>
+                      )}
                       <FormMessage />
                     </FormItem>
-                  )}
+                    );
+                  }}
                 />
 
                 <FormField
                   control={form.control}
                   name="currentMileage"
-                  render={({ field }) => (
-                    <FormItem>
+                  render={({ field }) => {
+                    const isInvalid = touchedFields.has("currentMileage") && form.formState.errors.currentMileage;
+                    return (
+                    <FormItem data-field="currentMileage">
                       <FormLabel className={form.formState.errors.currentMileage ? "text-red-500 font-semibold" : ""}>Current Mileage * {form.formState.errors.currentMileage && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           placeholder="0"
                           data-testid="input-mileage"
+                          className={isInvalid ? "validation-invalid" : ""}
+                          onBlur={() => handleFieldBlur("currentMileage")}
+                          aria-invalid={isInvalid}
                           {...field}
                           onChange={(e) => field.onChange(parseInt(e.target.value))}
                         />
                       </FormControl>
+                      {isInvalid && (
+                        <div className="validation-error-message">
+                          <AlertCircle className="h-4 w-4 validation-invalid-icon" />
+                          EvoSync needs this information to analyze your vehicle accurately
+                        </div>
+                      )}
                       <FormMessage />
                     </FormItem>
-                  )}
+                    );
+                  }}
                 />
               </div>
 
