@@ -18,6 +18,7 @@ import {
   maintenanceForecasts,
   predictiveAnalytics,
   mechanics,
+  vehicleDocuments,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -54,6 +55,8 @@ import {
   type InsertPredictiveAnalytics,
   type Mechanics,
   type InsertMechanics,
+  type VehicleDocument,
+  type InsertVehicleDocument,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count } from "drizzle-orm";
@@ -86,6 +89,11 @@ export interface IStorage {
   deleteVehicle(id: string): Promise<void>;
   getAllUniqueMakesModels(): Promise<Array<{ make: string; model: string; years: number[]; count: number }>>;
   getVehiclesByMakeModel(make: string, model?: string): Promise<Vehicle[]>;
+
+  // Vehicle document operations
+  getVehicleDocuments(vehicleId: string): Promise<VehicleDocument[]>;
+  createVehicleDocument(doc: InsertVehicleDocument & { userId: string }): Promise<VehicleDocument>;
+  deleteVehicleDocument(id: string): Promise<void>;
 
   // Maintenance record operations
   getMaintenanceRecords(userId: string, vehicleId?: string): Promise<MaintenanceRecord[]>;
@@ -311,6 +319,27 @@ export class DatabaseStorage implements IStorage {
 
   async deleteVehicle(id: string): Promise<void> {
     await db.delete(vehicles).where(eq(vehicles.id, id));
+  }
+
+  // Vehicle document operations
+  async getVehicleDocuments(vehicleId: string): Promise<VehicleDocument[]> {
+    return await db
+      .select()
+      .from(vehicleDocuments)
+      .where(eq(vehicleDocuments.vehicleId, vehicleId))
+      .orderBy(desc(vehicleDocuments.uploadedAt));
+  }
+
+  async createVehicleDocument(doc: InsertVehicleDocument & { userId: string }): Promise<VehicleDocument> {
+    const [document] = await db
+      .insert(vehicleDocuments)
+      .values(doc)
+      .returning();
+    return document;
+  }
+
+  async deleteVehicleDocument(id: string): Promise<void> {
+    await db.delete(vehicleDocuments).where(eq(vehicleDocuments.id, id));
   }
 
   async getAllUniqueMakesModels(): Promise<Array<{ make: string; model: string; years: number[]; count: number }>> {

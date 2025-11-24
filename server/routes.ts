@@ -494,6 +494,112 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Vehicle documents routes
+  app.post("/api/vehicles/:vehicleId/documents", isAuthenticated, documentUpload.array('documents', 10), async (req: any, res) => {
+    try {
+      const { vehicleId } = req.params;
+      const userId = req.user.claims.sub;
+      const files = req.files as Express.Multer.File[];
+
+      if (!files || files.length === 0) {
+        return res.status(400).json({ message: "No files provided" });
+      }
+
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const objectStorageService = new ObjectStorageService();
+      const uploadedDocs: VehicleDocument[] = [];
+
+      for (const file of files) {
+        try {
+          const fileExt = file.originalname.split('.').pop()?.toLowerCase() || '';
+          const storagePath = `vehicle-docs/${vehicleId}/${Date.now()}-${Math.random().toString(36).substr(2, 9)}.${fileExt}`;
+
+          // Upload to object storage
+          const bucket = objectStorageService.getPrivateObjectDir().split('/')[1];
+          const gcsFile = objectStorageClient.bucket(bucket).file(storagePath);
+          
+          await new Promise((resolve, reject) => {
+            const stream = gcsFile.createWriteStream();
+            stream.on('error', reject);
+            stream.on('finish', resolve);
+            stream.end(file.buffer);
+          });
+
+          // Save metadata to database
+          const doc = await storage.createVehicleDocument({
+            vehicleId,
+            userId,
+            fileName: file.originalname,
+            fileType: fileExt as any,
+            fileSize: file.size,
+            storagePath,
+          });
+
+          uploadedDocs.push(doc);
+        } catch (fileError) {
+          console.error(`Failed to upload file ${file.originalname}:`, fileError);
+        }
+      }
+
+      res.status(201).json({ documents: uploadedDocs, count: uploadedDocs.length });
+    } catch (error) {
+      console.error("Error uploading documents:", error);
+      res.status(500).json({ message: "Failed to upload documents" });
+    }
+  });
+
+  app.get("/api/vehicles/:vehicleId/documents", isAuthenticated, async (req: any, res) => {
+    try {
+      const { vehicleId } = req.params;
+      const userId = req.user.claims.sub;
+
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const docs = await storage.getVehicleDocuments(vehicleId);
+      res.json(docs);
+    } catch (error) {
+      console.error("Error fetching documents:", error);
+      res.status(500).json({ message: "Failed to fetch documents" });
+    }
+  });
+
+  app.delete("/api/vehicles/:vehicleId/documents/:docId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { vehicleId, docId } = req.params;
+      const userId = req.user.claims.sub;
+
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      await storage.deleteVehicleDocument(docId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting document:", error);
+      res.status(500).json({ message: "Failed to delete document" });
+    }
+  });
+
   // Mileage-based maintenance recommendations
   app.get("/api/maintenance/recommendations/:vehicleId", isAuthenticated, async (req: any, res) => {
     try {

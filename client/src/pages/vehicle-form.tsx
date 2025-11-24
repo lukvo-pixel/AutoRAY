@@ -122,7 +122,29 @@ export default function VehicleForm() {
       }
       return await apiRequest("POST", "/api/vehicles", data);
     },
-    onSuccess: () => {
+    onSuccess: async (newVehicle: any) => {
+      // Upload documents if any were selected
+      if (selectedFiles.length > 0 && !isEditing) {
+        const formData = new FormData();
+        selectedFiles.forEach(file => {
+          formData.append('documents', file);
+        });
+
+        try {
+          const res = await fetch(`/api/vehicles/${newVehicle.id}/documents`, {
+            method: "POST",
+            body: formData,
+            credentials: "include",
+          });
+
+          if (!res.ok) {
+            console.error("Document upload failed, but vehicle was created");
+          }
+        } catch (error) {
+          console.error("Error uploading documents:", error);
+        }
+      }
+
       queryClient.invalidateQueries({ queryKey: ["/api/vehicles"] });
       queryClient.invalidateQueries({ 
         predicate: (query) => query.queryKey[0] === "/api/maintenance/recommendations"
