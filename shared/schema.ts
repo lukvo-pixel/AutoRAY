@@ -84,8 +84,7 @@ export const vehicles = pgTable("vehicles", {
   drivingBehavior: varchar("driving_behavior", { length: 30 }), // Now required
   batteryHealthPercentage: integer("battery_health_percentage"), // For EV only
   warningLights: text("warning_lights"), // Optional: indicator lights status (e.g., "check engine, battery warning")
-  drivingEnvironmentCity: integer("driving_environment_city"), // Optional: percentage (0-100) for city driving
-  drivingEnvironmentHighway: integer("driving_environment_highway"), // Optional: percentage (0-100) for highway driving
+  drivingEnvironment: varchar("driving_environment", { length: 50 }), // Optional: 'city', 'mixed', or 'highway' - maps to 80/20, 50/50, 20/80 ratios
   climate: varchar("climate", { length: 100 }), // Optional: climate/weather conditions (e.g., "hot/humid", "cold/snowy")
   vehicleConditionNotes: text("vehicle_condition_notes"), // Optional: user notes about vehicle condition
   lastServiceType: varchar("last_service_type", { length: 50 }), // Track last service type for AI context
@@ -121,8 +120,7 @@ export const insertVehicleSchema = createInsertSchema(vehicles).omit({
   batteryHealthPercentage: z.number().int().min(0).max(100).optional(), // For EV only
   // Optional fields for improved AI accuracy
   warningLights: z.string().max(500).optional(),
-  drivingEnvironmentCity: z.number().int().min(0).max(100).optional(),
-  drivingEnvironmentHighway: z.number().int().min(0).max(100).optional(),
+  drivingEnvironment: z.enum(["city", "mixed", "highway"]).optional(), // Maps to 80/20, 50/50, 20/80 city/highway ratios
   climate: z.string().max(100).optional(),
   vehicleConditionNotes: z.string().max(1000).optional(),
   lastServiceType: z.string().max(50).optional(),

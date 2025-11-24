@@ -94,10 +94,15 @@ async function buildVehicleContext(userId: string, activeVehicleId?: string): Pr
     if (vehicle.climate) {
       optionalSections.push(`Climate/Environment: ${vehicle.climate}`);
     }
-    if (vehicle.drivingEnvironmentCity || vehicle.drivingEnvironmentHighway) {
-      const city = vehicle.drivingEnvironmentCity || 0;
-      const highway = vehicle.drivingEnvironmentHighway || 0;
-      optionalSections.push(`Driving Environment: ${city}% city, ${highway}% highway`);
+    if (vehicle.drivingEnvironment) {
+      // Map driving environment to percentages for AI context
+      const environmentMap: Record<string, { city: number; highway: number }> = {
+        city: { city: 80, highway: 20 },
+        mixed: { city: 50, highway: 50 },
+        highway: { city: 20, highway: 80 }
+      };
+      const ratios = environmentMap[vehicle.drivingEnvironment] || { city: 50, highway: 50 };
+      optionalSections.push(`Driving Environment: ${ratios.city}% city, ${ratios.highway}% highway (${vehicle.drivingEnvironment})`);
     }
     if (vehicle.vehicleConditionNotes) {
       optionalSections.push(`Vehicle Condition: ${vehicle.vehicleConditionNotes}`);

@@ -54,8 +54,7 @@ export default function VehicleForm() {
       drivingBehavior: (vehicle?.drivingBehavior as "normal" | "light" | "aggressive") || "normal",
       batteryHealthPercentage: vehicle?.batteryHealthPercentage || undefined,
       warningLights: vehicle?.warningLights || "",
-      drivingEnvironmentCity: vehicle?.drivingEnvironmentCity || undefined,
-      drivingEnvironmentHighway: vehicle?.drivingEnvironmentHighway || undefined,
+      drivingEnvironment: (vehicle?.drivingEnvironment as "city" | "mixed" | "highway") || undefined,
       climate: vehicle?.climate || "",
       vehicleConditionNotes: vehicle?.vehicleConditionNotes || "",
     },
@@ -861,51 +860,32 @@ export default function VehicleForm() {
                     )}
                   />
 
-                  <div className="grid gap-6 md:grid-cols-2">
-                    <FormField
-                      control={form.control}
-                      name="drivingEnvironmentCity"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>City Driving (%)</FormLabel>
+                  <FormField
+                    control={form.control}
+                    name="drivingEnvironment"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Mostly drive in:</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
                           <FormControl>
-                            <Input
-                              type="number"
-                              placeholder="0"
-                              min="0"
-                              max="100"
-                              data-testid="input-driving-city"
-                              {...field}
-                              onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
-                            />
+                            <SelectTrigger data-testid="select-driving-environment">
+                              <SelectValue placeholder="Select your typical driving environment" />
+                            </SelectTrigger>
                           </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="drivingEnvironmentHighway"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Highway Driving (%)</FormLabel>
-                          <FormControl>
-                            <Input
-                              type="number"
-                              placeholder="0"
-                              min="0"
-                              max="100"
-                              data-testid="input-driving-highway"
-                              {...field}
-                              onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+                          <SelectContent>
+                            <SelectItem value="city">City / Stop-and-go</SelectItem>
+                            <SelectItem value="mixed">Mixed / Suburban</SelectItem>
+                            <SelectItem value="highway">Highway / Long distance</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <p className="text-xs text-muted-foreground mt-2">Tell us where you drive most — this helps EvoSync predict wear and maintenance timing.</p>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
 
                 {/* Vehicle Condition Notes */}
