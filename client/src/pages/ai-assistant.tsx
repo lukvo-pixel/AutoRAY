@@ -532,42 +532,6 @@ export default function AIAssistant() {
               </CardContent>
             </Card>
 
-            {/* Predictive Alerts */}
-            <Card className="border-chart-2/20 bg-gradient-to-br from-chart-2/10 to-chart-2/5 backdrop-blur-sm">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <AlertTriangle className="h-4 w-4 text-chart-2" />
-                  Maintenance Alerts
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <button 
-                  onClick={() => setLocation("/maintenance/new")}
-                  className="w-full text-left hover:opacity-80 transition-opacity"
-                  data-testid="button-alert-battery"
-                >
-                  <Alert className="border-chart-2/30 bg-chart-2/5 cursor-pointer">
-                    <AlertCircle className="h-3 w-3 text-chart-2" />
-                    <AlertDescription className="text-xs text-muted-foreground">
-                      Battery health declining - Check in 6 weeks
-                    </AlertDescription>
-                  </Alert>
-                </button>
-                <button 
-                  onClick={() => setLocation("/maintenance/new")}
-                  className="w-full text-left hover:opacity-80 transition-opacity"
-                  data-testid="button-alert-tire"
-                >
-                  <Alert className="border-primary/30 bg-primary/5 cursor-pointer">
-                    <AlertCircle className="h-3 w-3 text-primary" />
-                    <AlertDescription className="text-xs text-muted-foreground">
-                      Tire pressure low - Recommend service soon
-                    </AlertDescription>
-                  </Alert>
-                </button>
-              </CardContent>
-            </Card>
-
             {/* Action Buttons */}
             <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm">
               <CardHeader className="pb-3">
