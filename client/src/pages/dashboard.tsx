@@ -225,7 +225,7 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className={`space-y-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500`}>
+    <div className={`space-y-8 p-4 md:p-6 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500`}>
       {/* Background Theme Selector */}
       <Card className="glass border-primary/20">
         <div className="p-4">
