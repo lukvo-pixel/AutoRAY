@@ -3,7 +3,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, type VehicleDocument } from "@shared/schema";
+import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, insertAiFeedbackSchema, type VehicleDocument } from "@shared/schema";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance } from "./ai-service";
 import { orchestratePredictions, addSSEClient, removeSSEClient } from "./prediction-orchestrator";
@@ -1320,6 +1320,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error clearing chat history:", error);
       res.status(500).json({ message: "Failed to clear chat history" });
+    }
+  });
+
+  // AI Feedback route - save user feedback on AI responses
+  app.post("/api/ai/feedback", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      const validated = insertAiFeedbackSchema.parse(req.body);
+      const feedback = await storage.createAiFeedback({
+        ...validated,
+        userId,
+      });
+      
+      res.status(201).json({ feedback, success: true });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid feedback data", errors: error.errors });
+      }
+      console.error("Error saving AI feedback:", error);
+      res.status(500).json({ message: "Failed to save feedback" });
     }
   });
 

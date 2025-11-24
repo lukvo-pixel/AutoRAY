@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
-import { MessageCircle, X, Send, Loader2, Minimize2 } from "lucide-react";
+import { MessageCircle, X, Send, Loader2, Minimize2, ThumbsUp, ThumbsDown, ChevronDown } from "lucide-react";
 import { EvoAvatar } from "@/components/evo-avatar";
 import { queryClient } from "@/lib/queryClient";
 import ReactMarkdown from "react-markdown";
@@ -16,6 +16,9 @@ interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   createdAt: string;
+  confidence?: "low" | "medium" | "high";
+  dataUsed?: any;
+  reasoningSummary?: string;
 }
 
 function MarkdownMessage({ content }: { content: string }) {
@@ -62,6 +65,7 @@ export function FloatingChat() {
   const [message, setMessage] = useState("");
   const [streamingMessage, setStreamingMessage] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
+  const [expandedMessage, setExpandedMessage] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const { data: chatHistory = [] } = useQuery<ChatMessage[]>({
@@ -165,6 +169,27 @@ export function FloatingChat() {
     chatMutation.mutate(message);
   };
 
+  const handleFeedback = async (messageId: string, isPositive: boolean) => {
+    try {
+      const msg = chatHistory.find(m => m.id === messageId);
+      if (!msg) return;
+      
+      await fetch('/api/ai/feedback', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          isPositive,
+          rawPrompt: chatHistory.find(m => m.role === "user" && chatHistory.indexOf(m) < chatHistory.indexOf(msg))?.content || msg.content,
+          aiResponse: { message: msg.content, confidence: msg.confidence },
+          confidence: msg.confidence,
+        }),
+      });
+    } catch (error) {
+      console.warn('Failed to save feedback:', error);
+    }
+  };
+
   if (!isOpen) {
     return (
       <div className="fixed bottom-6 right-6 z-50">
@@ -251,24 +276,62 @@ export function FloatingChat() {
           )}
 
           {chatHistory.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"} items-end gap-2`}
-            >
-              {msg.role === "assistant" && (
-                <div className="flex-shrink-0">
-                  <EvoAvatar size="xs" />
-                </div>
-              )}
+            <div key={msg.id} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"} items-end gap-2`}>
+              {msg.role === "assistant" && <div className="flex-shrink-0"><EvoAvatar size="xs" /></div>}
               
-              <div
-                className={`max-w-[75%] rounded-2xl px-3 py-2 ${
-                  msg.role === "user"
-                    ? "bg-primary/60 text-white rounded-br-sm"
-                    : "bg-accent/10 border border-accent/20 text-foreground rounded-bl-sm"
-                }`}
-              >
-                <MarkdownMessage content={msg.content} />
+              <div className="flex flex-col gap-1 max-w-[75%]">
+                <div className={`rounded-2xl px-3 py-2 ${msg.role === "user" ? "bg-primary/60 text-white rounded-br-sm" : "bg-accent/10 border border-accent/20 text-foreground rounded-bl-sm"}`}>
+                  <MarkdownMessage content={msg.content} />
+                </div>
+                
+                {msg.role === "assistant" && (
+                  <div className="flex items-center gap-1 px-1">
+                    {msg.confidence && (
+                      <span className={`text-xs px-2 py-0.5 rounded-full ${
+                        msg.confidence === "high" ? "bg-green-500/20 text-green-700 dark:text-green-300" :
+                        msg.confidence === "medium" ? "bg-yellow-500/20 text-yellow-700 dark:text-yellow-300" :
+                        "bg-red-500/20 text-red-700 dark:text-red-300"
+                      }`} data-testid="badge-confidence">
+                        {msg.confidence === "high" ? "✓ High" : msg.confidence === "medium" ? "~ Medium" : "? Low"} confidence
+                      </span>
+                    )}
+                    
+                    {msg.reasoningSummary && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="h-5 w-5 p-0"
+                        onClick={() => setExpandedMessage(expandedMessage === msg.id ? null : msg.id)}
+                        data-testid="button-expand-reasoning"
+                      >
+                        <ChevronDown className={`h-3 w-3 transition-transform ${expandedMessage === msg.id ? "rotate-180" : ""}`} />
+                      </Button>
+                    )}
+                    
+                    <Button type="button" variant="ghost" size="sm" className="h-5 w-5 p-0" onClick={() => handleFeedback(msg.id, true)} data-testid="button-thumbs-up">
+                      <ThumbsUp className="h-3 w-3" />
+                    </Button>
+                    <Button type="button" variant="ghost" size="sm" className="h-5 w-5 p-0" onClick={() => handleFeedback(msg.id, false)} data-testid="button-thumbs-down">
+                      <ThumbsDown className="h-3 w-3" />
+                    </Button>
+                  </div>
+                )}
+                
+                {expandedMessage === msg.id && msg.reasoningSummary && (
+                  <div className="text-xs text-muted-foreground bg-muted/50 rounded p-2 mt-1" data-testid="text-reasoning">
+                    <p className="font-semibold mb-1">How I calculated this:</p>
+                    <p>{msg.reasoningSummary}</p>
+                    {msg.dataUsed && (
+                      <div className="mt-1 pt-1 border-t border-muted">
+                        <p className="font-semibold">Data used:</p>
+                        {msg.dataUsed.year && <p>{msg.dataUsed.year} {msg.dataUsed.make} {msg.dataUsed.model}</p>}
+                        {msg.dataUsed.currentMileage && <p>{msg.dataUsed.currentMileage?.toLocaleString()} miles</p>}
+                        {msg.dataUsed.drivingBehavior && <p>Driving: {msg.dataUsed.drivingBehavior}</p>}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           ))}

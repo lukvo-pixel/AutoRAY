@@ -1252,6 +1252,23 @@ export class DatabaseStorage implements IStorage {
       ...data,
     }));
   }
+
+  // AI Feedback operations
+  async createAiFeedback(feedback: InsertAiFeedback & { userId: string }): Promise<AiFeedback> {
+    const [record] = await db
+      .insert(aiFeedback)
+      .values(feedback)
+      .returning();
+    return record;
+  }
+
+  async getAiFeedback(userId: string): Promise<AiFeedback[]> {
+    return await db
+      .select()
+      .from(aiFeedback)
+      .where(eq(aiFeedback.userId, userId))
+      .orderBy(desc(aiFeedback.createdAt));
+  }
 }
 
 export const storage = new DatabaseStorage();
