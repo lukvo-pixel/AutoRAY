@@ -1210,6 +1210,13 @@ export const mechanics = pgTable("mechanics", {
   yearsInBusiness: integer("years_in_business"),
   certifications: text("certifications").array(), // ASE, etc.
   isVerified: integer("is_verified").default(0).notNull(), // 1 = verified, 0 = pending
+  subscriptionTier: varchar("subscription_tier", { length: 20 }).default("free").notNull(), // free, pro, premium
+  leadNotificationsEnabled: integer("lead_notifications_enabled").default(0).notNull(), // 1 = enabled for pro/premium
+  messagingPriority: integer("messaging_priority").default(0).notNull(), // 0 = normal, 1 = priority (pro/premium)
+  subscribedAt: timestamp("subscribed_at"),
+  subscriptionExpiresAt: timestamp("subscription_expires_at"),
+  leadsReceived: integer("leads_received").default(0),
+  totalRevenue: integer("total_revenue").default(0), // in cents
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
@@ -1217,6 +1224,8 @@ export const mechanics = pgTable("mechanics", {
   index("idx_mechanics_location").on(table.latitude, table.longitude),
   index("idx_mechanics_rating").on(table.rating),
   index("idx_mechanics_verified").on(table.isVerified),
+  index("idx_mechanics_tier").on(table.subscriptionTier),
+  index("idx_mechanics_featured").on(table.subscriptionTier, table.rating),
 ]);
 
 export const mechanicsRelations = relations(mechanics, ({ one }) => ({
@@ -1232,12 +1241,19 @@ export const insertMechanicsSchema = createInsertSchema(mechanics).omit({
   createdAt: true,
   updatedAt: true,
   isVerified: true,
+  subscriptionTier: true,
+  leadNotificationsEnabled: true,
+  messagingPriority: true,
+  subscribedAt: true,
+  subscriptionExpiresAt: true,
+  leadsReceived: true,
+  totalRevenue: true,
 }).extend({
   businessName: z.string().min(1).max(200),
   address: z.string().min(1).max(300),
   phone: z.string().max(20).optional(),
   website: z.string().url().optional(),
-  services: z.array(z.string()).min(1),
+  services: z.array(z.string()).min(1).max(1), // Free tier limited to 1 service
   specializations: z.array(z.string()).optional(),
   rating: z.number().min(0).max(5).default(5),
   latitude: z.string().optional(),
@@ -1246,5 +1262,14 @@ export const insertMechanicsSchema = createInsertSchema(mechanics).omit({
   certifications: z.array(z.string()).optional(),
 });
 
+export const updateMechanicsSubscriptionSchema = z.object({
+  subscriptionTier: z.enum(["free", "pro", "premium"]),
+  leadNotificationsEnabled: z.boolean().optional(),
+  messagingPriority: z.boolean().optional(),
+  subscribedAt: z.date().optional(),
+  subscriptionExpiresAt: z.date().optional(),
+});
+
 export type InsertMechanics = z.infer<typeof insertMechanicsSchema>;
 export type Mechanics = typeof mechanics.$inferSelect;
+export type UpdateMechanicsSubscription = z.infer<typeof updateMechanicsSubscriptionSchema>;

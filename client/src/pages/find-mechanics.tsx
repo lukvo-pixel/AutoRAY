@@ -14,6 +14,8 @@ interface Mechanic {
   website?: string;
   services: string[];
   rating?: number;
+  subscriptionTier?: "free" | "pro" | "premium";
+  messagingPriority?: boolean;
 }
 
 // Mock data for demonstration
@@ -26,6 +28,8 @@ const mockMechanics: Mechanic[] = [
     website: "https://downtownauto.com",
     services: ["Oil Change", "Tire Rotation", "Brake Service", "Engine Diagnostics"],
     rating: 4.8,
+    subscriptionTier: "premium",
+    messagingPriority: true,
   },
   {
     id: "2",
@@ -33,16 +37,18 @@ const mockMechanics: Mechanic[] = [
     address: "456 Oak Ave, Springfield, IL 62702",
     phone: "(217) 555-0101",
     website: "https://evergreeenauto.com",
-    services: ["Transmission Repair", "Suspension", "Electrical", "Hybrid Service"],
+    services: ["Transmission Repair"],
     rating: 4.6,
+    subscriptionTier: "pro",
   },
   {
     id: "3",
     businessName: "Tesla & EV Specialist",
     address: "789 Tech Blvd, Springfield, IL 62703",
     phone: "(217) 555-0102",
-    services: ["Battery Service", "Motor Diagnostics", "Cooling System", "High Voltage Work"],
+    services: ["Battery Service"],
     rating: 4.9,
+    subscriptionTier: "free",
   },
 ];
 
@@ -122,8 +128,20 @@ export default function FindMechanics() {
               >
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <CardTitle className="text-base">{mechanic.businessName}</CardTitle>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <CardTitle className="text-base">{mechanic.businessName}</CardTitle>
+                        {mechanic.subscriptionTier === "premium" && (
+                          <Badge className="bg-accent text-accent-foreground text-xs" data-testid={`badge-premium-${mechanic.id}`}>
+                            Premium
+                          </Badge>
+                        )}
+                        {mechanic.subscriptionTier === "pro" && (
+                          <Badge variant="secondary" className="text-xs" data-testid={`badge-pro-${mechanic.id}`}>
+                            Featured
+                          </Badge>
+                        )}
+                      </div>
                       {mechanic.rating && (
                         <div className="flex items-center gap-1 mt-1">
                           <div className="flex gap-0.5">

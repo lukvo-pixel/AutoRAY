@@ -3,7 +3,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, MAINTENANCE_CATEGORIES } from "@shared/schema";
+import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES } from "@shared/schema";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance } from "./ai-service";
 import { orchestratePredictions, addSSEClient, removeSSEClient } from "./prediction-orchestrator";
@@ -2139,6 +2139,130 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+
+  // MECHANICS DIRECTORY ROUTES
+  // Get all featured mechanics (pro/premium tier)
+  app.get("/api/mechanics/featured", async (req, res) => {
+    try {
+      const featured = await storage.getFeaturedMechanics(10);
+      res.json({ mechanics: featured });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to fetch featured mechanics" });
+    }
+  });
+
+  // Get all verified mechanics
+  app.get("/api/mechanics", async (req, res) => {
+    try {
+      const mechanics = await storage.getMechanics();
+      res.json({ mechanics });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to fetch mechanics" });
+    }
+  });
+
+  // Get mechanics by location
+  app.get("/api/mechanics/location", async (req, res) => {
+    try {
+      const { latitude, longitude, radius } = req.query;
+      if (!latitude || !longitude) {
+        return res.status(400).json({ error: "latitude and longitude required" });
+      }
+      const mechanics = await storage.getMechanicsByLocation(
+        latitude as string,
+        longitude as string,
+        radius ? parseInt(radius as string) : 25
+      );
+      res.json({ mechanics });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to fetch mechanics by location" });
+    }
+  });
+
+  // Get mechanics by services
+  app.get("/api/mechanics/services", async (req, res) => {
+    try {
+      const { services } = req.query;
+      if (!services) {
+        return res.status(400).json({ error: "services parameter required" });
+      }
+      const serviceArray = Array.isArray(services) ? services : [services];
+      const mechanics = await storage.getMechanicsByServices(serviceArray as string[]);
+      res.json({ mechanics });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to fetch mechanics by services" });
+    }
+  });
+
+  // Create new mechanic listing (free tier by default)
+  app.post("/api/mechanics", isAuthenticated, async (req: any, res) => {
+    try {
+      const validated = insertMechanicsSchema.parse(req.body);
+      const mechanic = await storage.createMechanic({
+        ...validated,
+        userId: req.user.id,
+      });
+      res.status(201).json({ mechanic });
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  // Get user's mechanics
+  app.get("/api/mechanics/user/:userId", isAuthenticated, async (req: any, res) => {
+    try {
+      if (req.user.id !== req.params.userId) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      const mechanicsList = await storage.getMechanicsByUserId(req.user.id);
+      res.json({ mechanics: mechanicsList });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to fetch user mechanics" });
+    }
+  });
+
+  // Update mechanic subscription tier
+  app.post("/api/mechanics/:mechanicId/subscription", isAuthenticated, async (req: any, res) => {
+    try {
+      const mechanic = await storage.getMechanic(req.params.mechanicId);
+      if (!mechanic || mechanic.userId !== req.user.id) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
+      const validated = updateMechanicsSubscriptionSchema.parse(req.body);
+      const updated = await storage.updateMechanicSubscription(req.params.mechanicId, validated);
+      res.json({ mechanic: updated });
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  // Get revenue reporting (admin/analytics placeholder)
+  app.get("/api/mechanics/admin/revenue", isAuthenticated, async (req: any, res) => {
+    try {
+      const revenue = await storage.getMechanicsRevenue();
+      res.json({ 
+        success: true,
+        data: revenue,
+        summary: {
+          totalMechanics: revenue.reduce((sum, r) => sum + r.count, 0),
+          totalRevenue: revenue.reduce((sum, r) => sum + r.revenue, 0),
+          pricingTiers: {
+            free: "Unlimited listings, 1 service category, no featured placement",
+            pro: "$29/month - Featured placement, lead notifications, priority messaging",
+            premium: "$79/month - All Pro features + priority support, custom branding"
+          }
+        }
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to generate revenue report" });
+    }
+  });
+
+  // Helper method to get single mechanic
+  async function getMechanic(id: string) {
+    return await db.select().from(mechanics).where(eq(mechanics.id, id)).then(rows => rows[0]);
+  }
 
   // 3D Hologram Model API
   const hologramService = await import("./hologram-service.js");

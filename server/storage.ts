@@ -180,6 +180,9 @@ export interface IStorage {
   updateMechanic(id: string, mechanic: Partial<InsertMechanics>): Promise<Mechanics>;
   deleteMechanic(id: string): Promise<void>;
   getMechanicsByUserId(userId: string): Promise<Mechanics[]>;
+  getFeaturedMechanics(limit?: number): Promise<Mechanics[]>;
+  updateMechanicSubscription(id: string, subscription: any): Promise<Mechanics>;
+  getMechanicsRevenue(startDate?: Date, endDate?: Date): Promise<Array<{ tier: string; count: number; revenue: number }>>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1150,6 +1153,68 @@ export class DatabaseStorage implements IStorage {
       .from(mechanics)
       .where(eq(mechanics.userId, userId))
       .orderBy(desc(mechanics.createdAt));
+  }
+
+  async getFeaturedMechanics(limit: number = 10): Promise<Mechanics[]> {
+    return await db
+      .select()
+      .from(mechanics)
+      .where(and(
+        eq(mechanics.isVerified, 1),
+        or(
+          eq(mechanics.subscriptionTier, "pro"),
+          eq(mechanics.subscriptionTier, "premium")
+        )
+      ))
+      .orderBy(desc(mechanics.rating))
+      .limit(limit);
+  }
+
+  async updateMechanicSubscription(id: string, subscription: any): Promise<Mechanics> {
+    const updateData: any = {
+      subscriptionTier: subscription.subscriptionTier,
+      updatedAt: new Date(),
+    };
+    
+    if (subscription.subscriptionTier === "pro" || subscription.subscriptionTier === "premium") {
+      updateData.leadNotificationsEnabled = 1;
+      updateData.messagingPriority = 1;
+      updateData.subscribedAt = new Date();
+      updateData.subscriptionExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days
+    } else if (subscription.subscriptionTier === "free") {
+      updateData.leadNotificationsEnabled = 0;
+      updateData.messagingPriority = 0;
+      updateData.subscriptionExpiresAt = null;
+    }
+
+    const [mechanic] = await db
+      .update(mechanics)
+      .set(updateData)
+      .where(eq(mechanics.id, id))
+      .returning();
+    return mechanic;
+  }
+
+  async getMechanicsRevenue(startDate?: Date, endDate?: Date): Promise<Array<{ tier: string; count: number; revenue: number }>> {
+    const allMechanics = await db.select().from(mechanics);
+    
+    const revenue: Record<string, { count: number; revenue: number }> = {
+      free: { count: 0, revenue: 0 },
+      pro: { count: 0, revenue: 0 },
+      premium: { count: 0, revenue: 0 },
+    };
+    
+    allMechanics.forEach(m => {
+      if (revenue[m.subscriptionTier]) {
+        revenue[m.subscriptionTier].count += 1;
+        revenue[m.subscriptionTier].revenue += (m.totalRevenue || 0);
+      }
+    });
+    
+    return Object.entries(revenue).map(([tier, data]) => ({
+      tier,
+      ...data,
+    }));
   }
 }
 
