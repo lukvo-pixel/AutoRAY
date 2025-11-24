@@ -538,7 +538,7 @@ export default function VehicleForm() {
               <div className="flex gap-4 pt-4">
                 <Button
                   type="submit"
-                  disabled={mutation.isPending}
+                  disabled={mutation.isPending || !form.formState.isValid}
                   className="flex-1"
                   data-testid="button-submit"
                 >
