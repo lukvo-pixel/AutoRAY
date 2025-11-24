@@ -17,6 +17,7 @@ import {
   systemHealthScores,
   maintenanceForecasts,
   predictiveAnalytics,
+  mechanics,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -51,6 +52,8 @@ import {
   type InsertMaintenanceForecast,
   type PredictiveAnalytics,
   type InsertPredictiveAnalytics,
+  type Mechanics,
+  type InsertMechanics,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count } from "drizzle-orm";
@@ -168,6 +171,15 @@ export interface IStorage {
   // Predictive analytics operations
   getPredictiveAnalytics(vehicleId: string): Promise<PredictiveAnalytics | undefined>;
   upsertPredictiveAnalytics(analytics: InsertPredictiveAnalytics, userId: string): Promise<PredictiveAnalytics>;
+
+  // Mechanics operations
+  getMechanics(): Promise<Mechanics[]>;
+  getMechanicsByLocation(latitude: string, longitude: string, radiusMiles?: number): Promise<Mechanics[]>;
+  getMechanicsByServices(services: string[]): Promise<Mechanics[]>;
+  createMechanic(mechanic: InsertMechanics & { userId: string }): Promise<Mechanics>;
+  updateMechanic(id: string, mechanic: Partial<InsertMechanics>): Promise<Mechanics>;
+  deleteMechanic(id: string): Promise<void>;
+  getMechanicsByUserId(userId: string): Promise<Mechanics[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1059,6 +1071,85 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return upsertedAnalytics;
+  }
+
+  // Mechanics operations
+  async getMechanics(): Promise<Mechanics[]> {
+    return await db
+      .select()
+      .from(mechanics)
+      .where(eq(mechanics.isVerified, 1))
+      .orderBy(desc(mechanics.rating));
+  }
+
+  async getMechanicsByLocation(latitude: string, longitude: string, radiusMiles: number = 25): Promise<Mechanics[]> {
+    // Simplified distance calculation: return mechanics within radius
+    // In production, use PostGIS for accurate distance queries
+    const allMechanics = await db
+      .select()
+      .from(mechanics)
+      .where(eq(mechanics.isVerified, 1));
+    
+    return allMechanics.filter(m => {
+      if (!m.latitude || !m.longitude) return false;
+      const lat1 = parseFloat(latitude);
+      const lon1 = parseFloat(longitude);
+      const lat2 = parseFloat(m.latitude);
+      const lon2 = parseFloat(m.longitude);
+      
+      const R = 3959; // Earth's radius in miles
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      const distance = R * c;
+      return distance <= radiusMiles;
+    }).sort((a, b) => parseFloat(b.rating || "0") - parseFloat(a.rating || "0"));
+  }
+
+  async getMechanicsByServices(services: string[]): Promise<Mechanics[]> {
+    const allMechanics = await db
+      .select()
+      .from(mechanics)
+      .where(eq(mechanics.isVerified, 1));
+    
+    return allMechanics.filter(m =>
+      m.services.some(s => services.some(req => s.toLowerCase().includes(req.toLowerCase())))
+    ).sort((a, b) => parseFloat(b.rating || "0") - parseFloat(a.rating || "0"));
+  }
+
+  async createMechanic(mechanicData: InsertMechanics & { userId: string }): Promise<Mechanics> {
+    const [mechanic] = await db
+      .insert(mechanics)
+      .values(mechanicData)
+      .returning();
+    return mechanic;
+  }
+
+  async updateMechanic(id: string, mechanicData: Partial<InsertMechanics>): Promise<Mechanics> {
+    const [mechanic] = await db
+      .update(mechanics)
+      .set({
+        ...mechanicData,
+        updatedAt: new Date(),
+      })
+      .where(eq(mechanics.id, id))
+      .returning();
+    return mechanic;
+  }
+
+  async deleteMechanic(id: string): Promise<void> {
+    await db.delete(mechanics).where(eq(mechanics.id, id));
+  }
+
+  async getMechanicsByUserId(userId: string): Promise<Mechanics[]> {
+    return await db
+      .select()
+      .from(mechanics)
+      .where(eq(mechanics.userId, userId))
+      .orderBy(desc(mechanics.createdAt));
   }
 }
 

@@ -1192,3 +1192,59 @@ export const insertUserFollowSchema = createInsertSchema(userFollows).omit({
 
 export type InsertUserFollow = z.infer<typeof insertUserFollowSchema>;
 export type UserFollow = typeof userFollows.$inferSelect;
+
+// Mechanics Directory table - verified auto shops for mechanic matching
+export const mechanics = pgTable("mechanics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  businessName: varchar("business_name", { length: 200 }).notNull(),
+  address: varchar("address", { length: 300 }).notNull(),
+  phone: varchar("phone", { length: 20 }),
+  website: text("website"),
+  services: text("services").array().notNull(), // Array of service types
+  specializations: text("specializations").array(), // Special expertise
+  rating: varchar("rating", { length: 4 }).default("5.0"), // e.g., "4.8"
+  reviewCount: integer("review_count").default(0),
+  latitude: varchar("latitude", { length: 50 }),
+  longitude: varchar("longitude", { length: 50 }),
+  yearsInBusiness: integer("years_in_business"),
+  certifications: text("certifications").array(), // ASE, etc.
+  isVerified: integer("is_verified").default(0).notNull(), // 1 = verified, 0 = pending
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_mechanics_user_id").on(table.userId),
+  index("idx_mechanics_location").on(table.latitude, table.longitude),
+  index("idx_mechanics_rating").on(table.rating),
+  index("idx_mechanics_verified").on(table.isVerified),
+]);
+
+export const mechanicsRelations = relations(mechanics, ({ one }) => ({
+  user: one(users, {
+    fields: [mechanics.userId],
+    references: [users.id],
+  }),
+}));
+
+export const insertMechanicsSchema = createInsertSchema(mechanics).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
+  isVerified: true,
+}).extend({
+  businessName: z.string().min(1).max(200),
+  address: z.string().min(1).max(300),
+  phone: z.string().max(20).optional(),
+  website: z.string().url().optional(),
+  services: z.array(z.string()).min(1),
+  specializations: z.array(z.string()).optional(),
+  rating: z.number().min(0).max(5).default(5),
+  latitude: z.string().optional(),
+  longitude: z.string().optional(),
+  yearsInBusiness: z.number().int().optional(),
+  certifications: z.array(z.string()).optional(),
+});
+
+export type InsertMechanics = z.infer<typeof insertMechanicsSchema>;
+export type Mechanics = typeof mechanics.$inferSelect;
