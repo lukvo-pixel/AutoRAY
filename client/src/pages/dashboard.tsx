@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain } from "lucide-react";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { Link } from "wouter";
@@ -311,12 +312,12 @@ export default function Dashboard() {
         
         <div className="relative z-10 flex items-start justify-between gap-6 flex-wrap">
           <div className="flex-1">
-            <div className="flex items-center gap-3 mb-3">
+            <div className="flex items-center gap-3 mb-4">
               <div className="relative">
                 <Bot className="h-12 w-12 text-purple-500" />
                 <div className="absolute -bottom-1 -right-1 h-3 w-3 bg-primary rounded-full animate-pulse" />
               </div>
-              <div>
+              <div className="flex-1">
                 <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent">
                   {t('dashboard.title')}
                 </h1>
@@ -326,6 +327,33 @@ export default function Dashboard() {
                 </p>
               </div>
             </div>
+            
+            {/* Vehicle Selector */}
+            {vehicles && vehicles.length > 0 && (
+              <div className="flex items-center gap-2 mb-3 max-w-xs">
+                <Car className="h-4 w-4 text-muted-foreground" />
+                <Select 
+                  value={activeVehicle?.id || ""} 
+                  onValueChange={(vehicleId) => {
+                    setActiveVehicleId(vehicleId);
+                    localStorage.setItem("dashboard-activeVehicleId", vehicleId);
+                  }}
+                >
+                  <SelectTrigger className="w-full h-9 text-sm" data-testid="select-active-vehicle">
+                    <SelectValue placeholder="Select a vehicle" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {vehicles.map((vehicle) => (
+                      <SelectItem key={vehicle.id} value={vehicle.id} data-testid={`vehicle-option-${vehicle.id}`}>
+                        {vehicle.year} {vehicle.make} {vehicle.model}
+                        {vehicle.nickname && ` - ${vehicle.nickname}`}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+            
             <p className="text-muted-foreground text-lg max-w-2xl">
               {t('dashboard.description')}
             </p>
@@ -339,8 +367,8 @@ export default function Dashboard() {
               </Link>
             </Button>
             <Button asChild variant="outline" className="border-primary/30 hover-elevate">
-              <Link href={vehicles && vehicles.length > 0 
-                ? `/car-hologram?car=${encodeURIComponent(`${vehicles[0].year} ${vehicles[0].make} ${vehicles[0].model}`)}`
+              <Link href={activeVehicle 
+                ? `/car-hologram?car=${encodeURIComponent(`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`)}`
                 : "/car-hologram"}>
                 <Gauge className="h-4 w-4 mr-2" />
                 {t('dashboard.hologramButton')}
@@ -369,8 +397,8 @@ export default function Dashboard() {
               </CardDescription>
             </div>
             <Button asChild variant="outline" className="border-primary/30 hover-elevate" size="sm">
-              <Link href={vehicles && vehicles.length > 0 
-                ? `/car-hologram?car=${encodeURIComponent(`${vehicles[0].year} ${vehicles[0].make} ${vehicles[0].model}`)}`
+              <Link href={activeVehicle 
+                ? `/car-hologram?car=${encodeURIComponent(`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`)}`
                 : "/car-hologram"}>
                 <Sparkles className="h-4 w-4 mr-2" />
                 {t('dashboard.fullView')}
