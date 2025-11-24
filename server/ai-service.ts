@@ -347,6 +347,32 @@ export async function chatWithAIStream(userId: string, message: string, imageFil
     // Build vehicle context with active vehicle ID - BEFORE system prompt
     const vehicleContext = await buildVehicleContext(userId, activeVehicleId);
     
+    // FALLBACK: If user has no vehicles, return prompt to add one
+    if (!vehicleContext) {
+      async function* fallbackStream() {
+        const fallbackMessage = "Please add your vehicle so I can analyze it accurately.";
+        const chunkSize = 10;
+        for (let i = 0; i < fallbackMessage.length; i += chunkSize) {
+          const chunk = fallbackMessage.slice(i, i + chunkSize);
+          yield {
+            choices: [{
+              delta: {
+                content: chunk,
+              },
+            }],
+          };
+          await new Promise(resolve => setTimeout(resolve, 20));
+        }
+      }
+      return {
+        success: true,
+        stream: fallbackStream(),
+        userId,
+        message,
+        usingAdvancedModel: false,
+      };
+    }
+    
     // Define tools the AI can call (new tools API format)
     const tools: OpenAI.Chat.ChatCompletionTool[] = [
       {
@@ -1198,6 +1224,16 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
     
     // Build vehicle context with active vehicle ID - BEFORE system prompt
     const vehicleContext = await buildVehicleContext(userId, activeVehicleId);
+    
+    // FALLBACK: If user has no vehicles, return prompt to add one
+    if (!vehicleContext) {
+      return {
+        success: true,
+        message: "Please add your vehicle so I can analyze it accurately.",
+        userId,
+        response: "Please add your vehicle so I can analyze it accurately.",
+      };
+    }
     
     // Define tools the AI can call (new tools API format)
     const tools: OpenAI.Chat.ChatCompletionTool[] = [
