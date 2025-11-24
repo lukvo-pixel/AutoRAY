@@ -130,6 +130,40 @@ export const insertVehicleSchema = createInsertSchema(vehicles).omit({
 export type InsertVehicle = z.infer<typeof insertVehicleSchema>;
 export type Vehicle = typeof vehicles.$inferSelect;
 
+// Vehicle documents table - stores metadata for uploaded vehicle documents
+export const vehicleDocuments = pgTable("vehicle_documents", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  fileName: varchar("file_name", { length: 255 }).notNull(),
+  fileType: varchar("file_type", { length: 50 }).notNull(), // 'jpg', 'png', 'heic', 'pdf', 'doc', 'docx'
+  fileSize: integer("file_size").notNull(), // in bytes
+  storagePath: varchar("storage_path", { length: 500 }).notNull(), // path in object storage
+  uploadedAt: timestamp("uploaded_at").defaultNow(),
+});
+
+export const vehicleDocumentsRelations = relations(vehicleDocuments, ({ one }) => ({
+  vehicle: one(vehicles, {
+    fields: [vehicleDocuments.vehicleId],
+    references: [vehicles.id],
+  }),
+  user: one(users, {
+    fields: [vehicleDocuments.userId],
+    references: [users.id],
+  }),
+}));
+
+export const insertVehicleDocumentSchema = createInsertSchema(vehicleDocuments).omit({
+  id: true,
+  userId: true,
+  uploadedAt: true,
+}).extend({
+  fileType: z.enum(["jpg", "png", "heic", "pdf", "doc", "docx"]),
+});
+
+export type InsertVehicleDocument = z.infer<typeof insertVehicleDocumentSchema>;
+export type VehicleDocument = typeof vehicleDocuments.$inferSelect;
+
 // Maintenance templates table - reusable service templates
 export const maintenanceTemplates = pgTable("maintenance_templates", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

@@ -11,7 +11,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { insertVehicleSchema, type Vehicle, type InsertVehicle } from "@shared/schema";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Car, Loader2, Check, ChevronsUpDown, Sparkles, AlertCircle } from "lucide-react";
+import { ArrowLeft, Car, Loader2, Check, ChevronsUpDown, Sparkles, AlertCircle, Upload, X, FileText, Image } from "lucide-react";
 import { Link } from "wouter";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -29,6 +29,8 @@ export default function VehicleForm() {
   const [modelOpen, setModelOpen] = useState(false);
   const [isDecodingVin, setIsDecodingVin] = useState(false);
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
 
   const { data: vehicle, isLoading: vehicleLoading } = useQuery<Vehicle>({
     queryKey: ["/api/vehicles", params?.id],
@@ -161,22 +163,19 @@ export default function VehicleForm() {
     });
   };
 
-  const onSubmit = (data: InsertVehicle) => {
+  const onSubmit = async (data: InsertVehicle) => {
     const invalidFields = getInvalidFields();
     
     if (invalidFields.length > 0) {
-      // Add shake animation to button
       const button = document.querySelector("[data-testid='button-submit']") as HTMLElement;
       if (button) {
         button.classList.add("button-shake");
         setTimeout(() => button.classList.remove("button-shake"), 400);
       }
       
-      // Mark all fields as touched to show errors
       const newTouched = new Set(invalidFields);
       setTouchedFields(newTouched);
       
-      // Scroll to first invalid field
       const firstInvalidElement = document.querySelector(
         `[data-field="${invalidFields[0]}"]`
       ) as HTMLElement;
@@ -192,11 +191,81 @@ export default function VehicleForm() {
       return;
     }
     
+    // Save vehicle first, then upload documents if any
     mutation.mutate(data);
   };
 
   const handleFieldBlur = (fieldName: string) => {
     setTouchedFields(prev => new Set([...prev, fieldName]));
+  };
+
+  const acceptedFileTypes = [
+    'image/jpeg', 'image/png', 'image/heic',
+    'application/pdf',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  ];
+
+  const getFileExtension = (fileName: string): string => {
+    const ext = fileName.split('.').pop()?.toLowerCase() || '';
+    return ext;
+  };
+
+  const isValidFile = (file: File): boolean => {
+    const validExts = ['jpg', 'jpeg', 'png', 'heic', 'pdf', 'doc', 'docx'];
+    const ext = getFileExtension(file.name);
+    const isValidType = acceptedFileTypes.includes(file.type);
+    const isValidSize = file.size <= 10 * 1024 * 1024; // 10MB
+    return (validExts.includes(ext) && isValidType && isValidSize);
+  };
+
+  const handleFileSelect = (files: FileList | null) => {
+    if (!files) return;
+    
+    const newFiles = Array.from(files).filter(file => {
+      if (!isValidFile(file)) {
+        toast({
+          title: "Invalid file",
+          description: `${file.name} is not supported or exceeds 10MB limit`,
+          variant: "destructive",
+        });
+        return false;
+      }
+      return true;
+    });
+
+    setSelectedFiles(prev => [...prev, ...newFiles]);
+  };
+
+  const handleDragEnter = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    handleFileSelect(e.dataTransfer.files);
+  };
+
+  const removeFile = (index: number) => {
+    setSelectedFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const getFileIcon = (fileName: string) => {
+    const ext = getFileExtension(fileName).toLowerCase();
+    if (['jpg', 'jpeg', 'png', 'heic'].includes(ext)) {
+      return <Image className="h-4 w-4 text-primary" />;
+    }
+    return <FileText className="h-4 w-4 text-primary" />;
   };
 
   if (isEditing && vehicleLoading) {
@@ -707,6 +776,77 @@ export default function VehicleForm() {
                       </FormItem>
                     )}
                   />
+                </div>
+
+                {/* Document Upload Section */}
+                <div className="space-y-4 border-t pt-6">
+                  <div>
+                    <h3 className="text-sm font-semibold">Upload Documents (Optional)</h3>
+                    <p className="text-xs text-muted-foreground mt-1">Upload service records, inspection reports, receipts, or photos to help EvoSync improve accuracy.</p>
+                  </div>
+
+                  {/* Drag and Drop Zone */}
+                  <div
+                    onDragEnter={handleDragEnter}
+                    onDragLeave={handleDragLeave}
+                    onDrop={handleDrop}
+                    className={cn(
+                      "border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors",
+                      isDragging 
+                        ? "border-primary bg-primary/5" 
+                        : "border-muted-foreground/30 hover:border-primary/50"
+                    )}
+                  >
+                    <input
+                      type="file"
+                      multiple
+                      accept=".jpg,.jpeg,.png,.heic,.pdf,.doc,.docx"
+                      onChange={(e) => handleFileSelect(e.target.files)}
+                      className="hidden"
+                      id="file-input"
+                      data-testid="input-documents"
+                    />
+                    <label htmlFor="file-input" className="cursor-pointer">
+                      <Upload className="h-8 w-8 mx-auto mb-2 text-primary opacity-70" />
+                      <p className="text-sm font-medium">Drag files here or click to browse</p>
+                      <p className="text-xs text-muted-foreground mt-1">JPG, PNG, HEIC, PDF, DOC/DOCX • Max 10MB each</p>
+                    </label>
+                  </div>
+
+                  {/* File List */}
+                  {selectedFiles.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium text-muted-foreground">{selectedFiles.length} file(s) selected</p>
+                      <div className="space-y-2 max-h-48 overflow-y-auto">
+                        {selectedFiles.map((file, index) => (
+                          <div
+                            key={index}
+                            className="flex items-center justify-between bg-muted/50 p-3 rounded-md border border-muted"
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              {getFileIcon(file.name)}
+                              <div className="min-w-0">
+                                <p className="text-sm truncate">{file.name}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {(file.size / 1024 / 1024).toFixed(2)} MB
+                                </p>
+                              </div>
+                            </div>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => removeFile(index)}
+                              data-testid={`button-remove-file-${index}`}
+                              className="flex-shrink-0"
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* VIN Section */}
