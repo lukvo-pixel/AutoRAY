@@ -270,46 +270,61 @@ export function AppSidebar() {
 
         {/* Tools Section - Collapsible */}
         <SidebarGroup>
+          <SidebarGroupLabel className="flex items-center gap-2">
+            <div className="h-1.5 w-1.5 rounded-full bg-chart-2 animate-pulse" />
+            <div className="flex items-center gap-2 flex-1">
+              <Collapsible open={toolsOpen} onOpenChange={setToolsOpen} className="flex-1">
+                <CollapsibleTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-between px-0 py-1.5 h-auto hover-elevate"
+                    data-testid="button-tools-collapse"
+                  >
+                    <span className="font-semibold text-sm">{t('sidebar.tools')}</span>
+                    <ChevronDown 
+                      className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${
+                        toolsOpen ? "" : "-rotate-90"
+                      }`} 
+                    />
+                  </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="absolute left-0 right-0 top-full mt-0 bg-sidebar border-t border-border/50 transition-all duration-300">
+                  <div className="pl-8 pr-3 py-2 space-y-1">
+                    {toolsItems.map((item) => (
+                      <Button
+                        key={item.translationKey}
+                        variant="ghost"
+                        className={`w-full justify-start gap-3 px-3 py-2 h-auto text-sm transition-all duration-200 ${
+                          location === item.url
+                            ? 'bg-chart-2/10 text-chart-2 font-medium'
+                            : 'text-muted-foreground hover:text-foreground'
+                        } hover-elevate`}
+                        asChild
+                      >
+                        <Link href={item.url} data-testid={item.testId}>
+                          <item.icon className="h-4 w-4" />
+                          <span>{t(item.translationKey)}</span>
+                        </Link>
+                      </Button>
+                    ))}
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
+            </div>
+          </SidebarGroupLabel>
           <SidebarGroupContent>
-            <Collapsible open={toolsOpen} onOpenChange={setToolsOpen} className="mt-2">
-              <CollapsibleTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="w-full justify-between px-2 py-1.5 h-auto hover-elevate"
-                  data-testid="button-tools-collapse"
-                >
-                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-orange-400 to-amber-400 bg-clip-text text-transparent">
-                    {t('sidebar.tools')}
-                  </span>
-                  <ChevronDown 
-                    className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${
-                      toolsOpen ? "" : "-rotate-90"
-                    }`} 
-                  />
-                </Button>
-              </CollapsibleTrigger>
-              <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
-                <div className="pl-3 mt-1 space-y-1">
-                  {toolsItems.map((item) => (
-                    <Button
-                      key={item.translationKey}
-                      variant="ghost"
-                      className={`w-full justify-start gap-3 px-3 py-2 h-auto text-sm transition-all duration-200 ${
-                        location === item.url
-                          ? 'bg-chart-2/10 text-chart-2 font-medium'
-                          : 'text-muted-foreground hover:text-foreground'
-                      } hover-elevate`}
-                      asChild
-                    >
-                      <Link href={item.url} data-testid={item.testId}>
-                        <item.icon className="h-4 w-4" />
-                        <span>{t(item.translationKey)}</span>
-                      </Link>
-                    </Button>
-                  ))}
-                </div>
-              </CollapsibleContent>
-            </Collapsible>
+            <SidebarMenu>
+              {toolsItems.map((item) => (
+                <SidebarMenuItem key={item.translationKey} className={toolsOpen ? "hidden" : ""}>
+                  <SidebarMenuButton asChild>
+                    <Link href={item.url} data-testid={item.testId}>
+                      <item.icon className="h-4 w-4" />
+                      <span>{t(item.translationKey)}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
