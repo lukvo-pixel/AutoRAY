@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, BookOpen, Calendar, Film, Users, ChevronDown, ChevronRight, Brain } from "lucide-react";
+import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, BookOpen, Calendar, Film, Users, ChevronDown, ChevronRight, Brain, Zap } from "lucide-react";
 import { FiFilm, FiUser, FiUsers } from "react-icons/fi";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import {
   Sidebar,
   SidebarContent,
@@ -113,14 +113,16 @@ const menuItems = [
     url: "/payment",
     icon: CreditCard,
     testId: "link-payment",
-    category: "Tools",
+    category: "Payment",
   },
 ];
 
 export function AppSidebar() {
   const { user } = useAuth();
   const { t } = useTranslation();
+  const [location] = useLocation();
   const [vizoOpen, setVizoOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
 
   const handleLogout = () => {
     window.location.href = "/api/logout";
@@ -129,6 +131,7 @@ export function AppSidebar() {
   const mainItems = menuItems.filter(item => item.category === "Main");
   const maintenanceItems = menuItems.filter(item => item.category === "Maintenance");
   const toolsItems = menuItems.filter(item => item.category === "Tools");
+  const paymentItem = menuItems.find(item => item.category === "Payment");
 
   return (
     <Sidebar>
@@ -265,36 +268,54 @@ export function AppSidebar() {
 
         <Separator />
 
-        {/* Tools Section with AI indicator */}
-        <SidebarGroup>
-          <SidebarGroupLabel className="flex items-center gap-2">
-            <div className="h-1.5 w-1.5 rounded-full bg-chart-2 animate-pulse" />
-            {t('sidebar.tools')}
-            <Badge variant="outline" className="ml-auto border-purple-500/30 text-purple-500 text-[10px] px-1 py-0">
-              <Bot className="h-2.5 w-2.5 mr-0.5" />
-              AI
-            </Badge>
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {toolsItems.map((item) => (
-                <SidebarMenuItem key={item.translationKey}>
-                  <SidebarMenuButton asChild>
+        {/* Tools Section - Collapsible */}
+        <SidebarGroup className="py-0">
+          <Collapsible open={toolsOpen} onOpenChange={setToolsOpen} className="px-3 py-2">
+            <CollapsibleTrigger asChild>
+              <Button
+                variant="ghost"
+                className="w-full justify-between px-2 py-1.5 h-auto hover-elevate"
+                data-testid="button-tools-collapse"
+              >
+                <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-orange-400 to-amber-400 bg-clip-text text-transparent flex items-center gap-2">
+                  <Zap className="h-4 w-4 text-chart-2" />
+                  {t('sidebar.tools')}
+                </span>
+                <ChevronDown 
+                  className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${
+                    toolsOpen ? "" : "-rotate-90"
+                  }`} 
+                />
+              </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
+              <div className="pl-3 mt-1 space-y-1">
+                {toolsItems.map((item) => (
+                  <Button
+                    key={item.translationKey}
+                    variant="ghost"
+                    className={`w-full justify-start gap-3 px-3 py-2 h-auto text-sm transition-all duration-200 ${
+                      location === item.url
+                        ? 'bg-chart-2/10 text-chart-2 font-medium'
+                        : 'text-muted-foreground hover:text-foreground'
+                    } hover-elevate`}
+                    asChild
+                  >
                     <Link href={item.url} data-testid={item.testId}>
                       <item.icon className="h-4 w-4" />
                       <span>{t(item.translationKey)}</span>
                     </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
+                  </Button>
+                ))}
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
         </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter>
         {user && (
-          <div className="px-2 py-4 space-y-4">
+          <div className="px-2 py-4 space-y-3">
             <div className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-br from-primary/5 to-purple-500/5 border border-primary/10">
               <Avatar className="h-10 w-10 ring-2 ring-primary/20">
                 <AvatarImage src={user.profileImageUrl || undefined} className="object-cover" />
@@ -321,6 +342,18 @@ export function AppSidebar() {
                 </div>
               </div>
             </div>
+            {paymentItem && (
+              <Button
+                variant="outline"
+                className="w-full hover-elevate"
+                asChild
+              >
+                <Link href={paymentItem.url} data-testid={paymentItem.testId}>
+                  <CreditCard className="h-4 w-4 mr-2" />
+                  {t(paymentItem.translationKey)}
+                </Link>
+              </Button>
+            )}
             <Button
               variant="outline"
               className="w-full hover-elevate"
