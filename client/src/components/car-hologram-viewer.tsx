@@ -279,10 +279,15 @@ export function CarHologramViewer({
       const particleCount = 200;
       const positions = new Float32Array(particleCount * 3);
       const velocities = new Float32Array(particleCount * 3);
+      const initialPositions = new Float32Array(particleCount * 3);
+      
       for (let i = 0; i < particleCount; i++) {
         positions[i * 3] = (Math.random() - 0.5) * 6;
         positions[i * 3 + 1] = (Math.random() - 0.5) * 4;
         positions[i * 3 + 2] = (Math.random() - 0.5) * 6;
+        initialPositions[i * 3] = positions[i * 3];
+        initialPositions[i * 3 + 1] = positions[i * 3 + 1];
+        initialPositions[i * 3 + 2] = positions[i * 3 + 2];
         velocities[i * 3] = (Math.random() - 0.5) * 0.01;
         velocities[i * 3 + 1] = Math.random() * 0.01;
         velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.01;
@@ -298,6 +303,9 @@ export function CarHologramViewer({
       const particles = new THREE.Points(particleGeometry, particleMaterial);
       scene.add(particles);
       sceneRef.current!.particles = particles;
+      
+      // Store particle animation data in closure
+      const particleAnimationData = { positions, velocities, initialPositions, particleCount };
 
       // Create animated scan rings
       const ringCount = 3;
@@ -468,17 +476,17 @@ export function CarHologramViewer({
         });
         
         // Animate particles
-        if (sceneRef.current?.particles) {
-          const positions = sceneRef.current.particles.geometry.attributes.position.array as Float32Array;
+        if (sceneRef.current?.particles && particleAnimationData) {
+          const { positions, velocities } = particleAnimationData;
           for (let i = 0; i < positions.length; i += 3) {
-            positions[i] += velocities[i % velocities.length];
-            positions[i + 1] += velocities[(i + 1) % velocities.length];
-            positions[i + 2] += velocities[(i + 2) % velocities.length];
+            positions[i] += velocities[i];
+            positions[i + 1] += velocities[i + 1];
+            positions[i + 2] += velocities[i + 2];
             
             // Wrap around
-            if (Math.abs(positions[i]) > 3) positions[i] *= -1;
-            if (Math.abs(positions[i + 1]) > 2) positions[i + 1] *= -1;
-            if (Math.abs(positions[i + 2]) > 3) positions[i + 2] *= -1;
+            if (Math.abs(positions[i]) > 3) positions[i] *= -0.8;
+            if (Math.abs(positions[i + 1]) > 2) positions[i + 1] *= -0.8;
+            if (Math.abs(positions[i + 2]) > 3) positions[i + 2] *= -0.8;
           }
           (sceneRef.current.particles.geometry.attributes.position as any).needsUpdate = true;
           const material = sceneRef.current.particles.material as THREE.PointsMaterial;
