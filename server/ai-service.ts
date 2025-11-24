@@ -32,6 +32,20 @@ function isRateLimitError(error: any): boolean {
   );
 }
 
+// Hybrid model selector - uses gpt-4.1 for advanced reasoning, gpt-4.1-mini for standard chat
+function selectModel(message: string): "gpt-4.1" | "gpt-4.1-mini" {
+  const analysisKeywords = [
+    "predict", "diagnose", "failure", "risk", "probability", 
+    "cost analysis", "timeline", "estimate", "system health", 
+    "forecast", "warning", "safety", "degradation", "wear rate"
+  ];
+  
+  const lowerMessage = message.toLowerCase();
+  const requiresAdvancedModel = analysisKeywords.some(keyword => lowerMessage.includes(keyword));
+  
+  return requiresAdvancedModel ? "gpt-4.1" : "gpt-4.1-mini";
+}
+
 // Sanitize vehicle data before sending to OpenAI (remove PII)
 function sanitizeVehicle(vehicle: Vehicle) {
   return {
@@ -206,10 +220,12 @@ Format your response as JSON with this structure:
   "summary": "Brief overall summary of maintenance outlook"
 }`;
 
+    const selectedModel = selectModel(prompt);
+    
     const response = await pRetry(
       async () => {
         const completion = await openai.chat.completions.create({
-          model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+          model: selectedModel,
           messages: [{ role: "user", content: prompt }],
           response_format: { type: "json_object" },
           max_completion_tokens: 8192,
@@ -662,12 +678,15 @@ Use the tools when helpful, keep answers short, talk like a human.`
       },
     ];
 
+    // Select model based on message content for cost optimization
+    const selectedModel = selectModel(message);
+    
     // Make API call - streaming doesn't support function calls well,
     // so we use non-streaming for now to ensure function calls work
     let response = await pRetry(
       async () => {
         return await openai.chat.completions.create({
-          model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+          model: selectedModel,
           messages,
           tools,
           tool_choice: "auto",
@@ -1043,7 +1062,7 @@ Use the tools when helpful, keep answers short, talk like a human.`
       response = await pRetry(
         async () => {
           return await openai.chat.completions.create({
-            model: "gpt-5",
+            model: selectedModel,
             messages,
             max_completion_tokens: 8192,
           });
@@ -1065,6 +1084,7 @@ Use the tools when helpful, keep answers short, talk like a human.`
     }
 
     const responseContent = assistantMessage?.content || "I'm sorry, I couldn't process that request.";
+    const usingAdvancedModel = selectedModel === "gpt-4.1";
 
     // Convert the non-streaming response into a simple async generator that streams chunks
     async function* createChunkedStream() {
@@ -1088,6 +1108,7 @@ Use the tools when helpful, keep answers short, talk like a human.`
       stream: createChunkedStream(),
       userId,
       message,
+      usingAdvancedModel,
     };
   } catch (error) {
     console.error("Error in chatWithAIStream:", error);
@@ -1491,10 +1512,13 @@ Use the tools when helpful, keep answers short, talk like a human.`
       },
     ];
 
+    // Select model based on message content for cost optimization
+    const selectedModel = selectModel(message);
+    
     let response = await pRetry(
       async () => {
         return await openai.chat.completions.create({
-          model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+          model: selectedModel,
           messages,
           tools,
           tool_choice: "auto",

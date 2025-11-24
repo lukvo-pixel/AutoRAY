@@ -516,6 +516,11 @@ export default function AIAssistant() {
                       <div className="relative">
                         <div className="absolute inset-0 bg-accent/20 blur-2xl" />
                         <EvoAvatar size="lg" />
+                        {chatMutation.isPending && (
+                          <p className="text-xs text-primary/60 mt-2 font-medium animate-pulse">
+                            Analyzing deeper system data…
+                          </p>
+                        )}
                       </div>
                       <div className="space-y-3">
                         <p className="text-lg font-semibold">EvoSync</p>
