@@ -323,6 +323,7 @@ export function CarHologramViewer({
       <canvas
         ref={canvasRef}
         className={className}
+        style={{ width: "100%", height: "100%" }}
         data-testid="canvas-hologram"
       />
       

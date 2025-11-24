@@ -37,12 +37,6 @@ export default function Dashboard() {
 
   // Get primary vehicle first (used by multiple queries)
   const primaryVehicle = vehicles?.[0];
-  console.log("🔍 Dashboard Debug:", { 
-    vehiclesCount: vehicles?.length, 
-    hasVehicles: !!vehicles && vehicles.length > 0, 
-    hasPrimaryVehicle: !!primaryVehicle,
-    primaryVehicleId: primaryVehicle?.id 
-  });
 
   // Fetch AI predictions and analytics
   const { data: aiPredictions, isLoading: predictionsLoading } = useQuery<any>({
@@ -291,9 +285,6 @@ export default function Dashboard() {
         </div>
       </Card>
 
-      {/* Seasonal Weather Display - Always visible */}
-      <SeasonalWeather data-testid="seasonal-weather" />
-
       {/* Header with EvoSync presence */}
       <div className="glass-strong relative overflow-hidden rounded-2xl p-8">
         <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse -z-10" />
@@ -448,6 +439,11 @@ export default function Dashboard() {
           </CardHeader>
           
           <CardContent className="relative z-10 space-y-3 pt-0" data-testid="evosync-content">
+            {/* Seasonal Weather Display */}
+            <div className="relative z-10">
+              <SeasonalWeather data-testid="seasonal-weather" />
+            </div>
+            
             {/* Section 1: Predictive Maintenance & Smart Analytics */}
             <div className="grid gap-3 md:grid-cols-2">
               {/* Comprehensive Predictive Maintenance */}
