@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { useLocation } from "wouter";
 
 interface ChatMessage {
   id: string;
@@ -37,9 +38,11 @@ function MarkdownMessage({ content }: { content: string }) {
 }
 
 export default function AIAssistant() {
+  const [, setLocation] = useLocation();
   const [chatMessage, setChatMessage] = useState("");
   const [streamingMessage, setStreamingMessage] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
+  const [showReminderModal, setShowReminderModal] = useState(false);
   const [activeVehicleId] = useState<string | null>(() => {
     return localStorage.getItem("dashboard-activeVehicleId");
   });
@@ -213,9 +216,9 @@ export default function AIAssistant() {
   ];
 
   const quickActions = [
-    { label: "Oil Interval", icon: Droplet },
-    { label: "Tire Wear", icon: Activity },
-    { label: "Battery Status", icon: Zap },
+    { label: "Oil Interval", icon: Droplet, prompt: "When is my next oil change due?" },
+    { label: "Tire Wear", icon: Activity, prompt: "Estimate my tire wear based on mileage." },
+    { label: "Battery Status", icon: Zap, prompt: "Check my battery health status." },
   ];
 
   // Dynamic insights based on active vehicle and predictions
@@ -232,6 +235,39 @@ export default function AIAssistant() {
   ];
 
   const isAIActive = chatMutation.isPending;
+
+  // Handler for quick action buttons
+  const handleQuickAction = (prompt: string) => {
+    setChatMessage(prompt);
+    setTimeout(() => {
+      chatMutation.mutate({ message: prompt, files: [] });
+    }, 100);
+  };
+
+  // Handler for vehicle card click
+  const handleVehicleCardClick = () => {
+    setLocation("/vehicles");
+  };
+
+  // Handler for insight tile clicks
+  const handleInsightClick = (label: string) => {
+    switch (label) {
+      case "Predictive Alerts":
+        setLocation("/maintenance");
+        break;
+      case "Cost Forecast":
+        setLocation("/");
+        break;
+      case "Next Service":
+        setLocation("/maintenance");
+        break;
+      case "Health Score":
+        setLocation("/");
+        break;
+      default:
+        break;
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-background/90">
@@ -270,7 +306,7 @@ export default function AIAssistant() {
           {/* LEFT PANEL - Vehicle Info */}
           <div className="w-80 flex-shrink-0 overflow-y-auto space-y-4 pr-2">
             {/* Vehicle Card */}
-            <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm">
+            <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm hover-elevate cursor-pointer" onClick={handleVehicleCardClick} data-testid="card-vehicle-status">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm flex items-center gap-2">
                   <Wrench className="h-4 w-4 text-accent" />
@@ -323,6 +359,7 @@ export default function AIAssistant() {
                 {quickActions.map((action, i) => (
                   <button
                     key={i}
+                    onClick={() => handleQuickAction(action.prompt)}
                     className="w-full px-3 py-2 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors text-sm font-medium flex items-center gap-2 text-left"
                     data-testid={`button-quick-action-${i}`}
                   >
@@ -342,14 +379,22 @@ export default function AIAssistant() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="p-2 rounded-lg bg-accent/10 border border-accent/20">
+                <button 
+                  onClick={() => setLocation("/history")}
+                  className="w-full p-2 rounded-lg bg-accent/10 border border-accent/20 hover:bg-accent/20 transition-colors text-left"
+                  data-testid="button-last-service"
+                >
                   <p className="text-xs text-muted-foreground">Last Service</p>
                   <p className="font-semibold text-sm">2 weeks ago</p>
-                </div>
-                <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">
+                </button>
+                <button 
+                  onClick={() => setLocation("/maintenance")}
+                  className="w-full p-2 rounded-lg bg-primary/10 border border-primary/20 hover:bg-primary/20 transition-colors text-left"
+                  data-testid="button-next-service"
+                >
                   <p className="text-xs text-muted-foreground">Next Service</p>
                   <p className="font-semibold text-sm">2,300 miles</p>
-                </div>
+                </button>
               </CardContent>
             </Card>
           </div>
@@ -469,7 +514,12 @@ export default function AIAssistant() {
               </CardHeader>
               <CardContent className="space-y-3">
                 {insights.map((insight, i) => (
-                  <div key={i} className="p-3 rounded-lg bg-background/40 border border-primary/10">
+                  <button 
+                    key={i} 
+                    onClick={() => handleInsightClick(insight.label)}
+                    className="w-full p-3 rounded-lg bg-background/40 border border-primary/10 hover:bg-background/60 transition-colors text-left"
+                    data-testid={`button-insight-${insight.label.toLowerCase().replace(/\s+/g, '-')}`}
+                  >
                     <div className="flex items-center justify-between mb-1">
                       <p className="text-xs text-muted-foreground flex items-center gap-2">
                         <insight.icon className={`h-3 w-3 ${insight.color}`} />
@@ -477,7 +527,7 @@ export default function AIAssistant() {
                       </p>
                       <p className="font-semibold text-sm">{insight.value}</p>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </CardContent>
             </Card>
@@ -491,18 +541,30 @@ export default function AIAssistant() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                <Alert className="border-chart-2/30 bg-chart-2/5">
-                  <AlertCircle className="h-3 w-3 text-chart-2" />
-                  <AlertDescription className="text-xs text-muted-foreground">
-                    Battery health declining - Check in 6 weeks
-                  </AlertDescription>
-                </Alert>
-                <Alert className="border-primary/30 bg-primary/5">
-                  <AlertCircle className="h-3 w-3 text-primary" />
-                  <AlertDescription className="text-xs text-muted-foreground">
-                    Tire pressure low - Recommend service soon
-                  </AlertDescription>
-                </Alert>
+                <button 
+                  onClick={() => setLocation("/maintenance/new")}
+                  className="w-full text-left hover:opacity-80 transition-opacity"
+                  data-testid="button-alert-battery"
+                >
+                  <Alert className="border-chart-2/30 bg-chart-2/5 cursor-pointer">
+                    <AlertCircle className="h-3 w-3 text-chart-2" />
+                    <AlertDescription className="text-xs text-muted-foreground">
+                      Battery health declining - Check in 6 weeks
+                    </AlertDescription>
+                  </Alert>
+                </button>
+                <button 
+                  onClick={() => setLocation("/maintenance/new")}
+                  className="w-full text-left hover:opacity-80 transition-opacity"
+                  data-testid="button-alert-tire"
+                >
+                  <Alert className="border-primary/30 bg-primary/5 cursor-pointer">
+                    <AlertCircle className="h-3 w-3 text-primary" />
+                    <AlertDescription className="text-xs text-muted-foreground">
+                      Tire pressure low - Recommend service soon
+                    </AlertDescription>
+                  </Alert>
+                </button>
               </CardContent>
             </Card>
 
@@ -512,19 +574,43 @@ export default function AIAssistant() {
                 <CardTitle className="text-sm">Actions</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                <Button size="sm" variant="outline" className="w-full text-xs" data-testid="button-add-maintenance">
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="w-full text-xs" 
+                  onClick={() => setLocation("/maintenance/new")}
+                  data-testid="button-add-maintenance"
+                >
                   <Plus className="h-3 w-3 mr-1" />
                   Add to Maintenance Log
                 </Button>
-                <Button size="sm" variant="outline" className="w-full text-xs" data-testid="button-schedule-reminder">
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="w-full text-xs"
+                  onClick={() => setShowReminderModal(true)}
+                  data-testid="button-schedule-reminder"
+                >
                   <Clock className="h-3 w-3 mr-1" />
                   Schedule Reminder
                 </Button>
-                <Button size="sm" variant="outline" className="w-full text-xs" data-testid="button-find-mechanic">
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="w-full text-xs"
+                  onClick={() => setLocation("/find-mechanics")}
+                  data-testid="button-find-mechanic"
+                >
                   <MapPin className="h-3 w-3 mr-1" />
                   Find Nearby Mechanic
                 </Button>
-                <Button size="sm" variant="outline" className="w-full text-xs" data-testid="button-view-history">
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="w-full text-xs"
+                  onClick={() => setLocation("/history")}
+                  data-testid="button-view-history"
+                >
                   <Activity className="h-3 w-3 mr-1" />
                   View Service History
                 </Button>
