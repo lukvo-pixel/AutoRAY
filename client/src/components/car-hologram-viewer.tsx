@@ -584,7 +584,6 @@ export function CarHologramViewer({
     }
 
     // Wait for valid canvas dimensions before initializing
-    const initTimer = Date.now();
     const maxWaitTime = 1000; // 1 second timeout
 
     if (canvasRef.current.clientWidth > 0 && canvasRef.current.clientHeight > 0) {
@@ -617,6 +616,7 @@ export function CarHologramViewer({
     return () => {
       if (initTimeoutId) clearTimeout(initTimeoutId);
       if (resizeObserver) resizeObserver.disconnect();
+    };
   }, [autoRotate, modelPath, rotationPaused, animationSpeed]);
 
   function changeCameraAngle(angle: CameraAngle) {
