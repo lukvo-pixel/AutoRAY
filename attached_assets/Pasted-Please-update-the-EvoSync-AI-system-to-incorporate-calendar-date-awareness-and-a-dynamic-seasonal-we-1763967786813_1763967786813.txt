@@ -1,0 +1,109 @@
+Please update the EvoSync AI system to incorporate calendar date awareness and a dynamic seasonal weather module with animated visual effects. Implement the following:
+
+1. Calendar + Date Awareness
+
+Enable EvoSync to read the current system date
+
+Store month and season context
+
+Expose date/season data to the dashboard components
+
+Add a lightweight utility function such as getSeasonFromDate() that returns:
+
+Winter
+
+Spring
+
+Summer
+
+Fall
+
+Make this available to EvoSync AI insights so it can reference season in messaging
+
+2. Weather System Module
+
+Create a new UI section called Seasonal Weather Display with:
+
+Automatically selected theme based on season
+
+Smooth animated visual elements (examples below)
+
+Non-intrusive performance-friendly rendering
+
+3. Animated Seasonal Effects
+
+Include moving, subtle atmospheric animations such as:
+
+❄ Winter
+
+drifting snow particles
+
+gentle fog layer
+
+soft blue glow
+
+🌧 Rain Season
+
+falling raindrops
+
+ripple effects
+
+cloud movement
+
+☀ Summer
+
+heat shimmer waves
+
+sun ray gradients
+
+floating dust motes
+
+🍂 Fall
+
+drifting leaves
+
+warm amber haze
+
+light breeze motion
+
+4. Dashboard Integration
+
+Place the weather system at the top of the EvoSync Insights page
+
+Weather animation should adapt instantly when date/season changes
+
+Ensure toggle to enable/disable animations
+
+Ensure no GPS or exact location tracking required
+
+5. Performance Requirements
+
+Use CSS animations or WebGL-lite canvas effects
+
+Must run smoothly on desktop and tablet
+
+Auto-disable on low-performance devices
+
+6. Safety and Data Rules
+
+Do NOT collect user location
+
+Do NOT use weather APIs
+
+Only rely on date-based seasonal logic
+
+No personal data tied to weather visuals
+
+7. Optional Enhancement (if easy)
+
+Add a short seasonal tip message under the animation, e.g.:
+
+“Cold temperatures can lower tire pressure.”
+
+“Rain increases braking distance.”
+
+“Heat stresses coolant systems.”
+
+“Season change is a good time to check filters.”
+
+Goal: EvoSync becomes season-aware, visually dynamic, and adds moving atmospheric weather effects tied to the calendar date.
