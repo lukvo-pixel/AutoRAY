@@ -136,38 +136,38 @@ function WinterAnimation() {
       <div className="seasonal-snow" />
       <div className="seasonal-fog" />
       <div className="absolute inset-0 pointer-events-none">
-        {[...Array(20)].map((_, i) => (
+        {[...Array(18)].map((_, i) => (
           <div
             key={`snowflake-${i}`}
             className="absolute"
             style={{
-              left: `${(i * 5)}%`,
-              top: `${(i * 3.3) % 100}%`,
-              width: `${6 + (i % 4) * 3}px`,
-              height: `${6 + (i % 4) * 3}px`,
-              background: 'radial-gradient(circle, rgba(255,255,255,0.9), transparent)',
+              left: `${(i * 5.5)}%`,
+              top: `${(i * 4) % 100}%`,
+              width: `${4 + (i % 3) * 2}px`,
+              height: `${4 + (i % 3) * 2}px`,
+              background: 'radial-gradient(circle, rgba(255,255,255,0.7), transparent)',
               borderRadius: '50%',
-              animation: `snowswirl ${10 + i * 1.5}s linear infinite`,
-              animationDelay: `${i * 0.8}s`,
-              opacity: 0.5 + (i % 3) * 0.15,
-              boxShadow: `0 0 ${4 + i % 3}px rgba(255,255,255,0.4)`
+              animation: `snowdrift ${28 + i * 3}s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite`,
+              animationDelay: `${i * 1.2}s`,
+              opacity: 0.35 + (i % 2) * 0.2,
+              boxShadow: `0 0 2px rgba(255,255,255,0.2)`
             }}
           />
         ))}
-        {[...Array(15)].map((_, i) => (
+        {[...Array(12)].map((_, i) => (
           <div
             key={`snow-particle-${i}`}
             className="absolute"
             style={{
               left: `${Math.random() * 100}%`,
-              top: `${(i * 6) % 100}%`,
-              width: `${2 + i % 2}px`,
-              height: `${2 + i % 2}px`,
-              background: 'rgba(255,255,255,0.7)',
+              top: `${(i * 7) % 100}%`,
+              width: `${1.5 + i % 2}px`,
+              height: `${1.5 + i % 2}px`,
+              background: 'rgba(255,255,255,0.5)',
               borderRadius: '50%',
-              animation: `snowfall ${8 + i}s linear infinite`,
-              animationDelay: `${i * 0.5}s`,
-              opacity: 0.4
+              animation: `snowgravity ${22 + i * 2.5}s linear infinite`,
+              animationDelay: `${i * 0.7}s`,
+              opacity: 0.25
             }}
           />
         ))}
@@ -182,37 +182,37 @@ function RainAnimation() {
       <div className="seasonal-rain" />
       <div className="seasonal-clouds" />
       <div className="absolute inset-0 pointer-events-none">
-        {[...Array(25)].map((_, i) => (
+        {[...Array(28)].map((_, i) => (
           <div
             key={`raindrop-${i}`}
             className="absolute"
             style={{
-              left: `${(i * 4)}%`,
-              top: `${(i * 2.5) % 100}%`,
-              width: '1.5px',
-              height: `${3 + (i % 4) * 2.5}px`,
-              background: 'linear-gradient(to bottom, rgba(135, 206, 250, 0.9), transparent)',
-              animation: `rainfall ${1 + (i % 4) * 0.25}s linear infinite`,
-              animationDelay: `${i * 0.08}s`,
-              opacity: 0.6 + (i % 3) * 0.15,
-              boxShadow: `0 0 2px rgba(135, 206, 250, 0.5)`
+              left: `${(i * 3.5)}%`,
+              top: `${(i * 2) % 100}%`,
+              width: '1px',
+              height: `${4 + (i % 5)}px`,
+              background: 'linear-gradient(135deg, rgba(135, 206, 250, 0.6), rgba(100, 180, 220, 0.4))',
+              animation: `rainwind ${2.5 + (i % 5) * 0.4}s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite`,
+              animationDelay: `${i * 0.06}s`,
+              opacity: 0.4 + (i % 4) * 0.1,
+              boxShadow: `none`
             }}
           />
         ))}
-        {[...Array(18)].map((_, i) => (
+        {[...Array(14)].map((_, i) => (
           <div
             key={`rainmist-${i}`}
             className="absolute"
             style={{
               left: `${Math.random() * 100}%`,
-              top: `${(i * 4) % 100}%`,
-              width: `${8 + i % 6}px`,
-              height: `${8 + i % 6}px`,
-              background: 'radial-gradient(circle, rgba(135, 206, 250, 0.3), transparent)',
+              top: `${(i * 5.5) % 100}%`,
+              width: `${6 + i % 4}px`,
+              height: `${6 + i % 4}px`,
+              background: 'radial-gradient(circle, rgba(135, 206, 250, 0.15), transparent)',
               borderRadius: '50%',
-              animation: `rainpour ${2.5 + i * 0.3}s ease-in-out infinite`,
-              animationDelay: `${i * 0.15}s`,
-              opacity: 0.3
+              animation: `rainmist ${4.5 + i * 0.4}s ease-in-out infinite`,
+              animationDelay: `${i * 0.2}s`,
+              opacity: 0.2
             }}
           />
         ))}
@@ -227,38 +227,38 @@ function SummerAnimation() {
       <div className="seasonal-sun-rays" />
       <div className="seasonal-heat-shimmer" />
       <div className="absolute inset-0 pointer-events-none">
-        {[...Array(8)].map((_, i) => (
+        {[...Array(6)].map((_, i) => (
           <div
             key={`sunflare-${i}`}
             className="absolute rounded-full"
             style={{
-              right: `${5 + i * 6}%`,
-              top: `${5 + i * 4}%`,
-              width: `${25 + i * 12}px`,
-              height: `${25 + i * 12}px`,
-              background: `radial-gradient(circle, rgba(255, ${220 - i * 18}, 0, ${0.35 - i * 0.04}), transparent)`,
-              animation: `sunflare ${3.5 + i * 0.7}s ease-in-out infinite`,
-              animationDelay: `${i * 0.35}s`,
-              filter: 'blur(12px)',
-              opacity: 0.7
+              right: `${8 + i * 7}%`,
+              top: `${6 + i * 5}%`,
+              width: `${28 + i * 14}px`,
+              height: `${28 + i * 14}px`,
+              background: `radial-gradient(circle, rgba(255, ${228 - i * 20}, 20, ${0.2 - i * 0.03}), transparent)`,
+              animation: `sunsoft ${10 + i * 1.5}s ease-in-out infinite`,
+              animationDelay: `${i * 0.6}s`,
+              filter: 'blur(20px)',
+              opacity: 0.5
             }}
           />
         ))}
-        {[...Array(12)].map((_, i) => (
+        {[...Array(10)].map((_, i) => (
           <div
             key={`sun-particle-${i}`}
             className="absolute"
             style={{
-              right: `${Math.random() * 25}%`,
-              top: `${Math.random() * 20}%`,
-              width: `${4 + i % 3}px`,
-              height: `${4 + i % 3}px`,
-              background: `radial-gradient(circle, rgba(255, ${200 + i * 5}, 0, 0.8), transparent)`,
+              right: `${Math.random() * 30}%`,
+              top: `${Math.random() * 25}%`,
+              width: `${3 + i % 2}px`,
+              height: `${3 + i % 2}px`,
+              background: `radial-gradient(circle, rgba(255, ${210 + i * 3}, 50, 0.5), transparent)`,
               borderRadius: '50%',
-              animation: `sunflare ${2.5 + i * 0.4}s ease-out infinite`,
-              animationDelay: `${i * 0.2}s`,
-              boxShadow: `0 0 ${8 + i}px rgba(255, 165, 0, 0.6)`,
-              filter: 'blur(2px)'
+              animation: `sunpulse ${8 + i * 0.8}s ease-in-out infinite`,
+              animationDelay: `${i * 0.3}s`,
+              boxShadow: `0 0 4px rgba(255, 150, 50, 0.3)`,
+              filter: 'blur(3px)'
             }}
           />
         ))}
@@ -268,47 +268,46 @@ function SummerAnimation() {
 }
 
 function FallAnimation() {
-  const leafColors = ['rgba(210, 105, 30, 0.8)', 'rgba(255, 140, 0, 0.8)', 'rgba(139, 69, 19, 0.8)', 'rgba(184, 92, 23, 0.8)', 'rgba(220, 100, 20, 0.8)'];
+  const leafColors = ['rgba(160, 82, 45, 0.7)', 'rgba(185, 104, 50, 0.7)', 'rgba(139, 69, 19, 0.7)', 'rgba(120, 63, 30, 0.7)', 'rgba(165, 88, 42, 0.7)'];
   
   return (
     <>
       <div className="seasonal-leaves" />
       <div className="seasonal-fall-haze" />
       <div className="absolute inset-0 pointer-events-none">
-        {[...Array(22)].map((_, i) => (
+        {[...Array(20)].map((_, i) => (
           <div
             key={`leaf-${i}`}
             className="absolute"
             style={{
-              left: `${(i * 4.5)}%`,
-              top: `${(i * 3.2) % 100}%`,
-              width: `${5 + (i % 5) * 2.5}px`,
-              height: `${5 + (i % 5) * 2.5}px`,
+              left: `${(i * 5)}%`,
+              top: `${(i * 4) % 100}%`,
+              width: `${4 + (i % 4) * 2}px`,
+              height: `${4 + (i % 4) * 2}px`,
               background: leafColors[i % leafColors.length],
-              borderRadius: `${50 + i % 2 * 10}% ${20 + i % 3 * 15}%`,
-              animation: `leavesfall ${16 + i * 1.5}s linear infinite`,
-              animationDelay: `${i * 1.2}s`,
-              transform: `rotate(${i * 16.4}deg)`,
-              opacity: 0.65 + (i % 2) * 0.15,
-              boxShadow: `0 0 3px rgba(0,0,0,0.3)`,
-              filter: 'drop-shadow(1px 1px 2px rgba(0,0,0,0.2))'
+              borderRadius: `50% 0% 50% 0%`,
+              animation: `leafspin ${20 + i * 2}s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite`,
+              animationDelay: `${i * 1.5}s`,
+              opacity: 0.55 + (i % 3) * 0.15,
+              boxShadow: `0 1px 2px rgba(0,0,0,0.4)`,
+              filter: 'drop-shadow(0.5px 0.5px 1px rgba(0,0,0,0.3))'
             }}
           />
         ))}
-        {[...Array(16)].map((_, i) => (
+        {[...Array(12)].map((_, i) => (
           <div
             key={`leaf-float-${i}`}
             className="absolute"
             style={{
               left: `${Math.random() * 100}%`,
-              top: `${(i * 5) % 100}%`,
-              width: `${3 + i % 4}px`,
-              height: `${3 + i % 4}px`,
-              background: leafColors[(i + 2) % leafColors.length],
-              borderRadius: '50%',
-              animation: `leafswirl ${12 + i * 1.8}s ease-in-out infinite`,
-              animationDelay: `${i * 0.75}s`,
-              opacity: 0.4 + (i % 3) * 0.1
+              top: `${(i * 6.5) % 100}%`,
+              width: `${2.5 + i % 3}px`,
+              height: `${2.5 + i % 3}px`,
+              background: leafColors[(i + 1) % leafColors.length],
+              borderRadius: '30%',
+              animation: `leafdust ${16 + i * 2}s ease-in-out infinite`,
+              animationDelay: `${i * 0.9}s`,
+              opacity: 0.3 + (i % 2) * 0.15
             }}
           />
         ))}

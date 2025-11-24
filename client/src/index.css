@@ -829,12 +829,42 @@ body {
   }
 }
 
-@keyframes snowswirl {
-  0% { transform: translateX(0) rotate(0deg); }
-  25% { transform: translateX(15px) rotate(90deg); }
-  50% { transform: translateX(0) rotate(180deg); }
-  75% { transform: translateX(-15px) rotate(270deg); }
-  100% { transform: translateX(0) rotate(360deg); }
+@keyframes snowdrift {
+  0% {
+    transform: translateY(-100px) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  5% {
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(50%) translateX(25px) rotate(180deg);
+    opacity: 0.55;
+  }
+  95% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(calc(100vh + 100px)) translateX(0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes snowgravity {
+  0% {
+    transform: translateY(-50px) translateX(0);
+    opacity: 0;
+  }
+  2% {
+    opacity: 0.25;
+  }
+  98% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: translateY(calc(100vh + 50px)) translateX(-15px);
+    opacity: 0;
+  }
 }
 
 /* Winter - Fog */
@@ -888,26 +918,40 @@ body {
   pointer-events: none;
 }
 
-@keyframes rainfall {
+@keyframes rainwind {
   0% {
-    background-position: 10% 0%, 40% 0%, 70% 0%;
-    opacity: 0.3;
+    transform: translateY(-20px) translateX(0px) scaleY(1);
+    opacity: 0;
   }
-  50% {
-    opacity: 0.6;
+  3% {
+    opacity: 0.4;
+  }
+  97% {
+    opacity: 0.4;
   }
   100% {
-    background-position: 10% 100%, 40% 100%, 70% 100%;
-    opacity: 0.3;
+    transform: translateY(calc(100vh + 20px)) translateX(30px) scaleY(0.98);
+    opacity: 0;
   }
 }
 
-@keyframes rainpour {
-  0% { transform: skewY(0deg) translateX(0); }
-  25% { transform: skewY(-2deg) translateX(3px); }
-  50% { transform: skewY(0deg) translateX(0); }
-  75% { transform: skewY(2deg) translateX(-3px); }
-  100% { transform: skewY(0deg) translateX(0); }
+@keyframes rainmist {
+  0%, 100% {
+    transform: translateY(-30px) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.15;
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    opacity: 0.2;
+    transform: translateY(30px) scale(1.1);
+  }
+  80% {
+    opacity: 0.1;
+    transform: translateY(60px) scale(0.9);
+  }
 }
 
 /* Rain - Clouds */
@@ -956,28 +1000,26 @@ body {
   pointer-events: none;
 }
 
-@keyframes sunPulse {
+@keyframes sunsoft {
   0%, 100% {
     opacity: 0.3;
-    transform: scale(1);
-  }
-  25% {
-    opacity: 0.5;
-    transform: scale(1.02);
+    transform: scale(0.95);
   }
   50% {
-    opacity: 0.7;
-    transform: scale(1.1);
-  }
-  75% {
     opacity: 0.5;
     transform: scale(1.05);
   }
 }
 
-@keyframes sunflare {
-  0%, 100% { opacity: 0.2; }
-  50% { opacity: 0.5; }
+@keyframes sunpulse {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(1.15);
+  }
 }
 
 /* Summer - Heat Shimmer */
@@ -1037,35 +1079,44 @@ body {
   pointer-events: none;
 }
 
-@keyframes leavesfall {
+@keyframes leafspin {
   0% {
-    background-position: 0% 0%, 0% 0%, 0% 0%, 0% 0%, 0% 0%;
-    transform: rotate(0deg) translateX(0);
-    opacity: 0.4;
+    transform: translateY(-40px) translateX(0) rotateZ(0deg) rotateX(0deg);
+    opacity: 0;
   }
-  25% {
-    transform: rotate(-15deg) translateX(8px);
-    opacity: 0.6;
+  5% {
+    opacity: 0.55;
   }
   50% {
-    background-position: -5% 50%, 8% 55%, -3% 52%, 10% 50%, -8% 54%;
-    transform: rotate(-5deg) translateX(0);
+    transform: translateY(50%) translateX(20px) rotateZ(360deg) rotateX(45deg);
     opacity: 0.7;
   }
-  75% {
-    transform: rotate(10deg) translateX(-10px);
-    opacity: 0.6;
+  95% {
+    opacity: 0.55;
   }
   100% {
-    background-position: -10% 100%, 15% 110%, -5% 105%, 20% 100%, -15% 108%;
-    transform: rotate(5deg) translateX(0);
-    opacity: 0.4;
+    transform: translateY(calc(100vh + 40px)) translateX(-10px) rotateZ(720deg) rotateX(0deg);
+    opacity: 0;
   }
 }
 
-@keyframes leafswirl {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(180deg); }
+@keyframes leafdust {
+  0%, 100% {
+    transform: translateY(-25px) translateX(0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.3;
+    transform: translateY(0) translateX(10px) scale(0.8);
+  }
+  50% {
+    opacity: 0.45;
+    transform: translateY(40px) translateX(0) scale(1);
+  }
+  85% {
+    opacity: 0.25;
+    transform: translateY(80px) translateX(-15px) scale(0.7);
+  }
 }
 
 /* Fall - Amber Haze */
