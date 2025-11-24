@@ -269,7 +269,7 @@ export function AppSidebar() {
 
         <Separator />
 
-        {/* Tools Section - Overlay Dropdown */}
+        {/* Tools Section - Overlay Dropdown (matches Vizo Clips styling) */}
         <SidebarGroup>
           <SidebarGroupContent>
             <Collapsible open={toolsOpen} onOpenChange={setToolsOpen} className="mt-2">
@@ -279,7 +279,7 @@ export function AppSidebar() {
                   className="w-full justify-between px-2 py-1.5 h-auto hover-elevate"
                   data-testid="button-tools-collapse"
                 >
-                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-orange-400 to-amber-400 bg-clip-text text-transparent">
+                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
                     {t('sidebar.tools')}
                   </span>
                   <ChevronDown 
@@ -295,11 +295,7 @@ export function AppSidebar() {
                     <Button
                       key={item.translationKey}
                       variant="ghost"
-                      className={`w-full justify-start gap-3 px-3 py-2 h-auto text-sm transition-all duration-200 ${
-                        location === item.url
-                          ? 'bg-chart-2/10 text-chart-2 font-medium'
-                          : 'text-muted-foreground hover:text-foreground'
-                      } hover-elevate`}
+                      className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                       asChild
                     >
                       <Link href={item.url} data-testid={item.testId}>
