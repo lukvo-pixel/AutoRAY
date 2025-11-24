@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
-import { Heart, MessageCircle, Send, MoreHorizontal, Volume2, VolumeX, Volume1, Plus, Music, Upload, X, Search, Play, Pause, ExternalLink, ChevronDown, Smile, Gift } from "lucide-react";
+import { Heart, MessageCircle, Send, MoreHorizontal, Volume2, VolumeX, Volume1, Plus, Music, Upload, X, Search, Play, Pause, ExternalLink, ChevronDown, Smile, Gift, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -96,6 +96,8 @@ export default function Vizo() {
   const [sharpness, setSharpness] = useState(50);
   const [qualityScore, setQualityScore] = useState<number | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [playOverlayVizoId, setPlayOverlayVizoId] = useState<string | null>(null);
+  const [videoPlayStates, setVideoPlayStates] = useState<Map<string, boolean>>(new Map());
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
   const activePhotoIdRef = useRef<string | null>(null); // Track which photo's audio is playing
@@ -1099,10 +1101,13 @@ export default function Vizo() {
     const handleKeyPress = (e: KeyboardEvent) => {
       if (e.key === "ArrowUp") navigateVizo("up");
       if (e.key === "ArrowDown") navigateVizo("down");
+      if (e.key === "Escape" && commentsDrawerOpen) {
+        setCommentsDrawerOpen(false);
+      }
     };
     window.addEventListener("keydown", handleKeyPress);
     return () => window.removeEventListener("keydown", handleKeyPress);
-  }, [currentIndex, userVizos.length]);
+  }, [currentIndex, userVizos.length, commentsDrawerOpen]);
 
   // Close comments panel when switching vizos
   useEffect(() => {
@@ -1111,21 +1116,34 @@ export default function Vizo() {
 
   // Old cleanup useEffect removed - now handled by activateClip function
 
-  // Handle video click to unmute and play
+  // Handle video click to toggle play/pause
   const handleVideoClick = useCallback((vizoId: string) => {
     const videoElement = videoRefs.current.get(vizoId);
     if (videoElement) {
-      // Unmute this video
-      setReelMuteState(prev => {
-        const newState = new Map(prev);
-        const current = newState.get(vizoId);
-        if (current) {
-          newState.set(vizoId, { ...current, muted: false });
-        }
-        return newState;
-      });
-      videoElement.muted = false;
-      videoElement.play().catch(() => {});
+      const isPlaying = !videoElement.paused;
+      
+      if (isPlaying) {
+        // Pause
+        videoElement.pause();
+        setVideoPlayStates(prev => new Map(prev).set(vizoId, false));
+      } else {
+        // Play and unmute
+        videoElement.muted = false;
+        setReelMuteState(prev => {
+          const newState = new Map(prev);
+          const current = newState.get(vizoId);
+          if (current) {
+            newState.set(vizoId, { ...current, muted: false });
+          }
+          return newState;
+        });
+        videoElement.play().catch(() => {});
+        setVideoPlayStates(prev => new Map(prev).set(vizoId, true));
+      }
+      
+      // Show overlay
+      setPlayOverlayVizoId(vizoId);
+      setTimeout(() => setPlayOverlayVizoId(null), 1500);
     }
   }, []);
 
@@ -1407,6 +1425,19 @@ export default function Vizo() {
                       />
                     )}
                     
+                    {/* Play/Pause Overlay Icon */}
+                    {playOverlayVizoId === vizo.id && vizo.mediaType === 'video' && (
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30 animate-in fade-in duration-200">
+                        <div className="bg-black/40 backdrop-blur-md rounded-full p-4 shadow-2xl animate-out fade-out duration-500 delay-1000">
+                          {videoPlayStates.get(vizo.id) ? (
+                            <Play className="h-12 w-12 text-white fill-white drop-shadow-lg" />
+                          ) : (
+                            <Pause className="h-12 w-12 text-white fill-white drop-shadow-lg" />
+                          )}
+                        </div>
+                      </div>
+                    )}
+                    
                     {/* Modern Transparent Volume Button - Bottom-Right Corner */}
                     <button
                       onClick={(e) => {
@@ -1577,6 +1608,15 @@ export default function Vizo() {
       </div>
       </div>
 
+      {/* Comments Panel Backdrop - Click Outside to Close */}
+      {commentsDrawerOpen && (
+        <div
+          className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 transition-opacity duration-300"
+          onClick={() => setCommentsDrawerOpen(false)}
+          data-testid="comments-backdrop"
+        />
+      )}
+      
       {/* Right-Side Comments Panel - Glassmorphic Overlay (Absolute Positioned) */}
       <div
         className={`fixed top-0 right-0 overflow-hidden transition-[transform] duration-500 ease-in-out ${
@@ -1591,30 +1631,23 @@ export default function Vizo() {
       >
         {/* Inner fixed-width content wrapper */}
         <div
-          className="w-[350px] h-full backdrop-blur-3xl bg-gradient-to-br from-[#1a1a2e]/95 via-[#16213e]/95 to-[#0f0f1a]/98 border-l-2 border-cyan-400/30 shadow-[-20px_0_60px_rgba(0,229,255,0.25)] flex flex-col"
+          className="w-[350px] h-full backdrop-blur-3xl bg-gradient-to-br from-[#0f1419]/90 via-[#151b2e]/90 to-[#0a0d14]/95 border-l border-cyan-400/40 shadow-[-20px_0_80px_rgba(0,229,255,0.35)] flex flex-col"
           data-testid="comments-panel"
         >
-          {/* Neon Accent Edge */}
-          <div className="absolute left-0 top-0 bottom-0 w-[2px] bg-gradient-to-b from-cyan-400 via-purple-500 to-cyan-400 opacity-50 pointer-events-none" />
+          {/* Enhanced Neon Accent Edge with Glow */}
+          <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-gradient-to-b from-cyan-400 via-purple-500 to-cyan-400 opacity-70 pointer-events-none shadow-[inset_0_0_20px_rgba(0,229,255,0.5)]" />
           
           {/* Panel Header */}
-          <div className="flex-shrink-0 p-6 border-b border-cyan-400/20 bg-gradient-to-r from-cyan-400/10 to-purple-500/10">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="text-white text-xl font-bold">Comments</h3>
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={() => setCommentsDrawerOpen(false)}
-              className="h-8 w-8 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all"
-              data-testid="button-close-comments"
-            >
-              <X className="h-5 w-5" />
-            </Button>
+          <div className="flex-shrink-0 px-6 py-4 border-b border-cyan-400/15 bg-gradient-to-r from-cyan-400/5 via-purple-500/5 to-transparent">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-white text-lg font-bold">Comments</h3>
+                <p className="text-cyan-400/80 text-xs font-medium mt-1">
+                  {comments.length} {comments.length === 1 ? 'comment' : 'comments'}
+                </p>
+              </div>
+            </div>
           </div>
-          <p className="text-cyan-400 text-sm font-semibold">
-            {comments.length} {comments.length === 1 ? 'comment' : 'comments'}
-          </p>
-        </div>
 
         {/* Comments Scrollable Area - Adjusted height for input visibility */}
         <div className="flex-1 overflow-hidden">
@@ -1628,34 +1661,34 @@ export default function Vizo() {
                 </div>
               ) : (
                 comments.map((comment) => (
-                  <div key={comment.id} className="flex gap-3" data-testid={`comment-${comment.id}`}>
-                    <Avatar className="h-10 w-10">
+                  <div key={comment.id} className="flex gap-3 pb-3" data-testid={`comment-${comment.id}`}>
+                    <Avatar className="h-9 w-9 flex-shrink-0 border border-cyan-400/30">
                       <AvatarImage src={comment.userAvatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${comment.userId}`} />
-                      <AvatarFallback>U</AvatarFallback>
+                      <AvatarFallback className="bg-gradient-to-br from-cyan-400/20 to-purple-500/20 text-white text-xs">U</AvatarFallback>
                     </Avatar>
 
-                    <div className="flex-1 space-y-1">
+                    <div className="flex-1 space-y-1.5">
                       <div className="flex items-center gap-2">
                         <span className="text-white font-semibold text-sm">{comment.userName}</span>
                         <span className="text-white/40 text-xs">
                           {comment.createdAt ? new Date(comment.createdAt).toLocaleDateString() : ""}
                         </span>
                       </div>
-                      <p className="text-white/90 text-sm">{comment.text}</p>
+                      <p className="text-white/80 text-sm leading-relaxed">{comment.text}</p>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-auto p-0 text-white/60 hover:text-white text-xs"
+                        className="h-6 px-3 py-0 text-white/60 hover:text-cyan-400 hover:bg-cyan-400/10 text-xs font-medium rounded-full transition-all"
                         data-testid={`button-reply-${comment.id}`}
                       >
-                        Reply
+                        <ChevronRight className="h-3 w-3 mr-1" /> Reply
                       </Button>
                     </div>
 
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-8 w-8 text-white/60 hover:text-white"
+                      className="h-8 w-8 text-white/50 hover:text-red-400 hover:bg-red-400/10 transition-all flex-shrink-0"
                       data-testid={`button-like-comment-${comment.id}`}
                     >
                       <Heart className="h-4 w-4" />
@@ -1669,7 +1702,7 @@ export default function Vizo() {
 
         {/* Comment Input Area - Always Visible Instagram/TikTok Style */}
         <div 
-          className="flex-shrink-0 px-4 py-4 bg-gradient-to-t from-[#1a1a2e] via-[#1a1a2e]/98 to-[#1a1a2e]/90 border-t-2 border-cyan-400/30 backdrop-blur-xl shadow-[0_-10px_30px_rgba(0,0,0,0.5)]"
+          className="flex-shrink-0 px-5 py-4 bg-gradient-to-t from-[#0f1419] via-[#0f1419]/95 to-[#0f1419]/85 border-t border-cyan-400/20 backdrop-blur-xl shadow-[0_-20px_40px_rgba(0,0,0,0.6)]"
           style={{
             paddingBottom: 'max(1rem, env(safe-area-inset-bottom))'
           }}
