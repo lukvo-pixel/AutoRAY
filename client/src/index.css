@@ -829,6 +829,13 @@ body {
   }
 }
 
+@keyframes windgust {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(40px); }
+  50% { transform: translateX(80px); }
+  75% { transform: translateX(20px); }
+}
+
 @keyframes snowdrift {
   0% {
     transform: translateY(-100px) translateX(0) rotate(0deg);
