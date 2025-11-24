@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { EvoAvatar } from "@/components/evo-avatar";
-import { Loader2, Send, Sparkles, TrendingUp, AlertTriangle, DollarSign, Clock, Wrench, Info, Brain, Zap, Activity, Plus, Camera, Mic, X, Image as ImageIcon, ExternalLink } from "lucide-react";
+import { Loader2, Send, Sparkles, TrendingUp, AlertTriangle, DollarSign, Clock, Wrench, Info, Brain, Zap, Activity, Plus, Camera, Mic, X, Image as ImageIcon, ExternalLink, Droplet, Calculator, Heart, MessageCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -360,16 +360,20 @@ export default function AIAssistant() {
       </div>
 
       <div className="relative z-10 container max-w-7xl mx-auto p-6 space-y-6">
+        {/* Subtle Circuitry Background */}
+        <div className="fixed inset-0 circuitry-pattern pointer-events-none z-[1]" />
+        
         {/* EvoSync Header */}
         <div className="relative rounded-2xl overflow-hidden border border-accent/20 bg-gradient-to-br from-accent/10 via-background/50 to-background/50 backdrop-blur-sm">
+          <div className="absolute inset-0 waveform-bg" />
           <div className="absolute inset-0 bg-gradient-to-r from-accent/5 via-transparent to-primary/5" />
           
           <div className="relative z-10 grid md:grid-cols-[auto,1fr] gap-6 p-8 items-center">
             {/* EvoSync Animated Avatar */}
             <div className="relative group">
-              <div className="absolute inset-0 bg-gradient-to-br from-accent via-primary to-accent blur-xl opacity-30 group-hover:opacity-50 transition-opacity animate-pulse-glow" />
-              <div className="relative flex items-center justify-center w-32 h-32 md:w-40 md:h-40 rounded-2xl bg-gradient-to-br from-accent/20 to-primary/20 border-2 border-accent/30">
-                <div className="animate-float-spin">
+              <div className="absolute inset-0 bg-gradient-to-br from-accent via-primary to-accent blur-xl opacity-30 group-hover:opacity-50 transition-opacity evo-pulse-glow" />
+              <div className="relative flex items-center justify-center w-32 h-32 md:w-40 md:h-40 rounded-2xl bg-gradient-to-br from-accent/20 to-primary/20 border-2 evo-aura">
+                <div className="evo-float">
                   <Sparkles className="w-16 h-16 md:w-20 md:h-20 text-accent" />
                 </div>
               </div>
@@ -397,6 +401,10 @@ export default function AIAssistant() {
                 </div>
                 <p className="text-xl text-muted-foreground">
                   Your Intelligent Automotive Copilot
+                </p>
+                <p className="text-sm text-primary/70 font-medium flex items-center gap-2">
+                  <div className="h-1.5 w-1.5 rounded-full bg-chart-2 animate-pulse" />
+                  Real-time intelligence for your vehicle
                 </p>
               </div>
 
@@ -449,19 +457,19 @@ export default function AIAssistant() {
 
         {/* Main Tabs with Futuristic Style */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 bg-card/50 backdrop-blur-sm border border-primary/10">
+          <TabsList className="grid w-full grid-cols-3 bg-card/50 backdrop-blur-sm border border-primary/10 relative">
             <TabsTrigger 
               value="chat" 
               data-testid="tab-chat"
-              className="data-[state=active]:bg-accent/20 data-[state=active]:text-accent"
+              className="relative data-[state=active]:bg-accent/20 data-[state=active]:text-accent data-[state=active]:tab-glow-underline"
             >
-              <Sparkles className="h-4 w-4 mr-2" />
+              <MessageCircle className="h-4 w-4 mr-2" />
               Neural Chat
             </TabsTrigger>
             <TabsTrigger 
               value="insights" 
               data-testid="tab-insights"
-              className="data-[state=active]:bg-primary/20 data-[state=active]:text-primary"
+              className="relative data-[state=active]:bg-primary/20 data-[state=active]:text-primary data-[state=active]:tab-glow-underline"
             >
               <TrendingUp className="h-4 w-4 mr-2" />
               Predictions
@@ -469,7 +477,7 @@ export default function AIAssistant() {
             <TabsTrigger 
               value="analytics" 
               data-testid="tab-analytics"
-              className="data-[state=active]:bg-chart-2/20 data-[state=active]:text-chart-2"
+              className="relative data-[state=active]:bg-chart-2/20 data-[state=active]:text-chart-2 data-[state=active]:tab-glow-underline"
             >
               <Activity className="h-4 w-4 mr-2" />
               Analytics
@@ -514,16 +522,26 @@ export default function AIAssistant() {
                         <p className="text-sm text-muted-foreground max-w-md">
                           I'm your intelligent automotive companion. Try asking:
                         </p>
-                        <div className="space-y-2">
+                          <div className="flex flex-col gap-2 max-w-sm mx-auto">
                           {[
-                            "When was my last oil change?",
-                            "Analyze my maintenance costs",
-                            "What's my vehicle health status?",
-                          ].map((example, i) => (
-                            <div key={i} className="px-4 py-2 rounded-lg bg-muted text-sm">
-                              "{example}"
-                            </div>
-                          ))}
+                            { text: "Check oil interval", icon: Droplet, delay: "0s" },
+                            { text: "Cost analysis", icon: Calculator, delay: "0.1s" },
+                            { text: "Vehicle health", icon: Heart, delay: "0.2s" },
+                          ].map((prompt, i) => {
+                            const IconComponent = prompt.icon;
+                            return (
+                              <button
+                                key={i}
+                                onClick={() => setChatMessage(prompt.text)}
+                                style={{ animationDelay: prompt.delay }}
+                                className="pill-prompt px-4 py-2.5 rounded-full border flex items-center justify-center gap-2 text-sm font-medium transition-all hover:scale-105 active:scale-95"
+                                data-testid={`prompt-${i}`}
+                              >
+                                <IconComponent className="h-4 w-4" />
+                                {prompt.text}
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>
@@ -743,25 +761,25 @@ export default function AIAssistant() {
                       </PopoverContent>
                     </Popover>
                     
-                    {/* Message Input */}
+                    {/* Message Input with Glassmorphism */}
                     <div className="flex-1 relative">
                       <Input
-                        placeholder="iMessage"
+                        placeholder="Ask anything about your vehicle..."
                         value={chatMessage}
                         onChange={(e) => setChatMessage(e.target.value)}
                         disabled={chatMutation.isPending}
                         data-testid="input-chat-message"
-                        className="h-10 rounded-full bg-muted border-0 px-4 focus-visible:ring-1 focus-visible:ring-primary/20"
+                        className="glass-input h-10 rounded-full px-4 text-sm"
                       />
                     </div>
                     
-                    {/* Send Button */}
+                    {/* Send Button with Pulse Hover */}
                     <Button
                       type="submit"
                       disabled={chatMutation.isPending || (!chatMessage.trim() && uploadedFiles.length === 0)}
                       data-testid="button-send-chat"
                       size="icon"
-                      className="h-10 w-10 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground flex-shrink-0"
+                      className="h-10 w-10 rounded-full bg-primary text-primary-foreground flex-shrink-0 transition-all hover:scale-110 hover:shadow-[0_0_15px_rgba(0,212,255,0.5)] active:scale-95"
                     >
                       <Send className="h-4 w-4" />
                     </Button>

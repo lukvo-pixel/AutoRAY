@@ -1,0 +1,116 @@
+REPLIT AI PROMPT — UPDATE EVOSYNC ASSISTANT UI
+
+You are modifying the EvoSync Assistant page. The page currently shows:
+
+EvoSync header banner
+
+Tabs: Neural Chat / Predictions / Analytics
+
+Neural Interface chat area
+
+EvoSync bot avatar
+
+Suggested prompts
+
+Chat input bar
+
+The issue: The page looks plain and did NOT update when previous styling instructions were applied.
+
+Make the following specific and visible UI changes:
+
+✅ 1. Update the EvoSync bot container
+
+In the component that renders the EvoSync avatar:
+
+Add a soft pulsing glow behind the bot (CSS keyframes)
+
+Add a slow floating idle animation (translateY with easing)
+
+Add a subtle aura ring blur
+
+Do NOT resize the bot.
+
+✅ 2. Update the chat input bar
+
+Find the component that renders the message input and apply:
+
+Glassmorphism background (rgba + backdrop-blur)
+
+Neon glow border on focus
+
+Placeholder text changed to:
+
+"Ask anything about your vehicle..."
+
+
+Send button hover animation (soft scale + glow)
+
+✅ 3. Update the suggested prompts
+
+Locate the three suggestion buttons under the EvoSync bot and:
+
+Convert them to pill-style rounded buttons
+
+Add faint neon edge glow
+
+Add small icons:
+
+Oil drop icon
+
+Calculator icon
+
+Heartbeat icon
+
+Add hover effect (color shift + subtle lift)
+
+✅ 4. Enhance the header section
+
+In the header area where the EvoSync title and Online badge appear:
+
+Add a faint moving waveform background layer behind it
+
+Add a subtitle line:
+
+Real-time intelligence for your vehicle
+
+✅ 5. Enhance the tab bar
+
+For Neural Chat / Predictions / Analytics tabs:
+
+Add icons for each:
+
+Chat bubble
+
+Prediction graph
+
+Analytics pulse
+
+Add animated glowing underline under the active tab
+
+✅ 6. Background enhancements
+
+Behind the whole page:
+
+Add extremely subtle animated circuitry lines
+
+Keep opacity low so text stays readable
+
+IMPORTANT RULES
+
+❗ Do NOT change layout spacing
+❗ Do NOT change component structure
+❗ Do NOT replace the bot
+❗ Do NOT add loud or distracting animation
+❗ Do NOT remove any functionality
+
+SUCCESS CHECK
+
+When finished, confirm:
+
+✅ Bot animates softly
+✅ Input bar looks futuristic
+✅ Suggested prompts look premium
+✅ Tabs have icons and glow
+✅ Subtitle is added
+✅ No console errors
+✅ No layout breaks

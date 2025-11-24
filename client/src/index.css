@@ -999,6 +999,177 @@ body {
   }
 }
 
+/* EvoSync Premium Animations */
+@keyframes evoPulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.4), 0 0 40px rgba(269, 77%, 65%, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(0, 212, 255, 0.6), 0 0 60px rgba(269, 77%, 65%, 0.3);
+  }
+}
+
+@keyframes evoFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes evoAuraRing {
+  0%, 100% {
+    border-color: rgba(0, 212, 255, 0.3);
+    box-shadow: inset 0 0 20px rgba(0, 212, 255, 0.1);
+  }
+  50% {
+    border-color: rgba(0, 212, 255, 0.6);
+    box-shadow: inset 0 0 30px rgba(0, 212, 255, 0.2);
+  }
+}
+
+@keyframes waveformSweep {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+@keyframes glassShimmer {
+  0% {
+    background-position: -1000% 0;
+  }
+  100% {
+    background-position: 1000% 0;
+  }
+}
+
+@keyframes circuitry {
+  0% {
+    opacity: 0.1;
+    transform: translate(0, 0);
+  }
+  50% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 0.1;
+    transform: translate(10px, -10px);
+  }
+}
+
+@keyframes pillGlow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(0, 212, 255, 0.3), inset 0 0 15px rgba(0, 212, 255, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.5), inset 0 0 20px rgba(0, 212, 255, 0.2);
+  }
+}
+
+@keyframes tabUnderlineGlow {
+  0%, 100% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 10px currentColor;
+  }
+}
+
+@keyframes prompts-fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* EvoSync Utility Classes */
+.evo-pulse-glow {
+  animation: evoPulseGlow 3s ease-in-out infinite;
+}
+
+.evo-float {
+  animation: evoFloat 3s ease-in-out infinite;
+}
+
+.evo-aura {
+  animation: evoAuraRing 2.5s ease-in-out infinite;
+}
+
+.glass-input {
+  background: rgba(240, 212, 255, 0.08) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(0, 212, 255, 0.15) !important;
+  transition: all 0.3s ease !important;
+}
+
+.glass-input:focus,
+.glass-input:focus-visible {
+  background: rgba(240, 212, 255, 0.12) !important;
+  border-color: rgba(0, 212, 255, 0.4) !important;
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.3) !important;
+}
+
+.pill-prompt {
+  animation: pillGlow 2s ease-in-out infinite, prompts-fade-in 0.5s ease-out forwards;
+  border: 1px solid rgba(0, 212, 255, 0.2);
+  background: rgba(0, 212, 255, 0.06) !important;
+}
+
+.pill-prompt:hover {
+  background: rgba(0, 212, 255, 0.12) !important;
+  border-color: rgba(0, 212, 255, 0.5) !important;
+  transform: translateY(-2px);
+}
+
+.tab-glow-underline {
+  position: relative;
+}
+
+.tab-glow-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: currentColor;
+  animation: tabUnderlineGlow 2s ease-in-out infinite;
+}
+
+.waveform-bg {
+  background-image: 
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 212, 255, 0.1) 0px,
+      rgba(0, 212, 255, 0.05) 10px,
+      transparent 20px,
+      rgba(269, 77%, 65%, 0.05) 30px,
+      rgba(269, 77%, 65%, 0.1) 40px
+    );
+  animation: waveformSweep 8s linear infinite;
+  background-size: 100% 100%;
+}
+
+.circuitry-pattern {
+  background-image: 
+    linear-gradient(45deg, rgba(0, 212, 255, 0.08) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(0, 212, 255, 0.08) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(0, 212, 255, 0.08) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(0, 212, 255, 0.08) 75%);
+  background-size: 40px 40px;
+  background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
+  animation: circuitry 20s ease-in-out infinite;
+}
+
 /* Performance optimization for reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .seasonal-snow,
@@ -1008,7 +1179,14 @@ body {
   .seasonal-sun-rays,
   .seasonal-heat-shimmer,
   .seasonal-leaves,
-  .seasonal-fall-haze {
+  .seasonal-fall-haze,
+  .evo-pulse-glow,
+  .evo-float,
+  .evo-aura,
+  .pill-prompt,
+  .tab-glow-underline,
+  .waveform-bg,
+  .circuitry-pattern {
     animation: none;
     opacity: 0.2;
   }
