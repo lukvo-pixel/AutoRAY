@@ -1,0 +1,36 @@
+Fix EvoSync and the Dashboard so they use the same active vehicle that appears on the "My Vehicles" page.
+
+1. Source of Truth for Vehicle
+- On the backend, treat the vehicle selected on the "My Vehicles" page as the active vehicle.
+- Use the same query that powers the My Vehicles view (e.g., getUserVehicles(userId)) and pick the currently selected or first vehicle as activeVehicle.
+- If there is only one vehicle, activeVehicle = that vehicle.
+
+2. Dashboard Binding
+In the Dashboard page component:
+- Replace any hardcoded sample data (like "2021 Tesla Model 3", "45,230 mi", "Electric", "92%") with values coming from activeVehicle.
+- Bind these fields to activeVehicle:
+  - Year
+  - Make / Model (if present)
+  - Mileage
+  - Fuel type (gas/EV/hybrid)
+  - Health score (if stored or computed)
+- The Vehicle Status card should show exactly the same year, mileage, and fuel type as the tile on the My Vehicles page (e.g., 2025, 100,000 mi, GAS for this user).
+
+3. EvoSync AI Context
+In server/ai-service.ts:
+- In both chatWithAIStream() and chatWithAI(), call buildVehicleContext(userId) using activeVehicle as the basis, not demo data.
+- Ensure buildVehicleContext() pulls from the same table / model as My Vehicles, using activeVehicleId.
+- Inject that context into the system prompt so EvoSync answers questions about the active vehicle.
+
+4. Active Vehicle State
+- Add an activeVehicleId field (if it doesn’t exist) and persist it when the user interacts with the My Vehicles page.
+- When the user opens Dashboard or EvoSync Assistant, load activeVehicle using activeVehicleId.
+- If no activeVehicleId is set, fall back to the first vehicle in getUserVehicles(userId).
+
+5. Testing
+After changes:
+- The Dashboard Vehicle Status card must display the same data as the first/selected vehicle on My Vehicles (for this account: 2025, 100,000 mi, GAS).
+- EvoSync answers questions like "What’s my mileage?" or "When is my next service?" using that vehicle’s values.
+- Switching vehicles on the My Vehicles page updates what the Dashboard and EvoSync show after reload.
+
+Do not change the visual styling, only the data bindings and context wiring.

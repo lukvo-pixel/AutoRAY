@@ -46,6 +46,14 @@ export default function Vehicles() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [vehicleToDelete, setVehicleToDelete] = useState<Vehicle | null>(null);
 
+  // Set active vehicle to first vehicle when page loads
+  useEffect(() => {
+    if (vehicles && vehicles.length > 0) {
+      const firstVehicleId = vehicles[0].id;
+      localStorage.setItem("dashboard-activeVehicleId", firstVehicleId);
+    }
+  }, [vehicles]);
+
   // Fetch mileage history when a vehicle is selected
   useEffect(() => {
     const fetchMileageHistory = async () => {
@@ -78,6 +86,8 @@ export default function Vehicles() {
       return await apiRequest("PATCH", `/api/vehicles/${vehicleId}/mileage`, { mileage });
     },
     onSuccess: (_data, variables) => {
+      // Ensure active vehicle is set to the updated vehicle
+      localStorage.setItem("dashboard-activeVehicleId", variables.vehicleId);
       queryClient.invalidateQueries({ queryKey: ["/api/vehicles"] });
       queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recommendations", variables.vehicleId] });
       queryClient.invalidateQueries({ queryKey: ["/api/maintenance/upcoming"] });
@@ -115,6 +125,11 @@ export default function Vehicles() {
       return await apiRequest("DELETE", `/api/vehicles/${vehicleId}`);
     },
     onSuccess: () => {
+      // Reset active vehicle if the deleted one was active
+      const activeId = localStorage.getItem("dashboard-activeVehicleId");
+      if (activeId === vehicleToDelete?.id) {
+        localStorage.removeItem("dashboard-activeVehicleId");
+      }
       queryClient.invalidateQueries({ queryKey: ["/api/vehicles"] });
       queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recent"] });
       queryClient.invalidateQueries({ queryKey: ["/api/maintenance/upcoming"] });
