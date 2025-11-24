@@ -481,28 +481,37 @@ export default function Dashboard() {
                   </div>
                 ) : comprehensivePredictions && comprehensivePredictions.length > 0 ? (
                   <div className="space-y-2">
-                    {comprehensivePredictions.slice(0, 3).map((pred: any, idx: number) => (
-                      <PredictiveMaintenanceCard
-                        key={idx}
-                        title={pred.componentName}
-                        riskLevel={pred.severity === 'moderate' ? 'medium' : pred.severity}
-                        riskPercent={pred.failureRiskPercent}
-                        timeLeft={pred.timeframeDays ? `~${pred.timeframeDays} days` : undefined}
-                        costRange={`$${pred.estimatedCostMin}-${pred.estimatedCostMax}`}
-                        earlySavings={`Save ${Math.round((pred.estimatedCostMax - pred.estimatedCostMin) * 0.3)}`}
-                        onClick={() => setSelectedInsight({
-                          title: pred.componentName,
-                          summary: pred.description,
-                          details: [
-                            { label: 'Risk Level', value: pred.severity },
-                            { label: 'Failure Risk', value: `${pred.failureRiskPercent}%` },
-                            { label: 'Estimated Cost', value: `$${pred.estimatedCostMin}-${pred.estimatedCostMax}` },
-                            { label: 'Category', value: pred.componentCategory }
-                          ],
-                          impact: `Risk of failure increases by ${Math.min(30, pred.failureRiskPercent)}% if deferred maintenance occurs.`
-                        })}
-                      />
-                    ))}
+                    {comprehensivePredictions.slice(0, 3).map((pred: any, idx: number) => {
+                      const timeLeft = pred.timeframeDays ? `~${pred.timeframeDays} days` : pred.estimatedMonths ? `~${pred.estimatedMonths} months` : '3-6 months';
+                      const costMin = pred.estimatedCostMin || 150;
+                      const costMax = pred.estimatedCostMax || 350;
+                      const costRange = `$${costMin}–$${costMax}`;
+                      const savings = Math.round((costMax - costMin) * 0.3);
+                      const earlySavings = `Save $${savings}`;
+                      
+                      return (
+                        <PredictiveMaintenanceCard
+                          key={idx}
+                          title={pred.componentName}
+                          riskLevel={pred.severity === 'moderate' ? 'medium' : pred.severity}
+                          riskPercent={pred.failureRiskPercent}
+                          timeLeft={timeLeft}
+                          costRange={costRange}
+                          earlySavings={earlySavings}
+                          onClick={() => setSelectedInsight({
+                            title: pred.componentName,
+                            summary: pred.description,
+                            details: [
+                              { label: 'Risk Level', value: pred.severity },
+                              { label: 'Failure Risk', value: `${pred.failureRiskPercent}%` },
+                              { label: 'Estimated Cost', value: costRange },
+                              { label: 'Category', value: pred.componentCategory }
+                            ],
+                            impact: `Risk of failure increases by ${Math.min(30, pred.failureRiskPercent)}% if deferred maintenance occurs.`
+                          })}
+                        />
+                      );
+                    })}
                   </div>
                 ) : (
                   <div className="text-center py-6 px-4 rounded-lg border border-dashed border-purple-500/30 backdrop-blur-sm">
