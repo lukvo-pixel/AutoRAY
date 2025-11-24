@@ -1,0 +1,90 @@
+/// GOAL: Make EvoSync’s AI more trustworthy and “unbeatable” by
+/// 1) adding confidence + explanation metadata to every AI answer,
+/// 2) using hard maintenance rules before AI free-text,
+/// 3) capturing user feedback on answers.
+
+Update the codebase as follows:
+
+1) AI RESPONSE METADATA
+- In server/ai-service.ts, for BOTH chatWithAI() and chatWithAIStream(), after we build the vehicle context and before returning to the frontend, wrap the AI output in a typed object, e.g.:
+
+  type EvoSyncAiResponse = {
+    message: string;            // main AI text
+    confidence: "low" | "medium" | "high";
+    reasoningSummary?: string;  // short bullet / sentence summary
+    dataUsed?: {
+      make?: string;
+      model?: string;
+      year?: number;
+      currentMileage?: number;
+      lastServiceMileage?: number;
+      lastServiceDate?: string;
+      drivingBehavior?: string;
+      climate?: string;
+    };
+  };
+
+- Modify the system prompt so the model ALWAYS returns JSON matching EvoSyncAiResponse.
+- Parse this in both chat functions and send structured data to the frontend instead of plain text.
+
+2) CONFIDENCE ESTIMATION LAYER
+- BEFORE calling OpenAI, implement a small helper function, e.g. computePredictionConfidence(vehicle, maintenancePlan) that:
+  - Returns "high" if:
+    - currentMileage, lastServiceMileage, and lastServiceDate are all present, and
+    - the mileage falls clearly before/after known intervals (e.g. > 1.5x recommended interval or < 0.5x).
+  - Returns "medium" if:
+    - some fields are missing OR intervals are close to boundary.
+  - Returns "low" if:
+    - critical fields are missing (no last service mileage/date) or data is inconsistent.
+
+- Pass this confidence hint into the system prompt so the AI knows how cautious to be, and also include it in EvoSyncAiResponse.confidence.
+
+3) HARD MAINTENANCE RULES ENGINE
+- Create a new module, e.g. server/maintenance-rules.ts, that exports functions like:
+
+  getOilChangeInterval(params: { fuelType: string; oilType: string; drivingBehavior: string; }) -> { minMiles: number; maxMiles: number }
+
+  getBrakePadRange(...)
+  getCoolantFlushRange(...)
+  etc.
+
+- Use simple heuristics based on existing logic (no external APIs needed for now).
+- In chatWithAI/Stream, BEFORE calling the model, compute these ranges based on vehicle context and attach them to the system prompt as structured JSON so the model explains *based on* these values instead of making up its own numbers.
+
+4) FRONTEND: DISPLAY CONFIDENCE + “WHY”
+- In the EvoSync chat UI (Neural Interface / Assistant screen), update the message rendering so each AI message shows:
+  - A small chip or pill with:
+    - Confidence label (“High confidence”, “Medium confidence”, “Low confidence”)
+  - A collapsible “How I calculated this” panel that uses EvoSyncAiResponse.dataUsed and reasoningSummary, for example:
+    - “Used: 2025 Acura TLX, 130,000 mi, last service at 110,000 mi (11/09/2024), normal driving behavior.”
+
+5) USER FEEDBACK (THUMBS UP / DOWN)
+- Under each AI answer, add two icon buttons: 👍 and 👎.
+- Create a new table (if not existing) e.g. `ai_feedback` with columns:
+  - id (uuid)
+  - userId
+  - vehicleId (nullable)
+  - createdAt
+  - isPositive (boolean)
+  - rawPrompt (text)
+  - aiResponse (jsonb)
+  - confidence (text)
+- On thumbs up/down click:
+  - Send an API request to save this feedback in the table.
+  - Do not block the UI; treat it as fire-and-forget.
+
+6) WIRING VEHICLE CONTEXT CORRECTLY
+- Double-check that buildVehicleContext(userId) is called at the very start of chatWithAI() and chatWithAIStream().
+- Ensure the full vehicle context (including year, make, model, mileage, last service, oil type, driving behaviour, climate, and any uploaded document metadata if available) is included inside the system message BEFORE the user message.
+- Also include a machine-readable JSON block of vehicle data in the system prompt to keep the model grounded.
+
+7) NO UI/BACKEND BREAKAGE
+- Make sure existing chat UI still works:
+  - If, for any reason, EvoSyncAiResponse parsing fails, gracefully fall back to plain text.
+  - Do not break non-AI sections (maintenance plan, dashboard, etc.).
+
+After implementing all of this, run the app and verify:
+- AI responses now include confidence + explanation metadata.
+- Maintenance predictions clearly reference the user’s real vehicle details.
+- Feedback buttons work and insert rows into ai_feedback.
+- No TypeScript or runtime errors are introduced.
