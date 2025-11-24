@@ -225,7 +225,7 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className={`space-y-8 min-h-screen ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500 p-6`}>
+    <div className={`space-y-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500`}>
       {/* Background Theme Selector */}
       <Card className="glass border-primary/20">
         <div className="p-4">
@@ -287,8 +287,8 @@ export default function Dashboard() {
 
       {/* Header with EvoSync presence */}
       <div className="glass-strong relative overflow-hidden rounded-2xl p-8">
-        <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl" />
+        <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse -z-10" />
+        <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl -z-10" />
         
         <div className="relative z-10 flex items-start justify-between gap-6 flex-wrap">
           <div className="flex-1">
@@ -333,8 +333,8 @@ export default function Dashboard() {
 
       {/* 3D Hologram Visualization */}
       <Card className="border-primary/20 bg-black/40 backdrop-blur-sm relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-purple-500/10 to-transparent" />
-        <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-purple-500/10 to-transparent -z-10" />
+        <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-pulse -z-10" />
         
         <CardHeader className="relative z-10">
           <div className="flex items-center justify-between flex-wrap gap-4">
@@ -360,7 +360,7 @@ export default function Dashboard() {
           </div>
         </CardHeader>
         <CardContent className="relative z-10">
-          <div className="relative w-full h-96 rounded-xl overflow-hidden border border-primary/20 bg-black shadow-2xl shadow-primary/10">
+          <div className="relative w-full h-96 max-h-[500px] rounded-xl overflow-hidden border border-primary/20 bg-black shadow-2xl shadow-primary/10">
             <CarHologramViewer 
               className="w-full h-full"
               autoRotate={true}
@@ -384,8 +384,8 @@ export default function Dashboard() {
       {/* Unified EvoSync AI Insights Panel - All sections combined */}
       {vehicles && vehicles.length > 0 && primaryVehicle && (
         <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm relative overflow-hidden">
-          <div className="absolute -top-20 -right-20 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse" />
-          <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-primary/20 rounded-full blur-3xl" />
+          <div className="absolute -top-20 -right-20 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse -z-10" />
+          <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-primary/20 rounded-full blur-3xl -z-10" />
           
           <CardHeader className="relative z-10 pb-3">
             <div className="flex items-center justify-between flex-wrap gap-3">
@@ -902,9 +902,9 @@ export default function Dashboard() {
             key={index} 
             className="glass hover-elevate relative overflow-hidden group"
           >
-            <div className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-60`} />
-            <div className="absolute inset-0 bg-gradient-to-br from-background/0 via-background/0 to-background/70" />
-            <div className="absolute -top-10 -right-10 w-32 h-32 bg-gradient-to-br from-primary/20 to-transparent rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-60 -z-10`} />
+            <div className="absolute inset-0 bg-gradient-to-br from-background/0 via-background/0 to-background/70 -z-10" />
+            <div className="absolute -top-10 -right-10 w-32 h-32 bg-gradient-to-br from-primary/20 to-transparent rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
             
             {/* AI Status Indicator */}
             <div className="absolute top-3 right-3 z-10">
@@ -956,7 +956,7 @@ export default function Dashboard() {
       {/* Mileage-Based Service Alerts */}
       {primaryVehicle && (
         <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
           <CardHeader className="relative z-10">
             <div className="flex items-center justify-between flex-wrap gap-4">
               <div>
@@ -1094,7 +1094,7 @@ export default function Dashboard() {
       <div className="grid gap-6 md:grid-cols-2">
         {/* Maintenance Cost Trends */}
         <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
           <CardHeader className="relative z-10">
             <div className="flex items-center gap-2">
               <DollarSign className="h-5 w-5 text-primary" />
@@ -1179,7 +1179,7 @@ export default function Dashboard() {
 
         {/* Service Frequency */}
         <Card className="border-accent/10 hover-elevate relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent -z-10" />
           <CardHeader className="relative z-10">
             <div className="flex items-center gap-2">
               <BarChart3 className="h-5 w-5 text-accent" />
@@ -1254,7 +1254,7 @@ export default function Dashboard() {
       {/* Quick Actions & Recent Activity */}
       <div className="grid gap-6 md:grid-cols-2">
         <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
           <CardHeader className="relative z-10">
             <div className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-primary" />
@@ -1287,7 +1287,7 @@ export default function Dashboard() {
         </Card>
 
         <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent -z-10" />
           <CardHeader className="relative z-10">
             <div className="flex items-center gap-2">
               <Activity className="h-5 w-5 text-accent" />
@@ -1348,7 +1348,7 @@ export default function Dashboard() {
 
       {/* Upcoming Maintenance */}
       <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
         <CardHeader className="relative z-10">
           <div className="flex items-center gap-2">
             <Calendar className="h-5 w-5 text-primary" />
@@ -1484,8 +1484,8 @@ export default function Dashboard() {
 
       {/* Trending Cars on Social Media */}
       <Card className="border-primary/10 bg-card/50 backdrop-blur-sm relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-destructive/5 via-primary/5 to-accent/5" />
-        <div className="absolute -top-20 left-20 w-96 h-96 bg-destructive/10 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute inset-0 bg-gradient-to-br from-destructive/5 via-primary/5 to-accent/5 -z-10" />
+        <div className="absolute -top-20 left-20 w-96 h-96 bg-destructive/10 rounded-full blur-3xl animate-pulse -z-10" />
         
         <CardHeader className="relative z-10">
           <div className="flex items-center justify-between flex-wrap gap-4">
@@ -1645,8 +1645,8 @@ export default function Dashboard() {
 
       {/* My Fleet - Enhanced with AI insights */}
       <Card className="border-primary/10 bg-card/50 backdrop-blur-sm relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-purple-500/5 to-transparent" />
-        <div className="absolute -top-20 right-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-purple-500/5 to-transparent -z-10" />
+        <div className="absolute -top-20 right-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl -z-10" />
         
         <CardHeader className="flex flex-row items-center justify-between gap-2 flex-wrap relative z-10">
           <div>
