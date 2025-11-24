@@ -23,7 +23,7 @@ import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 
-const SERVICE_TYPES = ["Inspection", "Replacement", "Repair", "Cleaning", "Adjustment"];
+const SERVICE_TYPES = ["oil change", "tire rotation", "brake service", "battery service", "transmission service", "inspection"];
 
 export default function MaintenanceForm() {
   const [, setLocation] = useLocation();
@@ -49,7 +49,7 @@ export default function MaintenanceForm() {
       mileage: 0,
       category: "",
       partName: "",
-      serviceType: "Inspection",
+      serviceType: "inspection",
       cost: 0,
       notes: "",
     },
@@ -197,7 +197,7 @@ export default function MaintenanceForm() {
     });
   };
 
-  const requiredFields = ["vehicleId", "date", "mileage", "category"];
+  const requiredFields = ["vehicleId", "date", "mileage", "category", "serviceType"];
 
   const getInvalidFields = () => {
     return requiredFields.filter(field => {
@@ -537,29 +537,43 @@ export default function MaintenanceForm() {
                     <FormField
                       control={form.control}
                       name="serviceType"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Service Type *</FormLabel>
+                      render={({ field }) => {
+                        const isInvalid = touchedFields.has("serviceType") && form.formState.errors.serviceType;
+                        return (
+                        <FormItem data-field="serviceType">
+                          <FormLabel className={form.formState.errors.serviceType ? "text-red-500 font-semibold" : ""}>Service Type Performed * {form.formState.errors.serviceType && <span className="text-red-500">— EvoSync needs this info</span>}</FormLabel>
                           <Select
                             onValueChange={field.onChange}
                             defaultValue={field.value}
                           >
                             <FormControl>
-                              <SelectTrigger data-testid="select-service-type">
+                              <SelectTrigger 
+                                data-testid="select-service-type"
+                                className={isInvalid ? "validation-invalid" : ""}
+                                onBlur={() => handleFieldBlur("serviceType")}
+                                aria-invalid={isInvalid}
+                              >
                                 <SelectValue placeholder="Select service type" />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
                               {SERVICE_TYPES.map((type) => (
                                 <SelectItem key={type} value={type}>
-                                  {type}
+                                  {type.charAt(0).toUpperCase() + type.slice(1)}
                                 </SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
+                          {isInvalid && (
+                            <div className="validation-error-message">
+                              <AlertCircle className="h-4 w-4 validation-invalid-icon" />
+                              EvoSync needs to track which service was performed for accurate predictions
+                            </div>
+                          )}
                           <FormMessage />
                         </FormItem>
-                      )}
+                        );
+                      }}
                     />
 
                     <FormField

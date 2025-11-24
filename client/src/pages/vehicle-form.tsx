@@ -778,9 +778,11 @@ export default function VehicleForm() {
                 </div>
               </div>
 
-              {/* Optional Information */}
+              {/* Optional Information for Enhanced AI Accuracy */}
               <div className="space-y-4">
-                <h3 className="text-sm font-medium">Optional Information</h3>
+                <h3 className="text-sm font-medium">Optional Information (Improves EvoSync Accuracy)</h3>
+                
+                {/* Basic Vehicle Info */}
                 <div className="grid gap-6 md:grid-cols-2">
                   <FormField
                     control={form.control}
@@ -811,6 +813,116 @@ export default function VehicleForm() {
                             placeholder="e.g., Silver"
                             data-testid="input-color"
                             {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                {/* Warning Lights and Climate Info */}
+                <div className="space-y-4 border-t pt-4">
+                  <h4 className="text-sm font-medium">Vehicle Status & Conditions</h4>
+                  
+                  <FormField
+                    control={form.control}
+                    name="warningLights"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Warning Light Indicators</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="e.g., Check engine, Battery warning"
+                            data-testid="input-warning-lights"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="climate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Climate / Environment</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="e.g., Hot/humid, Cold/snowy, Temperate"
+                            data-testid="input-climate"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="grid gap-6 md:grid-cols-2">
+                    <FormField
+                      control={form.control}
+                      name="drivingEnvironmentCity"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>City Driving (%)</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              placeholder="0"
+                              min="0"
+                              max="100"
+                              data-testid="input-driving-city"
+                              {...field}
+                              onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="drivingEnvironmentHighway"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Highway Driving (%)</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              placeholder="0"
+                              min="0"
+                              max="100"
+                              data-testid="input-driving-highway"
+                              {...field}
+                              onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
+
+                {/* Vehicle Condition Notes */}
+                <div className="space-y-4 border-t pt-4">
+                  <FormField
+                    control={form.control}
+                    name="vehicleConditionNotes"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Vehicle Condition Notes</FormLabel>
+                        <FormControl>
+                          <textarea
+                            placeholder="Add notes about vehicle condition (e.g., Recent rust repair, New transmission, Known squeaky door)"
+                            data-testid="textarea-vehicle-notes"
+                            className="flex min-h-[100px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            {...field}
+                            value={field.value || ""}
                           />
                         </FormControl>
                         <FormMessage />
