@@ -40,12 +40,30 @@ export default function AIAssistant() {
   const [chatMessage, setChatMessage] = useState("");
   const [streamingMessage, setStreamingMessage] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
+  const [activeVehicleId] = useState<string | null>(() => {
+    return localStorage.getItem("dashboard-activeVehicleId");
+  });
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Fetch active vehicle and chat history
+  const { data: vehicles = [] } = useQuery<any[]>({
+    queryKey: ["/api/vehicles"],
+  });
+
+  const activeVehicle = activeVehicleId 
+    ? vehicles.find(v => v.id === activeVehicleId) || vehicles[0]
+    : vehicles[0];
 
   // Fetch chat history
   const { data: chatHistory = [], isLoading: loadingHistory } = useQuery<ChatMessage[]>({
     queryKey: ["/api/ai/chat-history"],
+  });
+
+  // Fetch predictions for active vehicle
+  const { data: predictions = [] } = useQuery<any[]>({
+    queryKey: ["/api/predictions", activeVehicle?.id],
+    enabled: !!activeVehicle?.id,
   });
 
   // Auto-scroll to bottom
@@ -74,6 +92,11 @@ export default function AIAssistant() {
     mutationFn: async ({ message, files }: { message: string; files: File[] }) => {
       const formData = new FormData();
       formData.append('message', message);
+      
+      // Add active vehicle ID for context
+      if (activeVehicleId) {
+        formData.append('activeVehicleId', activeVehicleId);
+      }
       
       files.forEach(file => {
         formData.append('images', file);
@@ -195,11 +218,17 @@ export default function AIAssistant() {
     { label: "Battery Status", icon: Zap },
   ];
 
-  const insights = [
-    { label: "Predictive Maintenance", value: "3 alerts", icon: AlertCircle, color: "text-chart-2" },
-    { label: "Cost Forecast", value: "$1,240", icon: DollarSign, color: "text-primary" },
-    { label: "Next Service", value: "2,300 mi", icon: Clock, color: "text-accent" },
-    { label: "Health Score", value: "92%", icon: Heart, color: "text-chart-2" },
+  // Dynamic insights based on active vehicle and predictions
+  const insights = activeVehicle ? [
+    { label: "Predictive Alerts", value: `${predictions.filter(p => p.severity === 'high').length} alerts`, icon: AlertCircle, color: "text-chart-2" },
+    { label: "Status", value: "Active", icon: Heart, color: "text-chart-2" },
+    { label: "Fleet", value: `${vehicles.length} ${vehicles.length === 1 ? 'vehicle' : 'vehicles'}`, icon: Car, color: "text-primary" },
+    { label: "Ready", value: "Chat", icon: MessageCircle, color: "text-accent" },
+  ] : [
+    { label: "Status", value: "--", icon: AlertCircle, color: "text-muted-foreground" },
+    { label: "Fleet", value: `${vehicles.length} ${vehicles.length === 1 ? 'vehicle' : 'vehicles'}`, icon: Car, color: "text-primary" },
+    { label: "Select", value: "Vehicle", icon: Gauge, color: "text-muted-foreground" },
+    { label: "Ready", value: "Chat", icon: MessageCircle, color: "text-accent" },
   ];
 
   const isAIActive = chatMutation.isPending;
@@ -249,24 +278,36 @@ export default function AIAssistant() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">Make / Model / Year</p>
-                  <p className="font-semibold text-sm">2021 Tesla Model 3</p>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="p-2 rounded-lg bg-background/40">
-                    <p className="text-xs text-muted-foreground">Mileage</p>
-                    <p className="font-semibold text-sm">45,230 mi</p>
+                {activeVehicle ? (
+                  <>
+                    <div className="space-y-1">
+                      <p className="text-xs text-muted-foreground">Make / Model / Year</p>
+                      <p className="font-semibold text-sm">
+                        {activeVehicle.year} {activeVehicle.make} {activeVehicle.model}
+                        {activeVehicle.nickname && ` (${activeVehicle.nickname})`}
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="p-2 rounded-lg bg-background/40">
+                        <p className="text-xs text-muted-foreground">Mileage</p>
+                        <p className="font-semibold text-sm">{activeVehicle.currentMileage?.toLocaleString() || '--'} mi</p>
+                      </div>
+                      <div className="p-2 rounded-lg bg-background/40">
+                        <p className="text-xs text-muted-foreground">Health Score</p>
+                        <p className="font-semibold text-sm text-chart-2">{predictions.length > 0 ? '✓ Healthy' : '--'}</p>
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-xs text-muted-foreground">Type</p>
+                      <p className="font-semibold text-sm">{activeVehicle.vehicleType === 'electric' ? 'Electric (EV)' : 'Gasoline'}</p>
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-center py-4">
+                    <p className="text-xs text-muted-foreground">No vehicle selected</p>
+                    <p className="text-xs text-muted-foreground/60 mt-1">Go to dashboard to select a vehicle</p>
                   </div>
-                  <div className="p-2 rounded-lg bg-background/40">
-                    <p className="text-xs text-muted-foreground">Health Score</p>
-                    <p className="font-semibold text-sm text-chart-2">92%</p>
-                  </div>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-xs text-muted-foreground">Fuel Type</p>
-                  <p className="font-semibold text-sm">Electric</p>
-                </div>
+                )}
               </CardContent>
             </Card>
 
