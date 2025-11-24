@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { Button } from "@/components/ui/button";
-import { Camera } from "lucide-react";
+import { Camera, Play, Pause } from "lucide-react";
 
 type CameraAngle = "front" | "side" | "rear";
 
@@ -12,20 +12,29 @@ interface CarHologramViewerProps {
   className?: string;
   modelPath?: string;
   initialDistance?: number;
+  hologramColor?: string;
+  glowIntensity?: number;
+  animationSpeed?: number;
 }
 
 export function CarHologramViewer({
   autoRotate = true,
   className = "",
   modelPath = "/models/2012_infiniti_g37_sedan.glb",
-  initialDistance = 1.0
+  initialDistance = 1.0,
+  hologramColor = "#00ffff",
+  glowIntensity = 0.8,
+  animationSpeed = 1.0
 }: CarHologramViewerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [cameraAngle, setCameraAngle] = useState<CameraAngle>("front");
+  const [rotationPaused, setRotationPaused] = useState(false);
   const sceneRef = useRef<{
     camera: THREE.PerspectiveCamera;
     controls: OrbitControls;
+    model?: THREE.Object3D;
   } | null>(null);
+  const timeRef = useRef(0);
 
   // Scale camera positions based on initialDistance - closer camera
   const CAMERA_POSITIONS = {
@@ -106,38 +115,38 @@ export function CarHologramViewer({
       // Store references for camera control
       sceneRef.current = { camera, controls };
 
-      // Professional studio lighting setup
-      const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+      // Cyberpunk lighting setup with glow emphasis
+      const ambient = new THREE.AmbientLight(0xffffff, 0.5);
       scene.add(ambient);
       
-      // Key light (main)
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
+      // Key light with cyan accent
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.3);
       keyLight.position.set(8, 10, 5);
       scene.add(keyLight);
       
-      // Fill light (soften shadows)
-      const fillLight = new THREE.DirectionalLight(0xaaccff, 0.6);
-      fillLight.position.set(-8, 5, -5);
-      scene.add(fillLight);
+      // Cyan accent light for cyberpunk feel
+      const accentLight = new THREE.DirectionalLight(0x00ffff, 0.5);
+      accentLight.position.set(-8, 5, 8);
+      scene.add(accentLight);
       
-      // Rim light (highlight edges)
-      const rimLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      // Rim light for edge definition
+      const rimLight = new THREE.DirectionalLight(0x00ccff, 0.6);
       rimLight.position.set(0, -5, -10);
       scene.add(rimLight);
       
-      // Add holographic platform grid
-      const gridHelper = new THREE.GridHelper(8, 20, 0x444444, 0x222222);
+      // Add holographic platform grid with better glow
+      const gridHelper = new THREE.GridHelper(8, 20, 0x00ffff, 0x0044aa);
       gridHelper.position.y = -1;
       gridHelper.material.transparent = true;
-      gridHelper.material.opacity = 0.3;
+      gridHelper.material.opacity = 0.25;
       scene.add(gridHelper);
       
-      // Add circular platform glow
+      // Animated circular platform glow
       const platformGeometry = new THREE.CircleGeometry(3, 64);
       const platformMaterial = new THREE.MeshBasicMaterial({
-        color: 0xffffff,
+        color: 0x00ffff,
         transparent: true,
-        opacity: 0.05,
+        opacity: 0.1,
         side: THREE.DoubleSide
       });
       const platform = new THREE.Mesh(platformGeometry, platformMaterial);
@@ -145,30 +154,102 @@ export function CarHologramViewer({
       platform.position.y = -0.99;
       scene.add(platform);
 
-      // Glowy transparent white hologram material with filled surface
-      const hologramMaterial = new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        metalness: 0.3,
-        roughness: 0.3,
+      // Parse hologram color
+      const colorObj = new THREE.Color(hologramColor);
+      
+      // Hologram shader material with custom effects
+      const hologramMaterial = new THREE.ShaderMaterial({
+        uniforms: {
+          time: { value: 0 },
+          baseColor: { value: colorObj },
+          glowIntensity: { value: glowIntensity },
+          scanlineIntensity: { value: 0.3 }
+        },
+        vertexShader: `
+          varying vec3 vNormal;
+          varying vec3 vPosition;
+          varying float vHeight;
+          
+          void main() {
+            vNormal = normalize(normalMatrix * normal);
+            vec4 worldPos = modelMatrix * vec4(position, 1.0);
+            vPosition = worldPos.xyz;
+            vHeight = position.y;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float time;
+          uniform vec3 baseColor;
+          uniform float glowIntensity;
+          uniform float scanlineIntensity;
+          
+          varying vec3 vNormal;
+          varying vec3 vPosition;
+          varying float vHeight;
+          
+          void main() {
+            vec3 normal = normalize(vNormal);
+            
+            // Scanline effect
+            float scanline = sin(vPosition.y * 50.0 + time * 3.0) * 0.5 + 0.5;
+            float scanlineEffect = mix(1.0, scanline, scanlineIntensity);
+            
+            // Pulsing effect
+            float pulse = sin(time * 2.0) * 0.3 + 0.7;
+            
+            // Color shift effect
+            vec3 color = baseColor;
+            color = mix(color, vec3(0.0, 1.0, 1.0), sin(time * 0.5) * 0.1);
+            
+            // Rim lighting
+            float rimFactor = 1.0 - dot(normalize(-vPosition), normal);
+            rimFactor = pow(rimFactor, 2.0);
+            
+            // Final composition
+            vec3 finalColor = color * (0.6 + pulse * 0.4);
+            finalColor += rimFactor * 0.5 * baseColor;
+            finalColor *= scanlineEffect;
+            
+            float alpha = 0.5 * pulse * glowIntensity * (0.7 + 0.3 * scanlineEffect);
+            
+            gl_FragColor = vec4(finalColor, alpha);
+          }
+        `,
         transparent: true,
-        opacity: 0.4,
-        emissive: 0xffffff,
-        emissiveIntensity: 0.5,
         side: THREE.DoubleSide,
-        wireframe: false,
+        depthWrite: false
       });
 
-      // Black material for wheels with filled surface
-      const wheelMaterial = new THREE.MeshStandardMaterial({
-        color: 0x000000,
-        metalness: 0.4,
-        roughness: 0.4,
+      // Wheel material with dark hologram style
+      const wheelMaterial = new THREE.ShaderMaterial({
+        uniforms: {
+          time: { value: 0 },
+          glowIntensity: { value: glowIntensity * 0.5 }
+        },
+        vertexShader: `
+          varying vec3 vNormal;
+          void main() {
+            vNormal = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float time;
+          uniform float glowIntensity;
+          varying vec3 vNormal;
+          
+          void main() {
+            vec3 normal = normalize(vNormal);
+            float pulse = sin(time * 2.0) * 0.2 + 0.8;
+            vec3 darkColor = vec3(0.1, 0.2, 0.25) * pulse;
+            float alpha = 0.6 * glowIntensity;
+            gl_FragColor = vec4(darkColor, alpha);
+          }
+        `,
         transparent: true,
-        opacity: 0.7,
-        emissive: 0x000000,
-        emissiveIntensity: 0.2,
         side: THREE.DoubleSide,
-        wireframe: false,
+        depthWrite: false
       });
 
       // Load the 2012 Infiniti model
@@ -219,22 +300,25 @@ export function CarHologramViewer({
             }
             
             // Apply different materials for wheels vs body
-            mesh.material = isWheel ? wheelMaterial : hologramMaterial;
+            mesh.material = isWheel ? wheelMaterial.clone() : hologramMaterial.clone();
             mesh.castShadow = true;
             mesh.receiveShadow = true;
             
-            // Add bold edge lines
+            // Add neon edge outlines
             const edges = new THREE.EdgesGeometry(mesh.geometry);
-            const lineColor = 0x000000;  // Black wireframes for both wheels and body
+            const edgeColor = isWheel ? 0x0088ff : 0x00ffff;
             const lineMaterial = new THREE.LineBasicMaterial({ 
-              color: lineColor, 
+              color: edgeColor,
               linewidth: 2,
               transparent: true,
-              opacity: 0.9
+              opacity: 0.6
             });
             const lineSegments = new THREE.LineSegments(edges, lineMaterial);
             mesh.add(lineSegments);
           });
+          
+          // Store model reference
+          sceneRef.current!.model = model;
           
           // Center and scale the model
           const box = new THREE.Box3().setFromObject(model);
@@ -266,6 +350,33 @@ export function CarHologramViewer({
 
       const animate = () => {
         animationId = requestAnimationFrame(animate);
+        
+        // Update time for shader animations
+        timeRef.current += 0.016;
+        
+        // Update all shader materials with time
+        scene.traverse((object: any) => {
+          if (object.material && object.material.uniforms && object.material.uniforms.time) {
+            object.material.uniforms.time.value = timeRef.current * animationSpeed;
+          }
+        });
+        
+        // Add subtle hovering motion to model
+        if (sceneRef.current?.model) {
+          const model = sceneRef.current.model;
+          model.position.y = Math.sin(timeRef.current * 0.7) * 0.1;
+        }
+        
+        // Update platform glow animation
+        if (platform.material instanceof THREE.MeshBasicMaterial) {
+          platform.material.opacity = 0.05 + Math.sin(timeRef.current * 1.5) * 0.05;
+        }
+        
+        // Manual rotation if not paused and autoRotate enabled
+        if (autoRotate && !rotationPaused && sceneRef.current?.model) {
+          sceneRef.current.model.rotation.y += 0.002 * animationSpeed;
+        }
+        
         controls.update();
         renderer.render(scene, camera);
       };
@@ -281,7 +392,7 @@ export function CarHologramViewer({
     } catch (error) {
       console.error('WebGL initialization error in CarHologramViewer:', error);
     }
-  }, [autoRotate, modelPath]);
+  }, [autoRotate, modelPath, rotationPaused, animationSpeed]);
 
   function changeCameraAngle(angle: CameraAngle) {
     setCameraAngle(angle);
@@ -326,6 +437,31 @@ export function CarHologramViewer({
         style={{ width: "100%", height: "100%" }}
         data-testid="canvas-hologram"
       />
+      
+      {/* Rotation Control */}
+      {autoRotate && (
+        <div className="absolute top-4 right-4">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setRotationPaused(!rotationPaused)}
+            className="h-8 gap-1 glass"
+            data-testid="button-toggle-rotation"
+          >
+            {rotationPaused ? (
+              <>
+                <Play className="h-3 w-3" />
+                <span className="text-xs">Resume</span>
+              </>
+            ) : (
+              <>
+                <Pause className="h-3 w-3" />
+                <span className="text-xs">Pause</span>
+              </>
+            )}
+          </Button>
+        </div>
+      )}
       
       {/* Camera Angle Controls */}
       <div className="absolute bottom-4 right-4 flex gap-2">

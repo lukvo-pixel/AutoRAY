@@ -1,0 +1,122 @@
+I want you to update the 3D car hologram viewer in my project so that it looks MUCH cooler, more futuristic, and more visually impressive, even if the model isn’t an exact match to the user’s real car.
+
+Do NOT try to generate new 3D models. Do NOT rewrite the app. Only upgrade the rendering, materials, lighting, animation, and presentation.
+
+Apply these changes to the existing hologram viewer component:
+
+✅ VISUAL STYLE CHANGES
+
+Replace the current material with a stylized hologram shader
+
+Use:
+
+neon edge outlines
+
+transparent glass-like mesh
+
+inner glow effect
+
+animated scanline texture
+
+subtle emissive bloom
+
+color shifting (blue → cyan)
+
+Background should be:
+
+dark
+
+subtle gradient
+
+soft vignette glow behind hologram
+
+✅ ANIMATION UPGRADES
+
+Slow continuous rotation (can be toggled)
+
+Pulsing hologram flicker effect
+
+Occasional wave sweep highlight across the surface
+
+Idle hovering motion (very subtle)
+
+✅ PERFORMANCE REQUIREMENTS
+
+Must work in browser and mobile
+
+Keep polygon count unchanged
+
+Use lightweight Three.js / React-Three-Fiber techniques
+
+No heavy shaders that destroy FPS
+
+✅ OPTIONAL INTERACTION
+
+If easy to add:
+
+click/tap to pause rotation
+
+pinch/scroll to zoom
+
+drag to rotate
+
+✅ BRANDING REQUIREMENTS
+
+Match the AutoRAY / EvoSync aesthetic:
+
+cyberpunk
+
+glassmorphism
+
+neon blue / cyan / purple accents
+
+clean and premium, not cheesy
+
+✅ DO NOT CHANGE:
+
+vehicle data
+
+hologram model loading logic
+
+dashboard layout
+
+AI components
+
+existing routing
+
+backend services
+
+Only modify the hologram rendering component.
+
+After updating:
+
+show me the exact file(s) changed
+
+explain how to adjust color, glow strength, and animation speed
+
+ensure there is a fallback if WebGL performance is low
+
+When you’re done, the hologram should feel like:
+
+✅ Iron Man HUD
+✅ Cyberpunk vehicle projection
+✅ Futuristic AR simulation
+
+NOT:
+❌ a plain 3D model
+❌ a toy car renderer
+❌ a basic WebGL demo
+
+When you paste this in Replit and it finishes:
+
+Send me:
+
+✅ a screenshot of the hologram
+✅ or a short description of how it looks
+
+Then I’ll help you:
+
+✅ improve it further
+✅ add system health overlays
+✅ add damage prediction highlights
+✅ add animation tied to AI insights
