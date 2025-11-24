@@ -37,6 +37,12 @@ export default function Dashboard() {
 
   // Get primary vehicle first (used by multiple queries)
   const primaryVehicle = vehicles?.[0];
+  console.log("🔍 Dashboard Debug:", { 
+    vehiclesCount: vehicles?.length, 
+    hasVehicles: !!vehicles && vehicles.length > 0, 
+    hasPrimaryVehicle: !!primaryVehicle,
+    primaryVehicleId: primaryVehicle?.id 
+  });
 
   // Fetch AI predictions and analytics
   const { data: aiPredictions, isLoading: predictionsLoading } = useQuery<any>({
@@ -285,6 +291,9 @@ export default function Dashboard() {
         </div>
       </Card>
 
+      {/* Seasonal Weather Display - Always visible */}
+      <SeasonalWeather data-testid="seasonal-weather" />
+
       {/* Header with EvoSync presence */}
       <div className="glass-strong relative overflow-hidden rounded-2xl p-8">
         <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse -z-10" />
@@ -383,9 +392,9 @@ export default function Dashboard() {
 
       {/* Unified EvoSync AI Insights Panel - All sections combined */}
       {vehicles && vehicles.length > 0 && primaryVehicle && (
-        <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm relative overflow-hidden">
-          <div className="absolute -top-20 -right-20 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse -z-10" />
-          <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-primary/20 rounded-full blur-3xl -z-10" />
+        <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm relative" data-testid="evosync-insights-panel">
+          <div className="absolute -top-20 -right-20 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse -z-10 pointer-events-none" />
+          <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-primary/20 rounded-full blur-3xl -z-10 pointer-events-none" />
           
           <CardHeader className="relative z-10 pb-3">
             <div className="flex items-center justify-between flex-wrap gap-3">
@@ -438,10 +447,7 @@ export default function Dashboard() {
             )}
           </CardHeader>
           
-          <CardContent className="relative z-10 space-y-3 pt-0">
-            {/* Seasonal Weather Display */}
-            <SeasonalWeather />
-            
+          <CardContent className="relative z-10 space-y-3 pt-0" data-testid="evosync-content">
             {/* Section 1: Predictive Maintenance & Smart Analytics */}
             <div className="grid gap-3 md:grid-cols-2">
               {/* Comprehensive Predictive Maintenance */}
