@@ -17,7 +17,7 @@ interface ServiceEntry {
 }
 
 interface OwnerLedgerSectionProps {
-  onAddEntry?: (entry: Omit<ServiceEntry, 'id'>) => void;
+  onAddEntry?: (entry: Omit<ServiceEntry, 'id' | 'verified'>) => void;
 }
 
 const mockEntries: ServiceEntry[] = [

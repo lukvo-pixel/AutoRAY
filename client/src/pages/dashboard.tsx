@@ -622,6 +622,7 @@ export default function Dashboard() {
                     </p>
                   </div>
                 )}
+                </div>
 
                 {/* Carfax-Targeting Analytics (Below Original) */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-2 border-t border-purple-500/10">
