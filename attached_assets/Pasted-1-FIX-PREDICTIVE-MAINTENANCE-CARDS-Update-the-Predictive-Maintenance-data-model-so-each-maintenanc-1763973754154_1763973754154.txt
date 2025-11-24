@@ -1,0 +1,134 @@
+1. FIX PREDICTIVE MAINTENANCE CARDS
+
+Update the Predictive Maintenance data model so each maintenance item includes the following fields:
+
+timeLeft
+
+costRange
+
+earlySavings
+
+Update the PredictiveMaintenanceCard component to display these values properly.
+
+Remove the occurrences of:
+
+$ undefined–undefined
+Save NaN
+
+
+Use realistic placeholder values such as:
+
+timeLeft: "3 months / 4,500 miles"
+costRange: "$120–$180"
+earlySavings: "$250"
+
+
+Do not change card styling or sizing — only ensure the data renders correctly.
+
+✅ 2. ADD INSIGHT DETAIL DRAWER / MODAL
+
+When the user clicks ANY of the following:
+
+Predictive Maintenance card
+
+Smart Analytics tile
+
+System Health bar
+
+Open a reusable slide-in drawer (or centered modal if easier) that displays:
+
+Title
+
+Summary text
+
+Bullet list of insights
+
+Projected maintenance or risk impact
+
+Requirements:
+
+Matches existing glassmorphism theme
+
+Smooth open/close animation
+
+Reusable component with props
+
+No layout breakage
+
+✅ 3. ADD RECEIPT UPLOAD MODAL TO OWNER MAINTENANCE LEDGER
+
+Add an Add Service Entry modal with fields:
+
+Date (input)
+
+Mileage (number)
+
+Service Summary (text)
+
+Shop / Location (text)
+
+Cost (number)
+
+Receipt Upload (file input)
+
+Store new entries in component state so they appear in the ledger list.
+
+Do not introduce backend dependencies yet — just client-side state.
+
+✅ 4. REMOVE THE “TRENDING ON SOCIAL MEDIA” SECTION COMPLETELY
+
+Remove:
+
+Section header
+
+Social media tiles
+
+Trend analysis footer text
+
+Explore button
+
+Ensure:
+
+No gaps remain in layout
+
+No components reference it
+
+No leftover imports
+
+No console errors from removal
+
+✅ 5. DO NOT CHANGE OR REMOVE ANY OF THE FOLLOWING:
+
+Smart Analytics sections
+
+Predictive Analytics tiles
+
+Long-Term Forecasts
+
+System Health scoring
+
+Owner Maintenance Ledger (other than adding modal)
+
+Navigation items
+
+Seasonal banner
+
+Dashboard theming
+
+Fleet section
+
+Maintenance Plan pages
+
+VizoTech Knowledge Grid and Tools sidebar
+
+✅ 6. FINAL CHECK REQUIREMENTS
+
+After updates:
+
+✅ No undefined or NaN values
+✅ No missing components
+✅ No visual spacing gaps
+✅ Drawer works on click for all three areas
+✅ Receipt modal functions and closes cleanly
+✅ Trending section fully removed
+✅ No console errors
