@@ -1,24 +1,18 @@
-// AI Assistant Page - EvoSync-powered maintenance insights, chat, and analytics
+// AI Assistant Page - EvoSync-powered maintenance insights with three-column layout
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { EvoAvatar } from "@/components/evo-avatar";
-import { Loader2, Send, Sparkles, TrendingUp, AlertTriangle, DollarSign, Clock, Wrench, Info, Brain, Zap, Activity, Plus, Camera, Mic, X, Image as ImageIcon, ExternalLink, Droplet, Calculator, Heart, MessageCircle } from "lucide-react";
+import { Loader2, Send, Sparkles, TrendingUp, AlertTriangle, DollarSign, Clock, Wrench, Info, Brain, Zap, Activity, Plus, X, Droplet, Calculator, Heart, MessageCircle, AlertCircle, Settings, MapPin, Gauge } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Separator } from "@/components/ui/separator";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import evoRobot from "@assets/generated_images/Futuristic_AI_robot_assistant_EVO_cfe5deda.png";
-import techBackground from "@assets/generated_images/Tech_diagnostic_background_pattern_ba1ccdd3.png";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Link } from "wouter";
 
 interface ChatMessage {
   id: string;
@@ -27,57 +21,12 @@ interface ChatMessage {
   createdAt: string;
 }
 
-interface Prediction {
-  serviceName: string;
-  description: string;
-  dueIn: string;
-  estimatedCost: string;
-  priority: "high" | "medium" | "low";
-  reason: string;
-}
-
-interface Anomaly {
-  type: string;
-  description: string;
-  severity: "high" | "medium" | "low";
-  recommendation: string;
-}
-
-interface UploadedFile {
-  file: File;
-  preview: string;
-}
-
 function MarkdownMessage({ content }: { content: string }) {
   return (
-    <div className="text-[15px] leading-relaxed space-y-2">
+    <div className="text-sm leading-relaxed space-y-2">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          a: ({ node, href, children, ...props }) => {
-            if (href?.startsWith('/')) {
-              return (
-                <Link
-                  href={href}
-                  className="text-primary hover:text-primary/80 underline font-medium transition-colors"
-                  data-testid="link-navigation"
-                >
-                  {children}
-                </Link>
-              );
-            }
-            return (
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:text-primary/80 underline font-medium transition-colors"
-                {...props}
-              >
-                {children}
-              </a>
-            );
-          },
           p: ({ children }) => <div className="my-1">{children}</div>,
         }}
       >
@@ -88,14 +37,10 @@ function MarkdownMessage({ content }: { content: string }) {
 }
 
 export default function AIAssistant() {
-  const [activeTab, setActiveTab] = useState("chat");
   const [chatMessage, setChatMessage] = useState("");
-  const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
-  const [predictions, setPredictions] = useState<any>(null);
-  const [analytics, setAnalytics] = useState<any>(null);
   const [streamingMessage, setStreamingMessage] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
-  const { toast} = useToast();
+  const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Fetch chat history
@@ -103,15 +48,14 @@ export default function AIAssistant() {
     queryKey: ["/api/ai/chat-history"],
   });
 
-  // Auto-scroll to bottom when messages change or streaming updates
+  // Auto-scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatHistory, streamingMessage]);
 
-  // Clear chat history when user closes/leaves the website
+  // Clear chat history on unload
   useEffect(() => {
     const handleBeforeUnload = () => {
-      // Use fetch with keepalive for reliable cleanup on actual page unload
       fetch('/api/ai/chat-history-clear', {
         method: 'POST',
         credentials: 'include',
@@ -120,21 +64,19 @@ export default function AIAssistant() {
     };
 
     window.addEventListener('beforeunload', handleBeforeUnload);
-
     return () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
     };
   }, []);
 
-  // Chat mutation with streaming support
+  // Chat mutation with streaming
   const chatMutation = useMutation({
-    mutationFn: async ({ message, files }: { message: string; files: UploadedFile[] }) => {
+    mutationFn: async ({ message, files }: { message: string; files: File[] }) => {
       const formData = new FormData();
       formData.append('message', message);
       
-      // Add files to FormData
-      files.forEach(uploadedFile => {
-        formData.append('images', uploadedFile.file);
+      files.forEach(file => {
+        formData.append('images', file);
       });
       
       setIsStreaming(true);
@@ -168,7 +110,6 @@ export default function AIAssistant() {
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split('\n');
         
-        // Keep the last incomplete line in the buffer
         buffer = lines.pop() || '';
         
         for (const line of lines) {
@@ -178,27 +119,25 @@ export default function AIAssistant() {
               
               if (data.content) {
                 fullMessage += data.content;
-                // Update immediately for smooth streaming (no batching)
                 setStreamingMessage(fullMessage);
               }
               
               if (data.done) {
                 setStreamingMessage(fullMessage);
                 setIsStreaming(false);
-                return { success: true, finalContent: data.finalContent || fullMessage };
+                return { success: true };
               }
               
               if (data.error) {
                 throw new Error(data.error);
               }
             } catch (parseError) {
-              console.warn('SSE parse error:', parseError, 'Line:', line);
+              console.warn('SSE parse error:', parseError);
             }
           }
         }
       }
       
-      // Final update if there's remaining content
       if (fullMessage) {
         setStreamingMessage(fullMessage);
       }
@@ -208,12 +147,8 @@ export default function AIAssistant() {
     },
     onSuccess: async () => {
       setChatMessage("");
-      setUploadedFiles([]);
-      // Invalidate and wait for query to complete before clearing streaming message
       await queryClient.invalidateQueries({ queryKey: ["/api/ai/chat-history"] });
       await queryClient.refetchQueries({ queryKey: ["/api/ai/chat-history"] });
-      
-      // Invalidate all dashboard AI insight queries using predicate to match all vehicle IDs
       queryClient.invalidateQueries({ 
         predicate: (query) => 
           query.queryKey[0] === "/api/ai/predictions-cache" ||
@@ -224,7 +159,6 @@ export default function AIAssistant() {
           query.queryKey[0] === "/api/analytics"
       });
       
-      // Now safe to clear - new data is loaded
       setStreamingMessage("");
     },
     onError: (error: Error) => {
@@ -238,861 +172,325 @@ export default function AIAssistant() {
     },
   });
 
-  // Predict maintenance mutation
-  const predictMutation = useMutation({
-    mutationFn: async () => {
-      const response = await apiRequest("POST", "/api/ai/predict", {});
-      return await response.json();
-    },
-    onSuccess: (data: any) => {
-      setPredictions(data);
-      if (!data.success) {
-        toast({
-          title: "Prediction Error",
-          description: data.message || "Failed to generate predictions",
-          variant: "destructive",
-        });
-      } else {
-        // Invalidate all dashboard AI insight queries using predicate to match all vehicle IDs
-        queryClient.invalidateQueries({ 
-          predicate: (query) => 
-            query.queryKey[0] === "/api/ai/predictions-cache" ||
-            query.queryKey[0] === "/api/ai/analytics-cache" ||
-            query.queryKey[0] === "/api/predictions" ||
-            query.queryKey[0] === "/api/system-health" ||
-            query.queryKey[0] === "/api/forecasts" ||
-            query.queryKey[0] === "/api/analytics"
-        });
-        
-        toast({
-          title: "Predictions Generated",
-          description: "Dashboard insights have been updated with new predictions",
-        });
-      }
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Prediction Error",
-        description: error.message || "Failed to generate predictions",
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Analyze maintenance mutation
-  const analyzeMutation = useMutation({
-    mutationFn: async () => {
-      const response = await apiRequest("POST", "/api/ai/analyze", {});
-      return await response.json();
-    },
-    onSuccess: (data: any) => {
-      setAnalytics(data);
-      if (!data.success) {
-        toast({
-          title: "Analytics Error",
-          description: data.message || "Failed to analyze data",
-          variant: "destructive",
-        });
-      } else {
-        // Invalidate all dashboard AI insight queries using predicate to match all vehicle IDs
-        queryClient.invalidateQueries({ 
-          predicate: (query) => 
-            query.queryKey[0] === "/api/ai/predictions-cache" ||
-            query.queryKey[0] === "/api/ai/analytics-cache" ||
-            query.queryKey[0] === "/api/predictions" ||
-            query.queryKey[0] === "/api/system-health" ||
-            query.queryKey[0] === "/api/forecasts" ||
-            query.queryKey[0] === "/api/analytics"
-        });
-        
-        toast({
-          title: "Analysis Complete",
-          description: "Dashboard insights have been updated with new analytics",
-        });
-      }
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Analytics Error",
-        description: error.message || "Failed to analyze data",
-        variant: "destructive",
-      });
-    },
-  });
-
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!chatMessage.trim() && uploadedFiles.length === 0) return;
+    if (!chatMessage.trim()) return;
     
     chatMutation.mutate({ 
-      message: chatMessage || "Please analyze these images", 
-      files: uploadedFiles 
+      message: chatMessage, 
+      files: [] 
     });
   };
 
-  const handlePredict = () => {
-    setPredictions(null);
-    predictMutation.mutate();
-  };
+  const smartPrompts = [
+    { text: "How much life is left in my brake pads?", icon: AlertTriangle },
+    { text: "Estimate repair cost for a bad O₂ sensor", icon: DollarSign },
+    { text: "Analyze my fuel efficiency trends", icon: Gauge },
+    { text: "Should I switch to synthetic oil?", icon: Droplet },
+  ];
 
-  const handleAnalyze = () => {
-    setAnalytics(null);
-    analyzeMutation.mutate();
-  };
+  const quickActions = [
+    { label: "Oil Interval", icon: Droplet },
+    { label: "Tire Wear", icon: Activity },
+    { label: "Battery Status", icon: Zap },
+  ];
 
+  const insights = [
+    { label: "Predictive Maintenance", value: "3 alerts", icon: AlertCircle, color: "text-chart-2" },
+    { label: "Cost Forecast", value: "$1,240", icon: DollarSign, color: "text-primary" },
+    { label: "Next Service", value: "2,300 mi", icon: Clock, color: "text-accent" },
+    { label: "Health Score", value: "92%", icon: Heart, color: "text-chart-2" },
+  ];
 
-  const isAIActive = chatMutation.isPending || predictMutation.isPending || analyzeMutation.isPending;
+  const isAIActive = chatMutation.isPending;
 
   return (
-    <div className="min-h-screen relative">
-      {/* Futuristic Background */}
-      <div className="fixed inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-background via-background to-accent/5" />
-        <img 
-          src={techBackground} 
-          alt="" 
-          className="w-full h-full object-cover opacity-5"
-        />
+    <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-background/90">
+      {/* Animated background effects */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute inset-0" style={{
-          backgroundImage: `radial-gradient(circle at 20% 50%, rgba(179, 102, 255, 0.05) 0%, transparent 50%),
-                           radial-gradient(circle at 80% 50%, rgba(0, 212, 255, 0.05) 0%, transparent 50%)`,
+          backgroundImage: `radial-gradient(circle at 20% 50%, rgba(179, 102, 255, 0.08) 0%, transparent 50%),
+                           radial-gradient(circle at 80% 50%, rgba(0, 212, 255, 0.08) 0%, transparent 50%)`,
         }} />
       </div>
 
-      <div className="relative z-10 container max-w-7xl mx-auto p-6 space-y-6">
-        {/* Subtle Circuitry Background */}
-        <div className="fixed inset-0 circuitry-pattern pointer-events-none z-[1]" />
-        
-        {/* EvoSync Header */}
-        <div className="relative rounded-2xl overflow-hidden border border-accent/20 bg-gradient-to-br from-accent/10 via-background/50 to-background/50 backdrop-blur-sm">
-          <div className="absolute inset-0 waveform-bg" />
-          <div className="absolute inset-0 bg-gradient-to-r from-accent/5 via-transparent to-primary/5" />
-          
-          <div className="relative z-10 grid md:grid-cols-[auto,1fr] gap-6 p-8 items-center">
-            {/* EvoSync Animated Avatar */}
-            <div className="relative group">
-              <div className="absolute inset-0 bg-gradient-to-br from-accent via-primary to-accent blur-xl opacity-30 group-hover:opacity-50 transition-opacity evo-pulse-glow" />
-              <div className="relative flex items-center justify-center w-32 h-32 md:w-40 md:h-40 rounded-2xl bg-gradient-to-br from-accent/20 to-primary/20 border-2 evo-aura">
-                <div className="evo-float">
-                  <Sparkles className="w-16 h-16 md:w-20 md:h-20 text-accent" />
-                </div>
+      {/* Three-Column Layout */}
+      <div className="relative z-10 h-screen flex flex-col">
+        {/* Header */}
+        <div className="flex-shrink-0 border-b border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="relative">
+                <div className="absolute inset-0 bg-accent/20 blur-xl rounded-lg" />
+                <EvoAvatar size="sm" />
               </div>
-              
-              {/* Status Indicator */}
-              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full border border-accent/30 bg-background/90 backdrop-blur-sm flex items-center gap-2">
-                <div className={`h-2 w-2 rounded-full ${isAIActive ? 'bg-chart-2 animate-pulse' : 'bg-accent'}`} />
-                <span className="text-xs font-medium">{isAIActive ? 'Processing' : 'Online'}</span>
-              </div>
-            </div>
-
-            {/* EvoSync Info */}
-            <div className="space-y-4">
               <div>
-                <div className="flex items-center gap-3 mb-2">
-                  <h1 className="text-4xl md:text-5xl font-bold">
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent via-primary to-accent animate-gradient-x">
-                      EvoSync
-                    </span>
-                  </h1>
-                  <Badge className="bg-accent/20 text-accent border-accent/30">
-                    <Brain className="h-3 w-3 mr-1" />
-                    AI Assistant
-                  </Badge>
-                </div>
-                <p className="text-xl text-muted-foreground">
-                  Your Intelligent Automotive Copilot
-                </p>
-                <p className="text-sm text-primary/70 font-medium flex items-center gap-2">
-                  <div className="h-1.5 w-1.5 rounded-full bg-chart-2 animate-pulse" />
-                  Real-time intelligence for your vehicle
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-4">
-                {[
-                  { icon: Brain, label: "Neural Analysis", color: "text-accent" },
-                  { icon: Activity, label: "Real-time Insights", color: "text-primary" },
-                  { icon: Zap, label: "Predictive AI", color: "text-chart-2" },
-                ].map((feature, i) => (
-                  <div key={i} className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-primary/10 bg-background/50 backdrop-blur-sm">
-                    <feature.icon className={`h-4 w-4 ${feature.color}`} />
-                    <span className="text-sm">{feature.label}</span>
-                  </div>
-                ))}
+                <h1 className="text-xl font-bold bg-gradient-to-r from-accent via-primary to-accent bg-clip-text text-transparent">EvoSync</h1>
+                <p className="text-xs text-muted-foreground">Intelligence Console</p>
               </div>
             </div>
+            <Badge variant="outline" className="border-accent/30 bg-accent/5">
+              <div className={`h-2 w-2 rounded-full mr-2 ${isAIActive ? 'bg-chart-2 animate-pulse' : 'bg-accent'}`} />
+              {isAIActive ? 'Processing' : 'Online'}
+            </Badge>
           </div>
         </div>
 
-        {/* Prominent AI Processing Banner */}
-        {isAIActive && (
-          <div className="relative rounded-xl overflow-hidden border border-primary/30 bg-gradient-to-r from-purple-500/20 via-primary/20 to-chart-2/20 backdrop-blur-md">
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent animate-shimmer" />
-            <div className="relative z-10 p-4">
-              <div className="flex items-center gap-4">
-                <div className="relative flex-shrink-0">
-                  <Brain className="h-6 w-6 text-accent animate-pulse" />
-                  <div className="absolute inset-0 h-6 w-6 rounded-full border-2 border-accent/30 border-t-accent animate-spin" />
+        {/* Main Content - Three Columns */}
+        <div className="flex-1 flex overflow-hidden gap-4 p-4">
+          {/* LEFT PANEL - Vehicle Info */}
+          <div className="w-80 flex-shrink-0 overflow-y-auto space-y-4 pr-2">
+            {/* Vehicle Card */}
+            <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <Wrench className="h-4 w-4 text-accent" />
+                  Vehicle Status
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">Make / Model / Year</p>
+                  <p className="font-semibold text-sm">2021 Tesla Model 3</p>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold bg-gradient-to-r from-accent via-primary to-chart-2 bg-clip-text text-transparent">
-                    {chatMutation.isPending && 'EvoSync is processing your message...'}
-                    {predictMutation.isPending && 'Generating comprehensive vehicle predictions across all systems...'}
-                    {analyzeMutation.isPending && 'Running deep analysis on maintenance patterns and trends...'}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    This may take a moment • Dashboard will auto-update when complete
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="h-1.5 w-20 bg-background/50 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-accent via-primary to-chart-2 rounded-full animate-progress" />
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="p-2 rounded-lg bg-background/40">
+                    <p className="text-xs text-muted-foreground">Mileage</p>
+                    <p className="font-semibold text-sm">45,230 mi</p>
                   </div>
-                  <Sparkles className="h-5 w-5 text-primary animate-pulse flex-shrink-0" />
+                  <div className="p-2 rounded-lg bg-background/40">
+                    <p className="text-xs text-muted-foreground">Health Score</p>
+                    <p className="font-semibold text-sm text-chart-2">92%</p>
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">Fuel Type</p>
+                  <p className="font-semibold text-sm">Electric</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Quick Actions */}
+            <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <Zap className="h-4 w-4 text-primary" />
+                  Quick Actions
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {quickActions.map((action, i) => (
+                  <button
+                    key={i}
+                    className="w-full px-3 py-2 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors text-sm font-medium flex items-center gap-2 text-left"
+                    data-testid={`button-quick-action-${i}`}
+                  >
+                    <action.icon className="h-4 w-4 text-primary" />
+                    {action.label}
+                  </button>
+                ))}
+              </CardContent>
+            </Card>
+
+            {/* Service Timeline */}
+            <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-accent" />
+                  Service Timeline
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="p-2 rounded-lg bg-accent/10 border border-accent/20">
+                  <p className="text-xs text-muted-foreground">Last Service</p>
+                  <p className="font-semibold text-sm">2 weeks ago</p>
+                </div>
+                <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">
+                  <p className="text-xs text-muted-foreground">Next Service</p>
+                  <p className="font-semibold text-sm">2,300 miles</p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* CENTER PANEL - Chat */}
+          <div className="flex-1 flex flex-col overflow-hidden">
+            {/* Chat Messages */}
+            <ScrollArea className="flex-1 rounded-lg border border-primary/10 bg-gradient-to-br from-background/40 to-background/20 backdrop-blur-sm mb-4 p-4" data-testid="scroll-chat-messages">
+              <div className="space-y-4 pr-4">
+                {loadingHistory ? (
+                  <div className="flex items-center justify-center h-96">
+                    <div className="text-center">
+                      <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-2" />
+                      <p className="text-sm text-muted-foreground">Loading messages...</p>
+                    </div>
+                  </div>
+                ) : chatHistory.length === 0 && !isStreaming ? (
+                  <div className="flex flex-col items-center justify-center h-96 text-center">
+                    <div className="mb-4">
+                      <EvoAvatar size="lg" />
+                    </div>
+                    <p className="text-lg font-semibold mb-2">Welcome to EvoSync</p>
+                    <p className="text-sm text-muted-foreground max-w-sm">
+                      Your intelligent automotive companion. Ask me anything about your vehicle's health and maintenance.
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    {chatHistory.map((msg) => (
+                      <div key={msg.id} className={`chat-message flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                        <div className={`max-w-xs lg:max-w-md rounded-lg px-4 py-3 ${
+                          msg.role === 'user'
+                            ? 'bg-gradient-to-br from-primary/30 to-primary/20 border border-primary/30 text-foreground'
+                            : 'bg-gradient-to-br from-accent/20 to-accent/10 border border-accent/30 text-foreground'
+                        }`}>
+                          <MarkdownMessage content={msg.content} />
+                          <p className="text-xs text-muted-foreground mt-1 opacity-70">
+                            {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                    
+                    {streamingMessage && (
+                      <div className="chat-message flex justify-start">
+                        <div className="max-w-xs lg:max-w-md rounded-lg px-4 py-3 bg-gradient-to-br from-accent/20 to-accent/10 border border-accent/30 text-foreground">
+                          <MarkdownMessage content={streamingMessage} />
+                          {isStreaming && (
+                            <div className="flex gap-1 mt-2">
+                              <div className="h-2 w-2 bg-accent rounded-full animate-pulse" />
+                              <div className="h-2 w-2 bg-accent rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
+                              <div className="h-2 w-2 bg-accent rounded-full animate-pulse" style={{ animationDelay: '0.4s' }} />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+                <div ref={messagesEndRef} />
+              </div>
+            </ScrollArea>
+
+            {/* Smart Prompts (when empty) */}
+            {chatHistory.length === 0 && !streamingMessage && (
+              <div className="mb-4 space-y-2">
+                <p className="text-xs text-muted-foreground px-1 font-medium">Suggested Prompts</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {smartPrompts.map((prompt, i) => (
+                    <button
+                      key={i}
+                      onClick={() => setChatMessage(prompt.text)}
+                      className="text-left px-3 py-2 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-all text-xs line-clamp-2 flex items-start gap-2"
+                      data-testid={`prompt-suggestion-${i}`}
+                    >
+                      <prompt.icon className="h-3 w-3 text-primary flex-shrink-0 mt-0.5" />
+                      {prompt.text}
+                    </button>
+                  ))}
                 </div>
               </div>
-            </div>
+            )}
+
+            {/* Chat Input */}
+            <form onSubmit={handleSendMessage} className="flex gap-2">
+              <Input
+                value={chatMessage}
+                onChange={(e) => setChatMessage(e.target.value)}
+                placeholder="Ask about maintenance, costs, or vehicle health..."
+                disabled={isAIActive}
+                className="flex-1 bg-gradient-to-r from-background/50 to-background/30 border-primary/20 focus:border-primary/50 rounded-lg"
+                data-testid="input-chat-message"
+              />
+              <Button
+                type="submit"
+                disabled={isAIActive || !chatMessage.trim()}
+                className="px-4 bg-gradient-to-r from-accent to-primary hover:opacity-90"
+                data-testid="button-send-message"
+              >
+                {isAIActive ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
+              </Button>
+            </form>
           </div>
-        )}
 
-        {/* Main Tabs with Futuristic Style */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 bg-card/50 backdrop-blur-sm border border-primary/10 relative">
-            <TabsTrigger 
-              value="chat" 
-              data-testid="tab-chat"
-              className="relative data-[state=active]:bg-accent/20 data-[state=active]:text-accent data-[state=active]:tab-glow-underline"
-            >
-              <MessageCircle className="h-4 w-4 mr-2" />
-              Neural Chat
-            </TabsTrigger>
-            <TabsTrigger 
-              value="insights" 
-              data-testid="tab-insights"
-              className="relative data-[state=active]:bg-primary/20 data-[state=active]:text-primary data-[state=active]:tab-glow-underline"
-            >
-              <TrendingUp className="h-4 w-4 mr-2" />
-              Predictions
-            </TabsTrigger>
-            <TabsTrigger 
-              value="analytics" 
-              data-testid="tab-analytics"
-              className="relative data-[state=active]:bg-chart-2/20 data-[state=active]:text-chart-2 data-[state=active]:tab-glow-underline"
-            >
-              <Activity className="h-4 w-4 mr-2" />
-              Analytics
-            </TabsTrigger>
-          </TabsList>
-
-          {/* Chat Tab */}
-          <TabsContent value="chat" className="space-y-4">
-            <Card className="glass-purple relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent" />
-              
-              <CardHeader className="relative z-10">
-                <CardTitle className="flex items-center gap-2">
-                  <div className="p-2 rounded-lg bg-accent/10">
-                    <Sparkles className="h-5 w-5 text-accent" />
-                  </div>
-                  Neural Interface
+          {/* RIGHT PANEL - Smart Insights */}
+          <div className="w-80 flex-shrink-0 overflow-y-auto space-y-4 pl-2">
+            <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <Brain className="h-4 w-4 text-primary" />
+                  AI Insights
                 </CardTitle>
-                <CardDescription>
-                  Communicate with EvoSync using natural language
-                </CardDescription>
               </CardHeader>
-              
-              <CardContent className="space-y-4 relative z-10">
-                {/* Quick Action Buttons - Above Chat */}
-                {chatHistory.length === 0 && !isStreaming && !loadingHistory && (
-                  <div className="px-4 pt-4 pb-2 border-b border-accent/10">
-                    <div className="flex gap-2 justify-center flex-wrap">
-                      {[
-                        { text: "Check oil interval", icon: Droplet, delay: "0s" },
-                        { text: "Cost analysis", icon: Calculator, delay: "0.1s" },
-                        { text: "Vehicle health", icon: Heart, delay: "0.2s" },
-                      ].map((prompt, i) => {
-                        const IconComponent = prompt.icon;
-                        return (
-                          <button
-                            key={i}
-                            onClick={() => setChatMessage(prompt.text)}
-                            style={{ animationDelay: prompt.delay }}
-                            className="pill-prompt px-3 py-2 rounded-full border flex items-center gap-2 text-xs font-medium transition-all hover:scale-105 active:scale-95 whitespace-nowrap"
-                            data-testid={`prompt-${i}`}
-                          >
-                            <IconComponent className="h-3.5 w-3.5" />
-                            {prompt.text}
-                          </button>
-                        );
-                      })}
+              <CardContent className="space-y-3">
+                {insights.map((insight, i) => (
+                  <div key={i} className="p-3 rounded-lg bg-background/40 border border-primary/10">
+                    <div className="flex items-center justify-between mb-1">
+                      <p className="text-xs text-muted-foreground flex items-center gap-2">
+                        <insight.icon className={`h-3 w-3 ${insight.color}`} />
+                        {insight.label}
+                      </p>
+                      <p className="font-semibold text-sm">{insight.value}</p>
                     </div>
                   </div>
-                )}
-
-                {/* Chat Messages - Cyberpunk Style */}
-                <div className="h-[450px] w-full rounded-lg border border-primary/10 bg-background/30 backdrop-blur-sm overflow-hidden" data-testid="scroll-chat-messages">
-                  {loadingHistory ? (
-                    <div className="flex items-center justify-center h-full">
-                      <div className="text-center space-y-3">
-                        <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
-                        <p className="text-sm text-muted-foreground">Loading messages...</p>
-                      </div>
-                    </div>
-                  ) : chatHistory.length === 0 && !isStreaming ? (
-                    <div className="flex flex-col items-center justify-center h-full text-center space-y-6 p-4">
-                      <div className="relative">
-                        <div className="absolute inset-0 bg-accent/20 blur-2xl" />
-                        <EvoAvatar size="lg" />
-                        {chatMutation.isPending && (
-                          <p className="text-xs text-primary/60 mt-2 font-medium animate-pulse">
-                            Analyzing deeper system data…
-                          </p>
-                        )}
-                      </div>
-                      <div className="space-y-3">
-                        <p className="text-lg font-semibold">EvoSync</p>
-                        <p className="text-sm text-muted-foreground max-w-md">
-                          I'm your intelligent automotive companion. Try asking:
-                        </p>
-                          <div className="flex flex-col gap-2 max-w-sm mx-auto">
-                          {[
-                            { text: "Check oil interval", icon: Droplet, delay: "0s" },
-                            { text: "Cost analysis", icon: Calculator, delay: "0.1s" },
-                            { text: "Vehicle health", icon: Heart, delay: "0.2s" },
-                          ].map((prompt, i) => {
-                            const IconComponent = prompt.icon;
-                            return (
-                              <button
-                                key={i}
-                                onClick={() => setChatMessage(prompt.text)}
-                                style={{ animationDelay: prompt.delay }}
-                                className="pill-prompt px-4 py-2.5 rounded-full border flex items-center justify-center gap-2 text-sm font-medium transition-all hover:scale-105 active:scale-95"
-                                data-testid={`prompt-${i}`}
-                              >
-                                <IconComponent className="h-4 w-4" />
-                                {prompt.text}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <ScrollArea className="h-full">
-                      <div className="p-4 space-y-3">
-                        {chatHistory.map((msg) => (
-                          <div
-                            key={msg.id}
-                            className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"} items-end gap-2`}
-                          >
-                            {/* AI Avatar on Left */}
-                            {msg.role === "assistant" && (
-                              <div className="flex-shrink-0">
-                                <EvoAvatar size="sm" />
-                              </div>
-                            )}
-                            
-                            {/* Message Bubble */}
-                            <div
-                              className={`max-w-[70%] rounded-2xl px-4 py-2 ${
-                                msg.role === "user"
-                                  ? "bg-primary/70 glass text-white rounded-br-sm"
-                                  : "bg-accent/10 glass border border-accent/20 text-foreground rounded-bl-sm"
-                              }`}
-                              data-testid={`message-${msg.role}-${msg.id}`}
-                            >
-                              <MarkdownMessage content={msg.content} />
-                            </div>
-                          </div>
-                        ))}
-                        
-                        {/* Streaming Message */}
-                        {isStreaming && streamingMessage && (
-                          <div className="flex justify-start items-end gap-2">
-                            <div className="flex-shrink-0">
-                              <EvoAvatar size="sm" />
-                            </div>
-                            <div className="max-w-[70%] rounded-2xl px-4 py-2 bg-accent/10 border border-accent/20 text-foreground rounded-bl-sm">
-                              <MarkdownMessage content={streamingMessage} />
-                              <span className="inline-block w-1 h-4 ml-0.5 bg-accent animate-pulse" />
-                            </div>
-                          </div>
-                        )}
-                        
-                        {/* Typing Indicator */}
-                        {chatMutation.isPending && !streamingMessage && (
-                          <div className="flex justify-start items-end gap-2">
-                            <div className="flex-shrink-0">
-                              <EvoAvatar size="sm" />
-                            </div>
-                            <div className="rounded-2xl px-4 py-3 bg-accent/10 border border-accent/20 rounded-bl-sm" data-testid="ai-typing-indicator">
-                              <div className="flex items-center gap-1.5">
-                                <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
-                                <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
-                                <div className="w-2 h-2 rounded-full bg-accent typing-dot" />
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                        
-                        {/* Scroll anchor */}
-                        <div ref={messagesEndRef} />
-                      </div>
-                    </ScrollArea>
-                  )}
-                </div>
-
-                {/* iMessage-Style Input Area */}
-                <form onSubmit={handleSendMessage} className="space-y-2">
-                  {/* File Previews */}
-                  {uploadedFiles.length > 0 && (
-                    <div className="flex gap-2 flex-wrap p-2 bg-muted/50 rounded-lg">
-                      {uploadedFiles.map((file, idx) => (
-                        <div key={idx} className="relative group">
-                          <img
-                            src={file.preview}
-                            alt={file.file.name}
-                            className="h-16 w-16 object-cover rounded-lg border border-primary/20"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setUploadedFiles(uploadedFiles.filter((_, i) => i !== idx))}
-                            className="absolute -top-2 -right-2 h-5 w-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  
-                  <div className="flex items-end gap-2">
-                    {/* Plus Button with Popover */}
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="h-10 w-10 rounded-full hover:bg-muted flex-shrink-0"
-                          data-testid="button-add-attachment"
-                        >
-                          <Plus className="h-5 w-5 text-primary" />
-                        </Button>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-56 p-2" side="top" align="start">
-                        <div className="space-y-1">
-                          {/* File Upload */}
-                          <label className="flex items-center gap-3 p-2 hover-elevate rounded-md cursor-pointer">
-                            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-                              <ImageIcon className="h-4 w-4 text-primary" />
-                            </div>
-                            <span className="text-sm font-medium">Photo & Video</span>
-                            <input
-                              type="file"
-                              multiple
-                              accept="image/*,video/*"
-                              onChange={async (e) => {
-                                const files = Array.from(e.target.files || []);
-                                if (files.length === 0) return;
-                                
-                                const newFiles = await Promise.all(
-                                  files.map(async (file) => ({
-                                    file,
-                                    preview: await new Promise<string>((resolve) => {
-                                      const reader = new FileReader();
-                                      reader.onloadend = () => resolve(reader.result as string);
-                                      reader.readAsDataURL(file);
-                                    }),
-                                  }))
-                                );
-                                
-                                setUploadedFiles([...uploadedFiles, ...newFiles].slice(0, 5));
-                              }}
-                              className="hidden"
-                              data-testid="input-file-upload"
-                            />
-                          </label>
-                          
-                          {/* Camera */}
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              try {
-                                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-                                const video = document.createElement('video');
-                                video.srcObject = stream;
-                                video.play();
-                                
-                                const canvas = document.createElement('canvas');
-                                const context = canvas.getContext('2d')!;
-                                
-                                setTimeout(() => {
-                                  canvas.width = video.videoWidth;
-                                  canvas.height = video.videoHeight;
-                                  context.drawImage(video, 0, 0);
-                                  
-                                  canvas.toBlob((blob) => {
-                                    if (blob) {
-                                      const file = new File([blob], `camera-${Date.now()}.jpg`, { type: 'image/jpeg' });
-                                      const preview = canvas.toDataURL('image/jpeg');
-                                      setUploadedFiles(prev => [...prev, { file, preview }].slice(0, 5));
-                                    }
-                                  }, 'image/jpeg');
-                                  
-                                  stream.getTracks().forEach(track => track.stop());
-                                }, 100);
-                              } catch (error) {
-                                console.error('Camera access denied:', error);
-                                toast({
-                                  title: "Camera Access Denied",
-                                  description: "Please allow camera access to take photos.",
-                                  variant: "destructive",
-                                });
-                              }
-                            }}
-                            className="flex items-center gap-3 p-2 hover-elevate rounded-md w-full text-left"
-                            data-testid="button-camera"
-                          >
-                            <div className="h-8 w-8 rounded-full bg-accent/10 flex items-center justify-center">
-                              <Camera className="h-4 w-4 text-accent" />
-                            </div>
-                            <span className="text-sm font-medium">Camera</span>
-                          </button>
-                          
-                          {/* Microphone */}
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              try {
-                                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                                // Immediately stop the stream to prevent privacy issues
-                                stream.getTracks().forEach(track => track.stop());
-                                toast({
-                                  title: "Microphone Ready",
-                                  description: "Voice recording feature coming soon!",
-                                });
-                              } catch (error) {
-                                console.error('Microphone access denied:', error);
-                                toast({
-                                  title: "Microphone Access Denied",
-                                  description: "Please allow microphone access for voice features.",
-                                  variant: "destructive",
-                                });
-                              }
-                            }}
-                            className="flex items-center gap-3 p-2 hover-elevate rounded-md w-full text-left"
-                            data-testid="button-microphone"
-                          >
-                            <div className="h-8 w-8 rounded-full bg-chart-2/10 flex items-center justify-center">
-                              <Mic className="h-4 w-4 text-chart-2" />
-                            </div>
-                            <span className="text-sm font-medium">Microphone</span>
-                          </button>
-                        </div>
-                      </PopoverContent>
-                    </Popover>
-                    
-                    {/* Message Input with Glassmorphism */}
-                    <div className="flex-1 relative">
-                      <Input
-                        placeholder="Ask anything about your vehicle..."
-                        value={chatMessage}
-                        onChange={(e) => setChatMessage(e.target.value)}
-                        disabled={chatMutation.isPending}
-                        data-testid="input-chat-message"
-                        className="glass-input h-10 rounded-full px-4 text-sm"
-                      />
-                    </div>
-                    
-                    {/* Send Button with Pulse Hover */}
-                    <Button
-                      type="submit"
-                      disabled={chatMutation.isPending || (!chatMessage.trim() && uploadedFiles.length === 0)}
-                      data-testid="button-send-chat"
-                      size="icon"
-                      className="h-10 w-10 rounded-full bg-primary text-primary-foreground flex-shrink-0 transition-all hover:scale-110 hover:shadow-[0_0_15px_rgba(0,212,255,0.5)] active:scale-95"
-                    >
-                      <Send className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </form>
+                ))}
               </CardContent>
             </Card>
-          </TabsContent>
 
-          {/* Insights Tab - Predictive Maintenance */}
-          <TabsContent value="insights" className="space-y-4">
-            <Card className="border-primary/20 bg-card/50 backdrop-blur-sm relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent" />
-              
-              <CardHeader className="relative z-10">
-                <CardTitle className="flex items-center gap-2">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <TrendingUp className="h-5 w-5 text-primary" />
-                  </div>
-                  Predictive Intelligence
+            {/* Predictive Alerts */}
+            <Card className="border-chart-2/20 bg-gradient-to-br from-chart-2/10 to-chart-2/5 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 text-chart-2" />
+                  Maintenance Alerts
                 </CardTitle>
-                <CardDescription>
-                  AI-powered forecasting for maintenance needs
-                </CardDescription>
               </CardHeader>
-              
-              <CardContent className="space-y-4 relative z-10">
-                <Button
-                  onClick={handlePredict}
-                  disabled={predictMutation.isPending}
-                  data-testid="button-generate-predictions"
-                  size="lg"
-                  className="glow-primary"
-                >
-                  {predictMutation.isPending ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Analyzing Neural Patterns...
-                    </>
-                  ) : (
-                    <>
-                      <Brain className="h-4 w-4 mr-2" />
-                      Generate Predictions
-                    </>
-                  )}
+              <CardContent className="space-y-2">
+                <Alert className="border-chart-2/30 bg-chart-2/5">
+                  <AlertCircle className="h-3 w-3 text-chart-2" />
+                  <AlertDescription className="text-xs text-muted-foreground">
+                    Battery health declining - Check in 6 weeks
+                  </AlertDescription>
+                </Alert>
+                <Alert className="border-primary/30 bg-primary/5">
+                  <AlertCircle className="h-3 w-3 text-primary" />
+                  <AlertDescription className="text-xs text-muted-foreground">
+                    Tire pressure low - Recommend service soon
+                  </AlertDescription>
+                </Alert>
+              </CardContent>
+            </Card>
+
+            {/* Action Buttons */}
+            <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm">Actions</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Button size="sm" variant="outline" className="w-full text-xs" data-testid="button-add-maintenance">
+                  <Plus className="h-3 w-3 mr-1" />
+                  Add to Maintenance Log
                 </Button>
-
-                {predictions && predictions.success && (
-                  <div className="space-y-4" data-testid="container-predictions">
-                    {predictions.summary && (
-                      <Alert className="border-primary/20 bg-primary/5">
-                        <Info className="h-4 w-4 text-primary" />
-                        <AlertTitle>Neural Analysis</AlertTitle>
-                        <AlertDescription>{predictions.summary}</AlertDescription>
-                      </Alert>
-                    )}
-
-                    <div className="space-y-3">
-                      {predictions.predictions?.map((pred: Prediction, idx: number) => (
-                        <Card 
-                          key={idx} 
-                          className="border-l-4 hover-elevate relative overflow-hidden group" 
-                          style={{ 
-                            borderLeftColor: pred.priority === "high" 
-                              ? "hsl(var(--destructive))" 
-                              : pred.priority === "medium" 
-                              ? "hsl(var(--chart-4))" 
-                              : "hsl(var(--chart-2))" 
-                          }} 
-                          data-testid={`card-prediction-${idx}`}
-                        >
-                          <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                          
-                          <CardHeader className="pb-3 relative z-10">
-                            <div className="flex items-start justify-between">
-                              <div className="space-y-1 flex-1">
-                                <CardTitle className="text-lg flex items-center gap-2">
-                                  {pred.serviceName}
-                                  {pred.priority === "high" && <Zap className="h-4 w-4 text-destructive" />}
-                                </CardTitle>
-                                <CardDescription>{pred.description}</CardDescription>
-                              </div>
-                              <Badge 
-                                variant={pred.priority === "high" ? "destructive" : "secondary"}
-                                className="capitalize"
-                              >
-                                {pred.priority}
-                              </Badge>
-                            </div>
-                          </CardHeader>
-                          
-                          <CardContent className="space-y-3 relative z-10">
-                            <div className="flex items-center gap-6 text-sm">
-                              <div className="flex items-center gap-2">
-                                <Clock className="h-4 w-4 text-primary" />
-                                <span className="font-medium">{pred.dueIn}</span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <DollarSign className="h-4 w-4 text-chart-2" />
-                                <span className="font-medium">{pred.estimatedCost}</span>
-                              </div>
-                            </div>
-                            <Separator className="bg-primary/10" />
-                            <p className="text-sm text-muted-foreground leading-relaxed">{pred.reason}</p>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {predictions && !predictions.success && (
-                  <Alert variant="destructive">
-                    <AlertTriangle className="h-4 w-4" />
-                    <AlertTitle>Analysis Failed</AlertTitle>
-                    <AlertDescription>
-                      {predictions.message || "Unable to generate predictions"}
-                    </AlertDescription>
-                  </Alert>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Analytics Tab */}
-          <TabsContent value="analytics" className="space-y-4">
-            <Card className="border-chart-2/20 bg-card/50 backdrop-blur-sm relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-chart-2/5 to-transparent" />
-              
-              <CardHeader className="relative z-10">
-                <CardTitle className="flex items-center gap-2">
-                  <div className="p-2 rounded-lg bg-chart-2/10">
-                    <Activity className="h-5 w-5 text-chart-2" />
-                  </div>
-                  Deep Analytics
-                </CardTitle>
-                <CardDescription>
-                  Advanced pattern recognition and anomaly detection
-                </CardDescription>
-              </CardHeader>
-              
-              <CardContent className="space-y-4 relative z-10">
-                <Button
-                  onClick={handleAnalyze}
-                  disabled={analyzeMutation.isPending}
-                  data-testid="button-analyze-data"
-                  size="lg"
-                  className="bg-chart-2 hover:bg-chart-2/90 text-background"
-                  style={{ boxShadow: "0 0 20px rgba(0, 255, 136, 0.3)" }}
-                >
-                  {analyzeMutation.isPending ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Deep Learning Analysis...
-                    </>
-                  ) : (
-                    <>
-                      <Wrench className="h-4 w-4 mr-2" />
-                      Run Deep Analysis
-                    </>
-                  )}
+                <Button size="sm" variant="outline" className="w-full text-xs" data-testid="button-schedule-reminder">
+                  <Clock className="h-3 w-3 mr-1" />
+                  Schedule Reminder
                 </Button>
-
-                {analytics && analytics.success && (
-                  <div className="space-y-4" data-testid="container-analytics">
-                    {analytics.summary && (
-                      <Alert className="border-chart-2/20 bg-chart-2/5">
-                        <Info className="h-4 w-4 text-chart-2" />
-                        <AlertTitle>System Health</AlertTitle>
-                        <AlertDescription>{analytics.summary}</AlertDescription>
-                      </Alert>
-                    )}
-
-                    {analytics.trends && (
-                      <Card className="hover-elevate">
-                        <CardHeader>
-                          <CardTitle className="text-base flex items-center gap-2">
-                            <TrendingUp className="h-4 w-4" />
-                            Cost Trend Analysis
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="flex items-center gap-3">
-                            <div className={`p-3 rounded-lg ${
-                              analytics.trends.costTrend === "increasing" 
-                                ? "bg-destructive/10" 
-                                : "bg-chart-2/10"
-                            }`}>
-                              <TrendingUp className={`h-6 w-6 ${
-                                analytics.trends.costTrend === "increasing" 
-                                  ? "text-destructive" 
-                                  : "text-chart-2"
-                              }`} />
-                            </div>
-                            <div className="flex-1">
-                              <p className="font-semibold capitalize text-lg">{analytics.trends.costTrend}</p>
-                              <p className="text-sm text-muted-foreground">{analytics.trends.explanation}</p>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    )}
-
-                    {analytics.anomalies && analytics.anomalies.length > 0 && (
-                      <div className="space-y-3">
-                        <h3 className="font-semibold text-lg flex items-center gap-2">
-                          <AlertTriangle className="h-5 w-5 text-destructive" />
-                          Detected Anomalies
-                        </h3>
-                        {analytics.anomalies.map((anomaly: Anomaly, idx: number) => (
-                          <Alert 
-                            key={idx} 
-                            variant={anomaly.severity === "high" ? "destructive" : "default"}
-                            className="border-l-4"
-                            style={{
-                              borderLeftColor: anomaly.severity === "high" 
-                                ? "hsl(var(--destructive))" 
-                                : "hsl(var(--chart-4))"
-                            }}
-                            data-testid={`alert-anomaly-${idx}`}
-                          >
-                            <AlertTriangle className="h-4 w-4" />
-                            <AlertTitle className="capitalize font-semibold">
-                              {anomaly.type.replace(/_/g, " ")}
-                            </AlertTitle>
-                            <AlertDescription className="space-y-2">
-                              <p>{anomaly.description}</p>
-                              <div className="pt-2 border-t border-primary/10">
-                                <p className="text-sm font-medium flex items-center gap-2">
-                                  <Wrench className="h-3 w-3" />
-                                  {anomaly.recommendation}
-                                </p>
-                              </div>
-                            </AlertDescription>
-                          </Alert>
-                        ))}
-                      </div>
-                    )}
-
-                    {analytics.recommendations && analytics.recommendations.length > 0 && (
-                      <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
-                        <CardHeader>
-                          <CardTitle className="text-base flex items-center gap-2">
-                            <Sparkles className="h-4 w-4 text-primary" />
-                            AI Recommendations
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <ul className="space-y-3">
-                            {analytics.recommendations.map((rec: string, idx: number) => (
-                              <li 
-                                key={idx} 
-                                className="flex gap-3 items-start p-3 rounded-lg border border-primary/10 bg-background/50 hover-elevate" 
-                                data-testid={`text-recommendation-${idx}`}
-                              >
-                                <div className="mt-0.5 h-5 w-5 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
-                                  <div className="h-2 w-2 rounded-full bg-primary" />
-                                </div>
-                                <span className="text-sm leading-relaxed">{rec}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </CardContent>
-                      </Card>
-                    )}
-                  </div>
-                )}
-
-                {analytics && !analytics.success && (
-                  <Alert variant="destructive">
-                    <AlertTriangle className="h-4 w-4" />
-                    <AlertTitle>Analysis Failed</AlertTitle>
-                    <AlertDescription>
-                      {analytics.message || "Unable to analyze data"}
-                    </AlertDescription>
-                  </Alert>
-                )}
+                <Button size="sm" variant="outline" className="w-full text-xs" data-testid="button-find-mechanic">
+                  <MapPin className="h-3 w-3 mr-1" />
+                  Find Nearby Mechanic
+                </Button>
+                <Button size="sm" variant="outline" className="w-full text-xs" data-testid="button-view-history">
+                  <Activity className="h-3 w-3 mr-1" />
+                  View Service History
+                </Button>
               </CardContent>
             </Card>
-          </TabsContent>
-        </Tabs>
+          </div>
+        </div>
       </div>
     </div>
   );
