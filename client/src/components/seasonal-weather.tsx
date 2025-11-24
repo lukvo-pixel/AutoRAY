@@ -337,15 +337,15 @@ function FallAnimation() {
             style={{
               left: `${(i * 2.8)}%`,
               top: `${(i * 2.2) % 100}%`,
-              width: `${3 + (i % 5) * 1.5}px`,
-              height: `${3 + (i % 5) * 1.5}px`,
+              width: `${8 + (i % 5) * 4}px`,
+              height: `${8 + (i % 5) * 4}px`,
               background: leafColors[i % leafColors.length],
               borderRadius: `50% 0% 50% 0%`,
               animation: `leafspin ${18 + i * 1.8}s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite`,
               animationDelay: `${i * 1.2}s`,
               opacity: 0.5 + (i % 4) * 0.12,
-              boxShadow: `0 1px 2px rgba(0,0,0,0.4)`,
-              filter: 'drop-shadow(0.5px 0.5px 1px rgba(0,0,0,0.3))'
+              boxShadow: `0 2px 4px rgba(0,0,0,0.5)`,
+              filter: 'drop-shadow(1px 1px 2px rgba(0,0,0,0.4))'
             }}
           />
         ))}
@@ -356,8 +356,8 @@ function FallAnimation() {
             style={{
               left: `${Math.random() * 100}%`,
               top: `${(i * 3.3) % 100}%`,
-              width: `${2 + i % 4}px`,
-              height: `${2 + i % 4}px`,
+              width: `${5 + i % 4 * 2}px`,
+              height: `${5 + i % 4 * 2}px`,
               background: smallColors[i % smallColors.length],
               borderRadius: '40%',
               animation: `leafdust ${14 + i * 1.8}s ease-in-out infinite`,
@@ -373,8 +373,8 @@ function FallAnimation() {
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
-              width: `${1 + i % 2}px`,
-              height: `${1 + i % 2}px`,
+              width: `${2 + i % 3}px`,
+              height: `${2 + i % 3}px`,
               background: smallColors[(i + 1) % smallColors.length],
               borderRadius: '50%',
               animation: `leafdust ${20 + i * 2.2}s ease-in-out infinite`,
