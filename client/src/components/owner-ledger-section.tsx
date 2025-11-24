@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Calendar, Gauge, DollarSign, CheckCircle2, Clock } from "lucide-react";
 import { format } from "date-fns";
+import { ReceiptUploadModal } from "./receipt-upload-modal";
 
 interface ServiceEntry {
   id: string;
@@ -51,7 +52,24 @@ const mockEntries: ServiceEntry[] = [
 
 export function OwnerLedgerSection({ onAddEntry }: OwnerLedgerSectionProps) {
   const [isAddingEntry, setIsAddingEntry] = useState(false);
-  const entries = mockEntries;
+  const [entries, setEntries] = useState<ServiceEntry[]>(mockEntries);
+
+  const handleAddEntry = (newEntry: {
+    date: string;
+    mileage: number;
+    service: string;
+    location: string;
+    cost: number;
+    receipt?: string;
+  }) => {
+    const entry: ServiceEntry = {
+      id: Date.now().toString(),
+      ...newEntry,
+      verified: newEntry.receipt ? 'receipt-verified' : 'self-logged'
+    };
+    setEntries([entry, ...entries]);
+    onAddEntry?.(newEntry);
+  };
 
   return (
     <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm relative">
@@ -75,6 +93,7 @@ export function OwnerLedgerSection({ onAddEntry }: OwnerLedgerSectionProps) {
             size="sm" 
             className="bg-gradient-to-r from-purple-500 to-primary hover-elevate"
             onClick={() => setIsAddingEntry(true)}
+            data-testid="button-add-service"
           >
             <Plus className="h-3 w-3 mr-2" />
             Add Service
@@ -83,6 +102,11 @@ export function OwnerLedgerSection({ onAddEntry }: OwnerLedgerSectionProps) {
       </CardHeader>
 
       <CardContent className="relative z-10">
+        <ReceiptUploadModal
+          isOpen={isAddingEntry}
+          onClose={() => setIsAddingEntry(false)}
+          onSave={handleAddEntry}
+        />
         {entries.length > 0 ? (
           <div className="space-y-2">
             {entries.map((entry) => (
