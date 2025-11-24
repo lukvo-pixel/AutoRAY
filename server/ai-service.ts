@@ -46,6 +46,50 @@ function selectModel(message: string): "gpt-4.1" | "gpt-4.1-mini" {
   return requiresAdvancedModel ? "gpt-4.1" : "gpt-4.1-mini";
 }
 
+// Build vehicle context from user's vehicle and maintenance history
+async function buildVehicleContext(userId: string): Promise<string> {
+  try {
+    const vehicles = await storage.getVehicles(userId);
+    
+    // Graceful fallback if no vehicle
+    if (!vehicles || vehicles.length === 0) {
+      return "";
+    }
+
+    // Get the first vehicle (primary vehicle)
+    const vehicle = vehicles[0];
+    
+    // Get last 10 maintenance records for this vehicle
+    const maintenanceRecords = await storage.getMaintenanceRecords(userId, vehicle.id);
+    const recentMaintenance = maintenanceRecords.slice(0, 10);
+
+    // Format maintenance entries
+    const maintenanceEntries = recentMaintenance.length > 0
+      ? recentMaintenance.map(r => 
+          `• ${r.category}: ${r.partName} (${r.serviceType}) at ${r.mileage?.toLocaleString() || '?'} miles on ${new Date(r.date).toLocaleDateString()}`
+        ).join('\n')
+      : "No maintenance records yet";
+
+    // Build formatted vehicle context
+    const vehicleContext = `
+Year: ${vehicle.year}
+Make: ${vehicle.make}
+Model: ${vehicle.model}
+Fuel Type: ${vehicle.vehicleType}
+Current Mileage: ${vehicle.currentMileage?.toLocaleString() || 'unknown'} miles
+Driving Style: ${vehicle.drivingBehavior || 'normal'}
+Oil Type: ${vehicle.oilType || 'not specified'}
+
+Recent Maintenance History:
+${maintenanceEntries}`;
+
+    return vehicleContext;
+  } catch (error) {
+    console.error("Error building vehicle context:", error);
+    return "";
+  }
+}
+
 // Sanitize vehicle data before sending to OpenAI (remove PII)
 function sanitizeVehicle(vehicle: Vehicle) {
   return {
