@@ -27,6 +27,9 @@ export default function Dashboard() {
   const [backgroundTheme, setBackgroundTheme] = useState<BackgroundTheme>(() => {
     return (localStorage.getItem("dashboard-background") as BackgroundTheme) || "default";
   });
+  const [activeVehicleId, setActiveVehicleId] = useState<string | null>(() => {
+    return localStorage.getItem("dashboard-activeVehicleId");
+  });
   const [hologramModelPath, setHologramModelPath] = useState<string | null>(null);
   const [selectedInsight, setSelectedInsight] = useState<any>(null);
   const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
@@ -41,8 +44,18 @@ export default function Dashboard() {
     queryKey: ["/api/maintenance/upcoming"],
   });
 
-  // Get primary vehicle first (used by multiple queries)
-  const primaryVehicle = vehicles?.[0];
+  // Get active vehicle or use first vehicle as default
+  const activeVehicle = activeVehicleId 
+    ? vehicles?.find(v => v.id === activeVehicleId) || vehicles?.[0]
+    : vehicles?.[0];
+
+  // Persist activeVehicleId when it changes
+  useEffect(() => {
+    if (activeVehicle?.id) {
+      setActiveVehicleId(activeVehicle.id);
+      localStorage.setItem("dashboard-activeVehicleId", activeVehicle.id);
+    }
+  }, [activeVehicle?.id]);
 
   // Fetch AI predictions and analytics
   const { data: aiPredictions, isLoading: predictionsLoading } = useQuery<any>({
@@ -57,29 +70,29 @@ export default function Dashboard() {
 
   // Fetch comprehensive predictive maintenance data
   const { data: comprehensivePredictions, isLoading: comprehensivePredictionsLoading } = useQuery<any[]>({
-    queryKey: ["/api/predictions", primaryVehicle?.id],
-    enabled: !!primaryVehicle?.id,
+    queryKey: ["/api/predictions", activeVehicle?.id],
+    enabled: !!activeVehicle?.id,
   });
 
   const { data: systemHealth, isLoading: systemHealthLoading } = useQuery<any[]>({
-    queryKey: ["/api/system-health", primaryVehicle?.id],
-    enabled: !!primaryVehicle?.id,
+    queryKey: ["/api/system-health", activeVehicle?.id],
+    enabled: !!activeVehicle?.id,
   });
 
   const { data: forecasts, isLoading: forecastsLoading } = useQuery<any[]>({
-    queryKey: ["/api/forecasts", primaryVehicle?.id],
-    enabled: !!primaryVehicle?.id,
+    queryKey: ["/api/forecasts", activeVehicle?.id],
+    enabled: !!activeVehicle?.id,
   });
 
   const { data: vehicleAnalytics, isLoading: vehicleAnalyticsLoading } = useQuery<any>({
-    queryKey: ["/api/analytics", primaryVehicle?.id],
-    enabled: !!primaryVehicle?.id,
+    queryKey: ["/api/analytics", activeVehicle?.id],
+    enabled: !!activeVehicle?.id,
   });
 
   // Auto-trigger deep analysis when analytics are missing
   const analyticsTriggeredRef = useRef<Set<string>>(new Set());
   useEffect(() => {
-    if (!primaryVehicle?.id) return;
+    if (!activeVehicle?.id) return;
     
     // Check if analytics are missing
     const hasSystemHealth = systemHealth && systemHealth.length > 0;
@@ -89,27 +102,27 @@ export default function Dashboard() {
     const analyticsExist = hasSystemHealth && hasSmartAnalytics && hasForecasts;
     
     // If analytics missing and not already triggered for this vehicle
-    if (!analyticsExist && !analyticsTriggeredRef.current.has(primaryVehicle.id)) {
-      console.log("🚀 Auto-triggering deep analysis for vehicle", primaryVehicle.id);
-      analyticsTriggeredRef.current.add(primaryVehicle.id);
+    if (!analyticsExist && !analyticsTriggeredRef.current.has(activeVehicle.id)) {
+      console.log("🚀 Auto-triggering deep analysis for vehicle", activeVehicle.id);
+      analyticsTriggeredRef.current.add(activeVehicle.id);
       
       // Fire-and-forget API call
-      apiRequest(`/api/deep-analysis/${primaryVehicle.id}`, "POST")
+      apiRequest(`/api/deep-analysis/${activeVehicle.id}`, "POST")
         .then(() => console.log("✓ Deep analysis triggered"))
         .catch((error) => console.error("❌ Failed to trigger deep analysis:", error));
     }
-  }, [primaryVehicle?.id, systemHealth, vehicleAnalytics, forecasts]);
+  }, [activeVehicle?.id, systemHealth, vehicleAnalytics, forecasts]);
 
-  // Auto-request hologram model for primary vehicle
+  // Auto-request hologram model for active vehicle
   const hologramRequestedRef = useRef<Set<string>>(new Set());
   useEffect(() => {
-    if (!primaryVehicle) {
+    if (!activeVehicle) {
       setHologramModelPath(null);
       return;
     }
     
-    const vehicleQuery = `${primaryVehicle.year || ""} ${primaryVehicle.make || ""} ${primaryVehicle.model || ""}`.trim();
-    const vehicleKey = `${primaryVehicle.id}-${vehicleQuery}`;
+    const vehicleQuery = `${activeVehicle.year || ""} ${activeVehicle.make || ""} ${activeVehicle.model || ""}`.trim();
+    const vehicleKey = `${activeVehicle.id}-${vehicleQuery}`;
     
     // Only request once per vehicle
     if (hologramRequestedRef.current.has(vehicleKey)) return;
@@ -133,9 +146,9 @@ export default function Dashboard() {
         }
       })
       .catch(error => console.error("❌ Failed to request hologram model:", error));
-  }, [primaryVehicle]);
+  }, [activeVehicle]);
 
-  // Fetch mileage-based recommendations for primary vehicle
+  // Fetch mileage-based recommendations for active vehicle
   const { data: mileageRecommendations, isLoading: recommendationsLoading } = useQuery<{
     vehicleId: string;
     make: string;
@@ -150,8 +163,8 @@ export default function Dashboard() {
     hasCriticalAlert: boolean;
     criticalMessage?: string;
   }>({
-    queryKey: ["/api/maintenance/recommendations", primaryVehicle?.id],
-    enabled: !!primaryVehicle?.id,
+    queryKey: ["/api/maintenance/recommendations", activeVehicle?.id],
+    enabled: !!activeVehicle?.id,
   });
 
   // Get next service due from upcoming maintenance

@@ -985,7 +985,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/ai/chat-stream", isAuthenticated, upload.array('images', 5), async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { message } = req.body;
+      const { message, activeVehicleId } = req.body;
 
       if (!message || typeof message !== "string") {
         return res.status(400).json({ message: "Message is required" });
@@ -1004,8 +1004,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.setHeader('X-Accel-Buffering', 'no'); // Disable nginx buffering
       res.flushHeaders();
 
-      // Get the streaming response
-      const { stream: aiStream, userId: uid, message: msg } = await chatWithAIStream(userId, message, imageFiles);
+      // Get the streaming response with active vehicle context
+      const { stream: aiStream, userId: uid, message: msg } = await chatWithAIStream(userId, message, imageFiles, activeVehicleId);
 
       let fullResponse = '';
 
@@ -1056,7 +1056,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/ai/chat", isAuthenticated, upload.array('images', 5), async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { message } = req.body;
+      const { message, activeVehicleId } = req.body;
 
       if (!message || typeof message !== "string") {
         return res.status(400).json({ message: "Message is required" });
@@ -1068,7 +1068,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         mimeType: file.mimetype,
       }));
 
-      const result = await chatWithAI(userId, message, imageFiles);
+      const result = await chatWithAI(userId, message, imageFiles, activeVehicleId);
       res.json(result);
     } catch (error) {
       console.error("Error in AI chat:", error);
