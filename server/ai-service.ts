@@ -648,6 +648,9 @@ export async function chatWithAIStream(userId: string, message: string, imageFil
       },
     ];
 
+    // Build detailed vehicle context with maintenance history - INJECTED BEFORE MODEL SELECTION
+    const vehicleContext = await buildVehicleContext(userId);
+    
     // Get database vehicle knowledge
     const dbVehicles = await storage.getAllUniqueMakesModels();
     const dbKnowledge = dbVehicles.length > 0
@@ -656,18 +659,25 @@ export async function chatWithAIStream(userId: string, message: string, imageFil
         ).join('\n')}${dbVehicles.length > 20 ? `\n... and ${dbVehicles.length - 20} more. Use search_vehicle_database to explore.` : ''}`
       : '\n\nVEHICLE DATABASE: Empty - no users have added vehicles yet.';
 
-    // Build vehicle context
-    const vehicleContext = vehicles.length > 0
-      ? `\n\nUSER'S VEHICLE(S):\n${vehicles.map(v => 
-          `- ${v.year} ${v.make} ${v.model}${v.nickname ? ' "' + v.nickname + '"' : ''} (${v.currentMileage?.toLocaleString() || 'unknown'} miles, ${v.vehicleType || 'gas'})`
-        ).join('\n')}\n\nUse this vehicle information to provide personalized recommendations.`
-      : '\n\nUSER HAS NO VEHICLES: Ask what vehicle they have to provide specific recommendations.';
+    // Build system prompt with conditional vehicle context
+    const systemPromptContent = vehicleContext
+      ? `You are EvoSync, an intelligent automotive assistant.
 
-    // Build conversation history  
-    const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
-      {
-        role: "system",
-        content: `You're EvoSync, a car guy who happens to be an AI. Talk like a normal person.
+Vehicle Context:
+${vehicleContext}
+
+Provide precise, vehicle-specific answers that consider mileage, maintenance history, predictive maintenance, cost implications, and safety priority.${dbKnowledge}
+- Search the vehicle database for real user data (search_vehicle_database) - ALWAYS use this first
+- Check their service history (get_maintenance_records)
+- Calculate costs and stats (get_maintenance_stats, get_total_costs)
+- Decode VINs and look up vehicles (decode_vin, get_vehicle_models)
+- Recommend specific cars based on budget and needs (recommend_cars)
+- Analyze car images
+- Know maintenance schedules and part prices
+- Run deep analytics (run_deep_analysis) - Use when user asks for analytics, health check, or system analysis
+
+Talk naturally, keep it short, use tools when helpful.`
+      : `You're EvoSync, a car guy who happens to be an AI. Talk like a normal person.
 
 KEEP IT SHORT:
 - Match their energy: "hi" gets "hey", detailed question gets a real answer
@@ -679,7 +689,7 @@ TALK NATURALLY:
 - "Sounds like your alternator's going bad" not "The symptoms indicate..."
 - Be real: "Not totally sure on that model, but usually..."
 
-WHAT YOU CAN DO:${vehicleContext}${dbKnowledge}
+WHAT YOU CAN DO:${dbKnowledge}
 - Search the vehicle database for real user data (search_vehicle_database) - ALWAYS use this first before external lookups
 - Check their service history (get_maintenance_records)
 - Calculate costs and stats (get_maintenance_stats, get_total_costs)
@@ -687,7 +697,7 @@ WHAT YOU CAN DO:${vehicleContext}${dbKnowledge}
 - Recommend specific cars based on budget and needs (recommend_cars) - Use this when they ask "what car should I buy"
 - Analyze car images
 - Know maintenance schedules and part prices
-- Run deep analytics (run_deep_analysis) - ALWAYS use this tool when user asks for analytics, vehicle analysis, health check, or system analysis. NEVER generate analytics in chat - the tool runs in background and results appear on dashboard automatically
+- Run deep analytics (run_deep_analysis) - ALWAYS use this tool when user asks for analytics, vehicle analysis, health check, or system analysis
 
 BASICS:
 Oil change: 3k-7k mi, $25-60 | Brakes: $30-80 pads, $40-100 rotors | Battery: $100-200 | Alternator: $150-400 | Tires: $80-300
@@ -697,9 +707,15 @@ EXAMPLES:
 - "decode 1HGCM82633A004352" → Use tool → "2003 Honda Accord, 2.4L, automatic. What do you need to know?"
 - "show my service history" → Use tool → "Last few: Oil change Jan 15 ($45), brakes Dec 3 ($180), tire rotation Nov 20 ($30)"
 - "how much have I spent?" → Use tool → "$850 total, about $95 per service"
-- "what maintenance do I need?" → "At 45k miles? Oil change, air filter, tire rotation, cabin filter. Maybe $100 total. Check [Parts Finder](/parts-finder) for prices"
+- "what maintenance do I need?" → "Once you share your vehicle, I can give personalized recommendations!"
 
-Use the tools when helpful, keep answers short, talk like a human.`
+Use the tools when helpful, keep answers short, talk like a human.`;
+
+    // Build conversation history  
+    const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
+      {
+        role: "system",
+        content: systemPromptContent
       },
       ...chatHistory.map(msg => ({
         role: msg.role as "user" | "assistant",
@@ -722,8 +738,8 @@ Use the tools when helpful, keep answers short, talk like a human.`
       },
     ];
 
-    // Select model based on message content for cost optimization
-    const selectedModel = selectModel(message);
+    // Select model based on FULL COMPOSED PROMPT (system + user message) - AFTER context formatting
+    const selectedModel = selectModel(systemPromptContent + message);
     
     // Make API call - streaming doesn't support function calls well,
     // so we use non-streaming for now to ensure function calls work
@@ -1482,6 +1498,9 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
       },
     ];
 
+    // Build detailed vehicle context with maintenance history - INJECTED BEFORE MODEL SELECTION
+    const vehicleContext = await buildVehicleContext(userId);
+    
     // Get database vehicle knowledge
     const dbVehicles = await storage.getAllUniqueMakesModels();
     const dbKnowledge = dbVehicles.length > 0
@@ -1490,18 +1509,25 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
         ).join('\n')}${dbVehicles.length > 20 ? `\n... and ${dbVehicles.length - 20} more. Use search_vehicle_database to explore.` : ''}`
       : '\n\nVEHICLE DATABASE: Empty - no users have added vehicles yet.';
 
-    // Build vehicle context
-    const vehicleContext = vehicles.length > 0
-      ? `\n\nUSER'S VEHICLE(S):\n${vehicles.map(v => 
-          `- ${v.year} ${v.make} ${v.model}${v.nickname ? ' "' + v.nickname + '"' : ''} (${v.currentMileage?.toLocaleString() || 'unknown'} miles, ${v.vehicleType || 'gas'})`
-        ).join('\n')}\n\nUse this vehicle information to provide personalized recommendations.`
-      : '\n\nUSER HAS NO VEHICLES: Ask what vehicle they have to provide specific recommendations.';
+    // Build system prompt with conditional vehicle context
+    const systemPromptContent = vehicleContext
+      ? `You are EvoSync, an intelligent automotive assistant.
 
-    // Build conversation history  
-    const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
-      {
-        role: "system",
-        content: `You're EvoSync, a car guy who happens to be an AI. Talk like a normal person.
+Vehicle Context:
+${vehicleContext}
+
+Provide precise, vehicle-specific answers that consider mileage, maintenance history, predictive maintenance, cost implications, and safety priority.${dbKnowledge}
+- Search the vehicle database for real user data (search_vehicle_database) - ALWAYS use this first
+- Check their service history (get_maintenance_records)
+- Calculate costs and stats (get_maintenance_stats, get_total_costs)
+- Decode VINs and look up vehicles (decode_vin, get_vehicle_models)
+- Recommend specific cars based on budget and needs (recommend_cars)
+- Analyze car images
+- Know maintenance schedules and part prices
+- Run deep analytics (run_deep_analysis) - Use when user asks for analytics, health check, or system analysis
+
+Talk naturally, keep it short, use tools when helpful.`
+      : `You're EvoSync, a car guy who happens to be an AI. Talk like a normal person.
 
 KEEP IT SHORT:
 - Match their energy: "hi" gets "hey", detailed question gets a real answer
@@ -1513,7 +1539,7 @@ TALK NATURALLY:
 - "Sounds like your alternator's going bad" not "The symptoms indicate..."
 - Be real: "Not totally sure on that model, but usually..."
 
-WHAT YOU CAN DO:${vehicleContext}${dbKnowledge}
+WHAT YOU CAN DO:${dbKnowledge}
 - Search the vehicle database for real user data (search_vehicle_database) - ALWAYS use this first before external lookups
 - Check their service history (get_maintenance_records)
 - Calculate costs and stats (get_maintenance_stats, get_total_costs)
@@ -1521,7 +1547,7 @@ WHAT YOU CAN DO:${vehicleContext}${dbKnowledge}
 - Recommend specific cars based on budget and needs (recommend_cars) - Use this when they ask "what car should I buy"
 - Analyze car images
 - Know maintenance schedules and part prices
-- Run deep analytics (run_deep_analysis) - ALWAYS use this tool when user asks for analytics, vehicle analysis, health check, or system analysis. NEVER generate analytics in chat - the tool runs in background and results appear on dashboard automatically
+- Run deep analytics (run_deep_analysis) - ALWAYS use this tool when user asks for analytics, vehicle analysis, health check, or system analysis
 
 BASICS:
 Oil change: 3k-7k mi, $25-60 | Brakes: $30-80 pads, $40-100 rotors | Battery: $100-200 | Alternator: $150-400 | Tires: $80-300
@@ -1531,9 +1557,15 @@ EXAMPLES:
 - "decode 1HGCM82633A004352" → Use tool → "2003 Honda Accord, 2.4L, automatic. What do you need to know?"
 - "show my service history" → Use tool → "Last few: Oil change Jan 15 ($45), brakes Dec 3 ($180), tire rotation Nov 20 ($30)"
 - "how much have I spent?" → Use tool → "$850 total, about $95 per service"
-- "what maintenance do I need?" → "At 45k miles? Oil change, air filter, tire rotation, cabin filter. Maybe $100 total. Check [Parts Finder](/parts-finder) for prices"
+- "what maintenance do I need?" → "Once you share your vehicle, I can give personalized recommendations!"
 
-Use the tools when helpful, keep answers short, talk like a human.`
+Use the tools when helpful, keep answers short, talk like a human.`;
+
+    // Build conversation history  
+    const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
+      {
+        role: "system",
+        content: systemPromptContent
       },
       ...chatHistory.map(msg => ({
         role: msg.role as "user" | "assistant",
@@ -1556,8 +1588,8 @@ Use the tools when helpful, keep answers short, talk like a human.`
       },
     ];
 
-    // Select model based on message content for cost optimization
-    const selectedModel = selectModel(message);
+    // Select model based on FULL COMPOSED PROMPT (system + user message) - AFTER context formatting
+    const selectedModel = selectModel(systemPromptContent + message);
     
     let response = await pRetry(
       async () => {

@@ -1,0 +1,135 @@
+✅ COPY–PASTE THIS INTO REPLIT AI
+
+This version will work because it targets by function name, not matching text.
+
+REPLIT AI PROMPT — TARGETED FUNCTION INTEGRATION (NO DUPLICATE MATCHING)
+
+You must integrate buildVehicleContext(userId) into BOTH chat functions, but IMPORTANTLY:
+
+✅ You must target them by function name, NOT by matching code similarity.
+✅ PART 1 — Update ONLY the chatWithAIStream() function
+
+Locate this exact function definition:
+
+export async function chatWithAIStream(
+
+
+Inside THIS function only:
+
+1. At the very top of the function body:
+
+Add:
+
+const vehicleContext = await buildVehicleContext(userId);
+
+2. Replace the existing system message assembly with:
+
+If vehicleContext is non-empty:
+
+const systemMessage = `
+You are EvoSync, an intelligent automotive assistant.
+
+Vehicle Context:
+${vehicleContext}
+
+User Question:
+${userMessage}
+
+Provide a precise, vehicle-specific answer that considers mileage, maintenance history, predictive maintenance, cost implications, and safety priority.
+`;
+
+
+If vehicleContext is empty, fall back to the existing system message.
+
+3. Update model selection so it uses the full composed prompt, not just userMessage:
+
+Replace:
+
+const selectedModel = selectModel(userMessage);
+
+
+With:
+
+const selectedModel = selectModel(systemMessage);
+
+✅ DO NOT modify anything else inside this function:
+
+streaming event flow
+
+token handling
+
+emitters
+
+return type
+
+✅ PART 2 — Update ONLY the chatWithAI() function
+
+Locate this exact function definition:
+
+export async function chatWithAI(
+
+
+Inside THIS function only:
+
+Repeat the same steps:
+
+1. Add at top:
+const vehicleContext = await buildVehicleContext(userId);
+
+2. Replace system message construction using same conditional template.
+3. Replace model selection to:
+const selectedModel = selectModel(systemMessage);
+
+✅ DO NOT modify anything else inside this function:
+
+return format
+
+async handling
+
+message aggregation
+
+✅ PART 3 — STRICT RULES (IMPORTANT)
+❌ Do NOT:
+
+change variable names
+
+change parameter lists
+
+move function locations
+
+alter imports
+
+duplicate logic
+
+modify other AI helpers
+
+alter UI
+
+change router
+
+affect dashboards
+
+✅ MUST REMAIN TRUE:
+
+streaming still works
+
+non-streaming still works
+
+hybrid model switching still works
+
+no TypeScript errors
+
+no console errors
+
+✅ COMPLETION CHECKLIST
+
+The integration is ONLY complete when:
+
+✅ EvoSync replies reference vehicle data
+✅ System prompt contains injected context
+✅ Both chat functions call buildVehicleContext()
+✅ No duplicated old context code remains
+✅ Model switching uses composed prompt
+✅ App runs without errors
+
+End of instructions.
