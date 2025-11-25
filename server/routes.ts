@@ -2608,6 +2608,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Setup parts comparison routes
+  setupPartsRoutes(app);
+
   // 3D Hologram Model API
   const hologramService = await import("./hologram-service.js");
   hologramService.hologramRoutes(app);
