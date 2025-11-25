@@ -1954,8 +1954,26 @@ export default function Vizo() {
         </div>
       </div>
 
-      {/* Upload Dialog */}
-      <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
+      {/* Vizo Upload Modal - Car-Centric */}
+      <VizoUploadModal 
+        open={uploadModalOpen} 
+        onOpenChange={setUploadModalOpen}
+        vehicles={vehicles}
+        onSuccess={() => {
+          setUploadModalOpen(false);
+          refetchVizos();
+        }}
+      />
+
+      {/* Build Viewer Modal */}
+      <BuildViewerModal
+        open={buildViewerOpen}
+        onOpenChange={setBuildViewerOpen}
+        mods={selectedBuildMods}
+      />
+
+      {/* Old Upload Dialog - Hidden but kept for reference */}
+      <Dialog open={false} onOpenChange={() => {}}>
         <DialogContent className="max-w-2xl bg-[#1a1a1a] border-white/10">
           <DialogHeader>
             <DialogTitle className="text-white">Create Vizo Clip</DialogTitle>
