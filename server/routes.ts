@@ -1570,9 +1570,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Advanced Parts Finder - Returns 16+ sources with AI recommendations
+  // Advanced Parts Finder - Returns 20+ sources with AI recommendations
   app.get("/api/parts/search", async (req: any, res) => {
     try {
+      const { storeMetadata } = await import("./store-metadata.js");
+      
       const query = (req.query.query as string || "").toLowerCase().trim();
       
       if (!query) {
@@ -1600,70 +1602,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      const sources = [
-        // Major Retailers
-        { name: "AutoZone", type: "retailer", priceMult: 1, quality: "Standard", rating: 4.6, deliveryDays: 1, url: `https://www.autozone.com/search?q=${encodeURIComponent(query)}` },
-        { name: "O'Reilly Auto Parts", type: "retailer", priceMult: 0.95, quality: "Standard", rating: 4.5, deliveryDays: 1, url: `https://www.oreillyauto.com/search?q=${encodeURIComponent(query)}` },
-        { name: "Advance Auto Parts", type: "retailer", priceMult: 1.05, quality: "Economy", rating: 4.3, deliveryDays: 1, url: `https://shop.advanceautoparts.com/web/SearchResults?searchTerm=${encodeURIComponent(query)}` },
-        { name: "NAPA Auto Parts", type: "retailer", priceMult: 1.15, quality: "Premium", rating: 4.7, deliveryDays: 2, url: `https://www.napaonline.com/en/search?text=${encodeURIComponent(query)}` },
-        { name: "Walmart Auto", type: "retailer", priceMult: 0.85, quality: "Economy", rating: 4.2, deliveryDays: 3, url: `https://www.walmart.com/search?q=${encodeURIComponent(query)}` },
-        // Online Retailers
-        { name: "Amazon Automotive", type: "online", priceMult: 0.9, quality: "Standard", rating: 4.4, deliveryDays: 2, url: `https://www.amazon.com/s?k=${encodeURIComponent(query)}` },
-        { name: "RockAuto", type: "online", priceMult: 0.8, quality: "Standard", rating: 4.1, deliveryDays: 5, url: `https://www.rockauto.com/en/search?q=${encodeURIComponent(query)}` },
-        { name: "CarParts.com", type: "online", priceMult: 0.92, quality: "Standard", rating: 4.3, deliveryDays: 3, url: `https://www.carparts.com/search?q=${encodeURIComponent(query)}` },
-        { name: "1A Auto", type: "online", priceMult: 0.88, quality: "Premium", rating: 4.5, deliveryDays: 2, url: `https://www.1aauto.com/shop?q=${encodeURIComponent(query)}` },
-        { name: "eBay Motors", type: "online", priceMult: 0.75, quality: "Used/New", rating: 4.0, deliveryDays: 7, url: `https://motors.ebay.com/search?q=${encodeURIComponent(query)}` },
-        { name: "Parts Geek", type: "online", priceMult: 0.85, quality: "Standard", rating: 4.2, deliveryDays: 4, url: `https://www.partsgeek.com/search?q=${encodeURIComponent(query)}` },
-        // Specialty Stores
-        { name: "TireRack", type: "specialty", priceMult: 1.1, quality: "Premium", rating: 4.8, deliveryDays: 2, url: `https://www.tirerack.com/search?q=${encodeURIComponent(query)}` },
-        { name: "FCP Euro", type: "specialty", priceMult: 1.05, quality: "Premium", rating: 4.7, deliveryDays: 3, url: `https://www.fcpeuro.com/search?q=${encodeURIComponent(query)}` },
-        { name: "LKQ Used OEM", type: "specialty", priceMult: 0.5, quality: "Used OEM", rating: 4.0, deliveryDays: 5, url: `https://www.lkqcorp.com` },
-        // Marketplaces
-        { name: "OfferUp", type: "marketplace", priceMult: 0.7, quality: "Used/New", rating: 3.9, deliveryDays: 1, url: `https://www.offerup.com/search?q=${encodeURIComponent(query)}`, isLocal: true },
-        { name: "Facebook Marketplace", type: "marketplace", priceMult: 0.65, quality: "Used/New", rating: 3.8, deliveryDays: 1, url: `https://www.facebook.com/marketplace`, isLocal: true },
+      const sourceConfigs = [
+        { key: "autozone", priceMult: 1, deliveryDays: 1 },
+        { key: "oreilly", priceMult: 0.95, deliveryDays: 1 },
+        { key: "advance", priceMult: 1.05, deliveryDays: 1 },
+        { key: "napa", priceMult: 1.15, deliveryDays: 2 },
+        { key: "walmart", priceMult: 0.85, deliveryDays: 3 },
+        { key: "amazon", priceMult: 0.9, deliveryDays: 2 },
+        { key: "rockauto", priceMult: 0.8, deliveryDays: 5 },
+        { key: "carparts", priceMult: 0.92, deliveryDays: 3 },
+        { key: "oneaauto", priceMult: 0.88, deliveryDays: 2 },
+        { key: "ebay", priceMult: 0.75, deliveryDays: 7 },
+        { key: "partsgeek", priceMult: 0.85, deliveryDays: 4 },
+        { key: "tirerack", priceMult: 1.1, deliveryDays: 2 },
+        { key: "fcpeuro", priceMult: 1.05, deliveryDays: 3 },
+        { key: "lkq", priceMult: 0.5, deliveryDays: 5 },
+        { key: "offerup", priceMult: 0.7, deliveryDays: 1 },
+        { key: "facebook", priceMult: 0.65, deliveryDays: 1 },
+        { key: "carid", priceMult: 0.95, deliveryDays: 3 },
+        { key: "autoanything", priceMult: 0.93, deliveryDays: 4 },
+        { key: "jcwhitney", priceMult: 0.92, deliveryDays: 4 },
+        { key: "summitracing", priceMult: 1.0, deliveryDays: 2 },
+        { key: "pepboys", priceMult: 1.02, deliveryDays: 1 },
       ];
 
-      const results = sources.map((src, idx) => {
-        const basePrice = Math.round(priceRange.low * src.priceMult);
-        const highPrice = Math.round(priceRange.high * src.priceMult);
+      const results = sourceConfigs.map((config, idx) => {
+        const meta = storeMetadata[config.key];
+        const basePrice = Math.round(priceRange.low * config.priceMult);
+        const highPrice = Math.round(priceRange.high * config.priceMult);
+        const url = meta.getDeepLink(query);
         
         return {
           id: idx,
-          store: src.name,
-          type: src.type,
+          store: meta.name,
+          type: meta.type.toLowerCase(),
           price: basePrice,
           priceRange: `$${basePrice} - $${highPrice}`,
-          quality: src.quality,
-          rating: src.rating,
-          deliveryDays: src.deliveryDays,
-          delivery: src.deliveryDays <= 1 ? "Pickup available" : `${src.deliveryDays} day delivery`,
-          url: src.url,
-          isLocal: src.isLocal || false,
-          pickup: src.type === "retailer" || src.isLocal,
+          quality: meta.quality,
+          rating: meta.rating,
+          deliveryDays: config.deliveryDays,
+          delivery: meta.delivery,
+          warranty: meta.warranty,
+          pickup: meta.pickup,
+          condition: meta.condition,
+          url,
+          isLocal: config.key === "offerup" || config.key === "facebook",
         };
       });
 
-      // Calculate EvoScores
+      // Enhanced EvoScore Algorithm
       const maxPrice = Math.max(...results.map(r => r.price));
+      const minPrice = Math.min(...results.map(r => r.price));
+      const maxDeliveryDays = Math.max(...results.map(r => r.deliveryDays));
+      
       const scores = results.map(r => {
-        const priceScore = ((maxPrice - r.price) / maxPrice) * 40;
-        const qualityScore = (r.rating / 5) * 30;
-        const deliveryScore = Math.max(0, (7 - r.deliveryDays) / 7) * 20;
-        const ratingScore = ((r.rating - 3) / 2) * 10;
-        const evoScore = Math.round(priceScore + qualityScore + deliveryScore + ratingScore);
+        // Price Rating (0-100)
+        const priceRating = ((maxPrice - r.price) / (maxPrice - minPrice || 1)) * 100;
         
-        return { id: r.id, evoScore, store: r.store };
+        // Quality Rating (0-100) based on quality tier and warranty
+        const qualityMultiplier = r.warranty ? 1.1 : 1;
+        const qualityRating = (r.rating / 5) * 100 * qualityMultiplier;
+        
+        // Delivery Rating (0-100)
+        const deliveryRating = ((maxDeliveryDays - r.deliveryDays) / maxDeliveryDays) * 100;
+        
+        // Store Reputation (0-100)
+        const storeRating = (r.rating / 5) * 100;
+        
+        // Part Condition Rating (0-100)
+        const conditionMultiplier = r.condition === "OEM" ? 1.2 : r.condition === "New" ? 1 : 0.8;
+        const conditionRating = 100 * conditionMultiplier;
+        
+        // Weights
+        const weights = {
+          price: 0.35,
+          quality: 0.25,
+          delivery: 0.20,
+          store: 0.15,
+          condition: 0.05,
+        };
+        
+        const evoScore = Math.round(
+          (priceRating * weights.price) +
+          (qualityRating * weights.quality) +
+          (deliveryRating * weights.delivery) +
+          (storeRating * weights.store) +
+          (conditionRating * weights.condition)
+        );
+        
+        return { id: r.id, evoScore: Math.min(100, evoScore), store: r.store };
       });
 
       const topEvoScore = scores.sort((a, b) => b.evoScore - a.evoScore)[0];
+      const bestValueIdx = results.findIndex(r => r.price === minPrice);
+      const bestQualityIdx = results.reduce((best, current, idx) => 
+        current.rating > results[best].rating ? idx : best, 0);
+      const fastestIdx = results.findIndex(r => r.deliveryDays === Math.min(...results.map(r => r.deliveryDays)));
 
       res.json({
         results,
         evoScores: scores,
         topPick: topEvoScore,
-        bestValue: results.reduce((a, b) => a.price < b.price ? a : b),
-        bestQuality: results.reduce((a, b) => a.rating > b.rating ? a : b),
-        fastestDelivery: results.reduce((a, b) => a.deliveryDays < b.deliveryDays ? a : b),
+        bestValue: results[bestValueIdx],
+        bestQuality: results[bestQualityIdx],
+        fastestDelivery: results[fastestIdx],
+        totalSources: results.length,
       });
     } catch (error: any) {
       console.error("Error searching parts:", error);

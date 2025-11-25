@@ -238,7 +238,9 @@ export default function ExplorePartsFinder() {
 
           {/* Results Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {sortedResults.map((result, idx) => (
+            {sortedResults.map((result, idx) => {
+              const evoScore = response?.evoScores?.find(s => s.id === result.id)?.evoScore || 0;
+              return (
               <Card
                 key={idx}
                 className="p-5 space-y-3 hover-elevate transition-all flex flex-col"
@@ -248,9 +250,14 @@ export default function ExplorePartsFinder() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h3 className="font-bold text-lg">{result.store}</h3>
-                    <Badge variant="outline" className="text-xs mt-1 capitalize">
-                      {result.type}
-                    </Badge>
+                    <div className="flex gap-2 mt-1 flex-wrap">
+                      <Badge variant="outline" className="text-xs capitalize">
+                        {result.type}
+                      </Badge>
+                      <Badge variant="outline" className="text-xs">
+                        {result.condition}
+                      </Badge>
+                    </div>
                   </div>
                   {result.isLocal && (
                     <Badge className="bg-orange-600/80 text-white text-xs">
@@ -270,11 +277,11 @@ export default function ExplorePartsFinder() {
                 </div>
 
                 {/* Quality & Delivery */}
-                <div className="space-y-2">
+                <div className="space-y-2 text-sm">
                   <Badge variant="outline" className={`${getQualityColor(result.quality)} text-xs w-fit`}>
                     {result.quality}
                   </Badge>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-2 text-muted-foreground">
                     <Truck className="h-4 w-4" />
                     <span>{result.delivery}</span>
                   </div>
@@ -283,17 +290,20 @@ export default function ExplorePartsFinder() {
                       <span>✓ Pickup available</span>
                     </div>
                   )}
+                  {result.warranty && (
+                    <div className="text-xs text-blue-400">
+                      {result.warranty}
+                    </div>
+                  )}
                 </div>
 
                 {/* EvoScore */}
-                {response?.evoScores && (
-                  <div className="bg-primary/10 p-2 rounded border border-primary/20 text-center">
-                    <div className="text-xs text-muted-foreground">EvoSync Score</div>
-                    <div className="font-bold text-cyan-400 text-lg">
-                      {response.evoScores.find(s => s.id === result.id)?.evoScore || 0}/100
-                    </div>
+                <div className="bg-primary/10 p-2 rounded border border-primary/20 text-center">
+                  <div className="text-xs text-muted-foreground">EvoSync Score</div>
+                  <div className="font-bold text-cyan-400 text-lg">
+                    {evoScore}/100
                   </div>
-                )}
+                </div>
 
                 {/* Button */}
                 <Button
@@ -306,12 +316,13 @@ export default function ExplorePartsFinder() {
                   Visit Store
                 </Button>
               </Card>
-            ))}
+            );
+            })}
           </div>
 
           {/* Summary */}
           <Card className="p-4 bg-background/50 border-muted-foreground/20 text-center text-sm text-muted-foreground">
-            Showing {sortedResults.length} of {response?.results?.length} sources • EvoSync analyzed {response?.results?.length} suppliers for the best deals
+            Showing {sortedResults.length} of {response?.totalSources || response?.results?.length} sources • EvoSync analyzed {response?.totalSources || response?.results?.length} suppliers including retailers, marketplaces, and specialty stores
           </Card>
         </>
       )}

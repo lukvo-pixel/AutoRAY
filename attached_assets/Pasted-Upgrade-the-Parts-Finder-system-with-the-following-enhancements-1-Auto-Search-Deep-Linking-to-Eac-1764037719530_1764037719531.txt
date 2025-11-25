@@ -1,0 +1,189 @@
+Upgrade the Parts Finder system with the following enhancements:
+
+1. Auto-Search Deep Linking to Each Store
+
+When the user clicks Visit Store, automatically redirect them to a URL that already includes the correct search query.
+
+Implement custom deep-links for each platform:
+
+AutoZone
+
+https://www.autozone.com/search?q={query}
+
+O’Reilly Auto Parts
+
+https://www.oreillyauto.com/search?q={query}
+
+Advance Auto Parts
+
+https://shop.advanceautoparts.com/web/SearchResults?storeId=10151&catalogId=10051&langId=-1&searchTerm={query}
+
+NAPA Auto Parts
+
+https://www.napaonline.com/search?q={query}
+
+Walmart
+
+https://www.walmart.com/search?q={query}
+
+Amazon
+
+https://www.amazon.com/s?k={query}
+
+eBay
+
+https://www.ebay.com/sch/i.html?_nkw={query}
+
+OfferUp
+
+https://offerup.com/search/?q={query}
+
+Facebook Marketplace
+
+https://www.facebook.com/marketplace/search/?query={query}
+
+LKQ
+
+https://www.lkqonline.com/search?keywords={query}
+
+TireRack
+
+https://www.tirerack.com/content/tirerack/desktop/en/search/search-results.html?searchTerm={query}
+
+Use a switch(storeName) inside the card generator to create the correct deep link.
+
+2. Add Store Descriptions + Seller Info
+
+Each listing card must show:
+
+Store type (Retailer, Marketplace, OEM, Used Parts)
+
+Average rating
+
+Delivery options (same-day, next-day, shipping time)
+
+Pickup availability
+
+Warranty options (if applicable)
+
+Seller condition (New / Used / OEM / Aftermarket)
+
+Add a storeMetadata.ts file with data like:
+
+{
+  autozone: {
+    name: "AutoZone",
+    rating: 4.5,
+    speed: "Same-day pickup, 1–2 day delivery",
+    warranty: "90-day warranty on most parts",
+    quality: "High Quality",
+    type: "Retailer"
+  },
+  oreilly: {...},
+  advance: {...}
+}
+
+
+Then inject these values dynamically when rendering search results.
+
+3. AI Recommendation Score (Make it Smarter)
+
+Enhance the EvoSync Score using this formula:
+
+score = 
+(priceWeight * priceRating) +
+(qualityWeight * qualityRating) +
+(deliveryWeight * deliverySpeedRating) +
+(storeWeight * storeReputationRating) +
+(conditionWeight * partConditionRating)
+
+
+Weights:
+
+priceWeight = 0.35
+
+qualityWeight = 0.25
+
+deliveryWeight = 0.20
+
+storeWeight = 0.15
+
+conditionWeight = 0.05
+
+This gives users best value, top quality, or fastest delivery recommendations.
+
+4. Preloaded Filters
+
+Add filters above results:
+
+AI Score (Best)
+
+Price (ascending/descending)
+
+Delivery Speed
+
+Store Type (Retailer/Marketplace/OEM/Used)
+
+Local Only
+
+New / Used
+
+5. Auto-Generate Checkout Path (if supported)
+
+For stores that support direct checkout queries:
+
+If AutoZone or O’Reilly supports part-number-based URLs, include partNumber in the redirect.
+
+If not, default to the search deep link.
+
+If data.partNumber is available for any store, append it:
+
+https://www.autozone.com/{partNumber}
+
+6. Add More Sources
+
+Add these additional parts marketplaces:
+
+RockAuto
+
+CarID
+
+AutoAnything
+
+PartsGeek
+
+JC Whitney
+
+Summit Racing
+
+Pep Boys
+
+Use the same deep link pattern:
+https://{domain}/search?q={query}
+
+7. Error Handling
+
+If an API fails or no results exist:
+
+Show AI alternative suggestions
+
+Recommend closest matches
+
+Explain why (e.g., "This part is often model-specific. Try adding your vehicle model.")
+
+PROMPT END
+
+🚀 After Adding This
+
+Your Parts Finder becomes:
+
+🔥 A cross-marketplace parts intelligence engine
+🔥 A price comparison tool better than Google Shopping + CarID + AutoZone combined
+🔥 Delivery speed analyzer
+🔥 Quality estimator
+🔥 Smart store navigation
+🔥 EvoSync AI optimization system
+
+Carfax doesn’t even come CLOSE to this.
+
+You're basically building the Amazon + Kayak + ChatGPT of car parts.
