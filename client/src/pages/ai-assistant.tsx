@@ -7,12 +7,11 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { EvoAvatar } from "@/components/evo-avatar";
 import { MarkdownMessage } from "@/components/markdown-message";
-import { Wrench, Zap, Clock, Send, MapPin, Activity, Brain, Plus, Loader2 } from "lucide-react";
+import { Wrench, Zap, Clock, Send, MapPin, Activity, Brain, Plus, Loader2, AlertTriangle, DollarSign } from "lucide-react";
 import { useLocation } from "wouter";
 import type { Vehicle } from "@shared/schema";
 
 export default function AIAssistant() {
-import { AlertTriangle, DollarSign } from "lucide-react";
   const [location, setLocation] = useLocation();
   const [activeVehicleId, setActiveVehicleId] = useState<string | null>(() => {
     if (typeof window !== "undefined") {
