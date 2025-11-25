@@ -305,161 +305,200 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
         )}
 
         {/* Explore Mechanics Near You Section */}
-        {mechanics && mechanics.length > 0 && (
+        {mechanics && mechanics.length > 0 ? (
           <div className="mb-8">
-            <div className="mb-4">
-              <h3 className="text-lg font-bold tracking-tight mb-1 flex items-center gap-2">
-                <Wrench className="h-5 w-5 text-cyan-400" />
-                🔧 Explore Mechanics Near You
-              </h3>
+            {/* Section Header with AI Recommendation */}
+            <div className="mb-5">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="p-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 shadow-[0_0_12px_rgba(0,212,255,0.15)]">
+                  <Wrench className="h-5 w-5 text-cyan-400" />
+                </div>
+                <h3 className="text-lg font-bold tracking-tight">Explore Mechanics Near You</h3>
+              </div>
               <p className="text-sm text-muted-foreground">
-                Recommended shops for your {vehicle.year} {vehicle.make} {vehicle.model}
+                EvoSync recommends servicing with a certified mechanic near you based on your maintenance needs.
               </p>
             </div>
             
+            {/* Mechanics Cards - Horizontal Scroll */}
             <div className="flex gap-4 overflow-x-auto pb-4 scroll-smooth">
-              {mechanics.slice(0, 6).map((mechanic, idx) => (
-                <div
-                  key={idx}
-                  className="flex-shrink-0 w-72 rounded-xl border backdrop-blur-md overflow-hidden hover-elevate transition-all duration-300"
-                  style={{
-                    background: 'rgba(8, 15, 32, 0.7)',
-                    backdropFilter: 'blur(20px)',
-                    borderColor: 'rgba(0, 212, 255, 0.3)',
-                    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.1), 0 0 20px rgba(0, 212, 255, 0.15)'
-                  }}
-                  data-testid={`mechanic-card-${idx}`}
-                >
-                  <div className="p-4 space-y-3">
-                    {/* Header with name and rating */}
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex-1">
-                        <h4 className="font-bold text-foreground mb-1 truncate">
-                          {mechanic.name || `Mechanic Shop ${idx + 1}`}
-                        </h4>
-                        <div className="flex items-center gap-1">
-                          <div className="flex">
-                            {[...Array(5)].map((_, i) => (
-                              <Star
-                                key={i}
-                                className={`h-3 w-3 ${
-                                  i < Math.floor(mechanic.rating || 4)
-                                    ? "fill-yellow-400 text-yellow-400"
-                                    : "text-muted-foreground/30"
-                                }`}
-                              />
-                            ))}
+              {mechanics.slice(0, 5).map((mechanic, idx) => {
+                // Calculate AI recommendation tag
+                const sortedByRating = [...mechanics].sort((a, b) => (parseFloat(b.rating || '4') - parseFloat(a.rating || '4')));
+                const topRated = sortedByRating[0]?.id === mechanic.id;
+                const isFirstCard = idx === 0;
+                let recommendationTag = null;
+                if (topRated && isFirstCard) recommendationTag = "Top Rated";
+                else if (idx === 1) recommendationTag = "Best Match";
+                else if (idx === 2) recommendationTag = "Closest";
+                
+                return (
+                  <div
+                    key={mechanic.id}
+                    className="flex-shrink-0 w-72 rounded-xl border backdrop-blur-md overflow-hidden hover-elevate transition-all duration-300 relative"
+                    style={{
+                      background: 'rgba(8, 15, 32, 0.7)',
+                      backdropFilter: 'blur(20px)',
+                      borderColor: 'rgba(0, 212, 255, 0.3)',
+                      boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.1), 0 0 20px rgba(0, 212, 255, 0.15)'
+                    }}
+                    data-testid={`mechanic-card-${idx}`}
+                  >
+                    {/* AI Recommendation Tag */}
+                    {recommendationTag && (
+                      <div className="absolute top-3 right-3 z-20">
+                        <Badge className="bg-gradient-to-r from-cyan-500/40 to-blue-500/40 text-cyan-300 border-cyan-500/50 text-xs font-semibold">
+                          {recommendationTag}
+                        </Badge>
+                      </div>
+                    )}
+
+                    <div className="p-4 space-y-3">
+                      {/* Header with name and rating */}
+                      <div className="flex items-start justify-between gap-2 pr-12">
+                        <div className="flex-1">
+                          <h4 className="font-bold text-foreground mb-1.5 line-clamp-2">
+                            {mechanic.businessName}
+                          </h4>
+                          <div className="flex items-center gap-2">
+                            <div className="flex">
+                              {[...Array(5)].map((_, i) => (
+                                <Star
+                                  key={i}
+                                  className={`h-3 w-3 ${
+                                    i < Math.floor(parseFloat(mechanic.rating || '4'))
+                                      ? "fill-yellow-400 text-yellow-400"
+                                      : "text-muted-foreground/30"
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                            <span className="text-xs text-muted-foreground">
+                              {mechanic.rating} ({mechanic.reviewCount} reviews)
+                            </span>
                           </div>
-                          <span className="text-xs text-muted-foreground ml-1">
-                            {mechanic.rating || 4}.0
-                          </span>
                         </div>
                       </div>
-                      
-                      {/* Availability Badge */}
-                      <Badge
-                        variant="outline"
-                        className={`text-xs whitespace-nowrap ${
-                          mechanic.availability === "open"
-                            ? "bg-green-500/20 text-green-400 border-green-500/40"
-                            : mechanic.availability === "closing_soon"
-                            ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/40"
-                            : "bg-red-500/20 text-red-400 border-red-500/40"
-                        }`}
-                      >
-                        {mechanic.availability === "open"
-                          ? "Open now"
-                          : mechanic.availability === "closing_soon"
-                          ? "Closes soon"
-                          : "Closed"}
-                      </Badge>
-                    </div>
 
-                    {/* Distance and Phone */}
-                    <div className="space-y-1.5 text-xs">
-                      {mechanic.distance && (
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                          <MapPin className="h-3.5 w-3.5 text-cyan-400/60 flex-shrink-0" />
-                          <span>{mechanic.distance}</span>
-                        </div>
-                      )}
-                      {mechanic.phone && (
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                          <Phone className="h-3.5 w-3.5 text-cyan-400/60 flex-shrink-0" />
-                          <span>{mechanic.phone}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Services and Price */}
-                    {mechanic.services && mechanic.services.length > 0 && (
-                      <div className="flex flex-wrap gap-1">
-                        {mechanic.services.slice(0, 2).map((service: string, i: number) => (
-                          <Badge key={i} variant="secondary" className="text-xs">
-                            {service}
-                          </Badge>
-                        ))}
-                        {mechanic.services.length > 2 && (
-                          <Badge variant="secondary" className="text-xs">
-                            +{mechanic.services.length - 2}
-                          </Badge>
+                      {/* Address and Phone */}
+                      <div className="space-y-1.5 text-xs">
+                        {mechanic.address && (
+                          <div className="flex items-start gap-2 text-muted-foreground">
+                            <MapPin className="h-3.5 w-3.5 text-cyan-400/60 flex-shrink-0 mt-0.5" />
+                            <span className="line-clamp-2">{mechanic.address}</span>
+                          </div>
+                        )}
+                        {mechanic.phone && (
+                          <div className="flex items-center gap-2 text-muted-foreground">
+                            <Phone className="h-3.5 w-3.5 text-cyan-400/60 flex-shrink-0" />
+                            <span>{mechanic.phone}</span>
+                          </div>
                         )}
                       </div>
-                    )}
 
-                    {mechanic.startingPrice && (
-                      <div className="text-xs text-cyan-400/80 font-semibold">
-                        Starting at ${mechanic.startingPrice}
+                      {/* Services */}
+                      {mechanic.services && mechanic.services.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {mechanic.services.slice(0, 2).map((service: string, i: number) => (
+                            <Badge key={i} variant="secondary" className="text-xs bg-primary/20 text-primary border-primary/40">
+                              {service}
+                            </Badge>
+                          ))}
+                          {mechanic.services.length > 2 && (
+                            <Badge variant="secondary" className="text-xs">
+                              +{mechanic.services.length - 2}
+                            </Badge>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Years in Business */}
+                      {mechanic.yearsInBusiness && (
+                        <div className="text-xs text-cyan-400/80 font-semibold">
+                          {mechanic.yearsInBusiness} years of experience
+                        </div>
+                      )}
+
+                      {/* Action Buttons */}
+                      <div className="flex gap-2 pt-2 border-t border-white/10">
+                        <Button
+                          asChild
+                          size="sm"
+                          className="flex-1 h-8 text-xs bg-cyan-500/20 text-cyan-400 border-cyan-500/40"
+                          variant="outline"
+                          data-testid={`button-view-mechanic-${idx}`}
+                        >
+                          <Link href={`/explore/mechanics/${mechanic.id}`}>
+                            View Shop
+                          </Link>
+                        </Button>
+                        <Button
+                          asChild
+                          size="sm"
+                          className="flex-1 h-8 text-xs"
+                          data-testid={`button-book-mechanic-${idx}`}
+                        >
+                          <Link href={`/explore/mechanics/${mechanic.id}`}>
+                            Book Now
+                          </Link>
+                        </Button>
                       </div>
-                    )}
 
-                    {/* Action Buttons */}
-                    <div className="flex gap-2 pt-2 border-t border-white/10">
-                      <Button
-                        asChild
-                        size="sm"
-                        className="flex-1 h-8 text-xs bg-cyan-500/20 text-cyan-400 border-cyan-500/40 hover:bg-cyan-500/30"
-                        variant="outline"
-                        data-testid={`button-view-mechanic-${idx}`}
-                      >
-                        <Link href={`/mechanics/${mechanic.id || idx}`}>
-                          View Profile
-                        </Link>
-                      </Button>
-                      <Button
-                        asChild
-                        size="sm"
-                        className="flex-1 h-8 text-xs"
-                        data-testid={`button-book-mechanic-${idx}`}
-                      >
-                        <Link href={`/mechanics/${mechanic.id || idx}`}>
-                          Book Appointment
-                        </Link>
-                      </Button>
+                      {/* Get Directions Button */}
+                      {mechanic.address && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="w-full h-7 text-xs text-muted-foreground hover:text-foreground"
+                          onClick={() => {
+                            const mapsUrl = `https://www.google.com/maps/search/${encodeURIComponent(
+                              mechanic.address
+                            )}`;
+                            window.open(mapsUrl, "_blank");
+                          }}
+                          data-testid={`button-directions-${idx}`}
+                        >
+                          <ExternalLink className="h-3.5 w-3.5 mr-1.5" />
+                          Get Directions
+                        </Button>
+                      )}
                     </div>
-
-                    {/* Get Directions Button */}
-                    {mechanic.address && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="w-full h-7 text-xs text-muted-foreground hover:text-foreground"
-                        onClick={() => {
-                          const mapsUrl = `https://www.google.com/maps/search/${encodeURIComponent(
-                            mechanic.address
-                          )}`;
-                          window.open(mapsUrl, "_blank");
-                        }}
-                        data-testid={`button-directions-${idx}`}
-                      >
-                        <ExternalLink className="h-3.5 w-3.5 mr-1.5" />
-                        Get Directions
-                      </Button>
-                    )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
+
+            {/* See More Mechanics Button */}
+            <div className="flex justify-center mt-4">
+              <Button
+                asChild
+                variant="outline"
+                className="border-primary/40 hover:border-primary/60"
+                data-testid="button-see-more-mechanics"
+              >
+                <Link href="/explore/mechanics">
+                  See More Mechanics
+                </Link>
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="mb-8 p-6 rounded-xl border border-muted/40 bg-muted/20 backdrop-blur-sm text-center">
+            <Wrench className="h-8 w-8 text-muted-foreground/60 mx-auto mb-3" />
+            <p className="text-sm font-medium text-muted-foreground mb-4">
+              No mechanics found in your area
+            </p>
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="border-primary/40"
+              data-testid="button-create-mechanic-listing"
+            >
+              <Link href="/explore/mechanics/create">
+                Create Mechanic Listing
+              </Link>
+            </Button>
           </div>
         )}
 
