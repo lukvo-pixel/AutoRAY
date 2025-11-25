@@ -1671,6 +1671,20 @@ export default function Vizo() {
                   </Button>
                 </div>
 
+                {/* Upload Button */}
+                <div className="flex flex-col items-center gap-1.5">
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => setUploadDialogOpen(true)}
+                    className="rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-cyan-400/20 hover:border-cyan-400/50 hover:ring-2 hover:ring-cyan-400/40 hover:shadow-[0_0_30px_rgba(0,229,255,0.6)] transition-all duration-300 ease-out active:scale-90 active:shadow-[0_0_40px_rgba(0,229,255,0.8)]"
+                    data-testid="button-upload-vizo"
+                    title="Upload new Vizo"
+                  >
+                    <Plus className="h-6 w-6 text-cyan-400 transition-colors" />
+                  </Button>
+                </div>
+
                 {/* Menu */}
                 <Button
                   size="icon"
@@ -1687,30 +1701,6 @@ export default function Vizo() {
         )}
       </div>
       </div>
-
-      {/* Floating Upload Button - Lower Right Corner (TikTok Style) */}
-      <style>{`
-        @keyframes pulse-glow {
-          0%, 100% {
-            box-shadow: 0 0 20px rgba(0, 229, 255, 0.6), 0 0 40px rgba(0, 229, 255, 0.3);
-          }
-          50% {
-            box-shadow: 0 0 30px rgba(0, 229, 255, 0.8), 0 0 60px rgba(0, 229, 255, 0.5);
-          }
-        }
-        .floating-upload-btn {
-          animation: pulse-glow 2.5s ease-in-out infinite;
-        }
-      `}</style>
-      <button
-        onClick={() => setUploadDialogOpen(true)}
-        className="fixed bottom-24 md:bottom-16 right-6 h-16 w-16 rounded-full bg-gradient-to-br from-cyan-400/90 to-blue-500/90 hover:from-cyan-300/95 hover:to-blue-400/95 text-black font-bold text-3xl shadow-2xl border border-cyan-300/60 backdrop-blur-xl z-45 flex items-center justify-center transition-all duration-300 ease-out hover:scale-110 active:scale-95 floating-upload-btn"
-        data-testid="button-floating-upload"
-        aria-label="Upload new Vizo clip"
-        title="Upload new Vizo clip"
-      >
-        <Plus className="h-8 w-8" />
-      </button>
 
       {/* Comments Panel Backdrop - Click Outside to Close */}
       {commentsDrawerOpen && (
