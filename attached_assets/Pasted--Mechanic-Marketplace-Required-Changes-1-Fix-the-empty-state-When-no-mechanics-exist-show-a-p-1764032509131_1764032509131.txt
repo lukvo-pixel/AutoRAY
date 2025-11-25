@@ -1,0 +1,183 @@
+🔧 Mechanic Marketplace — Required Changes
+1. Fix the empty state
+
+When no mechanics exist, show a proper empty card with:
+
+Illustration or icon
+
+“No mechanics found” message
+
+Button: Create Listing
+
+Instead of the plain “No mechanics found”.
+
+Add spacing and center alignment like modern marketplace UIs.
+
+2. Add Filters Section
+
+Inside the top row, add:
+
+Service Type Filter (Dropdown)
+Options: Oil Change, Brake Service, Engine Diagnostics, Battery Service, Transmission, AC Service, Tire Service
+
+Location Filter (text input tied to city/state/zip)
+
+Rating Filter (4★+, 3★+, all)
+
+Filter logic should use:
+
+server-side filtering if API supports queries
+
+OR client-side filtering if data is loaded in memory
+
+3. Upgrade Search Bar
+
+Make search functional with fuzzy matching on:
+
+Mechanic shop name
+
+City or state
+
+Services offered
+
+Use .toLowerCase().includes() for now.
+
+4. Add Mechanic Cards Grid
+
+Mechanic results should display in 3-column responsive grid:
+
+Each card must include:
+
+Shop Name
+
+Rating stars
+
+of reviews
+
+Address
+
+List of services (pills)
+
+Call button
+
+Website button
+
+View Profile (routes to /explore/mechanics/[id])
+
+Card must match your cyberpunk neon UI theme.
+
+5. Mechanic Profile Page
+
+Fix routing so when user clicks a mechanic:
+
+/explore/mechanics/[id]
+
+
+Page must display:
+
+Shop details
+
+Ratings + reviews section
+
+Services offered
+
+Business hours
+
+Contact actions (Call / Website / Directions)
+
+“Book Appointment” (not functional yet)
+
+If mechanic not found → clean “Mechanic not found” empty page (styled).
+
+6. Create Listing Page Fix
+
+The “Create Listing” button must route to:
+
+/explore/mechanics/create
+
+
+And contain:
+
+Shop Name
+
+Owner Name
+
+Address
+
+Phone
+
+Website
+
+Description
+
+List of Services (multi-select)
+
+Upload Shop Images
+
+Submit Listing
+
+Ensure form validates required fields.
+
+7. Match the Explore Dropdown Styling
+
+The Mechanic Marketplace must be under:
+
+Explore
+  - Find Mechanics
+  - Parts Finder
+  - Car Finder
+
+
+And match the exact look and animation of Vizo Clips dropdown.
+
+8. Make the service filter toggleable
+
+When clicking "All Services", open a dropdown with checkboxes for:
+
+Oil
+
+Brakes
+
+Engine
+
+Transmission
+
+EV service
+
+Tires
+
+General Inspection
+
+AC / Heating
+
+Allow multiple selections.
+
+9. Add Loading State
+
+When fetching mechanics, add a skeleton UI:
+
+3–6 placeholder cards with glowing animations
+
+10. Add Error State
+
+If the API returns an error:
+
+Show “Unable to load mechanics right now”
+
+Retry button
+
+✔️ Files Replit AI must update
+
+app/explore/mechanics/page.tsx
+
+app/explore/mechanics/[id]/page.tsx
+
+app/explore/mechanics/create/page.tsx
+
+components/MechanicCard.tsx
+
+components/Filters/MechanicFilters.tsx
+
+components/Sidebar.tsx (ensure dropdown placement)
+
+lib/api/mechanics.ts

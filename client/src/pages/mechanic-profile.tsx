@@ -26,9 +26,13 @@ export default function MechanicProfile() {
 
   if (!mechanic) {
     return (
-      <div className="p-6 text-center">
-        <h2 className="text-2xl font-bold mb-2">Mechanic not found</h2>
-        <p className="text-muted-foreground">The mechanic you're looking for doesn't exist.</p>
+      <div className="p-6 max-w-4xl mx-auto">
+        <Card className="p-12 text-center space-y-4">
+          <Wrench className="h-12 w-12 text-muted-foreground mx-auto" />
+          <h2 className="text-2xl font-bold">Mechanic not found</h2>
+          <p className="text-muted-foreground">The mechanic you're looking for doesn't exist or has been removed.</p>
+          <Button onClick={() => window.history.back()}>Go Back</Button>
+        </Card>
       </div>
     );
   }
