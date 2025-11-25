@@ -15,7 +15,7 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
   return (
     <Card
       className="p-5 hover-elevate cursor-pointer transition-all h-full flex flex-col space-y-4"
-      onClick={() => navigate(`/mechanics/${mechanic.id}`)}
+      onClick={() => navigate(`/explore/mechanics/${mechanic.id}`)}
       data-testid={`card-mechanic-${mechanic.id}`}
     >
       {/* Header */}
