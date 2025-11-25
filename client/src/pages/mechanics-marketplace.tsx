@@ -12,9 +12,11 @@ export default function MechanicsMarketplace() {
   const [serviceFilter, setServiceFilter] = useState("");
   const [, navigate] = useLocation();
 
-  const { data: allMechanics = [], isLoading } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["/api/mechanics"],
   });
+
+  const allMechanics = Array.isArray(data) ? data : data?.mechanics || [];
 
   const filteredMechanics = allMechanics.filter((m: Mechanics) => {
     const matchesSearch =
