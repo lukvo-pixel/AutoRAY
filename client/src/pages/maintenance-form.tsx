@@ -11,25 +11,37 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { insertMaintenanceRecordSchema, type Vehicle, type InsertMaintenanceRecord, MAINTENANCE_CATEGORIES } from "@shared/schema";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Wrench, Loader2, Upload, Camera, MessageSquare, FileText, CheckCircle2, AlertCircle } from "lucide-react";
+import { ArrowLeft, Wrench, Loader2, Upload, Camera, MessageSquare, FileText, CheckCircle2, AlertCircle, Calendar, Gauge, Zap, DollarSign, Sparkles, Lightbulb } from "lucide-react";
 import { Link } from "wouter";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 const SERVICE_TYPES = ["oil change", "tire rotation", "brake service", "battery service", "transmission service", "inspection"];
+
+// AI Suggestions Database
+const AI_SUGGESTIONS: Record<string, { items: string[]; costRange: string; interval: string }> = {
+  "oil change": { items: ["Full Synthetic", "Synthetic Blend", "Conventional"], costRange: "$45–$85", interval: "5,000–7,500 miles" },
+  "tire rotation": { items: ["All-Season", "Performance", "Winter"], costRange: "$20–$50", interval: "5,000–8,000 miles" },
+  "brake service": { items: ["Brake Pads", "Rotors", "Fluid"], costRange: "$150–$400", interval: "30,000–70,000 miles" },
+  "battery service": { items: ["Battery Replacement", "Battery Test"], costRange: "$150–$300", interval: "3–5 years" },
+  "tire replacement": { items: ["Performance", "All-Season", "Winter"], costRange: "$500–$1,200", interval: "3–5 years" },
+};
 
 export default function MaintenanceForm() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
+  const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
   
   // Import states
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -39,6 +51,10 @@ export default function MaintenanceForm() {
 
   const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
+  });
+
+  const { data: maintenanceRecords } = useQuery<any[]>({
+    queryKey: ["/api/maintenance"],
   });
 
   const form = useForm<InsertMaintenanceRecord>({
@@ -55,22 +71,33 @@ export default function MaintenanceForm() {
     },
   });
 
+  // Auto-fill mileage from last record
+  useEffect(() => {
+    if (maintenanceRecords && maintenanceRecords.length > 0) {
+      const lastRecord = maintenanceRecords[maintenanceRecords.length - 1];
+      if (lastRecord.mileage) {
+        form.setValue("mileage", lastRecord.mileage + 1000);
+      }
+    }
+  }, [maintenanceRecords, form]);
+
   // Manual entry mutation
   const mutation = useMutation({
     mutationFn: async (data: InsertMaintenanceRecord) => {
       return await apiRequest("POST", "/api/maintenance", data);
     },
     onSuccess: async () => {
+      setShowSuccessAnimation(true);
       await queryClient.invalidateQueries({ queryKey: ["/api/maintenance"], refetchType: 'all' });
       await queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recent"], refetchType: 'all' });
       await queryClient.invalidateQueries({ queryKey: ["/api/maintenance/upcoming"], refetchType: 'all' });
       toast({
-        title: "Success",
-        description: "Maintenance record added successfully",
+        title: "Maintenance added!",
+        description: "Your service record has been saved successfully",
       });
       setTimeout(() => {
         setLocation("/history");
-      }, 100);
+      }, 800);
     },
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {
@@ -238,7 +265,7 @@ export default function MaintenanceForm() {
   };
 
   const handleFieldBlur = (fieldName: string) => {
-    setTouchedFields(prev => new Set([...prev, fieldName]));
+    setTouchedFields(prev => new Set(Array.from(prev).concat(fieldName)));
   };
 
   if (vehiclesLoading) {
@@ -285,8 +312,10 @@ export default function MaintenanceForm() {
     return parts.length > 0 ? `(${parts.join(" / ")})` : "(as needed)";
   };
 
+  const aiSuggestion = selectedCategory ? AI_SUGGESTIONS[selectedCategory.toLowerCase()] : null;
+
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="max-w-3xl mx-auto pb-24">
       <Button asChild variant="ghost" size="sm" data-testid="button-back">
         <Link href="/history">
           <ArrowLeft className="h-4 w-4 mr-2" />
@@ -294,7 +323,7 @@ export default function MaintenanceForm() {
         </Link>
       </Button>
 
-      <Card>
+      <Card className="mt-6">
         <CardHeader>
           <div className="flex items-center gap-3">
             <Wrench className="h-8 w-8 text-primary" />
@@ -326,83 +355,198 @@ export default function MaintenanceForm() {
             {/* Manual Entry */}
             <TabsContent value="manual">
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  {/* Vehicle Selection */}
-                  <FormField
-                    control={form.control}
-                    name="vehicleId"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Vehicle *</FormLabel>
-                        <Select
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                        >
-                          <FormControl>
-                            <SelectTrigger data-testid="select-vehicle">
-                              <SelectValue placeholder="Select a vehicle" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {vehicles.map((vehicle) => (
-                              <SelectItem key={vehicle.id} value={vehicle.id}>
-                                {vehicle.nickname || `${vehicle.year} ${vehicle.make} ${vehicle.model}`}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                  {/* AI Estimate Card */}
+                  {aiSuggestion && (
+                    <Alert className="border-accent/50 bg-accent/5">
+                      <Sparkles className="h-4 w-4 text-accent" />
+                      <AlertDescription className="ml-2">
+                        <div className="space-y-1">
+                          <p className="font-semibold text-sm">AI Estimate:</p>
+                          <p className="text-xs">Expected again in ~{aiSuggestion.interval}</p>
+                          <p className="text-xs">Estimated cost: {aiSuggestion.costRange}</p>
+                        </div>
+                      </AlertDescription>
+                    </Alert>
+                  )}
 
-                  {/* Date and Mileage */}
-                  <div className="grid gap-6 md:grid-cols-2">
+                  {/* SECTION 1: Vehicle + Date + Mileage */}
+                  <div className="space-y-3 p-4 rounded-lg border border-primary/10 bg-gradient-to-br from-card/50 to-card/30">
+                    <h3 className="text-sm font-semibold text-muted-foreground flex items-center gap-2">
+                      <Wrench className="h-4 w-4" />
+                      Service Details
+                    </h3>
+                    
                     <FormField
                       control={form.control}
-                      name="date"
-                      render={({ field }) => {
-                        const isInvalid = touchedFields.has("date") && form.formState.errors.date;
-                        return (
-                        <FormItem data-field="date">
-                          <FormLabel className={form.formState.errors.date ? "text-red-500 font-semibold" : ""}>Service Date * {form.formState.errors.date && <span className="text-red-500">— EvoSync needs this info</span>}</FormLabel>
-                          <Popover>
-                            <PopoverTrigger asChild>
-                              <FormControl>
-                                <Button
-                                  variant="outline"
-                                  className={cn(
-                                    "w-full pl-3 text-left font-normal",
-                                    !field.value && "text-muted-foreground",
-                                    isInvalid && "validation-invalid"
-                                  )}
-                                  data-testid="button-date-picker"
-                                  onBlur={() => handleFieldBlur("date")}
-                                  aria-invalid={isInvalid}
-                                >
-                                  {field.value ? (
-                                    format(new Date(field.value), "PPP")
-                                  ) : (
-                                    <span>Pick a date</span>
-                                  )}
-                                  <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                </Button>
-                              </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
-                              <Calendar
-                                mode="single"
-                                selected={field.value ? new Date(field.value) : undefined}
-                                onSelect={(date) => field.onChange(date?.toISOString())}
-                                disabled={(date) => date > new Date()}
-                                initialFocus
+                      name="vehicleId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="flex items-center gap-2 text-xs">
+                            <Gauge className="h-3 w-3 text-primary" />
+                            Vehicle *
+                          </FormLabel>
+                          <Select
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                          >
+                            <FormControl>
+                              <SelectTrigger data-testid="select-vehicle" className="text-sm">
+                                <SelectValue placeholder="Select a vehicle" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {vehicles.map((vehicle) => (
+                                <SelectItem key={vehicle.id} value={vehicle.id}>
+                                  {vehicle.nickname || `${vehicle.year} ${vehicle.make} ${vehicle.model}`}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <div className="grid gap-3 md:grid-cols-2">
+                      <FormField
+                        control={form.control}
+                        name="date"
+                        render={({ field }) => {
+                          const isInvalid = !!touchedFields.has("date") && !!form.formState.errors.date;
+                          return (
+                          <FormItem data-field="date">
+                            <FormLabel className="flex items-center gap-2 text-xs">
+                              <Calendar className="h-3 w-3 text-accent" />
+                              Service Date *
+                            </FormLabel>
+                            <Popover>
+                              <PopoverTrigger asChild>
+                                <FormControl>
+                                  <Button
+                                    variant="outline"
+                                    className={cn(
+                                      "w-full pl-3 text-left font-normal text-sm",
+                                      !field.value && "text-muted-foreground",
+                                      isInvalid && "validation-invalid"
+                                    )}
+                                    data-testid="button-date-picker"
+                                    onBlur={() => handleFieldBlur("date")}
+                                  >
+                                    {field.value ? (
+                                      format(new Date(field.value), "PPP")
+                                    ) : (
+                                      <span>Pick a date</span>
+                                    )}
+                                    <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                  </Button>
+                                </FormControl>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-auto p-0" align="start">
+                                <CalendarComponent
+                                  mode="single"
+                                  selected={field.value ? new Date(field.value) : undefined}
+                                  onSelect={(date) => field.onChange(date?.toISOString())}
+                                  disabled={(date) => date > new Date()}
+                                  initialFocus
+                                />
+                              </PopoverContent>
+                            </Popover>
+                            {isInvalid && (
+                              <div className="validation-error-message">
+                                <AlertCircle className="h-4 w-4 validation-invalid-icon" />
+                                EvoSync needs this information to generate accurate predictions
+                              </div>
+                            )}
+                            <FormMessage />
+                          </FormItem>
+                          );
+                        }}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="mileage"
+                        render={({ field }) => {
+                          const isInvalid = !!touchedFields.has("mileage") && !!form.formState.errors.mileage;
+                          return (
+                          <FormItem data-field="mileage">
+                            <FormLabel className="flex items-center gap-2 text-xs">
+                              <Gauge className="h-3 w-3 text-primary" />
+                              Mileage at Service *
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                type="number"
+                                placeholder="0"
+                                data-testid="input-mileage"
+                                className={cn("text-sm", isInvalid && "validation-invalid")}
+                                onBlur={() => handleFieldBlur("mileage")}
+                                {...field}
+                                onChange={(e) => field.onChange(parseInt(e.target.value))}
                               />
-                            </PopoverContent>
-                          </Popover>
+                            </FormControl>
+                            {isInvalid && (
+                              <div className="validation-error-message">
+                                <AlertCircle className="h-4 w-4 validation-invalid-icon" />
+                                EvoSync needs this information
+                              </div>
+                            )}
+                            <FormMessage />
+                          </FormItem>
+                        );
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* SECTION 2: Category + Item + Service Type */}
+                  <div className="space-y-3 p-4 rounded-lg border border-primary/10 bg-gradient-to-br from-card/50 to-card/30">
+                    <h3 className="text-sm font-semibold text-muted-foreground flex items-center gap-2">
+                      <Zap className="h-4 w-4" />
+                      Service Type
+                    </h3>
+
+                    <FormField
+                      control={form.control}
+                      name="category"
+                      render={({ field }) => {
+                        const isInvalid = !!touchedFields.has("category") && !!form.formState.errors.category;
+                        return (
+                        <FormItem data-field="category">
+                          <FormLabel className="flex items-center gap-2 text-xs">
+                            <Lightbulb className="h-3 w-3 text-accent" />
+                            Maintenance Category *
+                          </FormLabel>
+                          <Select
+                            onValueChange={(value) => {
+                              field.onChange(value);
+                              setSelectedCategory(value);
+                              form.setValue("partName", "");
+                            }}
+                            defaultValue={field.value}
+                          >
+                            <FormControl>
+                              <SelectTrigger 
+                                data-testid="select-category"
+                                className={cn("text-sm", isInvalid && "validation-invalid")}
+                                onBlur={() => handleFieldBlur("category")}
+                              >
+                                <SelectValue placeholder="Select a category" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {Object.values(MAINTENANCE_CATEGORIES).map((category) => (
+                                <SelectItem key={category.name} value={category.name}>
+                                  {category.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                           {isInvalid && (
-                            <div className="validation-error-message">
-                              <AlertCircle className="h-4 w-4 validation-invalid-icon" />
-                              EvoSync needs this information to generate accurate predictions
+                            <div className="validation-error-message text-xs">
+                              <AlertCircle className="h-3 w-3 validation-invalid-icon" />
+                              Category required
                             </div>
                           )}
                           <FormMessage />
@@ -413,135 +557,60 @@ export default function MaintenanceForm() {
 
                     <FormField
                       control={form.control}
-                      name="mileage"
-                      render={({ field }) => {
-                        const isInvalid = touchedFields.has("mileage") && form.formState.errors.mileage;
-                        return (
-                        <FormItem data-field="mileage">
-                          <FormLabel className={form.formState.errors.mileage ? "text-red-500 font-semibold" : ""}>Mileage at Service * {form.formState.errors.mileage && <span className="text-red-500">— EvoSync needs this info</span>}</FormLabel>
-                          <FormControl>
-                            <Input
-                              type="number"
-                              placeholder="0"
-                              data-testid="input-mileage"
-                              className={isInvalid ? "validation-invalid" : ""}
-                              onBlur={() => handleFieldBlur("mileage")}
-                              aria-invalid={isInvalid}
-                              {...field}
-                              onChange={(e) => field.onChange(parseInt(e.target.value))}
-                            />
-                          </FormControl>
-                          {isInvalid && (
-                            <div className="validation-error-message">
-                              <AlertCircle className="h-4 w-4 validation-invalid-icon" />
-                              EvoSync needs this information to generate accurate predictions
-                            </div>
+                      name="partName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="flex items-center gap-2 text-xs">
+                            <Wrench className="h-3 w-3 text-primary" />
+                            Maintenance Item *
+                          </FormLabel>
+                          {selectedCategory && availableItems.length > 0 ? (
+                            <Select
+                              onValueChange={field.onChange}
+                              defaultValue={field.value}
+                            >
+                              <FormControl>
+                                <SelectTrigger data-testid="select-part" className="text-sm">
+                                  <SelectValue placeholder="Select an item" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent className="max-h-[300px]">
+                                {availableItems.map((item) => (
+                                  <SelectItem key={item.name} value={item.name}>
+                                    {item.name} {formatInterval(item.intervalMiles, item.intervalMonths)}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          ) : (
+                            <FormControl>
+                              <Input
+                                placeholder="Enter item name or select a category first"
+                                data-testid="input-part-name"
+                                className="text-sm"
+                                {...field}
+                              />
+                            </FormControl>
                           )}
+                          <FormDescription className="text-xs">
+                            {selectedCategory ? "Select from recommended items" : "Select a category first"}
+                          </FormDescription>
                           <FormMessage />
                         </FormItem>
-                      );
-                      }}
+                      )}
                     />
-                  </div>
 
-                  {/* Category and Maintenance Item Selection */}
-                  <FormField
-                    control={form.control}
-                    name="category"
-                    render={({ field }) => {
-                      const isInvalid = touchedFields.has("category") && form.formState.errors.category;
-                      return (
-                      <FormItem data-field="category">
-                        <FormLabel className={form.formState.errors.category ? "text-red-500 font-semibold" : ""}>Maintenance Category * {form.formState.errors.category && <span className="text-red-500">— EvoSync needs this info</span>}</FormLabel>
-                        <Select
-                          onValueChange={(value) => {
-                            field.onChange(value);
-                            setSelectedCategory(value);
-                            form.setValue("partName", ""); // Reset part when category changes
-                          }}
-                          defaultValue={field.value}
-                        >
-                          <FormControl>
-                            <SelectTrigger 
-                              data-testid="select-category"
-                              className={isInvalid ? "validation-invalid" : ""}
-                              onBlur={() => handleFieldBlur("category")}
-                              aria-invalid={isInvalid}
-                            >
-                              <SelectValue placeholder="Select a category" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {Object.values(MAINTENANCE_CATEGORIES).map((category) => (
-                              <SelectItem key={category.name} value={category.name}>
-                                {category.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        {isInvalid && (
-                          <div className="validation-error-message">
-                            <AlertCircle className="h-4 w-4 validation-invalid-icon" />
-                            EvoSync needs this information to generate accurate predictions
-                          </div>
-                        )}
-                        <FormMessage />
-                      </FormItem>
-                      );
-                    }}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="partName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Maintenance Item *</FormLabel>
-                        {selectedCategory && availableItems.length > 0 ? (
-                          <Select
-                            onValueChange={field.onChange}
-                            defaultValue={field.value}
-                          >
-                            <FormControl>
-                              <SelectTrigger data-testid="select-part">
-                                <SelectValue placeholder="Select an item" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent className="max-h-[300px]">
-                              {availableItems.map((item) => (
-                                <SelectItem key={item.name} value={item.name}>
-                                  {item.name} {formatInterval(item.intervalMiles, item.intervalMonths)}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        ) : (
-                          <FormControl>
-                            <Input
-                              placeholder="Enter item name or select a category first"
-                              data-testid="input-part-name"
-                              {...field}
-                            />
-                          </FormControl>
-                        )}
-                        <FormDescription>
-                          {selectedCategory ? "Select from recommended items or type custom item name" : "Select a category to see maintenance items"}
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  {/* Service Type and Cost */}
-                  <div className="grid gap-6 md:grid-cols-2">
                     <FormField
                       control={form.control}
                       name="serviceType"
                       render={({ field }) => {
-                        const isInvalid = touchedFields.has("serviceType") && form.formState.errors.serviceType;
+                        const isInvalid = !!touchedFields.has("serviceType") && !!form.formState.errors.serviceType;
                         return (
                         <FormItem data-field="serviceType">
-                          <FormLabel className={form.formState.errors.serviceType ? "text-red-500 font-semibold" : ""}>Service Type Performed * {form.formState.errors.serviceType && <span className="text-red-500">— EvoSync needs this info</span>}</FormLabel>
+                          <FormLabel className="flex items-center gap-2 text-xs">
+                            <Zap className="h-3 w-3 text-primary" />
+                            Service Type Performed *
+                          </FormLabel>
                           <Select
                             onValueChange={field.onChange}
                             defaultValue={field.value}
@@ -549,9 +618,8 @@ export default function MaintenanceForm() {
                             <FormControl>
                               <SelectTrigger 
                                 data-testid="select-service-type"
-                                className={isInvalid ? "validation-invalid" : ""}
+                                className={cn("text-sm", isInvalid && "validation-invalid")}
                                 onBlur={() => handleFieldBlur("serviceType")}
-                                aria-invalid={isInvalid}
                               >
                                 <SelectValue placeholder="Select service type" />
                               </SelectTrigger>
@@ -565,9 +633,9 @@ export default function MaintenanceForm() {
                             </SelectContent>
                           </Select>
                           {isInvalid && (
-                            <div className="validation-error-message">
-                              <AlertCircle className="h-4 w-4 validation-invalid-icon" />
-                              EvoSync needs to track which service was performed for accurate predictions
+                            <div className="validation-error-message text-xs">
+                              <AlertCircle className="h-3 w-3 validation-invalid-icon" />
+                              Service type required
                             </div>
                           )}
                           <FormMessage />
@@ -575,18 +643,30 @@ export default function MaintenanceForm() {
                         );
                       }}
                     />
+                  </div>
+
+                  {/* SECTION 3: Cost + Notes */}
+                  <div className="space-y-3 p-4 rounded-lg border border-primary/10 bg-gradient-to-br from-card/50 to-card/30">
+                    <h3 className="text-sm font-semibold text-muted-foreground flex items-center gap-2">
+                      <DollarSign className="h-4 w-4" />
+                      Details & Notes
+                    </h3>
 
                     <FormField
                       control={form.control}
                       name="cost"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Cost (optional)</FormLabel>
+                          <FormLabel className="flex items-center gap-2 text-xs">
+                            <DollarSign className="h-3 w-3 text-accent" />
+                            Cost (optional)
+                          </FormLabel>
                           <FormControl>
                             <Input
                               type="text"
                               placeholder="0"
                               data-testid="input-cost"
+                              className="text-sm"
                               value={field.value !== null && field.value !== undefined && field.value !== 0 ? (field.value / 100).toString().replace(/\.0+$/, '') : ""}
                               onChange={(e) => {
                                 const value = e.target.value.replace(/[^0-9.]/g, '');
@@ -601,59 +681,60 @@ export default function MaintenanceForm() {
                               }}
                             />
                           </FormControl>
-                          <FormDescription>Enter cost in dollars (e.g., 25 or 25.50)</FormDescription>
+                          <FormDescription className="text-xs">In dollars (e.g., 25 or 25.50)</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="notes"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="flex items-center gap-2 text-xs">
+                            <MessageSquare className="h-3 w-3 text-primary" />
+                            Notes (optional)
+                          </FormLabel>
+                          <FormControl>
+                            <Textarea
+                              placeholder="Add any notes about this service..."
+                              className="min-h-[80px] text-sm resize-none"
+                              data-testid="textarea-notes"
+                              {...field}
+                              value={field.value || ""}
+                            />
+                          </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
                   </div>
 
-                  {/* Notes */}
-                  <FormField
-                    control={form.control}
-                    name="notes"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Notes (optional)</FormLabel>
-                        <FormControl>
-                          <Textarea
-                            placeholder="Add any notes about this service..."
-                            className="min-h-[100px]"
-                            data-testid="textarea-notes"
-                            {...field}
-                            value={field.value || ""}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <div className="flex gap-4 pt-4">
-                    <Button
-                      type="submit"
-                      disabled={mutation.isPending}
-                      className="flex-1"
-                      data-testid="button-submit"
-                    >
-                      {mutation.isPending ? (
-                        <>
-                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                          Adding...
-                        </>
-                      ) : (
-                        "Add Maintenance Record"
-                      )}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      asChild
-                      data-testid="button-cancel"
-                    >
-                      <Link href="/history">Cancel</Link>
-                    </Button>
-                  </div>
+                  {/* AI Suggestions Display */}
+                  {aiSuggestion && (
+                    <div className="p-3 rounded-lg border border-accent/20 bg-accent/5 space-y-2">
+                      <p className="text-xs font-semibold text-accent flex items-center gap-1">
+                        <Sparkles className="h-3 w-3" />
+                        Common Items
+                      </p>
+                      <div className="flex flex-wrap gap-1">
+                        {aiSuggestion.items.map((item) => (
+                          <Button
+                            key={item}
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="text-xs h-7 px-2"
+                            onClick={() => form.setValue("partName", item)}
+                            data-testid={`button-suggest-${item.toLowerCase()}`}
+                          >
+                            {item}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </form>
               </Form>
             </TabsContent>
@@ -837,6 +918,38 @@ export default function MaintenanceForm() {
           </Tabs>
         </CardContent>
       </Card>
+
+      {/* Sticky Save Button - Bottom Right */}
+      <div className="fixed bottom-6 right-6 z-40">
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <Button
+            type="submit"
+            disabled={mutation.isPending}
+            className={cn(
+              "gap-2 shadow-lg hover-elevate bg-gradient-to-r from-accent to-primary",
+              showSuccessAnimation && "bg-chart-2"
+            )}
+            data-testid="button-submit"
+          >
+            {showSuccessAnimation ? (
+              <>
+                <CheckCircle2 className="h-4 w-4 animate-bounce" />
+                Saved!
+              </>
+            ) : mutation.isPending ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="h-4 w-4" />
+                Save Maintenance
+              </>
+            )}
+          </Button>
+        </form>
+      </div>
     </div>
   );
 }
