@@ -9,12 +9,11 @@ export default function MechanicProfile() {
   const [match, params] = useRoute("/mechanics/:id");
 
   const { data, isLoading } = useQuery({
-    queryKey: ["/api/mechanics"],
-    enabled: !!match,
+    queryKey: ["/api/mechanics", params?.id],
+    enabled: !!match && !!params?.id,
   });
 
-  const mechanics = Array.isArray(data) ? data : data?.mechanics || [];
-  const mechanic = mechanics.find((m: any) => m.id === params?.id);
+  const mechanic = data?.mechanic || (Array.isArray(data) ? data.find((m: any) => m.id === params?.id) : null);
 
   if (isLoading) {
     return (

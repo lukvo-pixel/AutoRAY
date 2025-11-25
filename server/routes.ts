@@ -2390,6 +2390,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get single mechanic by ID (optimized fetch)
+  app.get("/api/mechanics/:id", async (req, res) => {
+    try {
+      const mechanic = await storage.getMechanic(req.params.id);
+      if (!mechanic) {
+        return res.status(404).json({ error: "Mechanic not found" });
+      }
+      res.json({ mechanic });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to fetch mechanic" });
+    }
+  });
+
   // Create new mechanic listing (free tier by default)
   app.post("/api/mechanics", isAuthenticated, async (req: any, res) => {
     try {
@@ -2401,6 +2414,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json({ mechanic });
     } catch (error: any) {
       res.status(400).json({ error: error.message });
+    }
+  });
+
+  // Update mechanic listing
+  app.put("/api/mechanics/update/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const mechanic = await storage.getMechanic(req.params.id);
+      if (!mechanic) {
+        return res.status(404).json({ error: "Mechanic not found" });
+      }
+
+      // Only owner can update
+      if (mechanic.userId !== req.user.id) {
+        return res.status(403).json({ error: "Not authorized to update this listing" });
+      }
+
+      // Validate and update allowed fields
+      const updateData = {
+        businessName: req.body.businessName || mechanic.businessName,
+        ownerName: req.body.ownerName || mechanic.ownerName,
+        email: req.body.email || mechanic.email,
+        phone: req.body.phone || mechanic.phone,
+        address: req.body.address || mechanic.address,
+        city: req.body.city || mechanic.city,
+        state: req.body.state || mechanic.state,
+        zip: req.body.zip || mechanic.zip,
+        services: req.body.services || mechanic.services,
+        description: req.body.description || mechanic.description,
+        website: req.body.website || mechanic.website,
+        latitude: req.body.latitude || mechanic.latitude,
+        longitude: req.body.longitude || mechanic.longitude,
+        yearsInBusiness: req.body.yearsInBusiness !== undefined ? req.body.yearsInBusiness : mechanic.yearsInBusiness,
+      };
+
+      const updated = await storage.updateMechanic(req.params.id, updateData);
+      res.json({ mechanic: updated });
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  // Delete mechanic listing
+  app.delete("/api/mechanics/delete/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const mechanic = await storage.getMechanic(req.params.id);
+      if (!mechanic) {
+        return res.status(404).json({ error: "Mechanic not found" });
+      }
+
+      // Only owner can delete
+      if (mechanic.userId !== req.user.id) {
+        return res.status(403).json({ error: "Not authorized to delete this listing" });
+      }
+
+      await storage.deleteMechanic(req.params.id);
+      res.json({ success: true, message: "Mechanic listing deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to delete mechanic listing" });
     }
   });
 
