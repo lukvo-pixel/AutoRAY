@@ -337,6 +337,30 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
+        <Separator />
+
+        {/* Tools Section */}
+        <SidebarGroup className="py-2">
+          <SidebarGroupLabel className="flex items-center gap-2">
+            <div className="h-1.5 w-1.5 rounded-full bg-secondary animate-pulse" />
+            {t('sidebar.tools')}
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {toolsItems.map((item) => (
+                <SidebarMenuItem key={item.translationKey}>
+                  <SidebarMenuButton asChild>
+                    <Link href={item.url} data-testid={item.testId}>
+                      <item.icon className="h-4 w-4" />
+                      <span>{t(item.translationKey)}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
         {/* Mechanic Panel Section - Only shows for mechanics */}
         {isMechanic && (
           <>
