@@ -481,7 +481,6 @@ export default function MaintenanceForm() {
                                 placeholder="0"
                                 data-testid="input-mileage"
                                 className={cn("text-sm", isInvalid && "validation-invalid")}
-                                onBlur={() => handleFieldBlur("mileage")}
                                 {...field}
                                 onChange={(e) => field.onChange(parseInt(e.target.value))}
                               />
