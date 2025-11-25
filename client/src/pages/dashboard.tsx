@@ -521,10 +521,187 @@ export default function Dashboard() {
         impact={selectedInsight?.impact}
       />
 
-      {/* Owner Maintenance Ledger */}
-      {vehicles && vehicles.length > 0 && (
-        <OwnerLedgerSection />
-      )}
+      {/* SECTION 1: Predictive Maintenance + Smart Analytics (2-Col Layout) */}
+      <div className="grid gap-6 md:grid-cols-2">
+        {/* Predictive Maintenance */}
+        <Card className="border-primary/10 hover-elevate relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
+          <CardHeader className="relative z-10">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-primary" />
+              <CardTitle>Predictive Maintenance</CardTitle>
+              <Badge className="ml-auto text-xs">{comprehensivePredictions?.length || 0} alerts</Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="relative z-10 space-y-3">
+            {comprehensivePredictionsLoading ? (
+              <div className="space-y-3">
+                {[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
+              </div>
+            ) : comprehensivePredictions && comprehensivePredictions.length > 0 ? (
+              <div className="space-y-3">
+                {comprehensivePredictions.slice(0, 3).map((pred, idx) => (
+                  <div key={idx} className="p-3 rounded-lg border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <p className="font-medium text-sm">{pred.partName || pred.title}</p>
+                        <p className="text-xs text-muted-foreground mt-1">{pred.description || 'Predictive alert'}</p>
+                      </div>
+                      <Badge variant={pred.severity === 'critical' ? 'destructive' : pred.severity === 'warning' ? 'secondary' : 'outline'} className="ml-2 text-xs">
+                        {pred.severity || 'Medium'}
+                      </Badge>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-4">No predictive alerts</p>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Smart Analytics */}
+        <Card className="border-accent/10 hover-elevate relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent -z-10" />
+          <CardHeader className="relative z-10">
+            <div className="flex items-center gap-2">
+              <Brain className="h-5 w-5 text-accent" />
+              <CardTitle>Smart Analytics</CardTitle>
+              <Badge className="ml-auto text-xs">AI Insights</Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="relative z-10 space-y-3">
+            {vehicleAnalyticsLoading ? (
+              <div className="space-y-3">
+                {[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
+              </div>
+            ) : vehicleAnalytics ? (
+              <div className="space-y-3">
+                <div className="p-3 rounded-lg border border-accent/20 bg-gradient-to-r from-accent/5 to-transparent">
+                  <p className="text-xs text-muted-foreground">Driving Behavior</p>
+                  <p className="font-medium text-sm mt-1">{vehicleAnalytics.drivingScore ? `${vehicleAnalytics.drivingScore}/100` : 'Analyzing...'}</p>
+                </div>
+                <div className="p-3 rounded-lg border border-accent/20 bg-gradient-to-r from-accent/5 to-transparent">
+                  <p className="text-xs text-muted-foreground">Efficiency Trends</p>
+                  <p className="font-medium text-sm mt-1">{vehicleAnalytics.efficiencyTrend || 'Monitoring...'}</p>
+                </div>
+                <div className="p-3 rounded-lg border border-accent/20 bg-gradient-to-r from-accent/5 to-transparent">
+                  <p className="text-xs text-muted-foreground">Anomalies Detected</p>
+                  <p className="font-medium text-sm mt-1">{vehicleAnalytics.anomaliesCount || '0'} issues</p>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-4">No analytics available</p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* SECTION 2: System Health */}
+      <Card className="border-primary/10 hover-elevate relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
+        <CardHeader className="relative z-10">
+          <div className="flex items-center gap-2">
+            <ShieldAlert className="h-5 w-5 text-primary" />
+            <CardTitle>System Health</CardTitle>
+            <Badge className="ml-auto text-xs">{systemHealth?.length || 0} Systems</Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="relative z-10">
+          {systemHealthLoading ? (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3, 4, 5, 6].map((i) => <Skeleton key={i} className="h-24" />)}
+            </div>
+          ) : systemHealth && systemHealth.length > 0 ? (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {systemHealth.slice(0, 6).map((system, idx) => (
+                <div key={idx} className="p-4 rounded-lg border border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
+                  <div className="flex items-start justify-between mb-2">
+                    <p className="font-medium text-sm">{system.name || `System ${idx + 1}`}</p>
+                    <span className="text-lg font-bold text-primary">{system.health || system.score || '85'}%</span>
+                  </div>
+                  <div className="w-full bg-muted rounded-full h-2">
+                    <div className="bg-primary h-2 rounded-full" style={{width: `${system.health || system.score || 85}%`}} />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2">{system.status || 'Healthy'}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground text-center py-8">No system health data available</p>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* SECTION 3: Long-Term Forecasts + Predictive Analytics (2-Col Layout) */}
+      <div className="grid gap-6 md:grid-cols-2">
+        {/* Long-Term Forecasts */}
+        <Card className="border-primary/10 hover-elevate relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
+          <CardHeader className="relative z-10">
+            <div className="flex items-center gap-2">
+              <TrendingDown className="h-5 w-5 text-primary" />
+              <CardTitle>Long-Term Forecasts</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent className="relative z-10 space-y-3">
+            {forecastsLoading ? (
+              <div className="space-y-3">
+                {[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
+              </div>
+            ) : forecasts && forecasts.length > 0 ? (
+              <div className="space-y-3">
+                {forecasts.slice(0, 3).map((forecast, idx) => (
+                  <div key={idx} className="p-3 rounded-lg border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent">
+                    <p className="font-medium text-sm">{forecast.task || forecast.service}</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {forecast.dueAt ? `Due at ${forecast.dueAt.toLocaleString?.() || forecast.dueAt}` : 'Upcoming'}
+                    </p>
+                    {forecast.cost && <p className="text-xs font-semibold text-primary mt-1">${forecast.cost}</p>}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-4">No forecasts available</p>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Predictive Analytics */}
+        <Card className="border-accent/10 hover-elevate relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent -z-10" />
+          <CardHeader className="relative z-10">
+            <div className="flex items-center gap-2">
+              <BarChart3 className="h-5 w-5 text-accent" />
+              <CardTitle>Predictive Analytics</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent className="relative z-10 space-y-3">
+            {comprehensivePredictionsLoading ? (
+              <div className="space-y-3">
+                {[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
+              </div>
+            ) : aiPredictions ? (
+              <div className="space-y-3">
+                <div className="p-3 rounded-lg border border-accent/20 bg-gradient-to-r from-accent/5 to-transparent">
+                  <p className="text-xs text-muted-foreground">Total Predictions</p>
+                  <p className="font-bold text-lg text-accent">{comprehensivePredictions?.length || 0}</p>
+                </div>
+                <div className="p-3 rounded-lg border border-accent/20 bg-gradient-to-r from-accent/5 to-transparent">
+                  <p className="text-xs text-muted-foreground">Critical Issues</p>
+                  <p className="font-bold text-lg text-accent">{comprehensivePredictions?.filter((p: any) => p.severity === 'critical').length || 0}</p>
+                </div>
+                <div className="p-3 rounded-lg border border-accent/20 bg-gradient-to-r from-accent/5 to-transparent">
+                  <p className="text-xs text-muted-foreground">Est. Costs (30k mi)</p>
+                  <p className="font-bold text-lg text-accent">${aiPredictions.estimatedCosts || '0'}</p>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-4">No analytics data</p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Quick Stats - Enhanced with AI indicators */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
