@@ -45,6 +45,20 @@ const documentUpload = multer({
   }
 });
 
+// Configure multer for media uploads (video and image files for Vizo clips)
+const mediaUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 100 * 1024 * 1024 }, // 100MB limit for videos
+  fileFilter: (req, file, cb) => {
+    // Accept both video and image files
+    if (file.mimetype.startsWith('video/') || file.mimetype.startsWith('image/')) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only video and image files are allowed'));
+    }
+  }
+});
+
 // Initialize Stripe only if secret key is present
 const stripe = process.env.STRIPE_SECRET_KEY 
   ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2025-10-29.clover" })
@@ -271,6 +285,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating profile picture:", error);
       res.status(500).json({ message: "Failed to update profile picture" });
+    }
+  });
+
+  // Upload media file (video/image) for Vizo clips - returns presigned URL
+  app.post("/api/upload", isAuthenticated, mediaUpload.single('file'), async (req: any, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No file provided" });
+      }
+
+      const userId = req.user.claims.sub;
+      const objectStorageService = new ObjectStorageService();
+      
+      // Get a presigned upload URL
+      const { uploadURL, fileURL } = await objectStorageService.getObjectEntityUploadURL();
+      
+      if (!uploadURL || !fileURL) {
+        return res.status(500).json({ error: "Failed to get upload URL" });
+      }
+
+      // Upload the file buffer to the presigned URL
+      const response = await fetch(uploadURL, {
+        method: "PUT",
+        body: req.file.buffer,
+        headers: {
+          "Content-Type": req.file.mimetype,
+        },
+      });
+
+      if (!response.ok) {
+        console.error("Failed to upload to storage:", response.statusText);
+        return res.status(500).json({ error: "Failed to upload file" });
+      }
+
+      // Set ACL policy for the uploaded object
+      const normalizedPath = objectStorageService.normalizeObjectEntityPath(fileURL);
+      const mediaPath = await objectStorageService.trySetObjectEntityAclPolicy(
+        normalizedPath,
+        {
+          owner: userId,
+          visibility: "public",
+        }
+      );
+
+      res.json({ url: mediaPath });
+    } catch (error) {
+      console.error("Error uploading media:", error);
+      res.status(500).json({ error: "Failed to upload media file" });
     }
   });
 

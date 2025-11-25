@@ -133,12 +133,22 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
         body: formData,
       });
 
-      if (!uploadResponse.ok) throw new Error("Upload failed");
+      if (!uploadResponse.ok) {
+        const error = await uploadResponse.json();
+        throw new Error(error.error || "Upload failed");
+      }
 
-      const { url: mediaUrl } = await uploadResponse.json();
+      const uploadData = await uploadResponse.json();
+      const mediaUrl = uploadData.url;
+
+      if (!mediaUrl) {
+        throw new Error("No URL returned from upload");
+      }
+
+      console.log("Media uploaded successfully:", mediaUrl);
 
       // Create vizo with vehicle and mods
-      await createVizoMutation.mutateAsync({
+      const vizoResponse = await createVizoMutation.mutateAsync({
         mediaUrl,
         mediaType,
         title,
@@ -147,10 +157,21 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
         vehicleId: selectedVehicleId,
         clipMods: mods,
       });
-    } catch (err) {
+
+      console.log("Vizo created successfully:", vizoResponse);
+
+      toast({
+        title: "Success!",
+        description: "Your Vizo clip has been published.",
+      });
+
+      resetForm();
+      onOpenChange(false);
+    } catch (err: any) {
+      console.error("Publish error:", err);
       toast({
         title: "Error",
-        description: "Failed to upload media.",
+        description: err.message || "Failed to upload media. Please try again.",
         variant: "destructive",
       });
     } finally {
