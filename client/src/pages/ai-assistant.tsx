@@ -1,11 +1,11 @@
-// AI Assistant Page - EvoSync-powered maintenance insights with three-column layout
+// AI Assistant Page - EvoSync-powered maintenance insights with context-aware intelligence
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EvoAvatar } from "@/components/evo-avatar";
-import { Loader2, Send, Sparkles, TrendingUp, AlertTriangle, DollarSign, Clock, Wrench, Info, Brain, Zap, Activity, Plus, X, Droplet, Calculator, Heart, MessageCircle, AlertCircle, Settings, MapPin, Gauge, Car } from "lucide-react";
+import { Loader2, Send, Sparkles, TrendingUp, AlertTriangle, DollarSign, Clock, Wrench, Info, Brain, Zap, Activity, Plus, X, Droplet, Calculator, Heart, MessageCircle, AlertCircle, Settings, MapPin, Gauge, Car, BookOpen, ShoppingCart, Bell, CheckSquare } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -21,6 +21,14 @@ interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   createdAt: string;
+  suggestedActions?: SuggestedAction[];
+}
+
+interface SuggestedAction {
+  label: string;
+  icon: any;
+  action: string;
+  description?: string;
 }
 
 function MarkdownMessage({ content }: { content: string }) {
@@ -42,6 +50,7 @@ export default function AIAssistant() {
   const [, setLocation] = useLocation();
   const [chatMessage, setChatMessage] = useState("");
   const [streamingMessage, setStreamingMessage] = useState("");
+  const [streamingActions, setStreamingActions] = useState<SuggestedAction[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [showReminderModal, setShowReminderModal] = useState(false);
   const [activeVehicleId] = useState<string | null>(() => {
@@ -50,7 +59,7 @@ export default function AIAssistant() {
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Fetch active vehicle and chat history
+  // Fetch all context data for AI
   const { data: vehicles = [] } = useQuery<any[]>({
     queryKey: ["/api/vehicles"],
   });
@@ -59,14 +68,29 @@ export default function AIAssistant() {
     ? vehicles.find(v => v.id === activeVehicleId) || vehicles[0]
     : vehicles[0];
 
-  // Fetch chat history
   const { data: chatHistory = [], isLoading: loadingHistory } = useQuery<ChatMessage[]>({
     queryKey: ["/api/ai/chat-history"],
   });
 
-  // Fetch predictions for active vehicle
   const { data: predictions = [] } = useQuery<any[]>({
     queryKey: ["/api/predictions", activeVehicle?.id],
+    enabled: !!activeVehicle?.id,
+  });
+
+  // Fetch maintenance history
+  const { data: maintenanceHistory = [] } = useQuery<any[]>({
+    queryKey: ["/api/maintenance"],
+  });
+
+  // Fetch forecasts for next service prediction
+  const { data: forecasts = [] } = useQuery<any[]>({
+    queryKey: ["/api/forecasts", activeVehicle?.id],
+    enabled: !!activeVehicle?.id,
+  });
+
+  // Fetch system health
+  const { data: systemHealth = null } = useQuery<any>({
+    queryKey: ["/api/system-health", activeVehicle?.id],
     enabled: !!activeVehicle?.id,
   });
 
@@ -91,15 +115,65 @@ export default function AIAssistant() {
     };
   }, []);
 
-  // Chat mutation with streaming
+  // Build context from all available data
+  const buildContext = () => {
+    if (!activeVehicle) return null;
+
+    const lastMaintenance = maintenanceHistory.length > 0 
+      ? maintenanceHistory[maintenanceHistory.length - 1] 
+      : null;
+
+    const nextServiceForecast = forecasts.length > 0 ? forecasts[0] : null;
+    const nextHighRiskPrediction = predictions.find(p => p.severity === 'critical');
+
+    return {
+      vehicle: {
+        make: activeVehicle.make,
+        model: activeVehicle.model,
+        year: activeVehicle.year,
+        type: activeVehicle.vehicleType,
+        nickname: activeVehicle.nickname,
+      },
+      currentMileage: activeVehicle.currentMileage,
+      lastService: lastMaintenance ? {
+        date: lastMaintenance.date,
+        mileage: lastMaintenance.mileage,
+        type: lastMaintenance.category,
+      } : null,
+      nextService: nextServiceForecast ? {
+        estimatedMiles: nextServiceForecast.estimatedMiles,
+        estimatedDays: nextServiceForecast.estimatedDays,
+      } : null,
+      drivingType: activeVehicle.drivingEnvironment || "city",
+      healthScore: systemHealth?.overallScore,
+      criticalIssues: predictions.filter(p => p.severity === 'critical').length,
+      oilType: activeVehicle.oilType,
+    };
+  };
+
+  // Chat mutation with enhanced context
   const chatMutation = useMutation({
     mutationFn: async ({ message, files }: { message: string; files: File[] }) => {
       const formData = new FormData();
       formData.append('message', message);
       
-      // Add active vehicle ID for context
       if (activeVehicleId) {
         formData.append('activeVehicleId', activeVehicleId);
+      }
+
+      // Inject automatic context
+      const context = buildContext();
+      if (context) {
+        formData.append('context', JSON.stringify(context));
+      }
+
+      // Include recent chat history for memory
+      if (chatHistory.length > 0) {
+        const recentMessages = chatHistory.slice(-5).map(m => ({
+          role: m.role,
+          content: m.content,
+        }));
+        formData.append('recentHistory', JSON.stringify(recentMessages));
       }
       
       files.forEach(file => {
@@ -108,6 +182,7 @@ export default function AIAssistant() {
       
       setIsStreaming(true);
       setStreamingMessage("");
+      setStreamingActions([]);
       
       const response = await fetch('/api/ai/chat-stream', {
         method: 'POST',
@@ -128,6 +203,7 @@ export default function AIAssistant() {
       
       let fullMessage = '';
       let buffer = '';
+      let suggestedActions: SuggestedAction[] = [];
       
       while (true) {
         const { done, value } = await reader.read();
@@ -148,11 +224,17 @@ export default function AIAssistant() {
                 fullMessage += data.content;
                 setStreamingMessage(fullMessage);
               }
+
+              if (data.actions) {
+                suggestedActions = data.actions;
+                setStreamingActions(suggestedActions);
+              }
               
               if (data.done) {
                 setStreamingMessage(fullMessage);
+                setStreamingActions(suggestedActions);
                 setIsStreaming(false);
-                return { success: true };
+                return { success: true, actions: suggestedActions };
               }
               
               if (data.error) {
@@ -170,7 +252,7 @@ export default function AIAssistant() {
       }
       
       setIsStreaming(false);
-      return { success: true };
+      return { success: true, actions: suggestedActions };
     },
     onSuccess: async () => {
       setChatMessage("");
@@ -187,6 +269,7 @@ export default function AIAssistant() {
       });
       
       setStreamingMessage("");
+      setStreamingActions([]);
     },
     onError: (error: Error) => {
       setIsStreaming(false);
@@ -207,6 +290,29 @@ export default function AIAssistant() {
       message: chatMessage, 
       files: [] 
     });
+  };
+
+  const handleSuggestedAction = (action: string) => {
+    switch (action) {
+      case "create_reminder":
+        setShowReminderModal(true);
+        break;
+      case "schedule_service":
+        setLocation("/maintenance/new");
+        break;
+      case "estimate_cost":
+        setChatMessage("What's the estimated cost for this repair?");
+        setTimeout(() => chatMutation.mutate({ message: "What's the estimated cost for this repair?", files: [] }), 100);
+        break;
+      case "order_parts":
+        setLocation("/parts-finder");
+        break;
+      case "log_maintenance":
+        setLocation("/maintenance/new");
+        break;
+      default:
+        break;
+    }
   };
 
   const smartPrompts = [
@@ -292,12 +398,12 @@ export default function AIAssistant() {
               </div>
               <div>
                 <h1 className="text-xl font-bold bg-gradient-to-r from-accent via-primary to-accent bg-clip-text text-transparent">EvoSync</h1>
-                <p className="text-xs text-muted-foreground">Intelligence Console</p>
+                <p className="text-xs text-muted-foreground">Context-Aware Intelligence</p>
               </div>
             </div>
             <Badge variant="outline" className="border-accent/30 bg-accent/5">
               <div className={`h-2 w-2 rounded-full mr-2 ${isAIActive ? 'bg-chart-2 animate-pulse' : 'bg-accent'}`} />
-              {isAIActive ? 'Processing' : 'Online'}
+              {isAIActive ? 'Analyzing...' : 'Online'}
             </Badge>
           </div>
         </div>
@@ -309,9 +415,10 @@ export default function AIAssistant() {
             <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm flex flex-col overflow-hidden">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
-                  <Wrench className="h-4 w-4 text-accent" />
-                  Vehicle Overview
+                  <Brain className="h-4 w-4 text-accent" />
+                  AI Context
                 </CardTitle>
+                <CardDescription className="text-xs">Automatic context loaded</CardDescription>
               </CardHeader>
               
               {/* Scrollable Content */}
@@ -320,34 +427,71 @@ export default function AIAssistant() {
                   {/* Vehicle Status Section */}
                   <div className="space-y-2 cursor-pointer hover:opacity-80 transition-opacity" data-testid="card-vehicle-status" onClick={handleVehicleCardClick}>
                     <div className="space-y-1">
-                      <p className="text-xs text-muted-foreground">Make / Model / Year</p>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Car className="h-3 w-3" />
+                        Vehicle Info
+                      </p>
                       {activeVehicle ? (
-                        <p className="font-semibold text-sm">
-                          {activeVehicle.year} {activeVehicle.make} {activeVehicle.model}
-                          {activeVehicle.nickname && ` (${activeVehicle.nickname})`}
-                        </p>
+                        <>
+                          <p className="font-semibold text-sm">
+                            {activeVehicle.year} {activeVehicle.make} {activeVehicle.model}
+                            {activeVehicle.nickname && ` (${activeVehicle.nickname})`}
+                          </p>
+                          <div className="grid grid-cols-2 gap-2 mt-2">
+                            <div className="p-2 rounded-lg bg-background/40">
+                              <p className="text-xs text-muted-foreground">Mileage</p>
+                              <p className="font-semibold text-xs">{activeVehicle.currentMileage?.toLocaleString() || '--'} mi</p>
+                            </div>
+                            <div className="p-2 rounded-lg bg-background/40">
+                              <p className="text-xs text-muted-foreground">Type</p>
+                              <p className="font-semibold text-xs">{activeVehicle.vehicleType === 'electric' ? 'EV' : 'Gas'}</p>
+                            </div>
+                          </div>
+                        </>
                       ) : (
                         <p className="text-xs text-muted-foreground">No vehicle selected</p>
                       )}
                     </div>
-                    {activeVehicle && (
-                      <>
-                        <div className="grid grid-cols-2 gap-2">
-                          <div className="p-2 rounded-lg bg-background/40">
-                            <p className="text-xs text-muted-foreground">Mileage</p>
-                            <p className="font-semibold text-xs">{activeVehicle.currentMileage?.toLocaleString() || '--'} mi</p>
+                  </div>
+
+                  <Separator className="my-2" />
+
+                  {/* Context Data Section */}
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
+                      <Sparkles className="h-3 w-3 text-accent" />
+                      Active Context
+                    </p>
+                    <div className="space-y-1.5 text-xs">
+                      {activeVehicle ? (
+                        <>
+                          <div className="p-2 rounded-lg bg-accent/10 border border-accent/20">
+                            <p className="text-muted-foreground">Last Service</p>
+                            <p className="font-semibold">
+                              {maintenanceHistory.length > 0
+                                ? maintenanceHistory[maintenanceHistory.length - 1].category
+                                : "No records"}
+                            </p>
                           </div>
-                          <div className="p-2 rounded-lg bg-background/40">
-                            <p className="text-xs text-muted-foreground">Health</p>
-                            <p className="font-semibold text-xs text-chart-2">{predictions.length > 0 ? '✓' : '--'}</p>
+                          <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">
+                            <p className="text-muted-foreground">Next Service</p>
+                            <p className="font-semibold">
+                              {forecasts.length > 0
+                                ? `~${forecasts[0].estimatedMiles} mi`
+                                : "Check dashboard"}
+                            </p>
                           </div>
-                        </div>
-                        <div className="space-y-1">
-                          <p className="text-xs text-muted-foreground">Type</p>
-                          <p className="font-semibold text-xs">{activeVehicle.vehicleType === 'electric' ? 'EV' : 'Gas'}</p>
-                        </div>
-                      </>
-                    )}
+                          <div className="p-2 rounded-lg bg-chart-2/10 border border-chart-2/20">
+                            <p className="text-muted-foreground">Driving Type</p>
+                            <p className="font-semibold capitalize">
+                              {activeVehicle.drivingEnvironment || "city"}
+                            </p>
+                          </div>
+                        </>
+                      ) : (
+                        <p className="text-muted-foreground">Select vehicle to load context</p>
+                      )}
+                    </div>
                   </div>
 
                   <Separator className="my-2" />
@@ -379,31 +523,8 @@ export default function AIAssistant() {
                   <div className="space-y-2">
                     <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                       <Clock className="h-3 w-3 text-accent" />
-                      Service Timeline
+                      Quick Links
                     </p>
-                    <button 
-                      onClick={() => setLocation("/history")}
-                      className="w-full p-1.5 rounded-lg bg-accent/10 border border-accent/20 hover:bg-accent/20 transition-colors text-left"
-                      data-testid="button-last-service"
-                    >
-                      <p className="text-xs text-muted-foreground">Last Service</p>
-                      <p className="font-semibold text-xs">2 weeks ago</p>
-                    </button>
-                    <button 
-                      onClick={() => setLocation("/maintenance")}
-                      className="w-full p-1.5 rounded-lg bg-primary/10 border border-primary/20 hover:bg-primary/20 transition-colors text-left"
-                      data-testid="button-next-service"
-                    >
-                      <p className="text-xs text-muted-foreground">Next Service</p>
-                      <p className="font-semibold text-xs">2,300 miles</p>
-                    </button>
-                  </div>
-
-                  <Separator className="my-2" />
-
-                  {/* Actions Section */}
-                  <div className="space-y-1">
-                    <p className="text-xs font-semibold text-muted-foreground">Actions</p>
                     <Button 
                       size="sm" 
                       variant="outline" 
@@ -412,7 +533,7 @@ export default function AIAssistant() {
                       data-testid="button-add-maintenance"
                     >
                       <Plus className="h-3 w-3 mr-1 flex-shrink-0" />
-                      <span className="truncate">Add to Log</span>
+                      <span className="truncate">Log Service</span>
                     </Button>
                     <Button 
                       size="sm" 
@@ -421,18 +542,8 @@ export default function AIAssistant() {
                       onClick={() => setShowReminderModal(true)}
                       data-testid="button-schedule-reminder"
                     >
-                      <Clock className="h-3 w-3 mr-1 flex-shrink-0" />
+                      <Bell className="h-3 w-3 mr-1 flex-shrink-0" />
                       <span className="truncate">Reminder</span>
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
-                      className="w-full text-xs h-auto py-1.5"
-                      onClick={() => setLocation("/find-mechanics")}
-                      data-testid="button-find-mechanic"
-                    >
-                      <MapPin className="h-3 w-3 mr-1 flex-shrink-0" />
-                      <span className="truncate">Find Mechanic</span>
                     </Button>
                     <Button 
                       size="sm" 
@@ -441,7 +552,7 @@ export default function AIAssistant() {
                       onClick={() => setLocation("/history")}
                       data-testid="button-view-history"
                     >
-                      <Activity className="h-3 w-3 mr-1 flex-shrink-0" />
+                      <BookOpen className="h-3 w-3 mr-1 flex-shrink-0" />
                       <span className="truncate">History</span>
                     </Button>
                   </div>
@@ -459,7 +570,7 @@ export default function AIAssistant() {
                   <div className="flex items-center justify-center min-h-96">
                     <div className="text-center">
                       <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-2" />
-                      <p className="text-sm text-muted-foreground">Loading messages...</p>
+                      <p className="text-sm text-muted-foreground">Loading context...</p>
                     </div>
                   </div>
                 ) : chatHistory.length === 0 && !isStreaming && !streamingMessage ? (
@@ -469,38 +580,80 @@ export default function AIAssistant() {
                     </div>
                     <p className="text-lg font-semibold mb-2">Welcome to EvoSync</p>
                     <p className="text-sm text-muted-foreground max-w-sm">
-                      Your intelligent automotive companion. Ask me anything about your vehicle's health and maintenance.
+                      I'm your intelligent automotive companion. I automatically track your vehicle info, maintenance history, and predictions. Ask me anything about your vehicle's health, maintenance needs, and costs.
                     </p>
                   </div>
                 ) : (
                   <>
                     {chatHistory.map((msg) => (
-                      <div key={msg.id} className={`chat-message flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`max-w-xs lg:max-w-md rounded-lg px-4 py-3 ${
-                          msg.role === 'user'
-                            ? 'bg-gradient-to-br from-primary/30 to-primary/20 border border-primary/30 text-foreground'
-                            : 'bg-gradient-to-br from-accent/20 to-accent/10 border border-accent/30 text-foreground'
-                        }`}>
-                          <MarkdownMessage content={msg.content} />
-                          <p className="text-xs text-muted-foreground mt-1 opacity-70">
-                            {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                          </p>
+                      <div key={msg.id} className="space-y-2">
+                        <div className={`chat-message flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                          <div className={`max-w-xs lg:max-w-md rounded-lg px-4 py-3 ${
+                            msg.role === 'user'
+                              ? 'bg-gradient-to-br from-primary/30 to-primary/20 border border-primary/30 text-foreground'
+                              : 'bg-gradient-to-br from-accent/20 to-accent/10 border border-accent/30 text-foreground'
+                          }`}>
+                            <MarkdownMessage content={msg.content} />
+                            <p className="text-xs text-muted-foreground mt-1 opacity-70">
+                              {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </p>
+                          </div>
                         </div>
+                        {msg.suggestedActions && msg.suggestedActions.length > 0 && (
+                          <div className="flex justify-start pl-0">
+                            <div className="flex flex-wrap gap-2 max-w-xs lg:max-w-md">
+                              {msg.suggestedActions.map((action, idx) => (
+                                <Button
+                                  key={idx}
+                                  size="sm"
+                                  variant="outline"
+                                  className="text-xs h-7 px-2"
+                                  onClick={() => handleSuggestedAction(action.action)}
+                                  data-testid={`button-action-${action.action}`}
+                                >
+                                  <action.icon className="h-3 w-3 mr-1" />
+                                  {action.label}
+                                </Button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     ))}
                     
                     {streamingMessage && (
-                      <div className="chat-message flex justify-start">
-                        <div className="max-w-xs lg:max-w-md rounded-lg px-4 py-3 bg-gradient-to-br from-accent/20 to-accent/10 border border-accent/30 text-foreground">
-                          <MarkdownMessage content={streamingMessage} />
-                          {isStreaming && (
-                            <div className="flex gap-1 mt-2">
-                              <div className="h-2 w-2 bg-accent rounded-full animate-pulse" />
-                              <div className="h-2 w-2 bg-accent rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
-                              <div className="h-2 w-2 bg-accent rounded-full animate-pulse" style={{ animationDelay: '0.4s' }} />
-                            </div>
-                          )}
+                      <div className="space-y-2">
+                        <div className="chat-message flex justify-start">
+                          <div className="max-w-xs lg:max-w-md rounded-lg px-4 py-3 bg-gradient-to-br from-accent/20 to-accent/10 border border-accent/30 text-foreground">
+                            <MarkdownMessage content={streamingMessage} />
+                            {isStreaming && (
+                              <div className="flex gap-1 mt-2">
+                                <div className="h-2 w-2 bg-accent rounded-full animate-pulse" />
+                                <div className="h-2 w-2 bg-accent rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
+                                <div className="h-2 w-2 bg-accent rounded-full animate-pulse" style={{ animationDelay: '0.4s' }} />
+                              </div>
+                            )}
+                          </div>
                         </div>
+                        {streamingActions.length > 0 && !isStreaming && (
+                          <div className="flex justify-start pl-0">
+                            <div className="flex flex-wrap gap-2 max-w-xs lg:max-w-md">
+                              {streamingActions.map((action, idx) => (
+                                <Button
+                                  key={idx}
+                                  size="sm"
+                                  variant="outline"
+                                  className="text-xs h-7 px-2"
+                                  onClick={() => handleSuggestedAction(action.action)}
+                                  data-testid={`button-action-${action.action}`}
+                                >
+                                  <action.icon className="h-3 w-3 mr-1" />
+                                  {action.label}
+                                </Button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     )}
                   </>
@@ -512,7 +665,7 @@ export default function AIAssistant() {
             {/* Smart Prompts (when empty) - Above Input Bar */}
             {chatHistory.length === 0 && !streamingMessage && !isStreaming && (
               <div className="flex-shrink-0 px-4 py-2 border-t border-primary/10 space-y-2">
-                <p className="text-xs text-muted-foreground font-medium">Suggested Prompts</p>
+                <p className="text-xs text-muted-foreground font-medium">Try Asking Me About...</p>
                 <div className="grid grid-cols-2 gap-2">
                   {smartPrompts.map((prompt, i) => (
                     <button
