@@ -520,37 +520,8 @@ export default function Dashboard() {
         impact={selectedInsight?.impact}
       />
 
-                        <div className="w-full bg-background/50 rounded-full h-1.5 mb-2">
-                          <div 
-                            className={`h-1.5 rounded-full transition-all ${
-                              system.healthScore >= 90 ? 'bg-green-500' :
-                              system.healthScore >= 70 ? 'bg-yellow-500' :
-                              system.healthScore >= 50 ? 'bg-orange-500' :
-                              'bg-red-500'
-                            }`}
-                            style={{ width: `${system.healthScore}%` }}
-                          />
-                        </div>
-                        <p className="text-xs text-muted-foreground">{getHealthStatus(system.healthScore)}</p>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="text-center py-4 px-4 rounded-lg border border-dashed border-orange-500/30" data-testid="system-health-empty">
-                  <Activity className="h-6 w-6 text-orange-500/50 mx-auto mb-2" />
-                  <p className="text-xs text-muted-foreground">
-                    No system health data yet
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Divider */}
-            <div className="border-t border-purple-500/10" />
-            
-            {/* Section 3: Long-Term Forecasts & Predictive Analytics */}
-            <div className="grid gap-3 md:grid-cols-2">
+      {/* Quick Stats - Enhanced with AI indicators */}
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
               {/* Long-Term Forecasts */}
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
