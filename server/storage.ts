@@ -189,10 +189,11 @@ export interface IStorage {
 
   // Mechanics operations
   getMechanics(): Promise<Mechanics[]>;
+  getMechanic(id: string): Promise<Mechanics | undefined>;
   getMechanicsByLocation(latitude: string, longitude: string, radiusMiles?: number): Promise<Mechanics[]>;
   getMechanicsByServices(services: string[]): Promise<Mechanics[]>;
   createMechanic(mechanic: InsertMechanics & { userId: string }): Promise<Mechanics>;
-  updateMechanic(id: string, mechanic: Partial<InsertMechanics>): Promise<Mechanics>;
+  updateMechanic(id: string, mechanic: Partial<Mechanics>): Promise<Mechanics>;
   deleteMechanic(id: string): Promise<void>;
   getMechanicsByUserId(userId: string): Promise<Mechanics[]>;
   getFeaturedMechanics(limit?: number): Promise<Mechanics[]>;
@@ -1121,6 +1122,14 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(mechanics.rating));
   }
 
+  async getMechanic(id: string): Promise<Mechanics | undefined> {
+    const [mechanic] = await db
+      .select()
+      .from(mechanics)
+      .where(eq(mechanics.id, id));
+    return mechanic;
+  }
+
   async getMechanicsByLocation(latitude: string, longitude: string, radiusMiles: number = 25): Promise<Mechanics[]> {
     // Simplified distance calculation: return mechanics within radius
     // In production, use PostGIS for accurate distance queries
@@ -1167,7 +1176,7 @@ export class DatabaseStorage implements IStorage {
     return mechanic;
   }
 
-  async updateMechanic(id: string, mechanicData: Partial<InsertMechanics>): Promise<Mechanics> {
+  async updateMechanic(id: string, mechanicData: Partial<Mechanics>): Promise<Mechanics> {
     const [mechanic] = await db
       .update(mechanics)
       .set({

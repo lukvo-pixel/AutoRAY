@@ -94,15 +94,15 @@ export default function MechanicCreateListing() {
         services: selectedServices.length > 0 ? selectedServices : data.services,
       };
 
-      const response = await apiRequest("/api/mechanics", "POST", submitData);
-      return response.mechanic;
+      const response: any = await apiRequest("/api/mechanics", "POST", submitData);
+      return response?.mechanic || response;
     },
     onSuccess: (mechanic: any) => {
       toast({
         title: "Success!",
         description: "Your shop listing has been created!",
       });
-      navigate(`/mechanics/${mechanic.id}`);
+      navigate(`/explore/mechanics/${mechanic.id}`);
     },
     onError: (error: any) => {
       toast({

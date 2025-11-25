@@ -2455,11 +2455,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Helper method to get single mechanic
-  async function getMechanic(id: string) {
-    return await db.select().from(mechanics).where(eq(mechanics.id, id)).then(rows => rows[0]);
-  }
-
   // SERVICE REQUEST API (Mechanic Booking)
   // Create service request - vehicle owner books a mechanic
   app.post("/api/service-requests", isAuthenticated, async (req: any, res) => {
@@ -2507,9 +2502,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Increment leads counter
+      const updatedLeads = (mechanic.leadsReceived || 0) + 1;
       await storage.updateMechanic(mechanicId, {
-        leadsReceived: (mechanic.leadsReceived || 0) + 1,
-      });
+        leadsReceived: updatedLeads,
+      } as any);
 
       res.status(201).json({ 
         success: true, 
