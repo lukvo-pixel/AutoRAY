@@ -431,7 +431,7 @@ export async function chatWithAIStream(
     ]);
     
     // Build vehicle context with active vehicle ID - BEFORE system prompt
-    let vehicleContext = await buildVehicleContext(userId, activeVehicleId);
+    let vehicleContext = injectedContext || (await buildVehicleContext(userId, activeVehicleId));
     
     // FALLBACK: If user has no vehicles, return prompt to add one
     if (!vehicleContext) {
@@ -456,6 +456,7 @@ export async function chatWithAIStream(
         userId,
         message,
         usingAdvancedModel: false,
+        suggestedActions: [],
       };
     }
     

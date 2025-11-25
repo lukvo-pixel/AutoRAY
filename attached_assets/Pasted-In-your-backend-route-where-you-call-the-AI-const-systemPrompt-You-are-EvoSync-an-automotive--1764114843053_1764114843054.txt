@@ -1,0 +1,129 @@
+In your backend route where you call the AI:
+
+const systemPrompt = `
+You are EvoSync, an automotive AI assistant.
+
+User Vehicle Profile:
+- Make/Model/Year: ${injectedContext.vehicle?.year} ${injectedContext.vehicle?.make} ${injectedContext.vehicle?.model}
+- Current Mileage: ${injectedContext.vehicle?.mileage}
+- Last Service: ${injectedContext.lastService?.type || "unknown"}
+- Last Service Mileage: ${injectedContext.lastService?.mileage || "unknown"}
+- Predicted Next Service: ${injectedContext.predictedNextService || "unknown"}
+
+Your job:
+- Answer the user's question
+- Use the user's vehicle data when relevant
+- Reference mileage, service history, and predictions
+- Explain reasoning briefly
+- THEN determine if the user needs one of these actions:
+
+Actions to consider:
+1. Create Reminder
+2. Schedule Service
+3. Order Parts
+4. Log Maintenance
+
+Respond with a JSON object:
+
+{
+  "answer": "your written answer",
+  "actions": ["Create Reminder", "Order Parts"]
+}
+`;
+
+✅ AI CALL FORMAT
+const completion = await openai.chat.completions.create({
+  model: "gpt-4o-mini",
+  messages: [
+    { role: "system", content: systemPrompt },
+    { role: "user", content: userMessage }
+  ],
+  temperature: 0.7
+});
+
+✅ ACTION PARSING LOGIC
+
+After receiving the AI response:
+
+const result = JSON.parse(completion.choices[0].message.content);
+
+return res.json({
+  answer: result.answer,
+  suggestedActions: result.actions || []
+});
+
+✅ FRONTEND WILL NOW:
+
+✅ show the AI answer
+✅ automatically show action buttons like:
+
+Create Reminder
+
+Schedule Service
+
+Order Parts
+
+Log Maintenance
+
+WITHOUT you manually coding them
+
+✅ HOW THE AI DECIDES ACTIONS
+
+Example:
+
+User: "How much life is left in my brake pads?"
+
+AI sees:
+
+• 130,000 miles
+• no brake service recorded
+• city driving
+• safety risk
+
+It returns:
+
+{
+  "answer": "Your brake pads are likely worn and should be inspected soon...",
+  "actions": ["Schedule Service", "Create Reminder", "Order Parts"]
+}
+
+
+Frontend shows:
+
+✅ Schedule Service
+✅ Create Reminder
+✅ Order Parts
+
+This feels INSANELY SMART
+
+✅ WHY THIS IS THE GAME-CHANGER
+
+Once this is wired:
+
+EvoSync becomes:
+
+✅ contextual
+✅ proactive
+✅ actionable
+✅ personalized
+✅ sticky
+
+Users feel:
+
+"This AI knows MY car, not just cars."
+
+✅ OPTIONAL (but powerful)
+
+If you want the AI to automatically trigger suggestions when it detects:
+
+overdue maintenance
+
+safety issues
+
+missing history
+
+add this rule:
+
+if (injectedContext.mileageSinceLastService > 5000) {
+   result.actions.push("Schedule Service");
+}
