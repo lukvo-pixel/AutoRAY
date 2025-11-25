@@ -21,6 +21,11 @@ export default function ExplorePartsFinder() {
 
   const { data: stores, isLoading, error } = useQuery({
     queryKey: ["/api/parts/search", searchQuery],
+    queryFn: async () => {
+      const response = await fetch(`/api/parts/search?query=${encodeURIComponent(searchQuery)}`);
+      if (!response.ok) throw new Error("Failed to search parts");
+      return response.json();
+    },
     enabled: submitted && !!searchQuery,
   });
 
