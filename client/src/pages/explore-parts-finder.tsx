@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Zap, Loader2, ExternalLink, Star, Truck, MapPin } from "lucide-react";
+import { Search, Zap, Loader2, ExternalLink, Star, Truck, MapPin, AlertTriangle, Wrench, Shield } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface Result {
@@ -17,18 +17,33 @@ interface Result {
   rating: number;
   deliveryDays: number;
   delivery: string;
+  warranty?: string;
+  warrantyType?: string;
   url: string;
   isLocal: boolean;
   pickup: boolean;
+  reliabilityTier: "A" | "B" | "C";
+  inStock: boolean;
+  stockLevel: "high" | "medium" | "low" | "none";
+  pickupEtaHours?: number;
+  installationAvailable?: boolean;
+  sellerRating?: number;
+  sellerReviewCount?: number;
+  avgPrice90d: number;
+  belowAverage: boolean;
+  condition: string;
 }
 
 interface SearchResponse {
   results: Result[];
-  evoScores: Array<{ id: number; evoScore: number; store: string }>;
-  topPick: { id: number; evoScore: number; store: string };
-  bestValue: Result;
-  bestQuality: Result;
-  fastestDelivery: Result;
+  evoScores: Array<{ id: number; evoScore: number; store: string; riskFlags?: number }>;
+  topPick?: { id: number; evoScore: number; store: string };
+  bestValue: Result | null;
+  bestQuality: Result | null;
+  fastestDelivery: Result | null;
+  bestDealSummary: string;
+  totalSources: number;
+  marketplaceWarning: boolean;
 }
 
 export default function ExplorePartsFinder() {
@@ -37,6 +52,7 @@ export default function ExplorePartsFinder() {
   const [sortBy, setSortBy] = useState("evoScore");
   const [filterType, setFilterType] = useState("all");
   const [maxPrice, setMaxPrice] = useState<string>("");
+  const [showStockOnly, setShowStockOnly] = useState(false);
 
   const { data: response, isLoading, error } = useQuery({
     queryKey: ["/api/parts/search", searchQuery],
@@ -64,9 +80,16 @@ export default function ExplorePartsFinder() {
   if (maxPrice) {
     filteredResults = filteredResults.filter(r => r.price <= parseInt(maxPrice));
   }
+  if (showStockOnly) {
+    filteredResults = filteredResults.filter(r => r.inStock && r.stockLevel !== "none");
+  }
 
   // Apply sorting
   const sortedResults = [...filteredResults].sort((a, b) => {
+    // Sold-out items go to bottom
+    if (a.stockLevel === "none" && b.stockLevel !== "none") return 1;
+    if (b.stockLevel === "none" && a.stockLevel !== "none") return -1;
+
     switch (sortBy) {
       case "price":
         return a.price - b.price;
@@ -78,7 +101,11 @@ export default function ExplorePartsFinder() {
       default: {
         const scoreA = response?.evoScores?.find(s => s.id === a.id)?.evoScore || 0;
         const scoreB = response?.evoScores?.find(s => s.id === b.id)?.evoScore || 0;
-        return scoreB - scoreA;
+        if (scoreB !== scoreA) return scoreB - scoreA;
+        if (a.reliabilityTier !== b.reliabilityTier) {
+          return a.reliabilityTier.charCodeAt(0) - b.reliabilityTier.charCodeAt(0);
+        }
+        return a.deliveryDays - b.deliveryDays;
       }
     }
   });
@@ -90,6 +117,23 @@ export default function ExplorePartsFinder() {
     return "text-blue-400";
   };
 
+  const getStockStatus = (stockLevel: string) => {
+    switch (stockLevel) {
+      case "high":
+        return { icon: "✔", color: "text-green-400", label: "In Stock", bgColor: "bg-green-500/10" };
+      case "medium":
+        return { icon: "✔", color: "text-green-400", label: "In Stock", bgColor: "bg-green-500/10" };
+      case "low":
+        return { icon: "⚠", color: "text-yellow-400", label: "Limited Stock", bgColor: "bg-yellow-500/10" };
+      case "none":
+        return { icon: "❌", color: "text-red-400", label: "Sold Out", bgColor: "bg-red-500/10" };
+      default:
+        return { icon: "?", color: "text-gray-400", label: "Unknown", bgColor: "bg-gray-500/10" };
+    }
+  };
+
+  const isTrustedRetailer = (tier: string) => tier === "A" || tier === "B";
+
   return (
     <div className="min-h-screen p-6 max-w-7xl mx-auto space-y-6">
       {/* Header */}
@@ -98,7 +142,7 @@ export default function ExplorePartsFinder() {
           Parts Finder
         </h1>
         <p className="text-muted-foreground text-lg">
-          Compare prices across 16+ suppliers and marketplaces with AI recommendations
+          Compare prices across 21+ suppliers with AI-powered reliability scoring
         </p>
       </div>
 
@@ -132,14 +176,14 @@ export default function ExplorePartsFinder() {
           </div>
           <h2 className="text-2xl font-bold">Find Your Parts</h2>
           <p className="text-muted-foreground max-w-md mx-auto">
-            Search across AutoZone, O'Reilly, Amazon, RockAuto, eBay Motors, and more
+            Search across AutoZone, O'Reilly, Amazon, RockAuto, eBay Motors, and 16+ other suppliers
           </p>
         </Card>
       ) : isLoading ? (
         <div className="flex justify-center py-16">
           <div className="text-center space-y-3">
             <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
-            <p className="text-muted-foreground">Searching 16+ suppliers...</p>
+            <p className="text-muted-foreground">Analyzing 21+ suppliers...</p>
           </div>
         </div>
       ) : error || !response?.results?.length ? (
@@ -149,6 +193,22 @@ export default function ExplorePartsFinder() {
         </Card>
       ) : (
         <>
+          {/* Best Deal Summary */}
+          {response?.bestDealSummary && (
+            <Card className="p-4 bg-gradient-to-r from-green-500/20 to-cyan-500/10 border-green-500/30 flex items-start gap-3">
+              <Zap className="h-5 w-5 text-green-400 flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-green-300">{response.bestDealSummary}</p>
+            </Card>
+          )}
+
+          {/* Marketplace Warning */}
+          {response?.marketplaceWarning && (
+            <Card className="p-4 bg-gradient-to-r from-yellow-500/20 to-orange-500/10 border-yellow-500/30 flex items-start gap-3">
+              <AlertTriangle className="h-5 w-5 text-yellow-400 flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-yellow-300">Most options are from peer-to-peer marketplaces – check seller ratings carefully.</p>
+            </Card>
+          )}
+
           {/* EvoSync Recommendations */}
           <Card className="p-6 bg-gradient-to-br from-cyan-500/20 via-blue-500/10 to-transparent border-cyan-500/30 space-y-4">
             <div className="flex items-center gap-2">
@@ -174,14 +234,14 @@ export default function ExplorePartsFinder() {
                 <div className="bg-background/50 p-4 rounded-lg border border-purple-500/30 space-y-2">
                   <div className="text-xs font-semibold text-purple-400">⭐ Best Quality</div>
                   <div className="font-bold">{response.bestQuality.store}</div>
-                  <div className="text-sm text-purple-400">{response.bestQuality.rating}/5</div>
+                  <div className="text-sm text-purple-400">{response.bestQuality.rating}/5 • {response.bestQuality.warrantyType}</div>
                 </div>
               )}
               {response?.fastestDelivery && (
                 <div className="bg-background/50 p-4 rounded-lg border border-orange-500/30 space-y-2">
                   <div className="text-xs font-semibold text-orange-400">🚀 Fastest</div>
                   <div className="font-bold">{response.fastestDelivery.store}</div>
-                  <div className="text-sm text-orange-400">{response.fastestDelivery.deliveryDays}d delivery</div>
+                  <div className="text-sm text-orange-400">{response.fastestDelivery.pickupEtaHours ? `${response.fastestDelivery.pickupEtaHours}h pickup` : `${response.fastestDelivery.deliveryDays}d delivery`}</div>
                 </div>
               )}
             </div>
@@ -208,13 +268,12 @@ export default function ExplorePartsFinder() {
               <SelectContent>
                 <SelectItem value="all">All Sources</SelectItem>
                 <SelectItem value="retailer">Retailers</SelectItem>
-                <SelectItem value="online">Online</SelectItem>
                 <SelectItem value="specialty">Specialty</SelectItem>
                 <SelectItem value="marketplace">Marketplaces</SelectItem>
               </SelectContent>
             </Select>
 
-            <div className="flex-1 flex gap-2">
+            <div className="flex gap-2">
               <Input
                 type="number"
                 placeholder="Max price"
@@ -234,19 +293,32 @@ export default function ExplorePartsFinder() {
                 </Button>
               )}
             </div>
+
+            <Button
+              variant={showStockOnly ? "default" : "outline"}
+              size="sm"
+              onClick={() => setShowStockOnly(!showStockOnly)}
+              data-testid="button-in-stock-only"
+            >
+              {showStockOnly ? "✓ In Stock Only" : "In Stock Only"}
+            </Button>
           </div>
 
           {/* Results Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {sortedResults.map((result, idx) => {
+              const isSoldOut = result.stockLevel === "none" || !result.inStock;
+              const stockStatus = getStockStatus(result.stockLevel);
               const evoScore = response?.evoScores?.find(s => s.id === result.id)?.evoScore || 0;
+              const riskFlags = response?.evoScores?.find(s => s.id === result.id)?.riskFlags || 0;
+
               return (
               <Card
                 key={idx}
-                className="p-5 space-y-3 hover-elevate transition-all flex flex-col"
+                className={`p-5 space-y-3 hover-elevate transition-all flex flex-col ${isSoldOut ? "opacity-60 bg-muted/30" : ""}`}
                 data-testid={`card-store-${idx}`}
               >
-                {/* Header */}
+                {/* Header with Sold Out Badge */}
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h3 className="font-bold text-lg">{result.store}</h3>
@@ -257,9 +329,20 @@ export default function ExplorePartsFinder() {
                       <Badge variant="outline" className="text-xs">
                         {result.condition}
                       </Badge>
+                      {isTrustedRetailer(result.reliabilityTier) && (
+                        <Badge className="text-xs bg-green-600/80 text-white">
+                          <Shield className="h-3 w-3 mr-1" />
+                          Trusted
+                        </Badge>
+                      )}
                     </div>
                   </div>
-                  {result.isLocal && (
+                  {isSoldOut && (
+                    <Badge className="bg-red-600/90 text-white text-xs">
+                      Sold Out
+                    </Badge>
+                  )}
+                  {result.isLocal && !isSoldOut && (
                     <Badge className="bg-orange-600/80 text-white text-xs">
                       <MapPin className="h-3 w-3 mr-1" />
                       Local
@@ -267,13 +350,38 @@ export default function ExplorePartsFinder() {
                   )}
                 </div>
 
+                {/* Stock Status */}
+                <div className={`text-sm font-semibold flex items-center gap-1 ${stockStatus.color}`}>
+                  <span>{stockStatus.icon}</span>
+                  <span>{stockStatus.label}</span>
+                </div>
+
                 {/* Price & Rating */}
                 <div className="space-y-2">
                   <div className="text-2xl font-bold text-cyan-400">{result.priceRange}</div>
+                  {result.belowAverage && (
+                    <div className="text-xs text-green-400">Below 90-day average</div>
+                  )}
                   <div className="flex items-center gap-2">
                     <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
                     <span className="text-sm text-muted-foreground">{result.rating}/5 rating</span>
                   </div>
+                </div>
+
+                {/* Warranty & Installation */}
+                <div className="space-y-2 text-sm">
+                  {result.warrantyType && (
+                    <div className="text-xs text-blue-400 flex items-center gap-1">
+                      <Shield className="h-3 w-3" />
+                      Warranty: {result.warrantyType}
+                    </div>
+                  )}
+                  {result.installationAvailable && (
+                    <div className="text-xs text-purple-400 flex items-center gap-1">
+                      <Wrench className="h-3 w-3" />
+                      Installation available
+                    </div>
+                  )}
                 </div>
 
                 {/* Quality & Delivery */}
@@ -283,38 +391,56 @@ export default function ExplorePartsFinder() {
                   </Badge>
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Truck className="h-4 w-4" />
-                    <span>{result.delivery}</span>
+                    <span>
+                      {result.pickupEtaHours ? `Pickup in ${result.pickupEtaHours}h` : `${result.deliveryDays}d delivery`}
+                    </span>
                   </div>
-                  {result.pickup && (
-                    <div className="text-xs text-green-400 flex items-center gap-1">
-                      <span>✓ Pickup available</span>
-                    </div>
-                  )}
-                  {result.warranty && (
-                    <div className="text-xs text-blue-400">
-                      {result.warranty}
-                    </div>
+                  {result.pickup && !isSoldOut && (
+                    <div className="text-xs text-green-400">✓ Pickup available</div>
                   )}
                 </div>
 
-                {/* EvoScore */}
-                <div className="bg-primary/10 p-2 rounded border border-primary/20 text-center">
-                  <div className="text-xs text-muted-foreground">EvoSync Score</div>
-                  <div className="font-bold text-cyan-400 text-lg">
-                    {evoScore}/100
+                {/* Risk Warning for Marketplaces */}
+                {riskFlags > 0 && result.isLocal && (
+                  <div className="text-xs text-yellow-400 p-2 bg-yellow-500/10 rounded border border-yellow-500/20 flex items-start gap-1">
+                    <AlertTriangle className="h-3 w-3 mt-0.5 flex-shrink-0" />
+                    <span>Potential risk: check seller rating before buying</span>
                   </div>
-                </div>
+                )}
+
+                {/* EvoScore */}
+                {!isSoldOut && (
+                  <div className={`p-2 rounded border text-center ${
+                    evoScore >= 80 ? "bg-green-500/10 border-green-500/20" :
+                    evoScore >= 50 ? "bg-yellow-500/10 border-yellow-500/20" :
+                    "bg-red-500/10 border-red-500/20"
+                  }`}>
+                    <div className="text-xs text-muted-foreground">EvoSync Score</div>
+                    <div className={`font-bold text-lg ${
+                      evoScore >= 80 ? "text-green-400" :
+                      evoScore >= 50 ? "text-yellow-400" :
+                      "text-red-400"
+                    }`}>
+                      {evoScore}/100
+                    </div>
+                  </div>
+                )}
 
                 {/* Button */}
                 <Button
                   className="mt-auto"
                   variant="outline"
                   onClick={() => window.open(result.url, "_blank")}
+                  disabled={isSoldOut}
                   data-testid={`button-visit-${idx}`}
+                  title={isSoldOut ? "Currently unavailable – try another seller" : ""}
                 >
                   <ExternalLink className="h-4 w-4 mr-2" />
-                  Visit Store
+                  {isSoldOut ? "Unavailable" : "Visit Store"}
                 </Button>
+                <div className="text-xs text-muted-foreground text-center">
+                  {result.isLocal ? "Takes you to OfferUp/Facebook results" : `We'll open ${result.store} with "${searchQuery}" pre-searched`}
+                </div>
               </Card>
             );
             })}
@@ -322,7 +448,7 @@ export default function ExplorePartsFinder() {
 
           {/* Summary */}
           <Card className="p-4 bg-background/50 border-muted-foreground/20 text-center text-sm text-muted-foreground">
-            Showing {sortedResults.length} of {response?.totalSources || response?.results?.length} sources • EvoSync analyzed {response?.totalSources || response?.results?.length} suppliers including retailers, marketplaces, and specialty stores
+            Showing {sortedResults.length} of {response?.totalSources} sources • EvoSync analyzed {response?.totalSources} suppliers including retailers, marketplaces, and specialty stores
           </Card>
         </>
       )}

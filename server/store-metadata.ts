@@ -8,6 +8,12 @@ export interface StoreInfo {
   pickup: boolean;
   condition: "New" | "Used" | "OEM" | "Aftermarket" | "Mixed";
   getDeepLink: (query: string, partNumber?: string) => string;
+  reliabilityTier: "A" | "B" | "C";
+  pickupEtaHours?: number;
+  warrantyType?: "none" | "30-day" | "90-day" | "1-year" | "lifetime";
+  installationAvailable?: boolean;
+  sellerRating?: number;
+  sellerReviewCount?: number;
 }
 
 export const storeMetadata: Record<string, StoreInfo> = {
@@ -20,7 +26,11 @@ export const storeMetadata: Record<string, StoreInfo> = {
     quality: "Standard Quality",
     pickup: true,
     condition: "New",
-    getDeepLink: (query, partNumber) => `https://www.autozone.com/search?q=${encodeURIComponent(query)}`,
+    getDeepLink: (query) => `https://www.autozone.com/search?q=${encodeURIComponent(query)}`,
+    reliabilityTier: "A",
+    pickupEtaHours: 2,
+    warrantyType: "90-day",
+    installationAvailable: true,
   },
   oreilly: {
     name: "O'Reilly Auto Parts",
@@ -32,6 +42,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: true,
     condition: "New",
     getDeepLink: (query) => `https://www.oreillyauto.com/search?q=${encodeURIComponent(query)}`,
+    reliabilityTier: "A",
+    pickupEtaHours: 2,
+    warrantyType: "90-day",
+    installationAvailable: true,
   },
   advance: {
     name: "Advance Auto Parts",
@@ -43,6 +57,9 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: true,
     condition: "New",
     getDeepLink: (query) => `https://shop.advanceautoparts.com/web/SearchResults?searchTerm=${encodeURIComponent(query)}`,
+    reliabilityTier: "B",
+    pickupEtaHours: 3,
+    warrantyType: "30-day",
   },
   napa: {
     name: "NAPA Auto Parts",
@@ -54,6 +71,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: true,
     condition: "New",
     getDeepLink: (query) => `https://www.napaonline.com/en/search?q=${encodeURIComponent(query)}`,
+    reliabilityTier: "A",
+    pickupEtaHours: 4,
+    warrantyType: "lifetime",
+    installationAvailable: true,
   },
   walmart: {
     name: "Walmart Auto",
@@ -65,6 +86,8 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.walmart.com/search?q=${encodeURIComponent(query)}`,
+    reliabilityTier: "B",
+    warrantyType: "30-day",
   },
   amazon: {
     name: "Amazon Automotive",
@@ -76,6 +99,8 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.amazon.com/s?k=${encodeURIComponent(query)}`,
+    reliabilityTier: "B",
+    warrantyType: "1-year",
   },
   rockauto: {
     name: "RockAuto",
@@ -87,6 +112,8 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.rockauto.com/en/search?q=${encodeURIComponent(query)}`,
+    reliabilityTier: "C",
+    warrantyType: "1-year",
   },
   carparts: {
     name: "CarParts.com",
@@ -98,6 +125,8 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.carparts.com/search?q=${encodeURIComponent(query)}`,
+    reliabilityTier: "C",
+    warrantyType: "1-year",
   },
   oneaauto: {
     name: "1A Auto",
@@ -109,6 +138,8 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.1aauto.com/shop?q=${encodeURIComponent(query)}`,
+    reliabilityTier: "B",
+    warrantyType: "lifetime",
   },
   ebay: {
     name: "eBay Motors",
@@ -120,6 +151,9 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "Mixed",
     getDeepLink: (query) => `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(query)}`,
+    reliabilityTier: "C",
+    sellerRating: 3.5,
+    sellerReviewCount: 25,
   },
   partsgeek: {
     name: "Parts Geek",
@@ -131,6 +165,8 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.partsgeek.com/search?q=${encodeURIComponent(query)}`,
+    reliabilityTier: "C",
+    warrantyType: "1-year",
   },
   tirerack: {
     name: "TireRack",
@@ -142,6 +178,8 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.tirerack.com/content/tirerack/desktop/en/search/search-results.html?searchTerm=${encodeURIComponent(query)}`,
+    reliabilityTier: "A",
+    warrantyType: "1-year",
   },
   fcpeuro: {
     name: "FCP Euro",
@@ -153,6 +191,8 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.fcpeuro.com/search?q=${encodeURIComponent(query)}`,
+    reliabilityTier: "B",
+    warrantyType: "lifetime",
   },
   lkq: {
     name: "LKQ Used OEM",
@@ -164,6 +204,8 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "Used",
     getDeepLink: (query) => `https://www.lkqonline.com/search?keywords=${encodeURIComponent(query)}`,
+    reliabilityTier: "B",
+    warrantyType: "30-day",
   },
   offerup: {
     name: "OfferUp",
@@ -175,6 +217,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: true,
     condition: "Mixed",
     getDeepLink: (query) => `https://offerup.com/search/?q=${encodeURIComponent(query)}`,
+    reliabilityTier: "C",
+    pickupEtaHours: 1,
+    sellerRating: 3.2,
+    sellerReviewCount: 8,
   },
   facebook: {
     name: "Facebook Marketplace",
@@ -186,6 +232,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: true,
     condition: "Mixed",
     getDeepLink: (query) => `https://www.facebook.com/marketplace/search/?query=${encodeURIComponent(query)}`,
+    reliabilityTier: "C",
+    pickupEtaHours: 1,
+    sellerRating: 2.8,
+    sellerReviewCount: 3,
   },
   carid: {
     name: "CARiD",
@@ -197,6 +247,8 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.carid.com/search/?query=${encodeURIComponent(query)}`,
+    reliabilityTier: "B",
+    warrantyType: "1-year",
   },
   autoanything: {
     name: "AutoAnything",
@@ -208,6 +260,8 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.autoanything.com/search?q=${encodeURIComponent(query)}`,
+    reliabilityTier: "C",
+    warrantyType: "1-year",
   },
   jcwhitney: {
     name: "JC Whitney",
@@ -219,6 +273,8 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.jcwhitney.com/search?q=${encodeURIComponent(query)}`,
+    reliabilityTier: "C",
+    warrantyType: "1-year",
   },
   summitracing: {
     name: "Summit Racing",
@@ -230,6 +286,8 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.summitracing.com/search?q=${encodeURIComponent(query)}`,
+    reliabilityTier: "B",
+    warrantyType: "1-year",
   },
   pepboys: {
     name: "Pep Boys",
@@ -241,6 +299,9 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: true,
     condition: "New",
     getDeepLink: (query) => `https://www.pepboys.com/search?q=${encodeURIComponent(query)}`,
+    reliabilityTier: "B",
+    pickupEtaHours: 3,
+    warrantyType: "90-day",
   },
 };
 

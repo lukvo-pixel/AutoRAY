@@ -1603,34 +1603,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const sourceConfigs = [
-        { key: "autozone", priceMult: 1, deliveryDays: 1 },
-        { key: "oreilly", priceMult: 0.95, deliveryDays: 1 },
-        { key: "advance", priceMult: 1.05, deliveryDays: 1 },
-        { key: "napa", priceMult: 1.15, deliveryDays: 2 },
-        { key: "walmart", priceMult: 0.85, deliveryDays: 3 },
-        { key: "amazon", priceMult: 0.9, deliveryDays: 2 },
-        { key: "rockauto", priceMult: 0.8, deliveryDays: 5 },
-        { key: "carparts", priceMult: 0.92, deliveryDays: 3 },
-        { key: "oneaauto", priceMult: 0.88, deliveryDays: 2 },
-        { key: "ebay", priceMult: 0.75, deliveryDays: 7 },
-        { key: "partsgeek", priceMult: 0.85, deliveryDays: 4 },
-        { key: "tirerack", priceMult: 1.1, deliveryDays: 2 },
-        { key: "fcpeuro", priceMult: 1.05, deliveryDays: 3 },
-        { key: "lkq", priceMult: 0.5, deliveryDays: 5 },
-        { key: "offerup", priceMult: 0.7, deliveryDays: 1 },
-        { key: "facebook", priceMult: 0.65, deliveryDays: 1 },
-        { key: "carid", priceMult: 0.95, deliveryDays: 3 },
-        { key: "autoanything", priceMult: 0.93, deliveryDays: 4 },
-        { key: "jcwhitney", priceMult: 0.92, deliveryDays: 4 },
-        { key: "summitracing", priceMult: 1.0, deliveryDays: 2 },
-        { key: "pepboys", priceMult: 1.02, deliveryDays: 1 },
+        { key: "autozone", priceMult: 1, deliveryDays: 1, inStock: true, stockLevel: "high" },
+        { key: "oreilly", priceMult: 0.95, deliveryDays: 1, inStock: true, stockLevel: "high" },
+        { key: "advance", priceMult: 1.05, deliveryDays: 1, inStock: true, stockLevel: "medium" },
+        { key: "napa", priceMult: 1.15, deliveryDays: 2, inStock: true, stockLevel: "high" },
+        { key: "walmart", priceMult: 0.85, deliveryDays: 3, inStock: true, stockLevel: "medium" },
+        { key: "amazon", priceMult: 0.9, deliveryDays: 2, inStock: true, stockLevel: "high" },
+        { key: "rockauto", priceMult: 0.8, deliveryDays: 5, inStock: true, stockLevel: "low" },
+        { key: "carparts", priceMult: 0.92, deliveryDays: 3, inStock: true, stockLevel: "medium" },
+        { key: "oneaauto", priceMult: 0.88, deliveryDays: 2, inStock: true, stockLevel: "high" },
+        { key: "ebay", priceMult: 0.75, deliveryDays: 7, inStock: false, stockLevel: "none" },
+        { key: "partsgeek", priceMult: 0.85, deliveryDays: 4, inStock: true, stockLevel: "medium" },
+        { key: "tirerack", priceMult: 1.1, deliveryDays: 2, inStock: true, stockLevel: "high" },
+        { key: "fcpeuro", priceMult: 1.05, deliveryDays: 3, inStock: true, stockLevel: "medium" },
+        { key: "lkq", priceMult: 0.5, deliveryDays: 5, inStock: true, stockLevel: "low" },
+        { key: "offerup", priceMult: 0.7, deliveryDays: 1, inStock: true, stockLevel: "medium" },
+        { key: "facebook", priceMult: 0.65, deliveryDays: 1, inStock: true, stockLevel: "low" },
+        { key: "carid", priceMult: 0.95, deliveryDays: 3, inStock: true, stockLevel: "high" },
+        { key: "autoanything", priceMult: 0.93, deliveryDays: 4, inStock: true, stockLevel: "medium" },
+        { key: "jcwhitney", priceMult: 0.92, deliveryDays: 4, inStock: false, stockLevel: "none" },
+        { key: "summitracing", priceMult: 1.0, deliveryDays: 2, inStock: true, stockLevel: "medium" },
+        { key: "pepboys", priceMult: 1.02, deliveryDays: 1, inStock: true, stockLevel: "high" },
       ];
+
+      // Generate mock price history for 90 days
+      const generatePriceHistory = (basePrice: number) => {
+        const today = new Date();
+        const history = [];
+        for (let i = 89; i >= 0; i--) {
+          const date = new Date(today);
+          date.setDate(date.getDate() - i);
+          const variance = basePrice * (0.8 + Math.random() * 0.4);
+          history.push({
+            date: date.toISOString().split('T')[0],
+            price: Math.round(variance),
+          });
+        }
+        return history;
+      };
 
       const results = sourceConfigs.map((config, idx) => {
         const meta = storeMetadata[config.key];
         const basePrice = Math.round(priceRange.low * config.priceMult);
         const highPrice = Math.round(priceRange.high * config.priceMult);
         const url = meta.getDeepLink(query);
+        const priceHistory = generatePriceHistory(basePrice);
+        const avgPrice90d = Math.round(priceHistory.reduce((sum, h) => sum + h.price, 0) / priceHistory.length);
         
         return {
           id: idx,
@@ -1643,70 +1661,157 @@ export async function registerRoutes(app: Express): Promise<Server> {
           deliveryDays: config.deliveryDays,
           delivery: meta.delivery,
           warranty: meta.warranty,
+          warrantyType: meta.warrantyType,
           pickup: meta.pickup,
           condition: meta.condition,
           url,
           isLocal: config.key === "offerup" || config.key === "facebook",
+          reliabilityTier: meta.reliabilityTier,
+          inStock: config.inStock,
+          stockLevel: config.stockLevel,
+          pickupEtaHours: meta.pickupEtaHours,
+          installationAvailable: meta.installationAvailable,
+          sellerRating: meta.sellerRating,
+          sellerReviewCount: meta.sellerReviewCount,
+          priceHistory,
+          avgPrice90d,
+          belowAverage: basePrice < avgPrice90d,
         };
       });
 
-      // Enhanced EvoScore Algorithm
+      // Enhanced EvoScore Algorithm with Reliability & Risk Detection
       const maxPrice = Math.max(...results.map(r => r.price));
       const minPrice = Math.min(...results.map(r => r.price));
       const maxDeliveryDays = Math.max(...results.map(r => r.deliveryDays));
+      const medianPrice = results.sort((a, b) => a.price - b.price)[Math.floor(results.length / 2)].price;
       
+      const reliabilityScores = {
+        A: 40,
+        B: 28,
+        C: 15,
+      };
+
       const scores = results.map(r => {
+        // Sold-out items get 0 score
+        if (r.stockLevel === "none" || !r.inStock) {
+          return { id: r.id, evoScore: 0, store: r.store, isSoldOut: true };
+        }
+
         // Price Rating (0-100)
         const priceRating = ((maxPrice - r.price) / (maxPrice - minPrice || 1)) * 100;
         
         // Quality Rating (0-100) based on quality tier and warranty
-        const qualityMultiplier = r.warranty ? 1.1 : 1;
-        const qualityRating = (r.rating / 5) * 100 * qualityMultiplier;
+        const warrantyBoost = r.warrantyType === "lifetime" ? 1.15 : r.warrantyType === "1-year" ? 1.1 : 1;
+        const qualityRating = (r.rating / 5) * 100 * warrantyBoost;
         
-        // Delivery Rating (0-100)
-        const deliveryRating = ((maxDeliveryDays - r.deliveryDays) / maxDeliveryDays) * 100;
+        // Delivery Rating (0-100) 
+        const deliveryBase = ((maxDeliveryDays - r.deliveryDays) / maxDeliveryDays) * 100;
+        const pickupBoost = r.pickup && r.pickupEtaHours && r.pickupEtaHours <= 4 ? 20 : 0;
+        const deliveryRating = Math.min(100, deliveryBase + pickupBoost);
         
-        // Store Reputation (0-100)
-        const storeRating = (r.rating / 5) * 100;
+        // Reliability Rating - base on tier
+        let reliabilityScore = reliabilityScores[r.reliabilityTier as "A" | "B" | "C"];
         
-        // Part Condition Rating (0-100)
-        const conditionMultiplier = r.condition === "OEM" ? 1.2 : r.condition === "New" ? 1 : 0.8;
-        const conditionRating = 100 * conditionMultiplier;
+        // Risk detection for marketplaces
+        let riskFlags = 0;
+        if (r.isLocal || r.type === "marketplace") {
+          // Suspiciously low price check
+          if (r.price < medianPrice * 0.5) {
+            reliabilityScore -= 15;
+            riskFlags++;
+          }
+          // Low seller rating check
+          if (r.sellerRating && r.sellerRating < 3.0) {
+            reliabilityScore -= 15;
+            riskFlags++;
+          }
+          // Few reviews check
+          if (r.sellerReviewCount !== undefined && r.sellerReviewCount < 5) {
+            reliabilityScore -= 10;
+            riskFlags++;
+          }
+        }
+        
+        reliabilityScore = Math.max(0, reliabilityScore);
+        const normalizedReliability = Math.min(100, (reliabilityScore / 40) * 100);
         
         // Weights
         const weights = {
           price: 0.35,
           quality: 0.25,
-          delivery: 0.20,
-          store: 0.15,
-          condition: 0.05,
+          delivery: 0.15,
+          reliability: 0.25,
         };
         
-        const evoScore = Math.round(
+        let evoScore = Math.round(
           (priceRating * weights.price) +
           (qualityRating * weights.quality) +
           (deliveryRating * weights.delivery) +
-          (storeRating * weights.store) +
-          (conditionRating * weights.condition)
+          (normalizedReliability * weights.reliability)
         );
         
-        return { id: r.id, evoScore: Math.min(100, evoScore), store: r.store };
+        // Cap score at 60 if multiple risk flags
+        if (riskFlags >= 2) {
+          evoScore = Math.min(60, evoScore);
+        }
+        
+        return { 
+          id: r.id, 
+          evoScore: Math.min(100, evoScore), 
+          store: r.store,
+          riskFlags,
+        };
       });
 
-      const topEvoScore = scores.sort((a, b) => b.evoScore - a.evoScore)[0];
-      const bestValueIdx = results.findIndex(r => r.price === minPrice);
-      const bestQualityIdx = results.reduce((best, current, idx) => 
-        current.rating > results[best].rating ? idx : best, 0);
-      const fastestIdx = results.findIndex(r => r.deliveryDays === Math.min(...results.map(r => r.deliveryDays)));
+      // Sort by score, but put sold-out items at bottom
+      const sortedScores = scores.sort((a, b) => {
+        if (a.evoScore === 0 && b.evoScore === 0) return 0;
+        if (a.evoScore === 0) return 1;
+        if (b.evoScore === 0) return -1;
+        return b.evoScore - a.evoScore;
+      });
+
+      const topPick = sortedScores.find(s => s.evoScore > 0);
+      
+      // Find best value (cheapest from trusted retailer, in stock)
+      const inStockTrusted = results.filter((r, idx) => 
+        r.inStock && r.stockLevel !== "none" && 
+        (r.reliabilityTier === "A" || r.reliabilityTier === "B")
+      );
+      const bestValueIdx = inStockTrusted.length > 0 
+        ? results.indexOf(inStockTrusted.reduce((a, b) => a.price < b.price ? a : b))
+        : results.findIndex(r => r.inStock && r.stockLevel !== "none");
+      
+      // Find best quality (high rating, in stock)
+      const inStockQuality = results.filter(r => r.inStock && r.stockLevel !== "none");
+      const bestQualityIdx = inStockQuality.length > 0 
+        ? results.indexOf(inStockQuality.reduce((a, b) => a.rating > b.rating ? a : b))
+        : -1;
+      
+      // Find fastest (in stock, earliest delivery)
+      const inStockFast = results.filter(r => r.inStock && r.stockLevel !== "none");
+      const fastestIdx = inStockFast.length > 0 
+        ? results.indexOf(inStockFast.reduce((a, b) => a.deliveryDays < b.deliveryDays ? a : b))
+        : -1;
+
+      // Generate best deal summary
+      const bestDealResult = topPick ? results[topPick.id] : null;
+      let bestDealSummary = "";
+      if (bestDealResult) {
+        const pricePercentage = Math.round(((bestDealResult.avgPrice90d - bestDealResult.price) / bestDealResult.avgPrice90d) * 100);
+        bestDealSummary = `For ${query}, ${bestDealResult.store} offers the best value – ${pricePercentage > 0 ? pricePercentage + "% below" : "at"} the 90-day average${bestDealResult.pickup ? " with same-day pickup" : ""}.`;
+      }
 
       res.json({
         results,
         evoScores: scores,
-        topPick: topEvoScore,
-        bestValue: results[bestValueIdx],
-        bestQuality: results[bestQualityIdx],
-        fastestDelivery: results[fastestIdx],
+        topPick,
+        bestValue: bestValueIdx >= 0 ? results[bestValueIdx] : null,
+        bestQuality: bestQualityIdx >= 0 ? results[bestQualityIdx] : null,
+        fastestDelivery: fastestIdx >= 0 ? results[fastestIdx] : null,
+        bestDealSummary,
         totalSources: results.length,
+        marketplaceWarning: scores.filter(s => s.evoScore > 0).every(s => results[s.id].reliabilityTier === "C"),
       });
     } catch (error: any) {
       console.error("Error searching parts:", error);

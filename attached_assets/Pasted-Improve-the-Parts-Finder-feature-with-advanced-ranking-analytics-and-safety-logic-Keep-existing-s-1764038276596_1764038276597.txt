@@ -1,0 +1,323 @@
+Improve the Parts Finder feature with advanced ranking, analytics, and safety logic. Keep existing styling and layout, but update the backend logic and UI as follows:
+
+1. Sold-Out Handling & Stock Awareness
+
+Backend / data logic:
+
+For each store result, ensure we normalize inventory state:
+
+inStock: true | false
+
+stockLevel: 'high' | 'medium' | 'low' | 'none'
+
+If stockLevel === 'none' or inStock === false:
+
+Set reliabilityScore = 0
+
+Set EvoSyncScore = 0
+
+UI:
+
+Under the price range, display a stock indicator:
+
+✔ In Stock (green)
+
+⚠ Limited Stock (yellow) when stockLevel === 'low'
+
+❌ Sold Out (red) when stockLevel === 'none' or inStock === false
+
+For sold-out cards:
+
+Grey-out the card background slightly.
+
+Show a red “Sold Out” pill badge in the top-right corner of the card.
+
+Disable the Visit Store button (with tooltip: “Currently unavailable – try another seller”).
+
+When sorting results, move sold-out cards to the bottom automatically regardless of score.
+
+2. Reliability Weighting & EvoSync Score Formula
+
+Introduce a reliability weight and keep a single unified EvoSync score:
+
+Reliability priority (highest → lowest):
+
+AutoZone
+
+O’Reilly Auto Parts
+
+NAPA Auto Parts
+
+Walmart Auto
+
+TireRack
+
+LKQ Used OEM
+
+1A Auto
+
+OfferUp
+
+Facebook Marketplace
+
+Any other / unknown source
+
+Assign a base reliability score (0–40 pts):
+
+Tier A (AutoZone, O’Reilly, NAPA, TireRack): 32–40
+
+Tier B (Walmart, 1A Auto, LKQ): 24–31
+
+Tier C (OfferUp, Facebook Marketplace, others): 10–23
+
+Sold-out or sketchy listings: 0
+
+New EvoSync score formula:
+
+EvoSyncScore = (priceScore * 0.35)
+             + (qualityScore * 0.25)
+             + (deliveryScore * 0.15)
+             + (reliabilityScore * 0.25)
+
+
+priceScore – based on where price falls inside min–max range for this query (cheaper = higher score).
+
+qualityScore – derived from rating, OEM vs aftermarket, new vs used.
+
+deliveryScore – combines estimated delivery time + pickup availability.
+
+reliabilityScore – from the store tier above, reduced for bad patterns (see fake-listing section).
+
+Sorting:
+
+Sort by highest EvoSyncScore.
+
+If two items tie, break tie by:
+
+Higher reliability tier
+
+Faster delivery
+
+Lower price
+
+UI tweaks:
+
+Keep EvoSync score bar at the bottom of each card.
+
+Color rules:
+
+Score ≥ 80 → green
+
+50–79 → yellow
+
+< 50 → red
+
+Add a small shield icon with label “⭐ Trusted Retailer” for Tier A and Tier B stores.
+
+3. Top Recommendations Panel (EvoSync Recommendations)
+
+Update the top recommendation strip to use the new scoring:
+
+Top Pick: highest EvoSyncScore overall.
+
+Best Value: best combination of priceScore + reliabilityScore (cheapest acceptable from a trusted store).
+
+Best Quality: highest qualityScore (OEM, new, top rating) with decent priceScore.
+
+Fastest: best deliveryScore (same-day or 1-day, pickup available).
+
+Rules:
+
+Do not show sold-out sources as recommendations.
+
+If only low-reliability sources are available, show a warning text:
+“Most options are from peer-to-peer marketplaces – check seller ratings carefully.”
+
+4. Price History & “Best Deal Over Time”
+
+Add simple price-history support (mocked data for now, but code should be ready to plug into real history):
+
+Backend:
+
+For each listing, allow an optional priceHistory array:
+
+priceHistory: Array<{ date: string; price: number }>
+
+
+Compute:
+
+avgPriceLast90Days
+
+lowestPriceLast90Days
+
+isBelowAverage flag: current median price < avgPriceLast90Days
+
+UI:
+
+On each card, under the EvoSyncScore bar, show:
+
+If history exists:
+
+Price trend: Below avg (green) / Near avg (gray) / Above avg (red)
+
+Optional: small hover tooltip that shows a mini text summary, e.g.:
+
+“Typical range last 90 days: $45–$60. Today’s estimate: $41–$48 (good deal).”
+
+AI “Best Deal Over Time” summary:
+
+At the top of the results (below search bar), add a small AI summary chip / box:
+
+Example text:
+“For brake pads, today’s best long-term deal is O’Reilly Auto Parts – price is ~10% below the 90-day average with same-day pickup.”
+
+This summary should be generated from the same scoring data (no need to actually call LLM here, just deterministic text composed from scores/flags).
+
+5. Warranty & Protection Comparison
+
+Extend the data model per listing:
+
+warranty: {
+  type: 'none' | '30-day' | '90-day' | '1-year' | 'lifetime';
+  details?: string;
+}
+installationOptions?: {
+  inStoreInstall?: boolean;
+  partnerShopInstall?: boolean;
+}
+
+
+UI:
+
+Add a small row under price:
+
+Warranty: Lifetime / Warranty: 90 days / No warranty
+
+Use an icon or tiny tag (e.g., shield icon for warranty).
+
+If inStoreInstall is true, show a label:
+
+🔧 Installation available
+
+Scoring:
+
+Fold warranty into qualityScore:
+
+None → small penalty
+
+30–90 day → neutral
+
+1-year or lifetime → boost qualityScore
+
+6. Shipping vs Pickup Timing
+
+Data:
+Each store entry should have:
+
+delivery: {
+  shippingDays?: number | null;     // estimated days
+  pickupAvailable?: boolean;
+  pickupEtaHours?: number | null;   // hours until earliest pickup
+}
+
+
+deliveryScore rules:
+
+Highest score if pickupAvailable and pickupEtaHours ≤ 4.
+
+Next best: 1–2 day shipping.
+
+Penalize long shipping (>7 days).
+
+UI:
+
+On each card, show:
+
+Pickup today / Pickup in X hours
+
+or Shipping: 2–3 days
+
+In the recommendations strip, the Fastest tile should be selected from the listing with best deliveryScore.
+
+7. Fake Listing & Risk Detection (for Marketplaces)
+
+Add basic heuristic checks to flag risky listings, especially on Facebook Marketplace and OfferUp:
+
+Data fields per listing:
+
+sellerRating?: number;    // 0–5
+sellerReviewCount?: number;
+flags?: {
+  suspiciouslyLowPrice?: boolean;
+  veryLowReviews?: boolean;
+  newSeller?: boolean;
+}
+
+
+Heuristic examples:
+
+suspiciouslyLowPrice → current min price < 50% of median price across known retailers.
+
+veryLowReviews → sellerRating < 3.0 or sellerReviewCount < 5.
+
+newSeller → sellerReviewCount <= 1.
+
+Scoring impact:
+
+If any flag is true, subtract 10–25 points from reliabilityScore depending on severity.
+
+If multiple flags are true, cap EvoSyncScore at a max of 60.
+
+UI:
+
+For marketplace listings (OfferUp, Facebook Marketplace, etc.) show a small label:
+
+⚠ Check seller rating when flagged.
+
+If risk is high (multiple flags), show a subtle red warning line at the bottom of the card:
+
+“Potential risk: unusually low price or low seller rating. Inspect details before buying.”
+
+8. “Visit Store” Deep Link Behavior
+
+When the user clicks Visit Store:
+
+Construct the outbound link with the part query embedded in the URL, e.g.:
+
+AutoZone search URL with q=<partName>
+
+O’Reilly, Walmart, NAPA, etc. using their query parameters
+
+If the platform supports a direct cart link and SKU is known, prefer:
+
+Product detail page with that SKU.
+
+Goal: the user should land on a page that already shows that specific part (search results or product page), not just the store homepage.
+
+Add a short description line in each card footer (small text above button), e.g.:
+
+We’ll open AutoZone with “brake pads” pre-searched for your vehicle.
+
+Takes you to OfferUp results for this part in your area.
+
+If a listing is Sold Out, keep the button disabled as above.
+
+9. Final Behavior Summary
+
+All results are ranked by the updated EvoSyncScore that blends price, quality, delivery, reliability, and risk.
+
+Sold-out items are clearly shown as such and auto-demoted to the bottom.
+
+Trusted retailers (AutoZone, O’Reilly, NAPA, etc.) are prioritized when scores are similar.
+
+The user sees:
+
+AI-style summary (“Best deal today based on price history and reliability”)
+
+Warranty, install options, delivery timing
+
+Risk warnings for sketchy marketplace listings
+
+Click-through links that already search the chosen part on the selected store.
+
+Please implement all of the above while keeping the existing Parts Finder layout and design language consistent with the rest of the app.”**
