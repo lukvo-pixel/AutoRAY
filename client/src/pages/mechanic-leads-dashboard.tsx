@@ -9,20 +9,25 @@ import { AlertCircle, Phone, MapPin, Calendar, Loader2 } from "lucide-react";
 export default function MechanicLeadsDashboard() {
   const [, navigate] = useLocation();
 
-  const { data: mechanicsList = [] } = useQuery({
+  const { data: mechanicsListData } = useQuery({
     queryKey: ["/api/mechanics"],
   });
 
-  const { data: userMechanics = [] } = useQuery({
+  const { data: userMechanicsData } = useQuery({
     queryKey: ["/api/mechanics/user/:userId"],
   });
 
+  const mechanicsList = Array.isArray(mechanicsListData) ? mechanicsListData : mechanicsListData?.mechanics || [];
+  const userMechanics = Array.isArray(userMechanicsData) ? userMechanicsData : userMechanicsData?.mechanics || [];
+
   const mechanic = userMechanics[0] as any;
 
-  const { data: leads = [], isLoading } = useQuery({
+  const { data: leadsData, isLoading } = useQuery({
     queryKey: ["/api/service-requests/mechanic", mechanic?.id],
     enabled: !!mechanic?.id,
   });
+
+  const leads = Array.isArray(leadsData) ? leadsData : leadsData?.serviceRequests || [];
 
   if (!mechanic) {
     return (

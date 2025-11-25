@@ -35,13 +35,16 @@ export default function RequestService() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
 
-  const { data: vehicles = [] } = useQuery({
+  const { data: vehiclesData } = useQuery({
     queryKey: ["/api/vehicles"],
   });
 
-  const { data: mechanics = [] } = useQuery({
+  const { data: mechanicsData } = useQuery({
     queryKey: ["/api/mechanics"],
   });
+
+  const vehicles = Array.isArray(vehiclesData) ? vehiclesData : vehiclesData?.vehicles || [];
+  const mechanics = Array.isArray(mechanicsData) ? mechanicsData : mechanicsData?.mechanics || [];
 
   const form = useForm<RequestServiceForm>({
     resolver: zodResolver(requestServiceSchema),

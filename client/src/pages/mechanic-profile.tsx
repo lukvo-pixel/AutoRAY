@@ -8,11 +8,12 @@ import { Loader2 } from "lucide-react";
 export default function MechanicProfile() {
   const [match, params] = useRoute("/mechanics/:id");
 
-  const { data: mechanics = [], isLoading } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["/api/mechanics"],
     enabled: !!match,
   });
 
+  const mechanics = Array.isArray(data) ? data : data?.mechanics || [];
   const mechanic = mechanics.find((m: any) => m.id === params?.id);
 
   if (isLoading) {
