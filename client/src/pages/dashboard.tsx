@@ -527,8 +527,7 @@ export default function Dashboard() {
 
       {/* Quick Stats - Enhanced with AI indicators */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-              {/* Long-Term Forecasts */}
-              <div className="space-y-2">
+        {statCards.map((stat, index) => (
                 <div className="flex items-center gap-2">
                   <TrendingUp className="h-4 w-4 text-cyan-500" />
                   <h3 className="text-sm font-semibold text-cyan-500">Long-Term Forecasts</h3>
