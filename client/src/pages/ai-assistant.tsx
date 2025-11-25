@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EvoAvatar } from "@/components/evo-avatar";
 import { Loader2, Send, Sparkles, TrendingUp, AlertTriangle, DollarSign, Clock, Wrench, Info, Brain, Zap, Activity, Plus, X, Droplet, Calculator, Heart, MessageCircle, AlertCircle, Settings, MapPin, Gauge, Car } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { queryClient, apiRequest } from "@/lib/queryClient";
@@ -303,148 +304,149 @@ export default function AIAssistant() {
 
         {/* Main Content - Two Columns */}
         <div className="flex-1 flex overflow-hidden gap-4 p-4">
-          {/* LEFT PANEL - Vehicle Info & Actions */}
-          <div className="w-80 flex-shrink-0 overflow-y-auto space-y-4 pr-2">
-            {/* Vehicle Card */}
-            <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm hover-elevate cursor-pointer" onClick={handleVehicleCardClick} data-testid="card-vehicle-status">
-              <CardHeader className="pb-3">
+          {/* LEFT PANEL - Vehicle Overview (Combined) */}
+          <div className="w-80 flex-shrink-0 flex flex-col pr-2">
+            <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm flex flex-col overflow-hidden">
+              <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
                   <Wrench className="h-4 w-4 text-accent" />
-                  Vehicle Status
+                  Vehicle Overview
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3">
-                {activeVehicle ? (
-                  <>
+              
+              {/* Scrollable Content */}
+              <ScrollArea className="flex-1 px-6">
+                <div className="space-y-3 pb-4">
+                  {/* Vehicle Status Section */}
+                  <div className="space-y-2 cursor-pointer hover:opacity-80 transition-opacity" data-testid="card-vehicle-status" onClick={handleVehicleCardClick}>
                     <div className="space-y-1">
                       <p className="text-xs text-muted-foreground">Make / Model / Year</p>
-                      <p className="font-semibold text-sm">
-                        {activeVehicle.year} {activeVehicle.make} {activeVehicle.model}
-                        {activeVehicle.nickname && ` (${activeVehicle.nickname})`}
-                      </p>
+                      {activeVehicle ? (
+                        <p className="font-semibold text-sm">
+                          {activeVehicle.year} {activeVehicle.make} {activeVehicle.model}
+                          {activeVehicle.nickname && ` (${activeVehicle.nickname})`}
+                        </p>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">No vehicle selected</p>
+                      )}
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div className="p-2 rounded-lg bg-background/40">
-                        <p className="text-xs text-muted-foreground">Mileage</p>
-                        <p className="font-semibold text-sm">{activeVehicle.currentMileage?.toLocaleString() || '--'} mi</p>
-                      </div>
-                      <div className="p-2 rounded-lg bg-background/40">
-                        <p className="text-xs text-muted-foreground">Health Score</p>
-                        <p className="font-semibold text-sm text-chart-2">{predictions.length > 0 ? '✓ Healthy' : '--'}</p>
-                      </div>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-xs text-muted-foreground">Type</p>
-                      <p className="font-semibold text-sm">{activeVehicle.vehicleType === 'electric' ? 'Electric (EV)' : 'Gasoline'}</p>
-                    </div>
-                  </>
-                ) : (
-                  <div className="text-center py-4">
-                    <p className="text-xs text-muted-foreground">No vehicle selected</p>
-                    <p className="text-xs text-muted-foreground/60 mt-1">Go to dashboard to select a vehicle</p>
+                    {activeVehicle && (
+                      <>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="p-2 rounded-lg bg-background/40">
+                            <p className="text-xs text-muted-foreground">Mileage</p>
+                            <p className="font-semibold text-xs">{activeVehicle.currentMileage?.toLocaleString() || '--'} mi</p>
+                          </div>
+                          <div className="p-2 rounded-lg bg-background/40">
+                            <p className="text-xs text-muted-foreground">Health</p>
+                            <p className="font-semibold text-xs text-chart-2">{predictions.length > 0 ? '✓' : '--'}</p>
+                          </div>
+                        </div>
+                        <div className="space-y-1">
+                          <p className="text-xs text-muted-foreground">Type</p>
+                          <p className="font-semibold text-xs">{activeVehicle.vehicleType === 'electric' ? 'EV' : 'Gas'}</p>
+                        </div>
+                      </>
+                    )}
                   </div>
-                )}
-              </CardContent>
-            </Card>
 
-            {/* Quick Actions */}
-            <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-primary" />
-                  Quick Actions
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {quickActions.map((action, i) => (
-                  <button
-                    key={i}
-                    onClick={() => handleQuickAction(action.prompt)}
-                    className="w-full px-3 py-2 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors text-sm font-medium flex items-center gap-2 text-left"
-                    data-testid={`button-quick-action-${i}`}
-                  >
-                    <action.icon className="h-4 w-4 text-primary" />
-                    {action.label}
-                  </button>
-                ))}
-              </CardContent>
-            </Card>
+                  <Separator className="my-2" />
 
-            {/* Service Timeline */}
-            <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-accent" />
-                  Service Timeline
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <button 
-                  onClick={() => setLocation("/history")}
-                  className="w-full p-2 rounded-lg bg-accent/10 border border-accent/20 hover:bg-accent/20 transition-colors text-left"
-                  data-testid="button-last-service"
-                >
-                  <p className="text-xs text-muted-foreground">Last Service</p>
-                  <p className="font-semibold text-sm">2 weeks ago</p>
-                </button>
-                <button 
-                  onClick={() => setLocation("/maintenance")}
-                  className="w-full p-2 rounded-lg bg-primary/10 border border-primary/20 hover:bg-primary/20 transition-colors text-left"
-                  data-testid="button-next-service"
-                >
-                  <p className="text-xs text-muted-foreground">Next Service</p>
-                  <p className="font-semibold text-sm">2,300 miles</p>
-                </button>
-              </CardContent>
-            </Card>
+                  {/* Quick Actions Section */}
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
+                      <Zap className="h-3 w-3 text-primary" />
+                      Quick Actions
+                    </p>
+                    <div className="space-y-1">
+                      {quickActions.map((action, i) => (
+                        <button
+                          key={i}
+                          onClick={() => handleQuickAction(action.prompt)}
+                          className="w-full px-2 py-1.5 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors text-xs font-medium flex items-center gap-2 text-left"
+                          data-testid={`button-quick-action-${i}`}
+                        >
+                          <action.icon className="h-3 w-3 text-primary flex-shrink-0" />
+                          <span className="truncate">{action.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
-            {/* Actions - Compact Cards */}
-            <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm">Actions</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  className="w-full text-xs" 
-                  onClick={() => setLocation("/maintenance/new")}
-                  data-testid="button-add-maintenance"
-                >
-                  <Plus className="h-3 w-3 mr-1" />
-                  Add to Log
-                </Button>
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  className="w-full text-xs"
-                  onClick={() => setShowReminderModal(true)}
-                  data-testid="button-schedule-reminder"
-                >
-                  <Clock className="h-3 w-3 mr-1" />
-                  Reminder
-                </Button>
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  className="w-full text-xs"
-                  onClick={() => setLocation("/find-mechanics")}
-                  data-testid="button-find-mechanic"
-                >
-                  <MapPin className="h-3 w-3 mr-1" />
-                  Find Mechanic
-                </Button>
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  className="w-full text-xs"
-                  onClick={() => setLocation("/history")}
-                  data-testid="button-view-history"
-                >
-                  <Activity className="h-3 w-3 mr-1" />
-                  History
-                </Button>
-              </CardContent>
+                  <Separator className="my-2" />
+
+                  {/* Service Timeline Section */}
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
+                      <Clock className="h-3 w-3 text-accent" />
+                      Service Timeline
+                    </p>
+                    <button 
+                      onClick={() => setLocation("/history")}
+                      className="w-full p-1.5 rounded-lg bg-accent/10 border border-accent/20 hover:bg-accent/20 transition-colors text-left"
+                      data-testid="button-last-service"
+                    >
+                      <p className="text-xs text-muted-foreground">Last Service</p>
+                      <p className="font-semibold text-xs">2 weeks ago</p>
+                    </button>
+                    <button 
+                      onClick={() => setLocation("/maintenance")}
+                      className="w-full p-1.5 rounded-lg bg-primary/10 border border-primary/20 hover:bg-primary/20 transition-colors text-left"
+                      data-testid="button-next-service"
+                    >
+                      <p className="text-xs text-muted-foreground">Next Service</p>
+                      <p className="font-semibold text-xs">2,300 miles</p>
+                    </button>
+                  </div>
+
+                  <Separator className="my-2" />
+
+                  {/* Actions Section */}
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold text-muted-foreground">Actions</p>
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      className="w-full text-xs h-auto py-1.5" 
+                      onClick={() => setLocation("/maintenance/new")}
+                      data-testid="button-add-maintenance"
+                    >
+                      <Plus className="h-3 w-3 mr-1 flex-shrink-0" />
+                      <span className="truncate">Add to Log</span>
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      className="w-full text-xs h-auto py-1.5"
+                      onClick={() => setShowReminderModal(true)}
+                      data-testid="button-schedule-reminder"
+                    >
+                      <Clock className="h-3 w-3 mr-1 flex-shrink-0" />
+                      <span className="truncate">Reminder</span>
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      className="w-full text-xs h-auto py-1.5"
+                      onClick={() => setLocation("/find-mechanics")}
+                      data-testid="button-find-mechanic"
+                    >
+                      <MapPin className="h-3 w-3 mr-1 flex-shrink-0" />
+                      <span className="truncate">Find Mechanic</span>
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      className="w-full text-xs h-auto py-1.5"
+                      onClick={() => setLocation("/history")}
+                      data-testid="button-view-history"
+                    >
+                      <Activity className="h-3 w-3 mr-1 flex-shrink-0" />
+                      <span className="truncate">History</span>
+                    </Button>
+                  </div>
+                </div>
+              </ScrollArea>
             </Card>
           </div>
 
@@ -452,7 +454,7 @@ export default function AIAssistant() {
           <div className="flex-1 flex flex-col overflow-hidden rounded-lg border border-primary/10 bg-gradient-to-br from-background/40 to-background/20 backdrop-blur-sm">
             {/* Chat Messages - Scrollable Content */}
             <ScrollArea className="flex-1 p-4" data-testid="scroll-chat-messages">
-              <div className="space-y-4 pr-4">
+              <div className="space-y-4 pr-4 pb-4">
                 {loadingHistory ? (
                   <div className="flex items-center justify-center min-h-96">
                     <div className="text-center">
@@ -507,9 +509,9 @@ export default function AIAssistant() {
               </div>
             </ScrollArea>
 
-            {/* Smart Prompts (when empty) */}
+            {/* Smart Prompts (when empty) - Above Input Bar */}
             {chatHistory.length === 0 && !streamingMessage && !isStreaming && (
-              <div className="px-4 py-3 border-t border-primary/10 space-y-2">
+              <div className="flex-shrink-0 px-4 py-2 border-t border-primary/10 space-y-2">
                 <p className="text-xs text-muted-foreground font-medium">Suggested Prompts</p>
                 <div className="grid grid-cols-2 gap-2">
                   {smartPrompts.map((prompt, i) => (
@@ -527,8 +529,8 @@ export default function AIAssistant() {
               </div>
             )}
 
-            {/* Chat Input - Fixed at Bottom */}
-            <div className="flex-shrink-0 border-t border-primary/10 bg-gradient-to-t from-background/80 to-background/40 p-4">
+            {/* Chat Input - Fixed at Bottom with High Z-Index */}
+            <div className="flex-shrink-0 relative z-20 border-t border-primary/10 bg-gradient-to-t from-background/90 to-background/50 p-4">
               <form onSubmit={handleSendMessage} className="flex gap-2">
                 <Input
                   value={chatMessage}
