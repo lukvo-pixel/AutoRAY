@@ -279,21 +279,6 @@ export function AppSidebar() {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild>
-                  <button 
-                    onClick={() => {
-                      const element = document.querySelector('[data-testid="section-ai-insights"]');
-                      element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }}
-                    className="w-full text-left text-sm hover-elevate"
-                    data-testid="button-ai-insights-scroll"
-                  >
-                    <Brain className="h-4.5 w-4.5 text-purple-500" />
-                    <span className="text-sm">AI Insights</span>
-                  </button>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
