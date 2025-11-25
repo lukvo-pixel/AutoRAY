@@ -268,51 +268,7 @@ export function AppSidebar() {
 
         <Separator />
 
-        {/* Tools Section - Overlay Dropdown (matches Vizo Clips styling) */}
-        <SidebarGroup className="py-1.5">
-          <SidebarGroupContent>
-            <Collapsible open={toolsOpen} onOpenChange={setToolsOpen} className="mt-1">
-              <CollapsibleTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="w-full justify-between px-2 py-1.5 h-auto hover-elevate"
-                  data-testid="button-tools-collapse"
-                >
-                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                    {t('sidebar.tools')}
-                  </span>
-                  <ChevronDown 
-                    className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${
-                      toolsOpen ? "" : "-rotate-90"
-                    }`} 
-                  />
-                </Button>
-              </CollapsibleTrigger>
-              <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
-                <div 
-                  ref={toolsDropdownRef}
-                  className="pl-3 mt-1 space-y-1 max-h-96 overflow-y-auto"
-                >
-                  {toolsItems.map((item) => (
-                    <Button
-                      key={item.translationKey}
-                      variant="ghost"
-                      className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                      asChild
-                    >
-                      <Link href={item.url} data-testid={item.testId}>
-                        <item.icon className="h-4 w-4" />
-                        <span>{(item as any).label || t(item.translationKey)}</span>
-                      </Link>
-                    </Button>
-                  ))}
-                </div>
-              </CollapsibleContent>
-            </Collapsible>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        {/* Explore Section - Collapsible Dropdown (identical styling to Tools) */}
+        {/* Explore Section - Collapsible Dropdown (now first before Tools) */}
         <SidebarGroup className="py-1.5">
           <SidebarGroupContent>
             <Collapsible open={exploreOpen} onOpenChange={setExploreOpen} className="mt-1">
@@ -372,6 +328,50 @@ export function AppSidebar() {
                       <span>Car Finder</span>
                     </Link>
                   </Button>
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* Tools Section - Overlay Dropdown (now after Explore) */}
+        <SidebarGroup className="py-1.5">
+          <SidebarGroupContent>
+            <Collapsible open={toolsOpen} onOpenChange={setToolsOpen} className="mt-1">
+              <CollapsibleTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="w-full justify-between px-2 py-1.5 h-auto hover-elevate"
+                  data-testid="button-tools-collapse"
+                >
+                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                    {t('sidebar.tools')}
+                  </span>
+                  <ChevronDown 
+                    className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${
+                      toolsOpen ? "" : "-rotate-90"
+                    }`} 
+                  />
+                </Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
+                <div 
+                  ref={toolsDropdownRef}
+                  className="pl-3 mt-1 space-y-1 max-h-96 overflow-y-auto"
+                >
+                  {toolsItems.map((item) => (
+                    <Button
+                      key={item.translationKey}
+                      variant="ghost"
+                      className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                      asChild
+                    >
+                      <Link href={item.url} data-testid={item.testId}>
+                        <item.icon className="h-4 w-4" />
+                        <span>{(item as any).label || t(item.translationKey)}</span>
+                      </Link>
+                    </Button>
+                  ))}
                 </div>
               </CollapsibleContent>
             </Collapsible>
