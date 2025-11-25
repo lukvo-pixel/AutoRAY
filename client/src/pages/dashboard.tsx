@@ -22,6 +22,8 @@ import { PredictiveMaintenanceCard } from "@/components/predictive-maintenance-c
 import { ShieldAlert, TrendingDown, AlertTriangle as AlertIcon } from "lucide-react";
 import AIInsights from "@/components/AIInsights";
 import { AdvancedAIInsights } from "@/components/advanced-ai-insights";
+import { SeasonalHeader } from "@/components/seasonal-header";
+import { ForecastLoading } from "@/components/forecast-loading";
 
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
@@ -522,6 +524,9 @@ export default function Dashboard() {
         impact={selectedInsight?.impact}
       />
 
+      {/* Seasonal Header with Animations */}
+      <SeasonalHeader />
+
       {/* Advanced AI Insights Panel (Premium Version) */}
       <AdvancedAIInsights 
         vehicle={activeVehicle}
@@ -565,21 +570,8 @@ export default function Dashboard() {
         </CardContent>
       </Card>
 
-      {/* Forecasts generating placeholder - Enhanced loading state */}
-      <div className="space-y-4">
-        <div className="flex items-center gap-2">
-          <div className="h-1 w-1 bg-primary rounded-full animate-pulse" />
-          <p className="text-sm text-muted-foreground italic">Forecasts generating... AI is analyzing your vehicle data</p>
-        </div>
-        <div className="grid gap-3 md:grid-cols-3">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="p-4 rounded-lg border border-primary/10 bg-gradient-to-br from-primary/5 to-transparent animate-pulse">
-              <div className="h-3 bg-primary/20 rounded w-3/4 mb-3" />
-              <div className="h-2 bg-primary/15 rounded w-1/2" />
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* AI Forecasting Component */}
+      <ForecastLoading />
 
       {/* Quick Stats - Enhanced with AI indicators */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -870,25 +862,38 @@ export default function Dashboard() {
             )}
           </CardContent>
         </Card>
-
-        {/* Owner Maintenance Ledger */}
-        {vehicles && vehicles.length > 0 && (
-          <OwnerLedgerSection />
-        )}
       </div>
 
-      {/* Upcoming Maintenance */}
-      <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
-        <CardHeader className="relative z-10">
-          <div className="flex items-center gap-2">
-            <Calendar className="h-5 w-5 text-primary" />
-            <CardTitle>Upcoming Maintenance</CardTitle>
-          </div>
-          <CardDescription>
-            Track your scheduled and overdue maintenance
-          </CardDescription>
-        </CardHeader>
+      {/* Owner Maintenance Ledger - Scrollable Card */}
+      {vehicles && vehicles.length > 0 && (
+        <Card className="border-primary/10 hover-elevate relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
+          <CardHeader className="relative z-10">
+            <div className="flex items-center gap-2">
+              <Wrench className="h-5 w-5 text-accent" />
+              <CardTitle>Owner Maintenance Ledger</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent className="relative z-10 max-h-80 overflow-y-auto pr-2">
+            <OwnerLedgerSection />
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Upcoming Maintenance + My Fleet - Side by Side */}
+      <div className="grid gap-6 md:grid-cols-2">
+        {/* Upcoming Maintenance */}
+        <Card className="border-primary/10 hover-elevate relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
+          <CardHeader className="relative z-10">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-5 w-5 text-primary" />
+              <CardTitle>Upcoming Maintenance</CardTitle>
+            </div>
+            <CardDescription>
+              Track your scheduled and overdue maintenance
+            </CardDescription>
+          </CardHeader>
         <CardContent className="relative z-10">
           {upcomingLoading ? (
             <div className="space-y-3">
@@ -1022,10 +1027,10 @@ export default function Dashboard() {
             </>
           )}
         </CardContent>
-      </Card>
+        </Card>
 
-      {/* My Fleet - Enhanced with AI insights */}
-      <Card className="border-primary/10 bg-card/50 backdrop-blur-sm relative overflow-hidden">
+        {/* My Fleet - Enhanced with AI insights - SIDE BY SIDE */}
+        <Card className="border-primary/10 bg-card/50 backdrop-blur-sm relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-purple-500/5 to-transparent -z-10" />
         <div className="absolute -top-20 right-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl -z-10" />
         
