@@ -102,8 +102,10 @@ export function AppSidebar() {
   const [location] = useLocation();
   const [vizoOpen, setVizoOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [mechanicOpen, setMechanicOpen] = useState(false);
   const exploreDropdownRef = useRef<HTMLDivElement>(null);
+  const toolsDropdownRef = useRef<HTMLDivElement>(null);
   const mechanicDropdownRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll Explore dropdown into view when expanded
@@ -114,6 +116,15 @@ export function AppSidebar() {
       }, 50);
     }
   }, [exploreOpen]);
+
+  // Auto-scroll Tools dropdown into view when expanded
+  useEffect(() => {
+    if (toolsOpen && toolsDropdownRef.current) {
+      setTimeout(() => {
+        toolsDropdownRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 50);
+    }
+  }, [toolsOpen]);
 
   // Auto-scroll Mechanic dropdown into view when expanded
   useEffect(() => {
@@ -339,25 +350,47 @@ export function AppSidebar() {
 
         <Separator />
 
-        {/* Tools Section */}
-        <SidebarGroup className="py-2">
-          <SidebarGroupLabel className="flex items-center gap-2">
-            <div className="h-1.5 w-1.5 rounded-full bg-secondary animate-pulse" />
-            {t('sidebar.tools')}
-          </SidebarGroupLabel>
+        {/* Tools Section - Collapsible Dropdown */}
+        <SidebarGroup className="py-1.5">
           <SidebarGroupContent>
-            <SidebarMenu>
-              {toolsItems.map((item) => (
-                <SidebarMenuItem key={item.translationKey}>
-                  <SidebarMenuButton asChild>
-                    <Link href={item.url} data-testid={item.testId}>
-                      <item.icon className="h-4 w-4" />
-                      <span>{t(item.translationKey)}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+            <Collapsible open={toolsOpen} onOpenChange={setToolsOpen} className="mt-1">
+              <CollapsibleTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="w-full justify-between px-2 py-1.5 h-auto hover-elevate"
+                  data-testid="button-tools-collapse"
+                >
+                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                    {t('sidebar.tools')}
+                  </span>
+                  <ChevronDown 
+                    className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${
+                      toolsOpen ? "" : "-rotate-90"
+                    }`} 
+                  />
+                </Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
+                <div 
+                  ref={toolsDropdownRef}
+                  className="pl-3 mt-1 space-y-1"
+                >
+                  {toolsItems.map((item) => (
+                    <Button
+                      key={item.translationKey}
+                      variant="ghost"
+                      className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                      asChild
+                    >
+                      <Link href={item.url} data-testid={item.testId}>
+                        <item.icon className="h-4 w-4" />
+                        <span>{t(item.translationKey)}</span>
+                      </Link>
+                    </Button>
+                  ))}
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
           </SidebarGroupContent>
         </SidebarGroup>
 
