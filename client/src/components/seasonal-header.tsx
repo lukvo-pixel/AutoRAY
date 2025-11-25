@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Leaf, Snowflake, Flower2, Flame } from "lucide-react";
 
 export function SeasonalHeader() {
   const [season, setSeason] = useState<"spring" | "summer" | "fall" | "winter">("summer");
@@ -13,123 +14,191 @@ export function SeasonalHeader() {
 
   const seasonConfig = {
     spring: {
-      text: "🌸 Spring Check – Pollen increases air filter wear",
-      bgGradient: "from-green-500/10 via-green-500/5 to-transparent",
-      borderColor: "border-green-500/20",
-      animation: "petals",
+      text: "Spring Check – Pollen increases air filter wear",
+      icon: Flower2,
+      lineGradient: "from-green-500 via-emerald-400 to-green-500",
+      glowColor: "text-green-400",
+      particleColor: "text-green-300",
+      particleEmoji: "🌸",
     },
     summer: {
-      text: "☀️ Summer Heat – Higher engine temps and tire pressure",
-      bgGradient: "from-yellow-500/10 via-orange-500/5 to-transparent",
-      borderColor: "border-yellow-500/20",
-      animation: "shimmer",
+      text: "Summer Heat – Higher engine temps and tire pressure",
+      icon: Flame,
+      lineGradient: "from-yellow-500 via-orange-400 to-yellow-500",
+      glowColor: "text-yellow-400",
+      particleColor: "text-orange-300",
+      particleEmoji: "🔥",
     },
     fall: {
-      text: "🍂 Fall Status – Cooler temps increase tire pressure loss",
-      bgGradient: "from-orange-500/10 via-red-500/5 to-transparent",
-      borderColor: "border-orange-500/20",
-      animation: "leaves",
+      text: "Fall Mode – Cooler temps increase tire pressure loss",
+      icon: Leaf,
+      lineGradient: "from-orange-500 via-red-400 to-orange-500",
+      glowColor: "text-orange-400",
+      particleColor: "text-orange-300",
+      particleEmoji: "🍁",
     },
     winter: {
-      text: "❄️ Winter Mode – Cold weather impacts engine performance",
-      bgGradient: "from-blue-500/10 via-cyan-500/5 to-transparent",
-      borderColor: "border-blue-500/20",
-      animation: "snowflakes",
+      text: "Winter Mode – Cold weather impacts engine performance",
+      icon: Snowflake,
+      lineGradient: "from-cyan-400 via-blue-400 to-cyan-400",
+      glowColor: "text-cyan-400",
+      particleColor: "text-cyan-300",
+      particleEmoji: "❄️",
     },
   };
 
   const config = seasonConfig[season];
+  const Icon = config.icon;
 
   return (
-    <div className="relative mb-6 overflow-hidden">
+    <div className="relative mb-4">
       <style>{`
-        @keyframes falling-leaves {
-          0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
-          100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        @keyframes neon-glow {
+          0%, 100% { text-shadow: 0 0 10px currentColor, 0 0 20px currentColor; }
+          50% { text-shadow: 0 0 15px currentColor, 0 0 30px currentColor, 0 0 40px currentColor; }
         }
-        @keyframes drifting-snowflakes {
-          0% { transform: translateY(-100px) translateX(0); opacity: 1; }
-          100% { transform: translateY(100vh) translateX(50px); opacity: 0; }
+        @keyframes neon-line-glow {
+          0%, 100% { 
+            box-shadow: 0 0 10px currentColor, 0 0 20px currentColor inset;
+          }
+          50% { 
+            box-shadow: 0 0 20px currentColor, 0 0 40px currentColor inset, 0 0 60px currentColor;
+          }
         }
-        @keyframes falling-petals {
-          0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
-          100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        @keyframes drift-left {
+          0% { transform: translateX(0) translateY(0); }
+          100% { transform: translateX(-30px) translateY(20px); }
         }
-        @keyframes heat-shimmer {
-          0%, 100% { transform: scaleY(1); }
-          50% { transform: scaleY(1.1); }
+        @keyframes drift-right {
+          0% { transform: translateX(0) translateY(0); }
+          100% { transform: translateX(30px) translateY(20px); }
         }
-        .leaf { animation: falling-leaves 8s linear infinite; }
-        .snowflake { animation: drifting-snowflakes 10s linear infinite; }
-        .petal { animation: falling-petals 7s linear infinite; }
-        .shimmer { animation: heat-shimmer 3s ease-in-out infinite; }
+        @keyframes float-up {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-10px); }
+        }
+        @keyframes rotate-gentle {
+          0%, 100% { transform: rotate(0deg); }
+          50% { transform: rotate(15deg); }
+        }
+        .neon-icon {
+          animation: neon-glow 2s ease-in-out infinite;
+        }
+        .neon-line {
+          animation: neon-line-glow 2.5s ease-in-out infinite;
+        }
+        .particle-fall {
+          animation: drift-left 6s ease-in infinite;
+        }
+        .particle-rise {
+          animation: drift-right 7s ease-in infinite;
+        }
+        .particle-float {
+          animation: float-up 4s ease-in-out infinite;
+        }
+        .particle-rotate {
+          animation: rotate-gentle 3s ease-in-out infinite;
+        }
       `}</style>
 
-      {/* Animated Background Particles */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-lg">
+      {/* Particle Layer - Parallax Neon Leaves/Snowflakes */}
+      <div className="absolute -inset-y-6 inset-x-0 pointer-events-none overflow-hidden">
         {season === "fall" && (
           <>
-            {[...Array(5)].map((_, i) => (
+            {[...Array(6)].map((_, i) => (
               <div
                 key={i}
-                className="leaf absolute text-orange-400 text-2xl"
+                className="absolute particle-fall"
                 style={{
                   left: `${Math.random() * 100}%`,
-                  animationDelay: `${i * 1.6}s`,
-                  animationDuration: `${6 + Math.random() * 4}s`,
+                  top: `-${Math.random() * 20}px`,
+                  animationDelay: `${i * 1}s`,
+                  opacity: 0.4 + Math.random() * 0.3,
                 }}
               >
-                🍂
+                <span className="text-2xl filter drop-shadow-lg drop-shadow-[0_0_8px_rgba(251,146,60,0.6)]">
+                  🍁
+                </span>
               </div>
             ))}
           </>
         )}
-
         {season === "winter" && (
           <>
             {[...Array(8)].map((_, i) => (
               <div
                 key={i}
-                className="snowflake absolute text-blue-300 text-xl"
+                className="absolute particle-rise"
                 style={{
                   left: `${Math.random() * 100}%`,
-                  animationDelay: `${i * 1.25}s`,
-                  animationDuration: `${8 + Math.random() * 4}s`,
+                  top: `-${Math.random() * 25}px`,
+                  animationDelay: `${i * 0.8}s`,
+                  opacity: 0.35 + Math.random() * 0.35,
                 }}
               >
-                ❄️
+                <span className="text-xl filter drop-shadow-lg drop-shadow-[0_0_8px_rgba(34,211,238,0.6)]">
+                  ❄️
+                </span>
               </div>
             ))}
           </>
         )}
-
         {season === "spring" && (
           <>
-            {[...Array(6)].map((_, i) => (
+            {[...Array(5)].map((_, i) => (
               <div
                 key={i}
-                className="petal absolute text-pink-300 text-lg"
+                className="absolute particle-float"
                 style={{
                   left: `${Math.random() * 100}%`,
-                  animationDelay: `${i * 1.2}s`,
-                  animationDuration: `${7 + Math.random() * 3}s`,
+                  top: `-${Math.random() * 15}px`,
+                  animationDelay: `${i * 0.9}s`,
+                  opacity: 0.4 + Math.random() * 0.3,
                 }}
               >
-                🌸
+                <span className="text-lg filter drop-shadow-lg drop-shadow-[0_0_8px_rgba(34,197,94,0.6)]">
+                  🌸
+                </span>
               </div>
             ))}
           </>
         )}
-
         {season === "summer" && (
-          <div className="shimmer absolute inset-0 bg-gradient-to-r from-transparent via-yellow-300/10 to-transparent" />
+          <>
+            {[...Array(4)].map((_, i) => (
+              <div
+                key={i}
+                className="absolute particle-rotate"
+                style={{
+                  left: `${Math.random() * 100}%`,
+                  top: `-${Math.random() * 12}px`,
+                  animationDelay: `${i * 1.2}s`,
+                  opacity: 0.3 + Math.random() * 0.3,
+                }}
+              >
+                <span className="text-xl filter drop-shadow-lg drop-shadow-[0_0_8px_rgba(250,204,21,0.6)]">
+                  ✨
+                </span>
+              </div>
+            ))}
+          </>
         )}
       </div>
 
-      {/* Content */}
-      <div className={`relative z-10 p-4 rounded-lg border ${config.borderColor} bg-gradient-to-r ${config.bgGradient} backdrop-blur-sm`}>
-        <p className="text-sm font-semibold text-foreground">{config.text}</p>
+      {/* Thin Neon Gradient Line Top */}
+      <div className={`h-0.5 bg-gradient-to-r ${config.lineGradient} neon-line mb-2`} />
+
+      {/* Season Label with Icon */}
+      <div className="flex items-center justify-center gap-2 py-2">
+        <Icon className={`h-4 w-4 ${config.glowColor} neon-icon`} />
+        <p className="text-xs font-semibold text-foreground/70 tracking-widest uppercase">
+          {config.text}
+        </p>
+        <Icon className={`h-4 w-4 ${config.glowColor} neon-icon`} />
       </div>
+
+      {/* Thin Neon Gradient Line Bottom */}
+      <div className={`h-0.5 bg-gradient-to-r ${config.lineGradient} neon-line`} />
     </div>
   );
 }

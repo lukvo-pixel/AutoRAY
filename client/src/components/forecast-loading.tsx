@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Sparkles, Activity, TrendingUp } from "lucide-react";
+import { Sparkles, Activity, TrendingUp, Zap, AlertCircle, Gauge, Wind } from "lucide-react";
 
 export function ForecastLoading() {
   return (
@@ -50,19 +50,63 @@ export function ForecastLoading() {
           </div>
         </div>
 
-        {/* Placeholder Predictions */}
-        <div className="space-y-2">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Estimated Maintenance</p>
-          <div className="space-y-2 opacity-60">
-            <div className="p-3 rounded-lg border border-primary/10 bg-gradient-to-r from-primary/5 to-transparent">
-              <p className="text-sm font-medium">Oil change in 2,100 miles</p>
-              <p className="text-xs text-muted-foreground mt-1">Analyzing patterns...</p>
+        {/* AI Report Summary Card - The Main UX Win */}
+        <div className="space-y-3 pt-2 border-t border-primary/10">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 text-primary" />
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">AI Report Summary</p>
+          </div>
+
+          <div className="grid gap-3">
+            {/* Next Maintenance */}
+            <div className="p-3 rounded-lg border border-primary/20 bg-gradient-to-r from-primary/10 to-transparent hover-elevate">
+              <div className="flex items-start justify-between gap-2 mb-1">
+                <div className="flex items-center gap-2">
+                  <Zap className="h-4 w-4 text-primary flex-shrink-0" />
+                  <p className="text-sm font-semibold">Next Maintenance</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground ml-6">Oil change in 2,100 miles</p>
             </div>
-            <div className="p-3 rounded-lg border border-primary/10 bg-gradient-to-r from-primary/5 to-transparent">
-              <p className="text-sm font-medium">Tire rotation in 5,500 miles</p>
-              <p className="text-xs text-muted-foreground mt-1">Analyzing patterns...</p>
+
+            {/* Estimated Cost */}
+            <div className="p-3 rounded-lg border border-accent/20 bg-gradient-to-r from-accent/10 to-transparent hover-elevate">
+              <div className="flex items-start justify-between gap-2 mb-1">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="h-4 w-4 text-accent flex-shrink-0" />
+                  <p className="text-sm font-semibold">Est. Cost</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground ml-6">$150–$350</p>
+            </div>
+
+            {/* Driving Rating */}
+            <div className="p-3 rounded-lg border border-chart-2/20 bg-gradient-to-r from-chart-2/10 to-transparent hover-elevate">
+              <div className="flex items-start justify-between gap-2 mb-1">
+                <div className="flex items-center gap-2">
+                  <Activity className="h-4 w-4 text-chart-2 flex-shrink-0" />
+                  <p className="text-sm font-semibold">Driving Rating</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground ml-6">Safe • Smooth acceleration</p>
+            </div>
+
+            {/* Seasonal Impact */}
+            <div className="p-3 rounded-lg border border-yellow-500/20 bg-gradient-to-r from-yellow-500/10 to-transparent hover-elevate">
+              <div className="flex items-start justify-between gap-2 mb-1">
+                <div className="flex items-center gap-2">
+                  <Wind className="h-4 w-4 text-yellow-600 dark:text-yellow-500 flex-shrink-0" />
+                  <p className="text-sm font-semibold">Seasonal Impact</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground ml-6">–3% tire pressure / week (cold temps)</p>
             </div>
           </div>
+        </div>
+
+        {/* Footer Message */}
+        <div className="text-center pt-2 border-t border-primary/10">
+          <p className="text-xs text-muted-foreground italic">Analysis in progress • Refining estimates...</p>
         </div>
       </CardContent>
     </Card>
