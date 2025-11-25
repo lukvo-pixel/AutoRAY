@@ -483,7 +483,7 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
             </div>
           </div>
         ) : (
-          <div className="mb-8 p-6 rounded-xl border border-muted/40 bg-muted/20 backdrop-blur-sm text-center">
+          <div className="mb-8 p-6 rounded-xl border border-muted/40 bg-muted/20 backdrop-blur-sm text-center no-hover-mechanic-placeholder">
             <Wrench className="h-8 w-8 text-muted-foreground/60 mx-auto mb-3" />
             <p className="text-sm font-medium text-muted-foreground mb-4">
               No mechanics found in your area
