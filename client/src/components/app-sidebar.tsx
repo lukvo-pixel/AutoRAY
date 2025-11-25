@@ -151,7 +151,7 @@ export function AppSidebar() {
   const hasMechanic = !isLoading && mechanicStatus?.hasMechanic;
 
   return (
-    <Sidebar>
+    <Sidebar className="flex flex-col h-screen">
       <SidebarHeader>
         <div className="px-4 py-3 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-purple-500/5 to-transparent" />
@@ -173,7 +173,7 @@ export function AppSidebar() {
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="overflow-y-auto">
+      <SidebarContent className="flex-1 overflow-y-auto">
         {/* Main Navigation */}
         <SidebarGroup className="py-2">
           <SidebarGroupLabel className="flex items-center gap-2">
@@ -483,7 +483,7 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter>
+      <SidebarFooter className="flex-shrink-0">
         {user && (
           <div className="px-2 py-4 space-y-3">
             <div className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-br from-primary/5 to-purple-500/5 border border-primary/10">
