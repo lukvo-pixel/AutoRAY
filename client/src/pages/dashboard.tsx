@@ -894,7 +894,7 @@ export default function Dashboard() {
               Track your scheduled and overdue maintenance
             </CardDescription>
           </CardHeader>
-        <CardContent className="relative z-10">
+          <CardContent className="relative z-10">
           {upcomingLoading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
@@ -1026,15 +1026,15 @@ export default function Dashboard() {
               )}
             </>
           )}
-        </CardContent>
+          </CardContent>
         </Card>
 
         {/* My Fleet - Enhanced with AI insights - SIDE BY SIDE */}
         <Card className="border-primary/10 bg-card/50 backdrop-blur-sm relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-purple-500/5 to-transparent -z-10" />
-        <div className="absolute -top-20 right-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl -z-10" />
-        
-        <CardHeader className="flex flex-row items-center justify-between gap-2 flex-wrap relative z-10">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-purple-500/5 to-transparent -z-10" />
+          <div className="absolute -top-20 right-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl -z-10" />
+          
+          <CardHeader className="flex flex-row items-center justify-between gap-2 flex-wrap relative z-10">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <Car className="h-5 w-5 text-primary" />
@@ -1054,8 +1054,8 @@ export default function Dashboard() {
               <ArrowRight className="h-4 w-4 ml-2" />
             </Link>
           </Button>
-        </CardHeader>
-        <CardContent className="relative z-10">
+          </CardHeader>
+          <CardContent className="relative z-10">
           {vehiclesLoading ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               <Skeleton className="h-36" />
@@ -1138,8 +1138,9 @@ export default function Dashboard() {
               </Button>
             </div>
           )}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }
