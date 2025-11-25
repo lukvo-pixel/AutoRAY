@@ -1,5 +1,5 @@
 import type { PartOffer, EvoScoreResult } from "@shared/types/parts";
-import { openai } from "./ai-service";
+import OpenAI from "openai";
 
 function normalizeScore(value: number, min: number, max: number): number {
   if (max === min) return 50;
@@ -105,7 +105,11 @@ Format your response as JSON:
 }`;
 
   try {
-    const response = await openai.chat.completions.create({
+    const client = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY,
+    });
+    
+    const response = await client.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [{ role: "user", content: prompt }],
       temperature: 0.7,

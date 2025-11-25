@@ -11,6 +11,7 @@ import { orchestrateDeepAnalysis } from "./deep-analysis-orchestrator";
 import { notificationService } from "./notification-service";
 import { generatePartListings, findNearbyMechanics } from "./parts-service";
 import { searchInternationalParts, getAvailableCountries, getAllManufacturers, getManufacturersByCountry } from "./international-parts-service";
+import { setupPartsRoutes } from "./routes/parts-comparison";
 import Stripe from "stripe";
 import multer from "multer";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
