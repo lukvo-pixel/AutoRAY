@@ -10,7 +10,10 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import type { UserVizo as BaseUserVizo } from "@shared/schema";
+import { VizoUploadModal } from "@/components/vizo-upload-modal";
+import { BuildViewerModal } from "@/components/build-viewer-modal";
+import { VizoClipInfo } from "@/components/vizo-clip-info";
+import type { UserVizo as BaseUserVizo, ClipMod, Vehicle } from "@shared/schema";
 
 // Extend UserVizo with aggregated fields from backend LEFT JOINs
 type UserVizo = BaseUserVizo & { 
@@ -65,7 +68,9 @@ export default function Vizo() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [reelMuteState, setReelMuteState] = useState<Map<string, { mediaType: 'video' | 'photo'; muted: boolean }>>(new Map());
   const [volumeLevels, setVolumeLevels] = useState<Map<string, number>>(new Map()); // 0 = muted, 0.3 = low, 1.0 = high
-  const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  const [buildViewerOpen, setBuildViewerOpen] = useState(false);
+  const [selectedBuildMods, setSelectedBuildMods] = useState<ClipMod[]>([]);
   const [uploadedMediaUrl, setUploadedMediaUrl] = useState("");
   const [mediaType, setMediaType] = useState<"photo" | "video">("video");
   const [mediaTitle, setMediaTitle] = useState("");
@@ -120,6 +125,11 @@ export default function Vizo() {
   // Fetch user vizos
   const { data: userVizos = [], isLoading, refetch } = useQuery<UserVizo[]>({
     queryKey: ["/api/vizos"],
+  });
+
+  // Fetch user's vehicles for Vizo upload modal
+  const { data: vehicles = [] } = useQuery<Vehicle[]>({
+    queryKey: ["/api/vehicles"],
   });
 
   // Fetch user likes

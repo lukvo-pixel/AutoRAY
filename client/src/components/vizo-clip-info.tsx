@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Eye, ShoppingCart } from "lucide-react";
 import type { ClipMod } from "@shared/schema";
 
-interface VizoCl ipInfoProps {
+interface VizoClipInfoProps {
   vehicleYear?: number;
   vehicleMake?: string;
   vehicleModel?: string;
