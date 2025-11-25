@@ -898,174 +898,6 @@ export default function Dashboard() {
         </Card>
       )}
 
-      {/* Analytics & Insights Graphs */}
-      <div className="grid gap-6 md:grid-cols-2">
-        {/* Maintenance Cost Trends */}
-        <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
-          <CardHeader className="relative z-10">
-            <div className="flex items-center gap-2">
-              <DollarSign className="h-5 w-5 text-primary" />
-              <CardTitle>{t('dashboard.costTrends')}</CardTitle>
-              <Badge variant="outline" className="border-purple-500/30 text-purple-500 text-xs ml-auto">
-                <Bot className="h-2.5 w-2.5 mr-1" />
-                {t('dashboard.aiInsights')}
-              </Badge>
-            </div>
-            <CardDescription>
-              {t('dashboard.trackSpending')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="relative z-10">
-            {maintenanceLoading ? (
-              <Skeleton className="h-64 w-full" />
-            ) : (
-              <ResponsiveContainer width="100%" height={250}>
-                <AreaChart data={(() => {
-                  // Generate complete 6-month data with zero-fill for empty months
-                  const now = new Date();
-                  const months = Array.from({ length: 6 }, (_, i) => {
-                    const date = startOfMonth(subMonths(now, 5 - i));
-                    const monthKey = format(date, "MMM yyyy");
-                    const monthName = format(date, "MMM");
-                    
-                    // Filter records for this specific month
-                    const monthRecords = (recentMaintenance || []).filter(r => {
-                      const recordDate = new Date(r.date);
-                      return format(recordDate, "MMM yyyy") === monthKey;
-                    });
-                    
-                    // Calculate totals (defaults to 0 if no records)
-                    const cost = monthRecords.reduce((sum, r) => sum + (r.cost || 0), 0);
-                    const count = monthRecords.length;
-                    
-                    return { month: monthName, cost: Math.round(cost * 100) / 100, count };
-                  });
-                  return months;
-                })()}>
-                  <defs>
-                    <linearGradient id="costGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
-                  <XAxis 
-                    dataKey="month" 
-                    stroke="hsl(var(--muted-foreground))" 
-                    fontSize={12}
-                    tickLine={false}
-                  />
-                  <YAxis 
-                    stroke="hsl(var(--muted-foreground))" 
-                    fontSize={12}
-                    tickLine={false}
-                    tickFormatter={(value) => `$${value}`}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "8px",
-                      boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-                    }}
-                    labelStyle={{ color: "hsl(var(--foreground))", fontWeight: 600 }}
-                    formatter={(value: number) => [`$${value.toFixed(2)}`, "Cost"]}
-                  />
-                  <Area 
-                    type="monotone" 
-                    dataKey="cost" 
-                    stroke="hsl(var(--primary))" 
-                    strokeWidth={2}
-                    fill="url(#costGradient)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Service Frequency */}
-        <Card className="border-accent/10 hover-elevate relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent -z-10" />
-          <CardHeader className="relative z-10">
-            <div className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-accent" />
-              <CardTitle>{t('dashboard.serviceFrequency')}</CardTitle>
-              <Badge variant="outline" className="border-purple-500/30 text-purple-500 text-xs ml-auto">
-                <Bot className="h-2.5 w-2.5 mr-1" />
-                {t('dashboard.aiTracked')}
-              </Badge>
-            </div>
-            <CardDescription>
-              {t('dashboard.monthlyServiceCount')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="relative z-10">
-            {maintenanceLoading ? (
-              <Skeleton className="h-64 w-full" />
-            ) : (
-              <ResponsiveContainer width="100%" height={250}>
-                <BarChart data={(() => {
-                  // Generate complete 6-month data with zero-fill for empty months
-                  const now = new Date();
-                  const months = Array.from({ length: 6 }, (_, i) => {
-                    const date = startOfMonth(subMonths(now, 5 - i));
-                    const monthKey = format(date, "MMM yyyy");
-                    const monthName = format(date, "MMM");
-                    
-                    // Count services for this specific month (defaults to 0)
-                    const services = (recentMaintenance || []).filter(r => {
-                      const recordDate = new Date(r.date);
-                      return format(recordDate, "MMM yyyy") === monthKey;
-                    }).length;
-                    
-                    return { month: monthName, services };
-                  });
-                  return months;
-                })()}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
-                  <XAxis 
-                    dataKey="month" 
-                    stroke="hsl(var(--muted-foreground))" 
-                    fontSize={12}
-                    tickLine={false}
-                  />
-                  <YAxis 
-                    stroke="hsl(var(--muted-foreground))" 
-                    fontSize={12}
-                    tickLine={false}
-                    allowDecimals={false}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "8px",
-                      boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-                    }}
-                    labelStyle={{ color: "hsl(var(--foreground))", fontWeight: 600 }}
-                    formatter={(value: number) => [value, "Services"]}
-                  />
-                  <Bar 
-                    dataKey="services" 
-                    fill="hsl(var(--accent))" 
-                    radius={[8, 8, 0, 0]}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* AI Insights Panel */}
-      <AIInsights
-        predictiveAlerts={comprehensivePredictions?.length || 0}
-        status="Active"
-        fleetCount={vehicles?.length || 1}
-        ready={true}
-      />
 
       {/* Quick Actions & Recent Activity */}
       <div className="grid gap-6 md:grid-cols-2">
@@ -1160,6 +992,11 @@ export default function Dashboard() {
             )}
           </CardContent>
         </Card>
+
+        {/* Owner Maintenance Ledger */}
+        {vehicles && vehicles.length > 0 && (
+          <OwnerLedgerSection />
+        )}
       </div>
 
       {/* Upcoming Maintenance */}
