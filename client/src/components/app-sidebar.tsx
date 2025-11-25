@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, BookOpen, Calendar, Film, Users, ChevronDown, ChevronRight, Brain, Zap } from "lucide-react";
+import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, BookOpen, Calendar, Film, Users, ChevronDown, ChevronRight, Brain, Zap, Store } from "lucide-react";
 import { FiFilm, FiUser, FiUsers } from "react-icons/fi";
 import { Link, useLocation } from "wouter";
 import {
@@ -101,19 +101,10 @@ export function AppSidebar() {
   const { t } = useTranslation();
   const [location] = useLocation();
   const [vizoOpen, setVizoOpen] = useState(false);
-  const [toolsOpen, setToolsOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
-  const toolsDropdownRef = useRef<HTMLDivElement>(null);
+  const [mechanicOpen, setMechanicOpen] = useState(false);
   const exploreDropdownRef = useRef<HTMLDivElement>(null);
-
-  // Auto-scroll Tools dropdown into view when expanded
-  useEffect(() => {
-    if (toolsOpen && toolsDropdownRef.current) {
-      setTimeout(() => {
-        toolsDropdownRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }, 50);
-    }
-  }, [toolsOpen]);
+  const mechanicDropdownRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll Explore dropdown into view when expanded
   useEffect(() => {
@@ -124,6 +115,15 @@ export function AppSidebar() {
     }
   }, [exploreOpen]);
 
+  // Auto-scroll Mechanic dropdown into view when expanded
+  useEffect(() => {
+    if (mechanicOpen && mechanicDropdownRef.current) {
+      setTimeout(() => {
+        mechanicDropdownRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 50);
+    }
+  }, [mechanicOpen]);
+
   const handleLogout = () => {
     window.location.href = "/api/logout";
   };
@@ -132,6 +132,9 @@ export function AppSidebar() {
   const maintenanceItems = menuItems.filter(item => item.category === "Maintenance");
   const toolsItems = menuItems.filter(item => item.category === "Tools");
   const paymentItem = menuItems.find(item => item.category === "Payment");
+  
+  // Check if user is a mechanic (placeholder logic - would check against user.isMechanic or similar)
+  const isMechanic = user?.role === "mechanic" || false;
 
   return (
     <Sidebar>
@@ -334,49 +337,121 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Tools Section - Overlay Dropdown (now after Explore) */}
-        <SidebarGroup className="py-1.5">
-          <SidebarGroupContent>
-            <Collapsible open={toolsOpen} onOpenChange={setToolsOpen} className="mt-1">
-              <CollapsibleTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="w-full justify-between px-2 py-1.5 h-auto hover-elevate"
-                  data-testid="button-tools-collapse"
-                >
-                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                    {t('sidebar.tools')}
-                  </span>
-                  <ChevronDown 
-                    className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${
-                      toolsOpen ? "" : "-rotate-90"
-                    }`} 
-                  />
-                </Button>
-              </CollapsibleTrigger>
-              <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
-                <div 
-                  ref={toolsDropdownRef}
-                  className="pl-3 mt-1 space-y-1 max-h-96 overflow-y-auto"
-                >
-                  {toolsItems.map((item) => (
+        {/* Mechanic Panel Section - Only shows for mechanics */}
+        {isMechanic && (
+          <>
+            <Separator />
+            <SidebarGroup className="py-1.5">
+              <SidebarGroupContent>
+                <Collapsible open={mechanicOpen} onOpenChange={setMechanicOpen} className="mt-1">
+                  <CollapsibleTrigger asChild>
                     <Button
-                      key={item.translationKey}
                       variant="ghost"
-                      className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                      asChild
+                      className="w-full justify-between px-2 py-1.5 h-auto no-hover-mechanic-placeholder"
+                      data-testid="button-mechanic-collapse"
                     >
-                      <Link href={item.url} data-testid={item.testId}>
-                        <item.icon className="h-4 w-4" />
-                        <span>{(item as any).label || t(item.translationKey)}</span>
-                      </Link>
+                      <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text text-transparent">
+                        Mechanic Panel
+                      </span>
+                      <ChevronDown 
+                        className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${
+                          mechanicOpen ? "" : "-rotate-90"
+                        }`} 
+                      />
                     </Button>
-                  ))}
-                </div>
-              </CollapsibleContent>
-            </Collapsible>
-          </SidebarGroupContent>
-        </SidebarGroup>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
+                    <div 
+                      ref={mechanicDropdownRef}
+                      className="pl-3 mt-1 space-y-1"
+                    >
+                      {/* My Shop */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic" data-testid="link-mechanic-shop">
+                          <Store className="h-4 w-4 text-orange-400" />
+                          <span>My Shop</span>
+                        </Link>
+                      </Button>
+
+                      {/* My Listings */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/listings" data-testid="link-mechanic-listings">
+                          <BookOpen className="h-4 w-4 text-amber-400" />
+                          <span>My Listings</span>
+                        </Link>
+                      </Button>
+
+                      {/* Services & Pricing */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/services" data-testid="link-mechanic-services">
+                          <Wrench className="h-4 w-4 text-red-400" />
+                          <span>Services & Pricing</span>
+                        </Link>
+                      </Button>
+
+                      {/* Reviews */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/reviews" data-testid="link-mechanic-reviews">
+                          <Globe className="h-4 w-4 text-yellow-400" />
+                          <span>Reviews</span>
+                        </Link>
+                      </Button>
+
+                      {/* Business Settings */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/settings" data-testid="link-mechanic-settings">
+                          <Settings className="h-4 w-4 text-rose-400" />
+                          <span>Business Settings</span>
+                        </Link>
+                      </Button>
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </>
+        )}
+
+        {/* Show "Become a Mechanic" button if not a mechanic */}
+        {!isMechanic && (
+          <>
+            <Separator />
+            <SidebarGroup className="py-2">
+              <SidebarGroupContent>
+                <Button
+                  asChild
+                  className="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600"
+                  data-testid="button-become-mechanic"
+                >
+                  <Link href="/explore/mechanics/create">
+                    <Wrench className="h-4 w-4 mr-2" />
+                    Become a Mechanic
+                  </Link>
+                </Button>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </>
+        )}
       </SidebarContent>
 
       <SidebarFooter>
