@@ -1168,7 +1168,7 @@ export const insertUserVizoSchema = createInsertSchema(userVizos).omit({
   createdAt: true,
   updatedAt: true,
 }).extend({
-  title: z.string().min(1).max(200),
+  title: z.string().min(1).max(200).optional().default("Untitled Clip"),
   description: z.string().max(1000).optional(),
   location: z.string().max(200).optional(),
   vehicleId: z.string().optional(),

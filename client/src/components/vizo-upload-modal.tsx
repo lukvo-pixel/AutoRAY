@@ -112,10 +112,10 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
   };
 
   const handlePublish = async () => {
-    if (!mediaFile || !title || !selectedVehicleId) {
+    if (!mediaFile) {
       toast({
         title: "Error",
-        description: "Please fill in required fields.",
+        description: "Please select media to upload.",
         variant: "destructive",
       });
       return;
@@ -147,14 +147,14 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
 
       console.log("Media uploaded successfully:", mediaUrl);
 
-      // Create vizo with vehicle and mods
+      // Create vizo with defaults for optional fields
       const vizoResponse = await createVizoMutation.mutateAsync({
         mediaUrl,
         mediaType,
-        title,
-        description,
-        location,
-        vehicleId: selectedVehicleId,
+        title: title || "Untitled Clip",
+        description: description || "",
+        location: location || undefined,
+        vehicleId: selectedVehicleId || undefined,
         clipMods: mods,
       });
 
@@ -162,7 +162,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
 
       toast({
         title: "Success!",
-        description: "Your Vizo clip has been published.",
+        description: "Clip published successfully!",
       });
 
       resetForm();
@@ -263,7 +263,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
 
             <div>
               <Label htmlFor="title" className="text-sm font-medium">
-                Title
+                Title <span className="text-muted-foreground">(Optional)</span>
               </Label>
               <Input
                 id="title"
@@ -527,8 +527,8 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
             <Button
               onClick={() => setStep(step + 1)}
               disabled={
-                (step === 1 && (!mediaFile || !title)) ||
-                (step === 2 && !selectedVehicleId) ||
+                (step === 1 && !mediaFile) ||
+                (step === 2 && false) ||
                 (step === 3 && false)
               }
               data-testid="button-next-step"

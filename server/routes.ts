@@ -2194,11 +2194,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/vizos", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const vizoData = insertUserVizoSchema.parse(req.body);
       
       if (!req.body.mediaUrl) {
         return res.status(400).json({ error: "mediaUrl is required" });
       }
+
+      if (!req.body.mediaType) {
+        return res.status(400).json({ error: "mediaType is required" });
+      }
+
+      // Provide defaults for optional fields
+      const vizoDataWithDefaults = {
+        mediaUrl: req.body.mediaUrl,
+        mediaType: req.body.mediaType,
+        title: req.body.title || "Untitled Clip",
+        description: req.body.description || "",
+        location: req.body.location || undefined,
+        vehicleId: req.body.vehicleId || undefined,
+        clipMods: req.body.clipMods || [],
+      };
+
+      const vizoData = insertUserVizoSchema.parse(vizoDataWithDefaults);
 
       const objectStorageService = new ObjectStorageService();
       
@@ -2218,10 +2234,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...vizoData,
         mediaUrl: mediaPath,
         userId,
-        // Car-centric Vizo fields from request
-        vehicleId: req.body.vehicleId || undefined,
-        clipMods: req.body.clipMods || [],
-        location: req.body.location || undefined,
       });
 
       res.status(201).json(vizo);
