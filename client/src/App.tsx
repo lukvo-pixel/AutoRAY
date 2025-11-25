@@ -28,17 +28,16 @@ const MaintenanceForm = lazy(() => import("@/pages/maintenance-form"));
 const Maintenance = lazy(() => import("@/pages/maintenance"));
 const ServiceHistory = lazy(() => import("@/pages/service-history"));
 const AIAssistant = lazy(() => import("@/pages/ai-assistant"));
-const PartsFinder = lazy(() => import("@/pages/parts-finder"));
 const PartsEncyclopedia = lazy(() => import("@/pages/parts-encyclopedia"));
-const FindMechanics = lazy(() => import("@/pages/find-mechanics"));
 const CarHologram = lazy(() => import("@/pages/car-hologram"));
-const CarFinder = lazy(() => import("@/pages/car-finder"));
 const Payment = lazy(() => import("@/pages/payment"));
 const Profile = lazy(() => import("@/pages/profile"));
 const Vizo = lazy(() => import("@/pages/vizo"));
 const MyVizo = lazy(() => import("@/pages/my-vizo"));
 const Network = lazy(() => import("@/pages/network"));
 const MechanicsMarketplace = lazy(() => import("@/pages/mechanics-marketplace"));
+const ExplorePartsFinder = lazy(() => import("@/pages/explore-parts-finder"));
+const ExploreCarFinder = lazy(() => import("@/pages/explore-car-finder"));
 const MechanicProfile = lazy(() => import("@/pages/mechanic-profile"));
 const MechanicOnboarding = lazy(() => import("@/pages/mechanic-onboarding"));
 const MechanicCreateListing = lazy(() => import("@/pages/mechanic-create-listing"));
@@ -75,12 +74,11 @@ function Router() {
           <Switch>
             {/* Public routes */}
             <Route path="/parts-encyclopedia" component={withTransition(PartsEncyclopedia)} />
-            <Route path="/parts-finder" component={withTransition(PartsFinder)} />
-            <Route path="/find-mechanics" component={withTransition(FindMechanics)} />
-            <Route path="/mechanics" component={withTransition(MechanicsMarketplace)} />
+            <Route path="/explore/mechanics" component={withTransition(MechanicsMarketplace)} />
+            <Route path="/explore/parts" component={withTransition(ExplorePartsFinder)} />
+            <Route path="/explore/cars" component={withTransition(ExploreCarFinder)} />
             <Route path="/mechanics/:id" component={withTransition(MechanicProfile)} />
             <Route path="/request-service" component={withTransition(RequestService)} />
-            <Route path="/car-finder" component={withTransition(CarFinder)} />
             <Route path="/car-hologram" component={withTransition(CarHologram)} />
             <Route path="/vizo" component={withTransition(Vizo)} />
             <Route path="/my-vizo" component={withTransition(MyVizo)} />

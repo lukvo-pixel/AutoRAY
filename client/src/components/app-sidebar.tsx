@@ -81,32 +81,10 @@ const menuItems = [
     category: "Tools",
   },
   {
-    translationKey: "navigation.partsFinder",
-    url: "/parts-finder",
-    icon: Search,
-    testId: "link-parts-finder",
-    category: "Tools",
-  },
-  {
-    translationKey: "navigation.carFinder",
-    url: "/car-finder",
-    icon: ShoppingCart,
-    testId: "link-car-finder",
-    category: "Tools",
-  },
-  {
     translationKey: "navigation.hologram",
     url: "/car-hologram",
     icon: Box,
     testId: "link-car-hologram",
-    category: "Tools",
-  },
-  {
-    translationKey: "navigation.findMechanics",
-    label: "Find Mechanics",
-    url: "/find-mechanics",
-    icon: Wrench,
-    testId: "link-find-mechanics",
     category: "Tools",
   },
   {
@@ -365,7 +343,7 @@ export function AppSidebar() {
                     className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                     asChild
                   >
-                    <Link href="/mechanics" data-testid="link-explore-find-mechanics">
+                    <Link href="/explore/mechanics" data-testid="link-explore-find-mechanics">
                       <Wrench className="h-4 w-4 text-blue-400" />
                       <span>Find Mechanics</span>
                     </Link>
@@ -377,7 +355,7 @@ export function AppSidebar() {
                     className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                     asChild
                   >
-                    <Link href="/parts-finder" data-testid="link-explore-parts-finder">
+                    <Link href="/explore/parts" data-testid="link-explore-parts-finder">
                       <Search className="h-4 w-4 text-purple-400" />
                       <span>Parts Finder</span>
                     </Link>
@@ -389,7 +367,7 @@ export function AppSidebar() {
                     className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                     asChild
                   >
-                    <Link href="/car-finder" data-testid="link-explore-car-finder">
+                    <Link href="/explore/cars" data-testid="link-explore-car-finder">
                       <ShoppingCart className="h-4 w-4 text-cyan-400" />
                       <span>Car Finder</span>
                     </Link>
