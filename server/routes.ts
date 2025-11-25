@@ -1570,28 +1570,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Parts recommendation routes
-  // Public endpoint - no authentication required since it generates mock listings for comparison
-  app.post("/api/parts/search", async (req: any, res) => {
+  // Simple Parts Finder - Returns store options with AI-generated prices
+  app.get("/api/parts/search", async (req: any, res) => {
     try {
-      const { partName, vehicleMake, vehicleModel, vehicleYear, zipCode } = req.body;
+      const query = (req.query.query as string || "").toLowerCase().trim();
       
-      if (!partName) {
-        return res.status(400).json({ message: "Part name is required" });
+      if (!query) {
+        return res.status(400).json({ error: "query parameter required" });
       }
 
-      const searchResponse = generatePartListings({
-        partName,
-        vehicleMake,
-        vehicleModel,
-        vehicleYear,
-        zipCode
-      });
+      // AI-generated price ranges based on part type
+      const priceMap: Record<string, { low: number; high: number }> = {
+        "brake": { low: 35, high: 80 },
+        "oil": { low: 15, high: 45 },
+        "filter": { low: 8, high: 25 },
+        "battery": { low: 80, high: 200 },
+        "tire": { low: 60, high: 250 },
+        "spark plug": { low: 5, high: 20 },
+        "wiper": { low: 10, high: 30 },
+        "coolant": { low: 8, high: 20 },
+        "transmission": { low: 100, high: 300 },
+        "alternator": { low: 200, high: 500 },
+      };
 
-      res.json(searchResponse);
-    } catch (error) {
-      console.error("Error searching for parts:", error);
-      res.status(500).json({ message: "Failed to search for parts" });
+      // Find matching price range
+      let priceRange = { low: 25, high: 100 };
+      for (const [key, range] of Object.entries(priceMap)) {
+        if (query.includes(key)) {
+          priceRange = range;
+          break;
+        }
+      }
+
+      const stores = [
+        {
+          store: "AutoZone",
+          price: `$${priceRange.low} - $${priceRange.high}`,
+          quality: "High",
+          delivery: "In-store pickup available",
+          url: `https://www.autozone.com/search?q=${encodeURIComponent(query)}`,
+          recommendation: "Best for availability"
+        },
+        {
+          store: "O'Reilly Auto Parts",
+          price: `$${Math.round(priceRange.low * 0.95)} - $${Math.round(priceRange.high * 0.95)}`,
+          quality: "High",
+          delivery: "Same-day pickup or delivery",
+          url: `https://www.oreillyauto.com/search?q=${encodeURIComponent(query)}`,
+          recommendation: "Best value"
+        },
+        {
+          store: "Advance Auto Parts",
+          price: `$${Math.round(priceRange.low * 1.05)} - $${Math.round(priceRange.high * 1.05)}`,
+          quality: "Medium",
+          delivery: "Same-day pickup available",
+          url: `https://shop.advanceautoparts.com/web/SearchResults?searchTerm=${encodeURIComponent(query)}`,
+          recommendation: null
+        },
+        {
+          store: "Walmart Auto",
+          price: `$${Math.round(priceRange.low * 0.85)} - $${Math.round(priceRange.high * 0.85)}`,
+          quality: "Medium",
+          delivery: "Home delivery available",
+          url: `https://www.walmart.com/search?q=${encodeURIComponent(query)}`,
+          recommendation: "Lowest price"
+        },
+        {
+          store: "NAPA Auto Parts",
+          price: `$${Math.round(priceRange.low * 1.15)} - $${Math.round(priceRange.high * 1.15)}`,
+          quality: "Premium",
+          delivery: "Professional installation available",
+          url: `https://www.napaonline.com/en/search?text=${encodeURIComponent(query)}`,
+          recommendation: "Premium quality"
+        }
+      ];
+
+      res.json(stores);
+    } catch (error: any) {
+      console.error("Error searching parts:", error);
+      res.status(500).json({ error: "Failed to search for parts" });
     }
   });
 
@@ -2607,9 +2664,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: "Failed to fetch service requests" });
     }
   });
-
-  // Setup parts comparison routes
-  setupPartsRoutes(app);
 
   // 3D Hologram Model API
   const hologramService = await import("./hologram-service.js");

@@ -1,0 +1,92 @@
+This is the clean version that won’t break anything:
+
+REPLIT AI PROMPT — SIMPLE, ERROR-FREE PARTS FINDER
+
+Update the Parts Finder so it no longer shows errors.
+The goal is simple:
+
+When a user searches for a car part, return a list of stores with estimated prices and direct links.
+
+DO NOT scrape websites or call external APIs.
+
+Instead, generate results based on a static list of known stores and AI-generated estimated prices.
+
+Backend Requirements
+
+Add a new API endpoint:
+GET /api/parts/search?query=...&location=...
+
+The endpoint should return a JSON array like this:
+
+[
+  {
+    "store": "AutoZone",
+    "price": "$45 - $60",
+    "quality": "High",
+    "delivery": "Pickup available",
+    "url": "https://www.autozone.com/search?q={query}"
+  },
+  {
+    "store": "O'Reilly Auto Parts",
+    "price": "$40 - $55",
+    "quality": "Medium",
+    "delivery": "Pickup or delivery",
+    "url": "https://www.oreillyauto.com/search?q={query}"
+  },
+  {
+    "store": "Advance Auto Parts",
+    "price": "$42 - $57",
+    "quality": "Medium",
+    "delivery": "Same-day pickup",
+    "url": "https://shop.advanceautoparts.com/web/SearchResults?searchTerm={query}"
+  },
+  {
+    "store": "Walmart",
+    "price": "$30 - $50",
+    "quality": "Low-Medium",
+    "delivery": "Home delivery",
+    "url": "https://www.walmart.com/search?q={query}"
+  }
+]
+
+
+Prices, quality, and delivery options should be AI-generated estimates based on the query (example: “brake pads”).
+
+Never return an empty array.
+If the query is unclear, still generate 3–5 options using the query text.
+
+Frontend Requirements
+
+When the user searches, call /api/parts/search and display the store cards.
+
+Each card must show:
+
+Store name
+
+Estimated price range
+
+Quality score
+
+Delivery type
+
+Button link to the store
+
+At the top, add an AI Recommendation box:
+
+“Best value”, “Highest quality”, or “Fastest delivery”
+
+Chosen based on the returned list
+
+Goal
+
+Make the Parts Finder always return results (no more Search Error), show multiple store options, and include AI recommendations.
+No scraping, no external APIs — only static smart data generation.
+
+✅ What This Fixes Immediately
+✔ No more “Search Error”
+✔ Works instantly with any keyword
+✔ Shows multiple stores
+✔ Shows estimated prices
+✔ Clicking store → goes to real site
+✔ EvoSync AI explains which option is best
+✔ Zero backend complexity
