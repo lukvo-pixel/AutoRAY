@@ -41,6 +41,9 @@ const Network = lazy(() => import("@/pages/network"));
 const MechanicsMarketplace = lazy(() => import("@/pages/mechanics-marketplace"));
 const MechanicProfile = lazy(() => import("@/pages/mechanic-profile"));
 const MechanicOnboarding = lazy(() => import("@/pages/mechanic-onboarding"));
+const MechanicDashboard = lazy(() => import("@/pages/mechanic-dashboard"));
+const MechanicSubscriptionPayment = lazy(() => import("@/pages/mechanic-subscription-payment"));
+const RequestService = lazy(() => import("@/pages/request-service"));
 
 // Loading fallback component
 const PageLoader = () => (
@@ -74,6 +77,7 @@ function Router() {
             <Route path="/find-mechanics" component={withTransition(FindMechanics)} />
             <Route path="/mechanics" component={withTransition(MechanicsMarketplace)} />
             <Route path="/mechanics/:id" component={withTransition(MechanicProfile)} />
+            <Route path="/request-service" component={withTransition(RequestService)} />
             <Route path="/car-finder" component={withTransition(CarFinder)} />
             <Route path="/car-hologram" component={withTransition(CarHologram)} />
             <Route path="/vizo" component={withTransition(Vizo)} />
@@ -95,6 +99,8 @@ function Router() {
                 <Route path="/history" component={withTransition(ServiceHistory)} />
                 <Route path="/ai-assistant" component={withTransition(AIAssistant)} />
                 <Route path="/mechanics/new" component={withTransition(MechanicOnboarding)} />
+                <Route path="/mechanics/dashboard" component={withTransition(MechanicDashboard)} />
+                <Route path="/mechanics/subscription" component={withTransition(MechanicSubscriptionPayment)} />
                 <Route path="/payment" component={withTransition(Payment)} />
                 <Route path="/profile" component={withTransition(Profile)} />
               </>

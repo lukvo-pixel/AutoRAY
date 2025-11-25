@@ -1,0 +1,222 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Check, Loader2, AlertCircle } from "lucide-react";
+import type { Mechanics } from "@shared/schema";
+
+const SUBSCRIPTION_TIERS = {
+  free: {
+    name: "Free",
+    price: "$0",
+    period: "/month",
+    description: "Great for getting started",
+    features: [
+      "Unlimited listings",
+      "1 service category",
+      "Basic profile",
+      "No featured placement",
+    ],
+  },
+  pro: {
+    name: "Pro",
+    price: "$29",
+    period: "/month",
+    description: "Perfect for growing shops",
+    features: [
+      "Everything in Free +",
+      "Up to 5 service categories",
+      "Featured placement",
+      "Lead notifications",
+      "Priority messaging",
+      "Analytics dashboard",
+    ],
+  },
+  premium: {
+    name: "Premium",
+    price: "$79",
+    period: "/month",
+    description: "For established businesses",
+    features: [
+      "Everything in Pro +",
+      "Unlimited service categories",
+      "Premium badge",
+      "Priority support",
+      "Custom branding",
+      "Advanced analytics",
+      "Team accounts",
+    ],
+  },
+};
+
+export default function MechanicDashboard() {
+  const [, navigate] = useLocation();
+  const [upgradingTo, setUpgradingTo] = useState<string | null>(null);
+
+  const { data: mechanicsList = [] } = useQuery({
+    queryKey: ["/api/mechanics"],
+  });
+
+  const { data: userMechanics = [] } = useQuery({
+    queryKey: ["/api/mechanics/user/:userId"],
+  });
+
+  const mechanic = userMechanics[0] as Mechanics | undefined;
+
+  if (!mechanic) {
+    return (
+      <div className="p-6 max-w-4xl mx-auto">
+        <div className="text-center py-12 space-y-4">
+          <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto" />
+          <h2 className="text-2xl font-bold">No Mechanic Listing Found</h2>
+          <p className="text-muted-foreground">Create a mechanic listing to access the dashboard</p>
+          <Button onClick={() => navigate("/mechanics/new")} data-testid="button-create-first-listing">
+            Create Listing
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const currentTier = mechanic.subscriptionTier || "free";
+  const isExpired = mechanic.subscriptionExpiresAt
+    ? new Date(mechanic.subscriptionExpiresAt) < new Date()
+    : false;
+
+  const handleUpgrade = (tier: string) => {
+    if (tier === "free") {
+      navigate(`/mechanics/subscription?action=downgrade`);
+    } else {
+      navigate(`/mechanics/subscription?tier=${tier}&mechanicId=${mechanic.id}`);
+    }
+  };
+
+  return (
+    <div className="p-6 max-w-7xl mx-auto space-y-8">
+      {/* Current Status */}
+      <div>
+        <h1 className="text-3xl font-bold mb-2">Mechanic Dashboard</h1>
+        <p className="text-muted-foreground">Manage your listing and subscription</p>
+      </div>
+
+      {/* Current Subscription Card */}
+      <Card className="p-6 space-y-4 border-primary/20">
+        <div className="flex items-start justify-between">
+          <div>
+            <h2 className="text-xl font-bold mb-1">Current Subscription</h2>
+            <p className="text-muted-foreground text-sm">{mechanic.businessName}</p>
+          </div>
+          <Badge
+            className="text-lg px-3 py-1"
+            variant={
+              currentTier === "premium"
+                ? "default"
+                : currentTier === "pro"
+                  ? "secondary"
+                  : "outline"
+            }
+            data-testid="badge-current-tier"
+          >
+            {currentTier.charAt(0).toUpperCase() + currentTier.slice(1)}
+          </Badge>
+        </div>
+
+        {isExpired && currentTier !== "free" && (
+          <div className="bg-destructive/10 border border-destructive/20 rounded p-3 text-sm text-destructive">
+            Your subscription has expired. Renew to keep your benefits active.
+          </div>
+        )}
+
+        {mechanic.subscriptionExpiresAt && currentTier !== "free" && !isExpired && (
+          <div className="text-sm text-muted-foreground">
+            Renews on {new Date(mechanic.subscriptionExpiresAt).toLocaleDateString()}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+          <div>
+            <div className="text-xs font-semibold text-muted-foreground">Services Offered</div>
+            <div className="text-2xl font-bold">{mechanic.services?.length || 0}</div>
+          </div>
+          <div>
+            <div className="text-xs font-semibold text-muted-foreground">Leads Received</div>
+            <div className="text-2xl font-bold">{mechanic.leadsReceived || 0}</div>
+          </div>
+          <div>
+            <div className="text-xs font-semibold text-muted-foreground">Rating</div>
+            <div className="text-2xl font-bold">{mechanic.rating || "5.0"}</div>
+          </div>
+        </div>
+
+        <div className="flex gap-2 pt-4">
+          <Button
+            variant="outline"
+            onClick={() => navigate(`/mechanics/${mechanic.id}`)}
+            data-testid="button-view-profile"
+          >
+            View Profile
+          </Button>
+          <Button variant="outline" data-testid="button-edit-listing">
+            Edit Listing
+          </Button>
+        </div>
+      </Card>
+
+      {/* Subscription Plans */}
+      <div>
+        <h2 className="text-2xl font-bold mb-4">Upgrade Your Subscription</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {(Object.entries(SUBSCRIPTION_TIERS) as [string, any][]).map(([tierKey, tier]) => {
+            const isCurrentTier = currentTier === tierKey;
+
+            return (
+              <Card
+                key={tierKey}
+                className={`p-6 space-y-4 ${
+                  isCurrentTier ? "ring-2 ring-primary" : ""
+                }`}
+                data-testid={`card-plan-${tierKey}`}
+              >
+                <div>
+                  <h3 className="text-xl font-bold">{tier.name}</h3>
+                  <p className="text-sm text-muted-foreground">{tier.description}</p>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-3xl font-bold">{tier.price}</span>
+                    <span className="text-muted-foreground">{tier.period}</span>
+                  </div>
+                </div>
+
+                <div className="space-y-2 flex-1">
+                  {tier.features.map((feature, i) => (
+                    <div key={i} className="flex items-start gap-2 text-sm">
+                      <Check className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                      <span>{feature}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <Button
+                  className="w-full"
+                  variant={isCurrentTier ? "outline" : "default"}
+                  disabled={isCurrentTier || upgradingTo === tierKey}
+                  onClick={() => handleUpgrade(tierKey)}
+                  data-testid={`button-${tierKey}-plan`}
+                >
+                  {upgradingTo === tierKey && (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  )}
+                  {isCurrentTier ? "Current Plan" : tierKey === "free" ? "Downgrade" : "Upgrade Now"}
+                </Button>
+              </Card>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
