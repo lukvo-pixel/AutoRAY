@@ -1,0 +1,293 @@
+Goal:
+Upgrade the Parts Finder page into a full comparison engine that:
+
+Lets users search for any part (e.g., “brake pads”, “oil filter”, “spark plugs”)
+
+Pulls structured offers from multiple providers (AutoZone, O’Reilly, Advance, NAPA, OfferUp – mocked or via simple adapters)
+
+Evaluates price, delivery/availability, store rating, and part quality
+
+Uses EvoSync AI to compute an overall “EvoScore” and explain the best choice in plain English.
+
+1. Data Model: Part Offers + Scoring
+
+Create a shared TypeScript interface (e.g., in shared/types/parts.ts):
+
+export type PartQualityTier = "OEM" | "Premium" | "Midrange" | "Budget";
+
+export interface StoreRating {
+  name: string;          // e.g. "AutoZone"
+  rating: number;        // 0–5 stars
+  reviewCount: number;
+}
+
+export interface DeliveryInfo {
+  availability: "In-Store" | "Same-Day" | "Next-Day" | "Standard";
+  estimatedDays: number;       // 0 = pickup today
+  shippingCost: number;        // USD
+}
+
+export interface PartOffer {
+  id: string;
+  provider: "AutoZone" | "OReilly" | "Advance" | "NAPA" | "OfferUp";
+  store: StoreRating;
+  title: string;
+  brand: string;
+  partNumber?: string;
+  qualityTier: PartQualityTier;
+  price: number;               // total part price
+  url: string;                 // direct product search link
+  delivery: DeliveryInfo;
+  distanceMiles?: number;      // if location known
+  inStock: boolean;
+}
+
+
+Add an AI evaluation type:
+
+export interface EvoScoreResult {
+  bestOfferId: string | null;
+  scores: {
+    offerId: string;
+    evoScore: number;          // 0–100
+    breakdown: {
+      priceScore: number;
+      qualityScore: number;
+      deliveryScore: number;
+      ratingScore: number;
+    };
+    reasoning: string;         // short explanation for this offer
+  }[];
+  summary: string;             // overall recommendation summary for the user
+}
+
+2. Backend: /api/parts/search Endpoint
+
+Create a new backend route and controller:
+
+File: server/routes/parts.ts
+
+Mount in server/routes.ts as /api/parts.
+
+GET /api/parts/search?query=<term>&location=<zipOrCity>:
+
+Read query (required) and location (optional).
+
+Use provider adapters to build structured offers (even with mocked data for now):
+
+For each provider, create an adapter function that returns an array of PartOffer. For now use:
+
+Simple hardcoded samples OR
+
+Template URLs for external sites:
+
+AutoZone: https://www.autozone.com/search?q=<query>
+
+O’Reilly: https://www.oreillyauto.com/search?q=<query>
+
+Advance Auto: https://shop.advanceautoparts.com/web/SearchResults?searchTerm=<query>
+
+NAPA: https://www.napaonline.com/en/search?text=<query>
+
+OfferUp: https://offerup.com/search/?q=<query>
+
+Give each provider:
+
+realistic price ranges
+
+delivery.estimatedDays
+
+delivery.shippingCost
+
+store.rating and reviewCount
+
+qualityTier by brand (e.g. OEM/Premium/Midrange/Budget)
+
+Fetch the user’s vehicle (via buildVehicleContext if available) and include it in the AI call for better brand/quality reasoning.
+
+Call a new AI helper (see next section) to compute EvoScore and recommendation.
+
+Response JSON shape:
+
+{
+  query: string;
+  location?: string;
+  offers: PartOffer[];
+  evoScore: EvoScoreResult;
+}
+
+3. AI Layer: Multi-Factor “EvoScore”
+
+In server/ai-service.ts, add a function:
+
+export async function generatePartsComparison(
+  query: string,
+  offers: PartOffer[],
+  vehicleContext?: string
+): Promise<EvoScoreResult> { ... }
+
+
+Logic (can be part-coded + part-AI):
+
+Normalize each factor to 0–100:
+
+priceScore: cheaper = higher score (relative to min/max price)
+
+qualityScore: OEM > Premium > Midrange > Budget
+
+deliveryScore: In-store / same-day > next-day > standard; lower estimatedDays & shipping cost = higher score
+
+ratingScore: based on store.rating and reviewCount
+
+Compute EvoScore as weighted sum (can be tweaked):
+
+EvoScore = 
+  0.40 * priceScore +
+  0.30 * qualityScore +
+  0.20 * deliveryScore +
+  0.10 * ratingScore;
+
+
+Use the OpenAI model to:
+
+Pick bestOfferId (highest EvoScore).
+
+Generate reasoning per offer and a summary explaining:
+
+“Best value overall”
+
+“Cheapest but slower delivery”
+
+“Premium quality option”
+
+If vehicleContext exists, mention it in the reasoning (e.g., “for a 2025 Acura TLX at 130,000 miles, these brake pads match OEM spec”).
+
+Return the typed EvoScoreResult.
+
+4. Frontend: Parts Finder UI
+
+File: client/src/pages/PartsFinder.tsx
+
+Replace the “Coming Soon” view with:
+
+a) Search Header
+
+Big search bar: “Search any part (e.g., ‘brake pads’, ‘oil filter’)”
+
+Optional location selector: text box or “Use my location” (ZIP / city)
+
+When user submits:
+
+Call GET /api/parts/search
+
+Show loading state
+
+b) AI Recommendation Card (top)
+
+At top of results, show:
+
+Title: “EvoSync AI Recommendation”
+
+Badge: “Best Overall Value”
+
+Content:
+
+Chosen store & brand (from evoScore.bestOfferId)
+
+Price range + delivery estimate: “≈ $120, ready same-day in-store at AutoZone”
+
+Short explanation from evoScore.summary
+
+Optional small chips for the scores:
+
+Price ★★★★☆
+
+Quality ★★★★★
+
+Delivery ★★★★☆
+
+Store Rating ★★★★☆
+
+c) Offer Grid / Table
+
+Render each PartOffer in a card (component like PartOfferCard.tsx):
+
+Store name + rating (stars + review count)
+
+Brand + part title
+
+Quality tier badge: “OEM”, “Premium”, “Midrange”, “Budget”
+
+Price (bold)
+
+Delivery pill:
+
+“In-Store Today”
+
+“Same-Day”
+
+“2–3 days – $8 shipping”
+
+Distance (if distanceMiles exists)
+
+EvoScore badge (“EvoScore 92/100 – Best Value” or “Premium Quality”)
+
+Button: “View at AutoZone” (opens offer.url in new tab)
+
+Add sort/toggle controls above list:
+
+Sort by:
+
+Best EvoScore (default)
+
+Lowest price
+
+Fastest delivery
+
+Highest rating
+
+Best quality
+
+Filters:
+
+Only OEM / Premium
+
+Max price slider
+
+In-stock only
+
+If no offers: show friendly empty state and encourage different search terms.
+
+5. Location & Vehicle Awareness
+
+If the user has a stored ZIP or city in their profile, use it as default location in the search.
+
+If vehicle context is available, display a subtle text under the AI card:
+
+“Optimized for: 2025 Acura TLX · 130,000 mi · Gas”
+
+6. UX Details
+
+Keep styling consistent with the existing dark/cyber UI:
+
+Soft neon accents
+
+Glassmorphism cards
+
+Use subtle hover/active states on offer cards.
+
+Show a small “Powered by EvoSync AI” label on the AI card.
+
+7. Deliverables
+
+Fully functional Parts Finder that:
+
+Accepts user search + optional location
+
+Returns a list of structured PartOffers from multiple providers (mocked or adapter-based)
+
+Computes EvoScore per offer based on price, quality, delivery, and store rating
+
+Shows an AI recommendation explaining the best choice
+
+Lets user open each provider in a new tab to actually buy the part
