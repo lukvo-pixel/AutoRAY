@@ -960,12 +960,12 @@ export default function Vizo() {
   }, [musicSource]);
 
   useEffect(() => {
-    if (!uploadDialogOpen && audioRef.current) {
+    if (!uploadModalOpen && audioRef.current) {
       audioRef.current.pause();
       audioRef.current = null;
       setPlayingPreview(null);
     }
-  }, [uploadDialogOpen]);
+  }, [uploadModalOpen]);
 
   useEffect(() => {
     return () => {
@@ -1091,7 +1091,7 @@ export default function Vizo() {
   };
 
   const handleCancelUpload = () => {
-    setUploadDialogOpen(false);
+    setUploadModalOpen(false);
     setUploadedMediaUrl("");
     setMediaTitle("");
     setMediaDescription("");
@@ -1379,7 +1379,7 @@ export default function Vizo() {
           <Button
             size="icon"
             variant="ghost"
-            onClick={() => setUploadDialogOpen(true)}
+            onClick={() => setUploadModalOpen(true)}
             className="h-10 w-10 text-white backdrop-blur-xl bg-white/5 hover:bg-white/10 border border-white/10"
             data-testid="button-create-vizo"
           >
@@ -1426,7 +1426,7 @@ export default function Vizo() {
               <Plus className="h-16 w-16 mx-auto text-white/40" />
               <h2 className="text-2xl font-semibold">No Vizos Yet</h2>
               <p className="text-white/60">Create your first vizo to get started</p>
-              <Button onClick={() => setUploadDialogOpen(true)} data-testid="button-create-first-vizo">
+              <Button onClick={() => setUploadModalOpen(true)} data-testid="button-create-first-vizo">
                 <Plus className="h-4 w-4 mr-2" />
                 Create Vizo
               </Button>
@@ -1686,7 +1686,7 @@ export default function Vizo() {
                   <Button
                     size="icon"
                     variant="ghost"
-                    onClick={() => setUploadDialogOpen(true)}
+                    onClick={() => setUploadModalOpen(true)}
                     className="rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-cyan-400/20 hover:border-cyan-400/50 hover:ring-2 hover:ring-cyan-400/40 hover:shadow-[0_0_30px_rgba(0,229,255,0.6)] transition-all duration-300 ease-out active:scale-90 active:shadow-[0_0_40px_rgba(0,229,255,0.8)]"
                     data-testid="button-upload-vizo"
                     title="Upload new Vizo"
