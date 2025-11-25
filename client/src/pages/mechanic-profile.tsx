@@ -6,7 +6,7 @@ import { MapPin, Phone, Globe, Star, Wrench, Award, Clock } from "lucide-react";
 import { Loader2 } from "lucide-react";
 
 export default function MechanicProfile() {
-  const [match, params] = useRoute("/mechanics/:id");
+  const [match, params] = useRoute("/explore/mechanics/:id");
 
   const { data, isLoading } = useQuery({
     queryKey: ["/api/mechanics", params?.id],

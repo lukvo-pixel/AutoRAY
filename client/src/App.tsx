@@ -75,9 +75,10 @@ function Router() {
             {/* Public routes */}
             <Route path="/parts-encyclopedia" component={withTransition(PartsEncyclopedia)} />
             <Route path="/explore/mechanics" component={withTransition(MechanicsMarketplace)} />
+            <Route path="/explore/mechanics/create" component={withTransition(MechanicCreateListing)} />
+            <Route path="/explore/mechanics/:id" component={withTransition(MechanicProfile)} />
             <Route path="/explore/parts" component={withTransition(ExplorePartsFinder)} />
             <Route path="/explore/cars" component={withTransition(ExploreCarFinder)} />
-            <Route path="/mechanics/:id" component={withTransition(MechanicProfile)} />
             <Route path="/request-service" component={withTransition(RequestService)} />
             <Route path="/car-hologram" component={withTransition(CarHologram)} />
             <Route path="/vizo" component={withTransition(Vizo)} />
@@ -99,7 +100,6 @@ function Router() {
                 <Route path="/history" component={withTransition(ServiceHistory)} />
                 <Route path="/ai-assistant" component={withTransition(AIAssistant)} />
                 <Route path="/mechanics/new" component={withTransition(MechanicOnboarding)} />
-                <Route path="/mechanics/create" component={withTransition(MechanicCreateListing)} />
                 <Route path="/mechanics/dashboard" component={withTransition(MechanicDashboard)} />
                 <Route path="/mechanics/leads" component={withTransition(MechanicLeadsDashboard)} />
                 <Route path="/mechanics/subscription" component={withTransition(MechanicSubscriptionPayment)} />

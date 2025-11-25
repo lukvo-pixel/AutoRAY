@@ -102,7 +102,7 @@ export default function MechanicCreateListing() {
         title: "Success!",
         description: "Your shop listing has been created!",
       });
-      navigate(`/explore/mechanics/${mechanic.id}`);
+      navigate(`/explore/mechanics/${mechanic.id || mechanic.id}`);
     },
     onError: (error: any) => {
       toast({

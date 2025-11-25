@@ -1,0 +1,117 @@
+REPLIT AI — FIX THE MECHANIC MARKETPLACE
+
+I want the mechanic marketplace fully working with create, read, update, delete, and proper routing. Do ONLY these steps:
+
+✅ 1. Remove the duplicate mechanic marketplace under Tools
+
+Delete these folders and their routes (ONLY the mechanics ones):
+
+client/src/pages/tools/MechanicMarketplace
+client/src/pages/tools/MechanicDetails
+client/src/pages/tools/MechanicCreate
+
+
+Make sure no Tools menu item links to mechanics anymore.
+
+✅ 2. Use ONLY the Explore mechanic marketplace
+
+These pages should remain active:
+
+client/src/pages/explore/mechanics/Marketplace.tsx
+client/src/pages/explore/mechanics/Create.tsx
+client/src/pages/explore/mechanics/Details.tsx
+
+
+Make sure the Explore sidebar links go to:
+
+/explore/mechanics
+/explore/mechanics/create
+/explore/mechanics/:id
+
+✅ 3. Fix the "Create Listing" button
+
+On the Explore marketplace page, make “Create Listing” link to:
+
+/explore/mechanics/create
+
+✅ 4. Make mechanic profiles work
+
+Clicking a mechanic card must open:
+
+/explore/mechanics/:id
+
+
+Ensure the details page fetches mechanic data from:
+
+GET /api/mechanics/:id
+
+✅ 5. Add missing backend routes
+
+In server/routes.ts, add:
+
+router.get("/mechanics/:id", getMechanicById);       // View listing
+router.put("/mechanics/:id", updateMechanic);        // Edit listing
+router.delete("/mechanics/:id", deleteMechanic);     // Delete listing
+
+
+Verify these controller functions exist and are exported.
+
+✅ 6. Hook up the Create Listing form
+
+Make the mechanic creation form submit to:
+
+POST /api/mechanics
+
+
+Ensure the backend saves:
+
+Shop Name
+
+Address
+
+City/State/ZIP
+
+Phone
+
+Email
+
+Services Offered
+
+Pricing / Hourly Rate
+
+Business Hours
+
+Photos
+
+Description
+
+Certifications (optional)
+
+✅ 7. Return mechanics in the marketplace
+
+The marketplace should fetch mechanics from:
+
+GET /api/mechanics
+
+
+and display all listings.
+
+🔥 Goal
+
+After these changes:
+
+The Explore → Find Mechanics section works 100%
+
+Mechanics can create listings
+
+Listings appear on the marketplace
+
+You can open individual mechanic pages
+
+Mechanics can update their listing
+
+Mechanics can delete their listing
+
+No duplicates or broken “mechanic not found” pages
+
+Only mechanics — nothing else.

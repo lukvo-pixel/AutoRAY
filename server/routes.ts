@@ -2418,7 +2418,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Update mechanic listing
-  app.put("/api/mechanics/update/:id", isAuthenticated, async (req: any, res) => {
+  app.put("/api/mechanics/:id", isAuthenticated, async (req: any, res) => {
     try {
       const mechanic = await storage.getMechanic(req.params.id);
       if (!mechanic) {
@@ -2456,7 +2456,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Delete mechanic listing
-  app.delete("/api/mechanics/delete/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/mechanics/:id", isAuthenticated, async (req: any, res) => {
     try {
       const mechanic = await storage.getMechanic(req.params.id);
       if (!mechanic) {
