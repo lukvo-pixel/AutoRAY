@@ -153,11 +153,11 @@ export function AppSidebar() {
   return (
     <Sidebar className="flex flex-col h-screen">
       <SidebarHeader>
-        <div className="px-3 py-2 relative overflow-hidden">
+        <div className="px-3 py-3 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-purple-500/5 to-transparent" />
           <div className="relative flex items-center gap-2">
             <div className="relative">
-              <Logo size={36} className="text-primary" />
+              <Logo size={40} className="text-primary" />
               <div className="absolute -bottom-1 -right-1 h-3 w-3 bg-primary rounded-full animate-pulse" />
             </div>
             <div>
@@ -176,7 +176,7 @@ export function AppSidebar() {
       <SidebarContent className="flex-1 overflow-y-auto">
         {/* Main Navigation */}
         <SidebarGroup className="py-1">
-          <SidebarGroupLabel className="flex items-center gap-1.5 text-xs">
+          <SidebarGroupLabel className="flex items-center gap-1.5 text-xs py-1">
             <div className="h-1 w-1 rounded-full bg-primary animate-pulse" />
             {t('sidebar.main')}
           </SidebarGroupLabel>
@@ -259,7 +259,7 @@ export function AppSidebar() {
 
         {/* Maintenance Section with AI indicator */}
         <SidebarGroup className="py-1">
-          <SidebarGroupLabel className="flex items-center gap-1.5 text-xs">
+          <SidebarGroupLabel className="flex items-center gap-1.5 text-xs py-1">
             <div className="h-1 w-1 rounded-full bg-accent animate-pulse" />
             {t('sidebar.maintenance')}
             <Badge variant="outline" className="ml-auto border-purple-500/30 text-purple-500 text-[10px] px-1 py-0">
@@ -409,7 +409,7 @@ export function AppSidebar() {
                   className="w-full justify-between px-1.5 py-1.5 h-auto hover-elevate"
                   data-testid="button-mechanic-collapse"
                 >
-                  <span className="font-semibold tracking-wide text-xs bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text text-transparent">
+                  <span className="font-semibold tracking-wide text-xs bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
                     Mechanic
                   </span>
                   <ChevronDown 
