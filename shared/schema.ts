@@ -1105,14 +1105,25 @@ export const partSearchResponseSchema = z.object({
 
 export type PartSearchResponse = z.infer<typeof partSearchResponseSchema>;
 
+// Clip Mod type - for storing mods/parts in clips
+export interface ClipMod {
+  type: string; // 'Wheels', 'Exhaust', 'Tune', 'Wrap', 'Suspension', 'Intake', etc.
+  brand: string;
+  name: string;
+  link?: string; // Optional URL to the part
+}
+
 // User Vizos table - user-generated video content for Vizo page
 export const userVizos = pgTable("user_vizos", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  vehicleId: varchar("vehicle_id").references(() => vehicles.id, { onDelete: "set null" }), // Link to vehicle (optional, can be null for non-car clips)
   mediaUrl: text("media_url").notNull(), // Object storage URL for photo or video
   mediaType: varchar("media_type", { length: 20 }).notNull(), // 'photo' or 'video'
   title: varchar("title", { length: 200 }).notNull(),
   description: text("description"),
+  location: varchar("location", { length: 200 }), // City or spot name
+  clipMods: jsonb("clip_mods").default(sql`'[]'::jsonb`), // Array of {type, brand, name, link}
   musicTrack: varchar("music_track", { length: 200 }), // Music track name/title (for curated tracks or fallback)
   musicArtist: varchar("music_artist", { length: 200 }), // Music artist (for curated tracks or fallback)
   spotifyTrackId: varchar("spotify_track_id", { length: 100 }), // Spotify track ID
@@ -1129,6 +1140,7 @@ export const userVizos = pgTable("user_vizos", {
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
   index("idx_user_vizos_user_id").on(table.userId),
+  index("idx_user_vizos_vehicle_id").on(table.vehicleId),
   index("idx_user_vizos_created_at").on(table.createdAt),
 ]);
 
@@ -1138,6 +1150,15 @@ export const userVizosRelations = relations(userVizos, ({ one }) => ({
     references: [users.id],
   }),
 }));
+
+export const clipModSchema = z.object({
+  type: z.string().min(1).max(100),
+  brand: z.string().min(1).max(100),
+  name: z.string().min(1).max(200),
+  link: z.string().url().optional(),
+});
+
+export type ClipModInput = z.infer<typeof clipModSchema>;
 
 export const insertUserVizoSchema = createInsertSchema(userVizos).omit({
   id: true,
@@ -1149,6 +1170,9 @@ export const insertUserVizoSchema = createInsertSchema(userVizos).omit({
 }).extend({
   title: z.string().min(1).max(200),
   description: z.string().max(1000).optional(),
+  location: z.string().max(200).optional(),
+  vehicleId: z.string().optional(),
+  clipMods: z.array(clipModSchema).default([]),
   mediaType: z.enum(['photo', 'video']),
   musicTrack: z.string().max(200).optional(),
   musicArtist: z.string().max(200).optional(),
