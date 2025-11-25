@@ -21,6 +21,7 @@ import { InsightDetailDrawer } from "@/components/insight-detail-drawer";
 import { PredictiveMaintenanceCard } from "@/components/predictive-maintenance-card";
 import { ShieldAlert, TrendingDown, AlertTriangle as AlertIcon } from "lucide-react";
 import AIInsights from "@/components/AIInsights";
+import { AdvancedAIInsights } from "@/components/advanced-ai-insights";
 
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
@@ -898,6 +899,13 @@ export default function Dashboard() {
         </Card>
       )}
 
+
+      {/* Advanced AI Insights Panel */}
+      <AdvancedAIInsights 
+        vehicle={activeVehicle}
+        predictions={comprehensivePredictions}
+        analytics={vehicleAnalytics}
+      />
 
       {/* Quick Actions & Recent Activity */}
       <div className="grid gap-6 md:grid-cols-2">

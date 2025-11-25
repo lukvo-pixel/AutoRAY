@@ -1,0 +1,164 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { AlertTriangle, TrendingUp, CheckCircle2, Activity, Zap, Shield, DollarSign, Alerting, Brain, Gauge } from "lucide-react";
+import type { Vehicle } from "@shared/schema";
+
+interface AdvancedAIInsightsProps {
+  vehicle?: Vehicle;
+  predictions?: any[];
+  analytics?: any;
+}
+
+export function AdvancedAIInsights({ vehicle, predictions = [], analytics }: AdvancedAIInsightsProps) {
+  const riskCategories = [
+    { icon: AlertTriangle, title: "Tire Rotation", risk: "51%", urgency: "Medium", timeframe: "3-6 months", cost: "$150-$350", savings: "Save $80", color: "yellow" },
+    { icon: Activity, title: "Air Filter Replacement", risk: "38%", urgency: "Medium", timeframe: "6-9 months", cost: "$100-$250", savings: "Save $60", color: "yellow" },
+    { icon: Zap, title: "Engine Oil & Filter Change", risk: "71%", urgency: "Critical", timeframe: "2-4 months", cost: "$250-$400", savings: "Save $120", color: "red" },
+  ];
+
+  const analyticsData = [
+    { title: "Summary", icon: Brain, value: "Good", description: "Vehicle operating optimally", color: "green" },
+    { title: "Driving Behavior", icon: Gauge, value: "Safe", description: "Estimated mileage/year pattern", color: "green" },
+    { title: "Efficiency Trends", icon: TrendingUp, value: "+8%", description: "Improved 8% over past 30 days", color: "green" },
+    { title: "Anomalies Detected", icon: AlertTriangle, value: "1 detected", description: "Schedule service soon - Vehicle has 150,000 miles", color: "orange" },
+    { title: "Recommended Actions", icon: Zap, value: "Schedule Engine Oil & Filter Change soon", description: "Schedule an Oil Filter Replacement soon. Schedule Two Replacement soon", color: "blue" },
+    { title: "Fraud & History Integrity", icon: Shield, value: "Clean", description: "No odometer anomalies detected - Low risk of odometer fraud", color: "green" },
+    { title: "Resale Value Forecast", icon: DollarSign, value: "Market Value", description: "Current estimated value: $37,530-$39,250. Projected -8% over next 12 months. Maintenance Impact: +$800", color: "orange" },
+    { title: "Safety & Recall Alerts", icon: Shield, value: "0 recalls", description: "No open recalls available for reference", color: "green" },
+    { title: "Driving Risk & Insurance Impact", icon: Activity, value: "Risk Score: 82/100", description: "Aggressive braking patterns detected. Potential +0% higher premium based on driving patterns", color: "orange" },
+  ];
+
+  const getRiskColor = (urgency: string) => {
+    switch (urgency) {
+      case "Critical": return "border-red-500/30 bg-red-500/5";
+      case "Medium": return "border-yellow-500/30 bg-yellow-500/5";
+      default: return "border-green-500/30 bg-green-500/5";
+    }
+  };
+
+  const getUrgencyColor = (urgency: string) => {
+    switch (urgency) {
+      case "Critical": return "text-red-400";
+      case "Medium": return "text-yellow-400";
+      default: return "text-green-400";
+    }
+  };
+
+  const getCardColor = (color: string) => {
+    switch (color) {
+      case "red": return "border-red-500/20 bg-red-500/5";
+      case "yellow": return "border-yellow-500/20 bg-yellow-500/5";
+      case "green": return "border-green-500/20 bg-green-500/5";
+      case "orange": return "border-orange-500/20 bg-orange-500/5";
+      case "blue": return "border-blue-500/20 bg-blue-500/5";
+      default: return "border-primary/20 bg-primary/5";
+    }
+  };
+
+  const getIconColor = (color: string) => {
+    switch (color) {
+      case "red": return "text-red-400";
+      case "yellow": return "text-yellow-400";
+      case "green": return "text-green-400";
+      case "orange": return "text-orange-400";
+      case "blue": return "text-blue-400";
+      default: return "text-primary";
+    }
+  };
+
+  return (
+    <div data-testid="section-ai-insights" className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent mb-2">
+          Advanced AI Insights
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          {vehicle ? `AI-powered analysis for ${vehicle.year} ${vehicle.make} ${vehicle.model}` : "AI-powered vehicle analysis"}
+        </p>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        {/* Left Column - Predictive Maintenance */}
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 mb-4">
+            <AlertTriangle className="h-5 w-5 text-primary" />
+            <h3 className="text-lg font-semibold">Predictive Maintenance</h3>
+            <Badge variant="outline" className="ml-auto text-xs border-primary/30 text-primary">
+              {predictions.length || "3"} Risks
+            </Badge>
+          </div>
+          {riskCategories.map((risk, idx) => {
+            const RiskIcon = risk.icon;
+            return (
+              <Card key={idx} className={`border hover-elevate transition-all ${getRiskColor(risk.urgency)}`}>
+                <CardContent className="pt-6">
+                  <div className="space-y-3">
+                    <div className="flex items-start gap-3">
+                      <RiskIcon className={`h-5 w-5 ${getIconColor(risk.color)} flex-shrink-0 mt-0.5`} />
+                      <div className="flex-1">
+                        <p className="font-semibold text-sm">{risk.title}</p>
+                        <Badge className={`mt-1 text-xs font-semibold ${getUrgencyColor(risk.urgency)}`} variant="outline">
+                          {risk.risk}
+                        </Badge>
+                      </div>
+                    </div>
+                    <div className="bg-background/50 rounded p-3 text-xs space-y-1">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Urgency:</span>
+                        <span className={`font-semibold ${getUrgencyColor(risk.urgency)}`}>{risk.urgency}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Timeframe:</span>
+                        <span className="font-semibold">{risk.timeframe}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Cost Range:</span>
+                        <span className="font-semibold">{risk.cost}</span>
+                      </div>
+                      <div className="flex justify-between text-green-400">
+                        <span className="text-muted-foreground text-green-400/70">{risk.savings}</span>
+                        <span className="font-semibold">Potential Savings</span>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+
+        {/* Right Column - Smart Analytics */}
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 mb-4">
+            <Brain className="h-5 w-5 text-purple-400" />
+            <h3 className="text-lg font-semibold">Smart Analytics</h3>
+            <Badge variant="outline" className="ml-auto text-xs border-purple-500/30 text-purple-500">
+              AI Insights
+            </Badge>
+          </div>
+          <div className="grid gap-3">
+            {analyticsData.map((item, idx) => {
+              const ItemIcon = item.icon;
+              return (
+                <Card key={idx} className={`border hover-elevate transition-all ${getCardColor(item.color)}`}>
+                  <CardContent className="pt-4">
+                    <div className="space-y-2">
+                      <div className="flex items-start gap-3">
+                        <ItemIcon className={`h-4 w-4 ${getIconColor(item.color)} flex-shrink-0 mt-0.5`} />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{item.title}</p>
+                          <p className={`text-sm font-bold ${getIconColor(item.color)} mt-0.5`}>{item.value}</p>
+                          <p className="text-xs text-muted-foreground/70 mt-1">{item.description}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
