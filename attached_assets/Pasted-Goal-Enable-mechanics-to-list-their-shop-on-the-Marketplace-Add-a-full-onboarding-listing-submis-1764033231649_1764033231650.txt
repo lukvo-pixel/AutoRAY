@@ -1,0 +1,131 @@
+Goal:
+Enable mechanics to list their shop on the Marketplace. Add a full onboarding + listing submission flow.
+
+1. Create Mechanic Listings Database Table
+
+Add a new table (Prisma or SQL) called mechanicShops with fields:
+
+id (string, UUID)
+ownerId (string, nullable)  // if they login
+shopName (string)
+description (string)
+phone (string)
+email (string)
+website (string)
+address (string)
+city (string)
+state (string)
+zip (string)
+services (string[])  // array
+hours (string)
+rating (float, default 0)
+verified (boolean, default false)
+createdAt
+updatedAt
+
+2. Add API routes
+
+Create these new routes:
+
+POST /api/mechanics
+
+Create a new shop listing.
+
+GET /api/mechanics
+
+Fetch all mechanic listings.
+
+GET /api/mechanics/:id
+
+Fetch a specific mechanic.
+
+PUT /api/mechanics/:id
+
+Update listing (only if ownerId matches).
+
+DELETE /api/mechanics/:id
+
+Delete listing.
+
+Make sure validation is implemented.
+
+3. Create UI Pages Under: /explore/mechanics
+A. Marketplace Index (Already exists)
+
+Modify it to load listings from /api/mechanics.
+
+B. New Page: Create Listing
+
+Route: /explore/mechanics/create
+
+Add a full mechanic form with fields:
+
+Shop Name
+
+Description
+
+Services offered (checkbox selection: Oil Change, Brakes, Inspection, Tire Rotation, Diagnostics, Transmission)
+
+Phone Number
+
+Email
+
+Website (optional)
+
+Address
+
+City, State, Zip
+
+Business Hours
+
+Upload Shop Photos (optional — allow JPG, PNG)
+
+Submit button → POST to /api/mechanics
+
+Add validation + red glow for missing required inputs.
+
+C. Mechanic Detail Page
+
+Route: /explore/mechanics/[id]
+
+Shows:
+
+Shop name
+
+Ratings
+
+Services offered
+
+Map location
+
+Contact buttons
+
+“Get Directions”
+
+“Book Appointment” (dummy button for now)
+
+4. Sidebar Fix
+
+Move the mechanic marketplace under Explore and remove the duplicate.
+
+Sidebar → Explore:
+
+Find Mechanics → /explore/mechanics
+
+Parts Finder
+
+Car Finder
+
+Remove any mechanic marketplace under Tools.
+
+5. Extra: Mechanic Login (Optional)
+
+Add ability for shop owners to:
+
+Sign up
+
+Log in
+
+Edit their listing
+
+(Use the existing auth system.)
