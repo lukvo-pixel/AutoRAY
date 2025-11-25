@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { EvoAvatar } from "@/components/evo-avatar";
-import { MarkdownMessage } from "@/components/markdown-message";
 import { Wrench, Zap, Clock, Send, MapPin, Activity, Brain, Plus, Loader2, AlertTriangle, DollarSign } from "lucide-react";
 import { useLocation } from "wouter";
 import type { Vehicle } from "@shared/schema";
@@ -318,7 +317,7 @@ export default function AIAssistant() {
                             ? 'bg-gradient-to-br from-primary/30 to-primary/20 border border-primary/30 text-foreground'
                             : 'bg-gradient-to-br from-accent/20 to-accent/10 border border-accent/30 text-foreground'
                         }`}>
-                          <MarkdownMessage content={msg.content} />
+                          <p className="text-sm">{msg.content}</p>
                           <p className="text-xs text-muted-foreground mt-1 opacity-70">
                             {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </p>
@@ -329,7 +328,7 @@ export default function AIAssistant() {
                     {streamingMessage && (
                       <div className="chat-message flex justify-start">
                         <div className="max-w-xs lg:max-w-md rounded-lg px-4 py-3 bg-gradient-to-br from-accent/20 to-accent/10 border border-accent/30 text-foreground">
-                          <MarkdownMessage content={streamingMessage} />
+                          <p className="text-sm">{streamingMessage}</p>
                           {isStreaming && (
                             <div className="flex gap-1 mt-2">
                               <div className="h-2 w-2 bg-accent rounded-full animate-pulse" />
