@@ -24,8 +24,6 @@ export default function MechanicOnboarding() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
 
-  const [services, setServices] = useState<string[]>([""]);
-
   const form = useForm<InsertMechanics>({
     resolver: zodResolver(insertMechanicsSchema),
     defaultValues: {
