@@ -1,6 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { AlertTriangle, TrendingUp, CheckCircle2, Activity, Zap, Shield, DollarSign, Alerting, Brain, Gauge } from "lucide-react";
+import { AlertTriangle, TrendingUp, CheckCircle2, Activity, Zap, Shield, DollarSign, Brain, Gauge } from "lucide-react";
 import type { Vehicle } from "@shared/schema";
 
 interface AdvancedAIInsightsProps {
