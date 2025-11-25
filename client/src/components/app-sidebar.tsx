@@ -161,10 +161,10 @@ export function AppSidebar() {
               <div className="absolute -bottom-1 -right-1 h-3 w-3 bg-primary rounded-full animate-pulse" />
             </div>
             <div>
-              <h1 className="text-base font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
+              <h1 className="text-lg font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
                 AutoRAY
               </h1>
-              <p className="text-[10px] text-muted-foreground flex items-center gap-1">
+              <p className="text-xs text-muted-foreground flex items-center gap-1">
                 <Bot className="h-2.5 w-2.5 text-purple-500" />
                 {t('sidebar.subtitle')}
               </p>
@@ -176,8 +176,8 @@ export function AppSidebar() {
       <SidebarContent className="flex-1 overflow-y-auto">
         {/* Main Navigation */}
         <SidebarGroup className="py-1">
-          <SidebarGroupLabel className="flex items-center gap-1.5 text-xs py-1">
-            <div className="h-1 w-1 rounded-full bg-primary animate-pulse" />
+          <SidebarGroupLabel className="flex items-center gap-1.5 text-sm py-1">
+            <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
             {t('sidebar.main')}
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -185,9 +185,9 @@ export function AppSidebar() {
               {mainItems.map((item) => (
                 <SidebarMenuItem key={item.translationKey}>
                   <SidebarMenuButton asChild>
-                    <Link href={item.url} data-testid={item.testId} className="text-xs">
-                      <item.icon className="h-4 w-4" />
-                      <span className="text-xs">{t(item.translationKey)}</span>
+                    <Link href={item.url} data-testid={item.testId} className="text-sm">
+                      <item.icon className="h-4.5 w-4.5" />
+                      <span className="text-sm">{t(item.translationKey)}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -202,7 +202,7 @@ export function AppSidebar() {
                   className="w-full justify-between px-1.5 py-1.5 h-auto hover-elevate"
                   data-testid="button-vizo-collapse"
                 >
-                  <span className="font-semibold tracking-wide text-xs bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
                     Vizo Clips
                   </span>
                   <ChevronDown 
@@ -217,12 +217,12 @@ export function AppSidebar() {
                   {/* Feed */}
                   <Button
                     variant="ghost"
-                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                    className="w-full justify-start gap-2 px-2 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                     asChild
                   >
                     <Link href="/vizo" data-testid="link-vizo-feed">
-                      <FiFilm className="h-4 w-4 text-blue-400" />
-                      <span className="text-xs">Feed</span>
+                      <FiFilm className="h-4.5 w-4.5 text-blue-400" />
+                      <span className="text-sm">Feed</span>
                     </Link>
                   </Button>
                   
@@ -259,8 +259,8 @@ export function AppSidebar() {
 
         {/* Maintenance Section with AI indicator */}
         <SidebarGroup className="py-1">
-          <SidebarGroupLabel className="flex items-center gap-1.5 text-xs py-1">
-            <div className="h-1 w-1 rounded-full bg-accent animate-pulse" />
+          <SidebarGroupLabel className="flex items-center gap-1.5 text-sm py-1">
+            <div className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
             {t('sidebar.maintenance')}
             <Badge variant="outline" className="ml-auto border-purple-500/30 text-purple-500 text-[10px] px-1 py-0">
               <Bot className="h-2.5 w-2.5 mr-0.5" />
@@ -272,9 +272,9 @@ export function AppSidebar() {
               {maintenanceItems.map((item) => (
                 <SidebarMenuItem key={item.translationKey}>
                   <SidebarMenuButton asChild>
-                    <Link href={item.url} data-testid={item.testId} className="text-xs">
-                      <item.icon className="h-4 w-4" />
-                      <span className="text-xs">{t(item.translationKey)}</span>
+                    <Link href={item.url} data-testid={item.testId} className="text-sm">
+                      <item.icon className="h-4.5 w-4.5" />
+                      <span className="text-sm">{t(item.translationKey)}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -295,7 +295,7 @@ export function AppSidebar() {
                   className="w-full justify-between px-1.5 py-1.5 h-auto hover-elevate"
                   data-testid="button-explore-collapse"
                 >
-                  <span className="font-semibold tracking-wide text-xs bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
                     Explore
                   </span>
                   <ChevronDown 
@@ -363,7 +363,7 @@ export function AppSidebar() {
                   className="w-full justify-between px-1.5 py-1.5 h-auto hover-elevate"
                   data-testid="button-tools-collapse"
                 >
-                  <span className="font-semibold tracking-wide text-xs bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
                     {t('sidebar.tools')}
                   </span>
                   <ChevronDown 
@@ -409,7 +409,7 @@ export function AppSidebar() {
                   className="w-full justify-between px-1.5 py-1.5 h-auto hover-elevate"
                   data-testid="button-mechanic-collapse"
                 >
-                  <span className="font-semibold tracking-wide text-xs bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
                     Mechanic
                   </span>
                   <ChevronDown 
@@ -486,8 +486,8 @@ export function AppSidebar() {
       <SidebarFooter className="flex-shrink-0">
         {user && (
           <div className="px-2 py-2 space-y-2">
-            <div className="flex items-center gap-2 p-2 rounded-lg bg-gradient-to-br from-primary/5 to-purple-500/5 border border-primary/10">
-              <Avatar className="h-8 w-8 ring-2 ring-primary/20">
+            <div className="flex items-center gap-2 p-2.5 rounded-lg bg-gradient-to-br from-primary/5 to-purple-500/5 border border-primary/10">
+              <Avatar className="h-9 w-9 ring-2 ring-primary/20">
                 <AvatarImage src={user.profileImageUrl || undefined} className="object-cover" />
                 <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xs">
                   {user.firstName?.charAt(0) || user.email?.charAt(0) || "U"}
@@ -495,7 +495,7 @@ export function AppSidebar() {
               </Avatar>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1">
-                  <p className="text-xs font-medium truncate" data-testid="text-user-name">
+                  <p className="text-sm font-medium truncate" data-testid="text-user-name">
                     {user.firstName && user.lastName
                       ? `${user.firstName} ${user.lastName}`
                       : user.firstName || user.email}
@@ -505,8 +505,8 @@ export function AppSidebar() {
                   )}
                 </div>
                 <div className="flex items-center gap-0.5">
-                  <Bot className="h-2 w-2 text-purple-500" />
-                  <p className="text-[8px] text-muted-foreground truncate" data-testid="text-user-email">
+                  <Bot className="h-2.5 w-2.5 text-purple-500" />
+                  <p className="text-[9px] text-muted-foreground truncate" data-testid="text-user-email">
                     {t('sidebar.evoSyncActive')}
                   </p>
                 </div>
