@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -171,6 +171,14 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
   };
 
   const selectedVehicle = vehicles.find((v) => v.id === selectedVehicleId);
+
+  // Auto-advance to mods step when vehicle is selected
+  useEffect(() => {
+    if (step === 2 && selectedVehicleId) {
+      const timer = setTimeout(() => setStep(3), 300);
+      return () => clearTimeout(timer);
+    }
+  }, [selectedVehicleId, step]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
