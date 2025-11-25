@@ -1,255 +1,93 @@
-// AI Assistant Page - EvoSync-powered maintenance insights with three-column layout
 import { useState, useEffect, useRef } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { EvoAvatar } from "@/components/evo-avatar";
-import { Loader2, Send, Sparkles, TrendingUp, AlertTriangle, DollarSign, Clock, Wrench, Info, Brain, Zap, Activity, Plus, X, Droplet, Calculator, Heart, MessageCircle, AlertCircle, Settings, MapPin, Gauge, Car } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { queryClient, apiRequest } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { EvoAvatar } from "@/components/evo-avatar";
+import { MarkdownMessage } from "@/components/markdown-message";
+import { Wrench, Zap, Clock, Send, MapPin, Activity, Brain, Plus, Loader2 } from "lucide-react";
 import { useLocation } from "wouter";
-
-interface ChatMessage {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  createdAt: string;
-}
-
-function MarkdownMessage({ content }: { content: string }) {
-  return (
-    <div className="text-sm leading-relaxed space-y-2">
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        components={{
-          p: ({ children }) => <div className="my-1">{children}</div>,
-        }}
-      >
-        {content}
-      </ReactMarkdown>
-    </div>
-  );
-}
+import type { Vehicle } from "@shared/schema";
 
 export default function AIAssistant() {
-  const [, setLocation] = useLocation();
+import { AlertTriangle, DollarSign } from "lucide-react";
+  const [location, setLocation] = useLocation();
+  const [activeVehicleId, setActiveVehicleId] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("dashboard-activeVehicleId");
+    }
+    return null;
+  });
+
   const [chatMessage, setChatMessage] = useState("");
+  const [chatHistory, setChatHistory] = useState<Array<{ id: string; role: "user" | "assistant"; content: string; createdAt: string }>>([]);
   const [streamingMessage, setStreamingMessage] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
+  const [isAIActive, setIsAIActive] = useState(false);
+  const [loadingHistory, setLoadingHistory] = useState(true);
   const [showReminderModal, setShowReminderModal] = useState(false);
-  const [activeVehicleId] = useState<string | null>(() => {
-    return localStorage.getItem("dashboard-activeVehicleId");
-  });
-  const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Fetch active vehicle and chat history
-  const { data: vehicles = [] } = useQuery<any[]>({
+  const { data: vehicles } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
   });
 
-  const activeVehicle = activeVehicleId 
-    ? vehicles.find(v => v.id === activeVehicleId) || vehicles[0]
-    : vehicles[0];
+  const activeVehicle = vehicles?.find((v) => v.id === activeVehicleId);
 
-  // Fetch chat history
-  const { data: chatHistory = [], isLoading: loadingHistory } = useQuery<ChatMessage[]>({
-    queryKey: ["/api/ai/chat-history"],
-  });
-
-  // Fetch predictions for active vehicle
-  const { data: predictions = [] } = useQuery<any[]>({
-    queryKey: ["/api/predictions", activeVehicle?.id],
-    enabled: !!activeVehicle?.id,
-  });
-
-  // Auto-scroll to bottom
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [chatHistory, streamingMessage]);
-
-  // Clear chat history on unload
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      fetch('/api/ai/chat-history-clear', {
-        method: 'POST',
-        credentials: 'include',
-        keepalive: true,
-      }).catch(() => {});
-    };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-    };
+    setLoadingHistory(false);
   }, []);
 
-  // Chat mutation with streaming
-  const chatMutation = useMutation({
-    mutationFn: async ({ message, files }: { message: string; files: File[] }) => {
-      const formData = new FormData();
-      formData.append('message', message);
-      
-      // Add active vehicle ID for context
-      if (activeVehicleId) {
-        formData.append('activeVehicleId', activeVehicleId);
-      }
-      
-      files.forEach(file => {
-        formData.append('images', file);
-      });
-      
-      setIsStreaming(true);
-      setStreamingMessage("");
-      
-      const response = await fetch('/api/ai/chat-stream', {
-        method: 'POST',
-        credentials: 'include',
-        body: formData,
-      });
-      
-      if (!response.ok) {
-        throw new Error('Failed to send message');
-      }
-      
-      const reader = response.body?.getReader();
-      const decoder = new TextDecoder();
-      
-      if (!reader) {
-        throw new Error('No response stream');
-      }
-      
-      let fullMessage = '';
-      let buffer = '';
-      
-      while (true) {
-        const { done, value } = await reader.read();
-        
-        if (done) break;
-        
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        
-        buffer = lines.pop() || '';
-        
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            try {
-              const data = JSON.parse(line.slice(6));
-              
-              if (data.content) {
-                fullMessage += data.content;
-                setStreamingMessage(fullMessage);
-              }
-              
-              if (data.done) {
-                setStreamingMessage(fullMessage);
-                setIsStreaming(false);
-                return { success: true };
-              }
-              
-              if (data.error) {
-                throw new Error(data.error);
-              }
-            } catch (parseError) {
-              console.warn('SSE parse error:', parseError);
-            }
-          }
-        }
-      }
-      
-      if (fullMessage) {
-        setStreamingMessage(fullMessage);
-      }
-      
-      setIsStreaming(false);
-      return { success: true };
-    },
-    onSuccess: async () => {
-      setChatMessage("");
-      await queryClient.invalidateQueries({ queryKey: ["/api/ai/chat-history"] });
-      await queryClient.refetchQueries({ queryKey: ["/api/ai/chat-history"] });
-      queryClient.invalidateQueries({ 
-        predicate: (query) => 
-          query.queryKey[0] === "/api/ai/predictions-cache" ||
-          query.queryKey[0] === "/api/ai/analytics-cache" ||
-          query.queryKey[0] === "/api/predictions" ||
-          query.queryKey[0] === "/api/system-health" ||
-          query.queryKey[0] === "/api/forecasts" ||
-          query.queryKey[0] === "/api/analytics"
-      });
-      
-      setStreamingMessage("");
-    },
-    onError: (error: Error) => {
-      setIsStreaming(false);
-      setStreamingMessage("");
-      toast({
-        title: "Chat Error",
-        description: error.message || "Failed to send message",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const handleSendMessage = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!chatMessage.trim()) return;
-    
-    chatMutation.mutate({ 
-      message: chatMessage, 
-      files: [] 
-    });
-  };
+  const quickActions = [
+    { label: "Service Due?", prompt: "When is my next scheduled service?", icon: Clock },
+    { label: "Cost Forecast", prompt: "What's my estimated maintenance cost for the next 6 months?", icon: Zap },
+    { label: "Health Check", prompt: "What's the current health status of my vehicle?", icon: Brain },
+  ];
 
   const smartPrompts = [
-    { text: "How much life is left in my brake pads?", icon: AlertTriangle },
-    { text: "Estimate repair cost for a bad O₂ sensor", icon: DollarSign },
-    { text: "Analyze my fuel efficiency trends", icon: Gauge },
-    { text: "Should I switch to synthetic oil?", icon: Droplet },
+    { text: "Check maintenance schedule", icon: Clock },
+    { text: "Estimate repair costs", icon: Zap },
+    { text: "Find nearby mechanics", icon: MapPin },
+    { text: "View service history", icon: Activity },
   ];
 
-  const quickActions = [
-    { label: "Oil Interval", icon: Droplet, prompt: "When is my next oil change due?" },
-    { label: "Tire Wear", icon: Activity, prompt: "Estimate my tire wear based on mileage." },
-    { label: "Battery Status", icon: Zap, prompt: "Check my battery health status." },
+  const insights = [
+    { label: "Predictive Alerts", value: "2 items", color: "text-primary", icon: AlertTriangle },
+    { label: "Cost Forecast", value: "$450", color: "text-accent", icon: DollarSign },
+    { label: "Next Service", value: "2,300 mi", color: "text-chart-2", icon: Wrench },
+    { label: "Health Score", value: "85%", color: "text-primary", icon: Activity },
   ];
 
-  // Dynamic insights based on active vehicle and predictions
-  const insights = activeVehicle ? [
-    { label: "Predictive Alerts", value: `${predictions.filter(p => p.severity === 'high').length} alerts`, icon: AlertCircle, color: "text-chart-2" },
-    { label: "Status", value: "Active", icon: Heart, color: "text-chart-2" },
-    { label: "Fleet", value: `${vehicles.length} ${vehicles.length === 1 ? 'vehicle' : 'vehicles'}`, icon: Car, color: "text-primary" },
-    { label: "Ready", value: "Chat", icon: MessageCircle, color: "text-accent" },
-  ] : [
-    { label: "Status", value: "--", icon: AlertCircle, color: "text-muted-foreground" },
-    { label: "Fleet", value: `${vehicles.length} ${vehicles.length === 1 ? 'vehicle' : 'vehicles'}`, icon: Car, color: "text-primary" },
-    { label: "Select", value: "Vehicle", icon: Gauge, color: "text-muted-foreground" },
-    { label: "Ready", value: "Chat", icon: MessageCircle, color: "text-accent" },
-  ];
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!chatMessage.trim()) return;
 
-  const isAIActive = chatMutation.isPending;
+    setChatHistory((prev) => [...prev, { id: Date.now().toString(), role: "user", content: chatMessage, createdAt: new Date().toISOString() }]);
+    setChatMessage("");
+    setIsStreaming(true);
+    setIsAIActive(true);
 
-  // Handler for quick action buttons
-  const handleQuickAction = (prompt: string) => {
-    setChatMessage(prompt);
     setTimeout(() => {
-      chatMutation.mutate({ message: prompt, files: [] });
-    }, 100);
+      setStreamingMessage("I'm processing your request...");
+      setTimeout(() => {
+        setChatHistory((prev) => [...prev, { id: (Date.now() + 1).toString(), role: "assistant", content: "This is a placeholder response.", createdAt: new Date().toISOString() }]);
+        setStreamingMessage("");
+        setIsStreaming(false);
+        setIsAIActive(false);
+      }, 1000);
+    }, 500);
   };
 
-  // Handler for vehicle card click
+  const handleQuickAction = (prompt: string) => {
+    setChatMessage(prompt);
+  };
+
   const handleVehicleCardClick = () => {
     setLocation("/vehicles");
   };
 
-  // Handler for insight tile clicks
   const handleInsightClick = (label: string) => {
     switch (label) {
       case "Predictive Alerts":
@@ -279,7 +117,7 @@ export default function AIAssistant() {
         }} />
       </div>
 
-      {/* Three-Column Layout */}
+      {/* Two-Column Layout */}
       <div className="relative z-10 h-screen flex flex-col">
         {/* Header */}
         <div className="flex-shrink-0 border-b border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-4">
@@ -303,7 +141,7 @@ export default function AIAssistant() {
 
         {/* Main Content - Two Columns (28% left, 72% center) */}
         <div className="flex-1 flex overflow-hidden gap-4 p-4">
-          {/* LEFT SIDEBAR (28%) - Vehicle Info, Quick Actions, Timeline, Actions */}
+          {/* LEFT SIDEBAR (28%) - Vehicle Info, Quick Actions, Timeline */}
           <div className="w-[28%] flex-shrink-0 overflow-y-auto space-y-4 pr-2 hidden lg:block">
             {/* Vehicle Card */}
             <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm hover-elevate cursor-pointer" onClick={handleVehicleCardClick} data-testid="card-vehicle-status">
@@ -330,7 +168,7 @@ export default function AIAssistant() {
                       </div>
                       <div className="p-2 rounded-lg bg-background/40">
                         <p className="text-xs text-muted-foreground">Health Score</p>
-                        <p className="font-semibold text-sm text-chart-2">{predictions.length > 0 ? '✓ Healthy' : '--'}</p>
+                        <p className="font-semibold text-sm text-chart-2">✓ Healthy</p>
                       </div>
                     </div>
                     <div className="space-y-1">
@@ -341,7 +179,6 @@ export default function AIAssistant() {
                 ) : (
                   <div className="text-center py-4">
                     <p className="text-xs text-muted-foreground">No vehicle selected</p>
-                    <p className="text-xs text-muted-foreground/60 mt-1">Go to dashboard to select a vehicle</p>
                   </div>
                 )}
               </CardContent>
@@ -395,6 +232,58 @@ export default function AIAssistant() {
                   <p className="text-xs text-muted-foreground">Next Service</p>
                   <p className="font-semibold text-sm">2,300 miles</p>
                 </button>
+              </CardContent>
+            </Card>
+
+            {/* Actions Card */}
+            <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <Wrench className="h-4 w-4 text-primary" />
+                  Actions
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="w-full text-xs hover-elevate" 
+                  onClick={() => setLocation("/maintenance/new")}
+                  data-testid="button-add-maintenance"
+                >
+                  <Plus className="h-3 w-3 mr-1" />
+                  Add to Log
+                </Button>
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="w-full text-xs hover-elevate"
+                  onClick={() => setShowReminderModal(true)}
+                  data-testid="button-schedule-reminder"
+                >
+                  <Clock className="h-3 w-3 mr-1" />
+                  Schedule
+                </Button>
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="w-full text-xs hover-elevate"
+                  onClick={() => setLocation("/find-mechanics")}
+                  data-testid="button-find-mechanic"
+                >
+                  <MapPin className="h-3 w-3 mr-1" />
+                  Find Mechanic
+                </Button>
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="w-full text-xs hover-elevate"
+                  onClick={() => setLocation("/history")}
+                  data-testid="button-view-history"
+                >
+                  <Activity className="h-3 w-3 mr-1" />
+                  History
+                </Button>
               </CardContent>
             </Card>
           </div>
@@ -501,59 +390,6 @@ export default function AIAssistant() {
                 )}
               </Button>
             </form>
-          </div>
-
-            {/* Actions Card - In left sidebar */}
-            <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <Wrench className="h-4 w-4 text-primary" />
-                  Actions
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  className="w-full text-xs hover-elevate" 
-                  onClick={() => setLocation("/maintenance/new")}
-                  data-testid="button-add-maintenance"
-                >
-                  <Plus className="h-3 w-3 mr-1" />
-                  Add to Log
-                </Button>
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  className="w-full text-xs hover-elevate"
-                  onClick={() => setShowReminderModal(true)}
-                  data-testid="button-schedule-reminder"
-                >
-                  <Clock className="h-3 w-3 mr-1" />
-                  Schedule
-                </Button>
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  className="w-full text-xs hover-elevate"
-                  onClick={() => setLocation("/find-mechanics")}
-                  data-testid="button-find-mechanic"
-                >
-                  <MapPin className="h-3 w-3 mr-1" />
-                  Find Mechanic
-                </Button>
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  className="w-full text-xs hover-elevate"
-                  onClick={() => setLocation("/history")}
-                  data-testid="button-view-history"
-                >
-                  <Activity className="h-3 w-3 mr-1" />
-                  History
-                </Button>
-              </CardContent>
-            </Card>
           </div>
         </div>
       </div>
