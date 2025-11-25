@@ -451,7 +451,7 @@ export default function AIAssistant() {
           </div>
 
           {/* CENTER PANEL - Chat */}
-          <div className="flex-1 flex flex-col overflow-hidden rounded-lg border border-primary/10 bg-gradient-to-br from-background/40 to-background/20 backdrop-blur-sm">
+          <div className="flex-1 flex flex-col rounded-lg border border-primary/10 bg-gradient-to-br from-background/40 to-background/20 backdrop-blur-sm h-full">
             {/* Chat Messages - Scrollable Content */}
             <ScrollArea className="flex-1 p-4" data-testid="scroll-chat-messages">
               <div className="space-y-4 pr-4 pb-4">
