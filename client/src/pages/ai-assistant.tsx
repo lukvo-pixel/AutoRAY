@@ -503,14 +503,7 @@ export default function AIAssistant() {
             </form>
           </div>
 
-          {/* RIGHT PANEL - Smart Insights */}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-            {/* Actions Card - Moved from right panel */}
+            {/* Actions Card - In left sidebar */}
             <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm">
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm flex items-center gap-2">
