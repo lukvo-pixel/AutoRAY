@@ -449,19 +449,19 @@ export default function AIAssistant() {
           </div>
 
           {/* CENTER PANEL - Chat */}
-          <div className="flex-1 flex flex-col overflow-hidden">
-            {/* Chat Messages */}
-            <ScrollArea className="flex-1 rounded-lg border border-primary/10 bg-gradient-to-br from-background/40 to-background/20 backdrop-blur-sm mb-4 p-4" data-testid="scroll-chat-messages">
+          <div className="flex-1 flex flex-col overflow-hidden rounded-lg border border-primary/10 bg-gradient-to-br from-background/40 to-background/20 backdrop-blur-sm">
+            {/* Chat Messages - Scrollable Content */}
+            <ScrollArea className="flex-1 p-4" data-testid="scroll-chat-messages">
               <div className="space-y-4 pr-4">
                 {loadingHistory ? (
-                  <div className="flex items-center justify-center h-96">
+                  <div className="flex items-center justify-center min-h-96">
                     <div className="text-center">
                       <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-2" />
                       <p className="text-sm text-muted-foreground">Loading messages...</p>
                     </div>
                   </div>
-                ) : chatHistory.length === 0 && !isStreaming ? (
-                  <div className="flex flex-col items-center justify-center h-96 text-center">
+                ) : chatHistory.length === 0 && !isStreaming && !streamingMessage ? (
+                  <div className="flex flex-col items-center justify-center min-h-96 text-center">
                     <div className="mb-4">
                       <EvoAvatar size="lg" />
                     </div>
@@ -508,14 +508,14 @@ export default function AIAssistant() {
             </ScrollArea>
 
             {/* Smart Prompts (when empty) */}
-            {chatHistory.length === 0 && !streamingMessage && (
-              <div className="mb-4 space-y-2">
-                <p className="text-xs text-muted-foreground px-1 font-medium">Suggested Prompts</p>
+            {chatHistory.length === 0 && !streamingMessage && !isStreaming && (
+              <div className="px-4 py-3 border-t border-primary/10 space-y-2">
+                <p className="text-xs text-muted-foreground font-medium">Suggested Prompts</p>
                 <div className="grid grid-cols-2 gap-2">
                   {smartPrompts.map((prompt, i) => (
                     <button
                       key={i}
-                      onClick={() => setChatMessage(prompt.text)}
+                      onClick={() => handleQuickAction(prompt.text)}
                       className="text-left px-3 py-2 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-all text-xs line-clamp-2 flex items-start gap-2"
                       data-testid={`prompt-suggestion-${i}`}
                     >
@@ -527,29 +527,31 @@ export default function AIAssistant() {
               </div>
             )}
 
-            {/* Chat Input */}
-            <form onSubmit={handleSendMessage} className="flex gap-2">
-              <Input
-                value={chatMessage}
-                onChange={(e) => setChatMessage(e.target.value)}
-                placeholder="Ask about maintenance, costs, or vehicle health..."
-                disabled={isAIActive}
-                className="flex-1 bg-gradient-to-r from-background/50 to-background/30 border-primary/20 focus:border-primary/50 rounded-lg"
-                data-testid="input-chat-message"
-              />
-              <Button
-                type="submit"
-                disabled={isAIActive || !chatMessage.trim()}
-                className="px-4 bg-gradient-to-r from-accent to-primary hover:opacity-90"
-                data-testid="button-send-message"
-              >
-                {isAIActive ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Send className="h-4 w-4" />
-                )}
-              </Button>
-            </form>
+            {/* Chat Input - Fixed at Bottom */}
+            <div className="flex-shrink-0 border-t border-primary/10 bg-gradient-to-t from-background/80 to-background/40 p-4">
+              <form onSubmit={handleSendMessage} className="flex gap-2">
+                <Input
+                  value={chatMessage}
+                  onChange={(e) => setChatMessage(e.target.value)}
+                  placeholder="Ask about maintenance, costs, or vehicle health..."
+                  disabled={isAIActive}
+                  className="flex-1 bg-gradient-to-r from-background/50 to-background/30 border-primary/20 focus:border-primary/50 rounded-lg"
+                  data-testid="input-chat-message"
+                />
+                <Button
+                  type="submit"
+                  disabled={isAIActive || !chatMessage.trim()}
+                  className="px-4 bg-gradient-to-r from-accent to-primary hover:opacity-90"
+                  data-testid="button-send-message"
+                >
+                  {isAIActive ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Send className="h-4 w-4" />
+                  )}
+                </Button>
+              </form>
+            </div>
           </div>
 
         </div>
