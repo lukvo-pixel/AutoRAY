@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, BookOpen, Calendar, Film, Users, ChevronDown, ChevronRight, Brain, Zap, Store } from "lucide-react";
+import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, BookOpen, Calendar, Film, Users, ChevronDown, ChevronRight, Brain, Zap, Store, MessageCircle } from "lucide-react";
 import { FiFilm, FiUser, FiUsers } from "react-icons/fi";
 import { Link, useLocation } from "wouter";
 import {
@@ -22,6 +22,7 @@ import { Separator } from "@/components/ui/separator";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Logo } from "@/components/logo";
 import { useTranslation } from "react-i18next";
+import { useMechanicStatus } from "@/hooks/useMechanicStatus";
 
 const menuItems = [
   {
@@ -107,6 +108,8 @@ export function AppSidebar() {
   const exploreDropdownRef = useRef<HTMLDivElement>(null);
   const toolsDropdownRef = useRef<HTMLDivElement>(null);
   const mechanicDropdownRef = useRef<HTMLDivElement>(null);
+  
+  const { data: mechanicStatus, isLoading } = useMechanicStatus();
 
   // Auto-scroll Explore dropdown into view when expanded
   useEffect(() => {
@@ -144,8 +147,8 @@ export function AppSidebar() {
   const toolsItems = menuItems.filter(item => item.category === "Tools");
   const paymentItem = menuItems.find(item => item.category === "Payment");
   
-  // Check if user is a mechanic (placeholder logic - would check against user.isMechanic or similar)
-  const isMechanic = user?.role === "mechanic" || false;
+  // Check if user has a mechanic profile from API
+  const hasMechanic = !isLoading && mechanicStatus?.hasMechanic;
 
   return (
     <Sidebar>
@@ -394,121 +397,90 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Mechanic Panel Section - Only shows for mechanics */}
-        {isMechanic && (
-          <>
-            <Separator />
-            <SidebarGroup className="py-1.5">
-              <SidebarGroupContent>
-                <Collapsible open={mechanicOpen} onOpenChange={setMechanicOpen} className="mt-1">
-                  <CollapsibleTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      className="w-full justify-between px-2 py-1.5 h-auto no-hover-mechanic-placeholder"
-                      data-testid="button-mechanic-collapse"
-                    >
-                      <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text text-transparent">
-                        Mechanic Panel
-                      </span>
-                      <ChevronDown 
-                        className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${
-                          mechanicOpen ? "" : "-rotate-90"
-                        }`} 
-                      />
-                    </Button>
-                  </CollapsibleTrigger>
-                  <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
-                    <div 
-                      ref={mechanicDropdownRef}
-                      className="pl-3 mt-1 space-y-1"
-                    >
-                      {/* My Shop */}
-                      <Button
-                        variant="ghost"
-                        className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                        asChild
-                      >
-                        <Link href="/mechanic" data-testid="link-mechanic-shop">
-                          <Store className="h-4 w-4 text-orange-400" />
-                          <span>My Shop</span>
-                        </Link>
-                      </Button>
+        <Separator />
 
-                      {/* My Listings */}
-                      <Button
-                        variant="ghost"
-                        className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                        asChild
-                      >
-                        <Link href="/mechanic/listings" data-testid="link-mechanic-listings">
-                          <BookOpen className="h-4 w-4 text-amber-400" />
-                          <span>My Listings</span>
-                        </Link>
-                      </Button>
-
-                      {/* Services & Pricing */}
-                      <Button
-                        variant="ghost"
-                        className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                        asChild
-                      >
-                        <Link href="/mechanic/services" data-testid="link-mechanic-services">
-                          <Wrench className="h-4 w-4 text-red-400" />
-                          <span>Services & Pricing</span>
-                        </Link>
-                      </Button>
-
-                      {/* Reviews */}
-                      <Button
-                        variant="ghost"
-                        className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                        asChild
-                      >
-                        <Link href="/mechanic/reviews" data-testid="link-mechanic-reviews">
-                          <Globe className="h-4 w-4 text-yellow-400" />
-                          <span>Reviews</span>
-                        </Link>
-                      </Button>
-
-                      {/* Business Settings */}
-                      <Button
-                        variant="ghost"
-                        className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                        asChild
-                      >
-                        <Link href="/mechanic/settings" data-testid="link-mechanic-settings">
-                          <Settings className="h-4 w-4 text-rose-400" />
-                          <span>Business Settings</span>
-                        </Link>
-                      </Button>
-                    </div>
-                  </CollapsibleContent>
-                </Collapsible>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </>
-        )}
-
-        {/* Show "Become a Mechanic" button if not a mechanic */}
-        {!isMechanic && (
-          <>
-            <Separator />
-            <SidebarGroup className="py-2">
-              <SidebarGroupContent>
+        {/* Mechanic Section - Collapsible Dropdown */}
+        <SidebarGroup className="py-1.5">
+          <SidebarGroupContent>
+            <Collapsible open={mechanicOpen} onOpenChange={setMechanicOpen} className="mt-1">
+              <CollapsibleTrigger asChild>
                 <Button
-                  asChild
-                  className="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600"
-                  data-testid="button-become-mechanic"
+                  variant="ghost"
+                  className="w-full justify-between px-2 py-1.5 h-auto hover-elevate"
+                  data-testid="button-mechanic-collapse"
                 >
-                  <Link href="/explore/mechanics/create">
-                    <Wrench className="h-4 w-4 mr-2" />
-                    Become a Mechanic
-                  </Link>
+                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text text-transparent">
+                    Mechanic
+                  </span>
+                  <ChevronDown 
+                    className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${
+                      mechanicOpen ? "" : "-rotate-90"
+                    }`} 
+                  />
                 </Button>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </>
-        )}
+              </CollapsibleTrigger>
+              <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
+                <div 
+                  ref={mechanicDropdownRef}
+                  className="pl-3 mt-1 space-y-1"
+                >
+                  {/* Become a Mechanic - Always show for everyone */}
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                    asChild
+                  >
+                    <Link href="/explore/mechanics/create" data-testid="link-become-mechanic">
+                      <Wrench className="h-4 w-4 text-orange-400" />
+                      <span>Become a Mechanic</span>
+                    </Link>
+                  </Button>
+
+                  {/* Show these only if user has mechanic listing */}
+                  {hasMechanic && (
+                    <>
+                      {/* My Mechanic Dashboard */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic" data-testid="link-mechanic-dashboard">
+                          <Store className="h-4 w-4 text-amber-400" />
+                          <span>My Mechanic Dashboard</span>
+                        </Link>
+                      </Button>
+
+                      {/* Manage Listings */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/listings" data-testid="link-manage-listings">
+                          <BookOpen className="h-4 w-4 text-yellow-400" />
+                          <span>Manage Listings</span>
+                        </Link>
+                      </Button>
+
+                      {/* Messages */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/messages" data-testid="link-mechanic-messages">
+                          <MessageCircle className="h-4 w-4 text-red-400" />
+                          <span>Messages</span>
+                        </Link>
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
 
       <SidebarFooter>

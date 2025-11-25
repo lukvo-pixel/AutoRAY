@@ -2806,6 +2806,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Check if user has a mechanic profile
+  app.get("/api/mechanic/check", isAuthenticated, async (req: any, res) => {
+    try {
+      const mechanicsList = await storage.getMechanicsByUserId(req.user.id);
+      res.json({ 
+        hasMechanic: mechanicsList.length > 0,
+        mechanic: mechanicsList.length > 0 ? mechanicsList[0] : null
+      });
+    } catch (error: any) {
+      res.status(500).json({ hasMechanic: false });
+    }
+  });
+
   // Get user's mechanics
   app.get("/api/mechanics/user/:userId", isAuthenticated, async (req: any, res) => {
     try {
