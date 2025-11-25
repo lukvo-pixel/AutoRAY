@@ -880,99 +880,106 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      {/* Quick Actions & Recent Activity */}
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
-          <CardHeader className="relative z-10">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-primary" />
-              <CardTitle>{t('dashboard.quickActions')}</CardTitle>
-            </div>
-            <CardDescription>
-              {t('dashboard.commonTasks')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3 relative z-10">
-            <Button asChild className="w-full justify-start hover-elevate bg-gradient-to-r from-primary to-primary/90 shadow-md shadow-primary/20" data-testid="button-add-vehicle">
-              <Link href="/vehicles/new">
-                <Plus className="h-4 w-4 mr-2" />
-                {t('dashboard.addNewVehicle')}
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="w-full justify-start hover-elevate border-primary/20" data-testid="button-log-maintenance">
-              <Link href="/maintenance/new">
-                <Wrench className="h-4 w-4 mr-2" />
-                {t('dashboard.logMaintenance')}
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="w-full justify-start hover-elevate border-purple-500/20 bg-gradient-to-r from-purple-500/5 to-transparent">
-              <Link href="/ai-assistant">
-                <Bot className="h-4 w-4 mr-2 text-purple-500" />
-                {t('dashboard.askEvoSync')}
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
+      {/* Dashboard Layout: Left Column Actions, Right Column for Future Chat Panel */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Left Column: Quick Actions */}
+        <div className="lg:col-span-1 space-y-6">
+          <Card className="border-primary/10 hover-elevate relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
+            <CardHeader className="relative z-10">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-primary" />
+                <CardTitle className="text-lg">{t('dashboard.quickActions')}</CardTitle>
+              </div>
+              <CardDescription>
+                {t('dashboard.commonTasks')}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3 relative z-10">
+              <Button asChild className="w-full justify-start hover-elevate bg-gradient-to-r from-primary to-primary/90 shadow-md shadow-primary/20" data-testid="button-add-vehicle">
+                <Link href="/vehicles/new">
+                  <Plus className="h-4 w-4 mr-2" />
+                  {t('dashboard.addNewVehicle')}
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="w-full justify-start hover-elevate border-primary/20" data-testid="button-log-maintenance">
+                <Link href="/maintenance/new">
+                  <Wrench className="h-4 w-4 mr-2" />
+                  {t('dashboard.logMaintenance')}
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="w-full justify-start hover-elevate border-purple-500/20 bg-gradient-to-r from-purple-500/5 to-transparent">
+                <Link href="/ai-assistant">
+                  <Bot className="h-4 w-4 mr-2 text-purple-500" />
+                  {t('dashboard.askEvoSync')}
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
 
-        <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent -z-10" />
-          <CardHeader className="relative z-10">
-            <div className="flex items-center gap-2">
-              <Activity className="h-5 w-5 text-accent" />
-              <CardTitle>{t('dashboard.recentActivity')}</CardTitle>
-            </div>
-            <CardDescription>
-              {t('dashboard.latestRecords')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="relative z-10">
-            {maintenanceLoading ? (
-              <div className="space-y-3">
-                <Skeleton className="h-16 w-full" />
-                <Skeleton className="h-16 w-full" />
+        {/* Right Column: Recent Activity */}
+        <div className="lg:col-span-2">
+          <Card className="border-primary/10 hover-elevate relative overflow-hidden h-full">
+            <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent -z-10" />
+            <CardHeader className="relative z-10">
+              <div className="flex items-center gap-2">
+                <Activity className="h-5 w-5 text-accent" />
+                <CardTitle className="text-lg">{t('dashboard.recentActivity')}</CardTitle>
               </div>
-            ) : recentMaintenance && recentMaintenance.length > 0 ? (
-              <div className="space-y-3">
-                {recentMaintenance.filter(r => r.vehicleId === activeVehicle?.id).slice(0, 4).map((record) => (
-                  <div
-                    key={record.id}
-                    className="flex items-center justify-between p-3 rounded-lg border border-border/50 hover-elevate bg-gradient-to-r from-background to-primary/5"
-                  >
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{record.partName}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {format(new Date(record.date), "MMM d, yyyy")} • {record.mileage.toLocaleString()} mi
-                      </p>
-                    </div>
-                    <Badge variant="outline" className="border-primary/20">{record.serviceType}</Badge>
-                  </div>
-                ))}
-                <Button asChild variant="ghost" className="w-full hover-elevate" data-testid="button-view-all-history">
-                  <Link href="/history">
-                    {t('dashboard.viewAllHistory')}
-                    <ArrowRight className="h-4 w-4 ml-2" />
-                  </Link>
-                </Button>
-              </div>
-            ) : (
-              <div className="text-center py-8">
-                <div className="relative inline-block mb-4">
-                  <Wrench className="h-12 w-12 text-muted-foreground" />
-                  <div className="absolute -inset-2 bg-primary/20 rounded-full blur-xl" />
+              <CardDescription>
+                {t('dashboard.latestRecords')}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="relative z-10">
+              {maintenanceLoading ? (
+                <div className="space-y-3">
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-16 w-full" />
                 </div>
-                <p className="text-sm text-muted-foreground mb-1">{t('dashboard.noRecordsYet')}</p>
-                <p className="text-xs text-muted-foreground/60 mb-4">{t('dashboard.evoSyncWillTrack')}</p>
-                <Button asChild variant="outline" className="mt-2 hover-elevate" size="sm" data-testid="button-add-first-maintenance">
-                  <Link href="/maintenance/new">
-                    <Plus className="h-4 w-4 mr-2" />
-                    {t('dashboard.addFirstRecord')}
-                  </Link>
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+              ) : recentMaintenance && recentMaintenance.length > 0 ? (
+                <div className="space-y-3">
+                  {recentMaintenance.filter(r => r.vehicleId === activeVehicle?.id).slice(0, 6).map((record) => (
+                    <div
+                      key={record.id}
+                      className="flex items-center justify-between p-3 rounded-lg border border-border/50 hover-elevate bg-gradient-to-r from-background to-primary/5"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate">{record.partName}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {format(new Date(record.date), "MMM d, yyyy")} • {record.mileage.toLocaleString()} mi
+                        </p>
+                      </div>
+                      <Badge variant="outline" className="border-primary/20">{record.serviceType}</Badge>
+                    </div>
+                  ))}
+                  <Button asChild variant="ghost" className="w-full hover-elevate" data-testid="button-view-all-history">
+                    <Link href="/history">
+                      {t('dashboard.viewAllHistory')}
+                      <ArrowRight className="h-4 w-4 ml-2" />
+                    </Link>
+                  </Button>
+                </div>
+              ) : (
+                <div className="text-center py-12">
+                  <div className="relative inline-block mb-4">
+                    <Wrench className="h-12 w-12 text-muted-foreground" />
+                    <div className="absolute -inset-2 bg-primary/20 rounded-full blur-xl" />
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-1">{t('dashboard.noRecordsYet')}</p>
+                  <p className="text-xs text-muted-foreground/60 mb-4">{t('dashboard.evoSyncWillTrack')}</p>
+                  <Button asChild variant="outline" className="mt-2 hover-elevate" size="sm" data-testid="button-add-first-maintenance">
+                    <Link href="/maintenance/new">
+                      <Plus className="h-4 w-4 mr-2" />
+                      {t('dashboard.addFirstRecord')}
+                    </Link>
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
       {/* Upcoming Maintenance */}
