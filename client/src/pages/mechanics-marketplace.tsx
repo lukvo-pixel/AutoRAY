@@ -213,7 +213,7 @@ export default function MechanicsMarketplace() {
           )}
         </div>
 
-        <Button onClick={() => navigate("/mechanics/new")} data-testid="button-create-listing">
+        <Button onClick={() => navigate("/mechanics/create")} data-testid="button-create-listing">
           <Wrench className="h-4 w-4 mr-2" />
           Create Listing
         </Button>
@@ -267,7 +267,7 @@ export default function MechanicsMarketplace() {
             </p>
           </div>
           <Button
-            onClick={() => navigate("/mechanics/new")}
+            onClick={() => navigate("/mechanics/create")}
             size="lg"
             data-testid="button-create-first-listing"
           >

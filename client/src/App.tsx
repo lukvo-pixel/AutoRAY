@@ -41,6 +41,7 @@ const Network = lazy(() => import("@/pages/network"));
 const MechanicsMarketplace = lazy(() => import("@/pages/mechanics-marketplace"));
 const MechanicProfile = lazy(() => import("@/pages/mechanic-profile"));
 const MechanicOnboarding = lazy(() => import("@/pages/mechanic-onboarding"));
+const MechanicCreateListing = lazy(() => import("@/pages/mechanic-create-listing"));
 const MechanicDashboard = lazy(() => import("@/pages/mechanic-dashboard"));
 const MechanicSubscriptionPayment = lazy(() => import("@/pages/mechanic-subscription-payment"));
 const MechanicLeadsDashboard = lazy(() => import("@/pages/mechanic-leads-dashboard"));
@@ -100,6 +101,7 @@ function Router() {
                 <Route path="/history" component={withTransition(ServiceHistory)} />
                 <Route path="/ai-assistant" component={withTransition(AIAssistant)} />
                 <Route path="/mechanics/new" component={withTransition(MechanicOnboarding)} />
+                <Route path="/mechanics/create" component={withTransition(MechanicCreateListing)} />
                 <Route path="/mechanics/dashboard" component={withTransition(MechanicDashboard)} />
                 <Route path="/mechanics/leads" component={withTransition(MechanicLeadsDashboard)} />
                 <Route path="/mechanics/subscription" component={withTransition(MechanicSubscriptionPayment)} />

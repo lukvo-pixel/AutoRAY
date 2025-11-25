@@ -1,0 +1,178 @@
+Create Listing Page Requirements
+
+Create a new route:
+
+/explore/mechanics/create
+
+1. Required Fields (must be filled or show red glow + error message)
+
+Shop Name *
+
+Owner Name *
+
+Business Address *
+
+Phone Number *
+
+Email *
+
+City / State / ZIP *
+
+Services Offered * (multi-select)
+
+Business Description * (textarea)
+
+Business Hours * (Mon–Sun fields)
+
+If any required field is empty →
+Show glowing red outline + small text: “Required field”.
+
+2. Optional Fields
+
+Website URL
+
+Social Media Links
+
+Certifications
+
+Shop Images (file upload)
+
+Years in Business
+
+Price Range Indicator (“$”, “$$”, “$$$”)
+
+3. Upload System
+
+Create a file upload box for shop photos:
+
+Supports: JPG, PNG, HEIC, PDF
+
+Maximum file size: 10MB each
+
+Max 5 images
+
+Drag-and-drop OR click to browse
+
+Preview images after upload with small thumbnail grid.
+
+4. Services Multi-Select (Required)
+
+Create a pill-style multi-select:
+
+Services include:
+
+Oil Change
+
+Brake Service
+
+Engine Diagnostics
+
+Battery Replacement
+
+Transmission Repair
+
+AC / Heating
+
+Tire Service
+
+Hybrid / EV Service
+
+General Inspection
+
+Suspension / Steering
+
+Alignment / Balancing
+
+User must pick at least 1 service.
+
+5. Business Hours Component
+
+Add editable fields for each day:
+
+Mon:   9:00 AM – 6:00 PM
+Tue:   9:00 AM – 6:00 PM
+...
+Sun:   Closed
+
+
+Allow:
+
+Time pickers
+
+“Closed” toggle per day
+
+6. Submission Behavior
+
+When user presses Submit Listing:
+
+Validate all required fields
+
+If missing → show red glow + scroll to first error
+
+Save mechanic to database:
+
+Example structure:
+
+{
+  id: autoId,
+  name: shopName,
+  owner: ownerName,
+  phone,
+  email,
+  address,
+  city,
+  state,
+  zip,
+  services: [...],
+  description,
+  hours: {...},
+  website,
+  socialLinks: {...},
+  images: [...],
+  createdAt: new Date(),
+}
+
+
+Redirect user to:
+
+/explore/mechanics/[id]
+
+
+Show success toast:
+“Your shop listing has been created!”
+
+7. UI/UX Requirements
+
+Match the rest of the AutoRAY aesthetic:
+
+Glassmorphic cards
+
+Soft neon glows
+
+Smooth dropdown animations
+
+Input focus = blue/purple neon outline
+
+Use your existing button, card, and input components
+
+The UI should look extremely professional like Yelp + CarGurus + Tesla style.
+
+8. File Updates Needed
+
+Replit AI must update:
+
+app/explore/mechanics/create/page.tsx
+app/explore/mechanics/page.tsx    (to add Create Listing button)
+components/forms/MechanicForm.tsx
+components/ui/Input.tsx
+components/ui/Select.tsx
+lib/api/mechanics.ts
+
+9. Integration
+
+After submitting, displayed mechanic cards in:
+
+/explore/mechanics
+
+
+should pull data from the database and render the newly created shop.
