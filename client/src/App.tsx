@@ -43,6 +43,7 @@ const MechanicProfile = lazy(() => import("@/pages/mechanic-profile"));
 const MechanicOnboarding = lazy(() => import("@/pages/mechanic-onboarding"));
 const MechanicDashboard = lazy(() => import("@/pages/mechanic-dashboard"));
 const MechanicSubscriptionPayment = lazy(() => import("@/pages/mechanic-subscription-payment"));
+const MechanicLeadsDashboard = lazy(() => import("@/pages/mechanic-leads-dashboard"));
 const RequestService = lazy(() => import("@/pages/request-service"));
 
 // Loading fallback component
@@ -100,6 +101,7 @@ function Router() {
                 <Route path="/ai-assistant" component={withTransition(AIAssistant)} />
                 <Route path="/mechanics/new" component={withTransition(MechanicOnboarding)} />
                 <Route path="/mechanics/dashboard" component={withTransition(MechanicDashboard)} />
+                <Route path="/mechanics/leads" component={withTransition(MechanicLeadsDashboard)} />
                 <Route path="/mechanics/subscription" component={withTransition(MechanicSubscriptionPayment)} />
                 <Route path="/payment" component={withTransition(Payment)} />
                 <Route path="/profile" component={withTransition(Profile)} />

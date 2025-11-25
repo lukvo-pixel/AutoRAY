@@ -60,12 +60,8 @@ export default function RequestService() {
 
   const requestServiceMutation = useMutation({
     mutationFn: async (data: RequestServiceForm) => {
-      // Simulate API call - you'll need to implement the backend endpoint
-      return new Promise((resolve) => {
-        setTimeout(() => {
-          resolve({ success: true });
-        }, 1000);
-      });
+      const response = await apiRequest("/api/service-requests", "POST", data);
+      return response;
     },
     onSuccess: () => {
       toast({

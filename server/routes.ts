@@ -8,6 +8,7 @@ import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance } from "./ai-service";
 import { orchestratePredictions, addSSEClient, removeSSEClient } from "./prediction-orchestrator";
 import { orchestrateDeepAnalysis } from "./deep-analysis-orchestrator";
+import { notificationService } from "./notification-service";
 import { generatePartListings, findNearbyMechanics } from "./parts-service";
 import { searchInternationalParts, getAvailableCountries, getAllManufacturers, getManufacturersByCountry } from "./international-parts-service";
 import Stripe from "stripe";
@@ -2458,6 +2459,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
   async function getMechanic(id: string) {
     return await db.select().from(mechanics).where(eq(mechanics.id, id)).then(rows => rows[0]);
   }
+
+  // SERVICE REQUEST API (Mechanic Booking)
+  // Create service request - vehicle owner books a mechanic
+  app.post("/api/service-requests", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { mechanicId, vehicleId, serviceType, description, requestedDate } = req.body;
+
+      if (!mechanicId || !vehicleId || !serviceType) {
+        return res.status(400).json({ error: "mechanicId, vehicleId, and serviceType are required" });
+      }
+
+      // Verify vehicle belongs to user
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle || vehicle.userId !== userId) {
+        return res.status(403).json({ error: "Vehicle not found or unauthorized" });
+      }
+
+      const mechanic = await storage.getServiceMechanic(mechanicId);
+      if (!mechanic) {
+        return res.status(404).json({ error: "Mechanic not found" });
+      }
+
+      // Create service request in database
+      // For now, we'll store it in maintenance records as a special type
+      const serviceRequest = await storage.createMaintenanceRecord({
+        vehicleId,
+        date: new Date(requestedDate || Date.now()),
+        mileage: vehicle.currentMileage || 0,
+        category: "Service Request",
+        partName: serviceType,
+        serviceType: "service request",
+        notes: description || "",
+        cost: undefined,
+      }, userId);
+
+      // Send SMS notification to mechanic if Pro/Premium tier
+      if (mechanic.subscriptionTier !== "free" && mechanic.phone && mechanic.leadNotificationsEnabled) {
+        await notificationService.sendLeadNotification({
+          mechanicPhone: mechanic.phone,
+          mechanicName: mechanic.businessName,
+          vehicleInfo: `${vehicle.year} ${vehicle.make} ${vehicle.model}`,
+          serviceType: serviceType,
+          requestedDate: requestedDate,
+        });
+      }
+
+      // Increment leads counter
+      await storage.updateMechanic(mechanicId, {
+        leadsReceived: (mechanic.leadsReceived || 0) + 1,
+      });
+
+      res.status(201).json({ 
+        success: true, 
+        message: "Service request sent to mechanic",
+        serviceRequest 
+      });
+    } catch (error: any) {
+      console.error("Error creating service request:", error);
+      res.status(500).json({ error: "Failed to create service request" });
+    }
+  });
+
+  // Get service requests for mechanic dashboard
+  app.get("/api/service-requests/mechanic/:mechanicId", isAuthenticated, async (req: any, res) => {
+    try {
+      const mechanic = await storage.getServiceMechanic(req.params.mechanicId);
+      if (!mechanic || mechanic.userId !== req.user.claims.sub) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+
+      // Return maintenance records marked as service requests
+      const allRecords = await storage.getMaintenanceRecords(req.params.mechanicId);
+      const serviceRequests = allRecords.filter((r: any) => r.serviceType === "service request");
+
+      res.json({ serviceRequests });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to fetch service requests" });
+    }
+  });
 
   // 3D Hologram Model API
   const hologramService = await import("./hologram-service.js");

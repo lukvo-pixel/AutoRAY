@@ -1269,6 +1269,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(aiFeedback.userId, userId))
       .orderBy(desc(aiFeedback.createdAt));
   }
+
+  // Service Request operations (for mechanic booking)
+  async getServiceMechanic(id: string) {
+    return await db.select().from(mechanics).where(eq(mechanics.id, id)).then(rows => rows[0]);
+  }
 }
 
 export const storage = new DatabaseStorage();
