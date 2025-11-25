@@ -1,0 +1,187 @@
+import { useRoute } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { MapPin, Phone, Globe, Star, Wrench, Award, Clock } from "lucide-react";
+import { Loader2 } from "lucide-react";
+
+export default function MechanicProfile() {
+  const [match, params] = useRoute("/mechanics/:id");
+
+  const { data: mechanics = [], isLoading } = useQuery({
+    queryKey: ["/api/mechanics"],
+    enabled: !!match,
+  });
+
+  const mechanic = mechanics.find((m: any) => m.id === params?.id);
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!mechanic) {
+    return (
+      <div className="p-6 text-center">
+        <h2 className="text-2xl font-bold mb-2">Mechanic not found</h2>
+        <p className="text-muted-foreground">The mechanic you're looking for doesn't exist.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-6 max-w-4xl mx-auto space-y-6">
+      {/* Header */}
+      <Card className="p-6 space-y-4">
+        <div className="flex justify-between items-start">
+          <div>
+            <h1 className="text-3xl font-bold">{mechanic.businessName}</h1>
+            <div className="flex items-center gap-2 mt-2">
+              <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+              <span className="text-xl font-semibold">{mechanic.rating || "5.0"}</span>
+              {mechanic.reviewCount > 0 && (
+                <span className="text-muted-foreground">({mechanic.reviewCount} reviews)</span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {mechanic.address && (
+            <div className="flex items-start gap-3">
+              <MapPin className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
+              <div>
+                <div className="font-semibold">Location</div>
+                <div className="text-muted-foreground">{mechanic.address}</div>
+                {mechanic.latitude && mechanic.longitude && (
+                  <a
+                    href={`https://maps.google.com/?q=${mechanic.latitude},${mechanic.longitude}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary hover:underline text-sm"
+                  >
+                    Open in Maps
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
+
+          {mechanic.phone && (
+            <div className="flex items-start gap-3">
+              <Phone className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
+              <div>
+                <div className="font-semibold">Phone</div>
+                <a href={`tel:${mechanic.phone}`} className="text-primary hover:underline">
+                  {mechanic.phone}
+                </a>
+              </div>
+            </div>
+          )}
+
+          {mechanic.website && (
+            <div className="flex items-start gap-3">
+              <Globe className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
+              <div>
+                <div className="font-semibold">Website</div>
+                <a
+                  href={mechanic.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline break-all"
+                >
+                  {mechanic.website}
+                </a>
+              </div>
+            </div>
+          )}
+
+          {mechanic.yearsInBusiness && (
+            <div className="flex items-start gap-3">
+              <Clock className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
+              <div>
+                <div className="font-semibold">Experience</div>
+                <div className="text-muted-foreground">
+                  {mechanic.yearsInBusiness} years in business
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="flex gap-2 pt-4">
+          {mechanic.phone && (
+            <a href={`tel:${mechanic.phone}`} className="flex-1">
+              <Button className="w-full" data-testid="button-call-mechanic">
+                <Phone className="h-4 w-4 mr-2" />
+                Call Now
+              </Button>
+            </a>
+          )}
+          {mechanic.website && (
+            <a href={mechanic.website} target="_blank" rel="noopener noreferrer" className="flex-1">
+              <Button variant="outline" className="w-full" data-testid="button-visit-website">
+                <Globe className="h-4 w-4 mr-2" />
+                Visit Website
+              </Button>
+            </a>
+          )}
+        </div>
+      </Card>
+
+      {/* Services */}
+      {mechanic.services && mechanic.services.length > 0 && (
+        <Card className="p-6">
+          <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+            <Wrench className="h-5 w-5" />
+            Services Offered
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {mechanic.services.map((service: string, i: number) => (
+              <div key={i} className="flex items-center gap-2 p-3 bg-primary/5 rounded-lg">
+                <div className="h-2 w-2 bg-primary rounded-full" />
+                <span>{service}</span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      {/* Specializations */}
+      {mechanic.specializations && mechanic.specializations.length > 0 && (
+        <Card className="p-6">
+          <h2 className="text-xl font-bold mb-4">Specializations</h2>
+          <div className="space-y-2">
+            {mechanic.specializations.map((spec: string, i: number) => (
+              <div key={i} className="flex items-center gap-2">
+                <span className="text-primary">•</span>
+                <span>{spec}</span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      {/* Certifications */}
+      {mechanic.certifications && mechanic.certifications.length > 0 && (
+        <Card className="p-6">
+          <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+            <Award className="h-5 w-5" />
+            Certifications
+          </h2>
+          <div className="space-y-2">
+            {mechanic.certifications.map((cert: string, i: number) => (
+              <div key={i} className="flex items-center gap-2">
+                <span className="text-primary">✓</span>
+                <span>{cert}</span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+    </div>
+  );
+}
