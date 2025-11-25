@@ -301,10 +301,10 @@ export default function AIAssistant() {
           </div>
         </div>
 
-        {/* Main Content - Two Columns (28% left, 72% center) */}
+        {/* Main Content - Three Columns */}
         <div className="flex-1 flex overflow-hidden gap-4 p-4">
-          {/* LEFT SIDEBAR (28%) - Vehicle Info, Quick Actions, Timeline, Actions */}
-          <div className="w-[28%] flex-shrink-0 overflow-y-auto space-y-4 pr-2 hidden lg:block">
+          {/* LEFT PANEL - Vehicle Info */}
+          <div className="w-80 flex-shrink-0 overflow-y-auto space-y-4 pr-2">
             {/* Vehicle Card */}
             <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm hover-elevate cursor-pointer" onClick={handleVehicleCardClick} data-testid="card-vehicle-status">
               <CardHeader className="pb-3">
@@ -399,8 +399,8 @@ export default function AIAssistant() {
             </Card>
           </div>
 
-          {/* CENTER COLUMN (72%) - AI Chat */}
-          <div className="flex-1 flex flex-col overflow-hidden lg:w-[72%]">
+          {/* CENTER PANEL - Chat */}
+          <div className="flex-1 flex flex-col overflow-hidden">
             {/* Chat Messages */}
             <ScrollArea className="flex-1 rounded-lg border border-primary/10 bg-gradient-to-br from-background/40 to-background/20 backdrop-blur-sm mb-4 p-4" data-testid="scroll-chat-messages">
               <div className="space-y-4 pr-4">
@@ -501,3 +501,88 @@ export default function AIAssistant() {
                 )}
               </Button>
             </form>
+          </div>
+
+          {/* RIGHT PANEL - Smart Insights */}
+          <div className="w-80 flex-shrink-0 overflow-y-auto space-y-4 pl-2">
+            <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <Brain className="h-4 w-4 text-primary" />
+                  AI Insights
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {insights.map((insight, i) => (
+                  <button 
+                    key={i} 
+                    onClick={() => handleInsightClick(insight.label)}
+                    className="w-full p-3 rounded-lg bg-background/40 border border-primary/10 hover:bg-background/60 transition-colors text-left"
+                    data-testid={`button-insight-${insight.label.toLowerCase().replace(/\s+/g, '-')}`}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <p className="text-xs text-muted-foreground flex items-center gap-2">
+                        <insight.icon className={`h-3 w-3 ${insight.color}`} />
+                        {insight.label}
+                      </p>
+                      <p className="font-semibold text-sm">{insight.value}</p>
+                    </div>
+                  </button>
+                ))}
+              </CardContent>
+            </Card>
+
+            {/* Action Buttons */}
+            <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm">Actions</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="w-full text-xs" 
+                  onClick={() => setLocation("/maintenance/new")}
+                  data-testid="button-add-maintenance"
+                >
+                  <Plus className="h-3 w-3 mr-1" />
+                  Add to Maintenance Log
+                </Button>
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="w-full text-xs"
+                  onClick={() => setShowReminderModal(true)}
+                  data-testid="button-schedule-reminder"
+                >
+                  <Clock className="h-3 w-3 mr-1" />
+                  Schedule Reminder
+                </Button>
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="w-full text-xs"
+                  onClick={() => setLocation("/find-mechanics")}
+                  data-testid="button-find-mechanic"
+                >
+                  <MapPin className="h-3 w-3 mr-1" />
+                  Find Nearby Mechanic
+                </Button>
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="w-full text-xs"
+                  onClick={() => setLocation("/history")}
+                  data-testid="button-view-history"
+                >
+                  <Activity className="h-3 w-3 mr-1" />
+                  View Service History
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
