@@ -173,7 +173,7 @@ export function AppSidebar() {
         </div>
       </SidebarHeader>
 
-      <SidebarContent>
+      <SidebarContent className="overflow-y-auto">
         {/* Main Navigation */}
         <SidebarGroup className="py-2">
           <SidebarGroupLabel className="flex items-center gap-2">
@@ -399,10 +399,10 @@ export function AppSidebar() {
 
         <Separator />
 
-        {/* Mechanic Section - Collapsible Dropdown */}
+        {/* Mechanic Section - Collapsible Dropdown - Matches Explore/Tools styling */}
         <SidebarGroup className="py-1.5">
           <SidebarGroupContent>
-            <Collapsible open={mechanicOpen} onOpenChange={setMechanicOpen} className="mt-1">
+            <Collapsible open={mechanicOpen} onOpenChange={setMechanicOpen} className="mt-1 w-full">
               <CollapsibleTrigger asChild>
                 <Button
                   variant="ghost"
