@@ -1688,6 +1688,30 @@ export default function Vizo() {
       </div>
       </div>
 
+      {/* Floating Upload Button - Lower Right Corner (TikTok Style) */}
+      <style>{`
+        @keyframes pulse-glow {
+          0%, 100% {
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.6), 0 0 40px rgba(0, 229, 255, 0.3);
+          }
+          50% {
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.8), 0 0 60px rgba(0, 229, 255, 0.5);
+          }
+        }
+        .floating-upload-btn {
+          animation: pulse-glow 2.5s ease-in-out infinite;
+        }
+      `}</style>
+      <button
+        onClick={() => setUploadDialogOpen(true)}
+        className="fixed bottom-24 md:bottom-16 right-6 h-16 w-16 rounded-full bg-gradient-to-br from-cyan-400/90 to-blue-500/90 hover:from-cyan-300/95 hover:to-blue-400/95 text-black font-bold text-3xl shadow-2xl border border-cyan-300/60 backdrop-blur-xl z-45 flex items-center justify-center transition-all duration-300 ease-out hover:scale-110 active:scale-95 floating-upload-btn"
+        data-testid="button-floating-upload"
+        aria-label="Upload new Vizo clip"
+        title="Upload new Vizo clip"
+      >
+        <Plus className="h-8 w-8" />
+      </button>
+
       {/* Comments Panel Backdrop - Click Outside to Close */}
       {commentsDrawerOpen && (
         <div
