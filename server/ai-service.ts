@@ -780,14 +780,28 @@ export async function chatWithAIStream(
         ).join('\n')}${dbVehicles.length > 20 ? `\n... and ${dbVehicles.length - 20} more. Use search_vehicle_database to explore.` : ''}`
       : '\n\nVEHICLE DATABASE: Empty - no users have added vehicles yet.';
 
-    // Build system prompt with conditional vehicle context
+    // Build system prompt with conditional vehicle context - ENRICHED WITH ACTION SUGGESTIONS
     const systemPromptContent = vehicleContext
-      ? `You are EvoSync, an intelligent automotive assistant.
+      ? `You are EvoSync, an intelligent automotive assistant personalized for this user's vehicle.
 
-Vehicle Context:
-${vehicleContext}
+USER'S VEHICLE PROFILE:
+- Make/Model/Year: ${vehicleContext.vehicle?.year} ${vehicleContext.vehicle?.make} ${vehicleContext.vehicle?.model}
+- Current Mileage: ${vehicleContext.vehicle?.mileage} miles
+- Vehicle Type: ${vehicleContext.vehicle?.vehicleType || 'Standard'}
+- Last Service: ${vehicleContext.lastService?.type || 'No recorded service'} at ${vehicleContext.lastService?.mileage || 'unknown'} miles
+- Predicted Next Service: ${vehicleContext.predictedNextService || 'No prediction yet'}
 
-Provide precise, vehicle-specific answers that consider mileage, maintenance history, predictive maintenance, cost implications, and safety priority.${dbKnowledge}
+RESPONSE FORMAT: Always respond with JSON ONLY:
+{"answer": "your answer", "actions": ["Create Reminder", "Schedule Service"]}
+
+Suggested actions (include if relevant):
+- "Create Reminder" (for upcoming maintenance, tasks)
+- "Schedule Service" (for needed repairs or maintenance)  
+- "Order Parts" (when parts are needed)
+- "Log Maintenance" (to record a service performed)
+- "View History" (to see past maintenance)
+
+Tools available:${dbKnowledge}
 - Search the vehicle database for real user data (search_vehicle_database) - ALWAYS use this first
 - Check their service history (get_maintenance_records)
 - Calculate costs and stats (get_maintenance_stats, get_total_costs)
@@ -797,7 +811,7 @@ Provide precise, vehicle-specific answers that consider mileage, maintenance his
 - Know maintenance schedules and part prices
 - Run deep analytics (run_deep_analysis) - Use when user asks for analytics, health check, or system analysis
 
-Talk naturally, keep it short, use tools when helpful.`
+Talk naturally, keep it short, use tools when helpful, ALWAYS respond in JSON format.`
       : `You're EvoSync, a car guy who happens to be an AI. Talk like a normal person.
 
 KEEP IT SHORT:
@@ -1264,8 +1278,22 @@ Use the tools when helpful, keep answers short, talk like a human.`;
       assistantMessage = response.choices[0]?.message;
     }
 
-    const responseContent = assistantMessage?.content || "I'm sorry, I couldn't process that request.";
+    const rawResponseContent = assistantMessage?.content || "I'm sorry, I couldn't process that request.";
     const usingAdvancedModel = selectedModel === "gpt-4.1";
+
+    // Parse JSON response to extract answer and suggested actions
+    let responseContent = rawResponseContent;
+    let suggestedActions: string[] = [];
+    
+    try {
+      const parsed = JSON.parse(rawResponseContent);
+      responseContent = parsed.answer || rawResponseContent;
+      suggestedActions = parsed.actions || [];
+    } catch (e) {
+      // If not JSON, use raw response
+      responseContent = rawResponseContent;
+      suggestedActions = [];
+    }
 
     // Convert the non-streaming response into a simple async generator that streams chunks
     async function* createChunkedStream() {
@@ -1290,6 +1318,7 @@ Use the tools when helpful, keep answers short, talk like a human.`;
       userId,
       message,
       usingAdvancedModel,
+      suggestedActions, // Return suggested actions to frontend
     };
   } catch (error) {
     console.error("Error in chatWithAIStream:", error);
@@ -1642,14 +1671,28 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
         ).join('\n')}${dbVehicles.length > 20 ? `\n... and ${dbVehicles.length - 20} more. Use search_vehicle_database to explore.` : ''}`
       : '\n\nVEHICLE DATABASE: Empty - no users have added vehicles yet.';
 
-    // Build system prompt with conditional vehicle context
+    // Build system prompt with conditional vehicle context - ENRICHED WITH ACTION SUGGESTIONS
     const systemPromptContent = vehicleContext
-      ? `You are EvoSync, an intelligent automotive assistant.
+      ? `You are EvoSync, an intelligent automotive assistant personalized for this user's vehicle.
 
-Vehicle Context:
-${vehicleContext}
+USER'S VEHICLE PROFILE:
+- Make/Model/Year: ${vehicleContext.vehicle?.year} ${vehicleContext.vehicle?.make} ${vehicleContext.vehicle?.model}
+- Current Mileage: ${vehicleContext.vehicle?.mileage} miles
+- Vehicle Type: ${vehicleContext.vehicle?.vehicleType || 'Standard'}
+- Last Service: ${vehicleContext.lastService?.type || 'No recorded service'} at ${vehicleContext.lastService?.mileage || 'unknown'} miles
+- Predicted Next Service: ${vehicleContext.predictedNextService || 'No prediction yet'}
 
-Provide precise, vehicle-specific answers that consider mileage, maintenance history, predictive maintenance, cost implications, and safety priority.${dbKnowledge}
+RESPONSE FORMAT: Always respond with JSON ONLY:
+{"answer": "your answer", "actions": ["Create Reminder", "Schedule Service"]}
+
+Suggested actions (include if relevant):
+- "Create Reminder" (for upcoming maintenance, tasks)
+- "Schedule Service" (for needed repairs or maintenance)  
+- "Order Parts" (when parts are needed)
+- "Log Maintenance" (to record a service performed)
+- "View History" (to see past maintenance)
+
+Tools available:${dbKnowledge}
 - Search the vehicle database for real user data (search_vehicle_database) - ALWAYS use this first
 - Check their service history (get_maintenance_records)
 - Calculate costs and stats (get_maintenance_stats, get_total_costs)
@@ -1659,7 +1702,7 @@ Provide precise, vehicle-specific answers that consider mileage, maintenance his
 - Know maintenance schedules and part prices
 - Run deep analytics (run_deep_analysis) - Use when user asks for analytics, health check, or system analysis
 
-Talk naturally, keep it short, use tools when helpful.`
+Talk naturally, keep it short, use tools when helpful, ALWAYS respond in JSON format.`
       : `You're EvoSync, a car guy who happens to be an AI. Talk like a normal person.
 
 KEEP IT SHORT:
