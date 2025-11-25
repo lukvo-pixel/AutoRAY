@@ -20,6 +20,7 @@ import { OwnerLedgerSection } from "@/components/owner-ledger-section";
 import { InsightDetailDrawer } from "@/components/insight-detail-drawer";
 import { PredictiveMaintenanceCard } from "@/components/predictive-maintenance-card";
 import { ShieldAlert, TrendingDown, AlertTriangle as AlertIcon } from "lucide-react";
+import AIInsights from "@/components/AIInsights";
 
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
@@ -880,6 +881,14 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* AI Insights Panel */}
+      <AIInsights
+        predictiveAlerts={comprehensivePredictions?.length || 0}
+        status="Active"
+        fleetCount={vehicles?.length || 1}
+        ready={true}
+      />
 
       {/* Quick Actions & Recent Activity */}
       <div className="grid gap-6 md:grid-cols-2">
