@@ -1,0 +1,183 @@
+You are editing an existing web app called AutoRAY with a vertical “Vizo Feed” reels-style page. The layout currently has:
+
+A tall video in the center
+
+A right-side vertical action bar (like, comments, share, etc.)
+
+A left sidebar with sections like Dashboard, EvoSync Assistant, My Vehicles, Vizo Clips, etc.
+
+I want you to upgrade the Vizo Clips system to be car-centric and tightly connected to the rest of the app (vehicles, maintenance, parts). Make the changes only inside the Vizo Clips / Vizo Feed area and any related upload/modals/pages. Don’t break any existing styling.
+
+1. Add a “Create Vizo Clip” Flow
+
+Replace the current floating + button with:
+
+A subtle “+ Create Clip” button in the bottom right of the video area, just above the right action bar, so it doesn’t cover the AI chat button.
+
+Make it a pill-style button (icon + text) matching the existing neon/cyberpunk style.
+
+When the user clicks “+ Create Clip”, open a full-screen modal or dedicated page with a multi-step upload form:
+
+Step 1 – Upload
+
+Fields:
+
+Video file upload
+
+Caption
+
+Optional location (city/spot name)
+
+Show a preview on the right if possible.
+
+Step 2 – Tag Vehicle
+
+Require the user to link the clip to a vehicle:
+
+Dropdowns or selects:
+
+Make
+
+Model
+
+Year
+
+Option: “Use one of my vehicles” → show their saved vehicles and auto-fill.
+
+Display a small summary block like:
+
+“2025 Acura TLX • Gas • 130,000 miles”
+
+Step 3 – Mods / Build Info
+
+Let the user add a mod list using repeatable rows:
+
+Mod type (select: Wheels, Exhaust, Tune, Wrap, Suspension, Intake, etc.)
+
+Brand
+
+Product / short name
+
+Optional link (URL to the part)
+
+Store these mods with the clip in the database (e.g., clipMods array).
+
+Step 4 – Publish
+
+Show a short summary:
+
+Thumbnail + caption
+
+Vehicle info
+
+Number of mods listed
+
+Button: “Publish Clip” that creates the clip and returns to the Vizo Feed.
+
+2. Display Vehicle + Mods Under Each Clip
+
+On the Vizo Feed viewer, under the video (or just above the caption), add a small info section:
+
+Line 1: 2025 Acura TLX • Gas • 130,000 mi
+
+Line 2: Mods: HRE Wheels, Armytrix Exhaust, E85 Tune (show up to 3, then “+X more” that opens a details modal)
+
+Clicking “View Build” opens a small panel/modal that lists all mods with brand + name.
+
+Make sure this is responsive and doesn’t overlap the caption or controls.
+
+3. “Add to My Build” Integration
+
+Inside the “View Build” panel:
+
+For each mod, add a button: “Add to My Vehicle”.
+
+If the user has multiple vehicles, first ask which vehicle to attach it to.
+
+On click:
+
+Create or update a “mods” list on that vehicle (you can reuse the existing vehicle schema or add a mods field with arrays of { type, brand, name, sourceClipId }).
+
+Show a small toast/snackbar:
+
+“Added ‘Armytrix Exhaust’ to your 2025 Acura TLX build.”
+
+4. “Buy This Mod” – Parts Finder Integration (Basic Version)
+
+For each mod in the Build panel:
+
+Add a “Find this part” button that:
+
+Redirects the user to Parts Finder with the search prefilled.
+
+Example: /parts-finder?query=Armytrix exhaust Acura TLX
+
+Use a standard Link component or router navigation.
+
+On the Parts Finder page:
+
+If the query param is present, auto-run the search on load and show results.
+
+5. Follow Vehicles (Not Just Users)
+
+Extend the Vizo Clips data model so each clip has both:
+
+userId (existing)
+
+vehicleId or a vehicle descriptor from the upload flow.
+
+On the clip overlay, near the username:
+
+Show something like:
+
+Ashley Lorenzo • 2019 Porsche 911 Turbo S
+
+Add a “Follow Build” or “Follow This Car” button.
+
+Clicking it subscribes the user to that vehicle (create a followedVehicles relation).
+
+This feature is UX only for now; you don’t need to build a full “Followed Builds” page yet, but set up the data so it can be added later.
+
+6. Optional: Basic AI Assist in Upload Form
+
+In Step 3 (Mods), add a button:
+
+“Suggest mods from video (AI)”
+
+When clicked, call the existing AI backend (or a placeholder function) with:
+
+The clip metadata (vehicle, caption, etc.)
+
+A static fake response if no real AI is wired yet, e.g.:
+
+“Aftermarket wheels”
+
+“Performance exhaust”
+
+Pre-fill those suggestions into the mods list, where the user can adjust or delete them.
+
+7. UX / Visual Requirements
+
+Keep the existing dark, neon, cyberpunk style.
+
+All new buttons and panels should match AutoRAY’s styling: rounded corners, soft glows, subtle gradients.
+
+Ensure nothing overlaps:
+
+The AI chat bubble in the bottom-right must remain clearly visible and clickable.
+
+The right vertical like/comment/share stack stays aligned and not blocked by the new Upload button.
+
+Make sure the upload flow works on desktop and is at least usable on tablet-width.
+
+8. Code Notes
+
+Don’t rename or move major layout components; work within existing Vizo Clips / Vizo Feed files and related routes.
+
+Use existing state management patterns (e.g. React context, hooks, or whatever the project already uses).
+
+Add any new types/interfaces where appropriate (ClipMods, VehicleBuild, etc.).
+
+Where backend endpoints are needed but not present, stub them with clear TODO comments.
+
+Implement all of the above and wire up the UI so it feels smooth and production-ready.
