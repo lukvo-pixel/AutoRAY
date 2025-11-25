@@ -115,7 +115,7 @@ export default function AIAssistant() {
     };
   }, []);
 
-  // Build context from all available data
+  // Build context from all available data - NORMALIZED FOR BACKEND
   const buildContext = () => {
     if (!activeVehicle) return null;
 
@@ -124,29 +124,36 @@ export default function AIAssistant() {
       : null;
 
     const nextServiceForecast = forecasts.length > 0 ? forecasts[0] : null;
-    const nextHighRiskPrediction = predictions.find(p => p.severity === 'critical');
+    const criticalCount = predictions.filter(p => p.severity === 'critical').length;
+    const mileageSinceLastService = lastMaintenance 
+      ? activeVehicle.currentMileage - lastMaintenance.mileage 
+      : null;
 
     return {
       vehicle: {
         make: activeVehicle.make,
         model: activeVehicle.model,
         year: activeVehicle.year,
-        type: activeVehicle.vehicleType,
+        mileage: activeVehicle.currentMileage, // NORMALIZED KEY
+        vehicleType: activeVehicle.vehicleType,
         nickname: activeVehicle.nickname,
       },
-      currentMileage: activeVehicle.currentMileage,
       lastService: lastMaintenance ? {
         date: lastMaintenance.date,
         mileage: lastMaintenance.mileage,
         type: lastMaintenance.category,
       } : null,
-      nextService: nextServiceForecast ? {
-        estimatedMiles: nextServiceForecast.estimatedMiles,
-        estimatedDays: nextServiceForecast.estimatedDays,
-      } : null,
+      predictedNextService: nextServiceForecast ? 
+        `${nextServiceForecast.estimatedMiles || 'unknown'} miles or ${nextServiceForecast.estimatedDays || 'unknown'} days` 
+        : null,
       drivingType: activeVehicle.drivingEnvironment || "city",
-      healthScore: systemHealth?.overallScore,
-      criticalIssues: predictions.filter(p => p.severity === 'critical').length,
+      systemHealth: systemHealth ? {
+        overallScore: systemHealth.overallScore,
+        degrading: systemHealth.overallScore < 75,
+      } : null,
+      criticalIssueCount: criticalCount,
+      maintenanceHistoryCount: maintenanceHistory.length,
+      mileageSinceLastService: mileageSinceLastService,
       oilType: activeVehicle.oilType,
     };
   };
