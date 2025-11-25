@@ -1,0 +1,56 @@
+Improve the Parts Finder UI and UX.
+Enhance the page visually and functionally so it feels premium and AI-powered.
+
+Goals:
+
+Make the empty/default state more useful and visually appealing.
+
+Add helpful suggestions, popular searches, and clear guidance so users know what to do.
+
+Make the page reflect the idea of “search across 21+ suppliers” in a more dynamic, professional way.
+
+Add micro-animations or subtle transitions to make the page feel alive.
+
+Changes to Implement:
+
+UI/Design Improvements:
+
+Replace the current blank space with a clean illustrated card showing:
+• Popular searches (e.g., “brake pads”, “oil filter”, “battery”, “spark plugs”)
+• Recently searched items (if available)
+• Short description of how EvoSync analyzes cost, availability, delivery, and reliability
+
+Add ghost placeholder examples inside the search bar (auto-rotate 3–4 examples).
+
+Add supplier logos (AutoZone, O’Reilly, Walmart, Amazon, RockAuto, eBay Motors, OfferUp, NAPA, Advance Auto, LKQ, etc.) as a horizontal fading carousel under the title.
+
+Add a small tagline under the title such as:
+“Real-time comparison across national stores, online retailers, and local marketplaces.”
+
+Make the magnifying glass icon animate when typing or on hover.
+
+Add subtle glowing borders to match the EvoSync aesthetic.
+
+Clean up spacing to make the results section visually separated from the empty-state section.
+
+Functionality Enhancements:
+
+When the page loads, display “Suggested categories” that the user can click.
+
+Add a “Nearby Deals” toggle (uses location or ZIP code).
+
+Make the “Find Your Parts” message smarter:
+If user hasn’t typed anything → show friendly guidance
+If user typed but results failed → show suggestions, not just an error
+
+Add a “How EvoSync scores reliability” mini-tooltip explaining the AI scoring factors.
+
+Responsiveness Improvements:
+
+Ensure the layout shifts smoothly on mobile, tablet, small laptop, and desktop.
+
+Move suggestions under the search bar on smaller screens.
+
+DO NOT change the search backend or APIs—only improve the UI, UX, and visual guidance of the empty state.
+
+Make the final design clean, modern, responsive, and consistent with the dark neon EvoSync theme.
