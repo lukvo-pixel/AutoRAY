@@ -2156,6 +2156,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...vizoData,
         mediaUrl: mediaPath,
         userId,
+        // Car-centric Vizo fields from request
+        vehicleId: req.body.vehicleId || undefined,
+        clipMods: req.body.clipMods || [],
+        location: req.body.location || undefined,
       });
 
       res.status(201).json(vizo);

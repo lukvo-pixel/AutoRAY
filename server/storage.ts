@@ -667,12 +667,19 @@ export class DatabaseStorage implements IStorage {
         commentCount: sql<number>`CAST(COUNT(DISTINCT ${vizoComments.id}) AS INTEGER)`,
         userName: sql<string>`COALESCE(${users.firstName} || ' ' || ${users.lastName}, ${users.email}, 'User')`,
         userProfileImage: users.profileImageUrl,
+        // Vehicle data for car-centric clips
+        vehicleYear: vehicles.year,
+        vehicleMake: vehicles.make,
+        vehicleModel: vehicles.model,
+        vehicleType: vehicles.vehicleType,
+        currentMileage: vehicles.currentMileage,
       })
       .from(userVizos)
       .leftJoin(vizoComments, eq(userVizos.id, vizoComments.vizoId))
       .leftJoin(users, eq(userVizos.userId, users.id))
+      .leftJoin(vehicles, eq(userVizos.vehicleId, vehicles.id))
       .where(eq(userVizos.isPublic, 1))
-      .groupBy(userVizos.id, users.firstName, users.lastName, users.email, users.profileImageUrl)
+      .groupBy(userVizos.id, users.firstName, users.lastName, users.email, users.profileImageUrl, vehicles.id)
       .orderBy(desc(userVizos.createdAt));
     
     return results as UserVizoWithCounts[];
@@ -685,12 +692,19 @@ export class DatabaseStorage implements IStorage {
         commentCount: sql<number>`CAST(COUNT(DISTINCT ${vizoComments.id}) AS INTEGER)`,
         userName: sql<string>`COALESCE(${users.firstName} || ' ' || ${users.lastName}, ${users.email}, 'User')`,
         userProfileImage: users.profileImageUrl,
+        // Vehicle data for car-centric clips
+        vehicleYear: vehicles.year,
+        vehicleMake: vehicles.make,
+        vehicleModel: vehicles.model,
+        vehicleType: vehicles.vehicleType,
+        currentMileage: vehicles.currentMileage,
       })
       .from(userVizos)
       .leftJoin(vizoComments, eq(userVizos.id, vizoComments.vizoId))
       .leftJoin(users, eq(userVizos.userId, users.id))
+      .leftJoin(vehicles, eq(userVizos.vehicleId, vehicles.id))
       .where(eq(userVizos.userId, userId))
-      .groupBy(userVizos.id, users.firstName, users.lastName, users.email, users.profileImageUrl)
+      .groupBy(userVizos.id, users.firstName, users.lastName, users.email, users.profileImageUrl, vehicles.id)
       .orderBy(desc(userVizos.createdAt));
     
     return results as UserVizoWithCounts[];
