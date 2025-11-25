@@ -413,8 +413,16 @@ function imageToDataUrl(buffer: Buffer, mimeType: string): string {
  * AI CHATBOT (Streaming Version)
  * Natural language interface for querying maintenance data
  * Supports both text messages and image analysis with streaming responses
+ * Now with automatic context injection and suggested actions
  */
-export async function chatWithAIStream(userId: string, message: string, imageFiles?: Array<{ buffer: Buffer; mimeType: string }>, activeVehicleId?: string) {
+export async function chatWithAIStream(
+  userId: string, 
+  message: string, 
+  imageFiles?: Array<{ buffer: Buffer; mimeType: string }>, 
+  activeVehicleId?: string,
+  injectedContext?: any,
+  recentHistory?: any[]
+) {
   try {
     // Get user's vehicle data and chat history
     const [chatHistory, vehicles] = await Promise.all([
@@ -423,7 +431,7 @@ export async function chatWithAIStream(userId: string, message: string, imageFil
     ]);
     
     // Build vehicle context with active vehicle ID - BEFORE system prompt
-    const vehicleContext = await buildVehicleContext(userId, activeVehicleId);
+    let vehicleContext = await buildVehicleContext(userId, activeVehicleId);
     
     // FALLBACK: If user has no vehicles, return prompt to add one
     if (!vehicleContext) {

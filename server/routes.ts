@@ -1173,10 +1173,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/ai/chat-stream", isAuthenticated, upload.array('images', 5), async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { message, activeVehicleId } = req.body;
+      const { message, activeVehicleId, context, recentHistory } = req.body;
 
       if (!message || typeof message !== "string") {
         return res.status(400).json({ message: "Message is required" });
+      }
+
+      // Parse context and recentHistory if they're JSON strings
+      let parsedContext = null;
+      let parsedHistory: any[] = [];
+      
+      if (context) {
+        try {
+          parsedContext = typeof context === 'string' ? JSON.parse(context) : context;
+        } catch (e) {
+          console.warn('Failed to parse context:', e);
+        }
+      }
+      
+      if (recentHistory) {
+        try {
+          parsedHistory = typeof recentHistory === 'string' ? JSON.parse(recentHistory) : recentHistory;
+        } catch (e) {
+          console.warn('Failed to parse recentHistory:', e);
+        }
       }
 
       // Process uploaded images (if any)
@@ -1192,8 +1212,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.setHeader('X-Accel-Buffering', 'no'); // Disable nginx buffering
       res.flushHeaders();
 
-      // Get the streaming response with active vehicle context
-      const { stream: aiStream, userId: uid, message: msg } = await chatWithAIStream(userId, message, imageFiles, activeVehicleId);
+      // Get the streaming response with context and history
+      const { stream: aiStream, userId: uid, message: msg, suggestedActions } = await chatWithAIStream(
+        userId, 
+        message, 
+        imageFiles, 
+        activeVehicleId,
+        parsedContext,
+        parsedHistory
+      );
 
       let fullResponse = '';
 
@@ -1210,6 +1237,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
               (res as any).flush();
             }
           }
+        }
+
+        // Generate suggested actions based on response
+        const actions = suggestedActions || [];
+        if (actions.length > 0) {
+          const actionsData = `data: ${JSON.stringify({ actions })}\n\n`;
+          res.write(actionsData);
         }
 
         // Save chat messages after streaming completes
