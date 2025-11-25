@@ -1,0 +1,85 @@
+Debug the system end-to-end.
+
+Focus areas:
+
+1. Vizo Clips Upload
+- Publishing modal gets stuck on “Publishing…”
+- Verify:
+  • file upload to server/storage
+  • database write to vizo_clips collection
+  • front-end state updates
+  • route navigation after publish
+  • error handling
+- Ensure the user does NOT need to select a vehicle or extra required fields to publish.
+
+Fix:
+- Allow publishing to complete with minimal required data
+- Auto-close modal and update feed after successful upload
+- Display proper success/failure states
+
+2. Mechanic Marketplace Integration
+- Check that the mechanics data loads correctly on:
+  /mechanics
+  /mechanics/:id
+  /maintenance/plan/[vehicleId]
+- Ensure CRUD works:
+  • create
+  • read
+  • update
+  • delete
+
+Fix missing:
+- PUT /mechanics/:id
+- DELETE /mechanics/:id
+- GET /mechanics/nearby
+
+3. Full Maintenance Plan Page
+- New “Explore Mechanics Near You” section
+- Confirm data is pulled from the mechanics collection
+- Confirm sorting works:
+  • highest rating
+  • closest distance
+  • best price
+- Ensure UI renders and does NOT break the layout
+
+4. Parts Finder
+- Verify search pipeline
+- Ensure API or mock data returns results
+- Handle:
+  • store sold out
+  • missing pricing
+  • missing description
+- Ensure clicking “Visit Store”:
+  • opens the correct store
+  • includes prefilled search query
+
+5. Routing Conflicts
+There are duplicate mechanic marketplace entries:
+• under Tools
+• under Explore
+
+Remove the Tools versions and ensure the Explore versions are used.
+
+6. Global Debug
+Search for:
+- console errors
+- API failures
+- undefined variables
+- missing props
+- failed promises
+- broken event handlers
+- missing await
+- incorrect route imports
+
+7. Final Goal
+The system should:
+- publish clips successfully
+- display mechanics on all pages
+- allow users to explore mechanics on the maintenance plan page
+- load parts finder without errors
+- prefill store searches when visiting retail sites
+
+After debugging:
+• list exactly what was wrong
+• list every fix applied
+• confirm the system works end-to-end
