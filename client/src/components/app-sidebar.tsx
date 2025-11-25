@@ -153,19 +153,19 @@ export function AppSidebar() {
   return (
     <Sidebar className="flex flex-col h-screen">
       <SidebarHeader>
-        <div className="px-4 py-3 relative overflow-hidden">
+        <div className="px-3 py-2 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-purple-500/5 to-transparent" />
-          <div className="relative flex items-center gap-3">
+          <div className="relative flex items-center gap-2">
             <div className="relative">
-              <Logo size={48} className="text-primary" />
-              <div className="absolute -bottom-1 -right-1 h-4 w-4 bg-primary rounded-full animate-pulse" />
+              <Logo size={36} className="text-primary" />
+              <div className="absolute -bottom-1 -right-1 h-3 w-3 bg-primary rounded-full animate-pulse" />
             </div>
             <div>
-              <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
+              <h1 className="text-base font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
                 AutoRAY
               </h1>
-              <p className="text-xs text-muted-foreground flex items-center gap-1">
-                <Bot className="h-3 w-3 text-purple-500" />
+              <p className="text-[10px] text-muted-foreground flex items-center gap-1">
+                <Bot className="h-2.5 w-2.5 text-purple-500" />
                 {t('sidebar.subtitle')}
               </p>
             </div>
@@ -175,9 +175,9 @@ export function AppSidebar() {
 
       <SidebarContent className="flex-1 overflow-y-auto">
         {/* Main Navigation */}
-        <SidebarGroup className="py-2">
-          <SidebarGroupLabel className="flex items-center gap-2">
-            <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+        <SidebarGroup className="py-1">
+          <SidebarGroupLabel className="flex items-center gap-1.5 text-xs">
+            <div className="h-1 w-1 rounded-full bg-primary animate-pulse" />
             {t('sidebar.main')}
           </SidebarGroupLabel>
           <SidebarGroupContent>
@@ -185,9 +185,9 @@ export function AppSidebar() {
               {mainItems.map((item) => (
                 <SidebarMenuItem key={item.translationKey}>
                   <SidebarMenuButton asChild>
-                    <Link href={item.url} data-testid={item.testId}>
-                      <item.icon className="h-4 w-4" />
-                      <span>{t(item.translationKey)}</span>
+                    <Link href={item.url} data-testid={item.testId} className="text-xs">
+                      <item.icon className="h-3.5 w-3.5" />
+                      <span className="text-xs">{t(item.translationKey)}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -195,14 +195,14 @@ export function AppSidebar() {
             </SidebarMenu>
 
             {/* Vizo Clips Collapsible Section */}
-            <Collapsible open={vizoOpen} onOpenChange={setVizoOpen} className="mt-2">
+            <Collapsible open={vizoOpen} onOpenChange={setVizoOpen} className="mt-1">
               <CollapsibleTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="w-full justify-between px-2 py-1.5 h-auto hover-elevate"
+                  className="w-full justify-between px-1.5 py-1 h-auto hover-elevate"
                   data-testid="button-vizo-collapse"
                 >
-                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                  <span className="font-semibold tracking-wide text-xs bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
                     Vizo Clips
                   </span>
                   <ChevronDown 
@@ -217,36 +217,36 @@ export function AppSidebar() {
                   {/* Feed */}
                   <Button
                     variant="ghost"
-                    className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                    className="w-full justify-start gap-2 px-2 py-1 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                     asChild
                   >
                     <Link href="/vizo" data-testid="link-vizo-feed">
-                      <FiFilm className="h-4 w-4 text-blue-400" />
-                      <span>Feed</span>
+                      <FiFilm className="h-3.5 w-3.5 text-blue-400" />
+                      <span className="text-xs">Feed</span>
                     </Link>
                   </Button>
                   
                   {/* My Vizo */}
                   <Button
                     variant="ghost"
-                    className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                    className="w-full justify-start gap-2 px-2 py-1 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                     asChild
                   >
                     <Link href="/my-vizo" data-testid="link-my-vizo">
-                      <FiUser className="h-4 w-4 text-purple-400" />
-                      <span>{t('navigation.myVizo')}</span>
+                      <FiUser className="h-3.5 w-3.5 text-purple-400" />
+                      <span className="text-xs">{t('navigation.myVizo')}</span>
                     </Link>
                   </Button>
                   
                   {/* Network */}
                   <Button
                     variant="ghost"
-                    className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                    className="w-full justify-start gap-2 px-2 py-1 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                     asChild
                   >
                     <Link href="/network" data-testid="link-network">
-                      <FiUsers className="h-4 w-4 text-pink-400" />
-                      <span>{t('navigation.network')}</span>
+                      <FiUsers className="h-3.5 w-3.5 text-pink-400" />
+                      <span className="text-xs">{t('navigation.network')}</span>
                     </Link>
                   </Button>
                 </div>
@@ -258,9 +258,9 @@ export function AppSidebar() {
         <Separator />
 
         {/* Maintenance Section with AI indicator */}
-        <SidebarGroup className="py-2">
-          <SidebarGroupLabel className="flex items-center gap-2">
-            <div className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
+        <SidebarGroup className="py-1">
+          <SidebarGroupLabel className="flex items-center gap-1.5 text-xs">
+            <div className="h-1 w-1 rounded-full bg-accent animate-pulse" />
             {t('sidebar.maintenance')}
             <Badge variant="outline" className="ml-auto border-purple-500/30 text-purple-500 text-[10px] px-1 py-0">
               <Bot className="h-2.5 w-2.5 mr-0.5" />
@@ -272,9 +272,9 @@ export function AppSidebar() {
               {maintenanceItems.map((item) => (
                 <SidebarMenuItem key={item.translationKey}>
                   <SidebarMenuButton asChild>
-                    <Link href={item.url} data-testid={item.testId}>
-                      <item.icon className="h-4 w-4" />
-                      <span>{t(item.translationKey)}</span>
+                    <Link href={item.url} data-testid={item.testId} className="text-xs">
+                      <item.icon className="h-3.5 w-3.5" />
+                      <span className="text-xs">{t(item.translationKey)}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -292,10 +292,10 @@ export function AppSidebar() {
               <CollapsibleTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="w-full justify-between px-2 py-1.5 h-auto hover-elevate"
+                  className="w-full justify-between px-1.5 py-1 h-auto hover-elevate"
                   data-testid="button-explore-collapse"
                 >
-                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                  <span className="font-semibold tracking-wide text-xs bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
                     Explore
                   </span>
                   <ChevronDown 
@@ -313,36 +313,36 @@ export function AppSidebar() {
                   {/* Find Mechanics */}
                   <Button
                     variant="ghost"
-                    className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                    className="w-full justify-start gap-2 px-2 py-1 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                     asChild
                   >
                     <Link href="/explore/mechanics" data-testid="link-explore-find-mechanics">
-                      <Wrench className="h-4 w-4 text-blue-400" />
-                      <span>Find Mechanics</span>
+                      <Wrench className="h-3.5 w-3.5 text-blue-400" />
+                      <span className="text-xs">Find Mechanics</span>
                     </Link>
                   </Button>
 
                   {/* Parts Finder */}
                   <Button
                     variant="ghost"
-                    className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                    className="w-full justify-start gap-2 px-2 py-1 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                     asChild
                   >
                     <Link href="/explore/parts" data-testid="link-explore-parts-finder">
-                      <Search className="h-4 w-4 text-purple-400" />
-                      <span>Parts Finder</span>
+                      <Search className="h-3.5 w-3.5 text-purple-400" />
+                      <span className="text-xs">Parts Finder</span>
                     </Link>
                   </Button>
 
                   {/* Car Finder */}
                   <Button
                     variant="ghost"
-                    className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                    className="w-full justify-start gap-2 px-2 py-1 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                     asChild
                   >
                     <Link href="/explore/cars" data-testid="link-explore-car-finder">
-                      <ShoppingCart className="h-4 w-4 text-cyan-400" />
-                      <span>Car Finder</span>
+                      <ShoppingCart className="h-3.5 w-3.5 text-cyan-400" />
+                      <span className="text-xs">Car Finder</span>
                     </Link>
                   </Button>
                 </div>
@@ -354,16 +354,16 @@ export function AppSidebar() {
         <Separator />
 
         {/* Tools Section - Collapsible Dropdown */}
-        <SidebarGroup className="py-1.5">
+        <SidebarGroup className="py-1">
           <SidebarGroupContent>
             <Collapsible open={toolsOpen} onOpenChange={setToolsOpen} className="mt-1">
               <CollapsibleTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="w-full justify-between px-2 py-1.5 h-auto hover-elevate"
+                  className="w-full justify-between px-1.5 py-1 h-auto hover-elevate"
                   data-testid="button-tools-collapse"
                 >
-                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                  <span className="font-semibold tracking-wide text-xs bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
                     {t('sidebar.tools')}
                   </span>
                   <ChevronDown 
@@ -382,12 +382,12 @@ export function AppSidebar() {
                     <Button
                       key={item.translationKey}
                       variant="ghost"
-                      className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                      className="w-full justify-start gap-2 px-2 py-1 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                       asChild
                     >
                       <Link href={item.url} data-testid={item.testId}>
-                        <item.icon className="h-4 w-4" />
-                        <span>{t(item.translationKey)}</span>
+                        <item.icon className="h-3.5 w-3.5" />
+                        <span className="text-xs">{t(item.translationKey)}</span>
                       </Link>
                     </Button>
                   ))}
@@ -400,16 +400,16 @@ export function AppSidebar() {
         <Separator />
 
         {/* Mechanic Section - Collapsible Dropdown - Matches Explore/Tools styling */}
-        <SidebarGroup className="py-1.5">
+        <SidebarGroup className="py-1">
           <SidebarGroupContent>
             <Collapsible open={mechanicOpen} onOpenChange={setMechanicOpen} className="mt-1 w-full">
               <CollapsibleTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="w-full justify-between px-2 py-1.5 h-auto hover-elevate"
+                  className="w-full justify-between px-1.5 py-1 h-auto hover-elevate"
                   data-testid="button-mechanic-collapse"
                 >
-                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text text-transparent">
+                  <span className="font-semibold tracking-wide text-xs bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text text-transparent">
                     Mechanic
                   </span>
                   <ChevronDown 
@@ -427,12 +427,12 @@ export function AppSidebar() {
                   {/* Become a Mechanic - Always show for everyone */}
                   <Button
                     variant="ghost"
-                    className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                    className="w-full justify-start gap-2 px-2 py-1 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                     asChild
                   >
                     <Link href="/explore/mechanics/create" data-testid="link-become-mechanic">
-                      <Wrench className="h-4 w-4 text-orange-400" />
-                      <span>Become a Mechanic</span>
+                      <Wrench className="h-3.5 w-3.5 text-orange-400" />
+                      <span className="text-xs">Become a Mechanic</span>
                     </Link>
                   </Button>
 
@@ -442,36 +442,36 @@ export function AppSidebar() {
                       {/* My Mechanic Dashboard */}
                       <Button
                         variant="ghost"
-                        className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        className="w-full justify-start gap-2 px-2 py-1 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                         asChild
                       >
                         <Link href="/mechanic" data-testid="link-mechanic-dashboard">
-                          <Store className="h-4 w-4 text-amber-400" />
-                          <span>My Mechanic Dashboard</span>
+                          <Store className="h-3.5 w-3.5 text-amber-400" />
+                          <span className="text-xs">My Mechanic Dashboard</span>
                         </Link>
                       </Button>
 
                       {/* Manage Listings */}
                       <Button
                         variant="ghost"
-                        className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        className="w-full justify-start gap-2 px-2 py-1 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                         asChild
                       >
                         <Link href="/mechanic/listings" data-testid="link-manage-listings">
-                          <BookOpen className="h-4 w-4 text-yellow-400" />
-                          <span>Manage Listings</span>
+                          <BookOpen className="h-3.5 w-3.5 text-yellow-400" />
+                          <span className="text-xs">Manage Listings</span>
                         </Link>
                       </Button>
 
                       {/* Messages */}
                       <Button
                         variant="ghost"
-                        className="w-full justify-start gap-3 px-3 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        className="w-full justify-start gap-2 px-2 py-1 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                         asChild
                       >
                         <Link href="/mechanic/messages" data-testid="link-mechanic-messages">
-                          <MessageCircle className="h-4 w-4 text-red-400" />
-                          <span>Messages</span>
+                          <MessageCircle className="h-3.5 w-3.5 text-red-400" />
+                          <span className="text-xs">Messages</span>
                         </Link>
                       </Button>
                     </>
@@ -485,17 +485,17 @@ export function AppSidebar() {
 
       <SidebarFooter className="flex-shrink-0">
         {user && (
-          <div className="px-2 py-4 space-y-3">
-            <div className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-br from-primary/5 to-purple-500/5 border border-primary/10">
-              <Avatar className="h-10 w-10 ring-2 ring-primary/20">
+          <div className="px-2 py-2 space-y-2">
+            <div className="flex items-center gap-2 p-2 rounded-lg bg-gradient-to-br from-primary/5 to-purple-500/5 border border-primary/10">
+              <Avatar className="h-8 w-8 ring-2 ring-primary/20">
                 <AvatarImage src={user.profileImageUrl || undefined} className="object-cover" />
-                <AvatarFallback className="bg-primary/10 text-primary font-semibold">
+                <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xs">
                   {user.firstName?.charAt(0) || user.email?.charAt(0) || "U"}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1">
-                  <p className="text-sm font-medium truncate" data-testid="text-user-name">
+                  <p className="text-xs font-medium truncate" data-testid="text-user-name">
                     {user.firstName && user.lastName
                       ? `${user.firstName} ${user.lastName}`
                       : user.firstName || user.email}
@@ -504,9 +504,9 @@ export function AppSidebar() {
                     <span className="text-sm" title="Founder">👑</span>
                   )}
                 </div>
-                <div className="flex items-center gap-1">
-                  <Bot className="h-2.5 w-2.5 text-purple-500" />
-                  <p className="text-[10px] text-muted-foreground truncate" data-testid="text-user-email">
+                <div className="flex items-center gap-0.5">
+                  <Bot className="h-2 w-2 text-purple-500" />
+                  <p className="text-[8px] text-muted-foreground truncate" data-testid="text-user-email">
                     {t('sidebar.evoSyncActive')}
                   </p>
                 </div>
