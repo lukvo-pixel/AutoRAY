@@ -190,6 +190,7 @@ export interface IStorage {
   // Mechanics operations
   getMechanics(): Promise<Mechanics[]>;
   getMechanic(id: string): Promise<Mechanics | undefined>;
+  getServiceMechanic(id: string): Promise<Mechanics | undefined>;
   getMechanicsByLocation(latitude: string, longitude: string, radiusMiles?: number): Promise<Mechanics[]>;
   getMechanicsByServices(services: string[]): Promise<Mechanics[]>;
   createMechanic(mechanic: InsertMechanics & { userId: string }): Promise<Mechanics>;
@@ -1171,7 +1172,7 @@ export class DatabaseStorage implements IStorage {
   async createMechanic(mechanicData: InsertMechanics & { userId: string }): Promise<Mechanics> {
     const [mechanic] = await db
       .insert(mechanics)
-      .values(mechanicData)
+      .values(mechanicData as any)
       .returning();
     return mechanic;
   }
@@ -1213,6 +1214,14 @@ export class DatabaseStorage implements IStorage {
       ))
       .orderBy(desc(mechanics.rating))
       .limit(limit);
+  }
+
+  async getServiceMechanic(id: string): Promise<Mechanics | undefined> {
+    const [mechanic] = await db
+      .select()
+      .from(mechanics)
+      .where(eq(mechanics.id, id));
+    return mechanic;
   }
 
   async updateMechanicSubscription(id: string, subscription: any): Promise<Mechanics> {

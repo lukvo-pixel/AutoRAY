@@ -1,0 +1,160 @@
+I need a complete mechanic listing system for the Explore → Mechanic Marketplace section.
+DO NOT create a second marketplace under Tools — delete the Tools version and keep ONLY the Explore version.
+
+✅ 1. Create the database model (supabase / prisma model)
+
+Create a new table called mechanicListings with the following fields:
+
+id               String (uuid) @id @default(uuid())
+userId           String   // the mechanic who created it
+shopName         String
+ownerName        String
+phone            String
+email            String
+address          String
+city             String
+state            String
+zip              String
+services         String[]   // array (e.g. ["Oil Change", "Brake Repair"])
+description      String?
+rating           Float?     @default(0)
+images           String[]   // uploaded shop images
+createdAt        DateTime   @default(now())
+updatedAt        DateTime   @updatedAt
+
+✅ 2. Add backend routes
+
+Add routes under /api/mechanics/:
+
+POST   /create        → create new listing  
+GET    /all           → get all listings  
+GET    /:id           → get one listing  
+PUT    /update/:id    → update listing  
+DELETE /delete/:id    → delete listing  
+
+
+Make sure it uses authentication (userId from session).
+
+✅ 3. Build the Create Listing page
+
+Route: /mechanics/create
+
+UI fields required:
+
+Shop Name
+
+Owner / Contact Name
+
+Phone
+
+Email
+
+Address
+
+City
+
+State
+
+Zip
+
+Services (multi-select chips)
+
+Oil Change
+
+Tire Rotation
+
+Brake Service
+
+Engine Diagnostics
+
+Battery Service
+
+Cooling System
+
+Alignment
+
+etc.
+
+Upload Photos (drag-and-drop, max 10MB, multiple images)
+
+Shop Description
+
+Submit Button
+
+Validation:
+
+Required fields glow red if missing
+
+On submit:
+
+Upload images → get URLs
+
+Create listing → save to DB
+
+Redirect to listing detail page: /mechanics/:id
+
+✅ 4. Add listing detail page
+
+Route: /mechanics/[id]
+
+Sections:
+
+Cover photo (first uploaded image)
+
+Shop Name
+
+Rating stars
+
+Address
+
+Contact info
+
+Services offered (badge style)
+
+Full description
+
+Button: Call / Directions
+
+If listing not found → show mechanic-not-found page (this already exists).
+
+✅ 5. Update Explore section sidebar
+
+Under Explore, include ONLY:
+
+▸ Mechanic Marketplace
+
+▸ Parts Finder
+
+▸ Car Finder
+
+Remove old “Find Mechanics” under Tools.
+
+✅ 6. Make “Create Listing” button functional
+
+Button path = /mechanics/create
+
+🔧 SUMMARY FOR REPLIT AI
+
+Replace old find-mechanics system with a REAL mechanic marketplace that supports:
+
+✔ Database model
+✔ CRUD backend
+✔ Create Listing UI
+✔ Listing details UI
+✔ Search + filter
+✔ Explore menu cleanup
+✔ Remove duplicated “Tools → Find Mechanics”
+
+✔️ After this is implemented…
+
+You will have a fully functional marketplace where real mechanics can:
+
+Create a business profile
+
+Upload images
+
+List their services
+
+Be found by customers
+
+This is a HUGE step toward making your platform a real company.
