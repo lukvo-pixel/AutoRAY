@@ -2660,6 +2660,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get nearby mechanics (for maintenance page - sorted by distance)
+  app.get("/api/mechanics/nearby", async (req, res) => {
+    try {
+      const { latitude, longitude, radius, limit } = req.query;
+      
+      // If no coordinates provided, return featured mechanics as fallback
+      if (!latitude || !longitude) {
+        const featured = await storage.getFeaturedMechanics(limit ? parseInt(limit as string) : 6);
+        return res.json({ mechanics: featured || [] });
+      }
+
+      const mechanics = await storage.getMechanicsByLocation(
+        latitude as string,
+        longitude as string,
+        radius ? parseInt(radius as string) : 25
+      );
+      
+      // Sort by rating descending, then by distance
+      const sorted = (mechanics || [])
+        .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+        .slice(0, limit ? parseInt(limit as string) : 6);
+      
+      res.json({ mechanics: sorted });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to fetch nearby mechanics" });
+    }
+  });
+
   // Get mechanics by location
   app.get("/api/mechanics/location", async (req, res) => {
     try {
