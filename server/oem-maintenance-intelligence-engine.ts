@@ -9,9 +9,9 @@ import { differenceInMonths } from "date-fns";
 // Used when OEM-specific data is not available
 export const GLOBAL_DEFAULT_INTERVALS = {
   "Engine Air Filter": { miles: 25000, months: 24 },
-  "Spark Plugs": { miles: 100000, months: 96 },
+  "Spark Plugs": { miles: 30000, months: 24 },
   "Transmission Fluid & Filter": { miles: 60000, months: 60 },
-  "Engine Coolant Flush & Refill": { miles: 60000, months: 60, nextRepeatMiles: 40000 },
+  "Engine Coolant Flush & Refill": { miles: 40000, months: 60 },
   "Brake Fluid Inspection & Flush": { miles: 30000, months: 36 },
   "Cabin Air Filter": { miles: 15000, months: 12 },
   "Engine Oil & Filter Change": { miles: 5000, months: 6 },
@@ -66,10 +66,10 @@ export interface MaintenanceOutput {
 const OEM_INTERVALS = {
   oil_change: { miles: 5000, months: 6, adjust: { diesel: 0.9, conventional: 1.1 } },
   transmission_fluid: { miles: 60000, months: 60, adjust: { cvt: 0.8, automatic: 1.0, manual: 1.5 } },
-  spark_plugs: { miles: 100000, months: 120 },
+  spark_plugs: { miles: 30000, months: 24 },
   air_filter: { miles: 15000, months: 12 },
   cabin_filter: { miles: 15000, months: 12 },
-  coolant_flush: { miles: 60000, months: 60, nextRepeat: 40000 },
+  coolant_flush: { miles: 40000, months: 60 },
   brake_fluid: { miles: 30000, months: 36 },
   differential_fluid: { miles: 60000, months: 60 },
   power_steering_fluid: { miles: 100000, months: 60 },

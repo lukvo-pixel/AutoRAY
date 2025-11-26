@@ -74,11 +74,11 @@ export default function Dashboard() {
     const vehicleIntervals: Record<string, Record<string, number>> = {
       "2012-infiniti-g37": {
         "oil_change": 5000,
-        "spark_plugs": 105000,
+        "spark_plugs": 30000,
         "transmission_fluid": 60000,
         "differential_fluid": 60000,
         "brake_fluid": 30000,
-        "coolant_flush": 150000,
+        "coolant_flush": 40000,
         "serpentine_belt": 150000,
         "engine_air_filter": 15000,
         "cabin_air_filter": 15000,
