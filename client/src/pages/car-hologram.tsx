@@ -11,10 +11,25 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { useLocation } from "wouter";
+import { CarPartsPanel } from "@/components/car-parts-panel";
 
 type WireframeColor = "white" | "blue" | "red" | "black";
 type BackgroundTheme = "void" | "neon" | "cyberpunk" | "matrix" | "sunset";
 type CameraAngle = "front" | "side" | "rear";
+
+interface PartData {
+  id: string;
+  name: string;
+  description: string;
+  function: string;
+  importance: string;
+  symptoms: string;
+  replacementInterval: string;
+  costRange: string;
+  difficultyLevel: string;
+  safetyRisk: string;
+  partLinks: { autoZone: string; oReilly: string; amazon: string };
+}
 
 const CAMERA_POSITIONS = {
   front: { x: 1.3, y: 1.0, z: 2.5 },
@@ -64,10 +79,15 @@ export default function CarHologramPage() {
     return (localStorage.getItem("hologram-background") as BackgroundTheme) || "void";
   });
   const [cameraAngle, setCameraAngle] = useState<CameraAngle>("front");
+  const [selectedPart, setSelectedPart] = useState<PartData | null>(null);
+  const [partsDatabase, setPartsDatabase] = useState<Record<string, PartData> | null>(null);
   const canvasContainerRef = useRef<HTMLDivElement>(null);
   const animationFrameRef = useRef<number | null>(null);
   const edgeLinesRef = useRef<THREE.LineSegments[]>([]);
   const wheelEdgeLinesRef = useRef<THREE.LineSegments[]>([]);
+  const raycasterRef = useRef(new THREE.Raycaster());
+  const mouseRef = useRef(new THREE.Vector2());
+  const meshPartMapRef = useRef<Map<THREE.Mesh, string>>(new Map());
   const sceneRef = useRef<{
     scene: THREE.Scene;
     camera: THREE.PerspectiveCamera;
@@ -75,6 +95,14 @@ export default function CarHologramPage() {
     controls: OrbitControls;
     model: THREE.Group | null;
   } | null>(null);
+
+  // Load parts database
+  useEffect(() => {
+    fetch("/server/partsData.json")
+      .then((res) => res.json())
+      .then((data) => setPartsDatabase(data))
+      .catch((err) => console.error("Failed to load parts database:", err));
+  }, []);
 
   function normalizeQuery(q: string): string {
     return q.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").replace(/_+/g, "_");
@@ -528,6 +556,49 @@ export default function CarHologramPage() {
           }
         }
       });
+    }
+  }
+
+  function mapMeshToPart(mesh: THREE.Mesh): string | null {
+    const meshName = (mesh.name || "").toLowerCase();
+    const categories = mesh.userData.partCategories as string[] | undefined;
+    
+    if (meshName.includes("wheel") || meshName.includes("tire")) return "tires";
+    if (meshName.includes("engine") || meshName.includes("motor")) return "engine";
+    if (meshName.includes("transmission") || meshName.includes("gearbox")) return "transmission";
+    if (meshName.includes("brake")) return "brakes";
+    if (meshName.includes("suspension") || meshName.includes("shock") || meshName.includes("strut")) return "suspension";
+    if (meshName.includes("radiator") || meshName.includes("cool")) return "radiator";
+    if (meshName.includes("battery")) return "battery";
+    if (meshName.includes("alternator")) return "alternator";
+    if (meshName.includes("exhaust")) return "exhaust";
+    if (meshName.includes("fuel")) return "fuelPump";
+    if (categories?.includes("Wheels")) return "tires";
+    if (categories?.includes("Engine")) return "engine";
+    if (categories?.includes("Chassis")) return "suspension";
+    return null;
+  }
+
+  function handleCanvasClick(event: MouseEvent) {
+    if (!canvasContainerRef.current || !sceneRef.current) return;
+
+    const rect = canvasContainerRef.current.getBoundingClientRect();
+    mouseRef.current.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    mouseRef.current.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycasterRef.current.setFromCamera(mouseRef.current, sceneRef.current.camera);
+    const intersects = raycasterRef.current.intersectObjects(sceneRef.current.scene.children, true);
+
+    for (const intersection of intersects) {
+      if ((intersection.object as THREE.Mesh).isMesh) {
+        const mesh = intersection.object as THREE.Mesh;
+        const partId = mapMeshToPart(mesh);
+        
+        if (partId && partsDatabase && partsDatabase[partId]) {
+          setSelectedPart(partsDatabase[partId]);
+          return;
+        }
+      }
     }
   }
 

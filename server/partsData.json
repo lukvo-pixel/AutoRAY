@@ -1,0 +1,257 @@
+{
+  "engine": {
+    "id": "engine",
+    "name": "Engine",
+    "description": "The heart of your vehicle, converting fuel into mechanical energy through controlled combustion.",
+    "function": "Converts fuel and air mixture into power that drives your vehicle through thousands of controlled explosions per minute.",
+    "importance": "Without a functioning engine, your vehicle cannot operate. It's the most critical component in your car.",
+    "symptoms": "Difficulty starting, rough idling, loss of power, excessive smoke, knocking sounds, poor fuel economy, overheating.",
+    "replacementInterval": "100,000-150,000 miles or 10+ years",
+    "costRange": "$3,000 - $8,000+",
+    "difficultyLevel": "Expert",
+    "safetyRisk": "Critical",
+    "partLinks": {
+      "autoZone": "https://www.autozone.com/search?query=engine+replacement",
+      "oReilly": "https://www.oreilly.com/search?q=engine+replacement",
+      "amazon": "https://www.amazon.com/s?k=engine+replacement"
+    }
+  },
+  "transmission": {
+    "id": "transmission",
+    "name": "Transmission",
+    "description": "Transfers engine power to the wheels through a series of gears, allowing your vehicle to move at different speeds.",
+    "function": "Multiplies engine torque and adjusts power delivery to wheels via multiple gear ratios for efficient acceleration and cruising.",
+    "importance": "Essential for power transfer from engine to wheels. Failure means your car cannot move.",
+    "symptoms": "Slipping gears, delayed acceleration, burning smell, fluid leaks, grinding noises, difficulty shifting, warning lights.",
+    "replacementInterval": "150,000-200,000 miles or 10+ years",
+    "costRange": "$2,500 - $7,000+",
+    "difficultyLevel": "Expert",
+    "safetyRisk": "Critical",
+    "partLinks": {
+      "autoZone": "https://www.autozone.com/search?query=transmission",
+      "oReilly": "https://www.oreilly.com/search?q=transmission",
+      "amazon": "https://www.amazon.com/s?k=transmission"
+    }
+  },
+  "brakes": {
+    "id": "brakes",
+    "name": "Brakes",
+    "description": "Slows and stops your vehicle by converting kinetic energy into heat through friction between pads and rotors.",
+    "function": "Creates friction to slow wheel rotation and bring your vehicle to a complete stop safely and efficiently.",
+    "importance": "Critical safety system. Failed brakes cannot stop your vehicle, risking accidents and injury.",
+    "symptoms": "Soft or spongy pedal, grinding sounds, pulling to one side, brake warning light, increased stopping distance, pulsing.",
+    "replacementInterval": "25,000 - 70,000 miles or 3-5 years (pads); 50,000-100,000 miles (rotors)",
+    "costRange": "$300 - $800 (pads); $400 - $1,200 (rotors)",
+    "difficultyLevel": "Moderate",
+    "safetyRisk": "Critical",
+    "partLinks": {
+      "autoZone": "https://www.autozone.com/search?query=brake+pads+rotors",
+      "oReilly": "https://www.oreilly.com/search?q=brake+pads+rotors",
+      "amazon": "https://www.amazon.com/s?k=brake+pads+rotors"
+    }
+  },
+  "airFilter": {
+    "id": "airFilter",
+    "name": "Air Filter",
+    "description": "Removes dirt, dust, and debris from incoming air before it enters the engine for combustion.",
+    "function": "Prevents contamination of the air-fuel mixture by filtering out particles that could damage engine components.",
+    "importance": "Protects engine from damage and maintains fuel efficiency. Regular replacement is essential for engine longevity.",
+    "symptoms": "Reduced fuel economy, decreased performance, black smoke from exhaust, whistling sounds, check engine light.",
+    "replacementInterval": "15,000 - 30,000 miles or every 12 months",
+    "costRange": "$20 - $60",
+    "difficultyLevel": "Easy",
+    "safetyRisk": "Low",
+    "partLinks": {
+      "autoZone": "https://www.autozone.com/search?query=engine+air+filter",
+      "oReilly": "https://www.oreilly.com/search?q=engine+air+filter",
+      "amazon": "https://www.amazon.com/s?k=engine+air+filter"
+    }
+  },
+  "cabinFilter": {
+    "id": "cabinFilter",
+    "name": "Cabin Filter",
+    "description": "Filters air entering the vehicle cabin through the HVAC system, removing allergens and pollutants.",
+    "function": "Protects occupants by filtering out dust, pollen, and air pollutants from outside air entering the cabin.",
+    "importance": "Improves air quality and breathing comfort for occupants, especially important for allergy sufferers.",
+    "symptoms": "Weak air conditioning, musty smell from vents, reduced airflow, allergies worsening while driving.",
+    "replacementInterval": "15,000 - 30,000 miles or every 12 months",
+    "costRange": "$20 - $50",
+    "difficultyLevel": "Easy",
+    "safetyRisk": "Low",
+    "partLinks": {
+      "autoZone": "https://www.autozone.com/search?query=cabin+air+filter",
+      "oReilly": "https://www.oreilly.com/search?q=cabin+air+filter",
+      "amazon": "https://www.amazon.com/s?k=cabin+air+filter"
+    }
+  },
+  "battery": {
+    "id": "battery",
+    "name": "Battery",
+    "description": "Stores electrical energy to start the engine and power electrical components when the engine is off.",
+    "function": "Provides electrical power to the starter motor and ignition system for engine starting, plus powers lights and accessories.",
+    "importance": "Essential for starting your vehicle. Dead battery leaves you stranded.",
+    "symptoms": "Difficulty starting, dim lights, corrosion on terminals, clicking sounds when turning key, no response when turning key.",
+    "replacementInterval": "3 - 5 years or 50,000 - 100,000 miles",
+    "costRange": "$100 - $200",
+    "difficultyLevel": "Easy",
+    "safetyRisk": "Low",
+    "partLinks": {
+      "autoZone": "https://www.autozone.com/search?query=car+battery",
+      "oReilly": "https://www.oreilly.com/search?q=car+battery",
+      "amazon": "https://www.amazon.com/s?k=car+battery"
+    }
+  },
+  "radiator": {
+    "id": "radiator",
+    "name": "Radiator",
+    "description": "Cools engine coolant by passing it through cooling fins exposed to air, preventing engine overheating.",
+    "function": "Dissipates heat from the engine cooling system into the surrounding air to maintain safe operating temperature.",
+    "importance": "Prevents engine overheating which can cause catastrophic damage or complete engine failure.",
+    "symptoms": "Engine overheating, steam from under hood, coolant leaks, sweet smell, loss of coolant, white deposits around radiator.",
+    "replacementInterval": "100,000 - 150,000 miles or 10+ years",
+    "costRange": "$400 - $1,000",
+    "difficultyLevel": "Moderate",
+    "safetyRisk": "High",
+    "partLinks": {
+      "autoZone": "https://www.autozone.com/search?query=radiator",
+      "oReilly": "https://www.oreilly.com/search?q=radiator",
+      "amazon": "https://www.amazon.com/s?k=radiator"
+    }
+  },
+  "alternator": {
+    "id": "alternator",
+    "name": "Alternator",
+    "description": "Generates electrical current to recharge the battery and power electrical systems while the engine runs.",
+    "function": "Converts mechanical energy from the engine into electrical energy to keep battery charged and power accessories.",
+    "importance": "Keeps battery charged during driving. Without it, battery depletes and you lose all electrical power.",
+    "symptoms": "Dim lights, dashboard warning light, difficulty starting, dead battery, whining noises, burning smell.",
+    "replacementInterval": "80,000 - 150,000 miles or 10+ years",
+    "costRange": "$400 - $1,000",
+    "difficultyLevel": "Moderate",
+    "safetyRisk": "Medium",
+    "partLinks": {
+      "autoZone": "https://www.autozone.com/search?query=alternator",
+      "oReilly": "https://www.oreilly.com/search?q=alternator",
+      "amazon": "https://www.amazon.com/s?k=alternator"
+    }
+  },
+  "sparkPlugs": {
+    "id": "sparkPlugs",
+    "name": "Spark Plugs",
+    "description": "Creates an electrical spark that ignites the fuel-air mixture in the engine cylinders for combustion.",
+    "function": "Generates precise spark timing to ignite the compressed fuel-air mixture, initiating controlled combustion.",
+    "importance": "Without working spark plugs, the engine cannot combust fuel and your car won't run.",
+    "symptoms": "Difficulty starting, rough idling, decreased fuel economy, engine misfiring, check engine light, poor acceleration.",
+    "replacementInterval": "30,000 miles (conservative), standard plugs 100,000 miles, premium plugs 100,000+ miles",
+    "costRange": "$100 - $300 (all plugs)",
+    "difficultyLevel": "Easy to Moderate",
+    "safetyRisk": "Low",
+    "partLinks": {
+      "autoZone": "https://www.autozone.com/search?query=spark+plugs",
+      "oReilly": "https://www.oreilly.com/search?q=spark+plugs",
+      "amazon": "https://www.amazon.com/s?k=spark+plugs"
+    }
+  },
+  "suspension": {
+    "id": "suspension",
+    "name": "Suspension",
+    "description": "Supports vehicle weight and absorbs road bumps through springs, shocks, and struts for smooth riding.",
+    "function": "Provides ride comfort by absorbing road impacts and maintaining tire contact with the road for safe handling.",
+    "importance": "Affects ride comfort, handling, and safety. Poor suspension impacts braking and steering control.",
+    "symptoms": "Bouncy ride, uneven tire wear, noise over bumps, vehicle drifting, nose dips when braking, difficulty handling curves.",
+    "replacementInterval": "50,000 - 100,000 miles or 5-8 years (shocks/struts)",
+    "costRange": "$400 - $1,500 (shocks/struts pair)",
+    "difficultyLevel": "Moderate",
+    "safetyRisk": "High",
+    "partLinks": {
+      "autoZone": "https://www.autozone.com/search?query=shock+absorbers+struts",
+      "oReilly": "https://www.oreilly.com/search?q=shock+absorbers+struts",
+      "amazon": "https://www.amazon.com/s?k=shock+absorbers+struts"
+    }
+  },
+  "exhaust": {
+    "id": "exhaust",
+    "name": "Exhaust System",
+    "description": "Safely channels harmful combustion gases away from the engine and catalyzes them into less harmful emissions.",
+    "function": "Removes combustion byproducts and reduces emissions to meet environmental standards while minimizing noise.",
+    "importance": "Prevents toxic fume exposure and meets emission regulations. Rust-through can cause injury from fumes.",
+    "symptoms": "Loud engine noise, rattling sounds, reduced power, fuel smell inside car, visible rust on pipes, check engine light.",
+    "replacementInterval": "Variable - catalytic converter 100,000+ miles, muffler 5-7 years",
+    "costRange": "$300 - $2,000+ (catalytic converter)",
+    "difficultyLevel": "Moderate",
+    "safetyRisk": "Medium",
+    "partLinks": {
+      "autoZone": "https://www.autozone.com/search?query=exhaust+system",
+      "oReilly": "https://www.oreilly.com/search?q=exhaust+system",
+      "amazon": "https://www.amazon.com/s?k=exhaust+system"
+    }
+  },
+  "fuelPump": {
+    "id": "fuelPump",
+    "name": "Fuel Pump",
+    "description": "Draws fuel from the tank and pressurizes it to deliver to the fuel injectors for engine combustion.",
+    "function": "Maintains constant fuel pressure and volume delivery to fuel injectors for precise fuel atomization.",
+    "importance": "Without fuel delivery, the engine cannot run. Complete failure leaves you stranded.",
+    "symptoms": "Difficulty starting, stalling while driving, loss of power, high-pitched whining noise, no fuel pressure.",
+    "replacementInterval": "100,000 - 150,000 miles or 10-15 years",
+    "costRange": "$400 - $1,200",
+    "difficultyLevel": "Moderate",
+    "safetyRisk": "Medium",
+    "partLinks": {
+      "autoZone": "https://www.autozone.com/search?query=fuel+pump",
+      "oReilly": "https://www.oreilly.com/search?q=fuel+pump",
+      "amazon": "https://www.amazon.com/s?k=fuel+pump"
+    }
+  },
+  "oilSystem": {
+    "id": "oilSystem",
+    "name": "Oil System",
+    "description": "Lubricates engine parts, reduces friction, removes heat, and carries away contaminants to prevent wear.",
+    "function": "Provides essential lubrication between moving parts, extends engine life, and carries heat away from combustion.",
+    "importance": "Running out of oil causes catastrophic engine damage in minutes. Regular oil changes are critical.",
+    "symptoms": "Low oil warning light, knocking noises, loss of power, oil leaks, burning smell, overheating.",
+    "replacementInterval": "Oil change every 3,000-7,500 miles or 3-6 months (filter every change)",
+    "costRange": "$40 - $100 per oil change",
+    "difficultyLevel": "Easy",
+    "safetyRisk": "Critical",
+    "partLinks": {
+      "autoZone": "https://www.autozone.com/search?query=motor+oil+filter",
+      "oReilly": "https://www.oreilly.com/search?q=motor+oil+filter",
+      "amazon": "https://www.amazon.com/s?k=motor+oil+filter"
+    }
+  },
+  "coolantSystem": {
+    "id": "coolantSystem",
+    "name": "Coolant System",
+    "description": "Circulates coolant through the engine to absorb and dissipate heat, maintaining optimal operating temperature.",
+    "function": "Transfers heat from the engine to the radiator through circulation, preventing overheating.",
+    "importance": "Prevents engine overheating which can cause complete engine failure. Low coolant = overheating.",
+    "symptoms": "Engine overheating, sweet smell, coolant leaks, steam from hood, low coolant level, white deposits.",
+    "replacementInterval": "Coolant flush every 30,000-40,000 miles or 2-5 years",
+    "costRange": "$150 - $300 (fluid/flush)",
+    "difficultyLevel": "Easy to Moderate",
+    "safetyRisk": "High",
+    "partLinks": {
+      "autoZone": "https://www.autozone.com/search?query=coolant+antifreeze",
+      "oReilly": "https://www.oreilly.com/search?q=coolant+antifreeze",
+      "amazon": "https://www.amazon.com/s?k=coolant+antifreeze"
+    }
+  },
+  "tires": {
+    "id": "tires",
+    "name": "Tires",
+    "description": "Rubber wheels that grip the road, provide traction, absorb impacts, and support the vehicle's weight.",
+    "function": "Creates friction between vehicle and road for traction, supports weight, absorbs road impacts, and enables steering.",
+    "importance": "Contact with the road - worn or flat tires cause loss of control and accidents.",
+    "symptoms": "Low pressure, bulges/bubbles, uneven wear, poor traction in wet, vibration, pulling to one side.",
+    "replacementInterval": "25,000 - 50,000 miles or when tread reaches 2/32 inch (safety limit)",
+    "costRange": "$100 - $300 per tire",
+    "difficultyLevel": "Easy (rotation); Moderate (replacement)",
+    "safetyRisk": "High",
+    "partLinks": {
+      "autoZone": "https://www.autozone.com/search?query=tires",
+      "oReilly": "https://www.oreilly.com/search?q=tires",
+      "amazon": "https://www.amazon.com/s?k=tires"
+    }
+  }
+}
