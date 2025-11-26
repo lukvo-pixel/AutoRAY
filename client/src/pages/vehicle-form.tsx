@@ -45,7 +45,7 @@ export default function VehicleForm() {
       year: vehicle?.year || new Date().getFullYear(),
       vehicleType: (vehicle?.vehicleType as "gas" | "diesel" | "electric" | "hybrid") || "gas",
       currentMileage: vehicle?.currentMileage !== undefined ? vehicle.currentMileage : undefined,
-      lastServiceMileage: vehicle?.lastServiceMileage !== undefined ? vehicle.lastServiceMileage : undefined,
+      lastServiceMileage: vehicle?.lastServiceMileage ?? undefined,
       lastServiceDate: vehicle?.lastServiceDate ? new Date(vehicle.lastServiceDate).toISOString().split('T')[0] : undefined,
       vin: vehicle?.vin || "",
       color: vehicle?.color || "",
@@ -360,7 +360,7 @@ export default function VehicleForm() {
                             data-testid="select-vehicle-type"
                             className={isInvalid ? "validation-invalid" : ""}
                             onBlur={() => handleFieldBlur("vehicleType")}
-                            aria-invalid={isInvalid}
+                            aria-invalid={!!isInvalid}
                           >
                             <SelectValue placeholder="Select fuel type" />
                           </SelectTrigger>
@@ -403,7 +403,7 @@ export default function VehicleForm() {
                             data-testid="select-oil-type"
                             className={isInvalid ? "validation-invalid" : ""}
                             onBlur={() => handleFieldBlur("oilType")}
-                            aria-invalid={isInvalid}
+                            aria-invalid={!!isInvalid}
                           >
                             <SelectValue placeholder="Select oil type" />
                           </SelectTrigger>
@@ -470,7 +470,7 @@ export default function VehicleForm() {
                           data-testid="select-driving-behavior"
                           className={isInvalid ? "validation-invalid" : ""}
                           onBlur={() => handleFieldBlur("drivingBehavior")}
-                          aria-invalid={isInvalid}
+                          aria-invalid={!!isInvalid}
                         >
                           <SelectValue placeholder="Select driving behavior" />
                         </SelectTrigger>
@@ -517,7 +517,7 @@ export default function VehicleForm() {
                               )}
                               data-testid="button-make-combobox"
                               onBlur={() => handleFieldBlur("make")}
-                              aria-invalid={isInvalid}
+                              aria-invalid={!!isInvalid}
                             >
                               {field.value || "Select make..."}
                               <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -593,7 +593,7 @@ export default function VehicleForm() {
                                 )}
                                 data-testid="button-model-combobox"
                                 onBlur={() => handleFieldBlur("model")}
-                                aria-invalid={isInvalid}
+                                aria-invalid={!!isInvalid}
                               >
                                 {field.value || (selectedMake ? "Select model..." : "Select make first")}
                                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -656,9 +656,9 @@ export default function VehicleForm() {
                           placeholder="2024"
                           data-testid="input-year"
                           className={isInvalid ? "validation-invalid" : ""}
-                          onBlur={() => handleFieldBlur("year")}
-                          aria-invalid={isInvalid}
+                          aria-invalid={!!isInvalid}
                           {...field}
+                          onBlur={() => handleFieldBlur("year")}
                           onChange={(e) => field.onChange(parseInt(e.target.value))}
                         />
                       </FormControl>
@@ -688,9 +688,9 @@ export default function VehicleForm() {
                           placeholder="0"
                           data-testid="input-mileage"
                           className={isInvalid ? "validation-invalid" : ""}
-                          onBlur={() => handleFieldBlur("currentMileage")}
-                          aria-invalid={isInvalid}
+                          aria-invalid={!!isInvalid}
                           {...field}
+                          onBlur={() => handleFieldBlur("currentMileage")}
                           onChange={(e) => field.onChange(parseInt(e.target.value))}
                         />
                       </FormControl>
@@ -728,7 +728,7 @@ export default function VehicleForm() {
                             data-testid="input-last-service-mileage"
                             className={isInvalid ? "validation-invalid" : ""}
                             onBlur={() => handleFieldBlur("lastServiceMileage")}
-                            aria-invalid={isInvalid}
+                            aria-invalid={!!isInvalid}
                             {...field}
                             onChange={(e) => field.onChange(parseInt(e.target.value))}
                           />
@@ -759,7 +759,7 @@ export default function VehicleForm() {
                             data-testid="input-last-service-date"
                             className={isInvalid ? "validation-invalid" : ""}
                             onBlur={() => handleFieldBlur("lastServiceDate")}
-                            aria-invalid={isInvalid}
+                            aria-invalid={!!isInvalid}
                             {...field}
                           />
                         </FormControl>
