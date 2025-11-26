@@ -208,6 +208,14 @@ export interface IStorage {
   getUserPreferences(userId: string): Promise<UserPreferences | undefined>;
   createUserPreferences(userId: string): Promise<UserPreferences>;
   updateUserPreferences(userId: string, action: string): Promise<UserPreferences>;
+
+  // Vizo recommendation engine operations
+  trackVideoWatch(userId: string, videoId: string, watchData: any): Promise<void>;
+  getOrCreateVideoStats(videoId: string): Promise<any>;
+  updateVideoStats(videoId: string, stats: any): Promise<void>;
+  getUserInterests(userId: string): Promise<any[]>;
+  updateUserInterest(userId: string, tag: string, weight: number): Promise<void>;
+  getFeedVideos(userId: string, limit?: number): Promise<any[]>;
 }
 
 export class DatabaseStorage implements IStorage {
