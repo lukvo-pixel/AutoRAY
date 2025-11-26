@@ -1360,7 +1360,7 @@ export default function Vizo() {
   }
 
   return (
-    <div className="fixed inset-0 w-full h-full bg-black flex flex-col">
+    <div className="fixed inset-0 w-full h-full bg-black">
       {/* Animated Background Canvas */}
       <canvas 
         ref={backgroundCanvasRef}
@@ -1398,13 +1398,11 @@ export default function Vizo() {
       {/* Vizos Container - TikTok Style Snap Scrolling */}
       <div
         ref={vizosContainerRef}
-        className="w-full overflow-y-scroll scrollbar-hide"
+        className="absolute inset-0 w-full overflow-y-scroll scrollbar-hide"
         style={{ 
-          height: '100vh',
           scrollSnapType: 'y mandatory',
           scrollBehavior: 'smooth',
-          zIndex: 10,
-          position: 'relative'
+          zIndex: 10
         }}
       >
         {userVizos.length === 0 ? (
