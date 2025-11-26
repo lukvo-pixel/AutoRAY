@@ -26,7 +26,6 @@ import { SeasonalHeader } from "@/components/seasonal-header";
 import { ForecastLoading } from "@/components/forecast-loading";
 import { ProactiveMaintenanceCard } from "@/components/proactive-maintenance-card";
 import { SmartBundlesCard } from "@/components/smart-bundles-card";
-import { SmartAnalyticsGrid } from "@/components/smart-analytics-grid";
 import { ThemeSelector } from "@/components/theme-selector";
 import { LanguageSelector } from "@/components/language-selector";
 
@@ -518,20 +517,6 @@ export default function Dashboard() {
         predictions={comprehensivePredictions}
         analytics={vehicleAnalytics}
       />
-
-      {/* Smart Analytics Grid - Compact Tile View */}
-      {vehicleAnalytics && Object.keys(vehicleAnalytics).length > 0 && (
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <BarChart3 className="h-5 w-5 text-primary" />
-            <h2 className="text-xl font-semibold">Smart Analytics Overview</h2>
-          </div>
-          <SmartAnalyticsGrid 
-            analytics={vehicleAnalytics}
-            isLoading={vehicleAnalyticsLoading}
-          />
-        </div>
-      )}
 
       {/* LEVEL 7: Smart Service Bundles - Optimization Intelligence */}
       {proactiveInsights?.optimizationSuggestions && proactiveInsights.optimizationSuggestions.length > 0 && (
