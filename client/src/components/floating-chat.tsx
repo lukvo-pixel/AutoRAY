@@ -70,11 +70,6 @@ export function FloatingChat() {
   const [expandedMessage, setExpandedMessage] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Don't render if comments panel is open
-  if (commentsDrawerOpen) {
-    return null;
-  }
-
   const { data: chatHistory = [] } = useQuery<ChatMessage[]>({
     queryKey: ["/api/ai/chat-history"],
     enabled: isOpen,
@@ -196,6 +191,11 @@ export function FloatingChat() {
       console.warn('Failed to save feedback:', error);
     }
   };
+
+  // Don't render if comments panel is open - all hooks have been called above
+  if (commentsDrawerOpen) {
+    return null;
+  }
 
   if (!isOpen) {
     return (
