@@ -832,6 +832,18 @@ export async function chatWithAIStream(
       urgencyScore >= 1 ? "MONITOR" :
       "ROUTINE";
 
+    // Level 6: Default user preferences (fallback for missing user profile)
+    const userPreferences = {
+      maintenanceStyle: "balanced",
+      actionBiasCreateReminder: 50,
+      actionBiasScheduleService: 60,
+      actionBiasOrderParts: 30,
+      actionBiasViewHistory: 20,
+      costSensitivity: "moderate",
+      communicationStyle: "balanced",
+      riskTolerance: "moderate",
+    };
+
     // LEVEL 8.5: Try to auto-create reminder if urgency is high
     let autoReminderCreated = false;
     let autoReminderType: string | undefined;
@@ -1837,6 +1849,18 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
       urgencyScore >= 3 ? "PLAN_SOON" :
       urgencyScore >= 1 ? "MONITOR" :
       "ROUTINE";
+
+    // Level 6: Default user preferences (fallback for missing user profile)
+    const userPreferences = {
+      maintenanceStyle: "balanced",
+      actionBiasCreateReminder: 50,
+      actionBiasScheduleService: 60,
+      actionBiasOrderParts: 30,
+      actionBiasViewHistory: 20,
+      costSensitivity: "moderate",
+      communicationStyle: "balanced",
+      riskTolerance: "moderate",
+    };
 
     // LEVEL 8.5: Try to auto-create reminder if urgency is high
     let autoReminderCreated = false;
