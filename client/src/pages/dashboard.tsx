@@ -142,6 +142,12 @@ export default function Dashboard() {
     enabled: !!activeVehicle?.id,
   });
 
+  // Fetch mileage-based recommendations
+  const { data: mileageRecommendations, isLoading: mileageRecommendationsLoading } = useQuery<any>({
+    queryKey: ["/api/maintenance/recommendations", activeVehicle?.id],
+    enabled: !!activeVehicle?.id,
+  });
+
   // LEVEL 8.5: Fetch proactive insights (upcoming/overdue maintenance)
   const { data: proactiveInsights, isLoading: proactiveLoading } = useQuery<any>({
     queryKey: ["/api/ai/proactive-insights"],
@@ -682,12 +688,12 @@ export default function Dashboard() {
                 </CardDescription>
               </div>
               <div className="text-sm font-semibold text-muted-foreground">
-                {mileageRecommendations?.currentMileage.toLocaleString()} miles
+                {activeVehicle.currentMileage?.toLocaleString()} miles
               </div>
             </div>
           </CardHeader>
           <CardContent className="relative z-10">
-            {recommendationsLoading ? (
+            {mileageRecommendationsLoading ? (
               <div className="space-y-3">
                 {[1, 2, 3].map((i) => (
                   <Skeleton key={i} className="h-16 w-full" />
@@ -713,15 +719,47 @@ export default function Dashboard() {
                 )}
 
                 {/* Recommendations List - Filter to show highest priority only */}
-                <div className="space-y-2">
-                  {(() => {
-                    // Priority filtering: Show only the highest priority items
-                    const criticalItems = mileageRecommendations.recommendations.filter(r => r.priority === 'critical');
-                    const dueSoonItems = mileageRecommendations.recommendations.filter(r => r.priority === 'due_soon');
-                    const routineItems = mileageRecommendations.recommendations.filter(r => r.priority === 'routine');
+                <div className="space-y-3">
+                  {mileageRecommendations.recommendations.slice(0, 6).map((rec, idx) => {
+                    const priorityConfig = {
+                      critical: { color: "border-destructive/50 bg-destructive/10", icon: AlertTriangle, textColor: "text-destructive" },
+                      due_soon: { color: "border-yellow-500/50 bg-yellow-500/10", icon: Clock, textColor: "text-yellow-600" },
+                      routine: { color: "border-primary/30 bg-primary/10", icon: CheckCircle2, textColor: "text-primary" }
+                    };
+                    const config = priorityConfig[rec.priority as keyof typeof priorityConfig] || priorityConfig.routine;
+                    const Icon = config.icon;
                     
-                    // Determine which items to display
-                    const itemsToShow = criticalItems.length > 0 
+                    return (
+                      <div key={idx} className={`p-4 rounded-lg border-2 ${config.color} backdrop-blur-sm`} data-testid={`maintenance-alert-${idx}`}>
+                        <div className="flex items-start gap-3">
+                          <Icon className={`h-5 w-5 ${config.textColor} flex-shrink-0 mt-0.5`} />
+                          <div className="flex-1 min-w-0">
+                            <p className={`font-semibold text-sm ${config.textColor} mb-1`}>{rec.task}</p>
+                            <div className="w-full bg-muted rounded-full h-2 mb-2">
+                              <div 
+                                className="bg-primary h-2 rounded-full transition-all" 
+                                style={{width: `${Math.min(100, ((activeVehicle.currentMileage || 0) - (rec.mileageThreshold - 5000)) / 5000 * 100)}%`}}
+                              />
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                              Due at {rec.mileageThreshold.toLocaleString()} miles · {Math.max(0, rec.mileageThreshold - (activeVehicle.currentMileage || 0)).toLocaleString()} miles remaining
+                            </p>
+                          </div>
+                          <Badge className="ml-2" variant="outline" data-testid={`badge-priority-${rec.priority}`}>
+                            {rec.priority === 'critical' ? 'Critical' : rec.priority === 'due_soon' ? 'Due Soon' : 'Routine'}
+                          </Badge>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground text-center py-8">No maintenance recommendations available</p>
+              )}
+            )}
+          </CardContent>
+        </Card>
+      )} 
                       ? criticalItems 
                       : dueSoonItems.length > 0 
                         ? dueSoonItems 
