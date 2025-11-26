@@ -865,7 +865,7 @@ export default function Vizo() {
     
     const options = {
       root: vizosContainerRef.current,
-      threshold: 0.5, // Only trigger when 50% visible (more stable)
+      threshold: [0.25, 0.5, 0.75], // Multiple thresholds to detect best
       rootMargin: '0px',
     };
 
@@ -876,22 +876,30 @@ export default function Vizo() {
       }
       
       scrollTimeout = setTimeout(() => {
+        // Find the MOST visible video (highest intersectionRatio)
+        let mostVisibleEntry: IntersectionObserverEntry | null = null;
+        let maxRatio = 0;
+        
         entries.forEach((entry) => {
-          const vizoElement = entry.target as HTMLElement;
-          const vizoId = vizoElement.dataset.vizoId;
-          
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
-            if (!vizoId) return;
-            
-            const newIndex = userVizos.findIndex(v => v.id === vizoId);
-            
-            if (newIndex !== -1 && newIndex !== currentIndex) {
-              console.log('[Vizo] Updating currentIndex from', currentIndex, 'to', newIndex);
-              setCurrentIndex(newIndex);
-            }
+          if (entry.isIntersecting && entry.intersectionRatio > maxRatio) {
+            maxRatio = entry.intersectionRatio;
+            mostVisibleEntry = entry;
           }
         });
-      }, 150); // Wait 150ms after scroll stops before updating
+        
+        // Only update if we found a visible video and it's different from current
+        if (mostVisibleEntry) {
+          const vizoId = (mostVisibleEntry.target as HTMLElement).dataset.vizoId;
+          if (!vizoId) return;
+          
+          const newIndex = userVizos.findIndex(v => v.id === vizoId);
+          
+          if (newIndex !== -1 && newIndex !== currentIndex) {
+            console.log('[Vizo] Updating currentIndex from', currentIndex, 'to', newIndex, 'visibility:', maxRatio);
+            setCurrentIndex(newIndex);
+          }
+        }
+      }, 250); // Increased debounce to 250ms for stability
     };
 
     const observer = new IntersectionObserver(callback, options);
