@@ -1714,20 +1714,23 @@ export default function Vizo() {
         }}
         data-testid="comments-panel-container"
       >
-        {/* Inner fixed-width content wrapper with flex column layout */}
+        {/* Inner fixed-width content wrapper with flex column layout - Minimal TikTok style */}
         <div
-          className="w-[350px] h-full backdrop-blur-3xl bg-gradient-to-br from-[#0f1419]/90 via-[#151b2e]/90 to-[#0a0d14]/95 border-l border-cyan-400/40 shadow-[-20px_0_80px_rgba(0,229,255,0.35)] flex flex-col relative"
+          className="w-[350px] h-full backdrop-blur-[8px] bg-[#0D0D0D]/90 border-l border-white/15 flex flex-col relative transition-opacity duration-300"
+          style={{
+            boxShadow: '0 0 30px rgba(0, 212, 255, 0.2), inset -1px 0 0 rgba(0, 212, 255, 0.4)'
+          }}
           data-testid="comments-panel"
         >
-          {/* Enhanced Neon Accent Edge with Glow */}
-          <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-gradient-to-b from-cyan-400 via-purple-500 to-cyan-400 opacity-70 pointer-events-none shadow-[inset_0_0_20px_rgba(0,229,255,0.5)]" />
+          {/* Subtle neon accent glow (no colored edge) */}
+          <div className="absolute left-0 top-0 bottom-0 w-px bg-gradient-to-b from-cyan-500/40 to-transparent pointer-events-none" />
           
-          {/* Panel Header */}
-          <div className="flex-shrink-0 px-6 py-4 border-b border-cyan-400/15 bg-gradient-to-r from-cyan-400/5 via-purple-500/5 to-transparent">
+          {/* Panel Header - Clean minimal style */}
+          <div className="flex-shrink-0 px-6 py-4 border-b border-white/10 bg-transparent">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-white text-lg font-bold">Comments</h3>
-                <p className="text-cyan-400/80 text-xs font-medium mt-1">
+                <p className="text-white/50 text-xs font-medium mt-1">
                   {comments.length} {comments.length === 1 ? 'comment' : 'comments'}
                 </p>
               </div>
@@ -1747,9 +1750,9 @@ export default function Vizo() {
               ) : (
                 comments.map((comment) => (
                   <div key={comment.id} className="flex gap-3 pb-3" data-testid={`comment-${comment.id}`}>
-                    <Avatar className="h-9 w-9 flex-shrink-0 border border-cyan-400/30">
+                    <Avatar className="h-9 w-9 flex-shrink-0 border border-white/20">
                       <AvatarImage src={comment.userAvatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${comment.userId}`} />
-                      <AvatarFallback className="bg-gradient-to-br from-cyan-400/20 to-purple-500/20 text-white text-xs">U</AvatarFallback>
+                      <AvatarFallback className="bg-white/10 text-white text-xs">U</AvatarFallback>
                     </Avatar>
 
                     <div className="flex-1 space-y-1.5">
@@ -1767,7 +1770,7 @@ export default function Vizo() {
                           setReplyingToCommentId(comment.id);
                           setCommentText("");
                         }}
-                        className="h-6 px-3 py-0 text-white/60 hover:text-cyan-400 hover:bg-cyan-400/10 text-xs font-medium rounded-full transition-all"
+                        className="h-6 px-3 py-0 text-white/60 hover:text-white hover:bg-white/10 text-xs font-medium rounded-full transition-all"
                         data-testid={`button-reply-${comment.id}`}
                       >
                         <ChevronRight className="h-3 w-3 mr-1" /> Reply
@@ -1800,9 +1803,9 @@ export default function Vizo() {
                       <div className="ml-12 mt-3 space-y-3 border-l-2 border-cyan-400/20 pl-3">
                         {comment.replies.map((reply) => (
                           <div key={reply.id} className="flex gap-3" data-testid={`reply-${reply.id}`}>
-                            <Avatar className="h-8 w-8 flex-shrink-0 border border-cyan-400/20">
+                            <Avatar className="h-8 w-8 flex-shrink-0 border border-white/15">
                               <AvatarImage src={reply.userAvatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${reply.userId}`} />
-                              <AvatarFallback className="bg-gradient-to-br from-cyan-400/10 to-purple-500/10 text-white text-xs">U</AvatarFallback>
+                              <AvatarFallback className="bg-white/5 text-white text-xs">U</AvatarFallback>
                             </Avatar>
 
                             <div className="flex-1 space-y-1">
