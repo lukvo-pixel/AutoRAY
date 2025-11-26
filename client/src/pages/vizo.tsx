@@ -1395,12 +1395,11 @@ export default function Vizo() {
         <div className="w-10" />
       </div>
 
-      {/* Vizos Container - TikTok Style Snap Scrolling */}
+      {/* Vizos Container - TikTok Style Scrolling */}
       <div
         ref={vizosContainerRef}
         className="absolute inset-0 w-full overflow-y-scroll scrollbar-hide"
         style={{ 
-          scrollSnapType: 'y mandatory',
           scrollBehavior: 'smooth',
           zIndex: 10
         }}
@@ -1425,7 +1424,6 @@ export default function Vizo() {
               className="relative w-full flex items-center justify-center"
               style={{
                 height: '100vh',
-                scrollSnapAlign: 'start',
                 flexShrink: 0
               }}
             >
