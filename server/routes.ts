@@ -2988,7 +2988,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // LEVEL 5: Action Click Handler - Preference Learning
   app.post("/api/ai/action-click", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      // Get userId from session auth (primary) or request body (fallback from frontend)
+      const userId = req.user?.claims?.sub || req.body?.userId;
+      
+      if (!userId) {
+        console.error("[EvoSync Level 5] CRITICAL: No userId found in session or request body");
+        return res.status(401).json({ error: "No user context - authentication required" });
+      }
+      
       const { actionName } = req.body;
 
       if (!actionName) {

@@ -301,15 +301,52 @@ export default function AIAssistant() {
 
   const handleSuggestedAction = (action: string) => {
     // LEVEL 5: Post action click to backend for preference learning
-    const userId = localStorage.getItem("userId");
-    if (userId) {
-      fetch("/api/ai/action-click", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ userId, actionName: action }),
-      }).catch(err => console.warn("Action tracking failed:", err));
+    // Fallback userId resolution: auth context → localStorage → send anyway with backend auth
+    let userId: string | null = null;
+    
+    // Try 1: Get from authenticated user context
+    try {
+      if (typeof window !== "undefined") {
+        // Check if we can access user from query cache (useAuth loads this)
+        const cachedUser = queryClient.getQueryData(["/api/auth/user"]);
+        if (cachedUser && typeof cachedUser === "object" && "id" in cachedUser) {
+          userId = (cachedUser as any).id;
+        }
+      }
+    } catch (e) {
+      // Silently continue to next fallback
     }
+    
+    // Try 2: Fall back to localStorage
+    if (!userId) {
+      userId = localStorage.getItem("userId");
+    }
+    
+    // Try 3: Send request anyway - backend will use session auth via isAuthenticated
+    if (!userId) {
+      console.warn(
+        "[EvoSync Level 5] Missing userId - sending action tracking via session authentication. " +
+        "If learning stops, userId may not be persisting. Check /api/auth/user response."
+      );
+    }
+    
+    // Always send preference learning request if credentials available
+    const trackingPayload: any = { actionName: action };
+    if (userId) {
+      trackingPayload.userId = userId;
+    }
+    
+    fetch("/api/ai/action-click", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(trackingPayload),
+    }).catch(err => {
+      console.error(
+        `[EvoSync Level 5] PREFERENCE LEARNING FAILED for action '${action}': ${err?.message || err}. ` +
+        "User behavior will not be recorded. This breaks Level 5 adaptation."
+      );
+    });
 
     switch (action) {
       case "create_reminder":
