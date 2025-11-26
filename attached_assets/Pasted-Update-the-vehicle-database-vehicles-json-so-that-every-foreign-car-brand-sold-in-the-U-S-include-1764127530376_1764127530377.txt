@@ -1,0 +1,123 @@
+Update the vehicle database (vehicles.json) so that every foreign car brand sold in the U.S. includes:
+
+1. Base consumer models
+2. Sports models
+3. Performance trims
+4. Competition / Track variants
+5. Halo performance cars
+
+Include the following structure:
+
+BMW:
+3 Series, 5 Series, 7 Series, X3, X5
+M3, M4, M5, M2
+M3 Competition, M4 Competition, M5 Competition
+M2 Competition
+M3 CS, M4 CSL
+X5M, X6M
+X5M Competition, X6M Competition
+
+Mercedes-Benz:
+C-Class, E-Class, GLC, GLE
+AMG C43, AMG C63, AMG C63 S
+AMG E53, AMG E63 S
+AMG GT, AMG GT R, AMG GT Black Series
+
+Audi:
+A3, A4, A6, Q5, Q7
+S3, S4, S5, S6
+RS3, RS4, RS5, RS6
+RS3 Performance, RS5 Competition Package
+
+Volkswagen:
+Jetta, Passat, Tiguan, Golf, Atlas
+GTI, Golf R
+Golf R Performance, GTI Clubsport, GTI TCR
+
+Toyota:
+Camry, Corolla, RAV4, Tacoma
+Supra, Supra A91, Supra GR Performance
+GR86, GR86 Performance Pack
+Corolla GR, GR Circuit Edition, GR Morizo Edition
+
+Honda:
+Civic, Accord, CR-V
+Civic Si, Civic Type R
+Civic Type R Limited Edition
+Civic Type R Mugen
+
+Nissan:
+Altima, Sentra, Rogue
+370Z, 400Z
+GT-R Premium, GT-R Track Edition, GT-R Nismo
+
+Subaru:
+Outback, Forester, Impreza, Crosstrek
+WRX, WRX STI
+WRX STI S209, WRX STI tS
+BRZ, BRZ Performance Package
+
+Mazda:
+Mazda3, Mazda6, CX-5
+Mazda3 Turbo
+MX-5 Miata, MX-5 Miata Club, MX-5 Miata RF
+
+Lexus:
+ES350, RX350, NX300, GX460
+IS350 F Sport, IS500 F Sport Performance
+RC-F, RC-F Track Edition
+LC500, LC500 Inspiration
+
+Acura:
+TLX, RDX, MDX
+TLX Type S
+Integra Type S
+NSX, NSX Type S
+
+Hyundai:
+Elantra, Sonata, Tucson, Kona
+Elantra N, Kona N, Veloster N
+
+Kia:
+Forte, Sportage, Sorento, Telluride
+Stinger GT, Stinger GT2
+K5 GT, K5 GT-Line
+
+Porsche:
+Cayenne, Macan
+911 Carrera, 911 Carrera S
+911 Turbo, Turbo S
+911 GT3, GT3 RS
+718 Cayman, Cayman S, Cayman GT4
+718 Boxster, Boxster S, Boxster Spyder
+
+Jaguar:
+XF, XE, F-Pace
+F-Type, F-Type R, F-Type SVR
+
+Land Rover:
+Discovery, Defender
+Range Rover, Range Rover Sport
+Range Rover SVR, SVAutobiography
+
+Alfa Romeo:
+Giulia, Stelvio
+Giulia Quadrifoglio
+Stelvio Quadrifoglio
+
+Maserati:
+Ghibli, Levante, Quattroporte
+MC20, MC20 Cielo
+
+Volvo:
+XC60, XC90, S60
+S60 Polestar Engineered
+
+Polestar:
+Polestar 2, Polestar 3, Polestar BST Edition 270
+
+Ensure:
+- no duplicates
+- clean brand → model mapping
+- sports/performance/competition variants appear under their parent brand
+- dropdown UI loads dynamically from this updated list
