@@ -190,7 +190,7 @@ export function AdvancedAIInsights({ vehicle, predictions = [], analytics }: Adv
         </div>
 
         {/* Right Column - Smart Analytics */}
-        <div className="space-y-4">
+        <div className="flex flex-col w-full">
           <div className="flex items-center gap-2 mb-4">
             <Brain className="h-5 w-5 text-purple-400" />
             <h3 className="text-lg font-semibold">Smart Analytics</h3>
@@ -198,24 +198,22 @@ export function AdvancedAIInsights({ vehicle, predictions = [], analytics }: Adv
               AI Insights
             </Badge>
           </div>
-          <div className="grid gap-3">
+          <div className="grid grid-cols-2 gap-4 w-full">
             {analyticsData.map((item, idx) => {
               const ItemIcon = item.icon;
               return (
-                <Card key={idx} className={`border hover-elevate transition-all ${getCardColor(item.color)}`}>
-                  <CardContent className="pt-4">
-                    <div className="space-y-2">
-                      <div className="flex items-start gap-3">
-                        <ItemIcon className={`h-4 w-4 ${getIconColor(item.color)} flex-shrink-0 mt-0.5`} />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{item.title}</p>
-                          <p className={`text-sm font-bold ${getIconColor(item.color)} mt-0.5`}>{item.value}</p>
-                          <p className="text-xs text-muted-foreground/70 mt-1">{item.description}</p>
-                        </div>
+                <div key={idx} className="rounded-xl bg-[#0f1624]/60 border border-white/5 p-4 shadow-sm min-h-[120px] flex flex-col justify-between">
+                  <div className="space-y-2">
+                    <div className="flex items-start gap-2">
+                      <ItemIcon className={`h-4 w-4 ${getIconColor(item.color)} flex-shrink-0 mt-0.5`} />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{item.title}</p>
+                        <p className={`text-sm font-bold ${getIconColor(item.color)} mt-0.5`}>{item.value}</p>
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                  <p className="text-xs text-muted-foreground/70 mt-1">{item.description}</p>
+                </div>
               );
             })}
           </div>
