@@ -1,5 +1,6 @@
 // Level 8.5: Auto-Reminder Engine - Autonomous maintenance action creation
 import { storage } from "./storage";
+import { calculateItemPricing } from "./pricing-intelligence-service";
 
 export interface AutoReminderResult {
   created: boolean;
@@ -114,11 +115,16 @@ export async function buildMaintenancePlan(vehicleId: string, userId: string) {
     const lastOilChange = records?.find(r => r.serviceType === "Oil Change");
     const oilDueMileage = (lastOilChange?.mileage || 0) + 5000;
     if (oilDueMileage <= currentMileage + 2000) {
+      const oilPricing = calculateItemPricing(vehicle, "Oil Change", records || []);
       nextActions.push({
         type: "Oil Change",
         dueMileage: oilDueMileage,
         urgency: oilDueMileage <= currentMileage ? "overdue" : oilDueMileage <= currentMileage + 500 ? "soon" : "monitor",
-        estimatedCost: 5000, // $50 in cents
+        estimatedCost: oilPricing.userTypical ? oilPricing.userTypical * 100 : oilPricing.localLow * 100,
+        dealershipCostRange: [oilPricing.dealershipLow, oilPricing.dealershipHigh],
+        localCostRange: [oilPricing.localLow, oilPricing.localHigh],
+        userCostRange: oilPricing.userTypical ? [oilPricing.userTypical, oilPricing.userTypical] : null,
+        estimatedSavings: oilPricing.estimatedSavings || 0,
       });
     }
 
@@ -126,11 +132,16 @@ export async function buildMaintenancePlan(vehicleId: string, userId: string) {
     const lastTireRotation = records?.find(r => r.serviceType === "Tire Rotation");
     const tireDueMileage = (lastTireRotation?.mileage || 0) + 7500;
     if (tireDueMileage <= currentMileage + 2000) {
+      const tirePricing = calculateItemPricing(vehicle, "Tire Rotation", records || []);
       nextActions.push({
         type: "Tire Rotation",
         dueMileage: tireDueMileage,
         urgency: tireDueMileage <= currentMileage ? "overdue" : tireDueMileage <= currentMileage + 500 ? "soon" : "monitor",
-        estimatedCost: 5000, // $50 in cents
+        estimatedCost: tirePricing.userTypical ? tirePricing.userTypical * 100 : tirePricing.localLow * 100,
+        dealershipCostRange: [tirePricing.dealershipLow, tirePricing.dealershipHigh],
+        localCostRange: [tirePricing.localLow, tirePricing.localHigh],
+        userCostRange: tirePricing.userTypical ? [tirePricing.userTypical, tirePricing.userTypical] : null,
+        estimatedSavings: tirePricing.estimatedSavings || 0,
       });
     }
 
@@ -138,11 +149,16 @@ export async function buildMaintenancePlan(vehicleId: string, userId: string) {
     const lastBrakeService = records?.find(r => r.serviceType === "Brake Inspection");
     const brakeDueMileage = (lastBrakeService?.mileage || 0) + 30000;
     if (brakeDueMileage <= currentMileage + 5000) {
+      const brakePricing = calculateItemPricing(vehicle, "Brake Inspection", records || []);
       nextActions.push({
         type: "Brake Inspection",
         dueMileage: brakeDueMileage,
         urgency: brakeDueMileage <= currentMileage ? "overdue" : brakeDueMileage <= currentMileage + 1000 ? "soon" : "monitor",
-        estimatedCost: 15000, // $150 in cents
+        estimatedCost: brakePricing.userTypical ? brakePricing.userTypical * 100 : brakePricing.localLow * 100,
+        dealershipCostRange: [brakePricing.dealershipLow, brakePricing.dealershipHigh],
+        localCostRange: [brakePricing.localLow, brakePricing.localHigh],
+        userCostRange: brakePricing.userTypical ? [brakePricing.userTypical, brakePricing.userTypical] : null,
+        estimatedSavings: brakePricing.estimatedSavings || 0,
       });
     }
 
@@ -150,11 +166,16 @@ export async function buildMaintenancePlan(vehicleId: string, userId: string) {
     const lastTransService = records?.find(r => r.serviceType === "Transmission Service");
     const transDueMileage = (lastTransService?.mileage || 0) + 60000;
     if (transDueMileage <= currentMileage + 5000) {
+      const transPricing = calculateItemPricing(vehicle, "Transmission Fluid", records || []);
       nextActions.push({
         type: "Transmission Service",
         dueMileage: transDueMileage,
         urgency: transDueMileage <= currentMileage ? "overdue" : transDueMileage <= currentMileage + 2000 ? "soon" : "monitor",
-        estimatedCost: 20000, // $200 in cents
+        estimatedCost: transPricing.userTypical ? transPricing.userTypical * 100 : transPricing.localLow * 100,
+        dealershipCostRange: [transPricing.dealershipLow, transPricing.dealershipHigh],
+        localCostRange: [transPricing.localLow, transPricing.localHigh],
+        userCostRange: transPricing.userTypical ? [transPricing.userTypical, transPricing.userTypical] : null,
+        estimatedSavings: transPricing.estimatedSavings || 0,
       });
     }
 

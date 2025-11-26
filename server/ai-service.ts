@@ -1250,21 +1250,33 @@ Use the tools when helpful, keep answers short, talk like a human.`;
           break;
 
         case "get_predictive_maintenance":
-          const predictions = await storage.getPredictiveMaintenancePredictions(functionArgs.vehicleId);
+          const pmPredictions = await storage.getPredictiveMaintenancePredictions(functionArgs.vehicleId);
+          const pmVehicle = await storage.getVehicle(functionArgs.vehicleId);
+          const pmRecords = pmVehicle ? await storage.getMaintenanceRecords(userId, functionArgs.vehicleId) : [];
+          
           functionResult = {
             success: true,
-            predictions: predictions.slice(0, 5).map(p => ({
-              component: p.componentName,
-              category: p.componentCategory,
-              severity: p.severity,
-              failureRisk: `${p.failureRiskPercent}%`,
-              costRange: `$${p.estimatedCostMin}-$${p.estimatedCostMax}`,
-              timeframe: `${p.timeframeMiles} miles (~${p.timeframeDays} days)`,
-              description: p.description,
-            })),
-            totalPredictions: predictions.length,
-            message: predictions.length > 0 
-              ? `Found ${predictions.length} predictive maintenance alerts. View all on [Predictive Maintenance](/predictive-maintenance).`
+            predictions: pmPredictions.slice(0, 5).map(p => {
+              const pmPricing = pmVehicle ? calculateItemPricing(pmVehicle, p.componentName, pmRecords) : null;
+              return {
+                component: p.componentName,
+                category: p.componentCategory,
+                severity: p.severity,
+                failureRisk: `${p.failureRiskPercent}%`,
+                costRange: pmPricing?.userTypical 
+                  ? `$${pmPricing.localLow}-$${pmPricing.localHigh}`
+                  : `$${p.estimatedCostMin}-$${p.estimatedCostMax}`,
+                dealershipCostRange: pmPricing ? [pmPricing.dealershipLow, pmPricing.dealershipHigh] : null,
+                localCostRange: pmPricing ? [pmPricing.localLow, pmPricing.localHigh] : null,
+                userCostRange: pmPricing?.userTypical ? [pmPricing.userTypical, pmPricing.userTypical] : null,
+                estimatedSavings: pmPricing?.estimatedSavings || 0,
+                timeframe: `${p.timeframeMiles} miles (~${p.timeframeDays} days)`,
+                description: p.description,
+              };
+            }),
+            totalPredictions: pmPredictions.length,
+            message: pmPredictions.length > 0 
+              ? `Found ${pmPredictions.length} predictive maintenance alerts. View all on [Predictive Maintenance](/predictive-maintenance).`
               : "No predictions available yet. Generate predictions to see AI-powered forecasts.",
           };
           break;
@@ -2220,21 +2232,33 @@ Use the tools when helpful, keep answers short, talk like a human.`;
           break;
 
         case "get_predictive_maintenance":
-          const predictions = await storage.getPredictiveMaintenancePredictions(functionArgs.vehicleId);
+          const pmPredictions = await storage.getPredictiveMaintenancePredictions(functionArgs.vehicleId);
+          const pmVehicle = await storage.getVehicle(functionArgs.vehicleId);
+          const pmRecords = pmVehicle ? await storage.getMaintenanceRecords(userId, functionArgs.vehicleId) : [];
+          
           functionResult = {
             success: true,
-            predictions: predictions.slice(0, 5).map(p => ({
-              component: p.componentName,
-              category: p.componentCategory,
-              severity: p.severity,
-              failureRisk: `${p.failureRiskPercent}%`,
-              costRange: `$${p.estimatedCostMin}-$${p.estimatedCostMax}`,
-              timeframe: `${p.timeframeMiles} miles (~${p.timeframeDays} days)`,
-              description: p.description,
-            })),
-            totalPredictions: predictions.length,
-            message: predictions.length > 0 
-              ? `Found ${predictions.length} predictive maintenance alerts. View all on [Predictive Maintenance](/predictive-maintenance).`
+            predictions: pmPredictions.slice(0, 5).map(p => {
+              const pmPricing = pmVehicle ? calculateItemPricing(pmVehicle, p.componentName, pmRecords) : null;
+              return {
+                component: p.componentName,
+                category: p.componentCategory,
+                severity: p.severity,
+                failureRisk: `${p.failureRiskPercent}%`,
+                costRange: pmPricing?.userTypical 
+                  ? `$${pmPricing.localLow}-$${pmPricing.localHigh}`
+                  : `$${p.estimatedCostMin}-$${p.estimatedCostMax}`,
+                dealershipCostRange: pmPricing ? [pmPricing.dealershipLow, pmPricing.dealershipHigh] : null,
+                localCostRange: pmPricing ? [pmPricing.localLow, pmPricing.localHigh] : null,
+                userCostRange: pmPricing?.userTypical ? [pmPricing.userTypical, pmPricing.userTypical] : null,
+                estimatedSavings: pmPricing?.estimatedSavings || 0,
+                timeframe: `${p.timeframeMiles} miles (~${p.timeframeDays} days)`,
+                description: p.description,
+              };
+            }),
+            totalPredictions: pmPredictions.length,
+            message: pmPredictions.length > 0 
+              ? `Found ${pmPredictions.length} predictive maintenance alerts. View all on [Predictive Maintenance](/predictive-maintenance).`
               : "No predictions available yet. Generate predictions to see AI-powered forecasts.",
           };
           break;

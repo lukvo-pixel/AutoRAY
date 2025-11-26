@@ -10,11 +10,47 @@ interface AdvancedAIInsightsProps {
 }
 
 export function AdvancedAIInsights({ vehicle, predictions = [], analytics }: AdvancedAIInsightsProps) {
-  const riskCategories = [
-    { icon: AlertTriangle, title: "Tire Rotation", risk: "51%", urgency: "Medium", timeframe: "3-6 months", cost: "$150-$350", savings: "Save $80", color: "yellow" },
-    { icon: Activity, title: "Air Filter Replacement", risk: "38%", urgency: "Medium", timeframe: "6-9 months", cost: "$100-$250", savings: "Save $60", color: "yellow" },
-    { icon: Zap, title: "Engine Oil & Filter Change", risk: "71%", urgency: "Critical", timeframe: "2-4 months", cost: "$250-$400", savings: "Save $120", color: "red" },
-  ];
+  const formatCostRange = (item: any) => {
+    if (item.userCostRange) {
+      return `$${item.userCostRange[0]}${item.userCostRange[1] !== item.userCostRange[0] ? `-$${item.userCostRange[1]}` : ''}`;
+    }
+    if (item.localCostRange) {
+      return `$${item.localCostRange[0]}-$${item.localCostRange[1]}`;
+    }
+    return item.costRange || 'N/A';
+  };
+
+  const formatSavings = (item: any) => {
+    if (item.estimatedSavings && item.estimatedSavings > 0) {
+      return `Save $${item.estimatedSavings}`;
+    }
+    return '';
+  };
+
+  const getIconForComponent = (component: string) => {
+    const lower = component.toLowerCase();
+    if (lower.includes('tire')) return AlertTriangle;
+    if (lower.includes('filter')) return Activity;
+    if (lower.includes('oil')) return Zap;
+    if (lower.includes('brake')) return Shield;
+    return Activity;
+  };
+
+  const riskCategories = predictions.length > 0 
+    ? predictions.slice(0, 3).map((p: any) => ({
+        icon: getIconForComponent(p.component || p.componentName || ''),
+        title: p.component || p.componentName || 'Maintenance',
+        risk: p.failureRisk || `${p.failureRiskPercent || 0}%`,
+        urgency: p.severity || 'Medium',
+        timeframe: p.timeframe || 'TBD',
+        cost: formatCostRange(p),
+        dealershipCost: p.dealershipCostRange ? `$${p.dealershipCostRange[0]}-$${p.dealershipCostRange[1]}` : null,
+        localCost: p.localCostRange ? `$${p.localCostRange[0]}-$${p.localCostRange[1]}` : null,
+        userCost: p.userCostRange ? `$${p.userCostRange[0]}` : null,
+        savings: formatSavings(p),
+        color: p.severity === 'Critical' ? 'red' : p.severity === 'High' ? 'orange' : 'yellow',
+      }))
+    : [];
 
   const analyticsData = [
     { title: "Summary", icon: Brain, value: "Good", description: "Vehicle operating optimally", color: "green" },
@@ -111,14 +147,36 @@ export function AdvancedAIInsights({ vehicle, predictions = [], analytics }: Adv
                         <span className="text-muted-foreground">Timeframe:</span>
                         <span className="font-semibold">{risk.timeframe}</span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Cost Range:</span>
-                        <span className="font-semibold">{risk.cost}</span>
-                      </div>
-                      <div className="flex justify-between text-green-400">
-                        <span className="text-muted-foreground text-green-400/70">{risk.savings}</span>
-                        <span className="font-semibold">Potential Savings</span>
-                      </div>
+                      {risk.localCost && (
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Local Mechanic:</span>
+                          <span className="font-semibold text-green-400">{risk.localCost}</span>
+                        </div>
+                      )}
+                      {risk.dealershipCost && (
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Dealership:</span>
+                          <span className="font-semibold text-yellow-400">{risk.dealershipCost}</span>
+                        </div>
+                      )}
+                      {risk.userCost && (
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">You Typically Pay:</span>
+                          <span className="font-semibold text-cyan-400">{risk.userCost}</span>
+                        </div>
+                      )}
+                      {!risk.localCost && !risk.dealershipCost && (
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Est. Cost:</span>
+                          <span className="font-semibold">{risk.cost}</span>
+                        </div>
+                      )}
+                      {risk.savings && (
+                        <div className="flex justify-between text-green-400">
+                          <span className="text-muted-foreground text-green-400/70">{risk.savings}</span>
+                          <span className="font-semibold">Potential Savings</span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </CardContent>

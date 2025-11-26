@@ -122,8 +122,8 @@ export function ForecastLoading() {
                     <p className="text-sm font-semibold">Est. Cost (90 days)</p>
                   </div>
                 </div>
-                <p className="text-sm text-foreground ml-6 font-medium">$250–$400</p>
-                <p className="text-xs text-muted-foreground ml-6">Oil change + tire rotation</p>
+                <p className="text-sm text-foreground ml-6 font-medium">Calculating...</p>
+                <p className="text-xs text-muted-foreground ml-6">Loading personalized pricing</p>
               </div>
             </div>
 

@@ -7,6 +7,10 @@ interface PredictiveMaintenanceCardProps {
   riskPercent: number;
   timeLeft?: string;
   costRange?: string;
+  dealershipCostRange?: [number, number] | null;
+  localCostRange?: [number, number] | null;
+  userCostRange?: [number, number] | null;
+  estimatedSavings?: number;
   earlySavings?: string;
   onClick?: () => void;
 }
@@ -17,6 +21,10 @@ export function PredictiveMaintenanceCard({
   riskPercent,
   timeLeft,
   costRange,
+  dealershipCostRange,
+  localCostRange,
+  userCostRange,
+  estimatedSavings,
   earlySavings,
   onClick
 }: PredictiveMaintenanceCardProps) {
@@ -72,14 +80,42 @@ export function PredictiveMaintenanceCard({
           </div>
         )}
         
-        {costRange && (
+        {localCostRange && (
+          <div className="flex items-center gap-1">
+            <DollarSign className="h-3 w-3 text-green-500" />
+            <span className="text-green-500">Local: ${localCostRange[0]}-${localCostRange[1]}</span>
+          </div>
+        )}
+
+        {dealershipCostRange && (
+          <div className="flex items-center gap-1">
+            <DollarSign className="h-3 w-3 text-yellow-500" />
+            <span className="text-yellow-500">Dealer: ${dealershipCostRange[0]}-${dealershipCostRange[1]}</span>
+          </div>
+        )}
+
+        {userCostRange && (
+          <div className="flex items-center gap-1">
+            <DollarSign className="h-3 w-3 text-cyan-500" />
+            <span className="text-cyan-500">You Pay: ${userCostRange[0]}</span>
+          </div>
+        )}
+
+        {!localCostRange && !dealershipCostRange && costRange && (
           <div className="flex items-center gap-1">
             <DollarSign className="h-3 w-3" />
             <span>{costRange}</span>
           </div>
         )}
 
-        {earlySavings && (
+        {estimatedSavings && estimatedSavings > 0 && (
+          <div className="flex items-center gap-1">
+            <TrendingUp className="h-3 w-3 text-green-500" />
+            <span className="text-green-500">Save ~${estimatedSavings}</span>
+          </div>
+        )}
+
+        {earlySavings && !estimatedSavings && (
           <div className="flex items-center gap-1">
             <TrendingUp className="h-3 w-3" />
             <span className="text-green-500/80">{earlySavings}</span>
