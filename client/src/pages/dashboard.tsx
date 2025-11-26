@@ -1,1130 +1,149 @@
-import { useState, useEffect, useRef } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { apiRequest } from "@/lib/queryClient";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain } from "lucide-react";
-import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
-import { Link } from "wouter";
-import type { Vehicle, MaintenanceRecord } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
-import { format, subMonths, startOfMonth } from "date-fns";
-import { CarHologramViewer } from "@/components/car-hologram-viewer";
-import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
-import { useTranslation } from "react-i18next";
-import { SeasonalWeather } from "@/components/seasonal-weather";
-import { InsightTile } from "@/components/insight-tile";
-import { OwnerLedgerSection } from "@/components/owner-ledger-section";
-import { InsightDetailDrawer } from "@/components/insight-detail-drawer";
-import { PredictiveMaintenanceCard } from "@/components/predictive-maintenance-card";
-import { ShieldAlert, TrendingDown, AlertTriangle as AlertIcon } from "lucide-react";
-import AIInsights from "@/components/AIInsights";
-import { AdvancedAIInsights } from "@/components/advanced-ai-insights";
-import { SeasonalHeader } from "@/components/seasonal-header";
-import { ForecastLoading } from "@/components/forecast-loading";
-import { ProactiveMaintenanceCard } from "@/components/proactive-maintenance-card";
-import { ThemeSelector } from "@/components/theme-selector";
-import { LanguageSelector } from "@/components/language-selector";
+import { Button } from "@/components/ui/button";
+import { AlertCircle, TrendingDown, Zap, DollarSign } from "lucide-react";
 
-type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
+interface OptimizationSuggestion {
+  bundleId: string;
+  services: string[];
+  recommendedWhen: string;
+  optimalShopType: "local" | "dealer";
+  separateCostLocal: number;
+  bundledCostLocal: number;
+  savingsLocal: number;
+  savingsLocalPercent: number;
+  separateCostDealer: number;
+  bundledCostDealer: number;
+  savingsDealer: number;
+  savingsDealerPercent: number;
+  priority: "high" | "medium" | "low";
+}
 
-export default function Dashboard() {
-  const { t } = useTranslation();
-  const [backgroundTheme, setBackgroundTheme] = useState<BackgroundTheme>(() => {
-    return (localStorage.getItem("dashboard-background") as BackgroundTheme) || "default";
-  });
-  const [activeVehicleId, setActiveVehicleId] = useState<string | null>(() => {
-    return localStorage.getItem("dashboard-activeVehicleId");
-  });
-  const [hologramModelPath, setHologramModelPath] = useState<string | null>(null);
-  const [selectedInsight, setSelectedInsight] = useState<any>(null);
-  const [showProactiveCard, setShowProactiveCard] = useState(true);
-  const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
-    queryKey: ["/api/vehicles"],
-  });
+interface SmartBundlesCardProps {
+  suggestions?: OptimizationSuggestion[];
+  isLoading?: boolean;
+}
 
-  const { data: recentMaintenance, isLoading: maintenanceLoading } = useQuery<MaintenanceRecord[]>({
-    queryKey: ["/api/maintenance/recent"],
-  });
+export function SmartBundlesCard({ suggestions = [], isLoading }: SmartBundlesCardProps) {
+  if (!suggestions || suggestions.length === 0) return null;
 
-  const { data: upcomingMaintenance, isLoading: upcomingLoading } = useQuery<any[]>({
-    queryKey: ["/api/maintenance/upcoming"],
-  });
-
-  // Get active vehicle or use first vehicle as default
-  const activeVehicle = activeVehicleId 
-    ? vehicles?.find(v => v.id === activeVehicleId) || vehicles?.[0]
-    : vehicles?.[0];
-
-  // Persist activeVehicleId when it changes
-  useEffect(() => {
-    if (activeVehicle?.id) {
-      setActiveVehicleId(activeVehicle.id);
-      localStorage.setItem("dashboard-activeVehicleId", activeVehicle.id);
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case "high":
+        return "border-red-500/30 bg-red-500/5";
+      case "medium":
+        return "border-yellow-500/30 bg-yellow-500/5";
+      default:
+        return "border-blue-500/30 bg-blue-500/5";
     }
-  }, [activeVehicle?.id]);
-
-  // Fetch AI predictions and analytics
-  const { data: aiPredictions, isLoading: predictionsLoading } = useQuery<any>({
-    queryKey: ["/api/ai/predictions-cache"],
-    enabled: !!vehicles && vehicles.length > 0,
-  });
-
-  const { data: aiAnalytics, isLoading: analyticsLoading } = useQuery<any>({
-    queryKey: ["/api/ai/analytics-cache"],
-    enabled: !!vehicles && vehicles.length > 0,
-  });
-
-  // Fetch comprehensive predictive maintenance data
-  const { data: comprehensivePredictions, isLoading: comprehensivePredictionsLoading } = useQuery<any[]>({
-    queryKey: ["/api/predictions", activeVehicle?.id],
-    enabled: !!activeVehicle?.id,
-  });
-
-  const { data: systemHealth, isLoading: systemHealthLoading } = useQuery<any[]>({
-    queryKey: ["/api/system-health", activeVehicle?.id],
-    enabled: !!activeVehicle?.id,
-  });
-
-  const { data: forecasts, isLoading: forecastsLoading } = useQuery<any[]>({
-    queryKey: ["/api/forecasts", activeVehicle?.id],
-    enabled: !!activeVehicle?.id,
-  });
-
-  const { data: vehicleAnalytics, isLoading: vehicleAnalyticsLoading } = useQuery<any>({
-    queryKey: ["/api/analytics", activeVehicle?.id],
-    enabled: !!activeVehicle?.id,
-  });
-
-  // LEVEL 8.5: Fetch proactive insights (upcoming/overdue maintenance)
-  const { data: proactiveInsights, isLoading: proactiveLoading } = useQuery<any>({
-    queryKey: ["/api/ai/proactive-insights"],
-    enabled: !!vehicles && vehicles.length > 0,
-  });
-
-  // Auto-trigger deep analysis when analytics are missing
-  const analyticsTriggeredRef = useRef<Set<string>>(new Set());
-  useEffect(() => {
-    if (!activeVehicle?.id) return;
-    
-    // Check if analytics are missing
-    const hasSystemHealth = systemHealth && systemHealth.length > 0;
-    const hasSmartAnalytics = vehicleAnalytics && Object.keys(vehicleAnalytics).length > 0;
-    const hasForecasts = forecasts && forecasts.length > 0;
-    
-    const analyticsExist = hasSystemHealth && hasSmartAnalytics && hasForecasts;
-    
-    // If analytics missing and not already triggered for this vehicle
-    if (!analyticsExist && !analyticsTriggeredRef.current.has(activeVehicle.id)) {
-      console.log("🚀 Auto-triggering deep analysis for vehicle", activeVehicle.id);
-      analyticsTriggeredRef.current.add(activeVehicle.id);
-      
-      // Fire-and-forget API call
-      apiRequest(`/api/deep-analysis/${activeVehicle.id}`, "POST")
-        .then(() => console.log("✓ Deep analysis triggered"))
-        .catch((error) => console.error("❌ Failed to trigger deep analysis:", error));
-    }
-  }, [activeVehicle?.id, systemHealth, vehicleAnalytics, forecasts]);
-
-  // Auto-request hologram model for active vehicle
-  const hologramRequestedRef = useRef<Set<string>>(new Set());
-  useEffect(() => {
-    if (!activeVehicle) {
-      setHologramModelPath(null);
-      return;
-    }
-    
-    const vehicleQuery = `${activeVehicle.year || ""} ${activeVehicle.make || ""} ${activeVehicle.model || ""}`.trim();
-    const vehicleKey = `${activeVehicle.id}-${vehicleQuery}`;
-    
-    // Only request once per vehicle
-    if (hologramRequestedRef.current.has(vehicleKey)) return;
-    hologramRequestedRef.current.add(vehicleKey);
-    
-    console.log("🎨 Requesting hologram model for:", vehicleQuery);
-    
-    // Request the hologram model
-    fetch("/api/hologram/request-model", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ query: vehicleQuery }),
-    })
-      .then(res => res.json())
-      .then(data => {
-        if (data.status === "ready" && data.slug) {
-          const modelPath = `/models/${data.slug}.glb`;
-          console.log("✓ Hologram model ready:", modelPath);
-          setHologramModelPath(modelPath);
-        }
-      })
-      .catch(error => console.error("❌ Failed to request hologram model:", error));
-  }, [activeVehicle]);
-
-  // Fetch mileage-based recommendations for active vehicle
-  const { data: mileageRecommendations, isLoading: recommendationsLoading } = useQuery<{
-    vehicleId: string;
-    make: string;
-    model: string;
-    year: number;
-    currentMileage: number;
-    recommendations: Array<{
-      task: string;
-      priority: "routine" | "due_soon" | "critical";
-      mileageThreshold: number;
-    }>;
-    hasCriticalAlert: boolean;
-    criticalMessage?: string;
-  }>({
-    queryKey: ["/api/maintenance/recommendations", activeVehicle?.id],
-    enabled: !!activeVehicle?.id,
-  });
-
-  // Get next service due from upcoming maintenance (filter to active vehicle)
-  const nextServiceDueForActiveVehicle = upcomingMaintenance?.find(m => m.vehicleId === activeVehicle?.id);
-  const nextServiceText = nextServiceDueForActiveVehicle 
-    ? nextServiceDueForActiveVehicle.partName
-    : "--";
-  const nextServiceDescription = nextServiceDueForActiveVehicle
-    ? `${nextServiceDueForActiveVehicle.vehicleName} - ${nextServiceDueForActiveVehicle.dueStatus === 'overdue' ? 'Overdue!' : nextServiceDueForActiveVehicle.dueStatus === 'due_soon' ? 'Due Soon' : 'Upcoming'}`
-    : t('dashboard.noUpcomingServices');
-
-  const stats = {
-    totalVehicles: vehicles?.length || 0,
-    servicesThisMonth: 0,
-    nextServiceDue: null,
-    totalMileage: activeVehicle?.currentMileage || 0,
   };
 
-  function getBackgroundClasses(theme: BackgroundTheme): string {
-    // Dark cyberpunk base for all themes
-    const baseStyle = "relative overflow-hidden";
-    
-    switch (theme) {
-      case "neon":
-        // Subtle edge accents with neon blue
-        return `${baseStyle} bg-gradient-to-br from-[#0A0F18] to-[#0F0F19] after:absolute after:inset-0 after:bg-gradient-to-r after:from-cyan-500/5 after:via-transparent after:to-cyan-500/5 after:pointer-events-none`;
-      case "cyberpunk":
-        // Subtle edge accents with pink
-        return `${baseStyle} bg-gradient-to-br from-[#0A0F18] to-[#0F0F19] after:absolute after:inset-0 after:bg-gradient-to-r after:from-pink-500/5 after:via-transparent after:to-pink-500/5 after:pointer-events-none`;
-      case "matrix":
-        // Subtle edge accents with green
-        return `${baseStyle} bg-gradient-to-br from-[#0A0F18] to-[#0F0F19] after:absolute after:inset-0 after:bg-gradient-to-r after:from-green-500/5 after:via-transparent after:to-green-500/5 after:pointer-events-none`;
-      case "sunset":
-        // Subtle edge accents with orange
-        return `${baseStyle} bg-gradient-to-br from-[#0A0F18] to-[#0F0F19] after:absolute after:inset-0 after:bg-gradient-to-r after:from-orange-500/5 after:via-transparent after:to-orange-500/5 after:pointer-events-none`;
-      case "default":
+  const getPriorityBadgeVariant = (priority: string) => {
+    switch (priority) {
+      case "high":
+        return "destructive";
+      case "medium":
+        return "default";
       default:
-        return `${baseStyle} bg-gradient-to-br from-[#0A0F18] via-[#111826] to-[#0F0F19]`;
+        return "secondary";
     }
-  }
+  };
 
-  function changeBackgroundTheme(theme: BackgroundTheme) {
-    setBackgroundTheme(theme);
-    localStorage.setItem("dashboard-background", theme);
-  }
+  const topSuggestion = suggestions[0];
 
-  const statCards = [
-    { 
-      title: t('dashboard.totalVehicles'), 
-      value: stats.totalVehicles, 
-      icon: Car, 
-      color: "primary",
-      gradient: "from-primary/20 via-primary/10 to-primary/5",
-      description: t('dashboard.registeredVehicles'),
-      accentColor: "bg-primary"
-    },
-    { 
-      title: t('dashboard.servicesThisMonth'), 
-      value: stats.servicesThisMonth, 
-      icon: Wrench, 
-      color: "accent",
-      gradient: "from-accent/20 via-accent/10 to-accent/5",
-      description: t('dashboard.completedServices'),
-      accentColor: "bg-accent"
-    },
-    { 
-      title: t('dashboard.nextServiceDue'), 
-      value: nextServiceText, 
-      icon: Calendar, 
-      color: nextServiceDueForActiveVehicle?.dueStatus === 'overdue' ? "destructive" : nextServiceDueForActiveVehicle?.dueStatus === 'due_soon' ? "yellow-500" : "chart-2",
-      gradient: nextServiceDueForActiveVehicle?.dueStatus === 'overdue' ? "from-destructive/20 via-destructive/10 to-destructive/5" : nextServiceDueForActiveVehicle?.dueStatus === 'due_soon' ? "from-yellow-500/20 via-yellow-500/10 to-yellow-500/5" : "from-chart-2/20 via-chart-2/10 to-chart-2/5",
-      description: nextServiceDescription,
-      accentColor: nextServiceDueForActiveVehicle?.dueStatus === 'overdue' ? "bg-destructive" : nextServiceDueForActiveVehicle?.dueStatus === 'due_soon' ? "bg-yellow-500" : "bg-chart-2"
-    },
-    { 
-      title: t('dashboard.totalMileage'), 
-      value: stats.totalMileage.toLocaleString(), 
-      icon: TrendingUp, 
-      color: "purple-500",
-      gradient: "from-purple-500/20 via-purple-500/10 to-purple-500/5",
-      description: activeVehicle ? `${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}` : t('dashboard.acrossAllVehicles'),
-      accentColor: "bg-purple-500"
-    },
-  ];
-
-  // If no vehicles exist, show add vehicle prompt
-  if (!vehiclesLoading && (!vehicles || vehicles.length === 0)) {
-    return (
-      <div className={`min-h-screen space-y-8 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500 flex items-center justify-center`}>
-        <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
-          <CardHeader className="text-center">
-            <div className="flex justify-center mb-4">
-              <div className="relative">
-                <Car className="h-16 w-16 text-primary" />
-                <div className="absolute -bottom-2 -right-2 h-5 w-5 bg-purple-500 rounded-full" />
-              </div>
-            </div>
-            <CardTitle className="text-2xl bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
-              {t('dashboard.noVehiclesYet')}
-            </CardTitle>
-            <CardDescription className="mt-2">
-              {t('dashboard.startBuildingFleet')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-center space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Add your first vehicle to start tracking maintenance and get AI-powered insights with EvoSync.
-            </p>
-            <Button asChild size="lg" className="w-full bg-gradient-to-r from-primary to-purple-500 hover-elevate shadow-lg shadow-primary/20">
-              <Link href="/vehicles/new">
-                <Plus className="h-4 w-4 mr-2" />
-                {t('dashboard.addFirstVehicle')}
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  // If no active vehicle selected, show selection prompt
-  if (!activeVehicle && vehicles && vehicles.length > 0) {
-    return (
-      <div className={`min-h-screen space-y-8 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500 flex items-center justify-center`}>
-        <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
-          <CardHeader className="text-center">
-            <div className="flex justify-center mb-4">
-              <div className="relative">
-                <Car className="h-16 w-16 text-primary" />
-                <div className="absolute inset-0 animate-pulse bg-primary/20 rounded-full blur-xl -z-10" />
-              </div>
-            </div>
-            <CardTitle className="text-2xl bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
-              Select Your Vehicle
-            </CardTitle>
-            <CardDescription className="mt-2">
-              Choose a vehicle to view your dashboard and AI insights
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Select 
-              onValueChange={(vehicleId) => {
-                setActiveVehicleId(vehicleId);
-                localStorage.setItem("dashboard-activeVehicleId", vehicleId);
-              }}
-            >
-              <SelectTrigger className="h-10 text-base" data-testid="select-vehicle-prompt">
-                <SelectValue placeholder="Choose a vehicle..." />
-              </SelectTrigger>
-              <SelectContent>
-                {vehicles.map((vehicle) => (
-                  <SelectItem key={vehicle.id} value={vehicle.id}>
-                    {vehicle.year} {vehicle.make} {vehicle.model}
-                    {vehicle.nickname && ` - ${vehicle.nickname}`}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground text-center">
-              Or <Link href="/vehicles/new" className="text-primary hover:underline">add a new vehicle</Link>
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  // Main dashboard return with all content
   return (
-    <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500`} style={{
-      background: "linear-gradient(145deg, #0A0F18 0%, #111826 60%, #0F0F19 100%)",
-      backdropFilter: "blur(20px)",
-    }}>
-      {/* Utility Bar - Language + Theme in top-right (compact cluster) */}
-      <div className="flex items-center justify-end gap-0 flex-wrap">
-        <LanguageSelector />
-        <ThemeSelector currentTheme={backgroundTheme} onThemeChange={changeBackgroundTheme} />
-      </div>
+    <Card className={`border-l-4 hover-elevate relative overflow-hidden transition-all ${getPriorityColor(topSuggestion.priority)}`}>
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
 
-      {/* Header with EvoSync presence */}
-      <div className="glass-strong relative overflow-hidden rounded-2xl p-8">
-        <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse -z-10" />
-        <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl -z-10" />
-        
-        <div className="relative z-10 flex items-start justify-between gap-6 flex-wrap">
-          <div className="flex-1">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="relative">
-                <Bot className="h-12 w-12 text-purple-500" />
-                <div className="absolute -bottom-1 -right-1 h-3 w-3 bg-primary rounded-full animate-pulse" />
-              </div>
-              <div className="flex-1">
-                <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent">
-                  {t('dashboard.title')}
-                </h1>
-                <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-1">
-                  <Activity className="h-3.5 w-3.5 text-primary animate-pulse" />
-                  {t('dashboard.subtitle')}
-                </p>
-              </div>
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <div className="flex items-start gap-3">
+            <div className="p-2 rounded-lg bg-primary/10">
+              <TrendingDown className="h-5 w-5 text-primary" />
             </div>
-
-            {/* LEVEL 8.5: EvoSync Recommendations - Inside Command Center */}
-            {proactiveInsights && !proactiveLoading && showProactiveCard && (proactiveInsights.upcoming?.length || proactiveInsights.overdue?.length || proactiveInsights.predicted?.length) > 0 && (
-              <div className="mb-6 w-full">
-                <ProactiveMaintenanceCard
-                  upcoming={proactiveInsights.upcoming}
-                  overdue={proactiveInsights.overdue}
-                  predicted={proactiveInsights.predicted}
-                  isLoading={proactiveLoading}
-                  backgroundTheme={backgroundTheme}
-                  onDismiss={() => setShowProactiveCard(false)}
-                />
-              </div>
-            )}
-            
-            {/* Vehicle Selector */}
-            {vehicles && vehicles.length > 0 && (
-              <div className="flex items-center gap-2 mb-3 max-w-xs">
-                <Car className="h-4 w-4 text-muted-foreground" />
-                <Select 
-                  value={activeVehicle?.id || ""} 
-                  onValueChange={(vehicleId) => {
-                    setActiveVehicleId(vehicleId);
-                    localStorage.setItem("dashboard-activeVehicleId", vehicleId);
-                  }}
-                >
-                  <SelectTrigger className="w-full h-9 text-sm" data-testid="select-active-vehicle">
-                    <SelectValue placeholder="Select a vehicle" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {vehicles.map((vehicle) => (
-                      <SelectItem key={vehicle.id} value={vehicle.id} data-testid={`vehicle-option-${vehicle.id}`}>
-                        {vehicle.year} {vehicle.make} {vehicle.model}
-                        {vehicle.nickname && ` - ${vehicle.nickname}`}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
-            
-            <p className="text-muted-foreground text-lg max-w-2xl">
-              {t('dashboard.description')}
-            </p>
-          </div>
-          
-          <div className="flex flex-col gap-3">
-            <Button asChild className="bg-gradient-to-r from-purple-500 to-primary hover-elevate shadow-lg shadow-primary/20">
-              <Link href="/ai-assistant">
-                <Sparkles className="h-4 w-4 mr-2" />
-                {t('dashboard.talkToEvoSync')}
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="border-primary/30 hover-elevate">
-              <Link href={activeVehicle 
-                ? `/car-hologram?car=${encodeURIComponent(`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`)}`
-                : "/car-hologram"}>
-                <Gauge className="h-4 w-4 mr-2" />
-                {t('dashboard.hologramButton')}
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* 3D Hologram Visualization */}
-      <Card className="border-primary/20 bg-black/40 backdrop-blur-sm relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-purple-500/10 to-transparent -z-10" />
-        <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-pulse -z-10" />
-        
-        <CardHeader className="relative z-10">
-          <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <Gauge className="h-5 w-5 text-primary" />
-                <CardTitle className="text-xl bg-gradient-to-r from-primary via-purple-500 to-primary bg-clip-text text-transparent">
-                  {t('dashboard.hologramPreview')}
-                </CardTitle>
-              </div>
-              <CardDescription>
-                {t('dashboard.realTimeVisualization')}
+              <CardTitle className="text-lg">Smart Service Bundles</CardTitle>
+              <CardDescription className="text-xs mt-1">
+                Level 7: Optimization Intelligence
               </CardDescription>
             </div>
-            <Button asChild variant="outline" className="border-primary/30 hover-elevate" size="sm">
-              <Link href={activeVehicle 
-                ? `/car-hologram?car=${encodeURIComponent(`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`)}`
-                : "/car-hologram"}>
-                <Sparkles className="h-4 w-4 mr-2" />
-                {t('dashboard.fullView')}
-              </Link>
-            </Button>
           </div>
-        </CardHeader>
-        <CardContent className="relative z-10">
-          <div className="relative w-full h-96 max-h-[500px] rounded-xl overflow-hidden border border-primary/20 bg-black shadow-2xl shadow-primary/10">
-            <CarHologramViewer 
-              className="w-full h-full"
-              autoRotate={true}
-              initialDistance={0.65}
-              modelPath={hologramModelPath || undefined}
-            />
-            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between bg-black/60 backdrop-blur-md border border-primary/20 rounded-lg p-3">
-              <div className="flex items-center gap-2">
-                <div className="h-2 w-2 bg-primary rounded-full animate-pulse" />
-                <span className="text-xs font-medium text-primary/90">{t('dashboard.hologramActive')}</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Bot className="h-3 w-3 text-purple-500" />
-                <span>{t('dashboard.aiAnalysisReady')}</span>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          <Badge variant={getPriorityBadgeVariant(topSuggestion.priority)}>
+            {topSuggestion.priority === "high"
+              ? "High Priority"
+              : topSuggestion.priority === "medium"
+              ? "Plan Soon"
+              : "Monitor"}
+          </Badge>
+        </div>
+      </CardHeader>
 
-      {/* Insight Detail Drawer */}
-      <InsightDetailDrawer
-        isOpen={!!selectedInsight}
-        onClose={() => setSelectedInsight(null)}
-        title={selectedInsight?.title || ''}
-        summary={selectedInsight?.summary || ''}
-        details={selectedInsight?.details || []}
-        impact={selectedInsight?.impact}
-      />
+      <CardContent className="space-y-4">
+        {suggestions.map((suggestion, idx) => {
+          const isLocal = suggestion.optimalShopType === "local";
+          const savings = isLocal ? suggestion.savingsLocal : suggestion.savingsDealer;
+          const savingsPercent = isLocal ? suggestion.savingsLocalPercent : suggestion.savingsDealerPercent;
+          const bundledCost = isLocal ? suggestion.bundledCostLocal : suggestion.bundledCostDealer;
+          const separateCost = isLocal ? suggestion.separateCostLocal : suggestion.separateCostDealer;
 
-      {/* Seasonal Header with Animations */}
-      <SeasonalHeader />
-
-      {/* Advanced AI Insights Panel (Premium Version) */}
-      <AdvancedAIInsights 
-        vehicle={activeVehicle}
-        predictions={comprehensivePredictions}
-        analytics={vehicleAnalytics}
-      />
-
-      {/* SECTION 2: System Health */}
-      <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
-        <CardHeader className="relative z-10">
-          <div className="flex items-center gap-2">
-            <ShieldAlert className="h-5 w-5 text-primary" />
-            <CardTitle>System Health</CardTitle>
-            <Badge className="ml-auto text-xs">{systemHealth?.length || 0} Systems</Badge>
-          </div>
-        </CardHeader>
-        <CardContent className="relative z-10">
-          {systemHealthLoading ? (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {[1, 2, 3, 4, 5, 6].map((i) => <Skeleton key={i} className="h-24" />)}
-            </div>
-          ) : systemHealth && systemHealth.length > 0 ? (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {systemHealth.slice(0, 5).map((system, idx) => (
-                <div key={idx} className="p-4 rounded-lg border border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
-                  <div className="flex items-start justify-between mb-2">
-                    <p className="font-medium text-sm">{system.systemName || system.name || 'System'}</p>
-                    <span className="text-lg font-bold text-primary">{system.healthScore || system.health || system.score || '85'}%</span>
-                  </div>
-                  <div className="w-full bg-muted rounded-full h-2">
-                    <div className="bg-primary h-2 rounded-full" style={{width: `${system.healthScore || system.health || system.score || 85}%`}} />
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-2">
-                    {(system.healthScore || system.health || system.score || 85) > 85 ? 'Excellent' : (system.healthScore || system.health || system.score || 85) > 70 ? 'Good' : 'Needs Service'}
+          return (
+            <div
+              key={suggestion.bundleId}
+              className="p-3 rounded-lg border border-primary/20 bg-black/30 space-y-2"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex-1">
+                  <p className="font-semibold text-sm flex items-center gap-2">
+                    <span>Bundle: {suggestion.services.join(" + ")}</span>
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {suggestion.recommendedWhen}
                   </p>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground text-center py-8">No system health data available</p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* AI Forecasting Component */}
-      <ForecastLoading />
-
-      {/* Quick Stats - Enhanced with AI indicators */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {statCards.map((stat, index) => (
-          <Card 
-            key={index} 
-            className="glass hover-elevate relative overflow-hidden group"
-          >
-            <div className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-60 -z-10`} />
-            <div className="absolute inset-0 bg-gradient-to-br from-background/0 via-background/0 to-background/70 -z-10" />
-            <div className="absolute -top-10 -right-10 w-32 h-32 bg-gradient-to-br from-primary/20 to-transparent rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
-            
-            {/* AI Status Indicator */}
-            <div className="absolute top-3 right-3 z-10">
-              <div className="relative">
-                <Bot className={`h-3 w-3 ${stat.color === "primary" ? "text-primary" : stat.color === "accent" ? "text-accent" : stat.color === "chart-2" ? "text-chart-2" : "text-purple-500"} opacity-40`} />
-                <div className={`absolute inset-0 ${stat.accentColor} rounded-full blur-sm opacity-50 animate-pulse`} />
+                <Badge variant="outline" className="ml-auto flex-shrink-0">
+                  {suggestion.optimalShopType === "local" ? "Local" : "Dealer"}
+                </Badge>
               </div>
-            </div>
-            
-            <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2 relative z-10">
-              <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-              <div className={`p-2.5 rounded-xl bg-gradient-to-br ${stat.gradient} border ${
-                stat.color === "primary" ? "border-primary/20" :
-                stat.color === "accent" ? "border-accent/20" :
-                stat.color === "chart-2" ? "border-chart-2/20" :
-                "border-purple-500/20"
-              } shadow-lg`}>
-                <stat.icon className={`h-5 w-5 ${
-                  stat.color === "primary" ? "text-primary" :
-                  stat.color === "accent" ? "text-accent" :
-                  stat.color === "chart-2" ? "text-chart-2" :
-                  "text-purple-500"
-                }`} />
-              </div>
-            </CardHeader>
-            <CardContent className="relative z-10">
-              {(index === 0 || index === 3) && vehiclesLoading ? (
-                <Skeleton className="h-10 w-20" />
-              ) : index === 1 && maintenanceLoading ? (
-                <Skeleton className="h-10 w-20" />
-              ) : (
-                <>
-                  <div 
-                    className="text-3xl font-bold font-mono mb-1 bg-gradient-to-br from-foreground to-foreground/70 bg-clip-text text-transparent" 
-                    data-testid={index === 0 ? "stat-total-vehicles" : index === 1 ? "stat-services-month" : index === 3 ? "stat-total-mileage" : undefined}
-                  >
-                    {stat.value}
-                  </div>
-                  <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    {stat.description}
+
+              <div className="grid grid-cols-3 gap-2 text-xs pt-2 border-t border-primary/10">
+                <div>
+                  <p className="text-muted-foreground">Individual Cost</p>
+                  <p className="font-semibold text-primary">${separateCost}</p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">Bundled Cost</p>
+                  <p className="font-semibold text-green-500">${bundledCost}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-muted-foreground">You Save</p>
+                  <p className="font-bold text-green-400 flex items-center justify-end gap-1">
+                    <DollarSign className="h-3 w-3" />
+                    {savings} ({savingsPercent}%)
                   </p>
-                </>
-              )}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
-      {/* Mileage-Based Service Alerts */}
-      {activeVehicle && (
-        <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
-          <CardHeader className="relative z-10">
-            <div className="flex items-center justify-between flex-wrap gap-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <Gauge className="h-5 w-5 text-primary" />
-                  <CardTitle>Mileage-Based Service Alerts</CardTitle>
                 </div>
-                <CardDescription>
-                  Recommended maintenance based on {activeVehicle.year} {activeVehicle.make} {activeVehicle.model}'s current mileage
-                </CardDescription>
               </div>
-              <div className="text-sm font-semibold text-muted-foreground">
-                {mileageRecommendations?.currentMileage.toLocaleString()} miles
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="relative z-10">
-            {recommendationsLoading ? (
-              <div className="space-y-3">
-                {[1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-16 w-full" />
-                ))}
-              </div>
-            ) : mileageRecommendations?.recommendations && mileageRecommendations.recommendations.length > 0 ? (
-              <div className="space-y-4">
-                {/* Critical Safety Alert */}
-                {mileageRecommendations.hasCriticalAlert && (
-                  <div className="p-4 rounded-lg border-2 border-destructive/50 bg-destructive/10 backdrop-blur-sm">
-                    <div className="flex items-start gap-3">
-                      <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
-                      <div className="flex-1">
-                        <p className="font-semibold text-destructive text-sm mb-1">
-                          {mileageRecommendations.criticalMessage}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Critical maintenance due. Do not ignore - schedule service immediately.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
 
-                {/* Recommendations List - Filter to show highest priority only */}
-                <div className="space-y-2">
-                  {(() => {
-                    // Priority filtering: Show only the highest priority items
-                    const criticalItems = mileageRecommendations.recommendations.filter(r => r.priority === 'critical');
-                    const dueSoonItems = mileageRecommendations.recommendations.filter(r => r.priority === 'due_soon');
-                    const routineItems = mileageRecommendations.recommendations.filter(r => r.priority === 'routine');
-                    
-                    // Determine which items to display
-                    const itemsToShow = criticalItems.length > 0 
-                      ? criticalItems 
-                      : dueSoonItems.length > 0 
-                        ? dueSoonItems 
-                        : routineItems.slice(0, 3); // Show max 3 routine items
-                    
-                    const priorityConfig = {
-                      critical: {
-                        icon: AlertTriangle,
-                        color: "text-destructive",
-                        bg: "bg-destructive/10",
-                        border: "border-destructive/30",
-                        badge: "bg-destructive text-white"
-                      },
-                      due_soon: {
-                        icon: Clock,
-                        color: "text-yellow-600 dark:text-yellow-500",
-                        bg: "bg-yellow-500/10",
-                        border: "border-yellow-500/30",
-                        badge: "bg-yellow-500 text-white"
-                      },
-                      routine: {
-                        icon: CheckCircle2,
-                        color: "text-green-600 dark:text-green-500",
-                        bg: "bg-green-500/10",
-                        border: "border-green-500/30",
-                        badge: "bg-green-500 text-white"
-                      }
-                    };
-
-                    return itemsToShow.map((rec, idx) => {
-                      const config = priorityConfig[rec.priority];
-                      const Icon = config.icon;
-
-                      return (
-                        <div
-                          key={idx}
-                          className={`flex items-center justify-between p-3 rounded-lg border ${config.border} ${config.bg}`}
-                          data-testid={`mileage-recommendation-${idx}`}
-                        >
-                          <div className="flex items-start gap-3 flex-1">
-                            <Icon className={`h-4 w-4 ${config.color} flex-shrink-0 mt-0.5`} />
-                            <div className="flex-1 min-w-0">
-                              <p className={`text-sm font-medium ${config.color}`}>{rec.task}</p>
-                              <p className="text-xs text-muted-foreground mt-1">
-                                Recommended at {rec.mileageThreshold.toLocaleString()} miles
-                              </p>
-                            </div>
-                          </div>
-                          <Badge className={`ml-2 ${config.badge} capitalize`}>
-                            {rec.priority.replace('_', ' ')}
-                          </Badge>
-                        </div>
-                      );
-                    });
-                  })()}
-                </div>
-
-                {/* View Full Plan Button */}
-                <Button 
-                  asChild 
-                  variant="outline" 
-                  className="w-full hover-elevate border-primary/20 mt-4"
-                  data-testid="button-view-maintenance-plan"
+              {idx === 0 && (
+                <Button
+                  size="sm"
+                  className="w-full mt-2 bg-gradient-to-r from-primary to-purple-500 hover-elevate"
+                  data-testid="button-create-bundle-reminder"
                 >
-                  <Link href="/maintenance">
-                    View Full Maintenance Plan
-                    <ArrowRight className="h-4 w-4 ml-2" />
-                  </Link>
+                  <Zap className="h-3 w-3 mr-1" />
+                  Create Bundled Reminder
                 </Button>
-              </div>
-            ) : (
-              <div className="text-center py-8">
-                <Gauge className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <p className="text-sm text-muted-foreground">No mileage-based recommendations</p>
-                <p className="text-xs text-muted-foreground/60 mt-1">Keep tracking your mileage to get service alerts</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
-
-
-      {/* Quick Actions & Recent Activity */}
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
-          <CardHeader className="relative z-10">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-primary" />
-              <CardTitle>{t('dashboard.quickActions')}</CardTitle>
-            </div>
-            <CardDescription>
-              {t('dashboard.commonTasks')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3 relative z-10">
-            <Button asChild className="w-full justify-start hover-elevate bg-gradient-to-r from-primary to-primary/90 shadow-md shadow-primary/20" data-testid="button-add-vehicle">
-              <Link href="/vehicles/new">
-                <Plus className="h-4 w-4 mr-2" />
-                {t('dashboard.addNewVehicle')}
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="w-full justify-start hover-elevate border-primary/20" data-testid="button-log-maintenance">
-              <Link href="/maintenance/new">
-                <Wrench className="h-4 w-4 mr-2" />
-                {t('dashboard.logMaintenance')}
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="w-full justify-start hover-elevate border-purple-500/20 bg-gradient-to-r from-purple-500/5 to-transparent">
-              <Link href="/ai-assistant">
-                <Bot className="h-4 w-4 mr-2 text-purple-500" />
-                {t('dashboard.askEvoSync')}
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent -z-10" />
-          <CardHeader className="relative z-10">
-            <div className="flex items-center gap-2">
-              <Activity className="h-5 w-5 text-accent" />
-              <CardTitle>{t('dashboard.recentActivity')}</CardTitle>
-            </div>
-            <CardDescription>
-              {t('dashboard.latestRecords')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="relative z-10">
-            {maintenanceLoading ? (
-              <div className="space-y-3">
-                <Skeleton className="h-16 w-full" />
-                <Skeleton className="h-16 w-full" />
-              </div>
-            ) : recentMaintenance && recentMaintenance.length > 0 ? (
-              <div className="space-y-3">
-                {recentMaintenance.filter(r => r.vehicleId === activeVehicle?.id).slice(0, 4).map((record) => (
-                  <div
-                    key={record.id}
-                    className="flex items-center justify-between p-3 rounded-lg border border-border/50 hover-elevate bg-gradient-to-r from-background to-primary/5"
-                  >
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{record.partName}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {format(new Date(record.date), "MMM d, yyyy")} • {record.mileage.toLocaleString()} mi
-                      </p>
-                    </div>
-                    <Badge variant="outline" className="border-primary/20">{record.serviceType}</Badge>
-                  </div>
-                ))}
-                <Button asChild variant="ghost" className="w-full hover-elevate" data-testid="button-view-all-history">
-                  <Link href="/history">
-                    {t('dashboard.viewAllHistory')}
-                    <ArrowRight className="h-4 w-4 ml-2" />
-                  </Link>
-                </Button>
-              </div>
-            ) : (
-              <div className="text-center py-8">
-                <div className="relative inline-block mb-4">
-                  <Wrench className="h-12 w-12 text-muted-foreground" />
-                  <div className="absolute -inset-2 bg-primary/20 rounded-full blur-xl" />
-                </div>
-                <p className="text-sm text-muted-foreground mb-1">{t('dashboard.noRecordsYet')}</p>
-                <p className="text-xs text-muted-foreground/60 mb-4">{t('dashboard.evoSyncWillTrack')}</p>
-                <Button asChild variant="outline" className="mt-2 hover-elevate" size="sm" data-testid="button-add-first-maintenance">
-                  <Link href="/maintenance/new">
-                    <Plus className="h-4 w-4 mr-2" />
-                    {t('dashboard.addFirstRecord')}
-                  </Link>
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Owner Maintenance Ledger - Scrollable Card */}
-      {vehicles && vehicles.length > 0 && (
-        <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
-          <CardHeader className="relative z-10">
-            <div className="flex items-center gap-2">
-              <Wrench className="h-5 w-5 text-accent" />
-              <CardTitle>Owner Maintenance Ledger</CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent className="relative z-10 max-h-80 overflow-y-auto pr-2">
-            <OwnerLedgerSection />
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Upcoming Maintenance + My Fleet - Side by Side */}
-      <div className="grid gap-6 md:grid-cols-2">
-        {/* Upcoming Maintenance */}
-        <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
-          <CardHeader className="relative z-10">
-            <div className="flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-primary" />
-              <CardTitle>Upcoming Maintenance</CardTitle>
-            </div>
-            <CardDescription>
-              Track your scheduled and overdue maintenance
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="relative z-10">
-          {upcomingLoading ? (
-            <div className="space-y-3">
-              {[1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-24 w-full" />
-              ))}
-            </div>
-          ) : (
-            <>
-              {activeVehicle ? (
-                upcomingMaintenance && upcomingMaintenance.filter(m => m.vehicleId === activeVehicle.id).length > 0 ? (
-            <div className="space-y-3">
-              {/* Overdue Items */}
-              {upcomingMaintenance.filter(item => item.vehicleId === activeVehicle.id && item.dueStatus === 'overdue').length > 0 && (
-                <div>
-                  <h3 className="text-sm font-semibold text-destructive mb-2">Overdue</h3>
-                  <div className="space-y-2">
-                    {upcomingMaintenance.filter(item => item.vehicleId === activeVehicle.id && item.dueStatus === 'overdue').map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-start justify-between p-3 rounded-lg border border-destructive/30 bg-destructive/10"
-                        data-testid={`upcoming-maintenance-${idx}`}
-                      >
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-destructive">{item.partName}</p>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            {item.vehicleName} • {item.category}
-                          </p>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            {item.isNeverServiced ? (
-                              "Never serviced"
-                            ) : (
-                              <>
-                                Last: {item.lastServiceMileage?.toLocaleString()} mi
-                                {item.lastServiceDate && ` • ${format(new Date(item.lastServiceDate), "MMM d, yyyy")}`}
-                              </>
-                            )}
-                          </p>
-                          <p className="text-xs font-medium text-destructive mt-1">
-                            {item.nextDueMileage && `Due at ${item.nextDueMileage.toLocaleString()} mi`}
-                            {item.nextDueMileage && item.nextDueDate && " • "}
-                            {item.nextDueDate && `Due ${format(new Date(item.nextDueDate), "MMM d, yyyy")}`}
-                          </p>
-                        </div>
-                        <Badge variant="destructive" className="ml-2">Overdue</Badge>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Due Soon Items */}
-              {upcomingMaintenance.filter(item => item.vehicleId === activeVehicle.id && item.dueStatus === 'due_soon').length > 0 && (
-                <div>
-                  <h3 className="text-sm font-semibold text-yellow-500 mb-2">Due Soon</h3>
-                  <div className="space-y-2">
-                    {upcomingMaintenance.filter(item => item.vehicleId === activeVehicle.id && item.dueStatus === 'due_soon').slice(0, 5).map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-start justify-between p-3 rounded-lg border border-yellow-500/30 bg-yellow-500/10"
-                        data-testid={`upcoming-maintenance-${idx}`}
-                      >
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium">{item.partName}</p>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            {item.vehicleName} • {item.category}
-                          </p>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            Last: {item.lastServiceMileage?.toLocaleString()} mi
-                            {item.lastServiceDate && ` • ${format(new Date(item.lastServiceDate), "MMM d, yyyy")}`}
-                          </p>
-                          <p className="text-xs font-medium text-yellow-600 dark:text-yellow-500 mt-1">
-                            {item.nextDueMileage && `Due at ${item.nextDueMileage.toLocaleString()} mi`}
-                            {item.nextDueMileage && item.nextDueDate && " • "}
-                            {item.nextDueDate && `Due ${format(new Date(item.nextDueDate), "MMM d, yyyy")}`}
-                          </p>
-                        </div>
-                        <Badge className="ml-2 bg-yellow-500 text-white">Due Soon</Badge>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Upcoming Items (show fewer) */}
-              {upcomingMaintenance.filter(item => item.vehicleId === activeVehicle.id && item.dueStatus === 'upcoming').length > 0 && (
-                <div>
-                  <h3 className="text-sm font-semibold mb-2">Upcoming (Next 3 Months)</h3>
-                  <div className="space-y-2">
-                    {upcomingMaintenance.filter(item => item.vehicleId === activeVehicle.id && item.dueStatus === 'upcoming').slice(0, 3).map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-start justify-between p-3 rounded-lg border border-border/50 hover-elevate bg-gradient-to-r from-background to-primary/5"
-                        data-testid={`upcoming-maintenance-${idx}`}
-                      >
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium">{item.partName}</p>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            {item.vehicleName} • {item.category}
-                          </p>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            Last: {item.lastServiceMileage?.toLocaleString()} mi
-                            {item.lastServiceDate && ` • ${format(new Date(item.lastServiceDate), "MMM d, yyyy")}`}
-                          </p>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            {item.nextDueMileage && `Due at ${item.nextDueMileage.toLocaleString()} mi`}
-                            {item.nextDueMileage && item.nextDueDate && " • "}
-                            {item.nextDueDate && `Due ${format(new Date(item.nextDueDate), "MMM d, yyyy")}`}
-                          </p>
-                        </div>
-                        <Badge variant="outline" className="ml-2">Upcoming</Badge>
-                      </div>
-                    ))}
-                  </div>
-                </div>
               )}
             </div>
-                ) : (
-                  <div className="text-center py-8">
-                    <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                    <p className="text-sm text-muted-foreground">No upcoming maintenance for this vehicle</p>
-                    <p className="text-xs text-muted-foreground/60 mt-1">Add maintenance records to track schedules</p>
-                  </div>
-                )
-              ) : (
-                <div className="text-center py-8">
-                  <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-sm text-muted-foreground">Select a vehicle to view maintenance</p>
-                </div>
-              )}
-            </>
-          )}
-          </CardContent>
-        </Card>
+          );
+        })}
 
-        {/* My Fleet - Enhanced with AI insights - SIDE BY SIDE */}
-        <Card className="border-primary/10 bg-card/50 backdrop-blur-sm relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-purple-500/5 to-transparent -z-10" />
-          <div className="absolute -top-20 right-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl -z-10" />
-          
-          <CardHeader className="flex flex-row items-center justify-between gap-2 flex-wrap relative z-10">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Car className="h-5 w-5 text-primary" />
-              <CardTitle className="text-xl">{t('dashboard.myFleet')}</CardTitle>
-              <Badge variant="outline" className="border-purple-500/30 text-purple-500 text-xs">
-                <Bot className="h-2.5 w-2.5 mr-1" />
-                {t('dashboard.aiMonitored')}
-              </Badge>
-            </div>
-            <CardDescription>
-              {t('dashboard.manageFleet')}
-            </CardDescription>
-          </div>
-          <Button asChild size="sm" className="hover-elevate shadow-md shadow-primary/20" data-testid="button-view-all-vehicles">
-            <Link href="/vehicles">
-              {t('dashboard.viewAll')}
-              <ArrowRight className="h-4 w-4 ml-2" />
-            </Link>
-          </Button>
-          </CardHeader>
-          <CardContent className="relative z-10">
-          {vehiclesLoading ? (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              <Skeleton className="h-36" />
-              <Skeleton className="h-36" />
-              <Skeleton className="h-36" />
-            </div>
-          ) : vehicles && vehicles.length > 0 ? (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {vehicles.slice(0, 3).map((vehicle) => (
-                <Card 
-                  key={vehicle.id} 
-                  className={`hover-elevate border-l-4 relative overflow-hidden group ${
-                    vehicle.vehicleType === "electric" 
-                      ? "border-l-chart-2 bg-gradient-to-br from-chart-2/10 to-transparent" 
-                      : "border-l-primary bg-gradient-to-br from-primary/10 to-transparent"
-                  }`}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-background/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <div className="absolute top-2 right-2 z-10">
-                    <Bot className={`h-3 w-3 ${vehicle.vehicleType === "electric" ? "text-chart-2" : "text-primary"} opacity-40 animate-pulse`} />
-                  </div>
-                  
-                  <CardHeader className="pb-3 relative z-10">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex-1 min-w-0">
-                        <CardTitle className="text-base truncate flex items-center gap-2">
-                          {vehicle.nickname || `${vehicle.year} ${vehicle.make} ${vehicle.model}`}
-                          {vehicle.vehicleType === "electric" && <Zap className="h-3.5 w-3.5 text-chart-2" />}
-                        </CardTitle>
-                        {vehicle.nickname && (
-                          <CardDescription className="text-xs truncate mt-1">
-                            {vehicle.year} {vehicle.make} {vehicle.model}
-                          </CardDescription>
-                        )}
-                      </div>
-                      <Badge 
-                        variant={vehicle.vehicleType === "electric" ? "default" : "secondary"}
-                        className={vehicle.vehicleType === "electric" ? "bg-chart-2/20 text-chart-2 border-chart-2/30" : ""}
-                      >
-                        {vehicle.vehicleType === "electric" ? "EV" : "GAS"}
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="relative z-10">
-                    <div className="flex items-baseline gap-2 mb-2">
-                      <span className="text-2xl font-mono font-bold">
-                        {vehicle.currentMileage.toLocaleString()}
-                      </span>
-                      <span className="text-sm text-muted-foreground">miles</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Activity className="h-3 w-3 text-primary" />
-                      <span>{t('dashboard.evoSyncTrackingHealth')}</span>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-16">
-              <div className="relative inline-block mb-6">
-                <div className="absolute inset-0 bg-gradient-to-r from-primary/30 via-purple-500/20 to-primary/30 blur-3xl animate-pulse" />
-                <Car className="relative h-24 w-24 text-primary mx-auto" />
-              </div>
-              <h3 className="text-2xl font-semibold mb-2 bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-                {t('dashboard.noVehiclesYet')}
-              </h3>
-              <p className="text-sm text-muted-foreground mb-2 max-w-sm mx-auto">
-                {t('dashboard.startBuildingFleet')}
-              </p>
-              <p className="text-xs text-muted-foreground/60 mb-6 flex items-center gap-1 justify-center">
-                <Bot className="h-3 w-3 text-purple-500" />
-                {t('dashboard.evoSyncWillTrack')}
-              </p>
-              <Button asChild className="bg-gradient-to-r from-primary to-purple-500 hover-elevate shadow-lg shadow-primary/20" data-testid="button-add-first-vehicle">
-                <Link href="/vehicles/new">
-                  <Plus className="h-4 w-4 mr-2" />
-                  {t('dashboard.addFirstVehicle')}
-                </Link>
-              </Button>
-            </div>
-          )}
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+        <div className="flex items-start gap-2 p-2 rounded-lg bg-primary/5 border border-primary/10">
+          <AlertCircle className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
+          <p className="text-xs text-muted-foreground">
+            Bundling services together saves money on labor and gives mechanics time for comprehensive checks.
+          </p>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

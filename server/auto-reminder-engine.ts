@@ -303,12 +303,20 @@ export async function getProactiveInsights(userId: string) {
           })
         );
       }
+
+      // Level 7: Generate optimization suggestions from predicted items
+      if (plan?.nextActions && plan.nextActions.length >= 2) {
+        const optimizationItems = convertPlanItemsToOptimizationFormat(plan.nextActions);
+        const optimizations = optimizeMaintenancePlan(optimizationItems);
+        allOptimizations.push(...optimizations);
+      }
     }
 
     return {
       upcoming: upcoming.slice(0, 5),
       overdue: overdue.slice(0, 5),
       predicted: predicted.slice(0, 5),
+      optimizationSuggestions: allOptimizations.slice(0, 5),
     };
   } catch (error) {
     console.error("[EvoSync L8.5] Get proactive insights failed:", error);
