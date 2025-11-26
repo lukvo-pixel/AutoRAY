@@ -25,6 +25,7 @@ import { AdvancedAIInsights } from "@/components/advanced-ai-insights";
 import { SeasonalHeader } from "@/components/seasonal-header";
 import { ForecastLoading } from "@/components/forecast-loading";
 import { ProactiveMaintenanceCard } from "@/components/proactive-maintenance-card";
+import { ThemeSelector } from "@/components/theme-selector";
 
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
@@ -352,56 +353,9 @@ export default function Dashboard() {
       background: "linear-gradient(145deg, #0A0F18 0%, #111826 60%, #0F0F19 100%)",
       backdropFilter: "blur(20px)",
     }}>
-      {/* Utility Bar - Theme Selector and Language (top-right) */}
+      {/* Utility Bar - Language + Theme in top-right */}
       <div className="flex items-center justify-end gap-2 flex-wrap">
-        <div className="flex items-center gap-1 flex-wrap">
-          <Palette className="h-4 w-4 text-muted-foreground" />
-          <Button
-            variant={backgroundTheme === "default" ? "default" : "outline"}
-            size="sm"
-            onClick={() => changeBackgroundTheme("default")}
-            className="h-8 text-xs"
-            data-testid="button-bg-default"
-          >
-            Default
-          </Button>
-          <Button
-            variant={backgroundTheme === "neon" ? "default" : "outline"}
-            size="sm"
-            onClick={() => changeBackgroundTheme("neon")}
-            className="h-8 text-xs"
-            data-testid="button-bg-neon"
-          >
-            Neon
-          </Button>
-          <Button
-            variant={backgroundTheme === "cyberpunk" ? "default" : "outline"}
-            size="sm"
-            onClick={() => changeBackgroundTheme("cyberpunk")}
-            className="h-8 text-xs"
-            data-testid="button-bg-cyberpunk"
-          >
-            Cyber
-          </Button>
-          <Button
-            variant={backgroundTheme === "matrix" ? "default" : "outline"}
-            size="sm"
-            onClick={() => changeBackgroundTheme("matrix")}
-            className="h-8 text-xs"
-            data-testid="button-bg-matrix"
-          >
-            Matrix
-          </Button>
-          <Button
-            variant={backgroundTheme === "sunset" ? "default" : "outline"}
-            size="sm"
-            onClick={() => changeBackgroundTheme("sunset")}
-            className="h-8 text-xs"
-            data-testid="button-bg-sunset"
-          >
-            Sunset
-          </Button>
-        </div>
+        <ThemeSelector currentTheme={backgroundTheme} onThemeChange={changeBackgroundTheme} />
       </div>
 
       {/* LEVEL 8.5: Proactive Maintenance Insights Card - Centered below utility bar */}

@@ -101,6 +101,7 @@ function Router() {
                 <Route path="/vehicles/new" component={withTransition(VehicleForm)} />
                 <Route path="/vehicles/:id/edit" component={withTransition(VehicleForm)} />
                 <Route path="/maintenance" component={withTransition(Maintenance)} />
+                <Route path="/maintenance-plan" component={withTransition(Maintenance)} />
                 <Route path="/maintenance/new" component={withTransition(MaintenanceForm)} />
                 <Route path="/history" component={withTransition(ServiceHistory)} />
                 <Route path="/ai-assistant" component={withTransition(AIAssistant)} />

@@ -74,22 +74,22 @@ export function ProactiveMaintenanceCard({
   }
 
   return (
-    <Card 
-      className={`${getCardGradient()} cursor-pointer hover-elevate transition-all duration-300 shadow-lg`}
-      onClick={() => navigate("/maintenance-plan")}
-      data-testid="card-proactive-maintenance"
-      style={{
-        boxShadow: backgroundTheme === "neon" 
-          ? "0 0 20px rgba(34, 211, 238, 0.1), inset 0 1px 0 rgba(255,255,255,0.1)"
-          : backgroundTheme === "cyberpunk"
-          ? "0 0 20px rgba(244, 114, 182, 0.1), inset 0 1px 0 rgba(255,255,255,0.1)"
-          : backgroundTheme === "matrix"
-          ? "0 0 20px rgba(34, 197, 94, 0.1), inset 0 1px 0 rgba(255,255,255,0.1)"
-          : backgroundTheme === "sunset"
-          ? "0 0 20px rgba(249, 115, 22, 0.1), inset 0 1px 0 rgba(255,255,255,0.1)"
-          : "0 0 20px rgba(34, 211, 238, 0.1), inset 0 1px 0 rgba(255,255,255,0.1)"
-      }}
-    >
+    <div onClick={() => navigate("/maintenance-plan")} className="cursor-pointer">
+      <Card 
+        className={`${getCardGradient()} hover-elevate transition-all duration-300 shadow-lg`}
+        data-testid="card-proactive-maintenance"
+        style={{
+          boxShadow: backgroundTheme === "neon" 
+            ? "0 0 20px rgba(34, 211, 238, 0.1), inset 0 1px 0 rgba(255,255,255,0.1)"
+            : backgroundTheme === "cyberpunk"
+            ? "0 0 20px rgba(244, 114, 182, 0.1), inset 0 1px 0 rgba(255,255,255,0.1)"
+            : backgroundTheme === "matrix"
+            ? "0 0 20px rgba(34, 197, 94, 0.1), inset 0 1px 0 rgba(255,255,255,0.1)"
+            : backgroundTheme === "sunset"
+            ? "0 0 20px rgba(249, 115, 22, 0.1), inset 0 1px 0 rgba(255,255,255,0.1)"
+            : "0 0 20px rgba(34, 211, 238, 0.1), inset 0 1px 0 rgba(255,255,255,0.1)"
+        }}
+      >
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -171,6 +171,7 @@ export function ProactiveMaintenanceCard({
           </div>
         </CardContent>
       )}
-    </Card>
+      </Card>
+    </div>
   );
 }
