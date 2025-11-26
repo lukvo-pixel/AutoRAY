@@ -1735,8 +1735,8 @@ export default function Vizo() {
           </div>
 
         {/* Comments Scrollable Area - Adjusted height for input visibility */}
-        <div className="flex-1 overflow-hidden">
-          <ScrollArea className="h-full px-4 py-4">
+        <div className="flex-1 overflow-hidden flex flex-col">
+          <ScrollArea className="flex-1 px-4 py-4">
             <div className="space-y-4">
               {comments.length === 0 ? (
                 <div className="text-center py-8">
@@ -1846,11 +1846,12 @@ export default function Vizo() {
           </ScrollArea>
         </div>
 
-        {/* Comment Input Area - Always Visible Instagram/TikTok Style */}
+        {/* Comment Input Area - Always Visible Instagram/TikTok Style with space above EvoSync dock */}
         <div 
-          className="flex-shrink-0 px-5 py-4 bg-gradient-to-t from-[#0f1419] via-[#0f1419]/95 to-[#0f1419]/85 border-t border-cyan-400/20 backdrop-blur-xl shadow-[0_-20px_40px_rgba(0,0,0,0.6)]"
+          className="flex-shrink-0 px-5 py-4 bg-gradient-to-t from-[#0f1419] via-[#0f1419]/95 to-[#0f1419]/85 border-t border-cyan-400/20 backdrop-blur-xl shadow-[0_-20px_40px_rgba(0,0,0,0.6)] sticky bottom-0 z-30"
           style={{
-            paddingBottom: 'max(1rem, env(safe-area-inset-bottom))'
+            paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
+            marginBottom: '80px'
           }}
         >
           {/* Reply Indicator */}
