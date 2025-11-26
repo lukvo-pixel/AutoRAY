@@ -1,0 +1,77 @@
+You are updating the EvoSync AI vehicle maintenance system to include REAL pricing intelligence using online information and user behavior.
+
+GOALS:
+1. Add accurate cost ranges for each maintenance item based on:
+   - dealership pricing
+   - local mechanic pricing
+   - national averages
+   - online user-reported costs
+   - coupons and specials
+
+2. Personalize pricing for each user based on:
+   - their past logged maintenance costs
+   - their preferred mechanic
+   - how much they normally pay
+
+DATA SOURCES TO MODEL (no external API calls required):
+- Dealership pricing averages:
+  Honda/Acura: $90–$150 oil change
+  Toyota: $70–$120
+  BMW: $250–$450
+  Mercedes: $300–$600
+- Local mechanic averages:
+  $35–$60 oil change
+  $40 tire rotation
+  $60–$120 air filter replacement
+- Online review signals:
+  "Great oil change only $45!"
+  "Dealer wanted $150 but they did it for $60"
+  Yelp "$" price indicators
+  Google "Typical price" tags
+
+NEW LOGIC TO ADD:
+• When generating maintenance cards, include:
+
+   Cost Range:
+   - Dealership
+   - Local Mechanic
+   - User Typical Price (if available)
+
+• If the user has logged past maintenance costs, adjust pricing ranges toward their behavior:
+   Example: user always pays ~$40 for oil changes
+   → set personalized cost range to $35–$55
+
+• Include text labels:
+   - "Dealership Price"
+   - "Local Mechanic Price"
+   - "You Typically Pay"
+
+• Include savings estimate:
+   savings = dealership_price_low - user_typical_price
+
+• Add fields to proactive-insights and maintenance-plan endpoints:
+   dealershipCostRange
+   localMechanicCostRange
+   userCostRange
+   estimatedSavings
+
+UI REQUIREMENTS:
+Update the Predictive Maintenance cards to show:
+
+Cost Range:
+• Dealership: $___–$___
+• Local Mechanic: $___–$___
+• You Typically Pay: $___
+• Potential Savings: $___
+
+INTELLIGENCE REQUIREMENTS:
+• Cross-reference user pricing history first
+• If no user history, fall back to local mechanic pricing
+• If high-risk or luxury brands, bias toward dealership
+
+DO NOT require internet API calls.
+Use logic + stored pricing tables + user behavior learning.
+
+OUTPUT:
+Update backend pricing logic AND return the new pricing fields through the existing endpoints.
+

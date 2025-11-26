@@ -5,6 +5,7 @@
  */
 
 import type { Vehicle, MaintenanceRecord } from "@shared/schema";
+import { calculateItemPricing } from "./pricing-intelligence-service";
 
 // ============================================================================
 // TYPE DEFINITIONS
@@ -17,6 +18,12 @@ export interface MaintenanceItem {
   urgency: "Low" | "Medium" | "High" | "Critical";
   health_percent: number;
   cost_range: string;
+  dealershipLow?: number;
+  dealershipHigh?: number;
+  localLow?: number;
+  localHigh?: number;
+  userTypical?: number;
+  estimatedSavings?: number;
   notes: string;
   apply_to_vehicle: boolean;
   miles_remaining?: number;
@@ -295,13 +302,22 @@ export function generateOEMMaintenanceSchedule(
     const mileRemaining = Math.max(0, details.interval - (currentMileage - lastServiceMileage));
     const monthsRemaining = Math.max(0, details.months - getMonthsBetween(lastServiceDate, currentDate));
 
+    const itemName = key.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
+    const pricing = calculateItemPricing(vehicle, itemName, maintenanceRecords);
+
     maintenanceItems.push({
-      item: key.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()),
+      item: itemName,
       recommended_interval: `${details.interval} miles / ${details.months} months`,
       oem_corrected: true,
       urgency,
       health_percent: health,
       cost_range: `$${details.cost}`,
+      dealershipLow: pricing.dealershipLow,
+      dealershipHigh: pricing.dealershipHigh,
+      localLow: pricing.localLow,
+      localHigh: pricing.localHigh,
+      userTypical: pricing.userTypical,
+      estimatedSavings: pricing.estimatedSavings,
       notes: `OEM interval for ${vehicle.make} ${vehicle.model}`,
       apply_to_vehicle: true,
       miles_remaining: mileRemaining,
