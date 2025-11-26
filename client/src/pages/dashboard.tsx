@@ -66,6 +66,50 @@ export default function Dashboard() {
     }
   }, [activeVehicle?.id]);
 
+  // Standard maintenance intervals (miles)
+  const maintenanceIntervals = {
+    "oil_change": 5000,
+    "tire_rotation": 7500,
+    "brake_inspection": 15000,
+    "cabin_air_filter": 15000,
+    "engine_air_filter": 25000,
+    "transmission_fluid": 60000,
+    "coolant_flush": 50000,
+    "spark_plugs": 30000,
+    "battery_check": 25000
+  };
+
+  // Calculate mileage-based alerts
+  const calculateMileageAlerts = (vehicle: Vehicle) => {
+    const currentMileage = vehicle.currentMileage || 0;
+    const alerts = [];
+    
+    for (const [service, interval] of Object.entries(maintenanceIntervals)) {
+      const lastServiceMileage = (vehicle.lastServiceMileage as any)?.[service] || 0;
+      const nextDueMileage = lastServiceMileage + interval;
+      const milesUntilDue = nextDueMileage - currentMileage;
+      const percentageComplete = Math.min(100, Math.max(0, ((currentMileage - lastServiceMileage) / interval) * 100));
+      
+      if (milesUntilDue <= 1000 && milesUntilDue > 0) {
+        alerts.push({
+          service: service.replace(/_/g, " ").toUpperCase(),
+          milesUntilDue: Math.max(0, milesUntilDue),
+          percentageComplete,
+          priority: milesUntilDue < 500 ? "critical" : "warning"
+        });
+      } else if (milesUntilDue <= 0) {
+        alerts.push({
+          service: service.replace(/_/g, " ").toUpperCase(),
+          milesUntilDue: 0,
+          percentageComplete: 100,
+          priority: "overdue"
+        });
+      }
+    }
+    
+    return alerts.sort((a, b) => a.milesUntilDue - b.milesUntilDue);
+  };
+
   // Fetch AI predictions and analytics
   const { data: aiPredictions, isLoading: predictionsLoading } = useQuery<any>({
     queryKey: ["/api/ai/predictions-cache"],
