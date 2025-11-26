@@ -66,48 +66,74 @@ export default function Dashboard() {
     }
   }, [activeVehicle?.id]);
 
-  // Standard maintenance intervals (miles)
-  const maintenanceIntervals = {
-    "oil_change": 5000,
-    "tire_rotation": 7500,
-    "brake_inspection": 15000,
-    "cabin_air_filter": 15000,
-    "engine_air_filter": 25000,
-    "transmission_fluid": 60000,
-    "coolant_flush": 50000,
-    "spark_plugs": 30000,
-    "battery_check": 25000
+  // Get vehicle-specific maintenance intervals based on make/model/year
+  const getVehicleSpecificIntervals = (vehicle: Vehicle): Record<string, number> => {
+    const key = `${vehicle.year}-${vehicle.make}-${vehicle.model}`.toLowerCase();
+    
+    // OEM-accurate intervals for specific vehicles
+    const vehicleIntervals: Record<string, Record<string, number>> = {
+      "2012-infiniti-g37": {
+        "oil_change": 5000,
+        "spark_plugs": 105000,
+        "transmission_fluid": 60000,
+        "differential_fluid": 60000,
+        "brake_fluid": 30000,
+        "coolant_flush": 150000,
+        "serpentine_belt": 150000,
+        "engine_air_filter": 15000,
+        "cabin_air_filter": 15000,
+        "tire_rotation": 7500,
+      }
+    };
+    
+    // Return vehicle-specific intervals if available, otherwise generic fallback
+    return vehicleIntervals[key] || {
+      "oil_change": 5000,
+      "tire_rotation": 7500,
+      "cabin_air_filter": 15000,
+      "engine_air_filter": 15000,
+      "transmission_fluid": 60000,
+      "coolant_flush": 50000,
+      "spark_plugs": 30000,
+      "brake_fluid": 30000,
+      "differential_fluid": 60000,
+      "serpentine_belt": 100000,
+    };
   };
 
-  // Calculate mileage-based alerts
+  // Calculate mileage-based alerts with correct OEM intervals
   const calculateMileageAlerts = (vehicle: Vehicle) => {
     const currentMileage = vehicle.currentMileage || 0;
-    const alerts = [];
+    const intervals = getVehicleSpecificIntervals(vehicle);
+    const alerts: Record<string, any[]> = { "Overdue": [], "Due Soon": [], "Routine": [] };
     
-    for (const [service, interval] of Object.entries(maintenanceIntervals)) {
-      const lastServiceMileage = (vehicle.lastServiceMileage as any)?.[service] || 0;
-      const nextDueMileage = lastServiceMileage + interval;
-      const milesUntilDue = nextDueMileage - currentMileage;
-      const percentageComplete = Math.min(100, Math.max(0, ((currentMileage - lastServiceMileage) / interval) * 100));
+    for (const [service, dueMileage] of Object.entries(intervals)) {
+      const remaining = dueMileage - currentMileage;
       
-      if (milesUntilDue <= 1000 && milesUntilDue > 0) {
-        alerts.push({
-          service: service.replace(/_/g, " ").toUpperCase(),
-          milesUntilDue: Math.max(0, milesUntilDue),
-          percentageComplete,
-          priority: milesUntilDue < 500 ? "critical" : "warning"
-        });
-      } else if (milesUntilDue <= 0) {
-        alerts.push({
-          service: service.replace(/_/g, " ").toUpperCase(),
-          milesUntilDue: 0,
-          percentageComplete: 100,
-          priority: "overdue"
-        });
-      }
+      let status = "Routine";
+      if (remaining <= 0) status = "Overdue";
+      else if (remaining <= 5000) status = "Due Soon";
+      
+      const serviceLabel = service
+        .replace(/_/g, " ")
+        .split(" ")
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+      
+      alerts[status].push({
+        service: serviceLabel,
+        remaining,
+        dueMileage,
+        percentageComplete: Math.min(100, Math.max(0, ((currentMileage / dueMileage) * 100)))
+      });
     }
     
-    return alerts.sort((a, b) => a.milesUntilDue - b.milesUntilDue);
+    // Sort each category by remaining miles (ascending)
+    Object.keys(alerts).forEach(status => {
+      alerts[status].sort((a, b) => a.remaining - b.remaining);
+    });
+    
+    return alerts;
   };
 
   // Fetch AI predictions and analytics
