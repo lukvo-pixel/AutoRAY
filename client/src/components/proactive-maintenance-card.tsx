@@ -1,7 +1,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, CheckCircle2, Clock, Zap } from "lucide-react";
+import { AlertCircle, Clock, Zap } from "lucide-react";
+import { useLocation } from "wouter";
 
 interface ProactiveInsight {
   serviceType: string;
@@ -20,6 +21,8 @@ interface ProactiveMaintenanceCardProps {
   overdue?: ProactiveInsight[];
   predicted?: ProactiveInsight[];
   isLoading?: boolean;
+  backgroundTheme?: "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
+  onDismiss?: () => void;
 }
 
 export function ProactiveMaintenanceCard({
@@ -27,23 +30,62 @@ export function ProactiveMaintenanceCard({
   overdue = [],
   predicted = [],
   isLoading = false,
+  backgroundTheme = "default",
+  onDismiss,
 }: ProactiveMaintenanceCardProps) {
+  const [, navigate] = useLocation();
   const allItems = [...(overdue || []), ...(upcoming || []), ...(predicted || [])];
   const itemCount = allItems.length;
+
+  // Theme-aware bolt icon color
+  const getBoltColor = () => {
+    switch (backgroundTheme) {
+      case "neon":
+        return "text-cyan-400";
+      case "cyberpunk":
+        return "text-pink-400";
+      case "matrix":
+        return "text-green-400";
+      case "sunset":
+        return "text-orange-400";
+      default:
+        return "text-cyan-500";
+    }
+  };
+
+  // Theme-aware gradient
+  const getCardGradient = () => {
+    switch (backgroundTheme) {
+      case "neon":
+        return "bg-gradient-to-br from-cyan-950 to-cyan-900 border-cyan-700";
+      case "cyberpunk":
+        return "bg-gradient-to-br from-pink-950 to-pink-900 border-pink-700";
+      case "matrix":
+        return "bg-gradient-to-br from-green-950 to-green-900 border-green-700";
+      case "sunset":
+        return "bg-gradient-to-br from-orange-950 to-orange-900 border-orange-700";
+      default:
+        return "bg-gradient-to-br from-cyan-950/50 to-cyan-900/50 border-cyan-700/50 backdrop-blur-sm";
+    }
+  };
 
   if (!itemCount && !isLoading) {
     return null;
   }
 
   return (
-    <Card className="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-950 dark:to-orange-900 border-orange-200 dark:border-orange-800">
+    <Card 
+      className={`${getCardGradient()} cursor-pointer hover-elevate transition-all duration-300`}
+      onClick={() => navigate("/maintenance-plan")}
+      data-testid="card-proactive-maintenance"
+    >
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Zap className="h-5 w-5 text-orange-600 dark:text-orange-400" />
+            <Zap className={`h-5 w-5 ${getBoltColor()}`} />
             <div>
-              <CardTitle className="text-lg">EvoSync Recommendations</CardTitle>
-              <CardDescription className="text-orange-700 dark:text-orange-300">
+              <CardTitle className="text-lg text-white">EvoSync Recommendations</CardTitle>
+              <CardDescription className="text-gray-300">
                 {isLoading ? "Loading..." : `${itemCount} upcoming maintenance ${itemCount === 1 ? "item" : "items"}`}
               </CardDescription>
             </div>
@@ -56,13 +98,13 @@ export function ProactiveMaintenanceCard({
           {/* Overdue items - highest priority */}
           {overdue && overdue.length > 0 && (
             <div className="space-y-2">
-              <h4 className="text-sm font-semibold text-red-700 dark:text-red-400 flex items-center gap-1">
+              <h4 className="text-sm font-semibold text-red-300 flex items-center gap-1">
                 <AlertCircle className="h-4 w-4" />
                 Overdue
               </h4>
               {overdue.slice(0, 2).map((item, idx) => (
-                <div key={`overdue-${idx}`} className="flex items-center justify-between rounded-lg bg-white/60 dark:bg-black/20 p-2">
-                  <span className="text-sm font-medium">{item.serviceType}</span>
+                <div key={`overdue-${idx}`} className="flex items-center justify-between rounded-lg bg-white/10 backdrop-blur-sm p-2">
+                  <span className="text-sm font-medium text-white">{item.serviceType}</span>
                   <Badge variant="destructive" className="text-xs">
                     {item.overdueMileage} mi overdue
                   </Badge>
@@ -74,13 +116,13 @@ export function ProactiveMaintenanceCard({
           {/* Upcoming items - medium priority */}
           {upcoming && upcoming.length > 0 && (
             <div className="space-y-2">
-              <h4 className="text-sm font-semibold text-orange-700 dark:text-orange-300 flex items-center gap-1">
+              <h4 className="text-sm font-semibold text-gray-300 flex items-center gap-1">
                 <Clock className="h-4 w-4" />
                 Coming Up
               </h4>
               {upcoming.slice(0, 2).map((item, idx) => (
-                <div key={`upcoming-${idx}`} className="flex items-center justify-between rounded-lg bg-white/60 dark:bg-black/20 p-2">
-                  <span className="text-sm font-medium">{item.serviceType}</span>
+                <div key={`upcoming-${idx}`} className="flex items-center justify-between rounded-lg bg-white/10 backdrop-blur-sm p-2">
+                  <span className="text-sm font-medium text-white">{item.serviceType}</span>
                   <Badge variant="secondary" className="text-xs">
                     {item.mileagesRemaining} mi
                   </Badge>
@@ -94,12 +136,25 @@ export function ProactiveMaintenanceCard({
             <Button
               variant="default"
               size="sm"
-              className="flex-1 bg-orange-600 hover:bg-orange-700 dark:bg-orange-500 dark:hover:bg-orange-600"
+              className="flex-1"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate("/maintenance-plan");
+              }}
               data-testid="button-view-plan"
             >
-              View Plan
+              View Full Plan
             </Button>
-            <Button variant="outline" size="sm" className="flex-1" data-testid="button-dismiss">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="flex-1" 
+              onClick={(e) => {
+                e.stopPropagation();
+                onDismiss?.();
+              }}
+              data-testid="button-dismiss"
+            >
               Dismiss
             </Button>
           </div>

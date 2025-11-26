@@ -1,0 +1,122 @@
+Update the Dashboard UI:
+
+Move the Background Theme selector so it sits NEXT to the language/translation dropdown in the top-right utility bar
+
+Align horizontally
+
+Match spacing and styling
+
+Do NOT leave a large empty gap
+
+Improve the background themes:
+Replace the current gradient backgrounds with cleaner, high-quality options:
+
+Glassmorphism dark blur
+
+Subtle neon grid
+
+Soft cyberpunk glow
+
+Matrix code drizzle (very subtle)
+
+Sunset gradient with blur
+
+Make sure backgrounds:
+
+Are not distracting
+
+Do not reduce text readability
+
+Scale responsively
+
+EvoSync Recommendations Card:
+
+Move it below the utility bar, centered and clean
+
+Make the entire card clickable
+
+When clicked, navigate to /maintenance-plan
+
+Button behavior:
+
+"View Plan" → navigate to maintenance plan page
+
+"Dismiss" → hide the card
+
+Theme Icon Update:
+Update the bolt icon in the EvoSync Recommendations card so:
+
+It MATCHES the currently selected theme colors
+
+Neon theme → neon blue bolt
+
+Sunset theme → orange bolt
+
+Matrix theme → green bolt
+
+Default → teal bolt
+
+Styling goals:
+
+Cleaner layout
+
+Less empty space under header
+
+More cohesive theme branding
+
+✅ Design Guidance for Replit AI (why it matters)
+
+Right now:
+
+background themes look muddy / low contrast
+
+theme section floats awkwardly
+
+bolt icon color clashes
+
+EvoSync Recommendations feels disconnected
+
+This update will:
+✅ visually unify the dashboard
+✅ make themes feel intentional
+✅ make recommendations functional
+✅ reduce "ugly gradient" perception
+
+✅ Background Theme Ideas (Replit AI can generate)
+
+Tell it to use these:
+
+Default
+
+Dark blur glass
+rgba(20,20,30,0.65) + soft blue edges
+
+Neon
+
+Dark purple base
+thin neon lines crossing lightly
+
+Cyberpunk
+
+Deep blue shadow
+neon pink glow corners
+
+Matrix
+
+Black base
+very subtle falling green code noise
+
+Sunset
+
+Purple→orange angled gradient
+low opacity
+
+✅ Extra polish that will make it look PREMIUM (optional)
+
+If you want 10/10 aesthetics, tell it:
+
+Add animated wind particle drift in background (very subtle)
+
+Add soft dynamic lighting around theme selections
+
+Add hover glow around EvoSync card

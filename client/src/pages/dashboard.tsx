@@ -198,16 +198,16 @@ export default function Dashboard() {
   function getBackgroundClasses(theme: BackgroundTheme): string {
     switch (theme) {
       case "neon":
-        return "bg-gradient-to-br from-pink-950 via-purple-950 to-cyan-950";
+        return "bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 relative overflow-hidden";
       case "cyberpunk":
-        return "bg-gradient-to-br from-purple-900 via-pink-900 to-blue-900";
+        return "bg-gradient-to-br from-slate-950 via-blue-950 to-purple-950 relative overflow-hidden";
       case "matrix":
-        return "bg-gradient-to-br from-green-950 via-emerald-950 to-teal-950";
+        return "bg-gradient-to-br from-black via-slate-950 to-emerald-950 relative overflow-hidden";
       case "sunset":
-        return "bg-gradient-to-br from-orange-950 via-red-950 to-purple-950";
+        return "bg-gradient-to-br from-orange-950 via-purple-950 to-slate-950 relative overflow-hidden";
       case "default":
       default:
-        return "bg-background";
+        return "bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900";
     }
   }
 
@@ -338,76 +338,77 @@ export default function Dashboard() {
   }
 
   // Main dashboard return with all content
-  return (
-    <div className={`min-h-screen space-y-8 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500`}>
-      {/* LEVEL 8.5: Proactive Maintenance Insights Card - Shows at top if insights exist */}
-      {proactiveInsights && !proactiveLoading && (proactiveInsights.upcoming?.length || proactiveInsights.overdue?.length || proactiveInsights.predicted?.length) > 0 && (
-        <ProactiveMaintenanceCard
-          upcoming={proactiveInsights.upcoming}
-          overdue={proactiveInsights.overdue}
-          predicted={proactiveInsights.predicted}
-          isLoading={proactiveLoading}
-        />
-      )}
+  const [showProactiveCard, setShowProactiveCard] = useState(true);
 
-      {/* Background Theme Selector */}
-      <Card className="glass border-primary/20">
-        <div className="p-4">
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            <div className="flex items-center gap-2">
-              <Palette className="h-4 w-4 text-primary" />
-              <h3 className="font-semibold text-sm">Background Theme</h3>
-            </div>
-            <div className="flex gap-2 flex-wrap">
-              <Button
-                variant={backgroundTheme === "default" ? "default" : "outline"}
-                size="sm"
-                onClick={() => changeBackgroundTheme("default")}
-                className="h-8"
-                data-testid="button-bg-default"
-              >
-                Default
-              </Button>
-              <Button
-                variant={backgroundTheme === "neon" ? "default" : "outline"}
-                size="sm"
-                onClick={() => changeBackgroundTheme("neon")}
-                className="h-8"
-                data-testid="button-bg-neon"
-              >
-                Neon
-              </Button>
-              <Button
-                variant={backgroundTheme === "cyberpunk" ? "default" : "outline"}
-                size="sm"
-                onClick={() => changeBackgroundTheme("cyberpunk")}
-                className="h-8"
-                data-testid="button-bg-cyberpunk"
-              >
-                Cyberpunk
-              </Button>
-              <Button
-                variant={backgroundTheme === "matrix" ? "default" : "outline"}
-                size="sm"
-                onClick={() => changeBackgroundTheme("matrix")}
-                className="h-8"
-                data-testid="button-bg-matrix"
-              >
-                Matrix
-              </Button>
-              <Button
-                variant={backgroundTheme === "sunset" ? "default" : "outline"}
-                size="sm"
-                onClick={() => changeBackgroundTheme("sunset")}
-                className="h-8"
-                data-testid="button-bg-sunset"
-              >
-                Sunset
-              </Button>
-            </div>
+  return (
+    <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500`}>
+      {/* Utility Bar - Theme Selector and Language (top-right) */}
+      <div className="flex items-center justify-end gap-2 flex-wrap">
+        <div className="flex items-center gap-1 flex-wrap">
+          <Palette className="h-4 w-4 text-muted-foreground" />
+          <Button
+            variant={backgroundTheme === "default" ? "default" : "outline"}
+            size="sm"
+            onClick={() => changeBackgroundTheme("default")}
+            className="h-8 text-xs"
+            data-testid="button-bg-default"
+          >
+            Default
+          </Button>
+          <Button
+            variant={backgroundTheme === "neon" ? "default" : "outline"}
+            size="sm"
+            onClick={() => changeBackgroundTheme("neon")}
+            className="h-8 text-xs"
+            data-testid="button-bg-neon"
+          >
+            Neon
+          </Button>
+          <Button
+            variant={backgroundTheme === "cyberpunk" ? "default" : "outline"}
+            size="sm"
+            onClick={() => changeBackgroundTheme("cyberpunk")}
+            className="h-8 text-xs"
+            data-testid="button-bg-cyberpunk"
+          >
+            Cyber
+          </Button>
+          <Button
+            variant={backgroundTheme === "matrix" ? "default" : "outline"}
+            size="sm"
+            onClick={() => changeBackgroundTheme("matrix")}
+            className="h-8 text-xs"
+            data-testid="button-bg-matrix"
+          >
+            Matrix
+          </Button>
+          <Button
+            variant={backgroundTheme === "sunset" ? "default" : "outline"}
+            size="sm"
+            onClick={() => changeBackgroundTheme("sunset")}
+            className="h-8 text-xs"
+            data-testid="button-bg-sunset"
+          >
+            Sunset
+          </Button>
+        </div>
+      </div>
+
+      {/* LEVEL 8.5: Proactive Maintenance Insights Card - Centered below utility bar */}
+      {proactiveInsights && !proactiveLoading && showProactiveCard && (proactiveInsights.upcoming?.length || proactiveInsights.overdue?.length || proactiveInsights.predicted?.length) > 0 && (
+        <div className="flex justify-center">
+          <div className="w-full max-w-2xl">
+            <ProactiveMaintenanceCard
+              upcoming={proactiveInsights.upcoming}
+              overdue={proactiveInsights.overdue}
+              predicted={proactiveInsights.predicted}
+              isLoading={proactiveLoading}
+              backgroundTheme={backgroundTheme}
+              onDismiss={() => setShowProactiveCard(false)}
+            />
           </div>
         </div>
-      </Card>
+      )}
 
       {/* Header with EvoSync presence */}
       <div className="glass-strong relative overflow-hidden rounded-2xl p-8">
