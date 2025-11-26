@@ -870,7 +870,7 @@ export default function Vizo() {
     };
 
     const callback: IntersectionObserverCallback = (entries) => {
-      // Find the video that is MOST visible (closest to top with highest ratio)
+      // Find the video that is MOST visible (highest intersectionRatio)
       let bestEntry: IntersectionObserverEntry | null = null;
       let bestRatio = 0;
       
@@ -881,8 +881,8 @@ export default function Vizo() {
         }
       });
       
-      // Update immediately when we detect a clearly visible video
-      if (bestEntry && bestRatio >= 0.5) {
+      // Update when a video is at least 75% visible (very reliable)
+      if (bestEntry && bestRatio >= 0.75) {
         const vizoId = (bestEntry.target as HTMLElement).dataset.vizoId;
         if (!vizoId) return;
         
@@ -1401,9 +1401,12 @@ export default function Vizo() {
         ref={vizosContainerRef}
         className="absolute inset-0 w-full overflow-y-scroll scrollbar-hide"
         style={{ 
-          scrollBehavior: 'smooth',
-          scrollSnapType: 'y proximity',
-          zIndex: 10
+          height: '100vh',
+          scrollBehavior: 'auto',
+          scrollSnapType: 'y mandatory',
+          zIndex: 10,
+          margin: 0,
+          padding: 0
         }}
       >
         {userVizos.length === 0 ? (
@@ -1427,7 +1430,10 @@ export default function Vizo() {
               style={{
                 height: '100vh',
                 scrollSnapAlign: 'start',
-                flexShrink: 0
+                scrollSnapStop: 'always',
+                flexShrink: 0,
+                margin: 0,
+                padding: 0
               }}
             >
               {/* TikTok-Style Vertical Reel Container - Responsive size for all devices */}
