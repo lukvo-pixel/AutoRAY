@@ -24,6 +24,7 @@ import AIInsights from "@/components/AIInsights";
 import { AdvancedAIInsights } from "@/components/advanced-ai-insights";
 import { SeasonalHeader } from "@/components/seasonal-header";
 import { ForecastLoading } from "@/components/forecast-loading";
+import { ProactiveMaintenanceCard } from "@/components/proactive-maintenance-card";
 
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 

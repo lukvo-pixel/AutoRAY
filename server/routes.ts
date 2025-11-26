@@ -2985,6 +2985,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // LEVEL 8.5: OEM Predictive Maintenance Schedule
+  app.post("/api/ai/oem-schedule", isAuthenticated, async (req: any, res) => {
+    try {
+      const { generateOEMMaintenanceSchedule } = await import("./oem-maintenance-service");
+      const schedule = await generateOEMMaintenanceSchedule(req.body);
+      res.json(schedule);
+    } catch (error: any) {
+      console.error("[EvoSync L8.5] OEM schedule error:", error);
+      res.status(500).json({ error: "Failed to generate OEM schedule" });
+    }
+  });
+
   // LEVEL 8.5: Proactive Insights - Upcoming/overdue/predicted maintenance
   app.get("/api/ai/proactive-insights", isAuthenticated, async (req: any, res) => {
     try {
