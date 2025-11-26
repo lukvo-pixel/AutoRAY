@@ -67,6 +67,30 @@ const stripe = process.env.STRIPE_SECRET_KEY
   ? new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2025-10-29.clover" })
   : null;
 
+// Helper: Calculate effective mileage from all sources (NEVER use stale values)
+async function getEffectiveMileage(vehicleId: string, userId: string, updatedMileage?: number): Promise<number> {
+  const vehicle = await storage.getVehicle(vehicleId);
+  const maintenanceRecords = await storage.getMaintenanceRecords(userId, vehicleId);
+  
+  const latestMaintenanceMileage = maintenanceRecords && maintenanceRecords.length > 0
+    ? Math.max(...maintenanceRecords.map(r => r.mileage || 0))
+    : 0;
+  
+  return Math.max(
+    vehicle?.currentMileage || 0,
+    latestMaintenanceMileage,
+    updatedMileage || 0
+  );
+}
+
+// Helper: Get status label based on remaining mileage
+function getStatusLabel(remaining: number): string {
+  if (remaining > 25000) return "Routine";
+  if (remaining > 5000) return "Soon";
+  if (remaining > 0) return "Urgent";
+  return "Overdue";
+}
+
 // Mileage-based maintenance recommendation logic
 interface MaintenanceRecommendation {
   task: string;
@@ -566,6 +590,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         orchestratePredictions(userId, id)
           .then(() => console.log(`✓ Predictions updated for vehicle mileage change`))
           .catch(error => console.error("Prediction update failed:", error));
+        
+        // Fetch and return updated predictions immediately with vehicle
+        try {
+          const predictions = await storage.getPredictiveMaintenancePredictions(id);
+          const maintenanceRecords = await storage.getMaintenanceRecords(userId, id);
+          const effectiveMileage = await getEffectiveMileage(id, userId, validatedVehicleData.currentMileage);
+          
+          const enrichedPredictions = predictions.map(pred => {
+            const remaining = Math.max(0, (pred.timeframeMiles || 5000) - (effectiveMileage - (vehicle.currentMileage || 0)));
+            const pricing = calculateItemPricing(updatedVehicle, pred.componentName, maintenanceRecords || []);
+            const milesPerMonth = 1200;
+            const timeframeMonths = Math.max(1, Math.round(remaining / milesPerMonth));
+            
+            return {
+              ...pred,
+              remainingMileage: remaining,
+              status: getStatusLabel(remaining),
+              dealershipCostRange: [pricing.dealershipLow, pricing.dealershipHigh],
+              localMechanicCostRange: [pricing.localLow, pricing.localHigh],
+              timeframeMonths,
+            };
+          });
+          
+          return res.json({ vehicle: updatedVehicle, predictions: enrichedPredictions });
+        } catch (predError) {
+          console.warn("Could not fetch predictions immediately, returning vehicle only:", predError);
+        }
       }
       res.json(updatedVehicle);
     } catch (error: any) {
@@ -1706,22 +1757,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Unauthorized" });
       }
 
+      // Calculate MOST RECENT mileage (never use stale values)
+      const effectiveMileage = await getEffectiveMileage(vehicleId, userId);
+
       // Get raw predictions
       const predictions = await storage.getPredictiveMaintenancePredictions(vehicleId);
       
       // Get maintenance history for user pricing calculation
       const maintenanceRecords = await storage.getMaintenanceRecords(userId, vehicleId);
       
-      // Enrich predictions with comprehensive pricing and timeframe data
+      // Enrich predictions with comprehensive pricing, timeframe, and status data
       const enrichedPredictions = predictions.map(pred => {
         const pricing = calculateItemPricing(vehicle, pred.componentName, maintenanceRecords || []);
         
+        // Calculate remaining mileage from effective current mileage
+        const dueMileage = pred.timeframeMiles || 5000;
+        const remaining = Math.max(0, dueMileage - effectiveMileage);
+        
         // Calculate timeframe: estimate ~1,200 miles/month (40 miles/day average)
         const milesPerMonth = 1200;
-        const timeframeMonths = Math.max(1, Math.round((pred.timeframeMiles || 5000) / milesPerMonth));
+        const timeframeMonths = Math.max(1, Math.round(remaining / milesPerMonth));
         
         return {
           ...pred,
+          // Fresh mileage data with status labels
+          currentMileage: effectiveMileage,
+          remainingMileage: remaining,
+          status: getStatusLabel(remaining),
+          
           // Pricing data (Level 5-6: Proactive + Adaptive)
           dealershipCostRange: [pricing.dealershipLow, pricing.dealershipHigh],
           localMechanicCostRange: [pricing.localLow, pricing.localHigh],
@@ -1731,7 +1794,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           // Timeframe data (Level 5: Proactive)
           timeframeMonths,
-          timeframeMiles: pred.timeframeMiles || 5000,
+          timeframeMiles: dueMileage,
           
           // Urgency and behavioral adaptation (Level 6: Adaptive)
           urgency: pred.severity || "medium",
