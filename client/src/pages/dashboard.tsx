@@ -196,18 +196,25 @@ export default function Dashboard() {
   };
 
   function getBackgroundClasses(theme: BackgroundTheme): string {
+    // Dark cyberpunk base for all themes
+    const baseStyle = "relative overflow-hidden";
+    
     switch (theme) {
       case "neon":
-        return "bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 relative overflow-hidden";
+        // Subtle edge accents with neon blue
+        return `${baseStyle} bg-gradient-to-br from-[#0A0F18] to-[#0F0F19] after:absolute after:inset-0 after:bg-gradient-to-r after:from-cyan-500/5 after:via-transparent after:to-cyan-500/5 after:pointer-events-none`;
       case "cyberpunk":
-        return "bg-gradient-to-br from-slate-950 via-blue-950 to-purple-950 relative overflow-hidden";
+        // Subtle edge accents with pink
+        return `${baseStyle} bg-gradient-to-br from-[#0A0F18] to-[#0F0F19] after:absolute after:inset-0 after:bg-gradient-to-r after:from-pink-500/5 after:via-transparent after:to-pink-500/5 after:pointer-events-none`;
       case "matrix":
-        return "bg-gradient-to-br from-black via-slate-950 to-emerald-950 relative overflow-hidden";
+        // Subtle edge accents with green
+        return `${baseStyle} bg-gradient-to-br from-[#0A0F18] to-[#0F0F19] after:absolute after:inset-0 after:bg-gradient-to-r after:from-green-500/5 after:via-transparent after:to-green-500/5 after:pointer-events-none`;
       case "sunset":
-        return "bg-gradient-to-br from-orange-950 via-purple-950 to-slate-950 relative overflow-hidden";
+        // Subtle edge accents with orange
+        return `${baseStyle} bg-gradient-to-br from-[#0A0F18] to-[#0F0F19] after:absolute after:inset-0 after:bg-gradient-to-r after:from-orange-500/5 after:via-transparent after:to-orange-500/5 after:pointer-events-none`;
       case "default":
       default:
-        return "bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900";
+        return `${baseStyle} bg-gradient-to-br from-[#0A0F18] via-[#111826] to-[#0F0F19]`;
     }
   }
 
@@ -341,7 +348,10 @@ export default function Dashboard() {
   const [showProactiveCard, setShowProactiveCard] = useState(true);
 
   return (
-    <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500`}>
+    <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500`} style={{
+      background: "linear-gradient(145deg, #0A0F18 0%, #111826 60%, #0F0F19 100%)",
+      backdropFilter: "blur(20px)",
+    }}>
       {/* Utility Bar - Theme Selector and Language (top-right) */}
       <div className="flex items-center justify-end gap-2 flex-wrap">
         <div className="flex items-center gap-1 flex-wrap">

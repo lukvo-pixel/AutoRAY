@@ -53,19 +53,19 @@ export function ProactiveMaintenanceCard({
     }
   };
 
-  // Theme-aware gradient
+  // Theme-aware glass gradient with neon edge glow
   const getCardGradient = () => {
     switch (backgroundTheme) {
       case "neon":
-        return "bg-gradient-to-br from-cyan-950 to-cyan-900 border-cyan-700";
+        return "bg-gradient-to-br from-slate-900/40 to-slate-950/40 border-l-2 border-t-2 border-cyan-500/20 backdrop-blur-xl";
       case "cyberpunk":
-        return "bg-gradient-to-br from-pink-950 to-pink-900 border-pink-700";
+        return "bg-gradient-to-br from-slate-900/40 to-slate-950/40 border-l-2 border-t-2 border-pink-500/20 backdrop-blur-xl";
       case "matrix":
-        return "bg-gradient-to-br from-green-950 to-green-900 border-green-700";
+        return "bg-gradient-to-br from-slate-900/40 to-slate-950/40 border-l-2 border-t-2 border-green-500/20 backdrop-blur-xl";
       case "sunset":
-        return "bg-gradient-to-br from-orange-950 to-orange-900 border-orange-700";
+        return "bg-gradient-to-br from-slate-900/40 to-slate-950/40 border-l-2 border-t-2 border-orange-500/20 backdrop-blur-xl";
       default:
-        return "bg-gradient-to-br from-cyan-950/50 to-cyan-900/50 border-cyan-700/50 backdrop-blur-sm";
+        return "bg-gradient-to-br from-slate-900/40 to-slate-950/40 border-l-2 border-t-2 border-cyan-500/20 backdrop-blur-xl";
     }
   };
 
@@ -75,9 +75,20 @@ export function ProactiveMaintenanceCard({
 
   return (
     <Card 
-      className={`${getCardGradient()} cursor-pointer hover-elevate transition-all duration-300`}
+      className={`${getCardGradient()} cursor-pointer hover-elevate transition-all duration-300 shadow-lg`}
       onClick={() => navigate("/maintenance-plan")}
       data-testid="card-proactive-maintenance"
+      style={{
+        boxShadow: backgroundTheme === "neon" 
+          ? "0 0 20px rgba(34, 211, 238, 0.1), inset 0 1px 0 rgba(255,255,255,0.1)"
+          : backgroundTheme === "cyberpunk"
+          ? "0 0 20px rgba(244, 114, 182, 0.1), inset 0 1px 0 rgba(255,255,255,0.1)"
+          : backgroundTheme === "matrix"
+          ? "0 0 20px rgba(34, 197, 94, 0.1), inset 0 1px 0 rgba(255,255,255,0.1)"
+          : backgroundTheme === "sunset"
+          ? "0 0 20px rgba(249, 115, 22, 0.1), inset 0 1px 0 rgba(255,255,255,0.1)"
+          : "0 0 20px rgba(34, 211, 238, 0.1), inset 0 1px 0 rgba(255,255,255,0.1)"
+      }}
     >
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-2">
