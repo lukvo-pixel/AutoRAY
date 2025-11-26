@@ -593,7 +593,6 @@ export function CarHologramViewer({
             console.log('[Hologram] Scene visible:', scene.visible);
             console.log('[Hologram] Scene children:', scene.children.length);
             console.log('[Hologram] Camera position:', camera.position);
-            console.log('[Hologram] Renderer clear color:', renderer.getClearColor());
           }
         };
         console.log('[Hologram] Calling animate function');

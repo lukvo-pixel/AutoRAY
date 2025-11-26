@@ -189,6 +189,22 @@ export default function VehicleForm() {
     });
   };
 
+  // Auto-correct user input for Level 6 Adaptive AI behavior
+  const autoCorrectInput = (data: InsertVehicle): InsertVehicle => {
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    
+    return {
+      ...data,
+      // Clamp year to current year (prevent future years breaking OEM data)
+      year: Math.min(data.year || currentYear, currentYear),
+      // Clamp service date to today (prevent future dates breaking wear calculations)
+      lastServiceDate: data.lastServiceDate && new Date(data.lastServiceDate) > now 
+        ? now.toISOString().split('T')[0]
+        : data.lastServiceDate,
+    };
+  };
+
   const onSubmit = async (data: InsertVehicle) => {
     const invalidFields = getInvalidFields();
     
