@@ -112,6 +112,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
   };
 
   const handlePublish = async () => {
+    // Validate required fields FIRST
     if (!mediaFile) {
       toast({
         title: "Error",
@@ -121,57 +122,87 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
       return;
     }
 
+    if (!title.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter a title for your clip.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!selectedVehicleId) {
+      toast({
+        title: "Error",
+        description: "Please select a vehicle for your clip.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsUploading(true);
 
     try {
-      // Upload media to storage
-      const formData = new FormData();
-      formData.append("file", mediaFile);
-
-      const uploadResponse = await fetch("/api/upload", {
+      console.log("[Vizo Upload] Step 1: Getting presigned upload URL...");
+      
+      // Step 1: Get presigned upload URL from backend
+      const urlResponse = await fetch("/api/vizos/upload", {
         method: "POST",
-        body: formData,
+        credentials: "include",
+      });
+
+      if (!urlResponse.ok) {
+        const error = await urlResponse.json();
+        throw new Error(error.message || "Failed to get upload URL");
+      }
+
+      const { uploadURL, fileURL } = await urlResponse.json();
+      console.log("[Vizo Upload] Step 2: Got presigned URL, uploading file to storage...");
+
+      if (!uploadURL || !fileURL) {
+        throw new Error("Invalid upload URL response");
+      }
+
+      // Step 2: Upload file to presigned URL (direct to storage)
+      const uploadResponse = await fetch(uploadURL, {
+        method: "PUT",
+        body: mediaFile,
+        headers: {
+          "Content-Type": mediaFile.type,
+        },
       });
 
       if (!uploadResponse.ok) {
-        const error = await uploadResponse.json();
-        throw new Error(error.error || "Upload failed");
+        throw new Error(`Storage upload failed: ${uploadResponse.status}`);
       }
 
-      const uploadData = await uploadResponse.json();
-      const mediaUrl = uploadData.url;
+      console.log("[Vizo Upload] Step 3: File uploaded successfully, creating vizo record...");
 
-      if (!mediaUrl) {
-        throw new Error("No URL returned from upload");
-      }
-
-      console.log("Media uploaded successfully:", mediaUrl);
-
-      // Create vizo with defaults for optional fields
+      // Step 3: Create vizo record in database
       const vizoResponse = await createVizoMutation.mutateAsync({
-        mediaUrl,
+        mediaUrl: fileURL,
         mediaType,
-        title: title || "Untitled Clip",
-        description: description || "",
-        location: location || undefined,
-        vehicleId: selectedVehicleId || undefined,
+        title: title.trim(),
+        description: description.trim() || "",
+        location: location.trim() || undefined,
+        vehicleId: selectedVehicleId,
         clipMods: mods,
       });
 
-      console.log("Vizo created successfully:", vizoResponse);
+      console.log("[Vizo Upload] Success! Vizo created:", vizoResponse);
 
       toast({
         title: "Success!",
-        description: "Clip published successfully!",
+        description: "Your clip has been published to the feed!",
       });
 
       resetForm();
       onOpenChange(false);
     } catch (err: any) {
-      console.error("Publish error:", err);
+      console.error("[Vizo Upload] Error:", err);
       toast({
-        title: "Error",
-        description: err.message || "Failed to upload media. Please try again.",
+        title: "Publishing Failed",
+        description: err.message || "Failed to publish clip. Please try again.",
         variant: "destructive",
       });
     } finally {
