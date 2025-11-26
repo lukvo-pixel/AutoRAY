@@ -127,7 +127,7 @@ export default function VehicleForm() {
       return await apiRequest("POST", "/api/vehicles", data);
     },
     onSuccess: async (newVehicle: any) => {
-      // Upload documents if any were selected
+      // Upload documents if any were selected (only for new vehicles)
       if (selectedFiles.length > 0 && !isEditing) {
         const formData = new FormData();
         selectedFiles.forEach(file => {
@@ -149,18 +149,25 @@ export default function VehicleForm() {
         }
       }
 
+      // Invalidate queries to refresh vehicle data
       queryClient.invalidateQueries({ queryKey: ["/api/vehicles"] });
       queryClient.invalidateQueries({ 
         predicate: (query) => query.queryKey[0] === "/api/maintenance/recommendations"
       });
       queryClient.invalidateQueries({ queryKey: ["/api/maintenance/upcoming"] });
+      
+      // Show success and navigate ONLY on successful update
       toast({
         title: "Success",
         description: `Vehicle ${isEditing ? "updated" : "added"} successfully`,
       });
+      
+      // Reset form only after confirmed success
+      form.reset();
       setLocation("/vehicles");
     },
     onError: (error: Error) => {
+      // On error, DO NOT clear form data - keep existing values for retry
       if (isUnauthorizedError(error)) {
         toast({
           title: "Unauthorized",
@@ -172,11 +179,37 @@ export default function VehicleForm() {
         }, 500);
         return;
       }
+      
+      // Show error but preserve form data for user to retry
       toast({
         title: "Error",
         description: error.message || `Failed to ${isEditing ? "update" : "add"} vehicle`,
         variant: "destructive",
       });
+      
+      // If editing and update failed, restore vehicle data from query
+      if (isEditing && vehicle) {
+        // Re-populate form with previous vehicle data to show user what was on server
+        form.reset({
+          make: vehicle.make,
+          model: vehicle.model,
+          year: vehicle.year,
+          vehicleType: (vehicle.vehicleType as "gas" | "diesel" | "electric" | "hybrid") || "gas",
+          currentMileage: vehicle.currentMileage,
+          lastServiceMileage: vehicle.lastServiceMileage ?? undefined,
+          lastServiceDate: vehicle.lastServiceDate ? new Date(vehicle.lastServiceDate).toISOString().split('T')[0] : undefined,
+          vin: vehicle.vin || "",
+          color: vehicle.color || "",
+          nickname: vehicle.nickname || "",
+          oilType: vehicle.oilType || "",
+          drivingBehavior: (vehicle.drivingBehavior as "normal" | "light" | "aggressive") || "normal",
+          batteryHealthPercentage: vehicle.batteryHealthPercentage || undefined,
+          warningLights: vehicle.warningLights || "",
+          drivingEnvironment: (vehicle.drivingEnvironment as "city" | "mixed" | "highway") || undefined,
+          climate: vehicle.climate || "",
+          vehicleConditionNotes: vehicle.vehicleConditionNotes || "",
+        });
+      }
     },
   });
 
