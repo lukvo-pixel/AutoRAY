@@ -546,7 +546,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Validate with schema
       const validatedVehicleData = updateVehicleSchema.parse(vehicleData);
-      const updatedVehicle = await storage.updateVehicle(id, validatedVehicleData);
+      
+      // Convert date string to Date object for Drizzle
+      const finalUpdateData = {
+        ...validatedVehicleData,
+        lastServiceDate: validatedVehicleData.lastServiceDate
+          ? typeof validatedVehicleData.lastServiceDate === 'string'
+            ? new Date(validatedVehicleData.lastServiceDate)
+            : validatedVehicleData.lastServiceDate
+          : undefined,
+      };
+      
+      const updatedVehicle = await storage.updateVehicle(id, finalUpdateData);
       
       // Re-trigger predictions if mileage changed (fast predictions + background AI)
       if (validatedVehicleData.currentMileage && validatedVehicleData.currentMileage !== vehicle.currentMileage) {
