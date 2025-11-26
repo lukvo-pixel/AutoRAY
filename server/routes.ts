@@ -809,6 +809,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Standard maintenance intervals (miles)
+  const STANDARD_INTERVALS: Record<string, number> = {
+    "Engine Oil & Filter Change": 5000,
+    "Tire Rotation & Balance": 7500,
+    "Engine Air Filter Replacement": 15000,
+    "Cabin Air Filter Replacement": 15000,
+    "Suspension Component Inspection": 12000,
+    "Spark Plugs Replacement": 30000,
+    "Battery Replacement": 100000,
+    "Brake Fluid Inspection & Flush": 24000,
+    "Transmission Fluid & Filter Change": 60000,
+    "Differential Fluid Change": 60000,
+    "Engine Coolant Flush & Refill": 100000,
+    "Power Steering Fluid Change": 100000,
+    "Serpentine Drive Belt & Tensioner": 100000,
+  };
+
   // Mileage-based maintenance recommendations with OEM intelligence
   app.get("/api/maintenance/recommendations/:vehicleId", isAuthenticated, async (req: any, res) => {
     try {
@@ -844,13 +861,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
         activeWarnings: [],
       });
       
+      // Transform OEM schedule into dashboard-friendly format
+      const recommendations = schedule.maintenance
+        .filter(m => m.apply_to_vehicle)
+        .map(m => {
+          const mileageThreshold = STANDARD_INTERVALS[m.item] || 60000;
+          const nextDueMileage = (vehicle.lastServiceMileage || 0) + mileageThreshold;
+          const priority = m.urgency === "Critical" ? "critical" : m.urgency === "High" ? "due_soon" : "routine";
+          
+          return {
+            task: m.item,
+            priority,
+            mileageThreshold: nextDueMileage,
+          };
+        });
+      
+      const hasCriticalAlert = recommendations.some(r => r.priority === "critical");
+      const criticalMessage = hasCriticalAlert 
+        ? recommendations.find(r => r.priority === "critical")?.task + " is overdue!"
+        : undefined;
+      
       res.json({
         vehicleId: vehicle.id,
         make: vehicle.make,
         model: vehicle.model,
         year: vehicle.year,
         currentMileage: vehicle.currentMileage,
-        ...schedule
+        recommendations,
+        hasCriticalAlert,
+        criticalMessage,
       });
     } catch (error) {
       console.error("Error fetching maintenance recommendations:", error);
