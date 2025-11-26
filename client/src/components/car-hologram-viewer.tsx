@@ -686,7 +686,8 @@ export function CarHologramViewer({
   return (
     <div 
       ref={containerRef}
-      className="relative w-full h-full overflow-hidden"
+      className="relative w-full overflow-visible z-50"
+      style={{ height: "500px" }}
       data-testid="container-hologram-viewer"
     >
       {/* Glassmorphism background with vignette */}
@@ -711,7 +712,7 @@ export function CarHologramViewer({
       <canvas
         ref={canvasRef}
         className={`${className || ""}`}
-        style={{ width: "100%", height: "100%", minHeight: "400px", minWidth: "400px", display: "block" }}
+        style={{ width: "100%", height: "100%", minHeight: "400px", minWidth: "400px", display: "block", position: "relative", zIndex: 60 }}
         data-testid="canvas-hologram"
       />
       
