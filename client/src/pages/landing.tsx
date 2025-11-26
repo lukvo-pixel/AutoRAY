@@ -531,54 +531,48 @@ export default function Landing() {
               </p>
             </div>
 
-            {/* Image with Floating Cards */}
-            <div className="relative mb-16">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.8 }}
-                className="relative rounded-3xl overflow-hidden border border-primary/20 shadow-2xl shadow-primary/10"
-              >
-                <img 
-                  src={vehicleImage} 
-                  alt="AI-powered vehicle diagnostics" 
-                  className="w-full h-auto"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent" />
-              </motion.div>
+            {/* How EvoSync Works */}
+            <div className="mb-20">
+              <h3 className="text-3xl md:text-4xl font-bold text-center mb-16">How EvoSync Works</h3>
               
-              {/* Floating AI Status Card */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.3 }}
-                className="absolute -top-6 -right-6 p-6 rounded-2xl border border-primary/20 bg-card/95 backdrop-blur-xl shadow-xl shadow-primary/10"
-              >
-                <div className="text-sm text-muted-foreground mb-2 font-medium">AI Status</div>
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="h-3 w-3 rounded-full bg-green-500 animate-pulse shadow-lg shadow-green-500/50" />
-                  <span className="text-base font-bold">Online & Learning</span>
-                </div>
-                <div className="text-xs text-muted-foreground">Processing 1,247 data points</div>
-              </motion.div>
-
-              {/* Floating Prediction Card */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.5 }}
-                className="absolute -bottom-6 -left-6 p-6 rounded-2xl border border-accent/20 bg-card/95 backdrop-blur-xl shadow-xl shadow-accent/10"
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <Clock className="h-4 w-4 text-accent" />
-                  <span className="text-sm font-bold">Next Service</span>
-                </div>
-                <div className="text-2xl font-bold text-accent mb-1">2,400 miles</div>
-                <div className="text-xs text-muted-foreground">Oil change recommended</div>
-              </motion.div>
+              <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                {[
+                  {
+                    step: "1",
+                    title: "Monitor",
+                    desc: "AI tracks your vehicle health in real time.",
+                    icon: Gauge
+                  },
+                  {
+                    step: "2",
+                    title: "Predict",
+                    desc: "Identifies failures before they happen.",
+                    icon: AlertTriangle
+                  },
+                  {
+                    step: "3",
+                    title: "Save",
+                    desc: "Finds the best parts and service instantly.",
+                    icon: DollarSign
+                  },
+                ].map((item, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-100px" }}
+                    transition={{ duration: 0.6, delay: i * 0.1, ease: [0.4, 0, 0.2, 1] }}
+                    className="flex flex-col items-center text-center p-8 rounded-2xl border border-primary/10 bg-gradient-to-br from-primary/5 to-background hover-elevate"
+                  >
+                    <div className="mb-4 p-3 rounded-xl bg-primary/10">
+                      <item.icon className="h-8 w-8 text-primary" />
+                    </div>
+                    <div className="text-sm font-bold text-primary mb-2">Step {item.step}</div>
+                    <h4 className="text-xl font-bold mb-3">{item.title}</h4>
+                    <p className="text-sm text-foreground/60 leading-relaxed">{item.desc}</p>
+                  </motion.div>
+                ))}
+              </div>
             </div>
 
             {/* Feature Grid */}
