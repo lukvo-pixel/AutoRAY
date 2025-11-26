@@ -1361,26 +1361,39 @@ Use the tools when helpful, keep answers short, talk like a human.`;
       // If not JSON, use raw response and extract actions from natural language
       responseContent = rawResponseContent;
       
-      // Map natural language suggestions to action buttons based on urgency tier
-      const actionMap = {
-        "URGENT_NOW": ["Schedule Service"],
-        "PLAN_SOON": ["Create Reminder", "Schedule Service"],
-        "MONITOR": ["View History"],
-        "ROUTINE": [],
-      };
-      suggestedActions = actionMap[actionTier as keyof typeof actionMap] || [];
+      // LEVEL 5 CRITICAL FIX: Use rankActions() to prioritize based on user preferences
+      // rankActions() weights actions by user's historical preferences (actionBias scores)
+      suggestedActions = rankActions(actionTier, userPreferences);
       
-      // Also check if natural language contains action hints (fallback)
-      const lowerResponse = rawResponseContent.toLowerCase();
+      console.log(`[EvoSync Level 5] rankActions for user ${userId}: tier=${actionTier}, actions=${suggestedActions.join(', ') || 'none'}, biases=[CR:${userPreferences.actionBiasCreateReminder}%, SS:${userPreferences.actionBiasScheduleService}%, OP:${userPreferences.actionBiasOrderParts}%, VH:${userPreferences.actionBiasViewHistory}%]`);
+      
+      // Fallback: If rankActions returns empty, check natural language for hints
       if (!suggestedActions.length) {
-        if (lowerResponse.includes("schedule") || lowerResponse.includes("service")) {
-          suggestedActions.push("Schedule Service");
-        }
-        if (lowerResponse.includes("remind") || lowerResponse.includes("reminder")) {
-          suggestedActions.push("Create Reminder");
-        }
-        if (lowerResponse.includes("order") || lowerResponse.includes("parts")) {
-          suggestedActions.push("Order Parts");
+        const lowerResponse = rawResponseContent.toLowerCase();
+        const actionMap = {
+          "URGENT_NOW": ["Schedule Service"],
+          "PLAN_SOON": ["Create Reminder", "Schedule Service"],
+          "MONITOR": ["View History"],
+          "ROUTINE": [],
+        };
+        
+        // Try static tier mapping first
+        suggestedActions = actionMap[actionTier as keyof typeof actionMap] || [];
+        
+        // Still nothing? Check natural language (last resort)
+        if (!suggestedActions.length) {
+          if (lowerResponse.includes("schedule") || lowerResponse.includes("service")) {
+            suggestedActions.push("Schedule Service");
+          }
+          if (lowerResponse.includes("remind") || lowerResponse.includes("reminder")) {
+            suggestedActions.push("Create Reminder");
+          }
+          if (lowerResponse.includes("order") || lowerResponse.includes("parts")) {
+            suggestedActions.push("Order Parts");
+          }
+          if (suggestedActions.length > 0) {
+            console.log(`[EvoSync Level 5] Fallback: using natural language hints: ${suggestedActions.join(', ')}`);
+          }
         }
       }
     }
