@@ -214,61 +214,75 @@ export function generateSystemHealthScores(
   maintenanceRecords: MaintenanceRecord[]
 ): Omit<InsertSystemHealthScore, "userId">[] {
   const profile = VEHICLE_TYPE_PROFILES[vehicle.vehicleType] || VEHICLE_TYPE_PROFILES.gas;
-  const healthMetrics = calculateSystemHealth(vehicle, maintenanceRecords);
   const vehicleAge = new Date().getFullYear() - vehicle.year;
   const currentMileage = vehicle.currentMileage || 0;
 
-  const systems = [
-    "Engine",
-    "Transmission",
-    "Brakes",
-    "Suspension",
-    "Electrical",
-    "Cooling",
-    "Exhaust",
-    "Fuel",
-    "Steering",
-    "Tires",
-  ] as const;
+  // Real System Health Formula:
+  // SystemHealthScore = urgencyTierScore * 0.4 + maintenanceHistoryScore * 0.2 + predictionWindowScore * 0.2 + seasonalImpactScore * 0.2
+  
+  // Define the 5 critical subsystems
+  const systems = ["Engine", "Tires", "Brakes", "Battery", "Fluids"] as const;
 
   return systems.map((systemName) => {
-    const baselineScore = profile.systemHealthDefaults[systemName.toLowerCase() as keyof typeof profile.systemHealthDefaults] || 85;
-    
-    // Apply degradation based on age and mileage
-    let currentScore = baselineScore;
-    currentScore -= vehicleAge * 1.5; // Age degradation
-    currentScore -= (currentMileage / 10000) * 2; // Mileage degradation
-
-    // System-specific adjustments
-    if (systemName === "Engine" && vehicle.vehicleType === "electric") {
-      currentScore += 10; // EVs have simpler powertrains
-    }
-    if (systemName === "Brakes" && vehicle.vehicleType === "electric") {
-      currentScore += 5; // Regenerative braking reduces wear
-    }
-    if (systemName === "Transmission" && vehicle.vehicleType === "electric") {
-      currentScore += 15; // EVs don't have traditional transmissions
-    }
-
-    // Check maintenance records for this system
+    // 1. URGENCY TIER SCORE (0-100): Based on mileage since last service
     const systemRecords = maintenanceRecords.filter(r => 
-      r.category.toLowerCase() === systemName.toLowerCase()
+      r.category.toLowerCase() === systemName.toLowerCase() ||
+      (systemName === "Battery" && r.partName?.toLowerCase().includes("battery")) ||
+      (systemName === "Fluids" && (r.partName?.toLowerCase().includes("oil") || r.partName?.toLowerCase().includes("fluid") || r.partName?.toLowerCase().includes("coolant")))
     );
-    if (systemRecords.length > 0) {
-      currentScore += 3; // Bonus for maintained system
-    }
+    
+    const lastServiceMileage = systemRecords.length > 0 
+      ? Math.max(...systemRecords.map(r => r.mileage || 0))
+      : 0;
+    
+    const mileageSinceService = currentMileage - lastServiceMileage;
+    const serviceInterval = {
+      "Engine": 5000,
+      "Tires": 7500,
+      "Brakes": 30000,
+      "Battery": 36000,
+      "Fluids": 5000,
+    }[systemName];
+    
+    const urgencyRatio = mileageSinceService / serviceInterval;
+    const urgencyTierScore = Math.min(100, urgencyRatio * 100);
 
-    // Clamp to 0-100
-    currentScore = Math.max(0, Math.min(100, currentScore));
+    // 2. MAINTENANCE HISTORY SCORE (0-100): Compliance with service records
+    let maintenanceHistoryScore = 50; // Base
+    if (systemRecords.length > 5) maintenanceHistoryScore = 95;
+    else if (systemRecords.length > 3) maintenanceHistoryScore = 85;
+    else if (systemRecords.length > 1) maintenanceHistoryScore = 75;
+    else if (systemRecords.length === 1) maintenanceHistoryScore = 60;
+    else maintenanceHistoryScore = 30; // No records
+
+    // 3. PREDICTION WINDOW SCORE (0-100): Time-based wear prediction
+    const monthsSinceService = systemRecords.length > 0
+      ? (Date.now() - new Date(systemRecords[systemRecords.length - 1].date).getTime()) / (1000 * 60 * 60 * 24 * 30)
+      : (vehicleAge * 12);
+    
+    const predictionWindowScore = Math.min(100, (monthsSinceService / 12) * 100);
+
+    // 4. SEASONAL IMPACT SCORE (0-100): Age and seasonal factors
+    const ageFactor = vehicleAge > 0 ? Math.min(100, vehicleAge * 10) : 0;
+    const seasonalImpactScore = ageFactor;
+
+    // CALCULATE FINAL HEALTH SCORE
+    const healthScore = 
+      (urgencyTierScore * 0.4) +
+      (maintenanceHistoryScore * 0.2) +
+      (predictionWindowScore * 0.2) +
+      (seasonalImpactScore * 0.2);
+
+    const finalScore = Math.max(0, Math.min(100, 100 - healthScore));
 
     // Generate issues and recommendations
     const issues: any[] = [];
     const recommendations: string[] = [];
 
-    if (currentScore < 70) {
+    if (finalScore < 70) {
       issues.push({ severity: "high", description: `${systemName} health below optimal` });
       recommendations.push(`Schedule ${systemName.toLowerCase()} inspection immediately`);
-    } else if (currentScore < 85) {
+    } else if (finalScore < 85) {
       issues.push({ severity: "moderate", description: `${systemName} showing signs of wear` });
       recommendations.push(`Monitor ${systemName.toLowerCase()} and schedule service soon`);
     }
@@ -279,8 +293,8 @@ export function generateSystemHealthScores(
     return {
       vehicleId: vehicle.id,
       systemName,
-      healthScore: Math.round(currentScore),
-      baseline: baselineScore,
+      healthScore: Math.round(finalScore),
+      baseline: 85,
       issues: issues.length > 0 ? issues : null,
       recommendations: recommendations.length > 0 ? recommendations : null,
       lastAssessedAt: new Date(),

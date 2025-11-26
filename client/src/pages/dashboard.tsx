@@ -580,16 +580,18 @@ export default function Dashboard() {
             </div>
           ) : systemHealth && systemHealth.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {systemHealth.slice(0, 6).map((system, idx) => (
+              {systemHealth.slice(0, 5).map((system, idx) => (
                 <div key={idx} className="p-4 rounded-lg border border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
                   <div className="flex items-start justify-between mb-2">
-                    <p className="font-medium text-sm">{system.name || `System ${idx + 1}`}</p>
-                    <span className="text-lg font-bold text-primary">{system.health || system.score || '85'}%</span>
+                    <p className="font-medium text-sm">{system.systemName || system.name || 'System'}</p>
+                    <span className="text-lg font-bold text-primary">{system.healthScore || system.health || system.score || '85'}%</span>
                   </div>
                   <div className="w-full bg-muted rounded-full h-2">
-                    <div className="bg-primary h-2 rounded-full" style={{width: `${system.health || system.score || 85}%`}} />
+                    <div className="bg-primary h-2 rounded-full" style={{width: `${system.healthScore || system.health || system.score || 85}%`}} />
                   </div>
-                  <p className="text-xs text-muted-foreground mt-2">{system.status || 'Healthy'}</p>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    {(system.healthScore || system.health || system.score || 85) > 85 ? 'Excellent' : (system.healthScore || system.health || system.score || 85) > 70 ? 'Good' : 'Needs Service'}
+                  </p>
                 </div>
               ))}
             </div>
