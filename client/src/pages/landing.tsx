@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Brain, Wrench, History, BarChart3, CheckCircle2, Zap, Sparkles, Shield, TrendingUp, Clock, DollarSign, AlertTriangle, Lightbulb, MessageSquare, Gauge, Search, Cube, Users } from "lucide-react";
+import { Brain, Wrench, History, BarChart3, CheckCircle2, Zap, Sparkles, Shield, TrendingUp, Clock, DollarSign, AlertTriangle, Lightbulb, MessageSquare, Gauge, Search, Box, Users } from "lucide-react";
 import { motion, useScroll, useTransform, useInView } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
 
@@ -110,7 +110,7 @@ export default function Landing() {
       borderColor: "border-orange-500/30",
     },
     {
-      icon: Cube,
+      icon: Box,
       title: "3D Hologram Visualization",
       description: "Real-time 360º vehicle hologram with component highlighting",
       color: "from-indigo-500/20 to-cyan-500/10",
@@ -284,7 +284,7 @@ export default function Landing() {
               animate={{ scale: [1, 1.2, 1] }}
               transition={{ duration: 4, repeat: Infinity }}
             />
-            <Cube className="w-20 h-20 md:w-32 md:h-32 text-cyan-400 relative z-10" />
+            <Box className="w-20 h-20 md:w-32 md:h-32 text-cyan-400 relative z-10" />
           </motion.div>
         </motion.div>
       </div>
