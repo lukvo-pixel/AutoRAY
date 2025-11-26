@@ -94,6 +94,12 @@ export default function Dashboard() {
     enabled: !!activeVehicle?.id,
   });
 
+  // LEVEL 8.5: Fetch proactive insights (upcoming/overdue maintenance)
+  const { data: proactiveInsights, isLoading: proactiveLoading } = useQuery<any>({
+    queryKey: ["/api/ai/proactive-insights"],
+    enabled: !!vehicles && vehicles.length > 0,
+  });
+
   // Auto-trigger deep analysis when analytics are missing
   const analyticsTriggeredRef = useRef<Set<string>>(new Set());
   useEffect(() => {

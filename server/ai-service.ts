@@ -831,6 +831,20 @@ export async function chatWithAIStream(
       urgencyScore >= 1 ? "MONITOR" :
       "ROUTINE";
 
+    // LEVEL 8.5: Try to auto-create reminder if urgency is high
+    let autoReminderCreated = false;
+    let autoReminderType: string | undefined;
+    try {
+      if (activeVehicleId && (actionTier === "URGENT_NOW" || actionTier === "PLAN_SOON")) {
+        const { tryAutoCreateReminder } = await import("./auto-reminder-engine");
+        const result = await tryAutoCreateReminder(userId, activeVehicleId, actionTier, message);
+        autoReminderCreated = result.created;
+        autoReminderType = result.type;
+      }
+    } catch (e) {
+      console.warn("[EvoSync L8.5] Auto-reminder creation skipped");
+    }
+
     // Build system prompt with conditional vehicle context - PERSONALIZED WITH URGENCY TIERS
     const systemPromptContent = vehicleContext
       ? `You are EvoSync, an intelligent automotive assistant personalized for this user's vehicle.
@@ -863,6 +877,10 @@ ACTION RECOMMENDATIONS (include 0-2 relevant actions prioritized by user prefere
   - If riskTolerance = "low": emphasize urgency for any issues
   - If riskTolerance = "high": downplay minor issues, focus on critical items
 - Use rankActions() to prioritize: top actions are ${rankActions(actionTier, userPreferences).join(', ') || 'none needed'}
+
+AUTO-ACTIONS (LEVEL 8.5):
+- EvoSync may automatically create pending reminders for high-urgency maintenance items
+- When auto-reminders are created, you'll see a note in the response
 
 Tools available:${dbKnowledge}
 - Search the vehicle database for real user data (search_vehicle_database) - ALWAYS use this first
@@ -1792,6 +1810,20 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
       urgencyScore >= 1 ? "MONITOR" :
       "ROUTINE";
 
+    // LEVEL 8.5: Try to auto-create reminder if urgency is high
+    let autoReminderCreated = false;
+    let autoReminderType: string | undefined;
+    try {
+      if (activeVehicleId && (actionTier === "URGENT_NOW" || actionTier === "PLAN_SOON")) {
+        const { tryAutoCreateReminder } = await import("./auto-reminder-engine");
+        const result = await tryAutoCreateReminder(userId, activeVehicleId, actionTier, message);
+        autoReminderCreated = result.created;
+        autoReminderType = result.type;
+      }
+    } catch (e) {
+      console.warn("[EvoSync L8.5] Auto-reminder creation skipped");
+    }
+
     // Build system prompt with conditional vehicle context - PERSONALIZED WITH URGENCY TIERS
     const systemPromptContent = vehicleContext
       ? `You are EvoSync, an intelligent automotive assistant personalized for this user's vehicle.
@@ -1824,6 +1856,10 @@ ACTION RECOMMENDATIONS (include 0-2 relevant actions prioritized by user prefere
   - If riskTolerance = "low": emphasize urgency for any issues
   - If riskTolerance = "high": downplay minor issues, focus on critical items
 - Use rankActions() to prioritize: top actions are ${rankActions(actionTier, userPreferences).join(', ') || 'none needed'}
+
+AUTO-ACTIONS (LEVEL 8.5):
+- EvoSync may automatically create pending reminders for high-urgency maintenance items
+- When auto-reminders are created, you'll see a note in the response
 
 Tools available:${dbKnowledge}
 - Search the vehicle database for real user data (search_vehicle_database) - ALWAYS use this first

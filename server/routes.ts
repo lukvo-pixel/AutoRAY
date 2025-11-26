@@ -2985,6 +2985,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // LEVEL 8.5: Proactive Insights - Upcoming/overdue/predicted maintenance
+  app.get("/api/ai/proactive-insights", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { getProactiveInsights } = await import("./auto-reminder-engine");
+      const insights = await getProactiveInsights(userId);
+      res.json(insights);
+    } catch (error: any) {
+      console.error("[EvoSync L8.5] Proactive insights error:", error);
+      res.status(500).json({ error: "Failed to fetch proactive insights" });
+    }
+  });
+
+  // LEVEL 8.5: Maintenance Plan - Predicted services for a vehicle
+  app.get("/api/ai/maintenance-plan", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { vehicleId } = req.query;
+      if (!vehicleId) {
+        return res.status(400).json({ error: "vehicleId required" });
+      }
+      const { buildMaintenancePlan } = await import("./auto-reminder-engine");
+      const plan = await buildMaintenancePlan(vehicleId, userId);
+      res.json(plan);
+    } catch (error: any) {
+      console.error("[EvoSync L8.5] Maintenance plan error:", error);
+      res.status(500).json({ error: "Failed to fetch maintenance plan" });
+    }
+  });
+
   // LEVEL 5: Action Click Handler - Preference Learning
   app.post("/api/ai/action-click", isAuthenticated, async (req: any, res) => {
     try {
