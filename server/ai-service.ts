@@ -1258,20 +1258,34 @@ Use the tools when helpful, keep answers short, talk like a human.`;
             success: true,
             predictions: pmPredictions.slice(0, 5).map(p => {
               const pmPricing = pmVehicle ? calculateItemPricing(pmVehicle, p.componentName, pmRecords) : null;
+              
+              // Calculate timeframe in months (assuming ~1,200 miles/month = 40 miles/day)
+              const milesPerMonth = 1200;
+              const timeframeMonths = Math.max(1, Math.round(p.timeframeMiles / milesPerMonth));
+              const estimatedMileage = Math.max(0, p.timeframeMiles);
+              
+              // Ensure pricing always has values (fallback to estimated costs)
+              const dealershipLow = pmPricing?.dealershipLow || p.estimatedCostMin;
+              const dealershipHigh = pmPricing?.dealershipHigh || p.estimatedCostMax;
+              const localLow = pmPricing?.localLow || Math.round(p.estimatedCostMin * 0.5);
+              const localHigh = pmPricing?.localHigh || Math.round(p.estimatedCostMax * 0.5);
+              const natAvgLow = pmPricing?.nationalAvgLow || Math.round((dealershipLow + localLow) / 2);
+              const natAvgHigh = pmPricing?.nationalAvgHigh || Math.round((dealershipHigh + localHigh) / 2);
+              
               return {
                 component: p.componentName,
                 category: p.componentCategory,
                 severity: p.severity,
                 failureRisk: `${p.failureRiskPercent}%`,
-                costRange: pmPricing?.userTypical 
-                  ? `$${pmPricing.localLow}-$${pmPricing.localHigh}`
-                  : `$${p.estimatedCostMin}-$${p.estimatedCostMax}`,
-                dealershipCostRange: pmPricing ? [pmPricing.dealershipLow, pmPricing.dealershipHigh] : null,
-                localCostRange: pmPricing ? [pmPricing.localLow, pmPricing.localHigh] : null,
-                nationalAverage: pmPricing ? [pmPricing.nationalAvgLow, pmPricing.nationalAvgHigh] : null,
-                userCostRange: pmPricing?.userTypical ? [pmPricing.userTypical, pmPricing.userTypical] : null,
+                costRange: `$${natAvgLow}-$${natAvgHigh}`,
+                dealershipCostRange: [dealershipLow, dealershipHigh],
+                localCostRange: [localLow, localHigh],
+                nationalAverage: [natAvgLow, natAvgHigh],
+                userCostRange: pmPricing?.userTypical ? [pmPricing.userTypical, pmPricing.userTypical] : [natAvgLow, natAvgHigh],
                 estimatedSavings: pmPricing?.estimatedSavings || 0,
-                timeframe: `${p.timeframeMiles} miles (~${p.timeframeDays} days)`,
+                timeframeMonths: timeframeMonths,
+                estimatedMileage: estimatedMileage,
+                timeframe: `${p.timeframeMiles.toLocaleString()} miles (~${p.timeframeDays} days)`,
                 description: p.description,
               };
             }),
@@ -2241,20 +2255,34 @@ Use the tools when helpful, keep answers short, talk like a human.`;
             success: true,
             predictions: pmPredictions.slice(0, 5).map(p => {
               const pmPricing = pmVehicle ? calculateItemPricing(pmVehicle, p.componentName, pmRecords) : null;
+              
+              // Calculate timeframe in months (assuming ~1,200 miles/month = 40 miles/day)
+              const milesPerMonth = 1200;
+              const timeframeMonths = Math.max(1, Math.round(p.timeframeMiles / milesPerMonth));
+              const estimatedMileage = Math.max(0, p.timeframeMiles);
+              
+              // Ensure pricing always has values (fallback to estimated costs)
+              const dealershipLow = pmPricing?.dealershipLow || p.estimatedCostMin;
+              const dealershipHigh = pmPricing?.dealershipHigh || p.estimatedCostMax;
+              const localLow = pmPricing?.localLow || Math.round(p.estimatedCostMin * 0.5);
+              const localHigh = pmPricing?.localHigh || Math.round(p.estimatedCostMax * 0.5);
+              const natAvgLow = pmPricing?.nationalAvgLow || Math.round((dealershipLow + localLow) / 2);
+              const natAvgHigh = pmPricing?.nationalAvgHigh || Math.round((dealershipHigh + localHigh) / 2);
+              
               return {
                 component: p.componentName,
                 category: p.componentCategory,
                 severity: p.severity,
                 failureRisk: `${p.failureRiskPercent}%`,
-                costRange: pmPricing?.userTypical 
-                  ? `$${pmPricing.localLow}-$${pmPricing.localHigh}`
-                  : `$${p.estimatedCostMin}-$${p.estimatedCostMax}`,
-                dealershipCostRange: pmPricing ? [pmPricing.dealershipLow, pmPricing.dealershipHigh] : null,
-                localCostRange: pmPricing ? [pmPricing.localLow, pmPricing.localHigh] : null,
-                nationalAverage: pmPricing ? [pmPricing.nationalAvgLow, pmPricing.nationalAvgHigh] : null,
-                userCostRange: pmPricing?.userTypical ? [pmPricing.userTypical, pmPricing.userTypical] : null,
+                costRange: `$${natAvgLow}-$${natAvgHigh}`,
+                dealershipCostRange: [dealershipLow, dealershipHigh],
+                localCostRange: [localLow, localHigh],
+                nationalAverage: [natAvgLow, natAvgHigh],
+                userCostRange: pmPricing?.userTypical ? [pmPricing.userTypical, pmPricing.userTypical] : [natAvgLow, natAvgHigh],
                 estimatedSavings: pmPricing?.estimatedSavings || 0,
-                timeframe: `${p.timeframeMiles} miles (~${p.timeframeDays} days)`,
+                timeframeMonths: timeframeMonths,
+                estimatedMileage: estimatedMileage,
+                timeframe: `${p.timeframeMiles.toLocaleString()} miles (~${p.timeframeDays} days)`,
                 description: p.description,
               };
             }),
