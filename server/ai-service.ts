@@ -13,6 +13,7 @@ import {
   VEHICLE_TYPE_PROFILES,
 } from "./vehicle-fallback-data";
 import { enrichVehicleData } from "./vehicle-detection";
+import { calculateItemPricing } from "./pricing-intelligence-service";
 
 // Initialize OpenAI client using Replit AI Integrations
 // This uses Replit's AI Integrations service, which provides OpenAI-compatible API access without requiring your own OpenAI API key
