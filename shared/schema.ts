@@ -162,7 +162,35 @@ export const updateVehicleSchema = z.object({
   climate: z.string().max(100).optional(),
   vehicleConditionNotes: z.string().max(1000).optional(),
   lastServiceType: z.string().max(50).optional(),
-});
+}).refine(
+  (data) => {
+    // Only validate if lastServiceDate is provided
+    if (!data.lastServiceDate) return true;
+    
+    const serviceDate = typeof data.lastServiceDate === 'string' 
+      ? new Date(data.lastServiceDate) 
+      : data.lastServiceDate;
+    
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    return serviceDate <= today;
+  },
+  {
+    message: "Last service date cannot be in the future.",
+    path: ["lastServiceDate"],
+  }
+).refine(
+  (data) => {
+    // Only validate if both fields are provided
+    if (data.currentMileage === undefined || data.lastServiceMileage === undefined) return true;
+    return data.currentMileage >= data.lastServiceMileage;
+  },
+  {
+    message: "Current mileage must be greater than or equal to last service mileage.",
+    path: ["currentMileage"],
+  }
+);
 
 export type UpdateVehicle = z.infer<typeof updateVehicleSchema>;
 

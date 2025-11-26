@@ -468,11 +468,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Forbidden" });
       }
 
-      const vehicleData = updateVehicleSchema.parse(req.body);
-      const updatedVehicle = await storage.updateVehicle(id, vehicleData);
+      let vehicleData = req.body;
+      
+      // Auto-correct future lastServiceDate to today
+      if (vehicleData.lastServiceDate) {
+        const serviceDate = typeof vehicleData.lastServiceDate === 'string' 
+          ? new Date(vehicleData.lastServiceDate) 
+          : vehicleData.lastServiceDate;
+        
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        if (serviceDate > today) {
+          vehicleData.lastServiceDate = today.toISOString().split('T')[0];
+        }
+      }
+      
+      // Validate with schema
+      const validatedVehicleData = updateVehicleSchema.parse(vehicleData);
+      const updatedVehicle = await storage.updateVehicle(id, validatedVehicleData);
       
       // Re-trigger predictions if mileage changed (fast predictions + background AI)
-      if (vehicleData.currentMileage && vehicleData.currentMileage !== vehicle.currentMileage) {
+      if (validatedVehicleData.currentMileage && validatedVehicleData.currentMileage !== vehicle.currentMileage) {
         orchestratePredictions(userId, id)
           .then(() => console.log(`✓ Predictions updated for vehicle mileage change`))
           .catch(error => console.error("Prediction update failed:", error));
@@ -480,7 +497,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(updatedVehicle);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid vehicle data", errors: error.errors });
+        // Extract user-friendly error message
+        const firstError = error.errors[0];
+        const message = firstError.message || "Invalid vehicle data";
+        return res.status(400).json({ message, errors: error.errors });
       }
       console.error("Error updating vehicle:", error);
       res.status(500).json({ message: "Failed to update vehicle" });
