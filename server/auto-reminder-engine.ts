@@ -123,6 +123,7 @@ export async function buildMaintenancePlan(vehicleId: string, userId: string) {
         estimatedCost: oilPricing.userTypical ? oilPricing.userTypical * 100 : oilPricing.localLow * 100,
         dealershipCostRange: [oilPricing.dealershipLow, oilPricing.dealershipHigh],
         localCostRange: [oilPricing.localLow, oilPricing.localHigh],
+        nationalAverage: [oilPricing.nationalAvgLow, oilPricing.nationalAvgHigh],
         userCostRange: oilPricing.userTypical ? [oilPricing.userTypical, oilPricing.userTypical] : null,
         estimatedSavings: oilPricing.estimatedSavings || 0,
       });
@@ -140,6 +141,7 @@ export async function buildMaintenancePlan(vehicleId: string, userId: string) {
         estimatedCost: tirePricing.userTypical ? tirePricing.userTypical * 100 : tirePricing.localLow * 100,
         dealershipCostRange: [tirePricing.dealershipLow, tirePricing.dealershipHigh],
         localCostRange: [tirePricing.localLow, tirePricing.localHigh],
+        nationalAverage: [tirePricing.nationalAvgLow, tirePricing.nationalAvgHigh],
         userCostRange: tirePricing.userTypical ? [tirePricing.userTypical, tirePricing.userTypical] : null,
         estimatedSavings: tirePricing.estimatedSavings || 0,
       });
@@ -157,6 +159,7 @@ export async function buildMaintenancePlan(vehicleId: string, userId: string) {
         estimatedCost: brakePricing.userTypical ? brakePricing.userTypical * 100 : brakePricing.localLow * 100,
         dealershipCostRange: [brakePricing.dealershipLow, brakePricing.dealershipHigh],
         localCostRange: [brakePricing.localLow, brakePricing.localHigh],
+        nationalAverage: [brakePricing.nationalAvgLow, brakePricing.nationalAvgHigh],
         userCostRange: brakePricing.userTypical ? [brakePricing.userTypical, brakePricing.userTypical] : null,
         estimatedSavings: brakePricing.estimatedSavings || 0,
       });
@@ -174,6 +177,7 @@ export async function buildMaintenancePlan(vehicleId: string, userId: string) {
         estimatedCost: transPricing.userTypical ? transPricing.userTypical * 100 : transPricing.localLow * 100,
         dealershipCostRange: [transPricing.dealershipLow, transPricing.dealershipHigh],
         localCostRange: [transPricing.localLow, transPricing.localHigh],
+        nationalAverage: [transPricing.nationalAvgLow, transPricing.nationalAvgHigh],
         userCostRange: transPricing.userTypical ? [transPricing.userTypical, transPricing.userTypical] : null,
         estimatedSavings: transPricing.estimatedSavings || 0,
       });

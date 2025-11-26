@@ -9,6 +9,7 @@ interface PredictiveMaintenanceCardProps {
   costRange?: string;
   dealershipCostRange?: [number, number] | null;
   localCostRange?: [number, number] | null;
+  nationalAverage?: [number, number] | null;
   userCostRange?: [number, number] | null;
   estimatedSavings?: number;
   earlySavings?: string;
@@ -23,6 +24,7 @@ export function PredictiveMaintenanceCard({
   costRange,
   dealershipCostRange,
   localCostRange,
+  nationalAverage,
   userCostRange,
   estimatedSavings,
   earlySavings,
@@ -94,17 +96,17 @@ export function PredictiveMaintenanceCard({
           </div>
         )}
 
+        {nationalAverage && (
+          <div className="flex items-center gap-1">
+            <DollarSign className="h-3 w-3 text-blue-500" />
+            <span className="text-blue-500">National Avg: ${nationalAverage[0]}-${nationalAverage[1]}</span>
+          </div>
+        )}
+
         {userCostRange && (
           <div className="flex items-center gap-1">
             <DollarSign className="h-3 w-3 text-cyan-500" />
             <span className="text-cyan-500">You Pay: ${userCostRange[0]}</span>
-          </div>
-        )}
-
-        {!localCostRange && !dealershipCostRange && costRange && (
-          <div className="flex items-center gap-1">
-            <DollarSign className="h-3 w-3" />
-            <span>{costRange}</span>
           </div>
         )}
 

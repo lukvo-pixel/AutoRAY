@@ -17,7 +17,10 @@ export function AdvancedAIInsights({ vehicle, predictions = [], analytics }: Adv
     if (item.localCostRange) {
       return `$${item.localCostRange[0]}-$${item.localCostRange[1]}`;
     }
-    return item.costRange || 'N/A';
+    if (item.nationalAverage) {
+      return `$${item.nationalAverage[0]}-$${item.nationalAverage[1]}`;
+    }
+    return item.costRange || '';
   };
 
   const formatSavings = (item: any) => {
@@ -42,10 +45,11 @@ export function AdvancedAIInsights({ vehicle, predictions = [], analytics }: Adv
         title: p.component || p.componentName || 'Maintenance',
         risk: p.failureRisk || `${p.failureRiskPercent || 0}%`,
         urgency: p.severity || 'Medium',
-        timeframe: p.timeframe || 'TBD',
+        timeframe: p.timeframe || '',
         cost: formatCostRange(p),
         dealershipCost: p.dealershipCostRange ? `$${p.dealershipCostRange[0]}-$${p.dealershipCostRange[1]}` : null,
         localCost: p.localCostRange ? `$${p.localCostRange[0]}-$${p.localCostRange[1]}` : null,
+        nationalAvg: p.nationalAverage ? `$${p.nationalAverage[0]}-$${p.nationalAverage[1]}` : null,
         userCost: p.userCostRange ? `$${p.userCostRange[0]}` : null,
         savings: formatSavings(p),
         color: p.severity === 'Critical' ? 'red' : p.severity === 'High' ? 'orange' : 'yellow',
@@ -159,16 +163,16 @@ export function AdvancedAIInsights({ vehicle, predictions = [], analytics }: Adv
                           <span className="font-semibold text-yellow-400">{risk.dealershipCost}</span>
                         </div>
                       )}
+                      {risk.nationalAvg && (
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">National Avg:</span>
+                          <span className="font-semibold text-blue-400">{risk.nationalAvg}</span>
+                        </div>
+                      )}
                       {risk.userCost && (
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">You Typically Pay:</span>
                           <span className="font-semibold text-cyan-400">{risk.userCost}</span>
-                        </div>
-                      )}
-                      {!risk.localCost && !risk.dealershipCost && (
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Est. Cost:</span>
-                          <span className="font-semibold">{risk.cost}</span>
                         </div>
                       )}
                       {risk.savings && (

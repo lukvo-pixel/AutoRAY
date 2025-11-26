@@ -118,6 +118,8 @@ export interface PricingData {
   dealershipHigh: number;
   localLow: number;
   localHigh: number;
+  nationalAvgLow: number;
+  nationalAvgHigh: number;
   userTypical?: number;
   estimatedSavings?: number;
 }
@@ -226,6 +228,10 @@ export function calculateItemPricing(
 
   const userTypical = calculateUserTypicalPrice(maintenanceHistory, serviceName);
 
+  // National average is between local and dealership
+  const nationalAvgLow = Math.round((localLow + dealershipLow) / 2);
+  const nationalAvgHigh = Math.round((localHigh + dealershipHigh) / 2);
+
   let estimatedSavings = 0;
   if (userTypical) {
     estimatedSavings = Math.max(0, dealershipLow - userTypical);
@@ -236,6 +242,8 @@ export function calculateItemPricing(
     dealershipHigh,
     localLow,
     localHigh,
+    nationalAvgLow,
+    nationalAvgHigh,
     userTypical,
     estimatedSavings,
   };
