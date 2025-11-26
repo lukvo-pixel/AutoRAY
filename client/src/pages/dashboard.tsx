@@ -700,70 +700,73 @@ export default function Dashboard() {
             </div>
           </CardHeader>
           <CardContent className="relative z-10">
-            {mileageRecommendationsLoading ? (
-              <div className="space-y-3">
-                {[1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-16 w-full" />
-                ))}
-              </div>
-            ) : mileageRecommendations?.recommendations && mileageRecommendations.recommendations.length > 0 ? (
-              <div className="space-y-4">
-                {/* Critical Safety Alert */}
-                {mileageRecommendations.hasCriticalAlert && (
-                  <div className="p-4 rounded-lg border-2 border-destructive/50 bg-destructive/10 backdrop-blur-sm">
-                    <div className="flex items-start gap-3">
-                      <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
-                      <div className="flex-1">
-                        <p className="font-semibold text-destructive text-sm mb-1">
-                          {mileageRecommendations.criticalMessage}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Critical maintenance due. Do not ignore - schedule service immediately.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Recommendations List - Filter to show highest priority only */}
-                <div className="space-y-3">
-                  {mileageRecommendations.recommendations.slice(0, 6).map((rec, idx) => {
-                    const priorityConfig = {
-                      critical: { color: "border-destructive/50 bg-destructive/10", icon: AlertTriangle, textColor: "text-destructive" },
-                      due_soon: { color: "border-yellow-500/50 bg-yellow-500/10", icon: Clock, textColor: "text-yellow-600" },
-                      routine: { color: "border-primary/30 bg-primary/10", icon: CheckCircle2, textColor: "text-primary" }
-                    };
-                    const config = priorityConfig[rec.priority as keyof typeof priorityConfig] || priorityConfig.routine;
-                    const Icon = config.icon;
-                    
-                    return (
-                      <div key={idx} className={`p-4 rounded-lg border-2 ${config.color} backdrop-blur-sm`} data-testid={`maintenance-alert-${idx}`}>
-                        <div className="flex items-start gap-3">
-                          <Icon className={`h-5 w-5 ${config.textColor} flex-shrink-0 mt-0.5`} />
-                          <div className="flex-1 min-w-0">
-                            <p className={`font-semibold text-sm ${config.textColor} mb-1`}>{rec.task}</p>
-                            <div className="w-full bg-muted rounded-full h-2 mb-2">
-                              <div 
-                                className="bg-primary h-2 rounded-full transition-all" 
-                                style={{width: `${Math.min(100, ((activeVehicle.currentMileage || 0) - (rec.mileageThreshold - 5000)) / 5000 * 100)}%`}}
-                              />
-                            </div>
-                            <p className="text-xs text-muted-foreground">
-                              Due at {rec.mileageThreshold.toLocaleString()} miles · {Math.max(0, rec.mileageThreshold - (activeVehicle.currentMileage || 0)).toLocaleString()} miles remaining
-                            </p>
-                          </div>
-                          <Badge className="ml-2" variant="outline" data-testid={`badge-priority-${rec.priority}`}>
-                            {rec.priority === 'critical' ? 'Critical' : rec.priority === 'due_soon' ? 'Due Soon' : 'Routine'}
-                          </Badge>
+            {activeVehicle && (() => {
+              const alerts = calculateMileageAlerts(activeVehicle);
+              const allAlerts = [...alerts["Overdue"], ...alerts["Due Soon"], ...alerts["Routine"]];
+              const hasOverdue = alerts["Overdue"].length > 0;
+              
+              return (
+                <div className="space-y-4">
+                  {/* Critical Safety Alert */}
+                  {hasOverdue && (
+                    <div className="p-4 rounded-lg border-2 border-destructive/50 bg-destructive/10 backdrop-blur-sm">
+                      <div className="flex items-start gap-3">
+                        <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+                        <div className="flex-1">
+                          <p className="font-semibold text-destructive text-sm mb-1">
+                            {alerts["Overdue"][0]?.service} is OVERDUE!
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Critical maintenance due. Do not ignore - schedule service immediately.
+                          </p>
                         </div>
                       </div>
-                    );
-                  })}
+                    </div>
+                  )}
+
+                  {/* Alerts by Priority */}
+                  {allAlerts.length > 0 ? (
+                    <div className="space-y-3">
+                      {allAlerts.slice(0, 6).map((alert, idx) => {
+                        const priorityMap = {
+                          "Overdue": { color: "border-destructive/50 bg-destructive/10", icon: AlertTriangle, textColor: "text-destructive", label: "Overdue" },
+                          "Due Soon": { color: "border-yellow-500/50 bg-yellow-500/10", icon: Clock, textColor: "text-yellow-600", label: "Due Soon" },
+                          "Routine": { color: "border-primary/30 bg-primary/10", icon: CheckCircle2, textColor: "text-primary", label: "Routine" }
+                        };
+                        const config = priorityMap[alert.status as keyof typeof priorityMap] || priorityMap["Routine"];
+                        const Icon = config.icon;
+                        const percentComplete = alert.percentageComplete || 0;
+                        
+                        return (
+                          <div key={`${alert.service}-${idx}`} className={`p-4 rounded-lg border-2 ${config.color} backdrop-blur-sm`} data-testid={`maintenance-alert-${idx}`}>
+                            <div className="flex items-start gap-3">
+                              <Icon className={`h-5 w-5 ${config.textColor} flex-shrink-0 mt-0.5`} />
+                              <div className="flex-1 min-w-0">
+                                <p className={`font-semibold text-sm ${config.textColor} mb-1`}>{alert.service}</p>
+                                <div className="w-full bg-muted rounded-full h-2 mb-2">
+                                  <div 
+                                    className="bg-primary h-2 rounded-full transition-all" 
+                                    style={{width: `${Math.min(100, percentComplete)}%`}}
+                                  />
+                                </div>
+                                <p className="text-xs text-muted-foreground">
+                                  Due at {(alert.dueMileage + (activeVehicle.currentMileage || 0) - (alert.remaining || 0)).toLocaleString()} miles · {Math.max(0, alert.remaining || 0).toLocaleString()} miles remaining
+                                </p>
+                              </div>
+                              <Badge className="ml-2" variant="outline" data-testid={`badge-priority-${alert.status}`}>
+                                {config.label}
+                              </Badge>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground text-center py-8">All maintenance is up to date!</p>
+                  )}
                 </div>
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground text-center py-8">No maintenance recommendations available</p>
-            )}
+              );
+            })()}
           </CardContent>
         </Card>
       )}
