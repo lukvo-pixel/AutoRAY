@@ -39,20 +39,20 @@ export function AdvancedAIInsights({ vehicle, predictions = [], analytics }: Adv
     return Activity;
   };
 
-  const riskCategories = predictions.length > 0 
+  const riskCategories = predictions && predictions.length > 0 
     ? predictions.slice(0, 3).map((p: any) => ({
         icon: getIconForComponent(p.component || p.componentName || ''),
         title: p.component || p.componentName || 'Maintenance',
         risk: p.failureRisk || `${p.failureRiskPercent || 0}%`,
-        urgency: p.severity || 'Medium',
-        timeframe: p.timeframeMonths ? `${p.timeframeMonths} months` : '',
+        urgency: p.urgency || p.severity || 'Medium',
+        timeframe: p.timeframeMonths ? `${p.timeframeMonths} months` : p.timeframeMiles ? `${Math.round(p.timeframeMiles / 1000)}k miles` : '',
         cost: formatCostRange(p),
         dealershipCost: p.dealershipCostRange ? `$${p.dealershipCostRange[0]}-$${p.dealershipCostRange[1]}` : null,
-        localCost: p.localCostRange ? `$${p.localCostRange[0]}-$${p.localCostRange[1]}` : null,
-        nationalAvg: p.nationalAverage ? `$${p.nationalAverage[0]}-$${p.nationalAverage[1]}` : null,
-        userCost: p.userCostRange ? `$${p.userCostRange[0]}` : null,
-        savings: formatSavings(p),
-        color: p.severity === 'Critical' ? 'red' : p.severity === 'High' ? 'orange' : 'yellow',
+        localCost: p.localMechanicCostRange ? `$${p.localMechanicCostRange[0]}-$${p.localMechanicCostRange[1]}` : p.localCostRange ? `$${p.localCostRange[0]}-$${p.localCostRange[1]}` : null,
+        nationalAvg: p.nationalAverageCostRange ? `$${p.nationalAverageCostRange[0]}-$${p.nationalAverageCostRange[1]}` : p.nationalAverage ? `$${p.nationalAverage[0]}-$${p.nationalAverage[1]}` : null,
+        userCost: p.userTypicalCost ? `$${p.userTypicalCost}` : p.userCostRange ? `$${p.userCostRange[0]}` : null,
+        savings: p.estimatedSavings ? `Save $${p.estimatedSavings}` : formatSavings(p),
+        color: p.riskLevel === 'critical' ? 'red' : p.riskLevel === 'high' ? 'orange' : p.riskLevel === 'medium' ? 'yellow' : 'green',
       }))
     : [];
 
