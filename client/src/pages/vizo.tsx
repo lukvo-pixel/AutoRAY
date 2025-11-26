@@ -870,36 +870,29 @@ export default function Vizo() {
     };
 
     const callback: IntersectionObserverCallback = (entries) => {
-      // Debounce to prevent rapid updates during scroll
-      if (scrollTimeout) {
-        clearTimeout(scrollTimeout);
-      }
+      // Find the video that is MOST visible (closest to top with highest ratio)
+      let bestEntry: IntersectionObserverEntry | null = null;
+      let bestRatio = 0;
       
-      scrollTimeout = setTimeout(() => {
-        // Find the MOST visible video (highest intersectionRatio)
-        let mostVisibleEntry: IntersectionObserverEntry | null = null;
-        let maxRatio = 0;
-        
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && entry.intersectionRatio > maxRatio) {
-            maxRatio = entry.intersectionRatio;
-            mostVisibleEntry = entry;
-          }
-        });
-        
-        // Only update if we found a visible video and it's different from current
-        if (mostVisibleEntry) {
-          const vizoId = (mostVisibleEntry.target as HTMLElement).dataset.vizoId;
-          if (!vizoId) return;
-          
-          const newIndex = userVizos.findIndex(v => v.id === vizoId);
-          
-          if (newIndex !== -1 && newIndex !== currentIndex) {
-            console.log('[Vizo] Updating currentIndex from', currentIndex, 'to', newIndex, 'visibility:', maxRatio);
-            setCurrentIndex(newIndex);
-          }
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && entry.intersectionRatio > bestRatio) {
+          bestRatio = entry.intersectionRatio;
+          bestEntry = entry;
         }
-      }, 250); // Increased debounce to 250ms for stability
+      });
+      
+      // Update immediately when we detect a clearly visible video
+      if (bestEntry && bestRatio >= 0.5) {
+        const vizoId = (bestEntry.target as HTMLElement).dataset.vizoId;
+        if (!vizoId) return;
+        
+        const newIndex = userVizos.findIndex(v => v.id === vizoId);
+        
+        if (newIndex !== -1 && newIndex !== currentIndex) {
+          console.log('[Vizo] Updating currentIndex from', currentIndex, 'to', newIndex, 'visibility:', bestRatio);
+          setCurrentIndex(newIndex);
+        }
+      }
     };
 
     const observer = new IntersectionObserver(callback, options);
@@ -1409,6 +1402,7 @@ export default function Vizo() {
         className="absolute inset-0 w-full overflow-y-scroll scrollbar-hide"
         style={{ 
           scrollBehavior: 'smooth',
+          scrollSnapType: 'y proximity',
           zIndex: 10
         }}
       >
@@ -1432,6 +1426,7 @@ export default function Vizo() {
               className="relative w-full flex items-center justify-center"
               style={{
                 height: '100vh',
+                scrollSnapAlign: 'start',
                 flexShrink: 0
               }}
             >
