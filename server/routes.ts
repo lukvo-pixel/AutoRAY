@@ -469,6 +469,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       let vehicleData = req.body;
+      const currentYear = new Date().getFullYear();
       
       // Server-side validation - return specific field errors instead of generic 500
       if (!vehicleData.make || !vehicleData.model) {
@@ -483,6 +484,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           field: "year",
           message: "Vehicle year is required."
         });
+      }
+
+      // Auto-correct future year to current year (Level 6: Adaptive AI)
+      if (vehicleData.year && vehicleData.year > currentYear) {
+        vehicleData.year = currentYear;
       }
 
       // Validate lastServiceMileage doesn't exceed currentMileage
@@ -502,7 +508,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      // Auto-correct future lastServiceDate to today
+      // Auto-correct future lastServiceDate to today (Level 6: Adaptive AI)
       if (vehicleData.lastServiceDate) {
         const serviceDate = typeof vehicleData.lastServiceDate === 'string' 
           ? new Date(vehicleData.lastServiceDate) 
@@ -535,7 +541,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const message = firstError.message || "Invalid vehicle data";
         return res.status(400).json({ field: fieldPath, message, errors: error.errors });
       }
-      console.error("Error updating vehicle:", error);
+      console.error("UPDATE VEHICLE ERROR:", error);
       res.status(500).json({ message: "Failed to update vehicle" });
     }
   });
