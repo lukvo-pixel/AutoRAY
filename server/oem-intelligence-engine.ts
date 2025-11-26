@@ -190,8 +190,8 @@ function calculateWearRatio(
   const wearRatioRaw = Math.max(mileRatio, timeRatio);
 
   const drivingStyleFactor = getDrivingStyleFactor(vehicle.drivingBehavior);
-  const environmentFactor = getEnvironmentFactor(vehicle.environment);
-  const climateFactor = getClimateFactor(vehicle.climate);
+  const environmentFactor = getEnvironmentFactor((vehicle as any).environment);
+  const climateFactor = getClimateFactor((vehicle as any).climate);
   const towingFactor = (vehicle as any).towing ? 0.1 : 0;
   const mileageBand = calculateMileageBand(currentMileage);
   const mileageBandFactor = getMileageBandFactor(mileageBand);
