@@ -20,6 +20,7 @@ import {
   mechanics,
   vehicleDocuments,
   aiFeedback,
+  userPreferences,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -60,6 +61,8 @@ import {
   type InsertVehicleDocument,
   type AiFeedback,
   type InsertAiFeedback,
+  type UserPreferences,
+  type InsertUserPreferences,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count } from "drizzle-orm";
@@ -200,6 +203,11 @@ export interface IStorage {
   getFeaturedMechanics(limit?: number): Promise<Mechanics[]>;
   updateMechanicSubscription(id: string, subscription: any): Promise<Mechanics>;
   getMechanicsRevenue(startDate?: Date, endDate?: Date): Promise<Array<{ tier: string; count: number; revenue: number }>>;
+
+  // LEVEL 5: User preference operations
+  getUserPreferences(userId: string): Promise<UserPreferences | undefined>;
+  createUserPreferences(userId: string): Promise<UserPreferences>;
+  updateUserPreferences(userId: string, action: string): Promise<UserPreferences>;
 }
 
 export class DatabaseStorage implements IStorage {

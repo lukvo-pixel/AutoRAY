@@ -1402,3 +1402,35 @@ export const updateMechanicsSubscriptionSchema = z.object({
 export type InsertMechanics = z.infer<typeof insertMechanicsSchema>;
 export type Mechanics = typeof mechanics.$inferSelect;
 export type UpdateMechanicsSubscription = z.infer<typeof updateMechanicsSubscriptionSchema>;
+
+// LEVEL 5: User Preference Profile - Tracks AI adaptation for personalized suggestions
+export const userPreferences = pgTable("user_preferences", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().unique().references(() => users.id, { onDelete: "cascade" }),
+  maintenanceStyle: varchar("maintenance_style", { length: 20 }).default("balanced"), // "preventive" | "minimal" | "balanced"
+  actionBiasCreateReminder: integer("action_bias_create_reminder").default(50), // 0-100
+  actionBiasScheduleService: integer("action_bias_schedule_service").default(60), // 0-100
+  actionBiasOrderParts: integer("action_bias_order_parts").default(30), // 0-100
+  actionBiasViewHistory: integer("action_bias_view_history").default(20), // 0-100
+  costSensitivity: varchar("cost_sensitivity", { length: 20 }).default("midrange"), // "budget" | "midrange" | "premium"
+  communicationStyle: varchar("communication_style", { length: 20 }).default("neutral"), // "casual" | "neutral" | "detailed"
+  riskTolerance: varchar("risk_tolerance", { length: 20 }).default("medium"), // "low" | "medium" | "high"
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const userPreferencesRelations = relations(userPreferences, ({ one }) => ({
+  user: one(users, {
+    fields: [userPreferences.userId],
+    references: [users.id],
+  }),
+}));
+
+export const insertUserPreferencesSchema = createInsertSchema(userPreferences).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertUserPreferences = z.infer<typeof insertUserPreferencesSchema>;
+export type UserPreferences = typeof userPreferences.$inferSelect;
