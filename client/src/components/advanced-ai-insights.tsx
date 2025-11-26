@@ -20,7 +20,7 @@ export function AdvancedAIInsights({ vehicle, predictions = [], analytics }: Adv
     if (item.nationalAverage) {
       return `$${item.nationalAverage[0]}-$${item.nationalAverage[1]}`;
     }
-    return item.costRange || '';
+    return '';
   };
 
   const formatSavings = (item: any) => {
@@ -45,7 +45,7 @@ export function AdvancedAIInsights({ vehicle, predictions = [], analytics }: Adv
         title: p.component || p.componentName || 'Maintenance',
         risk: p.failureRisk || `${p.failureRiskPercent || 0}%`,
         urgency: p.severity || 'Medium',
-        timeframe: p.timeframe || '',
+        timeframe: p.timeframeMonths ? `${p.timeframeMonths} months` : '',
         cost: formatCostRange(p),
         dealershipCost: p.dealershipCostRange ? `$${p.dealershipCostRange[0]}-$${p.dealershipCostRange[1]}` : null,
         localCost: p.localCostRange ? `$${p.localCostRange[0]}-$${p.localCostRange[1]}` : null,

@@ -6,7 +6,6 @@ interface PredictiveMaintenanceCardProps {
   riskLevel: 'low' | 'medium' | 'high' | 'critical';
   riskPercent: number;
   timeLeft?: string;
-  costRange?: string;
   dealershipCostRange?: [number, number] | null;
   localCostRange?: [number, number] | null;
   nationalAverage?: [number, number] | null;
@@ -21,7 +20,6 @@ export function PredictiveMaintenanceCard({
   riskLevel,
   riskPercent,
   timeLeft,
-  costRange,
   dealershipCostRange,
   localCostRange,
   nationalAverage,
