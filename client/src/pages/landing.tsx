@@ -7,7 +7,37 @@ import vehicleImage from "@assets/generated_images/Vehicle_holographic_diagnosti
 import carStockImage from "@assets/stock_images/modern_luxury_car_se_a65009cf.jpg";
 import carEyesGif from "@assets/9aaf222eb95daf713c85604407af0462_1763260169809.gif";
 import { motion, useScroll, useTransform, useInView } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useEffect, useState } from "react";
+
+// Particle component for ambient field
+function AmbientParticles() {
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {[...Array(30)].map((_, i) => (
+        <motion.div
+          key={i}
+          className="absolute w-0.5 h-0.5 bg-cyan-400 rounded-full"
+          initial={{
+            x: Math.random() * 500 - 250,
+            y: Math.random() * 500 - 250,
+            opacity: Math.random() * 0.4 + 0.1,
+          }}
+          animate={{
+            x: [null, Math.random() * 200 - 100],
+            y: [null, Math.random() * 200 - 100],
+            opacity: [null, Math.random() * 0.2],
+          }}
+          transition={{
+            duration: Math.random() * 8 + 6,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+          style={{ filter: 'blur(0.5px)' }}
+        />
+      ))}
+    </div>
+  );
+}
 
 export default function Landing() {
   const handleLogin = () => {
@@ -146,25 +176,140 @@ export default function Landing() {
               Meet <span className="text-accent font-bold">EvoSync</span> — your intelligent automotive copilot that learns from your driving patterns, predicts maintenance needs, and saves you thousands in unexpected repairs. Experience the future where AI handles the complexity while you enjoy the drive.
             </motion.p>
 
-            {/* Car Image - Centered with Modern Floating Style */}
+            {/* Car Image - Enhanced with Hologram Effects */}
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1.0, delay: 0.8, ease: [0.4, 0, 0.2, 1] }}
               className="flex justify-center py-8"
             >
-              <div className="relative">
-                {/* Glow Effect */}
-                <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 blur-3xl rounded-full" />
+              <div className="relative w-fit">
+                {/* Particle Field Background */}
+                <AmbientParticles />
+
+                {/* Animated Glow Effect with Light Sweep */}
+                <motion.div
+                  className="absolute inset-0 bg-gradient-to-r from-cyan-500/30 via-purple-500/20 to-cyan-500/30 blur-3xl rounded-full"
+                  animate={{
+                    backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'],
+                  }}
+                  transition={{
+                    duration: 6,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  }}
+                  style={{
+                    backgroundSize: '200% 200%',
+                  }}
+                />
                 
-                {/* GIF Container */}
-                <div className="relative rounded-3xl overflow-hidden border-2 border-primary/30 bg-black/60 backdrop-blur-sm p-6 shadow-2xl shadow-primary/20">
-                  <img 
-                    src={carEyesGif} 
-                    alt="EvoSync AI" 
-                    className="w-full max-w-sm h-auto"
+                {/* Neon Frame Container */}
+                <div className="relative rounded-3xl overflow-hidden p-6 bg-black/60 backdrop-blur-sm">
+                  {/* Animated Neon Border */}
+                  <motion.div
+                    className="absolute inset-0 rounded-3xl pointer-events-none"
+                    style={{
+                      background: 'linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.8), transparent)',
+                      backgroundSize: '200% 100%',
+                    }}
+                    animate={{
+                      backgroundPosition: ['200% 0', '-200% 0'],
+                    }}
+                    transition={{
+                      duration: 6,
+                      repeat: Infinity,
+                      ease: 'linear',
+                    }}
                   />
+                  
+                  {/* Glow border effect */}
+                  <div className="absolute inset-0 rounded-3xl border-2 border-cyan-500/50 shadow-2xl shadow-cyan-500/50" />
+                  <div className="absolute inset-0 rounded-3xl border border-purple-500/30" />
+
+                  {/* Hologram Scan Line */}
+                  <motion.div
+                    className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent"
+                    animate={{
+                      top: ['0%', '100%'],
+                    }}
+                    transition={{
+                      duration: 5,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }}
+                    style={{
+                      boxShadow: '0 0 10px rgba(0, 212, 255, 0.8)',
+                      zIndex: 10,
+                    }}
+                  />
+                  
+                  {/* GIF Content */}
+                  <div className="relative z-5">
+                    <img 
+                      src={carEyesGif} 
+                      alt="EvoSync AI" 
+                      className="w-full max-w-sm h-auto"
+                    />
+                  </div>
                 </div>
+
+                {/* Floating Data Overlays */}
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 1.2 }}
+                  className="absolute -top-8 -right-8 z-20"
+                >
+                  <motion.div
+                    animate={{ y: [-4, 4, -4] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                    className="bg-gradient-to-br from-cyan-500/20 to-purple-500/10 backdrop-blur-xl rounded-2xl border border-cyan-500/30 p-4 shadow-lg shadow-cyan-500/20"
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      <div className="h-2 w-2 rounded-full bg-green-400 animate-pulse" />
+                      <div className="text-xs font-semibold text-cyan-300">Engine Health</div>
+                    </div>
+                    <div className="text-lg font-bold text-white">92%</div>
+                  </motion.div>
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 1.3 }}
+                  className="absolute -bottom-8 -right-4 z-20"
+                >
+                  <motion.div
+                    animate={{ y: [-4, 4, -4] }}
+                    transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
+                    className="bg-gradient-to-br from-purple-500/20 to-pink-500/10 backdrop-blur-xl rounded-2xl border border-purple-500/30 p-4 shadow-lg shadow-purple-500/20 max-w-xs"
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      <Clock className="h-3 w-3 text-purple-300" />
+                      <div className="text-xs font-semibold text-purple-300">Next Service</div>
+                    </div>
+                    <div className="text-lg font-bold text-white">2,400 miles</div>
+                  </motion.div>
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 1.4 }}
+                  className="absolute -bottom-2 -left-12 z-20"
+                >
+                  <motion.div
+                    animate={{ y: [-4, 4, -4] }}
+                    transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+                    className="bg-gradient-to-br from-blue-500/20 to-cyan-500/10 backdrop-blur-xl rounded-2xl border border-blue-500/30 p-4 shadow-lg shadow-blue-500/20"
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      <Sparkles className="h-3 w-3 text-blue-300" />
+                      <div className="text-xs font-semibold text-blue-300">AI Monitoring</div>
+                    </div>
+                    <div className="text-sm font-bold text-white">Active</div>
+                  </motion.div>
+                </motion.div>
               </div>
             </motion.div>
 
