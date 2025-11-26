@@ -1553,8 +1553,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Unauthorized" });
       }
 
+      // Get raw predictions
       const predictions = await storage.getPredictiveMaintenancePredictions(vehicleId);
-      res.json(predictions);
+      
+      // Get maintenance history for user pricing calculation
+      const maintenanceRecords = await storage.getMaintenanceRecords(userId, vehicleId);
+      
+      // Enrich predictions with comprehensive pricing and timeframe data
+      const enrichedPredictions = predictions.map(pred => {
+        const { calculateItemPricing } = require("./pricing-intelligence-service");
+        const pricing = calculateItemPricing(vehicle, pred.componentName, maintenanceRecords || []);
+        
+        // Calculate timeframe: estimate ~1,200 miles/month (40 miles/day average)
+        const milesPerMonth = 1200;
+        const timeframeMonths = Math.max(1, Math.round((pred.timeframeMiles || 5000) / milesPerMonth));
+        
+        return {
+          ...pred,
+          // Pricing data (Level 5-6: Proactive + Adaptive)
+          dealershipCostRange: [pricing.dealershipLow, pricing.dealershipHigh],
+          localMechanicCostRange: [pricing.localLow, pricing.localHigh],
+          nationalAverageCostRange: [pricing.nationalAvgLow, pricing.nationalAvgHigh],
+          userTypicalCost: pricing.userTypical,
+          estimatedSavings: pricing.estimatedSavings,
+          
+          // Timeframe data (Level 5: Proactive)
+          timeframeMonths,
+          timeframeMiles: pred.timeframeMiles || 5000,
+          
+          // Urgency and behavioral adaptation (Level 6: Adaptive)
+          urgency: pred.severity || "medium",
+          riskLevel: pred.failureRiskPercent >= 75 ? "critical" : 
+                     pred.failureRiskPercent >= 50 ? "high" :
+                     pred.failureRiskPercent >= 25 ? "medium" : "low",
+          
+          // Seasonal impact logic (Level 6: Adaptive)
+          seasonalFactor: vehicle.climate?.includes("cold") || vehicle.climate?.includes("snow") ? 1.15 : 1.0,
+          seasonalNote: vehicle.climate?.includes("cold") || vehicle.climate?.includes("snow") 
+            ? "Winter conditions may accelerate wear"
+            : undefined,
+        };
+      });
+      
+      res.json(enrichedPredictions);
     } catch (error) {
       console.error("Error fetching predictions:", error);
       res.status(500).json({ message: "Failed to fetch predictions" });
