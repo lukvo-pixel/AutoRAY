@@ -41,7 +41,7 @@ export async function tryAutoCreateReminder(
     }
 
     // Determine service type from suggested action or vehicle context
-    let serviceType = "Maintenance Check";
+    let serviceType: string = "Oil Change"; // Default to valid service type
     if (suggestedActionText) {
       const lowerAction = suggestedActionText.toLowerCase();
       if (lowerAction.includes("oil")) serviceType = "Oil Change";
@@ -255,7 +255,7 @@ export async function getProactiveInsights(userId: string) {
             },
             estimatedTimeframe: `${timeframeMonths} months`,
             estimatedMileage: `${(record.mileage - currentMileage).toLocaleString()} miles`,
-            savings: pricing.estimatedSavings > 0 ? `$${pricing.estimatedSavings}+` : null,
+            savings: (pricing.estimatedSavings || 0) > 0 ? `$${pricing.estimatedSavings}+` : null,
           });
         }
         if (record.mileage <= currentMileage && record.mileage > currentMileage - 500) {
@@ -272,7 +272,7 @@ export async function getProactiveInsights(userId: string) {
               dealer: `$${pricing.dealershipLow}-$${pricing.dealershipHigh}`,
               national: `$${pricing.nationalAvgLow}`,
             },
-            savings: pricing.estimatedSavings > 0 ? `$${pricing.estimatedSavings}+` : null,
+            savings: (pricing.estimatedSavings || 0) > 0 ? `$${pricing.estimatedSavings}+` : null,
           });
         }
       }
@@ -284,6 +284,7 @@ export async function getProactiveInsights(userId: string) {
           ...plan.nextActions.map(action => {
             const milesPerMonth = 1200;
             const timeframeMonths = Math.max(1, Math.round(Math.max(0, action.dueMileage - currentMileage) / milesPerMonth));
+            const { estimatedCost: actionCost, ...restAction } = action;
             return {
               vehicleId: vehicle.id,
               make: vehicle.make,
@@ -295,7 +296,7 @@ export async function getProactiveInsights(userId: string) {
               },
               estimatedTimeframe: `${timeframeMonths} months`,
               estimatedMileage: `${Math.max(0, action.dueMileage - currentMileage).toLocaleString()} miles`,
-              ...action,
+              ...restAction,
             };
           })
         );

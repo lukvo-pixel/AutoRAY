@@ -265,7 +265,7 @@ export function formatPricingForDisplay(pricing: PricingData): {
       ? `$${pricing.userTypical}`
       : "No history",
     savingsLabel:
-      pricing.estimatedSavings > 0
+      (pricing.estimatedSavings || 0) > 0
         ? `Save ~$${pricing.estimatedSavings} at local mechanic`
         : "Similar pricing",
   };
@@ -283,7 +283,7 @@ export function getPricingRecommendation(pricing: PricingData): string {
     return `You typically pay $${pricing.userTypical} – good rate`;
   }
 
-  if (pricing.estimatedSavings > 50) {
+  if ((pricing.estimatedSavings || 0) > 50) {
     return `Consider local mechanic: save ~$${pricing.estimatedSavings}`;
   }
 
