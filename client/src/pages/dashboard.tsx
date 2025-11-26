@@ -26,6 +26,7 @@ import { SeasonalHeader } from "@/components/seasonal-header";
 import { ForecastLoading } from "@/components/forecast-loading";
 import { ProactiveMaintenanceCard } from "@/components/proactive-maintenance-card";
 import { ThemeSelector } from "@/components/theme-selector";
+import { LanguageSelector } from "@/components/language-selector";
 
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
@@ -354,25 +355,10 @@ export default function Dashboard() {
       backdropFilter: "blur(20px)",
     }}>
       {/* Utility Bar - Language + Theme in top-right */}
-      <div className="flex items-center justify-end gap-2 flex-wrap">
+      <div className="flex items-center justify-end gap-1 flex-wrap">
+        <LanguageSelector />
         <ThemeSelector currentTheme={backgroundTheme} onThemeChange={changeBackgroundTheme} />
       </div>
-
-      {/* LEVEL 8.5: Proactive Maintenance Insights Card - Centered below utility bar */}
-      {proactiveInsights && !proactiveLoading && showProactiveCard && (proactiveInsights.upcoming?.length || proactiveInsights.overdue?.length || proactiveInsights.predicted?.length) > 0 && (
-        <div className="flex justify-center">
-          <div className="w-full max-w-2xl">
-            <ProactiveMaintenanceCard
-              upcoming={proactiveInsights.upcoming}
-              overdue={proactiveInsights.overdue}
-              predicted={proactiveInsights.predicted}
-              isLoading={proactiveLoading}
-              backgroundTheme={backgroundTheme}
-              onDismiss={() => setShowProactiveCard(false)}
-            />
-          </div>
-        </div>
-      )}
 
       {/* Header with EvoSync presence */}
       <div className="glass-strong relative overflow-hidden rounded-2xl p-8">
@@ -396,6 +382,20 @@ export default function Dashboard() {
                 </p>
               </div>
             </div>
+
+            {/* LEVEL 8.5: EvoSync Recommendations - Inside Command Center */}
+            {proactiveInsights && !proactiveLoading && showProactiveCard && (proactiveInsights.upcoming?.length || proactiveInsights.overdue?.length || proactiveInsights.predicted?.length) > 0 && (
+              <div className="mb-6 w-full">
+                <ProactiveMaintenanceCard
+                  upcoming={proactiveInsights.upcoming}
+                  overdue={proactiveInsights.overdue}
+                  predicted={proactiveInsights.predicted}
+                  isLoading={proactiveLoading}
+                  backgroundTheme={backgroundTheme}
+                  onDismiss={() => setShowProactiveCard(false)}
+                />
+              </div>
+            )}
             
             {/* Vehicle Selector */}
             {vehicles && vehicles.length > 0 && (
