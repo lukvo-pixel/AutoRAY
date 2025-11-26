@@ -13,6 +13,7 @@ import { generatePartListings, findNearbyMechanics } from "./parts-service";
 import { searchInternationalParts, getAvailableCountries, getAllManufacturers, getManufacturersByCountry } from "./international-parts-service";
 import { setupPartsRoutes } from "./routes/parts-comparison";
 import { generateOEMMaintenanceSchedule as generateOEMSchedule } from "./oem-maintenance-intelligence-engine";
+import { calculateItemPricing } from "./pricing-intelligence-service";
 import Stripe from "stripe";
 import multer from "multer";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
@@ -1673,7 +1674,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Enrich predictions with comprehensive pricing and timeframe data
       const enrichedPredictions = predictions.map(pred => {
-        const { calculateItemPricing } = require("./pricing-intelligence-service");
         const pricing = calculateItemPricing(vehicle, pred.componentName, maintenanceRecords || []);
         
         // Calculate timeframe: estimate ~1,200 miles/month (40 miles/day average)

@@ -858,11 +858,11 @@ USER'S VEHICLE PROFILE:
 - Predicted Next Service: ${vehicleContext.predictedNextService || 'No prediction yet'}
 
 PERSONALIZATION PROFILE:
-- Maintenance Style: ${userPreferences.maintenanceStyle}
-- Action Bias: Create Reminder ${userPreferences.actionBiasCreateReminder}%, Schedule Service ${userPreferences.actionBiasScheduleService}%, Order Parts ${userPreferences.actionBiasOrderParts}%, View History ${userPreferences.actionBiasViewHistory}%
-- Cost Sensitivity: ${userPreferences.costSensitivity}
-- Communication Style: ${userPreferences.communicationStyle}
-- Risk Tolerance: ${userPreferences.riskTolerance}
+- Maintenance Style: ${userPreferences?.maintenanceStyle || 'balanced'}
+- Action Bias: Create Reminder ${userPreferences?.actionBiasCreateReminder || 50}%, Schedule Service ${userPreferences?.actionBiasScheduleService || 60}%, Order Parts ${userPreferences?.actionBiasOrderParts || 30}%, View History ${userPreferences?.actionBiasViewHistory || 20}%
+- Cost Sensitivity: ${userPreferences?.costSensitivity || 'moderate'}
+- Communication Style: ${userPreferences?.communicationStyle || 'balanced'}
+- Risk Tolerance: ${userPreferences?.riskTolerance || 'moderate'}
 - Urgency Level: ${actionTier}
 - Last Service Gap: ${mileageSinceService} miles
 - System Health: ${vehicleContext.systemHealth?.overallScore || 'not assessed'}%
@@ -877,7 +877,7 @@ ACTION RECOMMENDATIONS (include 0-2 relevant actions prioritized by user prefere
   - If maintenanceStyle = "minimal": soften urgent recommendations, suggest deferring non-critical items
   - If riskTolerance = "low": emphasize urgency for any issues
   - If riskTolerance = "high": downplay minor issues, focus on critical items
-- Use rankActions() to prioritize: top actions are ${rankActions(actionTier, userPreferences).join(', ') || 'none needed'}
+- Use rankActions() to prioritize: top actions are ${rankActions(actionTier, userPreferences || {}).join(', ') || 'none needed'}
 
 AUTO-ACTIONS (LEVEL 8.5):
 - EvoSync may automatically create pending reminders for high-urgency maintenance items
@@ -1864,11 +1864,11 @@ USER'S VEHICLE PROFILE:
 - Predicted Next Service: ${vehicleContext.predictedNextService || 'No prediction yet'}
 
 PERSONALIZATION PROFILE:
-- Maintenance Style: ${userPreferences.maintenanceStyle}
-- Action Bias: Create Reminder ${userPreferences.actionBiasCreateReminder}%, Schedule Service ${userPreferences.actionBiasScheduleService}%, Order Parts ${userPreferences.actionBiasOrderParts}%, View History ${userPreferences.actionBiasViewHistory}%
-- Cost Sensitivity: ${userPreferences.costSensitivity}
-- Communication Style: ${userPreferences.communicationStyle}
-- Risk Tolerance: ${userPreferences.riskTolerance}
+- Maintenance Style: ${userPreferences?.maintenanceStyle || 'balanced'}
+- Action Bias: Create Reminder ${userPreferences?.actionBiasCreateReminder || 50}%, Schedule Service ${userPreferences?.actionBiasScheduleService || 60}%, Order Parts ${userPreferences?.actionBiasOrderParts || 30}%, View History ${userPreferences?.actionBiasViewHistory || 20}%
+- Cost Sensitivity: ${userPreferences?.costSensitivity || 'moderate'}
+- Communication Style: ${userPreferences?.communicationStyle || 'balanced'}
+- Risk Tolerance: ${userPreferences?.riskTolerance || 'moderate'}
 - Urgency Level: ${actionTier}
 - Last Service Gap: ${mileageSinceService} miles
 - System Health: ${vehicleContext.systemHealth?.overallScore || 'not assessed'}%
@@ -1883,7 +1883,7 @@ ACTION RECOMMENDATIONS (include 0-2 relevant actions prioritized by user prefere
   - If maintenanceStyle = "minimal": soften urgent recommendations, suggest deferring non-critical items
   - If riskTolerance = "low": emphasize urgency for any issues
   - If riskTolerance = "high": downplay minor issues, focus on critical items
-- Use rankActions() to prioritize: top actions are ${rankActions(actionTier, userPreferences).join(', ') || 'none needed'}
+- Use rankActions() to prioritize: top actions are ${rankActions(actionTier, userPreferences || {}).join(', ') || 'none needed'}
 
 AUTO-ACTIONS (LEVEL 8.5):
 - EvoSync may automatically create pending reminders for high-urgency maintenance items
