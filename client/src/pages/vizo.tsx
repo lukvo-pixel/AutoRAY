@@ -1397,28 +1397,11 @@ export default function Vizo() {
         <div className="w-10" />
       </div>
 
-      {/* Progress Indicators */}
-      {userVizos.length > 1 && (
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 z-50 flex gap-1.5">
-          {userVizos.map((_, idx) => (
-            <div
-              key={idx}
-              className={`h-1 rounded-full transition-all duration-300 backdrop-blur-md ${
-                idx === currentIndex 
-                  ? 'w-8 bg-primary shadow-[0_0_8px_rgba(0,229,255,0.6)]' 
-                  : 'w-1 bg-white/30'
-              }`}
-              data-testid={`progress-pip-${idx}`}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Vizos Container */}
+      {/* Vizos Container - Smooth Vertical Scroll (No Snapping) */}
       <div
         ref={vizosContainerRef}
-        className="relative h-full w-full overflow-y-scroll snap-y snap-mandatory scrollbar-hide"
-        style={{ scrollSnapType: "y mandatory", zIndex: 10, position: 'relative' }}
+        className="relative h-full w-full overflow-y-scroll scrollbar-hide"
+        style={{ zIndex: 10, position: 'relative' }}
       >
         {userVizos.length === 0 ? (
           <div className="h-screen flex items-center justify-center">
@@ -1437,7 +1420,7 @@ export default function Vizo() {
             <div
               key={vizo.id}
               data-vizo-id={vizo.id}
-              className="relative h-screen w-full snap-start snap-center flex items-center justify-center"
+              className="relative h-screen w-full flex items-center justify-center"
             >
               {/* TikTok-Style Vertical Reel Container - Responsive size for all devices */}
               <div 
