@@ -1,8 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { X, AlertTriangle, DollarSign, MapPin, Zap, MessageCircle, Star, AlertCircle, Check } from "lucide-react";
-import { useRecommendationContext } from "@/contexts/recommendation-context";
+import { DollarSign, MapPin, Zap, MessageCircle, Star, AlertCircle, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface EvosyncRecommendationPanelProps {
@@ -20,12 +19,7 @@ export function EvosyncRecommendationPanel({
   nearbyMechanics = 3,
   explanation,
 }: EvosyncRecommendationPanelProps) {
-  const { recommendationPanelOpen, setRecommendationPanelOpen } = useRecommendationContext();
   const { toast } = useToast();
-
-  if (!recommendationPanelOpen) {
-    return null;
-  }
 
   const getRiskColor = (risk: string) => {
     switch (risk) {
@@ -54,7 +48,6 @@ export function EvosyncRecommendationPanel({
   };
 
   const handleBookService = () => {
-    setRecommendationPanelOpen(false);
     toast({
       title: "Service Booking",
       description: `Redirecting to book ${service} service...`,
@@ -62,7 +55,6 @@ export function EvosyncRecommendationPanel({
   };
 
   const handleAskEvoSync = () => {
-    setRecommendationPanelOpen(false);
     toast({
       title: "EvoSync Assistant",
       description: "Opening AI assistant with your maintenance question...",
@@ -70,25 +62,13 @@ export function EvosyncRecommendationPanel({
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-40 w-96 max-h-[85vh] overflow-y-auto">
-      <Card className="border border-cyan-500/30 bg-gradient-to-br from-slate-950/95 via-slate-900/95 to-slate-950/95 backdrop-blur-xl shadow-2xl shadow-cyan-500/20">
+    <Card className="border-cyan-500/30 bg-gradient-to-br from-slate-950/95 via-slate-900/95 to-slate-950/95 backdrop-blur-md">
         <CardHeader className="pb-3">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex-1">
-              <CardTitle className="text-cyan-300 flex items-center gap-2 text-lg">
-                <Zap className="h-5 w-5 text-cyan-400" />
-                EvoSync AI Recommendation
-              </CardTitle>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-6 w-6 text-cyan-400/60 hover:text-cyan-300"
-              onClick={() => setRecommendationPanelOpen(false)}
-              data-testid="button-close-recommendation"
-            >
-              <X className="h-4 w-4" />
-            </Button>
+          <div className="flex items-start gap-2">
+            <Zap className="h-5 w-5 text-cyan-400 flex-shrink-0" />
+            <CardTitle className="text-cyan-300 text-lg">
+              EvoSync AI Recommendation
+            </CardTitle>
           </div>
         </CardHeader>
 
@@ -220,6 +200,5 @@ export function EvosyncRecommendationPanel({
           </div>
         </CardContent>
       </Card>
-    </div>
   );
 }

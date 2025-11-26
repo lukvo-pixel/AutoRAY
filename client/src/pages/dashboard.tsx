@@ -27,6 +27,7 @@ import { ProactiveMaintenanceCard } from "@/components/proactive-maintenance-car
 import { SmartBundlesCard } from "@/components/smart-bundles-card";
 import { ThemeSelector } from "@/components/theme-selector";
 import { LanguageSelector } from "@/components/language-selector";
+import { EvosyncRecommendationPanel } from "@/components/evosync-recommendation-panel";
 
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
@@ -708,19 +709,30 @@ export default function Dashboard() {
                 <div className="space-y-4">
                   {/* Critical Safety Alert */}
                   {hasOverdue && (
-                    <div className="p-4 rounded-lg border-2 border-destructive/50 bg-destructive/10 backdrop-blur-sm">
-                      <div className="flex items-start gap-3">
-                        <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
-                        <div className="flex-1">
-                          <p className="font-semibold text-destructive text-sm mb-1">
-                            {alerts["Overdue"][0]?.service} is OVERDUE!
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            Critical maintenance due. Do not ignore - schedule service immediately.
-                          </p>
+                    <>
+                      <div className="p-4 rounded-lg border-2 border-destructive/50 bg-destructive/10 backdrop-blur-sm">
+                        <div className="flex items-start gap-3">
+                          <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+                          <div className="flex-1">
+                            <p className="font-semibold text-destructive text-sm mb-1">
+                              {alerts["Overdue"][0]?.service} is OVERDUE!
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              Critical maintenance due. Do not ignore - schedule service immediately.
+                            </p>
+                          </div>
                         </div>
                       </div>
-                    </div>
+
+                      {/* EvoSync AI Recommendation Panel */}
+                      <EvosyncRecommendationPanel 
+                        service={alerts["Overdue"][0]?.service || "Maintenance Service"}
+                        riskLevel="high"
+                        costRange={{ min: 89, max: 145 }}
+                        nearbyMechanics={3}
+                        explanation="Local mechanics offer certified service at competitive rates. This overdue maintenance is critical for vehicle safety and performance."
+                      />
+                    </>
                   )}
 
                   {/* Alerts by Priority */}
