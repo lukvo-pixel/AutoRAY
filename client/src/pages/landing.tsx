@@ -77,28 +77,28 @@ export default function Landing() {
     {
       icon: Brain,
       title: "EvoSync AI Copilot",
-      description: "Predicts failures before they happen. Learns your driving patterns. Provides expert diagnostics.",
-      bullets: ["Predicts failures", "Learns your driving", "Expert diagnostics"],
+      description: "Your vehicle's intelligent brain.",
+      bullets: ["Predicts failures", "Learns patterns", "Expert guidance"],
       gradientClass: "bg-gradient-to-br from-accent/20 to-accent/5",
     },
     {
       icon: Wrench,
       title: "Smart Parts Finder",
-      description: "Search 9+ retailers. Compare real-time prices. Get AI recommendations for the best value.",
+      description: "Instant best-price match.",
       bullets: ["9+ retailers", "Real-time pricing", "AI recommendations"],
       gradientClass: "bg-gradient-to-br from-primary/20 to-primary/5",
     },
     {
       icon: TrendingUp,
       title: "Cost Intelligence",
-      description: "Track spending across vehicles. Compare local vs dealer prices. Get smart savings suggestions.",
+      description: "See where your money goes.",
       bullets: ["Spending tracking", "Local vs dealer savings", "Smart suggestions"],
       gradientClass: "bg-gradient-to-br from-secondary/20 to-secondary/5",
     },
     {
       icon: History,
       title: "Complete Service History",
-      description: "Auto-logging of services. Upload receipts via photos. VIN lookup support included.",
+      description: "Everything in one place.",
       bullets: ["Auto-logging", "Photo receipts", "VIN lookup"],
       gradientClass: "bg-gradient-to-br from-chart-2/20 to-chart-2/5",
     },
@@ -440,19 +440,35 @@ export default function Landing() {
         </motion.div>
       </div>
 
-      {/* Features Grid - Cluely Style */}
+      {/* Features Grid - Premium Animations */}
       <div id="features-section" className="container mx-auto px-6 py-32">
         <AnimatedSection>
           <div className="text-center mb-20 max-w-4xl mx-auto">
-            <motion.div
-              initial={{ scale: 0.9 }}
-              whileInView={{ scale: 1 }}
-              viewport={{ once: true }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/20 bg-primary/5 backdrop-blur-md mb-8"
-            >
-              <Shield className="h-5 w-5 text-primary" />
-              <span className="text-sm font-semibold tracking-wide text-primary">NEXT-GEN FEATURES</span>
-            </motion.div>
+            {/* Animated holographic grid background */}
+            <div className="relative mb-8">
+              <motion.div
+                animate={{
+                  opacity: [0.3, 0.6, 0.3],
+                }}
+                transition={{ duration: 4, repeat: Infinity }}
+                className="absolute inset-0 -z-10 opacity-0"
+                style={{
+                  backgroundImage: `linear-gradient(45deg, rgba(0, 212, 255, 0.1) 1px, transparent 1px), linear-gradient(-45deg, rgba(0, 212, 255, 0.1) 1px, transparent 1px)`,
+                  backgroundSize: '40px 40px',
+                }}
+              />
+
+              <motion.div
+                initial={{ scale: 0.9 }}
+                whileInView={{ scale: 1 }}
+                viewport={{ once: true }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/20 bg-primary/5 backdrop-blur-md mb-8"
+              >
+                <Shield className="h-5 w-5 text-primary" />
+                <span className="text-sm font-semibold tracking-wide text-primary">NEXT-GEN FEATURES</span>
+              </motion.div>
+            </div>
+
             <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">Intelligent Vehicle Care,</span>
               <br />
@@ -467,21 +483,42 @@ export default function Landing() {
             {features.map((feature, index) => (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 30, scale: 0.95 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, margin: "-100px" }}
-                transition={{ delay: index * 0.08, duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
+                transition={{ delay: index * 0.12, duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
+                whileHover={{ y: -8 }}
               >
-                <Card className="glass hover-elevate relative overflow-hidden group h-full border border-primary/10">
+                <Card className="glass relative overflow-hidden group h-full border border-primary/10 transition-all duration-300">
+                  {/* Animated neon glow on hover */}
+                  <motion.div
+                    className="absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                    style={{
+                      boxShadow: "inset 0 0 20px rgba(0, 212, 255, 0.3), 0 0 20px rgba(0, 212, 255, 0.2)",
+                    }}
+                    animate={{ boxShadow: "inset 0 0 20px rgba(0, 212, 255, 0.4), 0 0 30px rgba(0, 212, 255, 0.3)" }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  />
+
+                  {/* Soft gradient glow under card */}
+                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-32 bg-gradient-to-t from-primary/10 to-transparent blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
                   <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  
                   <CardHeader className="relative z-10 text-center pb-4">
-                    <div className="mb-4 mx-auto p-4 rounded-2xl bg-primary/10 w-fit group-hover:bg-primary/20 transition-colors">
+                    <motion.div
+                      className="mb-4 mx-auto p-4 rounded-2xl bg-primary/10 w-fit group-hover:bg-primary/20 transition-colors"
+                      animate={{ scale: [1, 1.1, 1] }}
+                      transition={{ duration: 2, repeat: Infinity, repeatDelay: 1 }}
+                      whileHover={{ scale: 1.15 }}
+                    >
                       <feature.icon className="h-8 w-8 text-primary" />
-                    </div>
+                    </motion.div>
                     <CardTitle className="text-xl font-bold">{feature.title}</CardTitle>
                   </CardHeader>
+                  
                   <CardContent className="relative z-10">
-                    <CardDescription className="text-sm leading-relaxed text-foreground/60 mb-4">
+                    <CardDescription className="text-base font-semibold text-accent mb-4">
                       {feature.description}
                     </CardDescription>
                     <ul className="space-y-2">
