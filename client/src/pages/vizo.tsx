@@ -1714,9 +1714,9 @@ export default function Vizo() {
         }}
         data-testid="comments-panel-container"
       >
-        {/* Inner fixed-width content wrapper */}
+        {/* Inner fixed-width content wrapper with flex column layout */}
         <div
-          className="w-[350px] h-full backdrop-blur-3xl bg-gradient-to-br from-[#0f1419]/90 via-[#151b2e]/90 to-[#0a0d14]/95 border-l border-cyan-400/40 shadow-[-20px_0_80px_rgba(0,229,255,0.35)] flex flex-col"
+          className="w-[350px] h-full backdrop-blur-3xl bg-gradient-to-br from-[#0f1419]/90 via-[#151b2e]/90 to-[#0a0d14]/95 border-l border-cyan-400/40 shadow-[-20px_0_80px_rgba(0,229,255,0.35)] flex flex-col relative"
           data-testid="comments-panel"
         >
           {/* Enhanced Neon Accent Edge with Glow */}
@@ -1734,8 +1734,8 @@ export default function Vizo() {
             </div>
           </div>
 
-        {/* Comments Scrollable Area - Adjusted height for input visibility */}
-        <div className="flex-1 overflow-hidden flex flex-col">
+        {/* Comments Scrollable Area - with padding for fixed input at bottom */}
+        <div className="flex-1 overflow-hidden flex flex-col pb-32">
           <ScrollArea className="flex-1 px-4 py-4">
             <div className="space-y-4">
               {comments.length === 0 ? (
@@ -1846,19 +1846,19 @@ export default function Vizo() {
           </ScrollArea>
         </div>
 
-        {/* Comment Input Area - Always Visible Instagram/TikTok Style with space above EvoSync dock */}
+        {/* Comment Input Area - Fixed to bottom of panel, above AI chat dock */}
         <div 
-          className="flex-shrink-0 px-5 py-4 bg-gradient-to-t from-[#0f1419] via-[#0f1419]/95 to-[#0f1419]/85 border-t border-cyan-400/20 backdrop-blur-xl shadow-[0_-20px_40px_rgba(0,0,0,0.6)] sticky bottom-0 z-30"
+          className="absolute bottom-0 left-0 right-0 px-4 py-3 z-40"
           style={{
-            paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
-            marginBottom: '80px'
+            background: 'rgba(0, 0, 0, 0.35)',
+            backdropFilter: 'blur(10px)'
           }}
         >
           {/* Reply Indicator */}
           {replyingToCommentId && (
-            <div className="mb-3 flex items-center gap-2 text-sm text-cyan-400 bg-cyan-400/10 rounded-lg px-3 py-2 border border-cyan-400/30">
+            <div className="mb-2 flex items-center gap-2 text-sm text-cyan-400 bg-cyan-400/10 rounded-lg px-3 py-2 border border-cyan-400/30">
               <ChevronRight className="h-3.5 w-3.5" />
-              <span className="flex-1">
+              <span className="flex-1 truncate">
                 Replying to {comments.find(c => c.id === replyingToCommentId)?.userName}
               </span>
               <Button
@@ -1876,40 +1876,31 @@ export default function Vizo() {
             </div>
           )}
 
-          <div className="flex items-center gap-3">
-            <Avatar className="h-9 w-9 flex-shrink-0 border-2 border-cyan-400/30">
-              <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=current-user`} />
-              <AvatarFallback className="bg-gradient-to-br from-cyan-400/20 to-purple-500/20 text-white text-sm">U</AvatarFallback>
-            </Avatar>
-
-            <div className="flex-1 flex items-center gap-2 bg-white/10 backdrop-blur-md border border-cyan-400/30 rounded-full px-4 py-2.5 focus-within:border-cyan-400/60 focus-within:ring-2 focus-within:ring-cyan-400/20 transition-all">
-              <Input
-                value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
-                placeholder={replyingToCommentId ? "Write a reply..." : "Add a comment..."}
-                className="flex-1 bg-transparent border-0 text-white placeholder:text-white/50 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 h-auto"
-                data-testid="input-comment"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && commentText.trim() && currentVizo) {
-                    commentMutation.mutate({
-                      vizoId: currentVizo.id,
-                      text: commentText.trim(),
-                      parentCommentId: replyingToCommentId || undefined,
-                    });
-                  }
-                }}
-              />
-              
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-7 w-7 flex-shrink-0 text-white/60 hover:text-white hover-elevate rounded-full"
-                data-testid="button-emoji-picker"
-              >
-                <Smile className="h-4 w-4" />
-              </Button>
-            </div>
-
+          {/* Input Row - No bubble styling */}
+          <div className="flex items-center gap-2" style={{
+            background: 'rgba(0, 0, 0, 0.35)',
+            border: '1.5px solid rgba(0, 212, 255, 0.6)',
+            borderRadius: '12px',
+            padding: '10px 14px',
+            boxShadow: '0 0 20px rgba(0, 212, 255, 0.4), inset 0 0 20px rgba(0, 212, 255, 0.1)'
+          }}>
+            <Input
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+              placeholder={replyingToCommentId ? "Write a reply..." : "Add a comment..."}
+              className="flex-1 bg-transparent border-0 text-white placeholder:text-white/50 focus-visible:ring-0 focus-visible:ring-offset-0 p-0 h-auto text-sm"
+              data-testid="input-comment"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && commentText.trim() && currentVizo) {
+                  commentMutation.mutate({
+                    vizoId: currentVizo.id,
+                    text: commentText.trim(),
+                    parentCommentId: replyingToCommentId || undefined,
+                  });
+                }
+              }}
+            />
+            
             <Button
               size="icon"
               disabled={!commentText.trim() || commentMutation.isPending}
@@ -1922,14 +1913,17 @@ export default function Vizo() {
                   });
                 }
               }}
-              className={`h-10 w-10 flex-shrink-0 rounded-full transition-all ${
-                commentText.trim() 
-                  ? 'bg-gradient-to-r from-cyan-400 to-purple-500 text-white shadow-[0_0_20px_rgba(0,229,255,0.5)] hover:shadow-[0_0_30px_rgba(0,229,255,0.7)]' 
-                  : 'bg-white/5 text-white/30'
-              }`}
+              className="h-7 w-7 flex-shrink-0 rounded-full transition-all"
+              style={{
+                background: commentText.trim() 
+                  ? 'linear-gradient(135deg, rgb(0, 212, 255) 0%, rgb(179, 102, 255) 100%)'
+                  : 'rgba(255, 255, 255, 0.1)',
+                color: commentText.trim() ? 'white' : 'rgba(255, 255, 255, 0.5)',
+                boxShadow: commentText.trim() ? '0 0 15px rgba(0, 212, 255, 0.6)' : 'none'
+              }}
               data-testid="button-post-comment"
             >
-              <Send className="h-5 w-5" />
+              <Send className="h-4 w-4" />
             </Button>
           </div>
         </div>
