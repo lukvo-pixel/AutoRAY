@@ -60,6 +60,14 @@ export default function AIAssistant() {
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  // Initialize draggable hook with default bottom-right position
+  const { position, containerRef, handleMouseDown, isDragging } = useDraggable({
+    defaultX: typeof window !== 'undefined' ? window.innerWidth - 400 : 0,
+    defaultY: typeof window !== 'undefined' ? window.innerHeight - 600 : 0,
+    storageKey: 'evosync-chat-position',
+    enableOnMobile: false,
+  });
+
   // Fetch all context data for AI
   const { data: vehicles = [] } = useQuery<any[]>({
     queryKey: ["/api/vehicles"],
@@ -433,17 +441,33 @@ export default function AIAssistant() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background/95 to-background/90">
-      {/* Animated background effects */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute inset-0" style={{
-          backgroundImage: `radial-gradient(circle at 20% 50%, rgba(179, 102, 255, 0.08) 0%, transparent 50%),
-                           radial-gradient(circle at 80% 50%, rgba(0, 212, 255, 0.08) 0%, transparent 50%)`,
-        }} />
-      </div>
+    <div
+      ref={containerRef}
+      onMouseDown={handleMouseDown}
+      className="cursor-grab active:cursor-grabbing"
+      style={{
+        position: 'fixed',
+        left: `${position.x}px`,
+        top: `${position.y}px`,
+        zIndex: 50,
+        width: '80vw',
+        maxWidth: '1400px',
+        height: '80vh',
+        maxHeight: '800px',
+        transition: isDragging ? 'none' : 'box-shadow 0.2s ease-out',
+      }}
+    >
+      <div className="min-h-full bg-gradient-to-br from-background via-background/95 to-background/90 rounded-lg shadow-lg border border-primary/10 flex flex-col overflow-hidden">
+        {/* Animated background effects */}
+        <div className="fixed inset-0 pointer-events-none overflow-hidden rounded-lg">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `radial-gradient(circle at 20% 50%, rgba(179, 102, 255, 0.08) 0%, transparent 50%),
+                             radial-gradient(circle at 80% 50%, rgba(0, 212, 255, 0.08) 0%, transparent 50%)`,
+          }} />
+        </div>
 
-      {/* Three-Column Layout */}
-      <div className="relative z-10 h-screen flex flex-col">
+        {/* Three-Column Layout */}
+        <div className="relative z-10 h-full flex flex-col">
         {/* Header */}
         <div className="flex-shrink-0 border-b border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-4">
           <div className="flex items-center justify-between">
@@ -766,6 +790,7 @@ export default function AIAssistant() {
           </div>
 
         </div>
+      </div>
       </div>
     </div>
   );
