@@ -1360,7 +1360,7 @@ export default function Vizo() {
   }
 
   return (
-    <div className="fixed inset-0 w-full h-full overflow-hidden bg-black">
+    <div className="fixed inset-0 w-full h-full bg-black flex flex-col">
       {/* Animated Background Canvas */}
       <canvas 
         ref={backgroundCanvasRef}
@@ -1371,10 +1371,8 @@ export default function Vizo() {
       {/* Vignette Overlay */}
       <div className="absolute inset-0 bg-gradient-radial from-transparent via-transparent to-black/40 pointer-events-none" style={{ zIndex: 1 }} />
 
-      {/* Main Vizo Feed Container - Centered */}
-      <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
-        {/* Top Navigation */}
-        <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-4">
+      {/* Top Navigation */}
+      <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-4">
         <div className="flex items-center gap-4">
           <Button
             size="icon"
@@ -1397,11 +1395,15 @@ export default function Vizo() {
         <div className="w-10" />
       </div>
 
-      {/* Vizos Container - Smooth Vertical Scroll (No Snapping) */}
+      {/* Vizos Container - TikTok Style Snap Scrolling */}
       <div
         ref={vizosContainerRef}
-        className="relative h-full w-full overflow-y-scroll scrollbar-hide"
-        style={{ zIndex: 10, position: 'relative' }}
+        className="flex-1 w-full overflow-y-scroll scrollbar-hide"
+        style={{ 
+          scrollSnapType: 'y mandatory',
+          zIndex: 10,
+          position: 'relative'
+        }}
       >
         {userVizos.length === 0 ? (
           <div className="h-screen flex items-center justify-center">
@@ -1420,7 +1422,13 @@ export default function Vizo() {
             <div
               key={vizo.id}
               data-vizo-id={vizo.id}
-              className="relative h-screen w-full flex items-center justify-center"
+              className="relative w-full flex items-center justify-center"
+              style={{
+                height: '100vh',
+                scrollSnapAlign: 'start',
+                scrollSnapStop: 'always',
+                flexShrink: 0
+              }}
             >
               {/* TikTok-Style Vertical Reel Container - Responsive size for all devices */}
               <div 
