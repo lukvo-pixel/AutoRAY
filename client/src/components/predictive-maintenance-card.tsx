@@ -1,7 +1,33 @@
 import { Badge } from "@/components/ui/badge";
 import { Clock, DollarSign, TrendingUp, Flame } from "lucide-react";
 
-interface PredictiveMaintenanceCardProps {
+interface Risk {
+  type?: string;
+  title?: string;
+  severity?: string;
+  riskLevel?: string;
+  dueMileage?: number;
+  dueTime?: string;
+  timeLeft?: string;
+  riskPercent?: number;
+  failureRiskPercent?: number;
+  dealershipCostRange?: [number, number] | null;
+  localCostRange?: [number, number] | null;
+  nationalAverage?: [number, number] | null;
+  userCostRange?: [number, number] | null;
+  estimatedSavings?: number;
+  earlySavings?: string;
+  onClick?: () => void;
+}
+
+interface PredictiveMaintenanceContainerProps {
+  predictiveMaintenance?: {
+    risks?: Risk[];
+    items?: Risk[];
+  };
+}
+
+interface PredictiveMaintenanceCardProps extends Risk {
   title: string;
   riskLevel: 'low' | 'medium' | 'high' | 'critical';
   riskPercent: number;
@@ -15,6 +41,36 @@ interface PredictiveMaintenanceCardProps {
   onClick?: () => void;
 }
 
+// Wrapper component that handles multiple risks
+export function PredictiveMaintenanceContainer({ predictiveMaintenance }: PredictiveMaintenanceContainerProps) {
+  const risks = predictiveMaintenance?.risks || predictiveMaintenance?.items || [];
+
+  if (!risks || risks.length === 0) {
+    return (
+      <div className="text-center py-8">
+        <p className="text-sm text-muted-foreground">No predictive maintenance items found.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {risks.map((risk, idx) => (
+        <div key={idx} className="text-sm">
+          <p className="font-semibold">{risk.type || risk.title || 'Maintenance'}</p>
+          <ul className="text-xs text-muted-foreground mt-1 space-y-1">
+            <li>
+              Due: {risk.dueMileage ? `${risk.dueMileage.toLocaleString()} miles` : risk.dueTime || 'TBD'}
+            </li>
+            <li>Severity: {risk.severity || risk.riskLevel || 'Medium'}</li>
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Individual card component
 export function PredictiveMaintenanceCard({
   title,
   riskLevel,
