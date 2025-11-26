@@ -73,6 +73,39 @@ function isRateLimitError(error: any): boolean {
   );
 }
 
+// LEVEL 5: Rank actions based on urgency tier and user preferences
+export function rankActions(
+  actionTier: string,
+  preferences?: {
+    actionBiasCreateReminder?: number;
+    actionBiasScheduleService?: number;
+    actionBiasOrderParts?: number;
+    actionBiasViewHistory?: number;
+  }
+): string[] {
+  const baseActions: Record<string, string[]> = {
+    "URGENT_NOW": ["Schedule Service", "Create Reminder"],
+    "PLAN_SOON": ["Create Reminder", "Schedule Service"],
+    "MONITOR": ["View History"],
+    "ROUTINE": [],
+  };
+
+  let actions = baseActions[actionTier] || [];
+  
+  if (preferences && actions.length > 0) {
+    const biasMap: Record<string, number> = {
+      "Schedule Service": preferences.actionBiasScheduleService || 60,
+      "Create Reminder": preferences.actionBiasCreateReminder || 50,
+      "Order Parts": preferences.actionBiasOrderParts || 30,
+      "View History": preferences.actionBiasViewHistory || 20,
+    };
+    
+    actions = actions.sort((a, b) => (biasMap[b] || 0) - (biasMap[a] || 0));
+  }
+  
+  return actions.slice(0, 2);
+}
+
 // Hybrid model selector - uses gpt-4.1 for advanced reasoning, gpt-4.1-mini for standard chat
 function selectModel(message: string): "gpt-4.1" | "gpt-4.1-mini" {
   const analysisKeywords = [
