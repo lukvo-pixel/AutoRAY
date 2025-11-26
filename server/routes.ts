@@ -3,7 +3,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, insertAiFeedbackSchema, type VehicleDocument } from "@shared/schema";
+import { insertVehicleSchema, updateVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, insertAiFeedbackSchema, type VehicleDocument } from "@shared/schema";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance } from "./ai-service";
 import { orchestratePredictions, addSSEClient, removeSSEClient } from "./prediction-orchestrator";
@@ -468,8 +468,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Forbidden" });
       }
 
-      const vehicleData = insertVehicleSchema.partial().parse(req.body);
+      const vehicleData = updateVehicleSchema.parse(req.body);
       const updatedVehicle = await storage.updateVehicle(id, vehicleData);
+      
+      // Re-trigger predictions if mileage changed (fast predictions + background AI)
+      if (vehicleData.currentMileage && vehicleData.currentMileage !== vehicle.currentMileage) {
+        orchestratePredictions(userId, id)
+          .then(() => console.log(`✓ Predictions updated for vehicle mileage change`))
+          .catch(error => console.error("Prediction update failed:", error));
+      }
       res.json(updatedVehicle);
     } catch (error) {
       if (error instanceof z.ZodError) {

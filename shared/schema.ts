@@ -142,6 +142,30 @@ export const insertVehicleSchema = createInsertSchema(vehicles).omit({
 export type InsertVehicle = z.infer<typeof insertVehicleSchema>;
 export type Vehicle = typeof vehicles.$inferSelect;
 
+// Update vehicle schema for partial updates
+export const updateVehicleSchema = z.object({
+  make: z.string().min(1).trim().optional(),
+  model: z.string().min(1).trim().optional(),
+  year: z.number().int().min(1900).max(new Date().getFullYear()).optional(),
+  currentMileage: z.number().int().min(0).optional(),
+  lastServiceMileage: z.number().int().min(0).optional(),
+  lastServiceDate: z.date().or(z.string()).optional(),
+  vehicleType: z.enum(["gas", "diesel", "electric", "hybrid"]).optional(),
+  vin: z.string().max(17).optional(),
+  color: z.string().max(50).optional(),
+  nickname: z.string().max(100).optional(),
+  oilType: z.string().optional(),
+  drivingBehavior: z.enum(["normal", "light", "aggressive"]).optional(),
+  batteryHealthPercentage: z.number().int().min(0).max(100).optional(),
+  warningLights: z.string().max(500).optional(),
+  drivingEnvironment: z.enum(["city", "mixed", "highway"]).optional(),
+  climate: z.string().max(100).optional(),
+  vehicleConditionNotes: z.string().max(1000).optional(),
+  lastServiceType: z.string().max(50).optional(),
+});
+
+export type UpdateVehicle = z.infer<typeof updateVehicleSchema>;
+
 // Vehicle documents table - stores metadata for uploaded vehicle documents
 export const vehicleDocuments = pgTable("vehicle_documents", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
