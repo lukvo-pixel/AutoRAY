@@ -1,0 +1,132 @@
+TASK: Perform a full EvoSync AI intelligence evaluation
+
+You must analyze the ENTIRE EvoSync system, including:
+
+ai-service.ts
+
+chatWithAIStream()
+
+chatWithAI()
+
+auto-reminder engine
+
+proactive insights endpoints
+
+maintenance plan generation
+
+dashboard integration
+
+Your goals:
+
+✅ 1. Perform an Overall Intelligence Check
+
+Evaluate EvoSync across these levels:
+
+Level 1 – Data Display
+Shows vehicle data and history?
+
+Level 2 – Condition Awareness
+Understands maintenance needs?
+
+Level 3 – Reactive Intelligence
+Responds to user questions correctly?
+
+Level 4 – Predictive Intelligence
+Predicts:
+
+oil changes
+
+tire rotation
+
+filters
+
+coolant
+
+brake wear
+based on mileage/time?
+
+Level 5 – Proactive Intelligence
+Automatically creates reminders?
+
+Level 6 – Adaptive Intelligence
+Learns user patterns such as:
+
+driving behavior
+
+service preferences
+
+local mechanic usage
+
+pricing habits
+
+Level 7 – Optimization Intelligence
+Optimizes cost and scheduling?
+
+Level 8 – Autonomy
+Takes actions without user input?
+
+✅ 2. Test System Behavior
+
+Verify:
+
+auto-reminder triggers properly
+
+proactive insights returned from API
+
+maintenance plan personalized
+
+seasonal adjustments applied
+
+pricing model updated correctly
+
+UI displays updated predictive maintenance
+
+✅ 3. Produce an Intelligence Report
+
+OUTPUT MUST INCLUDE:
+
+Current intelligence level (1–10 scale)
+
+Score for each level
+
+Evidence from code or behavior
+
+Missing capabilities
+
+Failure points
+
+Suggested improvements to reach Level 8.5 or 9
+
+✅ 4. Identify Breakpoints
+
+Find where the system:
+
+does NOT adapt
+
+uses static values
+
+fails to update UI
+
+ignores user pricing patterns
+
+duplicates logic
+
+blocks updates (ex: predictive maintenance not showing prices)
+
+✅ 5. Deliver Final Output
+
+Return:
+
+✅ Intelligence Level Summary Table
+✅ Strengths
+✅ Weaknesses
+✅ Critical Missing Features
+✅ Upgrade Roadmap
+✅ Whether EvoSync qualifies as:
+
+"Reactive AI"
+"Proactive AI"
+"Adaptive AI"
+
+Do NOT respond with general comments.
+You must analyze code and system behavior.
