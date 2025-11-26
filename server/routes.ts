@@ -555,7 +555,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .catch(error => console.error("Prediction update failed:", error));
       }
       res.json(updatedVehicle);
-    } catch (error) {
+    } catch (error: any) {
       if (error instanceof z.ZodError) {
         // Extract user-friendly error message with field
         const firstError = error.errors[0];
@@ -563,7 +563,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const message = firstError.message || "Invalid vehicle data";
         return res.status(400).json({ field: fieldPath, message, errors: error.errors });
       }
+      
       console.error("UPDATE VEHICLE ERROR:", error);
+
+      // Prisma validation errors
+      if (error.code === "P2002") {
+        return res.status(400).json({
+          field: "unique",
+          message: "A vehicle with this information already exists."
+        });
+      }
+
+      if (error.code === "P2003") {
+        return res.status(400).json({
+          field: "relationship",
+          message: "Service history or user reference is invalid."
+        });
+      }
+
+      if (error.code === "P2025") {
+        return res.status(400).json({
+          field: "vehicle",
+          message: "Vehicle not found."
+        });
+      }
+
+      // ENUM mismatch (most likely cause)
+      if (error.message?.includes("Invalid enum")) {
+        return res.status(400).json({
+          field: "enum",
+          message: "One of the dropdown values does not match the database enums. Check oil type, driving behavior, or model string."
+        });
+      }
+
+      // Validation errors
+      if (error.message) {
+        return res.status(400).json({
+          message: error.message,
+          details: error
+        });
+      }
+
       res.status(500).json({ message: "Failed to update vehicle" });
     }
   });
