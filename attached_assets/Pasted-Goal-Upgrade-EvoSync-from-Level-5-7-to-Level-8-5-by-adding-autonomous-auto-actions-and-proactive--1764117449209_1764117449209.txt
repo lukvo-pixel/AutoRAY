@@ -1,0 +1,93 @@
+Goal: Upgrade EvoSync from Level 5.7 to Level 8.5 by adding autonomous “auto-actions” and proactive maintenance behavior. Do NOT rewrite existing logic. Add a thin layer on top.
+
+Implement the following features:
+
+1) Auto-Reminder Engine (Backend)
+
+In server/ai-service.ts (inside chatWithAIStream or just after generating urgencyTier and suggestedActions):
+
+- After generating the AI answer AND actionTier/urgencyTier, if:
+  - actionTier is "URGENT_NOW" or "PLAN_SOON"
+  - AND there is no existing upcoming reminder for this vehicle + service type
+  - THEN auto-create a reminder in the database with:
+      - vehicleId
+      - suggested service type (e.g., "Oil Change", "Brake Inspection")
+      - dueMileage or dueDate based on current mileage + standard interval
+      - status: "pending_auto"
+      - createdBy: "evosync_auto"
+
+- This should not require the user to click a button. It runs automatically based on the AI’s reasoning.
+
+- Add a small flag in the response payload, e.g.:
+  autoReminderCreated: true/false
+  autoReminderType: "Oil Change" | "Brake Service" | etc.
+
+2) Proactive Dashboard Insights (Backend + Frontend)
+
+Backend:
+- Add a new endpoint, e.g. GET /api/ai/proactive-insights
+- For the current user, compute:
+  - upcoming auto-created reminders within the next N miles (e.g. 1,000) or days (e.g. 30)
+  - overdue reminders (past dueMileage/dueDate)
+  - predicted services from existing prediction logic (oil, brakes, battery, etc.)
+
+- Return a payload like:
+  {
+    upcoming: [...],
+    overdue: [...],
+    predicted: [...]
+  }
+
+Frontend (dashboard page):
+- Call /api/ai/proactive-insights on load.
+- If there are any items, show a small “EvoSync Recommendations” or “Proactive Maintenance” card with:
+  - “EvoSync has identified 2 upcoming services and 1 overdue item.”
+  - List the top 2–3 items with CTA buttons (e.g., “View”, “Log Now”, “Set Reminder”).
+
+3) Auto Maintenance Plan Draft per Vehicle
+
+Backend:
+- For each vehicle, create a helper function, e.g. buildMaintenancePlan(vehicleId):
+  - Use:
+    - vehicle model/year
+    - current mileage
+    - known maintenance intervals (oil, brakes, coolant, battery, etc.)
+    - past history (what’s been done vs missing)
+  - Return a “plan” object:
+    {
+      vehicleId,
+      nextActions: [
+        { type: "Oil Change", dueMileage: ..., urgency: "soon" },
+        { type: "Brake Inspection", dueMileage: ..., urgency: "monitor" },
+        { type: "Battery Test", dueDate: ..., urgency: "routine" }
+      ]
+    }
+
+- Expose this via an endpoint, e.g. GET /api/ai/maintenance-plan?vehicleId=...
+
+Frontend:
+- On the vehicle dashboard or details page, show a panel:
+  “EvoSync Maintenance Plan”
+  - List the next 3 actions with urgency tags and CTAs (e.g., “Log service”, “Create reminder”).
+
+4) Light System Prompt Update (Optional but small)
+
+In the EvoSync system prompt, add a short note:
+
+AUTO-ACTIONS:
+- EvoSync may automatically create pending reminders or maintenance plan entries for the user when urgency is high or upcoming service is predictable.
+- When appropriate, briefly inform the user of what was auto-created so the UI can reflect it.
+
+5) Logging & Safety
+
+- Log when an auto reminder is created:
+  [EvoSync L8.5] Auto-created reminder for vehicle X: type=Y, tier=Z
+- Make sure auto-created items are clearly labeled in the DB so the UI can show they were created by EvoSync, not manually by the user.
+
+Do NOT:
+- change the existing Level 5 preference logic
+- remove rankActions
+- break current chat streaming
+- rewrite the database schema drastically
+
+Add this as a thin autonomy layer on top of what already exists.
