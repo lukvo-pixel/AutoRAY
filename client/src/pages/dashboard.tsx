@@ -709,30 +709,19 @@ export default function Dashboard() {
                 <div className="space-y-4">
                   {/* Critical Safety Alert */}
                   {hasOverdue && (
-                    <>
-                      <div className="p-4 rounded-lg border-2 border-destructive/50 bg-destructive/10 backdrop-blur-sm">
-                        <div className="flex items-start gap-3">
-                          <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
-                          <div className="flex-1">
-                            <p className="font-semibold text-destructive text-sm mb-1">
-                              {alerts["Overdue"][0]?.service} is OVERDUE!
-                            </p>
-                            <p className="text-xs text-muted-foreground">
-                              Critical maintenance due. Do not ignore - schedule service immediately.
-                            </p>
-                          </div>
+                    <div className="p-4 rounded-lg border-2 border-destructive/50 bg-destructive/10 backdrop-blur-sm">
+                      <div className="flex items-start gap-3">
+                        <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
+                        <div className="flex-1">
+                          <p className="font-semibold text-destructive text-sm mb-1">
+                            {alerts["Overdue"][0]?.service} is OVERDUE!
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Critical maintenance due. Do not ignore - schedule service immediately.
+                          </p>
                         </div>
                       </div>
-
-                      {/* EvoSync AI Recommendation Panel */}
-                      <EvosyncRecommendationPanel 
-                        service={alerts["Overdue"][0]?.service || "Maintenance Service"}
-                        riskLevel="high"
-                        costRange={{ min: 89, max: 145 }}
-                        nearbyMechanics={3}
-                        explanation="Local mechanics offer certified service at competitive rates. This overdue maintenance is critical for vehicle safety and performance."
-                      />
-                    </>
+                    </div>
                   )}
 
                   {/* Alerts by Priority */}
@@ -782,6 +771,21 @@ export default function Dashboard() {
         </Card>
       )}
 
+      {/* EvoSync AI Recommendation Panel - Standalone Card */}
+      {activeVehicle && (() => {
+        const alerts = calculateMileageAlerts(activeVehicle);
+        const hasOverdue = alerts["Overdue"].length > 0;
+        
+        return hasOverdue ? (
+          <EvosyncRecommendationPanel 
+            service={alerts["Overdue"][0]?.service || "Maintenance Service"}
+            riskLevel="high"
+            costRange={{ min: 89, max: 145 }}
+            nearbyMechanics={3}
+            explanation="Local mechanics offer certified service at competitive rates. This overdue maintenance is critical for vehicle safety and performance."
+          />
+        ) : null;
+      })()}
 
       {/* Quick Actions & Recent Activity */}
       <div className="grid gap-6 md:grid-cols-2">
