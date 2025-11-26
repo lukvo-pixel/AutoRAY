@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageSelector } from "@/components/language-selector";
 import { FloatingChat } from "@/components/floating-chat";
 import { CommentsProvider } from "@/contexts/comments-context";
+import { RecommendationProvider } from "@/contexts/recommendation-context";
 import { useAuth } from "@/hooks/useAuth";
 import { usePredictionSSE } from "@/hooks/usePredictionSSE";
 import { PageTransition } from "@/components/page-transition";
@@ -152,25 +153,27 @@ function AppContent() {
 
   return (
     <CommentsProvider>
-      <SidebarProvider style={style as React.CSSProperties}>
-        <div className="flex h-screen w-full">
-          <AppSidebar />
-          <div className="flex flex-col flex-1">
-            <header className="flex items-center justify-between gap-4 p-4 border-b bg-background flex-shrink-0">
-              <SidebarTrigger data-testid="button-sidebar-toggle" />
-              <div className="flex items-center gap-2 ml-auto">
-                <LanguageSelector />
-                <ThemeToggle />
-              </div>
-            </header>
-            <main className="flex-1 overflow-y-auto">
-              <Router />
-            </main>
+      <RecommendationProvider>
+        <SidebarProvider style={style as React.CSSProperties}>
+          <div className="flex h-screen w-full">
+            <AppSidebar />
+            <div className="flex flex-col flex-1">
+              <header className="flex items-center justify-between gap-4 p-4 border-b bg-background flex-shrink-0">
+                <SidebarTrigger data-testid="button-sidebar-toggle" />
+                <div className="flex items-center gap-2 ml-auto">
+                  <LanguageSelector />
+                  <ThemeToggle />
+                </div>
+              </header>
+              <main className="flex-1 overflow-y-auto">
+                <Router />
+              </main>
+            </div>
           </div>
-        </div>
-        <Toaster />
-      </SidebarProvider>
-      <FloatingChat />
+          <Toaster />
+        </SidebarProvider>
+        <FloatingChat />
+      </RecommendationProvider>
     </CommentsProvider>
   );
 }

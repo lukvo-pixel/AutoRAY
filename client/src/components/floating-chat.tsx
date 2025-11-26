@@ -8,6 +8,7 @@ import { MessageCircle, X, Send, Loader2, Minimize2, ThumbsUp, ThumbsDown, Chevr
 import { EvoAvatar } from "@/components/evo-avatar";
 import { queryClient } from "@/lib/queryClient";
 import { useCommentsContext } from "@/contexts/comments-context";
+import { useRecommendationContext } from "@/contexts/recommendation-context";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Link } from "wouter";
@@ -62,6 +63,7 @@ function MarkdownMessage({ content }: { content: string }) {
 
 export function FloatingChat() {
   const { commentsDrawerOpen } = useCommentsContext();
+  const { recommendationPanelOpen } = useRecommendationContext();
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [message, setMessage] = useState("");
@@ -192,8 +194,8 @@ export function FloatingChat() {
     }
   };
 
-  // Don't render if comments panel is open - all hooks have been called above
-  if (commentsDrawerOpen) {
+  // Don't render if comments panel or recommendation panel is open - all hooks have been called above
+  if (commentsDrawerOpen || recommendationPanelOpen) {
     return null;
   }
 
