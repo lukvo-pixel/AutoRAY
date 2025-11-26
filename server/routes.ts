@@ -2640,6 +2640,152 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // VIZO FEED RECOMMENDATION ENGINE ENDPOINTS
+
+  // Track video watch event with interaction metrics
+  app.post("/api/vizo/track-watch", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { videoId, watchTimeSeconds, videoLengthSeconds, liked, commented, shared, followedCreator } = req.body;
+
+      if (!videoId || watchTimeSeconds === undefined) {
+        return res.status(400).json({ error: "videoId and watchTimeSeconds required" });
+      }
+
+      // Calculate interaction metrics
+      const { watchRatio, completed, skippedQuickly } = calculateInteractionMetrics(watchTimeSeconds, videoLengthSeconds);
+
+      // Track user-video interaction
+      await storage.trackVideoWatch(userId, videoId, {
+        watchTimeSeconds: Math.round(watchTimeSeconds),
+        completed,
+        liked: liked || false,
+        commented: commented || false,
+        shared: shared || false,
+        followedCreator: followedCreator || false,
+        skippedQuickly,
+      });
+
+      // Get or create video stats
+      let videoStat = await storage.getOrCreateVideoStats(videoId);
+
+      // Get video to access tags
+      const video = await storage.getUserVizo(videoId);
+      if (!video) {
+        return res.status(404).json({ error: "Video not found" });
+      }
+
+      // Update user interests based on watched tags
+      if (video.tags && video.tags.length > 0) {
+        for (const tag of video.tags) {
+          const currentInterests = await storage.getUserInterests(userId);
+          const currentWeight = currentInterests.find(i => i.tag === tag)?.weight || 0;
+          const newWeight = currentWeight + (watchRatio * 100); // Scale to 0-100 range
+          await storage.updateUserInterest(userId, tag, newWeight);
+        }
+      }
+
+      // Recalculate video score
+      const allStats = await storage.getUserInterests(userId); // Get updated stats
+      const totalViews = (videoStat.totalViews || 0) + 1;
+      const newAvgWatchRatio = ((videoStat.avgWatchRatio * (totalViews - 1)) + (watchRatio * 100)) / totalViews;
+      
+      const engagementStats = {
+        likeCount: videoStat.likeCount + (liked ? 1 : 0),
+        commentCount: videoStat.commentCount + (commented ? 1 : 0),
+        shareCount: videoStat.shareCount + (shared ? 1 : 0),
+        followCount: videoStat.followCount + (followedCreator ? 1 : 0),
+        skipCount: videoStat.skipCount + (skippedQuickly ? 1 : 0),
+      };
+
+      const newScore = calculateVideoScore({
+        avgWatchRatio: newAvgWatchRatio / 100,
+        likeCount: engagementStats.likeCount,
+        commentCount: engagementStats.commentCount,
+        shareCount: engagementStats.shareCount,
+        followCount: engagementStats.followCount,
+        skipCount: engagementStats.skipCount,
+        totalViews,
+      });
+
+      const promotionStage = getPromotionStage(totalViews, newAvgWatchRatio / 100, engagementStats.likeCount / Math.max(1, totalViews));
+
+      // Update video stats
+      await storage.updateVideoStats(videoId, {
+        avgWatchRatio: Math.round(newAvgWatchRatio),
+        totalViews,
+        score: Math.round(newScore),
+        promotionStage,
+        ...engagementStats,
+      });
+
+      res.json({ success: true, watchRatio, completed, skippedQuickly });
+    } catch (error: any) {
+      console.error("Error tracking video watch:", error);
+      res.status(500).json({ error: "Failed to track watch event" });
+    }
+  });
+
+  // Get personalized feed with ranked videos
+  app.get("/api/feed", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const limit = parseInt(req.query.limit) || 30;
+
+      // Get user's interests
+      const userInterests = await storage.getUserInterests(userId);
+      const interestMap = userInterests.reduce((acc: Record<string, number>, i: any) => {
+        acc[i.tag] = i.weight;
+        return acc;
+      }, {});
+
+      // Get all public videos with stats
+      const allVideos = await storage.getFeedVideos(userId, limit * 2);
+
+      // Split into personalized and exploration pools
+      const personalizedVideos = allVideos.filter(v => {
+        if (!v.tags || v.tags.length === 0) return false;
+        return v.tags.some(tag => interestMap[tag]);
+      });
+
+      const explorationVideos = allVideos.filter(v => {
+        if (!v.tags || v.tags.length === 0) return true;
+        return !v.tags.some(tag => interestMap[tag]);
+      });
+
+      // Calculate personalized scores
+      const personalized = personalizedVideos.map(v => ({
+        id: v.id,
+        score: calculatePersonalizedScore(v.stats?.score || 0, interestMap, v.tags || []),
+      }));
+
+      const exploration = explorationVideos.map(v => ({
+        id: v.id,
+        score: v.stats?.score || 0,
+      }));
+
+      // Rank with 80/20 exploration ratio
+      const rankedFeed = rankFeedWithExploration(
+        personalizedVideos.map((v, i) => ({ id: v.id, score: personalized[i]?.score || 0 })),
+        explorationVideos.map((v, i) => ({ id: v.id, score: exploration[i]?.score || 0 }))
+      );
+
+      // Get full video details for feed
+      const feedVideoIds = rankedFeed.slice(0, limit).map(v => v.id);
+      const feedVideos = await Promise.all(
+        feedVideoIds.map(id => storage.getUserVizo(id))
+      );
+
+      res.json({
+        videos: feedVideos.filter(v => v),
+        totalCount: allVideos.length,
+      });
+    } catch (error: any) {
+      console.error("Error fetching feed:", error);
+      res.status(500).json({ error: "Failed to fetch feed" });
+    }
+  });
+
   // User follow/unfollow routes
   app.post("/api/users/:userId/follow", isAuthenticated, async (req: any, res) => {
     try {

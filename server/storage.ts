@@ -1353,6 +1353,107 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return prefs;
   }
+
+  // Vizo recommendation engine operations
+  async trackVideoWatch(userId: string, videoId: string, watchData: any): Promise<void> {
+    const { userVideoStats, videoStats } = await import("@shared/schema");
+    
+    // Upsert user video stats
+    await db
+      .insert(userVideoStats)
+      .values({
+        userId,
+        videoId,
+        ...watchData,
+      })
+      .onConflictDoUpdate({
+        target: [userVideoStats.userId, userVideoStats.videoId],
+        set: watchData,
+      });
+  }
+
+  async getOrCreateVideoStats(videoId: string): Promise<any> {
+    const { videoStats } = await import("@shared/schema");
+    const [stats] = await db.select().from(videoStats).where(eq(videoStats.videoId, videoId));
+    
+    if (stats) return stats;
+    
+    const [newStats] = await db
+      .insert(videoStats)
+      .values({
+        videoId,
+        avgWatchRatio: 0,
+        likeCount: 0,
+        commentCount: 0,
+        shareCount: 0,
+        followCount: 0,
+        skipCount: 0,
+        totalViews: 0,
+        score: 0,
+        promotionStage: 0,
+      })
+      .returning();
+    
+    return newStats;
+  }
+
+  async updateVideoStats(videoId: string, stats: any): Promise<void> {
+    const { videoStats } = await import("@shared/schema");
+    
+    await db
+      .update(videoStats)
+      .set({
+        ...stats,
+        updatedAt: new Date(),
+      })
+      .where(eq(videoStats.videoId, videoId));
+  }
+
+  async getUserInterests(userId: string): Promise<any[]> {
+    const { userInterests } = await import("@shared/schema");
+    return await db
+      .select()
+      .from(userInterests)
+      .where(eq(userInterests.userId, userId))
+      .orderBy(desc(userInterests.weight));
+  }
+
+  async updateUserInterest(userId: string, tag: string, weight: number): Promise<void> {
+    const { userInterests } = await import("@shared/schema");
+    
+    await db
+      .insert(userInterests)
+      .values({
+        userId,
+        tag,
+        weight: Math.round(weight),
+      })
+      .onConflictDoUpdate({
+        target: [userInterests.userId, userInterests.tag],
+        set: { weight: Math.round(weight), updatedAt: new Date() },
+      });
+  }
+
+  async getFeedVideos(userId: string, limit: number = 30): Promise<any[]> {
+    const { userVizos, videoStats } = await import("@shared/schema");
+    
+    // Get public videos with stats
+    const videos = await db
+      .select({
+        vizo: userVizos,
+        stats: videoStats,
+      })
+      .from(userVizos)
+      .leftJoin(videoStats, eq(userVizos.id, videoStats.videoId))
+      .where(eq(userVizos.isPublic, 1))
+      .limit(limit)
+      .orderBy(desc(videoStats.score));
+    
+    return videos.map(v => ({
+      ...v.vizo,
+      stats: v.stats,
+    }));
+  }
 }
 
 export const storage = new DatabaseStorage();
