@@ -76,30 +76,30 @@ export default function Landing() {
   const features = [
     {
       icon: Brain,
-      title: "EvoSync AI Assistant",
-      description: "Predicts maintenance failures before they happen. Learns your driving patterns. Conversational diagnostics in natural language. Your personal automotive copilot.",
-      bullets: ["Failure prediction", "Pattern learning", "Expert diagnostics"],
+      title: "EvoSync AI Copilot",
+      description: "Predicts failures before they happen. Learns your driving patterns. Provides expert diagnostics.",
+      bullets: ["Predicts failures", "Learns your driving", "Expert diagnostics"],
       gradientClass: "bg-gradient-to-br from-accent/20 to-accent/5",
-    },
-    {
-      icon: Car,
-      title: "Multi-Vehicle Fleet Management",
-      description: "Manage gas, electric, and hybrid vehicles seamlessly. Fleet cost reporting and automated scheduling. Perfect for personal collections or small fleets.",
-      bullets: ["Any vehicle type", "Cost reporting", "Schedule automation"],
-      gradientClass: "bg-gradient-to-br from-primary/20 to-primary/5",
     },
     {
       icon: Wrench,
       title: "Smart Parts Finder",
-      description: "Searches AutoZone, O'Reilly, Amazon, NAPA, RockAuto and more. Real-time prices, stock status, and delivery ETAs. AI recommends best value.",
-      bullets: ["9 major retailers", "Real-time pricing", "Smart recommendations"],
+      description: "Search 9+ retailers. Compare real-time prices. Get AI recommendations for the best value.",
+      bullets: ["9+ retailers", "Real-time pricing", "AI recommendations"],
+      gradientClass: "bg-gradient-to-br from-primary/20 to-primary/5",
+    },
+    {
+      icon: TrendingUp,
+      title: "Cost Intelligence",
+      description: "Track spending across vehicles. Compare local vs dealer prices. Get smart savings suggestions.",
+      bullets: ["Spending tracking", "Local vs dealer savings", "Smart suggestions"],
       gradientClass: "bg-gradient-to-br from-secondary/20 to-secondary/5",
     },
     {
       icon: History,
       title: "Complete Service History",
-      description: "Automatically logs services. Upload receipts via photo. VIN lookup support. Every repair tracked with predictive cost analysis.",
-      bullets: ["Auto-logging", "Photo import", "VIN support"],
+      description: "Auto-logging of services. Upload receipts via photos. VIN lookup support included.",
+      bullets: ["Auto-logging", "Photo receipts", "VIN lookup"],
       gradientClass: "bg-gradient-to-br from-chart-2/20 to-chart-2/5",
     },
   ];
@@ -454,12 +454,12 @@ export default function Landing() {
               <span className="text-sm font-semibold tracking-wide text-primary">NEXT-GEN FEATURES</span>
             </motion.div>
             <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-              Everything You Need,
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">Intelligent Vehicle Care,</span>
               <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">Powered by AI</span>
+              Fully Automated.
             </h2>
             <p className="text-foreground/60 text-xl max-w-2xl mx-auto leading-relaxed">
-              Professional-grade tools with intelligent automation for the modern driver
+              EvoSync predicts issues, finds the best parts, tracks repairs, and keeps every vehicle running at peak performance—automatically.
             </p>
           </div>
 
@@ -523,9 +523,11 @@ export default function Landing() {
                 <span className="text-2xl md:text-3xl text-foreground/60 font-light">Your Automotive Copilot</span>
               </h2>
               
-              <p className="text-xl text-foreground/60 leading-relaxed max-w-3xl mx-auto">
-                EvoSync is your intelligent automotive assistant powered by advanced AI. Think of it as having a master mechanic, 
-                data analyst, and cost optimizer working 24/7 to keep your vehicles in peak condition.
+              <p className="text-xl text-foreground/60 leading-relaxed max-w-3xl mx-auto mb-4">
+                The AI that monitors your vehicle, predicts failures, and handles maintenance so you don't have to.
+              </p>
+              <p className="text-lg text-accent font-light italic">
+                Always watching. Always learning. Always protecting your drive.
               </p>
             </div>
 
