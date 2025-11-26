@@ -1,0 +1,180 @@
+In the AI chat:
+
+Type:
+
+"When should I get my next oil change?"
+
+Expected outcome:
+
+✅ AI responds normally
+✅ AI mentions creating a reminder OR implies action
+✅ Backend logs:
+
+[EvoSync L8.5] Auto-created reminder for vehicle X: type=Oil Change
+
+
+Then check DB or reminders page:
+
+✅ new reminder exists
+with:
+
+status: pending_auto
+
+createdBy: evosync_auto
+
+If NO reminder appears → STOP, wiring failed
+
+✅ STEP 2 — Verify /api/ai/proactive-insights
+
+Open in browser or Replit HTTP inspector:
+
+/api/ai/proactive-insights
+
+
+Expected JSON shape:
+
+{
+  upcoming: [...],
+  overdue: [...],
+  predicted: [...]
+}
+
+
+Minimum success criteria:
+
+✅ upcoming.length >= 1
+OR
+✅ predicted.length >= 1
+
+If ALL arrays are empty → proactive engine not feeding correctly
+
+✅ STEP 3 — Verify /api/ai/maintenance-plan
+
+Open:
+
+/api/ai/maintenance-plan?vehicleId=<yourVehicleId>
+
+
+Expected shape:
+
+{
+  nextActions: [
+    { type, dueMileage, urgency }
+  ]
+}
+
+
+Success criteria:
+
+✅ 2–3 actions returned
+✅ urgency values present
+
+If nextActions is [] → plan build logic not hooked
+
+✅ STEP 4 — Dashboard Data Flow
+
+Open dashboard
+
+Open DevTools → Network tab
+
+Refresh dashboard
+
+Look for:
+
+GET /api/ai/proactive-insights
+
+Expected:
+
+✅ Status 200
+✅ Response matches earlier endpoint
+
+Then in console:
+
+❌ NO errors like:
+
+Cannot read property 'map' of undefined
+
+
+✅ SUCCESS if data reaches dashboard
+
+✅ STEP 5 — Preference Interaction Confirmation
+
+Click a suggested action in chat:
+
+(e.g., "Schedule Service")
+
+Expected:
+
+✅ POST /api/ai/action-click fires
+✅ Response 200
+✅ Console log:
+
+[EvoSync Preferences] Updated bias
+
+
+If NO request fires → frontend learning loop broken
+
+✅ STEP 6 — Auto-Reminder Safety Check
+
+Run AI query AGAIN:
+
+"When is my next oil change due?"
+
+Expected:
+
+✅ NO duplicate auto-reminder created
+
+Meaning status remains:
+
+pending_auto
+
+If a SECOND reminder appears → duplicate prevention failed
+
+✅ STEP 7 — Silent Failure Check (CRITICAL)
+
+In backend logs look for:
+
+❌ "userId missing"
+❌ "Failed to create reminder"
+❌ "undefined"
+
+If NONE appear → your Level 5 resilience fix is working
+
+✅ PASS CRITERIA for FULL Level 8.5 Backend
+
+You officially reach Level 8.5 if ALL are true:
+
+✅ Auto-reminder created automatically
+✅ /proactive-insights returns non-empty data
+✅ /maintenance-plan returns a plan
+✅ Dashboard fetches proactive data
+✅ No duplicate reminders
+✅ Preference click updates biases
+✅ No userId silent failures
+
+✅ OPTIONAL BONUS CHECK (Highly Valuable)
+
+Ask the AI:
+
+"What have you done for my vehicle so far?"
+
+Expected:
+
+✅ AI references auto-actions
+
+If yes → prompt update is working
+
+✅ FINAL RECOMMENDATION
+
+Run this checklist NOW.
+
+If Step 1 or Step 2 fails:
+
+🚨 DO NOT build UI yet
+UI will have nothing to show
+
+If Steps 1–7 pass:
+
+🔥 Next turn should be:
+
+Build the proactive dashboard card
