@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { X, AlertTriangle, DollarSign, MapPin, Zap, MessageCircle } from "lucide-react";
+import { X, AlertTriangle, DollarSign, MapPin, Zap, MessageCircle, Star, AlertCircle, Check } from "lucide-react";
 import { useRecommendationContext } from "@/contexts/recommendation-context";
 import { useToast } from "@/hooks/use-toast";
 
@@ -70,7 +70,7 @@ export function EvosyncRecommendationPanel({
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-40 w-96 max-h-96 overflow-y-auto">
+    <div className="fixed bottom-6 right-6 z-40 w-96 max-h-[85vh] overflow-y-auto">
       <Card className="border border-cyan-500/30 bg-gradient-to-br from-slate-950/95 via-slate-900/95 to-slate-950/95 backdrop-blur-xl shadow-2xl shadow-cyan-500/20">
         <CardHeader className="pb-3">
           <div className="flex items-start justify-between gap-2">
@@ -131,6 +131,72 @@ export function EvosyncRecommendationPanel({
           <div className="p-3 rounded-lg bg-slate-800/50 border border-cyan-500/20">
             <p className="text-xs text-cyan-400/70 font-semibold uppercase tracking-wider mb-2">AI Explanation</p>
             <p className="text-sm text-slate-300 leading-relaxed">{explanation}</p>
+          </div>
+
+          {/* Cost Comparison Section */}
+          <div className="space-y-3 pt-2 border-t border-cyan-500/20">
+            <p className="text-xs text-cyan-400/70 font-semibold uppercase tracking-wider">Cost Comparison</p>
+            
+            {/* Local Mechanic Cost */}
+            <div className="p-3 rounded-lg bg-slate-800/50 border border-green-500/20 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-white">Local Mechanic</span>
+                <span className="text-sm font-bold text-green-300">$89 - $145</span>
+              </div>
+              <div className="text-xs text-slate-400 space-y-1">
+                <p>• Mike's Auto Service</p>
+                <p>• QuickFix Garage</p>
+                <p className="flex items-center gap-1 text-green-400"><Star className="h-3 w-3" /> Avg wait: 1–2 days</p>
+                <p className="flex items-center gap-1 text-green-400"><Check className="h-3 w-3" /> Saves $120+ vs dealership</p>
+              </div>
+            </div>
+
+            {/* Dealership Service */}
+            <div className="p-3 rounded-lg bg-slate-800/50 border border-orange-500/20 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-white">Dealership</span>
+                <span className="text-sm font-bold text-orange-300">$220 - $320</span>
+              </div>
+              <div className="text-xs text-slate-400 space-y-1">
+                <p>• Ford Service Center</p>
+                <p>• Official Dealership</p>
+                <p className="flex items-center gap-1 text-green-400"><Star className="h-3 w-3" /> OEM parts</p>
+                <p className="flex items-center gap-1 text-orange-400"><AlertCircle className="h-3 w-3" /> Higher labor rates</p>
+              </div>
+            </div>
+
+            {/* Mobile Mechanic */}
+            <div className="p-3 rounded-lg bg-slate-800/50 border border-blue-500/20 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-white">Mobile Mechanic</span>
+                <span className="text-sm font-bold text-blue-300">$120 - $180</span>
+              </div>
+              <div className="text-xs text-slate-400 space-y-1">
+                <p>• At-home service available</p>
+                <p className="flex items-center gap-1 text-green-400"><Star className="h-3 w-3" /> Convenient</p>
+                <p className="flex items-center gap-1 text-orange-400"><AlertCircle className="h-3 w-3" /> Limited availability</p>
+              </div>
+            </div>
+
+            {/* DIY Parts Cost */}
+            <div className="p-3 rounded-lg bg-slate-800/50 border border-yellow-500/20 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-white">DIY Parts Cost</span>
+                <span className="text-sm font-bold text-yellow-300">$24 - $38</span>
+              </div>
+              <div className="text-xs text-slate-400 space-y-1">
+                <p>• (Oil + Filter)</p>
+                <p className="flex items-center gap-1 text-green-400"><Check className="h-3 w-3" /> Cheapest</p>
+                <p className="flex items-center gap-1 text-orange-400"><AlertCircle className="h-3 w-3" /> Requires tools</p>
+              </div>
+            </div>
+
+            {/* EvoSync Recommendation */}
+            <div className="p-3 rounded-lg bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border border-cyan-500/50">
+              <p className="text-sm text-cyan-200 font-semibold">
+                EvoSync Recommendation: <span className="text-green-300">Local mechanic</span> — best value + certified service
+              </p>
+            </div>
           </div>
 
           {/* Action Buttons */}
