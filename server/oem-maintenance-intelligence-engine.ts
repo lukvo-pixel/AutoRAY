@@ -124,8 +124,26 @@ function getClimateFactor(climate: string): number {
 }
 
 function calculateWearRatio(input: MaintenanceInput, intervalMiles: number, intervalMonths: number): number {
-  const milesSinceService = input.currentMileage - input.lastServiceMileage;
-  const monthsSinceService = differenceInMonths(new Date(), input.lastServiceDate);
+  // Handle missing or invalid service history - use current mileage as baseline
+  let milesSinceService = 0;
+  let monthsSinceService = 0;
+
+  // Only use lastServiceMileage if it's valid and not greater than current mileage
+  if (input.lastServiceMileage && input.lastServiceMileage <= input.currentMileage) {
+    milesSinceService = input.currentMileage - input.lastServiceMileage;
+  } else {
+    // For brand new or unknown service history, estimate based on current mileage
+    milesSinceService = input.currentMileage;
+  }
+
+  // Only use lastServiceDate if it's in the past
+  const now = new Date();
+  if (input.lastServiceDate && input.lastServiceDate <= now) {
+    monthsSinceService = differenceInMonths(now, input.lastServiceDate);
+  } else {
+    // For future or missing dates, assume recent service (0 months)
+    monthsSinceService = 0;
+  }
 
   const mileRatio = milesSinceService / intervalMiles;
   const timeRatio = monthsSinceService / intervalMonths;
