@@ -14,6 +14,7 @@ import { searchInternationalParts, getAvailableCountries, getAllManufacturers, g
 import { setupPartsRoutes } from "./routes/parts-comparison";
 import { generateOEMMaintenanceSchedule as generateOEMSchedule } from "./oem-maintenance-intelligence-engine";
 import { calculateItemPricing } from "./pricing-intelligence-service";
+import { calculateVideoScore, calculatePersonalizedScore, updateUserInterests, calculateInteractionMetrics, getPromotionStage, rankFeedWithExploration } from "./recommendation-service";
 import Stripe from "stripe";
 import multer from "multer";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";

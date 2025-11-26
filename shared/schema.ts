@@ -1224,6 +1224,7 @@ export const insertUserVizoSchema = createInsertSchema(userVizos).omit({
   title: z.string().min(1).max(200).optional().default("Untitled Clip"),
   description: z.string().max(1000).optional(),
   location: z.string().max(200).optional(),
+  tags: z.array(z.string()).default([]), // Tags for recommendation algorithm
   vehicleId: z.string().optional(),
   clipMods: z.array(clipModSchema).default([]),
   mediaType: z.enum(['photo', 'video']),
@@ -1374,6 +1375,68 @@ export const insertUserFollowSchema = createInsertSchema(userFollows).omit({
 
 export type InsertUserFollow = z.infer<typeof insertUserFollowSchema>;
 export type UserFollow = typeof userFollows.$inferSelect;
+
+// VIZO RECOMMENDATION ENGINE TABLES
+
+// User Interests table - tracks which tags users engage with
+export const userInterests = pgTable("user_interests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  tag: varchar("tag", { length: 100 }).notNull(),
+  weight: integer("weight").default(0).notNull(), // Grows as users watch more of this tag
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_user_interests_user_id").on(table.userId),
+  index("idx_user_interests_tag").on(table.tag),
+  uniqueIndex("idx_user_interests_unique").on(table.userId, table.tag),
+]);
+
+export type UserInterest = typeof userInterests.$inferSelect;
+
+// User Video Stats table - tracks interactions per video
+export const userVideoStats = pgTable("user_video_stats", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  videoId: varchar("video_id").notNull().references(() => userVizos.id, { onDelete: "cascade" }),
+  watchTimeSeconds: integer("watch_time_seconds").default(0).notNull(),
+  completed: boolean("completed").default(false).notNull(), // >= 90% watched
+  liked: boolean("liked").default(false).notNull(),
+  commented: boolean("commented").default(false).notNull(),
+  shared: boolean("shared").default(false).notNull(),
+  followedCreator: boolean("followed_creator").default(false).notNull(),
+  skippedQuickly: boolean("skipped_quickly").default(false).notNull(), // < 2 seconds
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_user_video_stats_user_id").on(table.userId),
+  index("idx_user_video_stats_video_id").on(table.videoId),
+  uniqueIndex("idx_user_video_stats_unique").on(table.userId, table.videoId),
+]);
+
+export type UserVideoStat = typeof userVideoStats.$inferSelect;
+
+// Video Stats table - aggregated engagement metrics
+export const videoStats = pgTable("video_stats", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  videoId: varchar("video_id").notNull().unique().references(() => userVizos.id, { onDelete: "cascade" }),
+  avgWatchRatio: integer("avg_watch_ratio").default(0).notNull(), // 0-100 (percentage)
+  likeCount: integer("like_count").default(0).notNull(),
+  commentCount: integer("comment_count").default(0).notNull(),
+  shareCount: integer("share_count").default(0).notNull(),
+  followCount: integer("follow_count").default(0).notNull(),
+  skipCount: integer("skip_count").default(0).notNull(),
+  totalViews: integer("total_views").default(0).notNull(),
+  score: integer("score").default(0).notNull(), // Calculated ranking score
+  promotionStage: integer("promotion_stage").default(0).notNull(), // 0=new, 1=10 users, 2=100 users, 3=full
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_video_stats_video_id").on(table.videoId),
+  index("idx_video_stats_score").on(table.score),
+  index("idx_video_stats_promotion_stage").on(table.promotionStage),
+]);
+
+export type VideoStat = typeof videoStats.$inferSelect;
 
 // Mechanics Directory table - verified auto shops for mechanic matching
 export const mechanics = pgTable("mechanics", {
