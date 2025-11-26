@@ -852,67 +852,46 @@ export default function Vizo() {
     }
   }, [currentIndex, userVizos, activateClip, toast]);
 
-  // IntersectionObserver to detect active video via scroll and update currentIndex
+  // IntersectionObserver to trigger video activation (NOT for state updates)
   useEffect(() => {
-    if (userVizos.length === 0) {
-      console.log('[Vizo] IntersectionObserver: No vizos to observe');
+    if (userVizos.length === 0 || !vizosContainerRef.current) {
       return;
     }
     
-    console.log('[Vizo] Setting up IntersectionObserver for', userVizos.length, 'vizos');
-    
-    let scrollTimeout: NodeJS.Timeout | null = null;
-    
     const options = {
       root: vizosContainerRef.current,
-      threshold: [0.25, 0.5, 0.75], // Multiple thresholds to detect best
+      threshold: [0.5],
       rootMargin: '0px',
     };
 
     const callback: IntersectionObserverCallback = (entries) => {
-      // Find the video that is MOST visible (highest intersectionRatio)
-      let bestEntry: IntersectionObserverEntry | null = null;
-      let bestRatio = 0;
-      
+      // Find the most visible video without updating state
       entries.forEach((entry) => {
-        if (entry.isIntersecting && entry.intersectionRatio > bestRatio) {
-          bestRatio = entry.intersectionRatio;
-          bestEntry = entry;
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+          const vizoId = (entry.target as HTMLElement).dataset.vizoId;
+          if (!vizoId) return;
+          
+          const newIndex = userVizos.findIndex(v => v.id === vizoId);
+          if (newIndex !== -1 && newIndex !== currentIndexRef.current) {
+            // Use ref to trigger activation WITHOUT state update
+            currentIndexRef.current = newIndex;
+            activateClip(newIndex);
+          }
         }
       });
-      
-      // Update when a video is at least 75% visible (very reliable)
-      if (bestEntry && bestRatio >= 0.75) {
-        const vizoId = (bestEntry.target as HTMLElement).dataset.vizoId;
-        if (!vizoId) return;
-        
-        const newIndex = userVizos.findIndex(v => v.id === vizoId);
-        
-        if (newIndex !== -1 && newIndex !== currentIndex) {
-          console.log('[Vizo] Updating currentIndex from', currentIndex, 'to', newIndex, 'visibility:', bestRatio);
-          setCurrentIndex(newIndex);
-        }
-      }
     };
 
     const observer = new IntersectionObserver(callback, options);
 
     // Observe all current vizo containers
-    const vizoElements = vizosContainerRef.current?.querySelectorAll('[data-vizo-id]');
-    console.log('[Vizo] Found', vizoElements?.length, 'elements to observe');
-    vizoElements?.forEach((el, idx) => {
-      console.log('[Vizo] Observing element', idx, 'with vizoId:', (el as HTMLElement).dataset.vizoId);
+    vizosContainerRef.current?.querySelectorAll('[data-vizo-id]').forEach((el) => {
       observer.observe(el);
     });
 
     return () => {
-      console.log('[Vizo] Disconnecting IntersectionObserver');
-      if (scrollTimeout) {
-        clearTimeout(scrollTimeout);
-      }
       observer.disconnect();
     };
-  }, [userVizos, currentIndex]);
+  }, [userVizos, activateClip]);
 
   // Spotify search
   const { data: spotifySearchResults = [], isLoading: isSearchingSpotify } = useQuery<SpotifyTrack[]>({
@@ -1396,7 +1375,7 @@ export default function Vizo() {
         <div className="w-10" />
       </div>
 
-      {/* Vizos Container - TikTok Style Scrolling */}
+      {/* Vizos Container - TikTok Style Scrolling with Native CSS Snap */}
       <div
         ref={vizosContainerRef}
         className="absolute inset-0 w-full overflow-y-scroll scrollbar-hide"
@@ -1404,9 +1383,12 @@ export default function Vizo() {
           height: '100vh',
           scrollBehavior: 'auto',
           scrollSnapType: 'y mandatory',
+          scrollPaddingTop: 0,
           zIndex: 10,
           margin: 0,
-          padding: 0
+          padding: 0,
+          border: 'none',
+          touchAction: 'auto'
         }}
       >
         {userVizos.length === 0 ? (
@@ -1429,11 +1411,14 @@ export default function Vizo() {
               className="relative w-full flex items-center justify-center"
               style={{
                 height: '100vh',
+                width: '100%',
                 scrollSnapAlign: 'start',
                 scrollSnapStop: 'always',
                 flexShrink: 0,
                 margin: 0,
-                padding: 0
+                padding: 0,
+                border: 'none',
+                display: 'flex'
               }}
             >
               {/* TikTok-Style Vertical Reel Container - Responsive size for all devices */}
