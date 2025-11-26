@@ -1309,6 +1309,42 @@ export class DatabaseStorage implements IStorage {
       .where(eq(aiFeedback.userId, userId))
       .orderBy(desc(aiFeedback.createdAt));
   }
+
+  // LEVEL 5: User preference operations
+  async getUserPreferences(userId: string): Promise<UserPreferences | undefined> {
+    const [prefs] = await db.select().from(userPreferences).where(eq(userPreferences.userId, userId));
+    return prefs;
+  }
+
+  async createUserPreferences(userId: string): Promise<UserPreferences> {
+    const [prefs] = await db
+      .insert(userPreferences)
+      .values({
+        userId,
+        maintenanceStyle: "balanced",
+        actionBiasCreateReminder: 50,
+        actionBiasScheduleService: 60,
+        actionBiasOrderParts: 30,
+        actionBiasViewHistory: 20,
+        costSensitivity: "midrange",
+        communicationStyle: "neutral",
+        riskTolerance: "medium",
+      })
+      .returning();
+    return prefs;
+  }
+
+  async updateUserPreferences(userId: string, updates: Partial<UserPreferences>): Promise<UserPreferences> {
+    const [prefs] = await db
+      .update(userPreferences)
+      .set({
+        ...updates,
+        updatedAt: new Date(),
+      })
+      .where(eq(userPreferences.userId, userId))
+      .returning();
+    return prefs;
+  }
 }
 
 export const storage = new DatabaseStorage();

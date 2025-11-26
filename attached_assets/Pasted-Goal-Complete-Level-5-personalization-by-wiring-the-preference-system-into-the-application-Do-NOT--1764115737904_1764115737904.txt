@@ -1,0 +1,91 @@
+Goal: Complete Level 5 personalization by wiring the preference system into the application. Do NOT rewrite architecture.
+
+Implement the following:
+
+1) DatabaseStorage class
+Implement the 3 storage methods with real database queries:
+
+- getUserPreferences(userId)
+- updateUserPreferences(userId, newPreferences)
+- initializeUserPreferences(userId)  // called if none exist
+
+Preferences object structure should match:
+{
+  maintenanceStyle,
+  actionBias: { createReminder, scheduleService, orderParts, viewHistory },
+  costSensitivity,
+  communicationStyle,
+  riskTolerance
+}
+
+Use existing database connection patterns in the project.
+
+2) rankActions(actionTier, preferences)
+Create a function:
+
+const rankActions = (actionTier, preferences) => {
+  // Map actionTier → base actions:
+  // URGENT_NOW: ["Schedule Service", "Create Reminder"]
+  // PLAN_SOON:  ["Create Reminder", "Schedule Service"]
+  // MONITOR:    ["View History"]
+  // ROUTINE:    []
+
+  // Apply preference weighting:
+  // score = preferences.actionBias[actionNameCamelCase] or default 0.5
+
+  // Sort by score descending and return top 1–2 actions
+}
+
+3) System Prompt Injection
+When building the EvoSync system prompt, inject:
+
+PERSONALIZATION PROFILE:
+- Maintenance Style
+- Action Bias summary
+- Cost Sensitivity
+- Communication Style
+- Risk Tolerance
+
+ADAPTATION RULES:
+- prioritize actions using rankActions()
+- adjust tone based on communicationStyle
+- include cheaper options if costSensitivity = "budget"
+- soften recommendations if maintenanceStyle = "minimal"
+- emphasize urgency if riskTolerance = "low"
+
+4) Action Click Handler
+In the backend route that receives user action clicks:
+
+- load existing preferences from DB
+- update actionBias using exponential moving average:
+  newValue = oldValue * 0.8 + 0.2 * clicked
+
+- update maintenanceStyle if:
+  scheduleService repeatedly selected → "preventive"
+  createReminder repeatedly selected → "balanced"
+  nothing selected for urgent → "minimal"
+
+- save updated preferences using DatabaseStorage.updateUserPreferences()
+
+5) Frontend Integration
+When a user clicks a suggested action button:
+
+- send POST request to backend with:
+  userId
+  actionName
+
+Ensure the backend endpoint exists and updates preferences.
+
+6) Connect rankActions into suggestion pipeline
+Before returning suggestedActions to frontend:
+
+- compute rankedActions = rankActions(actionTier, userPreferences)
+- return rankedActions instead of raw actionTier mapping
+
+Do NOT:
+- rewrite streaming
+- remove tools
+- change context injection
+- restructure architecture
+
+Just wire the preference system into the existing logic.
