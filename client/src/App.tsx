@@ -35,6 +35,7 @@ const Profile = lazy(() => import("@/pages/profile"));
 const Vizo = lazy(() => import("@/pages/vizo"));
 const MyVizo = lazy(() => import("@/pages/my-vizo"));
 const Network = lazy(() => import("@/pages/network"));
+const Marketplace = lazy(() => import("@/pages/marketplace"));
 const MechanicsMarketplace = lazy(() => import("@/pages/mechanics-marketplace"));
 const ExplorePartsFinder = lazy(() => import("@/pages/explore-parts-finder"));
 const ExploreCarFinder = lazy(() => import("@/pages/explore-car-finder"));
@@ -89,6 +90,7 @@ function Router() {
             <Route path="/vizo" component={withTransition(Vizo)} />
             <Route path="/my-vizo" component={withTransition(MyVizo)} />
             <Route path="/network" component={withTransition(Network)} />
+            <Route path="/marketplace" component={withTransition(Marketplace)} />
             <Route path="/privacy-policy" component={withTransition(PrivacyPolicy)} />
             <Route path="/terms-of-service" component={withTransition(TermsOfService)} />
             
