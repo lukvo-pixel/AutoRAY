@@ -77,25 +77,29 @@ export default function Landing() {
     {
       icon: Brain,
       title: "EvoSync AI Assistant",
-      description: "Your 24/7 intelligent copilot that learns your vehicle's unique patterns, predicts maintenance before issues arise, and provides expert-level insights in natural conversation. It's like having a master mechanic and data scientist working together for your fleet.",
+      description: "Predicts maintenance failures before they happen. Learns your driving patterns. Conversational diagnostics in natural language. Your personal automotive copilot.",
+      bullets: ["Failure prediction", "Pattern learning", "Expert diagnostics"],
       gradientClass: "bg-gradient-to-br from-accent/20 to-accent/5",
     },
     {
       icon: Car,
       title: "Multi-Vehicle Fleet Management",
-      description: "Seamlessly manage unlimited gas, electric, and hybrid vehicles from a single dashboard. Track maintenance schedules, compare costs across your fleet, and get AI-powered recommendations for each vehicle's unique needs.",
+      description: "Manage gas, electric, and hybrid vehicles seamlessly. Fleet cost reporting and automated scheduling. Perfect for personal collections or small fleets.",
+      bullets: ["Any vehicle type", "Cost reporting", "Schedule automation"],
       gradientClass: "bg-gradient-to-br from-primary/20 to-primary/5",
     },
     {
       icon: Wrench,
       title: "Smart Parts Finder",
-      description: "Search across 9 major retailers instantly and let AI analyze thousands of parts to recommend the perfect match for your vehicle. Compare real-time prices, read reviews, and never overpay for parts again.",
+      description: "Searches AutoZone, O'Reilly, Amazon, NAPA, RockAuto and more. Real-time prices, stock status, and delivery ETAs. AI recommends best value.",
+      bullets: ["9 major retailers", "Real-time pricing", "Smart recommendations"],
       gradientClass: "bg-gradient-to-br from-secondary/20 to-secondary/5",
     },
     {
       icon: History,
       title: "Complete Service History",
-      description: "Import maintenance records via photo receipts, conversational AI, or VIN lookup. Every oil change, repair, and upgrade is tracked with beautiful visualizations that reveal patterns and predict future costs.",
+      description: "Automatically logs services. Upload receipts via photo. VIN lookup support. Every repair tracked with predictive cost analysis.",
+      bullets: ["Auto-logging", "Photo import", "VIN support"],
       gradientClass: "bg-gradient-to-br from-chart-2/20 to-chart-2/5",
     },
   ];
@@ -310,6 +314,25 @@ export default function Landing() {
                     <div className="text-sm font-bold text-white">Active</div>
                   </motion.div>
                 </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 1.5 }}
+                  className="absolute top-1/2 -right-24 z-20"
+                >
+                  <motion.div
+                    animate={{ y: [-4, 4, -4] }}
+                    transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
+                    className="bg-gradient-to-br from-green-500/20 to-emerald-500/10 backdrop-blur-xl rounded-2xl border border-green-500/30 p-4 shadow-lg shadow-green-500/20"
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      <DollarSign className="h-3 w-3 text-green-300" />
+                      <div className="text-xs font-semibold text-green-300">Cost Savings</div>
+                    </div>
+                    <div className="text-lg font-bold text-white">$780/year</div>
+                  </motion.div>
+                </motion.div>
               </div>
             </motion.div>
 
@@ -457,10 +480,18 @@ export default function Landing() {
                     </div>
                     <CardTitle className="text-xl font-bold">{feature.title}</CardTitle>
                   </CardHeader>
-                  <CardContent className="relative z-10 text-center">
-                    <CardDescription className="text-sm leading-relaxed text-foreground/60">
+                  <CardContent className="relative z-10">
+                    <CardDescription className="text-sm leading-relaxed text-foreground/60 mb-4">
                       {feature.description}
                     </CardDescription>
+                    <ul className="space-y-2">
+                      {feature.bullets?.map((bullet, i) => (
+                        <li key={i} className="flex items-center gap-2 text-xs text-foreground/70">
+                          <div className="h-1 w-1 rounded-full bg-primary flex-shrink-0" />
+                          {bullet}
+                        </li>
+                      ))}
+                    </ul>
                   </CardContent>
                 </Card>
               </motion.div>
@@ -554,22 +585,26 @@ export default function Landing() {
                 {
                   icon: AlertTriangle,
                   title: "Predictive Maintenance",
-                  desc: "AI analyzes your driving patterns and predicts issues before they happen"
+                  desc: "Cost estimates with time & mileage intervals. Risk levels for each component. AI predicts failures before they happen.",
+                  bullets: ["Cost estimates", "Time + mileage intervals", "Risk levels"]
                 },
                 {
                   icon: MessageSquare,
                   title: "Natural Conversations",
-                  desc: "Ask questions in plain English and get expert answers instantly"
+                  desc: "Ask questions in plain English and get expert-level answers. Multi-turn dialogue with context awareness.",
+                  bullets: ["Plain language", "Expert answers", "Context aware"]
                 },
                 {
                   icon: TrendingUp,
                   title: "Cost Intelligence",
-                  desc: "Smart budgeting with maintenance cost predictions and trend analysis"
+                  desc: "Tracks spending across all vehicles. Finds cheaper parts and dealers. Local vs dealer comparison with savings.",
+                  bullets: ["Spend tracking", "Part finder", "Dealer comparison"]
                 },
                 {
                   icon: Lightbulb,
-                  title: "Smart Recommendations",
-                  desc: "Personalized parts and service suggestions based on your vehicle"
+                  title: "Smart Bundles",
+                  desc: "Groups services within 1,000 miles/2 months. 15% local discount, 7% dealer savings. Bundles save $$$.",
+                  bullets: ["Service bundling", "15% local savings", "7% dealer discounts"]
                 },
               ].map((feature, i) => (
                 <motion.div
@@ -583,9 +618,17 @@ export default function Landing() {
                   <div className="p-3 rounded-xl bg-accent/10 group-hover:bg-accent/20 transition-colors flex-shrink-0">
                     <feature.icon className="h-6 w-6 text-accent" />
                   </div>
-                  <div>
-                    <h3 className="font-bold text-base mb-1">{feature.title}</h3>
-                    <p className="text-sm text-foreground/60">{feature.desc}</p>
+                  <div className="text-left flex-1">
+                    <h3 className="font-bold text-base mb-2">{feature.title}</h3>
+                    <p className="text-sm text-foreground/60 mb-3">{feature.desc}</p>
+                    <ul className="space-y-1">
+                      {feature.bullets?.map((bullet, j) => (
+                        <li key={j} className="flex items-center gap-2 text-xs text-foreground/70">
+                          <div className="h-0.5 w-0.5 rounded-full bg-accent flex-shrink-0" />
+                          {bullet}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </motion.div>
               ))}

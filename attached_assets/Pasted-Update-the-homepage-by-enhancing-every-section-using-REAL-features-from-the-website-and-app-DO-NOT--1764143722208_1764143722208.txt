@@ -1,0 +1,93 @@
+Update the homepage by enhancing every section using REAL features from the website and app. DO NOT redesign into a mobile layout. Keep the current dark futuristic style, gradients, and spacing.
+
+Apply these upgrades section by section:
+
+HERO SECTION
+- keep current GIF
+- add subtle particle field
+- add floating hologram data:
+  • Engine Health: 92%
+  • Next Service: 2,400 miles
+  • Cost Savings: $780/year
+- add light scan animation over GIF frame
+
+FEATURE GRID (Everything You Need)
+Replace generic text with real product features:
+
+"EvoSync AI Assistant"
+- Predicts maintenance failures
+- Learns driving patterns
+- Conversational diagnostics
+
+"Multi-Vehicle Fleet Management"
+- Manage gas/electric/hybrid
+- Fleet cost reporting
+- Fleet scheduling automation
+
+"Smart Parts Finder"
+- Searches AutoZone, O'Reilly, Amazon, NAPA, RockAuto
+- Shows prices, stock, delivery ETA
+- AI recommends best value
+
+"Complete Service History"
+- Automatically logs services
+- Upload receipts/photo scans
+- VIN lookup support
+
+MEET EVOSYNC SECTION
+Add:
+- AI Status: Online & Learning
+- Processing 1,247 data points
+- Real screenshot from the dashboard (3D holo or analytics)
+
+ADVANCED FEATURES SECTION
+Add:
+
+Predictive Maintenance
+- Cost estimates
+- Time + Mileage intervals
+- Risk Levels
+
+Cost Intelligence
+- Tracks spending
+- Finds cheaper parts
+- Dealer vs local comparison
+
+Smart Recommendations
+- Bundled service savings
+- Best mechanic option
+
+3D HOLOGRAM VISUALIZATION
+Add interactive highlights text:
+- Rotate vehicle 360°
+- Highlight components
+- Hologram animations
+
+WHY CHOOSE AUTORAY
+Use real selling points:
+- AI-powered predictions
+- Real-time cost tracking
+- Marketplace search
+- Complete history
+- 3D holographic views
+- Intelligent reminders
+- Secure storage
+
+TESTIMONIALS
+Keep layout but animate cards in:
+- fade up
+- slight hover
+
+PRICING SECTION
+Add:
+- "Best Value"
+- glowing highlight around Premium
+
+ANIMATIONS
+Use scroll reveal:
+- fade up
+- slight scale
+- delay staggering
+
+Overall goal:
+Make the homepage feel like a premium automotive AI platform using real product features, screenshots, and animations.
