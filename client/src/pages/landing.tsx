@@ -440,8 +440,8 @@ export default function Landing() {
         </motion.div>
       </div>
 
-      {/* Features Grid - Premium Animations */}
-      <div id="features-section" className="container mx-auto px-6 py-32">
+      {/* Features Grid - Premium Animations with Depth */}
+      <div id="features-section" className="container mx-auto px-6 py-32 relative">
         <AnimatedSection>
           <div className="text-center mb-20 max-w-4xl mx-auto">
             {/* Animated holographic grid background */}
@@ -479,17 +479,93 @@ export default function Landing() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
+          {/* Animated glowing gradient background behind cards */}
+          <motion.div
+            className="absolute inset-0 pointer-events-none -z-10 top-1/4"
+            style={{
+              background: `radial-gradient(ellipse 1000px 600px at 50% 50%, rgba(0, 212, 255, 0.12) 0%, rgba(179, 102, 255, 0.08) 40%, transparent 100%)`,
+            }}
+            animate={{
+              y: [0, 20, 0],
+            }}
+            transition={{
+              duration: 6,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+          />
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto relative">
+            {/* Floating UI Chips */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2, duration: 0.6 }}
+              className="absolute -top-20 left-4 md:left-12 z-20"
+            >
+              <div className="bg-card/95 backdrop-blur-xl rounded-full shadow-xl shadow-primary/10 px-5 py-2.5 border border-primary/20 flex items-center gap-2">
+                <div className="h-2 w-2 rounded-full bg-accent animate-pulse" />
+                <span className="text-xs font-semibold text-foreground">Engine Health 92%</span>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3, duration: 0.6 }}
+              className="absolute top-1/2 -right-32 z-20 hidden lg:block"
+            >
+              <motion.div
+                animate={{ y: [0, -10, 0] }}
+                transition={{ duration: 3, repeat: Infinity }}
+                className="bg-card/95 backdrop-blur-xl rounded-2xl shadow-xl shadow-accent/10 px-6 py-3 border border-accent/20"
+              >
+                <div className="flex items-center gap-2 mb-1">
+                  <Gauge className="h-4 w-4 text-accent" />
+                  <span className="text-xs font-bold text-foreground">Next Service</span>
+                </div>
+                <div className="text-sm font-bold text-accent">2,400 miles</div>
+              </motion.div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.4, duration: 0.6 }}
+              className="absolute -bottom-24 left-1/2 -translate-x-1/2 z-20"
+            >
+              <motion.div
+                animate={{ y: [0, 8, 0] }}
+                transition={{ duration: 4, repeat: Infinity }}
+                className="bg-card/95 backdrop-blur-xl rounded-full shadow-xl shadow-primary/10 px-5 py-2.5 border border-primary/20 flex items-center gap-2"
+              >
+                <DollarSign className="h-4 w-4 text-primary" />
+                <span className="text-xs font-semibold text-foreground">Save $780/year</span>
+              </motion.div>
+            </motion.div>
+
             {features.map((feature, index) => (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, y: 30, scale: 0.95 }}
+                initial={{ opacity: 0, y: 40, scale: 0.85 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, margin: "-100px" }}
-                transition={{ delay: index * 0.12, duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
+                transition={{ delay: index * 0.15, duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
                 whileHover={{ y: -8 }}
+                style={{
+                  y: useTransform(() => {
+                    try {
+                      return 0;
+                    } catch {
+                      return 0;
+                    }
+                  }),
+                }}
               >
-                <Card className="glass relative overflow-hidden group h-full border border-primary/10 transition-all duration-300">
+                <Card className="glass relative overflow-hidden group h-full border border-primary/10 transition-all duration-300 hover:border-primary/40">
                   {/* Animated neon glow on hover */}
                   <motion.div
                     className="absolute inset-0 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
