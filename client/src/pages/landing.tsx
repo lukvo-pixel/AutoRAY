@@ -659,163 +659,8 @@ export default function Landing() {
         </AnimatedSection>
       </div>
 
-      {/* Advanced Features Showcase - Cluely Style */}
-      <div className="container mx-auto px-6 py-32">
-        <AnimatedSection>
-          <div className="text-center mb-20 max-w-4xl mx-auto">
-            <motion.div
-              initial={{ scale: 0.9 }}
-              whileInView={{ scale: 1 }}
-              viewport={{ once: true }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/20 bg-primary/5 backdrop-blur-md mb-8"
-            >
-              <TrendingUp className="h-5 w-5 text-primary" />
-              <span className="text-sm font-semibold tracking-wide text-primary">ADVANCED CAPABILITIES</span>
-            </motion.div>
-            <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-              Tools That Work
-              <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">Smarter Than Ever</span>
-            </h2>
-            <p className="text-foreground/60 text-xl max-w-2xl mx-auto leading-relaxed">
-              Every feature designed to save you time, money, and stress
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6 max-w-6xl mx-auto">
-            {/* 3D Hologram Feature */}
-            <AnimatedSection delay={0.1}>
-              <Card className="hover-elevate border border-primary/10 bg-gradient-to-br from-primary/5 to-background relative overflow-hidden group h-full">
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <CardHeader className="relative z-10 text-center pb-4">
-                  <div className="mb-4 mx-auto p-4 rounded-2xl bg-primary/10 w-fit group-hover:bg-primary/20 transition-colors">
-                    <Gauge className="h-8 w-8 text-primary" />
-                  </div>
-                  <CardTitle className="text-xl font-bold mb-3">3D Holographic Visualization</CardTitle>
-                  <CardDescription className="text-sm leading-relaxed text-foreground/60">
-                    Experience your vehicles like never before with interactive 3D holographic displays. Rotate, zoom, and inspect every detail in stunning cyberpunk-styled graphics that make diagnostics feel futuristic.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="relative z-10">
-                  <ul className="space-y-2 text-sm text-foreground/60">
-                    <li className="flex items-center gap-2">
-                      <div className="h-1.5 w-1.5 rounded-full bg-primary" />
-                      Real-time 360° vehicle rotation
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <div className="h-1.5 w-1.5 rounded-full bg-primary" />
-                      Interactive component highlighting
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <div className="h-1.5 w-1.5 rounded-full bg-primary" />
-                      Holographic effects and animations
-                    </li>
-                  </ul>
-                </CardContent>
-              </Card>
-            </AnimatedSection>
-
-            {/* Car Finder Feature */}
-            <AnimatedSection delay={0.2}>
-              <Card className="hover-elevate border border-accent/10 bg-gradient-to-br from-accent/5 to-background relative overflow-hidden group h-full">
-                <div className="absolute inset-0 bg-gradient-to-br from-accent/0 to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <CardHeader className="relative z-10 text-center pb-4">
-                  <div className="mb-4 mx-auto p-4 rounded-2xl bg-accent/10 w-fit group-hover:bg-accent/20 transition-colors">
-                    <Car className="h-8 w-8 text-accent" />
-                  </div>
-                  <CardTitle className="text-xl font-bold mb-3">Multi-Marketplace Car Finder</CardTitle>
-                  <CardDescription className="text-sm leading-relaxed text-foreground/60">
-                    Search across 6 major car marketplaces instantly. Our intelligent system understands complex queries, handles multi-word makes, and automatically resolves branded variants like Mercedes-AMG to Mercedes-Benz.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="relative z-10">
-                  <ul className="space-y-2 text-sm text-foreground/60">
-                    <li className="flex items-center gap-2">
-                      <div className="h-1.5 w-1.5 rounded-full bg-accent" />
-                      Searches Autotrader, Cars.com, CarGurus, Edmunds, CarMax, TrueCar
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <div className="h-1.5 w-1.5 rounded-full bg-accent" />
-                      Advanced filters: year range, price, location
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <div className="h-1.5 w-1.5 rounded-full bg-accent" />
-                      EvoSync AI shopping recommendations
-                    </li>
-                  </ul>
-                </CardContent>
-              </Card>
-            </AnimatedSection>
-
-            {/* Parts Finder Feature */}
-            <AnimatedSection delay={0.3}>
-              <Card className="hover-elevate border border-chart-2/10 bg-gradient-to-br from-chart-2/5 to-background relative overflow-hidden group h-full">
-                <div className="absolute inset-0 bg-gradient-to-br from-chart-2/0 to-chart-2/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <CardHeader className="relative z-10 text-center pb-4">
-                  <div className="mb-4 mx-auto p-4 rounded-2xl bg-chart-2/10 w-fit group-hover:bg-chart-2/20 transition-colors">
-                    <Wrench className="h-8 w-8 text-chart-2" />
-                  </div>
-                  <CardTitle className="text-xl font-bold mb-3">Smart Parts Finder</CardTitle>
-                  <CardDescription className="text-sm leading-relaxed text-foreground/60">
-                    Find the right parts at the best prices across 9 major retailers including AutoZone, Advance Auto Parts, O'Reilly, NAPA, RockAuto, and Amazon. Compare prices instantly and get EvoSync's smart recommendations.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="relative z-10">
-                  <ul className="space-y-2 text-sm text-foreground/60">
-                    <li className="flex items-center gap-2">
-                      <div className="h-1.5 w-1.5 rounded-full bg-chart-2" />
-                      Real-time price comparison
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <div className="h-1.5 w-1.5 rounded-full bg-chart-2" />
-                      AI-powered part recommendations
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <div className="h-1.5 w-1.5 rounded-full bg-chart-2" />
-                      Direct links to retailer websites
-                    </li>
-                  </ul>
-                </CardContent>
-              </Card>
-            </AnimatedSection>
-
-            {/* Analytics & Insights */}
-            <AnimatedSection delay={0.4}>
-              <Card className="hover-elevate border border-purple-500/10 bg-gradient-to-br from-purple-500/5 to-background relative overflow-hidden group h-full">
-                <div className="absolute inset-0 bg-gradient-to-br from-purple-500/0 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <CardHeader className="relative z-10 text-center pb-4">
-                  <div className="mb-4 mx-auto p-4 rounded-2xl bg-purple-500/10 w-fit group-hover:bg-purple-500/20 transition-colors">
-                    <BarChart3 className="h-8 w-8 text-purple-500" />
-                  </div>
-                  <CardTitle className="text-xl font-bold mb-3">Analytics & Insights</CardTitle>
-                  <CardDescription className="text-sm leading-relaxed text-foreground/60">
-                    Beautiful, interactive charts track your maintenance costs and service frequency over time. Spot trends, predict future expenses, and make data-driven decisions about your fleet.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="relative z-10">
-                  <ul className="space-y-2 text-sm text-foreground/60">
-                    <li className="flex items-center gap-2">
-                      <div className="h-1.5 w-1.5 rounded-full bg-purple-500" />
-                      Cost trends over time
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <div className="h-1.5 w-1.5 rounded-full bg-purple-500" />
-                      Service frequency tracking
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <div className="h-1.5 w-1.5 rounded-full bg-purple-500" />
-                      Predictive budget planning
-                    </li>
-                  </ul>
-                </CardContent>
-              </Card>
-            </AnimatedSection>
-          </div>
-        </AnimatedSection>
-      </div>
-
       {/* Benefits Section */}
-      <div className="container mx-auto px-6 py-32">
+      <div className="container mx-auto px-6 py-40">
         <AnimatedSection>
           <div className="text-center mb-20 max-w-4xl mx-auto">
             <motion.div
@@ -866,7 +711,7 @@ export default function Landing() {
       </div>
 
       {/* Testimonials / Social Proof Section */}
-      <div className="container mx-auto px-6 py-32">
+      <div className="container mx-auto px-6 py-40">
         <AnimatedSection>
           <div className="text-center mb-20 max-w-4xl mx-auto">
             <motion.div
@@ -1002,226 +847,90 @@ export default function Landing() {
         </AnimatedSection>
       </div>
 
-      {/* Ready for the Future CTA - Before Pricing */}
-      <div className="container mx-auto px-6 py-32">
-        <AnimatedSection>
-          <div className="max-w-4xl mx-auto">
-            <div className="relative rounded-3xl overflow-hidden border border-primary/20 bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 backdrop-blur-sm">
-              <div className="absolute inset-0 opacity-50" style={{
-                backgroundImage: `radial-gradient(circle at 50% 50%, rgba(0, 212, 255, 0.05) 0%, transparent 50%)`,
-              }} />
-              
-              <div className="relative z-10 p-16 text-center">
-                <motion.div
-                  initial={{ scale: 0.9, opacity: 0 }}
-                  whileInView={{ scale: 1, opacity: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5 }}
-                  className="inline-flex p-4 rounded-2xl bg-primary/10 mb-8"
-                >
-                  <Zap className="h-10 w-10 text-primary" />
-                </motion.div>
-                <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">Ready for the Future?</h2>
-                <p className="text-xl text-foreground/60 mb-10 max-w-2xl mx-auto leading-relaxed">
-                  Join thousands of drivers using AI-powered intelligence for smarter vehicle maintenance.
-                </p>
-                <Button
-                  size="lg"
-                  onClick={handleLogin}
-                  className="text-lg px-12 h-16 glow-primary font-semibold rounded-full"
-                  data-testid="button-cta-ready-future"
-                >
-                  <Sparkles className="mr-2 h-5 w-5" />
-                  Start Free Today
-                </Button>
-              </div>
-            </div>
-          </div>
-        </AnimatedSection>
-      </div>
-
-      {/* Pricing Section */}
-      <div className="container mx-auto px-6 py-32">
+      {/* Find Parts Across 9 Marketplaces */}
+      <div className="container mx-auto px-6 py-40">
         <AnimatedSection>
           <div className="text-center mb-20 max-w-4xl mx-auto">
             <motion.div
               initial={{ scale: 0.9 }}
               whileInView={{ scale: 1 }}
               viewport={{ once: true }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/20 bg-primary/5 backdrop-blur-md mb-8"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-chart-2/20 bg-chart-2/5 backdrop-blur-md mb-8"
             >
-              <Crown className="h-5 w-5 text-primary" />
-              <span className="text-sm font-semibold tracking-wide text-primary">SUBSCRIPTION PLANS</span>
+              <Wrench className="h-5 w-5 text-chart-2" />
+              <span className="text-sm font-semibold tracking-wide text-chart-2">SMART PARTS FINDER</span>
             </motion.div>
             <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-              Choose Your Plan
+              Find Parts Across{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-chart-2 to-green-400">
+                9 Marketplaces
+              </span>
             </h2>
             <p className="text-xl text-foreground/60 leading-relaxed max-w-2xl mx-auto">
-              From hobbyists to professionals, we have a plan that fits your needs
+              Search AutoZone, O'Reilly, Amazon, NAPA, RockAuto, and more simultaneously. Compare prices, stock status, and delivery ETAs instantly.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {/* Free Plan */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.6, delay: 0.1, ease: [0.4, 0, 0.2, 1] }}
-            >
-              <Card className="relative border border-primary/10 bg-gradient-to-b from-card/50 to-background hover-elevate h-full" data-testid="card-plan-free">
-                <CardHeader className="text-center pb-6">
-                  <div className="mx-auto mb-4 p-4 rounded-2xl bg-primary/5 w-fit">
-                    <Zap className="h-8 w-8 text-foreground/60" />
-                  </div>
-                  <CardTitle className="text-2xl mb-3">Free</CardTitle>
-                  <div className="mb-4">
-                    <span className="text-5xl font-bold">$0</span>
-                    <span className="text-foreground/60">/month</span>
-                  </div>
-                  <CardDescription className="text-base text-foreground/60">Perfect for getting started</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <ul className="space-y-3">
-                    {[
-                      "Up to 2 vehicles",
-                      "Basic maintenance tracking",
-                      "Service history",
-                      "Parts search",
-                      "Mobile access",
-                    ].map((feature, i) => (
-                      <li key={i} className="flex items-center gap-3">
-                        <CheckCircle2 className="h-5 w-5 text-foreground/60 flex-shrink-0" />
-                        <span className="text-sm text-foreground/60">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Button 
-                    className="w-full" 
-                    variant="outline"
-                    onClick={handleLogin}
-                    data-testid="button-plan-free"
-                  >
-                    Start Free
-                  </Button>
-                </CardContent>
-              </Card>
-            </motion.div>
+          <div className="grid grid-cols-3 md:grid-cols-5 gap-6 max-w-6xl mx-auto mb-12">
+            {[
+              { name: "AutoZone", icon: "🏪" },
+              { name: "O'Reilly", icon: "🔧" },
+              { name: "Amazon", icon: "📦" },
+              { name: "NAPA", icon: "⚙️" },
+              { name: "RockAuto", icon: "💎" },
+              { name: "Advance Auto", icon: "🛞" },
+              { name: "OfferUp", icon: "🔄" },
+              { name: "Walmart", icon: "🛒" },
+              { name: "eBay", icon: "🏷️" },
+            ].map((marketplace, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-100px" }}
+                transition={{ duration: 0.5, delay: i * 0.05, ease: [0.4, 0, 0.2, 1] }}
+                className="flex flex-col items-center gap-3 p-6 rounded-2xl border border-chart-2/10 bg-gradient-to-br from-chart-2/5 to-background hover-elevate"
+              >
+                <div className="text-4xl">{marketplace.icon}</div>
+                <span className="font-semibold text-sm text-center">{marketplace.name}</span>
+              </motion.div>
+            ))}
+          </div>
 
-            {/* Premium Plan */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.6, delay: 0.2, ease: [0.4, 0, 0.2, 1] }}
-            >
-              <Card className="relative border border-primary/20 bg-gradient-to-b from-primary/5 to-background hover-elevate scale-105 shadow-xl shadow-primary/10 h-full" data-testid="card-plan-premium">
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                  <Badge className="bg-primary text-primary-foreground px-4 py-1.5 font-semibold tracking-wide">
-                    Most Popular
-                  </Badge>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.3 }}
+            className="max-w-4xl mx-auto p-8 rounded-2xl border border-chart-2/20 bg-gradient-to-br from-chart-2/5 to-background"
+          >
+            <div className="grid md:grid-cols-3 gap-6">
+              {[
+                {
+                  title: "Real-Time Pricing",
+                  desc: "Get instant price updates from all retailers to find the best deal"
+                },
+                {
+                  title: "Stock Status",
+                  desc: "See which locations have parts in stock and ready to ship"
+                },
+                {
+                  title: "Smart Recommendations",
+                  desc: "EvoSync AI suggests the best value option based on price & reviews"
+                },
+              ].map((feature, i) => (
+                <div key={i} className="text-center">
+                  <h3 className="font-bold text-base mb-2">{feature.title}</h3>
+                  <p className="text-sm text-foreground/60">{feature.desc}</p>
                 </div>
-                <CardHeader className="text-center pb-6 pt-8">
-                  <div className="mx-auto mb-4 p-4 rounded-2xl bg-primary/10 w-fit">
-                    <Crown className="h-8 w-8 text-primary" />
-                  </div>
-                  <CardTitle className="text-2xl mb-3">Premium</CardTitle>
-                  <div className="mb-4">
-                    <span className="text-5xl font-bold text-primary">$10</span>
-                    <span className="text-foreground/60">/month</span>
-                  </div>
-                  <CardDescription className="text-base text-foreground/60">For serious enthusiasts</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <ul className="space-y-3">
-                    {[
-                      "Unlimited vehicles",
-                      "EvoSync Assistant access",
-                      "Predictive maintenance",
-                      "Advanced analytics",
-                      "Cost tracking & trends",
-                      "Priority support",
-                      "Export reports",
-                    ].map((feature, i) => (
-                      <li key={i} className="flex items-center gap-3">
-                        <CheckCircle2 className="h-5 w-5 text-primary flex-shrink-0" />
-                        <span className="text-sm font-medium">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Button 
-                    className="w-full glow-primary" 
-                    onClick={handleLogin}
-                    data-testid="button-plan-premium"
-                  >
-                    <Crown className="mr-2 h-4 w-4" />
-                    Upgrade to Premium
-                  </Button>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            {/* Diamond Plan */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.6, delay: 0.3, ease: [0.4, 0, 0.2, 1] }}
-            >
-              <Card className="relative border border-accent/20 bg-gradient-to-b from-accent/5 to-background hover-elevate h-full" data-testid="card-plan-diamond">
-                <CardHeader className="text-center pb-6">
-                  <div className="mx-auto mb-4 p-4 rounded-2xl bg-accent/10 w-fit">
-                    <Gem className="h-8 w-8 text-accent" />
-                  </div>
-                  <CardTitle className="text-2xl mb-3">Diamond</CardTitle>
-                  <div className="mb-4">
-                    <span className="text-5xl font-bold text-accent">$15</span>
-                    <span className="text-foreground/60">/month</span>
-                  </div>
-                  <CardDescription className="text-base text-foreground/60">For professionals & fleets</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <ul className="space-y-3">
-                    {[
-                      "Everything in Premium",
-                      "Fleet management tools",
-                      "Multi-user collaboration",
-                      "Custom maintenance schedules",
-                      "API access",
-                      "White-label reports",
-                      "Dedicated account manager",
-                      "24/7 priority support",
-                    ].map((feature, i) => (
-                      <li key={i} className="flex items-center gap-3">
-                        <CheckCircle2 className="h-5 w-5 text-accent flex-shrink-0" />
-                        <span className="text-sm font-medium">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Button 
-                    className="w-full glow-accent bg-accent hover:bg-accent/90" 
-                    onClick={handleLogin}
-                    data-testid="button-plan-diamond"
-                  >
-                    <Gem className="mr-2 h-4 w-4" />
-                    Go Diamond
-                  </Button>
-                </CardContent>
-              </Card>
-            </motion.div>
-          </div>
-
-          {/* Pricing Note */}
-          <div className="text-center mt-12">
-            <p className="text-sm text-foreground/60">
-              All plans include secure data storage and regular updates. Cancel anytime.
-            </p>
-          </div>
+              ))}
+            </div>
+          </motion.div>
         </AnimatedSection>
       </div>
 
       {/* Q&A / FAQ Section */}
-      <div className="container mx-auto px-6 py-32">
+      <div className="container mx-auto px-6 py-40">
         <AnimatedSection>
           <div className="max-w-4xl mx-auto">
             {/* Header */}
