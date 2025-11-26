@@ -819,139 +819,148 @@ export default function Landing() {
         </AnimatedSection>
       </div>
 
-      {/* Testimonials / Social Proof Section */}
-      <div className="container mx-auto px-6 py-40">
+      {/* Mechanic Marketplace Section */}
+      <div className="container mx-auto px-6 py-40 relative">
         <AnimatedSection>
           <div className="text-center mb-20 max-w-4xl mx-auto">
             <motion.div
               initial={{ scale: 0.9 }}
               whileInView={{ scale: 1 }}
               viewport={{ once: true }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-accent/20 bg-accent/5 backdrop-blur-md mb-8"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-primary/20 bg-primary/5 backdrop-blur-md mb-8"
             >
-              <Sparkles className="h-5 w-5 text-accent" />
-              <span className="text-sm font-semibold tracking-wide text-accent">TRUSTED BY THOUSANDS</span>
+              <ShoppingCart className="h-5 w-5 text-primary" />
+              <span className="text-sm font-semibold tracking-wide text-primary">MECHANIC MARKETPLACE</span>
             </motion.div>
             <h2 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
-              Drivers Love AutoRAY
+              Find the Best <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">Parts & Mechanics</span> Near You
             </h2>
             <p className="text-xl text-foreground/60 leading-relaxed max-w-2xl mx-auto">
-              Join thousands of smart drivers who've transformed their vehicle maintenance experience
+              Compare prices, availability, ratings, and delivery across 9 major retailers—instantly.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+          {/* Marketplace Logo Grid */}
+          <div className="grid grid-cols-3 md:grid-cols-5 gap-6 max-w-6xl mx-auto mb-20">
             {[
-              {
-                quote: "EvoSync predicted my transmission issue 2 weeks before it would've left me stranded. Saved me $3,000 in towing and emergency repairs!",
-                author: "Michael Chen",
-                role: "Tesla Model 3 Owner",
-                stat: "Saved $3,000",
-                color: "primary"
-              },
-              {
-                quote: "Managing my fleet of 12 vehicles used to be a nightmare. AutoRAY's AI organizes everything and even negotiates with mechanics for better rates.",
-                author: "Sarah Martinez",
-                role: "Fleet Manager",
-                stat: "12 Vehicles",
-                color: "accent"
-              },
-              {
-                quote: "The 3D hologram feature is mind-blowing! I can actually see what needs fixing before taking it to the shop. No more getting scammed by mechanics.",
-                author: "David Thompson",
-                role: "BMW M5 Enthusiast",
-                stat: "100% Transparency",
-                color: "purple-500"
-              }
-            ].map((testimonial, index) => (
+              { name: "AutoZone" },
+              { name: "O'Reilly" },
+              { name: "Amazon" },
+              { name: "RockAuto" },
+              { name: "NAPA" },
+              { name: "Advance Auto" },
+              { name: "OfferUp" },
+              { name: "Walmart" },
+              { name: "eBay" }
+            ].map((retailer, i) => (
               <motion.div
-                key={index}
+                key={i}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.6, delay: index * 0.1, ease: [0.4, 0, 0.2, 1] }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{ delay: i * 0.06, duration: 0.5 }}
+                className="flex items-center justify-center p-4 rounded-2xl border border-primary/10 bg-primary/5 hover-elevate"
               >
-                <Card className="hover-elevate h-full border relative overflow-hidden group" style={{
-                  borderColor: `hsl(var(--${testimonial.color}) / 0.2)`
-                }}>
-                  <div className="absolute top-0 right-0 w-32 h-32 opacity-5" style={{
-                    background: `radial-gradient(circle, hsl(var(--${testimonial.color})) 0%, transparent 70%)`
-                  }} />
-                  
+                <span className="font-semibold text-foreground/80">{retailer.name}</span>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Feature Cards */}
+          <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-16">
+            {[
+              {
+                icon: TrendingUp,
+                title: "AI Price Comparison",
+                desc: "Find the best deal across all retailers instantly."
+              },
+              {
+                icon: MapPin,
+                title: "Local Availability",
+                desc: "See nearby stores with stock in real-time."
+              },
+              {
+                icon: Clock,
+                title: "Delivery & Pickup Options",
+                desc: "Choose the fastest or cheapest fulfillment."
+              }
+            ].map((feature, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 30, scale: 0.85 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, margin: "-100px" }}
+                transition={{ delay: i * 0.12, duration: 0.6 }}
+                whileHover={{ y: -4 }}
+              >
+                <Card className="h-full border border-primary/10 hover:border-primary/40 transition-colors bg-gradient-to-br from-primary/5 to-background">
                   <CardHeader>
-                    <div className="flex items-center gap-1 mb-4">
-                      {[...Array(5)].map((_, i) => (
-                        <motion.div
-                          key={i}
-                          initial={{ opacity: 0, scale: 0 }}
-                          whileInView={{ opacity: 1, scale: 1 }}
-                          viewport={{ once: true }}
-                          transition={{ delay: index * 0.1 + i * 0.05 }}
-                        >
-                          <Sparkles className="h-4 w-4 fill-yellow-500 text-yellow-500" />
-                        </motion.div>
-                      ))}
+                    <div className="mb-3 p-3 rounded-xl bg-primary/10 w-fit">
+                      <feature.icon className="h-6 w-6 text-primary" />
                     </div>
-                    <CardDescription className="text-base leading-relaxed text-foreground/60 italic">
-                      "{testimonial.quote}"
-                    </CardDescription>
+                    <CardTitle className="text-lg">{feature.title}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-bold">{testimonial.author}</p>
-                        <p className="text-sm text-foreground/60">{testimonial.role}</p>
-                      </div>
-                      <Badge variant="outline" className="font-semibold" style={{
-                        borderColor: `hsl(var(--${testimonial.color}) / 0.3)`,
-                        color: `hsl(var(--${testimonial.color}))`
-                      }}>
-                        {testimonial.stat}
-                      </Badge>
-                    </div>
+                    <p className="text-sm text-foreground/60">{feature.desc}</p>
                   </CardContent>
                 </Card>
               </motion.div>
             ))}
           </div>
 
-          {/* Stats Bar */}
+          {/* Example Price Comparison Card */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.3 }}
-            className="mt-20 p-12 rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/5 via-accent/5 to-purple-500/5 backdrop-blur-sm"
+            initial={{ opacity: 0, y: 40, scale: 0.9 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ delay: 0.4, duration: 0.6 }}
+            className="max-w-2xl mx-auto"
           >
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-              {[
-                { value: "50K+", label: "Active Users", icon: Car },
-                { value: "2M+", label: "Vehicles Tracked", icon: Gauge },
-                { value: "$15M+", label: "Saved in Repairs", icon: DollarSign },
-                { value: "98%", label: "Satisfaction Rate", icon: Sparkles }
-              ].map((stat, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ scale: 0.9, opacity: 0 }}
-                  whileInView={{ scale: 1, opacity: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.4 + i * 0.08 }}
-                  className="text-center"
-                >
-                  <div className="mb-3 flex justify-center">
-                    <div className="p-3 rounded-xl bg-primary/10">
-                      <stat.icon className="h-6 w-6 text-primary" />
+            <Card className="border border-accent/20 bg-gradient-to-br from-background via-background/95 to-background/90 overflow-hidden">
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" style={{
+                background: `radial-gradient(circle at 100% 100%, rgba(0, 212, 255, 0.1) 0%, transparent 70%)`
+              }} />
+              
+              <CardHeader className="relative z-10 pb-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <Wrench className="h-5 w-5 text-accent" />
+                  <CardTitle>Brake Pads – Best Match</CardTitle>
+                </div>
+              </CardHeader>
+              
+              <CardContent className="relative z-10 space-y-3">
+                {[
+                  { retailer: "AutoZone", price: "$42", status: "In Stock ✅", highlight: false },
+                  { retailer: "Amazon", price: "$38", status: "2 days 🚚", highlight: true },
+                  { retailer: "O'Reilly", price: "$47", status: "Pickup in 1 hr", highlight: false }
+                ].map((option, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.5 + i * 0.08 }}
+                    className={`flex items-center justify-between p-4 rounded-xl border ${
+                      option.highlight 
+                        ? "border-accent/30 bg-accent/10" 
+                        : "border-primary/10 bg-primary/5"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="font-semibold text-foreground">{option.retailer}</span>
                     </div>
-                  </div>
-                  <div className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-primary via-accent to-purple-500 bg-clip-text text-transparent mb-2">
-                    {stat.value}
-                  </div>
-                  <div className="text-sm text-foreground/60 uppercase tracking-wide">
-                    {stat.label}
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+                    <div className="flex items-center gap-4">
+                      <span className={`text-sm font-semibold ${option.highlight ? "text-accent" : "text-foreground/70"}`}>
+                        {option.status}
+                      </span>
+                      <span className={`text-lg font-bold ${option.highlight ? "text-accent" : "text-foreground"}`}>
+                        {option.price}
+                      </span>
+                    </div>
+                  </motion.div>
+                ))}
+              </CardContent>
+            </Card>
           </motion.div>
         </AnimatedSection>
       </div>
