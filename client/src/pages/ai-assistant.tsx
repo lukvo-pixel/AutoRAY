@@ -300,6 +300,17 @@ export default function AIAssistant() {
   };
 
   const handleSuggestedAction = (action: string) => {
+    // LEVEL 5: Post action click to backend for preference learning
+    const userId = localStorage.getItem("userId");
+    if (userId) {
+      fetch("/api/ai/action-click", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ userId, actionName: action }),
+      }).catch(err => console.warn("Action tracking failed:", err));
+    }
+
     switch (action) {
       case "create_reminder":
         setShowReminderModal(true);

@@ -843,17 +843,26 @@ USER'S VEHICLE PROFILE:
 - Predicted Next Service: ${vehicleContext.predictedNextService || 'No prediction yet'}
 
 PERSONALIZATION PROFILE:
+- Maintenance Style: ${userPreferences.maintenanceStyle}
+- Action Bias: Create Reminder ${userPreferences.actionBiasCreateReminder}%, Schedule Service ${userPreferences.actionBiasScheduleService}%, Order Parts ${userPreferences.actionBiasOrderParts}%, View History ${userPreferences.actionBiasViewHistory}%
+- Cost Sensitivity: ${userPreferences.costSensitivity}
+- Communication Style: ${userPreferences.communicationStyle}
+- Risk Tolerance: ${userPreferences.riskTolerance}
 - Urgency Level: ${actionTier}
 - Last Service Gap: ${mileageSinceService} miles
 - System Health: ${vehicleContext.systemHealth?.overallScore || 'not assessed'}%
 - Maintenance Pattern: ${maintenanceHistoryCount === 0 ? 'New owner' : 'Active'}
 - Critical Issues: ${vehicleContext.criticalIssueCount || 0}
 
-ACTION RECOMMENDATIONS (include 0-2 relevant actions based on urgency):
-- For URGENT_NOW: Always suggest "Schedule Service"
-- For PLAN_SOON: Suggest "Create Reminder" or "Schedule Service"  
-- For MONITOR: Suggest "View History"
-- For ROUTINE: Suggest nothing (just answer naturally)
+ACTION RECOMMENDATIONS (include 0-2 relevant actions prioritized by user preferences):
+- ADAPTATION RULES:
+  - If communicationStyle = "detailed": explain more, add reasoning
+  - If communicationStyle = "casual": be brief, conversational
+  - If costSensitivity = "budget": suggest cheaper alternatives first
+  - If maintenanceStyle = "minimal": soften urgent recommendations, suggest deferring non-critical items
+  - If riskTolerance = "low": emphasize urgency for any issues
+  - If riskTolerance = "high": downplay minor issues, focus on critical items
+- Use rankActions() to prioritize: top actions are ${rankActions(actionTier, userPreferences).join(', ') || 'none needed'}
 
 Tools available:${dbKnowledge}
 - Search the vehicle database for real user data (search_vehicle_database) - ALWAYS use this first
@@ -1782,17 +1791,26 @@ USER'S VEHICLE PROFILE:
 - Predicted Next Service: ${vehicleContext.predictedNextService || 'No prediction yet'}
 
 PERSONALIZATION PROFILE:
+- Maintenance Style: ${userPreferences.maintenanceStyle}
+- Action Bias: Create Reminder ${userPreferences.actionBiasCreateReminder}%, Schedule Service ${userPreferences.actionBiasScheduleService}%, Order Parts ${userPreferences.actionBiasOrderParts}%, View History ${userPreferences.actionBiasViewHistory}%
+- Cost Sensitivity: ${userPreferences.costSensitivity}
+- Communication Style: ${userPreferences.communicationStyle}
+- Risk Tolerance: ${userPreferences.riskTolerance}
 - Urgency Level: ${actionTier}
 - Last Service Gap: ${mileageSinceService} miles
 - System Health: ${vehicleContext.systemHealth?.overallScore || 'not assessed'}%
 - Maintenance Pattern: ${maintenanceHistoryCount === 0 ? 'New owner' : 'Active'}
 - Critical Issues: ${vehicleContext.criticalIssueCount || 0}
 
-ACTION RECOMMENDATIONS (include 0-2 relevant actions based on urgency):
-- For URGENT_NOW: Always suggest "Schedule Service"
-- For PLAN_SOON: Suggest "Create Reminder" or "Schedule Service"  
-- For MONITOR: Suggest "View History"
-- For ROUTINE: Suggest nothing (just answer naturally)
+ACTION RECOMMENDATIONS (include 0-2 relevant actions prioritized by user preferences):
+- ADAPTATION RULES:
+  - If communicationStyle = "detailed": explain more, add reasoning
+  - If communicationStyle = "casual": be brief, conversational
+  - If costSensitivity = "budget": suggest cheaper alternatives first
+  - If maintenanceStyle = "minimal": soften urgent recommendations, suggest deferring non-critical items
+  - If riskTolerance = "low": emphasize urgency for any issues
+  - If riskTolerance = "high": downplay minor issues, focus on critical items
+- Use rankActions() to prioritize: top actions are ${rankActions(actionTier, userPreferences).join(', ') || 'none needed'}
 
 Tools available:${dbKnowledge}
 - Search the vehicle database for real user data (search_vehicle_database) - ALWAYS use this first

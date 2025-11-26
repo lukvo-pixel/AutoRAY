@@ -1,0 +1,53 @@
+Goal: Fully activate Level 5 personalization by wiring preference learning into the application logic. Do NOT rewrite architecture.
+
+Make the following 3 targeted edits:
+
+1) System Prompt Injection (server/ai-service.ts around line 812-817)
+Replace the basic PERSONALIZATION PROFILE section in the system prompt with:
+
+PERSONALIZATION PROFILE:
+- Maintenance Style: ${preferences.maintenanceStyle}
+- Action Bias: ${JSON.stringify(preferences.actionBias)}
+- Cost Sensitivity: ${preferences.costSensitivity}
+- Communication Style: ${preferences.communicationStyle}
+- Risk Tolerance: ${preferences.riskTolerance}
+
+ADAPTATION RULES:
+- prioritize actions using rankActions()
+- adjust tone based on communicationStyle
+- include cheaper options if costSensitivity = "budget"
+- soften recommendations if maintenanceStyle = "minimal"
+- emphasize urgency if riskTolerance = "low"
+
+This ensures the AI output adapts based on user behavior.
+
+2) Action Click Handler Route (routes.ts)
+Add a POST /api/ai/action-click endpoint that:
+
+- receives { userId, actionName }
+- loads preferences via DatabaseStorage.getUserPreferences
+- updates preferences.actionBias[actionName] using exponential moving average:
+    newValue = oldValue * 0.8 + 0.2 * 1
+- for non-clicked actions:
+    newValue = oldValue * 0.8 + 0.2 * 0
+- updates maintenanceStyle based on repeated behavior
+- saves preferences via DatabaseStorage.updateUserPreferences
+
+3) Frontend Integration (client/src/pages/ai-assistant.tsx around handleSuggestedAction)
+When a suggested action button is clicked:
+
+- POST to /api/ai/action-click with userId and actionName
+- THEN trigger the existing behavior (navigation/reminder/etc.)
+
+Use fetch or axios:
+fetch("/api/ai/action-click", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ userId, actionName }),
+});
+
+Do NOT rewrite existing streaming, tools, rankActions, or preference storage. Just wire the preference system into:
+
+- system prompt
+- action-click endpoint
+- frontend POST call
