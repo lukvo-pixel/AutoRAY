@@ -354,8 +354,8 @@ export default function Dashboard() {
       background: "linear-gradient(145deg, #0A0F18 0%, #111826 60%, #0F0F19 100%)",
       backdropFilter: "blur(20px)",
     }}>
-      {/* Utility Bar - Language + Theme in top-right */}
-      <div className="flex items-center justify-end gap-1 flex-wrap">
+      {/* Utility Bar - Language + Theme in top-right (compact cluster) */}
+      <div className="flex items-center justify-end gap-0 flex-wrap">
         <LanguageSelector />
         <ThemeSelector currentTheme={backgroundTheme} onThemeChange={changeBackgroundTheme} />
       </div>

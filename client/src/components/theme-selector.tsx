@@ -26,9 +26,8 @@ export function ThemeSelector({ currentTheme, onThemeChange }: ThemeSelectorProp
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-2" data-testid="button-theme-selector">
+        <Button variant="ghost" size="icon" className="h-9 w-9" data-testid="button-theme-selector">
           <Palette className="h-4 w-4" />
-          <span className="hidden sm:inline text-xs">Theme</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
