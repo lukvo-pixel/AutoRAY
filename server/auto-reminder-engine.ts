@@ -210,6 +210,10 @@ export async function getProactiveInsights(userId: string) {
       // Find upcoming services (within next 1000 miles)
       for (const record of vehicleRecords) {
         if (record.mileage > currentMileage && record.mileage <= currentMileage + 1000) {
+          const pricing = calculateItemPricing(vehicle, record.serviceType, vehicleRecords);
+          const milesPerMonth = 1200;
+          const timeframeMonths = Math.max(1, Math.round((record.mileage - currentMileage) / milesPerMonth));
+          
           upcoming.push({
             vehicleId: vehicle.id,
             make: vehicle.make,
@@ -217,15 +221,31 @@ export async function getProactiveInsights(userId: string) {
             serviceType: record.serviceType,
             dueMileage: record.mileage,
             mileagesRemaining: record.mileage - currentMileage,
+            estimatedCost: {
+              local: `$${pricing.localLow}-$${pricing.localHigh}`,
+              dealer: `$${pricing.dealershipLow}-$${pricing.dealershipHigh}`,
+              national: `$${pricing.nationalAvgLow}`,
+            },
+            estimatedTimeframe: `${timeframeMonths} months`,
+            estimatedMileage: `${(record.mileage - currentMileage).toLocaleString()} miles`,
+            savings: pricing.estimatedSavings > 0 ? `$${pricing.estimatedSavings}+` : null,
           });
         }
         if (record.mileage <= currentMileage && record.mileage > currentMileage - 500) {
+          const pricing = calculateItemPricing(vehicle, record.serviceType, vehicleRecords);
+          
           overdue.push({
             vehicleId: vehicle.id,
             make: vehicle.make,
             model: vehicle.model,
             serviceType: record.serviceType,
             overdueMileage: currentMileage - record.mileage,
+            estimatedCost: {
+              local: `$${pricing.localLow}-$${pricing.localHigh}`,
+              dealer: `$${pricing.dealershipLow}-$${pricing.dealershipHigh}`,
+              national: `$${pricing.nationalAvgLow}`,
+            },
+            savings: pricing.estimatedSavings > 0 ? `$${pricing.estimatedSavings}+` : null,
           });
         }
       }
@@ -234,12 +254,23 @@ export async function getProactiveInsights(userId: string) {
       const plan = await buildMaintenancePlan(vehicle.id, userId);
       if (plan?.nextActions) {
         predicted.push(
-          ...plan.nextActions.map(action => ({
-            vehicleId: vehicle.id,
-            make: vehicle.make,
-            model: vehicle.model,
-            ...action,
-          }))
+          ...plan.nextActions.map(action => {
+            const milesPerMonth = 1200;
+            const timeframeMonths = Math.max(1, Math.round(Math.max(0, action.dueMileage - currentMileage) / milesPerMonth));
+            return {
+              vehicleId: vehicle.id,
+              make: vehicle.make,
+              model: vehicle.model,
+              estimatedCost: {
+                local: `$${action.localCostRange[0]}-$${action.localCostRange[1]}`,
+                dealer: `$${action.dealershipCostRange[0]}-$${action.dealershipCostRange[1]}`,
+                national: `$${action.nationalAverage[0]}`,
+              },
+              estimatedTimeframe: `${timeframeMonths} months`,
+              estimatedMileage: `${Math.max(0, action.dueMileage - currentMileage).toLocaleString()} miles`,
+              ...action,
+            };
+          })
         );
       }
     }
