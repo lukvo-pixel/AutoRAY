@@ -423,11 +423,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/vehicles", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      let vehicleData = req.body;
+      const currentYear = new Date().getFullYear();
+      
+      // Level 6: Auto-correct future year to current year
+      if (vehicleData.year && vehicleData.year > currentYear) {
+        vehicleData.year = currentYear;
+      }
+      
+      // Level 6: Auto-correct future lastServiceDate to today
+      if (vehicleData.lastServiceDate) {
+        const serviceDate = typeof vehicleData.lastServiceDate === 'string' 
+          ? new Date(vehicleData.lastServiceDate) 
+          : vehicleData.lastServiceDate;
+        
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        if (serviceDate > today) {
+          vehicleData.lastServiceDate = today.toISOString().split('T')[0];
+        }
+      }
+      
       // Validate client data first (without userId)
-      const validatedData = insertVehicleSchema.parse(req.body);
+      const validatedData = insertVehicleSchema.parse(vehicleData);
       
       // Convert date string to Date object if it's a string
-      const vehicleData = {
+      const finalVehicleData = {
         ...validatedData,
         userId,
         lastServiceDate: typeof validatedData.lastServiceDate === 'string' 
@@ -435,7 +457,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           : validatedData.lastServiceDate,
       };
       
-      const vehicle = await storage.createVehicle(vehicleData);
+      const vehicle = await storage.createVehicle(finalVehicleData);
       
       // Auto-trigger fast predictions (Phase 1: ≤250ms fallback + Phase 2: background AI)
       // orchestratePredictions returns immediately with fallback, AI refines in background
