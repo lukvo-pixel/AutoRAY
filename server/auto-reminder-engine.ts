@@ -1,6 +1,7 @@
 // Level 8.5: Auto-Reminder Engine - Autonomous maintenance action creation
 import { storage } from "./storage";
 import { calculateItemPricing } from "./pricing-intelligence-service";
+import { optimizeMaintenancePlan, convertPlanItemsToOptimizationFormat } from "./optimization-engine";
 
 export interface AutoReminderResult {
   created: boolean;
@@ -228,6 +229,7 @@ export async function getProactiveInsights(userId: string) {
     const upcoming = [];
     const overdue = [];
     const predicted = [];
+    const allOptimizations = [];
 
     // Scan all vehicles for upcoming/overdue maintenance
     for (const vehicle of vehicles || []) {

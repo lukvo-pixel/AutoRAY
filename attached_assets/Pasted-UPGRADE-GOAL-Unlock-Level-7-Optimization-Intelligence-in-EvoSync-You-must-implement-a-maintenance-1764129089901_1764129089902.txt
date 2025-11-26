@@ -1,0 +1,122 @@
+UPGRADE GOAL: Unlock Level 7 Optimization Intelligence in EvoSync.
+
+You must implement a maintenance optimization engine that:
+- bundles services that are due around the same time
+- calculates cost savings from doing them together
+- returns optimization suggestions to the dashboard
+
+### 1. Create Optimization Engine
+
+In the server (for example in oem-maintenance-intelligence-engine.ts or a new file optimization-engine.ts), add a function:
+
+optimizeMaintenancePlan(predictiveItems, pricingContext) => OptimizationResult[]
+
+Where:
+- predictiveItems = list of upcoming/overdue maintenance items with:
+  - serviceType
+  - urgencyTier
+  - dueMileage
+  - dueDate (or monthsUntilDue)
+  - estimatedCosts (local + dealer)
+- pricingContext = generic info like:
+  - userTypicalPriceMultiplier
+  - localVsDealerPreference
+
+Logic:
+
+- Group items into bundles where:
+  - |itemA.dueMileage - itemB.dueMileage| <= 1000 OR
+  - |itemA.monthsUntilDue - itemB.monthsUntilDue| <= 2
+
+- For each bundle:
+  - sumSeparateCostLocal = sum of local mechanic cost for all items individually
+  - sumSeparateCostDealer = sum of dealer cost for all items individually
+  - assume bundleDiscountLocal = 0.85 (15% savings)
+  - assume bundleDiscountDealer = 0.93 (7% savings)
+
+  - bundledCostLocal = sumSeparateCostLocal * bundleDiscountLocal
+  - bundledCostDealer = sumSeparateCostDealer * bundleDiscountDealer
+
+  - savingsLocal = sumSeparateCostLocal - bundledCostLocal
+  - savingsDealer = sumSeparateCostDealer - bundledCostDealer
+
+Return an array of OptimizationResult objects:
+
+{
+  bundleId: string;
+  services: string[];            // ["Oil Change", "Tire Rotation", "Brake Inspection"]
+  recommendedWhen: string;      // "Within 1,000 miles or 2 months"
+  optimalShopType: "local" | "dealer";
+  separateCostLocal: number;
+  bundledCostLocal: number;
+  savingsLocal: number;
+  separateCostDealer: number;
+  bundledCostDealer: number;
+  savingsDealer: number;
+}
+
+### 2. Wire Optimization into Existing Flows
+
+In ai-service.ts:
+
+- When generating proactive insights and/or maintenance plan:
+  - After predictive maintenance items are calculated, call optimizeMaintenancePlan(...)
+  - Include the optimizationResults in the response from:
+    - GET /api/ai/proactive-insights
+    - GET /api/ai/maintenance-plan
+
+Response shape example:
+
+{
+  predictiveMaintenance: [...],
+  optimizationSuggestions: OptimizationResult[]
+}
+
+### 3. Dashboard UI Integration
+
+In the client:
+
+- Add a new "EvoSync Optimization" or "Smart Bundles" card on the dashboard (or inside Advanced AI Insights).
+- This card should:
+
+  - List one or more optimizationSuggestions from the API:
+    - "We recommend bundling: Oil Change + Tire Rotation"
+    - "Do these in one visit: within 1,000 miles or 2 months"
+    - "Local shop: $210 → $178 (save $32)"
+    - "Dealer: $390 → $363 (save $27)"
+
+  - Provide a button:
+    - "Create Bundled Reminder"
+    - When clicked, call the existing reminder creation route with multiple service types in one reminder.
+
+### 4. Ranking and Urgency
+
+Inside optimizeMaintenancePlan:
+
+- Prioritize bundles where:
+  - at least one item is URGENT_NOW or PLAN_SOON
+  - AND bundleSavingsLocal or bundleSavingsDealer >= $30
+
+Sort optimizationSuggestions with highest savings and urgency first.
+
+### 5. No Changes to External APIs
+
+- Do NOT add real external integrations yet (no real mechanic APIs, no external calls).
+- Use the existing pricing/intelligence data:
+  - local vs dealer costs
+  - userTypicalPrice if available
+  - urgencyTier and dueMileage/dueDate from your current predictive engine.
+
+### 6. Output Requirements
+
+At the end, the system should:
+
+- Return optimizationSuggestions in proactive-insights and maintenance-plan APIs.
+- Show the optimization card in the dashboard.
+- Suggest bundled services with clear "do these together and save $X" messaging.
+
+You must:
+- Implement the optimization engine
+- Wire it into ai-service.ts
+- Update the dashboard UI
+- Ensure everything compiles and runs
