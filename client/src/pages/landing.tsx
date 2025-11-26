@@ -177,7 +177,7 @@ export default function Landing() {
               transition={{ duration: 0.8, delay: 0.6 }}
               className="text-xl md:text-2xl text-foreground/70 leading-relaxed font-light max-w-3xl mx-auto"
             >
-              Meet <span className="text-accent font-bold">EvoSync</span> — your intelligent automotive copilot that learns from your driving patterns, predicts maintenance needs, and saves you thousands in unexpected repairs. Experience the future where AI handles the complexity while you enjoy the drive.
+              Your AI copilot that keeps your vehicle healthy and saves you money.
             </motion.p>
 
             {/* Car Image - Enhanced with Hologram Effects */}
