@@ -1175,6 +1175,7 @@ export const userVizos = pgTable("user_vizos", {
   title: varchar("title", { length: 200 }).notNull(),
   description: text("description"),
   location: varchar("location", { length: 200 }), // City or spot name
+  tags: text("tags").array().default(sql`'{}'::text[]`), // Array of tags for recommendation engine
   clipMods: jsonb("clip_mods").default(sql`'[]'::jsonb`), // Array of {type, brand, name, link}
   musicTrack: varchar("music_track", { length: 200 }), // Music track name/title (for curated tracks or fallback)
   musicArtist: varchar("music_artist", { length: 200 }), // Music artist (for curated tracks or fallback)

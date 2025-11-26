@@ -1,0 +1,192 @@
+You are updating my "Vizo Feed" feature (vertical car video feed, similar to TikTok/Reels) for my AutoRAY / EvoSync app.
+
+I want you to implement a simple but real recommendation algorithm similar to TikTok, focused on car content.
+
+Do NOT change the UI design. Focus on the logic, data model, and API that powers the feed.
+
+========================================
+GOAL
+========================================
+For each user, show a ranked list of videos based on:
+- watch time
+- likes
+- comments
+- shares
+- follows
+- skips
+- how well the video matches their interests (car type, tags, etc.)
+
+Also:
+- new videos should be tested with small audiences first
+- part of the feed should always explore new content
+
+========================================
+DATA MODEL TO ADD
+========================================
+Add tables/collections (adjust to this codebase: Prisma, Supabase, Mongo, etc.):
+
+1) videos
+- id
+- creator_id
+- url
+- length_seconds
+- tags: array of strings (e.g. ["Porsche", "911", "exhaust", "car_meet"])
+
+2) user_video_stats
+- id
+- user_id
+- video_id
+- watch_time_seconds
+- completed: boolean (watched >= 90% of video)
+- liked: boolean
+- commented: boolean
+- shared: boolean
+- followed_creator: boolean
+- skipped_quickly: boolean (watched < 2 seconds)
+
+3) user_interests
+- user_id
+- tag (string, e.g. "Porsche", "JDM", "Maintenance")
+- weight (number, grows as they watch more of that tag)
+
+4) video_stats (aggregated)
+- video_id
+- avg_watch_ratio (0–1)
+- like_count
+- comment_count
+- share_count
+- follow_count
+- skip_count
+- score (number – overall ranking signal)
+
+========================================
+INTERACTION TRACKING LOGIC
+========================================
+Whenever a user watches a video:
+
+- track how long they watched (watch_time_seconds)
+- compute watch_ratio = watch_time_seconds / video.length_seconds
+- set:
+  completed = watch_ratio >= 0.9
+  skipped_quickly = watch_time_seconds < 2 seconds
+
+Whenever they:
+- like → liked = true
+- comment → commented = true
+- share → shared = true
+- follow creator → followed_creator = true
+
+Update user_video_stats and recompute video_stats.
+
+========================================
+VIDEO SCORE FORMULA
+========================================
+Implement a function that computes a score for each video, roughly like this:
+
+score =
+  (avg_watch_ratio * 4) +
+  (like_rate * 3) +
+  (comment_rate * 3) +
+  (share_rate * 5) +
+  (follow_rate * 6) -
+  (skip_rate * 4)
+
+Where:
+- like_rate = like_count / views
+- comment_rate = comment_count / views
+- share_rate = share_count / views
+- follow_rate = follow_count / views
+- skip_rate = skip_count / views
+
+Store this `score` in video_stats.
+
+========================================
+USER INTEREST MODEL
+========================================
+Each video has tags (e.g. ["Porsche", "exhaust", "car_meet"]).
+
+When a user watches a video:
+
+For each tag on that video:
+- increase user_interests.weight for that tag by watch_ratio
+- if skipped_quickly, optionally decrease a little
+
+This means:
+- if a user keeps watching Porsche content, "Porsche" weight becomes high
+- if they skip trucks, "truck" stays low
+
+========================================
+FEED GENERATION / RECOMMENDATION
+========================================
+Create a function / endpoint like:
+
+GET /api/feed?userId=...
+
+Steps:
+
+1) Get the user’s top N interest tags from user_interests.
+
+2) Fetch candidate videos:
+   - videos that match at least one of those tags
+   - plus some random videos for exploration
+
+3) For each candidate video, compute a personalized score:
+
+personalized_score =
+  base_score_from_video_stats +
+  interest_boost
+
+Where interest_boost is something like:
+sum of (user_interest_weight[tag] * 0.5) for each matching tag
+
+So videos that match strong interests get boosted.
+
+4) Sort videos by `personalized_score` DESC.
+
+5) Apply an exploration rule:
+   - 80% of the feed should be top-ranked personalized videos
+   - 20% should be random newer videos (for discovery)
+
+Return this sorted list to the Vizo Feed UI.
+
+========================================
+NEW VIDEO BOOTSTRAP (VIRAL TESTING)
+========================================
+When a new video is uploaded, it has no stats yet.
+
+Implement a simple staging system:
+
+- Stage 1: show new video to ~10 random users (that somewhat match its tags)
+- If avg_watch_ratio and like_rate are good →
+  promote to Stage 2: 100 users
+- If still good →
+  Stage 3: make it eligible for everyone (normal scoring)
+
+If performance is bad →
+  reduce its priority or stop recommending it.
+
+You can model this with a `promotion_stage` field in video_stats:
+- 0 = new
+- 1 = tested with 10 users
+- 2 = tested with 100 users
+- 3 = fully in rotation
+
+========================================
+INTEGRATION WITH EXISTING VIZO FEED UI
+========================================
+- Keep the current vertical video player and controls.
+- When the feed loads, call the new /api/feed endpoint to get ranked videos.
+- When the user watches, likes, comments, or skips, send events to update user_video_stats and video_stats.
+
+Make sure:
+- Recommendation logic is separated in its own module/service (e.g. recommendationService.ts)
+- I can easily tweak the weights in the scoring formula later.
+
+========================================
+STYLE
+========================================
+- Use clean, well-structured TypeScript/JavaScript consistent with this repo.
+- Add comments explaining:
+  - how video scores are calculated
+  - how user interests are stored and updated
+  - how the feed endpoint ranks and returns videos
