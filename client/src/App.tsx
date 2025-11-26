@@ -8,6 +8,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageSelector } from "@/components/language-selector";
 import { FloatingChat } from "@/components/floating-chat";
+import { CommentsProvider } from "@/contexts/comments-context";
 import { useAuth } from "@/hooks/useAuth";
 import { usePredictionSSE } from "@/hooks/usePredictionSSE";
 import { PageTransition } from "@/components/page-transition";
@@ -150,7 +151,7 @@ function AppContent() {
   }
 
   return (
-    <>
+    <CommentsProvider>
       <SidebarProvider style={style as React.CSSProperties}>
         <div className="flex h-screen w-full">
           <AppSidebar />
@@ -170,7 +171,7 @@ function AppContent() {
         <Toaster />
       </SidebarProvider>
       <FloatingChat />
-    </>
+    </CommentsProvider>
   );
 }
 

@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { useCommentsContext } from "@/contexts/comments-context";
 import { VizoUploadModal } from "@/components/vizo-upload-modal";
 import { BuildViewerModal } from "@/components/build-viewer-modal";
 import { VizoClipInfo } from "@/components/vizo-clip-info";
@@ -65,6 +66,7 @@ interface SpotifyTrack {
 const REACTION_EMOJIS = ["😂", "🔥", "❤️", "👍", "😮", "😍", "🎉", "😢"];
 
 export default function Vizo() {
+  const { commentsDrawerOpen, setCommentsDrawerOpen } = useCommentsContext();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [reelMuteState, setReelMuteState] = useState<Map<string, { mediaType: 'video' | 'photo'; muted: boolean }>>(new Map());
   const [volumeLevels, setVolumeLevels] = useState<Map<string, number>>(new Map()); // 0 = muted, 0.3 = low, 1.0 = high
@@ -83,7 +85,6 @@ export default function Vizo() {
   const [playingPreview, setPlayingPreview] = useState<string | null>(null);
   const [commentText, setCommentText] = useState("");
   const [replyingToCommentId, setReplyingToCommentId] = useState<string | null>(null);
-  const [commentsDrawerOpen, setCommentsDrawerOpen] = useState(false);
   const [userLikes, setUserLikes] = useState<Set<string>>(new Set());
   const [userCommentLikes, setUserCommentLikes] = useState<Set<string>>(new Set());
   const [activeTab, setActiveTab] = useState<"reels" | "friends">("reels");

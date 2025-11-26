@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { MessageCircle, X, Send, Loader2, Minimize2, ThumbsUp, ThumbsDown, ChevronDown } from "lucide-react";
 import { EvoAvatar } from "@/components/evo-avatar";
 import { queryClient } from "@/lib/queryClient";
+import { useCommentsContext } from "@/contexts/comments-context";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Link } from "wouter";
@@ -60,6 +61,7 @@ function MarkdownMessage({ content }: { content: string }) {
 }
 
 export function FloatingChat() {
+  const { commentsDrawerOpen } = useCommentsContext();
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [message, setMessage] = useState("");
@@ -67,6 +69,11 @@ export function FloatingChat() {
   const [isStreaming, setIsStreaming] = useState(false);
   const [expandedMessage, setExpandedMessage] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Don't render if comments panel is open
+  if (commentsDrawerOpen) {
+    return null;
+  }
 
   const { data: chatHistory = [] } = useQuery<ChatMessage[]>({
     queryKey: ["/api/ai/chat-history"],
