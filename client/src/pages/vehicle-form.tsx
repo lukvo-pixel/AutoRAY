@@ -119,14 +119,35 @@ export default function VehicleForm() {
     }
   };
 
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
   const mutation = useMutation({
     mutationFn: async (data: InsertVehicle) => {
-      if (isEditing) {
-        return await apiRequest("PATCH", `/api/vehicles/${params.id}`, data);
+      try {
+        if (isEditing) {
+          return await apiRequest("PATCH", `/api/vehicles/${params.id}`, data);
+        }
+        return await apiRequest("POST", "/api/vehicles", data);
+      } catch (error: any) {
+        // Handle 400 validation errors with field-specific messages
+        if (error.status === 400 && error.data?.field) {
+          setFieldErrors({ [error.data.field]: error.data.message });
+          // Highlight the field
+          const fieldElement = document.querySelector(`[data-field="${error.data.field}"]`) as HTMLElement;
+          if (fieldElement) {
+            fieldElement.scrollIntoView({ behavior: "smooth", block: "center" });
+            fieldElement.classList.add("ring-2", "ring-red-500");
+            setTimeout(() => fieldElement.classList.remove("ring-2", "ring-red-500"), 3000);
+          }
+          throw error;
+        }
+        throw error;
       }
-      return await apiRequest("POST", "/api/vehicles", data);
     },
     onSuccess: async (newVehicle: any) => {
+      // Clear any field errors on success
+      setFieldErrors({});
+
       // Upload documents if any were selected (only for new vehicles)
       if (selectedFiles.length > 0 && !isEditing) {
         const formData = new FormData();
@@ -180,12 +201,18 @@ export default function VehicleForm() {
         return;
       }
       
-      // Show error but preserve form data for user to retry
-      toast({
-        title: "Error",
-        description: error.message || `Failed to ${isEditing ? "update" : "add"} vehicle`,
-        variant: "destructive",
-      });
+      // Determine if this is a validation error (400) or server error (500+)
+      const isValidationError = (error as any).status === 400;
+      
+      // For validation errors, don't show toast - field errors are already displayed
+      // For real server errors (500+), show toast
+      if (!isValidationError) {
+        toast({
+          title: "Error",
+          description: error.message || `Failed to ${isEditing ? "update" : "add"} vehicle`,
+          variant: "destructive",
+        });
+      }
       
       // If editing and update failed, restore vehicle data from query
       if (isEditing && vehicle) {

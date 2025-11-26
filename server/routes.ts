@@ -470,6 +470,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       let vehicleData = req.body;
       
+      // Server-side validation - return specific field errors instead of generic 500
+      if (!vehicleData.make || !vehicleData.model) {
+        return res.status(400).json({
+          field: "make",
+          message: "Vehicle make and model are required."
+        });
+      }
+
+      if (!vehicleData.year) {
+        return res.status(400).json({
+          field: "year",
+          message: "Vehicle year is required."
+        });
+      }
+
+      // Validate lastServiceMileage doesn't exceed currentMileage
+      if (vehicleData.lastServiceMileage && vehicleData.currentMileage) {
+        const lastServiceMileage = typeof vehicleData.lastServiceMileage === 'string' 
+          ? parseInt(vehicleData.lastServiceMileage)
+          : vehicleData.lastServiceMileage;
+        const currentMileage = typeof vehicleData.currentMileage === 'string'
+          ? parseInt(vehicleData.currentMileage)
+          : vehicleData.currentMileage;
+        
+        if (lastServiceMileage > currentMileage) {
+          return res.status(400).json({
+            field: "lastServiceMileage",
+            message: "Last service mileage cannot exceed current mileage."
+          });
+        }
+      }
+      
       // Auto-correct future lastServiceDate to today
       if (vehicleData.lastServiceDate) {
         const serviceDate = typeof vehicleData.lastServiceDate === 'string' 
@@ -497,10 +529,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(updatedVehicle);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        // Extract user-friendly error message
+        // Extract user-friendly error message with field
         const firstError = error.errors[0];
+        const fieldPath = firstError.path.length > 0 ? firstError.path[0] : "unknown";
         const message = firstError.message || "Invalid vehicle data";
-        return res.status(400).json({ message, errors: error.errors });
+        return res.status(400).json({ field: fieldPath, message, errors: error.errors });
       }
       console.error("Error updating vehicle:", error);
       res.status(500).json({ message: "Failed to update vehicle" });
