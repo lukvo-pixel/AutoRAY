@@ -1701,7 +1701,6 @@ export default function Vizo() {
           ))
         )}
       </div>
-      </div>
 
       {/* Comments Panel Backdrop - Click Outside to Close */}
       {commentsDrawerOpen && (
