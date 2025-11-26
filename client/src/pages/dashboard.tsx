@@ -290,22 +290,10 @@ export default function Dashboard() {
     );
   }
 
-  // Main dashboard return with all content
-  return (
-    <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500`}>
-      {/* LEVEL 8.5: Proactive Maintenance Insights Card - Shows at top if insights exist */}
-      {proactiveInsights && !proactiveLoading && (proactiveInsights.upcoming?.length || proactiveInsights.overdue?.length || proactiveInsights.predicted?.length) > 0 && (
-        <ProactiveMaintenanceCard
-          upcoming={proactiveInsights.upcoming}
-          overdue={proactiveInsights.overdue}
-          predicted={proactiveInsights.predicted}
-          isLoading={proactiveLoading}
-        />
-      )}
-
-      {/* If no active vehicle selected, show selection prompt */}
-      {!activeVehicle && vehicles && vehicles.length > 0 ? (
-      <div className="flex items-center justify-center"
+  // If no active vehicle selected, show selection prompt
+  if (!activeVehicle && vehicles && vehicles.length > 0) {
+    return (
+      <div className={`min-h-screen space-y-8 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500 flex items-center justify-center`}>
         <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
@@ -349,8 +337,19 @@ export default function Dashboard() {
     );
   }
 
+  // Main dashboard return with all content
   return (
     <div className={`min-h-screen space-y-8 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500`}>
+      {/* LEVEL 8.5: Proactive Maintenance Insights Card - Shows at top if insights exist */}
+      {proactiveInsights && !proactiveLoading && (proactiveInsights.upcoming?.length || proactiveInsights.overdue?.length || proactiveInsights.predicted?.length) > 0 && (
+        <ProactiveMaintenanceCard
+          upcoming={proactiveInsights.upcoming}
+          overdue={proactiveInsights.overdue}
+          predicted={proactiveInsights.predicted}
+          isLoading={proactiveLoading}
+        />
+      )}
+
       {/* Background Theme Selector */}
       <Card className="glass border-primary/20">
         <div className="p-4">
