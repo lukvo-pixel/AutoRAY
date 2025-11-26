@@ -738,7 +738,6 @@ export default function Dashboard() {
             ) : (
               <p className="text-sm text-muted-foreground text-center py-8">No maintenance recommendations available</p>
             )}
-            )}
           </CardContent>
         </Card>
       )}
