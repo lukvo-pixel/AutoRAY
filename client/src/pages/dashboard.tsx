@@ -16,7 +16,6 @@ import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, R
 import { useTranslation } from "react-i18next";
 import { SeasonalWeather } from "@/components/seasonal-weather";
 import { InsightTile } from "@/components/insight-tile";
-import { OwnerLedgerSection } from "@/components/owner-ledger-section";
 import { InsightDetailDrawer } from "@/components/insight-detail-drawer";
 import { PredictiveMaintenanceCard } from "@/components/predictive-maintenance-card";
 import { ShieldAlert, TrendingDown, AlertTriangle as AlertIcon } from "lucide-react";
@@ -866,22 +865,6 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
-
-      {/* Owner Maintenance Ledger - Scrollable Card */}
-      {vehicles && vehicles.length > 0 && (
-        <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
-          <CardHeader className="relative z-10">
-            <div className="flex items-center gap-2">
-              <Wrench className="h-5 w-5 text-accent" />
-              <CardTitle>Owner Maintenance Ledger</CardTitle>
-            </div>
-          </CardHeader>
-          <CardContent className="relative z-10 max-h-80 overflow-y-auto pr-2">
-            <OwnerLedgerSection />
-          </CardContent>
-        </Card>
-      )}
 
       {/* Upcoming Maintenance + My Fleet - Side by Side */}
       <div className="grid gap-6 md:grid-cols-2">
