@@ -202,14 +202,16 @@ export default function VehicleForm() {
       }
       
       // Determine if this is a validation error (400) or server error (500+)
-      const isValidationError = (error as any).status === 400;
+      const errorObj = error as any;
+      const isValidationError = errorObj.status === 400;
       
       // For validation errors, don't show toast - field errors are already displayed
       // For real server errors (500+), show toast
       if (!isValidationError) {
+        const errorMessage = errorObj.data?.message || errorObj.message || `Failed to ${isEditing ? "update" : "add"} vehicle`;
         toast({
           title: "Error",
-          description: error.message || `Failed to ${isEditing ? "update" : "add"} vehicle`,
+          description: errorMessage,
           variant: "destructive",
         });
       }
