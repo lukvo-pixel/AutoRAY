@@ -666,7 +666,7 @@ export default function AIAssistant() {
                                   onClick={() => handleSuggestedAction(action.action)}
                                   data-testid={`button-action-${action.action}`}
                                 >
-                                  <action.icon className="h-3 w-3 mr-1" />
+                                  {action.icon ? <action.icon className="h-3 w-3 mr-1" /> : <Wrench className="h-3 w-3 mr-1" />}
                                   {action.label}
                                 </Button>
                               ))}
@@ -702,7 +702,7 @@ export default function AIAssistant() {
                                   onClick={() => handleSuggestedAction(action.action)}
                                   data-testid={`button-action-${action.action}`}
                                 >
-                                  <action.icon className="h-3 w-3 mr-1" />
+                                  {action.icon ? <action.icon className="h-3 w-3 mr-1" /> : <Wrench className="h-3 w-3 mr-1" />}
                                   {action.label}
                                 </Button>
                               ))}
