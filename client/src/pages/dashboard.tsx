@@ -213,25 +213,6 @@ export default function Dashboard() {
       .catch(error => console.error("❌ Failed to request hologram model:", error));
   }, [activeVehicle]);
 
-  // Fetch mileage-based recommendations for active vehicle
-  const { data: mileageRecommendations, isLoading: recommendationsLoading } = useQuery<{
-    vehicleId: string;
-    make: string;
-    model: string;
-    year: number;
-    currentMileage: number;
-    recommendations: Array<{
-      task: string;
-      priority: "routine" | "due_soon" | "critical";
-      mileageThreshold: number;
-    }>;
-    hasCriticalAlert: boolean;
-    criticalMessage?: string;
-  }>({
-    queryKey: ["/api/maintenance/recommendations", activeVehicle?.id],
-    enabled: !!activeVehicle?.id,
-  });
-
   // Get next service due from upcoming maintenance (filter to active vehicle)
   const nextServiceDueForActiveVehicle = upcomingMaintenance?.find(m => m.vehicleId === activeVehicle?.id);
   const nextServiceText = nextServiceDueForActiveVehicle 
@@ -756,86 +737,6 @@ export default function Dashboard() {
               ) : (
                 <p className="text-sm text-muted-foreground text-center py-8">No maintenance recommendations available</p>
               )}
-            )}
-          </CardContent>
-        </Card>
-      )} 
-                      ? criticalItems 
-                      : dueSoonItems.length > 0 
-                        ? dueSoonItems 
-                        : routineItems.slice(0, 3); // Show max 3 routine items
-                    
-                    const priorityConfig = {
-                      critical: {
-                        icon: AlertTriangle,
-                        color: "text-destructive",
-                        bg: "bg-destructive/10",
-                        border: "border-destructive/30",
-                        badge: "bg-destructive text-white"
-                      },
-                      due_soon: {
-                        icon: Clock,
-                        color: "text-yellow-600 dark:text-yellow-500",
-                        bg: "bg-yellow-500/10",
-                        border: "border-yellow-500/30",
-                        badge: "bg-yellow-500 text-white"
-                      },
-                      routine: {
-                        icon: CheckCircle2,
-                        color: "text-green-600 dark:text-green-500",
-                        bg: "bg-green-500/10",
-                        border: "border-green-500/30",
-                        badge: "bg-green-500 text-white"
-                      }
-                    };
-
-                    return itemsToShow.map((rec, idx) => {
-                      const config = priorityConfig[rec.priority];
-                      const Icon = config.icon;
-
-                      return (
-                        <div
-                          key={idx}
-                          className={`flex items-center justify-between p-3 rounded-lg border ${config.border} ${config.bg}`}
-                          data-testid={`mileage-recommendation-${idx}`}
-                        >
-                          <div className="flex items-start gap-3 flex-1">
-                            <Icon className={`h-4 w-4 ${config.color} flex-shrink-0 mt-0.5`} />
-                            <div className="flex-1 min-w-0">
-                              <p className={`text-sm font-medium ${config.color}`}>{rec.task}</p>
-                              <p className="text-xs text-muted-foreground mt-1">
-                                Recommended at {rec.mileageThreshold.toLocaleString()} miles
-                              </p>
-                            </div>
-                          </div>
-                          <Badge className={`ml-2 ${config.badge} capitalize`}>
-                            {rec.priority.replace('_', ' ')}
-                          </Badge>
-                        </div>
-                      );
-                    });
-                  })()}
-                </div>
-
-                {/* View Full Plan Button */}
-                <Button 
-                  asChild 
-                  variant="outline" 
-                  className="w-full hover-elevate border-primary/20 mt-4"
-                  data-testid="button-view-maintenance-plan"
-                >
-                  <Link href="/maintenance">
-                    View Full Maintenance Plan
-                    <ArrowRight className="h-4 w-4 ml-2" />
-                  </Link>
-                </Button>
-              </div>
-            ) : (
-              <div className="text-center py-8">
-                <Gauge className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <p className="text-sm text-muted-foreground">No mileage-based recommendations</p>
-                <p className="text-xs text-muted-foreground/60 mt-1">Keep tracking your mileage to get service alerts</p>
-              </div>
             )}
           </CardContent>
         </Card>
