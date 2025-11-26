@@ -2985,6 +2985,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // LEVEL 5: Action Click Handler - Preference Learning
+  app.post("/api/ai/action-click", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { actionName } = req.body;
+
+      if (!actionName) {
+        return res.status(400).json({ error: "actionName is required" });
+      }
+
+      // Load user preferences (or create defaults)
+      let preferences = await storage.getUserPreferences(userId);
+      if (!preferences) {
+        preferences = await storage.createUserPreferences(userId);
+      }
+
+      // Map action name to bias field
+      const actionBiasField = actionName
+        .split('_')
+        .map((word, idx) => idx === 0 ? word : word.charAt(0).toUpperCase() + word.slice(1))
+        .join('') as 'actionBiasCreateReminder' | 'actionBiasScheduleService' | 'actionBiasOrderParts' | 'actionBiasViewHistory';
+
+      // Exponential moving average: newValue = oldValue * 0.8 + 0.2 * clicked
+      const allActions = ['actionBiasCreateReminder', 'actionBiasScheduleService', 'actionBiasOrderParts', 'actionBiasViewHistory'];
+      const updates: any = { userId };
+
+      for (const field of allActions) {
+        const currentValue = (preferences as any)[field] || 50;
+        const isClicked = field === actionBiasField ? 1 : 0;
+        const newValue = Math.round(currentValue * 0.8 + 0.2 * isClicked * 100);
+        updates[field] = Math.min(100, Math.max(0, newValue));
+      }
+
+      // Update maintenance style based on behavior
+      if (actionBiasField === 'actionBiasScheduleService' && updates.actionBiasScheduleService > 70) {
+        updates.maintenanceStyle = 'preventive';
+      } else if (actionBiasField === 'actionBiasCreateReminder' && updates.actionBiasCreateReminder > 70) {
+        updates.maintenanceStyle = 'balanced';
+      }
+
+      // Save updated preferences
+      const updatedPreferences = await storage.updateUserPreferences(userId, updates);
+
+      res.json({
+        success: true,
+        message: `Preference updated: ${actionName}`,
+        preferences: updatedPreferences,
+      });
+    } catch (error: any) {
+      console.error("Error updating action preferences:", error);
+      res.status(500).json({ error: "Failed to update preferences" });
+    }
+  });
+
   // 3D Hologram Model API
   const hologramService = await import("./hologram-service.js");
   hologramService.hologramRoutes(app);
