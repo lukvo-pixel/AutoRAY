@@ -2530,6 +2530,21 @@ Provide analysis in JSON format:
   }
 }
 
+// Helper: Calculate mileage since service using time-based estimation
+function estimateMileageSinceService(lastServiceDate: Date | null, lastServiceMileage: number | null, averageAnnualMileage: number = 12000): { mileageSinceService: number; monthsSinceService: number; urgency: string } {
+  const now = new Date();
+  const monthsSinceService = lastServiceDate ? Math.round((now.getTime() - lastServiceDate.getTime()) / (1000 * 60 * 60 * 24 * 30)) : 999;
+  const estimatedMileageSinceService = (averageAnnualMileage / 12) * monthsSinceService;
+  
+  let urgency = "low";
+  if (monthsSinceService < 3) urgency = "low";
+  else if (monthsSinceService < 6) urgency = "medium";
+  else if (monthsSinceService < 12) urgency = "high";
+  else urgency = "critical";
+  
+  return { mileageSinceService: Math.round(estimatedMileageSinceService), monthsSinceService, urgency };
+}
+
 export async function generateComprehensivePredictiveMaintenance(userId: string, vehicleId: string) {
   try {
     let vehicle = await storage.getVehicle(vehicleId);
@@ -2566,6 +2581,20 @@ export async function generateComprehensivePredictiveMaintenance(userId: string,
         currentMileage: vehicle.currentMileage,
       });
       vehicle.currentMileage = enrichedData.currentMileage;
+    }
+
+    // Intelligent Fallback: Handle mileage rollback (currentMileage <= lastServiceMileage)
+    let timingUrgency = "";
+    if (vehicle.currentMileage <= (vehicle.lastServiceMileage || 0)) {
+      // Use time-based estimation as fallback
+      const { mileageSinceService, monthsSinceService, urgency: timeUrgency } = estimateMileageSinceService(
+        vehicle.lastServiceDate || null,
+        vehicle.lastServiceMileage || null,
+        12000 // Average 12k miles/year
+      );
+      vehicle.currentMileage = Math.max(vehicle.currentMileage, (vehicle.lastServiceMileage || 0) + mileageSinceService);
+      timingUrgency = timeUrgency;
+      console.log(`[EvoSync Fallback] Mileage rollback detected. Using time-based estimation: ${monthsSinceService} months since service, estimated ${mileageSinceService} miles, urgency=${timeUrgency}`);
     }
 
     const [maintenanceHistory, mileageTrends, maintenanceStats] = await Promise.all([
@@ -2617,6 +2646,9 @@ ${JSON.stringify(upcomingServices, null, 2)}
 - If maintenance history is limited, use typical intervals and OEM recommendations for ${vehicle.year} ${vehicle.make} ${vehicle.model}
 - Adjust system health scores based on mileage and age, using default scores as baseline
 - Every prediction must be unique to THIS vehicle's make, model, year, and mileage
+- NEVER return "N/A", "unknown", null, or empty fields - always populate with reasonable estimates
+- For any component with missing cost data, use: Oil Change $40-80 local/$120-250 dealer, Tire Rotation $20-60 local/$80-150 dealer, Air Filter $20-60 local/$80-160 dealer, Coolant Flush $100-200 local/$200-400 dealer
+- For timeframeMiles and timeframeDays: Always calculate based on mileage intervals (assume 1200 miles/month)
 
 Generate a comprehensive predictive maintenance analysis with the following structure:
 

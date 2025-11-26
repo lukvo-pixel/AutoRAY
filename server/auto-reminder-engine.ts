@@ -106,7 +106,24 @@ export async function buildMaintenancePlan(vehicleId: string, userId: string) {
     if (!vehicle) return null;
 
     const records = await storage.getMaintenanceRecords(userId, vehicleId);
-    const currentMileage = vehicle.currentMileage || 0;
+    let currentMileage = vehicle.currentMileage || 0;
+
+    // Intelligent Fallback: Handle mileage inconsistency (currentMileage <= lastServiceMileage)
+    let timeBasedUrgency = "low";
+    if (currentMileage <= (vehicle.lastServiceMileage || 0)) {
+      // Time-based fallback: estimate mileage from months since service
+      const now = new Date();
+      const monthsSinceService = vehicle.lastServiceDate 
+        ? Math.round((now.getTime() - new Date(vehicle.lastServiceDate).getTime()) / (1000 * 60 * 60 * 24 * 30))
+        : 0;
+      const estimatedMiles = (12000 / 12) * monthsSinceService;
+      currentMileage = Math.max(currentMileage, (vehicle.lastServiceMileage || 0) + estimatedMiles);
+      
+      // Map months to urgency
+      if (monthsSinceService > 12) timeBasedUrgency = "critical";
+      else if (monthsSinceService > 6) timeBasedUrgency = "high";
+      else if (monthsSinceService > 3) timeBasedUrgency = "medium";
+    }
 
     // Build maintenance plan based on common intervals
     const nextActions = [];
@@ -114,17 +131,22 @@ export async function buildMaintenancePlan(vehicleId: string, userId: string) {
     // Oil change: typically every 5k-10k miles
     const lastOilChange = records?.find(r => r.serviceType === "Oil Change");
     const oilDueMileage = (lastOilChange?.mileage || 0) + 5000;
-    if (oilDueMileage <= currentMileage + 2000) {
+    if (oilDueMileage <= currentMileage + 2000 || (timeBasedUrgency === "high" || timeBasedUrgency === "critical")) {
       const oilPricing = calculateItemPricing(vehicle, "Oil Change", records || []);
+      // Ensure fallback pricing if missing
+      const dealerLow = oilPricing.dealershipLow || 120;
+      const dealerHigh = oilPricing.dealershipHigh || 250;
+      const localLow = oilPricing.localLow || 40;
+      const localHigh = oilPricing.localHigh || 80;
       nextActions.push({
         type: "Oil Change",
         dueMileage: oilDueMileage,
-        urgency: oilDueMileage <= currentMileage ? "overdue" : oilDueMileage <= currentMileage + 500 ? "soon" : "monitor",
-        estimatedCost: oilPricing.userTypical ? oilPricing.userTypical * 100 : oilPricing.localLow * 100,
-        dealershipCostRange: [oilPricing.dealershipLow, oilPricing.dealershipHigh],
-        localCostRange: [oilPricing.localLow, oilPricing.localHigh],
-        nationalAverage: [oilPricing.nationalAvgLow, oilPricing.nationalAvgHigh],
-        userCostRange: oilPricing.userTypical ? [oilPricing.userTypical, oilPricing.userTypical] : null,
+        urgency: timeBasedUrgency !== "low" ? timeBasedUrgency : (oilDueMileage <= currentMileage ? "overdue" : oilDueMileage <= currentMileage + 500 ? "soon" : "monitor"),
+        estimatedCost: oilPricing.userTypical ? oilPricing.userTypical * 100 : localLow * 100,
+        dealershipCostRange: [dealerLow, dealerHigh],
+        localCostRange: [localLow, localHigh],
+        nationalAverage: [Math.round((dealerLow + localLow) / 2), Math.round((dealerHigh + localHigh) / 2)],
+        userCostRange: oilPricing.userTypical ? [oilPricing.userTypical, oilPricing.userTypical] : [localLow, localHigh],
         estimatedSavings: oilPricing.estimatedSavings || 0,
       });
     }
@@ -132,17 +154,22 @@ export async function buildMaintenancePlan(vehicleId: string, userId: string) {
     // Tire rotation: every 7.5k miles
     const lastTireRotation = records?.find(r => r.serviceType === "Tire Rotation");
     const tireDueMileage = (lastTireRotation?.mileage || 0) + 7500;
-    if (tireDueMileage <= currentMileage + 2000) {
+    if (tireDueMileage <= currentMileage + 2000 || (timeBasedUrgency === "high" || timeBasedUrgency === "critical")) {
       const tirePricing = calculateItemPricing(vehicle, "Tire Rotation", records || []);
+      // Ensure fallback pricing
+      const dealerLow = tirePricing.dealershipLow || 80;
+      const dealerHigh = tirePricing.dealershipHigh || 150;
+      const localLow = tirePricing.localLow || 20;
+      const localHigh = tirePricing.localHigh || 60;
       nextActions.push({
         type: "Tire Rotation",
         dueMileage: tireDueMileage,
-        urgency: tireDueMileage <= currentMileage ? "overdue" : tireDueMileage <= currentMileage + 500 ? "soon" : "monitor",
-        estimatedCost: tirePricing.userTypical ? tirePricing.userTypical * 100 : tirePricing.localLow * 100,
-        dealershipCostRange: [tirePricing.dealershipLow, tirePricing.dealershipHigh],
-        localCostRange: [tirePricing.localLow, tirePricing.localHigh],
-        nationalAverage: [tirePricing.nationalAvgLow, tirePricing.nationalAvgHigh],
-        userCostRange: tirePricing.userTypical ? [tirePricing.userTypical, tirePricing.userTypical] : null,
+        urgency: timeBasedUrgency !== "low" ? timeBasedUrgency : (tireDueMileage <= currentMileage ? "overdue" : tireDueMileage <= currentMileage + 500 ? "soon" : "monitor"),
+        estimatedCost: tirePricing.userTypical ? tirePricing.userTypical * 100 : localLow * 100,
+        dealershipCostRange: [dealerLow, dealerHigh],
+        localCostRange: [localLow, localHigh],
+        nationalAverage: [Math.round((dealerLow + localLow) / 2), Math.round((dealerHigh + localHigh) / 2)],
+        userCostRange: tirePricing.userTypical ? [tirePricing.userTypical, tirePricing.userTypical] : [localLow, localHigh],
         estimatedSavings: tirePricing.estimatedSavings || 0,
       });
     }
