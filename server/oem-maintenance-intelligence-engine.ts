@@ -1,8 +1,28 @@
 // OEM-Accurate Predictive Maintenance Intelligence Engine
 // Calculates wear percentages, urgency levels, and cost estimates based on real OEM data
 // Implements comprehensive wear modeling with driving profile, environment, and mileage band factors
+// Falls back to realistic global defaults when OEM data is unavailable
 
 import { differenceInMonths } from "date-fns";
+
+// Global default maintenance intervals (based on industry + mechanic consensus)
+// Used when OEM-specific data is not available
+export const GLOBAL_DEFAULT_INTERVALS = {
+  "Engine Air Filter": { miles: 25000, months: 24 },
+  "Spark Plugs": { miles: 100000, months: 96 },
+  "Transmission Fluid & Filter": { miles: 60000, months: 60 },
+  "Engine Coolant Flush & Refill": { miles: 60000, months: 60, nextRepeatMiles: 40000 },
+  "Brake Fluid Inspection & Flush": { miles: 30000, months: 36 },
+  "Cabin Air Filter": { miles: 15000, months: 12 },
+  "Engine Oil & Filter Change": { miles: 5000, months: 6 },
+  "Tire Rotation & Balance": { miles: 7500, months: 6 },
+  "Suspension Component Inspection": { miles: 12000, months: 12 },
+  "Battery Replacement": { miles: 50000, months: 36 },
+  "Brake Inspection": { miles: 15000, months: 12 },
+  "Power Steering Fluid Change": { miles: 100000, months: 60 },
+  "Differential Fluid Change": { miles: 60000, months: 60 },
+  "Serpentine Drive Belt & Tensioner": { miles: 100000, months: 120 },
+};
 
 export interface MaintenanceInput {
   year: number;
@@ -41,19 +61,20 @@ export interface MaintenanceOutput {
   next_predicted_service: string;
 }
 
-// Standard OEM intervals by service type
+// Standard OEM intervals by service type (with fallback to global defaults)
+// These are used for known OEM specifications; global defaults are used as fallback
 const OEM_INTERVALS = {
   oil_change: { miles: 5000, months: 6, adjust: { diesel: 0.9, conventional: 1.1 } },
   transmission_fluid: { miles: 60000, months: 60, adjust: { cvt: 0.8, automatic: 1.0, manual: 1.5 } },
   spark_plugs: { miles: 100000, months: 120 },
   air_filter: { miles: 15000, months: 12 },
   cabin_filter: { miles: 15000, months: 12 },
-  coolant_flush: { miles: 100000, months: 60 },
-  brake_fluid: { miles: 24000, months: 24 },
+  coolant_flush: { miles: 60000, months: 60, nextRepeat: 40000 },
+  brake_fluid: { miles: 30000, months: 36 },
   differential_fluid: { miles: 60000, months: 60 },
   power_steering_fluid: { miles: 100000, months: 60 },
   serpentine_belt: { miles: 100000, months: 120 },
-  battery: { miles: Infinity, months: 36 },
+  battery: { miles: 50000, months: 36 },
   tire_rotation: { miles: 7500, months: 6 },
   suspension_inspection: { miles: 12000, months: 12 },
 };

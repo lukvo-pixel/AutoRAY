@@ -861,21 +861,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Standard maintenance intervals (miles)
-  const STANDARD_INTERVALS: Record<string, number> = {
-    "Engine Oil & Filter Change": 5000,
-    "Tire Rotation & Balance": 7500,
-    "Engine Air Filter Replacement": 15000,
-    "Cabin Air Filter Replacement": 15000,
-    "Suspension Component Inspection": 12000,
-    "Spark Plugs Replacement": 30000,
-    "Battery Replacement": 100000,
-    "Brake Fluid Inspection & Flush": 24000,
-    "Transmission Fluid & Filter Change": 60000,
-    "Differential Fluid Change": 60000,
-    "Engine Coolant Flush & Refill": 100000,
-    "Power Steering Fluid Change": 100000,
-    "Serpentine Drive Belt & Tensioner": 100000,
+  // Global default maintenance intervals (realistic industry + mechanic consensus)
+  // Used as fallback when OEM-specific data is unavailable
+  const GLOBAL_DEFAULT_INTERVALS: Record<string, { miles: number; months: number }> = {
+    "Engine Oil & Filter Change": { miles: 5000, months: 6 },
+    "Tire Rotation & Balance": { miles: 7500, months: 6 },
+    "Engine Air Filter Replacement": { miles: 25000, months: 24 },
+    "Cabin Air Filter Replacement": { miles: 15000, months: 12 },
+    "Suspension Component Inspection": { miles: 12000, months: 12 },
+    "Spark Plugs Replacement": { miles: 100000, months: 96 },
+    "Battery Replacement": { miles: 50000, months: 36 },
+    "Brake Fluid Inspection & Flush": { miles: 30000, months: 36 },
+    "Transmission Fluid & Filter Change": { miles: 60000, months: 60 },
+    "Differential Fluid Change": { miles: 60000, months: 60 },
+    "Engine Coolant Flush & Refill": { miles: 60000, months: 60 },
+    "Power Steering Fluid Change": { miles: 100000, months: 60 },
+    "Serpentine Drive Belt & Tensioner": { miles: 100000, months: 120 },
   };
 
   // Mileage-based maintenance recommendations with OEM intelligence
@@ -913,18 +914,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         activeWarnings: [],
       });
       
-      // Transform OEM schedule into dashboard-friendly format
+      // Transform OEM schedule into dashboard-friendly format with global defaults as fallback
       const recommendations = schedule.maintenance
         .filter(m => m.apply_to_vehicle)
         .map(m => {
-          const mileageThreshold = STANDARD_INTERVALS[m.item] || 60000;
-          const nextDueMileage = (vehicle.lastServiceMileage || 0) + mileageThreshold;
-          const priority = m.urgency === "Critical" ? "critical" : m.urgency === "High" ? "due_soon" : "routine";
+          // Use global defaults if item not in OEM schedule
+          const intervalData = GLOBAL_DEFAULT_INTERVALS[m.item] || { miles: 60000, months: 60 };
+          const intervalMiles = intervalData.miles;
+          
+          const nextDueMileage = (vehicle.lastServiceMileage || 0) + intervalMiles;
+          const remaining = nextDueMileage - (vehicle.currentMileage || 0);
+          
+          // Urgency logic: Overdue (≤0), Due Soon (≤5k), Routine (>5k, ≤20k), Normal (>20k)
+          let priority: "critical" | "due_soon" | "routine" = "routine";
+          if (remaining <= 0) priority = "critical";
+          else if (remaining <= 5000) priority = "due_soon";
           
           return {
             task: m.item,
             priority,
             mileageThreshold: nextDueMileage,
+            remainingMiles: Math.max(0, remaining),
+            dueMileage: intervalMiles,
+            status: remaining <= 0 ? "Overdue" : remaining <= 5000 ? "Due Soon" : remaining <= 20000 ? "Routine" : "Normal",
           };
         });
       
