@@ -676,7 +676,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Mileage-based maintenance recommendations
+  // Mileage-based maintenance recommendations with OEM intelligence
   app.get("/api/maintenance/recommendations/:vehicleId", isAuthenticated, async (req: any, res) => {
     try {
       const { vehicleId } = req.params;
@@ -693,16 +693,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Forbidden" });
       }
 
-      const mileage = vehicle.currentMileage;
-      const recommendations = calculateMaintenanceRecommendations(mileage);
+      // Generate OEM-accurate maintenance recommendations
+      const schedule = generateOEMSchedule({
+        year: vehicle.year,
+        make: vehicle.make,
+        model: vehicle.model,
+        engine: vehicle.oilType || "Standard",
+        fuelType: (vehicle.vehicleType as any) || "gas",
+        transmission: "automatic",
+        currentMileage: vehicle.currentMileage || 0,
+        lastServiceMileage: vehicle.lastServiceMileage || 0,
+        lastServiceDate: vehicle.lastServiceDate || new Date(),
+        drivingStyle: (vehicle.drivingBehavior as any) || "normal",
+        drivingEnvironment: (vehicle.drivingEnvironment as any) || "mixed",
+        climate: (vehicle.climate as any) || "mild",
+        towing: false,
+        activeWarnings: [],
+      });
       
       res.json({
         vehicleId: vehicle.id,
         make: vehicle.make,
         model: vehicle.model,
         year: vehicle.year,
-        currentMileage: mileage,
-        ...recommendations
+        currentMileage: vehicle.currentMileage,
+        ...schedule
       });
     } catch (error) {
       console.error("Error fetching maintenance recommendations:", error);
