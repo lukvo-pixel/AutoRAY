@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
@@ -18,8 +19,25 @@ import {
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { insertMechanicsSchema, type InsertMechanics } from "@shared/schema";
-import { Loader2, Upload, X, Clock } from "lucide-react";
+import { insertMechanicsSchema } from "@shared/schema";
+import {
+  Loader2,
+  Upload,
+  X,
+  Clock,
+  ChevronRight,
+  ChevronLeft,
+  CheckCircle2,
+  Zap,
+  Phone,
+  Mail,
+  MessageSquare,
+  Award,
+  Video,
+  Image,
+  FileText,
+  Sparkles,
+} from "lucide-react";
 import { z } from "zod";
 
 const SERVICES = [
@@ -36,6 +54,21 @@ const SERVICES = [
   "Alignment / Balancing",
 ];
 
+const CERTIFICATIONS = [
+  { id: "ase", label: "ASE Certified", icon: "🏆" },
+  { id: "ev", label: "EV Specialist", icon: "⚡" },
+  { id: "mobile", label: "Mobile Technician", icon: "🚗" },
+  { id: "performance", label: "Performance Tuning", icon: "🔧" },
+  { id: "warranty", label: "Warranty-Approved", icon: "✓" },
+];
+
+const CONTACT_METHODS = [
+  { id: "email", label: "Email", icon: Mail },
+  { id: "phone", label: "Phone", icon: Phone },
+  { id: "sms", label: "SMS", icon: MessageSquare },
+  { id: "messaging", label: "In-App Messaging", icon: Sparkles },
+];
+
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 const extendedSchema = insertMechanicsSchema.extend({
@@ -45,18 +78,37 @@ const extendedSchema = insertMechanicsSchema.extend({
   state: z.string().min(1, "State is required"),
   zip: z.string().min(1, "ZIP code is required"),
   description: z.string().min(10, "Description must be at least 10 characters"),
+  certifications: z.array(z.string()).default([]),
+  contactMethods: z.array(z.string()).default([]),
+  chatEnabled: z.boolean().default(true),
+  mobileServiceEnabled: z.boolean().default(false),
+  shopPolicies: z.string().optional(),
 });
 
 type CreateListingForm = z.infer<typeof extendedSchema>;
+
+const STEPS = [
+  { number: 1, title: "Business Details", icon: "🏢" },
+  { number: 2, title: "Location", icon: "📍" },
+  { number: 3, title: "Services Offered", icon: "🔧" },
+  { number: 4, title: "Shop Details & Certifications", icon: "🏆" },
+  { number: 5, title: "Business Hours", icon: "⏰" },
+  { number: 6, title: "Photos & Media", icon: "📸" },
+  { number: 7, title: "Review & Publish", icon: "✨" },
+];
 
 export default function MechanicCreateListing() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
-
+  const [currentStep, setCurrentStep] = useState(1);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
+  const [selectedCertifications, setSelectedCertifications] = useState<string[]>([]);
+  const [selectedContactMethods, setSelectedContactMethods] = useState<string[]>([]);
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
-  const [businessHours, setBusinessHours] = useState<Record<string, { open: string; close: string; closed: boolean }>>({
+  const [businessHours, setBusinessHours] = useState<
+    Record<string, { open: string; close: string; closed: boolean }>
+  >({
     Monday: { open: "09:00", close: "18:00", closed: false },
     Tuesday: { open: "09:00", close: "18:00", closed: false },
     Wednesday: { open: "09:00", close: "18:00", closed: false },
@@ -83,26 +135,31 @@ export default function MechanicCreateListing() {
       latitude: "",
       longitude: "",
       yearsInBusiness: undefined,
+      certifications: [],
+      contactMethods: [],
+      chatEnabled: true,
+      mobileServiceEnabled: false,
+      shopPolicies: "",
     },
   });
 
   const createMechanicMutation = useMutation({
     mutationFn: async (data: CreateListingForm) => {
-      // Filter services array to only selected services
       const submitData = {
         ...data,
         services: selectedServices.length > 0 ? selectedServices : data.services,
+        certifications: selectedCertifications,
+        contactMethods: selectedContactMethods,
       };
-
       const response: any = await apiRequest("/api/mechanics", "POST", submitData);
       return response?.mechanic || response;
     },
     onSuccess: (mechanic: any) => {
       toast({
         title: "Success!",
-        description: "Your shop listing has been created!",
+        description: "Your shop listing has been published!",
       });
-      navigate(`/explore/mechanics/${mechanic.id || mechanic.id}`);
+      navigate(`/explore/mechanics/${mechanic.id}`);
     },
     onError: (error: any) => {
       toast({
@@ -119,12 +176,20 @@ export default function MechanicCreateListing() {
 
     Array.from(files).forEach((file) => {
       if (uploadedImages.length >= 5) {
-        toast({ title: "Limit reached", description: "Max 5 images allowed", variant: "destructive" });
+        toast({
+          title: "Limit reached",
+          description: "Max 5 images allowed",
+          variant: "destructive",
+        });
         return;
       }
 
       if (file.size > 10 * 1024 * 1024) {
-        toast({ title: "File too large", description: "Max 10MB per file", variant: "destructive" });
+        toast({
+          title: "File too large",
+          description: "Max 10MB per file",
+          variant: "destructive",
+        });
         return;
       }
 
@@ -146,460 +211,907 @@ export default function MechanicCreateListing() {
     );
   };
 
-  const isFormValid = form.formState.isValid && selectedServices.length > 0;
+  const handleCertificationToggle = (cert: string) => {
+    setSelectedCertifications((prev) =>
+      prev.includes(cert) ? prev.filter((c) => c !== cert) : [...prev, cert]
+    );
+  };
+
+  const handleContactMethodToggle = (method: string) => {
+    setSelectedContactMethods((prev) =>
+      prev.includes(method) ? prev.filter((m) => m !== method) : [...prev, method]
+    );
+  };
+
+  const generateDescription = async () => {
+    const shopName = form.getValues("businessName");
+    const services = selectedServices.join(", ");
+    if (!shopName || !services) {
+      toast({
+        title: "Missing Info",
+        description: "Enter shop name and select services first",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const prompt = `Generate a professional mechanic shop description for "${shopName}" that offers: ${services}. Make it engaging, trustworthy, and 50-100 words.`;
+    try {
+      const response: any = await apiRequest("/api/ai/generate-description", "POST", {
+        prompt,
+      });
+      if (response?.description) {
+        form.setValue("description", response.description);
+        toast({ title: "Success", description: "Description generated by EvoSync!" });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to generate description",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const canProceedStep = () => {
+    const firstName = form.getValues("businessName");
+    const ownerName = form.getValues("ownerName");
+    const email = form.getValues("email");
+
+    switch (currentStep) {
+      case 1:
+        return firstName && ownerName && email;
+      case 2:
+        return (
+          form.getValues("address") &&
+          form.getValues("city") &&
+          form.getValues("state") &&
+          form.getValues("zip")
+        );
+      case 3:
+        return selectedServices.length > 0;
+      case 4:
+        return form.getValues("description");
+      case 5:
+        return true;
+      case 6:
+        return true;
+      case 7:
+        return true;
+      default:
+        return false;
+    }
+  };
+
+  const handleNextStep = () => {
+    if (canProceedStep() && currentStep < STEPS.length) {
+      setCurrentStep(currentStep + 1);
+      window.scrollTo(0, 0);
+    }
+  };
+
+  const handlePrevStep = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+      window.scrollTo(0, 0);
+    }
+  };
+
+  const handlePublish = async () => {
+    if (!canProceedStep()) {
+      toast({
+        title: "Incomplete Form",
+        description: "Please fill in all required fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const data = form.getValues();
+    if (selectedServices.length === 0) {
+      toast({
+        title: "Required",
+        description: "Select at least one service",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createMechanicMutation.mutate(data);
+  };
+
+  const progressPercent = (currentStep / STEPS.length) * 100;
 
   return (
-    <div className="p-6 max-w-4xl mx-auto space-y-6">
-      {/* Header */}
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-          Create Your Shop Listing
-        </h1>
-        <p className="text-muted-foreground">
-          Get discovered by vehicle owners looking for trusted mechanics. Fill out your shop details below.
-        </p>
+    <div className="min-h-screen bg-background">
+      {/* Animated Blueprint Background */}
+      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div className="absolute inset-0 bg-grid-small-[rgba(59,130,246,0.05)]" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl animate-pulse" />
       </div>
 
-      <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit((data) => {
-            if (selectedServices.length === 0) {
-              toast({ title: "Required", description: "Select at least one service", variant: "destructive" });
-              return;
-            }
-            createMechanicMutation.mutate(data);
-          })}
-          className="space-y-6"
-        >
-          {/* Business Information */}
-          <Card className="p-6 space-y-4 bg-gradient-to-br from-card/50 to-card/30 border-primary/20">
-            <h2 className="text-xl font-bold">Business Information</h2>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="businessName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Shop Name *</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Your mechanic shop name"
-                        {...field}
-                        className={form.formState.errors.businessName ? "border-destructive focus-visible:ring-destructive" : ""}
-                        data-testid="input-business-name"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="ownerName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Owner Name *</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Your full name"
-                        {...field}
-                        className={form.formState.errors.ownerName ? "border-destructive focus-visible:ring-destructive" : ""}
-                        data-testid="input-owner-name"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email *</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="email"
-                        placeholder="your@email.com"
-                        {...field}
-                        className={form.formState.errors.email ? "border-destructive focus-visible:ring-destructive" : ""}
-                        data-testid="input-email"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="phone"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Phone *</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="(555) 123-4567"
-                        {...field}
-                        value={field.value || ""}
-                        className={form.formState.errors.phone ? "border-destructive focus-visible:ring-destructive" : ""}
-                        data-testid="input-phone"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <FormField
-              control={form.control}
-              name="website"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Website (Optional)</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="https://yourshop.com"
-                      {...field}
-                      value={field.value || ""}
-                      data-testid="input-website"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </Card>
-
-          {/* Location Information */}
-          <Card className="p-6 space-y-4 bg-gradient-to-br from-card/50 to-card/30 border-primary/20">
-            <h2 className="text-xl font-bold">Location</h2>
-
-            <FormField
-              control={form.control}
-              name="address"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Street Address *</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="123 Main Street"
-                      {...field}
-                      className={form.formState.errors.address ? "border-destructive focus-visible:ring-destructive" : ""}
-                      data-testid="input-address"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <FormField
-                control={form.control}
-                name="city"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>City *</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="New York"
-                        {...field}
-                        className={form.formState.errors.city ? "border-destructive focus-visible:ring-destructive" : ""}
-                        data-testid="input-city"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="state"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>State *</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="NY"
-                        {...field}
-                        className={form.formState.errors.state ? "border-destructive focus-visible:ring-destructive" : ""}
-                        data-testid="input-state"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="zip"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>ZIP Code *</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="10001"
-                        {...field}
-                        className={form.formState.errors.zip ? "border-destructive focus-visible:ring-destructive" : ""}
-                        data-testid="input-zip"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="latitude"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Latitude (Optional)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="40.7128" {...field} value={field.value || ""} data-testid="input-latitude" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="longitude"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Longitude (Optional)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="-74.0060" {...field} value={field.value || ""} data-testid="input-longitude" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-          </Card>
-
-          {/* Services */}
-          <Card className="p-6 space-y-4 bg-gradient-to-br from-card/50 to-card/30 border-primary/20">
+      <div className="relative z-10 max-w-6xl mx-auto p-6">
+        {/* Header */}
+        <div className="mb-8 space-y-4">
+          <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-xl font-bold mb-2">Services Offered *</h2>
-              <p className="text-sm text-muted-foreground">Select at least one service</p>
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
+                Create Your Shop Listing
+              </h1>
+              <p className="text-muted-foreground mt-2">
+                Get discovered by vehicle owners. Complete your profile in {STEPS.length} simple steps.
+              </p>
             </div>
+            <Badge className="bg-primary/20 text-primary border-primary/30 px-4 py-2">
+              Step {currentStep} of {STEPS.length}
+            </Badge>
+          </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-              {SERVICES.map((service) => (
-                <button
-                  key={service}
-                  type="button"
-                  onClick={() => handleServiceToggle(service)}
-                  className={`px-3 py-2 rounded-full text-sm font-medium transition-all ${
-                    selectedServices.includes(service)
-                      ? "bg-primary text-primary-foreground ring-2 ring-primary ring-offset-2"
-                      : "bg-muted text-muted-foreground hover-elevate"
-                  }`}
-                  data-testid={`button-service-${service}`}
-                >
-                  {service}
-                </button>
-              ))}
+          {/* Progress Bar */}
+          <div className="space-y-2">
+            <div className="h-1 bg-muted rounded-full overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-300"
+                style={{ width: `${progressPercent}%` }}
+              />
             </div>
+          </div>
 
-            {selectedServices.length === 0 && (
-              <p className="text-sm text-destructive">At least one service is required</p>
+          {/* Step Indicators */}
+          <div className="grid grid-cols-4 md:grid-cols-7 gap-2">
+            {STEPS.map((step) => (
+              <button
+                key={step.number}
+                onClick={() => {
+                  if (step.number <= currentStep) {
+                    setCurrentStep(step.number);
+                    window.scrollTo(0, 0);
+                  }
+                }}
+                className={`flex flex-col items-center gap-1 p-3 rounded-lg transition-all ${
+                  currentStep === step.number
+                    ? "bg-primary/20 border-primary/50 border-2"
+                    : currentStep > step.number
+                      ? "bg-primary/10 border-primary/30 border-2"
+                      : "bg-muted border-muted border-2 opacity-50"
+                }`}
+                disabled={step.number > currentStep}
+              >
+                <div className="text-lg">{step.icon}</div>
+                <span className="text-xs font-medium text-center hidden md:inline">
+                  {step.title.split(" ")[0]}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Form Steps */}
+        <Form {...form}>
+          <form className="space-y-6">
+            {/* Step 1: Business Details */}
+            {currentStep === 1 && (
+              <Card className="p-8 bg-gradient-to-br from-card/80 to-card/40 border-primary/20 backdrop-blur">
+                <div className="space-y-6">
+                  <div>
+                    <h2 className="text-2xl font-bold flex items-center gap-2 mb-2">
+                      <span className="text-3xl">🏢</span> Business Details
+                    </h2>
+                    <p className="text-muted-foreground">Tell us about your mechanic shop</p>
+                  </div>
+
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="businessName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Shop Name *</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Your shop name"
+                              {...field}
+                              className="bg-background/50 border-primary/20 focus:border-primary/50"
+                              data-testid="input-business-name"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="ownerName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Owner Name *</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Your full name"
+                              {...field}
+                              className="bg-background/50 border-primary/20 focus:border-primary/50"
+                              data-testid="input-owner-name"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Email *</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="email"
+                              placeholder="your@email.com"
+                              {...field}
+                              className="bg-background/50 border-primary/20 focus:border-primary/50"
+                              data-testid="input-email"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="phone"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Phone *</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="(555) 123-4567"
+                              {...field}
+                              value={field.value || ""}
+                              className="bg-background/50 border-primary/20 focus:border-primary/50"
+                              data-testid="input-phone"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <FormField
+                    control={form.control}
+                    name="website"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Website (Optional)</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="https://yourshop.com"
+                            {...field}
+                            value={field.value || ""}
+                            className="bg-background/50 border-primary/20 focus:border-primary/50"
+                            data-testid="input-website"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="yearsInBusiness"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Years in Business (Optional)</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            placeholder="5"
+                            {...field}
+                            value={field.value || ""}
+                            onChange={(e) =>
+                              field.onChange(e.target.value ? parseInt(e.target.value) : undefined)
+                            }
+                            className="bg-background/50 border-primary/20 focus:border-primary/50"
+                            data-testid="input-years"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </Card>
             )}
-          </Card>
 
-          {/* Business Description */}
-          <Card className="p-6 space-y-4 bg-gradient-to-br from-card/50 to-card/30 border-primary/20">
-            <h2 className="text-xl font-bold">About Your Shop</h2>
+            {/* Step 2: Location */}
+            {currentStep === 2 && (
+              <Card className="p-8 bg-gradient-to-br from-card/80 to-card/40 border-primary/20 backdrop-blur">
+                <div className="space-y-6">
+                  <div>
+                    <h2 className="text-2xl font-bold flex items-center gap-2 mb-2">
+                      <span className="text-3xl">📍</span> Location
+                    </h2>
+                    <p className="text-muted-foreground">Where is your shop located?</p>
+                  </div>
 
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Shop Description *</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="Tell customers about your shop, expertise, and what makes you special..."
-                      {...field}
-                      className={form.formState.errors.description ? "border-destructive focus-visible:ring-destructive" : ""}
-                      rows={5}
-                      data-testid="textarea-description"
+                  <FormField
+                    control={form.control}
+                    name="address"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Street Address *</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="123 Main Street"
+                            {...field}
+                            className="bg-background/50 border-primary/20 focus:border-primary/50"
+                            data-testid="input-address"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="grid md:grid-cols-3 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="city"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>City *</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="New York"
+                              {...field}
+                              className="bg-background/50 border-primary/20 focus:border-primary/50"
+                              data-testid="input-city"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
                     />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
 
-            <FormField
-              control={form.control}
-              name="yearsInBusiness"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Years in Business (Optional)</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      placeholder="5"
-                      {...field}
-                      value={field.value || ""}
-                      onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
-                      data-testid="input-years"
+                    <FormField
+                      control={form.control}
+                      name="state"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>State *</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="NY"
+                              {...field}
+                              className="bg-background/50 border-primary/20 focus:border-primary/50"
+                              data-testid="input-state"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
                     />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </Card>
 
-          {/* Business Hours */}
-          <Card className="p-6 space-y-4 bg-gradient-to-br from-card/50 to-card/30 border-primary/20">
-            <h2 className="text-xl font-bold flex items-center gap-2">
-              <Clock className="h-5 w-5" />
-              Business Hours
-            </h2>
+                    <FormField
+                      control={form.control}
+                      name="zip"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>ZIP Code *</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="10001"
+                              {...field}
+                              className="bg-background/50 border-primary/20 focus:border-primary/50"
+                              data-testid="input-zip"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
 
-            <div className="space-y-3">
-              {DAYS.map((day) => (
-                <div key={day} className="flex items-center gap-3">
-                  <div className="w-24 font-medium text-sm">{day}</div>
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="latitude"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Latitude (Optional)</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="40.7128"
+                              {...field}
+                              value={field.value || ""}
+                              className="bg-background/50 border-primary/20 focus:border-primary/50"
+                              data-testid="input-latitude"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-                  {businessHours[day].closed ? (
-                    <div className="flex-1 text-muted-foreground text-sm">Closed</div>
-                  ) : (
-                    <div className="flex-1 flex items-center gap-2">
-                      <input
-                        type="time"
-                        value={businessHours[day].open}
-                        onChange={(e) =>
-                          setBusinessHours((prev) => ({
-                            ...prev,
-                            [day]: { ...prev[day], open: e.target.value },
-                          }))
-                        }
-                        className="px-2 py-1 rounded border bg-background text-sm"
-                        data-testid={`time-open-${day}`}
-                      />
-                      <span className="text-xs text-muted-foreground">to</span>
-                      <input
-                        type="time"
-                        value={businessHours[day].close}
-                        onChange={(e) =>
-                          setBusinessHours((prev) => ({
-                            ...prev,
-                            [day]: { ...prev[day], close: e.target.value },
-                          }))
-                        }
-                        className="px-2 py-1 rounded border bg-background text-sm"
-                        data-testid={`time-close-${day}`}
-                      />
-                    </div>
+                    <FormField
+                      control={form.control}
+                      name="longitude"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Longitude (Optional)</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="-74.0060"
+                              {...field}
+                              value={field.value || ""}
+                              className="bg-background/50 border-primary/20 focus:border-primary/50"
+                              data-testid="input-longitude"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
+              </Card>
+            )}
+
+            {/* Step 3: Services Offered */}
+            {currentStep === 3 && (
+              <Card className="p-8 bg-gradient-to-br from-card/80 to-card/40 border-primary/20 backdrop-blur">
+                <div className="space-y-6">
+                  <div>
+                    <h2 className="text-2xl font-bold flex items-center gap-2 mb-2">
+                      <span className="text-3xl">🔧</span> Services Offered
+                    </h2>
+                    <p className="text-muted-foreground">Select at least one service your shop provides *</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    {SERVICES.map((service) => (
+                      <button
+                        key={service}
+                        type="button"
+                        onClick={() => handleServiceToggle(service)}
+                        className={`p-3 rounded-lg border-2 transition-all font-medium text-sm ${
+                          selectedServices.includes(service)
+                            ? "bg-primary/20 border-primary text-primary"
+                            : "border-primary/20 bg-background/50 text-muted-foreground hover:border-primary/50"
+                        }`}
+                        data-testid={`button-service-${service}`}
+                      >
+                        {service}
+                      </button>
+                    ))}
+                  </div>
+
+                  {selectedServices.length === 0 && (
+                    <p className="text-sm text-destructive">At least one service is required</p>
                   )}
 
-                  <label className="flex items-center gap-2 text-xs cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={businessHours[day].closed}
-                      onChange={(e) =>
-                        setBusinessHours((prev) => ({
-                          ...prev,
-                          [day]: { ...prev[day], closed: e.target.checked },
-                        }))
-                      }
-                      data-testid={`checkbox-closed-${day}`}
-                    />
-                    Closed
-                  </label>
+                  {selectedServices.length > 0 && (
+                    <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg">
+                      <p className="text-sm text-muted-foreground">
+                        <strong>Selected: </strong>
+                        {selectedServices.join(", ")}
+                      </p>
+                    </div>
+                  )}
                 </div>
-              ))}
-            </div>
-          </Card>
-
-          {/* Image Upload */}
-          <Card className="p-6 space-y-4 bg-gradient-to-br from-card/50 to-card/30 border-primary/20">
-            <h2 className="text-xl font-bold">Shop Images (Optional)</h2>
-
-            <div
-              onClick={() => fileInputRef.current?.click()}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                const files = e.dataTransfer.files;
-                handleImageUpload({ target: { files } } as any);
-              }}
-              className="border-2 border-dashed border-primary/30 rounded-lg p-8 text-center cursor-pointer hover-elevate transition-all"
-              data-testid="dropzone-images"
-            >
-              <Upload className="h-8 w-8 text-primary mx-auto mb-2" />
-              <p className="font-medium">Drag and drop images or click to browse</p>
-              <p className="text-xs text-muted-foreground">Max 5 images, 10MB each (JPG, PNG)</p>
-              <input
-                ref={fileInputRef}
-                type="file"
-                multiple
-                accept="image/*"
-                onChange={handleImageUpload}
-                className="hidden"
-                data-testid="input-images"
-              />
-            </div>
-
-            {uploadedImages.length > 0 && (
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                {uploadedImages.map((img, idx) => (
-                  <div key={idx} className="relative group">
-                    <img src={img} alt={`Shop ${idx + 1}`} className="w-full h-24 object-cover rounded" />
-                    <button
-                      type="button"
-                      onClick={() => removeImage(idx)}
-                      className="absolute -top-2 -right-2 bg-destructive text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                      data-testid={`button-remove-image-${idx}`}
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
+              </Card>
             )}
-          </Card>
 
-          {/* Submit */}
-          <div className="flex gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              className="flex-1"
-              onClick={() => navigate("/mechanics")}
-              data-testid="button-cancel"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={!isFormValid || createMechanicMutation.isPending}
-              className="flex-1"
-              data-testid="button-submit-listing"
-            >
-              {createMechanicMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-              Create Listing
-            </Button>
-          </div>
-        </form>
-      </Form>
+            {/* Step 4: Shop Details & Certifications */}
+            {currentStep === 4 && (
+              <Card className="p-8 bg-gradient-to-br from-card/80 to-card/40 border-primary/20 backdrop-blur">
+                <div className="space-y-6">
+                  <div>
+                    <h2 className="text-2xl font-bold flex items-center gap-2 mb-2">
+                      <span className="text-3xl">🏆</span> Shop Details & Certifications
+                    </h2>
+                    <p className="text-muted-foreground">
+                      Tell customers about your expertise and credentials
+                    </p>
+                  </div>
+
+                  <div>
+                    <FormField
+                      control={form.control}
+                      name="description"
+                      render={({ field }) => (
+                        <FormItem>
+                          <div className="flex items-center justify-between mb-2">
+                            <FormLabel>About Your Shop *</FormLabel>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={generateDescription}
+                              className="gap-2"
+                            >
+                              <Sparkles className="h-4 w-4" />
+                              AI Generate
+                            </Button>
+                          </div>
+                          <FormControl>
+                            <Textarea
+                              placeholder="Tell customers about your shop, expertise, and what makes you special..."
+                              {...field}
+                              rows={5}
+                              className="bg-background/50 border-primary/20 focus:border-primary/50 resize-none"
+                              data-testid="textarea-description"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div>
+                    <h3 className="font-bold mb-3 flex items-center gap-2">
+                      <Award className="h-5 w-5 text-primary" />
+                      Certifications (Optional)
+                    </h3>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                      {CERTIFICATIONS.map((cert) => (
+                        <button
+                          key={cert.id}
+                          type="button"
+                          onClick={() => handleCertificationToggle(cert.id)}
+                          className={`p-3 rounded-lg border-2 transition-all text-sm ${
+                            selectedCertifications.includes(cert.id)
+                              ? "bg-primary/20 border-primary text-primary"
+                              : "border-primary/20 bg-background/50 text-muted-foreground hover:border-primary/50"
+                          }`}
+                        >
+                          <span className="mr-2">{cert.icon}</span>
+                          {cert.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <FormField
+                    control={form.control}
+                    name="shopPolicies"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Shop Policies & Guarantees (Optional)</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder="e.g., 12-month warranty on parts, satisfaction guarantee..."
+                            {...field}
+                            rows={3}
+                            className="bg-background/50 border-primary/20 focus:border-primary/50 resize-none"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="space-y-3 p-4 bg-primary/10 border border-primary/30 rounded-lg">
+                    <h3 className="font-bold text-sm">Communication Settings</h3>
+
+                    <div>
+                      <h4 className="text-sm font-medium mb-2">Preferred Contact Methods:</h4>
+                      <div className="grid grid-cols-2 gap-2">
+                        {CONTACT_METHODS.map(({ id, label, icon: Icon }) => (
+                          <button
+                            key={id}
+                            type="button"
+                            onClick={() => handleContactMethodToggle(id)}
+                            className={`p-2 rounded border transition-all text-xs flex items-center gap-2 ${
+                              selectedContactMethods.includes(id)
+                                ? "bg-primary/20 border-primary text-primary"
+                                : "border-primary/20 bg-background/30 text-muted-foreground"
+                            }`}
+                          >
+                            <Icon className="h-4 w-4" />
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-2 border-t border-primary/20">
+                      <Checkbox
+                        id="chat-enabled"
+                        checked={form.getValues("chatEnabled")}
+                        onCheckedChange={(checked) =>
+                          form.setValue("chatEnabled", checked as boolean)
+                        }
+                      />
+                      <label htmlFor="chat-enabled" className="text-sm cursor-pointer">
+                        Enable Chat With Customers
+                      </label>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        id="mobile-service"
+                        checked={form.getValues("mobileServiceEnabled")}
+                        onCheckedChange={(checked) =>
+                          form.setValue("mobileServiceEnabled", checked as boolean)
+                        }
+                      />
+                      <label htmlFor="mobile-service" className="text-sm cursor-pointer">
+                        Enable Mobile Mechanic Service
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            )}
+
+            {/* Step 5: Business Hours */}
+            {currentStep === 5 && (
+              <Card className="p-8 bg-gradient-to-br from-card/80 to-card/40 border-primary/20 backdrop-blur">
+                <div className="space-y-6">
+                  <div>
+                    <h2 className="text-2xl font-bold flex items-center gap-2 mb-2">
+                      <span className="text-3xl">⏰</span> Business Hours
+                    </h2>
+                    <p className="text-muted-foreground">Set your shop's operating hours</p>
+                  </div>
+
+                  <div className="space-y-3">
+                    {DAYS.map((day) => (
+                      <div key={day} className="flex items-center gap-3 p-3 bg-background/50 rounded-lg">
+                        <div className="w-24 font-medium text-sm">{day}</div>
+
+                        {businessHours[day].closed ? (
+                          <div className="flex-1 text-muted-foreground text-sm">Closed</div>
+                        ) : (
+                          <div className="flex-1 flex items-center gap-2">
+                            <input
+                              type="time"
+                              value={businessHours[day].open}
+                              onChange={(e) =>
+                                setBusinessHours((prev) => ({
+                                  ...prev,
+                                  [day]: { ...prev[day], open: e.target.value },
+                                }))
+                              }
+                              className="px-2 py-1 rounded border bg-background text-sm"
+                              data-testid={`time-open-${day}`}
+                            />
+                            <span className="text-xs text-muted-foreground">to</span>
+                            <input
+                              type="time"
+                              value={businessHours[day].close}
+                              onChange={(e) =>
+                                setBusinessHours((prev) => ({
+                                  ...prev,
+                                  [day]: { ...prev[day], close: e.target.value },
+                                }))
+                              }
+                              className="px-2 py-1 rounded border bg-background text-sm"
+                              data-testid={`time-close-${day}`}
+                            />
+                          </div>
+                        )}
+
+                        <label className="flex items-center gap-2 text-xs cursor-pointer whitespace-nowrap">
+                          <input
+                            type="checkbox"
+                            checked={businessHours[day].closed}
+                            onChange={(e) =>
+                              setBusinessHours((prev) => ({
+                                ...prev,
+                                [day]: { ...prev[day], closed: e.target.checked },
+                              }))
+                            }
+                            data-testid={`checkbox-closed-${day}`}
+                          />
+                          Closed
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </Card>
+            )}
+
+            {/* Step 6: Photos & Media */}
+            {currentStep === 6 && (
+              <Card className="p-8 bg-gradient-to-br from-card/80 to-card/40 border-primary/20 backdrop-blur">
+                <div className="space-y-6">
+                  <div>
+                    <h2 className="text-2xl font-bold flex items-center gap-2 mb-2">
+                      <span className="text-3xl">📸</span> Photos & Media
+                    </h2>
+                    <p className="text-muted-foreground">Add images of your shop and team</p>
+                  </div>
+
+                  <div
+                    onClick={() => fileInputRef.current?.click()}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const files = e.dataTransfer.files;
+                      handleImageUpload({ target: { files } } as any);
+                    }}
+                    className="border-2 border-dashed border-primary/30 rounded-lg p-8 text-center cursor-pointer hover:border-primary/50 transition-all bg-background/50"
+                    data-testid="dropzone-images"
+                  >
+                    <Upload className="h-12 w-12 text-primary mx-auto mb-3 opacity-50" />
+                    <p className="font-medium">Drag and drop images or click to browse</p>
+                    <p className="text-xs text-muted-foreground mt-1">Max 5 images, 10MB each (JPG, PNG)</p>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      multiple
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      className="hidden"
+                      data-testid="input-images"
+                    />
+                  </div>
+
+                  {uploadedImages.length > 0 && (
+                    <div>
+                      <p className="text-sm font-medium mb-3">
+                        {uploadedImages.length} of 5 images uploaded
+                      </p>
+                      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                        {uploadedImages.map((img, idx) => (
+                          <div key={idx} className="relative group">
+                            <img
+                              src={img}
+                              alt={`Shop ${idx + 1}`}
+                              className="w-full h-24 object-cover rounded border border-primary/20"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeImage(idx)}
+                              className="absolute -top-2 -right-2 bg-destructive text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                              data-testid={`button-remove-image-${idx}`}
+                            >
+                              <X className="h-4 w-4" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </Card>
+            )}
+
+            {/* Step 7: Review & Publish */}
+            {currentStep === 7 && (
+              <Card className="p-8 bg-gradient-to-br from-card/80 to-card/40 border-primary/20 backdrop-blur">
+                <div className="space-y-6">
+                  <div>
+                    <h2 className="text-2xl font-bold flex items-center gap-2 mb-2">
+                      <span className="text-3xl">✨</span> Review & Publish
+                    </h2>
+                    <p className="text-muted-foreground">Review your listing before publishing</p>
+                  </div>
+
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg">
+                      <p className="text-sm text-muted-foreground">
+                        <strong>Shop:</strong> {form.getValues("businessName")}
+                      </p>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        <strong>Owner:</strong> {form.getValues("ownerName")}
+                      </p>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        <strong>Location:</strong> {form.getValues("city")}, {form.getValues("state")}
+                      </p>
+                    </div>
+
+                    <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg">
+                      <p className="text-sm text-muted-foreground">
+                        <strong>Services:</strong> {selectedServices.length}
+                      </p>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        <strong>Certifications:</strong> {selectedCertifications.length || "None"}
+                      </p>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        <strong>Photos:</strong> {uploadedImages.length}/5
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-background/50 border border-primary/20 rounded-lg">
+                    <p className="text-sm font-medium mb-2">Services Offered:</p>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedServices.map((service) => (
+                        <Badge key={service} variant="outline" className="border-primary/30">
+                          {service}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-green-500/10 border border-green-500/30 rounded-lg flex items-start gap-3">
+                    <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <p className="font-medium text-sm">Your listing is ready to publish!</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Once published, your shop will be visible to customers searching for services in your
+                        area.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            )}
+
+            {/* Navigation Buttons */}
+            <div className="flex gap-3 justify-between pt-6">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handlePrevStep}
+                disabled={currentStep === 1}
+                className="gap-2"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Back
+              </Button>
+
+              <div className="flex gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="gap-2"
+                  data-testid="button-save-draft"
+                >
+                  💾 Save Draft
+                </Button>
+
+                {currentStep === STEPS.length ? (
+                  <>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="gap-2"
+                      data-testid="button-preview"
+                    >
+                      👁️ Preview
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={handlePublish}
+                      disabled={createMechanicMutation.isPending}
+                      className="gap-2 bg-gradient-to-r from-blue-500 to-purple-500"
+                      data-testid="button-publish"
+                    >
+                      {createMechanicMutation.isPending && (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      )}
+                      🚀 Publish Listing
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    type="button"
+                    onClick={handleNextStep}
+                    disabled={!canProceedStep()}
+                    className="gap-2 bg-gradient-to-r from-blue-500 to-purple-500"
+                  >
+                    Next
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+            </div>
+          </form>
+        </Form>
+      </div>
     </div>
   );
 }
