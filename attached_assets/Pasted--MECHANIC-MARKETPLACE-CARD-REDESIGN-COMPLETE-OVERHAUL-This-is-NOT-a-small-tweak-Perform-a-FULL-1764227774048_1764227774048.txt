@@ -1,0 +1,134 @@
+🚀 MECHANIC MARKETPLACE CARD REDESIGN – COMPLETE OVERHAUL
+
+This is NOT a small tweak. Perform a FULL redesign + data integration across backend + frontend.
+
+1. Pull full shop data into marketplace response
+
+For each mechanic listing, fetch and return:
+
+shopName
+
+rating
+
+plan (Free / Pro / Premium)
+
+verified boolean
+
+description (full string)
+
+services[]
+
+photos[] (array of URLs)
+
+address (city, state)
+
+phone
+
+pricingCategories if available
+
+Update the backend API so the marketplace endpoint returns ALL fields above.
+If fields don’t exist in schema, add them and update the create/edit mechanic form to save them.
+
+2. Redesign Marketplace Cards to Look Like Amazon/Yelp
+NEW CARD LAYOUT (Implement exactly)
++-------------------------------------------------------------+
+| [Main Cover Photo] (full width, 16:9, rounded corners)      |
+|                                                             |
+|   Shop Name             ★ 4.9            Premium Badge      |
+|   City, State           ✔ Verified                           |
+|                                                             |
+|   Short Description (first 140 chars)                       |
+|   "...see more"                                             |
+|                                                             |
+|   Photo thumbnails (carousel 80x80 each)                    |
+|   [  image1  ][ image2 ][ image3 ][ ... ]                   |
+|                                                             |
+|   Services Offered (chips)                                  |
+|   [ Oil Change ] [ Tires ] [ Brake Repair ] ...             |
+|                                                             |
+|   Buttons:                                                  |
+|   [ View Profile ] [ Call ] [ Book ]                        |
++-------------------------------------------------------------+
+
+RULES:
+
+Use photos[0] as the banner image.
+
+Show up to 5 thumbnail images below the description.
+
+Description must be trimmed to ~140 characters with “…see more”.
+
+Verified and Premium shops get colored badges.
+
+Buttons must be centered and equal width.
+
+3. Fix Description Handling
+
+Mechanic description MUST display:
+
+in marketplace preview
+
+in full shop profile
+
+in dashboard overview
+
+If shop has no description, show placeholder text:
+
+“This shop hasn’t added a description yet.”
+
+4. Shop Profile Page (When Clicked) – Must Look Premium
+
+Implement:
+
+Large top banner image (photos[0])
+
+Gallery grid for the rest of the photos (like Amazon product images)
+
+Full description, not truncated
+
+Services grid
+
+Contact info block
+
+Business hours (placeholder if missing)
+
+5. Styling Requirements
+
+Use the existing dark neon theme:
+
+Glassmorphism background
+
+12–16px radius on cards
+
+Smooth shadows
+
+Gradient outlines for Premium shops
+
+Verified checkmark in green
+
+Star rating styled like Google
+
+6. Testing Requirements
+
+After implementing:
+
+Create a test mechanic with:
+
+3 photos
+
+long description
+
+multiple services
+
+Confirm:
+
+marketplace card shows banner + thumbnails + truncated description
+
+shop profile displays full gallery + full description
+
+sidebar mechanic dropdown still works
+
+card buttons work and route correctly
+
+This MUST be treated as a full component refactor, NOT a small patch.
+Update backend, UI components, styles, and test end-to-end.
