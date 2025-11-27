@@ -3598,15 +3598,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Mechanic not found" });
       }
 
-      // Create service request in database
-      const serviceRequest = await storage.createServiceRequest({
+      // Create booking in the new unified bookings table
+      const booking = await storage.createBooking({
         userId,
         mechanicId,
         vehicleId,
-        serviceType,
-        description: description || "",
-        requestedDate: requestedDate ? new Date(requestedDate) : undefined,
-      } as any);
+        serviceNeeded: serviceType,
+        additionalDetails: description || "",
+        preferredDate: requestedDate ? new Date(requestedDate) : undefined,
+      });
 
       // Send SMS notification to mechanic if Pro/Premium tier
       if (mechanic.subscriptionTier !== "free" && mechanic.phone && mechanic.leadNotificationsEnabled) {
@@ -3628,7 +3628,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json({ 
         success: true, 
         message: "Service request sent to mechanic",
-        serviceRequest 
+        booking 
       });
     } catch (error: any) {
       console.error("Error creating service request:", error);
