@@ -1178,6 +1178,14 @@ export class DatabaseStorage implements IStorage {
     return mechanic;
   }
 
+  async getMechanicByUserId(userId: string): Promise<Mechanics | undefined> {
+    const [mechanic] = await db
+      .select()
+      .from(mechanics)
+      .where(eq(mechanics.userId, userId));
+    return mechanic;
+  }
+
   async getMechanicsByLocation(latitude: string, longitude: string, radiusMiles: number = 25): Promise<Mechanics[]> {
     // Simplified distance calculation: return mechanics within radius
     // In production, use PostGIS for accurate distance queries

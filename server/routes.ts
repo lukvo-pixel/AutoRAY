@@ -3691,7 +3691,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get bookings for mechanic dashboard
+  // Get bookings for mechanic dashboard (new endpoint with mechanicId param)
   app.get("/api/bookings/mechanic/:mechanicId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
@@ -3702,6 +3702,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const bookings = await storage.getBookingsByMechanic(req.params.mechanicId);
+      res.json(bookings);
+    } catch (error: any) {
+      console.error("Error fetching bookings:", error);
+      res.status(500).json({ error: "Failed to fetch bookings" });
+    }
+  });
+
+  // Get bookings for current user's mechanic (legacy endpoint - gets mechanic from auth context)
+  app.get("/api/mechanics/bookings", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      const mechanic = await storage.getMechanicByUserId(userId);
+      
+      if (!mechanic) {
+        return res.status(404).json({ error: "Mechanic not found" });
+      }
+      
+      const bookings = await storage.getBookingsByMechanic(mechanic.id);
       res.json(bookings);
     } catch (error: any) {
       console.error("Error fetching bookings:", error);
