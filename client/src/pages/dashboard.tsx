@@ -24,7 +24,6 @@ import { AdvancedAIInsights } from "@/components/advanced-ai-insights";
 import { SeasonalHeader } from "@/components/seasonal-header";
 import { ForecastLoading } from "@/components/forecast-loading";
 import { ProactiveMaintenanceCard } from "@/components/proactive-maintenance-card";
-import { SmartBundlesCard } from "@/components/smart-bundles-card";
 import { ThemeSelector } from "@/components/theme-selector";
 import { LanguageSelector } from "@/components/language-selector";
 import { EvosyncRecommendationPanel } from "@/components/evosync-recommendation-panel";
@@ -574,11 +573,6 @@ export default function Dashboard() {
         predictions={comprehensivePredictions}
         analytics={vehicleAnalytics}
       />
-
-      {/* LEVEL 7: Smart Service Bundles - Optimization Intelligence */}
-      {proactiveInsights?.optimizationSuggestions && proactiveInsights.optimizationSuggestions.length > 0 && (
-        <SmartBundlesCard suggestions={proactiveInsights.optimizationSuggestions} />
-      )}
 
       {/* SECTION 2: System Health */}
       <Card className="border-primary/10 hover-elevate relative overflow-hidden">
