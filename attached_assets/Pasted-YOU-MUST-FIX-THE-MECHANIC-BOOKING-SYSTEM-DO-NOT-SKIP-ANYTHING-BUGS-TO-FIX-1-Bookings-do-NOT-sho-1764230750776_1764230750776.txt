@@ -1,0 +1,131 @@
+YOU MUST FIX THE MECHANIC BOOKING SYSTEM. DO NOT SKIP ANYTHING.
+
+BUGS TO FIX:
+1. Bookings do NOT show up in the mechanic’s “Bookings & Appointments” page.
+2. “Mechanic not found” appears after creating a service request.
+3. MechanicId is NOT being saved or fetched correctly.
+4. The system uses different IDs across pages (mechanic.id, listing.id, shopId, etc.)
+5. The mechanic dashboard can’t see incoming service requests.
+
+YOUR JOB:
+Make the entire booking flow work end-to-end.
+
+==========================================================
+PART A — FIND AND FIX WRONG mechanicId VALUES
+==========================================================
+Search the whole project for:
+- mechanicId
+- mechanic.id
+- listing.id
+- shopId
+- ownerId
+
+You MUST standardize the mechanic identifier.
+
+RULE:
+The system should ALWAYS use the mechanic’s internal ID (the record in the database).
+
+NOT listingId  
+NOT userId  
+NOT shopId
+
+Replace any incorrect ID with the correct mechanic.id.
+
+==========================================================
+PART B — FIX SERVICE REQUEST CREATION (IMPORTANT)
+==========================================================
+
+Find the API route that handles booking creation:
+Example:
+- /api/service-requests/create
+- /api/mechanics/book
+- /api/bookings/create
+
+The Prisma create must include:
+
+await prisma.serviceRequest.create({
+  data: {
+    mechanicId: body.mechanicId,   // MUST NOT BE NULL
+    userId: session.user.id,
+    vehicleId: body.vehicleId,
+    serviceNeeded: body.serviceNeeded,
+    additionalDetails: body.additionalDetails,
+    preferredDate: body.preferredDate
+  }
+});
+
+If body.mechanicId is undefined:
+→ FIX the frontend form immediately.
+
+==========================================================
+PART C — FIX REQUEST SERVICE FORM (FRONTEND)
+==========================================================
+
+Find where the booking form submits payload.
+
+You MUST send the true mechanicId:
+
+const payload = {
+  mechanicId: selectedMechanic.id, 
+  vehicleId,
+  serviceNeeded,
+  additionalDetails,
+  preferredDate
+};
+
+If selectedMechanic gives listing.id instead of id:
+→ Replace with the actual mechanic.id lookup.
+
+==========================================================
+PART D — FIX MECHANIC BOOKINGS FETCH
+==========================================================
+
+Find the route that loads bookings for the mechanic dashboard.
+
+It currently uses the WRONG filter, for example:
+where: { ownerId: session.user.id }
+or
+where: { listingId: session.user.id }
+or
+where: { userId: session.user.id }
+
+You MUST replace it with:
+
+where: { mechanicId: mechanic.id }
+
+So mechanics see their incoming bookings.
+
+==========================================================
+PART E — FIX MECHANIC PROFILE ROUTE (MECHANIC NOT FOUND)
+==========================================================
+
+Find the profile page route:
+- /mechanic/[id]
+- /mechanics/profile/[id]
+
+The loader MUST use:
+
+const mechanic = await prisma.mechanic.findUnique({
+  where: { id: params.id }
+});
+
+If params.id is wrong, fix the link in marketplace cards:
+
+<Link href={`/mechanics/${mechanic.id}`}>
+
+==========================================================
+PART F — TEST AFTER FIXING
+==========================================================
+1. Create a mechanic listing.
+2. Book a service from a user account.
+3. Confirm the serviceRequest row contains mechanicId.
+4. Mechanic Dashboard → Bookings & Appointments MUST show the request.
+5. Clicking the mechanic card must NOT show “Mechanic not found”.
+
+==========================================================
+ONLY EDIT THE ID LOGIC, API LOGIC, AND QUERIES.
+DO NOT TOUCH THE DESIGN OR STYLING.
+THIS IS A BACKEND + DATA FIX.
+==========================================================
+
+BEGIN FIXING NOW.

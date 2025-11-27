@@ -11,7 +11,7 @@ export default function MechanicBookingsPage() {
   const { shop } = useContext(MechanicContext);
 
   const { data: bookingsData, isLoading, error } = useQuery({
-    queryKey: ["service-requests", "mechanic", shop?.id],
+    queryKey: [`/api/service-requests/mechanic`, shop?.id],
     queryFn: async () => {
       if (!shop?.id) throw new Error("Shop ID not available");
       const response: any = await apiRequest("GET", `/api/service-requests/mechanic/${shop.id}`);
