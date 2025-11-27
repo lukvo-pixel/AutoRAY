@@ -441,23 +441,8 @@ export default function AIAssistant() {
   };
 
   return (
-    <div
-      ref={containerRef}
-      onMouseDown={handleMouseDown}
-      className="cursor-grab active:cursor-grabbing"
-      style={{
-        position: 'fixed',
-        left: `${position.x}px`,
-        top: `${position.y}px`,
-        zIndex: 50,
-        width: '80vw',
-        maxWidth: '1400px',
-        height: '80vh',
-        maxHeight: '800px',
-        transition: isDragging ? 'none' : 'box-shadow 0.2s ease-out',
-      }}
-    >
-      <div className="min-h-full bg-gradient-to-br from-background via-background/95 to-background/90 rounded-lg shadow-lg border border-primary/10 flex flex-col overflow-hidden">
+    <div className="h-full flex flex-col overflow-hidden bg-gradient-to-br from-background via-background/95 to-background/90">
+      <div className="min-h-full flex flex-col overflow-hidden">
         {/* Animated background effects */}
         <div className="fixed inset-0 pointer-events-none overflow-hidden rounded-lg">
           <div className="absolute inset-0" style={{
@@ -641,8 +626,8 @@ export default function AIAssistant() {
             </Card>
           </div>
 
-          {/* CENTER PANEL - Chat */}
-          <div className="flex-1 flex flex-col bg-background/40 h-full border-l border-primary/10">
+          {/* RIGHT PANEL - Chat */}
+          <div className="flex-1 flex flex-col overflow-hidden bg-background/40 border-l border-primary/10">
             {/* Chat Header */}
             <div className="flex-shrink-0 border-b border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-3">
               <div className="flex items-center gap-2">
