@@ -16,7 +16,7 @@ export default function MechanicProfile() {
   const queryClient = useQueryClient();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-  const { data, isLoading } = useQuery<Mechanics>({
+  const { data, isLoading } = useQuery<{ mechanic: Mechanics }>({
     queryKey: ["/api/mechanics", params?.id],
     queryFn: async () => {
       const response = await apiRequest("GET", `/api/mechanics/${params?.id}`);
@@ -25,7 +25,7 @@ export default function MechanicProfile() {
     enabled: !!params?.id,
   });
 
-  const mechanic = data;
+  const mechanic = data?.mechanic;
 
   const deleteMutation = useMutation({
     mutationFn: async () => {
