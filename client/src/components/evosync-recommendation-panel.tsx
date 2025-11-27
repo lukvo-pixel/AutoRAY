@@ -65,10 +65,10 @@ export function EvosyncRecommendationPanel({
 
   return (
     <Card className={`border-muted/20 bg-card shadow-none rounded-lg overflow-hidden`}>
-      <CardHeader className="py-2 px-3 border-b border-muted/15">
-        <div className="flex items-center gap-1.5">
-          <div className={`p-1 rounded-md ${riskStyle.bg} border border-muted/10`}>
-            <Brain className={`h-3.5 w-3.5 ${riskStyle.text}`} />
+      <CardHeader className="py-1.5 px-2 border-b border-muted/15">
+        <div className="flex items-center gap-1">
+          <div className={`p-0.5 rounded-md ${riskStyle.bg} border border-muted/10`}>
+            <Brain className={`h-3 w-3 ${riskStyle.text}`} />
           </div>
           <CardTitle className="text-xs font-semibold">
             EvoSync AI Recommendation
@@ -76,31 +76,31 @@ export function EvosyncRecommendationPanel({
         </div>
       </CardHeader>
 
-      <CardContent className="pt-1.5 px-2.5">
+      <CardContent className="pt-1 px-2">
         {/* Responsive Grid: 2 columns on desktop, 1 column on mobile */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-1">
           
           {/* Left Column - Summary Information */}
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             {/* Service Name */}
-            <div className="p-1 rounded-md bg-muted/30 border border-muted/10">
+            <div className="p-0.75 rounded-md bg-muted/30 border border-muted/10">
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-0.5">Service</p>
               <p className="text-xs font-semibold text-foreground truncate">{service}</p>
             </div>
 
             {/* Risk Level Badge */}
-            <div className={`p-1 rounded-md border border-muted/10 ${riskStyle.bg}`}>
+            <div className={`p-0.75 rounded-md border border-muted/10 ${riskStyle.bg}`}>
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-0.5">Risk</p>
-              <Badge className={`${riskStyle.bg} ${riskStyle.text} uppercase text-xs font-bold border-0 h-5`}>
+              <Badge className={`${riskStyle.bg} ${riskStyle.text} uppercase text-xs font-bold border-0 h-4`}>
                 {riskLevel}
               </Badge>
             </div>
 
             {/* Estimated Cost */}
-            <div className="p-1 rounded-md bg-muted/30 border border-muted/10">
+            <div className="p-0.75 rounded-md bg-muted/30 border border-muted/10">
               <div className="flex items-center justify-between gap-1">
                 <div className="flex items-center gap-0.5">
-                  <DollarSign className="h-2 w-2 text-muted-foreground" />
+                  <DollarSign className="h-1.5 w-1.5 text-muted-foreground" />
                   <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Cost</span>
                 </div>
                 <span className="font-semibold text-xs text-foreground">
@@ -110,10 +110,10 @@ export function EvosyncRecommendationPanel({
             </div>
 
             {/* Nearby Mechanics */}
-            <div className="p-1 rounded-md bg-muted/30 border border-muted/10">
+            <div className="p-0.75 rounded-md bg-muted/30 border border-muted/10">
               <div className="flex items-center justify-between gap-1">
                 <div className="flex items-center gap-0.5">
-                  <MapPin className="h-2 w-2 text-muted-foreground" />
+                  <MapPin className="h-1.5 w-1.5 text-muted-foreground" />
                   <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Mechanics</span>
                 </div>
                 <span className="font-semibold text-xs text-foreground">{nearbyMechanics}+</span>
@@ -121,16 +121,16 @@ export function EvosyncRecommendationPanel({
             </div>
 
             {/* AI Explanation */}
-            <div className="p-1 rounded-md bg-muted/30 border border-muted/10">
+            <div className="p-0.75 rounded-md bg-muted/30 border border-muted/10">
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-0.5">AI Insight</p>
               <p className="text-xs text-muted-foreground leading-tight line-clamp-2">{explanation}</p>
             </div>
 
             {/* Action Buttons */}
-            <div className="flex gap-1 pt-0.5">
+            <div className="flex gap-0.5 pt-0.5">
               <Button
                 onClick={handleBookService}
-                className="flex-1 h-6 text-xs"
+                className="flex-1 h-5 text-xs"
                 data-testid="button-book-service"
               >
                 Book
@@ -138,10 +138,10 @@ export function EvosyncRecommendationPanel({
               <Button
                 onClick={handleAskEvoSync}
                 variant="outline"
-                className="flex-1 h-6 text-xs"
+                className="flex-1 h-5 text-xs"
                 data-testid="button-ask-evosync"
               >
-                <MessageCircle className="h-2 w-2 mr-0.5" />
+                <MessageCircle className="h-1.5 w-1.5 mr-0.5" />
                 Ask
               </Button>
             </div>
@@ -159,8 +159,8 @@ export function EvosyncRecommendationPanel({
               </div>
               <div className="text-xs text-muted-foreground space-y-0.5">
                 <p className="truncate text-xs">Mike's Auto</p>
-                <p className="flex items-center gap-0.5"><Star className="h-1 w-1" /> Wait: 1-2d</p>
-                <p className="flex items-center gap-0.5 text-green-600"><Check className="h-1 w-1" /> Save $120+</p>
+                <p className="flex items-center gap-0.5"><Star className="h-0.75 w-0.75" /> Wait: 1-2d</p>
+                <p className="flex items-center gap-0.5 text-green-600"><Check className="h-0.75 w-0.75" /> Save $120+</p>
               </div>
             </div>
 
@@ -172,8 +172,8 @@ export function EvosyncRecommendationPanel({
               </div>
               <div className="text-xs text-muted-foreground space-y-0.5">
                 <p className="truncate text-xs">Official Service</p>
-                <p className="flex items-center gap-0.5"><Star className="h-1 w-1" /> OEM parts</p>
-                <p className="flex items-center gap-0.5 text-orange-600"><AlertCircle className="h-1 w-1" /> Higher</p>
+                <p className="flex items-center gap-0.5"><Star className="h-0.75 w-0.75" /> OEM parts</p>
+                <p className="flex items-center gap-0.5 text-orange-600"><AlertCircle className="h-0.75 w-0.75" /> Higher</p>
               </div>
             </div>
 
@@ -185,8 +185,8 @@ export function EvosyncRecommendationPanel({
               </div>
               <div className="text-xs text-muted-foreground space-y-0.5">
                 <p className="text-xs">Oil+Filter</p>
-                <p className="flex items-center gap-0.5 text-yellow-600"><Check className="h-1 w-1" /> Cheap</p>
-                <p className="flex items-center gap-0.5"><AlertCircle className="h-1 w-1" /> DIY needed</p>
+                <p className="flex items-center gap-0.5 text-yellow-600"><Check className="h-0.75 w-0.75" /> Cheap</p>
+                <p className="flex items-center gap-0.5"><AlertCircle className="h-0.75 w-0.75" /> DIY needed</p>
               </div>
             </div>
 
