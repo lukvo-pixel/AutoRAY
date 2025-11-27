@@ -148,50 +148,50 @@ export function EvosyncRecommendationPanel({
           </div>
 
           {/* Right Column - Cost Comparison */}
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Cost Comparison</p>
             
             {/* Local Mechanic Cost */}
-            <div className="p-1.5 rounded-lg bg-green-500/5 border border-green-500/30 space-y-0.5">
-              <div className="flex items-center justify-between gap-1">
+            <div className="p-1 rounded-lg bg-green-500/5 border border-green-500/30 space-y-0.5">
+              <div className="flex items-center justify-between gap-0.5">
                 <span className="text-xs font-semibold text-foreground">Local Mechanic</span>
                 <span className="text-xs font-bold text-green-500">$89 - $145</span>
               </div>
               <div className="text-xs text-muted-foreground space-y-0.5">
                 <p className="truncate">Mike's Auto Service</p>
-                <p className="flex items-center gap-1"><Star className="h-2 w-2" /> 1–2 days wait</p>
-                <p className="flex items-center gap-1 text-green-600"><Check className="h-2 w-2" /> Saves $120+</p>
+                <p className="flex items-center gap-0.5"><Star className="h-1.5 w-1.5" /> 1–2 days wait</p>
+                <p className="flex items-center gap-0.5 text-green-600"><Check className="h-1.5 w-1.5" /> Saves $120+</p>
               </div>
             </div>
 
             {/* Dealership Service */}
-            <div className="p-1.5 rounded-lg bg-orange-500/5 border border-orange-500/30 space-y-0.5">
-              <div className="flex items-center justify-between gap-1">
+            <div className="p-1 rounded-lg bg-orange-500/5 border border-orange-500/30 space-y-0.5">
+              <div className="flex items-center justify-between gap-0.5">
                 <span className="text-xs font-semibold text-foreground">Dealership</span>
                 <span className="text-xs font-bold text-orange-500">$220 - $320</span>
               </div>
               <div className="text-xs text-muted-foreground space-y-0.5">
                 <p className="truncate">Official Service</p>
-                <p className="flex items-center gap-1"><Star className="h-2 w-2" /> OEM parts</p>
-                <p className="flex items-center gap-1 text-orange-600"><AlertCircle className="h-2 w-2" /> Higher rates</p>
+                <p className="flex items-center gap-0.5"><Star className="h-1.5 w-1.5" /> OEM parts</p>
+                <p className="flex items-center gap-0.5 text-orange-600"><AlertCircle className="h-1.5 w-1.5" /> Higher rates</p>
               </div>
             </div>
 
             {/* DIY Parts Cost */}
-            <div className="p-1.5 rounded-lg bg-yellow-500/5 border border-yellow-500/30 space-y-0.5">
-              <div className="flex items-center justify-between gap-1">
+            <div className="p-1 rounded-lg bg-yellow-500/5 border border-yellow-500/30 space-y-0.5">
+              <div className="flex items-center justify-between gap-0.5">
                 <span className="text-xs font-semibold text-foreground">DIY Parts</span>
                 <span className="text-xs font-bold text-yellow-500">$24 - $38</span>
               </div>
               <div className="text-xs text-muted-foreground space-y-0.5">
                 <p>(Oil + Filter)</p>
-                <p className="flex items-center gap-1 text-yellow-600"><Check className="h-2 w-2" /> Cheapest</p>
-                <p className="flex items-center gap-1"><AlertCircle className="h-2 w-2" /> Needs tools</p>
+                <p className="flex items-center gap-0.5 text-yellow-600"><Check className="h-1.5 w-1.5" /> Cheapest</p>
+                <p className="flex items-center gap-0.5"><AlertCircle className="h-1.5 w-1.5" /> Needs tools</p>
               </div>
             </div>
 
             {/* EvoSync Recommendation Highlight */}
-            <div className={`p-1.5 rounded-lg ${riskStyle.bg} border ${riskStyle.border}`}>
+            <div className={`p-1 rounded-lg ${riskStyle.bg} border ${riskStyle.border}`}>
               <p className="text-xs font-semibold text-foreground">
                 <span className="text-primary">✓</span> Local mechanic recommended
               </p>
