@@ -65,11 +65,11 @@ export default function MechanicDashboard() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const queryClient = useQueryClient();
 
-  const { data: myListingData, refetch } = useQuery({
+  const { data: myListingData, refetch } = useQuery<{ hasMechanic: boolean; mechanic: Mechanics | null }>({
     queryKey: ["/api/mechanic/my-listing"],
   });
 
-  const mechanic = (myListingData && myListingData.mechanic && myListingData.mechanic.status === "active") 
+  const mechanic = (myListingData?.mechanic && myListingData.mechanic.status === "active") 
     ? myListingData.mechanic as Mechanics 
     : undefined;
 
@@ -126,39 +126,53 @@ export default function MechanicDashboard() {
   if (!mechanic) {
     return (
       <>
-        <div className="p-6 max-w-7xl mx-auto flex items-center justify-center min-h-screen">
-          <Card className="p-12 bg-gradient-to-br from-primary/10 via-purple-500/5 to-transparent border-primary/20 text-center space-y-6 max-w-md">
-            <div className="flex justify-center">
-              <div className="p-4 bg-primary/10 rounded-full">
-                <Wrench className="h-16 w-16 text-primary" />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <h2 className="text-3xl font-bold">No Shop Created Yet</h2>
-              <p className="text-muted-foreground text-lg">
-                Create your shop profile, showcase your services, and start receiving bookings from customers.
+        <div className="p-6 max-w-7xl mx-auto">
+          {/* Setup Banner */}
+          <div className="mb-6 p-4 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-start gap-3">
+            <AlertCircle className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <h3 className="font-semibold text-amber-900 dark:text-amber-100">Complete Your Mechanic Setup</h3>
+              <p className="text-sm text-amber-800 dark:text-amber-200 mt-1">
+                Create your shop profile to unlock all mechanic tools and start receiving bookings from customers.
               </p>
             </div>
-            <Button size="lg" id="createShopButton" onClick={() => setShowWizard(true)} data-testid="button-create-first-listing" className="h-12 px-8 text-base">
-              + Create Your Shop
-            </Button>
-          </Card>
-        </div>
+          </div>
 
-        <Dialog open={showWizard} onOpenChange={setShowWizard}>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
-            <button
-              onClick={() => setShowWizard(false)}
-              className="absolute right-4 top-4 z-50 text-muted-foreground hover:text-foreground"
-              data-testid="button-close-wizard"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <div className="p-6">
-              <MechanicCreateListing onCreated={handleListingCreated} />
-            </div>
-          </DialogContent>
-        </Dialog>
+          {/* Main Setup Card */}
+          <div className="flex items-center justify-center min-h-[calc(100vh-200px)]">
+            <Card className="p-12 bg-gradient-to-br from-primary/10 via-purple-500/5 to-transparent border-primary/20 text-center space-y-6 max-w-md">
+              <div className="flex justify-center">
+                <div className="p-4 bg-primary/10 rounded-full">
+                  <Wrench className="h-16 w-16 text-primary" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <h2 className="text-3xl font-bold">Create Your Shop</h2>
+                <p className="text-muted-foreground text-lg">
+                  Set up your shop profile, showcase your services, and start receiving bookings from customers.
+                </p>
+              </div>
+              <Button size="lg" id="createShopButton" onClick={() => setShowWizard(true)} data-testid="button-create-first-listing" className="h-12 px-8 text-base">
+                + Create Your Shop
+              </Button>
+            </Card>
+          </div>
+
+          <Dialog open={showWizard} onOpenChange={setShowWizard}>
+            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
+              <button
+                onClick={() => setShowWizard(false)}
+                className="absolute right-4 top-4 z-50 text-muted-foreground hover:text-foreground"
+                data-testid="button-close-wizard"
+              >
+                <X className="h-5 w-5" />
+              </button>
+              <div className="p-6">
+                <MechanicCreateListing onCreated={handleListingCreated} />
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
       </>
     );
   }

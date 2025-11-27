@@ -108,8 +108,15 @@ export function AppSidebar() {
   const exploreDropdownRef = useRef<HTMLDivElement>(null);
   const toolsDropdownRef = useRef<HTMLDivElement>(null);
   const mechanicDropdownRef = useRef<HTMLDivElement>(null);
+  const [, navigate] = useLocation();
   
   const { hasShop, isLoading } = useMechanicContext();
+
+  // Handle locked mechanic item clicks
+  const handleLockedMechanicClick = (e: any) => {
+    e.preventDefault();
+    navigate("/mechanic");
+  };
 
   // Auto-scroll Explore dropdown into view when expanded
   useEffect(() => {
@@ -396,90 +403,217 @@ export function AppSidebar() {
 
         <Separator />
 
-        {/* Mechanic Section */}
+        {/* Mechanic Section - ALWAYS VISIBLE */}
         <SidebarGroup className="py-1">
           <SidebarGroupContent>
-            {hasShop ? (
-              // HAS SHOP: Show collapsible with 8 mechanic items
-              <Collapsible open={mechanicOpen} onOpenChange={setMechanicOpen} className="w-full">
-                <CollapsibleTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-between px-1.5 py-1.5 h-auto hover-elevate"
-                    data-testid="button-mechanic-collapse"
+            <Collapsible open={mechanicOpen} onOpenChange={setMechanicOpen} className="w-full">
+              <CollapsibleTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="w-full justify-between px-1.5 py-1.5 h-auto hover-elevate"
+                  data-testid="button-mechanic-collapse"
+                >
+                  <span className={`font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent ${!hasShop ? 'opacity-50' : ''}`}>
+                    Mechanic
+                  </span>
+                  <ChevronDown 
+                    className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${
+                      mechanicOpen ? "" : "-rotate-90"
+                    }`} 
+                  />
+                </Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
+                <div ref={mechanicDropdownRef} className="pl-3 mt-1 space-y-1">
+                  {/* Dashboard - Always accessible */}
+                  <Button 
+                    variant="ghost" 
+                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" 
+                    asChild
                   >
-                    <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                      Mechanic
-                    </span>
-                    <ChevronDown 
-                      className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${
-                        mechanicOpen ? "" : "-rotate-90"
-                      }`} 
-                    />
+                    <Link href="/mechanic" data-testid="link-mechanic-dashboard">
+                      <Gauge className="h-4 w-4 text-blue-400" />
+                      <span className="text-xs">Mechanic Dashboard</span>
+                    </Link>
                   </Button>
-                </CollapsibleTrigger>
-                <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
-                  <div ref={mechanicDropdownRef} className="pl-3 mt-1 space-y-1">
-                    <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
-                      <Link href="/mechanic" data-testid="link-mechanic-dashboard">
-                        <Gauge className="h-4 w-4 text-blue-400" />
-                        <span className="text-xs">Mechanic Dashboard</span>
-                      </Link>
-                    </Button>
-                    <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
+
+                  {/* Bookings - Locked if no shop */}
+                  <Button 
+                    variant="ghost" 
+                    className={`w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs transition-all duration-200 ${
+                      hasShop 
+                        ? 'text-muted-foreground hover:text-foreground hover-elevate' 
+                        : 'opacity-50 cursor-not-allowed text-muted-foreground'
+                    }`}
+                    disabled={!hasShop}
+                    onClick={!hasShop ? handleLockedMechanicClick : undefined}
+                    asChild={hasShop}
+                  >
+                    {hasShop ? (
                       <Link href="/mechanic/bookings" data-testid="link-mechanic-bookings">
                         <Calendar className="h-4 w-4 text-purple-400" />
                         <span className="text-xs">Bookings & Appointments</span>
                       </Link>
-                    </Button>
-                    <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
+                    ) : (
+                      <div>
+                        <Calendar className="h-4 w-4 text-purple-400" />
+                        <span className="text-xs">Bookings & Appointments</span>
+                      </div>
+                    )}
+                  </Button>
+
+                  {/* Messages - Locked if no shop */}
+                  <Button 
+                    variant="ghost" 
+                    className={`w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs transition-all duration-200 ${
+                      hasShop 
+                        ? 'text-muted-foreground hover:text-foreground hover-elevate' 
+                        : 'opacity-50 cursor-not-allowed text-muted-foreground'
+                    }`}
+                    disabled={!hasShop}
+                    onClick={!hasShop ? handleLockedMechanicClick : undefined}
+                    asChild={hasShop}
+                  >
+                    {hasShop ? (
                       <Link href="/mechanic/messages" data-testid="link-mechanic-messages">
                         <MessageCircle className="h-4 w-4 text-cyan-400" />
                         <span className="text-xs">Messages / Chat</span>
                       </Link>
-                    </Button>
-                    <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
+                    ) : (
+                      <div>
+                        <MessageCircle className="h-4 w-4 text-cyan-400" />
+                        <span className="text-xs">Messages / Chat</span>
+                      </div>
+                    )}
+                  </Button>
+
+                  {/* Vehicles - Locked if no shop */}
+                  <Button 
+                    variant="ghost" 
+                    className={`w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs transition-all duration-200 ${
+                      hasShop 
+                        ? 'text-muted-foreground hover:text-foreground hover-elevate' 
+                        : 'opacity-50 cursor-not-allowed text-muted-foreground'
+                    }`}
+                    disabled={!hasShop}
+                    onClick={!hasShop ? handleLockedMechanicClick : undefined}
+                    asChild={hasShop}
+                  >
+                    {hasShop ? (
                       <Link href="/mechanic/vehicles" data-testid="link-mechanic-vehicles">
                         <Car className="h-4 w-4 text-rose-400" />
                         <span className="text-xs">Vehicles in Service</span>
                       </Link>
-                    </Button>
-                    <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
+                    ) : (
+                      <div>
+                        <Car className="h-4 w-4 text-rose-400" />
+                        <span className="text-xs">Vehicles in Service</span>
+                      </div>
+                    )}
+                  </Button>
+
+                  {/* Listings - Locked if no shop */}
+                  <Button 
+                    variant="ghost" 
+                    className={`w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs transition-all duration-200 ${
+                      hasShop 
+                        ? 'text-muted-foreground hover:text-foreground hover-elevate' 
+                        : 'opacity-50 cursor-not-allowed text-muted-foreground'
+                    }`}
+                    disabled={!hasShop}
+                    onClick={!hasShop ? handleLockedMechanicClick : undefined}
+                    asChild={hasShop}
+                  >
+                    {hasShop ? (
                       <Link href="/mechanic/listings" data-testid="link-mechanic-shop-listing">
                         <Store className="h-4 w-4 text-amber-400" />
                         <span className="text-xs">Manage Shop Listing</span>
                       </Link>
-                    </Button>
-                    <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
+                    ) : (
+                      <div>
+                        <Store className="h-4 w-4 text-amber-400" />
+                        <span className="text-xs">Manage Shop Listing</span>
+                      </div>
+                    )}
+                  </Button>
+
+                  {/* Services - Locked if no shop */}
+                  <Button 
+                    variant="ghost" 
+                    className={`w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs transition-all duration-200 ${
+                      hasShop 
+                        ? 'text-muted-foreground hover:text-foreground hover-elevate' 
+                        : 'opacity-50 cursor-not-allowed text-muted-foreground'
+                    }`}
+                    disabled={!hasShop}
+                    onClick={!hasShop ? handleLockedMechanicClick : undefined}
+                    asChild={hasShop}
+                  >
+                    {hasShop ? (
                       <Link href="/mechanic/services" data-testid="link-mechanic-services">
                         <Wrench className="h-4 w-4 text-orange-400" />
                         <span className="text-xs">Manage Services & Pricing</span>
                       </Link>
-                    </Button>
-                    <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
+                    ) : (
+                      <div>
+                        <Wrench className="h-4 w-4 text-orange-400" />
+                        <span className="text-xs">Manage Services & Pricing</span>
+                      </div>
+                    )}
+                  </Button>
+
+                  {/* Reviews - Locked if no shop */}
+                  <Button 
+                    variant="ghost" 
+                    className={`w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs transition-all duration-200 ${
+                      hasShop 
+                        ? 'text-muted-foreground hover:text-foreground hover-elevate' 
+                        : 'opacity-50 cursor-not-allowed text-muted-foreground'
+                    }`}
+                    disabled={!hasShop}
+                    onClick={!hasShop ? handleLockedMechanicClick : undefined}
+                    asChild={hasShop}
+                  >
+                    {hasShop ? (
                       <Link href="/mechanic/reviews" data-testid="link-mechanic-reviews">
                         <Star className="h-4 w-4 text-yellow-400" />
                         <span className="text-xs">Reviews & Ratings</span>
                       </Link>
-                    </Button>
-                    <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
+                    ) : (
+                      <div>
+                        <Star className="h-4 w-4 text-yellow-400" />
+                        <span className="text-xs">Reviews & Ratings</span>
+                      </div>
+                    )}
+                  </Button>
+
+                  {/* AI Tools - Locked if no shop */}
+                  <Button 
+                    variant="ghost" 
+                    className={`w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs transition-all duration-200 ${
+                      hasShop 
+                        ? 'text-muted-foreground hover:text-foreground hover-elevate' 
+                        : 'opacity-50 cursor-not-allowed text-muted-foreground'
+                    }`}
+                    disabled={!hasShop}
+                    onClick={!hasShop ? handleLockedMechanicClick : undefined}
+                    asChild={hasShop}
+                  >
+                    {hasShop ? (
                       <Link href="/mechanic/ai-tools" data-testid="link-mechanic-ai-tools">
                         <Brain className="h-4 w-4 text-pink-400" />
                         <span className="text-xs">EvoSync AI Tools</span>
                       </Link>
-                    </Button>
-                  </div>
-                </CollapsibleContent>
-              </Collapsible>
-            ) : (
-              // NO SHOP: Show only "Become a Mechanic"
-              <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
-                <Link href="/mechanic" data-testid="link-become-mechanic">
-                  <Wrench className="h-4 w-4 text-orange-400" />
-                  <span className="text-xs">Become a Mechanic</span>
-                </Link>
-              </Button>
-            )}
+                    ) : (
+                      <div>
+                        <Brain className="h-4 w-4 text-pink-400" />
+                        <span className="text-xs">EvoSync AI Tools</span>
+                      </div>
+                    )}
+                  </Button>
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
