@@ -417,47 +417,77 @@ export default function Dashboard() {
         <ThemeSelector currentTheme={backgroundTheme} onThemeChange={changeBackgroundTheme} />
       </div>
 
-      {/* Header with EvoSync presence */}
-      <div className="glass-strong relative overflow-hidden rounded-2xl p-4">
-        <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse -z-10" />
-        <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl -z-10" />
+      {/* Header with EvoSync presence - Command Center */}
+      <div className="glass-strong relative overflow-hidden rounded-xl p-4 border border-primary/10 shadow-sm">
+        <div className="absolute -top-16 -right-16 w-80 h-80 bg-primary/5 rounded-full blur-2xl -z-10" />
+        <div className="absolute -bottom-8 -left-8 w-56 h-56 bg-purple-500/5 rounded-full blur-2xl -z-10" />
         
-        <div className="relative z-10 flex items-start justify-between gap-4 flex-wrap">
-          <div className="flex-1">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="relative">
-                <Bot className="h-9 w-9 text-purple-500" />
-                <div className="absolute -bottom-1 -right-1 h-2.5 w-2.5 bg-primary rounded-full animate-pulse" />
+        <div className="relative z-10 space-y-3">
+          {/* Top Row: Title + Quick Actions */}
+          <div className="flex items-start justify-between gap-4 flex-wrap">
+            <div className="flex items-start gap-2 flex-1 min-w-0">
+              <div className="relative flex-shrink-0">
+                <Bot className="h-8 w-8 text-purple-500" />
+                <div className="absolute -bottom-0.5 -right-0.5 h-2 w-2 bg-primary rounded-full animate-pulse" />
               </div>
-              <div className="flex-1">
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent">
+              <div className="flex-1 min-w-0">
+                <h1 className="text-lg font-bold bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent leading-tight">
                   {t('dashboard.title')}
                 </h1>
                 <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                  <Activity className="h-3 w-3 text-primary animate-pulse" />
+                  <Activity className="h-3 w-3 text-primary flex-shrink-0" />
                   {t('dashboard.subtitle')}
                 </p>
               </div>
             </div>
-
-            {/* LEVEL 8.5: EvoSync Recommendations - Inside Command Center */}
-            {proactiveInsights && !proactiveLoading && showProactiveCard && (proactiveInsights.upcoming?.length || proactiveInsights.overdue?.length || proactiveInsights.predicted?.length) > 0 && (
-              <div className="mb-2 w-full">
-                <ProactiveMaintenanceCard
-                  upcoming={proactiveInsights.upcoming}
-                  overdue={proactiveInsights.overdue}
-                  predicted={proactiveInsights.predicted}
-                  isLoading={proactiveLoading}
-                  backgroundTheme={backgroundTheme}
-                  onDismiss={() => setShowProactiveCard(false)}
-                />
-              </div>
-            )}
             
-            {/* Vehicle Selector */}
+            {/* Action Buttons - Compact Row */}
+            <div className="flex flex-row gap-1.5 flex-wrap justify-end">
+              <Button asChild size="sm" className="bg-gradient-to-r from-purple-500 to-primary hover-elevate shadow-sm">
+                <Link href="/ai-assistant" className="whitespace-nowrap">
+                  <Sparkles className="h-3 w-3 mr-1" />
+                  <span className="hidden sm:inline">{t('dashboard.talkToEvoSync')}</span>
+                  <span className="sm:hidden">EvoSync</span>
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="sm" className="border-primary/20 hover-elevate shadow-sm" data-testid="button-3d-hologram">
+                <Link href={activeVehicle 
+                  ? `/car-hologram?car=${encodeURIComponent(`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`)}`
+                  : "/car-hologram"} className="whitespace-nowrap">
+                  <Gauge className="h-3 w-3 mr-1" />
+                  <span className="hidden sm:inline">{t('dashboard.hologramButton')}</span>
+                  <span className="sm:hidden">3D</span>
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="sm" className="border-primary/20 hover-elevate shadow-sm" data-testid="button-upcoming-maintenance">
+                <Link href="/maintenance-plan" className="whitespace-nowrap bg-gradient-to-r from-primary/10 to-purple-500/10">
+                  <Calendar className="h-3 w-3 mr-1" />
+                  <span className="hidden sm:inline">Maintenance</span>
+                  <span className="sm:hidden">Plan</span>
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          {/* LEVEL 8.5: EvoSync Recommendations Card - Inline */}
+          {proactiveInsights && !proactiveLoading && showProactiveCard && (proactiveInsights.upcoming?.length || proactiveInsights.overdue?.length || proactiveInsights.predicted?.length) > 0 && (
+            <div className="w-full border-t border-primary/10 pt-2.5">
+              <ProactiveMaintenanceCard
+                upcoming={proactiveInsights.upcoming}
+                overdue={proactiveInsights.overdue}
+                predicted={proactiveInsights.predicted}
+                isLoading={proactiveLoading}
+                backgroundTheme={backgroundTheme}
+                onDismiss={() => setShowProactiveCard(false)}
+              />
+            </div>
+          )}
+          
+          {/* Bottom Row: Vehicle Selector + Description */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 pt-1 border-t border-primary/10">
             {vehicles && vehicles.length > 0 && (
-              <div className="flex items-center gap-1.5 mb-2 max-w-xs">
-                <Car className="h-3.5 w-3.5 text-muted-foreground" />
+              <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                <Car className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
                 <Select 
                   value={activeVehicle?.id || ""} 
                   onValueChange={(vehicleId) => {
@@ -465,8 +495,8 @@ export default function Dashboard() {
                     localStorage.setItem("dashboard-activeVehicleId", vehicleId);
                   }}
                 >
-                  <SelectTrigger className="w-full h-8 text-xs" data-testid="select-active-vehicle">
-                    <SelectValue placeholder="Select a vehicle" />
+                  <SelectTrigger className="w-full h-7 text-xs" data-testid="select-active-vehicle">
+                    <SelectValue placeholder="Select vehicle" />
                   </SelectTrigger>
                   <SelectContent>
                     {vehicles.map((vehicle) => (
@@ -480,72 +510,55 @@ export default function Dashboard() {
               </div>
             )}
             
-            <p className="text-muted-foreground text-xs max-w-2xl">
+            <p className="text-muted-foreground text-xs flex-1">
               {t('dashboard.description')}
             </p>
-          </div>
-          
-          <div className="flex flex-col gap-2">
-            <Button asChild size="sm" className="bg-gradient-to-r from-purple-500 to-primary hover-elevate shadow-lg shadow-primary/20">
-              <Link href="/ai-assistant">
-                <Sparkles className="h-3.5 w-3.5 mr-1.5" />
-                {t('dashboard.talkToEvoSync')}
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm" className="border-primary/30 hover-elevate">
-              <Link href={activeVehicle 
-                ? `/car-hologram?car=${encodeURIComponent(`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`)}`
-                : "/car-hologram"}>
-                <Gauge className="h-3.5 w-3.5 mr-1.5" />
-                {t('dashboard.hologramButton')}
-              </Link>
-            </Button>
           </div>
         </div>
       </div>
 
       {/* 3D Hologram Visualization */}
-      <Card className="border-primary/20 bg-black/40 backdrop-blur-sm relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-purple-500/10 to-transparent -z-10" />
-        <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-pulse -z-10" />
+      <Card className="border-primary/15 bg-black/30 backdrop-blur-sm relative overflow-hidden shadow-sm">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/8 via-purple-500/8 to-transparent -z-10" />
+        <div className="absolute -top-16 -right-16 w-80 h-80 bg-primary/10 rounded-full blur-2xl -z-10" />
         
-        <CardHeader className="relative z-10">
-          <div className="flex items-center justify-between flex-wrap gap-4">
+        <CardHeader className="relative z-10 pb-3">
+          <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
-              <div className="flex items-center gap-2 mb-1">
-                <Gauge className="h-5 w-5 text-primary" />
-                <CardTitle className="text-xl bg-gradient-to-r from-primary via-purple-500 to-primary bg-clip-text text-transparent">
+              <div className="flex items-center gap-2 mb-0.5">
+                <Gauge className="h-4 w-4 text-primary" />
+                <CardTitle className="text-base bg-gradient-to-r from-primary via-purple-500 to-primary bg-clip-text text-transparent">
                   {t('dashboard.hologramPreview')}
                 </CardTitle>
               </div>
-              <CardDescription>
+              <CardDescription className="text-xs">
                 {t('dashboard.realTimeVisualization')}
               </CardDescription>
             </div>
-            <Button asChild variant="outline" className="border-primary/30 hover-elevate" size="sm">
+            <Button asChild variant="outline" className="border-primary/20 hover-elevate shadow-sm" size="sm">
               <Link href={activeVehicle 
                 ? `/car-hologram?car=${encodeURIComponent(`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`)}`
                 : "/car-hologram"}>
-                <Sparkles className="h-4 w-4 mr-2" />
+                <Sparkles className="h-3 w-3 mr-1" />
                 {t('dashboard.fullView')}
               </Link>
             </Button>
           </div>
         </CardHeader>
-        <CardContent className="relative z-10">
-          <div className="relative w-full h-96 max-h-[500px] rounded-xl overflow-hidden border border-primary/20 bg-black shadow-2xl shadow-primary/10">
+        <CardContent className="relative z-10 pt-3">
+          <div className="relative w-full h-80 rounded-lg overflow-hidden border border-primary/15 bg-black shadow-sm">
             <CarHologramViewer 
               className="w-full h-full"
               autoRotate={true}
               initialDistance={0.65}
               modelPath={hologramModelPath || undefined}
             />
-            <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between bg-black/60 backdrop-blur-md border border-primary/20 rounded-lg p-3">
-              <div className="flex items-center gap-2">
-                <div className="h-2 w-2 bg-primary rounded-full animate-pulse" />
-                <span className="text-xs font-medium text-primary/90">{t('dashboard.hologramActive')}</span>
+            <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between bg-black/50 backdrop-blur-md border border-primary/20 rounded-md p-2">
+              <div className="flex items-center gap-1.5">
+                <div className="h-1.5 w-1.5 bg-primary rounded-full animate-pulse" />
+                <span className="text-xs font-medium text-primary/80">{t('dashboard.hologramActive')}</span>
               </div>
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Bot className="h-3 w-3 text-purple-500" />
                 <span>{t('dashboard.aiAnalysisReady')}</span>
               </div>
@@ -575,7 +588,7 @@ export default function Dashboard() {
       />
 
       {/* SECTION 2: System Health - Enhanced with 12 Major Systems */}
-      <Card className="border-muted/30 bg-card shadow-sm relative overflow-hidden">
+      <Card className="border-muted/20 bg-card/50 shadow-sm relative overflow-hidden">
         <CardHeader className="pb-4 border-b border-muted/20">
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-5 w-5 text-primary" />
