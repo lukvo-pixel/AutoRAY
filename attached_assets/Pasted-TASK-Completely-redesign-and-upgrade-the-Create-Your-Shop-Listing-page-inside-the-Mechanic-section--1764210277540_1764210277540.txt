@@ -1,0 +1,78 @@
+TASK: Completely redesign and upgrade the Create Your Shop Listing page inside the Mechanic section. Make the layout visually premium, futuristic, and clean. Improve UI/UX, structure, spacing, and organization while keeping all existing fields. Align visual style with AutoRAY branding and neon tech theme.
+
+REQUIREMENTS
+🔧 UI / Layout
+
+Replace long-scroll layout with a multi-step wizard form with progress indicator:
+Step 1 — Business Details
+Step 2 — Location
+Step 3 — Services Offered
+Step 4 — Shop Details & Certifications
+Step 5 — Business Hours
+Step 6 — Photos & Media
+Step 7 — Review & Publish
+
+Use modern card-based sections with glass-morphism, soft grid layout, rounded corners, and subtle neon glow edges (blue/purple theme)
+
+Improve spacing & typography for readability
+
+Add hover and focus micro-animations (not overwhelming)
+
+Reduce oversized empty space & optimize padding
+
+FORM CONTENT IMPROVEMENTS
+
+Convert “Services Offered” to toggle + dropdown + pricing range format
+
+Add new fields:
+Mechanic Certifications: ASE / EV Specialist / Mobile Technician / Performance Tuning / Warranty-Approved
+Optional Video Intro Upload
+Optional company logo + team photo gallery
+Optional shop policies or guarantee
+Enable Chat With Customers toggle
+Enable Mobile Mechanic Service toggle
+
+Add Preferred Contact Method selection
+Email / Phone / SMS / In-App Messaging
+
+Enhance “About Your Shop” with AI Generate Description button
+
+CALL-TO-ACTION UPGRADES
+
+Replace bottom action buttons with:
+
+Back
+
+Save Draft
+
+Preview Listing
+
+Publish Listing
+
+SMART AI ASSISTANCE
+
+Add EvoSync AI helper button inside the form:
+
+Ask EvoSync to auto-fill shop description, pricing suggestions, or recommended services based on shop type and region
+
+STYLE & BRANDING
+
+Use futuristic premium automotive UI aesthetic similar to Tesla / Lucid / Rivian
+
+Maintain AutoRAY dark UI theme with neon accent highlights
+
+Add animated icons for service categories
+
+Add subtle blueprint-style animation background behind header
+
+FINAL GOAL
+
+Create a highly professional onboarding flow for mechanics that:
+✔ Looks visually advanced and trustworthy
+✔ Improves onboarding completion & shop discovery
+✔ Supports booking, communication, and marketplace integration
+✔ Fits into the AutoRAY unified design ecosystem
+
+OUTPUT
+
+Implement and push the new redesigned layout and functionality for the “Create Your Shop Listing” page under Mechanic section. Do not modify other pages.
