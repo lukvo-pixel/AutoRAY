@@ -1,0 +1,108 @@
+CORE MECHANIC DASHBOARD FIX
+Fix the mechanic system:
+
+1. When a user creates a mechanic listing, automatically assign:
+   - mechanicId
+   - ownerUserId (their auth user id)
+   - shop profile data
+   - services
+   - pricing
+   - photos
+   - business info
+
+2. Save the listing under BOTH:
+   - global "mechanics" collection (for marketplace)
+   - user-specific "myMechanic" reference
+     example:
+     users/{userId}/mechanicListing/{listingId}
+
+3. On Mechanic Dashboard:
+
+   If user has a mechanicListing:
+       show dashboard data for THEIR shop
+   Else:
+       show "You don't have a shop yet" panel
+       with a button:
+       "+ Add Your Shop"
+
+4. The Mechanic Dashboard must load the user's listing using:
+   ownerUserId == currentUser.id
+
+✅ MAKE "VIEW PROFILE" AND "EDIT LISTING" WORK
+Make the View Profile button route to:
+   /mechanic/{listingId}
+
+Make Edit Listing route to:
+   /mechanic/edit/{listingId}
+
+✅ MECHANIC DASHBOARD UI UPGRADE
+
+Replace the current dashboard header with:
+
+If user has a listing:
+   Show:
+     - Shop Name
+     - Rating stars
+     - Total Views
+     - Bookings
+     - Messages
+     - Leads
+     - Services Offered
+     - Edit Listing button
+     - View Profile button
+
+If user does NOT have a listing:
+   Show a big card:
+
+   "Start your mechanic business on AutoRAY!"
+   Button: + Create Your Shop
+
+✅ SIDEBAR CHANGE
+Under "Mechanic" in the sidebar:
+
+If user has a listing:
+   show:
+     - Mechanic Dashboard
+     - Bookings & Appointments
+     - Messages / Chat
+     - Vehicles in Service
+     - Manage Shop Listing
+     - Manage Services & Pricing
+     - Reviews & Ratings
+     - EvoSync AI Tools
+
+If user does NOT have a listing:
+   only show:
+     - Become a Mechanic
+     - + Create Shop
+
+✅ SUBSCRIPTIONS (MAKE IT REAL)
+Make subscription plans dynamic:
+
+FREE:
+  - 1 listing
+  - basic profile
+  - 1 service category
+  - no featured placement
+
+PRO:
+  - unlimited listings
+  - up to 5 service categories
+  - featured placement
+  - lead notifications
+  - priority messaging
+  - analytics dashboard
+
+PREMIUM:
+  - custom branding
+  - unlimited categories
+  - advanced analytics
+  - team accounts
+  - premium badge
+
+✅ ADD THIS FEATURE (IMPORTANT FOR $$$)
+Add "EvoSync AI Tools" to the mechanic dashboard:
+   - AI Quote Generator
+   - AI Repair Cost Estimator
+   - AI Parts Finder Integration
+   - AI Customer Messages Auto-Reply

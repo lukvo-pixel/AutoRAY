@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Check, Loader2, AlertCircle } from "lucide-react";
+import { Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageSquare } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import type { Mechanics } from "@shared/schema";
 
@@ -82,14 +82,29 @@ export default function MechanicDashboard() {
 
   if (!mechanic) {
     return (
-      <div className="p-6 max-w-4xl mx-auto">
-        <div className="text-center py-12 space-y-4">
-          <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto" />
-          <h2 className="text-2xl font-bold">No Mechanic Listing Found</h2>
-          <p className="text-muted-foreground">Create a mechanic listing to access the dashboard</p>
-          <Button onClick={() => navigate("/mechanics/new")} data-testid="button-create-first-listing">
-            Create Listing
-          </Button>
+      <div className="p-6 max-w-7xl mx-auto">
+        <div className="space-y-6">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">Mechanic Dashboard</h1>
+            <p className="text-muted-foreground">Start your mechanic business on AutoRAY</p>
+          </div>
+
+          <Card className="p-12 bg-gradient-to-br from-primary/10 via-purple-500/5 to-transparent border-primary/20 text-center space-y-6">
+            <div className="flex justify-center">
+              <div className="p-4 bg-primary/10 rounded-full">
+                <Wrench className="h-16 w-16 text-primary" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-3xl font-bold">Start your mechanic business on AutoRAY!</h2>
+              <p className="text-muted-foreground text-lg max-w-md mx-auto">
+                Create your shop profile, showcase your services, and start receiving bookings from customers.
+              </p>
+            </div>
+            <Button size="lg" onClick={() => navigate("/mechanics/new")} data-testid="button-create-first-listing" className="h-12 px-8 text-base">
+              + Create Your Shop
+            </Button>
+          </Card>
         </div>
       </div>
     );
@@ -183,16 +198,64 @@ export default function MechanicDashboard() {
         <div className="flex gap-2 pt-4">
           <Button
             variant="outline"
-            onClick={() => navigate(`/mechanics/${mechanic.id}`)}
+            onClick={() => navigate(`/mechanic/${mechanic.id}`)}
             data-testid="button-view-profile"
           >
             View Profile
           </Button>
-          <Button variant="outline" data-testid="button-edit-listing">
+          <Button 
+            variant="outline" 
+            onClick={() => navigate(`/mechanic/edit/${mechanic.id}`)}
+            data-testid="button-edit-listing"
+          >
             Edit Listing
           </Button>
         </div>
       </Card>
+
+      {/* EvoSync AI Tools */}
+      <div className="space-y-4">
+        <h2 className="text-2xl font-bold">EvoSync AI Tools</h2>
+        <p className="text-muted-foreground">Powered by artificial intelligence to boost your business</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card className="p-6 space-y-4 hover-elevate cursor-pointer" onClick={() => navigate("/ai-tools/quote-generator")} data-testid="card-ai-quote-generator">
+            <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Zap className="h-6 w-6 text-primary" />
+            </div>
+            <div>
+              <h3 className="font-bold">AI Quote Generator</h3>
+              <p className="text-sm text-muted-foreground">Generate professional service quotes instantly</p>
+            </div>
+          </Card>
+          <Card className="p-6 space-y-4 hover-elevate cursor-pointer" onClick={() => navigate("/ai-tools/cost-estimator")} data-testid="card-ai-cost-estimator">
+            <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Calculator className="h-6 w-6 text-primary" />
+            </div>
+            <div>
+              <h3 className="font-bold">AI Repair Cost Estimator</h3>
+              <p className="text-sm text-muted-foreground">Intelligent repair cost estimation</p>
+            </div>
+          </Card>
+          <Card className="p-6 space-y-4 hover-elevate cursor-pointer" onClick={() => navigate("/ai-tools/parts-finder")} data-testid="card-ai-parts-finder">
+            <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Search className="h-6 w-6 text-primary" />
+            </div>
+            <div>
+              <h3 className="font-bold">AI Parts Finder</h3>
+              <p className="text-sm text-muted-foreground">Find parts and suppliers automatically</p>
+            </div>
+          </Card>
+          <Card className="p-6 space-y-4 hover-elevate cursor-pointer" onClick={() => navigate("/ai-tools/auto-reply")} data-testid="card-ai-auto-reply">
+            <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center">
+              <MessageSquare className="h-6 w-6 text-primary" />
+            </div>
+            <div>
+              <h3 className="font-bold">Auto-Reply System</h3>
+              <p className="text-sm text-muted-foreground">AI-powered customer message responses</p>
+            </div>
+          </Card>
+        </div>
+      </div>
 
       {/* Subscription Plans */}
       <div>
