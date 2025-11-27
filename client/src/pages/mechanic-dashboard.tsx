@@ -130,7 +130,7 @@ export default function MechanicDashboard() {
               </div>
             </div>
             <div className="space-y-2">
-              <h2 className="text-3xl font-bold">Start your mechanic business on AutoRAY!</h2>
+              <h2 className="text-3xl font-bold">No Shop Created Yet</h2>
               <p className="text-muted-foreground text-lg">
                 Create your shop profile, showcase your services, and start receiving bookings from customers.
               </p>
@@ -231,11 +231,12 @@ export default function MechanicDashboard() {
           </div>
         </div>
 
-        <div className="flex gap-3 pt-2">
+        <div className="flex gap-2 pt-2 justify-center flex-wrap">
           <Button
             variant="outline"
             onClick={() => navigate(`/mechanic/${mechanic.id}`)}
             data-testid="button-view-profile"
+            size="sm"
           >
             View Profile
           </Button>
@@ -243,17 +244,17 @@ export default function MechanicDashboard() {
             variant="outline" 
             onClick={() => navigate(`/mechanic/edit/${mechanic.id}`)}
             data-testid="button-edit-listing"
+            size="sm"
           >
-            Edit Listing
+            Edit
           </Button>
           <Button
-            variant="outline"
+            variant="destructive"
             onClick={() => setShowDeleteConfirm(true)}
             data-testid="button-delete-listing"
-            className="text-destructive hover:text-destructive"
+            size="sm"
           >
-            <Trash2 className="h-4 w-4 mr-2" />
-            Delete Listing
+            Delete
           </Button>
         </div>
       </Card>

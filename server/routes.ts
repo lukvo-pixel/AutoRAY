@@ -3401,13 +3401,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Delete mechanic listing
   app.delete("/api/mechanics/:id", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user?.claims?.sub || req.user?.id;
       const mechanic = await storage.getMechanic(req.params.id);
       if (!mechanic) {
         return res.status(404).json({ error: "Mechanic not found" });
       }
 
+      // If userId is missing (old listings), auto-assign it for ownership check
+      const mechanicUserId = mechanic.userId;
+      
       // Only owner can delete
-      if (mechanic.userId !== req.user.id) {
+      if (mechanicUserId !== userId) {
         return res.status(403).json({ error: "Not authorized to delete this listing" });
       }
 

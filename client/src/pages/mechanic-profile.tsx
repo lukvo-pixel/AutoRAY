@@ -1,13 +1,19 @@
 import { useRoute, useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Phone, Globe, Star, Wrench, Award, Clock, MessageSquare } from "lucide-react";
-import { Loader2 } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { MapPin, Phone, Globe, Star, Wrench, Award, Clock, MessageSquare, ArrowLeft, Trash2, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { useState } from "react";
 
 export default function MechanicProfile() {
   const [match, params] = useRoute("/mechanic/:id");
   const [, navigate] = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const { data, isLoading } = useQuery({
     queryKey: ["/api/mechanics", params?.id],
@@ -15,6 +21,29 @@ export default function MechanicProfile() {
   });
 
   const mechanic = data?.mechanic;
+
+  const deleteMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("DELETE", `/api/mechanics/${mechanic?.id}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      setShowDeleteConfirm(false);
+      toast({
+        title: "Shop deleted",
+        description: "Your shop listing has been removed.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/mechanic/my-listing"] });
+      navigate("/mechanic");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete shop",
+        variant: "destructive",
+      });
+    },
+  });
 
   if (isLoading) {
     return (
@@ -38,9 +67,21 @@ export default function MechanicProfile() {
   }
 
   return (
-    <div className="p-6 max-w-4xl mx-auto space-y-6">
-      {/* Header */}
-      <Card className="p-6 space-y-4">
+    <>
+      <div className="p-6 max-w-4xl mx-auto space-y-6">
+        {/* Back Button */}
+        <Button
+          variant="ghost"
+          onClick={() => navigate("/mechanic")}
+          data-testid="button-back-dashboard"
+          className="mb-2"
+        >
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Back to Dashboard
+        </Button>
+
+        {/* Header */}
+        <Card className="p-6 space-y-4">
         <div className="flex justify-between items-start">
           <div>
             <h1 className="text-3xl font-bold">{mechanic.businessName}</h1>
@@ -134,6 +175,14 @@ export default function MechanicProfile() {
               </Button>
             </a>
           )}
+          <Button
+            variant="destructive"
+            onClick={() => setShowDeleteConfirm(true)}
+            data-testid="button-delete-shop"
+          >
+            <Trash2 className="h-4 w-4 mr-2" />
+            Delete Shop
+          </Button>
         </div>
       </Card>
 
@@ -187,6 +236,37 @@ export default function MechanicProfile() {
           </div>
         </Card>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Shop</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete this shop? This action cannot be undone and your shop will be removed from the marketplace.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setShowDeleteConfirm(false)}
+              data-testid="button-cancel-delete-profile"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => deleteMutation.mutate()}
+              disabled={deleteMutation.isPending}
+              data-testid="button-confirm-delete-profile"
+            >
+              {deleteMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
+    </>
   );
 }
