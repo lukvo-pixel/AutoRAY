@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageSquare } from "lucide-react";
+import { Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageSquare, Wrench } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import type { Mechanics } from "@shared/schema";
 
