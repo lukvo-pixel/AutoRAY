@@ -4,9 +4,10 @@ import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageSquare, Wrench, X } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageSquare, Wrench, X, Trash2 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import MechanicCreateListing from "@/pages/mechanic-create-listing";
 import type { Mechanics } from "@shared/schema";
 
@@ -56,15 +57,17 @@ const SUBSCRIPTION_TIERS = {
 
 export default function MechanicDashboard() {
   const [, navigate] = useLocation();
+  const { toast } = useToast();
   const [upgradingTo, setUpgradingTo] = useState<string | null>(null);
   const [showWizard, setShowWizard] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const queryClient = useQueryClient();
 
   const { data: myListingData, refetch } = useQuery({
     queryKey: ["/api/mechanic/my-listing"],
   });
 
-  const mechanic = (myListingData?.mechanic && myListingData.mechanic.status === "active") 
+  const mechanic = (myListingData && myListingData.mechanic && myListingData.mechanic.status === "active") 
     ? myListingData.mechanic as Mechanics 
     : undefined;
 
@@ -76,6 +79,29 @@ export default function MechanicDashboard() {
       queryClient.invalidateQueries({ queryKey: ["/api/mechanic/my-listing"] });
     }, 500);
   };
+
+  const deleteMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("DELETE", `/api/mechanics/${mechanic?.id}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      setShowDeleteConfirm(false);
+      toast({
+        title: "Shop deleted",
+        description: "Your shop listing has been removed from the marketplace.",
+      });
+      refetch();
+      queryClient.invalidateQueries({ queryKey: ["/api/mechanic/my-listing"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete listing",
+        variant: "destructive",
+      });
+    },
+  });
 
   const upgradeMutation = useMutation({
     mutationFn: async (tier: string) => {
@@ -139,56 +165,35 @@ export default function MechanicDashboard() {
     : false;
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-8">
-      {/* Current Status */}
+    <div className="p-6 max-w-7xl mx-auto space-y-6">
+      {/* Header */}
       <div>
         <h1 className="text-3xl font-bold mb-2">Mechanic Dashboard</h1>
-        <p className="text-muted-foreground">Manage your listing and subscription</p>
+        <p className="text-muted-foreground">Manage your shop and grow your business</p>
       </div>
 
-      {/* Quick Analytics Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="p-4" data-testid="stat-card-plan">
-          <div className="text-xs text-muted-foreground font-semibold">Plan</div>
-          <div className="text-lg font-bold mt-2 capitalize">{currentTier}</div>
-          <Badge className="mt-2" variant={currentTier === "premium" ? "default" : currentTier === "pro" ? "secondary" : "outline"}>
-            {currentTier}
-          </Badge>
-        </Card>
-        <Card className="p-4" data-testid="stat-card-views">
-          <div className="text-xs text-muted-foreground font-semibold">Views</div>
-          <div className="text-lg font-bold mt-2">{mechanic.views || 0}</div>
-        </Card>
-        <Card className="p-4" data-testid="stat-card-bookings">
-          <div className="text-xs text-muted-foreground font-semibold">Bookings</div>
-          <div className="text-lg font-bold mt-2">{mechanic.bookingsRequested || 0}</div>
-        </Card>
-        <Card className="p-4" data-testid="stat-card-messages">
-          <div className="text-xs text-muted-foreground font-semibold">Messages</div>
-          <div className="text-lg font-bold mt-2">{mechanic.messagesReceived || 0}</div>
-        </Card>
-      </div>
-
-      {/* Current Subscription Card */}
-      <Card className="p-6 space-y-4 border-primary/20">
-        <div className="flex items-start justify-between">
-          <div>
-            <h2 className="text-xl font-bold mb-1">Current Subscription</h2>
-            <p className="text-muted-foreground text-sm">{mechanic.businessName}</p>
+      {/* Your Shop - Full Width Card */}
+      <Card className="p-6 space-y-6 border-primary/20">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex-1">
+            <h2 className="text-2xl font-bold mb-1">{mechanic.businessName}</h2>
+            <div className="flex items-center gap-3 mt-3">
+              <Badge
+                className="text-lg px-3 py-1"
+                variant={
+                  currentTier === "premium"
+                    ? "default"
+                    : currentTier === "pro"
+                      ? "secondary"
+                      : "outline"
+                }
+                data-testid="badge-current-tier"
+              >
+                {currentTier.charAt(0).toUpperCase() + currentTier.slice(1)}
+              </Badge>
+              <span className="text-sm text-muted-foreground">Rating: {mechanic.rating || "5.0"}</span>
+            </div>
           </div>
-          <Badge
-            className="text-lg px-3 py-1"
-            variant={
-              currentTier === "premium"
-                ? "default"
-                : currentTier === "pro"
-                  ? "secondary"
-                  : "outline"
-            }
-            data-testid="badge-current-tier"
-          >
-            {currentTier.charAt(0).toUpperCase() + currentTier.slice(1)}
-          </Badge>
         </div>
 
         {isExpired && currentTier !== "free" && (
@@ -203,22 +208,30 @@ export default function MechanicDashboard() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-          <div>
-            <div className="text-xs font-semibold text-muted-foreground">Services Offered</div>
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <div className="space-y-1">
+            <div className="text-xs font-semibold text-muted-foreground">Services</div>
             <div className="text-2xl font-bold">{mechanic.services?.length || 0}</div>
           </div>
-          <div>
-            <div className="text-xs font-semibold text-muted-foreground">Leads Received</div>
+          <div className="space-y-1">
+            <div className="text-xs font-semibold text-muted-foreground">Leads</div>
             <div className="text-2xl font-bold">{mechanic.leadsReceived || 0}</div>
           </div>
-          <div>
-            <div className="text-xs font-semibold text-muted-foreground">Rating</div>
-            <div className="text-2xl font-bold">{mechanic.rating || "5.0"}</div>
+          <div className="space-y-1">
+            <div className="text-xs font-semibold text-muted-foreground">Bookings</div>
+            <div className="text-2xl font-bold">{mechanic.bookingsRequested || 0}</div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-xs font-semibold text-muted-foreground">Views</div>
+            <div className="text-2xl font-bold">{mechanic.views || 0}</div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-xs font-semibold text-muted-foreground">Messages</div>
+            <div className="text-2xl font-bold">{mechanic.messagesReceived || 0}</div>
           </div>
         </div>
 
-        <div className="flex gap-2 pt-4">
+        <div className="flex gap-3 pt-2">
           <Button
             variant="outline"
             onClick={() => navigate(`/mechanic/${mechanic.id}`)}
@@ -233,56 +246,64 @@ export default function MechanicDashboard() {
           >
             Edit Listing
           </Button>
+          <Button
+            variant="outline"
+            onClick={() => setShowDeleteConfirm(true)}
+            data-testid="button-delete-listing"
+            className="text-destructive hover:text-destructive"
+          >
+            <Trash2 className="h-4 w-4 mr-2" />
+            Delete Listing
+          </Button>
         </div>
       </Card>
 
-      {/* EvoSync AI Tools */}
-      <div className="space-y-4">
-        <h2 className="text-2xl font-bold">EvoSync AI Tools</h2>
-        <p className="text-muted-foreground">Powered by artificial intelligence to boost your business</p>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="p-6 space-y-4 hover-elevate cursor-pointer" onClick={() => navigate("/mechanic/ai-tools/quote-generator")} data-testid="card-ai-quote-generator">
-            <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center">
-              <Zap className="h-6 w-6 text-primary" />
+      {/* EvoSync AI Tools - 2x2 Grid */}
+      <div className="space-y-3">
+        <h3 className="text-xl font-bold">EvoSync AI Tools</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Card className="p-4 space-y-3 hover-elevate cursor-pointer" onClick={() => navigate("/mechanic/ai-tools/quote-generator")} data-testid="card-ai-quote-generator">
+            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Zap className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h3 className="font-bold">AI Quote Generator</h3>
-              <p className="text-sm text-muted-foreground">Generate professional service quotes instantly</p>
+              <h4 className="font-semibold text-sm">AI Quote Generator</h4>
+              <p className="text-xs text-muted-foreground">Generate professional quotes</p>
             </div>
           </Card>
-          <Card className="p-6 space-y-4 hover-elevate cursor-pointer" onClick={() => navigate("/mechanic/ai-tools/cost-estimator")} data-testid="card-ai-cost-estimator">
-            <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center">
-              <Calculator className="h-6 w-6 text-primary" />
+          <Card className="p-4 space-y-3 hover-elevate cursor-pointer" onClick={() => navigate("/mechanic/ai-tools/cost-estimator")} data-testid="card-ai-cost-estimator">
+            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Calculator className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h3 className="font-bold">AI Repair Cost Estimator</h3>
-              <p className="text-sm text-muted-foreground">Intelligent repair cost estimation</p>
+              <h4 className="font-semibold text-sm">Repair Cost Estimator</h4>
+              <p className="text-xs text-muted-foreground">Intelligent cost estimation</p>
             </div>
           </Card>
-          <Card className="p-6 space-y-4 hover-elevate cursor-pointer" onClick={() => navigate("/mechanic/ai-tools/parts-finder")} data-testid="card-ai-parts-finder">
-            <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center">
-              <Search className="h-6 w-6 text-primary" />
+          <Card className="p-4 space-y-3 hover-elevate cursor-pointer" onClick={() => navigate("/mechanic/ai-tools/parts-finder")} data-testid="card-ai-parts-finder">
+            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Search className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h3 className="font-bold">AI Parts Finder</h3>
-              <p className="text-sm text-muted-foreground">Find parts and suppliers automatically</p>
+              <h4 className="font-semibold text-sm">AI Parts Finder</h4>
+              <p className="text-xs text-muted-foreground">Find parts automatically</p>
             </div>
           </Card>
-          <Card className="p-6 space-y-4 hover-elevate cursor-pointer" onClick={() => navigate("/mechanic/ai-tools/auto-reply")} data-testid="card-ai-auto-reply">
-            <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center">
-              <MessageSquare className="h-6 w-6 text-primary" />
+          <Card className="p-4 space-y-3 hover-elevate cursor-pointer" onClick={() => navigate("/mechanic/ai-tools/auto-reply")} data-testid="card-ai-auto-reply">
+            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <MessageSquare className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h3 className="font-bold">Auto-Reply System</h3>
-              <p className="text-sm text-muted-foreground">AI-powered customer message responses</p>
+              <h4 className="font-semibold text-sm">Auto-Reply System</h4>
+              <p className="text-xs text-muted-foreground">AI-powered responses</p>
             </div>
           </Card>
         </div>
       </div>
 
-      {/* Subscription Plans */}
-      <div>
-        <h2 className="text-2xl font-bold mb-4">Upgrade Your Subscription</h2>
+      {/* Subscription Plans - At Bottom */}
+      <div className="space-y-3">
+        <h3 className="text-xl font-bold">Upgrade Your Subscription</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {(Object.entries(SUBSCRIPTION_TIERS) as [string, any][]).map(([tierKey, tier]) => {
             const isCurrentTier = currentTier === tierKey;
@@ -290,27 +311,27 @@ export default function MechanicDashboard() {
             return (
               <Card
                 key={tierKey}
-                className={`p-6 space-y-4 ${
+                className={`p-5 space-y-4 ${
                   isCurrentTier ? "ring-2 ring-primary" : ""
                 }`}
                 data-testid={`card-plan-${tierKey}`}
               >
                 <div>
-                  <h3 className="text-xl font-bold">{tier.name}</h3>
-                  <p className="text-sm text-muted-foreground">{tier.description}</p>
+                  <h4 className="text-lg font-bold">{tier.name}</h4>
+                  <p className="text-xs text-muted-foreground mt-1">{tier.description}</p>
                 </div>
 
                 <div className="space-y-1">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-3xl font-bold">{tier.price}</span>
-                    <span className="text-muted-foreground">{tier.period}</span>
+                    <span className="text-2xl font-bold">{tier.price}</span>
+                    <span className="text-xs text-muted-foreground">{tier.period}</span>
                   </div>
                 </div>
 
-                <div className="space-y-2 flex-1">
-                  {tier.features.map((feature, i) => (
-                    <div key={i} className="flex items-start gap-2 text-sm">
-                      <Check className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                <div className="space-y-1.5 flex-1">
+                  {tier.features.map((feature: string, i: number) => (
+                    <div key={i} className="flex items-start gap-2 text-xs">
+                      <Check className="h-3 w-3 text-primary mt-0.5 flex-shrink-0" />
                       <span>{feature}</span>
                     </div>
                   ))}
@@ -322,9 +343,10 @@ export default function MechanicDashboard() {
                   disabled={isCurrentTier || upgradingTo === tierKey}
                   onClick={() => handleUpgrade(tierKey)}
                   data-testid={`button-${tierKey}-plan`}
+                  size="sm"
                 >
                   {upgradingTo === tierKey && (
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    <Loader2 className="h-3 w-3 mr-2 animate-spin" />
                   )}
                   {isCurrentTier ? "Current Plan" : tierKey === "free" ? "Downgrade" : "Upgrade Now"}
                 </Button>
@@ -333,6 +355,36 @@ export default function MechanicDashboard() {
           })}
         </div>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Shop Listing</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete this shop listing? This action cannot be undone and your shop will no longer be visible to customers.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setShowDeleteConfirm(false)}
+              data-testid="button-cancel-delete"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => deleteMutation.mutate()}
+              disabled={deleteMutation.isPending}
+              data-testid="button-confirm-delete"
+            >
+              {deleteMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
