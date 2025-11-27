@@ -489,9 +489,9 @@ export default function AIAssistant() {
         </div>
 
         {/* Main Content - Two Columns */}
-        <div className="flex-1 flex overflow-hidden gap-4 p-4">
+        <div className="flex-1 flex overflow-hidden gap-0">
           {/* LEFT PANEL - Vehicle Overview (Combined) */}
-          <div className="w-80 flex-shrink-0 flex flex-col pr-2">
+          <div className="w-80 flex-shrink-0 flex flex-col p-4">
             <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm flex flex-col overflow-hidden">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm flex items-center gap-2">
@@ -642,9 +642,9 @@ export default function AIAssistant() {
           </div>
 
           {/* CENTER PANEL - Chat */}
-          <div className="flex-1 flex flex-col bg-background/30 backdrop-blur-sm h-full border-l border-primary/10">
+          <div className="flex-1 flex flex-col bg-background/40 h-full border-l border-primary/10">
             {/* Chat Header */}
-            <div className="flex-shrink-0 border-b border-primary/10 bg-background/50 backdrop-blur-sm px-4 py-3">
+            <div className="flex-shrink-0 border-b border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-3">
               <div className="flex items-center gap-2">
                 <MessageCircle className="h-4 w-4 text-accent" />
                 <h2 className="text-sm font-semibold">EvoSync AI Assistant</h2>
@@ -652,7 +652,7 @@ export default function AIAssistant() {
             </div>
 
             {/* Chat Messages - Scrollable Content */}
-            <ScrollArea className="flex-1 p-4" data-testid="scroll-chat-messages">
+            <ScrollArea className="flex-1 px-6 py-4" data-testid="scroll-chat-messages">
               <div className="space-y-4 pr-4 pb-4">
                 {loadingHistory ? (
                   <div className="flex items-center justify-center min-h-96">
@@ -828,7 +828,7 @@ export default function AIAssistant() {
 
             {/* Smart Prompts (when empty) - Above Input Bar */}
             {chatHistory.length === 0 && !streamingMessage && !isStreaming && (
-              <div className="flex-shrink-0 px-4 py-2 border-t border-primary/10 space-y-2">
+              <div className="flex-shrink-0 px-6 py-3 border-t border-primary/10 space-y-2">
                 <p className="text-xs text-muted-foreground font-medium">Try Asking Me About...</p>
                 <div className="grid grid-cols-2 gap-2">
                   {smartPrompts.map((prompt, i) => (
@@ -847,7 +847,7 @@ export default function AIAssistant() {
             )}
 
             {/* Chat Input - Fixed at Bottom with High Z-Index */}
-            <div className="flex-shrink-0 relative z-20 border-t border-primary/10 bg-background/50 backdrop-blur-sm p-4">
+            <div className="flex-shrink-0 relative z-20 border-t border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-4">
               <form onSubmit={handleSendMessage} className="flex gap-2">
                 <Input
                   value={chatMessage}
