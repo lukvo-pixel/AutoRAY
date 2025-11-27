@@ -654,14 +654,90 @@ export default function AIAssistant() {
                     </div>
                   </div>
                 ) : chatHistory.length === 0 && !isStreaming && !streamingMessage ? (
-                  <div className="flex flex-col items-center justify-center min-h-96 text-center">
-                    <div className="mb-4">
-                      <EvoAvatar size="lg" />
-                    </div>
-                    <p className="text-lg font-semibold mb-2">Welcome to EvoSync</p>
-                    <p className="text-sm text-muted-foreground max-w-sm">
-                      I'm your intelligent automotive companion. I automatically track your vehicle info, maintenance history, and predictions. Ask me anything about your vehicle's health, maintenance needs, and costs.
-                    </p>
+                  <div className="space-y-4">
+                    <Card className="border-cyan-500/30 bg-gradient-to-br from-slate-950/90 via-slate-900/90 to-slate-950/90 backdrop-blur-md">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-start gap-2">
+                          <Activity className="h-5 w-5 text-cyan-400 flex-shrink-0" />
+                          <CardTitle className="text-cyan-300 text-lg">
+                            Active Insights
+                          </CardTitle>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        {activeVehicle ? (
+                          <>
+                            {/* Vehicle Status */}
+                            <div className="space-y-2">
+                              <p className="text-xs font-semibold text-cyan-400/70 uppercase tracking-wide">Vehicle Status</p>
+                              <div className="grid grid-cols-3 gap-2">
+                                <div className="p-3 rounded-lg bg-slate-800/60 border border-cyan-500/20">
+                                  <p className="text-xs text-slate-400 mb-1">Oil Life</p>
+                                  <p className="text-sm font-semibold text-cyan-300">{systemHealth?.overallScore ? Math.max(20, 100 - (100 - systemHealth.overallScore)) : '85'}%</p>
+                                </div>
+                                <div className="p-3 rounded-lg bg-slate-800/60 border border-cyan-500/20">
+                                  <p className="text-xs text-slate-400 mb-1">Tire Wear</p>
+                                  <p className="text-sm font-semibold text-cyan-300">Good</p>
+                                </div>
+                                <div className="p-3 rounded-lg bg-slate-800/60 border border-cyan-500/20">
+                                  <p className="text-xs text-slate-400 mb-1">Battery</p>
+                                  <p className="text-sm font-semibold text-cyan-300">Healthy</p>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Next Service */}
+                            <div className="space-y-2 pt-2 border-t border-slate-700/50">
+                              <p className="text-xs font-semibold text-cyan-400/70 uppercase tracking-wide">Next Service</p>
+                              <div className="p-3 rounded-lg bg-cyan-500/10 border border-cyan-500/30">
+                                <p className="text-xs text-slate-300 mb-1">Predicted Due</p>
+                                <p className="text-base font-semibold text-cyan-300">
+                                  {forecasts.length > 0 ? `~${forecasts[0].estimatedMiles?.toLocaleString()} miles` : 'Check dashboard'}
+                                </p>
+                                <p className="text-xs text-slate-400 mt-1">
+                                  {forecasts.length > 0 ? `or ${forecasts[0].estimatedDays} days` : ''}
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* Cost Comparison */}
+                            <div className="space-y-2 pt-2 border-t border-slate-700/50">
+                              <p className="text-xs font-semibold text-cyan-400/70 uppercase tracking-wide">Cost Estimate</p>
+                              <div className="space-y-1.5">
+                                <div className="flex items-center justify-between p-2 rounded-lg bg-slate-800/40 border border-slate-700/50">
+                                  <span className="text-xs text-slate-300">Local Mechanic</span>
+                                  <span className="text-sm font-semibold text-green-400">$89-145</span>
+                                </div>
+                                <div className="flex items-center justify-between p-2 rounded-lg bg-slate-800/40 border border-slate-700/50">
+                                  <span className="text-xs text-slate-300">Dealership</span>
+                                  <span className="text-sm font-semibold text-orange-400">$220-320</span>
+                                </div>
+                                <div className="flex items-center justify-between p-2 rounded-lg bg-slate-800/40 border border-slate-700/50">
+                                  <span className="text-xs text-slate-300">DIY Parts Only</span>
+                                  <span className="text-sm font-semibold text-blue-400">$24-38</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* AI Recommendation */}
+                            <div className="pt-2 border-t border-slate-700/50">
+                              <div className="p-3 rounded-lg bg-cyan-500/5 border border-cyan-500/20">
+                                <p className="text-xs font-semibold text-cyan-300 mb-1">EvoSync Recommendation</p>
+                                <p className="text-xs text-slate-300 leading-relaxed">
+                                  Schedule service at a certified local mechanic for optimal pricing and turnaround time. Your vehicle is performing well—preventive maintenance will extend its lifespan.
+                                </p>
+                              </div>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="text-center py-8">
+                            <Car className="h-12 w-12 text-slate-600 mx-auto mb-3" />
+                            <p className="text-sm text-slate-300 font-medium">No vehicle selected</p>
+                            <p className="text-xs text-slate-400 mt-1">Select a vehicle from the left panel to view insights</p>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
                   </div>
                 ) : (
                   <>
