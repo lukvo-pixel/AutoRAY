@@ -195,7 +195,7 @@ export default function MechanicDashboard() {
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1">
             <h2 className="text-2xl font-bold mb-1">{mechanic.businessName}</h2>
-            <div className="flex items-center gap-3 mt-3">
+            <div className="flex items-center gap-3 mt-3 flex-wrap">
               <Badge
                 className="text-lg px-3 py-1"
                 variant={
@@ -210,9 +210,20 @@ export default function MechanicDashboard() {
                 {currentTier.charAt(0).toUpperCase() + currentTier.slice(1)}
               </Badge>
               <span className="text-sm text-muted-foreground">Rating: {mechanic.rating || "5.0"}</span>
+              {(mechanic.city || mechanic.state) && (
+                <span className="text-sm text-muted-foreground">
+                  📍 {mechanic.city && mechanic.state ? `${mechanic.city}, ${mechanic.state}` : mechanic.city || mechanic.state}
+                </span>
+              )}
             </div>
           </div>
         </div>
+
+        {mechanic.description && (
+          <div className="bg-primary/5 p-4 rounded-lg">
+            <p className="text-muted-foreground text-sm">{mechanic.description}</p>
+          </div>
+        )}
 
         {isExpired && currentTier !== "free" && (
           <div className="bg-destructive/10 border border-destructive/20 rounded p-3 text-sm text-destructive">

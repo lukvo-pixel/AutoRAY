@@ -95,13 +95,24 @@ export default function MechanicProfile() {
           </div>
         </div>
 
+        {mechanic.description && (
+          <div className="bg-primary/5 p-4 rounded-lg">
+            <h3 className="font-semibold mb-2">About This Shop</h3>
+            <p className="text-muted-foreground">{mechanic.description}</p>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {mechanic.address && (
+          {(mechanic.city || mechanic.state || mechanic.address) && (
             <div className="flex items-start gap-3">
               <MapPin className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
               <div>
                 <div className="font-semibold">Location</div>
-                <div className="text-muted-foreground">{mechanic.address}</div>
+                <div className="text-muted-foreground">
+                  {mechanic.city && mechanic.state 
+                    ? `${mechanic.city}, ${mechanic.state}` 
+                    : mechanic.city || mechanic.state || mechanic.address}
+                </div>
                 {mechanic.latitude && mechanic.longitude && (
                   <a
                     href={`https://maps.google.com/?q=${mechanic.latitude},${mechanic.longitude}`}
