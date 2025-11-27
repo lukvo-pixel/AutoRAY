@@ -777,13 +777,15 @@ export default function Dashboard() {
         const hasOverdue = alerts["Overdue"].length > 0;
         
         return hasOverdue ? (
-          <EvosyncRecommendationPanel 
-            service={alerts["Overdue"][0]?.service || "Maintenance Service"}
-            riskLevel="high"
-            costRange={{ min: 89, max: 145 }}
-            nearbyMechanics={3}
-            explanation="Local mechanics offer certified service at competitive rates. This overdue maintenance is critical for vehicle safety and performance."
-          />
+          <div className="mx-auto px-6 md:px-8 lg:px-10 max-w-[520px] w-full">
+            <EvosyncRecommendationPanel 
+              service={alerts["Overdue"][0]?.service || "Maintenance Service"}
+              riskLevel="high"
+              costRange={{ min: 89, max: 145 }}
+              nearbyMechanics={3}
+              explanation="Local mechanics offer certified service at competitive rates. This overdue maintenance is critical for vehicle safety and performance."
+            />
+          </div>
         ) : null;
       })()}
 
