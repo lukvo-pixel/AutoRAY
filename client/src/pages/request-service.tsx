@@ -329,7 +329,7 @@ export default function RequestService() {
                       Services Offered
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {selectedMechanic.services.slice(0, 4).map((s, i) => (
+                      {selectedMechanic.services.slice(0, 4).map((s: string, i: number) => (
                         <span
                           key={i}
                           className="text-xs px-3 py-1.5 bg-primary/10 text-primary rounded-full font-medium"

@@ -3661,10 +3661,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/service-requests/:id/complete", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
-      const { serviceRequests } = await import("@shared/schema");
       
-      // Get the service request
-      const db = await getDatabase();
+      // Get the service request using storage
+      const { serviceRequests } = await import("@shared/schema");
+      const db = await (await import("./db")).getDatabase?.() || (await import("./db")).db;
+      const { eq } = await import("drizzle-orm");
+      
       const [request] = await db
         .select()
         .from(serviceRequests)

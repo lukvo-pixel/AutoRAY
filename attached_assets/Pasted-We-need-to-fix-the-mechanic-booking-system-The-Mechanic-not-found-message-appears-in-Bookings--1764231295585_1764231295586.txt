@@ -1,0 +1,80 @@
+We need to fix the mechanic-booking system. 
+
+The “Mechanic not found” message appears in Bookings & Appointments.  
+This means the serviceRequest is NOT saving `mechanicId` correctly.
+
+Apply these repairs:
+
+-------------------------------------------------
+1. FIX SERVICE REQUEST CREATION
+-------------------------------------------------
+In the Request Service API:
+File: /api/service-request/create or similar
+
+Make sure we are saving BOTH:
+- userId
+- mechanicId
+- vehicleId
+
+Correct Prisma example:
+
+await prisma.serviceRequest.create({
+  data: {
+    userId: session.user.id,
+    mechanicId: data.mechanicId,   // <-- THIS MUST EXIST
+    vehicleId: data.vehicleId,
+    serviceNeeded: data.serviceNeeded,
+    additionalDetails: data.additionalDetails,
+    preferredServiceDate: data.preferredServiceDate,
+    status: "pending"
+  }
+});
+
+-------------------------------------------------
+2. ENSURE mechanicId IS SENT FROM FRONTEND
+-------------------------------------------------
+In the RequestService form submit handler, send mechanicId:
+
+const payload = {
+  mechanicId: selectedMechanic.id,   // <-- REQUIRED
+  vehicleId: selectedVehicle.id,
+  serviceNeeded,
+  additionalDetails,
+  preferredServiceDate
+};
+
+POST /api/service-request with this payload.
+
+-------------------------------------------------
+3. FIX BOOKINGS PAGE QUERY
+-------------------------------------------------
+In the mechanic “Bookings & Appointments” page:
+
+Load mechanic profile FIRST:
+const mechanic = await prisma.mechanic.findUnique({
+  where: { userId: session.user.id }
+});
+
+Then load ALL bookings tied to that mechanic:
+
+const bookings = await prisma.serviceRequest.findMany({
+  where: { mechanicId: mechanic.id },
+  include: { user: true, vehicle: true },
+  orderBy: { createdAt: "desc" }
+});
+
+-------------------------------------------------
+4. FIX ROUTE & PAGE GUARDS
+-------------------------------------------------
+If mechanic == null:
+Show: “You must create your mechanic shop before viewing bookings.”
+
+DO NOT redirect. DO NOT show “mechanic not found” unless mechanicId is invalid.
+
+-------------------------------------------------
+5. TEST CASE
+-------------------------------------------------
+1. Create a mechanic shop  
+2. Book a service  
+3. Check DB: serviceRequest.mechanicId MUST match mechanic.id  
+4. Bookings page MUST load that mechanic’s requests
