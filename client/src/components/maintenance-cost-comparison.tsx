@@ -18,9 +18,6 @@ interface CostOption {
   turnaround: string;
   warranty: string;
   icon: any;
-  colorBg: string;
-  colorBorder: string;
-  colorText: string;
 }
 
 export default function MaintenanceCostComparison({ serviceType, vehicle, mileage }: CostComparisonProps) {
@@ -37,9 +34,6 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
           turnaround: "30 min",
           warranty: "3 months",
           icon: Wrench,
-          colorBg: "bg-green-500/10",
-          colorBorder: "border-green-500/30",
-          colorText: "text-green-400",
         },
         {
           name: "Dealership",
@@ -50,9 +44,6 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
           turnaround: "1-2 hours",
           warranty: "12 months",
           icon: Wrench,
-          colorBg: "bg-orange-500/10",
-          colorBorder: "border-orange-500/30",
-          colorText: "text-orange-400",
         },
         {
           name: "DIY",
@@ -63,9 +54,6 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
           turnaround: "1-2 hours",
           warranty: "None",
           icon: Home,
-          colorBg: "bg-blue-500/10",
-          colorBorder: "border-blue-500/30",
-          colorText: "text-blue-400",
         },
       ],
       "Tire Rotation": [
@@ -78,9 +66,6 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
           turnaround: "20 min",
           warranty: "3 months",
           icon: Wrench,
-          colorBg: "bg-green-500/10",
-          colorBorder: "border-green-500/30",
-          colorText: "text-green-400",
         },
         {
           name: "Dealership",
@@ -91,9 +76,6 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
           turnaround: "1-2 hours",
           warranty: "12 months",
           icon: Wrench,
-          colorBg: "bg-orange-500/10",
-          colorBorder: "border-orange-500/30",
-          colorText: "text-orange-400",
         },
         {
           name: "DIY",
@@ -104,9 +86,6 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
           turnaround: "1-3 hours",
           warranty: "None",
           icon: Home,
-          colorBg: "bg-blue-500/10",
-          colorBorder: "border-blue-500/30",
-          colorText: "text-blue-400",
         },
       ],
       "Brake Pads Replacement": [
@@ -119,9 +98,6 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
           turnaround: "1-2 hours",
           warranty: "6 months",
           icon: Wrench,
-          colorBg: "bg-green-500/10",
-          colorBorder: "border-green-500/30",
-          colorText: "text-green-400",
         },
         {
           name: "Dealership",
@@ -132,9 +108,6 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
           turnaround: "2-4 hours",
           warranty: "24 months",
           icon: Wrench,
-          colorBg: "bg-orange-500/10",
-          colorBorder: "border-orange-500/30",
-          colorText: "text-orange-400",
         },
         {
           name: "DIY",
@@ -145,9 +118,6 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
           turnaround: "2-4 hours",
           warranty: "None",
           icon: Home,
-          colorBg: "bg-blue-500/10",
-          colorBorder: "border-blue-500/30",
-          colorText: "text-blue-400",
         },
       ],
       "Battery Replacement": [
@@ -160,9 +130,6 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
           turnaround: "30 min",
           warranty: "12 months",
           icon: Wrench,
-          colorBg: "bg-green-500/10",
-          colorBorder: "border-green-500/30",
-          colorText: "text-green-400",
         },
         {
           name: "Dealership",
@@ -173,9 +140,6 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
           turnaround: "1-2 hours",
           warranty: "36 months",
           icon: Wrench,
-          colorBg: "bg-orange-500/10",
-          colorBorder: "border-orange-500/30",
-          colorText: "text-orange-400",
         },
         {
           name: "DIY",
@@ -186,9 +150,6 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
           turnaround: "30 min",
           warranty: "None",
           icon: Home,
-          colorBg: "bg-blue-500/10",
-          colorBorder: "border-blue-500/30",
-          colorText: "text-blue-400",
         },
       ],
     };
@@ -248,10 +209,10 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
 
   const recommendation = getEvosyncRecommendation();
   const getCostColor = (total: number) => {
-    if (total === 0) return "text-blue-400";
-    if (total <= minCost + (maxCost - minCost) * 0.33) return "text-green-400";
-    if (total <= minCost + (maxCost - minCost) * 0.66) return "text-orange-400";
-    return "text-red-400";
+    if (total === 0) return "text-muted-foreground";
+    if (total <= minCost + (maxCost - minCost) * 0.33) return "text-primary";
+    if (total <= minCost + (maxCost - minCost) * 0.66) return "text-muted-foreground";
+    return "text-accent";
   };
 
   return (
@@ -267,63 +228,63 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
           return (
             <div
               key={idx}
-              className={`relative rounded-lg border p-4 backdrop-blur-sm transition-all hover-elevate ${option.colorBg} ${option.colorBorder}`}
+              className="relative rounded-lg border border-muted/30 p-4 backdrop-blur-sm transition-all hover-elevate bg-muted/5"
               data-testid={`cost-option-${idx}`}
             >
               {/* Cheapest badge */}
               {isCheapest && minTotal > 0 && (
                 <div className="absolute top-2 right-2 z-10">
-                  <Badge className="bg-green-500/30 text-green-300 border-green-500/50 text-xs">
-                    Cheapest
+                  <Badge className="bg-primary/20 text-primary border-primary/40 text-xs">
+                    Best Value
                   </Badge>
                 </div>
               )}
 
               <div className="flex items-center gap-2 mb-3">
-                <Icon className={`h-4 w-4 ${option.colorText}`} />
+                <Icon className="h-4 w-4 text-muted-foreground" />
                 <h4 className="font-semibold text-sm">{option.name}</h4>
               </div>
 
               {/* Cost breakdown */}
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {option.laborMax > 0 && (
                   <div className="text-xs">
-                    <p className="text-muted-foreground">Labor:</p>
-                    <p className="font-semibold">${option.laborMin} - ${option.laborMax}</p>
+                    <p className="text-muted-foreground/70 text-[11px]">Labor</p>
+                    <p className="font-medium">${option.laborMin} - ${option.laborMax}</p>
                   </div>
                 )}
                 {option.partsMax > 0 && (
                   <div className="text-xs">
-                    <p className="text-muted-foreground">Parts:</p>
-                    <p className="font-semibold">${option.partsMin} - ${option.partsMax}</p>
+                    <p className="text-muted-foreground/70 text-[11px]">Parts</p>
+                    <p className="font-medium">${option.partsMin} - ${option.partsMax}</p>
                   </div>
                 )}
 
                 {/* Total */}
                 {maxTotal > 0 && (
-                  <div className="pt-2 border-t border-white/10">
-                    <p className="text-xs text-muted-foreground mb-1">Total:</p>
-                    <p className={`font-bold text-lg ${getCostColor(maxTotal)}`}>
+                  <div className="pt-2 border-t border-muted/20 mt-2">
+                    <p className="text-[11px] text-muted-foreground/70 mb-1">Total</p>
+                    <p className={`font-bold text-base ${getCostColor(maxTotal)}`}>
                       ${minTotal} - ${maxTotal}
                     </p>
                   </div>
                 )}
                 {maxTotal === 0 && (
-                  <div className="pt-2 border-t border-white/10">
-                    <p className={`font-bold text-lg ${getCostColor(0)}`}>Parts Only</p>
+                  <div className="pt-2 border-t border-muted/20 mt-2">
+                    <p className="text-[11px] text-muted-foreground/70">Parts Only</p>
                   </div>
                 )}
               </div>
 
               {/* Turnaround & Warranty */}
-              <div className="space-y-2 pt-3 border-t border-white/10 mt-3 text-xs">
+              <div className="space-y-1 pt-2.5 border-t border-muted/20 mt-2.5 text-[11px]">
                 <div className="flex items-center gap-2">
-                  <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                  <span className="text-muted-foreground">{option.turnaround}</span>
+                  <Clock className="h-3 w-3 text-muted-foreground/50" />
+                  <span className="text-muted-foreground/70">{option.turnaround}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Shield className="h-3.5 w-3.5 text-muted-foreground" />
-                  <span className="text-muted-foreground">Warranty: {option.warranty}</span>
+                  <Shield className="h-3 w-3 text-muted-foreground/50" />
+                  <span className="text-muted-foreground/70">{option.warranty}</span>
                 </div>
               </div>
             </div>
@@ -332,33 +293,33 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
       </div>
 
       {/* Risk Level */}
-      <div className={`rounded-lg border border-yellow-500/30 bg-yellow-500/10 p-3 flex items-start gap-3`}>
-        <AlertCircle className={`h-4 w-4 ${risk.color} flex-shrink-0 mt-0.5`} />
+      <div className={`rounded-lg border border-muted/30 bg-muted/5 p-3 flex items-start gap-3`}>
+        <AlertCircle className="h-4 w-4 text-muted-foreground/60 flex-shrink-0 mt-0.5" />
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-semibold text-muted-foreground">Risk if Delayed:</span>
-            <span className={`text-xs font-bold ${risk.color}`}>{risk.level}</span>
+            <span className="text-xs font-medium text-muted-foreground/70">Risk if Delayed:</span>
+            <span className="text-xs font-bold text-foreground">{risk.level}</span>
           </div>
-          <p className="text-xs text-muted-foreground">{risk.description}</p>
+          <p className="text-xs text-muted-foreground/70">{risk.description}</p>
         </div>
       </div>
 
       {/* EvoSync Recommendation Box */}
-      <div className="rounded-lg border border-accent/40 bg-gradient-to-br from-accent/20 via-accent/10 to-background/80 p-4 backdrop-blur-sm">
+      <div className="rounded-lg border border-muted/30 bg-muted/5 p-4 backdrop-blur-sm">
         <div className="flex items-start gap-3 mb-2">
-          <div className="p-2 rounded-lg bg-accent/20 border border-accent/30">
-            <TrendingDown className="h-4 w-4 text-accent" />
+          <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">
+            <TrendingDown className="h-4 w-4 text-primary" />
           </div>
           <div className="flex-1">
-            <h4 className="font-bold text-sm text-accent mb-1">EvoSync Recommendation</h4>
-            <p className="text-xs text-muted-foreground leading-relaxed mb-2">
+            <h4 className="font-bold text-sm mb-1">EvoSync Recommendation</h4>
+            <p className="text-xs text-muted-foreground/70 leading-relaxed mb-2">
               {recommendation.reason}
             </p>
             <div className="flex items-center justify-between">
-              <Badge className="bg-green-500/30 text-green-300 border-green-500/50 text-xs">
+              <Badge className="bg-primary/20 text-primary border-primary/40 text-xs">
                 {recommendation.option}
               </Badge>
-              <span className="text-xs font-semibold text-green-400">
+              <span className="text-xs font-semibold text-primary">
                 Save ~${recommendation.savings}
               </span>
             </div>
