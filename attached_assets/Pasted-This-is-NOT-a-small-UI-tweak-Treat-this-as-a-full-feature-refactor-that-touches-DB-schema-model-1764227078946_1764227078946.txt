@@ -1,0 +1,262 @@
+This is NOT a small UI tweak.
+Treat this as a full feature refactor that touches:
+
+DB schema / models
+
+API layer
+
+Mechanic dashboard UI
+
+Mechanic marketplace UI
+
+Shop profile page
+
+Permissions + delete logic
+
+End-to-end integration tests
+
+1. Inspect current implementation
+
+Find:
+
+Mechanic / Shop models (DB schema)
+
+APIs for:
+
+creating/updating mechanic shops
+
+fetching marketplace mechanics
+
+fetching “my shop” for current user
+
+deleting a shop
+
+Frontend components for:
+
+Mechanic Dashboard
+
+Mechanic Marketplace
+
+Mechanic Shop Profile / Details
+
+Sidebar “Mechanic” dropdown
+
+Map what fields exist vs what the UI claims to have (photos, description, stats, etc).
+
+2. Schema + Model Updates
+
+Add/ensure fields like:
+
+description: string
+
+photos: string[] or related Photo table
+
+address, city, state, zipcode
+
+phone
+
+plan / subscriptionTier
+
+renewalDate
+
+rating
+
+services: string[]
+
+verified: boolean (true for certain plans e.g. Premium)
+
+Make migrations if needed and keep everything backward compatible.
+
+3. Backend Logic
+
+Create / Update shop
+
+Ensure the “Become a Mechanic / Create Your Shop” form saves all of the above fields.
+
+Validate that required fields are present.
+
+Get my shop (for dashboard)
+
+Implement an endpoint like: GET /api/mechanic/my-shop
+
+Returns the full shop payload for the logged-in user.
+
+Get marketplace mechanics
+
+Update endpoint (e.g. GET /api/mechanic/marketplace) to return:
+
+name, description, photos[0] as cover
+
+rating, verified, plan
+
+city/state, phone
+
+services
+
+price/category if available
+
+Delete shop
+
+Fix 403 by enforcing:
+
+Only the shop owner can delete their shop.
+
+After delete, also remove from marketplace list if needed.
+
+Return success + ensure client updates UI.
+
+4. Sidebar Access Logic
+
+Mechanic dropdown should always be visible, but:
+
+If user.hasMechanicShop === false:
+
+Only allow Mechanic Dashboard and Become a Mechanic to be clickable.
+
+All other mechanic menu items open a modal:
+
+“You must create your mechanic shop first.”
+
+If user.hasMechanicShop === true:
+
+Unlock:
+
+Mechanic Dashboard
+
+Bookings & Appointments
+
+Messages / Chat
+
+Vehicles in Service
+
+Manage Shop Listing
+
+Manage Services & Pricing
+
+Reviews & Ratings
+
+EvoSync AI Tools
+
+Implement this check centrally (not copy-pasted per page).
+
+5. Frontend – Mechanic Dashboard Redesign
+
+Rebuild the dashboard so it feels premium:
+
+Top Card (“Shop Overview”)
+
+Wide card spanning the main content width.
+
+Show:
+
+Shop name
+
+Plan badge (Free / Pro / Premium)
+
+Rating (stars)
+
+Renew date
+
+Services count
+
+Leads
+
+Views
+
+Messages
+
+Add three CTA buttons:
+
+View Profile
+
+Edit Shop
+
+Delete Shop (with confirmation dialog)
+
+Below overview:
+
+Banner with cover photo (photos[0]).
+
+“About this shop” description block.
+
+EvoSync AI Tools cards below that, still styled nicely.
+
+Match the existing dark / neon gradient theme (glassmorphism, rounded corners).
+
+6. Frontend – Mechanic Marketplace Cards
+
+For each mechanic in the marketplace:
+
+Show:
+
+Cover photo
+
+Shop name
+
+Rating stars
+
+Plan badge + Verified check (if applicable)
+
+City, State
+
+Short description (first ~120 chars + “More…”)
+
+Services as chips (tags)
+
+Call / Book actions
+
+Clicking the card or “View Profile” goes to the shop profile page with full details.
+
+Ensure the API response and UI props match.
+
+7. Frontend – Shop Profile Page
+
+When a user clicks View Profile from dashboard or marketplace:
+
+Large banner image (cover photo).
+
+Shop name, rating, verified badge, plan.
+
+Location + phone.
+
+Full description.
+
+Services grid.
+
+Shop photos gallery.
+
+“Back to Mechanic Dashboard” button for owners.
+
+8. Testing / QA
+
+Create a mechanic shop as a new user.
+
+Confirm:
+
+Dashboard shows all correct data.
+
+Sidebar unlocks mechanic tools.
+
+Marketplace displays the shop with image + description.
+
+Shop profile displays full details.
+
+Delete removes the listing from dashboard AND marketplace and does not 403.
+
+Test “no shop” state:
+
+Dashboard shows “Create your shop” path.
+
+Sidebar items show the “create shop first” modal.
+
+Important:
+Do NOT treat this as a single file edit.
+You must:
+
+Inspect schema and models.
+
+Update backend correctly.
+
+Wire up the frontend to real data.
+
+Test end-to-end.

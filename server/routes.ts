@@ -3263,6 +3263,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (req.body.businessName !== undefined) updateData.businessName = req.body.businessName;
       if (req.body.phone !== undefined) updateData.phone = req.body.phone;
       if (req.body.address !== undefined) updateData.address = req.body.address;
+      if (req.body.city !== undefined) updateData.city = req.body.city;
+      if (req.body.state !== undefined) updateData.state = req.body.state;
+      if (req.body.zipcode !== undefined) updateData.zipcode = req.body.zipcode;
+      if (req.body.description !== undefined) updateData.description = req.body.description;
       if (req.body.services !== undefined) updateData.services = req.body.services;
       if (req.body.website !== undefined) updateData.website = req.body.website;
       if (req.body.latitude !== undefined) updateData.latitude = req.body.latitude;

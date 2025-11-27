@@ -1445,8 +1445,12 @@ export const mechanics = pgTable("mechanics", {
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   businessName: varchar("business_name", { length: 200 }).notNull(),
   address: varchar("address", { length: 300 }).notNull(),
+  city: varchar("city", { length: 100 }),
+  state: varchar("state", { length: 50 }),
+  zipcode: varchar("zipcode", { length: 20 }),
   phone: varchar("phone", { length: 20 }),
   website: text("website"),
+  description: text("description"),
   services: text("services").array().notNull(), // Array of service types
   specializations: text("specializations").array(), // Special expertise
   rating: varchar("rating", { length: 4 }).default("5.0"), // e.g., "4.8"
@@ -1506,8 +1510,12 @@ export const insertMechanicsSchema = createInsertSchema(mechanics).omit({
 }).extend({
   businessName: z.string().min(1).max(200),
   address: z.string().min(1).max(300),
+  city: z.string().max(100).optional(),
+  state: z.string().max(50).optional(),
+  zipcode: z.string().max(20).optional(),
   phone: z.string().max(20).optional().or(z.literal("")),
   website: z.string().url().optional().or(z.literal("")).nullable(),
+  description: z.string().max(5000).optional(),
   services: z.array(z.string()).min(1), // Allow multiple services
   specializations: z.array(z.string()).optional(),
   rating: z.number().min(0).max(5).default(5),

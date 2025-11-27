@@ -49,8 +49,23 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
           </div>
         </div>
 
+        {/* Description */}
+        {mechanic.description && (
+          <div className="text-sm text-muted-foreground line-clamp-2">
+            {mechanic.description}
+          </div>
+        )}
+
         {/* Location */}
-        {mechanic.address && (
+        {(mechanic.city || mechanic.state) && (
+          <div className="flex items-start gap-2 text-sm">
+            <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+            <span className="text-muted-foreground">
+              {mechanic.city && mechanic.state ? `${mechanic.city}, ${mechanic.state}` : mechanic.city || mechanic.state}
+            </span>
+          </div>
+        )}
+        {mechanic.address && !mechanic.city && (
           <div className="flex items-start gap-2 text-sm">
             <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
             <span className="text-muted-foreground line-clamp-2">{mechanic.address}</span>
