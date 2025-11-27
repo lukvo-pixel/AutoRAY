@@ -3647,7 +3647,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Fetch service requests for this mechanic
       const serviceRequests = await storage.getServiceRequestsByMechanic(req.params.mechanicId);
 
-      res.json({ serviceRequests });
+      res.json(serviceRequests);
     } catch (error: any) {
       console.error("Error fetching service requests:", error);
       res.status(500).json({ error: "Failed to fetch service requests" });

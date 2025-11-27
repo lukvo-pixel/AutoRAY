@@ -1,0 +1,100 @@
+TASK: Fix the mechanic booking system. Service requests are not appearing in the mechanic’s Bookings & Appointments page. Perform ALL steps below, one by one.
+
+------------------------------------------------------------
+STEP 1 — Validate Prisma Schema
+------------------------------------------------------------
+Inspect prisma/schema.prisma and verify:
+
+model ServiceRequest {
+  id                String   @id @default(cuid())
+  userId            String
+  mechanicId        String   // must exist and NOT be optional
+  vehicleId         String
+  serviceNeeded     String
+  additionalDetails String?
+  preferredDate     DateTime
+  createdAt         DateTime @default(now())
+}
+
+If mechanicId does not exist or is optional (?) — create/update it and run a migration.
+
+------------------------------------------------------------
+STEP 2 — Fix Service Request API (CREATE)
+------------------------------------------------------------
+Locate the API route that handles service request creation:
+  - /api/mechanics/request
+  - OR /api/service-requests
+  - OR /api/requests/create
+
+Inside the `prisma.serviceRequest.create()` call, ensure:
+
+data: {
+  userId,
+  mechanicId,                // required
+  vehicleId,
+  serviceNeeded,
+  additionalDetails,
+  preferredDate,
+}
+
+If mechanicId is missing, undefined, or spelled differently, fix it.
+
+------------------------------------------------------------
+STEP 3 — Fix Frontend Payload (Form Submission)
+------------------------------------------------------------
+Find the React/TanStack/Next.js file for the Request Service form.
+
+Ensure the payload contains the mechanicId:
+
+const payload = {
+  mechanicId: selectedMechanic.id,
+  vehicleId,
+  serviceNeeded,
+  additionalDetails,
+  preferredDate,
+};
+
+If the select mechanic component returns a different field name (e.g., mechanic.id vs mechanic.mechanicId), align it with the backend.
+
+------------------------------------------------------------
+STEP 4 — Fix Mechanic Dashboard Fetch Query
+------------------------------------------------------------
+Go to the API or server component used by `Bookings & Appointments`.
+
+Ensure it fetches:
+
+const bookings = await prisma.serviceRequest.findMany({
+  where: { mechanicId: session.user.id }
+});
+
+If the mechanic’s listing uses a different ID (like listingId or ownerId), correct the query.
+
+------------------------------------------------------------
+STEP 5 — Verify Mechanic Identity Linking
+------------------------------------------------------------
+Check how mechanic accounts are stored:
+  - Does the mechanic listing store `ownerId`?
+  - Does the user session store the same userId?
+
+Mechanic dashboard should map:
+
+mechanic.ownerId === session.user.id
+
+Then use:
+mechanicId = mechanic.id
+
+If mismatch, fix authentication linkage.
+
+------------------------------------------------------------
+STEP 6 — End-to-End Test
+------------------------------------------------------------
+1. Create a mechanic shop.
+2. Create a service request as customer.
+3. Inspect database:
+   - serviceRequest.mechanicId must equal the mechanic listing ID.
+4. Reload mechanic Bookings page.
+5. Confirm request appears.
+
+------------------------------------------------------------
+DO NOT change UI styles.
+ONLY repair data flow and query logic so bookings appear correctly.

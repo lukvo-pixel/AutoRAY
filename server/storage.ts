@@ -1489,27 +1489,22 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getServiceRequestsByMechanic(mechanicId: string): Promise<any[]> {
-    const { serviceRequests, users, vehicles } = await import("@shared/schema");
-    return await db
-      .select({
-        id: serviceRequests.id,
-        userId: serviceRequests.userId,
-        mechanicId: serviceRequests.mechanicId,
-        vehicleId: serviceRequests.vehicleId,
-        serviceType: serviceRequests.serviceType,
-        description: serviceRequests.description,
-        requestedDate: serviceRequests.requestedDate,
-        status: serviceRequests.status,
-        createdAt: serviceRequests.createdAt,
-        updatedAt: serviceRequests.updatedAt,
-        user: users,
-        vehicle: vehicles,
-      })
+    const { serviceRequests } = await import("@shared/schema");
+    const requests = await db
+      .select()
       .from(serviceRequests)
-      .leftJoin(users, eq(serviceRequests.userId, users.id))
-      .leftJoin(vehicles, eq(serviceRequests.vehicleId, vehicles.id))
       .where(eq(serviceRequests.mechanicId, mechanicId))
       .orderBy(desc(serviceRequests.createdAt));
+    
+    // Enrich with user and vehicle data
+    const enriched = await Promise.all(
+      requests.map(async (req: any) => ({
+        ...req,
+        user: await this.getUser(req.userId),
+        vehicle: await this.getVehicle(req.vehicleId),
+      }))
+    );
+    return enriched;
   }
 }
 

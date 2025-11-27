@@ -10,7 +10,7 @@ export default function MechanicBookingsPage() {
   const { shop } = useContext(MechanicContext);
 
   const { data: bookingsData, isLoading } = useQuery({
-    queryKey: ["/api/service-requests/mechanic", shop?.id],
+    queryKey: [`/api/service-requests/mechanic/${shop?.id}`],
     enabled: !!shop?.id,
   });
 
