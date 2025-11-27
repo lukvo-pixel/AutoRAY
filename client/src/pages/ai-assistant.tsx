@@ -642,7 +642,15 @@ export default function AIAssistant() {
           </div>
 
           {/* CENTER PANEL - Chat */}
-          <div className="flex-1 flex flex-col rounded-lg border border-primary/10 bg-gradient-to-br from-background/40 to-background/20 backdrop-blur-sm h-full">
+          <div className="flex-1 flex flex-col bg-background/30 backdrop-blur-sm h-full border-l border-primary/10">
+            {/* Chat Header */}
+            <div className="flex-shrink-0 border-b border-primary/10 bg-background/50 backdrop-blur-sm px-4 py-3">
+              <div className="flex items-center gap-2">
+                <MessageCircle className="h-4 w-4 text-accent" />
+                <h2 className="text-sm font-semibold">EvoSync AI Assistant</h2>
+              </div>
+            </div>
+
             {/* Chat Messages - Scrollable Content */}
             <ScrollArea className="flex-1 p-4" data-testid="scroll-chat-messages">
               <div className="space-y-4 pr-4 pb-4">
@@ -839,7 +847,7 @@ export default function AIAssistant() {
             )}
 
             {/* Chat Input - Fixed at Bottom with High Z-Index */}
-            <div className="flex-shrink-0 relative z-20 border-t border-primary/10 bg-gradient-to-t from-background/90 to-background/50 p-4">
+            <div className="flex-shrink-0 relative z-20 border-t border-primary/10 bg-background/50 backdrop-blur-sm p-4">
               <form onSubmit={handleSendMessage} className="flex gap-2">
                 <Input
                   value={chatMessage}
