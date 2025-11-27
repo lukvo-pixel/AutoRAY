@@ -3229,9 +3229,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/mechanics", isAuthenticated, async (req: any, res) => {
     try {
       const validated = insertMechanicsSchema.parse(req.body);
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "User not authenticated" });
+      }
       const mechanic = await storage.createMechanic({
         ...validated,
-        userId: req.user.id,
+        userId,
       });
       res.status(201).json({ mechanic });
     } catch (error: any) {
@@ -3247,8 +3251,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Mechanic not found" });
       }
 
+      const userId = req.user?.claims?.sub || req.user?.id;
       // Only owner can update
-      if (mechanic.userId !== req.user.id) {
+      if (mechanic.userId !== userId) {
         return res.status(403).json({ error: "Not authorized to update this listing" });
       }
 
