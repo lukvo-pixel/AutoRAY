@@ -1496,13 +1496,13 @@ export const insertMechanicsSchema = createInsertSchema(mechanics).omit({
 }).extend({
   businessName: z.string().min(1).max(200),
   address: z.string().min(1).max(300),
-  phone: z.string().max(20).optional(),
-  website: z.string().url().optional(),
-  services: z.array(z.string()).min(1).max(1), // Free tier limited to 1 service
+  phone: z.string().max(20).optional().or(z.literal("")),
+  website: z.string().url().optional().or(z.literal("")).nullable(),
+  services: z.array(z.string()).min(1), // Allow multiple services
   specializations: z.array(z.string()).optional(),
   rating: z.number().min(0).max(5).default(5),
-  latitude: z.string().optional(),
-  longitude: z.string().optional(),
+  latitude: z.string().optional().or(z.literal("")),
+  longitude: z.string().optional().or(z.literal("")),
   yearsInBusiness: z.number().int().optional(),
   certifications: z.array(z.string()).optional(),
 });
