@@ -686,81 +686,41 @@ export default function Dashboard() {
         </CardContent>
       </Card>
 
-      {/* System Health & Upcoming Maintenance - 2 Column Responsive Layout */}
+      {/* Quick Actions & Recent Activity */}
       <div className="grid gap-6 md:grid-cols-2">
-        {/* Left: Mileage-Based Service Alerts */}
-        {activeVehicle && (
-          <Card className="border-muted/30 bg-card shadow-sm relative overflow-hidden">
-            <CardHeader className="pb-4 border-b border-muted/20">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Gauge className="h-5 w-5 text-primary" />
-                  <CardTitle>Upcoming Maintenance</CardTitle>
-                </div>
-                <Badge variant="outline" className="text-xs">
-                  {activeVehicle.currentMileage?.toLocaleString()} mi
-                </Badge>
-              </div>
-              <CardDescription className="text-xs">
-                Scheduled based on mileage milestones
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="pt-4 space-y-3">
-              {(() => {
-                const alerts = calculateMileageAlerts(activeVehicle);
-                const allAlerts = [...alerts["Overdue"], ...alerts["Due Soon"], ...alerts["Routine"]];
-                const hasOverdue = alerts["Overdue"].length > 0;
-                
-                return (
-                  <div className="space-y-3">
-                    {hasOverdue && (
-                      <div className="p-3 rounded-lg border-2 border-destructive/50 bg-destructive/10 space-y-1">
-                        <div className="flex items-start gap-2">
-                          <AlertTriangle className="h-4 w-4 text-destructive flex-shrink-0 mt-0.5" />
-                          <div className="flex-1">
-                            <p className="font-semibold text-destructive text-xs">
-                              {alerts["Overdue"][0]?.service} Overdue
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {allAlerts.length > 0 ? (
-                      <div className="space-y-2">
-                        {allAlerts.slice(0, 4).map((alert, idx) => {
-                          const priorityMap = {
-                            "Overdue": { color: "border-destructive/50 bg-destructive/10", icon: AlertTriangle, textColor: "text-destructive", label: "Overdue" },
-                            "Due Soon": { color: "border-yellow-500/50 bg-yellow-500/10", icon: Clock, textColor: "text-yellow-600", label: "Due Soon" },
-                            "Routine": { color: "border-primary/30 bg-primary/10", icon: CheckCircle2, textColor: "text-primary", label: "Routine" }
-                          };
-                          const config = priorityMap[alert.status as keyof typeof priorityMap] || priorityMap["Routine"];
-                          const Icon = config.icon;
-                          
-                          return (
-                            <div key={`${alert.service}-${idx}`} className={`p-3 rounded-lg border ${config.color}`} data-testid={`maintenance-alert-${idx}`}>
-                              <div className="flex items-start gap-2">
-                                <Icon className={`h-4 w-4 ${config.textColor} flex-shrink-0 mt-0.5`} />
-                                <div className="flex-1 min-w-0">
-                                  <p className={`font-semibold text-xs ${config.textColor} mb-1`}>{alert.service}</p>
-                                  <p className="text-xs text-muted-foreground">
-                                    {Math.max(0, alert.remaining || 0).toLocaleString()} mi remaining
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <p className="text-xs text-muted-foreground text-center py-4">All maintenance up to date!</p>
-                    )}
-                  </div>
-                );
-              })()}
-            </CardContent>
-          </Card>
-        )}
+        {/* Left: Quick Actions */}
+        <Card className="border-primary/10 hover-elevate relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
+          <CardHeader className="relative z-10">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-primary" />
+              <CardTitle>{t('dashboard.quickActions')}</CardTitle>
+            </div>
+            <CardDescription>
+              {t('dashboard.commonTasks')}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3 relative z-10">
+            <Button asChild className="w-full justify-start hover-elevate bg-gradient-to-r from-primary to-primary/90 shadow-md shadow-primary/20" data-testid="button-add-vehicle">
+              <Link href="/vehicles/new">
+                <Plus className="h-4 w-4 mr-2" />
+                {t('dashboard.addNewVehicle')}
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="w-full justify-start hover-elevate border-primary/20" data-testid="button-log-maintenance">
+              <Link href="/maintenance/new">
+                <Wrench className="h-4 w-4 mr-2" />
+                {t('dashboard.logMaintenance')}
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="w-full justify-start hover-elevate border-purple-500/20 bg-gradient-to-r from-purple-500/5 to-transparent">
+              <Link href="/ai-assistant">
+                <Bot className="h-4 w-4 mr-2 text-purple-500" />
+                {t('dashboard.askEvoSync')}
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
 
         {/* Right: Recent Activity */}
         <Card className="border-muted/30 bg-card shadow-sm relative overflow-hidden">
