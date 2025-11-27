@@ -7,6 +7,7 @@ import { MapPin, Phone, Globe, Star, Wrench, Award, Clock, MessageSquare, ArrowL
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useState } from "react";
+import type { Mechanics } from "@shared/schema";
 
 export default function MechanicProfile() {
   const [match, params] = useRoute("/mechanic/:id");
@@ -15,7 +16,7 @@ export default function MechanicProfile() {
   const queryClient = useQueryClient();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading } = useQuery<{ mechanic: Mechanics | null }>({
     queryKey: ["/api/mechanics", params?.id],
     enabled: !!params?.id,
   });
@@ -88,7 +89,7 @@ export default function MechanicProfile() {
             <div className="flex items-center gap-2 mt-2">
               <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
               <span className="text-xl font-semibold">{mechanic.rating || "5.0"}</span>
-              {mechanic.reviewCount > 0 && (
+              {(mechanic.reviewCount ?? 0) > 0 && (
                 <span className="text-muted-foreground">({mechanic.reviewCount} reviews)</span>
               )}
             </div>
