@@ -1,0 +1,102 @@
+TASK: Fix the mechanic booking system so that when a customer books a service, the booking shows up in the mechanic’s “Bookings & Appointments” page AND the mechanic profile link no longer breaks.
+
+==========================================================
+STEP 1 — Validate mechanicId consistency
+==========================================================
+Search the project for:
+- mechanic.id
+- mechanicId
+- listingId
+- ownerId
+
+Ensure the system uses ONE mechanic identifier everywhere.
+
+The correct flow must be:
+
+User selects mechanic in Request Service → frontend sends mechanicId → API stores mechanicId in serviceRequest → mechanic uses mechanicId to fetch their bookings.
+
+Fix any mismatches.
+
+==========================================================
+STEP 2 — Fix Request Service API route
+==========================================================
+Find the route that handles service request creation (likely under /api/service-requests or /api/mechanics/book).
+
+Ensure the prisma create call includes:
+
+data: {
+  userId: session.user.id,
+  mechanicId: body.mechanicId,
+  vehicleId: body.vehicleId,
+  serviceNeeded: body.serviceNeeded,
+  additionalDetails: body.additionalDetails,
+  preferredDate: body.preferredDate,
+}
+
+If mechanicId is undefined, null, or named differently:
+→ FIX it and match the frontend.
+
+==========================================================
+STEP 3 — Fix the frontend form submission
+==========================================================
+Inspect the Request Service form.
+
+The payload MUST contain mechanicId:
+
+const payload = {
+  mechanicId: selectedMechanic.id,
+  vehicleId,
+  serviceNeeded,
+  additionalDetails,
+  preferredDate
+};
+
+If selectedMechanic returns listing.id or shopId instead of id:
+→ Map it correctly.
+
+==========================================================
+STEP 4 — Fix mechanic booking fetch (Bookings & Appointments)
+==========================================================
+Find the API/route that loads bookings for the mechanic.
+
+It should be:
+
+const bookings = await prisma.serviceRequest.findMany({
+  where: { mechanicId: mechanic.id }
+});
+
+If it incorrectly uses:
+  where: { ownerId: session.user.id }
+  where: { mechanicUserId: session.user.id }
+  where: { userId: session.user.id }
+replace it with the correct mechanicId filtering.
+
+==========================================================
+STEP 5 — Fix the Mechanic Profile / “Mechanic Not Found” bug
+==========================================================
+Locate the route that opens when clicking a mechanic profile:
+- /mechanic/[id]
+- /mechanic/profile/[mechanicId]
+- /mechanics/[id]
+
+Confirm that:
+
+const mechanic = await prisma.mechanic.findUnique({
+  where: { id: params.id }
+});
+
+If params.id is not matching the marketplace card’s link:
+→ Fix the link to pass the correct mechanicId.
+
+==========================================================
+STEP 6 — Test End-to-End
+==========================================================
+1. Create a mechanic listing
+2. Ensure the listing ID matches the mechanic dashboard ID
+3. Book a service
+4. Check the database and confirm mechanicId exists in the service request row
+5. Reload Bookings & Appointments — request should appear
+6. Click mechanic profile — no more "Mechanic Not Found"
+
+==========================================================
+DO NOT modify CSS or layout — only fix IDs, queries, and API logic.
