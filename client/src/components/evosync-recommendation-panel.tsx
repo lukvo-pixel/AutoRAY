@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { DollarSign, MapPin, Zap, MessageCircle, Star, AlertCircle, Check } from "lucide-react";
+import { DollarSign, MapPin, Zap, MessageCircle, Star, AlertCircle, Check, Brain } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface EvosyncRecommendationPanelProps {
@@ -24,28 +24,30 @@ export function EvosyncRecommendationPanel({
   const getRiskColor = (risk: string) => {
     switch (risk) {
       case "critical":
-        return "bg-red-900/20 border-red-500/50 text-red-400";
+        return "text-red-500";
       case "high":
-        return "bg-orange-900/20 border-orange-500/50 text-orange-400";
+        return "text-orange-500";
       case "medium":
-        return "bg-yellow-900/20 border-yellow-500/50 text-yellow-400";
+        return "text-yellow-500";
       default:
-        return "bg-green-900/20 border-green-500/50 text-green-400";
+        return "text-green-500";
     }
   };
 
-  const getRiskBadgeColor = (risk: string) => {
+  const getRiskBadgeStyle = (risk: string) => {
     switch (risk) {
       case "critical":
-        return "bg-red-500/20 text-red-300 border-red-500/50";
+        return { bg: "bg-red-500/10", border: "border-red-500/50", text: "text-red-500" };
       case "high":
-        return "bg-orange-500/20 text-orange-300 border-orange-500/50";
+        return { bg: "bg-orange-500/10", border: "border-orange-500/50", text: "text-orange-500" };
       case "medium":
-        return "bg-yellow-500/20 text-yellow-300 border-yellow-500/50";
+        return { bg: "bg-yellow-500/10", border: "border-yellow-500/50", text: "text-yellow-500" };
       default:
-        return "bg-green-500/20 text-green-300 border-green-500/50";
+        return { bg: "bg-green-500/10", border: "border-green-500/50", text: "text-green-500" };
     }
   };
+
+  const riskStyle = getRiskBadgeStyle(riskLevel);
 
   const handleBookService = () => {
     toast({
@@ -62,143 +64,141 @@ export function EvosyncRecommendationPanel({
   };
 
   return (
-    <Card className="border-cyan-500/30 bg-gradient-to-br from-slate-950/95 via-slate-900/95 to-slate-950/95 backdrop-blur-md">
-        <CardHeader className="pb-3">
-          <div className="flex items-start gap-2">
-            <Zap className="h-5 w-5 text-cyan-400 flex-shrink-0" />
-            <CardTitle className="text-cyan-300 text-lg">
-              EvoSync AI Recommendation
-            </CardTitle>
+    <Card className={`border-muted/30 bg-card shadow-sm rounded-lg overflow-hidden`}>
+      <CardHeader className="pb-4 border-b border-muted/20">
+        <div className="flex items-center gap-3">
+          <div className={`p-2 rounded-lg ${riskStyle.bg} border ${riskStyle.border}`}>
+            <Brain className={`h-5 w-5 ${riskStyle.text}`} />
           </div>
-        </CardHeader>
+          <CardTitle className="text-lg font-semibold">
+            EvoSync AI Recommendation
+          </CardTitle>
+        </div>
+      </CardHeader>
 
-        <CardContent className="space-y-4">
-          {/* Service Name */}
-          <div>
-            <p className="text-xs text-cyan-400/70 font-semibold uppercase tracking-wider">Service</p>
-            <p className="text-white font-semibold mt-1">{service}</p>
-          </div>
-
-          {/* Risk Level */}
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-cyan-400/70 font-semibold uppercase tracking-wider">Risk Level</span>
-            <Badge className={`${getRiskBadgeColor(riskLevel)} border uppercase text-xs font-bold`}>
-              {riskLevel}
-            </Badge>
-          </div>
-
-          {/* Cost Range */}
-          <div className="flex items-center justify-between p-3 rounded-lg bg-cyan-500/10 border border-cyan-500/20">
-            <div className="flex items-center gap-2">
-              <DollarSign className="h-4 w-4 text-cyan-400" />
-              <span className="text-sm text-cyan-300">Estimated Cost</span>
+      <CardContent className="pt-6">
+        {/* Responsive Grid: 2 columns on desktop, 1 column on mobile */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          
+          {/* Left Column - Summary Information */}
+          <div className="space-y-4">
+            {/* Service Name */}
+            <div className="p-3 rounded-lg bg-muted/50 border border-muted/20">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Service</p>
+              <p className="text-sm font-semibold text-foreground">{service}</p>
             </div>
-            <span className="font-semibold text-cyan-200">
-              ${costRange.min} - ${costRange.max}
-            </span>
-          </div>
 
-          {/* Nearby Mechanics */}
-          <div className="flex items-center justify-between p-3 rounded-lg bg-cyan-500/10 border border-cyan-500/20">
-            <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-cyan-400" />
-              <span className="text-sm text-cyan-300">Nearby Mechanics</span>
+            {/* Risk Level Badge */}
+            <div className={`p-3 rounded-lg border ${riskStyle.bg} ${riskStyle.border}`}>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Risk Level</p>
+              <Badge className={`${riskStyle.bg} ${riskStyle.border} ${riskStyle.text} uppercase text-xs font-bold`}>
+                {riskLevel}
+              </Badge>
             </div>
-            <span className="font-semibold text-cyan-200">{nearbyMechanics}+</span>
+
+            {/* Estimated Cost */}
+            <div className="p-3 rounded-lg bg-muted/50 border border-muted/20">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <DollarSign className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Estimated Cost</span>
+                </div>
+                <span className="font-semibold text-foreground">
+                  ${costRange.min} - ${costRange.max}
+                </span>
+              </div>
+            </div>
+
+            {/* Nearby Mechanics */}
+            <div className="p-3 rounded-lg bg-muted/50 border border-muted/20">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Nearby Mechanics</span>
+                </div>
+                <span className="font-semibold text-foreground">{nearbyMechanics}+</span>
+              </div>
+            </div>
+
+            {/* AI Explanation */}
+            <div className="p-3 rounded-lg bg-muted/50 border border-muted/20">
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">AI Insight</p>
+              <p className="text-sm text-muted-foreground leading-relaxed">{explanation}</p>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex gap-2 pt-2">
+              <Button
+                onClick={handleBookService}
+                className="flex-1 h-9"
+                data-testid="button-book-service"
+              >
+                Book Service
+              </Button>
+              <Button
+                onClick={handleAskEvoSync}
+                variant="outline"
+                className="flex-1 h-9"
+                data-testid="button-ask-evosync"
+              >
+                <MessageCircle className="h-4 w-4 mr-1" />
+                Ask EvoSync
+              </Button>
+            </div>
           </div>
 
-          {/* AI Explanation */}
-          <div className="p-3 rounded-lg bg-slate-800/50 border border-cyan-500/20">
-            <p className="text-xs text-cyan-400/70 font-semibold uppercase tracking-wider mb-2">AI Explanation</p>
-            <p className="text-sm text-slate-300 leading-relaxed">{explanation}</p>
-          </div>
-
-          {/* Cost Comparison Section */}
-          <div className="space-y-3 pt-2 border-t border-cyan-500/20">
-            <p className="text-xs text-cyan-400/70 font-semibold uppercase tracking-wider">Cost Comparison</p>
+          {/* Right Column - Cost Comparison */}
+          <div className="space-y-3">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">Cost Comparison</p>
             
             {/* Local Mechanic Cost */}
-            <div className="p-3 rounded-lg bg-slate-800/50 border border-green-500/20 space-y-2">
+            <div className="p-3 rounded-lg bg-green-500/5 border border-green-500/30 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-white">Local Mechanic</span>
-                <span className="text-sm font-bold text-green-300">$89 - $145</span>
+                <span className="text-sm font-semibold text-foreground">Local Mechanic</span>
+                <span className="text-sm font-bold text-green-500">$89 - $145</span>
               </div>
-              <div className="text-xs text-slate-400 space-y-1">
-                <p>• Mike's Auto Service</p>
-                <p>• QuickFix Garage</p>
-                <p className="flex items-center gap-1 text-green-400"><Star className="h-3 w-3" /> Avg wait: 1–2 days</p>
-                <p className="flex items-center gap-1 text-green-400"><Check className="h-3 w-3" /> Saves $120+ vs dealership</p>
+              <div className="text-xs text-muted-foreground space-y-1">
+                <p>Mike's Auto Service</p>
+                <p className="flex items-center gap-1"><Star className="h-3 w-3" /> Avg wait: 1–2 days</p>
+                <p className="flex items-center gap-1 text-green-600"><Check className="h-3 w-3" /> Saves $120+ vs dealership</p>
               </div>
             </div>
 
             {/* Dealership Service */}
-            <div className="p-3 rounded-lg bg-slate-800/50 border border-orange-500/20 space-y-2">
+            <div className="p-3 rounded-lg bg-orange-500/5 border border-orange-500/30 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-white">Dealership</span>
-                <span className="text-sm font-bold text-orange-300">$220 - $320</span>
+                <span className="text-sm font-semibold text-foreground">Dealership</span>
+                <span className="text-sm font-bold text-orange-500">$220 - $320</span>
               </div>
-              <div className="text-xs text-slate-400 space-y-1">
-                <p>• Ford Service Center</p>
-                <p>• Official Dealership</p>
-                <p className="flex items-center gap-1 text-green-400"><Star className="h-3 w-3" /> OEM parts</p>
-                <p className="flex items-center gap-1 text-orange-400"><AlertCircle className="h-3 w-3" /> Higher labor rates</p>
-              </div>
-            </div>
-
-            {/* Mobile Mechanic */}
-            <div className="p-3 rounded-lg bg-slate-800/50 border border-blue-500/20 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-white">Mobile Mechanic</span>
-                <span className="text-sm font-bold text-blue-300">$120 - $180</span>
-              </div>
-              <div className="text-xs text-slate-400 space-y-1">
-                <p>• At-home service available</p>
-                <p className="flex items-center gap-1 text-green-400"><Star className="h-3 w-3" /> Convenient</p>
-                <p className="flex items-center gap-1 text-orange-400"><AlertCircle className="h-3 w-3" /> Limited availability</p>
+              <div className="text-xs text-muted-foreground space-y-1">
+                <p>Official Service Center</p>
+                <p className="flex items-center gap-1"><Star className="h-3 w-3" /> OEM parts</p>
+                <p className="flex items-center gap-1 text-orange-600"><AlertCircle className="h-3 w-3" /> Higher labor rates</p>
               </div>
             </div>
 
             {/* DIY Parts Cost */}
-            <div className="p-3 rounded-lg bg-slate-800/50 border border-yellow-500/20 space-y-2">
+            <div className="p-3 rounded-lg bg-yellow-500/5 border border-yellow-500/30 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-white">DIY Parts Cost</span>
-                <span className="text-sm font-bold text-yellow-300">$24 - $38</span>
+                <span className="text-sm font-semibold text-foreground">DIY Parts Only</span>
+                <span className="text-sm font-bold text-yellow-500">$24 - $38</span>
               </div>
-              <div className="text-xs text-slate-400 space-y-1">
-                <p>• (Oil + Filter)</p>
-                <p className="flex items-center gap-1 text-green-400"><Check className="h-3 w-3" /> Cheapest</p>
-                <p className="flex items-center gap-1 text-orange-400"><AlertCircle className="h-3 w-3" /> Requires tools</p>
+              <div className="text-xs text-muted-foreground space-y-1">
+                <p>(Oil + Filter)</p>
+                <p className="flex items-center gap-1 text-yellow-600"><Check className="h-3 w-3" /> Cheapest option</p>
+                <p className="flex items-center gap-1"><AlertCircle className="h-3 w-3" /> Requires tools & knowledge</p>
               </div>
             </div>
 
-            {/* EvoSync Recommendation */}
-            <div className="p-3 rounded-lg bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border border-cyan-500/50">
-              <p className="text-sm text-cyan-200 font-semibold">
-                EvoSync Recommendation: <span className="text-green-300">Local mechanic</span> — best value + certified service
+            {/* EvoSync Recommendation Highlight */}
+            <div className={`p-3 rounded-lg ${riskStyle.bg} border ${riskStyle.border} mt-2`}>
+              <p className="text-sm font-semibold text-foreground">
+                <span className="text-primary">✓ Recommended:</span> Local mechanic — best value with certified service
               </p>
             </div>
           </div>
-
-          {/* Action Buttons */}
-          <div className="flex gap-2 pt-2">
-            <Button
-              onClick={handleBookService}
-              className="flex-1 bg-gradient-to-r from-cyan-500 to-blue-500 text-white font-semibold hover:shadow-[0_0_20px_rgba(0,212,255,0.5)] transition-all"
-              data-testid="button-book-service"
-            >
-              Book Service
-            </Button>
-            <Button
-              onClick={handleAskEvoSync}
-              variant="outline"
-              className="flex-1 border-cyan-500/50 text-cyan-300 hover:bg-cyan-500/10"
-              data-testid="button-ask-evosync"
-            >
-              <MessageCircle className="h-4 w-4 mr-1" />
-              Ask EvoSync
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
