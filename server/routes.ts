@@ -3325,6 +3325,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get user's own mechanic listing
+  app.get("/api/mechanic/my-listing", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "User not authenticated" });
+      }
+      const mechanicsList = await storage.getMechanicsByUserId(userId);
+      const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
+      res.json({ 
+        hasMechanic: !!mechanic,
+        mechanic
+      });
+    } catch (error: any) {
+      res.status(500).json({ hasMechanic: false });
+    }
+  });
+
   // Get user's mechanics
   app.get("/api/mechanics/user/:userId", isAuthenticated, async (req: any, res) => {
     try {

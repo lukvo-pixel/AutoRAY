@@ -55,12 +55,12 @@ export default function MechanicDashboard() {
   const [, navigate] = useLocation();
   const [upgradingTo, setUpgradingTo] = useState<string | null>(null);
 
-  const { data: checkData } = useQuery({
-    queryKey: ["/api/mechanic/check"],
+  const { data: myListingData } = useQuery({
+    queryKey: ["/api/mechanic/my-listing"],
   });
 
-  const mechanic = (checkData?.mechanic && checkData.mechanic.status === "active") 
-    ? checkData.mechanic as Mechanics 
+  const mechanic = (myListingData?.mechanic && myListingData.mechanic.status === "active") 
+    ? myListingData.mechanic as Mechanics 
     : undefined;
 
   if (!mechanic) {
