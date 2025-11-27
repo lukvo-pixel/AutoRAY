@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageSquare, Wrench } from "lucide-react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageSquare, Wrench, X } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import MechanicCreateListing from "@/pages/mechanic-create-listing";
 import type { Mechanics } from "@shared/schema";
 
 const SUBSCRIPTION_TIERS = {
@@ -55,6 +57,8 @@ const SUBSCRIPTION_TIERS = {
 export default function MechanicDashboard() {
   const [, navigate] = useLocation();
   const [upgradingTo, setUpgradingTo] = useState<string | null>(null);
+  const [showWizard, setShowWizard] = useState(false);
+  const queryClient = useQueryClient();
 
   const { data: myListingData, refetch } = useQuery({
     queryKey: ["/api/mechanic/my-listing"],
@@ -63,6 +67,15 @@ export default function MechanicDashboard() {
   const mechanic = (myListingData?.mechanic && myListingData.mechanic.status === "active") 
     ? myListingData.mechanic as Mechanics 
     : undefined;
+
+  // Handle successful listing creation
+  const handleListingCreated = () => {
+    setShowWizard(false);
+    setTimeout(() => {
+      refetch();
+      queryClient.invalidateQueries({ queryKey: ["/api/mechanic/my-listing"] });
+    }, 500);
+  };
 
   const upgradeMutation = useMutation({
     mutationFn: async (tier: string) => {
@@ -82,14 +95,9 @@ export default function MechanicDashboard() {
 
   if (!mechanic) {
     return (
-      <div className="p-6 max-w-7xl mx-auto">
-        <div className="space-y-6">
-          <div>
-            <h1 className="text-3xl font-bold mb-2">Mechanic Dashboard</h1>
-            <p className="text-muted-foreground">Start your mechanic business on AutoRAY</p>
-          </div>
-
-          <Card className="p-12 bg-gradient-to-br from-primary/10 via-purple-500/5 to-transparent border-primary/20 text-center space-y-6">
+      <>
+        <div className="p-6 max-w-7xl mx-auto flex items-center justify-center min-h-screen">
+          <Card className="p-12 bg-gradient-to-br from-primary/10 via-purple-500/5 to-transparent border-primary/20 text-center space-y-6 max-w-md">
             <div className="flex justify-center">
               <div className="p-4 bg-primary/10 rounded-full">
                 <Wrench className="h-16 w-16 text-primary" />
@@ -97,16 +105,31 @@ export default function MechanicDashboard() {
             </div>
             <div className="space-y-2">
               <h2 className="text-3xl font-bold">Start your mechanic business on AutoRAY!</h2>
-              <p className="text-muted-foreground text-lg max-w-md mx-auto">
+              <p className="text-muted-foreground text-lg">
                 Create your shop profile, showcase your services, and start receiving bookings from customers.
               </p>
             </div>
-            <Button size="lg" onClick={() => navigate("/mechanics/new")} data-testid="button-create-first-listing" className="h-12 px-8 text-base">
+            <Button size="lg" id="createShopButton" onClick={() => setShowWizard(true)} data-testid="button-create-first-listing" className="h-12 px-8 text-base">
               + Create Your Shop
             </Button>
           </Card>
         </div>
-      </div>
+
+        <Dialog open={showWizard} onOpenChange={setShowWizard}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
+            <button
+              onClick={() => setShowWizard(false)}
+              className="absolute right-4 top-4 z-50 text-muted-foreground hover:text-foreground"
+              data-testid="button-close-wizard"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <div className="p-6">
+              <MechanicCreateListing onCreated={handleListingCreated} />
+            </div>
+          </DialogContent>
+        </Dialog>
+      </>
     );
   }
 

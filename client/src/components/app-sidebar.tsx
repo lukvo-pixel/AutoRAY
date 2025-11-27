@@ -424,15 +424,15 @@ export function AppSidebar() {
                   ref={mechanicDropdownRef}
                   className="pl-3 mt-1 space-y-1"
                 >
-                  {/* Become a Mechanic - Always show for everyone */}
+                  {/* Your Shop - Open dashboard to create/manage shop */}
                   <Button
                     variant="ghost"
                     className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                     asChild
                   >
-                    <Link href="/explore/mechanics/create" data-testid="link-become-mechanic">
+                    <Link href="/mechanic" data-testid="link-your-shop">
                       <Wrench className="h-4 w-4 text-orange-400" />
-                      <span className="text-xs">Become a Mechanic</span>
+                      <span className="text-xs">+ Your Shop</span>
                     </Link>
                   </Button>
 

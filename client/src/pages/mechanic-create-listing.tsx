@@ -98,7 +98,11 @@ const STEPS = [
   { number: 7, title: "Review & Publish", icon: "✨" },
 ];
 
-export default function MechanicCreateListing() {
+interface MechanicCreateListingProps {
+  onCreated?: () => void;
+}
+
+export default function MechanicCreateListing({ onCreated }: MechanicCreateListingProps = {}) {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -161,7 +165,11 @@ export default function MechanicCreateListing() {
         title: "🎉 Welcome to the Marketplace!",
         description: "Your shop is now visible to vehicle owners near you!",
       });
-      navigate("/mechanic");
+      if (onCreated) {
+        onCreated();
+      } else {
+        navigate("/mechanic");
+      }
     },
     onError: (error: any) => {
       toast({
