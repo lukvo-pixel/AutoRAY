@@ -90,14 +90,14 @@ export function ProactiveMaintenanceCard({
             : "0 0 20px rgba(34, 211, 238, 0.1), inset 0 1px 0 rgba(255,255,255,0.1)"
         }}
       >
-      <CardHeader className="pb-3">
+      <CardHeader className="pb-2 pt-2 px-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Zap className={`h-5 w-5 ${getBoltColor()}`} />
+          <div className="flex items-center gap-1.5">
+            <Zap className={`h-4 w-4 ${getBoltColor()}`} />
             <div>
-              <CardTitle className="text-lg text-white">EvoSync Recommendations</CardTitle>
-              <CardDescription className="text-gray-300">
-                {isLoading ? "Loading..." : `${itemCount} upcoming maintenance ${itemCount === 1 ? "item" : "items"}`}
+              <CardTitle className="text-sm text-white">EvoSync Recommendations</CardTitle>
+              <CardDescription className="text-xs text-gray-400">
+                {isLoading ? "Loading..." : `${itemCount} item${itemCount === 1 ? "" : "s"}`}
               </CardDescription>
             </div>
           </div>
@@ -105,19 +105,19 @@ export function ProactiveMaintenanceCard({
       </CardHeader>
 
       {!isLoading && itemCount > 0 && (
-        <CardContent className="space-y-3">
+        <CardContent className="space-y-1.5 pt-1 px-3">
           {/* Overdue items - highest priority */}
           {overdue && overdue.length > 0 && (
-            <div className="space-y-2">
-              <h4 className="text-sm font-semibold text-red-300 flex items-center gap-1">
-                <AlertCircle className="h-4 w-4" />
+            <div className="space-y-1">
+              <h4 className="text-xs font-semibold text-red-300 flex items-center gap-1">
+                <AlertCircle className="h-3 w-3" />
                 Overdue
               </h4>
               {overdue.slice(0, 2).map((item, idx) => (
-                <div key={`overdue-${idx}`} className="flex items-center justify-between rounded-lg bg-white/10 backdrop-blur-sm p-2">
-                  <span className="text-sm font-medium text-white">{item.serviceType}</span>
-                  <Badge variant="destructive" className="text-xs">
-                    {item.overdueMileage} mi overdue
+                <div key={`overdue-${idx}`} className="flex items-center justify-between rounded-md bg-white/10 backdrop-blur-sm p-1.5">
+                  <span className="text-xs font-medium text-white truncate">{item.serviceType}</span>
+                  <Badge variant="destructive" className="text-xs ml-1">
+                    {item.overdueMileage} mi
                   </Badge>
                 </div>
               ))}
@@ -126,15 +126,15 @@ export function ProactiveMaintenanceCard({
 
           {/* Upcoming items - medium priority */}
           {upcoming && upcoming.length > 0 && (
-            <div className="space-y-2">
-              <h4 className="text-sm font-semibold text-gray-300 flex items-center gap-1">
-                <Clock className="h-4 w-4" />
+            <div className="space-y-1">
+              <h4 className="text-xs font-semibold text-gray-300 flex items-center gap-1">
+                <Clock className="h-3 w-3" />
                 Coming Up
               </h4>
               {upcoming.slice(0, 2).map((item, idx) => (
-                <div key={`upcoming-${idx}`} className="flex items-center justify-between rounded-lg bg-white/10 backdrop-blur-sm p-2">
-                  <span className="text-sm font-medium text-white">{item.serviceType}</span>
-                  <Badge variant="secondary" className="text-xs">
+                <div key={`upcoming-${idx}`} className="flex items-center justify-between rounded-md bg-white/10 backdrop-blur-sm p-1.5">
+                  <span className="text-xs font-medium text-white truncate">{item.serviceType}</span>
+                  <Badge variant="secondary" className="text-xs ml-1">
                     {item.mileagesRemaining} mi
                   </Badge>
                 </div>
@@ -143,23 +143,23 @@ export function ProactiveMaintenanceCard({
           )}
 
           {/* Quick action buttons */}
-          <div className="flex gap-2 pt-2">
+          <div className="flex gap-1.5 pt-1">
             <Button
               variant="default"
               size="sm"
-              className="flex-1"
+              className="flex-1 h-7 text-xs"
               onClick={(e) => {
                 e.stopPropagation();
                 navigate("/maintenance-plan");
               }}
               data-testid="button-view-plan"
             >
-              View Full Plan
+              View Plan
             </Button>
             <Button 
               variant="outline" 
               size="sm" 
-              className="flex-1" 
+              className="flex-1 h-7 text-xs" 
               onClick={(e) => {
                 e.stopPropagation();
                 onDismiss?.();
