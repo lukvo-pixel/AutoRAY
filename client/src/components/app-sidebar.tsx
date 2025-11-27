@@ -147,8 +147,8 @@ export function AppSidebar() {
   const toolsItems = menuItems.filter(item => item.category === "Tools");
   const paymentItem = menuItems.find(item => item.category === "Payment");
   
-  // Check if user has a mechanic profile from API
-  const hasMechanic = !isLoading && mechanicStatus?.hasMechanic;
+  // Simple helper: Check if user has a mechanic shop listing
+  const hasShop = !isLoading && mechanicStatus?.hasMechanic;
 
   return (
     <Sidebar className="flex flex-col h-screen">
@@ -399,23 +399,11 @@ export function AppSidebar() {
 
         <Separator />
 
-        {/* Mechanic Section - Conditional based on listing */}
+        {/* Mechanic Section */}
         <SidebarGroup className="py-1">
           <SidebarGroupContent>
-            {!isLoading && !mechanicStatus?.hasMechanic ? (
-              // NO MECHANIC: Show only "Become a Mechanic"
-              <Button
-                variant="ghost"
-                className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                asChild
-              >
-                <Link href="/mechanic" data-testid="link-become-mechanic">
-                  <Wrench className="h-4 w-4 text-orange-400" />
-                  <span className="text-xs">Become a Mechanic</span>
-                </Link>
-              </Button>
-            ) : (
-              // HAS MECHANIC: Show collapsible with 8 items
+            {hasShop ? (
+              // HAS SHOP: Show collapsible with 8 mechanic items
               <Collapsible open={mechanicOpen} onOpenChange={setMechanicOpen} className="w-full">
                 <CollapsibleTrigger asChild>
                   <Button
@@ -434,92 +422,50 @@ export function AppSidebar() {
                   </Button>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
-                  <div 
-                    ref={mechanicDropdownRef}
-                    className="pl-3 mt-1 space-y-1"
-                  >
-                    <Button
-                      variant="ghost"
-                      className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                      asChild
-                    >
+                  <div ref={mechanicDropdownRef} className="pl-3 mt-1 space-y-1">
+                    <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
                       <Link href="/mechanic" data-testid="link-mechanic-dashboard">
                         <Gauge className="h-4 w-4 text-blue-400" />
                         <span className="text-xs">Mechanic Dashboard</span>
                       </Link>
                     </Button>
-
-                    <Button
-                      variant="ghost"
-                      className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                      asChild
-                    >
+                    <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
                       <Link href="/mechanic/bookings" data-testid="link-mechanic-bookings">
                         <Calendar className="h-4 w-4 text-purple-400" />
                         <span className="text-xs">Bookings & Appointments</span>
                       </Link>
                     </Button>
-
-                    <Button
-                      variant="ghost"
-                      className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                      asChild
-                    >
+                    <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
                       <Link href="/mechanic/messages" data-testid="link-mechanic-messages">
                         <MessageCircle className="h-4 w-4 text-cyan-400" />
                         <span className="text-xs">Messages / Chat</span>
                       </Link>
                     </Button>
-
-                    <Button
-                      variant="ghost"
-                      className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                      asChild
-                    >
+                    <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
                       <Link href="/mechanic/vehicles" data-testid="link-mechanic-vehicles">
                         <Car className="h-4 w-4 text-rose-400" />
                         <span className="text-xs">Vehicles in Service</span>
                       </Link>
                     </Button>
-
-                    <Button
-                      variant="ghost"
-                      className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                      asChild
-                    >
+                    <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
                       <Link href="/mechanic/listings" data-testid="link-mechanic-shop-listing">
                         <Store className="h-4 w-4 text-amber-400" />
                         <span className="text-xs">Manage Shop Listing</span>
                       </Link>
                     </Button>
-
-                    <Button
-                      variant="ghost"
-                      className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                      asChild
-                    >
+                    <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
                       <Link href="/mechanic/services" data-testid="link-mechanic-services">
                         <Wrench className="h-4 w-4 text-orange-400" />
                         <span className="text-xs">Manage Services & Pricing</span>
                       </Link>
                     </Button>
-
-                    <Button
-                      variant="ghost"
-                      className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                      asChild
-                    >
+                    <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
                       <Link href="/mechanic/reviews" data-testid="link-mechanic-reviews">
                         <Star className="h-4 w-4 text-yellow-400" />
                         <span className="text-xs">Reviews & Ratings</span>
                       </Link>
                     </Button>
-
-                    <Button
-                      variant="ghost"
-                      className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                      asChild
-                    >
+                    <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
                       <Link href="/mechanic/ai-tools" data-testid="link-mechanic-ai-tools">
                         <Brain className="h-4 w-4 text-pink-400" />
                         <span className="text-xs">EvoSync AI Tools</span>
@@ -528,6 +474,14 @@ export function AppSidebar() {
                   </div>
                 </CollapsibleContent>
               </Collapsible>
+            ) : (
+              // NO SHOP: Show only "Become a Mechanic"
+              <Button variant="ghost" className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" asChild>
+                <Link href="/mechanic" data-testid="link-become-mechanic">
+                  <Wrench className="h-4 w-4 text-orange-400" />
+                  <span className="text-xs">Become a Mechanic</span>
+                </Link>
+              </Button>
             )}
           </SidebarGroupContent>
         </SidebarGroup>
