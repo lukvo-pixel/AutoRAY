@@ -15,9 +15,16 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Loader2, MapPin, Star, Phone } from "lucide-react";
+import { Loader2, MapPin, Star, Phone, Calendar, ChevronDown } from "lucide-react";
 import type { Mechanics } from "@shared/schema";
 import { z } from "zod";
 
@@ -83,71 +90,103 @@ export default function RequestService() {
   });
 
   return (
-    <div className="p-6 max-w-4xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold mb-2">Request Service</h1>
-        <p className="text-muted-foreground">Book a mechanic for your vehicle maintenance</p>
+    <div className="p-6 max-w-5xl mx-auto">
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-4xl font-bold mb-2">Request Service</h1>
+        <p className="text-muted-foreground text-lg">Book a mechanic for your vehicle maintenance</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Form */}
         <div className="lg:col-span-2">
-          <Card className="p-6">
+          <Card className="p-8 bg-gradient-to-br from-background to-background/50 border border-muted backdrop-blur-sm shadow-lg">
             <Form {...form}>
               <form
                 onSubmit={form.handleSubmit((data) => requestServiceMutation.mutate(data))}
                 className="space-y-6"
               >
-                {/* Mechanic Selection */}
-                <FormField
-                  control={form.control}
-                  name="mechanicId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Select Mechanic *</FormLabel>
-                      <FormControl>
-                        <select
-                          {...field}
-                          className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base placeholder:text-muted-foreground"
-                          data-testid="select-mechanic"
-                        >
-                          <option value="">Choose a mechanic...</option>
-                          {mechanics.map((m: Mechanics) => (
-                            <option key={m.id} value={m.id}>
-                              {m.businessName} - {m.address}
-                            </option>
-                          ))}
-                        </select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {/* Section: Mechanic & Vehicle (2-Column) */}
+                <div className="space-y-2 mb-6">
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                    Step 1: Choose Service Provider & Vehicle
+                  </h3>
+                </div>
 
-                {/* Vehicle Selection */}
-                <FormField
-                  control={form.control}
-                  name="vehicleId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Your Vehicle *</FormLabel>
-                      <FormControl>
-                        <select
-                          {...field}
-                          className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base placeholder:text-muted-foreground"
-                          data-testid="select-vehicle"
-                        >
-                          {vehicles.map((v: any) => (
-                            <option key={v.id} value={v.id}>
-                              {v.year} {v.make} {v.model}
-                            </option>
-                          ))}
-                        </select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Mechanic Selection */}
+                  <FormField
+                    control={form.control}
+                    name="mechanicId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-medium">Select Mechanic *</FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger
+                              className="rounded-lg h-11 border border-muted bg-background/50 hover-elevate transition-all"
+                              data-testid="select-mechanic"
+                            >
+                              <SelectValue placeholder="Choose a mechanic..." />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent className="rounded-lg">
+                            {mechanics.map((m: Mechanics) => (
+                              <SelectItem key={m.id} value={m.id} className="cursor-pointer">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-medium">{m.businessName}</span>
+                                  {m.rating && (
+                                    <span className="text-xs text-yellow-500 flex items-center gap-0.5">
+                                      <Star className="h-3 w-3 fill-yellow-400" />
+                                      {m.rating}
+                                    </span>
+                                  )}
+                                </div>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  {/* Vehicle Selection */}
+                  <FormField
+                    control={form.control}
+                    name="vehicleId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-medium">Your Vehicle *</FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger
+                              className="rounded-lg h-11 border border-muted bg-background/50 hover-elevate transition-all"
+                              data-testid="select-vehicle"
+                            >
+                              <SelectValue placeholder="Select a vehicle..." />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent className="rounded-lg">
+                            {vehicles.map((v: any) => (
+                              <SelectItem key={v.id} value={v.id} className="cursor-pointer">
+                                {v.year} {v.make} {v.model}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                {/* Section: Service Details (Full Width) */}
+                <div className="space-y-2 mb-6 pt-4">
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                    Step 2: Service Details
+                  </h3>
+                </div>
 
                 {/* Service Type */}
                 <FormField
@@ -155,11 +194,12 @@ export default function RequestService() {
                   name="serviceType"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Service Needed *</FormLabel>
+                      <FormLabel className="text-sm font-medium">Service Needed *</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="e.g., Oil Change, Brake Service"
+                          placeholder="e.g., Oil Change, Brake Pads, Battery Replacement, Engine Diagnostic"
                           {...field}
+                          className="rounded-lg h-11 border border-muted bg-background/50 placeholder:text-muted-foreground/60 focus:ring-2 focus:ring-primary/50"
                           data-testid="input-service-type"
                         />
                       </FormControl>
@@ -168,17 +208,18 @@ export default function RequestService() {
                   )}
                 />
 
-                {/* Description */}
+                {/* Additional Details */}
                 <FormField
                   control={form.control}
                   name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Additional Details</FormLabel>
+                      <FormLabel className="text-sm font-medium">Additional Details</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder="Describe any issues or additional information..."
+                          placeholder="Describe issues, noises, warning lights, etc."
                           {...field}
+                          className="rounded-lg border border-muted bg-background/50 placeholder:text-muted-foreground/60 focus:ring-2 focus:ring-primary/50 resize-none min-h-24"
                           data-testid="textarea-description"
                         />
                       </FormControl>
@@ -187,31 +228,35 @@ export default function RequestService() {
                   )}
                 />
 
-                {/* Requested Date */}
+                {/* Preferred Service Date */}
                 <FormField
                   control={form.control}
                   name="requestedDate"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Preferred Service Date</FormLabel>
+                      <FormLabel className="text-sm font-medium">Preferred Service Date</FormLabel>
                       <FormControl>
-                        <Input
-                          type="datetime-local"
-                          {...field}
-                          data-testid="input-date"
-                        />
+                        <div className="relative">
+                          <Input
+                            type="datetime-local"
+                            {...field}
+                            className="rounded-lg h-11 border border-muted bg-background/50 pr-10 focus:ring-2 focus:ring-primary/50"
+                            data-testid="input-date"
+                          />
+                          <Calendar className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
 
-                {/* Submit */}
-                <div className="flex gap-2 pt-4">
+                {/* Action Buttons */}
+                <div className="flex gap-4 pt-8">
                   <Button
                     type="button"
                     variant="outline"
-                    className="flex-1"
+                    className="flex-1 rounded-lg h-11 font-medium"
                     onClick={() => navigate("/")}
                     data-testid="button-cancel-request"
                   >
@@ -220,7 +265,7 @@ export default function RequestService() {
                   <Button
                     type="submit"
                     disabled={requestServiceMutation.isPending}
-                    className="flex-1"
+                    className="flex-1 rounded-lg h-11 font-medium bg-gradient-to-r from-primary to-blue-600 hover:shadow-lg"
                     data-testid="button-submit-request"
                   >
                     {requestServiceMutation.isPending && (
@@ -234,53 +279,68 @@ export default function RequestService() {
           </Card>
         </div>
 
-        {/* Mechanic Preview */}
+        {/* Mechanic Preview Sidebar */}
         {selectedMechanic && (
-          <div>
-            <Card className="p-6 sticky top-6">
-              <h3 className="font-bold mb-4">Selected Mechanic</h3>
+          <div className="lg:col-span-1">
+            <Card className="p-6 sticky top-24 bg-gradient-to-br from-primary/5 to-accent/5 border border-muted/50 backdrop-blur-sm shadow-lg rounded-lg">
+              <h3 className="font-bold text-lg mb-6">Selected Mechanic</h3>
 
-              <div className="space-y-4">
+              <div className="space-y-5">
+                {/* Name & Rating */}
                 <div>
-                  <h4 className="font-semibold">{selectedMechanic.businessName}</h4>
-                  <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
-                    <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                    {selectedMechanic.rating || "5.0"} 
-                    {selectedMechanic.reviewCount > 0 && ` (${selectedMechanic.reviewCount})`}
-                  </p>
+                  <h4 className="font-semibold text-base">{selectedMechanic.businessName}</h4>
+                  {selectedMechanic.rating && (
+                    <p className="text-sm text-muted-foreground flex items-center gap-2 mt-2">
+                      <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                      <span className="font-medium">{selectedMechanic.rating}</span>
+                      {selectedMechanic.reviewCount > 0 && (
+                        <span className="text-xs">({selectedMechanic.reviewCount} reviews)</span>
+                      )}
+                    </p>
+                  )}
                 </div>
 
+                {/* Address */}
                 {selectedMechanic.address && (
-                  <div className="flex gap-2 text-sm">
+                  <div className="flex gap-3 text-sm">
                     <MapPin className="h-4 w-4 flex-shrink-0 mt-0.5 text-muted-foreground" />
-                    <span className="text-muted-foreground">{selectedMechanic.address}</span>
+                    <span className="text-muted-foreground leading-relaxed">{selectedMechanic.address}</span>
                   </div>
                 )}
 
+                {/* Phone */}
                 {selectedMechanic.phone && (
-                  <div className="flex gap-2 text-sm">
+                  <div className="flex gap-3 text-sm">
                     <Phone className="h-4 w-4 flex-shrink-0 mt-0.5 text-muted-foreground" />
                     <a
                       href={`tel:${selectedMechanic.phone}`}
-                      className="text-primary hover:underline"
+                      className="text-primary hover:underline font-medium"
                     >
                       {selectedMechanic.phone}
                     </a>
                   </div>
                 )}
 
-                {selectedMechanic.services && (
-                  <div>
-                    <div className="text-sm font-semibold mb-2">Services</div>
-                    <div className="flex flex-wrap gap-1">
-                      {selectedMechanic.services.map((s, i) => (
+                {/* Services */}
+                {selectedMechanic.services && selectedMechanic.services.length > 0 && (
+                  <div className="pt-2 border-t border-muted/30">
+                    <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">
+                      Services Offered
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedMechanic.services.slice(0, 4).map((s, i) => (
                         <span
                           key={i}
-                          className="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full"
+                          className="text-xs px-3 py-1.5 bg-primary/10 text-primary rounded-full font-medium"
                         >
                           {s}
                         </span>
                       ))}
+                      {selectedMechanic.services.length > 4 && (
+                        <span className="text-xs px-3 py-1.5 bg-muted text-muted-foreground rounded-full font-medium">
+                          +{selectedMechanic.services.length - 4} more
+                        </span>
+                      )}
                     </div>
                   </div>
                 )}

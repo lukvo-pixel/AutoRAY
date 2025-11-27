@@ -1,0 +1,110 @@
+REQUEST SERVICE FORM – UI REDESIGN (CLEAN + MODERN + SIMPLE)
+
+Redesign the UI ONLY — NO color chaos. Keep dark theme, subtle glow, soft containers.
+Make the form look like a premium automotive booking app.
+
+1. Layout Improvements
+
+Apply these visual rules:
+
+Reduce container padding (currently too wide)
+
+Switch from stacked full-width inputs → 2-column layout where possible
+
+Example: "Select Mechanic" left, “Your Vehicle” right
+
+Make “Service Needed” + “Additional Details” span full width to breathe
+
+Add subtle section headers
+
+Add more spacing between fields so it doesn’t feel squished
+
+Round corners slightly more (12–14px)
+
+Add light glass panel effect (background blur + soft border)
+
+Increase drop shadow softness (not too heavy)
+
+2. Replace Ugly Default Dropdowns
+
+Upgrade dropdowns to custom styled components:
+
+Rounded corners
+
+Smooth hover effect
+
+Remove default HTML arrow — replace with custom chevron icon
+
+Dropdown must match the theme used in your Mechanic Marketplace filters
+
+3. Improve Placeholder & Labels
+
+Increase label size slightly
+
+Use secondary text color (light gray)
+
+Replace placeholder text with clean examples:
+
+Service Needed: "e.g., Oil Change, Brake Pads, Battery Replacement"
+Additional Details: "Describe issues, noises, warning lights, etc."
+
+4. Date Picker Fix
+
+Make the date picker:
+
+Full-width
+
+More modern (rounded edges)
+
+Use the darker theme
+
+Show icon (📅) inside the field
+
+5. Button Redesign
+
+Replace button bar with:
+
+[ Cancel ]   [ Send Request ]
+
+
+Equal width
+
+Centered
+
+Cancel: subtle gray outline
+
+Send Request: blue gradient (matching your homepage button)
+
+Add soft hover glow (not neon, keep subtle)
+
+6. Final Structure (Implement EXACTLY)
+---------------------------------------------------------
+| REQUEST SERVICE                                        |
+| Book a mechanic for your vehicle maintenance           |
+---------------------------------------------------------
+
+[ Select Mechanic ]    [ Your Vehicle ]
+
+[ Service Needed (full width) ]
+
+[ Additional Details (full width, taller box) ]
+
+[ Preferred Service Date (full width, calendar icon) ]
+
+                [ Cancel ]  [ Send Request ]
+
+7. No New Features — Only UI Cleanup
+
+Do NOT modify:
+
+backend
+
+API logic
+
+booking logic
+
+field names
+
+Strictly UI redesign.
+
+This must result in a PREMIUM, CLEAN, NON-CLUTTERED booking form.
