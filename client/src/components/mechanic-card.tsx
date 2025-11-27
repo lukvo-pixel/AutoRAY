@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Phone, Globe, Star, Wrench, CheckCircle } from "lucide-react";
+import { MapPin, Phone, Globe, Star, Wrench, CheckCircle, Image as ImageIcon } from "lucide-react";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import type { Mechanics } from "@shared/schema";
@@ -12,105 +12,146 @@ interface MechanicCardProps {
 
 export function MechanicCard({ mechanic }: MechanicCardProps) {
   const [, navigate] = useLocation();
+  const bannerImage = mechanic.photos && mechanic.photos.length > 0 ? mechanic.photos[0] : null;
+  const thumbnailImages = mechanic.photos?.slice(1, 5) || [];
+  const descriptionPreview = mechanic.description
+    ? mechanic.description.length > 140
+      ? mechanic.description.slice(0, 140) + "…"
+      : mechanic.description
+    : "This shop hasn't added a description yet.";
 
   return (
     <Card
-      className="p-5 hover-elevate cursor-pointer transition-all h-full flex flex-col space-y-4"
+      className="overflow-hidden hover-elevate cursor-pointer transition-all h-full flex flex-col"
       onClick={() => navigate(`/explore/mechanics/${mechanic.id}`)}
       data-testid={`card-mechanic-${mechanic.id}`}
     >
-      {/* Header */}
-      <div className="flex-1 space-y-3">
+      {/* Banner Image */}
+      <div className="relative w-full bg-gradient-to-br from-primary/20 to-accent/20 h-40">
+        {bannerImage ? (
+          <img
+            src={bannerImage}
+            alt={mechanic.businessName}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center">
+            <ImageIcon className="h-12 w-12 text-muted-foreground/30" />
+          </div>
+        )}
+      </div>
+
+      {/* Content */}
+      <div className="p-4 flex-1 flex flex-col space-y-3">
+        {/* Header: Name, Rating, Badge */}
         <div>
-          <div className="flex items-start justify-between">
-            <h3 className="font-bold text-lg leading-tight">{mechanic.businessName}</h3>
+          <div className="flex items-start justify-between gap-2 mb-1">
+            <h3 className="font-bold text-base leading-tight flex-1">{mechanic.businessName}</h3>
             {mechanic.isVerified === 1 && (
-              <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0" data-testid="icon-verified" />
+              <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" data-testid="icon-verified" />
             )}
           </div>
-          <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
             <div className="flex items-center gap-1">
-              <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-              <span className="font-semibold text-sm">{mechanic.rating || "5.0"}</span>
+              <Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
+              <span className="font-semibold text-xs">{mechanic.rating || "5.0"}</span>
             </div>
-            {mechanic.reviewCount > 0 && (
-              <span className="text-xs text-muted-foreground">({mechanic.reviewCount} reviews)</span>
-            )}
             {mechanic.subscriptionTier === "premium" && (
-              <Badge variant="default" data-testid="badge-premium">
+              <Badge
+                variant="default"
+                className="text-xs"
+                data-testid="badge-premium"
+              >
                 Premium
               </Badge>
             )}
             {mechanic.subscriptionTier === "pro" && (
-              <Badge variant="secondary" data-testid="badge-pro">
+              <Badge
+                variant="secondary"
+                className="text-xs"
+                data-testid="badge-pro"
+              >
                 Featured
               </Badge>
             )}
           </div>
         </div>
 
-        {/* Description */}
-        {mechanic.description && (
-          <div className="text-sm text-muted-foreground line-clamp-2">
-            {mechanic.description}
-          </div>
-        )}
-
         {/* Location */}
         {(mechanic.city || mechanic.state) && (
-          <div className="flex items-start gap-2 text-sm">
-            <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
-            <span className="text-muted-foreground">
-              {mechanic.city && mechanic.state ? `${mechanic.city}, ${mechanic.state}` : mechanic.city || mechanic.state}
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+            <MapPin className="h-3 w-3 flex-shrink-0" />
+            <span>
+              {mechanic.city && mechanic.state
+                ? `${mechanic.city}, ${mechanic.state}`
+                : mechanic.city || mechanic.state}
             </span>
           </div>
         )}
-        {mechanic.address && !mechanic.city && (
-          <div className="flex items-start gap-2 text-sm">
-            <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
-            <span className="text-muted-foreground line-clamp-2">{mechanic.address}</span>
+
+        {/* Description Preview */}
+        <div className="text-xs text-muted-foreground line-clamp-2">
+          {descriptionPreview}
+        </div>
+
+        {/* Photo Thumbnails */}
+        {thumbnailImages.length > 0 && (
+          <div className="flex gap-1.5 overflow-x-auto pb-1">
+            {thumbnailImages.map((photo, i) => (
+              <div
+                key={i}
+                className="w-16 h-16 rounded flex-shrink-0 bg-muted overflow-hidden"
+              >
+                <img
+                  src={photo}
+                  alt={`Shop ${i + 2}`}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            ))}
           </div>
         )}
 
         {/* Services */}
         {mechanic.services && mechanic.services.length > 0 && (
-          <div className="space-y-2">
-            <div className="text-xs font-semibold text-muted-foreground">Services</div>
-            <div className="flex flex-wrap gap-1">
-              {mechanic.services.slice(0, 3).map((service, i) => (
-                <Badge
-                  key={i}
-                  variant="outline"
-                  className="text-xs"
-                  data-testid={`badge-service-${i}`}
-                >
-                  {service}
-                </Badge>
-              ))}
-              {mechanic.services.length > 3 && (
-                <Badge variant="outline" className="text-xs">
-                  +{mechanic.services.length - 3}
-                </Badge>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Years in Business */}
-        {mechanic.yearsInBusiness && (
-          <div className="text-xs text-muted-foreground">
-            In business for {mechanic.yearsInBusiness} years
+          <div className="flex flex-wrap gap-1">
+            {mechanic.services.slice(0, 2).map((service, i) => (
+              <Badge
+                key={i}
+                variant="outline"
+                className="text-xs"
+                data-testid={`badge-service-${i}`}
+              >
+                {service}
+              </Badge>
+            ))}
+            {mechanic.services.length > 2 && (
+              <Badge variant="outline" className="text-xs">
+                +{mechanic.services.length - 2}
+              </Badge>
+            )}
           </div>
         )}
       </div>
 
       {/* Action Buttons */}
-      <div className="flex gap-2 pt-2 border-t">
+      <div className="flex gap-2 p-3 border-t">
+        <Button
+          size="sm"
+          variant="outline"
+          className="flex-1 h-8"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(`/mechanic/${mechanic.id}`);
+          }}
+          data-testid="button-view-profile"
+        >
+          View
+        </Button>
         {mechanic.phone && (
           <Button
             size="sm"
-            variant="ghost"
-            className="flex-1"
+            className="flex-1 h-8"
             onClick={(e) => {
               e.stopPropagation();
               apiRequest("POST", `/api/mechanics/${mechanic.id}/track-message`, {}).catch(() => {});
@@ -118,28 +159,12 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
             }}
             data-testid="button-call"
           >
-            <Phone className="h-4 w-4" />
-            <span className="hidden sm:inline ml-1">Call</span>
-          </Button>
-        )}
-        {mechanic.website && (
-          <Button
-            size="sm"
-            variant="ghost"
-            className="flex-1"
-            onClick={(e) => {
-              e.stopPropagation();
-              window.open(mechanic.website, "_blank");
-            }}
-            data-testid="button-website"
-          >
-            <Globe className="h-4 w-4" />
-            <span className="hidden sm:inline ml-1">Website</span>
+            Call
           </Button>
         )}
         <Button
           size="sm"
-          className="flex-1"
+          className="flex-1 h-8"
           onClick={(e) => {
             e.stopPropagation();
             apiRequest("POST", `/api/mechanics/${mechanic.id}/track-book`, {}).catch(() => {});
@@ -147,8 +172,7 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
           }}
           data-testid="button-book"
         >
-          <Wrench className="h-4 w-4" />
-          <span className="hidden sm:inline ml-1">Book</span>
+          Book
         </Button>
       </div>
     </Card>

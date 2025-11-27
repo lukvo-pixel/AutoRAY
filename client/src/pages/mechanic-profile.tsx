@@ -198,6 +198,27 @@ export default function MechanicProfile() {
         </div>
       </Card>
 
+      {/* Photo Gallery */}
+      {mechanic.photos && mechanic.photos.length > 0 && (
+        <Card className="p-6">
+          <h2 className="text-xl font-bold mb-4">Shop Gallery</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {mechanic.photos.map((photo: string, i: number) => (
+              <div
+                key={i}
+                className="relative w-full aspect-square rounded-lg overflow-hidden bg-muted"
+              >
+                <img
+                  src={photo}
+                  alt={`Shop photo ${i + 1}`}
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                />
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
       {/* Services */}
       {mechanic.services && mechanic.services.length > 0 && (
         <Card className="p-6">

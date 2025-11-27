@@ -3267,6 +3267,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (req.body.state !== undefined) updateData.state = req.body.state;
       if (req.body.zipcode !== undefined) updateData.zipcode = req.body.zipcode;
       if (req.body.description !== undefined) updateData.description = req.body.description;
+      if (req.body.photos !== undefined) updateData.photos = req.body.photos;
       if (req.body.services !== undefined) updateData.services = req.body.services;
       if (req.body.website !== undefined) updateData.website = req.body.website;
       if (req.body.latitude !== undefined) updateData.latitude = req.body.latitude;

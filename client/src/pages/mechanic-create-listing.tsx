@@ -157,6 +157,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
         services: selectedServices.length > 0 ? selectedServices : data.services,
         certifications: selectedCertifications,
         contactMethods: selectedContactMethods,
+        photos: uploadedImages,
       };
       const response: any = await apiRequest("POST", "/api/mechanics", submitData);
       const json = await response.json();
