@@ -14,12 +14,16 @@ export default function MechanicBookingsPage() {
     queryKey: ["service-requests", "mechanic", shop?.id],
     queryFn: async () => {
       if (!shop?.id) throw new Error("Shop ID not available");
+      console.log("[Bookings] Fetching requests for mechanic:", shop.id);
       const response: any = await apiRequest("GET", `/api/service-requests/mechanic/${shop.id}`);
       const json = await response.json();
+      console.log("[Bookings] Fetched requests:", json);
       return json;
     },
     enabled: !!shop?.id,
   });
+
+  console.log("[Bookings] shop:", shop, "error:", error, "isLoading:", isLoading);
 
   const serviceRequests = useMemo(() => {
     if (Array.isArray(bookingsData)) return bookingsData;

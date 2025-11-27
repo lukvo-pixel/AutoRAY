@@ -3639,8 +3639,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get service requests for mechanic dashboard
   app.get("/api/service-requests/mechanic/:mechanicId", isAuthenticated, async (req: any, res) => {
     try {
-      const mechanic = await storage.getServiceMechanic(req.params.mechanicId);
-      if (!mechanic || mechanic.userId !== req.user.claims.sub) {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      const mechanic = await storage.getMechanic(req.params.mechanicId);
+      
+      // Verify that current user is the owner of this mechanic listing
+      if (!mechanic || mechanic.userId !== userId) {
         return res.status(403).json({ error: "Unauthorized" });
       }
 
