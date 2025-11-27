@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, BookOpen, Calendar, Film, Users, ChevronDown, ChevronRight, Brain, Zap, Store, MessageCircle } from "lucide-react";
+import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, BookOpen, Calendar, Film, Users, ChevronDown, ChevronRight, Brain, Zap, Store, MessageCircle, BarChart3, DollarSign, Star, Gauge } from "lucide-react";
 import { FiFilm, FiUser, FiUsers } from "react-icons/fi";
 import { Link, useLocation } from "wouter";
 import {
@@ -436,42 +436,104 @@ export function AppSidebar() {
                     </Link>
                   </Button>
 
-                  {/* Show these only if user has mechanic listing */}
+                  {/* Show full Mechanic Dashboard only if user has mechanic listing */}
                   {hasMechanic && (
                     <>
-                      {/* My Mechanic Dashboard */}
+                      <Separator className="my-1 opacity-50" />
+                      
+                      {/* 🔧 Mechanic Dashboard */}
                       <Button
                         variant="ghost"
                         className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                         asChild
                       >
                         <Link href="/mechanic" data-testid="link-mechanic-dashboard">
-                          <Store className="h-4 w-4 text-amber-400" />
-                          <span className="text-xs">My Mechanic Dashboard</span>
+                          <Gauge className="h-4 w-4 text-blue-400" />
+                          <span className="text-xs">Mechanic Dashboard</span>
                         </Link>
                       </Button>
 
-                      {/* Manage Listings */}
+                      {/* 📅 Bookings & Appointments */}
                       <Button
                         variant="ghost"
                         className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                         asChild
                       >
-                        <Link href="/mechanic/listings" data-testid="link-manage-listings">
-                          <BookOpen className="h-4 w-4 text-yellow-400" />
-                          <span className="text-xs">Manage Listings</span>
+                        <Link href="/mechanic/bookings" data-testid="link-mechanic-bookings">
+                          <Calendar className="h-4 w-4 text-purple-400" />
+                          <span className="text-xs">Bookings & Appointments</span>
                         </Link>
                       </Button>
 
-                      {/* Messages */}
+                      {/* 💬 Messages / Customer Chat */}
                       <Button
                         variant="ghost"
                         className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                         asChild
                       >
                         <Link href="/mechanic/messages" data-testid="link-mechanic-messages">
-                          <MessageCircle className="h-4 w-4 text-red-400" />
-                          <span className="text-xs">Messages</span>
+                          <MessageCircle className="h-4 w-4 text-cyan-400" />
+                          <span className="text-xs">Messages / Chat</span>
+                        </Link>
+                      </Button>
+
+                      {/* 🏷 Manage Shop Listing */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/listings" data-testid="link-mechanic-shop-listing">
+                          <Store className="h-4 w-4 text-amber-400" />
+                          <span className="text-xs">Manage Shop Listing</span>
+                        </Link>
+                      </Button>
+
+                      {/* 🧰 Manage Services & Pricing */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/services" data-testid="link-mechanic-services">
+                          <Wrench className="h-4 w-4 text-orange-400" />
+                          <span className="text-xs">Services & Pricing</span>
+                        </Link>
+                      </Button>
+
+                      {/* ⭐ Reviews & Ratings */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/reviews" data-testid="link-mechanic-reviews">
+                          <Star className="h-4 w-4 text-yellow-400" />
+                          <span className="text-xs">Reviews & Ratings</span>
+                        </Link>
+                      </Button>
+
+                      {/* 🚗 Vehicles In Service */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/vehicles" data-testid="link-mechanic-vehicles">
+                          <Car className="h-4 w-4 text-rose-400" />
+                          <span className="text-xs">Vehicles In Service</span>
+                        </Link>
+                      </Button>
+
+                      {/* 🤖 EvoSync AI Tools */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/ai-tools" data-testid="link-mechanic-ai-tools">
+                          <Brain className="h-4 w-4 text-pink-400" />
+                          <span className="text-xs">EvoSync AI Tools</span>
                         </Link>
                       </Button>
                     </>
