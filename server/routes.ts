@@ -3570,19 +3570,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const apiKey = process.env.VITE_GOOGLE_MAPS_API_KEY;
       if (!apiKey) {
+        console.error("Google Maps API key is missing!");
         return res.status(500).json({ error: "Google Maps API key not configured" });
       }
 
       const url = `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(input)}&key=${apiKey}&components=country:us`;
+      console.log("Fetching Google Places with input:", input);
+      
       const response = await fetch(url);
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error("Google Places API error:", errorText);
+        console.error("Google Places API error response:", response.status, errorText);
         return res.status(response.status).json({ error: "Failed to fetch predictions" });
       }
 
       const data = await response.json();
+      console.log("Google Places response status:", data.status, "predictions count:", data.predictions?.length);
+      
+      if (data.status !== 'OK' && data.status !== 'ZERO_RESULTS') {
+        console.error("Google Places API status not OK:", data.status, data.error_message);
+        return res.json({
+          predictions: [],
+          status: data.status,
+        });
+      }
+
       res.json({
         predictions: (data.predictions || []).map((p: any) => ({
           description: p.description,
