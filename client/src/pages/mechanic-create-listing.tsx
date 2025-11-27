@@ -158,10 +158,10 @@ export default function MechanicCreateListing() {
     },
     onSuccess: (mechanic: any) => {
       toast({
-        title: "Success!",
-        description: "Your shop listing has been published!",
+        title: "🎉 Welcome to the Marketplace!",
+        description: "Your shop is now visible to vehicle owners near you!",
       });
-      navigate("/mechanic-dashboard");
+      navigate("/mechanic");
     },
     onError: (error: any) => {
       toast({
