@@ -3691,6 +3691,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get bookings for mechanic dashboard
+  app.get("/api/bookings/mechanic/:mechanicId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      const mechanic = await storage.getMechanic(req.params.mechanicId);
+      
+      if (!mechanic || mechanic.userId !== userId) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
+      const bookings = await storage.getBookingsByMechanic(req.params.mechanicId);
+      res.json(bookings);
+    } catch (error: any) {
+      console.error("Error fetching bookings:", error);
+      res.status(500).json({ error: "Failed to fetch bookings" });
+    }
+  });
+
   // LEVEL 8.5: OEM Predictive Maintenance Schedule
   app.post("/api/ai/oem-schedule", isAuthenticated, async (req: any, res) => {
     try {

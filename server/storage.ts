@@ -24,6 +24,7 @@ import {
   serviceBookings,
   mechanicMessages,
   workJobs,
+  bookings,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -1518,6 +1519,41 @@ export class DatabaseStorage implements IStorage {
       .where(eq(serviceRequests.id, id))
       .returning();
     return updated;
+  }
+
+  async createBooking(data: any): Promise<any> {
+    const { bookings } = await import("@shared/schema");
+    const [booking] = await db
+      .insert(bookings)
+      .values({
+        userId: data.userId,
+        mechanicId: data.mechanicId,
+        vehicleId: data.vehicleId,
+        serviceNeeded: data.serviceNeeded,
+        additionalDetails: data.additionalDetails || "",
+        preferredDate: data.preferredDate,
+        status: "pending",
+      })
+      .returning();
+    return booking;
+  }
+
+  async getBookingsByMechanic(mechanicId: string): Promise<any[]> {
+    const { bookings } = await import("@shared/schema");
+    const results = await db
+      .select()
+      .from(bookings)
+      .where(eq(bookings.mechanicId, mechanicId))
+      .orderBy(desc(bookings.createdAt));
+    
+    const enriched = await Promise.all(
+      results.map(async (b: any) => ({
+        ...b,
+        user: await this.getUser(b.userId),
+        vehicle: await this.getVehicle(b.vehicleId),
+      }))
+    );
+    return enriched;
   }
 }
 

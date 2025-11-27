@@ -1748,3 +1748,38 @@ export const insertWorkJobSchema = createInsertSchema(workJobs).omit({
 
 export type InsertWorkJob = z.infer<typeof insertWorkJobSchema>;
 export type WorkJob = typeof workJobs.$inferSelect;
+
+// Unified Bookings table - consolidates all mechanic service bookings
+export const bookings = pgTable("bookings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  mechanicId: varchar("mechanic_id").notNull().references(() => mechanics.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+  serviceNeeded: varchar("service_needed", { length: 200 }).notNull(),
+  additionalDetails: text("additional_details"),
+  preferredDate: timestamp("preferred_date"),
+  status: varchar("status", { length: 20 }).default("pending").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_bookings_mechanic_id").on(table.mechanicId),
+  index("idx_bookings_user_id").on(table.userId),
+  index("idx_bookings_vehicle_id").on(table.vehicleId),
+  index("idx_bookings_status").on(table.status),
+]);
+
+export const bookingsRelations = relations(bookings, ({ one }) => ({
+  mechanic: one(mechanics, { fields: [bookings.mechanicId], references: [mechanics.id] }),
+  user: one(users, { fields: [bookings.userId], references: [users.id] }),
+  vehicle: one(vehicles, { fields: [bookings.vehicleId], references: [vehicles.id] }),
+}));
+
+export const insertBookingSchema = createInsertSchema(bookings).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertBooking = z.infer<typeof insertBookingSchema>;
+export type Booking = typeof bookings.$inferSelect;

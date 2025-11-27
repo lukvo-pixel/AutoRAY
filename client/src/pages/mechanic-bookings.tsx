@@ -14,9 +14,9 @@ export default function MechanicBookingsPage() {
   const { toast } = useToast();
 
   const { data: bookingsData, isLoading: bookingsIsLoading, error } = useQuery({
-    queryKey: ["service-requests", shop?.id],
+    queryKey: ["bookings", shop?.id],
     queryFn: async () => {
-      const response: any = await apiRequest("GET", `/api/service-requests/mechanic/${shop?.id}`);
+      const response: any = await apiRequest("GET", `/api/bookings/mechanic/${shop?.id}`);
       return await response.json();
     },
     enabled: !!shop?.id,
