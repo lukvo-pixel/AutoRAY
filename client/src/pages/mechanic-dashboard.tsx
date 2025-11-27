@@ -218,7 +218,7 @@ export default function MechanicDashboard() {
         <h2 className="text-2xl font-bold">EvoSync AI Tools</h2>
         <p className="text-muted-foreground">Powered by artificial intelligence to boost your business</p>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="p-6 space-y-4 hover-elevate cursor-pointer" onClick={() => navigate("/ai-tools/quote-generator")} data-testid="card-ai-quote-generator">
+          <Card className="p-6 space-y-4 hover-elevate cursor-pointer" onClick={() => navigate("/mechanic/ai-tools/quote-generator")} data-testid="card-ai-quote-generator">
             <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center">
               <Zap className="h-6 w-6 text-primary" />
             </div>
@@ -227,7 +227,7 @@ export default function MechanicDashboard() {
               <p className="text-sm text-muted-foreground">Generate professional service quotes instantly</p>
             </div>
           </Card>
-          <Card className="p-6 space-y-4 hover-elevate cursor-pointer" onClick={() => navigate("/ai-tools/cost-estimator")} data-testid="card-ai-cost-estimator">
+          <Card className="p-6 space-y-4 hover-elevate cursor-pointer" onClick={() => navigate("/mechanic/ai-tools/cost-estimator")} data-testid="card-ai-cost-estimator">
             <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center">
               <Calculator className="h-6 w-6 text-primary" />
             </div>
@@ -236,7 +236,7 @@ export default function MechanicDashboard() {
               <p className="text-sm text-muted-foreground">Intelligent repair cost estimation</p>
             </div>
           </Card>
-          <Card className="p-6 space-y-4 hover-elevate cursor-pointer" onClick={() => navigate("/ai-tools/parts-finder")} data-testid="card-ai-parts-finder">
+          <Card className="p-6 space-y-4 hover-elevate cursor-pointer" onClick={() => navigate("/mechanic/ai-tools/parts-finder")} data-testid="card-ai-parts-finder">
             <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center">
               <Search className="h-6 w-6 text-primary" />
             </div>
@@ -245,7 +245,7 @@ export default function MechanicDashboard() {
               <p className="text-sm text-muted-foreground">Find parts and suppliers automatically</p>
             </div>
           </Card>
-          <Card className="p-6 space-y-4 hover-elevate cursor-pointer" onClick={() => navigate("/ai-tools/auto-reply")} data-testid="card-ai-auto-reply">
+          <Card className="p-6 space-y-4 hover-elevate cursor-pointer" onClick={() => navigate("/mechanic/ai-tools/auto-reply")} data-testid="card-ai-auto-reply">
             <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center">
               <MessageSquare className="h-6 w-6 text-primary" />
             </div>
