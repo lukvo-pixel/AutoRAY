@@ -175,7 +175,6 @@ export function AppSidebar() {
 
       <SidebarContent className="flex-1 overflow-y-auto">
         {!isLoading && !mechanicStatus?.hasMechanic ? (
-          // NO MECHANIC: Show only "Become a Mechanic"
           <SidebarGroup className="py-1">
             <SidebarGroupContent>
               <Button
@@ -190,9 +189,11 @@ export function AppSidebar() {
               </Button>
             </SidebarGroupContent>
           </SidebarGroup>
-        ) : (
+        ) : null}
+
+        {hasMechanic && (
           <>
-                {/* Main Navigation */}
+            {/* Main Navigation */}
             <SidebarGroup className="py-1">
           <SidebarGroupLabel className="flex items-center gap-1.5 text-sm py-1">
             <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
@@ -275,7 +276,7 @@ export function AppSidebar() {
 
             <Separator />
 
-            {/* Maintenance Section with AI indicator */}
+            {/* Maintenance Section */}
             <SidebarGroup className="py-1">
           <SidebarGroupLabel className="flex items-center gap-1.5 text-sm py-1">
             <div className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
