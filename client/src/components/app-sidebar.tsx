@@ -174,7 +174,6 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="flex-1 overflow-y-auto">
-        {/* Conditionally show full sidebar based on mechanic status */}
         {!isLoading && !mechanicStatus?.hasMechanic ? (
           // NO MECHANIC: Show only "Become a Mechanic"
           <SidebarGroup className="py-1">
@@ -192,10 +191,9 @@ export function AppSidebar() {
             </SidebarGroupContent>
           </SidebarGroup>
         ) : (
-          // HAS MECHANIC: Show full sidebar
           <>
-        {/* Main Navigation */}
-        <SidebarGroup className="py-1">
+                {/* Main Navigation */}
+            <SidebarGroup className="py-1">
           <SidebarGroupLabel className="flex items-center gap-1.5 text-sm py-1">
             <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
             {t('sidebar.main')}
@@ -273,12 +271,12 @@ export function AppSidebar() {
               </CollapsibleContent>
             </Collapsible>
           </SidebarGroupContent>
-        </SidebarGroup>
+            </SidebarGroup>
 
-        <Separator />
+            <Separator />
 
-        {/* Maintenance Section with AI indicator */}
-        <SidebarGroup className="py-1">
+            {/* Maintenance Section with AI indicator */}
+            <SidebarGroup className="py-1">
           <SidebarGroupLabel className="flex items-center gap-1.5 text-sm py-1">
             <div className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
             {t('sidebar.maintenance')}
@@ -300,13 +298,13 @@ export function AppSidebar() {
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+            </SidebarGroupContent>
+            </SidebarGroup>
 
-        <Separator />
+            <Separator />
 
-        {/* Explore Section - Collapsible Dropdown (now first before Tools) */}
-        <SidebarGroup className="py-1.5">
+            {/* Explore Section - Collapsible Dropdown (now first before Tools) */}
+            <SidebarGroup className="py-1.5">
           <SidebarGroupContent>
             <Collapsible open={exploreOpen} onOpenChange={setExploreOpen} className="mt-1">
               <CollapsibleTrigger asChild>
@@ -368,13 +366,13 @@ export function AppSidebar() {
                 </div>
               </CollapsibleContent>
             </Collapsible>
-          </SidebarGroupContent>
-        </SidebarGroup>
+            </SidebarGroupContent>
+            </SidebarGroup>
 
-        <Separator />
+            <Separator />
 
-        {/* Tools Section - Collapsible Dropdown */}
-        <SidebarGroup className="py-1">
+            {/* Tools Section - Collapsible Dropdown */}
+            <SidebarGroup className="py-1">
           <SidebarGroupContent>
             <Collapsible open={toolsOpen} onOpenChange={setToolsOpen} className="mt-1">
               <CollapsibleTrigger asChild>
@@ -414,13 +412,13 @@ export function AppSidebar() {
                 </div>
               </CollapsibleContent>
             </Collapsible>
-          </SidebarGroupContent>
-        </SidebarGroup>
+            </SidebarGroupContent>
+            </SidebarGroup>
 
-        <Separator />
+            <Separator />
 
-        {/* Mechanic Section - Collapsible Dropdown with full mechanic features */}
-        <SidebarGroup className="py-1">
+            {/* Mechanic Section - Collapsible Dropdown with full mechanic features */}
+            <SidebarGroup className="py-1">
           <SidebarGroupContent>
             <Collapsible open={mechanicOpen} onOpenChange={setMechanicOpen} className="mt-1 w-full">
               <CollapsibleTrigger asChild>
@@ -542,8 +540,8 @@ export function AppSidebar() {
                 </div>
               </CollapsibleContent>
             </Collapsible>
-          </SidebarGroupContent>
-        </SidebarGroup>
+            </SidebarGroupContent>
+            </SidebarGroup>
           </>
         )}
       </SidebarContent>
