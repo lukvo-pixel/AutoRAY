@@ -7,6 +7,7 @@ interface CostComparisonProps {
   serviceType: string;
   vehicle: Vehicle;
   mileage: number;
+  priority?: "routine" | "due_soon" | "critical";
 }
 
 interface CostOption {
@@ -20,7 +21,7 @@ interface CostOption {
   icon: any;
 }
 
-export default function MaintenanceCostComparison({ serviceType, vehicle, mileage }: CostComparisonProps) {
+export default function MaintenanceCostComparison({ serviceType, vehicle, mileage, priority = "routine" }: CostComparisonProps) {
   // Generate realistic cost data based on service type
   const getCostData = (): CostOption[] => {
     const costMaps: Record<string, CostOption[]> = {
@@ -208,11 +209,39 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
   };
 
   const recommendation = getEvosyncRecommendation();
+  const getPriorityColors = () => {
+    switch (priority) {
+      case "critical":
+        return {
+          border: "border-red-500/50",
+          bg: "bg-red-500/10",
+          text: "text-red-400",
+          badge: "bg-red-500/20 border-red-500/50 text-red-300",
+        };
+      case "due_soon":
+        return {
+          border: "border-yellow-500/50",
+          bg: "bg-yellow-500/10",
+          text: "text-yellow-400",
+          badge: "bg-yellow-500/20 border-yellow-500/50 text-yellow-300",
+        };
+      default:
+        return {
+          border: "border-primary/50",
+          bg: "bg-primary/10",
+          text: "text-primary",
+          badge: "bg-primary/20 border-primary/50 text-primary",
+        };
+    }
+  };
+
+  const colors = getPriorityColors();
+
   const getCostColor = (total: number) => {
     if (total === 0) return "text-muted-foreground";
-    if (total <= minCost + (maxCost - minCost) * 0.33) return "text-primary";
+    if (total <= minCost + (maxCost - minCost) * 0.33) return colors.text;
     if (total <= minCost + (maxCost - minCost) * 0.66) return "text-muted-foreground";
-    return "text-accent";
+    return "text-muted-foreground";
   };
 
   return (
@@ -228,20 +257,20 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
           return (
             <div
               key={idx}
-              className="relative rounded-lg border border-muted/30 p-4 backdrop-blur-sm transition-all hover-elevate bg-muted/5"
+              className={`relative rounded-lg border p-4 backdrop-blur-sm transition-all hover-elevate ${colors.bg} ${colors.border}`}
               data-testid={`cost-option-${idx}`}
             >
-              {/* Cheapest badge */}
+              {/* Best Value badge */}
               {isCheapest && minTotal > 0 && (
                 <div className="absolute top-2 right-2 z-10">
-                  <Badge className="bg-primary/20 text-primary border-primary/40 text-xs">
+                  <Badge className={`${colors.badge} text-xs`}>
                     Best Value
                   </Badge>
                 </div>
               )}
 
               <div className="flex items-center gap-2 mb-3">
-                <Icon className="h-4 w-4 text-muted-foreground" />
+                <Icon className={`h-4 w-4 ${colors.text}`} />
                 <h4 className="font-semibold text-sm">{option.name}</h4>
               </div>
 
@@ -262,7 +291,7 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
 
                 {/* Total */}
                 {maxTotal > 0 && (
-                  <div className="pt-2 border-t border-muted/20 mt-2">
+                  <div className={`pt-2 border-t mt-2`} style={{ borderColor: 'currentColor', opacity: 0.2 }}>
                     <p className="text-[11px] text-muted-foreground/70 mb-1">Total</p>
                     <p className={`font-bold text-base ${getCostColor(maxTotal)}`}>
                       ${minTotal} - ${maxTotal}
@@ -270,14 +299,14 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
                   </div>
                 )}
                 {maxTotal === 0 && (
-                  <div className="pt-2 border-t border-muted/20 mt-2">
+                  <div className={`pt-2 border-t mt-2`} style={{ borderColor: 'currentColor', opacity: 0.2 }}>
                     <p className="text-[11px] text-muted-foreground/70">Parts Only</p>
                   </div>
                 )}
               </div>
 
               {/* Turnaround & Warranty */}
-              <div className="space-y-1 pt-2.5 border-t border-muted/20 mt-2.5 text-[11px]">
+              <div className="space-y-1 pt-2.5 mt-2.5 text-[11px]" style={{ borderTop: '1px solid currentColor', borderColor: 'rgba(255,255,255,0.1)' }}>
                 <div className="flex items-center gap-2">
                   <Clock className="h-3 w-3 text-muted-foreground/50" />
                   <span className="text-muted-foreground/70">{option.turnaround}</span>
@@ -293,22 +322,22 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
       </div>
 
       {/* Risk Level */}
-      <div className={`rounded-lg border border-muted/30 bg-muted/5 p-3 flex items-start gap-3`}>
-        <AlertCircle className="h-4 w-4 text-muted-foreground/60 flex-shrink-0 mt-0.5" />
+      <div className={`rounded-lg border p-3 flex items-start gap-3 ${colors.bg} ${colors.border}`}>
+        <AlertCircle className={`h-4 w-4 ${colors.text} flex-shrink-0 mt-0.5`} style={{ opacity: 0.7 }} />
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-medium text-muted-foreground/70">Risk if Delayed:</span>
-            <span className="text-xs font-bold text-foreground">{risk.level}</span>
+            <span className={`text-xs font-bold ${colors.text}`}>{risk.level}</span>
           </div>
           <p className="text-xs text-muted-foreground/70">{risk.description}</p>
         </div>
       </div>
 
       {/* EvoSync Recommendation Box */}
-      <div className="rounded-lg border border-muted/30 bg-muted/5 p-4 backdrop-blur-sm">
+      <div className={`rounded-lg border p-4 backdrop-blur-sm ${colors.bg} ${colors.border}`}>
         <div className="flex items-start gap-3 mb-2">
-          <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">
-            <TrendingDown className="h-4 w-4 text-primary" />
+          <div className={`p-2 rounded-lg border`} style={{ backgroundColor: `${priority === 'critical' ? 'rgba(239,68,68,0.2)' : priority === 'due_soon' ? 'rgba(234,179,8,0.2)' : 'rgba(0,212,255,0.2)'}`, borderColor: `${priority === 'critical' ? 'rgba(239,68,68,0.5)' : priority === 'due_soon' ? 'rgba(234,179,8,0.5)' : 'rgba(0,212,255,0.5)'}` }}>
+            <TrendingDown className={`h-4 w-4 ${colors.text}`} />
           </div>
           <div className="flex-1">
             <h4 className="font-bold text-sm mb-1">EvoSync Recommendation</h4>
@@ -316,10 +345,10 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
               {recommendation.reason}
             </p>
             <div className="flex items-center justify-between">
-              <Badge className="bg-primary/20 text-primary border-primary/40 text-xs">
+              <Badge className={`${colors.badge} text-xs`}>
                 {recommendation.option}
               </Badge>
-              <span className="text-xs font-semibold text-primary">
+              <span className={`text-xs font-semibold ${colors.text}`}>
                 Save ~${recommendation.savings}
               </span>
             </div>

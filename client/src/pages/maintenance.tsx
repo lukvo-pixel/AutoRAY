@@ -566,6 +566,7 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
                   serviceType={rec.task}
                   vehicle={vehicle}
                   mileage={recommendations.currentMileage}
+                  priority={rec.priority}
                 />
               </div>
             );
