@@ -3599,17 +3599,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Create service request in database
-      // For now, we'll store it in maintenance records as a special type
-      const serviceRequest = await storage.createMaintenanceRecord({
+      const serviceRequest = await storage.createServiceRequest({
+        userId,
+        mechanicId,
         vehicleId,
-        date: new Date(requestedDate || Date.now()),
-        mileage: vehicle.currentMileage || 0,
-        category: "Service Request",
-        partName: serviceType,
-        serviceType: "service request",
-        notes: description || "",
-        cost: undefined,
-      }, userId);
+        serviceType,
+        description: description || "",
+        requestedDate: requestedDate ? new Date(requestedDate) : undefined,
+      } as any);
 
       // Send SMS notification to mechanic if Pro/Premium tier
       if (mechanic.subscriptionTier !== "free" && mechanic.phone && mechanic.leadNotificationsEnabled) {
@@ -3647,12 +3644,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ error: "Unauthorized" });
       }
 
-      // Return maintenance records marked as service requests
-      const allRecords = await storage.getMaintenanceRecords(req.params.mechanicId);
-      const serviceRequests = allRecords.filter((r: any) => r.serviceType === "service request");
+      // Fetch service requests for this mechanic
+      const serviceRequests = await storage.getServiceRequestsByMechanic(req.params.mechanicId);
 
       res.json({ serviceRequests });
     } catch (error: any) {
+      console.error("Error fetching service requests:", error);
       res.status(500).json({ error: "Failed to fetch service requests" });
     }
   });

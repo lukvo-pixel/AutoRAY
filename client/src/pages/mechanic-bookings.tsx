@@ -1,8 +1,64 @@
+import { useQuery } from "@tanstack/react-query";
+import { useContext, useMemo } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar } from "lucide-react";
+import { Calendar, MapPin, Wrench, AlertCircle } from "lucide-react";
+import { MechanicContext } from "@/contexts/mechanic-context";
+import { format } from "date-fns";
 
 export default function MechanicBookingsPage() {
+  const { shop } = useContext(MechanicContext);
+
+  const { data: bookingsData, isLoading } = useQuery({
+    queryKey: ["/api/service-requests/mechanic", shop?.id],
+    enabled: !!shop?.id,
+  });
+
+  const serviceRequests = useMemo(() => {
+    if (Array.isArray(bookingsData)) return bookingsData;
+    return (bookingsData as any)?.serviceRequests || [];
+  }, [bookingsData]);
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "pending":
+        return "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400";
+      case "accepted":
+        return "bg-blue-500/20 text-blue-700 dark:text-blue-400";
+      case "completed":
+        return "bg-green-500/20 text-green-700 dark:text-green-400";
+      case "cancelled":
+        return "bg-red-500/20 text-red-700 dark:text-red-400";
+      default:
+        return "bg-muted text-muted-foreground";
+    }
+  };
+
+  if (!shop) {
+    return (
+      <div className="min-h-screen bg-background p-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex items-center gap-3 mb-2">
+            <Calendar className="h-8 w-8 text-purple-400" />
+            <h1 className="text-3xl font-bold">Bookings & Appointments</h1>
+          </div>
+          <p className="text-muted-foreground mb-6">Manage your service appointments and schedule</p>
+          <Card className="p-8 bg-gradient-to-br from-card/80 to-card/40 border-primary/20 backdrop-blur">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="h-5 w-5 text-yellow-500 flex-shrink-0 mt-0.5" />
+              <div>
+                <h3 className="font-semibold mb-1">Shop Not Found</h3>
+                <p className="text-muted-foreground">
+                  Please set up your mechanic shop first to view bookings.
+                </p>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background p-6">
       <div className="max-w-6xl mx-auto">
@@ -11,11 +67,87 @@ export default function MechanicBookingsPage() {
           <h1 className="text-3xl font-bold">Bookings & Appointments</h1>
         </div>
         <p className="text-muted-foreground mb-6">Manage your service appointments and schedule</p>
-        <Card className="p-8 bg-gradient-to-br from-card/80 to-card/40 border-primary/20 backdrop-blur">
-          <Badge className="mb-4">Coming Soon</Badge>
-          <h2 className="text-2xl font-semibold">Appointment Calendar</h2>
-          <p className="text-muted-foreground mt-2">View and manage all customer bookings with drag-and-drop scheduling.</p>
-        </Card>
+
+        {isLoading ? (
+          <div className="grid gap-4">
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-32 bg-muted rounded-lg animate-pulse"
+              />
+            ))}
+          </div>
+        ) : serviceRequests.length === 0 ? (
+          <Card className="p-8 bg-gradient-to-br from-card/80 to-card/40 border-primary/20 backdrop-blur text-center">
+            <Calendar className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+            <h2 className="text-xl font-semibold mb-2">No Service Requests Yet</h2>
+            <p className="text-muted-foreground">
+              You don't have any service requests yet. Customers will see your shop in the marketplace and can book you.
+            </p>
+          </Card>
+        ) : (
+          <div className="grid gap-4">
+            {serviceRequests.map((request: any) => (
+              <Card
+                key={request.id}
+                className="p-6 bg-gradient-to-br from-card/50 to-card/20 border border-muted hover-elevate transition-all"
+                data-testid={`card-booking-${request.id}`}
+              >
+                <div className="flex items-start justify-between gap-4 mb-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <h3 className="font-semibold text-lg">{request.serviceType}</h3>
+                      <Badge className={getStatusColor(request.status)}>
+                        {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
+                      </Badge>
+                    </div>
+                    {request.description && (
+                      <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                        {request.description}
+                      </p>
+                    )}
+                  </div>
+                  <div className="text-right text-sm text-muted-foreground">
+                    {request.createdAt && (
+                      <div>
+                        {format(new Date(request.createdAt), "MMM d, yyyy")}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="space-y-2 border-t border-muted/30 pt-4">
+                  {request.vehicle && (
+                    <div className="flex items-center gap-2 text-sm">
+                      <Wrench className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                      <span className="text-muted-foreground">
+                        {request.vehicle.year} {request.vehicle.make} {request.vehicle.model}
+                      </span>
+                    </div>
+                  )}
+
+                  {request.requestedDate && (
+                    <div className="flex items-center gap-2 text-sm">
+                      <Calendar className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                      <span className="text-muted-foreground">
+                        {format(new Date(request.requestedDate), "MMM d, yyyy h:mm a")}
+                      </span>
+                    </div>
+                  )}
+
+                  {request.user && (
+                    <div className="flex items-center gap-2 text-sm">
+                      <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                      <span className="text-muted-foreground">
+                        Customer: {request.user.firstName || "User"} {request.user.lastName || ""}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

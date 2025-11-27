@@ -1,0 +1,109 @@
+TASK: Fix the mechanic booking system so that service requests are correctly created and appear in the mechanic's “Bookings & Appointments” dashboard.
+
+This requires backend + schema + frontend fixes. Perform all steps below:
+
+------------------------------------------------------------
+STEP 1 — CHECK DATABASE SCHEMA
+------------------------------------------------------------
+Inspect the Prisma schema for the ServiceRequest model.
+
+If it does NOT contain “mechanicId”, add this field:
+
+model ServiceRequest {
+  id                String   @id @default(cuid())
+  userId            String
+  mechanicId        String   // <-- MUST exist
+  vehicleId         String
+  serviceNeeded     String
+  additionalDetails String?
+  preferredDate     DateTime
+  createdAt         DateTime @default(now())
+}
+
+If missing, add it and prepare the migration.
+
+------------------------------------------------------------
+STEP 2 — FIX SERVICE REQUEST API ROUTE
+------------------------------------------------------------
+Open the API route that creates a service request, usually something like:
+
+POST /api/mechanics/request
+or
+POST /api/service-requests
+
+Ensure the Prisma "create" call includes mechanicId.
+
+Example fix:
+
+const serviceRequest = await prisma.serviceRequest.create({
+  data: {
+    userId,
+    mechanicId,        // <-- REQUIRED
+    vehicleId,
+    serviceNeeded,
+    additionalDetails,
+    preferredDate,
+  }
+});
+
+If mechanicId is not included, insert it.
+
+------------------------------------------------------------
+STEP 3 — FIX FRONTEND REQUEST PAYLOAD
+------------------------------------------------------------
+Locate the frontend file that submits the service request form.
+
+Check the request payload being sent to the backend. It MUST include mechanicId from the selected mechanic.
+
+Example fix:
+
+const payload = {
+  mechanicId: selectedMechanic.id,  // <-- REQUIRED
+  vehicleId,
+  serviceNeeded,
+  additionalDetails,
+  preferredDate,
+};
+
+Make sure mechanicId is being passed properly.
+
+------------------------------------------------------------
+STEP 4 — RUN PRISMA MIGRATION
+------------------------------------------------------------
+After adding mechanicId, run Prisma migration:
+
+npx prisma migrate dev --name add_mechanicId_to_service_request
+
+Make sure the migration completes without errors.
+
+------------------------------------------------------------
+STEP 5 — UPDATE MECHANIC DASHBOARD QUERY
+------------------------------------------------------------
+Mechanic dashboard should fetch ONLY requests that match the logged-in mechanic’s ID.
+
+Example:
+
+const requests = await prisma.serviceRequest.findMany({
+  where: { mechanicId: session.user.id }
+});
+
+Ensure this filtering exists.
+
+------------------------------------------------------------
+STEP 6 — TEST END-TO-END
+------------------------------------------------------------
+1. Create a mechanic listing from the “Become a Mechanic” flow.
+2. Submit a service request as a customer.
+3. Verify:
+   - The mechanicId is saved in the database.
+   - No 500 error appears.
+   - The booking appears inside the mechanic’s “Bookings & Appointments”.
+   - The customer also sees the correct request under their service history.
+
+------------------------------------------------------------
+IMPORTANT:
+Do NOT modify unrelated UI elements.
+Do NOT remove any existing parts of the mechanic dashboard.
+ONLY repair the service request creation, linking, and retrieval.
+
+Goal: Service requests must successfully save with mechanicId and show correctly in the mechanic dashboard.

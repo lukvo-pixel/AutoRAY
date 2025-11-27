@@ -1539,6 +1539,51 @@ export type InsertMechanics = z.infer<typeof insertMechanicsSchema>;
 export type Mechanics = typeof mechanics.$inferSelect;
 export type UpdateMechanicsSubscription = z.infer<typeof updateMechanicsSubscriptionSchema>;
 
+// Service Requests table - customer bookings for mechanics
+export const serviceRequests = pgTable("service_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  mechanicId: varchar("mechanic_id").notNull().references(() => mechanics.id, { onDelete: "cascade" }),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+  serviceType: varchar("service_type", { length: 200 }).notNull(),
+  description: text("description"),
+  requestedDate: timestamp("requested_date"),
+  status: varchar("status", { length: 20 }).default("pending").notNull(), // pending, accepted, completed, cancelled
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_service_requests_mechanic_id").on(table.mechanicId),
+  index("idx_service_requests_user_id").on(table.userId),
+  index("idx_service_requests_vehicle_id").on(table.vehicleId),
+  index("idx_service_requests_status").on(table.status),
+]);
+
+export const serviceRequestsRelations = relations(serviceRequests, ({ one }) => ({
+  user: one(users, {
+    fields: [serviceRequests.userId],
+    references: [users.id],
+  }),
+  mechanic: one(mechanics, {
+    fields: [serviceRequests.mechanicId],
+    references: [mechanics.id],
+  }),
+  vehicle: one(vehicles, {
+    fields: [serviceRequests.vehicleId],
+    references: [vehicles.id],
+  }),
+}));
+
+export const insertServiceRequestSchema = createInsertSchema(serviceRequests).omit({
+  id: true,
+  userId: true,
+  status: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertServiceRequest = z.infer<typeof insertServiceRequestSchema>;
+export type ServiceRequest = typeof serviceRequests.$inferSelect;
+
 // LEVEL 5: User Preference Profile - Tracks AI adaptation for personalized suggestions
 export const userPreferences = pgTable("user_preferences", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

@@ -1470,6 +1470,47 @@ export class DatabaseStorage implements IStorage {
       stats: v.stats,
     }));
   }
+
+  async createServiceRequest(data: any): Promise<any> {
+    const { serviceRequests } = await import("@shared/schema");
+    const [serviceRequest] = await db
+      .insert(serviceRequests)
+      .values({
+        userId: data.userId,
+        mechanicId: data.mechanicId,
+        vehicleId: data.vehicleId,
+        serviceType: data.serviceType,
+        description: data.description || "",
+        requestedDate: data.requestedDate,
+        status: "pending",
+      })
+      .returning();
+    return serviceRequest;
+  }
+
+  async getServiceRequestsByMechanic(mechanicId: string): Promise<any[]> {
+    const { serviceRequests, users, vehicles } = await import("@shared/schema");
+    return await db
+      .select({
+        id: serviceRequests.id,
+        userId: serviceRequests.userId,
+        mechanicId: serviceRequests.mechanicId,
+        vehicleId: serviceRequests.vehicleId,
+        serviceType: serviceRequests.serviceType,
+        description: serviceRequests.description,
+        requestedDate: serviceRequests.requestedDate,
+        status: serviceRequests.status,
+        createdAt: serviceRequests.createdAt,
+        updatedAt: serviceRequests.updatedAt,
+        user: users,
+        vehicle: vehicles,
+      })
+      .from(serviceRequests)
+      .leftJoin(users, eq(serviceRequests.userId, users.id))
+      .leftJoin(vehicles, eq(serviceRequests.vehicleId, vehicles.id))
+      .where(eq(serviceRequests.mechanicId, mechanicId))
+      .orderBy(desc(serviceRequests.createdAt));
+  }
 }
 
 export const storage = new DatabaseStorage();
