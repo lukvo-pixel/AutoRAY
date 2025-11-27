@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Check, Loader2, AlertCircle } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 import type { Mechanics } from "@shared/schema";
 
 const SUBSCRIPTION_TIERS = {
@@ -99,20 +100,35 @@ export default function MechanicDashboard() {
     ? new Date(mechanic.subscriptionExpiresAt) < new Date()
     : false;
 
-  const handleUpgrade = (tier: string) => {
-    if (tier === "free") {
-      navigate(`/mechanics/subscription?action=downgrade`);
-    } else {
-      navigate(`/mechanics/subscription?tier=${tier}&mechanicId=${mechanic.id}`);
-    }
-  };
-
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-8">
       {/* Current Status */}
       <div>
         <h1 className="text-3xl font-bold mb-2">Mechanic Dashboard</h1>
         <p className="text-muted-foreground">Manage your listing and subscription</p>
+      </div>
+
+      {/* Quick Analytics Stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <Card className="p-4" data-testid="stat-card-plan">
+          <div className="text-xs text-muted-foreground font-semibold">Plan</div>
+          <div className="text-lg font-bold mt-2 capitalize">{currentTier}</div>
+          <Badge className="mt-2" variant={currentTier === "premium" ? "default" : currentTier === "pro" ? "secondary" : "outline"}>
+            {currentTier}
+          </Badge>
+        </Card>
+        <Card className="p-4" data-testid="stat-card-views">
+          <div className="text-xs text-muted-foreground font-semibold">Views</div>
+          <div className="text-lg font-bold mt-2">{mechanic.views || 0}</div>
+        </Card>
+        <Card className="p-4" data-testid="stat-card-bookings">
+          <div className="text-xs text-muted-foreground font-semibold">Bookings</div>
+          <div className="text-lg font-bold mt-2">{mechanic.bookingsRequested || 0}</div>
+        </Card>
+        <Card className="p-4" data-testid="stat-card-messages">
+          <div className="text-xs text-muted-foreground font-semibold">Messages</div>
+          <div className="text-lg font-bold mt-2">{mechanic.messagesReceived || 0}</div>
+        </Card>
       </div>
 
       {/* Current Subscription Card */}

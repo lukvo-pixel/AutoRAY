@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Wrench, MapPin, Star, Loader2, AlertCircle, Search, Filter } from "lucide-react";
 import { MechanicCard } from "@/components/mechanic-card";
+import { apiRequest } from "@/lib/queryClient";
 import type { Mechanics } from "@shared/schema";
 
 const SERVICE_OPTIONS = [
@@ -287,7 +288,11 @@ export default function MechanicsMarketplace() {
           {/* Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredMechanics.map((mechanic: Mechanics) => (
-              <MechanicCard key={mechanic.id} mechanic={mechanic} />
+              <div key={mechanic.id} onClick={() => {
+                apiRequest("POST", `/api/mechanics/${mechanic.id}/track-view`, {}).catch(() => {});
+              }}>
+                <MechanicCard mechanic={mechanic} />
+              </div>
             ))}
           </div>
         </>
