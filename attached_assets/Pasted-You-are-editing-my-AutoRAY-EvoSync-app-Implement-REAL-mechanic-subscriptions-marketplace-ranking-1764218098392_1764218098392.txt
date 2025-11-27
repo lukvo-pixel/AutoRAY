@@ -1,0 +1,321 @@
+You are editing my AutoRAY / EvoSync app. Implement REAL mechanic subscriptions, marketplace ranking, and analytics.
+
+1. DATA MODEL CHANGES
+
+Update the mechanic/shop model (whatever we use: Prisma, Mongo schema, etc.) to include:
+
+plan: "free" | "pro" | "premium" (default "free")
+
+servicesOfferedCount: number
+
+leadsReceived: number
+
+views: number // total listing views
+
+bookingsRequested: number
+
+messagesReceived: number
+
+rating: number // existing or new
+
+logoUrl?: string // PREMIUM branding
+
+bannerUrl?: string // PREMIUM branding
+
+isVerified: boolean // PREMIUM badge
+
+serviceCategories: string[] // enforce limits per plan
+
+createdByUserId: string // owner link to logged-in user
+
+Make sure these fields are persisted and accessible in:
+
+Mechanic Marketplace
+
+Mechanic Dashboard
+
+“Manage Shop Listing”
+
+2. SUBSCRIPTION LOGIC (FREE / PRO / PREMIUM)
+
+We already show subscription cards (Free, Pro, Premium). Now make them REAL:
+
+When the user clicks Upgrade Now on a card:
+
+For now, skip real payments and just simulate success.
+
+Update the current mechanic record for that logged-in user:
+
+plan = "pro" or "premium" accordingly.
+
+Free plan:
+
+plan = "free"
+
+serviceCategories limited to 1 category.
+
+No featured badge, no verified badge.
+
+Pro plan:
+
+plan = "pro"
+
+Up to 5 serviceCategories.
+
+Mark in UI as “Featured”.
+
+Premium plan:
+
+plan = "premium"
+
+Unlimited serviceCategories.
+
+isVerified = true.
+
+Allow custom logoUrl + bannerUrl.
+
+Show “Verified Shop” badge in marketplace.
+
+Update the Mechanic Dashboard header to show:
+
+Current plan name (Free / Pro / Premium)
+
+Services Offered (servicesOfferedCount)
+
+Leads Received (leadsReceived)
+
+Rating (rating)
+
+Plan badge (e.g. “Free”, “Pro”, “Premium” pill)
+
+3. MARKETPLACE RANKING & DISPLAY
+
+In the “Mechanic Marketplace” page:
+
+When querying mechanics, sort them by:
+
+plan weight: premium > pro > free
+
+then by rating (higher first)
+
+then by distance (if we have location)
+
+Visually differentiate cards:
+
+Premium:
+
+Glowing border or subtle gradient
+
+Badges: Featured, Verified, plan label “Premium”
+
+Show logo + banner if available
+
+Pro:
+
+“Featured” badge
+
+Slight highlight/background
+
+Free:
+
+Standard card
+
+On each mechanic card, show:
+
+Name
+
+Rating + #reviews
+
+Services chips
+
+Location
+
+plan-based badges (Featured / Verified)
+
+Book, Call, View Profile buttons (already exist—just keep using them)
+
+4. LEADS & ANALYTICS TRACKING
+
+Whenever a user interacts with a mechanic listing, update stats:
+
+When marketplace card is rendered / viewed:
+
+Increment views for that mechanic.
+
+When user clicks Book:
+
+Increment bookingsRequested.
+
+Increment leadsReceived.
+
+When user clicks Call:
+
+Increment leadsReceived.
+
+When user sends a message to a mechanic:
+
+Increment messagesReceived.
+
+Increment leadsReceived.
+
+Make sure these counters are updated via backend API endpoints (e.g. /api/mechanics/:id/track-view, /track-book, /track-message) and called from the frontend wherever appropriate.
+
+5. MECHANIC DASHBOARD – ANALYTICS SECTION
+
+On /mechanic-dashboard (Mechanic Dashboard):
+
+Replace the empty or fake content with a real analytics overview.
+
+Top section (already exists: Current Subscription) should show:
+
+Plan name + badge (Free / Pro / Premium)
+
+Services Offered (servicesOfferedCount)
+
+Leads Received (leadsReceived)
+
+Rating (rating)
+
+Below that, add an Analytics Summary card:
+
+“Views this week”
+
+“Bookings requested”
+
+“Messages received”
+
+“Total leads”
+
+For now you can:
+
+Use total counts (no time filtering) OR
+
+If easy, add updatedAt timestamps on interactions and compute “last 7 days”.
+
+Also show a small table or list like:
+
+Recent Leads:
+
+date
+
+type (Booking / Message / Call)
+
+customer name (if known)
+
+status (New / Viewed)
+
+6. PLAN-BASED LIMITS
+
+Enforce limits when mechanics edit their services/categories:
+
+Free:
+
+If they try to add >1 service category, show a small banner:
+
+“Upgrade to Pro or Premium to add more service categories.”
+
+Pro:
+
+Allow up to 5 categories; show a counter like “3 / 5 categories used”.
+
+Premium:
+
+No limit.
+
+7. PREMIUM BRANDING (LOGO / BANNER)
+
+On “Manage Shop Listing”:
+
+If plan !== "premium":
+
+Show logo/banner upload inputs as disabled with a small message:
+
+“Premium only: unlock custom logo and banner.”
+
+If plan === "premium":
+
+Allow upload of:
+
+Shop logo
+
+Header/banner image
+
+Save URLs in logoUrl and bannerUrl.
+
+On the Marketplace card and profile page, if logoUrl/bannerUrl are set, display them.
+
+8. SIDEBAR UPDATES (MECHANIC SECTION)
+
+In the left sidebar under Mechanic, make sure the following items exist and connect to the new features:
+
+Mechanic Dashboard
+
+Goes to the subscription + analytics dashboard we just built.
+
+Manage Shop Listing
+
+Opens shop details, plan-based limits, logo/banner uploads.
+
+Manage Services & Pricing
+
+Allows editing services; enforce Free/Pro/Premium category limits.
+
+Bookings & Appointments
+
+Shows booking leads linked to bookingsRequested.
+
+Reviews & Ratings
+
+Show rating and reviews (existing or placeholder).
+
+EvoSync AI Tools
+
+Can stay as is for now.
+
+Double-check that when a user creates a listing, it:
+
+Associates createdByUserId with the logged-in account.
+
+Sets plan: "free" by default.
+
+Makes that shop appear in:
+
+Mechanic Marketplace
+
+Mechanic Dashboard as “Current Subscription”
+
+9. CLEAN UP FAKE MARKETING TEXT
+
+On the subscription cards, only show benefits that actually work now:
+
+Free
+
+Unlimited listings
+
+1 service category
+
+Basic profile
+
+Pro
+
+Everything in Free +
+
+Up to 5 service categories
+
+Featured placement in search
+
+Lead & message analytics
+
+Premium
+
+Everything in Pro +
+
+Unlimited categories
+
+Verified shop badge
+
+Custom branding (logo + banner)
+
+Higher ranking boost in marketplace
+
+Make sure the UI text matches the actual implemented behavior.

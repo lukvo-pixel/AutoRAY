@@ -55,13 +55,29 @@ export default function MechanicDashboard() {
   const [, navigate] = useLocation();
   const [upgradingTo, setUpgradingTo] = useState<string | null>(null);
 
-  const { data: myListingData } = useQuery({
+  const { data: myListingData, refetch } = useQuery({
     queryKey: ["/api/mechanic/my-listing"],
   });
 
   const mechanic = (myListingData?.mechanic && myListingData.mechanic.status === "active") 
     ? myListingData.mechanic as Mechanics 
     : undefined;
+
+  const upgradeMutation = useMutation({
+    mutationFn: async (tier: string) => {
+      const response = await apiRequest("POST", `/api/mechanics/${mechanic?.id}/subscription`, { subscriptionTier: tier });
+      return response.json();
+    },
+    onSuccess: () => {
+      refetch();
+      setUpgradingTo(null);
+    },
+  });
+
+  const handleUpgrade = (tier: string) => {
+    setUpgradingTo(tier);
+    upgradeMutation.mutate(tier);
+  };
 
   if (!mechanic) {
     return (

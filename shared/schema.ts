@@ -1464,6 +1464,13 @@ export const mechanics = pgTable("mechanics", {
   leadsReceived: integer("leads_received").default(0),
   totalRevenue: integer("total_revenue").default(0), // in cents
   status: varchar("status", { length: 20 }).default("active").notNull(), // "active" or "inactive"
+  servicesOfferedCount: integer("services_offered_count").default(0), // Number of service categories
+  views: integer("views").default(0), // Total listing views
+  bookingsRequested: integer("bookings_requested").default(0), // Booking requests
+  messagesReceived: integer("messages_received").default(0), // DM count
+  logoUrl: varchar("logo_url", { length: 500 }), // Premium branding
+  bannerUrl: varchar("banner_url", { length: 500 }), // Premium branding
+  serviceCategories: text("service_categories").array().default(sql`ARRAY[]::text[]`), // Categories list
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [

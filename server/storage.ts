@@ -1159,7 +1159,14 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(mechanics)
       .where(eq(mechanics.status, "active"))
-      .orderBy(desc(mechanics.rating));
+      .orderBy(
+        // Sort by: premium > pro > free, then by rating
+        sql`CASE WHEN subscription_tier = 'premium' THEN 0 
+                WHEN subscription_tier = 'pro' THEN 1 
+                ELSE 2 END`,
+        desc(mechanics.rating),
+        desc(mechanics.views)
+      );
   }
 
   async getMechanic(id: string): Promise<Mechanics | undefined> {
