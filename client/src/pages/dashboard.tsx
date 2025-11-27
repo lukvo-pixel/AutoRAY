@@ -686,6 +686,118 @@ export default function Dashboard() {
         </CardContent>
       </Card>
 
+      {/* System Health & Upcoming Maintenance - 2 Column Responsive Layout */}
+      <div className="grid gap-6 md:grid-cols-2">
+        {/* Left: Mileage-Based Service Alerts */}
+        {activeVehicle && (
+          <Card className="border-muted/30 bg-card shadow-sm relative overflow-hidden">
+            <CardHeader className="pb-4 border-b border-muted/20">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Gauge className="h-5 w-5 text-primary" />
+                  <CardTitle>Upcoming Maintenance</CardTitle>
+                </div>
+                <Badge variant="outline" className="text-xs">
+                  {activeVehicle.currentMileage?.toLocaleString()} mi
+                </Badge>
+              </div>
+              <CardDescription className="text-xs">
+                Scheduled based on mileage milestones
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-4 space-y-3">
+              {(() => {
+                const alerts = calculateMileageAlerts(activeVehicle);
+                const allAlerts = [...alerts["Overdue"], ...alerts["Due Soon"], ...alerts["Routine"]];
+                const hasOverdue = alerts["Overdue"].length > 0;
+                
+                return (
+                  <div className="space-y-3">
+                    {hasOverdue && (
+                      <div className="p-3 rounded-lg border-2 border-destructive/50 bg-destructive/10 space-y-1">
+                        <div className="flex items-start gap-2">
+                          <AlertTriangle className="h-4 w-4 text-destructive flex-shrink-0 mt-0.5" />
+                          <div className="flex-1">
+                            <p className="font-semibold text-destructive text-xs">
+                              {alerts["Overdue"][0]?.service} Overdue
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {allAlerts.length > 0 ? (
+                      <div className="space-y-2">
+                        {allAlerts.slice(0, 4).map((alert, idx) => {
+                          const priorityMap = {
+                            "Overdue": { color: "border-destructive/50 bg-destructive/10", icon: AlertTriangle, textColor: "text-destructive", label: "Overdue" },
+                            "Due Soon": { color: "border-yellow-500/50 bg-yellow-500/10", icon: Clock, textColor: "text-yellow-600", label: "Due Soon" },
+                            "Routine": { color: "border-primary/30 bg-primary/10", icon: CheckCircle2, textColor: "text-primary", label: "Routine" }
+                          };
+                          const config = priorityMap[alert.status as keyof typeof priorityMap] || priorityMap["Routine"];
+                          const Icon = config.icon;
+                          
+                          return (
+                            <div key={`${alert.service}-${idx}`} className={`p-3 rounded-lg border ${config.color}`} data-testid={`maintenance-alert-${idx}`}>
+                              <div className="flex items-start gap-2">
+                                <Icon className={`h-4 w-4 ${config.textColor} flex-shrink-0 mt-0.5`} />
+                                <div className="flex-1 min-w-0">
+                                  <p className={`font-semibold text-xs ${config.textColor} mb-1`}>{alert.service}</p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {Math.max(0, alert.remaining || 0).toLocaleString()} mi remaining
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-muted-foreground text-center py-4">All maintenance up to date!</p>
+                    )}
+                  </div>
+                );
+              })()}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Right: Recent Activity */}
+        <Card className="border-muted/30 bg-card shadow-sm relative overflow-hidden">
+          <CardHeader className="pb-4 border-b border-muted/20">
+            <div className="flex items-center gap-2">
+              <Activity className="h-5 w-5 text-accent" />
+              <CardTitle>Recent Activity</CardTitle>
+            </div>
+            <CardDescription className="text-xs">Latest maintenance records</CardDescription>
+          </CardHeader>
+          <CardContent className="pt-4">
+            {maintenanceLoading ? (
+              <div className="space-y-3">
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+              </div>
+            ) : maintenanceRecords && maintenanceRecords.length > 0 ? (
+              <div className="space-y-3">
+                {maintenanceRecords.slice(0, 4).map((record, idx) => (
+                  <div key={idx} className="flex items-start gap-3 p-3 rounded-lg bg-muted/50 border border-muted/20">
+                    <CheckCircle2 className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-xs text-foreground">{record.service || record.category}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {record.currentMileage?.toLocaleString() || record.mileage?.toLocaleString()} miles
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground text-center py-4">No records yet</p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
       {/* AI Forecasting Component */}
       <ForecastLoading />
 
@@ -746,98 +858,6 @@ export default function Dashboard() {
           </Card>
         ))}
       </div>
-
-      {/* Mileage-Based Service Alerts */}
-      {activeVehicle && (
-        <Card className="border-primary/10 hover-elevate relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent -z-10" />
-          <CardHeader className="relative z-10">
-            <div className="flex items-center justify-between flex-wrap gap-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <Gauge className="h-5 w-5 text-primary" />
-                  <CardTitle>Mileage-Based Service Alerts</CardTitle>
-                </div>
-                <CardDescription>
-                  Recommended maintenance based on {activeVehicle.year} {activeVehicle.make} {activeVehicle.model}'s current mileage
-                </CardDescription>
-              </div>
-              <div className="text-sm font-semibold text-muted-foreground">
-                {activeVehicle.currentMileage?.toLocaleString()} miles
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="relative z-10">
-            {activeVehicle && (() => {
-              const alerts = calculateMileageAlerts(activeVehicle);
-              const allAlerts = [...alerts["Overdue"], ...alerts["Due Soon"], ...alerts["Routine"]];
-              const hasOverdue = alerts["Overdue"].length > 0;
-              
-              return (
-                <div className="space-y-4">
-                  {/* Critical Safety Alert */}
-                  {hasOverdue && (
-                    <div className="p-4 rounded-lg border-2 border-destructive/50 bg-destructive/10 backdrop-blur-sm">
-                      <div className="flex items-start gap-3">
-                        <AlertTriangle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
-                        <div className="flex-1">
-                          <p className="font-semibold text-destructive text-sm mb-1">
-                            {alerts["Overdue"][0]?.service} is OVERDUE!
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            Critical maintenance due. Do not ignore - schedule service immediately.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Alerts by Priority */}
-                  {allAlerts.length > 0 ? (
-                    <div className="space-y-3">
-                      {allAlerts.slice(0, 6).map((alert, idx) => {
-                        const priorityMap = {
-                          "Overdue": { color: "border-destructive/50 bg-destructive/10", icon: AlertTriangle, textColor: "text-destructive", label: "Overdue" },
-                          "Due Soon": { color: "border-yellow-500/50 bg-yellow-500/10", icon: Clock, textColor: "text-yellow-600", label: "Due Soon" },
-                          "Routine": { color: "border-primary/30 bg-primary/10", icon: CheckCircle2, textColor: "text-primary", label: "Routine" }
-                        };
-                        const config = priorityMap[alert.status as keyof typeof priorityMap] || priorityMap["Routine"];
-                        const Icon = config.icon;
-                        const percentComplete = alert.percentageComplete || 0;
-                        
-                        return (
-                          <div key={`${alert.service}-${idx}`} className={`p-4 rounded-lg border-2 ${config.color} backdrop-blur-sm`} data-testid={`maintenance-alert-${idx}`}>
-                            <div className="flex items-start gap-3">
-                              <Icon className={`h-5 w-5 ${config.textColor} flex-shrink-0 mt-0.5`} />
-                              <div className="flex-1 min-w-0">
-                                <p className={`font-semibold text-sm ${config.textColor} mb-1`}>{alert.service}</p>
-                                <div className="w-full bg-muted rounded-full h-2 mb-2">
-                                  <div 
-                                    className="bg-primary h-2 rounded-full transition-all" 
-                                    style={{width: `${Math.min(100, percentComplete)}%`}}
-                                  />
-                                </div>
-                                <p className="text-xs text-muted-foreground">
-                                  Due at {(alert.dueMileage + (activeVehicle.currentMileage || 0) - (alert.remaining || 0)).toLocaleString()} miles · {Math.max(0, alert.remaining || 0).toLocaleString()} miles remaining
-                                </p>
-                              </div>
-                              <Badge className="ml-2" variant="outline" data-testid={`badge-priority-${alert.status}`}>
-                                {config.label}
-                              </Badge>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <p className="text-sm text-muted-foreground text-center py-8">All maintenance is up to date!</p>
-                  )}
-                </div>
-              );
-            })()}
-          </CardContent>
-        </Card>
-      )}
 
       {/* EvoSync AI Recommendation Panel - Full Width */}
       {activeVehicle && (() => {
