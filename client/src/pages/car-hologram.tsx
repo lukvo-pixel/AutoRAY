@@ -669,10 +669,31 @@ export default function CarHologramPage() {
     camera.position.set(1.3, 1.0, 2.5);
 
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setSize(canvasContainerRef.current.clientWidth, canvasContainerRef.current.clientHeight);
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      const width = canvasContainerRef.current.clientWidth;
+      const height = canvasContainerRef.current.clientHeight;
+      
+      console.log('🎬 Renderer dimensions:', { width, height });
+      
+      if (width <= 0 || height <= 0) {
+        console.error('❌ Container has invalid dimensions:', { width, height });
+        canvasContainerRef.current.innerHTML = '<div class="flex items-center justify-center h-full text-muted-foreground p-4">Container dimensions invalid. Please refresh.</div>';
+        return;
+      }
+      
+      renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setClearColor(0x000000, 0.1);
+      
+      // Ensure canvas fills the container
+      renderer.domElement.style.width = '100%';
+      renderer.domElement.style.height = '100%';
+      renderer.domElement.style.display = 'block';
+      
+      canvasContainerRef.current.innerHTML = '';
       canvasContainerRef.current.appendChild(renderer.domElement);
+      
+      console.log('✅ Canvas appended to container');
     } catch (error) {
       console.error('Failed to create WebGL renderer:', error);
       canvasContainerRef.current.innerHTML = '<div class="flex items-center justify-center h-full text-muted-foreground p-4">Failed to initialize 3D renderer. Please try refreshing the page.</div>';
