@@ -18,11 +18,13 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { insertMechanicsSchema, type InsertMechanics } from "@shared/schema";
+import { useMechanicContext } from "@/contexts/mechanic-context";
 import { Loader2 } from "lucide-react";
 
 export default function MechanicOnboarding() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const { refreshMechanicState } = useMechanicContext();
 
   const form = useForm<InsertMechanics>({
     resolver: zodResolver(insertMechanicsSchema),
@@ -48,6 +50,7 @@ export default function MechanicOnboarding() {
         title: "Success",
         description: "Your mechanic listing has been created!",
       });
+      refreshMechanicState();
       navigate(`/mechanics/${mechanic.id}`);
     },
     onError: (error: any) => {

@@ -1,29 +1,25 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useContext, useMemo } from "react";
+import { useMemo } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar, MapPin, Wrench, AlertCircle, CheckCircle2 } from "lucide-react";
-import { MechanicContext } from "@/contexts/mechanic-context";
+import { useMechanicContext } from "@/contexts/mechanic-context";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
 export default function MechanicBookingsPage() {
-  const { shop, isLoading: contextIsLoading } = useContext(MechanicContext);
+  const { shop, isLoading } = useMechanicContext();
   const { toast } = useToast();
 
-  // Determine the true mechanic ID
-  const mechanicId = shop?.id || shop?.mechanicId || shop?.listingId;
-
   const { data: bookingsData, isLoading: bookingsIsLoading, error } = useQuery({
-    queryKey: ["/api/service-requests/mechanic", mechanicId],
+    queryKey: ["service-requests", shop?.id],
     queryFn: async () => {
-      if (!mechanicId) throw new Error("Mechanic ID missing – shop not linked properly");
-      const response: any = await apiRequest("GET", `/api/service-requests/mechanic/${mechanicId}`);
+      const response: any = await apiRequest("GET", `/api/service-requests/mechanic/${shop?.id}`);
       return await response.json();
     },
-    enabled: !!mechanicId,
+    enabled: !!shop?.id,
   });
 
   const completeRequestMutation = useMutation({
@@ -37,7 +33,7 @@ export default function MechanicBookingsPage() {
         title: "Success!",
         description: "Service request marked as completed",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/service-requests/mechanic", mechanicId] });
+      queryClient.invalidateQueries({ queryKey: ["service-requests", shop?.id] });
     },
     onError: (error: any) => {
       toast({
@@ -68,8 +64,8 @@ export default function MechanicBookingsPage() {
     }
   };
 
-  // Wait for MechanicContext to load first
-  if (contextIsLoading) {
+  // Wait for context to load first
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-background p-6">
         <div className="max-w-6xl mx-auto">
@@ -91,7 +87,7 @@ export default function MechanicBookingsPage() {
     );
   }
 
-  // Then check if shop exists
+  // Check if shop exists
   if (!shop) {
     return (
       <div className="min-h-screen bg-background p-6">
