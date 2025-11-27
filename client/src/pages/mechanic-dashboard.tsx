@@ -9,6 +9,7 @@ import { Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageSquare, Wr
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import MechanicCreateListing from "@/pages/mechanic-create-listing";
+import { useMechanicContext } from "@/contexts/mechanic-context";
 import type { Mechanics } from "@shared/schema";
 
 const SUBSCRIPTION_TIERS = {
@@ -58,6 +59,7 @@ const SUBSCRIPTION_TIERS = {
 export default function MechanicDashboard() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const { refreshMechanicState } = useMechanicContext();
   const [upgradingTo, setUpgradingTo] = useState<string | null>(null);
   const [showWizard, setShowWizard] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -77,6 +79,7 @@ export default function MechanicDashboard() {
     setTimeout(() => {
       refetch();
       queryClient.invalidateQueries({ queryKey: ["/api/mechanic/my-listing"] });
+      refreshMechanicState();
     }, 500);
   };
 
@@ -93,6 +96,7 @@ export default function MechanicDashboard() {
       });
       refetch();
       queryClient.invalidateQueries({ queryKey: ["/api/mechanic/my-listing"] });
+      refreshMechanicState();
     },
     onError: (error: any) => {
       toast({

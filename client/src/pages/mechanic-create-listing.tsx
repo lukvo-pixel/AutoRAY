@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { useMechanicContext } from "@/contexts/mechanic-context";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -105,6 +106,7 @@ interface MechanicCreateListingProps {
 export default function MechanicCreateListing({ onCreated }: MechanicCreateListingProps = {}) {
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const { refreshMechanicState } = useMechanicContext();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
@@ -165,6 +167,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
         title: "🎉 Welcome to the Marketplace!",
         description: "Your shop is now visible to vehicle owners near you!",
       });
+      refreshMechanicState();
       if (onCreated) {
         onCreated();
       } else {

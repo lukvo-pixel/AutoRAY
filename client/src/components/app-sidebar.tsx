@@ -22,7 +22,7 @@ import { Separator } from "@/components/ui/separator";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Logo } from "@/components/logo";
 import { useTranslation } from "react-i18next";
-import { useMechanicStatus } from "@/hooks/useMechanicStatus";
+import { useMechanicContext } from "@/contexts/mechanic-context";
 
 const menuItems = [
   {
@@ -109,7 +109,7 @@ export function AppSidebar() {
   const toolsDropdownRef = useRef<HTMLDivElement>(null);
   const mechanicDropdownRef = useRef<HTMLDivElement>(null);
   
-  const { data: mechanicStatus, isLoading } = useMechanicStatus();
+  const { hasShop, isLoading } = useMechanicContext();
 
   // Auto-scroll Explore dropdown into view when expanded
   useEffect(() => {
@@ -146,9 +146,6 @@ export function AppSidebar() {
   const maintenanceItems = menuItems.filter(item => item.category === "Maintenance");
   const toolsItems = menuItems.filter(item => item.category === "Tools");
   const paymentItem = menuItems.find(item => item.category === "Payment");
-  
-  // Simple helper: Check if user has a mechanic shop listing
-  const hasShop = !isLoading && mechanicStatus?.hasMechanic;
 
   return (
     <Sidebar className="flex flex-col h-screen">
