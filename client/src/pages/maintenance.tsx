@@ -181,6 +181,8 @@ export default function Maintenance() {
 }
 
 function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+
   const { data: recommendations, isLoading } = useQuery<VehicleRecommendations>({
     queryKey: ["/api/maintenance/recommendations", vehicle.id],
   });
@@ -209,8 +211,6 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
   if (!recommendations || !recommendations.recommendations || recommendations.recommendations.length === 0) {
     return null;
   }
-
-  const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
   const priorityConfig = {
     critical: {
