@@ -37,6 +37,7 @@ export function AddressAutocomplete({
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const sessionTokenRef = useRef<string>(crypto.randomUUID());
 
   // Handle input change
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -61,11 +62,12 @@ export function AddressAutocomplete({
 
     setLoading(true);
     try {
-      const response = await fetch(`/api/places/autocomplete?input=${encodeURIComponent(input)}`);
+      const sessionToken = sessionTokenRef.current;
+      const response = await fetch(`/api/places/autocomplete?input=${encodeURIComponent(input)}&session_token=${encodeURIComponent(sessionToken)}`);
 
       if (!response.ok) {
-        const errorData = await response.text();
-        console.error("API error response:", errorData);
+        const errorData = await response.json();
+        console.error("API error:", errorData);
         throw new Error(`API error: ${response.status}`);
       }
 
@@ -89,7 +91,8 @@ export function AddressAutocomplete({
   // Get place details and extract address components
   const handleSelectPrediction = async (prediction: AddressPrediction) => {
     try {
-      const response = await fetch(`/api/places/details?place_id=${prediction.place_id}`);
+      const sessionToken = sessionTokenRef.current;
+      const response = await fetch(`/api/places/details?place_id=${prediction.place_id}&session_token=${encodeURIComponent(sessionToken)}`);
 
       if (!response.ok) {
         const errorData = await response.text();
@@ -105,6 +108,9 @@ export function AddressAutocomplete({
       onChange(addressComponents.address);
       setPredictions([]);
       setShowDropdown(false);
+
+      // Reset session token after selection
+      sessionTokenRef.current = crypto.randomUUID();
 
       // Call the callback to update form fields
       onAddressSelect(addressComponents);

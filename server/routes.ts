@@ -3564,8 +3564,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/places/autocomplete", async (req, res) => {
     try {
       const input = req.query.input as string;
+      const sessionToken = req.query.session_token as string;
+      
       if (!input) {
         return res.status(400).json({ error: "input parameter required" });
+      }
+
+      const apiKey = process.env.VITE_GOOGLE_MAPS_API_KEY;
+      if (!apiKey) {
+        console.error("Google Maps API key is missing! Check VITE_GOOGLE_MAPS_API_KEY env var");
+        return res.status(500).json({ error: "Google Maps API key not configured" });
+      }
+
+      // Build URL with session token support
+      let url = `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(input)}&key=${apiKey}&components=country:us`;
+      if (sessionToken) {
+        url += `&sessiontoken=${encodeURIComponent(sessionToken)}`;
+      }
+      
+      console.log("Google Places autocomplete for:", input);
+      
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Google Places API HTTP error:", response.status, errorText);
+        return res.status(response.status).json({ error: "Failed to fetch predictions" });
+      }
+
+      const data = await response.json();
+      console.log("Google Places response - status:", data.status, "predictions:", data.predictions?.length || 0);
+      
+      if (data.status === 'REQUEST_DENIED') {
+        console.error("Google Places API REQUEST_DENIED:", data.error_message);
+        return res.status(403).json({ error: "API request denied - check API key and permissions" });
+      }
+
+      res.json({
+        predictions: (data.predictions || []).map((p: any) => ({
+          description: p.description,
+          place_id: p.place_id,
+        })),
+        status: data.status,
+      });
+    } catch (error: any) {
+      console.error("Autocomplete error:", error.message);
+      res.status(500).json({ error: "Failed to fetch predictions", details: error.message });
+    }
+  });
+
+  // Google Places Details API
+  app.get("/api/places/details", async (req, res) => {
+    try {
+      const placeId = req.query.place_id as string;
+      const sessionToken = req.query.session_token as string;
+      
+      if (!placeId) {
+        return res.status(400).json({ error: "place_id parameter required" });
       }
 
       const apiKey = process.env.VITE_GOOGLE_MAPS_API_KEY;
@@ -3574,67 +3629,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ error: "Google Maps API key not configured" });
       }
 
-      const url = `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(input)}&key=${apiKey}&components=country:us`;
-      console.log("Fetching Google Places with input:", input);
+      let url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&key=${apiKey}&fields=formatted_address,geometry,address_components`;
+      if (sessionToken) {
+        url += `&sessiontoken=${encodeURIComponent(sessionToken)}`;
+      }
       
       const response = await fetch(url);
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error("Google Places API error response:", response.status, errorText);
-        return res.status(response.status).json({ error: "Failed to fetch predictions" });
-      }
-
-      const data = await response.json();
-      console.log("Google Places response status:", data.status, "predictions count:", data.predictions?.length);
-      
-      if (data.status !== 'OK' && data.status !== 'ZERO_RESULTS') {
-        console.error("Google Places API status not OK:", data.status, data.error_message);
-        return res.json({
-          predictions: [],
-          status: data.status,
-        });
-      }
-
-      res.json({
-        predictions: (data.predictions || []).map((p: any) => ({
-          description: p.description,
-          place_id: p.place_id,
-        })),
-      });
-    } catch (error: any) {
-      console.error("Autocomplete error:", error);
-      res.status(500).json({ error: "Failed to fetch predictions" });
-    }
-  });
-
-  // Google Places Details API
-  app.get("/api/places/details", async (req, res) => {
-    try {
-      const placeId = req.query.place_id as string;
-      if (!placeId) {
-        return res.status(400).json({ error: "place_id parameter required" });
-      }
-
-      const apiKey = process.env.VITE_GOOGLE_MAPS_API_KEY;
-      if (!apiKey) {
-        return res.status(500).json({ error: "Google Maps API key not configured" });
-      }
-
-      const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&key=${apiKey}&fields=formatted_address,geometry,address_components`;
-      const response = await fetch(url);
-
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error("Google Places Details API error:", errorText);
+        console.error("Google Places Details API HTTP error:", response.status, errorText);
         return res.status(response.status).json({ error: "Failed to fetch place details" });
       }
 
       const data = await response.json();
-      res.json({ result: data.result });
+      if (data.status === 'REQUEST_DENIED') {
+        console.error("Google Places Details API REQUEST_DENIED:", data.error_message);
+        return res.status(403).json({ error: "API request denied - check API key and permissions" });
+      }
+
+      res.json({ result: data.result, status: data.status });
     } catch (error: any) {
-      console.error("Details error:", error);
-      res.status(500).json({ error: "Failed to fetch place details" });
+      console.error("Details error:", error.message);
+      res.status(500).json({ error: "Failed to fetch place details", details: error.message });
     }
   });
 
