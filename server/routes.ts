@@ -3252,28 +3252,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ error: "Not authorized to update this listing" });
       }
 
-      // Validate and update allowed fields
-      const updateData = {
-        businessName: req.body.businessName || mechanic.businessName,
-        ownerName: req.body.ownerName || mechanic.ownerName,
-        email: req.body.email || mechanic.email,
-        phone: req.body.phone || mechanic.phone,
-        address: req.body.address || mechanic.address,
-        city: req.body.city || mechanic.city,
-        state: req.body.state || mechanic.state,
-        zip: req.body.zip || mechanic.zip,
-        services: req.body.services || mechanic.services,
-        description: req.body.description || mechanic.description,
-        website: req.body.website || mechanic.website,
-        latitude: req.body.latitude || mechanic.latitude,
-        longitude: req.body.longitude || mechanic.longitude,
-        yearsInBusiness: req.body.yearsInBusiness !== undefined ? req.body.yearsInBusiness : mechanic.yearsInBusiness,
-      };
+      // Validate and update allowed fields (only fields that exist on Mechanics table)
+      const updateData: any = {};
+      
+      if (req.body.businessName !== undefined) updateData.businessName = req.body.businessName;
+      if (req.body.phone !== undefined) updateData.phone = req.body.phone;
+      if (req.body.address !== undefined) updateData.address = req.body.address;
+      if (req.body.services !== undefined) updateData.services = req.body.services;
+      if (req.body.website !== undefined) updateData.website = req.body.website;
+      if (req.body.latitude !== undefined) updateData.latitude = req.body.latitude;
+      if (req.body.longitude !== undefined) updateData.longitude = req.body.longitude;
+      if (req.body.yearsInBusiness !== undefined) updateData.yearsInBusiness = req.body.yearsInBusiness;
 
       const updated = await storage.updateMechanic(req.params.id, updateData);
       res.json({ mechanic: updated });
     } catch (error: any) {
       res.status(400).json({ error: error.message });
+    }
+  });
+
+  // AI Generate Shop Description
+  app.post("/api/ai/generate-description", isAuthenticated, async (req: any, res) => {
+    try {
+      const { prompt } = req.body;
+      if (!prompt) {
+        return res.status(400).json({ error: "prompt is required" });
+      }
+
+      const description = await chatWithAI(prompt, req.user.id, "Generate a professional shop description");
+      res.json({ description });
+    } catch (error: any) {
+      console.error("Error generating description:", error);
+      res.status(500).json({ error: "Failed to generate description" });
     }
   });
 
