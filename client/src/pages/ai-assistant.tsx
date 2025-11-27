@@ -651,19 +651,10 @@ export default function AIAssistant() {
               </div>
             </div>
 
-            {/* Chat Messages - Scrollable Content */}
-            <ScrollArea className="flex-1 px-6 py-4" data-testid="scroll-chat-messages">
-              <div className="space-y-4 pr-4 pb-4">
-                {loadingHistory ? (
-                  <div className="flex items-center justify-center min-h-96">
-                    <div className="text-center">
-                      <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-2" />
-                      <p className="text-sm text-muted-foreground">Loading context...</p>
-                    </div>
-                  </div>
-                ) : chatHistory.length === 0 && !isStreaming && !streamingMessage ? (
-                  <div className="space-y-4">
-                    <Card className="border-cyan-500/30 bg-gradient-to-br from-slate-950/90 via-slate-900/90 to-slate-950/90 backdrop-blur-md">
+            {/* Active Insights Panel - Always Visible at Top */}
+            {!loadingHistory && activeVehicle && (
+              <div className="flex-shrink-0 px-6 py-3 border-b border-primary/10">
+                <Card className="border-cyan-500/30 bg-gradient-to-br from-slate-950/90 via-slate-900/90 to-slate-950/90 backdrop-blur-md m-0">
                       <CardHeader className="pb-3">
                         <div className="flex items-start gap-2">
                           <Activity className="h-5 w-5 text-cyan-400 flex-shrink-0" />
@@ -746,6 +737,22 @@ export default function AIAssistant() {
                         )}
                       </CardContent>
                     </Card>
+              </div>
+            )}
+
+            {/* Chat Messages - Scrollable Content */}
+            <ScrollArea className="flex-1 px-6 py-4" data-testid="scroll-chat-messages">
+              <div className="space-y-4 pr-4 pb-4">
+                {loadingHistory ? (
+                  <div className="flex items-center justify-center min-h-96">
+                    <div className="text-center">
+                      <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-2" />
+                      <p className="text-sm text-muted-foreground">Loading context...</p>
+                    </div>
+                  </div>
+                ) : chatHistory.length === 0 && !isStreaming && !streamingMessage ? (
+                  <div className="text-center py-8">
+                    <p className="text-sm text-muted-foreground">Start a conversation with EvoSync</p>
                   </div>
                 ) : (
                   <>
