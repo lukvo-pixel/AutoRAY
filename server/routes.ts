@@ -3560,6 +3560,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Google Places Autocomplete API
+  app.get("/api/places/autocomplete", async (req, res) => {
+    try {
+      const input = req.query.input as string;
+      if (!input) {
+        return res.status(400).json({ error: "input parameter required" });
+      }
+
+      const apiKey = process.env.VITE_GOOGLE_MAPS_API_KEY;
+      if (!apiKey) {
+        return res.status(500).json({ error: "Google Maps API key not configured" });
+      }
+
+      const url = `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(input)}&key=${apiKey}&components=country:us`;
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Google Places API error:", errorText);
+        return res.status(response.status).json({ error: "Failed to fetch predictions" });
+      }
+
+      const data = await response.json();
+      res.json({
+        predictions: (data.predictions || []).map((p: any) => ({
+          description: p.description,
+          place_id: p.place_id,
+        })),
+      });
+    } catch (error: any) {
+      console.error("Autocomplete error:", error);
+      res.status(500).json({ error: "Failed to fetch predictions" });
+    }
+  });
+
+  // Google Places Details API
+  app.get("/api/places/details", async (req, res) => {
+    try {
+      const placeId = req.query.place_id as string;
+      if (!placeId) {
+        return res.status(400).json({ error: "place_id parameter required" });
+      }
+
+      const apiKey = process.env.VITE_GOOGLE_MAPS_API_KEY;
+      if (!apiKey) {
+        return res.status(500).json({ error: "Google Maps API key not configured" });
+      }
+
+      const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&key=${apiKey}&fields=formatted_address,geometry,address_components`;
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Google Places Details API error:", errorText);
+        return res.status(response.status).json({ error: "Failed to fetch place details" });
+      }
+
+      const data = await response.json();
+      res.json({ result: data.result });
+    } catch (error: any) {
+      console.error("Details error:", error);
+      res.status(500).json({ error: "Failed to fetch place details" });
+    }
+  });
+
   // 3D Hologram Model API
   const hologramService = await import("./hologram-service.js");
   hologramService.hologramRoutes(app);

@@ -52,7 +52,7 @@ export function AddressAutocomplete({
     getPlacePredictions(inputValue);
   };
 
-  // Get place predictions from Google Places API
+  // Get place predictions from backend API
   const getPlacePredictions = async (input: string) => {
     if (!input.trim()) {
       setPredictions([]);
@@ -61,18 +61,7 @@ export function AddressAutocomplete({
 
     setLoading(true);
     try {
-      const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-      if (!apiKey) {
-        console.error("Google Maps API key not found in environment variables");
-        setPredictions([]);
-        setLoading(false);
-        return;
-      }
-
-      const url = `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(input)}&key=${apiKey}&components=country:us`;
-      console.log("Fetching predictions from:", url.split('&key=')[0] + "&key=***");
-      
-      const response = await fetch(url);
+      const response = await fetch(`/api/places/autocomplete?input=${encodeURIComponent(input)}`);
 
       if (!response.ok) {
         const errorData = await response.text();
@@ -81,7 +70,6 @@ export function AddressAutocomplete({
       }
 
       const data = await response.json();
-      console.log("Predictions received:", data.predictions?.length);
       
       const predictions = (data.predictions || []).map((p: any) => ({
         description: p.description,
@@ -101,14 +89,7 @@ export function AddressAutocomplete({
   // Get place details and extract address components
   const handleSelectPrediction = async (prediction: AddressPrediction) => {
     try {
-      const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-      if (!apiKey) {
-        console.error("Google Maps API key not found");
-        return;
-      }
-
-      const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${prediction.place_id}&key=${apiKey}&fields=formatted_address,geometry,address_components`;
-      const response = await fetch(url);
+      const response = await fetch(`/api/places/details?place_id=${prediction.place_id}`);
 
       if (!response.ok) {
         const errorData = await response.text();
