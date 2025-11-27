@@ -399,146 +399,148 @@ export function AppSidebar() {
 
         <Separator />
 
-        {/* Mechanic Section - Collapsible Dropdown - Matches Explore/Tools styling */}
-        <SidebarGroup className="py-1">
-          <SidebarGroupContent>
-            <Collapsible open={mechanicOpen} onOpenChange={setMechanicOpen} className="mt-1 w-full">
-              <CollapsibleTrigger asChild>
+        {/* Mechanic Section - Conditional based on user's mechanic listing status */}
+        {!isLoading && (
+          <SidebarGroup className="py-1">
+            <SidebarGroupContent>
+              {!mechanicStatus?.hasMechanic ? (
+                // NO MECHANIC: Show only "Become a Mechanic"
                 <Button
                   variant="ghost"
-                  className="w-full justify-between px-1.5 py-1.5 h-auto hover-elevate"
-                  data-testid="button-mechanic-collapse"
+                  className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                  asChild
                 >
-                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                    Mechanic
-                  </span>
-                  <ChevronDown 
-                    className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${
-                      mechanicOpen ? "" : "-rotate-90"
-                    }`} 
-                  />
+                  <Link href="/mechanic" data-testid="link-become-mechanic">
+                    <Wrench className="h-4 w-4 text-orange-400" />
+                    <span className="text-xs">Become a Mechanic</span>
+                  </Link>
                 </Button>
-              </CollapsibleTrigger>
-              <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
-                <div 
-                  ref={mechanicDropdownRef}
-                  className="pl-3 mt-1 space-y-1"
-                >
-                  {/* Your Shop - Open dashboard to create/manage shop */}
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                    asChild
-                  >
-                    <Link href="/mechanic" data-testid="link-your-shop">
-                      <Wrench className="h-4 w-4 text-orange-400" />
-                      <span className="text-xs">+ Your Shop</span>
-                    </Link>
-                  </Button>
+              ) : (
+                // HAS MECHANIC: Show collapsible menu with all mechanic features
+                <Collapsible open={mechanicOpen} onOpenChange={setMechanicOpen} className="mt-1 w-full">
+                  <CollapsibleTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-between px-1.5 py-1.5 h-auto hover-elevate"
+                      data-testid="button-mechanic-collapse"
+                    >
+                      <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                        Mechanic
+                      </span>
+                      <ChevronDown 
+                        className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${
+                          mechanicOpen ? "" : "-rotate-90"
+                        }`} 
+                      />
+                    </Button>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
+                    <div 
+                      ref={mechanicDropdownRef}
+                      className="pl-3 mt-1 space-y-1"
+                    >
+                      {/* 🔧 Mechanic Dashboard */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic" data-testid="link-mechanic-dashboard">
+                          <Gauge className="h-4 w-4 text-blue-400" />
+                          <span className="text-xs">Mechanic Dashboard</span>
+                        </Link>
+                      </Button>
 
-                  {/* Mechanic Dashboard Section - Always Visible */}
-                  <Separator className="my-1 opacity-50" />
-                  
-                  {/* 🔧 Mechanic Dashboard */}
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                    asChild
-                  >
-                    <Link href="/mechanic" data-testid="link-mechanic-dashboard">
-                      <Gauge className="h-4 w-4 text-blue-400" />
-                      <span className="text-xs">Mechanic Dashboard</span>
-                    </Link>
-                  </Button>
+                      {/* 📅 Bookings & Appointments */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/bookings" data-testid="link-mechanic-bookings">
+                          <Calendar className="h-4 w-4 text-purple-400" />
+                          <span className="text-xs">Bookings & Appointments</span>
+                        </Link>
+                      </Button>
 
-                  {/* 📅 Bookings & Appointments */}
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                    asChild
-                  >
-                    <Link href="/mechanic/bookings" data-testid="link-mechanic-bookings">
-                      <Calendar className="h-4 w-4 text-purple-400" />
-                      <span className="text-xs">Bookings & Appointments</span>
-                    </Link>
-                  </Button>
+                      {/* 💬 Messages / Customer Chat */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/messages" data-testid="link-mechanic-messages">
+                          <MessageCircle className="h-4 w-4 text-cyan-400" />
+                          <span className="text-xs">Messages / Chat</span>
+                        </Link>
+                      </Button>
 
-                  {/* 💬 Messages / Customer Chat */}
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                    asChild
-                  >
-                    <Link href="/mechanic/messages" data-testid="link-mechanic-messages">
-                      <MessageCircle className="h-4 w-4 text-cyan-400" />
-                      <span className="text-xs">Messages / Chat</span>
-                    </Link>
-                  </Button>
+                      {/* 🚗 Vehicles In Service */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/vehicles" data-testid="link-mechanic-vehicles">
+                          <Car className="h-4 w-4 text-rose-400" />
+                          <span className="text-xs">Vehicles In Service</span>
+                        </Link>
+                      </Button>
 
-                  {/* 🚗 Vehicles In Service */}
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                    asChild
-                  >
-                    <Link href="/mechanic/vehicles" data-testid="link-mechanic-vehicles">
-                      <Car className="h-4 w-4 text-rose-400" />
-                      <span className="text-xs">Vehicles In Service</span>
-                    </Link>
-                  </Button>
+                      {/* 🏷 Manage Shop Listing */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/listings" data-testid="link-mechanic-shop-listing">
+                          <Store className="h-4 w-4 text-amber-400" />
+                          <span className="text-xs">Manage Shop Listing</span>
+                        </Link>
+                      </Button>
 
-                  {/* 🏷 Manage Shop Listing */}
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                    asChild
-                  >
-                    <Link href="/mechanic/listings" data-testid="link-mechanic-shop-listing">
-                      <Store className="h-4 w-4 text-amber-400" />
-                      <span className="text-xs">Manage Shop Listing</span>
-                    </Link>
-                  </Button>
+                      {/* 🧰 Manage Services & Pricing */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/services" data-testid="link-mechanic-services">
+                          <Wrench className="h-4 w-4 text-orange-400" />
+                          <span className="text-xs">Manage Services & Pricing</span>
+                        </Link>
+                      </Button>
 
-                  {/* 🧰 Manage Services & Pricing */}
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                    asChild
-                  >
-                    <Link href="/mechanic/services" data-testid="link-mechanic-services">
-                      <Wrench className="h-4 w-4 text-orange-400" />
-                      <span className="text-xs">Manage Services & Pricing</span>
-                    </Link>
-                  </Button>
+                      {/* ⭐ Reviews & Ratings */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/reviews" data-testid="link-mechanic-reviews">
+                          <Star className="h-4 w-4 text-yellow-400" />
+                          <span className="text-xs">Reviews & Ratings</span>
+                        </Link>
+                      </Button>
 
-                  {/* ⭐ Reviews & Ratings */}
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                    asChild
-                  >
-                    <Link href="/mechanic/reviews" data-testid="link-mechanic-reviews">
-                      <Star className="h-4 w-4 text-yellow-400" />
-                      <span className="text-xs">Reviews & Ratings</span>
-                    </Link>
-                  </Button>
-
-                  {/* 🤖 EvoSync AI Tools */}
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                    asChild
-                  >
-                    <Link href="/mechanic/ai-tools" data-testid="link-mechanic-ai-tools">
-                      <Brain className="h-4 w-4 text-pink-400" />
-                      <span className="text-xs">EvoSync AI Tools</span>
-                    </Link>
-                  </Button>
-                </div>
-              </CollapsibleContent>
-            </Collapsible>
-          </SidebarGroupContent>
-        </SidebarGroup>
+                      {/* 🤖 EvoSync AI Tools */}
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                        asChild
+                      >
+                        <Link href="/mechanic/ai-tools" data-testid="link-mechanic-ai-tools">
+                          <Brain className="h-4 w-4 text-pink-400" />
+                          <span className="text-xs">EvoSync AI Tools</span>
+                        </Link>
+                      </Button>
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
+              )}
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
       </SidebarContent>
 
       <SidebarFooter className="flex-shrink-0">
