@@ -638,22 +638,26 @@ export default function CarHologramPage() {
   }, [carParam, hasAutoSearched, vehicles]);
 
   useEffect(() => {
-    if (!canvasContainerRef.current) return;
+    console.log('🔧 Hologram useEffect initializing, container ref:', !!canvasContainerRef.current);
+    
+    if (!canvasContainerRef.current) {
+      console.error('❌ Canvas container ref not available');
+      return;
+    }
 
     let renderer: THREE.WebGLRenderer;
     try {
       const canvas = document.createElement('canvas');
       const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
       if (!gl) {
-        console.error('WebGL not supported');
+        console.error('❌ WebGL not supported');
         setWebGLSupported(false);
-        canvasContainerRef.current.innerHTML = '<div class="flex items-center justify-center h-full text-muted-foreground">WebGL is not supported in your browser</div>';
         return;
       }
+      console.log('✅ WebGL supported');
     } catch (e) {
-      console.error('WebGL check failed:', e);
+      console.error('❌ WebGL check failed:', e);
       setWebGLSupported(false);
-      canvasContainerRef.current.innerHTML = '<div class="flex items-center justify-center h-full text-muted-foreground">WebGL initialization failed</div>';
       return;
     }
 
@@ -669,34 +673,47 @@ export default function CarHologramPage() {
     camera.position.set(1.3, 1.0, 2.5);
 
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      const width = canvasContainerRef.current.clientWidth;
-      const height = canvasContainerRef.current.clientHeight;
+      // Force container sizing
+      const container = canvasContainerRef.current;
+      container.style.width = '100%';
+      container.style.height = '600px';
+      container.style.position = 'relative';
+      container.style.display = 'block';
       
-      console.log('🎬 Renderer dimensions:', { width, height });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
       
-      if (width <= 0 || height <= 0) {
-        console.error('❌ Container has invalid dimensions:', { width, height });
-        canvasContainerRef.current.innerHTML = '<div class="flex items-center justify-center h-full text-muted-foreground p-4">Container dimensions invalid. Please refresh.</div>';
-        return;
-      }
+      // Use container dimensions from computed style
+      let width = container.clientWidth;
+      let height = container.clientHeight;
+      
+      // Fallback to explicit dimensions if not available
+      if (width <= 0) width = container.offsetWidth || 800;
+      if (height <= 0) height = 600;
+      
+      console.log('🎬 Renderer dimensions:', { width, height, containerWidth: container.clientWidth, containerHeight: container.clientHeight });
       
       renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setClearColor(0x000000, 0.1);
+      renderer.setClearColor(0x000000, 1);
       
-      // Ensure canvas fills the container
-      renderer.domElement.style.width = '100%';
-      renderer.domElement.style.height = '100%';
-      renderer.domElement.style.display = 'block';
+      // Ensure canvas fills the container exactly
+      const canvas = renderer.domElement;
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      canvas.style.display = 'block';
+      canvas.style.position = 'absolute';
+      canvas.style.top = '0';
+      canvas.style.left = '0';
       
-      canvasContainerRef.current.innerHTML = '';
-      canvasContainerRef.current.appendChild(renderer.domElement);
+      // Clear container and append canvas
+      while (container.firstChild) {
+        container.removeChild(container.firstChild);
+      }
+      container.appendChild(canvas);
       
-      console.log('✅ Canvas appended to container');
+      console.log('✅ Canvas appended to container, canvas size:', canvas.width, 'x', canvas.height);
     } catch (error) {
-      console.error('Failed to create WebGL renderer:', error);
-      canvasContainerRef.current.innerHTML = '<div class="flex items-center justify-center h-full text-muted-foreground p-4">Failed to initialize 3D renderer. Please try refreshing the page.</div>';
+      console.error('❌ Failed to create WebGL renderer:', error);
       return;
     }
 
@@ -754,6 +771,8 @@ export default function CarHologramPage() {
       controls.update();
       renderer.render(scene, camera);
     }
+    
+    console.log('🎬 Starting animation loop');
     animate();
 
     const handleResize = () => {
@@ -1108,14 +1127,26 @@ export default function CarHologramPage() {
               <div className="p-2 border-b border-white/10 bg-gradient-to-r from-black via-gray-900 to-black">
                 <div className="flex items-center gap-2">
                   <div className="h-2 w-2 rounded-full bg-white/50 animate-pulse"></div>
-                  <span className="text-xs text-white/60 font-mono">HOLOGRAPHIC PROJECTION ACTIVE</span>
+                  <span className="text-xs text-white/60 font-mono">HOLOGRAPHIC PROJECTION {status === 'ready' ? 'ACTIVE' : status.toUpperCase()}</span>
                 </div>
               </div>
               <div
                 ref={canvasContainerRef}
-                className="w-full h-[600px] relative"
+                className="w-full h-[600px] relative bg-black"
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  height: '600px',
+                  overflow: 'hidden'
+                }}
                 data-testid="hologram-canvas-container"
-              />
+              >
+                {!webGLSupported && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/80 z-50">
+                    <p className="text-muted-foreground text-center">WebGL not supported</p>
+                  </div>
+                )}
+              </div>
             </Card>
           </div>
         </div>
