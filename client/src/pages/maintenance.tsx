@@ -272,17 +272,55 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
             </div>
           </div>
           <Button asChild variant="outline" size="sm" className="border-muted/40 self-start" data-testid={`button-view-vehicle-${vehicle.id}`}>
-            <Link href={`/vehicles/${vehicle.id}/edit`}>
+            <Link href="/vehicles">
               View Vehicle
             </Link>
           </Button>
         </div>
       </CardHeader>
       
-      <CardContent className="relative z-10 pt-6 px-6">
+      <CardContent className="relative z-10 pt-4 px-6 pb-6">
+        {/* EvoSync AI Summary Bar */}
+        {(() => {
+          const overdueCount = recommendations.recommendations.filter(r => r.priority === 'critical').length;
+          const criticalCount = recommendations.recommendations.filter(r => r.priority === 'critical').length;
+          const costMin = overdueCount > 0 ? overdueCount * 150 : 0;
+          const costMax = overdueCount > 0 ? overdueCount * 400 : 0;
+          const riskLevel = criticalCount > 0 ? 'High Risk' : 'Moderate Risk';
+          const topRec = recommendations.recommendations.find(r => r.priority === 'critical') || recommendations.recommendations[0];
+
+          return (
+            <div className="mb-5 p-4 rounded-lg border border-primary/30 bg-primary/5 shadow-sm">
+              <div className="flex items-start justify-between gap-4 mb-3">
+                <div className="flex-1">
+                  <p className="text-sm font-semibold text-foreground mb-1">
+                    🔮 EvoSync Summary
+                  </p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    {overdueCount} overdue service{overdueCount !== 1 ? 's' : ''} • ${costMin}–${costMax} • {riskLevel}
+                  </p>
+                  {topRec && (
+                    <p className="text-xs text-muted-foreground mt-2">
+                      <span className="font-medium">Recommended:</span> {topRec.task} within 7 days
+                    </p>
+                  )}
+                </div>
+                <div className="flex gap-2 flex-shrink-0">
+                  <Button size="sm" variant="ghost" className="h-8 px-2.5 text-xs" data-testid={`button-why-${vehicle.id}`}>
+                    Why?
+                  </Button>
+                  <Button size="sm" className="h-8 px-2.5 text-xs" data-testid={`button-book-service-${vehicle.id}`}>
+                    Book Service
+                  </Button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
         {/* Critical Safety Alert - Clean design */}
         {recommendations.hasCriticalAlert && (
-          <div className="relative px-5 py-4 rounded-lg border border-red-500/50 bg-red-500/10 mb-6 shadow-sm overflow-hidden">
+          <div className="relative px-5 py-4 rounded-lg border border-red-500/50 bg-red-500/10 mb-5 shadow-sm overflow-hidden">
             {/* Left red accent bar */}
             <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-red-500" />
             
@@ -481,22 +519,27 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
             </div>
           </div>
         ) : (
-          <div className="mb-8 p-6 rounded-xl border border-muted/40 bg-muted/20 backdrop-blur-sm text-center no-hover-mechanic-placeholder">
-            <Wrench className="h-8 w-8 text-muted-foreground/60 mx-auto mb-3" />
-            <p className="text-sm font-medium text-muted-foreground mb-4">
-              No mechanics found in your area
+          <div className="p-4 rounded-lg border border-muted/40 bg-muted/10 text-center mb-6">
+            <p className="text-sm text-muted-foreground mb-3">
+              EvoSync could not find mechanics near you.
             </p>
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="border-primary/40"
-              data-testid="button-create-mechanic-listing"
-            >
-              <Link href="/explore/mechanics/create">
-                Create Mechanic Listing
-              </Link>
-            </Button>
+            <div className="flex flex-wrap gap-2 justify-center">
+              <Button asChild variant="outline" size="sm" data-testid="button-search-wider-area">
+                <Link href="/explore/mechanics">
+                  Search Wider Area
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="sm" data-testid="button-show-dealership">
+                <Link href="/explore/mechanics">
+                  Show Dealership Pricing
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="sm" data-testid="button-show-diy">
+                <Link href="/explore/mechanics">
+                  Show DIY Guide
+                </Link>
+              </Button>
+            </div>
           </div>
         )}
 
