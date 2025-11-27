@@ -69,3 +69,5 @@ export function useMechanicContext() {
   }
   return context;
 }
+
+export { MechanicContext };

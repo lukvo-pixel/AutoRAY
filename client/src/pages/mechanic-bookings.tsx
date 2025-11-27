@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, MapPin, Wrench, AlertCircle } from "lucide-react";
 import { MechanicContext } from "@/contexts/mechanic-context";
+import { apiRequest } from "@/lib/queryClient";
 import { format } from "date-fns";
 
 export default function MechanicBookingsPage() {
@@ -11,12 +12,17 @@ export default function MechanicBookingsPage() {
 
   const { data: bookingsData, isLoading } = useQuery({
     queryKey: [`/api/service-requests/mechanic/${shop?.id}`],
+    queryFn: async () => {
+      const response: any = await apiRequest("GET", `/api/service-requests/mechanic/${shop?.id}`);
+      const json = await response.json();
+      return json;
+    },
     enabled: !!shop?.id,
   });
 
   const serviceRequests = useMemo(() => {
     if (Array.isArray(bookingsData)) return bookingsData;
-    return (bookingsData as any)?.serviceRequests || [];
+    return bookingsData || [];
   }, [bookingsData]);
 
   const getStatusColor = (status: string) => {
