@@ -1158,7 +1158,7 @@ export class DatabaseStorage implements IStorage {
     return await db
       .select()
       .from(mechanics)
-      .where(eq(mechanics.isVerified, 1))
+      .where(eq(mechanics.status, "active"))
       .orderBy(desc(mechanics.rating));
   }
 
@@ -1176,7 +1176,7 @@ export class DatabaseStorage implements IStorage {
     const allMechanics = await db
       .select()
       .from(mechanics)
-      .where(eq(mechanics.isVerified, 1));
+      .where(eq(mechanics.status, "active"));
     
     return allMechanics.filter(m => {
       if (!m.latitude || !m.longitude) return false;
@@ -1201,7 +1201,7 @@ export class DatabaseStorage implements IStorage {
     const allMechanics = await db
       .select()
       .from(mechanics)
-      .where(eq(mechanics.isVerified, 1));
+      .where(eq(mechanics.status, "active"));
     
     return allMechanics.filter(m =>
       m.services.some(s => services.some(req => s.toLowerCase().includes(req.toLowerCase())))
