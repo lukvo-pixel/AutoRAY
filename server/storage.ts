@@ -21,6 +21,9 @@ import {
   vehicleDocuments,
   aiFeedback,
   userPreferences,
+  serviceBookings,
+  mechanicMessages,
+  workJobs,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -63,6 +66,12 @@ import {
   type InsertAiFeedback,
   type UserPreferences,
   type InsertUserPreferences,
+  type ServiceBooking,
+  type InsertServiceBooking,
+  type MechanicMessage,
+  type InsertMechanicMessage,
+  type WorkJob,
+  type InsertWorkJob,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count } from "drizzle-orm";
