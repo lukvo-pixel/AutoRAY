@@ -20,6 +20,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { insertMechanicsSchema } from "@shared/schema";
+import { AddressAutocomplete } from "@/components/address-autocomplete";
 import {
   Loader2,
   Upload,
@@ -550,11 +551,20 @@ export default function MechanicCreateListing() {
                       <FormItem>
                         <FormLabel>Street Address *</FormLabel>
                         <FormControl>
-                          <Input
+                          <AddressAutocomplete
+                            value={field.value || ""}
+                            onChange={field.onChange}
+                            onAddressSelect={(components) => {
+                              form.setValue("address", components.address);
+                              form.setValue("city", components.city);
+                              form.setValue("state", components.state);
+                              form.setValue("zip", components.zip);
+                              form.setValue("latitude", components.latitude);
+                              form.setValue("longitude", components.longitude);
+                            }}
                             placeholder="123 Main Street"
-                            {...field}
                             className="bg-background/50 border-primary/20 focus:border-primary/50"
-                            data-testid="input-address"
+                            testId="input-address"
                           />
                         </FormControl>
                         <FormMessage />
