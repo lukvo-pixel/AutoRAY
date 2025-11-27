@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AlertTriangle, Calendar, Car, CheckCircle2, Clock, Gauge, Plus, Wrench, MapPin, Star, Phone, ExternalLink } from "lucide-react";
 import { Link } from "wouter";
 import type { Vehicle } from "@shared/schema";
+import MaintenanceCostComparison from "@/components/maintenance-cost-comparison";
 
 type MaintenanceRecommendation = {
   task: string;
@@ -516,49 +517,56 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
               : 'bg-gradient-to-b from-cyan-400 via-cyan-300 to-cyan-400';
 
             return (
-              <div
-                key={idx}
-                className="group relative rounded-[14px] border overflow-hidden hover-elevate transition-all duration-300 shadow-[0_2px_12px_rgba(0,0,0,0.3)]"
-                style={{
-                  background: 'rgba(8, 15, 32, 0.6)',
-                  backdropFilter: 'blur(18px)',
-                  borderColor: 'rgba(255,255,255,0.05)'
-                }}
-                data-testid={`vehicle-${vehicle.id}-recommendation-${idx}`}
-              >
-                {/* Left accent bar (teal for routine, red for critical) */}
-                <div className={`absolute left-0 top-0 bottom-0 w-1 ${accentColor}`} />
-                
-                {/* Subtle neon edge glow on hover */}
-                <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${config.shadow} pointer-events-none`} />
-                
-                <div className="relative z-10 p-5 ml-3">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-4 flex-1 min-w-0">
-                      {/* Icon with neon background */}
-                      <div className={`p-2.5 rounded-lg ${config.iconBg} border ${config.border} flex-shrink-0 shadow-md`}>
-                        <Icon className={`h-5 w-5 ${config.color}`} />
+              <div key={idx} data-testid={`vehicle-${vehicle.id}-recommendation-${idx}`}>
+                <div
+                  className="group relative rounded-[14px] border overflow-hidden hover-elevate transition-all duration-300 shadow-[0_2px_12px_rgba(0,0,0,0.3)]"
+                  style={{
+                    background: 'rgba(8, 15, 32, 0.6)',
+                    backdropFilter: 'blur(18px)',
+                    borderColor: 'rgba(255,255,255,0.05)'
+                  }}
+                >
+                  {/* Left accent bar (teal for routine, red for critical) */}
+                  <div className={`absolute left-0 top-0 bottom-0 w-1 ${accentColor}`} />
+                  
+                  {/* Subtle neon edge glow on hover */}
+                  <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${config.shadow} pointer-events-none`} />
+                  
+                  <div className="relative z-10 p-5 ml-3">
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-4 flex-1 min-w-0">
+                        {/* Icon with neon background */}
+                        <div className={`p-2.5 rounded-lg ${config.iconBg} border ${config.border} flex-shrink-0 shadow-md`}>
+                          <Icon className={`h-5 w-5 ${config.color}`} />
+                        </div>
+                        
+                        {/* Task info with improved hierarchy */}
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold text-foreground mb-1.5 leading-tight" style={{ fontSize: '15px' }}>
+                            {rec.task}
+                          </p>
+                          <p className={`text-xs font-medium ${config.color}`} style={{ opacity: 0.68 }}>
+                            {rec.mileageRange || `${rec.mileageThreshold.toLocaleString()} miles`}
+                          </p>
+                        </div>
                       </div>
                       
-                      {/* Task info with improved hierarchy */}
-                      <div className="flex-1 min-w-0">
-                        <p className="font-bold text-foreground mb-1.5 leading-tight" style={{ fontSize: '15px' }}>
-                          {rec.task}
-                        </p>
-                        <p className={`text-xs font-medium ${config.color}`} style={{ opacity: 0.68 }}>
-                          {rec.mileageRange || `${rec.mileageThreshold.toLocaleString()} miles`}
-                        </p>
+                      {/* Neon-themed badge with softer glow */}
+                      <div className={`px-4 py-2 rounded-full ${config.badgeBg} border ${config.badgeBorder} backdrop-blur-sm flex-shrink-0`} style={{ boxShadow: rec.priority === 'critical' ? '0 0 8px rgba(239,68,68,0.25)' : rec.priority === 'due_soon' ? '0 0 8px rgba(234,179,8,0.25)' : '0 0 8px rgba(0,212,255,0.25)' }}>
+                        <span className={`text-xs font-extrabold tracking-wider ${config.badgeText} uppercase`}>
+                          {rec.priority.replace('_', ' ')}
+                        </span>
                       </div>
-                    </div>
-                    
-                    {/* Neon-themed badge with softer glow */}
-                    <div className={`px-4 py-2 rounded-full ${config.badgeBg} border ${config.badgeBorder} backdrop-blur-sm flex-shrink-0`} style={{ boxShadow: rec.priority === 'critical' ? '0 0 8px rgba(239,68,68,0.25)' : rec.priority === 'due_soon' ? '0 0 8px rgba(234,179,8,0.25)' : '0 0 8px rgba(0,212,255,0.25)' }}>
-                      <span className={`text-xs font-extrabold tracking-wider ${config.badgeText} uppercase`}>
-                        {rec.priority.replace('_', ' ')}
-                      </span>
                     </div>
                   </div>
                 </div>
+
+                {/* Cost Comparison Section */}
+                <MaintenanceCostComparison 
+                  serviceType={rec.task}
+                  vehicle={vehicle}
+                  mileage={recommendations.currentMileage}
+                />
               </div>
             );
           })}
