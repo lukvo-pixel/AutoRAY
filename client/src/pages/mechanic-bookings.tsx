@@ -1,14 +1,17 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useContext, useMemo } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, MapPin, Wrench, AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Calendar, MapPin, Wrench, AlertCircle, CheckCircle2 } from "lucide-react";
 import { MechanicContext } from "@/contexts/mechanic-context";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
 export default function MechanicBookingsPage() {
   const { shop } = useContext(MechanicContext);
+  const { toast } = useToast();
 
   const { data: bookingsData, isLoading, error } = useQuery({
     queryKey: [`/api/service-requests/mechanic`, shop?.id],
@@ -19,6 +22,28 @@ export default function MechanicBookingsPage() {
       return json;
     },
     enabled: !!shop?.id,
+  });
+
+  const completeRequestMutation = useMutation({
+    mutationFn: async (requestId: string) => {
+      const response: any = await apiRequest("POST", `/api/service-requests/${requestId}/complete`, {});
+      const json = await response.json();
+      return json;
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success!",
+        description: "Service request marked as completed",
+      });
+      queryClient.invalidateQueries({ queryKey: [`/api/service-requests/mechanic`, shop?.id] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to complete service request",
+        variant: "destructive",
+      });
+    },
   });
 
   const serviceRequests = useMemo(() => {
@@ -123,7 +148,7 @@ export default function MechanicBookingsPage() {
                   </div>
                 </div>
 
-                <div className="space-y-2 border-t border-muted/30 pt-4">
+                <div className="space-y-2 border-t border-muted/30 pt-4 pb-4">
                   {request.vehicle && (
                     <div className="flex items-center gap-2 text-sm">
                       <Wrench className="h-4 w-4 text-muted-foreground flex-shrink-0" />
@@ -151,6 +176,22 @@ export default function MechanicBookingsPage() {
                     </div>
                   )}
                 </div>
+
+                {request.status !== "completed" && (
+                  <div className="flex gap-2 pt-4 border-t border-muted/30">
+                    <Button
+                      variant="default"
+                      size="sm"
+                      onClick={() => completeRequestMutation.mutate(request.id)}
+                      disabled={completeRequestMutation.isPending}
+                      data-testid={`button-complete-booking-${request.id}`}
+                      className="flex-1"
+                    >
+                      <CheckCircle2 className="h-4 w-4 mr-2" />
+                      Mark Completed
+                    </Button>
+                  </div>
+                )}
               </Card>
             ))}
           </div>

@@ -1,0 +1,86 @@
+Create a complete “Bookings & Appointments” page for mechanics.
+
+GOAL:
+When a customer books a service, the mechanic should see it here:  
+/ mechanic / bookings
+
+You MUST build a clean, simple UI. 
+Use a centered container, light borders, soft rounded cards, and readable text.
+
+------------------------------------------
+DATA TO LOAD:
+------------------------------------------
+Load all service requests where:
+serviceRequest.mechanicId === loggedInMechanic.id
+
+Prisma example:
+const bookings = await prisma.serviceRequest.findMany({
+  where: { mechanicId: mechanic.id },
+  include: {
+    user: true,
+    vehicle: true
+  },
+  orderBy: { createdAt: 'desc' }
+});
+
+------------------------------------------
+UI LAYOUT REQUIREMENTS:
+------------------------------------------
+
+PAGE TITLE:
+“Bookings & Appointments”
+
+SECTION: IF NO BOOKINGS
+Show an empty state:
+“Nothing booked yet. New service requests will appear here.”
+
+SECTION: BOOKINGS LIST
+For each booking, display a card:
+
+------------------------------------------
+CARD DESIGN:
+------------------------------------------
+Card background: #0f1115
+Border: rgba(255,255,255,0.08)
+Padding: 20px
+Border-radius: 12px
+
+Inside each card display:
+
+• Customer Name: booking.user.name  
+• Vehicle: `${vehicle.year} ${vehicle.make} ${vehicle.model}`  
+• Service Needed: booking.serviceNeeded  
+• Additional Details: booking.additionalDetails  
+• Preferred Date: formatted  
+• Request Date: formatted  
+
+Add two buttons:
+- View Details
+- Mark Completed (changes status to “completed”)
+
+------------------------------------------
+ROUTE REQUIREMENTS:
+------------------------------------------
+Create API route:
+POST /api/mechanic/bookings/complete
+Body: { bookingId }
+
+Updates record:
+await prisma.serviceRequest.update({
+  where: { id: bookingId },
+  data: { status: "completed" }
+});
+
+------------------------------------------
+MAKE SURE:
+------------------------------------------
+1. Mechanic dashboard left sidebar STILL shows this page under "Mechanic".
+2. Booking creation from Request Service page MUST save mechanicId.
+3. The frontend on this page MUST read mechanicId and fetch bookings.
+4. DO NOT touch any other pages.
+
+------------------------------------------
+DONE.
+------------------------------------------
+
+Generate the full React component, the API route, and the Prisma query.

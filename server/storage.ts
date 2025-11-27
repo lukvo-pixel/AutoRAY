@@ -1506,6 +1506,19 @@ export class DatabaseStorage implements IStorage {
     );
     return enriched;
   }
+
+  async updateServiceRequest(id: string, data: any): Promise<any> {
+    const { serviceRequests } = await import("@shared/schema");
+    const [updated] = await db
+      .update(serviceRequests)
+      .set({
+        status: data.status,
+        updatedAt: new Date(),
+      })
+      .where(eq(serviceRequests.id, id))
+      .returning();
+    return updated;
+  }
 }
 
 export const storage = new DatabaseStorage();

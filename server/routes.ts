@@ -3657,6 +3657,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Mark service request as complete
+  app.post("/api/service-requests/:id/complete", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      const { serviceRequests } = await import("@shared/schema");
+      
+      // Get the service request
+      const db = await getDatabase();
+      const [request] = await db
+        .select()
+        .from(serviceRequests)
+        .where(eq(serviceRequests.id, req.params.id));
+
+      if (!request) {
+        return res.status(404).json({ error: "Service request not found" });
+      }
+
+      // Verify mechanic owns this service request
+      const mechanic = await storage.getMechanic(request.mechanicId);
+      if (!mechanic || mechanic.userId !== userId) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+
+      // Update status to completed
+      const updated = await storage.updateServiceRequest(req.params.id, { status: "completed" });
+      res.json({ success: true, serviceRequest: updated });
+    } catch (error: any) {
+      console.error("Error completing service request:", error);
+      res.status(500).json({ error: "Failed to complete service request" });
+    }
+  });
+
   // LEVEL 8.5: OEM Predictive Maintenance Schedule
   app.post("/api/ai/oem-schedule", isAuthenticated, async (req: any, res) => {
     try {
