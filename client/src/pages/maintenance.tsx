@@ -216,62 +216,62 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
     critical: {
       icon: AlertTriangle,
       color: "text-red-500",
+      colorHex: "#FF4D4D",
       iconBg: "bg-red-500/10",
-      border: "border-red-500/40",
-      badgeBg: "bg-red-500/15",
+      border: "border-red-500/50",
+      badgeBg: "bg-red-500/10",
       badgeText: "text-red-500",
-      badgeBorder: "border-red-500/30",
-      label: "CRITICAL"
+      badgeBorder: "border-red-500/50",
+      label: "CRITICAL",
+      lightBg: "bg-red-500/5"
     },
     due_soon: {
       icon: Clock,
       color: "text-yellow-500",
+      colorHex: "#FFCC33",
       iconBg: "bg-yellow-500/10",
-      border: "border-yellow-500/40",
-      badgeBg: "bg-yellow-500/15",
+      border: "border-yellow-500/50",
+      badgeBg: "bg-yellow-500/10",
       badgeText: "text-yellow-500",
-      badgeBorder: "border-yellow-500/30",
-      label: "DUE SOON"
+      badgeBorder: "border-yellow-500/50",
+      label: "DUE SOON",
+      lightBg: "bg-yellow-500/5"
     },
     routine: {
       icon: CheckCircle2,
-      color: "text-primary",
-      iconBg: "bg-primary/10",
-      border: "border-primary/40",
-      badgeBg: "bg-primary/15",
-      badgeText: "text-primary",
-      badgeBorder: "border-primary/30",
-      label: "ROUTINE"
+      color: "text-green-500",
+      colorHex: "#3CB371",
+      iconBg: "bg-green-500/10",
+      border: "border-green-500/50",
+      badgeBg: "bg-green-500/10",
+      badgeText: "text-green-500",
+      badgeBorder: "border-green-500/50",
+      label: "ROUTINE",
+      lightBg: "bg-green-500/5"
     }
   };
 
   return (
-    <Card className="border-primary/20 hover-elevate relative overflow-hidden backdrop-blur-md bg-gradient-to-br from-card/80 via-card to-card/60">
-      {/* Cyberpunk gradient background layers */}
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 pointer-events-none" />
-      <div className="absolute inset-0 opacity-30 pointer-events-none" style={{
-        backgroundImage: `radial-gradient(circle at 20% 30%, rgba(0, 212, 255, 0.08) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.08) 0%, transparent 50%)`
-      }} />
-      
-      <CardHeader className="relative z-10 border-b border-primary/20 pb-4 pt-5">
+    <Card className="border-muted/30 relative overflow-hidden bg-card shadow-sm">
+      <CardHeader className="relative z-10 border-b border-muted/20 pb-5 pt-6 px-6">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-xl bg-primary/20 backdrop-blur-sm border border-primary/30 shadow-[0_0_15px_rgba(0,212,255,0.2)]">
-                <Car className="h-6 w-6 text-primary" />
+              <div className="p-3 rounded-lg bg-muted/50 border border-muted/40">
+                <Car className="h-6 w-6 text-foreground" />
               </div>
               <div>
-                <CardTitle className="text-2xl font-bold tracking-tight mb-1.5">
+                <CardTitle className="text-2xl font-bold tracking-tight mb-1">
                   {vehicle.year} {vehicle.make} {vehicle.model}
                 </CardTitle>
-                <CardDescription className="flex items-center gap-2 text-sm" style={{ opacity: 0.7 }}>
+                <CardDescription className="flex items-center gap-2 text-sm">
                   <Gauge className="h-4 w-4" />
-                  <span className="font-semibold">{recommendations.currentMileage.toLocaleString()} miles</span>
+                  <span className="font-medium">{recommendations.currentMileage.toLocaleString()} miles</span>
                 </CardDescription>
               </div>
             </div>
           </div>
-          <Button asChild variant="outline" size="sm" className="border-primary/40 hover:border-primary/60 self-start" data-testid={`button-view-vehicle-${vehicle.id}`}>
+          <Button asChild variant="outline" size="sm" className="border-muted/40 self-start" data-testid={`button-view-vehicle-${vehicle.id}`}>
             <Link href={`/vehicles/${vehicle.id}/edit`}>
               View Vehicle
             </Link>
@@ -279,22 +279,22 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
         </div>
       </CardHeader>
       
-      <CardContent className="relative z-10 pt-6">
-        {/* Critical Safety Alert - Polished with reduced padding and soft shadow */}
+      <CardContent className="relative z-10 pt-6 px-6">
+        {/* Critical Safety Alert - Clean design */}
         {recommendations.hasCriticalAlert && (
-          <div className="relative px-5 py-4 rounded-xl border-2 border-red-500/50 bg-gradient-to-br from-red-500/12 via-red-500/8 to-background/80 backdrop-blur-md mb-6 shadow-[0_4px_20px_rgba(239,68,68,0.25)] overflow-hidden">
+          <div className="relative px-5 py-4 rounded-lg border border-red-500/50 bg-red-500/10 mb-6 shadow-sm overflow-hidden">
             {/* Left red accent bar */}
-            <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-red-500 via-red-400 to-red-500" />
+            <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-red-500" />
             
-            <div className="flex items-start gap-4 ml-3">
-              <div className="p-2.5 rounded-lg bg-red-500/20 border border-red-500/35 shadow-[0_0_12px_rgba(239,68,68,0.25)]">
-                <AlertTriangle className="h-5 w-5 text-red-400 flex-shrink-0" />
+            <div className="flex items-start gap-4 ml-2">
+              <div className="p-2 rounded-lg bg-red-500/20 border border-red-500/40 flex-shrink-0">
+                <AlertTriangle className="h-5 w-5 text-red-500 flex-shrink-0" />
               </div>
               <div className="flex-1">
-                <p className="font-bold text-red-300 text-base mb-1.5">
+                <p className="font-semibold text-red-500 text-base mb-1">
                   {recommendations.criticalMessage}
                 </p>
-                <p className="text-sm text-muted-foreground/80 leading-relaxed">
+                <p className="text-sm text-muted-foreground leading-relaxed">
                   Critical maintenance items require immediate attention. Schedule service as soon as possible.
                 </p>
               </div>
@@ -305,13 +305,13 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
         {/* Explore Mechanics Near You Section */}
         {mechanics && mechanics.length > 0 ? (
           <div className="mb-8">
-            {/* Section Header with AI Recommendation */}
-            <div className="mb-5">
+            {/* Section Header */}
+            <div className="mb-6">
               <div className="flex items-center gap-3 mb-2">
-                <div className="p-2.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 shadow-[0_0_12px_rgba(0,212,255,0.15)]">
-                  <Wrench className="h-5 w-5 text-cyan-400" />
+                <div className="p-2 rounded-lg bg-muted/50 border border-muted/40">
+                  <Wrench className="h-5 w-5 text-foreground" />
                 </div>
-                <h3 className="text-lg font-bold tracking-tight">Explore Mechanics Near You</h3>
+                <h3 className="text-lg font-semibold">Explore Mechanics Near You</h3>
               </div>
               <p className="text-sm text-muted-foreground">
                 EvoSync recommends servicing with a certified mechanic near you based on your maintenance needs.
@@ -508,17 +508,17 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
             const isExpanded = expandedIndex === idx;
 
             return (
-              <div key={idx} data-testid={`vehicle-${vehicle.id}-recommendation-${idx}`} className="border rounded-xl overflow-hidden" style={{ borderColor: config.badgeText + '40' }}>
+              <div key={idx} data-testid={`vehicle-${vehicle.id}-recommendation-${idx}`} className="border rounded-lg overflow-hidden shadow-sm" style={{ borderColor: config.colorHex + '50' }}>
                 {/* Header - Collapsible Button */}
                 <button
                   onClick={() => setExpandedIndex(isExpanded ? null : idx)}
-                  className={`w-full p-4 flex items-center justify-between hover-elevate transition-colors text-left`}
-                  style={{ backgroundColor: config.badgeBg }}
+                  className={`w-full px-5 py-4 flex items-center justify-between hover-elevate transition-colors text-left`}
+                  style={{ backgroundColor: config.lightBg }}
                   data-testid={`button-toggle-maintenance-${idx}`}
                 >
                   <div className="flex items-center gap-4 flex-1 min-w-0">
                     {/* Icon */}
-                    <div className={`p-2 rounded-lg ${config.iconBg} border ${config.border} flex-shrink-0`}>
+                    <div className={`p-2.5 rounded-lg ${config.iconBg} border ${config.border} flex-shrink-0`}>
                       <Icon className={`h-5 w-5 ${config.color}`} />
                     </div>
                     
@@ -527,7 +527,7 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
                       <p className="font-semibold text-foreground" style={{ fontSize: '16px' }}>
                         {rec.task}
                       </p>
-                      <p className={`text-sm ${config.color}`} style={{ opacity: 0.85 }}>
+                      <p className={`text-sm ${config.color}`}>
                         {rec.mileageRange || `Due at ${rec.mileageThreshold.toLocaleString()} miles`}
                       </p>
                     </div>
@@ -535,16 +535,16 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
                   
                   {/* Badge and Toggle */}
                   <div className="flex items-center gap-3 flex-shrink-0">
-                    <Badge className={`${config.badgeBg} border ${config.badgeBorder} ${config.badgeText} text-xs font-bold`}>
+                    <Badge className={`${config.badgeBg} border ${config.badgeBorder} ${config.badgeText} text-xs font-bold uppercase px-3 py-1`}>
                       {config.label}
                     </Badge>
-                    <ChevronDown className={`h-5 w-5 ${config.color} transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`h-5 w-5 ${config.color} transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
                   </div>
                 </button>
 
                 {/* Expanded Content */}
                 {isExpanded && (
-                  <div className="border-t px-4 py-4" style={{ borderColor: config.badgeText + '20', backgroundColor: `${config.color}08` }}>
+                  <div className="border-t px-6 py-6" style={{ borderColor: config.colorHex + '30', backgroundColor: config.lightBg }}>
                     {/* Cost Comparison Section */}
                     <MaintenanceCostComparison 
                       serviceType={rec.task}
@@ -552,6 +552,26 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
                       mileage={recommendations.currentMileage}
                       priority={rec.priority}
                     />
+                    
+                    {/* AI Recommendation Section */}
+                    <div className="mt-6 pt-6 border-t" style={{ borderColor: config.colorHex + '30' }}>
+                      <div className="flex items-start gap-4">
+                        <div className={`p-3 rounded-lg ${config.iconBg} border ${config.border} flex-shrink-0`}>
+                          <TrendingDown className={`h-5 w-5 ${config.color}`} />
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-base mb-2">EvoSync Recommendation</h4>
+                          <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                            Based on your {vehicle.year} {vehicle.make} {vehicle.model}'s current mileage and maintenance history, we recommend scheduling this service at a local certified mechanic for optimal cost-effectiveness and quality service.
+                          </p>
+                          <Button asChild size="sm" data-testid={`button-view-mechanics-${idx}`}>
+                            <Link href="/explore/mechanics">
+                              View Mechanics
+                            </Link>
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>

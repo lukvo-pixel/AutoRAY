@@ -1,0 +1,52 @@
+Update and redesign the UI for the "Full Maintenance Plan" page only. 
+
+GOALS:
+- Remove the glowing / neon highlight effects when service items are clicked or expanded.
+- Replace the current bright glow styling with a clean modern card layout.
+- Improve layout spacing, alignment, and hierarchy to make the section easier to read and visually balanced.
+- Color-coordinate urgency levels using a clear, consistent palette.
+- Redesign the service item structure and add an "AI Recommendation" section within each service item when expanded.
+
+REQUIRED CHANGES:
+1. Remove blur, neon glow, blue halo and exaggerated shadows from clickable items.
+2. Replace glow effect with subtle shadow and thin accent border (1–2px).
+3. Apply refined urgency colors:
+   - Critical: #FF4D4D
+   - High: #FF8800
+   - Medium: #FFCC33
+   - Routine/Low: #3CB371
+   - Default text color: #E6E8EC
+4. Service card layout structure:
+   Collapsed (default):
+     [icon]  Service Title
+             Due at X miles
+     Right side: urgency badge (color-coded)
+
+   Expanded layout:
+     Section 1 – Mechanic options (Local Mechanic / Dealership / DIY)
+     Section 2 – NEW "AI Recommendation" component with:
+        - 1–2 sentence recommendation summary
+        - Call-to-action button: "View Mechanics" or "Schedule"
+5. Use 3-column layout for mechanic cost comparison with equal heights and more whitespace.
+6. Increase padding and card spacing (20–24px gaps, 16px padding inside cards).
+7. Use rounded corners (radius 12–16px) and lightweight shadows.
+8. Improve typography hierarchy:
+   - Title 20px semibold
+   - Subtitle 16px medium
+   - Body 14px
+   - Tags 12px uppercase
+9. Add smooth expand/collapse animation without glow.
+10. Make sure changes affect ONLY the Full Maintenance Plan page.
+
+RESPONSIVE RULES:
+- Desktop: 3 columns for cost comparison
+- Tablet: 2 columns
+- Mobile: stacked layout
+
+OUTPUT:
+- Provide updated component code (HTML/CSS or React/Tailwind depending on current project structure)
+- Updated styles for urgency badges and card layout
+- Example placeholder version of AI Recommendation text section
+
+Do NOT alter dashboard sidebar, main header, or other pages.
+Return the full updated code and CSS changes ready for integration.

@@ -245,9 +245,11 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
   };
 
   return (
-    <div className="space-y-4">
-      {/* Cost Comparison Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+    <div className="space-y-6">
+      {/* Cost Comparison Grid - Responsive layout */}
+      <div>
+        <h4 className="text-sm font-semibold mb-4 text-foreground">Service Options</h4>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {costRanges.map((option, idx) => {
           const minTotal = option.minTotal;
           const maxTotal = option.maxTotal;
@@ -257,7 +259,7 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
           return (
             <div
               key={idx}
-              className={`relative rounded-lg border p-4 backdrop-blur-sm transition-all hover-elevate ${colors.bg} ${colors.border}`}
+              className={`relative rounded-lg border p-5 transition-all hover-elevate ${colors.bg} ${colors.border} shadow-sm`}
               data-testid={`cost-option-${idx}`}
             >
               {/* Best Value badge */}
@@ -275,44 +277,44 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
               </div>
 
               {/* Cost breakdown */}
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 {option.laborMax > 0 && (
                   <div className="text-xs">
-                    <p className="text-muted-foreground/70 text-[11px]">Labor</p>
-                    <p className="font-medium">${option.laborMin} - ${option.laborMax}</p>
+                    <p className="text-muted-foreground/60 text-[12px] font-medium">Labor</p>
+                    <p className="font-semibold text-sm">${option.laborMin} - ${option.laborMax}</p>
                   </div>
                 )}
                 {option.partsMax > 0 && (
                   <div className="text-xs">
-                    <p className="text-muted-foreground/70 text-[11px]">Parts</p>
-                    <p className="font-medium">${option.partsMin} - ${option.partsMax}</p>
+                    <p className="text-muted-foreground/60 text-[12px] font-medium">Parts</p>
+                    <p className="font-semibold text-sm">${option.partsMin} - ${option.partsMax}</p>
                   </div>
                 )}
 
                 {/* Total */}
                 {maxTotal > 0 && (
-                  <div className={`pt-2 border-t mt-2`} style={{ borderColor: 'currentColor', opacity: 0.2 }}>
-                    <p className="text-[11px] text-muted-foreground/70 mb-1">Total</p>
-                    <p className={`font-bold text-base ${getCostColor(maxTotal)}`}>
+                  <div className="pt-3 border-t border-muted/20 mt-3">
+                    <p className="text-[12px] text-muted-foreground/60 font-medium mb-1">Total Cost</p>
+                    <p className={`font-bold text-lg ${getCostColor(maxTotal)}`}>
                       ${minTotal} - ${maxTotal}
                     </p>
                   </div>
                 )}
                 {maxTotal === 0 && (
-                  <div className={`pt-2 border-t mt-2`} style={{ borderColor: 'currentColor', opacity: 0.2 }}>
-                    <p className="text-[11px] text-muted-foreground/70">Parts Only</p>
+                  <div className="pt-3 border-t border-muted/20 mt-3">
+                    <p className="text-[12px] text-muted-foreground/60 font-medium">Parts Only</p>
                   </div>
                 )}
               </div>
 
               {/* Turnaround & Warranty */}
-              <div className="space-y-1 pt-2.5 mt-2.5 text-[11px]" style={{ borderTop: '1px solid currentColor', borderColor: 'rgba(255,255,255,0.1)' }}>
+              <div className="space-y-2 pt-3 border-t border-muted/20 mt-3 text-[12px]">
                 <div className="flex items-center gap-2">
-                  <Clock className="h-3 w-3 text-muted-foreground/50" />
+                  <Clock className="h-4 w-4 text-muted-foreground/50" />
                   <span className="text-muted-foreground/70">{option.turnaround}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Shield className="h-3 w-3 text-muted-foreground/50" />
+                  <Shield className="h-4 w-4 text-muted-foreground/50" />
                   <span className="text-muted-foreground/70">{option.warranty}</span>
                 </div>
               </div>
@@ -320,9 +322,10 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
           );
         })}
       </div>
+      </div>
 
       {/* Risk Level */}
-      <div className={`rounded-lg border p-3 flex items-start gap-3 ${colors.bg} ${colors.border}`}>
+      <div className={`rounded-lg border p-4 flex items-start gap-3 ${colors.bg} ${colors.border} shadow-sm`}>
         <AlertCircle className={`h-4 w-4 ${colors.text} flex-shrink-0 mt-0.5`} style={{ opacity: 0.7 }} />
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
@@ -333,8 +336,8 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
         </div>
       </div>
 
-      {/* EvoSync Recommendation Box */}
-      <div className={`rounded-lg border p-4 backdrop-blur-sm ${colors.bg} ${colors.border}`}>
+      {/* Cost Recommendation */}
+      <div className={`rounded-lg border p-4 ${colors.bg} ${colors.border} shadow-sm`}>
         <div className="flex items-start gap-3 mb-2">
           <div className={`p-2 rounded-lg border`} style={{ backgroundColor: `${priority === 'critical' ? 'rgba(239,68,68,0.2)' : priority === 'due_soon' ? 'rgba(234,179,8,0.2)' : 'rgba(0,212,255,0.2)'}`, borderColor: `${priority === 'critical' ? 'rgba(239,68,68,0.5)' : priority === 'due_soon' ? 'rgba(234,179,8,0.5)' : 'rgba(0,212,255,0.5)'}` }}>
             <TrendingDown className={`h-4 w-4 ${colors.text}`} />
