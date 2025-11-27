@@ -1,0 +1,127 @@
+I need you to fix the mechanic booking system across the entire project.
+The issue: When a user creates a booking, it is NOT showing in the mechanic’s Bookings & Appointments panel because the mechanicId is not being saved, or the mechanic lookup uses the wrong field.
+You must fix this ENTIRE flow end-to-end.
+
+🔧 Fix ALL of these problems:
+1. Fix Booking Creation
+
+When a user selects a mechanic from the dropdown, ensure the correct mechanic._id is saved into the booking document.
+
+Validate that the booking schema includes:
+
+mechanicId: { type: mongoose.Schema.Types.ObjectId, ref: "Mechanic", required: true }
+
+
+Make sure the POST endpoint /api/bookings/create saves:
+
+mechanicId: req.body.mechanicId
+userId: req.user.id
+vehicleId: req.body.vehicleId
+serviceNeeded: req.body.serviceNeeded
+details: req.body.details
+preferredDate
+status: "pending"
+
+2. Fix the Mechanic Dashboard Bookings Query
+
+Inside the mechanic portal route (Example: /api/mechanics/:id/bookings):
+
+Replace ANYTHING like:
+
+Booking.find({ mechanic: mechanicId })
+
+
+or
+
+Booking.find({ shopId: mechanicId })
+
+
+WITH THE CORRECT QUERY:
+
+Booking.find({ mechanicId }).populate("userId").populate("vehicleId")
+
+3. Fix the “Mechanic Not Found” page
+
+This appears because the frontend tries to load:
+
+/mechanic/[id]
+
+
+…using an ID that does NOT match the mechanic’s real _id.
+
+You must:
+
+Make sure the marketplace “View Profile” button uses:
+
+href={`/mechanic/${mechanic._id}`}
+
+
+not mechanic.id
+not mechanic.shopId
+not mechanic.uid
+
+4. Fix the Mechanic Picker Dropdown
+
+In the booking form dropdown:
+
+Make sure value = mechanic._id
+NOT mechanic.id
+NOT mechanic.shopId
+
+Example:
+
+<option value={m._id}>{m.shopName}</option>
+
+5. Ensure Mechanic Dashboard only loads THEIR bookings
+
+Inside
+pages/mechanic/bookings.tsx or BookingsPanel.tsx, fix the fetch call:
+
+/api/bookings/mechanic/${mechanic._id}
+
+
+NOT:
+
+/api/bookings/${userId}
+
+/api/bookings/me
+
+/api/mechanic-bookings
+
+/api/shop-bookings
+
+6. Test the full flow
+
+Make Replit AI run through a REAL example:
+
+Create a mechanic
+
+Go to the marketplace
+
+Book a service
+
+Confirm the booking document in MongoDB includes mechanicId
+
+Confirm mechanic dashboard shows that booking immediately
+
+🚨 MOST IMPORTANT RULE FOR YOU (REPLIT AI):
+
+You MUST trace the mechanicId through the entire flow:
+
+Frontend → Booking Form → API → Schema → Database → Mechanic Dashboard
+
+Identify ANY mismatched variable names:
+
+❌ mechanic
+❌ mechanicID
+❌ shopId
+❌ createdBy
+❌ owner
+❌ mechanicListingId
+
+Replace all with the correct one:
+
+✅ mechanicId
+⚡ FINAL REQUIREMENT
+
+After fixing, Replit AI must show the exact updated files and all changed code, not just say “Fixed”.
