@@ -777,9 +777,9 @@ export default function Dashboard() {
                 <Skeleton className="h-12 w-full" />
                 <Skeleton className="h-12 w-full" />
               </div>
-            ) : maintenanceRecords && maintenanceRecords.length > 0 ? (
+            ) : recentMaintenance && recentMaintenance.length > 0 ? (
               <div className="space-y-3">
-                {maintenanceRecords.slice(0, 4).map((record, idx) => (
+                {recentMaintenance.slice(0, 4).map((record, idx) => (
                   <div key={idx} className="flex items-start gap-3 p-3 rounded-lg bg-muted/50 border border-muted/20">
                     <CheckCircle2 className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" />
                     <div className="flex-1 min-w-0">
