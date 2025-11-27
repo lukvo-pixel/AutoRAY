@@ -1,19 +1,20 @@
-import { useRoute } from "wouter";
+import { useRoute, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPin, Phone, Globe, Star, Wrench, Award, Clock } from "lucide-react";
+import { MapPin, Phone, Globe, Star, Wrench, Award, Clock, MessageSquare } from "lucide-react";
 import { Loader2 } from "lucide-react";
 
 export default function MechanicProfile() {
-  const [match, params] = useRoute("/explore/mechanics/:id");
+  const [match, params] = useRoute("/mechanic/:id");
+  const [, navigate] = useLocation();
 
   const { data, isLoading } = useQuery({
     queryKey: ["/api/mechanics", params?.id],
-    enabled: !!match && !!params?.id,
+    enabled: !!params?.id,
   });
 
-  const mechanic = data?.mechanic || (Array.isArray(data) ? data.find((m: any) => m.id === params?.id) : null);
+  const mechanic = data?.mechanic;
 
   if (isLoading) {
     return (

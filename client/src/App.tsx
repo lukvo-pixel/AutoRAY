@@ -60,6 +60,11 @@ const MechanicServicesPage = lazy(() => import("@/pages/mechanic-services-page")
 const MechanicReviewsPage = lazy(() => import("@/pages/mechanic-reviews-page"));
 const MechanicAITools = lazy(() => import("@/pages/mechanic-ai-tools"));
 const RequestService = lazy(() => import("@/pages/request-service"));
+const AIQuoteGenerator = lazy(() => import("@/pages/ai-tools-quote-generator"));
+const AIRepairCostEstimator = lazy(() => import("@/pages/ai-tools-cost-estimator"));
+const AIPartsFinder = lazy(() => import("@/pages/ai-tools-parts-finder"));
+const AIAutoReply = lazy(() => import("@/pages/ai-tools-auto-reply"));
+const MechanicEditListing = lazy(() => import("@/pages/mechanic-edit-listing"));
 
 // Loading fallback component
 const PageLoader = () => (
@@ -117,6 +122,12 @@ function Router() {
                 <Route path="/history" component={withTransition(ServiceHistory)} />
                 <Route path="/ai-assistant" component={withTransition(AIAssistant)} />
                 <Route path="/mechanic" component={withTransition(MechanicDashboard)} />
+                <Route path="/mechanic/:id" component={withTransition(MechanicProfile)} />
+                <Route path="/mechanic/edit/:id" component={withTransition(MechanicEditListing)} />
+                <Route path="/mechanic/ai-tools/quote-generator" component={withTransition(AIQuoteGenerator)} />
+                <Route path="/mechanic/ai-tools/cost-estimator" component={withTransition(AIRepairCostEstimator)} />
+                <Route path="/mechanic/ai-tools/parts-finder" component={withTransition(AIPartsFinder)} />
+                <Route path="/mechanic/ai-tools/auto-reply" component={withTransition(AIAutoReply)} />
                 <Route path="/mechanic/bookings" component={withTransition(MechanicBookings)} />
                 <Route path="/mechanic/messages" component={withTransition(MechanicMessagesPage)} />
                 <Route path="/mechanic/vehicles" component={withTransition(MechanicVehicles)} />
