@@ -1,0 +1,130 @@
+Create or update a single model named Mechanic:
+
+Mechanic {
+  _id: ObjectId
+  ownerId: ObjectId  // user who created the shop
+  shopName: string
+  description: string
+  phone: string
+  email: string
+  address: string
+  city: string
+  state: string
+  zip: string
+  rating: number
+  images: [string]
+  servicesOffered: [string]
+  pricing: {...}
+  createdAt
+}
+
+
+Delete/merge ShopListing or any duplicate models.
+
+Everything must reference Mechanic.
+
+🔥 STEP 2 — Wire the Marketplace to the unified Mechanic model
+
+The marketplace list must be:
+
+GET /api/mechanics
+
+
+Each mechanic card must use the same _id you use in the dashboard.
+
+🔥 STEP 3 — Fix “View”, “Call”, “Book” buttons
+
+ALL buttons must point to the unified id:
+
+/mechanic/${mechanic._id}
+/booking?mechanicId=${mechanic._id}
+
+
+Not shopId
+Not listingId
+Not id
+Not mechanic.mechanicId
+
+🔥 STEP 4 — Fix Booking Creation
+
+When a user books a service:
+
+mechanicId: req.body.mechanicId
+
+
+MUST reference the unified Mechanic model.
+
+🔥 STEP 5 — Mechanic Dashboard Should Load ONLY Their Mechanics
+
+Dashboard code should retrieve:
+
+Mechanic.findOne({ ownerId: req.user._id })
+
+
+NOT:
+
+shopListing
+
+mechanicListing
+
+mechanicDashboardProfile
+
+🔥 STEP 6 — Mechanic Bookings Page
+
+Fix all queries to:
+
+Booking.find({ mechanicId: mechanic._id })
+  .populate("userId")
+  .populate("vehicleId")
+
+🔥 STEP 7 — Messages & Vehicles in Service must use mechanicId
+
+Update those collections so they reference the same mechanicId.
+
+🔥 STEP 8 — Remove duplicate routes & duplicate schemas
+
+Delete unused or redundant:
+
+/api/shop-listings
+
+/api/mechanic-profile
+
+/api/mechanic-listings
+
+/api/shop
+
+/api/shops
+
+any old mechanic tables
+
+Keep ONLY:
+
+✔ /api/mechanics
+✔ /api/bookings
+✔ /api/messages
+✔ /api/services
+🛑 IMPORTANT RULE:
+
+If ANY component uses shopId, listingId, mechanicListingId, or different naming — replace it with mechanicId referencing the unified Mechanic model.
+
+🔥 STEP 9 — AFTER FIXES, run a full integration test:
+
+Replit AI MUST test:
+
+Create a mechanic listing
+
+Marketplace shows the same listing
+
+Booking selects that same mechanic
+
+Booking saves with mechanicId
+
+Mechanic Dashboard sees it
+
+“View Profile” shows correct mechanic
+
+Call, Book, Message buttons all use same ID
+
+Delete/edit mechanic updates EVERYWHERE
+
+⭐ END OF SYSTEM FIX ⭐
