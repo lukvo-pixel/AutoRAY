@@ -13,15 +13,17 @@ export default function MechanicBookingsPage() {
   const { shop } = useContext(MechanicContext);
   const { toast } = useToast();
 
+  // Determine the true mechanic ID
+  const mechanicId = shop?.id || shop?.mechanicId || shop?.listingId;
+
   const { data: bookingsData, isLoading, error } = useQuery({
-    queryKey: [`/api/service-requests/mechanic`, shop?.id],
+    queryKey: [`/api/service-requests/mechanic`, mechanicId],
     queryFn: async () => {
-      if (!shop?.id) throw new Error("Shop ID not available");
-      const response: any = await apiRequest("GET", `/api/service-requests/mechanic/${shop.id}`);
-      const json = await response.json();
-      return json;
+      if (!mechanicId) throw new Error("Mechanic ID missing – shop not linked properly");
+      const response: any = await apiRequest("GET", `/api/service-requests/mechanic/${mechanicId}`);
+      return await response.json();
     },
-    enabled: !!shop?.id,
+    enabled: !!mechanicId,
   });
 
   const completeRequestMutation = useMutation({
@@ -35,7 +37,7 @@ export default function MechanicBookingsPage() {
         title: "Success!",
         description: "Service request marked as completed",
       });
-      queryClient.invalidateQueries({ queryKey: [`/api/service-requests/mechanic`, shop?.id] });
+      queryClient.invalidateQueries({ queryKey: [`/api/service-requests/mechanic`, mechanicId] });
     },
     onError: (error: any) => {
       toast({
