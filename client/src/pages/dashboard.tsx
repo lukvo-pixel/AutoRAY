@@ -765,22 +765,20 @@ export default function Dashboard() {
         </Card>
       )}
 
-      {/* EvoSync AI Recommendation Panel - Standalone Card */}
+      {/* EvoSync AI Recommendation Panel - Full Width */}
       {activeVehicle && (() => {
         const alerts = calculateMileageAlerts(activeVehicle);
         const hasOverdue = alerts["Overdue"].length > 0;
         
         return hasOverdue ? (
-          <div className="flex justify-center">
-            <div className="max-w-[520px] w-full px-4">
-              <EvosyncRecommendationPanel 
-                service={alerts["Overdue"][0]?.service || "Maintenance Service"}
-                riskLevel="high"
-                costRange={{ min: 89, max: 145 }}
-                nearbyMechanics={3}
-                explanation="Local mechanics offer certified service at competitive rates. This overdue maintenance is critical for vehicle safety and performance."
-              />
-            </div>
+          <div className="w-full">
+            <EvosyncRecommendationPanel 
+              service={alerts["Overdue"][0]?.service || "Maintenance Service"}
+              riskLevel="high"
+              costRange={{ min: 89, max: 145 }}
+              nearbyMechanics={3}
+              explanation="Local mechanics offer certified service at competitive rates. This overdue maintenance is critical for vehicle safety and performance."
+            />
           </div>
         ) : null;
       })()}
