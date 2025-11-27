@@ -1,0 +1,49 @@
+Redesign the layout and visual styling of the “Full Maintenance Plan” section to improve clarity, spacing, and visual hierarchy. Apply a modern, clean design system and color coordination based on urgency levels.
+
+Objectives:
+1. Improve spacing, alignment and container width so the layout is centered and not pushed to screen edges.
+2. Simplify card structure by reducing heavy borders and improving padding, margins, and grouping.
+3. Apply cohesive color themes that visually indicate urgency:
+   - Critical (red / #FF4D4D)
+   - High (orange / #FF9900)
+   - Medium (yellow / #FFCC33)
+   - Routine/Low (green / #33CC66)
+   - Completed / Verified (blue / #2EA3F2)
+
+4. Add icons and color accents for urgency state instead of large block colors.
+5. Group related elements (local mechanic / dealership / DIY) in columns with consistent height.
+6. Add clean labels and tags aligned right (e.g. CRITICAL, DUE SOON, ROUTINE, BEST VALUE).
+7. Reduce visual clutter and card repetition spacing — increase readability.
+8. Add consistent card shadows and rounded corners (12–16px radius).
+9. Make the Maintenance Service list collapsible with toggle sections for better scrolling UX.
+10. Make cost display easier to scan with larger font size for total, smaller font for labor/parts.
+11. Unify fonts, spacing and align typography hierarchy:
+    - Title: 20–24px semibold
+    - Section subtitle: 16–18px
+    - Body text: 14–15px
+    - Labels/tags: 12–13px
+
+Color Mapping Rules:
+- Apply colored borders and tags, not full background fills.
+- Apply subtle radial or linear gradient background within cards.
+- Use opacity and accents instead of solid flat background blocks.
+- Match tag color with urgency indicator color.
+
+Layout Structure:
+- Section header card (vehicle info)
+- List of services grouped by urgency
+- Each service block contains:
+  - Service title + miles due + urgency tag
+  - Three options panel (local mechanic / dealership / DIY)
+  - Risk if delayed panel
+  - Recommendation panel
+- Add separators or collapsible grouping between services
+
+Responsive Rules:
+- Desktop: 2–3 columns
+- Tablet: 2 columns
+- Mobile: full width stacked layout
+
+Do not modify navigation or left sidebar.
+Return updated HTML/CSS/Tailwind code snippet demonstrating redesigned structure and styling.
+Provide 3 visual theme variants to choose from.

@@ -245,7 +245,7 @@ export default function MaintenanceCostComparison({ serviceType, vehicle, mileag
   };
 
   return (
-    <div className="space-y-4 mt-4 ml-8">
+    <div className="space-y-4">
       {/* Cost Comparison Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {costRanges.map((option, idx) => {
