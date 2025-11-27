@@ -50,8 +50,8 @@ export default function RequestService() {
     queryKey: ["/api/mechanics"],
   });
 
-  const vehicles = Array.isArray(vehiclesData) ? vehiclesData : vehiclesData?.vehicles || [];
-  const mechanics = Array.isArray(mechanicsData) ? mechanicsData : mechanicsData?.mechanics || [];
+  const vehicles = Array.isArray(vehiclesData) ? vehiclesData : (vehiclesData as any)?.vehicles || [];
+  const mechanics = Array.isArray(mechanicsData) ? mechanicsData : (mechanicsData as any)?.mechanics || [];
 
   const form = useForm<RequestServiceForm>({
     resolver: zodResolver(requestServiceSchema),
@@ -70,8 +70,9 @@ export default function RequestService() {
 
   const requestServiceMutation = useMutation({
     mutationFn: async (data: RequestServiceForm) => {
-      const response = await apiRequest("/api/service-requests", "POST", data);
-      return response;
+      const response: any = await apiRequest("POST", "/api/service-requests", data);
+      const json = await response.json();
+      return json;
     },
     onSuccess: () => {
       toast({
@@ -293,7 +294,7 @@ export default function RequestService() {
                     <p className="text-sm text-muted-foreground flex items-center gap-2 mt-2">
                       <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
                       <span className="font-medium">{selectedMechanic.rating}</span>
-                      {selectedMechanic.reviewCount > 0 && (
+                      {selectedMechanic.reviewCount && selectedMechanic.reviewCount > 0 && (
                         <span className="text-xs">({selectedMechanic.reviewCount} reviews)</span>
                       )}
                     </p>
