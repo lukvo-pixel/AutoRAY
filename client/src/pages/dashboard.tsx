@@ -418,23 +418,23 @@ export default function Dashboard() {
       </div>
 
       {/* Header with EvoSync presence */}
-      <div className="glass-strong relative overflow-hidden rounded-2xl p-8">
+      <div className="glass-strong relative overflow-hidden rounded-2xl p-4">
         <div className="absolute -top-20 -right-20 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse -z-10" />
         <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl -z-10" />
         
-        <div className="relative z-10 flex items-start justify-between gap-6 flex-wrap">
+        <div className="relative z-10 flex items-start justify-between gap-4 flex-wrap">
           <div className="flex-1">
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex items-center gap-2 mb-2">
               <div className="relative">
-                <Bot className="h-12 w-12 text-purple-500" />
-                <div className="absolute -bottom-1 -right-1 h-3 w-3 bg-primary rounded-full animate-pulse" />
+                <Bot className="h-9 w-9 text-purple-500" />
+                <div className="absolute -bottom-1 -right-1 h-2.5 w-2.5 bg-primary rounded-full animate-pulse" />
               </div>
               <div className="flex-1">
-                <h1 className="text-4xl font-bold bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent">
+                <h1 className="text-2xl font-bold bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent">
                   {t('dashboard.title')}
                 </h1>
-                <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-1">
-                  <Activity className="h-3.5 w-3.5 text-primary animate-pulse" />
+                <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
+                  <Activity className="h-3 w-3 text-primary animate-pulse" />
                   {t('dashboard.subtitle')}
                 </p>
               </div>
@@ -442,7 +442,7 @@ export default function Dashboard() {
 
             {/* LEVEL 8.5: EvoSync Recommendations - Inside Command Center */}
             {proactiveInsights && !proactiveLoading && showProactiveCard && (proactiveInsights.upcoming?.length || proactiveInsights.overdue?.length || proactiveInsights.predicted?.length) > 0 && (
-              <div className="mb-6 w-full">
+              <div className="mb-2 w-full">
                 <ProactiveMaintenanceCard
                   upcoming={proactiveInsights.upcoming}
                   overdue={proactiveInsights.overdue}
@@ -456,8 +456,8 @@ export default function Dashboard() {
             
             {/* Vehicle Selector */}
             {vehicles && vehicles.length > 0 && (
-              <div className="flex items-center gap-2 mb-3 max-w-xs">
-                <Car className="h-4 w-4 text-muted-foreground" />
+              <div className="flex items-center gap-1.5 mb-2 max-w-xs">
+                <Car className="h-3.5 w-3.5 text-muted-foreground" />
                 <Select 
                   value={activeVehicle?.id || ""} 
                   onValueChange={(vehicleId) => {
@@ -465,7 +465,7 @@ export default function Dashboard() {
                     localStorage.setItem("dashboard-activeVehicleId", vehicleId);
                   }}
                 >
-                  <SelectTrigger className="w-full h-9 text-sm" data-testid="select-active-vehicle">
+                  <SelectTrigger className="w-full h-8 text-xs" data-testid="select-active-vehicle">
                     <SelectValue placeholder="Select a vehicle" />
                   </SelectTrigger>
                   <SelectContent>
@@ -480,23 +480,23 @@ export default function Dashboard() {
               </div>
             )}
             
-            <p className="text-muted-foreground text-lg max-w-2xl">
+            <p className="text-muted-foreground text-xs max-w-2xl">
               {t('dashboard.description')}
             </p>
           </div>
           
-          <div className="flex flex-col gap-3">
-            <Button asChild className="bg-gradient-to-r from-purple-500 to-primary hover-elevate shadow-lg shadow-primary/20">
+          <div className="flex flex-col gap-2">
+            <Button asChild size="sm" className="bg-gradient-to-r from-purple-500 to-primary hover-elevate shadow-lg shadow-primary/20">
               <Link href="/ai-assistant">
-                <Sparkles className="h-4 w-4 mr-2" />
+                <Sparkles className="h-3.5 w-3.5 mr-1.5" />
                 {t('dashboard.talkToEvoSync')}
               </Link>
             </Button>
-            <Button asChild variant="outline" className="border-primary/30 hover-elevate">
+            <Button asChild variant="outline" size="sm" className="border-primary/30 hover-elevate">
               <Link href={activeVehicle 
                 ? `/car-hologram?car=${encodeURIComponent(`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`)}`
                 : "/car-hologram"}>
-                <Gauge className="h-4 w-4 mr-2" />
+                <Gauge className="h-3.5 w-3.5 mr-1.5" />
                 {t('dashboard.hologramButton')}
               </Link>
             </Button>
