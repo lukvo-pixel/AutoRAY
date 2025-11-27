@@ -61,20 +61,35 @@ export function AddressAutocomplete({
 
     setLoading(true);
     try {
-      const response = await fetch(
-        `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(input)}&key=${import.meta.env.VITE_GOOGLE_MAPS_API_KEY}&components=country:us`
-      );
+      const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+      if (!apiKey) {
+        console.error("Google Maps API key not found in environment variables");
+        setPredictions([]);
+        setLoading(false);
+        return;
+      }
 
-      if (!response.ok) throw new Error("Failed to fetch predictions");
+      const url = `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(input)}&key=${apiKey}&components=country:us`;
+      console.log("Fetching predictions from:", url.split('&key=')[0] + "&key=***");
+      
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        const errorData = await response.text();
+        console.error("API error response:", errorData);
+        throw new Error(`API error: ${response.status}`);
+      }
 
       const data = await response.json();
+      console.log("Predictions received:", data.predictions?.length);
+      
       const predictions = (data.predictions || []).map((p: any) => ({
         description: p.description,
         place_id: p.place_id,
       }));
 
       setPredictions(predictions);
-      setShowDropdown(true);
+      setShowDropdown(predictions.length > 0);
     } catch (error) {
       console.error("Error fetching place predictions:", error);
       setPredictions([]);
@@ -86,11 +101,20 @@ export function AddressAutocomplete({
   // Get place details and extract address components
   const handleSelectPrediction = async (prediction: AddressPrediction) => {
     try {
-      const response = await fetch(
-        `https://maps.googleapis.com/maps/api/place/details/json?place_id=${prediction.place_id}&key=${import.meta.env.VITE_GOOGLE_MAPS_API_KEY}&fields=formatted_address,geometry,address_components`
-      );
+      const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+      if (!apiKey) {
+        console.error("Google Maps API key not found");
+        return;
+      }
 
-      if (!response.ok) throw new Error("Failed to fetch place details");
+      const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${prediction.place_id}&key=${apiKey}&fields=formatted_address,geometry,address_components`;
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        const errorData = await response.text();
+        console.error("Details API error:", errorData);
+        throw new Error(`API error: ${response.status}`);
+      }
 
       const data = await response.json();
       const place = data.result;
