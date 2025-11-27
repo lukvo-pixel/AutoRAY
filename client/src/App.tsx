@@ -52,6 +52,13 @@ const MechanicListings = lazy(() => import("@/pages/mechanic-listings"));
 const MechanicServices = lazy(() => import("@/pages/mechanic-services"));
 const MechanicReviews = lazy(() => import("@/pages/mechanic-reviews"));
 const MechanicSettingsPage = lazy(() => import("@/pages/mechanic-settings"));
+const MechanicBookings = lazy(() => import("@/pages/mechanic-bookings"));
+const MechanicMessagesPage = lazy(() => import("@/pages/mechanic-messages"));
+const MechanicVehicles = lazy(() => import("@/pages/mechanic-vehicles"));
+const MechanicListingsPage = lazy(() => import("@/pages/mechanic-listings-page"));
+const MechanicServicesPage = lazy(() => import("@/pages/mechanic-services-page"));
+const MechanicReviewsPage = lazy(() => import("@/pages/mechanic-reviews-page"));
+const MechanicAITools = lazy(() => import("@/pages/mechanic-ai-tools"));
 const RequestService = lazy(() => import("@/pages/request-service"));
 
 // Loading fallback component
@@ -109,10 +116,14 @@ function Router() {
                 <Route path="/maintenance/new" component={withTransition(MaintenanceForm)} />
                 <Route path="/history" component={withTransition(ServiceHistory)} />
                 <Route path="/ai-assistant" component={withTransition(AIAssistant)} />
-                <Route path="/mechanic" component={withTransition(MechanicShop)} />
-                <Route path="/mechanic/listings" component={withTransition(MechanicListings)} />
-                <Route path="/mechanic/services" component={withTransition(MechanicServices)} />
-                <Route path="/mechanic/reviews" component={withTransition(MechanicReviews)} />
+                <Route path="/mechanic" component={withTransition(MechanicDashboard)} />
+                <Route path="/mechanic/bookings" component={withTransition(MechanicBookings)} />
+                <Route path="/mechanic/messages" component={withTransition(MechanicMessagesPage)} />
+                <Route path="/mechanic/vehicles" component={withTransition(MechanicVehicles)} />
+                <Route path="/mechanic/listings" component={withTransition(MechanicListingsPage)} />
+                <Route path="/mechanic/services" component={withTransition(MechanicServicesPage)} />
+                <Route path="/mechanic/reviews" component={withTransition(MechanicReviewsPage)} />
+                <Route path="/mechanic/ai-tools" component={withTransition(MechanicAITools)} />
                 <Route path="/mechanic/settings" component={withTransition(MechanicSettingsPage)} />
                 <Route path="/mechanics/new" component={withTransition(MechanicOnboarding)} />
                 <Route path="/mechanics/dashboard" component={withTransition(MechanicDashboard)} />
