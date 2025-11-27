@@ -1550,3 +1550,136 @@ export const insertUserPreferencesSchema = createInsertSchema(userPreferences).o
 
 export type InsertUserPreferences = z.infer<typeof insertUserPreferencesSchema>;
 export type UserPreferences = typeof userPreferences.$inferSelect;
+
+// MECHANIC BOOKING & MESSAGING TABLES
+
+// Service Bookings table - customer service requests to mechanics
+export const serviceBookings = pgTable("service_bookings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  customerId: varchar("customer_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  mechanicId: varchar("mechanic_id").notNull().references(() => mechanics.id, { onDelete: "cascade" }),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+  serviceType: varchar("service_type", { length: 100 }).notNull(),
+  description: text("description"),
+  status: varchar("status", { length: 20 }).default("pending").notNull(), // pending, accepted, in_progress, completed, cancelled
+  scheduledDate: timestamp("scheduled_date"),
+  estimatedCost: integer("estimated_cost"), // in cents
+  actualCost: integer("actual_cost"), // in cents
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_service_bookings_customer_id").on(table.customerId),
+  index("idx_service_bookings_mechanic_id").on(table.mechanicId),
+  index("idx_service_bookings_status").on(table.status),
+  index("idx_service_bookings_scheduled_date").on(table.scheduledDate),
+]);
+
+export const serviceBookingsRelations = relations(serviceBookings, ({ one, many }) => ({
+  customer: one(users, {
+    fields: [serviceBookings.customerId],
+    references: [users.id],
+  }),
+  mechanic: one(mechanics, {
+    fields: [serviceBookings.mechanicId],
+    references: [mechanics.id],
+  }),
+  vehicle: one(vehicles, {
+    fields: [serviceBookings.vehicleId],
+    references: [vehicles.id],
+  }),
+  messages: many(mechanicMessages),
+}));
+
+export const insertServiceBookingSchema = createInsertSchema(serviceBookings).omit({
+  id: true,
+  customerId: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertServiceBooking = z.infer<typeof insertServiceBookingSchema>;
+export type ServiceBooking = typeof serviceBookings.$inferSelect;
+
+// Mechanic Messages table - chat between mechanic and customer
+export const mechanicMessages = pgTable("mechanic_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  bookingId: varchar("booking_id").notNull().references(() => serviceBookings.id, { onDelete: "cascade" }),
+  senderId: varchar("sender_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  receiverId: varchar("receiver_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  content: text("content").notNull(),
+  attachmentUrl: varchar("attachment_url", { length: 500 }), // URL to image/document
+  attachmentType: varchar("attachment_type", { length: 20 }), // image, pdf, doc
+  isRead: integer("is_read").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_mechanic_messages_booking_id").on(table.bookingId),
+  index("idx_mechanic_messages_sender_id").on(table.senderId),
+  index("idx_mechanic_messages_receiver_id").on(table.receiverId),
+  index("idx_mechanic_messages_created_at").on(table.createdAt),
+]);
+
+export const mechanicMessagesRelations = relations(mechanicMessages, ({ one }) => ({
+  booking: one(serviceBookings, {
+    fields: [mechanicMessages.bookingId],
+    references: [serviceBookings.id],
+  }),
+  sender: one(users, {
+    fields: [mechanicMessages.senderId],
+    references: [users.id],
+  }),
+  receiver: one(users, {
+    fields: [mechanicMessages.receiverId],
+    references: [users.id],
+  }),
+}));
+
+export const insertMechanicMessageSchema = createInsertSchema(mechanicMessages).omit({
+  id: true,
+  isRead: true,
+  createdAt: true,
+});
+
+export type InsertMechanicMessage = z.infer<typeof insertMechanicMessageSchema>;
+export type MechanicMessage = typeof mechanicMessages.$inferSelect;
+
+// Work Jobs table - detailed job tracking for mechanics
+export const workJobs = pgTable("work_jobs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  bookingId: varchar("booking_id").notNull().unique().references(() => serviceBookings.id, { onDelete: "cascade" }),
+  mechanicId: varchar("mechanic_id").notNull().references(() => mechanics.id, { onDelete: "cascade" }),
+  status: varchar("status", { length: 20 }).default("pending").notNull(), // pending, accepted, in_progress, completed
+  priority: varchar("priority", { length: 10 }).default("normal").notNull(), // low, normal, high, urgent
+  partsNeeded: text("parts_needed").array(), // Array of part names
+  estimateUrl: varchar("estimate_url", { length: 500 }), // URL to estimate document
+  invoiceUrl: varchar("invoice_url", { length: 500 }), // URL to invoice document
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_work_jobs_booking_id").on(table.bookingId),
+  index("idx_work_jobs_mechanic_id").on(table.mechanicId),
+  index("idx_work_jobs_status").on(table.status),
+  index("idx_work_jobs_priority").on(table.priority),
+]);
+
+export const workJobsRelations = relations(workJobs, ({ one }) => ({
+  booking: one(serviceBookings, {
+    fields: [workJobs.bookingId],
+    references: [serviceBookings.id],
+  }),
+  mechanic: one(mechanics, {
+    fields: [workJobs.mechanicId],
+    references: [mechanics.id],
+  }),
+}));
+
+export const insertWorkJobSchema = createInsertSchema(workJobs).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  completedAt: true,
+});
+
+export type InsertWorkJob = z.infer<typeof insertWorkJobSchema>;
+export type WorkJob = typeof workJobs.$inferSelect;
