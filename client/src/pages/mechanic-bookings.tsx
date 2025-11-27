@@ -10,14 +10,14 @@ import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
 export default function MechanicBookingsPage() {
-  const { shop } = useContext(MechanicContext);
+  const { shop, isLoading: contextIsLoading } = useContext(MechanicContext);
   const { toast } = useToast();
 
   // Determine the true mechanic ID
   const mechanicId = shop?.id || shop?.mechanicId || shop?.listingId;
 
-  const { data: bookingsData, isLoading, error } = useQuery({
-    queryKey: [`/api/service-requests/mechanic`, mechanicId],
+  const { data: bookingsData, isLoading: bookingsIsLoading, error } = useQuery({
+    queryKey: ["/api/service-requests/mechanic", mechanicId],
     queryFn: async () => {
       if (!mechanicId) throw new Error("Mechanic ID missing – shop not linked properly");
       const response: any = await apiRequest("GET", `/api/service-requests/mechanic/${mechanicId}`);
@@ -37,7 +37,7 @@ export default function MechanicBookingsPage() {
         title: "Success!",
         description: "Service request marked as completed",
       });
-      queryClient.invalidateQueries({ queryKey: [`/api/service-requests/mechanic`, mechanicId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/service-requests/mechanic", mechanicId] });
     },
     onError: (error: any) => {
       toast({
@@ -68,6 +68,30 @@ export default function MechanicBookingsPage() {
     }
   };
 
+  // Wait for MechanicContext to load first
+  if (contextIsLoading) {
+    return (
+      <div className="min-h-screen bg-background p-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex items-center gap-3 mb-2">
+            <Calendar className="h-8 w-8 text-purple-400" />
+            <h1 className="text-3xl font-bold">Bookings & Appointments</h1>
+          </div>
+          <p className="text-muted-foreground mb-6">Manage your service appointments and schedule</p>
+          <div className="grid gap-4">
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-32 bg-muted rounded-lg animate-pulse"
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Then check if shop exists
   if (!shop) {
     return (
       <div className="min-h-screen bg-background p-6">
