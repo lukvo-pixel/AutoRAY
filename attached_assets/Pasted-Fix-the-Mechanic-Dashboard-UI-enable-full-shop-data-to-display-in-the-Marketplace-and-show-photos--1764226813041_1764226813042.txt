@@ -1,0 +1,212 @@
+Fix the Mechanic Dashboard UI, enable full shop data to display in the Marketplace, and show photos + descriptions + contact info + verified badges.
+
+Copy → Paste this directly into Replit:
+
+🚧 REPLIT AI — FIX MECHANIC DASHBOARD + MARKETPLACE + SHOP DATA
+
+I need you to fix several issues across the Mechanic System:
+
+✅ 1. Fix Mechanic Dashboard UI (It looks mid)
+
+Redesign the dashboard to look clean and premium:
+
+Make the top “Shop Overview” card wider, taller, and more visually organized.
+
+Include:
+
+Shop name
+
+Plan badge
+
+Rating
+
+Renew date
+
+Services count
+
+Leads
+
+Views
+
+Messages
+
+Add icons to every stat for visual clarity.
+
+Add a large banner with the shop’s cover photo (from shop photos).
+
+Add a button row:
+
+View Profile
+
+Edit Shop
+
+Delete Shop (confirm modal required)
+
+Use the same design language as the homepage (dark gradient + neon accents).
+
+✅ 2. Fix Sidebar Logic
+
+The Mechanic dropdown should always be visible, BUT:
+
+IF the user has NOT created a mechanic shop, then all items under “Mechanic” should be locked.
+
+Only Mechanic Dashboard + Become a Mechanic should be clickable.
+
+On click of locked items, show a modal:
+
+“You must create your mechanic shop first.”
+
+IF the user DID create a shop, unlock everything:
+
+Mechanic Dashboard
+
+Bookings & Appointments
+
+Messages / Chat
+
+Vehicles in Service
+
+Manage Shop Listing
+
+Manage Services & Pricing
+
+Reviews & Ratings
+
+EvoSync AI Tools
+
+Make sure unlocking is triggered by:
+
+if (user.mechanicShopExists === true) { show full menu }
+
+✅ 3. Fix Mechanic Marketplace (Missing Photos + Description)
+
+Right now the marketplace only shows basic fields.
+You must update it to display ALL fields from shop listing, including:
+
+Show in each card:
+
+Shop photo (main/cover image)
+
+Shop name
+
+Rating
+
+Verified badge (if user has premium plan)
+
+Address (city + state)
+
+Description (shortened to 120 chars with “Read More”)
+
+Phone number
+
+Services (as tags)
+
+Price range or category
+
+“Book” button
+
+“View Profile” button
+
+Fix the backend fetch:
+
+The API must include:
+
+{
+  "name": "",
+  "description": "",
+  "photos": [],
+  "services": [],
+  "rating": 0,
+  "address": "",
+  "city": "",
+  "state": "",
+  "zipcode": "",
+  "phone": "",
+  "plan": "",
+  "verified": true/false
+}
+
+
+If fields are missing, update the database model so they get saved during shop creation.
+
+✅ 4. Ensure Shop Profiles Display Everything
+
+When clicking View Profile, show:
+
+Large banner (cover photo)
+
+Shop name
+
+Rating stars
+
+Verified checkmark (if premium)
+
+Location
+
+Phone
+
+About / Description
+
+Shop Photos (carousel)
+
+Services Offered (grid tags)
+
+Button: “Back to Dashboard”
+
+✅ 5. Delete Shop Must Work
+
+Right now delete returns 403 unauthorized.
+
+Fix it by:
+
+Checking shop owner ID matches logged-in user ID.
+
+Ensure delete API has correct permission logic.
+
+Show success toast + redirect to Mechanic Dashboard with “Create Your Shop” card visible.
+
+🔧 6. Make Mechanic Dashboard Show Photo & Description
+
+Under the main card, add:
+
+1 cover photo wide banner
+
+Description text block
+
+“Edit Description” button
+
+🎨 Design Requirements (IMPORTANT)
+
+Match the styling of:
+
+👉 The homepage hero section
+👉 The VizoTech Knowledge Grid
+👉 The Dashboard dark neon theme
+
+Use:
+
+Glassmorphism
+
+Rounded cards
+
+Neon blue / purple glows
+
+Subtle gradients
+
+Smooth shadows
+
+No choppy or compressed UI.
+
+🚀 DELIVERABLES:
+
+Updated Mechanic Dashboard UI
+
+Fixed Sidebar behavior logic
+
+Fully functional Mechanic Marketplace with all shop data
+
+Working Shop Profile page
+
+Working Delete Shop feature
+
+Support for photos, description, and premium verification
