@@ -44,6 +44,9 @@ export default function MechanicsMarketplace() {
 
   // Filter logic
   const filteredMechanics = allMechanics.filter((m: Mechanics) => {
+    // Only show active listings
+    if (m.status !== "active") return false;
+
     // Search: shop name, city/state, services
     const searchLower = searchTerm.toLowerCase();
     const matchesSearch =

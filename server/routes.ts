@@ -3237,7 +3237,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...validated,
         userId,
       });
-      res.status(201).json({ mechanic });
+      res.status(201).json({ success: true, mechanic });
     } catch (error: any) {
       res.status(400).json({ error: error.message });
     }

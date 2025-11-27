@@ -1462,6 +1462,7 @@ export const mechanics = pgTable("mechanics", {
   subscriptionExpiresAt: timestamp("subscription_expires_at"),
   leadsReceived: integer("leads_received").default(0),
   totalRevenue: integer("total_revenue").default(0), // in cents
+  status: varchar("status", { length: 20 }).default("active").notNull(), // "active" or "inactive"
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
@@ -1493,6 +1494,7 @@ export const insertMechanicsSchema = createInsertSchema(mechanics).omit({
   subscriptionExpiresAt: true,
   leadsReceived: true,
   totalRevenue: true,
+  status: true,
 }).extend({
   businessName: z.string().min(1).max(200),
   address: z.string().min(1).max(300),

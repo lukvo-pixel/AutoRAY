@@ -55,18 +55,13 @@ export default function MechanicDashboard() {
   const [, navigate] = useLocation();
   const [upgradingTo, setUpgradingTo] = useState<string | null>(null);
 
-  const { data: mechanicsListData } = useQuery({
-    queryKey: ["/api/mechanics"],
+  const { data: checkData } = useQuery({
+    queryKey: ["/api/mechanic/check"],
   });
 
-  const { data: userMechanicsData } = useQuery({
-    queryKey: ["/api/mechanics/user/:userId"],
-  });
-
-  const mechanicsList = Array.isArray(mechanicsListData) ? mechanicsListData : mechanicsListData?.mechanics || [];
-  const userMechanics = Array.isArray(userMechanicsData) ? userMechanicsData : userMechanicsData?.mechanics || [];
-
-  const mechanic = userMechanics[0] as Mechanics | undefined;
+  const mechanic = (checkData?.mechanic && checkData.mechanic.status === "active") 
+    ? checkData.mechanic as Mechanics 
+    : undefined;
 
   if (!mechanic) {
     return (
