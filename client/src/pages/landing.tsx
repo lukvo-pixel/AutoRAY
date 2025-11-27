@@ -193,7 +193,7 @@ export default function Landing() {
 
                 {/* Animated Glow Effect with Light Sweep */}
                 <motion.div
-                  className="absolute inset-0 bg-gradient-to-r from-cyan-500/30 via-purple-500/20 to-cyan-500/30 blur-3xl rounded-full"
+                  className="absolute inset-0 bg-gradient-to-r from-cyan-500/35 via-purple-500/25 to-cyan-500/35 blur-3xl rounded-full scale-125"
                   animate={{
                     backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'],
                   }}
@@ -208,7 +208,7 @@ export default function Landing() {
                 />
                 
                 {/* Neon Frame Container */}
-                <div className="relative rounded-3xl overflow-hidden p-6 bg-black/60 backdrop-blur-sm">
+                <div className="relative rounded-3xl overflow-hidden p-8 bg-black/60 backdrop-blur-sm">
                   {/* Animated Neon Border */}
                   <motion.div
                     className="absolute inset-0 rounded-3xl pointer-events-none"
@@ -252,7 +252,7 @@ export default function Landing() {
                     <img 
                       src={carEyesGif} 
                       alt="EvoSync AI" 
-                      className="w-full max-w-sm h-auto"
+                      className="w-full max-w-[560px] h-auto object-contain"
                     />
                   </div>
                 </div>
@@ -262,7 +262,7 @@ export default function Landing() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 1.2 }}
-                  className="absolute -top-8 -right-8 z-20"
+                  className="absolute -top-10 -right-10 z-20"
                 >
                   <motion.div
                     animate={{ y: [-4, 4, -4] }}
@@ -281,7 +281,7 @@ export default function Landing() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 1.3 }}
-                  className="absolute -bottom-8 -right-4 z-20"
+                  className="absolute -bottom-10 -right-6 z-20"
                 >
                   <motion.div
                     animate={{ y: [-4, 4, -4] }}
@@ -300,7 +300,7 @@ export default function Landing() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 1.4 }}
-                  className="absolute -bottom-2 -left-12 z-20"
+                  className="absolute -bottom-4 -left-16 z-20"
                 >
                   <motion.div
                     animate={{ y: [-4, 4, -4] }}
@@ -319,7 +319,7 @@ export default function Landing() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 1.5 }}
-                  className="absolute top-1/2 -right-24 z-20"
+                  className="absolute top-1/2 -right-28 z-20"
                 >
                   <motion.div
                     animate={{ y: [-4, 4, -4] }}
