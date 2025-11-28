@@ -1563,6 +1563,42 @@ export class DatabaseStorage implements IStorage {
     );
     return enriched;
   }
+
+  // Vehicle Market Value Estimator
+  async estimateMarketValue(vehicle: any) {
+    const currentYear = new Date().getFullYear();
+    const age = currentYear - vehicle.year;
+
+    // Base price approximation by brand tier
+    const brandTiers: any = {
+      "acura": 38000,
+      "honda": 32000,
+      "toyota": 33000,
+      "lexus": 42000,
+      "bmw": 52000,
+      "mercedes": 55000,
+      "ford": 30000,
+      "chevrolet": 29000,
+    };
+
+    const basePrice = brandTiers[vehicle.make.toLowerCase()] || 30000;
+
+    // Depreciation: 12% first year + 8% per year
+    let depreciation = basePrice * 0.12 + (basePrice * 0.08 * age);
+
+    // Mileage adjustment
+    const mileagePenaltyPerMile = 0.09; // 9 cents per mile
+    depreciation += vehicle.currentMileage * mileagePenaltyPerMile;
+
+    // Final value
+    const estimatedValue = Math.max(basePrice - depreciation, 1000);
+
+    return {
+      low: Math.round(estimatedValue * 0.9),
+      high: Math.round(estimatedValue * 1.1),
+      estimated: Math.round(estimatedValue),
+    };
+  }
 }
 
 export const storage = new DatabaseStorage();

@@ -1895,6 +1895,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get vehicle market value
+  app.get("/api/valuation/:vehicleId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { vehicleId } = req.params;
+
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle) return res.status(404).json({ error: "Vehicle not found" });
+      if (vehicle.userId !== userId) return res.status(403).json({ error: "Unauthorized" });
+
+      const valuation = await storage.estimateMarketValue(vehicle);
+      res.json(valuation);
+    } catch (error) {
+      console.error("Error getting valuation:", error);
+      res.status(500).json({ error: "Failed to get valuation" });
+    }
+  });
+
   // Maintenance History Import routes
   app.post("/api/maintenance/import/photo", isAuthenticated, upload.array('images', 10), async (req: any, res) => {
     try {

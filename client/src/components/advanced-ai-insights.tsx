@@ -2,6 +2,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, TrendingUp, CheckCircle2, Activity, Zap, Shield, DollarSign, Brain, Gauge } from "lucide-react";
 import type { Vehicle } from "@shared/schema";
+import { useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 interface AdvancedAIInsightsProps {
   vehicle?: Vehicle;
@@ -10,6 +12,15 @@ interface AdvancedAIInsightsProps {
 }
 
 export function AdvancedAIInsights({ vehicle, predictions = [], analytics }: AdvancedAIInsightsProps) {
+  // Fetch real market value for vehicle
+  const { data: marketValue } = useQuery({
+    queryKey: ["market-value", vehicle?.id],
+    queryFn: async () => {
+      const res = await apiRequest("GET", `/api/valuation/${vehicle?.id}`);
+      return res.json();
+    },
+    enabled: !!vehicle?.id,
+  });
   const formatCostRange = (item: any) => {
     if (item.userCostRange) {
       return `$${item.userCostRange[0]}${item.userCostRange[1] !== item.userCostRange[0] ? `-$${item.userCostRange[1]}` : ''}`;
@@ -63,7 +74,15 @@ export function AdvancedAIInsights({ vehicle, predictions = [], analytics }: Adv
     { title: "Anomalies Detected", icon: AlertTriangle, value: "1 detected", description: "Schedule service soon - Vehicle has 150,000 miles", color: "orange" },
     { title: "Recommended Actions", icon: Zap, value: "Schedule Engine Oil & Filter Change soon", description: "Schedule an Oil Filter Replacement soon. Schedule Two Replacement soon", color: "blue" },
     { title: "Fraud & History Integrity", icon: Shield, value: "Clean", description: "No odometer anomalies detected - Low risk of odometer fraud", color: "green" },
-    { title: "Resale Value Forecast", icon: DollarSign, value: "Market Value", description: "Current estimated value: $37,530-$39,250. Projected -8% over next 12 months. Maintenance Impact: +$800", color: "orange" },
+    { 
+      title: "Resale Value Forecast", 
+      icon: DollarSign, 
+      value: marketValue ? `$${marketValue.estimated.toLocaleString()}` : "Estimating...", 
+      description: marketValue 
+        ? `Estimated value: $${marketValue.low.toLocaleString()} – $${marketValue.high.toLocaleString()} based on ${vehicle?.year} ${vehicle?.make} ${vehicle?.model} with ${vehicle?.currentMileage.toLocaleString()} miles`
+        : "Loading market value...", 
+      color: "orange" 
+    },
     { title: "Safety & Recall Alerts", icon: Shield, value: "0 recalls", description: "No open recalls available for reference", color: "green" },
     { title: "Driving Risk & Insurance Impact", icon: Activity, value: "Risk Score: 82/100", description: "Aggressive braking patterns detected. Potential +0% higher premium based on driving patterns", color: "orange" },
   ];
