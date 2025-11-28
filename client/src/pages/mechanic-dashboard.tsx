@@ -71,10 +71,10 @@ export default function MechanicDashboard() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const queryClient = useQueryClient();
 
-  const { data: myListingData, refetch, isFetching } = useQuery<{ hasMechanic: boolean; mechanic: Mechanics | null }>({
+  const { data: myListingData, refetch, isFetching, isLoading } = useQuery<{ hasMechanic: boolean; mechanic: Mechanics | null }>({
     queryKey: ["/api/mechanic/my-listing"],
-    staleTime: 0, // Always refetch fresh data
-    gcTime: 0,
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    gcTime: 10 * 60 * 1000,
   });
 
   const mechanic = myListingData?.mechanic ? (myListingData.mechanic as Mechanics) : undefined;
@@ -126,7 +126,8 @@ export default function MechanicDashboard() {
     upgradeMutation.mutate(tier);
   };
 
-  if (!mechanic) {
+  // Show setup screen only on first load with no data
+  if (isLoading && !mechanic) {
     return (
       <>
         <div className="p-6 max-w-7xl mx-auto">
