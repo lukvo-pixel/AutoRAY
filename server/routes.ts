@@ -1662,9 +1662,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const finalMessage = promptMap[mode] || input;
 
       // Use existing chatWithAI function from ai-service
-      const result = await chatWithAI(userId, finalMessage);
+      const aiResponse = await chatWithAI(userId, finalMessage);
 
-      res.json({ result });
+      // Extract the actual message content from the response object
+      const messageContent = aiResponse?.message || aiResponse?.content || JSON.stringify(aiResponse);
+
+      res.json({ result: messageContent });
     } catch (error) {
       console.error("Mechanic AI Error:", error);
       res.status(500).json({ error: "AI analysis failed" });
