@@ -3503,13 +3503,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       const mechanicsList = await storage.getMechanicsByUserId(userId);
       const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
-      console.log(`[API] GET /api/mechanic/my-listing - userId: ${userId}, found: ${!!mechanic}${mechanic ? `, businessName: ${mechanic.businessName}` : ""}`);
       res.json({ 
         hasMechanic: !!mechanic,
         mechanic
       });
     } catch (error: any) {
-      console.error("[/api/mechanic/my-listing] Error:", error);
       res.status(500).json({ hasMechanic: false });
     }
   });
