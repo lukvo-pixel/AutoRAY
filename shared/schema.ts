@@ -1783,3 +1783,60 @@ export const insertBookingSchema = createInsertSchema(bookings).omit({
 
 export type InsertBooking = z.infer<typeof insertBookingSchema>;
 export type Booking = typeof bookings.$inferSelect;
+
+// Chat Conversations table - tracks chat threads between users and mechanics
+export const chatConversations = pgTable("chat_conversations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  mechanicId: varchar("mechanic_id").notNull().references(() => mechanics.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  bookingId: varchar("booking_id").references(() => bookings.id, { onDelete: "set null" }),
+  lastMessageAt: timestamp("last_message_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_chat_conversations_mechanic_id").on(table.mechanicId),
+  index("idx_chat_conversations_user_id").on(table.userId),
+  index("idx_chat_conversations_last_message").on(table.lastMessageAt),
+]);
+
+export const chatConversationsRelations = relations(chatConversations, ({ one, many }) => ({
+  mechanic: one(mechanics, { fields: [chatConversations.mechanicId], references: [mechanics.id] }),
+  user: one(users, { fields: [chatConversations.userId], references: [users.id] }),
+  booking: one(bookings, { fields: [chatConversations.bookingId], references: [bookings.id] }),
+  messages: many(chatMessages),
+}));
+
+// Chat Messages table - individual messages in conversations
+export const chatMessages = pgTable("chat_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  conversationId: varchar("conversation_id").notNull().references(() => chatConversations.id, { onDelete: "cascade" }),
+  senderId: varchar("sender_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  content: text("content").notNull(),
+  isRead: integer("is_read").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_chat_messages_conversation_id").on(table.conversationId),
+  index("idx_chat_messages_sender_id").on(table.senderId),
+  index("idx_chat_messages_created_at").on(table.createdAt),
+]);
+
+export const chatMessagesRelations = relations(chatMessages, ({ one }) => ({
+  conversation: one(chatConversations, { fields: [chatMessages.conversationId], references: [chatConversations.id] }),
+  sender: one(users, { fields: [chatMessages.senderId], references: [users.id] }),
+}));
+
+export const insertChatConversationSchema = createInsertSchema(chatConversations).omit({
+  id: true,
+  lastMessageAt: true,
+  createdAt: true,
+});
+
+export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
+  id: true,
+  isRead: true,
+  createdAt: true,
+});
+
+export type InsertChatConversation = z.infer<typeof insertChatConversationSchema>;
+export type ChatConversation = typeof chatConversations.$inferSelect;
+export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
+export type ChatMessage = typeof chatMessages.$inferSelect;

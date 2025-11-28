@@ -1687,6 +1687,254 @@ export class DatabaseStorage implements IStorage {
     }));
   }
 
+  // Chat System - Get or create conversation between user and mechanic
+  async getOrCreateConversation(userId: string, mechanicId: string, bookingId?: string): Promise<any> {
+    const { chatConversations, mechanics, users } = await import("@shared/schema");
+    
+    // Check if conversation already exists
+    const existing = await db
+      .select()
+      .from(chatConversations)
+      .where(and(
+        eq(chatConversations.userId, userId),
+        eq(chatConversations.mechanicId, mechanicId)
+      ))
+      .limit(1);
+    
+    if (existing.length > 0) {
+      return existing[0];
+    }
+    
+    // Create new conversation
+    const [conversation] = await db
+      .insert(chatConversations)
+      .values({
+        userId,
+        mechanicId,
+        bookingId: bookingId || null,
+      })
+      .returning();
+    
+    return conversation;
+  }
+
+  // Get all conversations for a user
+  async getUserConversations(userId: string): Promise<any[]> {
+    const { chatConversations, chatMessages, mechanics, users } = await import("@shared/schema");
+    
+    const conversations = await db
+      .select({
+        conversation: chatConversations,
+        mechanic: mechanics,
+      })
+      .from(chatConversations)
+      .leftJoin(mechanics, eq(chatConversations.mechanicId, mechanics.id))
+      .where(eq(chatConversations.userId, userId))
+      .orderBy(desc(chatConversations.lastMessageAt));
+    
+    // Get unread count for each conversation
+    const result = await Promise.all(conversations.map(async (row) => {
+      const unreadCount = await db
+        .select({ count: count() })
+        .from(chatMessages)
+        .where(and(
+          eq(chatMessages.conversationId, row.conversation.id),
+          eq(chatMessages.isRead, 0),
+          sql`${chatMessages.senderId} != ${userId}`
+        ));
+      
+      return {
+        ...row.conversation,
+        mechanic: row.mechanic,
+        unreadCount: unreadCount[0]?.count || 0,
+      };
+    }));
+    
+    return result;
+  }
+
+  // Get all conversations for a mechanic
+  async getMechanicConversations(mechanicId: string): Promise<any[]> {
+    const { chatConversations, chatMessages, mechanics, users } = await import("@shared/schema");
+    
+    // First get the mechanic's userId
+    const [mechanic] = await db
+      .select()
+      .from(mechanics)
+      .where(eq(mechanics.id, mechanicId));
+    
+    if (!mechanic) return [];
+    
+    const conversations = await db
+      .select({
+        conversation: chatConversations,
+        user: users,
+      })
+      .from(chatConversations)
+      .leftJoin(users, eq(chatConversations.userId, users.id))
+      .where(eq(chatConversations.mechanicId, mechanicId))
+      .orderBy(desc(chatConversations.lastMessageAt));
+    
+    // Get unread count for each conversation
+    const result = await Promise.all(conversations.map(async (row) => {
+      const unreadCount = await db
+        .select({ count: count() })
+        .from(chatMessages)
+        .where(and(
+          eq(chatMessages.conversationId, row.conversation.id),
+          eq(chatMessages.isRead, 0),
+          sql`${chatMessages.senderId} != ${mechanic.userId}`
+        ));
+      
+      return {
+        ...row.conversation,
+        user: row.user ? {
+          id: row.user.id,
+          firstName: row.user.firstName,
+          lastName: row.user.lastName,
+          profileImageUrl: row.user.profileImageUrl,
+        } : null,
+        unreadCount: unreadCount[0]?.count || 0,
+      };
+    }));
+    
+    return result;
+  }
+
+  // Get messages for a conversation
+  async getConversationMessages(conversationId: string): Promise<any[]> {
+    const { chatMessages, users } = await import("@shared/schema");
+    
+    const messages = await db
+      .select({
+        message: chatMessages,
+        sender: users,
+      })
+      .from(chatMessages)
+      .leftJoin(users, eq(chatMessages.senderId, users.id))
+      .where(eq(chatMessages.conversationId, conversationId))
+      .orderBy(chatMessages.createdAt);
+    
+    return messages.map(row => ({
+      ...row.message,
+      sender: row.sender ? {
+        id: row.sender.id,
+        firstName: row.sender.firstName,
+        lastName: row.sender.lastName,
+        profileImageUrl: row.sender.profileImageUrl,
+      } : null,
+    }));
+  }
+
+  // Send a chat message
+  async sendChatMessage(conversationId: string, senderId: string, content: string): Promise<any> {
+    const { chatMessages, chatConversations } = await import("@shared/schema");
+    
+    // Insert the message
+    const [message] = await db
+      .insert(chatMessages)
+      .values({
+        conversationId,
+        senderId,
+        content,
+      })
+      .returning();
+    
+    // Update conversation's lastMessageAt
+    await db
+      .update(chatConversations)
+      .set({ lastMessageAt: new Date() })
+      .where(eq(chatConversations.id, conversationId));
+    
+    return message;
+  }
+
+  // Mark messages as read
+  async markMessagesAsRead(conversationId: string, userId: string): Promise<void> {
+    const { chatMessages } = await import("@shared/schema");
+    
+    await db
+      .update(chatMessages)
+      .set({ isRead: 1 })
+      .where(and(
+        eq(chatMessages.conversationId, conversationId),
+        sql`${chatMessages.senderId} != ${userId}`
+      ));
+  }
+
+  // Get conversation by ID with full details
+  async getConversation(conversationId: string): Promise<any | null> {
+    const { chatConversations, mechanics, users } = await import("@shared/schema");
+    
+    const result = await db
+      .select({
+        conversation: chatConversations,
+        mechanic: mechanics,
+        user: users,
+      })
+      .from(chatConversations)
+      .leftJoin(mechanics, eq(chatConversations.mechanicId, mechanics.id))
+      .leftJoin(users, eq(chatConversations.userId, users.id))
+      .where(eq(chatConversations.id, conversationId))
+      .limit(1);
+    
+    if (result.length === 0) return null;
+    
+    const row = result[0];
+    return {
+      ...row.conversation,
+      mechanic: row.mechanic,
+      user: row.user ? {
+        id: row.user.id,
+        firstName: row.user.firstName,
+        lastName: row.user.lastName,
+        profileImageUrl: row.user.profileImageUrl,
+      } : null,
+    };
+  }
+
+  // Get unread message count for a user
+  async getUserUnreadCount(userId: string): Promise<number> {
+    const { chatConversations, chatMessages } = await import("@shared/schema");
+    
+    const result = await db
+      .select({ count: count() })
+      .from(chatMessages)
+      .innerJoin(chatConversations, eq(chatMessages.conversationId, chatConversations.id))
+      .where(and(
+        eq(chatConversations.userId, userId),
+        eq(chatMessages.isRead, 0),
+        sql`${chatMessages.senderId} != ${userId}`
+      ));
+    
+    return result[0]?.count || 0;
+  }
+
+  // Get unread message count for a mechanic
+  async getMechanicUnreadCount(mechanicId: string): Promise<number> {
+    const { chatConversations, chatMessages, mechanics } = await import("@shared/schema");
+    
+    // Get mechanic's userId
+    const [mechanic] = await db
+      .select()
+      .from(mechanics)
+      .where(eq(mechanics.id, mechanicId));
+    
+    if (!mechanic) return 0;
+    
+    const result = await db
+      .select({ count: count() })
+      .from(chatMessages)
+      .innerJoin(chatConversations, eq(chatMessages.conversationId, chatConversations.id))
+      .where(and(
+        eq(chatConversations.mechanicId, mechanicId),
+        eq(chatMessages.isRead, 0),
+        sql`${chatMessages.senderId} != ${mechanic.userId}`
+      ));
+    
+    return result[0]?.count || 0;
+  }
+
   // Recalculate and store Smart Analytics + Market Value for vehicle
   async recalculateVehicleAnalytics(userId: string, vehicleId: string): Promise<void> {
     try {

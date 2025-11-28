@@ -3383,6 +3383,169 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ============= CHAT SYSTEM ROUTES =============
+
+  // Get user's chat conversations
+  app.get("/api/chat/conversations", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      const conversations = await storage.getUserConversations(userId);
+      res.json(conversations);
+    } catch (error: any) {
+      console.error("[/api/chat/conversations] Error:", error);
+      res.status(500).json({ error: "Failed to fetch conversations" });
+    }
+  });
+
+  // Get mechanic's chat conversations (for mechanic inbox)
+  app.get("/api/chat/mechanic/conversations", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      const mechanicsList = await storage.getMechanicsByUserId(userId);
+      const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
+      if (!mechanic) {
+        return res.json([]);
+      }
+      const conversations = await storage.getMechanicConversations(mechanic.id);
+      res.json(conversations);
+    } catch (error: any) {
+      console.error("[/api/chat/mechanic/conversations] Error:", error);
+      res.status(500).json({ error: "Failed to fetch conversations" });
+    }
+  });
+
+  // Start or get existing conversation with a mechanic
+  app.post("/api/chat/start", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      const { mechanicId, bookingId } = req.body;
+      if (!mechanicId) {
+        return res.status(400).json({ error: "mechanicId is required" });
+      }
+      const conversation = await storage.getOrCreateConversation(userId, mechanicId, bookingId);
+      res.json(conversation);
+    } catch (error: any) {
+      console.error("[/api/chat/start] Error:", error);
+      res.status(500).json({ error: "Failed to start conversation" });
+    }
+  });
+
+  // Get messages for a conversation
+  app.get("/api/chat/conversations/:conversationId/messages", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      const { conversationId } = req.params;
+      
+      // Verify user has access to this conversation
+      const conversation = await storage.getConversation(conversationId);
+      if (!conversation) {
+        return res.status(404).json({ error: "Conversation not found" });
+      }
+      
+      // Check if user is either the user or the mechanic owner
+      const mechanicsList = await storage.getMechanicsByUserId(userId);
+      const userMechanicId = mechanicsList.length > 0 ? mechanicsList[0].id : null;
+      
+      if (conversation.userId !== userId && conversation.mechanicId !== userMechanicId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      // Mark messages as read
+      await storage.markMessagesAsRead(conversationId, userId);
+      
+      const messages = await storage.getConversationMessages(conversationId);
+      res.json({ conversation, messages });
+    } catch (error: any) {
+      console.error("[/api/chat/messages] Error:", error);
+      res.status(500).json({ error: "Failed to fetch messages" });
+    }
+  });
+
+  // Send a message in a conversation
+  app.post("/api/chat/conversations/:conversationId/messages", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      const { conversationId } = req.params;
+      const { content } = req.body;
+      
+      if (!content?.trim()) {
+        return res.status(400).json({ error: "Message content is required" });
+      }
+      
+      // Verify user has access to this conversation
+      const conversation = await storage.getConversation(conversationId);
+      if (!conversation) {
+        return res.status(404).json({ error: "Conversation not found" });
+      }
+      
+      // Check if user is either the user or the mechanic owner
+      const mechanicsList = await storage.getMechanicsByUserId(userId);
+      const userMechanicId = mechanicsList.length > 0 ? mechanicsList[0].id : null;
+      
+      if (conversation.userId !== userId && conversation.mechanicId !== userMechanicId) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+      
+      const message = await storage.sendChatMessage(conversationId, userId, content.trim());
+      res.json(message);
+    } catch (error: any) {
+      console.error("[/api/chat/send] Error:", error);
+      res.status(500).json({ error: "Failed to send message" });
+    }
+  });
+
+  // Get unread message count for current user
+  app.get("/api/chat/unread", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      const count = await storage.getUserUnreadCount(userId);
+      res.json({ unreadCount: count });
+    } catch (error: any) {
+      console.error("[/api/chat/unread] Error:", error);
+      res.status(500).json({ error: "Failed to get unread count" });
+    }
+  });
+
+  // Get unread message count for mechanic
+  app.get("/api/chat/mechanic/unread", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      const mechanicsList = await storage.getMechanicsByUserId(userId);
+      const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
+      if (!mechanic) {
+        return res.json({ unreadCount: 0 });
+      }
+      const count = await storage.getMechanicUnreadCount(mechanic.id);
+      res.json({ unreadCount: count });
+    } catch (error: any) {
+      console.error("[/api/chat/mechanic/unread] Error:", error);
+      res.status(500).json({ error: "Failed to get unread count" });
+    }
+  });
+
+  // ============= END CHAT SYSTEM ROUTES =============
+
   // Get single mechanic by ID (optimized fetch) - MUST be AFTER all specific routes
   app.get("/api/mechanics/:id", async (req, res) => {
     try {
