@@ -1,0 +1,103 @@
+REPLIT AI — FIX MECHANIC MESSAGES
+
+"Fix the messaging system so it connects ONLY to mechanics.
+Update all message-loading queries so conversations join with the mechanics table using senderId/receiverId → mechanics.userId.
+Here is the correct query:
+
+return await db
+  .select({
+    msg: mechanicMessages,
+    booking: bookings,
+    mechanic: mechanics,
+    customer: users,
+  })
+  .from(mechanicMessages)
+  .leftJoin(bookings, eq(mechanicMessages.bookingId, bookings.id))
+  .leftJoin(mechanics, eq(bookings.mechanicId, mechanics.id))
+  .leftJoin(users, eq(bookings.userId, users.id))
+  .where(or(
+    eq(mechanicMessages.senderId, userId),
+    eq(mechanicMessages.receiverId, userId)
+  ));
+
+
+Make sure:
+
+DO NOT join anything to parts marketplace sellers
+
+DO NOT join anything to auto parts marketplace
+
+DO NOT use serviceRequests/serviceBookings
+
+Use unified bookings table ONLY
+
+Messages must always return: mechanic, customer, vehicle
+
+Update the messages UI to read: item.mechanic.businessName
+
+Reset the Messages page under “Messages” to ONLY show mechanics from this JOIN."**
+
+✅ 2. FIX: Messages must use unified bookings table ID
+
+Your current schema:
+
+bookingId → serviceBookings.id ❌
+
+
+Should be:
+
+bookingId → bookings.id  ✔
+
+
+Replit must run this migration:
+
+ALTER TABLE mechanic_messages
+DROP CONSTRAINT mechanic_messages_booking_id_fkey;
+
+ALTER TABLE mechanic_messages
+ADD CONSTRAINT mechanic_messages_booking_id_fkey
+FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE;
+
+❌ WHY “MECHANIC NOT FOUND” STILL SHOWS
+
+Because the UI expects:
+
+row.mechanic.businessName
+
+
+But your backend is returning:
+
+seller profile
+
+incorrect user
+
+no mechanic row
+
+So the UI prints:
+
+Mechanic Not Found
+
+
+It’s working correctly — the data is wrong.
+
+🔥 I WILL GIVE YOU A SECOND REPLIT PROMPT (MESSAGES UI FIX)
+
+Paste this after the backend fix:
+
+REPLIT AI — FIX MESSAGES UI TO USE MECHANIC PROFILE
+
+**"Update the Messages page so conversation threads come from the unified bookings JOIN.
+
+Replace any logic referencing parts marketplace, sellers, or generic users.
+
+Conversation list item should read from:
+
+item.mechanic.businessName
+
+item.mechanic.logoUrl
+
+item.vehicle (from the booking join)
+
+item.msg.latestMessage
+
+Remove all references to parts marketplace sellers."**
