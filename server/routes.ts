@@ -5,7 +5,7 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertVehicleSchema, updateVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, insertAiFeedbackSchema, type VehicleDocument } from "@shared/schema";
 import { z } from "zod";
-import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance } from "./ai-service";
+import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance, runEvoSyncAI } from "./ai-service";
 import { orchestratePredictions, addSSEClient, removeSSEClient } from "./prediction-orchestrator";
 import { orchestrateDeepAnalysis } from "./deep-analysis-orchestrator";
 import { notificationService } from "./notification-service";
@@ -1639,7 +1639,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Mechanic AI endpoint - uses existing EvoSync AI engine
+  // Mechanic AI endpoint - specialized automotive professional
   app.post("/api/evosync/mechanic-ai", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
@@ -1661,13 +1661,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const finalMessage = promptMap[mode] || input;
 
-      // Use existing chatWithAI function from ai-service
-      const aiResponse = await chatWithAI(userId, finalMessage);
+      // Use specialized mechanic AI with hard-coded system role
+      const result = await runEvoSyncAI({
+        system: `
+You are EvoSync Mechanic AI — an ASE Master Technician with 20 years of hands-on repair shop experience.
+Your ONLY domain is automotive diagnostics, repair procedures, job time estimation, parts sourcing, customer communication, and professional shop operations.
+You must:
+- Give accurate mechanical explanations
+- Diagnose issues based strictly on automotive knowledge
+- Use real repair terminology (OEM, labor hours, DTC codes)
+- Avoid unnecessary filler or generic AI phrases
+- Provide step-by-step clarity
+- Suggest real parts and real brands
+- Offer shop-level professionalism in your replies
+- NEVER answer outside automotive topics
+- NEVER give uncertain or random guesses
+- If information is missing, ask a mechanic-style clarifying question
 
-      // Extract the actual message content from the response object
-      const messageContent = aiResponse?.message || aiResponse?.content || JSON.stringify(aiResponse);
+You behave EXACTLY like a real professional mechanic.
+        `,
+        message: finalMessage,
+        mode,
+        context: { mechanicId, userId }
+      });
 
-      res.json({ result: messageContent });
+      res.json({ result });
     } catch (error) {
       console.error("Mechanic AI Error:", error);
       res.status(500).json({ error: "AI analysis failed" });

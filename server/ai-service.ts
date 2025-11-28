@@ -2895,3 +2895,34 @@ Generate comprehensive, accurate analysis that reflects real-world maintenance n
     };
   }
 }
+
+/**
+ * Specialized AI function for mechanic-specific responses with custom system role
+ * Used by mechanic dashboard and specialized automotive tools
+ */
+export async function runEvoSyncAI(options: {
+  system: string;
+  message: string;
+  mode?: string;
+  context?: any;
+}): Promise<string> {
+  try {
+    const model = "gpt-4.1-mini";
+    
+    const response = await openai.chat.completions.create({
+      model,
+      messages: [
+        { role: "system", content: options.system },
+        { role: "user", content: options.message }
+      ],
+      temperature: 0.7,
+      max_tokens: 1500,
+    });
+
+    const content = response.choices[0]?.message?.content || "";
+    return content;
+  } catch (error) {
+    console.error("Error in runEvoSyncAI:", error);
+    throw error;
+  }
+}
