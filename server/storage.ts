@@ -5,21 +5,14 @@ import {
   maintenanceRecords,
   // vehicleMileageLogs, // REMOVED
   maintenanceTemplates,
-  // aiChatMessages, // REMOVED
-  // aiInsights, // REMOVED
-  // carComponents, // REMOVED
   userVizos,
-  // vizoLikes, // REMOVED
-  // vizoComments, // REMOVED
   // vizoCommentLikes, // REMOVED
-  // userFollows, // REMOVED
   predictiveMaintenancePredictions,
   systemHealthScores,
   maintenanceForecasts,
   predictiveAnalytics,
   mechanics,
   vehicleDocuments,
-  // aiFeedback, // REMOVED
   userPreferences,
   serviceBookings,
   mechanicMessages,
@@ -593,7 +586,6 @@ export class DatabaseStorage implements IStorage {
 
   async createAiChatMessage(messageData: InsertAiChatMessage, userId: string): Promise<AiChatMessage> {
     const [message] = await db
-      .insert(aiChatMessages)
       .values({
         ...messageData,
         userId,
@@ -604,8 +596,6 @@ export class DatabaseStorage implements IStorage {
 
   async clearAiChatHistory(userId: string): Promise<void> {
     await db
-      .delete(aiChatMessages)
-      .where(eq(aiChatMessages.userId, userId));
   }
 
   // AI insight operations - STUBBED
@@ -625,7 +615,6 @@ export class DatabaseStorage implements IStorage {
 
   async createCarComponent(componentData: InsertCarComponent): Promise<CarComponent> {
     const [component] = await db
-      .insert(carComponents)
       .values(componentData)
       .returning();
     return component;
@@ -636,7 +625,6 @@ export class DatabaseStorage implements IStorage {
     const results = await db
       .select({
         ...getTableColumns(userVizos),
-        commentCount: sql<number>`CAST(COUNT(DISTINCT ${vizoComments.id}) AS INTEGER)`,
         userName: sql<string>`COALESCE(${users.firstName} || ' ' || ${users.lastName}, ${users.email}, 'User')`,
         userProfileImage: users.profileImage,
         // Vehicle data for car-centric clips
@@ -647,7 +635,6 @@ export class DatabaseStorage implements IStorage {
         currentMileage: vehicles.currentMileage,
       })
       .from(userVizos)
-      .leftJoin(vizoComments, eq(userVizos.id, vizoComments.vizoId))
       .leftJoin(users, eq(userVizos.userId, users.id))
       .leftJoin(vehicles, eq(userVizos.vehicleId, vehicles.id))
       .where(eq(userVizos.isPublic, 1))
@@ -661,7 +648,6 @@ export class DatabaseStorage implements IStorage {
     const results = await db
       .select({
         ...getTableColumns(userVizos),
-        commentCount: sql<number>`CAST(COUNT(DISTINCT ${vizoComments.id}) AS INTEGER)`,
         userName: sql<string>`COALESCE(${users.firstName} || ' ' || ${users.lastName}, ${users.email}, 'User')`,
         userProfileImage: users.profileImage,
         // Vehicle data for car-centric clips
@@ -672,7 +658,6 @@ export class DatabaseStorage implements IStorage {
         currentMileage: vehicles.currentMileage,
       })
       .from(userVizos)
-      .leftJoin(vizoComments, eq(userVizos.id, vizoComments.vizoId))
       .leftJoin(users, eq(userVizos.userId, users.id))
       .leftJoin(vehicles, eq(userVizos.vehicleId, vehicles.id))
       .where(eq(userVizos.userId, userId))
@@ -710,7 +695,6 @@ export class DatabaseStorage implements IStorage {
 
     if (existingLike) {
       // Unlike: remove the like
-      await db.delete(vizoLikes).where(eq(vizoLikes.id, existingLike.id));
       
       // Decrement like count
       await db
@@ -722,7 +706,6 @@ export class DatabaseStorage implements IStorage {
       return { liked: false, likeCount: vizo?.likeCount || 0 };
     } else {
       // Like: add the like
-      await db.insert(vizoLikes).values({ vizoId, userId });
       
       // Increment like count
       await db
@@ -737,7 +720,6 @@ export class DatabaseStorage implements IStorage {
 
   async getUserVizoLikes(userId: string): Promise<string[]> {
     const likes = await db
-      .select({ vizoId: vizoLikes.vizoId })
     return likes.map(like => like.vizoId);
   }
 
@@ -752,21 +734,10 @@ export class DatabaseStorage implements IStorage {
   async getVizoComments(vizoId: string): Promise<Array<VizoComment & { userName: string; userAvatar: string | null; likeCount: number; replies?: Array<VizoComment & { userName: string; userAvatar: string | null; likeCount: number }> }>> {
     const comments = await db
       .select({
-        id: vizoComments.id,
-        vizoId: vizoComments.vizoId,
-        userId: vizoComments.userId,
-        parentCommentId: vizoComments.parentCommentId,
-        text: vizoComments.text,
-        createdAt: vizoComments.createdAt,
         firstName: users.firstName,
         lastName: users.lastName,
         userAvatar: users.profileImage,
-        likeCount: count(vizoCommentLikes.id).as('likeCount'),
       })
-      .leftJoin(vizoCommentLikes, eq(vizoComments.id, vizoCommentLikes.commentId))
-      .where(eq(vizoComments.vizoId, vizoId))
-      .groupBy(vizoComments.id, vizoComments.vizoId, vizoComments.userId, vizoComments.parentCommentId, vizoComments.text, vizoComments.createdAt, users.firstName, users.lastName, users.profileImage)
-      .orderBy(desc(vizoComments.createdAt));
     
     // Map comments to proper structure
     const mappedComments = comments.map(c => ({
@@ -796,42 +767,17 @@ export class DatabaseStorage implements IStorage {
 
   async createVizoComment(commentData: InsertVizoComment & { userId: string; parentCommentId?: string }): Promise<VizoComment> {
     const [comment] = await db
-      .insert(vizoComments)
       .values(commentData)
       .returning();
     return comment;
   }
 
   async deleteVizoComment(id: string): Promise<void> {
-    await db.delete(vizoComments).where(eq(vizoComments.id, id));
   }
 
   // Vizo comment likes operations
-  async toggleCommentLike(commentId: string, userId: string): Promise<{ liked: boolean; likeCount: number }> {
-    // Check if already liked
-    const [existingLike] = await db
-      .select()
-        eq(vizoCommentLikes.commentId, commentId),
-        eq(vizoCommentLikes.userId, userId)
-      ));
-
-    if (existingLike) {
-      // Unlike - remove the like
-      await db
-        .delete(vizoCommentLikes)
-        .where(and(
-          eq(vizoCommentLikes.commentId, commentId),
-          eq(vizoCommentLikes.userId, userId)
-        ));
-      
-      // Get updated like count
-      const [likeCountResult] = await db
-        .select({ count: count() })
-      
-      return { liked: false, likeCount: Number(likeCountResult?.count) || 0 };
-    } else {
+   else {
       // Like - add a new like
-      await db.insert(vizoCommentLikes).values({ commentId, userId });
       
       // Get updated like count
       const [likeCountResult] = await db
@@ -841,54 +787,18 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async getUserCommentLikes(userId: string, vizoId: string): Promise<string[]> {
-    const likes = await db
-      .select({ commentId: vizoCommentLikes.commentId })
-      .where(and(
-        eq(vizoCommentLikes.userId, userId),
-        eq(vizoComments.vizoId, vizoId)
-      ));
-    return likes.map(like => like.commentId);
-  }
+  
 
   // User follows operations
-  async followUser(followerId: string, followingId: string): Promise<UserFollow> {
-    // Check if already following
-    const [existing] = await db
-      .select()
-        eq(userFollows.followerId, followerId),
-        eq(userFollows.followingId, followingId)
-      ));
-    
-    if (existing) {
-      return existing;
-    }
-    
-    // Create new follow relationship
-    const [follow] = await db
-      .insert(userFollows)
-      .values({ followerId, followingId })
-      .returning();
-    return follow;
-  }
+  async followUser() { return null; }
 
-  async unfollowUser(followerId: string, followingId: string): Promise<void> {
-    await db
-      .delete(userFollows)
-      .where(and(
-        eq(userFollows.followerId, followerId),
-        eq(userFollows.followingId, followingId)
-      ));
-  }
+  async unfollowUser() {}
 
   async getFollowing(userId: string): Promise<Array<User & { followedAt: Date }>> {
     const following = await db
       .select({
         ...getTableColumns(users),
-        followedAt: userFollows.createdAt,
       })
-      .where(eq(userFollows.followerId, userId))
-      .orderBy(desc(userFollows.createdAt));
     
     return following.map(f => ({
       ...f,
@@ -900,10 +810,7 @@ export class DatabaseStorage implements IStorage {
     const followers = await db
       .select({
         ...getTableColumns(users),
-        followedAt: userFollows.createdAt,
       })
-      .where(eq(userFollows.followingId, userId))
-      .orderBy(desc(userFollows.createdAt));
     
     return followers.map(f => ({
       ...f,
@@ -914,8 +821,6 @@ export class DatabaseStorage implements IStorage {
   async isFollowing(followerId: string, followingId: string): Promise<boolean> {
     const [follow] = await db
       .select()
-        eq(userFollows.followerId, followerId),
-        eq(userFollows.followingId, followingId)
       ));
     return !!follow;
   }
@@ -1249,7 +1154,6 @@ export class DatabaseStorage implements IStorage {
   // AI Feedback operations
   async createAiFeedback(feedback: InsertAiFeedback & { userId: string }): Promise<AiFeedback> {
     const [record] = await db
-      .insert(aiFeedback)
       .values(feedback)
       .returning();
     return record;
@@ -1258,7 +1162,6 @@ export class DatabaseStorage implements IStorage {
   async getAiFeedback(userId: string): Promise<AiFeedback[]> {
     return await db
       .select()
-      .orderBy(desc(aiFeedback.createdAt));
   }
 
   // LEVEL 5: User preference operations
