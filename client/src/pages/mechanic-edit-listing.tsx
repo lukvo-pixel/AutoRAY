@@ -1,34 +1,38 @@
-import { useRoute } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Loader2, ArrowLeft } from "lucide-react";
+import { Loader2, ArrowLeft, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
+import type { Mechanics } from "@shared/schema";
 
 export default function MechanicEditListing() {
-  const [match, params] = useRoute("/mechanic/edit/:id");
   const [, navigate] = useLocation();
   const { toast } = useToast();
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["/api/mechanics", params?.id],
-    enabled: !!params?.id,
+  const { data: mechanic, isLoading } = useQuery<Mechanics | null>({
+    queryKey: ["current-mechanic"],
+    queryFn: async () => {
+      const res = await apiRequest("GET", "/api/mechanics/me");
+      return await res.json();
+    },
+    staleTime: 0,
+    gcTime: 0,
   });
-
-  const mechanic = data?.mechanic;
 
   const mutation = useMutation({
     mutationFn: async (formData: any) => {
-      const response: any = await apiRequest("PUT", `/api/mechanics/${params?.id}`, formData);
+      if (!mechanic?.id) throw new Error("No mechanic found");
+      const response = await apiRequest("PUT", `/api/mechanics/${mechanic.id}`, formData);
       return response.json();
     },
     onSuccess: () => {
       toast({ title: "Success", description: "Listing updated successfully" });
-      navigate("/mechanic");
+      queryClient.invalidateQueries({ queryKey: ["current-mechanic"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/mechanic/my-listing"] });
+      navigate("/mechanic-dashboard");
     },
     onError: (error: any) => {
       toast({ title: "Error", description: error.message || "Failed to update listing", variant: "destructive" });
@@ -47,8 +51,12 @@ export default function MechanicEditListing() {
     return (
       <div className="p-6 max-w-4xl mx-auto">
         <Card className="p-12 text-center space-y-4">
-          <h2 className="text-2xl font-bold">Listing not found</h2>
-          <Button onClick={() => navigate("/mechanic")}>Back to Dashboard</Button>
+          <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto" />
+          <h2 className="text-2xl font-bold">No Mechanic Listing</h2>
+          <p className="text-muted-foreground">You need to create a mechanic shop first.</p>
+          <Button onClick={() => navigate("/mechanic-dashboard")} data-testid="button-back-dashboard">
+            Go to Dashboard
+          </Button>
         </Card>
       </div>
     );
@@ -70,7 +78,7 @@ export default function MechanicEditListing() {
   return (
     <div className="p-6 max-w-2xl mx-auto space-y-6">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" onClick={() => navigate("/mechanic")} data-testid="button-back">
+        <Button variant="ghost" size="icon" onClick={() => navigate("/mechanic-dashboard")} data-testid="button-back">
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <h1 className="text-3xl font-bold">Edit Listing</h1>
@@ -107,15 +115,39 @@ export default function MechanicEditListing() {
             <label className="text-sm font-semibold mb-2 block">Years in Business</label>
             <Input
               name="yearsInBusiness"
-              type="number"
               defaultValue={mechanic.yearsInBusiness || 0}
+              type="number"
+              min="0"
               data-testid="input-years"
             />
           </div>
 
-          <Button type="submit" disabled={mutation.isPending} className="w-full" data-testid="button-save">
-            {mutation.isPending ? "Saving..." : "Save Changes"}
-          </Button>
+          <div className="flex gap-3 pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => navigate("/mechanic-dashboard")}
+              className="flex-1"
+              data-testid="button-cancel"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              disabled={mutation.isPending}
+              className="flex-1"
+              data-testid="button-save"
+            >
+              {mutation.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  Saving...
+                </>
+              ) : (
+                "Save Changes"
+              )}
+            </Button>
+          </div>
         </form>
       </Card>
     </div>

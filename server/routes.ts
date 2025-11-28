@@ -3561,19 +3561,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get mechanic by ID (public endpoint for viewing profiles)
-  app.get("/api/mechanics/:id", async (req: any, res) => {
-    try {
-      const mechanic = await storage.getMechanic(req.params.id);
-      if (!mechanic) {
-        return res.status(404).json({ error: "Mechanic not found" });
-      }
-      res.json({ mechanic });
-    } catch (error: any) {
-      res.status(500).json({ error: "Failed to fetch mechanic" });
-    }
-  });
-
   // Delete mechanic listing
   app.delete("/api/mechanics/:id", isAuthenticated, async (req: any, res) => {
     try {
