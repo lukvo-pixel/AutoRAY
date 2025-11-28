@@ -68,9 +68,10 @@ export default function RequestService() {
     (m: Mechanics) => m.id === form.watch("mechanicId")
   ) as Mechanics | undefined;
 
+  // Use unified /api/bookings endpoint for all service requests
   const requestServiceMutation = useMutation({
     mutationFn: async (data: RequestServiceForm) => {
-      const response: any = await apiRequest("POST", "/api/service-requests", data);
+      const response = await apiRequest("POST", "/api/bookings", data);
       const json = await response.json();
       return json;
     },
@@ -79,6 +80,8 @@ export default function RequestService() {
         title: "Success!",
         description: "Service request sent to mechanic",
       });
+      // Invalidate bookings cache so mechanic sees the new booking
+      queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
       navigate("/");
     },
     onError: (error: any) => {

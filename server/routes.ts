@@ -3783,6 +3783,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create a new unified booking (customer booking a mechanic)
+  app.post("/api/bookings", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { mechanicId, vehicleId, serviceType, description, requestedDate } = req.body;
+      
+      if (!mechanicId || !vehicleId || !serviceType) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+      
+      // Create unified booking in the bookings table
+      const booking = await storage.createBooking({
+        userId,
+        mechanicId,
+        vehicleId,
+        serviceNeeded: serviceType,
+        additionalDetails: description || null,
+        preferredDate: requestedDate ? new Date(requestedDate) : null,
+        status: "pending",
+      });
+      
+      res.json({ success: true, booking });
+    } catch (error: any) {
+      console.error("Error creating booking:", error);
+      res.status(500).json({ error: "Failed to create booking" });
+    }
+  });
+
   // Get bookings for mechanic dashboard (endpoint with mechanicId param)
   // Uses unified SQL JOIN query - always includes mechanic/user/vehicle data
   app.get("/api/bookings/mechanic/:mechanicId", isAuthenticated, async (req: any, res) => {
