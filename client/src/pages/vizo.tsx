@@ -14,6 +14,7 @@ import { useCommentsContext } from "@/contexts/comments-context";
 import { VizoUploadModal } from "@/components/vizo-upload-modal";
 import { BuildViewerModal } from "@/components/build-viewer-modal";
 import { VizoClipInfo } from "@/components/vizo-clip-info";
+import { useLocation } from "wouter";
 import type { UserVizo as BaseUserVizo, ClipMod, Vehicle } from "@shared/schema";
 
 // Extend UserVizo with aggregated fields from backend LEFT JOINs
@@ -67,6 +68,8 @@ const REACTION_EMOJIS = ["😂", "🔥", "❤️", "👍", "😮", "😍", "🎉
 
 export default function Vizo() {
   const { commentsDrawerOpen, setCommentsDrawerOpen } = useCommentsContext();
+  const [location] = useLocation();
+  const systemRefsRef = useRef<Map<string, HTMLElement>>(new Map());
   const [currentIndex, setCurrentIndex] = useState(0);
   const [reelMuteState, setReelMuteState] = useState<Map<string, { mediaType: 'video' | 'photo'; muted: boolean }>>(new Map());
   const [volumeLevels, setVolumeLevels] = useState<Map<string, number>>(new Map()); // 0 = muted, 0.3 = low, 1.0 = high
@@ -122,6 +125,24 @@ export default function Vizo() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Auto-scroll to system in Knowledge Grid when query param present
+  useEffect(() => {
+    const params = new URLSearchParams(location.split('?')[1] || '');
+    const systemId = params.get('system');
+    
+    if (systemId && systemRefsRef.current.has(systemId)) {
+      const element = systemRefsRef.current.get(systemId);
+      if (element) {
+        setTimeout(() => {
+          element.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
+          });
+        }, 100);
+      }
+    }
+  }, [location]);
 
   // Fetch user vizos
   const { data: userVizos = [], isLoading, refetch } = useQuery<UserVizo[]>({

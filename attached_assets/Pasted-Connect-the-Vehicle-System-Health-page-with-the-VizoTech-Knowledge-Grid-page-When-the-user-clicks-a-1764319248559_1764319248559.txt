@@ -1,0 +1,93 @@
+Connect the Vehicle System Health page with the VizoTech Knowledge Grid page.
+When the user clicks any system (Brakes, Engine, Cooling, etc.), automatically redirect to the corresponding system in the Knowledge Grid.
+Implement the steps below EXACTLY:”
+
+✅ 1. Create a shared System ID map
+
+Create a new file:
+
+client/src/data/systemMap.ts
+
+Paste:
+
+export const SYSTEM_MAP = {
+  brakes: "brake-system",
+  cooling: "cooling-system",
+  electrical: "electrical-system",
+  engine: "engine-system",
+  exhaust: "exhaust-system",
+  fuel: "fuel-system",
+  steering: "steering-system",
+  suspension: "suspension-system",
+  tires: "tire-system",
+  transmission: "transmission-system",
+  ignition: "ignition-system",
+  intake: "intake-air-system",
+  hvac: "hvac-system",
+};
+
+✅ 2. Add click handler to Vehicle Health cards
+
+In VehicleHealth.tsx:
+
+import { SYSTEM_MAP } from "@/data/systemMap";
+import { useRouter } from "next/router";
+
+const router = useRouter();
+
+const openSystem = (name) => {
+  const id = SYSTEM_MAP[name.toLowerCase()];
+  if (!id) return;
+  router.push(`/vizo-knowledge-grid?system=${id}`);
+};
+
+
+Then add to your card:
+
+<div onClick={() => openSystem(system.name)} className="cursor-pointer">
+
+✅ 3. Make the Knowledge Grid auto-scroll to the correct system
+
+In VizoKnowledgeGrid.tsx:
+
+import { useRouter } from "next/router";
+import { useEffect, useRef } from "react";
+
+const router = useRouter();
+const { system } = router.query;
+
+const systemRefs = useRef({});
+
+useEffect(() => {
+  if (system && systemRefs.current[system]) {
+    systemRefs.current[system].scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  }
+}, [system]);
+
+
+Attach refs to each system card:
+
+<div
+  ref={(el) => systemRefs.current["cooling-system"] = el}
+  id="cooling-system"
+  className="system-card"
+>
+
+✅ 4. Make Knowledge Grid back-connect to Vehicle Health (optional)
+
+Click “View Parts” → open Vehicle Health and highlight same system:
+
+router.push(`/vehicle-health?system=${id}`);
+
+🌟 RESULT
+
+Now your systems are FULLY connected:
+
+✔ Click “Brakes” in Health → auto-scroll to Brake System in Knowledge Grid
+✔ Click “Engine System” in Knowledge Grid → highlight Engine in Health
+✔ Same system IDs used everywhere
+✔ AI suggestions can also link to the correct system
+✔ Cleaner UX, feels like one unified system

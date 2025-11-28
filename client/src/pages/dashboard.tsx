@@ -7,7 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain } from "lucide-react";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { SYSTEM_MAP } from "@/data/systemMap";
 import type { Vehicle, MaintenanceRecord } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
 import { format, subMonths, startOfMonth } from "date-fns";
@@ -32,6 +33,7 @@ type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
 export default function Dashboard() {
   const { t } = useTranslation();
+  const [, navigate] = useLocation();
   const [backgroundTheme, setBackgroundTheme] = useState<BackgroundTheme>(() => {
     return (localStorage.getItem("dashboard-background") as BackgroundTheme) || "default";
   });
@@ -656,10 +658,18 @@ export default function Dashboard() {
                   const colors = getStatusColor(displayStatus);
                   const displayInsight = (system as any).insight || `System health at ${displayScore}%`;
 
+                  const handleSystemClick = () => {
+                    const systemId = SYSTEM_MAP[displayName.toLowerCase()];
+                    if (systemId) {
+                      navigate(`/vizo?system=${systemId}`);
+                    }
+                  };
+
                   return (
                     <button
                       key={idx}
-                      className={`p-4 rounded-lg border ${colors.border} ${colors.bg} hover-elevate transition-all text-left`}
+                      onClick={handleSystemClick}
+                      className={`p-4 rounded-lg border ${colors.border} ${colors.bg} hover-elevate transition-all text-left cursor-pointer`}
                       data-testid={`system-health-${idx}`}
                     >
                       <div className="flex items-start justify-between gap-2 mb-3">
