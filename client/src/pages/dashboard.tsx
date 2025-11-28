@@ -788,6 +788,7 @@ export default function Dashboard() {
               costRange={{ min: 89, max: 145 }}
               nearbyMechanics={3}
               explanation="Local mechanics offer certified service at competitive rates. This overdue maintenance is critical for vehicle safety and performance."
+              vehicle={activeVehicle}
             />
           </div>
         ) : null;
