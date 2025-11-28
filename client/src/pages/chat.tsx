@@ -75,6 +75,17 @@ export default function ChatPage() {
     refetchInterval: 10000,
   });
 
+  // Fetch separate unread counts for tabs
+  const { data: vizoUnread = 0 } = useQuery<number>({
+    queryKey: ["/api/chat/unread/vizo"],
+    refetchInterval: 5000,
+  });
+
+  const { data: mechanicUnread = 0 } = useQuery<number>({
+    queryKey: ["/api/chat/unread/mechanic"],
+    refetchInterval: 5000,
+  });
+
   const { data: chatData, isLoading: loadingMessages } = useQuery<{ conversation: any; messages: Message[] }>({
     queryKey: ["/api/chat/conversations", selectedConversation, "messages"],
     enabled: !!selectedConversation,
@@ -146,27 +157,37 @@ export default function ChatPage() {
           <div className="flex gap-2">
             <Button
               onClick={() => { setActiveTab("vizo"); setSelectedConversation(null); }}
-              className={`rounded-full transition-all ${
+              className={`rounded-full transition-all flex items-center gap-2 ${
                 activeTab === "vizo"
                   ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50"
                   : "bg-card/50 hover-elevate border border-border/30"
               }`}
               data-testid="tab-vizo-messages"
             >
-              <Users className="h-4 w-4 mr-2" />
+              <Users className="h-4 w-4" />
               Vizo Messages
+              {vizoUnread > 0 && (
+                <Badge className="h-5 px-1.5 bg-white/20 text-white text-xs" data-testid="badge-vizo-unread">
+                  {vizoUnread > 9 ? "9+" : vizoUnread}
+                </Badge>
+              )}
             </Button>
             <Button
               onClick={() => { setActiveTab("mechanic"); setSelectedConversation(null); }}
-              className={`rounded-full transition-all ${
+              className={`rounded-full transition-all flex items-center gap-2 ${
                 activeTab === "mechanic"
                   ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50"
                   : "bg-card/50 hover-elevate border border-border/30"
               }`}
               data-testid="tab-mechanic-messages"
             >
-              <MessageCircle className="h-4 w-4 mr-2" />
+              <MessageCircle className="h-4 w-4" />
               Mechanic Messages
+              {mechanicUnread > 0 && (
+                <Badge className="h-5 px-1.5 bg-white/20 text-white text-xs" data-testid="badge-mechanic-unread">
+                  {mechanicUnread > 9 ? "9+" : mechanicUnread}
+                </Badge>
+              )}
             </Button>
           </div>
         </div>
@@ -216,21 +237,22 @@ export default function ChatPage() {
                       </Avatar>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-medium truncate">
+                          <span className={`truncate ${conv.unreadCount > 0 ? "font-semibold text-foreground" : "font-medium"}`}>
                             {conv.mechanic?.businessName || "Mechanic"}
                           </span>
-                          <span className="text-xs text-muted-foreground flex-shrink-0">
-                            {formatConversationDate(new Date(conv.lastMessageAt))}
-                          </span>
+                          <div className="flex items-center gap-2 flex-shrink-0">
+                            {conv.unreadCount > 0 && (
+                              <div className="h-2 w-2 rounded-full bg-gradient-to-r from-cyan-400 to-blue-400 shadow-lg shadow-cyan-400/50" data-testid={`unread-dot-${conv.id}`} />
+                            )}
+                            <span className="text-xs text-muted-foreground">
+                              {formatConversationDate(new Date(conv.lastMessageAt))}
+                            </span>
+                          </div>
                         </div>
                         <div className="flex items-center justify-between mt-1">
-                          <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                            {conv.unreadCount > 0 && (
-                              <Badge className="bg-cyan-500 text-white h-5 min-w-5 flex items-center justify-center text-xs">
-                                {conv.unreadCount}
-                              </Badge>
-                            )}
-                          </div>
+                          <span className={`text-sm ${conv.unreadCount > 0 ? "text-foreground font-medium" : "text-muted-foreground"}`}>
+                            {conv.unreadCount > 0 ? `${conv.unreadCount} unread message${conv.unreadCount > 1 ? "s" : ""}` : "No unread messages"}
+                          </span>
                         </div>
                       </div>
                     </div>

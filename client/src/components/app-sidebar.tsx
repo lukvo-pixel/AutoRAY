@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, BookOpen, Calendar, Film, Users, ChevronDown, ChevronRight, Brain, Zap, Store, MessageCircle, BarChart3, DollarSign, Star, Gauge } from "lucide-react";
 import { FiFilm, FiUser, FiUsers } from "react-icons/fi";
 import { Link, useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import {
   Sidebar,
   SidebarContent,
@@ -105,6 +106,19 @@ export function AppSidebar() {
   
   const { hasShop, isLoading } = useMechanicContext();
 
+  // Fetch unread message counts
+  const { data: vizoUnread = 0 } = useQuery<number>({
+    queryKey: ["/api/chat/unread/vizo"],
+    refetchInterval: 5000,
+  });
+
+  const { data: mechanicUnread = 0 } = useQuery<number>({
+    queryKey: ["/api/chat/unread/mechanic"],
+    refetchInterval: 5000,
+  });
+
+  const totalUnread = vizoUnread + mechanicUnread;
+
   // Handle locked mechanic item clicks
   const handleLockedMechanicClick = (e: any) => {
     e.preventDefault();
@@ -184,6 +198,14 @@ export function AppSidebar() {
                     <Link href={item.url} data-testid={item.testId} className="text-sm">
                       <item.icon className="h-4.5 w-4.5" />
                       <span className="text-sm">{t(item.translationKey)}</span>
+                      {item.url === "/chat" && totalUnread > 0 && (
+                        <Badge 
+                          className="ml-auto h-5 w-5 flex items-center justify-center rounded-full text-xs bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50 font-bold"
+                          data-testid="badge-unread-messages"
+                        >
+                          {totalUnread > 9 ? "9+" : totalUnread}
+                        </Badge>
+                      )}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

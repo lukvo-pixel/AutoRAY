@@ -3703,6 +3703,43 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  // ============= NEW SEPARATE UNREAD ENDPOINTS FOR TABS =============
+
+  // Get unread Vizo (user-to-user) message count
+  app.get("/api/chat/unread/vizo", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      const count = await storage.getUserUnreadCount(userId);
+      res.json(count || 0);
+    } catch (error: any) {
+      console.error("[/api/chat/unread/vizo] Error:", error);
+      res.json(0);
+    }
+  });
+
+  // Get unread Mechanic message count
+  app.get("/api/chat/unread/mechanic", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      const mechanicsList = await storage.getMechanicsByUserId(userId);
+      const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
+      if (!mechanic) {
+        return res.json(0);
+      }
+      const count = await storage.getMechanicUnreadCount(mechanic.id);
+      res.json(count || 0);
+    } catch (error: any) {
+      console.error("[/api/chat/unread/mechanic] Error:", error);
+      res.json(0);
+    }
+  });
+
   // ============= END CHAT SYSTEM ROUTES =============
 
   // Get single mechanic by ID (optimized fetch) - MUST be AFTER all specific routes
