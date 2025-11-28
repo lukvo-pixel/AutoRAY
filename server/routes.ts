@@ -3787,13 +3787,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/bookings/mechanic/:mechanicId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
-      const mechanic = await storage.getMechanic(req.params.mechanicId);
+      const mechanicId = req.params.mechanicId;
+      console.log("[/api/bookings/mechanic/:mechanicId] mechanicId:", mechanicId, "userId:", userId);
+      
+      const mechanic = await storage.getMechanic(mechanicId);
+      console.log("[/api/bookings/mechanic/:mechanicId] mechanic:", mechanic ? mechanic.id : "NOT FOUND");
       
       if (!mechanic || mechanic.userId !== userId) {
+        console.log("[/api/bookings/mechanic/:mechanicId] Unauthorized - mechanic exists:", !!mechanic, "userId match:", mechanic?.userId === userId);
         return res.status(403).json({ error: "Unauthorized" });
       }
       
-      const bookings = await storage.getBookingsByMechanic(req.params.mechanicId);
+      const bookings = await storage.getBookingsByMechanic(mechanicId);
+      console.log("[/api/bookings/mechanic/:mechanicId] Found", bookings.length, "bookings");
       res.json(bookings);
     } catch (error: any) {
       console.error("Error fetching bookings:", error);
@@ -3805,16 +3811,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/mechanics/bookings", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
+      console.log("[/api/mechanics/bookings] userId:", userId);
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }
       const mechanicsList = await storage.getMechanicsByUserId(userId);
+      console.log("[/api/mechanics/bookings] mechanicsList.length:", mechanicsList.length);
       const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
       
       if (!mechanic) {
+        console.log("[/api/mechanics/bookings] No mechanic found for userId:", userId);
         return res.status(404).json({ error: "Mechanic not found" });
       }
       
+      console.log("[/api/mechanics/bookings] Found mechanic:", mechanic.id);
       const bookings = await storage.getBookingsByMechanic(mechanic.id);
       res.json(bookings);
     } catch (error: any) {
