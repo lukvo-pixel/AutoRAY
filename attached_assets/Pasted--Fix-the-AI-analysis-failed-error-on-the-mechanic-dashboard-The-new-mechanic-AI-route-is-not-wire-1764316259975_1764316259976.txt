@@ -1,0 +1,76 @@
+“Fix the ‘AI analysis failed’ error on the mechanic dashboard.
+The new mechanic AI route is not wired into the existing EvoSync AI engine.
+Do the following EXACT changes:”
+
+✅ 1. Update the backend route /api/evosync/mechanic-ai
+
+Replace the entire route with this:
+
+app.post("/api/evosync/mechanic-ai", async (req, res) => {
+  try {
+    const { mode, input } = req.body;
+
+    const promptTemplates = {
+      quote: `Generate a professional mechanic quote based on the following information:\n${input}`,
+      diagnostics: `Provide likely mechanical diagnoses based on these symptoms:\n${input}`,
+      reply: `Write a professional, friendly mechanic reply:\n${input}`,
+      recommend: `Provide recommended maintenance based on:\n${input}`,
+      parts: `List auto parts needed and show best prices from AutoZone, O'Reilly, NAPA, and Amazon for:\n${input}`,
+      photo: `Analyze automotive damage from the image or description:\n${input}`,
+      time: `Estimate average labor time for this job:\n${input}`,
+    };
+
+    const finalPrompt = promptTemplates[mode] || input;
+
+    const result = await runEvoSyncAI({
+      message: finalPrompt,
+      source: "mechanic-dashboard",
+      mode,
+    });
+
+    res.json({ result });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "AI analysis failed" });
+  }
+});
+
+✅ 2. Ensure this function exists or update it
+
+Your project uses something like:
+
+import { runEvoSyncAI } from "../services/ai-service";
+
+
+If not, add:
+
+import { runEvoSyncAI } from "@/server/ai-service";
+
+✅ 3. Fix the FRONTEND request body
+
+Inside MechanicAIPanel.tsx, change the fetch call to:
+
+const res = await fetch("/api/evosync/mechanic-ai", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    mode,
+    input,
+    metadata: {
+      userId: currentUser?.id,
+      mechanicId: mechanic?.id,
+      vehicleContext: null
+    }
+  })
+});
+
+🚀 AFTER THIS FIX:
+✔ No more “AI analysis failed”
+✔ Your mechanic tools will now talk to your real EvoSync AI
+✔ AI Quote Writer works
+✔ AI Diagnostics works
+✔ AI Reply Generator works
+✔ AI Parts Finder works
+✔ AI Time Estimator works
+✔ AI Photo Analyzer works (if you wire image upload next)
+✔ Mechanic dashboard becomes fully intelligent

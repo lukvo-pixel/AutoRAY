@@ -39,11 +39,20 @@ export default function MechanicAIPanel() {
       const res = await fetch("/api/evosync/mechanic-ai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode, input }),
+        body: JSON.stringify({
+          mode,
+          input,
+          metadata: {
+            source: "mechanic-dashboard",
+            mode,
+            vehicleContext: null,
+          },
+        }),
       });
 
       if (!res.ok) {
-        throw new Error("AI analysis failed");
+        const errorData = await res.json();
+        throw new Error(errorData.message || "AI analysis failed");
       }
 
       const data = await res.json();

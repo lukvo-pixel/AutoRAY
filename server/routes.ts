@@ -1643,42 +1643,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/evosync/mechanic-ai", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { mode, input } = req.body;
+      const { mode, input, metadata } = req.body;
 
       if (!mode || !input) {
         return res.status(400).json({ message: "Mode and input are required" });
       }
 
-      const promptMap: Record<string, string> = {
-        quote: `You are a professional auto mechanic. Generate a detailed, customer-ready quote based on this information:\n\n${input}\n\nInclude itemized services, labor hours, parts costs, and total estimated cost.`,
-        diagnostics: `You are an expert mechanic. Based on these symptoms, provide a diagnostic analysis:\n\n${input}\n\nList likely causes, potential issues, and recommended next steps.`,
-        reply: `You are a professional mechanic writing a customer response. Write a professional, friendly reply to this customer message:\n\n${input}\n\nKeep it concise, helpful, and professional.`,
-        recommend: `You are a vehicle maintenance expert. Based on this vehicle information, recommend maintenance services:\n\n${input}\n\nProvide specific services, estimated costs, and urgency levels.`,
-        parts: `You are a parts specialist. Find and recommend parts sources for:\n\n${input}\n\nSuggest parts from AutoZone, O'Reilly Auto, NAPA, and Amazon with estimated prices.`,
-        photo: `You are an automotive inspection expert. Analyze this automotive damage description:\n\n${input}\n\nIdentify likely issues, damage severity, repair urgency, and estimated costs.`,
-        time: `You are a mechanic with 20 years experience. Estimate labor time for:\n\n${input}\n\nProvide realistic hours, account for complications, and note any special equipment needed.`,
+      const promptTemplates: Record<string, string> = {
+        quote: `Generate a professional mechanic quote based on the following information:\n${input}`,
+        diagnostics: `Provide likely mechanical diagnoses based on these symptoms:\n${input}`,
+        reply: `Write a professional, friendly mechanic reply:\n${input}`,
+        recommend: `Provide recommended maintenance based on:\n${input}`,
+        parts: `List auto parts needed and show best prices from AutoZone, O'Reilly, NAPA, and Amazon for:\n${input}`,
+        photo: `Analyze automotive damage from the image or description:\n${input}`,
+        time: `Estimate average labor time for this job:\n${input}`,
       };
 
-      const prompt = promptMap[mode] || promptMap.quote;
-      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-      
-      const completion = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
-        messages: [
-          {
-            role: "system",
-            content: "You are an expert automotive mechanic AI assistant providing professional, accurate, and detailed advice."
-          },
-          {
-            role: "user",
-            content: prompt
-          }
-        ],
-        temperature: 0.7,
-        max_tokens: 1500
-      });
+      const finalPrompt = promptTemplates[mode] || input;
 
-      const result = completion.choices[0]?.message?.content || "Unable to generate result";
+      // Use the existing chatWithAI function to maintain consistency with the rest of the app
+      const result = await chatWithAI(userId, finalPrompt);
+
       res.json({ result });
     } catch (error) {
       console.error("Error in mechanic AI:", error);
