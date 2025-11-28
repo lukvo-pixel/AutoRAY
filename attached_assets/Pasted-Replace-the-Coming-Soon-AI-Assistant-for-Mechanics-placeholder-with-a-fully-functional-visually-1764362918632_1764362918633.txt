@@ -1,0 +1,99 @@
+Replace the “Coming Soon • AI Assistant for Mechanics” placeholder with a fully functional, visually advanced AI tool interface. This section should give mechanics access to the EvoSync AI Productivity Suite. Use a high-tech, dark-mode futuristic design consistent with the rest of the dashboard.
+
+🔧 Required Features & Tools to Implement
+
+Create a full AI Assistant panel with the following interactive tools:
+
+AI Tools Bar (Tabs or Pill Buttons)
+
+AI Quote Writer
+
+AI Diagnostics
+
+AI Customer Messenger Reply
+
+AI Recommendations
+
+AI Parts Finder
+
+AI Photo Analyzer (Upload image for damage estimation)
+
+AI Job Time Estimator
+
+Core Interface
+
+Large input text area where mechanics can paste customer messages, service notes, diagnostic codes, or problem descriptions
+
+Submit to AI button and response output display card
+
+Loading animation when AI is processing
+
+Download / Copy Response button
+
+Save as Service Estimate button (connect to booking & invoice system)
+
+📊 Integrations Needed
+
+Link AI Estimate output to Create Quote button and to invoice generator
+
+Link AI recommendations and job times to the Mechanic Dashboard performance metrics
+
+Allow mechanics to upload photos for analysis
+
+AI results should be stored in customer service history & messages
+
+UI / Design Requirements
+
+Remove placeholder card; replace with multi-panel tool dashboard
+
+Add header section:
+
+Title: EvoSync AI Mechanic Intelligence Suite
+
+Subtitle: Advanced AI tools designed to enhance shop efficiency
+
+Add statistics widgets: Quotes Created, Messages, Bookings, Leads, Rating
+
+Add professional animations & smooth transitions
+
+Use neumorphism/glow theme to match EvoSync interface
+
+Backend Requirements
+
+Connect the tool to the existing AI backend engine
+
+Route endpoints example:
+
+POST /ai/mechanic/diagnostics
+
+POST /ai/mechanic/quote
+
+POST /ai/mechanic/photo-analyzer
+
+Store query results in database and show previous history
+
+Expected Outcome
+
+After implementation the EvoSync AI Tools page will:
+
+Be a fully functional AI toolkit for mechanics instead of a placeholder
+
+Show real AI output, saved quote options, and photo damage assessment
+
+Increase business usability and mechanic workflow
+
+Match the high-tech interface used throughout the dashboard
+
+Deliverables
+
+Full UI implementation
+
+Working AI tool modules
+
+Connected backend endpoints
+
+Storage of responses & service notes
+
+Integration with booking, quotes, and messages
+
+Implement the full EvoSync AI Mechanic Intelligence Suite interface exactly as described and replace the Coming Soon placeholder with a production-ready tool dashboard.

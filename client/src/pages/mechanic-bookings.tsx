@@ -31,7 +31,6 @@ export default function MechanicBookingsPage() {
       const response = await apiRequest("GET", "/api/mechanics/bookings");
       return await response.json();
     },
-    enabled: !!mechanic,
     staleTime: 0,
     gcTime: 0,
   });
@@ -123,31 +122,6 @@ export default function MechanicBookingsPage() {
     );
   }
 
-  // If no mechanic after loading, show error
-  if (!mechanic) {
-    return (
-      <div className="min-h-screen bg-background p-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex items-center gap-3 mb-2">
-            <Calendar className="h-8 w-8 text-purple-400" />
-            <h1 className="text-3xl font-bold">Bookings & Appointments</h1>
-          </div>
-          <p className="text-muted-foreground mb-6">Manage your service appointments and schedule</p>
-          <Card className="p-8 bg-gradient-to-br from-card/80 to-card/40 border-primary/20 backdrop-blur">
-            <div className="flex items-start gap-3">
-              <AlertCircle className="h-5 w-5 text-yellow-500 flex-shrink-0 mt-0.5" />
-              <div>
-                <h3 className="font-semibold mb-1">Mechanic Profile Required</h3>
-                <p className="text-muted-foreground">
-                  You need to create a mechanic shop profile to view bookings. Go to Mechanic Dashboard to set up your shop.
-                </p>
-              </div>
-            </div>
-          </Card>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-background p-6">
