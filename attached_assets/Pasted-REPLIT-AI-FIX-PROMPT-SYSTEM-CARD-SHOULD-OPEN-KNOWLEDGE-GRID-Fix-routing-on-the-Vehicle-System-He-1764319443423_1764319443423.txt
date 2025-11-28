@@ -1,0 +1,79 @@
+REPLIT AI FIX PROMPT — SYSTEM CARD SHOULD OPEN KNOWLEDGE GRID
+
+“Fix routing on the Vehicle System Health page.
+Right now, when clicking any system card (Brakes, Engine, Cooling, etc.), it incorrectly navigates to Vizo Reels.
+I want it to navigate ONLY to the VizoTech Knowledge Grid page.”
+
+🔧 Implementation requirements:
+1. Remove any existing navigation pointing to /vizoFeed, /vizo, or /navigation.vizoFeed
+
+Search for ANY of these and delete them:
+
+router.push("/vizoFeed")
+router.push("/navigation.vizoFeed")
+router.push("/vizo")
+
+2. Add correct routing to the Knowledge Grid page
+
+Replace system card click handler with:
+
+import { SYSTEM_MAP } from "@/data/systemMap";
+import { useRouter } from "next/router";
+
+const router = useRouter();
+
+const handleSystemClick = (systemName: string) => {
+  const id = SYSTEM_MAP[systemName.toLowerCase()];
+  router.push(`/vizo-knowledge-grid?system=${id}`);
+};
+
+
+Attach handler:
+
+<div
+  onClick={() => handleSystemClick(system.name)}
+  className="cursor-pointer"
+>
+
+3. Create a shared system mapping file (if not already created)
+
+client/src/data/systemMap.ts
+
+export const SYSTEM_MAP = {
+  brakes: "brake-system",
+  cooling: "cooling-system",
+  electrical: "electrical-system",
+  engine: "engine-system",
+  exhaust: "exhaust-system",
+  fuel: "fuel-system",
+  steering: "steering-system",
+  suspension: "suspension-system",
+  tires: "tire-system",
+  transmission: "transmission-system",
+};
+
+4. Ensure Vizo Knowledge Grid accepts the system in the URL
+
+In VizoKnowledgeGrid.tsx:
+
+import { useRouter } from "next/router";
+import { useEffect } from "react";
+
+const router = useRouter();
+const { system } = router.query;
+
+useEffect(() => {
+  if (system) {
+    const section = document.getElementById(system);
+    if (section) {
+      section.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+}, [system]);
+
+🎯 EXPECTED BEHAVIOR AFTER FIX
+
+✔ Clicking Brakes → opens Knowledge Grid → scrolls to Brake System
+✔ Clicking Engine → opens Knowledge Grid → scrolls to Engine System
+✔ No more incorrect navigation to Vizo Reels
+✔ Proper page-to-page intelligence connection

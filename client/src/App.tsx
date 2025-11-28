@@ -67,6 +67,7 @@ const AIPartsFinder = lazy(() => import("@/pages/ai-tools-parts-finder"));
 const AIAutoReply = lazy(() => import("@/pages/ai-tools-auto-reply"));
 const MechanicEditListing = lazy(() => import("@/pages/mechanic-edit-listing"));
 const ChatPage = lazy(() => import("@/pages/chat"));
+const PartsEncyclopediaAsKnowledgeGrid = lazy(() => import("@/pages/parts-encyclopedia"));
 
 // Loading fallback component
 const PageLoader = () => (
@@ -96,6 +97,7 @@ function Router() {
           <Switch>
             {/* Public routes */}
             <Route path="/parts-encyclopedia" component={withTransition(PartsEncyclopedia)} />
+            <Route path="/vizo-knowledge-grid" component={withTransition(PartsEncyclopediaAsKnowledgeGrid)} />
             <Route path="/explore/mechanics" component={withTransition(MechanicsMarketplace)} />
             <Route path="/explore/mechanics/create" component={withTransition(MechanicCreateListing)} />
             <Route path="/explore/mechanics/:id" component={withTransition(MechanicProfile)} />

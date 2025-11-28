@@ -661,7 +661,7 @@ export default function Dashboard() {
                   const handleSystemClick = () => {
                     const systemId = SYSTEM_MAP[displayName.toLowerCase()];
                     if (systemId) {
-                      navigate(`/vizo?system=${systemId}`);
+                      navigate(`/vizo-knowledge-grid?system=${systemId}`);
                     }
                   };
 
