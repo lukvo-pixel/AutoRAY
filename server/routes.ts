@@ -4548,7 +4548,7 @@ You behave EXACTLY like a real professional mechanic.
   app.get("/messages/mechanics", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
-      const conversations = await storage.getConversationsByUser(userId, "mechanic");
+      const conversations = await storage.getUserConversations(userId);
       res.json(conversations);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch conversations" });
@@ -4589,7 +4589,7 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(400).json({ error: "Message content is required" });
       }
 
-      const message = await storage.sendMessage(conversationId, senderId, content.trim());
+      const message = await storage.sendChatMessage(conversationId, senderId, content.trim());
       res.json(message);
     } catch (error) {
       res.status(500).json({ error: "Failed to send message" });
@@ -4599,7 +4599,7 @@ You behave EXACTLY like a real professional mechanic.
   app.get("/api/chat/unread/mechanic", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
-      const unreadCount = await storage.getUnreadCount(userId, "mechanic");
+      const unreadCount = await storage.getUserUnreadCount(userId);
       res.json(unreadCount);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch unread count" });
@@ -4613,9 +4613,6 @@ You behave EXACTLY like a real professional mechanic.
       res.status(500).json({ error: "Failed to fetch unread count" });
     }
   });
-
-  // Auto-create conversation when booking is made
-  const originalBookingHandler = app._router.stack.find((r: any) => r.route?.path === "/api/bookings" && r.route?.methods?.post);
 
   // 3D Hologram Model API
   const hologramService = await import("./hologram-service.js");
