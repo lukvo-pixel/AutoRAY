@@ -3266,7 +3266,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get single mechanic by ID (optimized fetch)
+  // IMPORTANT: Routes with specific paths MUST be defined BEFORE /api/mechanics/:id
+  // otherwise Express will match the specific path segment as an :id parameter
+  
+  // Get bookings for current user's mechanic (auto-detected from auth)
+  app.get("/api/mechanics/bookings", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      
+      // Use getMechanicsByUserId (plural) - same as /api/mechanics/me
+      const mechanicsList = await storage.getMechanicsByUserId(userId);
+      const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
+      
+      if (!mechanic) {
+        // Return empty array instead of 404 to prevent frontend errors
+        return res.json([]);
+      }
+      
+      // Get unified bookings with all joined data
+      const bookings = await storage.getBookingsByMechanic(mechanic.id);
+      res.json(bookings);
+    } catch (error: any) {
+      console.error("Error fetching bookings:", error);
+      res.status(500).json({ error: "Failed to fetch bookings" });
+    }
+  });
+
+  // Get current user's mechanic (for bookings page and other mechanic features)
+  app.get("/api/mechanics/me", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      if (!userId) {
+        return res.status(401).json(null);
+      }
+      const mechanicsList = await storage.getMechanicsByUserId(userId);
+      const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
+      res.json(mechanic);
+    } catch (error: any) {
+      console.error("[/api/mechanics/me] Error:", error);
+      res.status(500).json(null);
+    }
+  });
+
+  // Get user's mechanics by user ID
+  app.get("/api/mechanics/user/:userId", isAuthenticated, async (req: any, res) => {
+    try {
+      if (req.user.id !== req.params.userId) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      const mechanicsList = await storage.getMechanicsByUserId(req.user.id);
+      res.json({ mechanics: mechanicsList });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to fetch user mechanics" });
+    }
+  });
+
+  // Get admin revenue stats
+  app.get("/api/mechanics/admin/revenue", isAuthenticated, async (req: any, res) => {
+    try {
+      const startDate = req.query.startDate ? new Date(req.query.startDate as string) : undefined;
+      const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+      const revenue = await storage.getMechanicsRevenue(startDate, endDate);
+      res.json({ revenue });
+    } catch (error: any) {
+      res.status(500).json({ error: "Failed to fetch revenue stats" });
+    }
+  });
+
+  // Get single mechanic by ID (optimized fetch) - MUST be AFTER all specific routes
   app.get("/api/mechanics/:id", async (req, res) => {
     try {
       const mechanic = await storage.getMechanic(req.params.id);
@@ -3512,22 +3582,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get current user's mechanic (for bookings page)
-  app.get("/api/mechanics/me", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      if (!userId) {
-        return res.status(401).json(null);
-      }
-      const mechanicsList = await storage.getMechanicsByUserId(userId);
-      const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
-      res.json(mechanic);
-    } catch (error: any) {
-      console.error("[/api/mechanics/me] Error:", error);
-      res.status(500).json(null);
-    }
-  });
-
   // Get mechanic profile by current user (TASK 4: Mechanic Dashboard endpoint)
   app.get("/api/mechanic/profile", isAuthenticated, async (req: any, res) => {
     try {
@@ -3547,19 +3601,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error fetching mechanic profile:", error);
       res.status(500).json({ error: "Failed to fetch mechanic profile" });
-    }
-  });
-
-  // Get user's mechanics
-  app.get("/api/mechanics/user/:userId", isAuthenticated, async (req: any, res) => {
-    try {
-      if (req.user.id !== req.params.userId) {
-        return res.status(403).json({ error: "Unauthorized" });
-      }
-      const mechanicsList = await storage.getMechanicsByUserId(req.user.id);
-      res.json({ mechanics: mechanicsList });
-    } catch (error: any) {
-      res.status(500).json({ error: "Failed to fetch user mechanics" });
     }
   });
 
@@ -3643,28 +3684,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error: any) {
       res.status(500).json({ error: "Failed to track message" });
-    }
-  });
-
-  // Get revenue reporting (admin/analytics placeholder)
-  app.get("/api/mechanics/admin/revenue", isAuthenticated, async (req: any, res) => {
-    try {
-      const revenue = await storage.getMechanicsRevenue();
-      res.json({ 
-        success: true,
-        data: revenue,
-        summary: {
-          totalMechanics: revenue.reduce((sum, r) => sum + r.count, 0),
-          totalRevenue: revenue.reduce((sum, r) => sum + r.revenue, 0),
-          pricingTiers: {
-            free: "Unlimited listings, 1 service category, no featured placement",
-            pro: "$29/month - Featured placement, lead notifications, priority messaging",
-            premium: "$79/month - All Pro features + priority support, custom branding"
-          }
-        }
-      });
-    } catch (error: any) {
-      res.status(500).json({ error: "Failed to generate revenue report" });
     }
   });
 
@@ -3833,33 +3852,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get bookings for current user's mechanic (auto-detected from auth)
-  // Uses same pattern as /api/mechanics/me which works reliably
-  app.get("/api/mechanics/bookings", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      if (!userId) {
-        return res.status(401).json({ error: "Unauthorized" });
-      }
-      
-      // Use getMechanicsByUserId (plural) - same as /api/mechanics/me
-      const mechanicsList = await storage.getMechanicsByUserId(userId);
-      const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
-      
-      if (!mechanic) {
-        // Return empty array instead of 404 to prevent frontend errors
-        return res.json([]);
-      }
-      
-      // Get unified bookings with all joined data
-      const bookings = await storage.getBookingsByMechanic(mechanic.id);
-      res.json(bookings);
-    } catch (error: any) {
-      console.error("Error fetching bookings:", error);
-      res.status(500).json({ error: "Failed to fetch bookings" });
-    }
-  });
-  
   // Update booking status (accept, decline, complete)
   app.patch("/api/bookings/:bookingId/status", isAuthenticated, async (req: any, res) => {
     try {
