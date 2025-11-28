@@ -10,6 +10,11 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import MechanicCreateListing from "@/pages/mechanic-create-listing";
 import { useMechanicContext } from "@/contexts/mechanic-context";
+import { MechanicStatsGrid } from "@/components/mechanic-stats-grid";
+import { MechanicQuickActions } from "@/components/mechanic-quick-actions";
+import { MechanicAnalytics } from "@/components/mechanic-analytics";
+import { MechanicActiveJobs } from "@/components/mechanic-active-jobs";
+import { MechanicLeadsFeed } from "@/components/mechanic-leads-feed";
 import type { Mechanics } from "@shared/schema";
 
 const SUBSCRIPTION_TIERS = {
@@ -188,7 +193,7 @@ export default function MechanicDashboard() {
       </div>
 
       {/* Your Shop - Full Width Card */}
-      <Card className="p-6 space-y-6 border-primary/20">
+      <Card className="p-6 space-y-2 border-primary/20">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1">
             <h2 className="text-2xl font-bold mb-1">{mechanic.businessName}</h2>
@@ -234,7 +239,7 @@ export default function MechanicDashboard() {
           </div>
         )}
 
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 py-4">
           <div className="space-y-1">
             <div className="text-xs font-semibold text-muted-foreground">Services</div>
             <div className="text-2xl font-bold">{mechanic.services?.length || 0}</div>
@@ -285,8 +290,32 @@ export default function MechanicDashboard() {
         </div>
       </Card>
 
+      {/* Business Overview Grid */}
+      <MechanicStatsGrid mechanic={mechanic} messageCount={mechanic.messagesReceived || 0} />
+
+      {/* Quick Actions */}
+      <div className="mt-8">
+        <h3 className="text-lg font-semibold text-white mb-4">Quick Actions</h3>
+        <MechanicQuickActions
+          onEditShop={() => navigate(`/mechanic/edit/${mechanic.id}`)}
+          onAddService={() => navigate(`/mechanic/edit/${mechanic.id}`)}
+        />
+      </div>
+
+      {/* Service Performance Analytics */}
+      <div className="mt-8">
+        <h3 className="text-lg font-semibold text-white mb-4">Service Performance</h3>
+        <MechanicAnalytics />
+      </div>
+
+      {/* Active Jobs */}
+      <MechanicActiveJobs jobs={[]} />
+
+      {/* Incoming Leads */}
+      <MechanicLeadsFeed leads={[]} />
+
       {/* EvoSync AI Tools - 2x2 Grid */}
-      <div className="space-y-3">
+      <div className="space-y-3 mt-8">
         <h3 className="text-xl font-bold">EvoSync AI Tools</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Card className="p-4 space-y-3 hover-elevate cursor-pointer" onClick={() => navigate("/mechanic/ai-tools/quote-generator")} data-testid="card-ai-quote-generator">
