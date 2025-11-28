@@ -4729,3 +4729,44 @@ You behave EXACTLY like a real professional mechanic.
   const httpServer = createServer(app);
   return httpServer;
 }
+
+  // Service Pricing API
+  app.get("/api/mechanic/services", isAuthenticated, async (req: any, res) => {
+    try {
+      const mechanic = await storage.getMechanicByUserId(req.user.id);
+      if (!mechanic) return res.status(404).json({ error: "Mechanic not found" });
+      const services = await storage.getServicePricing(mechanic.id);
+      res.json(services);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch services" });
+    }
+  });
+
+  app.post("/api/mechanic/services", isAuthenticated, async (req: any, res) => {
+    try {
+      const mechanic = await storage.getMechanicByUserId(req.user.id);
+      if (!mechanic) return res.status(404).json({ error: "Mechanic not found" });
+      const service = await storage.createServicePricing({ ...req.body, mechanicId: mechanic.id });
+      res.json(service);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create service" });
+    }
+  });
+
+  app.put("/api/mechanic/services/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const service = await storage.updateServicePricing(req.params.id, req.body);
+      res.json(service);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update service" });
+    }
+  });
+
+  app.delete("/api/mechanic/services/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      await storage.deleteServicePricing(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete service" });
+    }
+  });

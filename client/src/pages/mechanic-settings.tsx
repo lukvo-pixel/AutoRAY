@@ -13,9 +13,10 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Settings, Save, CheckCircle2, AlertCircle, Upload, Eye, Lock,
   CreditCard, Bell, Key, Trash2, EyeOff, Clock, Calendar,
-  Phone as PhoneIcon, Mail, MapPin, Globe, ImageIcon, FileText,
+  Phone as PhoneIcon, Mail, MapPin, Globe, ImageIcon, FileText, DollarSign,
 } from "lucide-react";
 import type { BusinessSettings } from "@shared/schema";
+import { ServiceCatalogManager } from "./service-catalog";
 
 const TIMEZONES = [
   "America/New_York", "America/Chicago", "America/Denver",
@@ -124,6 +125,7 @@ export default function MechanicSettingsPage() {
             <TabsTrigger value="profile" className="text-xs md:text-sm">Profile</TabsTrigger>
             <TabsTrigger value="operations" className="text-xs md:text-sm">Operations</TabsTrigger>
             <TabsTrigger value="booking" className="text-xs md:text-sm">Booking</TabsTrigger>
+            <TabsTrigger value="pricing" className="text-xs md:text-sm">Pricing</TabsTrigger>
             <TabsTrigger value="payment" className="text-xs md:text-sm">Payment</TabsTrigger>
             <TabsTrigger value="security" className="hidden lg:inline-flex text-xs md:text-sm">Security</TabsTrigger>
           </TabsList>
@@ -408,6 +410,11 @@ export default function MechanicSettingsPage() {
                 </div>
               </div>
             </Card>
+          </TabsContent>
+
+          {/* PRICING TAB */}
+          <TabsContent value="pricing" className="space-y-6">
+            <ServiceCatalogManager />
           </TabsContent>
 
           {/* PAYMENT TAB */}

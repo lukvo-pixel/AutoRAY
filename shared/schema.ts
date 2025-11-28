@@ -820,3 +820,35 @@ export const MAINTENANCE_CATEGORIES = [
   "Exhaust System",
   "Other",
 ];
+
+// Service Pricing table for mechanic shops
+export const servicePricing = pgTable("service_pricing", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  mechanicId: varchar("mechanic_id").notNull().references(() => mechanics.id, { onDelete: "cascade" }),
+  serviceName: varchar("service_name", { length: 100 }).notNull(),
+  category: varchar("category", { length: 50 }).notNull(),
+  description: text("description"),
+  baseLaborRate: integer("base_labor_rate").notNull(), // in cents
+  estimatedLaborHours: text("estimated_labor_hours").notNull(), // e.g., "0.5-1.0"
+  estimatedPartsCost: integer("estimated_parts_cost"), // in cents
+  minPrice: integer("min_price").notNull(), // in cents
+  maxPrice: integer("max_price").notNull(), // in cents
+  recommendedPrice: integer("recommended_price").notNull(), // in cents
+  profitMargin: integer("profit_margin").default(20).notNull(), // percentage 0-100
+  isActive: integer("is_active").default(1).notNull(),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_service_pricing_mechanic_id").on(table.mechanicId),
+  index("idx_service_pricing_category").on(table.category),
+]);
+
+export const insertServicePricingSchema = createInsertSchema(servicePricing).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertServicePricing = z.infer<typeof insertServicePricingSchema>;
+export type ServicePricing = typeof servicePricing.$inferSelect;

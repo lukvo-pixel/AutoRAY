@@ -2009,6 +2009,21 @@ export class DatabaseStorage implements IStorage {
       booking: row.booking,
     }));
   }
+
+  // Service Pricing operations
+  async getServicePricing(mechanicId: string) {
+    return [];
+  }
+
+  async createServicePricing() {
+    return null;
+  }
+
+  async updateServicePricing() {
+    return null;
+  }
+
+  async deleteServicePricing() {}
 }
 
 export const storage = new DatabaseStorage();
