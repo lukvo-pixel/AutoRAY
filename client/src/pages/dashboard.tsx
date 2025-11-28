@@ -57,11 +57,14 @@ export default function Dashboard() {
     ? vehicles?.find(v => v.id === activeVehicleId) || vehicles?.[0]
     : vehicles?.[0];
 
-  // Persist activeVehicleId when it changes
+  // Persist activeVehicleId when it changes and invalidate old cache
   useEffect(() => {
     if (activeVehicle?.id) {
       setActiveVehicleId(activeVehicle.id);
       localStorage.setItem("dashboard-activeVehicleId", activeVehicle.id);
+      // Force refresh analytics for the new vehicle
+      queryClient.invalidateQueries({ queryKey: ["/api/ai/predictions-cache"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/ai/analytics-cache"] });
     }
   }, [activeVehicle?.id]);
 
@@ -135,15 +138,15 @@ export default function Dashboard() {
     return alerts;
   };
 
-  // Fetch AI predictions and analytics
+  // Fetch AI predictions and analytics (with dynamic vehicleId for correct caching)
   const { data: aiPredictions, isLoading: predictionsLoading } = useQuery<any>({
-    queryKey: ["/api/ai/predictions-cache"],
-    enabled: !!vehicles && vehicles.length > 0,
+    queryKey: ["/api/ai/predictions-cache", activeVehicle?.id],
+    enabled: !!activeVehicle?.id,
   });
 
   const { data: aiAnalytics, isLoading: analyticsLoading } = useQuery<any>({
-    queryKey: ["/api/ai/analytics-cache"],
-    enabled: !!vehicles && vehicles.length > 0,
+    queryKey: ["/api/ai/analytics-cache", activeVehicle?.id],
+    enabled: !!activeVehicle?.id,
   });
 
   // Fetch comprehensive predictive maintenance data
@@ -173,10 +176,10 @@ export default function Dashboard() {
     enabled: !!activeVehicle?.id,
   });
 
-  // LEVEL 8.5: Fetch proactive insights (upcoming/overdue maintenance)
+  // LEVEL 8.5: Fetch proactive insights (upcoming/overdue maintenance) - dynamic per vehicle
   const { data: proactiveInsights, isLoading: proactiveLoading } = useQuery<any>({
-    queryKey: ["/api/ai/proactive-insights"],
-    enabled: !!vehicles && vehicles.length > 0,
+    queryKey: ["/api/ai/proactive-insights", activeVehicle?.id],
+    enabled: !!activeVehicle?.id,
   });
 
   // Auto-trigger deep analysis when analytics are missing
