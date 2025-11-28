@@ -65,21 +65,18 @@ export default function MechanicDashboard() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const queryClient = useQueryClient();
 
-  const { data: myListingData, refetch } = useQuery<{ hasMechanic: boolean; mechanic: Mechanics | null }>({
+  const { data: myListingData, refetch, isFetching } = useQuery<{ hasMechanic: boolean; mechanic: Mechanics | null }>({
     queryKey: ["/api/mechanic/my-listing"],
+    staleTime: 0, // Always refetch fresh data
+    gcTime: 0,
   });
 
-  const mechanic = myListingData?.mechanic 
-    ? (myListingData.mechanic as Mechanics) 
-    : undefined;
+  const mechanic = myListingData?.mechanic ? (myListingData.mechanic as Mechanics) : undefined;
 
   // Handle successful listing creation
   const handleListingCreated = () => {
     setShowWizard(false);
-    // Force immediate hard refetch with cache bypass
-    refetch({ queryKey: ["/api/mechanic/my-listing"] });
-    queryClient.invalidateQueries({ queryKey: ["/api/mechanic/my-listing"] });
-    refreshMechanicState();
+    refetch();
   };
 
   const deleteMutation = useMutation({
