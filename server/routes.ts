@@ -4726,10 +4726,6 @@ You behave EXACTLY like a real professional mechanic.
   const hologramService = await import("./hologram-service.js");
   hologramService.hologramRoutes(app);
 
-  const httpServer = createServer(app);
-  return httpServer;
-}
-
   // Service Pricing API
   app.get("/api/mechanic/services", isAuthenticated, async (req: any, res) => {
     try {
@@ -4770,3 +4766,9 @@ You behave EXACTLY like a real professional mechanic.
       res.status(500).json({ error: "Failed to delete service" });
     }
   });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
+
+  // Service Pricing API
