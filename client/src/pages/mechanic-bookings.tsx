@@ -130,7 +130,7 @@ export default function MechanicBookingsPage() {
         </div>
         <p className="text-muted-foreground mb-6">Manage your service appointments and schedule</p>
 
-        {isLoading ? (
+        {bookingsIsLoading ? (
           <div className="grid gap-4">
             {[1, 2, 3].map((i) => (
               <div
