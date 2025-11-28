@@ -470,17 +470,17 @@ export function AppSidebar() {
                         ? 'text-muted-foreground hover:text-foreground hover-elevate' 
                         : 'opacity-50 cursor-not-allowed text-muted-foreground'
                     }`}
-                    disabled={!hasShop}
                     onClick={!hasShop ? handleLockedMechanicClick : undefined}
                     asChild={hasShop}
+                    data-testid="link-mechanic-bookings"
                   >
                     {hasShop ? (
-                      <Link href="/mechanic/bookings" data-testid="link-mechanic-bookings">
+                      <Link href="/mechanic/bookings">
                         <Calendar className="h-4 w-4 text-purple-400" />
                         <span className="text-xs">Bookings & Appointments</span>
                       </Link>
                     ) : (
-                      <div>
+                      <div className="flex items-center gap-2">
                         <Calendar className="h-4 w-4 text-purple-400" />
                         <span className="text-xs">Bookings & Appointments</span>
                       </div>
@@ -495,17 +495,17 @@ export function AppSidebar() {
                         ? 'text-muted-foreground hover:text-foreground hover-elevate' 
                         : 'opacity-50 cursor-not-allowed text-muted-foreground'
                     }`}
-                    disabled={!hasShop}
                     onClick={!hasShop ? handleLockedMechanicClick : undefined}
                     asChild={hasShop}
+                    data-testid="link-mechanic-messages"
                   >
                     {hasShop ? (
-                      <Link href="/mechanic/messages" data-testid="link-mechanic-messages">
+                      <Link href="/mechanic/messages">
                         <MessageCircle className="h-4 w-4 text-cyan-400" />
                         <span className="text-xs">Customer Inbox</span>
                       </Link>
                     ) : (
-                      <div>
+                      <div className="flex items-center gap-2">
                         <MessageCircle className="h-4 w-4 text-cyan-400" />
                         <span className="text-xs">Customer Inbox</span>
                       </div>
@@ -520,17 +520,17 @@ export function AppSidebar() {
                         ? 'text-muted-foreground hover:text-foreground hover-elevate' 
                         : 'opacity-50 cursor-not-allowed text-muted-foreground'
                     }`}
-                    disabled={!hasShop}
                     onClick={!hasShop ? handleLockedMechanicClick : undefined}
                     asChild={hasShop}
+                    data-testid="link-mechanic-vehicles"
                   >
                     {hasShop ? (
-                      <Link href="/mechanic/vehicles" data-testid="link-mechanic-vehicles">
+                      <Link href="/mechanic/vehicles">
                         <Car className="h-4 w-4 text-rose-400" />
                         <span className="text-xs">Vehicles in Service</span>
                       </Link>
                     ) : (
-                      <div>
+                      <div className="flex items-center gap-2">
                         <Car className="h-4 w-4 text-rose-400" />
                         <span className="text-xs">Vehicles in Service</span>
                       </div>
@@ -545,17 +545,17 @@ export function AppSidebar() {
                         ? 'text-muted-foreground hover:text-foreground hover-elevate' 
                         : 'opacity-50 cursor-not-allowed text-muted-foreground'
                     }`}
-                    disabled={!hasShop}
                     onClick={!hasShop ? handleLockedMechanicClick : undefined}
                     asChild={hasShop}
+                    data-testid="link-mechanic-listings"
                   >
                     {hasShop ? (
-                      <Link href="/mechanic/listings" data-testid="link-mechanic-listings">
+                      <Link href="/mechanic/listings">
                         <Store className="h-4 w-4 text-amber-400" />
                         <span className="text-xs">Shop Listings</span>
                       </Link>
                     ) : (
-                      <div>
+                      <div className="flex items-center gap-2">
                         <Store className="h-4 w-4 text-amber-400" />
                         <span className="text-xs">Shop Listings</span>
                       </div>
@@ -570,17 +570,17 @@ export function AppSidebar() {
                         ? 'text-muted-foreground hover:text-foreground hover-elevate' 
                         : 'opacity-50 cursor-not-allowed text-muted-foreground'
                     }`}
-                    disabled={!hasShop}
                     onClick={!hasShop ? handleLockedMechanicClick : undefined}
                     asChild={hasShop}
+                    data-testid="link-mechanic-services"
                   >
                     {hasShop ? (
-                      <Link href="/mechanic/services" data-testid="link-mechanic-services">
+                      <Link href="/mechanic/services">
                         <Wrench className="h-4 w-4 text-orange-400" />
                         <span className="text-xs">Services Offered</span>
                       </Link>
                     ) : (
-                      <div>
+                      <div className="flex items-center gap-2">
                         <Wrench className="h-4 w-4 text-orange-400" />
                         <span className="text-xs">Services Offered</span>
                       </div>
@@ -595,17 +595,17 @@ export function AppSidebar() {
                         ? 'text-muted-foreground hover:text-foreground hover-elevate' 
                         : 'opacity-50 cursor-not-allowed text-muted-foreground'
                     }`}
-                    disabled={!hasShop}
                     onClick={!hasShop ? handleLockedMechanicClick : undefined}
                     asChild={hasShop}
+                    data-testid="link-mechanic-reviews"
                   >
                     {hasShop ? (
-                      <Link href="/mechanic/reviews" data-testid="link-mechanic-reviews">
+                      <Link href="/mechanic/reviews">
                         <Star className="h-4 w-4 text-yellow-400" />
                         <span className="text-xs">Reviews & Ratings</span>
                       </Link>
                     ) : (
-                      <div>
+                      <div className="flex items-center gap-2">
                         <Star className="h-4 w-4 text-yellow-400" />
                         <span className="text-xs">Reviews & Ratings</span>
                       </div>
@@ -620,17 +620,17 @@ export function AppSidebar() {
                         ? 'text-muted-foreground hover:text-foreground hover-elevate' 
                         : 'opacity-50 cursor-not-allowed text-muted-foreground'
                     }`}
-                    disabled={!hasShop}
                     onClick={!hasShop ? handleLockedMechanicClick : undefined}
                     asChild={hasShop}
+                    data-testid="link-mechanic-settings"
                   >
                     {hasShop ? (
-                      <Link href="/mechanic/settings" data-testid="link-mechanic-settings">
+                      <Link href="/mechanic/settings">
                         <Settings className="h-4 w-4 text-gray-400" />
                         <span className="text-xs">Shop Settings</span>
                       </Link>
                     ) : (
-                      <div>
+                      <div className="flex items-center gap-2">
                         <Settings className="h-4 w-4 text-gray-400" />
                         <span className="text-xs">Shop Settings</span>
                       </div>
@@ -645,17 +645,17 @@ export function AppSidebar() {
                         ? 'text-muted-foreground hover:text-foreground hover-elevate' 
                         : 'opacity-50 cursor-not-allowed text-muted-foreground'
                     }`}
-                    disabled={!hasShop}
                     onClick={!hasShop ? handleLockedMechanicClick : undefined}
                     asChild={hasShop}
+                    data-testid="link-mechanic-ai-tools"
                   >
                     {hasShop ? (
-                      <Link href="/mechanic/ai-tools" data-testid="link-mechanic-ai-tools">
+                      <Link href="/mechanic/ai-tools">
                         <Brain className="h-4 w-4 text-pink-400" />
                         <span className="text-xs">EvoSync AI Tools</span>
                       </Link>
                     ) : (
-                      <div>
+                      <div className="flex items-center gap-2">
                         <Brain className="h-4 w-4 text-pink-400" />
                         <span className="text-xs">EvoSync AI Tools</span>
                       </div>
