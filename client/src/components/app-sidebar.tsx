@@ -261,18 +261,6 @@ export function AppSidebar() {
                       <span className="text-xs">{t('navigation.myVizo')}</span>
                     </Link>
                   </Button>
-
-                  {/* Network */}
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                    asChild
-                  >
-                    <Link href="/network" data-testid="link-network">
-                      <FiUsers className="h-4 w-4 text-pink-400" />
-                      <span className="text-xs">{t('navigation.network')}</span>
-                    </Link>
-                  </Button>
                 </div>
               </CollapsibleContent>
             </Collapsible>

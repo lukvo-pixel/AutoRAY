@@ -132,7 +132,9 @@ export default function ChatPage() {
   const messages = chatData?.messages || [];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen" style={{
+      background: 'radial-gradient(ellipse at center, #111526 0%, #090a13 100%)'
+    }}>
       <div className="max-w-7xl mx-auto h-screen flex flex-col">
         <div className="p-4 border-b border-border/30">
           <div className="flex items-center justify-between mb-4">
