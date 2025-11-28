@@ -3,11 +3,12 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { MapPin, Phone, Globe, Star, Wrench, Award, Clock, MessageSquare, ArrowLeft, Trash2, Loader2 } from "lucide-react";
+import { MapPin, Phone, Globe, Star, Wrench, Award, Clock, MessageSquare, ArrowLeft, Trash2, Loader2, MessageCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useState } from "react";
 import type { Mechanics } from "@shared/schema";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function MechanicProfile() {
   const [match, params] = useRoute("/mechanic/:id");
@@ -15,6 +16,7 @@ export default function MechanicProfile() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const { isAuthenticated } = useAuth();
 
   const { data, isLoading } = useQuery<{ mechanic: Mechanics }>({
     queryKey: ["/api/mechanics", params?.id],
@@ -45,6 +47,23 @@ export default function MechanicProfile() {
       toast({
         title: "Error",
         description: error.message || "Failed to delete shop",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const startChatMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/chat/start", { mechanicId: mechanic?.id });
+      return response.json();
+    },
+    onSuccess: () => {
+      navigate("/chat");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to start chat",
         variant: "destructive",
       });
     },
@@ -174,10 +193,21 @@ export default function MechanicProfile() {
           )}
         </div>
 
-        <div className="flex gap-2 pt-4">
+        <div className="flex flex-wrap gap-2 pt-4">
+          {isAuthenticated && (
+            <Button 
+              onClick={() => startChatMutation.mutate()}
+              disabled={startChatMutation.isPending}
+              className="flex-1 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600"
+              data-testid="button-message-mechanic"
+            >
+              <MessageCircle className="h-4 w-4 mr-2" />
+              {startChatMutation.isPending ? "Starting..." : "Message"}
+            </Button>
+          )}
           {mechanic.phone && (
             <a href={`tel:${mechanic.phone}`} className="flex-1">
-              <Button className="w-full" data-testid="button-call-mechanic">
+              <Button className="w-full" variant="outline" data-testid="button-call-mechanic">
                 <Phone className="h-4 w-4 mr-2" />
                 Call Now
               </Button>

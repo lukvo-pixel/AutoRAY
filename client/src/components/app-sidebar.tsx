@@ -54,6 +54,13 @@ const menuItems = [
     category: "Main",
   },
   {
+    translationKey: "navigation.messages",
+    url: "/chat",
+    icon: MessageCircle,
+    testId: "link-messages",
+    category: "Main",
+  },
+  {
     translationKey: "navigation.maintenancePlan",
     url: "/maintenance",
     icon: Calendar,
@@ -477,12 +484,12 @@ export function AppSidebar() {
                     {hasShop ? (
                       <Link href="/mechanic/messages" data-testid="link-mechanic-messages">
                         <MessageCircle className="h-4 w-4 text-cyan-400" />
-                        <span className="text-xs">Messages / Chat</span>
+                        <span className="text-xs">Customer Inbox</span>
                       </Link>
                     ) : (
                       <div>
                         <MessageCircle className="h-4 w-4 text-cyan-400" />
-                        <span className="text-xs">Messages / Chat</span>
+                        <span className="text-xs">Customer Inbox</span>
                       </div>
                     )}
                   </Button>
