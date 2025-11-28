@@ -1,14 +1,13 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageSquare, Wrench, X, Trash2, Calendar, CheckCircle2, MapPin } from "lucide-react";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageSquare, Wrench, X, Trash2 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { format } from "date-fns";
 import MechanicCreateListing from "@/pages/mechanic-create-listing";
 import { useMechanicContext } from "@/contexts/mechanic-context";
 import { MechanicStatsGrid } from "@/components/mechanic-stats-grid";
@@ -80,22 +79,6 @@ export default function MechanicDashboard() {
 
   const mechanic = myListingData?.mechanic ? (myListingData.mechanic as Mechanics) : undefined;
 
-  // Fetch bookings for this mechanic
-  const { data: bookingsData, isLoading: bookingsIsLoading } = useQuery({
-    queryKey: ["/api/mechanics/bookings"],
-    queryFn: async () => {
-      const response = await apiRequest("GET", "/api/mechanics/bookings");
-      return await response.json();
-    },
-    staleTime: 0,
-    gcTime: 0,
-  });
-
-  const bookings = useMemo(() => {
-    if (Array.isArray(bookingsData)) return bookingsData;
-    return [];
-  }, [bookingsData]);
-
   // Handle successful listing creation
   const handleListingCreated = async () => {
     // Wait for refetch to complete before closing dialog
@@ -138,54 +121,13 @@ export default function MechanicDashboard() {
     },
   });
 
-  const updateStatusMutation = useMutation({
-    mutationFn: async ({ bookingId, status }: { bookingId: string; status: string }) => {
-      const response = await apiRequest("PATCH", `/api/bookings/${bookingId}/status`, { status });
-      return await response.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: "Success!",
-        description: "Booking status updated",
-      });
-      queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to update booking status",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "pending":
-        return "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400";
-      case "accepted":
-        return "bg-blue-500/20 text-blue-700 dark:text-blue-400";
-      case "completed":
-        return "bg-green-500/20 text-green-700 dark:text-green-400";
-      case "cancelled":
-        return "bg-red-500/20 text-red-700 dark:text-red-400";
-      default:
-        return "bg-muted text-muted-foreground";
-    }
-  };
-
-  const upcomingBooking = useMemo(() => {
-    const pending = bookings.filter((b: any) => b.status === "pending" || b.status === "accepted");
-    return pending.length > 0 ? pending[0] : null;
-  }, [bookings]);
-
   const handleUpgrade = (tier: string) => {
     setUpgradingTo(tier);
     upgradeMutation.mutate(tier);
   };
 
-  // Show setup screen if user doesn't have a mechanic profile
-  if (!mechanic) {
+  // Show setup screen only on first load with no data
+  if (isLoading && !mechanic) {
     return (
       <>
         <div className="p-6 max-w-7xl mx-auto">
@@ -349,110 +291,6 @@ export default function MechanicDashboard() {
           </Button>
         </div>
       </Card>
-
-      {/* Bookings Preview Widget */}
-      {bookings.length > 0 && (
-        <Card className="p-6 bg-gradient-to-r from-cyan-500/10 via-blue-500/10 to-purple-500/10 border-cyan-500/30">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex-1">
-              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-cyan-500" />
-                Next Appointment
-              </h3>
-              {upcomingBooking ? (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-semibold">{upcomingBooking.serviceNeeded}</p>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {upcomingBooking.user?.firstName} {upcomingBooking.user?.lastName}
-                      </p>
-                    </div>
-                    <Badge className={getStatusColor(upcomingBooking.status)}>
-                      {upcomingBooking.status.charAt(0).toUpperCase() + upcomingBooking.status.slice(1)}
-                    </Badge>
-                  </div>
-                  {upcomingBooking.preferredDate && (
-                    <p className="text-sm text-muted-foreground">
-                      <Calendar className="h-3 w-3 inline mr-2" />
-                      {format(new Date(upcomingBooking.preferredDate), "MMM d, yyyy h:mm a")}
-                    </p>
-                  )}
-                  {upcomingBooking.vehicle && (
-                    <p className="text-sm text-muted-foreground">
-                      <Wrench className="h-3 w-3 inline mr-2" />
-                      {upcomingBooking.vehicle.year} {upcomingBooking.vehicle.make} {upcomingBooking.vehicle.model}
-                    </p>
-                  )}
-                  <Button
-                    size="sm"
-                    onClick={() => navigate("/mechanic/bookings")}
-                    variant="outline"
-                    className="w-full mt-2"
-                  >
-                    View All Bookings ({bookings.length})
-                  </Button>
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">No upcoming appointments</p>
-              )}
-            </div>
-          </div>
-        </Card>
-      )}
-
-      {/* Pending Bookings Quick List */}
-      {!bookingsIsLoading && bookings.length > 0 && (
-        <Card className="p-6">
-          <h3 className="text-lg font-semibold mb-4">Recent Bookings</h3>
-          <div className="space-y-3 max-h-96 overflow-y-auto">
-            {bookings.slice(0, 3).map((booking: any) => (
-              <div
-                key={booking.id}
-                className="p-4 bg-muted/30 rounded-lg border border-muted/50 flex items-start justify-between gap-3"
-                data-testid={`card-dashboard-booking-${booking.id}`}
-              >
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm truncate">{booking.serviceNeeded}</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {booking.user?.firstName} {booking.user?.lastName}
-                  </p>
-                  {booking.preferredDate && (
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {format(new Date(booking.preferredDate), "MMM d, h:mm a")}
-                    </p>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <Badge className={getStatusColor(booking.status)} variant="outline">
-                    {booking.status}
-                  </Badge>
-                  {booking.status === "pending" && (
-                    <Button
-                      size="sm"
-                      onClick={() => updateStatusMutation.mutate({ bookingId: booking.id, status: "accepted" })}
-                      disabled={updateStatusMutation.isPending}
-                      className="px-2"
-                    >
-                      {updateStatusMutation.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
-                    </Button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-          {bookings.length > 3 && (
-            <Button
-              variant="outline"
-              className="w-full mt-4"
-              onClick={() => navigate("/mechanic/bookings")}
-              data-testid="button-view-all-bookings"
-            >
-              View All {bookings.length} Bookings
-            </Button>
-          )}
-        </Card>
-      )}
 
       {/* EvoSync AI Panel */}
       <MechanicAIPanel mechanic={mechanic} />

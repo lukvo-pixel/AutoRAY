@@ -36,12 +36,7 @@ export default function Maintenance() {
     queryKey: ["/api/maintenance/upcoming"],
   });
 
-  // Fetch scheduled mechanic appointments (booking-backed events)
-  const { data: scheduledAppointments, isLoading: scheduledLoading } = useQuery<any[]>({
-    queryKey: ["/api/maintenance/scheduled", { upcoming: "true" }],
-  });
-
-  if (vehiclesLoading || upcomingLoading || scheduledLoading) {
+  if (vehiclesLoading || upcomingLoading) {
     return (
       <div className="space-y-6 p-6">
         <Skeleton className="h-12 w-64" />
@@ -108,127 +103,6 @@ export default function Maintenance() {
             </Button>
           </div>
         </div>
-
-      {/* Scheduled Mechanic Appointments (booking-backed events) */}
-      {scheduledAppointments && scheduledAppointments.length > 0 && (
-        <Card className="border-primary/20 bg-gradient-to-br from-primary/5 via-transparent to-purple-500/5 hover-elevate">
-          <CardHeader>
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <div className="flex items-center gap-2">
-                <Wrench className="h-5 w-5 text-primary" />
-                <CardTitle>Scheduled Mechanic Appointments</CardTitle>
-                <Badge variant="outline" className="text-xs">{scheduledAppointments.length} upcoming</Badge>
-              </div>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/mechanics">
-                  <Plus className="h-3 w-3 mr-1" />
-                  Book New
-                </Link>
-              </Button>
-            </div>
-            <CardDescription>
-              Your upcoming appointments with mechanics are synced to your calendar with reminders
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {scheduledAppointments.map((appointment, idx) => {
-                const statusColors: Record<string, string> = {
-                  tentative: "bg-yellow-500/20 text-yellow-700 border-yellow-500/50",
-                  confirmed: "bg-green-500/20 text-green-700 border-green-500/50",
-                  completed: "bg-blue-500/20 text-blue-700 border-blue-500/50",
-                  cancelled: "bg-muted/20 text-muted-foreground border-muted/50",
-                };
-                const statusLabels: Record<string, string> = {
-                  tentative: "Pending Confirmation",
-                  confirmed: "Confirmed",
-                  completed: "Completed",
-                  cancelled: "Cancelled",
-                };
-                const statusBorderColors: Record<string, string> = {
-                  tentative: "border-yellow-500/30",
-                  confirmed: "border-green-500/30",
-                  completed: "border-blue-500/30",
-                  cancelled: "border-muted/30",
-                };
-
-                return (
-                  <div
-                    key={appointment.id}
-                    className={`flex items-center justify-between p-4 rounded-lg border ${statusBorderColors[appointment.status] || "border-primary/10"} bg-background/50`}
-                    data-testid={`scheduled-appointment-${idx}`}
-                  >
-                    <div className="flex items-start gap-4 flex-1 min-w-0">
-                      <div className="flex-shrink-0 h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-                        <Wrench className="h-5 w-5 text-primary" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-base font-semibold">{appointment.serviceTitle}</p>
-                        <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
-                          <MapPin className="h-3 w-3" />
-                          <span>{appointment.mechanicShopName || "Mechanic Shop"}</span>
-                          {appointment.shopAddress && (
-                            <>
-                              <span>•</span>
-                              <span className="truncate">{appointment.shopAddress}</span>
-                            </>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-                          <div className="flex items-center gap-1">
-                            <Calendar className="h-3 w-3" />
-                            <span>
-                              {appointment.scheduledStartTime 
-                                ? new Date(appointment.scheduledStartTime).toLocaleDateString('en-US', {
-                                    weekday: 'short',
-                                    month: 'short', 
-                                    day: 'numeric',
-                                    year: 'numeric'
-                                  })
-                                : "Date TBD"}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <Clock className="h-3 w-3" />
-                            <span>
-                              {appointment.scheduledStartTime 
-                                ? new Date(appointment.scheduledStartTime).toLocaleTimeString('en-US', {
-                                    hour: 'numeric',
-                                    minute: '2-digit',
-                                    hour12: true
-                                  })
-                                : "Time TBD"}
-                            </span>
-                          </div>
-                          {appointment.vehicle && (
-                            <div className="flex items-center gap-1">
-                              <Car className="h-3 w-3" />
-                              <span>{`${appointment.vehicle.year} ${appointment.vehicle.make} ${appointment.vehicle.model}`}</span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3 ml-4">
-                      <Badge className={statusColors[appointment.status] || statusColors.tentative}>
-                        {statusLabels[appointment.status] || "Pending"}
-                      </Badge>
-                      {appointment.bookingId && (
-                        <Button asChild variant="outline" size="sm">
-                          <Link href={`/bookings/${appointment.bookingId}`} data-testid={`button-view-booking-${appointment.bookingId}`}>
-                            <ExternalLink className="h-3 w-3 mr-1" />
-                            View Booking
-                          </Link>
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       {/* Upcoming Scheduled Maintenance */}
       {upcomingMaintenance && upcomingMaintenance.length > 0 && (

@@ -3,13 +3,12 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { MapPin, Phone, Globe, Star, Wrench, Award, Clock, MessageSquare, ArrowLeft, Trash2, Loader2, MessageCircle, CalendarPlus } from "lucide-react";
+import { MapPin, Phone, Globe, Star, Wrench, Award, Clock, MessageSquare, ArrowLeft, Trash2, Loader2, MessageCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useState } from "react";
 import type { Mechanics } from "@shared/schema";
 import { useAuth } from "@/hooks/useAuth";
-import { BookingModal } from "@/components/booking-modal";
 
 export default function MechanicProfile() {
   const [match, params] = useRoute("/mechanic/:id");
@@ -17,7 +16,6 @@ export default function MechanicProfile() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [showBookingModal, setShowBookingModal] = useState(false);
   const { isAuthenticated } = useAuth();
 
   const { data, isLoading } = useQuery<{ mechanic: Mechanics }>({
@@ -198,16 +196,6 @@ export default function MechanicProfile() {
         <div className="flex flex-wrap gap-2 pt-4">
           {isAuthenticated && (
             <Button 
-              onClick={() => setShowBookingModal(true)}
-              className="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
-              data-testid="button-book-appointment"
-            >
-              <CalendarPlus className="h-4 w-4 mr-2" />
-              Book Appointment
-            </Button>
-          )}
-          {isAuthenticated && (
-            <Button 
               onClick={() => startChatMutation.mutate()}
               disabled={startChatMutation.isPending}
               className="flex-1 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600"
@@ -345,15 +333,6 @@ export default function MechanicProfile() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      {/* Booking Modal */}
-      {mechanic && (
-        <BookingModal
-          open={showBookingModal}
-          onOpenChange={setShowBookingModal}
-          prefilledMechanic={mechanic}
-        />
-      )}
     </div>
     </>
   );
