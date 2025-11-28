@@ -611,57 +611,6 @@ export default function Dashboard() {
           );
         })}
       </div>
-
-
-      {/* Mileage-Based Service Alerts + Full Plan CTA */}
-      {activeVehicle && (() => {
-        const alerts = calculateMileageAlerts(activeVehicle);
-        const hasAlerts = alerts["Overdue"].length > 0 || alerts["Due Soon"].length > 0;
-        
-        return hasAlerts ? (
-          <div className="w-full">
-            <Card className="border-primary/10 bg-card/50 shadow-sm relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-blue-500/5 to-transparent -z-10" />
-              <CardHeader className="pb-3 border-b border-primary/10">
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <div className="flex items-center gap-2">
-                    <AlertTriangle className="h-5 w-5 text-yellow-500" />
-                    <CardTitle className="text-base">Mileage Service Alerts</CardTitle>
-                  </div>
-                  <Button asChild variant="outline" className="border-primary/20 hover-elevate shadow-sm" size="sm">
-                    <Link href="/maintenance-plan">
-                      <Sparkles className="h-3 w-3 mr-1" />
-                      Full Plan
-                    </Link>
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent className="pt-4">
-                <div className="space-y-3">
-                  {alerts["Overdue"].slice(0, 2).map((alert, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-2 rounded-lg bg-destructive/10 border border-destructive/20">
-                      <div className="flex-1">
-                        <p className="text-sm font-medium text-foreground">{alert.service}</p>
-                        <p className="text-xs text-destructive">Overdue by {Math.abs(alert.remaining).toLocaleString()} miles</p>
-                      </div>
-                      <AlertCircle className="h-4 w-4 text-destructive flex-shrink-0" />
-                    </div>
-                  ))}
-                  {alerts["Due Soon"].slice(0, 2).map((alert, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-2 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
-                      <div className="flex-1">
-                        <p className="text-sm font-medium text-foreground">{alert.service}</p>
-                        <p className="text-xs text-yellow-700">{alert.remaining.toLocaleString()} miles until due</p>
-                      </div>
-                      <Clock className="h-4 w-4 text-yellow-600 flex-shrink-0" />
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        ) : null;
-      })()}
     </div>
   );
 }
