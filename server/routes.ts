@@ -327,6 +327,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Direct profile picture upload endpoint
+  app.post('/api/profile/upload-profile-image', isAuthenticated, mediaUpload.single('file'), async (req: any, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No file provided" });
+      }
+
+      const userId = req.user.claims.sub;
+      const objectStorageService = new ObjectStorageService();
+      
+      // Get a presigned upload URL
+      const { uploadURL, fileURL } = await objectStorageService.getObjectEntityUploadURL();
+      
+      if (!uploadURL || !fileURL) {
+        return res.status(500).json({ error: "Failed to get upload URL" });
+      }
+
+      // Upload the file buffer to the presigned URL
+      const response = await fetch(uploadURL, {
+        method: "PUT",
+        body: req.file.buffer,
+        headers: {
+          "Content-Type": req.file.mimetype,
+        },
+      });
+
+      if (!response.ok) {
+        console.error("Failed to upload to storage:", response.statusText);
+        return res.status(500).json({ error: "Failed to upload file" });
+      }
+
+      // Set ACL policy for the uploaded object
+      const normalizedPath = objectStorageService.normalizeObjectEntityPath(fileURL);
+      const imagePath = await objectStorageService.trySetObjectEntityAclPolicy(
+        normalizedPath,
+        {
+          owner: userId,
+          visibility: "public",
+        }
+      );
+
+      // Update user profile with new image URL
+      const updatedUser = await storage.updateUser(userId, {
+        profileImage: imagePath
+      });
+
+      res.json({ 
+        url: imagePath,
+        message: "Profile picture updated successfully",
+        user: updatedUser
+      });
+    } catch (error) {
+      console.error("Error uploading profile picture:", error);
+      res.status(500).json({ error: "Failed to upload profile picture" });
+    }
+  });
+
   // Upload media file (video/image) for Vizo clips - returns presigned URL
   app.post("/api/upload", isAuthenticated, mediaUpload.single('file'), async (req: any, res) => {
     try {
