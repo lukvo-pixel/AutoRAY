@@ -3515,10 +3515,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get current user's mechanic (for bookings page)
   app.get("/api/mechanics/me", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || req.user?.id;
-      if (!userId) {
-        return res.status(401).json({ error: "User not authenticated" });
-      }
+      const userId = req.user.claims.sub;
       const mechanicsList = await storage.getMechanicsByUserId(userId);
       const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
       res.json(mechanic);
