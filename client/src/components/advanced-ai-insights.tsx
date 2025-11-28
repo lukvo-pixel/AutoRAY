@@ -107,7 +107,7 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
         ? `${smartAnalytics.anomaliesDetected.length} detected`
         : `${smartAnalytics.anomaliesDetected || 0} detected`,
       description: Array.isArray(smartAnalytics.anomaliesDetected)
-        ? smartAnalytics.anomaliesDetected.map((a: any) => a.code || a).join(", ")
+        ? smartAnalytics.anomaliesDetected.map((a: any) => a.type || a.description || "Unknown").join(", ")
         : "Potential issues needing attention",
       color: (Array.isArray(smartAnalytics.anomaliesDetected) && smartAnalytics.anomaliesDetected.length > 0) || (typeof smartAnalytics.anomaliesDetected === 'number' && smartAnalytics.anomaliesDetected > 0) ? "orange" : "green" 
     },
