@@ -226,10 +226,10 @@ export default function ChatPage() {
         {/* Main Content Area - Tab-specific layouts */}
         {activeTab === "vizo" ? (
           // VIZO LAYOUT: Wide social panel
-          <div className="flex flex-1 overflow-hidden gap-6">
+          <div className="flex flex-1 overflow-hidden gap-0">
             {/* Wide Social Panel (60%) */}
-            <ScrollArea className="flex-1 max-w-2xl border-r border-border/30 bg-card/20">
-              <div className="p-6 space-y-8">
+            <ScrollArea className="w-3/5 border-r border-border/30 bg-card/20">
+              <div className="p-8 space-y-10">
                 {/* Friend Requests Section */}
                 {friendRequests.length > 0 && (
                   <div className="space-y-4">
@@ -239,7 +239,7 @@ export default function ChatPage() {
                     </div>
                     <div className="space-y-3">
                       {friendRequests.map(req => (
-                        <Card key={req.id} className="p-4 bg-card/50 border-border/30 hover-elevate transition-all">
+                        <Card key={req.id} className="p-6 bg-card/50 border-border/30 hover-elevate transition-all">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3">
                               <Avatar className="h-10 w-10 border border-cyan-400/30">
@@ -274,12 +274,12 @@ export default function ChatPage() {
                     <h3 className="font-semibold text-lg">Mutual Connections</h3>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
-                    <Card className="p-4 bg-gradient-to-br from-cyan-500/10 to-blue-500/10 border-cyan-400/20 hover-elevate transition-all">
+                    <Card className="p-6 bg-gradient-to-br from-cyan-500/10 to-blue-500/10 border-cyan-400/20 hover-elevate transition-all">
                       <div className="text-3xl font-bold text-cyan-400 mb-1">{followers.length}</div>
                       <p className="text-sm text-muted-foreground">Followers</p>
                       <p className="text-xs text-cyan-400/60 mt-2">Growing community</p>
                     </Card>
-                    <Card className="p-4 bg-gradient-to-br from-blue-500/10 to-purple-500/10 border-blue-400/20 hover-elevate transition-all">
+                    <Card className="p-6 bg-gradient-to-br from-blue-500/10 to-purple-500/10 border-blue-400/20 hover-elevate transition-all">
                       <div className="text-3xl font-bold text-blue-400 mb-1">{following.length}</div>
                       <p className="text-sm text-muted-foreground">Following</p>
                       <p className="text-xs text-blue-400/60 mt-2">People you follow</p>
@@ -295,7 +295,7 @@ export default function ChatPage() {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     {suggestedUsers.map(user => (
-                      <Card key={user.id} className="p-4 bg-card/50 border-border/30 hover-elevate transition-all">
+                      <Card key={user.id} className="p-6 bg-card/50 border-border/30 hover-elevate transition-all">
                         <div className="flex flex-col items-center text-center gap-3">
                           <Avatar className="h-12 w-12 border-2 border-cyan-400/30">
                             <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
@@ -363,7 +363,7 @@ export default function ChatPage() {
                       <Card
                         key={conv.id}
                         onClick={() => setSelectedConversation(conv.id)}
-                        className={`p-4 bg-card/50 border-border/30 hover-elevate transition-all cursor-pointer ${
+                        className={`p-6 bg-card/50 border-border/30 hover-elevate transition-all cursor-pointer ${
                           selectedConversation === conv.id ? "bg-primary/10 border-cyan-400/50 ring-1 ring-cyan-400/30" : ""
                         }`}
                         data-testid={`conversation-item-${conv.id}`}
@@ -407,21 +407,23 @@ export default function ChatPage() {
                   </div>
                 </div>
               ) : (
-                <ChatWindow 
-                  chatData={chatData} 
-                  loadingMessages={loadingMessages}
-                  messages={messages}
-                  user={user}
-                  messageInput={messageInput}
-                  setMessageInput={setMessageInput}
-                  handleKeyDown={handleKeyDown}
-                  handleSendMessage={handleSendMessage}
-                  sendMutation={sendMutation}
-                  inputRef={inputRef}
-                  messagesEndRef={messagesEndRef}
-                  setSelectedConversation={setSelectedConversation}
-                  setLocation={setLocation}
-                />
+                <div className="animate-in fade-in duration-300 flex-1 flex flex-col">
+                  <ChatWindow 
+                    chatData={chatData} 
+                    loadingMessages={loadingMessages}
+                    messages={messages}
+                    user={user}
+                    messageInput={messageInput}
+                    setMessageInput={setMessageInput}
+                    handleKeyDown={handleKeyDown}
+                    handleSendMessage={handleSendMessage}
+                    sendMutation={sendMutation}
+                    inputRef={inputRef}
+                    messagesEndRef={messagesEndRef}
+                    setSelectedConversation={setSelectedConversation}
+                    setLocation={setLocation}
+                  />
+                </div>
               )}
             </div>
           </div>
@@ -511,21 +513,23 @@ export default function ChatPage() {
                   </div>
                 </div>
               ) : (
-                <ChatWindow 
-                  chatData={chatData} 
-                  loadingMessages={loadingMessages}
-                  messages={messages}
-                  user={user}
-                  messageInput={messageInput}
-                  setMessageInput={setMessageInput}
-                  handleKeyDown={handleKeyDown}
-                  handleSendMessage={handleSendMessage}
-                  sendMutation={sendMutation}
-                  inputRef={inputRef}
-                  messagesEndRef={messagesEndRef}
-                  setSelectedConversation={setSelectedConversation}
-                  setLocation={setLocation}
-                />
+                <div className="animate-in fade-in duration-300 flex-1 flex flex-col">
+                  <ChatWindow 
+                    chatData={chatData} 
+                    loadingMessages={loadingMessages}
+                    messages={messages}
+                    user={user}
+                    messageInput={messageInput}
+                    setMessageInput={setMessageInput}
+                    handleKeyDown={handleKeyDown}
+                    handleSendMessage={handleSendMessage}
+                    sendMutation={sendMutation}
+                    inputRef={inputRef}
+                    messagesEndRef={messagesEndRef}
+                    setSelectedConversation={setSelectedConversation}
+                    setLocation={setLocation}
+                  />
+                </div>
               )}
             </div>
           </div>
