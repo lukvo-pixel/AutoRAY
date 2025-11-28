@@ -15,6 +15,7 @@ import { MechanicQuickActions } from "@/components/mechanic-quick-actions";
 import { MechanicAnalytics } from "@/components/mechanic-analytics";
 import { MechanicActiveJobs } from "@/components/mechanic-active-jobs";
 import { MechanicLeadsFeed } from "@/components/mechanic-leads-feed";
+import MechanicAIPanel from "@/components/mechanic/mechanic-ai-panel";
 import type { Mechanics } from "@shared/schema";
 
 const SUBSCRIPTION_TIERS = {
@@ -289,6 +290,9 @@ export default function MechanicDashboard() {
           </Button>
         </div>
       </Card>
+
+      {/* EvoSync AI Panel */}
+      <MechanicAIPanel />
 
       {/* Business Overview Grid */}
       <MechanicStatsGrid mechanic={mechanic} messageCount={mechanic.messagesReceived || 0} />

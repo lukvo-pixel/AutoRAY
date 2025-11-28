@@ -1,0 +1,144 @@
+REPLIT AI PROMPT — CONNECT EVO-SYNC AI TO MECHANIC SECTION
+
+"Integrate the EvoSync AI system directly into the mechanic dashboard.
+Right now the EvoSync AI tools exist only on the customer side.
+Add a full mechanic-specific AI panel with the following features and connect all actions to the AI endpoints.
+Apply everything EXACTLY as described below."
+
+✅ 1. Add “EvoSync AI (Mechanic Edition)” panel
+
+Add this component at the TOP of the mechanic dashboard (right under the mechanic’s shop card):
+
+AI Tools in this panel:
+
+AI Quote Writer → mechanic sends car info + service → AI generates detailed quote
+
+AI Diagnostic Assistant → mechanic types symptoms → AI gives likely causes
+
+AI Customer Reply Generator → mechanic pastes customer message → AI writes a professional reply
+
+AI Service Recommendation Engine → mechanic enters vehicle details → AI lists recommended maintenance
+
+AI Parts Lookup (mechanic version) → AI finds cheap parts from AutoZone, O’Reilly, NAPA, Amazon
+
+AI Photo Analyzer → upload images of damaged parts → AI identifies issues
+
+AI Job Time Estimator → mechanic types job name → AI gives avg completion time
+
+✅ 2. Create a new component file
+
+client/src/components/mechanic/MechanicAIPanel.tsx
+
+Paste this inside:
+
+export default function MechanicAIPanel() {
+  const [input, setInput] = useState("");
+  const [mode, setMode] = useState("quote");
+
+  const modes = [
+    { id: "quote", label: "AI Quote Writer", icon: "FileText" },
+    { id: "diagnostics", label: "AI Diagnostics", icon: "Activity" },
+    { id: "reply", label: "AI Customer Reply", icon: "MessageCircle" },
+    { id: "recommend", label: "AI Recommendations", icon: "Sparkles" },
+    { id: "parts", label: "AI Parts Finder", icon: "Search" },
+    { id: "photo", label: "AI Photo Analyzer", icon: "Camera" },
+    { id: "time", label: "AI Job Time Estimator", icon: "Clock" },
+  ];
+
+  const handleRunAI = async () => {
+    const res = await fetch("/api/evosync/mechanic-ai", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode, input })
+    });
+
+    const data = await res.json();
+    setOutput(data.result);
+  };
+
+  return (
+    <div className="bg-[#0d1117] border border-white/10 p-6 rounded-xl mt-8">
+      <h2 className="text-xl font-semibold text-white mb-4">
+        EvoSync AI — Mechanic Intelligence Suite
+      </h2>
+
+      <div className="flex space-x-2 overflow-x-auto pb-3">
+        {modes.map(m => (
+          <button
+            key={m.id}
+            className={`px-4 py-2 rounded-lg text-sm ${
+              mode === m.id
+                ? "bg-blue-500 text-white"
+                : "bg-white/10 text-gray-300 hover:bg-white/20"
+            }`}
+            onClick={() => setMode(m.id)}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+
+      <textarea
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+        className="w-full mt-4 p-3 rounded-lg bg-[#111827] text-gray-200 border border-white/10"
+        placeholder="Describe the issue, service, or customer message…"
+        rows={5}
+      />
+
+      <button
+        onClick={handleRunAI}
+        className="mt-4 w-full py-3 bg-blue-600 hover:bg-blue-500 rounded-lg text-white"
+      >
+        Run EvoSync AI
+      </button>
+
+      {output && (
+        <div className="mt-6 p-4 bg-[#111827] rounded-xl border border-white/10 text-gray-300 whitespace-pre-wrap">
+          {output}
+        </div>
+      )}
+    </div>
+  );
+}
+
+✅ 3. Add API Route (Mechanic AI Engine)
+
+Create:
+server/routes/evosync-mechanic-ai.ts
+
+app.post("/api/evosync/mechanic-ai", async (req, res) => {
+  const { mode, input } = req.body;
+
+  const promptMap = {
+    quote: `Generate a professional mechanic quote based on: ${input}`,
+    diagnostics: `Diagnose mechanical issues. Symptoms: ${input}`,
+    reply: `Write a professional mechanic reply: ${input}`,
+    recommend: `Recommend maintenance for this vehicle: ${input}`,
+    parts: `Find parts and best prices online for: ${input}`,
+    photo: `Analyze this automotive damage: ${input}`,
+    time: `Estimate mechanic labor time for job: ${input}`,
+  };
+
+  const result = await runEvoSyncAI(promptMap[mode]);
+
+  res.json({ result });
+});
+
+✅ 4. Import the AI Panel into the Mechanic Dashboard
+
+Open:
+client/src/pages/mechanic-dashboard.tsx
+
+Under the main mechanic card, add:
+
+<MechanicAIPanel />
+
+🚀 RESULT AFTER APPLYING THIS PROMPT
+✔ EvoSync AI is now fully integrated into mechanic tools
+✔ Mechanics get their own specialized AI suite
+✔ Mechanics can generate quotes, invoices, diagnostics, replies
+✔ AI finds parts automatically
+✔ AI helps with job scheduling and task timing
+✔ Photo-based inspections using AI
+✔ All inside the mechanic dashboard
