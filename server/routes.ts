@@ -4544,6 +4544,79 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  // Chat/Messaging API Endpoints
+  app.get("/messages/mechanics", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const conversations = await storage.getConversationsByUser(userId, "mechanic");
+      res.json(conversations);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch conversations" });
+    }
+  });
+
+  app.get("/messages/vizo", isAuthenticated, async (req: any, res) => {
+    try {
+      res.json([]); // Vizo messaging stub - return empty for now
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch vizo messages" });
+    }
+  });
+
+  app.get("/api/chat/conversations/:conversationId/messages", isAuthenticated, async (req: any, res) => {
+    try {
+      const { conversationId } = req.params;
+      const userId = req.user.id;
+
+      const messages = await storage.getConversationMessages(conversationId);
+      
+      // Mark messages as read for this user
+      await storage.markMessagesAsRead(conversationId, userId);
+      
+      res.json({ messages, conversation: {} });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch messages" });
+    }
+  });
+
+  app.post("/api/chat/conversations/:conversationId/messages", isAuthenticated, async (req: any, res) => {
+    try {
+      const { conversationId } = req.params;
+      const { content } = req.body;
+      const senderId = req.user.id;
+
+      if (!content || !content.trim()) {
+        return res.status(400).json({ error: "Message content is required" });
+      }
+
+      const message = await storage.sendMessage(conversationId, senderId, content.trim());
+      res.json(message);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to send message" });
+    }
+  });
+
+  app.get("/api/chat/unread/mechanic", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const unreadCount = await storage.getUnreadCount(userId, "mechanic");
+      res.json(unreadCount);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch unread count" });
+    }
+  });
+
+  app.get("/api/chat/unread/vizo", isAuthenticated, async (req: any, res) => {
+    try {
+      res.json(0); // Vizo unread stub - return 0 for now
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch unread count" });
+    }
+  });
+
+  // Auto-create conversation when booking is made
+  const originalBookingHandler = app._router.stack.find((r: any) => r.route?.path === "/api/bookings" && r.route?.methods?.post);
+
   // 3D Hologram Model API
   const hologramService = await import("./hologram-service.js");
   hologramService.hologramRoutes(app);
