@@ -1938,11 +1938,6 @@ export default function Vizo() {
       <VizoUploadModal 
         open={uploadModalOpen} 
         onOpenChange={setUploadModalOpen}
-        vehicles={vehicles}
-        onSuccess={() => {
-          setUploadModalOpen(false);
-          refetchVizos();
-        }}
       />
 
       {/* Build Viewer Modal */}
