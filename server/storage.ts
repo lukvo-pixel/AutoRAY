@@ -1557,9 +1557,38 @@ export class DatabaseStorage implements IStorage {
     const enriched = await Promise.all(
       results.map(async (b: any) => ({
         ...b,
+        mechanic: await this.getMechanic(b.mechanicId),
         user: await this.getUser(b.userId),
         vehicle: await this.getVehicle(b.vehicleId),
       }))
+    );
+    return enriched;
+  }
+
+  // Get unified bookings with all joined data (mechanic + user + vehicle + booking)
+  async getUnifiedBookingsByMechanic(mechanicId: string): Promise<any[]> {
+    const { bookings } = await import("@shared/schema");
+    const results = await db
+      .select()
+      .from(bookings)
+      .where(eq(bookings.mechanicId, mechanicId))
+      .orderBy(desc(bookings.createdAt));
+    
+    const enriched = await Promise.all(
+      results.map(async (b: any) => {
+        const [mechanic, user, vehicle] = await Promise.all([
+          this.getMechanic(b.mechanicId),
+          this.getUser(b.userId),
+          this.getVehicle(b.vehicleId),
+        ]);
+        return {
+          id: b.id,
+          booking: b,
+          mechanic,
+          user,
+          vehicle,
+        };
+      })
     );
     return enriched;
   }
