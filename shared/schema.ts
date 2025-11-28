@@ -44,6 +44,7 @@ export const users = pgTable("users", {
   preferredLongitude: text("preferred_longitude"),
   preferredLocationName: varchar("preferred_location_name", { length: 200 }),
   preferredZipCode: varchar("preferred_zip_code", { length: 10 }),
+  subscriptionTier: varchar("subscription_tier", { length: 20 }).default("free").notNull(),
   mechanicListingId: varchar("mechanic_listing_id").references(() => mechanics.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
