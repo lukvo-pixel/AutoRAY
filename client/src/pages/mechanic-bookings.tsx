@@ -72,7 +72,7 @@ export default function MechanicBookingsPage() {
     }
   };
 
-  // Wait for mechanic to load first
+  // Show loading state while fetching mechanic
   if (mechanicIsLoading) {
     return (
       <div className="min-h-screen bg-background p-6">
@@ -95,7 +95,7 @@ export default function MechanicBookingsPage() {
     );
   }
 
-  // Check if mechanic exists
+  // If no mechanic after loading, show error
   if (!mechanic) {
     return (
       <div className="min-h-screen bg-background p-6">
@@ -109,9 +109,9 @@ export default function MechanicBookingsPage() {
             <div className="flex items-start gap-3">
               <AlertCircle className="h-5 w-5 text-yellow-500 flex-shrink-0 mt-0.5" />
               <div>
-                <h3 className="font-semibold mb-1">Shop Not Found</h3>
+                <h3 className="font-semibold mb-1">Mechanic Profile Required</h3>
                 <p className="text-muted-foreground">
-                  Please set up your mechanic shop first to view bookings.
+                  You need to create a mechanic shop profile to view bookings. Go to Mechanic Dashboard to set up your shop.
                 </p>
               </div>
             </div>
