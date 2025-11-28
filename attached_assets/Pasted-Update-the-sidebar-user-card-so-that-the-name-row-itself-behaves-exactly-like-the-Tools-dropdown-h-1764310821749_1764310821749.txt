@@ -1,0 +1,82 @@
+Update the sidebar user card so that the name row itself behaves exactly like the 'Tools' dropdown header — it shows a > arrow on the right, but it does NOT open a dropdown.
+Instead, clicking anywhere on that row should navigate directly to /profile.
+The membership section should stay below exactly as it is.
+Implement the following code changes:
+
+1. Replace the user header row with this component
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { ChevronRight } from "lucide-react";
+import { useRouter } from "next/router";
+
+export function SidebarUserCard() {
+  const user = useCurrentUser();
+  const router = useRouter();
+
+  if (!user) return null;
+
+  return (
+    <div className="mt-4 w-full">
+      {/* Pressable User Row */}
+      <div
+        className="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-[#0b0f16] hover:bg-white/5 cursor-pointer transition border border-white/5"
+        onClick={() => router.push("/profile")}
+      >
+        {/* Left side: Avatar + name */}
+        <div className="flex items-center gap-3">
+          <img
+            src={user.profileImage || "/default-avatar.png"}
+            className="w-9 h-9 rounded-full border border-white/10"
+          />
+          <span className="text-sm font-semibold text-white">
+            {user.firstName} {user.lastName}
+          </span>
+        </div>
+
+        {/* Right side: the > arrow (ChevronRight) */}
+        <ChevronRight className="h-4 w-4 text-gray-400" />
+      </div>
+
+      {/* Membership section stays below */}
+    </div>
+  );
+}
+
+2. Remove old "EvoSync Active" or membership reference from the name row
+
+Everything inside the name row must be replaced with the version above.
+
+3. Do NOT make the name row expandable
+
+It should:
+
+Look like the header of a sidebar group
+
+Have a right-chevron >
+
+Be pressable
+
+Navigate immediately to /profile
+
+NOT open a dropdown
+
+Exact behavior should match the sidebar section headers such as:
+
+Tools >
+Maintenance >
+Explore >
+
+
+But: NO DROPDOWN, just a link.
+
+4. Membership Section Remains Separate
+
+Keep your membership component (Free / Premium etc.) unchanged below the name row.
+
+5. Clicking the name row takes the user to the profile editing page
+
+Use:
+
+router.push("/profile");
+
+
+Apply this and delete any previous onClick or dropdown behavior from the name card."

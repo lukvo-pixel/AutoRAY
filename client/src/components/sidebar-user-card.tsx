@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useLocation } from "wouter";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { User } from "@shared/schema";
 
@@ -36,21 +36,26 @@ export function SidebarUserCard() {
 
   return (
     <div className="space-y-2 w-full">
-      {/* User Identity Card */}
-      <div className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-br from-primary/5 to-purple-500/5 border border-primary/10">
-        <Avatar className="h-9 w-9 ring-2 ring-primary/20 flex-shrink-0">
-          <AvatarImage src={user.profileImageUrl || undefined} className="object-cover" />
-          <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xs">
-            {user.firstName?.charAt(0) || user.email?.charAt(0) || "U"}
-          </AvatarFallback>
-        </Avatar>
-        <div className="flex-1 min-w-0">
-          <div className="text-sm font-medium truncate" data-testid="text-sidebar-user-name">
+      {/* User Profile Row - Clickable Direct Link */}
+      <div
+        onClick={() => setLocation("/profile")}
+        className="w-full flex items-center justify-between px-3 py-3 rounded-lg bg-primary/5 hover:bg-primary/10 cursor-pointer transition-all border border-primary/10"
+        data-testid="button-user-profile-row"
+      >
+        <div className="flex items-center gap-3 flex-1 min-w-0">
+          <Avatar className="h-9 w-9 ring-2 ring-primary/20 flex-shrink-0">
+            <AvatarImage src={user.profileImageUrl || undefined} className="object-cover" />
+            <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xs">
+              {user.firstName?.charAt(0) || user.email?.charAt(0) || "U"}
+            </AvatarFallback>
+          </Avatar>
+          <span className="text-sm font-medium truncate text-foreground" data-testid="text-sidebar-user-name">
             {user.firstName && user.lastName
               ? `${user.firstName} ${user.lastName}`
               : user.firstName || user.email}
-          </div>
+          </span>
         </div>
+        <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0 ml-2" />
       </div>
 
       {/* Membership Collapsible Section */}
