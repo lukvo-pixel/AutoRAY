@@ -3498,16 +3498,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/mechanic/my-listing", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
+      console.log("[/api/mechanic/my-listing] userId:", userId, "user object:", JSON.stringify(req.user, null, 2));
       if (!userId) {
         return res.status(401).json({ error: "User not authenticated" });
       }
       const mechanicsList = await storage.getMechanicsByUserId(userId);
+      console.log("[/api/mechanic/my-listing] mechanicsList length:", mechanicsList.length, "data:", JSON.stringify(mechanicsList, null, 2));
       const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
       res.json({ 
         hasMechanic: !!mechanic,
         mechanic
       });
     } catch (error: any) {
+      console.error("[/api/mechanic/my-listing] Error:", error);
       res.status(500).json({ hasMechanic: false });
     }
   });

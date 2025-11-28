@@ -75,14 +75,11 @@ export default function MechanicDashboard() {
 
   // Handle successful listing creation
   const handleListingCreated = () => {
-    // Invalidate cache IMMEDIATELY before closing dialog
+    setShowWizard(false);
+    // Force immediate hard refetch with cache bypass
+    refetch({ queryKey: ["/api/mechanic/my-listing"] });
     queryClient.invalidateQueries({ queryKey: ["/api/mechanic/my-listing"] });
     refreshMechanicState();
-    // Give a brief moment for query to refetch, then close dialog
-    setTimeout(() => {
-      setShowWizard(false);
-      refetch();
-    }, 100);
   };
 
   const deleteMutation = useMutation({
