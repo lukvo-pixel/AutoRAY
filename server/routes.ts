@@ -3804,8 +3804,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get bookings for current user's mechanic (legacy endpoint - gets mechanic from auth context)
   app.get("/api/mechanics/bookings", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user?.claims?.sub || req.user?.id;
-      const mechanic = await storage.getMechanicByUserId(userId);
+      const userId = req.user.claims.sub;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      const mechanicsList = await storage.getMechanicsByUserId(userId);
+      const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
       
       if (!mechanic) {
         return res.status(404).json({ error: "Mechanic not found" });
