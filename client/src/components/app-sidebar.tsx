@@ -88,13 +88,6 @@ const menuItems = [
     testId: "link-car-hologram",
     category: "Tools",
   },
-  {
-    translationKey: "navigation.payment",
-    url: "/payment",
-    icon: CreditCard,
-    testId: "link-payment",
-    category: "Payment",
-  },
 ];
 
 export function AppSidebar() {
@@ -152,7 +145,6 @@ export function AppSidebar() {
   const mainItems = menuItems.filter(item => item.category === "Main");
   const maintenanceItems = menuItems.filter(item => item.category === "Maintenance");
   const toolsItems = menuItems.filter(item => item.category === "Tools");
-  const paymentItem = menuItems.find(item => item.category === "Payment");
 
   return (
     <Sidebar className="flex flex-col h-screen">
@@ -670,18 +662,6 @@ export function AppSidebar() {
         {user && (
           <div className="px-2 py-2 space-y-2">
             <SidebarUserCard />
-            {paymentItem && (
-              <Button
-                variant="outline"
-                className="w-full hover-elevate"
-                asChild
-              >
-                <Link href={paymentItem.url} data-testid={paymentItem.testId}>
-                  <CreditCard className="h-4 w-4 mr-2" />
-                  {t(paymentItem.translationKey)}
-                </Link>
-              </Button>
-            )}
             <Button
               variant="outline"
               className="w-full hover-elevate"

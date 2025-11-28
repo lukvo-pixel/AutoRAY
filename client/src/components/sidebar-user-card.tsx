@@ -90,6 +90,15 @@ export function SidebarUserCard() {
             >
               Manage Membership
             </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full text-xs hover-elevate"
+              onClick={() => setLocation("/payment")}
+              data-testid="button-payment"
+            >
+              Payment
+            </Button>
           </div>
         )}
       </div>
