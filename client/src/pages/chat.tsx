@@ -8,8 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star } from "lucide-react";
+import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
+
+type MessageTab = "vizo" | "mechanic";
 
 interface Mechanic {
   id: string;
@@ -58,6 +60,7 @@ function formatConversationDate(date: Date) {
 
 export default function ChatPage() {
   const [, setLocation] = useLocation();
+  const [activeTab, setActiveTab] = useState<MessageTab>("vizo");
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [messageInput, setMessageInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -68,7 +71,7 @@ export default function ChatPage() {
   });
 
   const { data: conversations, isLoading: loadingConversations } = useQuery<Conversation[]>({
-    queryKey: ["/api/chat/conversations"],
+    queryKey: [activeTab === "vizo" ? "/messages/vizo" : "/messages/mechanics"],
     refetchInterval: 10000,
   });
 
@@ -84,7 +87,7 @@ export default function ChatPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations", selectedConversation, "messages"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations"] });
+      queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/messages/vizo" : "/messages/mechanics"] });
       setMessageInput("");
     },
   });
@@ -117,23 +120,55 @@ export default function ChatPage() {
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto h-screen flex flex-col">
-        <div className="flex items-center justify-between p-4 border-b border-border/30">
-          <div className="flex items-center gap-3">
-            <MessageCircle className="h-7 w-7 text-cyan-400" />
-            <h1 className="text-2xl font-bold">Messages</h1>
-            <Badge variant="outline" className="ml-2 border-cyan-400/30 text-cyan-400">
-              {conversations?.reduce((acc, c) => acc + c.unreadCount, 0) || 0} unread
-            </Badge>
+        <div className="p-4 border-b border-border/30">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <MessageCircle className="h-7 w-7 text-cyan-400" />
+              <h1 className="text-2xl font-bold">Messages</h1>
+              <Badge variant="outline" className="ml-2 border-cyan-400/30 text-cyan-400">
+                {conversations?.reduce((acc, c) => acc + c.unreadCount, 0) || 0} unread
+              </Badge>
+            </div>
+            {activeTab === "mechanic" && (
+              <Button 
+                variant="outline" 
+                onClick={() => setLocation("/marketplace")}
+                className="border-cyan-400/30 hover:bg-cyan-400/10"
+                data-testid="button-find-mechanics"
+              >
+                <Wrench className="h-4 w-4 mr-2" />
+                Find Mechanics
+              </Button>
+            )}
           </div>
-          <Button 
-            variant="outline" 
-            onClick={() => setLocation("/marketplace")}
-            className="border-cyan-400/30 hover:bg-cyan-400/10"
-            data-testid="button-find-mechanics"
-          >
-            <Wrench className="h-4 w-4 mr-2" />
-            Find Mechanics
-          </Button>
+          
+          {/* Tab Buttons */}
+          <div className="flex gap-2">
+            <Button
+              onClick={() => { setActiveTab("vizo"); setSelectedConversation(null); }}
+              className={`rounded-full transition-all ${
+                activeTab === "vizo"
+                  ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50"
+                  : "bg-card/50 hover-elevate border border-border/30"
+              }`}
+              data-testid="tab-vizo-messages"
+            >
+              <Users className="h-4 w-4 mr-2" />
+              Vizo Messages
+            </Button>
+            <Button
+              onClick={() => { setActiveTab("mechanic"); setSelectedConversation(null); }}
+              className={`rounded-full transition-all ${
+                activeTab === "mechanic"
+                  ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50"
+                  : "bg-card/50 hover-elevate border border-border/30"
+              }`}
+              data-testid="tab-mechanic-messages"
+            >
+              <MessageCircle className="h-4 w-4 mr-2" />
+              Mechanic Messages
+            </Button>
+          </div>
         </div>
 
         <div className="flex flex-1 overflow-hidden">
