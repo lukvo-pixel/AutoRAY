@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film } from "lucide-react";
+import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film, Heart, UserCheck, UserX, UserPlus } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
 
 type MessageTab = "vizo" | "mechanic";
@@ -88,6 +88,23 @@ export default function ChatPage() {
 
   // Mock Vizo user count (can be replaced with API call)
   const vizoActiveUsers = 12400;
+
+  // Fetch followers and following for current user (Vizo tab only)
+  const { data: followers = [] } = useQuery<any[]>({
+    queryKey: ["/api/users", user?.id, "followers"],
+    enabled: !!user?.id && activeTab === "vizo",
+  });
+
+  const { data: following = [] } = useQuery<any[]>({
+    queryKey: ["/api/users", user?.id, "following"],
+    enabled: !!user?.id && activeTab === "vizo",
+  });
+
+  // Mock friend requests data
+  const friendRequests = [
+    { id: "1", firstName: "Alex", lastName: "Johnson", profileImage: null },
+    { id: "2", firstName: "Sarah", lastName: "Chen", profileImage: null },
+  ];
 
   const { data: chatData, isLoading: loadingMessages } = useQuery<{ conversation: any; messages: Message[] }>({
     queryKey: ["/api/chat/conversations", selectedConversation, "messages"],
@@ -199,7 +216,70 @@ export default function ChatPage() {
         </div>
 
         <div className="flex flex-1 overflow-hidden">
-          <div className="w-80 border-r border-border/30 flex flex-col bg-card/30">
+          <div className="w-96 border-r border-border/30 flex flex-col bg-card/30 overflow-auto">
+            {/* Vizo-only sections at top */}
+            {activeTab === "vizo" && (
+              <>
+                {/* Friend Requests Section */}
+                {friendRequests.length > 0 && (
+                  <div className="p-4 border-b border-border/20 space-y-3">
+                    <div className="flex items-center gap-2">
+                      <UserPlus className="h-4 w-4 text-cyan-400" />
+                      <h3 className="font-semibold text-sm">Friend Requests ({friendRequests.length})</h3>
+                    </div>
+                    <div className="space-y-2">
+                      {friendRequests.map(req => (
+                        <div key={req.id} className="flex items-center justify-between p-2 rounded-lg bg-background/30 border border-border/20">
+                          <div className="flex items-center gap-2">
+                            <Avatar className="h-8 w-8">
+                              <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20 text-xs">
+                                {req.firstName[0]}{req.lastName[0]}
+                              </AvatarFallback>
+                            </Avatar>
+                            <span className="text-xs font-medium">{req.firstName} {req.lastName}</span>
+                          </div>
+                          <div className="flex gap-1">
+                            <Button size="icon" variant="ghost" className="h-7 w-7 hover-elevate" data-testid={`button-accept-${req.id}`}>
+                              <UserCheck className="h-3.5 w-3.5 text-green-400" />
+                            </Button>
+                            <Button size="icon" variant="ghost" className="h-7 w-7 hover-elevate" data-testid={`button-deny-${req.id}`}>
+                              <UserX className="h-3.5 w-3.5 text-red-400" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Connections Section */}
+                <div className="p-4 border-b border-border/20 space-y-3">
+                  <h3 className="font-semibold text-sm flex items-center gap-2">
+                    <Heart className="h-4 w-4 text-cyan-400" />
+                    Connections
+                  </h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="p-3 rounded-lg bg-gradient-to-br from-cyan-500/10 to-blue-500/10 border border-cyan-400/20">
+                      <div className="text-2xl font-bold text-cyan-400">{followers.length}</div>
+                      <div className="text-xs text-muted-foreground">Followers</div>
+                    </div>
+                    <div className="p-3 rounded-lg bg-gradient-to-br from-blue-500/10 to-purple-500/10 border border-blue-400/20">
+                      <div className="text-2xl font-bold text-blue-400">{following.length}</div>
+                      <div className="text-xs text-muted-foreground">Following</div>
+                    </div>
+                  </div>
+                  {(followers.length > 0 || following.length > 0) && (
+                    <div className="text-xs text-muted-foreground">
+                      {followers.length > 0 && `${followers.length} follower${followers.length !== 1 ? 's' : ''}`}
+                      {followers.length > 0 && following.length > 0 && " • "}
+                      {following.length > 0 && `${following.length} following`}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            {/* Search and Messages List */}
             <div className="p-3 border-b border-border/20">
               <Input 
                 placeholder="Search conversations..." 
