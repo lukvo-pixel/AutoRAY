@@ -334,7 +334,7 @@ export default function Dashboard() {
   // If no vehicles exist, show add vehicle prompt
   if (!vehiclesLoading && (!vehicles || vehicles.length === 0)) {
     return (
-      <div className={`min-h-screen space-y-8 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500 flex items-center justify-center`}>
+      <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500 flex items-center justify-center`}>
         <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
@@ -369,7 +369,7 @@ export default function Dashboard() {
   // If no active vehicle selected, show selection prompt
   if (!activeVehicle && vehicles && vehicles.length > 0) {
     return (
-      <div className={`min-h-screen space-y-8 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500 flex items-center justify-center`}>
+      <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500 flex items-center justify-center`}>
         <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
@@ -522,6 +522,7 @@ export default function Dashboard() {
             
             <p className="text-muted-foreground text-xs flex-1">
               {t('dashboard.description')}
+      />
             </p>
           </div>
         </div>
@@ -530,70 +531,6 @@ export default function Dashboard() {
       {/* 3D Hologram Visualization */}
       <Card className="border-primary/15 bg-black/30 backdrop-blur-sm relative overflow-hidden shadow-sm">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/8 via-purple-500/8 to-transparent -z-10" />
-        <div className="absolute -top-16 -right-16 w-80 h-80 bg-primary/10 rounded-full blur-2xl -z-10" />
-        
-        <CardHeader className="relative z-10 pb-3">
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <div className="flex items-center gap-2 mb-0.5">
-                <Gauge className="h-4 w-4 text-primary" />
-                <CardTitle className="text-base bg-gradient-to-r from-primary via-purple-500 to-primary bg-clip-text text-transparent">
-                  {t('dashboard.hologramPreview')}
-                </CardTitle>
-              </div>
-              <CardDescription className="text-xs">
-                {t('dashboard.realTimeVisualization')}
-              </CardDescription>
-            </div>
-            <Button asChild variant="outline" className="border-primary/20 hover-elevate shadow-sm" size="sm">
-              <Link href={activeVehicle 
-                ? `/car-hologram?car=${encodeURIComponent(`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`)}`
-                : "/car-hologram"}>
-                <Sparkles className="h-3 w-3 mr-1" />
-                {t('dashboard.fullView')}
-              </Link>
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="relative z-10 pt-3">
-          <div className="relative w-full h-80 rounded-lg overflow-hidden border border-primary/15 bg-black shadow-sm">
-            <CarHologramViewer 
-              className="w-full h-full"
-              autoRotate={true}
-              initialDistance={0.65}
-              modelPath={hologramModelPath || undefined}
-            />
-            <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between bg-black/50 backdrop-blur-md border border-primary/20 rounded-md p-2">
-              <div className="flex items-center gap-1.5">
-                <div className="h-1.5 w-1.5 bg-primary rounded-full animate-pulse" />
-                <span className="text-xs font-medium text-primary/80">{t('dashboard.hologramActive')}</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Bot className="h-3 w-3 text-purple-500" />
-                <span>{t('dashboard.aiAnalysisReady')}</span>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Insight Detail Drawer */}
-      <InsightDetailDrawer
-        isOpen={!!selectedInsight}
-        onClose={() => setSelectedInsight(null)}
-        title={selectedInsight?.title || ''}
-        summary={selectedInsight?.summary || ''}
-        details={selectedInsight?.details || []}
-        impact={selectedInsight?.impact}
-      />
-
-      {/* Seasonal Header with Animations */}
-      <SeasonalHeader />
-
-      {/* Scheduled Mechanic Appointments (booking-backed events) */}
-      {!scheduledLoading && scheduledAppointments && scheduledAppointments.length > 0 && (
-        <Card className="border-primary/15 bg-card/50 shadow-sm relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-purple-500/5 to-transparent -z-10" />
           <CardHeader className="pb-3 border-b border-muted/20">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
@@ -686,13 +623,6 @@ export default function Dashboard() {
         </Card>
       )}
 
-      {/* Advanced AI Insights Panel (Premium Version) */}
-      <AdvancedAIInsights 
-        vehicle={activeVehicle}
-        vehicleId={activeVehicle?.id}
-        predictions={comprehensivePredictions}
-        analytics={vehicleAnalytics}
-      />
 
       {/* SECTION 2: System Health - Enhanced with 12 Major Systems */}
       <Card className="border-muted/20 bg-card/50 shadow-sm relative overflow-hidden">
@@ -894,6 +824,47 @@ export default function Dashboard() {
           </div>
         ) : null;
       })()}
+
+      {/* 3D Holographic Preview - Moved to Bottom */}
+      <Card className="border-primary/10 bg-card/50 shadow-sm relative overflow-hidden group">
+        <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-blue-500/5 to-transparent -z-10" />
+        <CardHeader className="pb-3 border-b border-primary/10">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="flex items-center gap-2">
+              <Zap className="h-5 w-5 text-cyan-400" />
+              <CardTitle className="text-base">3D Holographic Preview</CardTitle>
+            </div>
+            <Button asChild variant="outline" className="border-primary/20 hover-elevate shadow-sm" size="sm">
+              <Link href={activeVehicle 
+                ? `/car-hologram?car=${encodeURIComponent(`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`)}`
+                : "/car-hologram"}>
+                <Sparkles className="h-3 w-3 mr-1" />
+                {t('dashboard.fullView')}
+              </Link>
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="relative z-10 pt-2">
+          <div className="relative w-full bg-black border border-primary/15 rounded-lg overflow-hidden shadow-sm" style={{ height: "auto", minHeight: "200px", maxHeight: "400px" }}>
+            <CarHologramViewer 
+              className="w-full h-full"
+              autoRotate={true}
+              initialDistance={0.65}
+              modelPath={hologramModelPath || undefined}
+            />
+            <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between bg-black/50 backdrop-blur-md border border-primary/20 rounded-md p-2">
+              <div className="flex items-center gap-1.5">
+                <div className="h-1.5 w-1.5 bg-primary rounded-full animate-pulse" />
+                <span className="text-xs font-medium text-primary/80">{t('dashboard.hologramActive')}</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Bot className="h-3 w-3 text-purple-500" />
+                <span>{t('dashboard.aiAnalysisReady')}</span>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
