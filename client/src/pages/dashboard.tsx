@@ -637,9 +637,6 @@ export default function Dashboard() {
         />
       </div>
 
-      {/* EvoSync Recommendation Panel */}
-      <EvosyncRecommendationPanel vehicleId={activeVehicle?.id} />
-
       {/* Scheduled Mechanic Appointments (booking-backed events) */}
       {!scheduledLoading && scheduledAppointments && scheduledAppointments.length > 0 && (
         <Card className="border-primary/15 bg-card/50 shadow-sm relative overflow-hidden">
@@ -717,7 +714,7 @@ export default function Dashboard() {
               {recentMaintenance.slice(0, 5).map((record, idx) => (
                 <div key={idx} className="flex items-start justify-between p-2 rounded-lg border border-primary/5 hover:bg-primary/5">
                   <div className="flex-1">
-                    <p className="text-sm font-medium">{record.service}</p>
+                    <p className="text-sm font-medium">{record.partName || record.serviceType}</p>
                     <p className="text-xs text-muted-foreground">
                       {record.mileage?.toLocaleString() || 0} miles · {format(new Date(record.date), "MMM dd, yyyy")}
                     </p>
