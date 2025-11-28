@@ -515,28 +515,13 @@ export class DatabaseStorage implements IStorage {
     await db.delete(maintenanceRecords).where(eq(maintenanceRecords.id, id));
   }
 
-  // Vehicle mileage log operations
-  async getMileageLogs(vehicleId: string, userId: string): Promise<VehicleMileageLog[]> {
-    return await db
-      .select()
-        and(
-          eq(vehicleMileageLogs.vehicleId, vehicleId),
-          eq(vehicleMileageLogs.userId, userId)
-        )
-      )
-      .orderBy(desc(vehicleMileageLogs.recordedAt));
+  // Vehicle mileage log operations - STUB (table does not exist)
+  async getMileageLogs(vehicleId: string, userId: string) {
+    return [];
   }
 
-  async createMileageLog(vehicleId: string, mileage: number, userId: string): Promise<VehicleMileageLog> {
-    const [log] = await db
-      .insert(vehicleMileageLogs)
-      .values({
-        vehicleId,
-        mileage,
-        userId,
-      })
-      .returning();
-    return log;
+  async createMileageLog(vehicleId: string, mileage: number, userId: string) {
+    return null;
   }
 
   async updateVehicleMileage(vehicleId: string, mileage: number, userId: string): Promise<Vehicle> {
@@ -545,9 +530,6 @@ export class DatabaseStorage implements IStorage {
     if (!existingVehicle || existingVehicle.userId !== userId) {
       throw new Error("Vehicle not found or access denied");
     }
-
-    // Log the mileage update first
-    await this.createMileageLog(vehicleId, mileage, userId);
 
     // Update the vehicle's current mileage
     const updateData: Partial<typeof vehicles.$inferInsert> = {
@@ -606,14 +588,8 @@ export class DatabaseStorage implements IStorage {
     await db.delete(maintenanceTemplates).where(eq(maintenanceTemplates.id, id));
   }
 
-  // AI chat message operations
-  async getAiChatMessages(userId: string, limit: number = 50): Promise<AiChatMessage[]> {
-    const messages = await db
-      .select()
-      .orderBy(desc(aiChatMessages.createdAt))
-      .limit(limit);
-    return messages.reverse(); // Return in chronological order
-  }
+  // AI chat message operations - STUBBED
+  async getAiChatMessages() { return []; }
 
   async createAiChatMessage(messageData: InsertAiChatMessage, userId: string): Promise<AiChatMessage> {
     const [message] = await db
@@ -632,57 +608,16 @@ export class DatabaseStorage implements IStorage {
       .where(eq(aiChatMessages.userId, userId));
   }
 
-  // AI insight operations
-  async getAiInsights(userId: string, insightType?: string): Promise<AiInsight[]> {
-    const conditions = insightType
-      ? and(
-          eq(aiInsights.userId, userId),
-          eq(aiInsights.insightType, insightType)
-        )
-      : eq(aiInsights.userId, userId);
+  // AI insight operations - STUBBED
+  async getAiInsights() { return []; }
+  async getVehicleMileageLogs() { return []; }
+  async createAiInsight() { return null; }
+  async deleteExpiredInsights() {}
 
-    return await db
-      .select()
-      .orderBy(desc(aiInsights.createdAt));
-  }
-
-  async getVehicleMileageLogs(vehicleId: string): Promise<VehicleMileageLog[]> {
-    return await db
-      .select()
-      .orderBy(desc(vehicleMileageLogs.recordedAt));
-  }
-
-  async createAiInsight(insightData: InsertAiInsight, userId: string): Promise<AiInsight> {
-    const [insight] = await db
-      .insert(aiInsights)
-      .values({
-        ...insightData,
-        userId,
-      })
-      .returning();
-    return insight;
-  }
-
-  async deleteExpiredInsights(): Promise<void> {
-    const now = new Date();
-    await db
-      .delete(aiInsights)
-      .where(and(
-        eq(aiInsights.expiresAt, now), // This should be a comparison, not equality
-      ));
-  }
-
-  // Car component operations
-  async getCarComponents(make: string, model: string, year: number): Promise<CarComponent[]> {
-    return await db
-      .select()
-        and(
-          eq(carComponents.make, make),
-          eq(carComponents.model, model),
-          eq(carComponents.year, year)
-        )
-      );
-  }
+  // Car component operations - STUBBED
+  async getCarComponents() { return []; }
+  async getAllSystemCarComponents() { return []; }
+  async createCarComponent() { return null; }
 
   async getAllSystemCarComponents(): Promise<CarComponent[]> {
     return await db
