@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import type { User } from "@shared/schema";
 
@@ -8,7 +7,6 @@ export function SidebarUserCard() {
   const { data: user, isLoading } = useQuery<User>({
     queryKey: ["/api/profile"],
   });
-  const { t } = useTranslation();
   const [, setLocation] = useLocation();
 
   if (isLoading) {
@@ -29,6 +27,9 @@ export function SidebarUserCard() {
     return null;
   }
 
+  const tier = user.subscriptionTier || "free";
+  const displayTier = tier.charAt(0).toUpperCase() + tier.slice(1);
+
   return (
     <div className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-br from-primary/5 to-purple-500/5 border border-primary/10">
       <Avatar className="h-9 w-9 ring-2 ring-primary/20 flex-shrink-0">
@@ -45,10 +46,11 @@ export function SidebarUserCard() {
         </div>
         <div 
           onClick={() => setLocation("/profile")}
-          className="text-[11px] text-blue-400 hover:text-blue-300 cursor-pointer transition-all truncate"
+          className="flex items-center gap-1 text-[11px] text-blue-400 hover:text-blue-300 cursor-pointer transition-all"
           data-testid="button-edit-profile"
         >
-          {t('sidebar.evoSyncActive')}
+          <span>{">"}</span>
+          <span>{displayTier}</span>
         </div>
       </div>
     </div>

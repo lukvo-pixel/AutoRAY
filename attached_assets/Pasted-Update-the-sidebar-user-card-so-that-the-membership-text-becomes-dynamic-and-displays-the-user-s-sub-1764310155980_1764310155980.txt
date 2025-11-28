@@ -1,0 +1,90 @@
+Update the sidebar user card so that the membership text becomes dynamic and displays the user’s subscription tier (free, premium, pro, elite) instead of 'EvoSync Active', and add a clickable '>' before it.
+The entire > + membership text should act as a button that navigates to /profile or /membership.
+Implement the following changes exactly:
+
+1. Load current user from /api/auth/me
+
+Use the existing or new hook:
+
+import { useState, useEffect } from "react";
+
+export function useCurrentUser() {
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    async function loadUser() {
+      const res = await fetch("/api/auth/me");
+      if (res.ok) {
+        setUser(await res.json());
+      }
+    }
+    loadUser();
+  }, []);
+
+  return user;
+}
+
+2. Replace the sidebar user card with this version
+import { useRouter } from "next/router";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+
+export function SidebarUserCard() {
+  const router = useRouter();
+  const user = useCurrentUser();
+
+  if (!user) return null;
+
+  const tier = user.subscriptionTier || "free";
+
+  return (
+    <div className="p-4 w-full rounded-lg bg-gradient-to-br from-[#10141b] to-[#0b0f16] border border-white/10 flex items-center gap-3">
+
+      <img
+        src={user.profileImage || "/default-avatar.png"}
+        className="w-10 h-10 rounded-full border border-white/10"
+      />
+
+      <div className="flex flex-col">
+        <span className="text-white font-semibold text-sm">
+          {user.firstName} {user.lastName}
+        </span>
+
+        <div
+          onClick={() => router.push("/profile")}
+          className="flex items-center gap-1 text-xs text-blue-400 cursor-pointer hover:text-blue-300 transition-all"
+        >
+          <span>{">"}</span>
+          <span>{tier.charAt(0).toUpperCase() + tier.slice(1)}</span>
+        </div>
+      </div>
+
+    </div>
+  );
+}
+
+3. Remove all hardcoded text (ex: "EvoSync Active")
+
+Remove from ALL sidebar components:
+
+"EvoSync Active"
+"Active"
+"Membership"
+
+
+Sidebar must ONLY show the value from:
+
+user.subscriptionTier
+
+4. Make sure clicking the membership row opens /profile or /membership
+
+Use:
+
+router.push("/profile");
+
+
+or
+
+router.push("/membership");
+
+
+Choose whichever page exists.
