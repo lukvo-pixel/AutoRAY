@@ -1564,38 +1564,72 @@ export class DatabaseStorage implements IStorage {
     return enriched;
   }
 
-  // Vehicle Market Value Estimator
+  // Vehicle Market Value Estimator - Realistic depreciation curve
   async estimateMarketValue(vehicle: any) {
     const currentYear = new Date().getFullYear();
     const age = currentYear - vehicle.year;
 
-    // Base price approximation by brand tier
+    // Base MSRP estimate for make/model tier
     const brandTiers: any = {
       "acura": 38000,
-      "honda": 32000,
+      "honda": 31000,
       "toyota": 33000,
       "lexus": 42000,
       "bmw": 52000,
       "mercedes": 55000,
       "ford": 30000,
       "chevrolet": 29000,
+      "nissan": 30000,
+      "kia": 27000,
+      "hyundai": 28000,
     };
 
     const basePrice = brandTiers[vehicle.make.toLowerCase()] || 30000;
 
-    // Depreciation: 12% first year + 8% per year
-    let depreciation = basePrice * 0.12 + (basePrice * 0.08 * age);
+    // Depreciation curve:
+    // First 5 years = 60% drop, then slows down heavily
+    const depreciationTable = [
+      0.18, // year 1
+      0.15, // year 2
+      0.12, // year 3
+      0.10, // year 4
+      0.08, // year 5
+      0.04, // 6-10: slow depreciation
+      0.03,
+      0.03,
+      0.02,
+      0.02,
+      0.015, // 10+ years: VERY slow depreciation
+      0.015,
+      0.015,
+      0.01,
+      0.01,
+    ];
 
-    // Mileage adjustment
-    const mileagePenaltyPerMile = 0.09; // 9 cents per mile
-    depreciation += vehicle.currentMileage * mileagePenaltyPerMile;
+    let depreciation = 0;
+    for (let i = 0; i < age; i++) {
+      const yearly = depreciationTable[i] ?? 0.01;
+      depreciation += basePrice * yearly;
+    }
 
-    // Final value
-    const estimatedValue = Math.max(basePrice - depreciation, 1000);
+    // Mileage penalty (realistic)
+    // 0–150k: mild linear
+    // 150k–200k: moderate
+    // 200k+: heavier penalty
+    let mileagePenalty = 0;
+    if (vehicle.currentMileage <= 150000) {
+      mileagePenalty = vehicle.currentMileage * 0.02; // 2 cents per mile
+    } else if (vehicle.currentMileage <= 200000) {
+      mileagePenalty = (150000 * 0.02) + ((vehicle.currentMileage - 150000) * 0.03);
+    } else {
+      mileagePenalty = (150000 * 0.02) + (50000 * 0.03) + ((vehicle.currentMileage - 200000) * 0.05);
+    }
+
+    const estimatedValue = Math.max(basePrice - depreciation - mileagePenalty, 1200);
 
     return {
-      low: Math.round(estimatedValue * 0.9),
-      high: Math.round(estimatedValue * 1.1),
+      low: Math.round(estimatedValue * 0.8),
+      high: Math.round(estimatedValue * 1.2),
       estimated: Math.round(estimatedValue),
     };
   }
