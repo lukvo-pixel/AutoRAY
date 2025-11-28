@@ -3783,23 +3783,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get bookings for mechanic dashboard (new endpoint with mechanicId param)
+  // Get bookings for mechanic dashboard (endpoint with mechanicId param)
+  // Uses unified SQL JOIN query - always includes mechanic/user/vehicle data
   app.get("/api/bookings/mechanic/:mechanicId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
       const mechanicId = req.params.mechanicId;
-      console.log("[/api/bookings/mechanic/:mechanicId] mechanicId:", mechanicId, "userId:", userId);
       
+      // Verify mechanic belongs to current user
       const mechanic = await storage.getMechanic(mechanicId);
-      console.log("[/api/bookings/mechanic/:mechanicId] mechanic:", mechanic ? mechanic.id : "NOT FOUND");
-      
       if (!mechanic || mechanic.userId !== userId) {
-        console.log("[/api/bookings/mechanic/:mechanicId] Unauthorized - mechanic exists:", !!mechanic, "userId match:", mechanic?.userId === userId);
         return res.status(403).json({ error: "Unauthorized" });
       }
       
+      // Get unified bookings with all joined data
       const bookings = await storage.getBookingsByMechanic(mechanicId);
-      console.log("[/api/bookings/mechanic/:mechanicId] Found", bookings.length, "bookings");
       res.json(bookings);
     } catch (error: any) {
       console.error("Error fetching bookings:", error);
@@ -3807,29 +3805,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get bookings for current user's mechanic (legacy endpoint - gets mechanic from auth context)
+  // Get bookings for current user's mechanic (auto-detected from auth)
+  // Uses same pattern as /api/mechanics/me which works reliably
   app.get("/api/mechanics/bookings", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      console.log("[/api/mechanics/bookings] userId:", userId);
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }
+      
+      // Use getMechanicsByUserId (plural) - same as /api/mechanics/me
       const mechanicsList = await storage.getMechanicsByUserId(userId);
-      console.log("[/api/mechanics/bookings] mechanicsList.length:", mechanicsList.length);
       const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
       
       if (!mechanic) {
-        console.log("[/api/mechanics/bookings] No mechanic found for userId:", userId);
-        return res.status(404).json({ error: "Mechanic not found" });
+        // Return empty array instead of 404 to prevent frontend errors
+        return res.json([]);
       }
       
-      console.log("[/api/mechanics/bookings] Found mechanic:", mechanic.id);
+      // Get unified bookings with all joined data
       const bookings = await storage.getBookingsByMechanic(mechanic.id);
       res.json(bookings);
     } catch (error: any) {
       console.error("Error fetching bookings:", error);
       res.status(500).json({ error: "Failed to fetch bookings" });
+    }
+  });
+  
+  // Update booking status (accept, decline, complete)
+  app.patch("/api/bookings/:bookingId/status", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { bookingId } = req.params;
+      const { status } = req.body;
+      
+      if (!["pending", "accepted", "declined", "completed", "cancelled"].includes(status)) {
+        return res.status(400).json({ error: "Invalid status" });
+      }
+      
+      // Get the booking to verify ownership using storage method
+      const booking = await storage.getBookingById(bookingId);
+      
+      if (!booking) {
+        return res.status(404).json({ error: "Booking not found" });
+      }
+      
+      // Verify mechanic owns this booking
+      const mechanic = await storage.getMechanic(booking.mechanicId);
+      if (!mechanic || mechanic.userId !== userId) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
+      const updated = await storage.updateBookingStatus(bookingId, status);
+      res.json({ success: true, booking: updated });
+    } catch (error: any) {
+      console.error("Error updating booking status:", error);
+      res.status(500).json({ error: "Failed to update booking status" });
     }
   });
 

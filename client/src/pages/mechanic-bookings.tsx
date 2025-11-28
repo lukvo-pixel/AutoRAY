@@ -12,41 +12,69 @@ import type { Mechanics } from "@shared/schema";
 export default function MechanicBookingsPage() {
   const { toast } = useToast();
 
-  // Get current logged-in mechanic
+  // Get current logged-in mechanic using /api/mechanics/me (reliable endpoint)
   const { data: mechanic, isLoading: mechanicIsLoading } = useQuery<Mechanics | null>({
     queryKey: ["current-mechanic"],
     queryFn: async () => {
       const res = await apiRequest("GET", "/api/mechanics/me");
       return await res.json();
     },
+    staleTime: 0,
+    gcTime: 0,
   });
 
+  // Fetch unified bookings - uses auto-detected mechanic from auth context
+  // Returns bookings with mechanic, user, and vehicle data already joined
   const { data: bookingsData, isLoading: bookingsIsLoading } = useQuery({
-    queryKey: ["bookings", mechanic?.id],
+    queryKey: ["/api/mechanics/bookings"],
     queryFn: async () => {
-      const response: any = await apiRequest("GET", `/api/bookings/mechanic/${mechanic?.id}`);
+      const response = await apiRequest("GET", "/api/mechanics/bookings");
       return await response.json();
     },
-    enabled: !!mechanic?.id,
+    enabled: !!mechanic,
+    staleTime: 0,
+    gcTime: 0,
   });
 
-  const completeRequestMutation = useMutation({
-    mutationFn: async (requestId: string) => {
-      const response: any = await apiRequest("POST", `/api/service-requests/${requestId}/complete`, {});
-      const json = await response.json();
-      return json;
+  // Update booking status mutation
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ bookingId, status }: { bookingId: string; status: string }) => {
+      const response = await apiRequest("PATCH", `/api/bookings/${bookingId}/status`, { status });
+      return await response.json();
     },
     onSuccess: () => {
       toast({
         title: "Success!",
-        description: "Service request marked as completed",
+        description: "Booking status updated",
       });
-      queryClient.invalidateQueries({ queryKey: ["bookings", mechanic?.id] });
+      queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
     },
     onError: (error: any) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to complete service request",
+        description: error.message || "Failed to update booking status",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Legacy complete mutation for backwards compatibility
+  const completeRequestMutation = useMutation({
+    mutationFn: async (requestId: string) => {
+      const response = await apiRequest("PATCH", `/api/bookings/${requestId}/status`, { status: "completed" });
+      return await response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success!",
+        description: "Service marked as completed",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to complete service",
         variant: "destructive",
       });
     },

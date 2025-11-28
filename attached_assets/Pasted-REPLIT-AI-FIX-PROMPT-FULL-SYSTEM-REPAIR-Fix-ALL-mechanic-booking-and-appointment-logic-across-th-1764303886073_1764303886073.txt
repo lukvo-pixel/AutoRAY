@@ -1,0 +1,98 @@
+REPLIT AI FIX PROMPT (FULL SYSTEM REPAIR)
+
+"Fix ALL mechanic booking and appointment logic across the backend and UI.
+Keep the mechanic dashboard layout, but reset and rebuild everything under it.
+Here’s what to do:
+
+1. UNIFY ALL BOOKINGS
+
+Stop using service_requests and service_bookings for new bookings
+
+Make all customer → mechanic booking actions write to bookings table only
+
+Clean up old unused logic
+
+2. FIX BACKEND API
+
+Update /api/bookings/mechanic/:mechanicId to return unified booking data with joins:
+
+db
+  .select({
+    booking: bookings,
+    mechanic: mechanics,
+    user: users,
+    vehicle: vehicles
+  })
+  .from(bookings)
+  .leftJoin(mechanics, eq(bookings.mechanicId, mechanics.id))
+  .leftJoin(users, eq(bookings.userId, users.id))
+  .leftJoin(vehicles, eq(bookings.vehicleId, vehicles.id))
+  .where(eq(bookings.mechanicId, mechanicId));
+
+
+Make sure mechanic info is ALWAYS included so UI never shows “Mechanic Not Found”.
+
+3. FIX CUSTOMER BOOKING CREATION FLOW
+
+In request-service.tsx & any booking form:
+
+Replace calls that write to service_requests
+
+Replace calls that write to service_bookings
+
+Instead → POST into:
+
+POST /api/bookings
+{
+  mechanicId,
+  userId,
+  vehicleId,
+  serviceNeeded,
+  additionalDetails,
+  preferredDate
+}
+
+4. FIX MECHANIC DASHBOARD
+
+In mechanic-bookings.tsx:
+
+Load from updated unified booking endpoint
+
+Display mechanicName, customerName, vehicle info from joined response
+
+Remove old mapping logic expecting serviceRequests
+
+Make sure no part of the UI depends on serviceRequests
+
+5. FIX MECHANIC APPOINTMENTS PANEL
+
+Rewrite the component under mechanic dashboard so:
+
+It displays unified bookings
+
+No “Mechanic Not Found” shows
+
+Status updates (accepted, declined, completed) update the unified table
+
+6. FIX MECHANIC MESSAGES
+
+Messages must reference:
+
+bookingId → from unified bookings table
+senderId
+receiverId
+
+
+Do NOT use serviceRequests.
+
+7. FINAL CHECKLIST
+
+✔ Mechanic dashboard loads real bookings
+✔ Appointments panel shows everything
+✔ Customer → mechanic booking flow works
+✔ No more “mechanic not found”
+✔ Unified table only
+✔ Frontend + backend consistent
+✔ All old requests tables are deprecated
+
+Reset only the components under mechanic dashboard, keep the layout, and rebuild the logic cleanly following the unified booking system."

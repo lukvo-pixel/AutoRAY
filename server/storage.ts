@@ -1546,51 +1546,96 @@ export class DatabaseStorage implements IStorage {
     return booking;
   }
 
+  // Unified booking query with SQL JOINs - returns complete booking data
+  // Always includes mechanic, user, and vehicle data to prevent "Mechanic not found" errors
   async getBookingsByMechanic(mechanicId: string): Promise<any[]> {
-    const { bookings } = await import("@shared/schema");
+    const { bookings, mechanics, users, vehicles } = await import("@shared/schema");
+    
     const results = await db
-      .select()
+      .select({
+        booking: bookings,
+        mechanic: mechanics,
+        user: users,
+        vehicle: vehicles,
+      })
       .from(bookings)
+      .leftJoin(mechanics, eq(bookings.mechanicId, mechanics.id))
+      .leftJoin(users, eq(bookings.userId, users.id))
+      .leftJoin(vehicles, eq(bookings.vehicleId, vehicles.id))
       .where(eq(bookings.mechanicId, mechanicId))
       .orderBy(desc(bookings.createdAt));
     
-    const enriched = await Promise.all(
-      results.map(async (b: any) => ({
-        ...b,
-        mechanic: await this.getMechanic(b.mechanicId),
-        user: await this.getUser(b.userId),
-        vehicle: await this.getVehicle(b.vehicleId),
-      }))
-    );
-    return enriched;
+    // Transform to flattened structure for frontend compatibility
+    return results.map((row) => ({
+      id: row.booking.id,
+      mechanicId: row.booking.mechanicId,
+      userId: row.booking.userId,
+      vehicleId: row.booking.vehicleId,
+      serviceType: row.booking.serviceNeeded,
+      serviceNeeded: row.booking.serviceNeeded,
+      description: row.booking.additionalDetails,
+      additionalDetails: row.booking.additionalDetails,
+      requestedDate: row.booking.preferredDate,
+      preferredDate: row.booking.preferredDate,
+      status: row.booking.status,
+      createdAt: row.booking.createdAt,
+      updatedAt: row.booking.updatedAt,
+      // Always include mechanic data (prevents "Mechanic not found")
+      mechanic: row.mechanic ? {
+        id: row.mechanic.id,
+        businessName: row.mechanic.businessName,
+        address: row.mechanic.address,
+        phone: row.mechanic.phone,
+        rating: row.mechanic.rating,
+        services: row.mechanic.services,
+      } : null,
+      // Include user data
+      user: row.user ? {
+        id: row.user.id,
+        firstName: row.user.firstName,
+        lastName: row.user.lastName,
+        email: row.user.email,
+        profileImageUrl: row.user.profileImageUrl,
+      } : null,
+      // Include vehicle data
+      vehicle: row.vehicle ? {
+        id: row.vehicle.id,
+        make: row.vehicle.make,
+        model: row.vehicle.model,
+        year: row.vehicle.year,
+        vehicleType: row.vehicle.vehicleType,
+        currentMileage: row.vehicle.currentMileage,
+      } : null,
+    }));
   }
 
-  // Get unified bookings with all joined data (mechanic + user + vehicle + booking)
+  // Alias for unified bookings - same implementation
   async getUnifiedBookingsByMechanic(mechanicId: string): Promise<any[]> {
+    return this.getBookingsByMechanic(mechanicId);
+  }
+  
+  // Get a single booking by ID
+  async getBookingById(bookingId: string): Promise<any | null> {
     const { bookings } = await import("@shared/schema");
-    const results = await db
+    const [booking] = await db
       .select()
       .from(bookings)
-      .where(eq(bookings.mechanicId, mechanicId))
-      .orderBy(desc(bookings.createdAt));
-    
-    const enriched = await Promise.all(
-      results.map(async (b: any) => {
-        const [mechanic, user, vehicle] = await Promise.all([
-          this.getMechanic(b.mechanicId),
-          this.getUser(b.userId),
-          this.getVehicle(b.vehicleId),
-        ]);
-        return {
-          id: b.id,
-          booking: b,
-          mechanic,
-          user,
-          vehicle,
-        };
+      .where(eq(bookings.id, bookingId));
+    return booking || null;
+  }
+  
+  // Update booking status
+  async updateBookingStatus(bookingId: string, status: string): Promise<any> {
+    const { bookings } = await import("@shared/schema");
+    const [updated] = await db
+      .update(bookings)
+      .set({ 
+        status,
+        updatedAt: new Date(),
       })
-    );
-    return enriched;
+      .where(eq(bookings.id, bookingId))
+      .returning();
+    return updated;
   }
 
   // Recalculate and store Smart Analytics + Market Value for vehicle
