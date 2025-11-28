@@ -1669,7 +1669,7 @@ export type ServiceBooking = typeof serviceBookings.$inferSelect;
 // Mechanic Messages table - chat between mechanic and customer
 export const mechanicMessages = pgTable("mechanic_messages", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  bookingId: varchar("booking_id").notNull().references(() => serviceBookings.id, { onDelete: "cascade" }),
+  bookingId: varchar("booking_id").notNull().references(() => bookings.id, { onDelete: "cascade" }),
   senderId: varchar("sender_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   receiverId: varchar("receiver_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   content: text("content").notNull(),
@@ -1685,9 +1685,9 @@ export const mechanicMessages = pgTable("mechanic_messages", {
 ]);
 
 export const mechanicMessagesRelations = relations(mechanicMessages, ({ one }) => ({
-  booking: one(serviceBookings, {
+  booking: one(bookings, {
     fields: [mechanicMessages.bookingId],
-    references: [serviceBookings.id],
+    references: [bookings.id],
   }),
   sender: one(users, {
     fields: [mechanicMessages.senderId],

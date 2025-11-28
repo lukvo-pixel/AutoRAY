@@ -13,10 +13,9 @@ import { format, isToday, isYesterday } from "date-fns";
 
 interface Mechanic {
   id: string;
-  shopName: string;
-  profileImageUrl: string | null;
-  rating: number | null;
-  specialties: string[] | null;
+  businessName: string;
+  logoUrl: string | null;
+  phone: string | null;
 }
 
 interface Conversation {
@@ -175,7 +174,7 @@ export default function ChatPage() {
                   >
                     <div className="flex items-start gap-3">
                       <Avatar className="h-10 w-10 border border-border/30">
-                        <AvatarImage src={conv.mechanic?.profileImageUrl || undefined} />
+                        <AvatarImage src={conv.mechanic?.logoUrl || undefined} />
                         <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
                           <Wrench className="h-5 w-5 text-cyan-400" />
                         </AvatarFallback>
@@ -183,7 +182,7 @@ export default function ChatPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-medium truncate">
-                            {conv.mechanic?.shopName || "Mechanic"}
+                            {conv.mechanic?.businessName || "Mechanic"}
                           </span>
                           <span className="text-xs text-muted-foreground flex-shrink-0">
                             {formatConversationDate(new Date(conv.lastMessageAt))}
@@ -191,18 +190,12 @@ export default function ChatPage() {
                         </div>
                         <div className="flex items-center justify-between mt-1">
                           <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                            {conv.mechanic?.rating && (
-                              <>
-                                <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                                <span>{conv.mechanic.rating.toFixed(1)}</span>
-                              </>
+                            {conv.unreadCount > 0 && (
+                              <Badge className="bg-cyan-500 text-white h-5 min-w-5 flex items-center justify-center text-xs">
+                                {conv.unreadCount}
+                              </Badge>
                             )}
                           </div>
-                          {conv.unreadCount > 0 && (
-                            <Badge className="bg-cyan-500 text-white h-5 min-w-5 flex items-center justify-center text-xs">
-                              {conv.unreadCount}
-                            </Badge>
-                          )}
                         </div>
                       </div>
                     </div>

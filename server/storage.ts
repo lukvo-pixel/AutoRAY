@@ -1640,49 +1640,53 @@ export class DatabaseStorage implements IStorage {
 
   // Get messages for a mechanic by their mechanic ID
   async getMechanicMessages(mechanicId: string): Promise<any[]> {
-    const { mechanicMessages, mechanics, users, bookings } = await import("@shared/schema");
+    const { mechanicMessages, mechanics, users, bookings, vehicles } = await import("@shared/schema");
     
-    // First get the mechanic to find their userId
-    const [mechanic] = await db
-      .select()
-      .from(mechanics)
-      .where(eq(mechanics.id, mechanicId));
-    
-    if (!mechanic) {
-      return [];
-    }
-    
-    // Get messages where this mechanic's user is sender or receiver
+    // Get messages with proper joins through bookings to mechanic data
     const messages = await db
       .select({
-        message: mechanicMessages,
-        sender: users,
+        msg: mechanicMessages,
+        booking: bookings,
+        mechanic: mechanics,
+        customer: users,
+        vehicle: vehicles,
       })
       .from(mechanicMessages)
-      .leftJoin(users, eq(mechanicMessages.senderId, users.id))
-      .where(
-        or(
-          eq(mechanicMessages.senderId, mechanic.userId),
-          eq(mechanicMessages.receiverId, mechanic.userId)
-        )
-      )
+      .leftJoin(bookings, eq(mechanicMessages.bookingId, bookings.id))
+      .leftJoin(mechanics, eq(bookings.mechanicId, mechanics.id))
+      .leftJoin(users, eq(bookings.userId, users.id))
+      .leftJoin(vehicles, eq(bookings.vehicleId, vehicles.id))
+      .where(eq(bookings.mechanicId, mechanicId))
       .orderBy(desc(mechanicMessages.createdAt));
     
     return messages.map(row => ({
-      id: row.message.id,
-      bookingId: row.message.bookingId,
-      senderId: row.message.senderId,
-      receiverId: row.message.receiverId,
-      content: row.message.content,
-      attachmentUrl: row.message.attachmentUrl,
-      attachmentType: row.message.attachmentType,
-      isRead: row.message.isRead,
-      createdAt: row.message.createdAt,
-      sender: row.sender ? {
-        id: row.sender.id,
-        firstName: row.sender.firstName,
-        lastName: row.sender.lastName,
-        profileImageUrl: row.sender.profileImageUrl,
+      id: row.msg.id,
+      bookingId: row.msg.bookingId,
+      senderId: row.msg.senderId,
+      receiverId: row.msg.receiverId,
+      content: row.msg.content,
+      attachmentUrl: row.msg.attachmentUrl,
+      attachmentType: row.msg.attachmentType,
+      isRead: row.msg.isRead,
+      createdAt: row.msg.createdAt,
+      mechanic: row.mechanic ? {
+        id: row.mechanic.id,
+        businessName: row.mechanic.businessName,
+        logoUrl: row.mechanic.logoUrl,
+        phone: row.mechanic.phone,
+      } : null,
+      customer: row.customer ? {
+        id: row.customer.id,
+        firstName: row.customer.firstName,
+        lastName: row.customer.lastName,
+        profileImageUrl: row.customer.profileImageUrl,
+      } : null,
+      vehicle: row.vehicle ? {
+        id: row.vehicle.id,
+        make: row.vehicle.make,
+        model: row.vehicle.model,
+        year: row.vehicle.year,
+        nickname: row.vehicle.nickname,
       } : null,
     }));
   }

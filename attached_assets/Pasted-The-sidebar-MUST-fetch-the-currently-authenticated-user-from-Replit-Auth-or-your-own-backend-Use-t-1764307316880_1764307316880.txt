@@ -1,0 +1,114 @@
+The sidebar MUST fetch the currently authenticated user from Replit Auth or your own backend:
+
+Use this API:
+GET /api/auth/me
+
+
+This returns:
+
+id
+
+name
+
+email
+
+profileImage
+
+status
+
+membership data
+
+etc.
+
+Then the sidebar should display THAT.
+
+🧨 HERE IS THE EXACT FIX YOU NEED (REPLIT PROMPT)
+
+Copy/paste exactly:
+
+🔥 REPLIT AI FIX — MAKE SIDEBAR PROFILE USE REAL USER DATA
+
+"Update the sidebar account box so it dynamically loads the logged-in user’s profile.
+Replace any hard-coded text with the actual user data from /api/auth/me.
+Here is what to implement:
+
+1. Create a hook to fetch the current user
+import { useEffect, useState } from "react";
+
+export function useCurrentUser() {
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    async function loadUser() {
+      const res = await fetch("/api/auth/me");
+      if (res.ok) {
+        const data = await res.json();
+        setUser(data);
+      }
+    }
+    loadUser();
+  }, []);
+
+  return user;
+}
+
+2. Replace the sidebar hard-coded profile with real data
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+
+const SidebarAccount = () => {
+  const user = useCurrentUser();
+
+  if (!user) {
+    return (
+      <div className="sidebar-account loading">
+        <span>Loading...</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="sidebar-account">
+      <img
+        src={user.profileImage || "/default-avatar.png"}
+        className="w-8 h-8 rounded-full"
+      />
+
+      <div className="flex flex-col">
+        <span className="font-semibold text-sm">{user.fullName}</span>
+        <span className="text-xs text-green-400">EvoSync Active</span>
+      </div>
+    </div>
+  );
+};
+
+3. Remove all old placeholders
+
+Delete any component that uses:
+
+"Luat Vo"
+"EvoSync Active"
+"default user"
+static avatar
+static name
+
+4. Make sure user profile page saves name + photo to users table
+async updateProfile(...) {
+  await db.update(users).set({
+    fullName,
+    profileImage,
+    updatedAt: new Date()
+  }).where(eq(users.id, userId));
+}
+
+🎉 WHAT THIS FIX WILL DO
+
+After applying the prompt:
+
+✔ The sidebar will show your real profile name
+✔ It will show your real profile image
+✔ It will show your real membership status
+✔ It automatically updates when your profile updates
+✔ No more placeholders
+✔ No more mismatched UI
+
+Your bottom-left box will look exactly like your profile page — synced.
