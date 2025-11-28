@@ -14,7 +14,6 @@ import {
   SidebarFooter,
   SidebarHeader,
 } from "@/components/ui/sidebar";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
@@ -23,6 +22,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Logo } from "@/components/logo";
 import { useTranslation } from "react-i18next";
 import { useMechanicContext } from "@/contexts/mechanic-context";
+import { SidebarUserCard } from "@/components/sidebar-user-card";
 
 const menuItems = [
   {
@@ -204,8 +204,14 @@ export function AppSidebar() {
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
 
-            {/* Vizo Clips Collapsible Section */}
+        <Separator />
+
+        {/* Vizo Section - Collapsible Dropdown */}
+        <SidebarGroup className="py-1">
+          <SidebarGroupContent>
             <Collapsible open={vizoOpen} onOpenChange={setVizoOpen} className="mt-1">
               <CollapsibleTrigger asChild>
                 <Button
@@ -214,7 +220,7 @@ export function AppSidebar() {
                   data-testid="button-vizo-collapse"
                 >
                   <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                    Vizo Clips
+                    Vizo
                   </span>
                   <ChevronDown 
                     className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${
@@ -225,18 +231,18 @@ export function AppSidebar() {
               </CollapsibleTrigger>
               <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
                 <div className="pl-3 mt-1 space-y-1">
-                  {/* Feed */}
+                  {/* Vizo Feed */}
                   <Button
                     variant="ghost"
-                    className="w-full justify-start gap-2 px-2 py-2 h-auto text-sm text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                     asChild
                   >
                     <Link href="/vizo" data-testid="link-vizo-feed">
-                      <FiFilm className="h-4.5 w-4.5 text-blue-400" />
-                      <span className="text-sm">Feed</span>
+                      <FiFilm className="h-4 w-4 text-blue-400" />
+                      <span className="text-xs">{t('navigation.vizoFeed')}</span>
                     </Link>
                   </Button>
-                  
+
                   {/* My Vizo */}
                   <Button
                     variant="ghost"
@@ -248,7 +254,7 @@ export function AppSidebar() {
                       <span className="text-xs">{t('navigation.myVizo')}</span>
                     </Link>
                   </Button>
-                  
+
                   {/* Network */}
                   <Button
                     variant="ghost"
@@ -264,12 +270,12 @@ export function AppSidebar() {
               </CollapsibleContent>
             </Collapsible>
           </SidebarGroupContent>
-            </SidebarGroup>
+        </SidebarGroup>
 
-            <Separator />
+        <Separator />
 
-            {/* Maintenance Section */}
-            <SidebarGroup className="py-1">
+        {/* Maintenance Section */}
+        <SidebarGroup className="py-1">
           <SidebarGroupLabel className="flex items-center gap-1.5 text-sm py-1">
             <div className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
             {t('sidebar.maintenance')}
@@ -291,13 +297,13 @@ export function AppSidebar() {
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
-            </SidebarGroupContent>
-            </SidebarGroup>
+          </SidebarGroupContent>
+        </SidebarGroup>
 
-            <Separator />
+        <Separator />
 
-            {/* Explore Section - Collapsible Dropdown (now first before Tools) */}
-            <SidebarGroup className="py-1.5">
+        {/* Explore Section - Collapsible Dropdown */}
+        <SidebarGroup className="py-1.5">
           <SidebarGroupContent>
             <Collapsible open={exploreOpen} onOpenChange={setExploreOpen} className="mt-1">
               <CollapsibleTrigger asChild>
@@ -359,13 +365,13 @@ export function AppSidebar() {
                 </div>
               </CollapsibleContent>
             </Collapsible>
-            </SidebarGroupContent>
-            </SidebarGroup>
+          </SidebarGroupContent>
+        </SidebarGroup>
 
-            <Separator />
+        <Separator />
 
-            {/* Tools Section - Collapsible Dropdown */}
-            <SidebarGroup className="py-1">
+        {/* Tools Section - Collapsible Dropdown */}
+        <SidebarGroup className="py-1">
           <SidebarGroupContent>
             <Collapsible open={toolsOpen} onOpenChange={setToolsOpen} className="mt-1">
               <CollapsibleTrigger asChild>
@@ -405,7 +411,7 @@ export function AppSidebar() {
                 </div>
               </CollapsibleContent>
             </Collapsible>
-            </SidebarGroupContent>
+          </SidebarGroupContent>
         </SidebarGroup>
 
         <Separator />
@@ -431,20 +437,37 @@ export function AppSidebar() {
                 </Button>
               </CollapsibleTrigger>
               <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
-                <div ref={mechanicDropdownRef} className="pl-3 mt-1 space-y-1">
-                  {/* Dashboard - Always accessible */}
-                  <Button 
-                    variant="ghost" 
-                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200" 
+                <div 
+                  ref={mechanicDropdownRef}
+                  className="pl-3 mt-1 space-y-1"
+                >
+                  {/* Dashboard - Always Available */}
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
                     asChild
                   >
                     <Link href="/mechanic" data-testid="link-mechanic-dashboard">
-                      <Gauge className="h-4 w-4 text-blue-400" />
-                      <span className="text-xs">Mechanic Dashboard</span>
+                      <BarChart3 className="h-4 w-4 text-green-400" />
+                      <span className="text-xs">Dashboard</span>
                     </Link>
                   </Button>
 
-                  {/* Bookings - Locked if no shop */}
+                  {/* Setup Shop - Always Available */}
+                  {!hasShop && (
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                      asChild
+                    >
+                      <Link href="/mechanics/new" data-testid="link-mechanic-setup">
+                        <Store className="h-4 w-4 text-yellow-400" />
+                        <span className="text-xs">Setup Your Shop</span>
+                      </Link>
+                    </Button>
+                  )}
+
+                  {/* Bookings & Appointments - Locked if no shop */}
                   <Button 
                     variant="ghost" 
                     className={`w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs transition-all duration-200 ${
@@ -532,14 +555,14 @@ export function AppSidebar() {
                     asChild={hasShop}
                   >
                     {hasShop ? (
-                      <Link href="/mechanic/listings" data-testid="link-mechanic-shop-listing">
+                      <Link href="/mechanic/listings" data-testid="link-mechanic-listings">
                         <Store className="h-4 w-4 text-amber-400" />
-                        <span className="text-xs">Manage Shop Listing</span>
+                        <span className="text-xs">Shop Listings</span>
                       </Link>
                     ) : (
                       <div>
                         <Store className="h-4 w-4 text-amber-400" />
-                        <span className="text-xs">Manage Shop Listing</span>
+                        <span className="text-xs">Shop Listings</span>
                       </div>
                     )}
                   </Button>
@@ -559,12 +582,12 @@ export function AppSidebar() {
                     {hasShop ? (
                       <Link href="/mechanic/services" data-testid="link-mechanic-services">
                         <Wrench className="h-4 w-4 text-orange-400" />
-                        <span className="text-xs">Manage Services & Pricing</span>
+                        <span className="text-xs">Services Offered</span>
                       </Link>
                     ) : (
                       <div>
                         <Wrench className="h-4 w-4 text-orange-400" />
-                        <span className="text-xs">Manage Services & Pricing</span>
+                        <span className="text-xs">Services Offered</span>
                       </div>
                     )}
                   </Button>
@@ -590,6 +613,31 @@ export function AppSidebar() {
                       <div>
                         <Star className="h-4 w-4 text-yellow-400" />
                         <span className="text-xs">Reviews & Ratings</span>
+                      </div>
+                    )}
+                  </Button>
+
+                  {/* Settings - Locked if no shop */}
+                  <Button 
+                    variant="ghost" 
+                    className={`w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs transition-all duration-200 ${
+                      hasShop 
+                        ? 'text-muted-foreground hover:text-foreground hover-elevate' 
+                        : 'opacity-50 cursor-not-allowed text-muted-foreground'
+                    }`}
+                    disabled={!hasShop}
+                    onClick={!hasShop ? handleLockedMechanicClick : undefined}
+                    asChild={hasShop}
+                  >
+                    {hasShop ? (
+                      <Link href="/mechanic/settings" data-testid="link-mechanic-settings">
+                        <Settings className="h-4 w-4 text-gray-400" />
+                        <span className="text-xs">Shop Settings</span>
+                      </Link>
+                    ) : (
+                      <div>
+                        <Settings className="h-4 w-4 text-gray-400" />
+                        <span className="text-xs">Shop Settings</span>
                       </div>
                     )}
                   </Button>
@@ -628,32 +676,7 @@ export function AppSidebar() {
       <SidebarFooter className="flex-shrink-0">
         {user && (
           <div className="px-2 py-2 space-y-2">
-            <div className="flex items-center gap-2 p-2.5 rounded-lg bg-gradient-to-br from-primary/5 to-purple-500/5 border border-primary/10">
-              <Avatar className="h-9 w-9 ring-2 ring-primary/20">
-                <AvatarImage src={user.profileImageUrl || undefined} className="object-cover" />
-                <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xs">
-                  {user.firstName?.charAt(0) || user.email?.charAt(0) || "U"}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1">
-                  <p className="text-sm font-medium truncate" data-testid="text-user-name">
-                    {user.firstName && user.lastName
-                      ? `${user.firstName} ${user.lastName}`
-                      : user.firstName || user.email}
-                  </p>
-                  {user.role === "founder" && (
-                    <span className="text-sm" title="Founder">👑</span>
-                  )}
-                </div>
-                <div className="flex items-center gap-0.5">
-                  <Bot className="h-2.5 w-2.5 text-purple-500" />
-                  <p className="text-[9px] text-muted-foreground truncate" data-testid="text-user-email">
-                    {t('sidebar.evoSyncActive')}
-                  </p>
-                </div>
-              </div>
-            </div>
+            <SidebarUserCard />
             {paymentItem && (
               <Button
                 variant="outline"

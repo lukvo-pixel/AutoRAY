@@ -228,6 +228,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Alias endpoint for current authenticated user
+  app.get('/api/auth/me', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching current user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
   // Profile routes
   app.get('/api/profile', isAuthenticated, async (req: any, res) => {
     try {

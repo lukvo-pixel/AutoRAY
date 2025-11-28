@@ -1,0 +1,47 @@
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useTranslation } from "react-i18next";
+
+export function SidebarUserCard() {
+  const { user, loading } = useCurrentUser();
+  const { t } = useTranslation();
+
+  if (loading) {
+    return (
+      <div className="p-3 w-full rounded-lg bg-gradient-to-br from-primary/5 to-purple-500/5 border border-primary/10 animate-pulse">
+        <div className="flex items-center gap-3">
+          <div className="h-9 w-9 bg-primary/20 rounded-full flex-shrink-0"></div>
+          <div className="flex-1 min-w-0 space-y-1.5">
+            <div className="h-3 bg-primary/20 rounded w-2/3"></div>
+            <div className="h-2 bg-primary/10 rounded w-1/2"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
+
+  return (
+    <div className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-br from-primary/5 to-purple-500/5 border border-primary/10">
+      <Avatar className="h-9 w-9 ring-2 ring-primary/20 flex-shrink-0">
+        <AvatarImage src={user.profileImageUrl || undefined} className="object-cover" />
+        <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xs">
+          {user.firstName?.charAt(0) || user.email?.charAt(0) || "U"}
+        </AvatarFallback>
+      </Avatar>
+      <div className="flex-1 min-w-0">
+        <div className="text-sm font-medium truncate" data-testid="text-sidebar-user-name">
+          {user.firstName && user.lastName
+            ? `${user.firstName} ${user.lastName}`
+            : user.firstName || user.email}
+        </div>
+        <div className="text-[11px] text-muted-foreground truncate" data-testid="text-sidebar-user-status">
+          {t('sidebar.evoSyncActive')}
+        </div>
+      </div>
+    </div>
+  );
+}
