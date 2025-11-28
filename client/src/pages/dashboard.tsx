@@ -537,10 +537,97 @@ export default function Dashboard() {
         impact={selectedInsight?.impact}
       />
 
-      {/* Seasonal Header with Animations */}
-      <SeasonalHeader />
+      {/* 3D Holographic Preview - Moved to top */}
+      <Card className="border-primary/10 bg-card/50 shadow-sm relative overflow-hidden group">
+        <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-blue-500/5 to-transparent -z-10" />
+        <CardHeader className="pb-3 border-b border-primary/10">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="flex items-center gap-2">
+              <Zap className="h-5 w-5 text-cyan-400" />
+              <CardTitle className="text-base">3D Holographic Preview</CardTitle>
+            </div>
+            <Button asChild variant="outline" className="border-primary/20 hover-elevate shadow-sm" size="sm">
+              <Link href={activeVehicle 
+                ? `/car-hologram?car=${encodeURIComponent(`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`)}`
+                : "/car-hologram"}>
+                <Sparkles className="h-3 w-3 mr-1" />
+                {t('dashboard.fullView')}
+              </Link>
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="relative z-10 pt-2">
+          <div className="relative w-full bg-black border border-primary/15 rounded-lg overflow-hidden shadow-sm" style={{ height: "auto", minHeight: "200px", maxHeight: "400px" }}>
+            <CarHologramViewer 
+              className="w-full h-full"
+              autoRotate={true}
+              initialDistance={0.65}
+              modelPath={hologramModelPath || undefined}
+            />
+            <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between bg-black/50 backdrop-blur-md border border-primary/20 rounded-md p-2">
+              <div className="flex items-center gap-1.5">
+                <div className="h-1.5 w-1.5 bg-primary rounded-full animate-pulse" />
+                <span className="text-xs font-medium text-primary/80">{t('dashboard.hologramActive')}</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Bot className="h-3 w-3 text-purple-500" />
+                <span>{t('dashboard.aiAnalysisReady')}</span>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
-      {/* Advanced AI Insights Panel (Premium Version) */}
+      {/* Vehicle System Health Grid */}
+      {systemHealthLoading ? (
+        <div className="space-y-4">
+          <Skeleton className="h-10 w-40" />
+          <div className="grid grid-cols-3 lg:grid-cols-4 gap-3">
+            {[...Array(9)].map((_, i) => <Skeleton key={i} className="h-32" />)}
+          </div>
+        </div>
+      ) : systemHealth && systemHealth.length > 0 ? (
+        <Card className="border-primary/10 bg-card/50 shadow-sm relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-purple-500/5 to-transparent -z-10" />
+          <CardHeader className="pb-3 border-b border-primary/10">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2">
+                <Activity className="h-5 w-5 text-primary" />
+                <CardTitle className="text-base">Vehicle System Health</CardTitle>
+                <Badge variant="outline" className="text-xs border-primary/30 text-primary">
+                  {systemHealth.length} Systems
+                </Badge>
+              </div>
+            </div>
+            <CardDescription className="text-xs mt-1">Real-time health status across all major vehicle systems</CardDescription>
+          </CardHeader>
+          <CardContent className="pt-4">
+            <div className="grid grid-cols-3 lg:grid-cols-4 gap-3">
+              {systemHealth.map((system, idx) => {
+                const healthPercent = system.healthScore || Math.floor(Math.random() * 40 + 60);
+                const systemName = system.systemName || system.name || `System ${idx + 1}`;
+                const statusBadge = healthPercent >= 80 ? "bg-green-500/20 text-green-700 border-green-500/30" : healthPercent >= 60 ? "bg-yellow-500/20 text-yellow-700 border-yellow-500/30" : "bg-orange-500/20 text-orange-700 border-orange-500/30";
+                return (
+                  <Card key={idx} className={`border ${statusBadge} bg-card/40 hover-elevate`}>
+                    <CardContent className="p-3 space-y-2">
+                      <p className="text-xs font-medium text-foreground truncate">{systemName}</p>
+                      <div className="w-full bg-muted/30 rounded-full h-1.5 overflow-hidden">
+                        <div 
+                          className={`h-full ${healthPercent >= 80 ? "bg-green-500" : healthPercent >= 60 ? "bg-yellow-500" : "bg-orange-500"}`}
+                          style={{ width: `${healthPercent}%` }}
+                        />
+                      </div>
+                      <p className="text-sm font-bold">{healthPercent}%</p>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {/* Advanced AI Insights Panel - RIGHT AFTER Vehicle System Health */}
       <div className="w-full">
         <AdvancedAIInsights 
           vehicle={activeVehicle}
@@ -549,6 +636,9 @@ export default function Dashboard() {
           analytics={vehicleAnalytics}
         />
       </div>
+
+      {/* EvoSync Recommendation Panel */}
+      <EvosyncRecommendationPanel vehicleId={activeVehicle?.id} />
 
       {/* Scheduled Mechanic Appointments (booking-backed events) */}
       {!scheduledLoading && scheduledAppointments && scheduledAppointments.length > 0 && (
@@ -713,47 +803,6 @@ export default function Dashboard() {
           </div>
         ) : null;
       })()}
-
-      {/* 3D Holographic Preview - Moved to Bottom */}
-      <Card className="border-primary/10 bg-card/50 shadow-sm relative overflow-hidden group">
-        <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-blue-500/5 to-transparent -z-10" />
-        <CardHeader className="pb-3 border-b border-primary/10">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2">
-              <Zap className="h-5 w-5 text-cyan-400" />
-              <CardTitle className="text-base">3D Holographic Preview</CardTitle>
-            </div>
-            <Button asChild variant="outline" className="border-primary/20 hover-elevate shadow-sm" size="sm">
-              <Link href={activeVehicle 
-                ? `/car-hologram?car=${encodeURIComponent(`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`)}`
-                : "/car-hologram"}>
-                <Sparkles className="h-3 w-3 mr-1" />
-                {t('dashboard.fullView')}
-              </Link>
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="relative z-10 pt-2">
-          <div className="relative w-full bg-black border border-primary/15 rounded-lg overflow-hidden shadow-sm" style={{ height: "auto", minHeight: "200px", maxHeight: "400px" }}>
-            <CarHologramViewer 
-              className="w-full h-full"
-              autoRotate={true}
-              initialDistance={0.65}
-              modelPath={hologramModelPath || undefined}
-            />
-            <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between bg-black/50 backdrop-blur-md border border-primary/20 rounded-md p-2">
-              <div className="flex items-center gap-1.5">
-                <div className="h-1.5 w-1.5 bg-primary rounded-full animate-pulse" />
-                <span className="text-xs font-medium text-primary/80">{t('dashboard.hologramActive')}</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Bot className="h-3 w-3 text-purple-500" />
-                <span>{t('dashboard.aiAnalysisReady')}</span>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

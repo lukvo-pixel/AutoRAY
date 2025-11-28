@@ -1,0 +1,73 @@
+On the main Dashboard/vehicle detail page, restore the original “Predictive Maintenance” + “Smart Analytics” section that used to appear RIGHT UNDER “Vehicle System Health”.
+
+The current layout is:
+
+[ Command Center ]
+[ 3D Hologram Preview ]
+[ Vehicle System Health ]
+[ EvoSync AI Recommendation ]
+[ Cost Comparison ]
+[ ... ]
+
+I want to change it back to:
+
+[ Command Center ]
+[ 3D Hologram Preview ]
+[ Vehicle System Health ]
+[ Predictive Maintenance | Smart Analytics ]   <-- RESTORE THIS
+[ EvoSync AI Recommendation ]
+[ Cost Comparison ]
+
+Do the following:
+
+1. Locate the previous implementation of the Predictive Maintenance + Smart Analytics layout in this project (for example in git history, older versions of Dashboard components, or existing reusable components). It was the version where:
+   • The left column was titled “Predictive Maintenance” and contained stacked service cards:
+       - title (e.g. “Tire Rotation”, “Spark Plugs Replacement”, “Air Filter Replacement”)
+       - risk % badge on the left
+       - urgency, timeframe, cost ranges, etc. in the card body.
+   • The right column was titled “Smart Analytics” and contained multiple analytic tiles:
+       - Summary
+       - Driving Behavior
+       - Efficiency Trends (%)
+       - Anomalies Detected
+       - Recommended Actions
+       - Resale Value Forecast
+       - Safety & Recall Alerts
+       - Driving Risk & Insurance Impact, etc.
+
+2. Re-insert that entire two-column section as its own container directly UNDER the Vehicle System Health section and ABOVE the EvoSync AI Recommendation section.
+
+3. Make sure the layout matches the old version:
+   • Two columns on desktop:
+       - Left: Predictive Maintenance (full width column of stacked cards)
+       - Right: Smart Analytics (grid of smaller cards)
+   • On smaller screens, stack Predictive above Smart Analytics.
+   • Use the same spacing, fonts, and card styles as before (no extra padding/margin that adds big gaps).
+
+4. DO NOT move or remove:
+   • Command Center
+   • 3D Hologram Preview (this should stay right under Command Center)
+   • EvoSync AI Recommendation
+   • Cost Comparison
+
+5. If you cannot recover the exact old code, recreate the section from scratch with the same structure:
+   • Section header row:
+       - Left label “Predictive Maintenance”
+       - Right label “Smart Analytics”
+       - Optional tag like “AI Insights” on the right.
+   • Left column: 3–5 stacked maintenance cards with:
+       - Service name
+       - Risk % pill
+       - Urgency (low/medium/high)
+       - Timeframe (e.g. “1 month”)
+       - Cost ranges for local / dealer / national average.
+   • Right column: 2x3 or 3x3 grid of analytics cards with:
+       - Title (Summary, Efficiency Trends, Anomalies Detected, Recommended Actions, Resale Value, Safety & Recalls, Risk Score, etc.)
+       - Small metric text and description.
+
+6. Verify in the final UI that when I scroll down from Vehicle System Health, I immediately see:
+   • the Predictive Maintenance column on the left
+   • and the Smart Analytics column on the right
+   BEFORE any recommendations or cost comparison cards.
+
+This section should look and behave exactly like the previous screenshots showing Predictive Maintenance on the left and Smart Analytics on the right.
