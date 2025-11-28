@@ -1,0 +1,139 @@
+Add a proper profile-picture upload component at the top of the Profile page
+
+Replace the existing empty avatar header block with this:
+
+import { useState } from "react";
+
+export default function ProfilePage() {
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [preview, setPreview] = useState(null);
+  const [uploading, setUploading] = useState(false);
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    setSelectedFile(file);
+    setPreview(URL.createObjectURL(file));
+  };
+
+  const uploadImage = async () => {
+    if (!selectedFile) return;
+
+    setUploading(true);
+
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+
+    const res = await fetch("/api/profile/upload-profile-image", {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await res.json();
+    setUploading(false);
+
+    // refresh the user profile after upload
+    if (data.url) window.location.reload();
+  };
+
+
+Now add this inside the JSX, above Personal Information:
+
+{/* Profile Picture Upload Section */}
+<div className="w-full flex flex-col items-center mt-6 mb-6">
+
+  {/* Preview or default avatar */}
+  <img
+    src={preview || user.profileImage || "/default-avatar.png"}
+    className="w-28 h-28 rounded-full border border-white/10 object-cover"
+  />
+
+  {/* File Picker */}
+  <input
+    type="file"
+    accept="image/*"
+    className="hidden"
+    id="profile-image-input"
+    onChange={handleFileChange}
+  />
+
+  <button
+    onClick={() => document.getElementById("profile-image-input").click()}
+    className="mt-3 px-4 py-2 bg-blue-500/20 text-blue-300 rounded-lg hover:bg-blue-500/30 transition"
+  >
+    Choose Picture
+  </button>
+
+  {/* Upload Button */}
+  {selectedFile && (
+    <button
+      onClick={uploadImage}
+      className="mt-2 px-4 py-2 bg-green-500/20 text-green-300 rounded-lg hover:bg-green-500/30 transition"
+      disabled={uploading}
+    >
+      {uploading ? "Uploading..." : "Upload"}
+    </button>
+  )}
+</div>
+
+✅ 2. Create backend route for uploading profile images
+
+Create:
+
+server/routes/profile-upload.ts
+
+import { Router } from "express";
+import multer from "multer";
+import { db } from "../db";
+import { users } from "../schema";
+
+const upload = multer({ storage: multer.memoryStorage() });
+const router = Router();
+
+router.post("/api/profile/upload-profile-image", upload.single("file"), async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: "No file" });
+
+  // Upload file to your storage system (Cloudflare R2, Supabase, S3)
+  const uploadedUrl = await uploadToCloud(req.file);
+
+  await db
+    .update(users)
+    .set({ profileImage: uploadedUrl })
+    .where(eq(users.id, req.user.id));
+
+  res.json({ url: uploadedUrl });
+});
+
+export default router;
+
+
+Make sure the file is added to the router index.
+
+✅ 3. Make Vizo Feed use the user.profileImage
+
+Replace any avatar reference with:
+
+clip.user.profileImage
+
+
+Make sure feed query joins users properly.
+
+🔥 4. Make Sidebar use user.profileImage
+
+In SidebarUserCard:
+
+<img
+  src={user.profileImage || "/default-avatar.png"}
+  className="w-10 h-10 rounded-full border border-white/10"
+/>
+
+🎯 RESULT
+
+After applying this:
+
+✔ You can upload profile pictures
+✔ The picture appears immediately
+✔ Vizo Feed shows your new avatar
+✔ Sidebar shows your new avatar
+✔ Network & Comments show your avatar
+✔ No more modal with no upload button
+✔ Full working upload system
