@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "wouter";
 import type { User } from "@shared/schema";
 
 export function SidebarUserCard() {
@@ -8,6 +9,7 @@ export function SidebarUserCard() {
     queryKey: ["/api/profile"],
   });
   const { t } = useTranslation();
+  const [, setLocation] = useLocation();
 
   if (isLoading) {
     return (
@@ -41,7 +43,11 @@ export function SidebarUserCard() {
             ? `${user.firstName} ${user.lastName}`
             : user.firstName || user.email}
         </div>
-        <div className="text-[11px] text-muted-foreground truncate" data-testid="text-sidebar-user-status">
+        <div 
+          onClick={() => setLocation("/profile")}
+          className="text-[11px] text-blue-400 hover:text-blue-300 cursor-pointer transition-all truncate"
+          data-testid="button-edit-profile"
+        >
           {t('sidebar.evoSyncActive')}
         </div>
       </div>
