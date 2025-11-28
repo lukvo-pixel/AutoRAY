@@ -1,0 +1,107 @@
+Reset and rebuild the profile-picture upload modal so it is centered, dark-themed, not stretched, and not interfering with the banner.
+Delete the current upload modal code entirely and replace it with the following clean version:
+
+1. Create a new file: client/src/components/ProfileImageModal.tsx
+import React from "react";
+import Dropzone from "react-dropzone";
+
+export default function ProfileImageModal({ open, onClose, onUpload }) {
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xl">
+      <div className="relative w-[420px] bg-[#0d1117] border border-white/10 rounded-xl shadow-xl p-6">
+        
+        <button
+          className="absolute top-4 right-4 text-gray-400 hover:text-white"
+          onClick={onClose}
+        >
+          ✕
+        </button>
+
+        <h2 className="text-white text-lg font-semibold mb-4">
+          Upload Profile Picture
+        </h2>
+
+        <Dropzone multiple={false} onDrop={onUpload}>
+          {({ getRootProps, getInputProps }) => (
+            <div
+              {...getRootProps()}
+              className="h-40 flex flex-col items-center justify-center 
+              bg-[#111827] border border-white/10 border-dashed rounded-xl 
+              cursor-pointer hover:bg-[#1a2332] transition text-gray-300"
+            >
+              <input {...getInputProps()} />
+              <p className="text-gray-400 text-sm">
+                Drop files here or{" "}
+                <span className="text-blue-400 underline">browse files</span>
+              </p>
+            </div>
+          )}
+        </Dropzone>
+
+      </div>
+    </div>
+  );
+}
+
+2. Update the Profile page to use the new modal
+
+In your Profile page (e.g., client/src/pages/profile.tsx), add:
+
+import ProfileImageModal from "@/components/ProfileImageModal";
+const [modalOpen, setModalOpen] = useState(false);
+
+
+Then replace your current upload button + modal with:
+
+<ProfileImageModal
+  open={modalOpen}
+  onClose={() => setModalOpen(false)}
+  onUpload={(files) => handleImageUpload(files)}
+/>
+
+<button
+  onClick={() => setModalOpen(true)}
+  className="mt-3 px-4 py-2 bg-blue-500/20 text-blue-300 rounded-lg hover:bg-blue-500/30 transition"
+>
+  Upload Picture
+</button>
+
+3. Add the upload handler to Profile page
+const handleImageUpload = async (files) => {
+  const file = files[0];
+  if (!file) return;
+
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await fetch("/api/profile/upload-profile-image", {
+    method: "POST",
+    body: formData,
+  });
+
+  const data = await res.json();
+
+  if (data.url) {
+    setModalOpen(false);
+    window.location.reload();
+  }
+};
+
+4. Ensure all profile avatars use user.profileImage
+
+Replace any avatar references with:
+
+user.profileImage
+
+
+Remove any old fields like:
+
+avatar
+avatarUrl
+profilePicture
+photo
+
+
+This rebuilds the entire modal system, fixes the white background, centers the modal, and ensures profile uploads work properly."

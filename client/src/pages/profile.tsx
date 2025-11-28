@@ -14,77 +14,54 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Loader2, User as UserIcon, Phone, Calendar, FileText, Mail, Instagram, Twitter, MapPin, Camera, CheckCircle2, Upload } from "lucide-react";
 import { format } from "date-fns";
 import { useState } from "react";
-import { ObjectUploader } from "@/components/ObjectUploader";
-import type { UploadResult, Meta, Body } from "@uppy/core";
+import ProfileImageModal from "@/components/ProfileImageModal";
 
 export default function Profile() {
   const { toast } = useToast();
   const [isUploading, setIsUploading] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const { data: user, isLoading } = useQuery<User>({
     queryKey: ["/api/profile"],
   });
 
-  const handleGetUploadParameters = async () => {
+  const handleImageUpload = async (files: File[]) => {
+    const file = files[0];
+    if (!file) return;
+
+    setIsUploading(true);
+
     try {
-      setIsUploading(true);
-      
-      const response = await fetch("/api/profile/picture/upload-url", {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/profile/upload-profile-image", {
         method: "POST",
+        body: formData,
         credentials: "include",
       });
-      
-      if (!response.ok) {
-        setIsUploading(false);
-        throw new Error(`Failed to get upload URL: ${response.status}`);
-      }
-      
-      const data = await response.json();
-      
-      return {
-        method: "PUT" as const,
-        url: data.uploadURL,
-      };
-    } catch (error) {
-      setIsUploading(false);
-      toast({
-        title: "Upload Error",
-        description: "Failed to initialize upload. Please check your connection.",
-        variant: "destructive",
-      });
-      throw error;
-    }
-  };
 
-  const handleUploadComplete = async (result: UploadResult<Meta, Body>) => {
-    try {
-      const uploadedFile = result.successful?.[0];
-      if (!uploadedFile?.uploadURL) {
-        throw new Error("No upload URL found");
+      if (!res.ok) {
+        throw new Error("Failed to upload image");
       }
 
-      const response = await fetch("/api/profile/picture", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ profileImage: uploadedFile.uploadURL }),
-      });
+      const data = await res.json();
 
-      if (!response.ok) {
-        throw new Error("Failed to update profile picture");
+      if (data.url) {
+        queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+        
+        toast({
+          title: "Success",
+          description: "Profile picture updated successfully",
+        });
+        
+        setModalOpen(false);
       }
-
-      queryClient.invalidateQueries({ queryKey: ["/api/profile"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-
-      toast({
-        title: "Success",
-        description: "Profile picture updated successfully",
-      });
     } catch (error) {
       toast({
         title: "Error",
-        description: error instanceof Error ? error.message : "Failed to update profile picture",
+        description: error instanceof Error ? error.message : "Failed to upload profile picture",
         variant: "destructive",
       });
     } finally {
@@ -244,19 +221,32 @@ export default function Profile() {
               </div>
               
               <div className="flex items-center gap-2 pt-2">
-                <ObjectUploader
-                  maxNumberOfFiles={1}
-                  maxFileSize={5 * 1024 * 1024} // 5MB
-                  allowedFileTypes={["image/*"]}
-                  onGetUploadParameters={handleGetUploadParameters}
-                  onComplete={handleUploadComplete}
-                  buttonVariant="outline"
-                  buttonClassName="h-9"
+                <Button
+                  onClick={() => setModalOpen(true)}
+                  variant="outline"
+                  className="h-9"
+                  data-testid="button-upload-profile-picture"
+                  disabled={isUploading}
                 >
-                  <Upload className="h-4 w-4 mr-2" />
-                  {user?.profileImage ? "Change Picture" : "Upload Picture"}
-                </ObjectUploader>
+                  {isUploading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Uploading...
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="h-4 w-4 mr-2" />
+                      {user?.profileImage ? "Change Picture" : "Upload Picture"}
+                    </>
+                  )}
+                </Button>
               </div>
+              
+              <ProfileImageModal
+                open={modalOpen}
+                onClose={() => setModalOpen(false)}
+                onUpload={handleImageUpload}
+              />
             </div>
           </div>
         </CardContent>
