@@ -1,0 +1,106 @@
+Delete the old version and replace it with this JOIN:
+
+async getBookingsByMechanic(mechanicId: string) {
+  return await db
+    .select({
+      booking: bookings,
+      mechanic: mechanics,
+      customer: users,
+      vehicle: vehicles
+    })
+    .from(bookings)
+    .leftJoin(mechanics, eq(bookings.mechanicId, mechanics.id))
+    .leftJoin(users, eq(bookings.userId, users.id))
+    .leftJoin(vehicles, eq(bookings.vehicleId, vehicles.id))
+    .where(eq(bookings.mechanicId, mechanicId));
+}
+
+
+This ensures the mechanic ALWAYS exists in the result so UI never shows “Mechanic Not Found”.
+
+2. CUSTOMER BOOKING FLOW
+
+Every component that creates a booking must POST into:
+
+POST /api/bookings
+
+
+with this body:
+
+{
+  "mechanicId": "...",
+  "userId": "...",
+  "vehicleId": "...",
+  "serviceNeeded": "...",
+  "additionalDetails": "...",
+  "preferredDate": "..."
+}
+
+
+Remove ANY code that inserts into service_requests or service_bookings.
+
+3. FIX MECHANIC DASHBOARD + APPOINTMENTS
+
+In mechanic-bookings.tsx and the dashboard section:
+
+Replace all old fetch calls
+
+Use this:
+
+const res = await fetch(`/api/bookings/mechanic/${mechanicId}`);
+const data = await res.json();
+
+
+Then render like:
+
+data.map(row => {
+  const b = row.booking;
+  const mech = row.mechanic;
+  const customer = row.customer;
+  const vehicle = row.vehicle;
+
+  return (
+    <BookingCard
+      service={b.serviceNeeded}
+      date={b.preferredDate}
+      status={b.status}
+      customerName={customer.fullName}
+      vehicleModel={`${vehicle.year} ${vehicle.make} ${vehicle.model}`}
+      mechanicName={mech.businessName}
+    />
+  );
+});
+
+
+No more “mechanic not found” because mechanic data is included in the join.
+
+4. FIX MECHANIC MESSAGES
+
+Messages must use:
+
+bookingId = unified bookings table id
+
+
+Update message creation + fetching to use bookingId from the new unified list.
+
+5. DELETE ALL OLD LOGIC
+
+Remove any remaining:
+
+getServiceRequests
+
+getServiceBookings
+
+UI components reading from service_requests
+
+UI components reading from service_bookings
+
+Everything must route through:
+
+✔ bookings table
+✔ unified join endpoint
+✔ mechanic dashboards + customer flow aligned
+
+Make these exact changes.
+Do not try to reuse any old functions.
+Fully rewrite the booking system around the unified bookings table."
