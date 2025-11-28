@@ -1,0 +1,126 @@
+’ll give you FOUR mini prompts so you don’t get paywalled.
+
+✅ TASK 1 — Fix Listings to Reference mechanics.id
+
+Tell Replit AI:
+
+TASK 1 – Make mechanic listings reference mechanics.id
+
+In shared/schema.ts, update mechanicListings table:
+
+Replace:
+
+mechanicId: varchar("mechanic_id")
+
+
+With:
+
+mechanicId: varchar("mechanic_id").references(() => mechanics.id, { onDelete: "cascade" }),
+
+
+Then ensure when creating a listing, you pass:
+
+mechanicId: mechanics.id
+
+
+NOT the listing ID or user ID.
+
+This makes listings connect to the actual mechanic.
+
+✅ TASK 2 — Fix Booking Form to Use mechanics table
+
+Tell Replit AI:
+
+TASK 2 – Make booking form list mechanics from mechanics table
+
+In request-service.tsx (service booking page):
+
+Change fetch from marketplace listings → fetch from:
+
+GET /api/mechanics
+
+
+mechanics list should show:
+
+shop name
+
+city / state
+
+rating
+
+available services
+
+And SELECT value must be:
+
+value = mechanic.id  // REAL mechanic ID
+
+✅ TASK 3 — Fix Booking Creation to Use Unified Table
+
+Tell Replit AI:
+
+TASK 3 – All bookings must store mechanicId = mechanics.id
+
+In booking POST route (probably /api/book-service or /api/bookings):
+
+Ensure:
+
+mechanicId: data.mechanicId  // which comes from mechanic.id, not listing id
+
+
+And make sure you insert into the unified bookings table only:
+
+await storage.createBooking(bookingData)
+
+
+No more serviceRequests
+No more serviceBookings
+Only bookings table.
+
+✅ TASK 4 — Fix Mechanic Dashboard & Booking Portal
+
+Tell Replit AI:
+
+TASK 4 – Mechanic Dashboard should load mechanic by user
+
+In mechanic dashboard:
+
+const mechanic = await storage.getMechanicByUser(userId)
+
+
+OR:
+
+GET /api/mechanic/profile
+
+
+That returns:
+
+mechanics.id
+
+shop name
+
+description
+
+ratings
+
+listing data
+
+Then use:
+
+/api/bookings/mechanic/${mechanic.id}
+
+
+to load bookings.
+
+This eliminates “Mechanic not found”.
+
+🎉 WHAT YOU GET AFTER THIS:
+✔ Booking Form works
+✔ Marketplace listing works
+✔ Mechanic Dashboard loads
+✔ Bookings & Appointments populate
+✔ No more “Mechanic not found”
+✔ No more wrong IDs
+✔ Full ecosystem is connected
+✔ All four pages are in sync
+
+Just run tasks one by one, they are small enough for Replit’s free tier.

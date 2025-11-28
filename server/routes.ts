@@ -3512,6 +3512,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get mechanic profile by current user (TASK 4: Mechanic Dashboard endpoint)
+  app.get("/api/mechanic/profile", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "User not authenticated" });
+      }
+      const mechanicsList = await storage.getMechanicsByUserId(userId);
+      if (mechanicsList.length === 0) {
+        return res.status(404).json({ error: "Mechanic not found" });
+      }
+      const mechanic = mechanicsList[0];
+      res.json({ 
+        hasMechanic: true,
+        mechanic
+      });
+    } catch (error: any) {
+      console.error("Error fetching mechanic profile:", error);
+      res.status(500).json({ error: "Failed to fetch mechanic profile" });
+    }
+  });
+
   // Get user's mechanics
   app.get("/api/mechanics/user/:userId", isAuthenticated, async (req: any, res) => {
     try {
