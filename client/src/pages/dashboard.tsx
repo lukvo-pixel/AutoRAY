@@ -862,7 +862,6 @@ export default function Dashboard() {
             </Button>
           </div>
         </CardHeader>
-      <Card className="border-primary/10 bg-card/50 shadow-sm relative overflow-hidden group">
         <CardContent className="relative z-10 pt-2">
           <div className="relative w-full bg-black border border-primary/15 rounded-lg overflow-hidden shadow-sm" style={{ height: "auto", minHeight: "200px", maxHeight: "400px" }}>
             <CarHologramViewer 
