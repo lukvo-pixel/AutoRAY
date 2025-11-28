@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users } from "lucide-react";
+import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
 
 type MessageTab = "vizo" | "mechanic";
@@ -85,6 +85,9 @@ export default function ChatPage() {
     queryKey: ["/api/chat/unread/mechanic"],
     refetchInterval: 5000,
   });
+
+  // Mock Vizo user count (can be replaced with API call)
+  const vizoActiveUsers = 12400;
 
   const { data: chatData, isLoading: loadingMessages } = useQuery<{ conversation: any; messages: Message[] }>({
     queryKey: ["/api/chat/conversations", selectedConversation, "messages"],
@@ -166,6 +169,7 @@ export default function ChatPage() {
             >
               <Users className="h-4 w-4" />
               Vizo Messages
+              <span className="text-xs opacity-75">({(vizoActiveUsers / 1000).toFixed(1)}k)</span>
               {vizoUnread > 0 && (
                 <Badge className="h-5 px-1.5 bg-white/20 text-white text-xs" data-testid="badge-vizo-unread">
                   {vizoUnread > 9 ? "9+" : vizoUnread}
@@ -205,18 +209,48 @@ export default function ChatPage() {
               {loadingConversations ? (
                 <div className="p-4 text-center text-muted-foreground">Loading conversations...</div>
               ) : !conversations?.length ? (
-                <div className="p-6 text-center text-muted-foreground">
-                  <MessageCircle className="h-10 w-10 mx-auto mb-3 opacity-30" />
-                  <p>No messages yet</p>
-                  <p className="text-sm mt-1">Start a chat from a mechanic's profile</p>
-                  <Button 
-                    variant="outline" 
-                    className="mt-4 border-cyan-400/30"
-                    onClick={() => setLocation("/marketplace")}
-                    data-testid="button-browse-mechanics"
-                  >
-                    Browse Mechanics
-                  </Button>
+                <div className="p-6 text-center">
+                  {activeTab === "vizo" ? (
+                    <>
+                      <Users className="h-10 w-10 mx-auto mb-3 opacity-30 text-cyan-400" />
+                      <p className="font-medium">No messages yet</p>
+                      <p className="text-sm text-muted-foreground mt-1">Start a conversation with Vizo creators or followers.</p>
+                      <div className="flex flex-col gap-2 mt-6">
+                        <Button 
+                          className="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white hover-elevate shadow-lg shadow-blue-500/20"
+                          onClick={() => setLocation("/vizo")}
+                          data-testid="button-browse-vizo"
+                        >
+                          <Film className="h-4 w-4 mr-2" />
+                          Browse Vizo
+                        </Button>
+                        <Button 
+                          variant="outline"
+                          className="w-full border-cyan-400/30 hover-elevate"
+                          onClick={() => setLocation("/vizo")}
+                          data-testid="button-find-friends"
+                        >
+                          <Users className="h-4 w-4 mr-2" />
+                          Find Friends
+                        </Button>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-4">{(vizoActiveUsers / 1000).toFixed(1)}k users active on Vizo</p>
+                    </>
+                  ) : (
+                    <>
+                      <MessageCircle className="h-10 w-10 mx-auto mb-3 opacity-30" />
+                      <p>No messages yet</p>
+                      <p className="text-sm text-muted-foreground mt-1">Start a chat from a mechanic's profile</p>
+                      <Button 
+                        variant="outline" 
+                        className="mt-4 border-cyan-400/30"
+                        onClick={() => setLocation("/marketplace")}
+                        data-testid="button-browse-mechanics"
+                      >
+                        Browse Mechanics
+                      </Button>
+                    </>
+                  )}
                 </div>
               ) : (
                 conversations.map((conv) => (
