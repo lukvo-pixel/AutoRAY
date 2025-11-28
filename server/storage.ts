@@ -75,7 +75,7 @@ import {
   type InsertWorkJob,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, or, sql as drizzleSql, sql, count } from "drizzle-orm";
+import { eq, desc, and, or, sql as drizzleSql, sql, count, gte, not, asc } from "drizzle-orm";
 import { getTableColumns } from "drizzle-orm";
 
 // Type for UserVizo with aggregated comment count and user info from API
@@ -226,6 +226,28 @@ export interface IStorage {
   getUserInterests(userId: string): Promise<any[]>;
   updateUserInterest(userId: string, tag: string, weight: number): Promise<void>;
   getFeedVideos(userId: string, limit?: number): Promise<any[]>;
+
+  // Scheduled maintenance events operations
+  createScheduledEventForBooking(data: {
+    bookingId: string;
+    userId: string;
+    vehicleId: string;
+    mechanicId: string;
+    serviceTitle: string;
+    mechanicShopName?: string;
+    shopAddress?: string;
+    notes?: string;
+    scheduledStartTime: Date;
+    scheduledEndTime?: Date;
+    status?: string;
+  }): Promise<any>;
+  getScheduledEventsByUser(userId: string): Promise<any[]>;
+  getScheduledEventsByVehicle(vehicleId: string): Promise<any[]>;
+  getScheduledEventByBookingId(bookingId: string): Promise<any | null>;
+  updateScheduledEventStatus(eventId: string, status: string): Promise<any>;
+  updateScheduledEventTiming(eventId: string, startTime: Date, endTime?: Date): Promise<any>;
+  deleteScheduledEventByBooking(bookingId: string): Promise<void>;
+  getUpcomingScheduledEvents(userId: string): Promise<any[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2098,6 +2120,167 @@ export class DatabaseStorage implements IStorage {
       high: Math.round(estimatedValue * 1.2),
       estimated: Math.round(estimatedValue),
     };
+  }
+
+  // Scheduled Maintenance Events Implementation
+  async createScheduledEventForBooking(data: {
+    bookingId: string;
+    userId: string;
+    vehicleId: string;
+    mechanicId: string;
+    serviceTitle: string;
+    mechanicShopName?: string;
+    shopAddress?: string;
+    notes?: string;
+    scheduledStartTime: Date;
+    scheduledEndTime?: Date;
+    status?: string;
+  }): Promise<any> {
+    const { scheduledMaintenanceEvents } = await import("@shared/schema");
+    
+    // Calculate reminder times (24h and 2h before appointment)
+    const reminder24hAt = new Date(data.scheduledStartTime.getTime() - 24 * 60 * 60 * 1000);
+    const reminder2hAt = new Date(data.scheduledStartTime.getTime() - 2 * 60 * 60 * 1000);
+    
+    const [event] = await db
+      .insert(scheduledMaintenanceEvents)
+      .values({
+        bookingId: data.bookingId,
+        userId: data.userId,
+        vehicleId: data.vehicleId,
+        mechanicId: data.mechanicId,
+        serviceTitle: data.serviceTitle,
+        mechanicShopName: data.mechanicShopName || null,
+        shopAddress: data.shopAddress || null,
+        notes: data.notes || null,
+        scheduledStartTime: data.scheduledStartTime,
+        scheduledEndTime: data.scheduledEndTime || new Date(data.scheduledStartTime.getTime() + 60 * 60 * 1000), // Default 1 hour
+        status: data.status || "tentative",
+        reminder24hAt,
+        reminder2hAt,
+      })
+      .returning();
+    return event;
+  }
+
+  async getScheduledEventsByUser(userId: string): Promise<any[]> {
+    const { scheduledMaintenanceEvents, vehicles, mechanics, bookings } = await import("@shared/schema");
+    
+    const results = await db
+      .select({
+        event: scheduledMaintenanceEvents,
+        vehicle: vehicles,
+        mechanic: mechanics,
+        booking: bookings,
+      })
+      .from(scheduledMaintenanceEvents)
+      .leftJoin(vehicles, eq(scheduledMaintenanceEvents.vehicleId, vehicles.id))
+      .leftJoin(mechanics, eq(scheduledMaintenanceEvents.mechanicId, mechanics.id))
+      .leftJoin(bookings, eq(scheduledMaintenanceEvents.bookingId, bookings.id))
+      .where(eq(scheduledMaintenanceEvents.userId, userId))
+      .orderBy(asc(scheduledMaintenanceEvents.scheduledStartTime));
+    
+    return results.map(row => ({
+      ...row.event,
+      vehicle: row.vehicle,
+      mechanic: row.mechanic,
+      booking: row.booking,
+    }));
+  }
+
+  async getScheduledEventsByVehicle(vehicleId: string): Promise<any[]> {
+    const { scheduledMaintenanceEvents } = await import("@shared/schema");
+    return await db
+      .select()
+      .from(scheduledMaintenanceEvents)
+      .where(eq(scheduledMaintenanceEvents.vehicleId, vehicleId))
+      .orderBy(asc(scheduledMaintenanceEvents.scheduledStartTime));
+  }
+
+  async getScheduledEventByBookingId(bookingId: string): Promise<any | null> {
+    const { scheduledMaintenanceEvents } = await import("@shared/schema");
+    const [event] = await db
+      .select()
+      .from(scheduledMaintenanceEvents)
+      .where(eq(scheduledMaintenanceEvents.bookingId, bookingId));
+    return event || null;
+  }
+
+  async updateScheduledEventStatus(eventId: string, status: string): Promise<any> {
+    const { scheduledMaintenanceEvents } = await import("@shared/schema");
+    const [updated] = await db
+      .update(scheduledMaintenanceEvents)
+      .set({ 
+        status,
+        updatedAt: new Date(),
+      })
+      .where(eq(scheduledMaintenanceEvents.id, eventId))
+      .returning();
+    return updated;
+  }
+
+  async updateScheduledEventTiming(eventId: string, startTime: Date, endTime?: Date): Promise<any> {
+    const { scheduledMaintenanceEvents } = await import("@shared/schema");
+    
+    // Recalculate reminder times
+    const reminder24hAt = new Date(startTime.getTime() - 24 * 60 * 60 * 1000);
+    const reminder2hAt = new Date(startTime.getTime() - 2 * 60 * 60 * 1000);
+    
+    const [updated] = await db
+      .update(scheduledMaintenanceEvents)
+      .set({ 
+        scheduledStartTime: startTime,
+        scheduledEndTime: endTime || new Date(startTime.getTime() + 60 * 60 * 1000),
+        reminder24hAt,
+        reminder2hAt,
+        reminder24hSent: 0, // Reset reminder flags when timing changes
+        reminder2hSent: 0,
+        updatedAt: new Date(),
+      })
+      .where(eq(scheduledMaintenanceEvents.id, eventId))
+      .returning();
+    return updated;
+  }
+
+  async deleteScheduledEventByBooking(bookingId: string): Promise<void> {
+    const { scheduledMaintenanceEvents } = await import("@shared/schema");
+    await db
+      .delete(scheduledMaintenanceEvents)
+      .where(eq(scheduledMaintenanceEvents.bookingId, bookingId));
+  }
+
+  async getUpcomingScheduledEvents(userId: string): Promise<any[]> {
+    const { scheduledMaintenanceEvents, vehicles, mechanics, bookings } = await import("@shared/schema");
+    
+    const now = new Date();
+    
+    const results = await db
+      .select({
+        event: scheduledMaintenanceEvents,
+        vehicle: vehicles,
+        mechanic: mechanics,
+        booking: bookings,
+      })
+      .from(scheduledMaintenanceEvents)
+      .leftJoin(vehicles, eq(scheduledMaintenanceEvents.vehicleId, vehicles.id))
+      .leftJoin(mechanics, eq(scheduledMaintenanceEvents.mechanicId, mechanics.id))
+      .leftJoin(bookings, eq(scheduledMaintenanceEvents.bookingId, bookings.id))
+      .where(
+        and(
+          eq(scheduledMaintenanceEvents.userId, userId),
+          gte(scheduledMaintenanceEvents.scheduledStartTime, now),
+          not(eq(scheduledMaintenanceEvents.status, "cancelled")),
+          not(eq(scheduledMaintenanceEvents.status, "completed"))
+        )
+      )
+      .orderBy(asc(scheduledMaintenanceEvents.scheduledStartTime));
+    
+    return results.map(row => ({
+      ...row.event,
+      vehicle: row.vehicle,
+      mechanic: row.mechanic,
+      booking: row.booking,
+    }));
   }
 }
 

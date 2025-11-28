@@ -54,6 +54,11 @@ export default function Dashboard() {
     queryKey: ["/api/maintenance/upcoming"],
   });
 
+  // Fetch scheduled mechanic appointments (booking-backed events)
+  const { data: scheduledAppointments, isLoading: scheduledLoading } = useQuery<any[]>({
+    queryKey: ["/api/maintenance/scheduled", { upcoming: "true" }],
+  });
+
   // Get active vehicle or use first vehicle as default
   const activeVehicle = activeVehicleId 
     ? vehicles?.find(v => v.id === activeVehicleId) || vehicles?.[0]
@@ -584,6 +589,102 @@ export default function Dashboard() {
 
       {/* Seasonal Header with Animations */}
       <SeasonalHeader />
+
+      {/* Scheduled Mechanic Appointments (booking-backed events) */}
+      {!scheduledLoading && scheduledAppointments && scheduledAppointments.length > 0 && (
+        <Card className="border-primary/15 bg-card/50 shadow-sm relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-purple-500/5 to-transparent -z-10" />
+          <CardHeader className="pb-3 border-b border-muted/20">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2">
+                <Calendar className="h-5 w-5 text-primary" />
+                <CardTitle className="text-base">Scheduled Mechanic Appointments</CardTitle>
+                <Badge variant="outline" className="text-xs">{scheduledAppointments.length} upcoming</Badge>
+              </div>
+              <Button asChild variant="outline" size="sm" className="border-primary/20 hover-elevate">
+                <Link href="/mechanics">
+                  <Plus className="h-3 w-3 mr-1" />
+                  Book New
+                </Link>
+              </Button>
+            </div>
+            <CardDescription className="text-xs mt-1">
+              Your upcoming appointments with mechanics are synced to your calendar
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pt-4">
+            <div className="space-y-3">
+              {scheduledAppointments.slice(0, 3).map((appointment, idx) => {
+                const statusColors: Record<string, string> = {
+                  tentative: "bg-yellow-500/20 text-yellow-700 border-yellow-500/50",
+                  confirmed: "bg-green-500/20 text-green-700 border-green-500/50",
+                  completed: "bg-blue-500/20 text-blue-700 border-blue-500/50",
+                  cancelled: "bg-muted/20 text-muted-foreground border-muted/50",
+                };
+                const statusLabels: Record<string, string> = {
+                  tentative: "Pending",
+                  confirmed: "Confirmed",
+                  completed: "Completed",
+                  cancelled: "Cancelled",
+                };
+                
+                return (
+                  <div
+                    key={appointment.id}
+                    className="flex items-center justify-between p-3 rounded-lg border border-primary/10 bg-background/50 hover-elevate"
+                    data-testid={`scheduled-appointment-${idx}`}
+                  >
+                    <div className="flex items-start gap-3 flex-1 min-w-0">
+                      <div className="flex-shrink-0 h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                        <Wrench className="h-4 w-4 text-primary" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate">{appointment.serviceTitle}</p>
+                        <div className="flex items-center gap-2 mt-0.5 text-xs text-muted-foreground">
+                          <span className="truncate">{appointment.mechanicShopName || "Mechanic Shop"}</span>
+                          <span className="hidden sm:inline">•</span>
+                          <span className="hidden sm:inline truncate">
+                            {appointment.vehicle ? `${appointment.vehicle.year} ${appointment.vehicle.make} ${appointment.vehicle.model}` : "Vehicle"}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1 mt-1 text-xs text-muted-foreground">
+                          <Clock className="h-3 w-3" />
+                          <span>
+                            {appointment.scheduledStartTime 
+                              ? format(new Date(appointment.scheduledStartTime), "MMM d, yyyy 'at' h:mm a")
+                              : "Date TBD"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 ml-2">
+                      <Badge className={statusColors[appointment.status] || statusColors.tentative}>
+                        {statusLabels[appointment.status] || "Pending"}
+                      </Badge>
+                      {appointment.bookingId && (
+                        <Button asChild variant="ghost" size="sm" className="h-7 px-2">
+                          <Link href={`/bookings/${appointment.bookingId}`} data-testid={`button-view-booking-${appointment.bookingId}`}>
+                            <ExternalLink className="h-3 w-3 mr-1" />
+                            <span className="hidden sm:inline">View</span>
+                          </Link>
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+              {scheduledAppointments.length > 3 && (
+                <Button asChild variant="ghost" className="w-full text-xs text-muted-foreground hover:text-foreground">
+                  <Link href="/maintenance">
+                    View all {scheduledAppointments.length} appointments
+                    <ArrowRight className="h-3 w-3 ml-1" />
+                  </Link>
+                </Button>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Advanced AI Insights Panel (Premium Version) */}
       <AdvancedAIInsights 

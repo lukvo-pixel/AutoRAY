@@ -1769,10 +1769,11 @@ export const bookings = pgTable("bookings", {
   index("idx_bookings_status").on(table.status),
 ]);
 
-export const bookingsRelations = relations(bookings, ({ one }) => ({
+export const bookingsRelations = relations(bookings, ({ one, many }) => ({
   mechanic: one(mechanics, { fields: [bookings.mechanicId], references: [mechanics.id] }),
   user: one(users, { fields: [bookings.userId], references: [users.id] }),
   vehicle: one(vehicles, { fields: [bookings.vehicleId], references: [vehicles.id] }),
+  scheduledEvents: many(scheduledMaintenanceEvents),
 }));
 
 export const insertBookingSchema = createInsertSchema(bookings).omit({
@@ -1784,6 +1785,52 @@ export const insertBookingSchema = createInsertSchema(bookings).omit({
 
 export type InsertBooking = z.infer<typeof insertBookingSchema>;
 export type Booking = typeof bookings.$inferSelect;
+
+// Scheduled Maintenance Events table - calendar events linked to bookings
+export const scheduledMaintenanceEvents = pgTable("scheduled_maintenance_events", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  bookingId: varchar("booking_id").references(() => bookings.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+  mechanicId: varchar("mechanic_id").references(() => mechanics.id, { onDelete: "set null" }),
+  serviceTitle: varchar("service_title", { length: 200 }).notNull(),
+  mechanicShopName: varchar("mechanic_shop_name", { length: 200 }),
+  shopAddress: text("shop_address"),
+  notes: text("notes"),
+  scheduledStartTime: timestamp("scheduled_start_time").notNull(),
+  scheduledEndTime: timestamp("scheduled_end_time"),
+  status: varchar("status", { length: 20 }).default("tentative").notNull(), // tentative, confirmed, completed, cancelled
+  reminder24hAt: timestamp("reminder_24h_at"),
+  reminder2hAt: timestamp("reminder_2h_at"),
+  reminder24hSent: integer("reminder_24h_sent").default(0).notNull(),
+  reminder2hSent: integer("reminder_2h_sent").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_scheduled_events_booking_id").on(table.bookingId),
+  index("idx_scheduled_events_user_id").on(table.userId),
+  index("idx_scheduled_events_vehicle_id").on(table.vehicleId),
+  index("idx_scheduled_events_status").on(table.status),
+  index("idx_scheduled_events_scheduled_time").on(table.scheduledStartTime),
+]);
+
+export const scheduledMaintenanceEventsRelations = relations(scheduledMaintenanceEvents, ({ one }) => ({
+  booking: one(bookings, { fields: [scheduledMaintenanceEvents.bookingId], references: [bookings.id] }),
+  user: one(users, { fields: [scheduledMaintenanceEvents.userId], references: [users.id] }),
+  vehicle: one(vehicles, { fields: [scheduledMaintenanceEvents.vehicleId], references: [vehicles.id] }),
+  mechanic: one(mechanics, { fields: [scheduledMaintenanceEvents.mechanicId], references: [mechanics.id] }),
+}));
+
+export const insertScheduledMaintenanceEventSchema = createInsertSchema(scheduledMaintenanceEvents).omit({
+  id: true,
+  reminder24hSent: true,
+  reminder2hSent: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertScheduledMaintenanceEvent = z.infer<typeof insertScheduledMaintenanceEventSchema>;
+export type ScheduledMaintenanceEvent = typeof scheduledMaintenanceEvents.$inferSelect;
 
 // Chat Conversations table - tracks chat threads between users and mechanics
 export const chatConversations = pgTable("chat_conversations", {

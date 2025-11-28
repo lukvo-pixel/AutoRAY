@@ -1068,6 +1068,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Scheduled maintenance events (booking-backed calendar events)
+  app.get("/api/maintenance/scheduled", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { vehicleId, upcoming } = req.query;
+      
+      let events;
+      if (vehicleId) {
+        events = await storage.getScheduledEventsByVehicle(vehicleId as string);
+      } else if (upcoming === "true") {
+        events = await storage.getUpcomingScheduledEvents(userId);
+      } else {
+        events = await storage.getScheduledEventsByUser(userId);
+      }
+      
+      res.json(events);
+    } catch (error) {
+      console.error("Error fetching scheduled maintenance events:", error);
+      res.status(500).json({ message: "Failed to fetch scheduled events" });
+    }
+  });
+
   app.get("/api/maintenance/upcoming", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
@@ -4216,6 +4238,31 @@ You behave EXACTLY like a real professional mechanic.
         status: "pending",
       });
       
+      // HOOK: Auto-create scheduled maintenance event for the customer's calendar
+      if (booking && requestedDate) {
+        try {
+          // Get mechanic details for the calendar event
+          const mechanic = await storage.getMechanic(mechanicId);
+          
+          await storage.createScheduledEventForBooking({
+            bookingId: booking.id,
+            userId,
+            vehicleId,
+            mechanicId,
+            serviceTitle: serviceType,
+            mechanicShopName: mechanic?.businessName || mechanic?.name || "Mechanic Shop",
+            shopAddress: mechanic?.address || null,
+            notes: description || null,
+            scheduledStartTime: new Date(requestedDate),
+            status: "tentative", // Tentative until mechanic accepts
+          });
+          console.log(`[Booking→Calendar] Created scheduled event for booking ${booking.id}`);
+        } catch (calendarError) {
+          // Log but don't fail the booking if calendar creation fails
+          console.error("[Booking→Calendar] Failed to create calendar event:", calendarError);
+        }
+      }
+      
       res.json({ success: true, booking });
     } catch (error: any) {
       console.error("Error creating booking:", error);
@@ -4270,6 +4317,28 @@ You behave EXACTLY like a real professional mechanic.
       }
       
       const updated = await storage.updateBookingStatus(bookingId, status);
+      
+      // HOOK: Sync calendar event status with booking status
+      try {
+        const scheduledEvent = await storage.getScheduledEventByBookingId(bookingId);
+        if (scheduledEvent) {
+          // Map booking status to calendar event status
+          const calendarStatusMap: Record<string, string> = {
+            "pending": "tentative",
+            "accepted": "confirmed",
+            "declined": "cancelled",
+            "completed": "completed",
+            "cancelled": "cancelled",
+          };
+          const calendarStatus = calendarStatusMap[status] || "tentative";
+          await storage.updateScheduledEventStatus(scheduledEvent.id, calendarStatus);
+          console.log(`[Booking→Calendar] Updated event ${scheduledEvent.id} status to ${calendarStatus}`);
+        }
+      } catch (calendarError) {
+        // Log but don't fail status update if calendar sync fails
+        console.error("[Booking→Calendar] Failed to sync calendar event status:", calendarError);
+      }
+      
       res.json({ success: true, booking: updated });
     } catch (error: any) {
       console.error("Error updating booking status:", error);
