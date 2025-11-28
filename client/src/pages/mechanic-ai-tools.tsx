@@ -14,7 +14,7 @@ export default function MechanicAIToolsPage() {
         <Card className="p-8 bg-gradient-to-br from-card/80 to-card/40 border-primary/20 backdrop-blur">
           <Badge className="mb-4">Coming Soon</Badge>
           <h2 className="text-2xl font-semibold">AI Assistant for Mechanics</h2>
-          <p className="text-muted-foreground mt-2">Get AI-powered recommendations, pricing suggestions, and business insights.</p>
+          <p className="text-muted-foreground mt-2">Get AI-powered recommendations, pricing suggestions, and business insights tailored to your shop.</p>
         </Card>
       </div>
     </div>
