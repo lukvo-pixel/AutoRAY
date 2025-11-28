@@ -69,8 +69,8 @@ export default function MechanicDashboard() {
     queryKey: ["/api/mechanic/my-listing"],
   });
 
-  const mechanic = (myListingData?.mechanic && myListingData.mechanic.status === "active") 
-    ? myListingData.mechanic as Mechanics 
+  const mechanic = myListingData?.mechanic 
+    ? (myListingData.mechanic as Mechanics) 
     : undefined;
 
   // Handle successful listing creation
