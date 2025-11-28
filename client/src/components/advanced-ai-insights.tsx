@@ -103,9 +103,13 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
     { 
       title: "Anomalies Detected", 
       icon: AlertTriangle, 
-      value: `${smartAnalytics.anomaliesDetected || 0} detected`, 
-      description: "Potential issues needing attention", 
-      color: (smartAnalytics.anomaliesDetected || 0) > 0 ? "orange" : "green" 
+      value: Array.isArray(smartAnalytics.anomaliesDetected)
+        ? `${smartAnalytics.anomaliesDetected.length} detected`
+        : `${smartAnalytics.anomaliesDetected || 0} detected`,
+      description: Array.isArray(smartAnalytics.anomaliesDetected)
+        ? smartAnalytics.anomaliesDetected.map((a: any) => a.code || a).join(", ")
+        : "Potential issues needing attention",
+      color: (Array.isArray(smartAnalytics.anomaliesDetected) && smartAnalytics.anomaliesDetected.length > 0) || (typeof smartAnalytics.anomaliesDetected === 'number' && smartAnalytics.anomaliesDetected > 0) ? "orange" : "green" 
     },
     { 
       title: "Recommended Actions", 
