@@ -1564,6 +1564,38 @@ export class DatabaseStorage implements IStorage {
     return enriched;
   }
 
+  // Recalculate and store Smart Analytics + Market Value for vehicle
+  async recalculateVehicleAnalytics(userId: string, vehicleId: string): Promise<void> {
+    try {
+      const vehicle = await this.getVehicle(vehicleId);
+      if (!vehicle) return;
+      if (vehicle.userId !== userId) return;
+
+      // Generate Smart Analytics
+      const smart = await this.generateSmartAnalytics(vehicle);
+
+      // Generate Market Value
+      const valuation = await this.estimateMarketValue(vehicle);
+
+      // Upsert into predictiveAnalytics table
+      await this.upsertPredictiveAnalytics({
+        vehicleId: vehicle.id,
+        summaryInsight: smart.summary,
+        drivingBehaviorAnalysis: smart.drivingBehavior,
+        fuelEfficiencyTrends: smart.efficiencyTrend,
+        anomaliesDetected: smart.anomaliesDetected,
+        recommendedActions: smart.recommendedAction,
+        performanceFlags: `Risk: ${smart.riskScore}/100, Fraud: ${smart.fraudStatus}`,
+        knownWeakPoints: `Recalls: ${smart.recallsCount}`,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
+      }, userId);
+
+      console.log(`✓ Recalculated analytics for vehicle ${vehicleId}`);
+    } catch (error) {
+      console.error(`❌ Failed to recalculate analytics for ${vehicleId}:`, error);
+    }
+  }
+
   // Generate Smart Analytics for vehicle
   async generateSmartAnalytics(vehicle: any) {
     const currentYear = new Date().getFullYear();

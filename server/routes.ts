@@ -490,6 +490,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       orchestratePredictions(userId, vehicle.id)
         .then(() => console.log(`✓ Fast predictions generated for new vehicle ${vehicle.id}`))
         .catch(error => console.error("Auto-prediction orchestration failed:", error));
+
+      // Auto-trigger analytics recalculation in background
+      storage.recalculateVehicleAnalytics(userId, vehicle.id)
+        .catch(error => console.error("Analytics recalculation failed:", error));
       
       res.status(201).json(vehicle);
     } catch (error) {
@@ -585,6 +589,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const updatedVehicle = await storage.updateVehicle(id, finalUpdateData);
       
+      // Re-trigger analytics recalculation
+      storage.recalculateVehicleAnalytics(userId, id)
+        .catch(error => console.error("Analytics recalculation failed:", error));
+
       // Re-trigger predictions if mileage changed (fast predictions + background AI)
       if (validatedVehicleData.currentMileage && validatedVehicleData.currentMileage !== vehicle.currentMileage) {
         orchestratePredictions(userId, id)
@@ -722,6 +730,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const updatedVehicle = await storage.updateVehicleMileage(id, mileage, userId);
+
+      // Trigger analytics recalculation when mileage changes
+      storage.recalculateVehicleAnalytics(userId, id)
+        .catch(error => console.error("Analytics recalculation failed:", error));
+
       res.json(updatedVehicle);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -1887,7 +1900,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Unauthorized" });
       }
 
-      const analytics = await storage.generateSmartAnalytics(vehicle);
+      // Try to get from DB first (latest recalculated data)
+      let analytics = await storage.getPredictiveAnalytics(vehicleId);
+
+      // If none yet, generate and store immediately
+      if (!analytics) {
+        await storage.recalculateVehicleAnalytics(userId, vehicleId);
+        analytics = await storage.getPredictiveAnalytics(vehicleId);
+      }
+
+      // If still none, generate on the fly
+      if (!analytics) {
+        const smartAnalytics = await storage.generateSmartAnalytics(vehicle);
+        analytics = {
+          vehicleId,
+          summaryInsight: smartAnalytics.summary,
+          drivingBehaviorAnalysis: smartAnalytics.drivingBehavior,
+          fuelEfficiencyTrends: smartAnalytics.efficiencyTrend,
+          anomaliesDetected: smartAnalytics.anomaliesDetected,
+          recommendedActions: smartAnalytics.recommendedAction,
+          performanceFlags: `Risk: ${smartAnalytics.riskScore}/100`,
+          knownWeakPoints: `Recalls: ${smartAnalytics.recallsCount}`,
+        };
+      }
+
       res.json(analytics);
     } catch (error) {
       console.error("Error fetching analytics:", error);

@@ -126,6 +126,16 @@ export async function orchestrateDeepAnalysis(userId: string, vehicleId: string)
     
     // Generate fast fallback analytics (≤250ms)
     const result = await generateFastFallbackAnalytics(userId, vehicleId);
+
+    // Also recalculate Smart Analytics + Market Value in background
+    setImmediate(async () => {
+      try {
+        await storage.recalculateVehicleAnalytics(userId, vehicleId);
+        console.log(`✓ Smart analytics recalculated for ${vehicleId}`);
+      } catch (error) {
+        console.error(`❌ Failed to recalculate analytics for ${vehicleId}:`, error);
+      }
+    });
     
     console.log(`✓ Deep analysis orchestration completed for ${vehicleId}`);
     return result;
