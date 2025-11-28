@@ -126,8 +126,8 @@ export default function MechanicDashboard() {
     upgradeMutation.mutate(tier);
   };
 
-  // Show setup screen only on first load with no data
-  if (isLoading && !mechanic) {
+  // Show setup screen if user doesn't have a mechanic profile
+  if (!mechanic) {
     return (
       <>
         <div className="p-6 max-w-7xl mx-auto">
