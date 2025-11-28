@@ -1,12 +1,15 @@
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useQuery } from "@tanstack/react-query";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useTranslation } from "react-i18next";
+import type { User } from "@shared/schema";
 
 export function SidebarUserCard() {
-  const { user, loading } = useCurrentUser();
+  const { data: user, isLoading } = useQuery<User>({
+    queryKey: ["/api/profile"],
+  });
   const { t } = useTranslation();
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="p-3 w-full rounded-lg bg-gradient-to-br from-primary/5 to-purple-500/5 border border-primary/10 animate-pulse">
         <div className="flex items-center gap-3">

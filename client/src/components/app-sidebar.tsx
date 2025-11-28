@@ -47,13 +47,6 @@ const menuItems = [
     category: "Main",
   },
   {
-    translationKey: "navigation.profile",
-    url: "/profile",
-    icon: User,
-    testId: "link-profile",
-    category: "Main",
-  },
-  {
     translationKey: "navigation.messages",
     url: "/chat",
     icon: MessageCircle,
