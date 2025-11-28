@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import {
   Settings, Save, CheckCircle2, AlertCircle, Upload, Eye, Lock,
-  CreditCard, Bell, Key, Trash2, Eye2, EyeOff, Clock, Calendar,
+  CreditCard, Bell, Key, Trash2, EyeOff, Clock, Calendar,
   Phone as PhoneIcon, Mail, MapPin, Globe, ImageIcon, FileText,
 } from "lucide-react";
 import type { BusinessSettings } from "@shared/schema";
@@ -489,14 +489,13 @@ export default function MechanicSettingsPage() {
                 </div>
 
                 <div>
-                  <Label htmlFor="apiKey" className="text-slate-300 flex items-center gap-2">
+                  <Label className="text-slate-300 flex items-center gap-2">
                     <Key className="h-4 w-4" /> API Key
                   </Label>
                   <div className="flex gap-2 mt-1">
                     <Input
-                      id="apiKey"
                       type="password"
-                      value={formData.apiKey || ""}
+                      value="••••••••••••••••"
                       readOnly
                       className="bg-slate-800 border-slate-600 text-white"
                       data-testid="input-api-key"
