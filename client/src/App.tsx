@@ -66,6 +66,7 @@ const AIRepairCostEstimator = lazy(() => import("@/pages/ai-tools-cost-estimator
 const AIPartsFinder = lazy(() => import("@/pages/ai-tools-parts-finder"));
 const AIAutoReply = lazy(() => import("@/pages/ai-tools-auto-reply"));
 const MechanicEditListing = lazy(() => import("@/pages/mechanic-edit-listing"));
+const ChatPage = lazy(() => import("@/pages/chat"));
 
 // Loading fallback component
 const PageLoader = () => (
@@ -143,6 +144,7 @@ function Router() {
                 <Route path="/mechanics/subscription" component={withTransition(MechanicSubscriptionPayment)} />
                 <Route path="/payment" component={withTransition(Payment)} />
                 <Route path="/profile" component={withTransition(Profile)} />
+                <Route path="/chat" component={withTransition(ChatPage)} />
               </>
             )}
             <Route component={withTransition(NotFound)} />
