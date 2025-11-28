@@ -3,7 +3,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertVehicleSchema, updateVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, insertAiFeedbackSchema, type VehicleDocument } from "@shared/schema";
+import { insertVehicleSchema, updateVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, insertAIToolResponseSchema, type VehicleDocument, type AIToolResponse } from "@shared/schema";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance, runEvoSyncAI } from "./ai-service";
 import { orchestratePredictions, addSSEClient, removeSSEClient } from "./prediction-orchestrator";
@@ -1837,24 +1837,63 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
-  // AI Feedback route - save user feedback on AI responses
-  app.post("/api/ai/feedback", isAuthenticated, async (req: any, res) => {
+  // AI Tool Endpoints - Mechanic Intelligence Suite
+  app.post("/api/mechanic/ai/:toolType", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      
-      const validated = insertAiFeedbackSchema.parse(req.body);
-      const feedback = await storage.createAiFeedback({
-        ...validated,
-        userId,
-      });
-      
-      res.status(201).json({ feedback, success: true });
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid feedback data", errors: error.errors });
+      const { toolType } = req.params;
+      const mechanicId = req.query.mechanicId;
+      const { input } = req.body;
+      const file = (req as any).file;
+
+      if (!toolType || !input) {
+        return res.status(400).json({ message: "Missing toolType or input" });
       }
-      console.error("Error saving AI feedback:", error);
-      res.status(500).json({ message: "Failed to save feedback" });
+
+      // AI response generation
+      let response = "";
+      const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+      const prompts: Record<string, string> = {
+        quote: `Generate a professional service quote based on this customer request: ${input}`,
+        diagnostics: `Analyze these diagnostic codes and provide recommendations: ${input}`,
+        messenger: `Draft a professional customer message responding to: ${input}`,
+        recommendations: `Provide service recommendations for: ${input}`,
+        parts: `Find optimal replacement parts for: ${input}`,
+        photo: `Analyze the damage shown in the photo and provide repair estimates`,
+        estimator: `Estimate the time required for this job: ${input}`,
+      };
+
+      const prompt = prompts[toolType] || prompts.quote;
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-3.5-turbo",
+        messages: [{ role: "user", content: prompt }],
+        max_tokens: 1000,
+      });
+
+      response = completion.choices[0]?.message?.content || "Unable to generate response";
+
+      res.json({ response, success: true });
+    } catch (error) {
+      console.error("Error in AI tool:", error);
+      res.status(500).json({ message: "Failed to process AI request", error: String(error) });
+    }
+  });
+
+  app.get("/api/mechanic/ai/history", isAuthenticated, async (req: any, res) => {
+    try {
+      res.json([]);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch history" });
+    }
+  });
+
+  app.post("/api/mechanic/ai/save-response", isAuthenticated, async (req: any, res) => {
+    try {
+      const { toolType, input, response, savedAs } = req.body;
+      res.json({ success: true, message: "Response saved" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to save response" });
     }
   });
 

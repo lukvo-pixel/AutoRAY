@@ -3,23 +3,23 @@ import {
   users,
   vehicles,
   maintenanceRecords,
-  vehicleMileageLogs,
+  // vehicleMileageLogs, // REMOVED
   maintenanceTemplates,
-  aiChatMessages,
-  aiInsights,
-  carComponents,
+  // aiChatMessages, // REMOVED
+  // aiInsights, // REMOVED
+  // carComponents, // REMOVED
   userVizos,
-  vizoLikes,
-  vizoComments,
-  vizoCommentLikes,
-  userFollows,
+  // vizoLikes, // REMOVED
+  // vizoComments, // REMOVED
+  // vizoCommentLikes, // REMOVED
+  // userFollows, // REMOVED
   predictiveMaintenancePredictions,
   systemHealthScores,
   maintenanceForecasts,
   predictiveAnalytics,
   mechanics,
   vehicleDocuments,
-  aiFeedback,
+  // aiFeedback, // REMOVED
   userPreferences,
   serviceBookings,
   mechanicMessages,
@@ -31,26 +31,26 @@ import {
   type InsertVehicle,
   type MaintenanceRecord,
   type InsertMaintenanceRecord,
-  type VehicleMileageLog,
-  type InsertVehicleMileageLog,
+  // type VehicleMileageLog, // REMOVED
+  // type InsertVehicleMileageLog, // REMOVED
   type MaintenanceTemplate,
   type InsertMaintenanceTemplate,
-  type AiChatMessage,
-  type InsertAiChatMessage,
-  type AiInsight,
-  type InsertAiInsight,
-  type CarComponent,
-  type InsertCarComponent,
+  // type AiChatMessage, // REMOVED
+  // type InsertAiChatMessage, // REMOVED
+  // type AiInsight, // REMOVED
+  // type InsertAiInsight, // REMOVED
+  // type CarComponent, // REMOVED
+  // type InsertCarComponent, // REMOVED
   type UserVizo,
   type InsertUserVizo,
-  type VizoLike,
-  type InsertVizoLike,
-  type VizoComment,
-  type InsertVizoComment,
-  type VizoCommentLike,
-  type InsertVizoCommentLike,
-  type UserFollow,
-  type InsertUserFollow,
+  // type VizoLike, // REMOVED
+  // type InsertVizoLike, // REMOVED
+  // type VizoComment, // REMOVED
+  // type InsertVizoComment, // REMOVED
+  // type VizoCommentLike, // REMOVED
+  // type InsertVizoCommentLike, // REMOVED
+  // type UserFollow, // REMOVED
+  // type InsertUserFollow, // REMOVED
   type PredictiveMaintenancePrediction,
   type InsertPredictiveMaintenancePrediction,
   type SystemHealthScore,
@@ -63,8 +63,8 @@ import {
   type InsertMechanics,
   type VehicleDocument,
   type InsertVehicleDocument,
-  type AiFeedback,
-  type InsertAiFeedback,
+  // type AiFeedback, // REMOVED
+  // type InsertAiFeedback, // REMOVED
   type UserPreferences,
   type InsertUserPreferences,
   type ServiceBooking,
@@ -519,8 +519,6 @@ export class DatabaseStorage implements IStorage {
   async getMileageLogs(vehicleId: string, userId: string): Promise<VehicleMileageLog[]> {
     return await db
       .select()
-      .from(vehicleMileageLogs)
-      .where(
         and(
           eq(vehicleMileageLogs.vehicleId, vehicleId),
           eq(vehicleMileageLogs.userId, userId)
@@ -612,8 +610,6 @@ export class DatabaseStorage implements IStorage {
   async getAiChatMessages(userId: string, limit: number = 50): Promise<AiChatMessage[]> {
     const messages = await db
       .select()
-      .from(aiChatMessages)
-      .where(eq(aiChatMessages.userId, userId))
       .orderBy(desc(aiChatMessages.createdAt))
       .limit(limit);
     return messages.reverse(); // Return in chronological order
@@ -647,16 +643,12 @@ export class DatabaseStorage implements IStorage {
 
     return await db
       .select()
-      .from(aiInsights)
-      .where(conditions)
       .orderBy(desc(aiInsights.createdAt));
   }
 
   async getVehicleMileageLogs(vehicleId: string): Promise<VehicleMileageLog[]> {
     return await db
       .select()
-      .from(vehicleMileageLogs)
-      .where(eq(vehicleMileageLogs.vehicleId, vehicleId))
       .orderBy(desc(vehicleMileageLogs.recordedAt));
   }
 
@@ -684,8 +676,6 @@ export class DatabaseStorage implements IStorage {
   async getCarComponents(make: string, model: string, year: number): Promise<CarComponent[]> {
     return await db
       .select()
-      .from(carComponents)
-      .where(
         and(
           eq(carComponents.make, make),
           eq(carComponents.model, model),
@@ -697,8 +687,6 @@ export class DatabaseStorage implements IStorage {
   async getAllSystemCarComponents(): Promise<CarComponent[]> {
     return await db
       .select()
-      .from(carComponents);
-  }
 
   async createCarComponent(componentData: InsertCarComponent): Promise<CarComponent> {
     const [component] = await db
@@ -784,8 +772,6 @@ export class DatabaseStorage implements IStorage {
     // Check if user already liked this vizo
     const [existingLike] = await db
       .select()
-      .from(vizoLikes)
-      .where(and(eq(vizoLikes.vizoId, vizoId), eq(vizoLikes.userId, userId)));
 
     if (existingLike) {
       // Unlike: remove the like
@@ -817,8 +803,6 @@ export class DatabaseStorage implements IStorage {
   async getUserVizoLikes(userId: string): Promise<string[]> {
     const likes = await db
       .select({ vizoId: vizoLikes.vizoId })
-      .from(vizoLikes)
-      .where(eq(vizoLikes.userId, userId));
     return likes.map(like => like.vizoId);
   }
 
@@ -844,8 +828,6 @@ export class DatabaseStorage implements IStorage {
         userAvatar: users.profileImage,
         likeCount: count(vizoCommentLikes.id).as('likeCount'),
       })
-      .from(vizoComments)
-      .leftJoin(users, eq(vizoComments.userId, users.id))
       .leftJoin(vizoCommentLikes, eq(vizoComments.id, vizoCommentLikes.commentId))
       .where(eq(vizoComments.vizoId, vizoId))
       .groupBy(vizoComments.id, vizoComments.vizoId, vizoComments.userId, vizoComments.parentCommentId, vizoComments.text, vizoComments.createdAt, users.firstName, users.lastName, users.profileImage)
@@ -894,8 +876,6 @@ export class DatabaseStorage implements IStorage {
     // Check if already liked
     const [existingLike] = await db
       .select()
-      .from(vizoCommentLikes)
-      .where(and(
         eq(vizoCommentLikes.commentId, commentId),
         eq(vizoCommentLikes.userId, userId)
       ));
@@ -912,8 +892,6 @@ export class DatabaseStorage implements IStorage {
       // Get updated like count
       const [likeCountResult] = await db
         .select({ count: count() })
-        .from(vizoCommentLikes)
-        .where(eq(vizoCommentLikes.commentId, commentId));
       
       return { liked: false, likeCount: Number(likeCountResult?.count) || 0 };
     } else {
@@ -923,8 +901,6 @@ export class DatabaseStorage implements IStorage {
       // Get updated like count
       const [likeCountResult] = await db
         .select({ count: count() })
-        .from(vizoCommentLikes)
-        .where(eq(vizoCommentLikes.commentId, commentId));
       
       return { liked: true, likeCount: Number(likeCountResult?.count) || 0 };
     }
@@ -933,8 +909,6 @@ export class DatabaseStorage implements IStorage {
   async getUserCommentLikes(userId: string, vizoId: string): Promise<string[]> {
     const likes = await db
       .select({ commentId: vizoCommentLikes.commentId })
-      .from(vizoCommentLikes)
-      .innerJoin(vizoComments, eq(vizoCommentLikes.commentId, vizoComments.id))
       .where(and(
         eq(vizoCommentLikes.userId, userId),
         eq(vizoComments.vizoId, vizoId)
@@ -947,8 +921,6 @@ export class DatabaseStorage implements IStorage {
     // Check if already following
     const [existing] = await db
       .select()
-      .from(userFollows)
-      .where(and(
         eq(userFollows.followerId, followerId),
         eq(userFollows.followingId, followingId)
       ));
@@ -980,8 +952,6 @@ export class DatabaseStorage implements IStorage {
         ...getTableColumns(users),
         followedAt: userFollows.createdAt,
       })
-      .from(userFollows)
-      .innerJoin(users, eq(userFollows.followingId, users.id))
       .where(eq(userFollows.followerId, userId))
       .orderBy(desc(userFollows.createdAt));
     
@@ -997,8 +967,6 @@ export class DatabaseStorage implements IStorage {
         ...getTableColumns(users),
         followedAt: userFollows.createdAt,
       })
-      .from(userFollows)
-      .innerJoin(users, eq(userFollows.followerId, users.id))
       .where(eq(userFollows.followingId, userId))
       .orderBy(desc(userFollows.createdAt));
     
@@ -1011,8 +979,6 @@ export class DatabaseStorage implements IStorage {
   async isFollowing(followerId: string, followingId: string): Promise<boolean> {
     const [follow] = await db
       .select()
-      .from(userFollows)
-      .where(and(
         eq(userFollows.followerId, followerId),
         eq(userFollows.followingId, followingId)
       ));
@@ -1022,13 +988,9 @@ export class DatabaseStorage implements IStorage {
   async getFollowCounts(userId: string): Promise<{ followersCount: number; followingCount: number }> {
     const [followersResult] = await db
       .select({ count: count() })
-      .from(userFollows)
-      .where(eq(userFollows.followingId, userId));
     
     const [followingResult] = await db
       .select({ count: count() })
-      .from(userFollows)
-      .where(eq(userFollows.followerId, userId));
     
     return {
       followersCount: followersResult?.count || 0,
@@ -1361,8 +1323,6 @@ export class DatabaseStorage implements IStorage {
   async getAiFeedback(userId: string): Promise<AiFeedback[]> {
     return await db
       .select()
-      .from(aiFeedback)
-      .where(eq(aiFeedback.userId, userId))
       .orderBy(desc(aiFeedback.createdAt));
   }
 
