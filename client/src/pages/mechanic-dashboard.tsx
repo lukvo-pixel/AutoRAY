@@ -71,7 +71,17 @@ export default function MechanicDashboard() {
     gcTime: 0,
   });
 
+  if (myListingData) {
+    console.log("[Dashboard] Query returned:", {
+      hasMechanic: myListingData.hasMechanic,
+      mechanicExists: !!myListingData.mechanic,
+      mechanicKeys: myListingData.mechanic ? Object.keys(myListingData.mechanic) : [],
+      mechanic: myListingData.mechanic,
+    });
+  }
+
   const mechanic = myListingData?.mechanic ? (myListingData.mechanic as Mechanics) : undefined;
+  console.log("[Dashboard] mechanic state:", mechanic ? mechanic.businessName : "undefined");
 
   // Handle successful listing creation
   const handleListingCreated = () => {
