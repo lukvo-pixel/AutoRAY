@@ -3516,18 +3516,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/mechanics/me", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
-      if (!userId) {
-        return res.status(401).json(null);
-      }
-      const mechanicsList = await storage.getMechanicsByUserId(userId);
-      const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
-      if (mechanic) {
-        return res.json(mechanic);
-      }
-      // Return null if no mechanic found (not an error)
-      return res.json(null);
+      const mechanic = await storage.getMechanicByUserId(userId);
+      res.json(mechanic || null);
     } catch (error: any) {
-      console.error("[/api/mechanics/me] Error:", error);
       res.status(500).json(null);
     }
   });
