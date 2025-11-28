@@ -4,22 +4,30 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar, MapPin, Wrench, AlertCircle, CheckCircle2 } from "lucide-react";
-import { useMechanicContext } from "@/contexts/mechanic-context";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
+import type { Mechanics } from "@shared/schema";
 
 export default function MechanicBookingsPage() {
-  const { shop, isLoading } = useMechanicContext();
   const { toast } = useToast();
 
-  const { data: bookingsData, isLoading: bookingsIsLoading, error } = useQuery({
-    queryKey: ["bookings", shop?.id],
+  // Get current logged-in mechanic
+  const { data: mechanic, isLoading: mechanicIsLoading } = useQuery<Mechanics | null>({
+    queryKey: ["current-mechanic"],
     queryFn: async () => {
-      const response: any = await apiRequest("GET", `/api/bookings/mechanic/${shop?.id}`);
+      const res = await apiRequest("GET", "/api/mechanics/me");
+      return await res.json();
+    },
+  });
+
+  const { data: bookingsData, isLoading: bookingsIsLoading } = useQuery({
+    queryKey: ["bookings", mechanic?.id],
+    queryFn: async () => {
+      const response: any = await apiRequest("GET", `/api/bookings/mechanic/${mechanic?.id}`);
       return await response.json();
     },
-    enabled: !!shop?.id,
+    enabled: !!mechanic?.id,
   });
 
   const completeRequestMutation = useMutation({
@@ -33,7 +41,7 @@ export default function MechanicBookingsPage() {
         title: "Success!",
         description: "Service request marked as completed",
       });
-      queryClient.invalidateQueries({ queryKey: ["service-requests", shop?.id] });
+      queryClient.invalidateQueries({ queryKey: ["bookings", mechanic?.id] });
     },
     onError: (error: any) => {
       toast({
@@ -64,8 +72,8 @@ export default function MechanicBookingsPage() {
     }
   };
 
-  // Wait for context to load first
-  if (isLoading) {
+  // Wait for mechanic to load first
+  if (mechanicIsLoading) {
     return (
       <div className="min-h-screen bg-background p-6">
         <div className="max-w-6xl mx-auto">
@@ -87,8 +95,8 @@ export default function MechanicBookingsPage() {
     );
   }
 
-  // Check if shop exists
-  if (!shop) {
+  // Check if mechanic exists
+  if (!mechanic) {
     return (
       <div className="min-h-screen bg-background p-6">
         <div className="max-w-6xl mx-auto">
