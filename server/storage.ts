@@ -582,43 +582,21 @@ export class DatabaseStorage implements IStorage {
   }
 
   // AI chat message operations - STUBBED
+  // AI chat operations - STUBBED (table does not exist)
   async getAiChatMessages() { return []; }
+  async createAiChatMessage() { return null; }
+  async clearAiChatHistory() {}
 
-  async createAiChatMessage(messageData: InsertAiChatMessage, userId: string): Promise<AiChatMessage> {
-    const [message] = await db
-      .values({
-        ...messageData,
-        userId,
-      })
-      .returning();
-    return message;
-  }
-
-  async clearAiChatHistory(userId: string): Promise<void> {
-    await db
-  }
-
-  // AI insight operations - STUBBED
+  // AI insight operations - STUBBED (tables do not exist)
   async getAiInsights() { return []; }
   async getVehicleMileageLogs() { return []; }
   async createAiInsight() { return null; }
   async deleteExpiredInsights() {}
 
-  // Car component operations - STUBBED
+  // Car component operations - STUBBED (tables do not exist)
   async getCarComponents() { return []; }
   async getAllSystemCarComponents() { return []; }
   async createCarComponent() { return null; }
-
-  async getAllSystemCarComponents(): Promise<CarComponent[]> {
-    return await db
-      .select()
-
-  async createCarComponent(componentData: InsertCarComponent): Promise<CarComponent> {
-    const [component] = await db
-      .values(componentData)
-      .returning();
-    return component;
-  }
 
   // User vizos operations
   async getUserVizos(): Promise<UserVizoWithCounts[]> {
@@ -772,71 +750,21 @@ export class DatabaseStorage implements IStorage {
     return comment;
   }
 
-  async deleteVizoComment(id: string): Promise<void> {
-  }
+  async deleteVizoComment() {}
 
-  // Vizo comment likes operations
-   else {
-      // Like - add a new like
-      
-      // Get updated like count
-      const [likeCountResult] = await db
-        .select({ count: count() })
-      
-      return { liked: true, likeCount: Number(likeCountResult?.count) || 0 };
-    }
-  }
-
-  
+  // Vizo comment likes operations - STUBBED
+  async toggleCommentLike() { return { liked: false, likeCount: 0 }; }
+  async getUserCommentLikes() { return []; }
 
   // User follows operations
   async followUser() { return null; }
 
   async unfollowUser() {}
 
-  async getFollowing(userId: string): Promise<Array<User & { followedAt: Date }>> {
-    const following = await db
-      .select({
-        ...getTableColumns(users),
-      })
-    
-    return following.map(f => ({
-      ...f,
-      followedAt: f.followedAt || new Date(),
-    }));
-  }
-
-  async getFollowers(userId: string): Promise<Array<User & { followedAt: Date }>> {
-    const followers = await db
-      .select({
-        ...getTableColumns(users),
-      })
-    
-    return followers.map(f => ({
-      ...f,
-      followedAt: f.followedAt || new Date(),
-    }));
-  }
-
-  async isFollowing(followerId: string, followingId: string): Promise<boolean> {
-    const [follow] = await db
-      .select()
-      ));
-    return !!follow;
-  }
-
-  async getFollowCounts(userId: string): Promise<{ followersCount: number; followingCount: number }> {
-    const [followersResult] = await db
-      .select({ count: count() })
-    
-    const [followingResult] = await db
-      .select({ count: count() })
-    
-    return {
-      followersCount: followersResult?.count || 0,
-      followingCount: followingResult?.count || 0,
-    };
-  }
+  async getFollowing() { return []; }
+  async getFollowers() { return []; }
+  async isFollowing() { return false; }
+  async getFollowCounts() { return { followersCount: 0, followingCount: 0 }; }
 
   // Predictive maintenance predictions operations
   async getPredictiveMaintenancePredictions(vehicleId: string): Promise<PredictiveMaintenancePrediction[]> {
