@@ -528,8 +528,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <Card className="border-muted/20 bg-card/50 shadow-sm relative overflow-hidden">
-
       {/* Insight Detail Drawer */}
       <InsightDetailDrawer
         isOpen={!!selectedInsight}
@@ -762,7 +760,6 @@ export default function Dashboard() {
             </div>
           )}
         </CardContent>
-      </Card>
 
 
       {/* AI Forecasting Component */}
