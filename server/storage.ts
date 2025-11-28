@@ -245,7 +245,7 @@ export class DatabaseStorage implements IStorage {
           firstName: userData.firstName,
           lastName: userData.lastName,
           email: userData.email,
-          profileImageUrl: userData.profileImageUrl,
+          profileImage: userData.profileImage,
           updatedAt: new Date(),
         },
       })
