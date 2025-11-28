@@ -1,0 +1,110 @@
+Update the sidebar user card so the membership row (‘> Free’, ‘> Premium’, etc.) uses the SAME UI style and behavior as the existing sidebar expandable sections like Tools, Maintenance, Explore, etc.
+It must NOT look like plain text. It must behave exactly like the collapsible sidebar items.
+Implement the following changes:
+
+1. Add a collapsible sidebar section for Membership (same as Tools)
+import { useState } from "react";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { ChevronRight } from "lucide-react";
+
+export function SidebarUserCard() {
+  const user = useCurrentUser();
+  const [open, setOpen] = useState(false);
+
+  if (!user) return null;
+
+  const tier = user.subscriptionTier || "free";
+
+  return (
+    <div className="mt-4 w-full">
+      {/* User Identity */}
+      <div className="p-4 rounded-lg bg-[#0b0f16] border border-white/10 flex items-center gap-3">
+
+        <img
+          src={user.profileImage || "/default-avatar.png"}
+          className="w-10 h-10 rounded-full border border-white/10"
+        />
+
+        <div className="flex flex-col">
+          <span className="text-white font-semibold text-sm">
+            {user.firstName} {user.lastName}
+          </span>
+        </div>
+      </div>
+
+      {/* Membership Section Styled Like Tools */}
+      <div
+        className="mt-2 w-full flex items-center justify-between px-4 py-2 text-sm text-blue-400 hover:bg-white/5 cursor-pointer transition rounded-lg"
+        onClick={() => setOpen(!open)}
+      >
+        <span className="font-medium">
+          Membership
+        </span>
+
+        <ChevronRight
+          className={`h-4 w-4 transition-transform ${
+            open ? "rotate-90" : ""
+          }`}
+        />
+      </div>
+
+      {/* Dropdown Content */}
+      {open && (
+        <div className="pl-6 pr-4 pb-2 text-xs text-gray-300 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-gray-400">Current Plan:</span>
+            <span className="text-blue-400 capitalize">{tier}</span>
+          </div>
+
+          <button
+            className="mt-1 w-full px-3 py-2 text-xs bg-blue-500/20 text-blue-300 rounded-lg hover:bg-blue-500/30 transition"
+            onClick={() => router.push("/membership")}
+          >
+            Manage Membership
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+2. Make sure the membership section uses the same animation & classes as Tools sidebar items
+
+Rounded
+
+Hover glow
+
+Expandable
+
+Chevron rotates
+
+Dropdown appears beneath
+
+3. Remove the old “> Free” row completely
+
+The old element:
+
+> Free
+
+
+must be deleted.
+
+Only the new Membership collapsible section should remain.
+
+4. Membership tier is dynamic
+
+Pull from:
+
+user.subscriptionTier  →  "free" | "pro" | "premium" | "elite"
+
+
+Automatically capitalized in UI.
+
+5. Clicking “Manage Membership” must navigate to /membership
+
+Use:
+
+router.push("/membership");
+
+
+Apply all changes exactly as shown."
