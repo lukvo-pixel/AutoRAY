@@ -543,12 +543,13 @@ export default function Dashboard() {
 
       {/* Advanced AI Insights Panel (Premium Version) */}
       <div className="w-full">
-      <AdvancedAIInsights 
-        vehicle={activeVehicle}
-        vehicleId={activeVehicle?.id}
-        predictions={comprehensivePredictions}
-        analytics={vehicleAnalytics}
-      />
+        <AdvancedAIInsights 
+          vehicle={activeVehicle}
+          vehicleId={activeVehicle?.id}
+          predictions={comprehensivePredictions}
+          analytics={vehicleAnalytics}
+        />
+      </div>
 
       {/* Scheduled Mechanic Appointments (booking-backed events) */}
       {!scheduledLoading && scheduledAppointments && scheduledAppointments.length > 0 && (
@@ -883,4 +884,5 @@ export default function Dashboard() {
           </div>
         </CardContent>
       </Card>
+    </div>
   );
