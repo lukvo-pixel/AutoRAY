@@ -67,7 +67,7 @@ export default function Profile() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ profileImageUrl: uploadedFile.uploadURL }),
+        body: JSON.stringify({ profileImage: uploadedFile.uploadURL }),
       });
 
       if (!response.ok) {
@@ -175,7 +175,7 @@ export default function Profile() {
             <div className="relative group">
               <Avatar className="h-32 w-32 ring-4 ring-background border-2 border-primary/20">
                 <AvatarImage 
-                  src={user?.profileImageUrl || undefined} 
+                  src={user?.profileImage || undefined} 
                   className="object-cover"
                 />
                 <AvatarFallback className="bg-primary/10 text-primary text-4xl font-bold">
@@ -184,7 +184,7 @@ export default function Profile() {
               </Avatar>
               
               {/* Verified Badge */}
-              {user?.profileImageUrl && (
+              {user?.profileImage && (
                 <div className="absolute -bottom-1 -right-1 bg-background rounded-full p-1">
                   <CheckCircle2 className="h-6 w-6 text-primary fill-primary/20" />
                 </div>
@@ -208,7 +208,7 @@ export default function Profile() {
                     ? `${user.firstName} ${user.lastName}`
                     : user?.firstName || "Your Name"}
                 </h1>
-                {user?.profileImageUrl && (
+                {user?.profileImage && (
                   <Badge variant="outline" className="gap-1">
                     <CheckCircle2 className="h-3 w-3" />
                     Verified
@@ -254,7 +254,7 @@ export default function Profile() {
                   buttonClassName="h-9"
                 >
                   <Upload className="h-4 w-4 mr-2" />
-                  {user?.profileImageUrl ? "Change Picture" : "Upload Picture"}
+                  {user?.profileImage ? "Change Picture" : "Upload Picture"}
                 </ObjectUploader>
               </div>
             </div>

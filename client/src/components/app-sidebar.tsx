@@ -224,7 +224,7 @@ export function AppSidebar() {
                   >
                     <Link href="/vizo" data-testid="link-vizo-feed">
                       <FiFilm className="h-4 w-4 text-blue-400" />
-                      <span className="text-xs">{t('navigation.vizoFeed')}</span>
+                      <span className="text-xs">Vizo Feed</span>
                     </Link>
                   </Button>
 

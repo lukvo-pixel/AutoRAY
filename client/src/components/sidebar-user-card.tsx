@@ -44,7 +44,7 @@ export function SidebarUserCard() {
       >
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <Avatar className="h-9 w-9 ring-2 ring-primary/20 flex-shrink-0">
-            <AvatarImage src={user.profileImageUrl || undefined} className="object-cover" />
+            <AvatarImage src={user.profileImage || undefined} className="object-cover" />
             <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xs">
               {user.firstName?.charAt(0) || user.email?.charAt(0) || "U"}
             </AvatarFallback>

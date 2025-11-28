@@ -14,7 +14,7 @@ type FollowedUser = {
   email: string;
   firstName: string | null;
   lastName: string | null;
-  profileImageUrl: string | null;
+  profileImage: string | null;
   followedAt: Date;
 };
 
@@ -175,7 +175,7 @@ export default function Network() {
                       {/* Avatar */}
                       <Avatar className="w-12 h-12">
                         <AvatarImage 
-                          src={followedUser.profileImageUrl || undefined} 
+                          src={followedUser.profileImage || undefined} 
                           alt={getUserDisplayName(followedUser)}
                         />
                         <AvatarFallback className="bg-primary/10 text-primary font-semibold">

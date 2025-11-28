@@ -31,7 +31,7 @@ export const users = pgTable("users", {
   email: varchar("email").unique(),
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
-  profileImageUrl: varchar("profile_image_url"),
+  profileImage: varchar("profile_image"),
   role: varchar("role", { length: 50 }),
   phoneNumber: varchar("phone_number", { length: 20 }),
   workEmail: varchar("work_email", { length: 255 }),

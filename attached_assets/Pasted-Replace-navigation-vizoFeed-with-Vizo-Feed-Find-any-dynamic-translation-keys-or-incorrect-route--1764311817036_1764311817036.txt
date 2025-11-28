@@ -1,0 +1,136 @@
+Replace navigation.vizoFeed with:
+
+Vizo Feed
+
+
+Find any dynamic translation keys or incorrect route labels like:
+
+t("navigation.vizoFeed")
+
+
+Replace with:
+
+"Vizo Feed"
+
+
+Or fix the i18n key:
+
+"navigation": {
+  "vizoFeed": "Vizo Feed"
+}
+
+✅ TASK 2 — MAKE PROFILE PICTURE UPDATE GLOBAL AVATAR (FOR FEED, CLIPS, COMMENTS, ETC.)
+A. When a user uploads a profile picture, save it to:
+users.profileImage
+
+
+If your schema uses something else like avatarUrl, rename everything to use ONE consistent field.
+
+B. Update the backend route that returns Vizo Feed clips
+
+Wherever clips/feeds are fetched, update the SELECT to include user profile image:
+
+db.select({
+  clip: clips,
+  user: {
+    id: users.id,
+    firstName: users.firstName,
+    lastName: users.lastName,
+    profileImage: users.profileImage
+  }
+})
+.from(clips)
+.leftJoin(users, eq(clips.userId, users.id))
+
+C. Update Vizo Clip UI to use the REAL profile profileImage
+
+Replace ANYTHING like:
+
+clip.user.avatar
+clip.user.image
+clip.user.profile
+clip.avatarUrl
+
+
+with:
+
+clip.user.profileImage
+
+
+Example:
+
+<img
+  src={clip.user.profileImage || "/default-avatar.png"}
+  className="w-10 h-10 rounded-full border border-white/20"
+/>
+
+✅ TASK 3 — ENSURE UPLOADED PROFILE PICTURE SAVES + REFRESHES
+
+Fix your profile upload handler:
+
+await db.update(users)
+  .set({ profileImage: uploadedUrl })
+  .where(eq(users.id, session.user.id));
+
+
+Then after uploading a picture, force-refresh user context:
+
+refreshUser(); // or reload user data after upload
+
+✅ TASK 4 — ALL PLACES THAT SHOULD USE THE NEW PROFILE IMAGE
+
+Make sure these components reference user.profileImage instead of static icons:
+
+Vizo Feed avatars
+
+Vizo Clips “My Vizo Clips”
+
+Comments
+
+Profile page header
+
+Sidebar user card
+
+Messages user avatar
+
+Network / People list
+
+Search codebase for any of these wrong props:
+
+avatar
+avatarUrl
+image
+photo
+profilePic
+clip.avatar
+
+
+Replace with:
+
+user.profileImage
+
+✅ TASK 5 — REMOVE OLD / DUPLICATED PROFILE IMAGE LOGIC
+
+Delete any leftover fields or fallback code such as:
+
+clip.profileImage
+profilePicture
+userAvatar
+feedAvatar
+
+
+ALL user images must come from:
+
+users.profileImage
+
+🎯 RESULT
+
+After this fix:
+
+✔ Uploading your profile picture updates EVERYWHERE
+✔ Vizo Feed will show your correct avatar
+✔ Comments show correct avatar
+✔ Sidebar shows correct avatar
+✔ “navigation.vizoFeed” becomes “Vizo Feed”
+✔ No more separate or broken avatar fields
+✔ One unified profile image system across all AutoRAY

@@ -293,14 +293,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       
-      if (!req.body.profileImageUrl) {
-        return res.status(400).json({ error: "profileImageUrl is required" });
+      if (!req.body.profileImage) {
+        return res.status(400).json({ error: "profileImage is required" });
       }
 
       const objectStorageService = new ObjectStorageService();
       
       // Normalize the presigned URL to get the canonical object path
-      const normalizedPath = objectStorageService.normalizeObjectEntityPath(req.body.profileImageUrl);
+      const normalizedPath = objectStorageService.normalizeObjectEntityPath(req.body.profileImage);
       
       // Set ACL policy for the uploaded object
       const imagePath = await objectStorageService.trySetObjectEntityAclPolicy(
@@ -313,12 +313,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Update user profile with new image URL
       const updatedUser = await storage.updateUser(userId, {
-        profileImageUrl: imagePath
+        profileImage: imagePath
       });
 
       res.json({ 
         message: "Profile picture updated successfully",
-        profileImageUrl: imagePath,
+        profileImage: imagePath,
         user: updatedUser
       });
     } catch (error) {
