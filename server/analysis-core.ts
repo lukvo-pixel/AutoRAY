@@ -328,7 +328,7 @@ export function generateSmartAnalytics(
   const knownWeakPoints = identifyKnownWeakPoints(vehicle, currentMileage);
 
   // Anomaly detection
-  const anomaliesDetected = detectAnomalies(maintenanceRecords, vehicle);
+  const anomaliesDetected = generateAnomalies(vehicle);
 
   // Recommended actions
   const recommendedActions = generateRecommendedActions(vehicle, maintenanceRecords, anomaliesDetected);
@@ -417,55 +417,38 @@ function identifyKnownWeakPoints(vehicle: Vehicle, currentMileage: number): stri
   return weakPoints.slice(0, 5); // Limit to top 5
 }
 
-function detectAnomalies(maintenanceRecords: MaintenanceRecord[], vehicle: Vehicle): any[] {
-  const anomalies: any[] = [];
-  const currentMileage = vehicle.currentMileage || 0;
+function generateAnomalies(vehicle: Vehicle): string[] {
+  const anomalies = new Set<string>();
 
-  // Detect unusual service frequency
-  const oilChanges = maintenanceRecords.filter(r => 
-    r.partName?.toLowerCase().includes("oil")
-  );
-  
-  if (oilChanges.length > 0) {
-    const intervals = [];
-    for (let i = 1; i < oilChanges.length; i++) {
-      const interval = (oilChanges[i-1].mileage || 0) - (oilChanges[i].mileage || 0);
-      if (interval > 0) intervals.push(interval);
-    }
-    
-    const avgInterval = intervals.reduce((a, b) => a + b, 0) / intervals.length;
-    if (avgInterval < 3000) {
-      anomalies.push({
-        type: "excessive_servicing",
-        description: "Oil changes more frequent than recommended",
-        severity: "low",
-      });
-    }
-  }
+  const age = new Date().getFullYear() - vehicle.year;
+  const mileage = vehicle.currentMileage ?? 0;
 
-  // Detect missing critical services
-  const brakeServices = maintenanceRecords.filter(r => r.category === "Brakes");
-  if (brakeServices.length === 0 && currentMileage > 40000) {
-    anomalies.push({
-      type: "missing_service",
-      description: "No brake service recorded despite high mileage",
-      severity: "high",
-    });
-  }
+  if (mileage > 150000) anomalies.add("High mileage wear");
+  if (mileage > 180000) anomalies.add("Engine wear risk");
+  if (mileage > 200000) anomalies.add("Critical engine inspection needed");
 
-  return anomalies;
+  if (age > 10) anomalies.add("Age-related component wear");
+  if (age > 15) anomalies.add("High-risk aging components");
+
+  if (vehicle.lastServiceMileage && mileage - vehicle.lastServiceMileage > 7000)
+    anomalies.add("Overdue oil change");
+
+  if (mileage > 50000 && mileage % 25000 < 5000)
+    anomalies.add("Tire wear inspection needed");
+
+  return Array.from(anomalies);
 }
 
 function generateRecommendedActions(
   vehicle: Vehicle,
   maintenanceRecords: MaintenanceRecord[],
-  anomalies: any[]
+  anomalies: string[]
 ): string[] {
   const actions: string[] = [];
   const currentMileage = vehicle.currentMileage || 0;
 
   // Critical service recommendations
-  if (anomalies.some(a => a.severity === "high")) {
+  if (anomalies.some(a => a.includes("Critical") || a.includes("Engine wear"))) {
     actions.push("Schedule comprehensive inspection immediately");
   }
 
