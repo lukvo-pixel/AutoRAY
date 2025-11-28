@@ -1,0 +1,79 @@
+"Fix the mechanic AI on the mechanic dashboard.
+Do NOT modify the main EvoSync AI assistant.
+Only update the mechanic AI backend route and frontend request so it works using the existing runEvoSyncAI() function.
+Apply the following EXACT steps:"
+
+✅ 1. Update the mechanic AI backend route
+
+Find or create:
+
+server/routes/evosync-mechanic-ai.ts
+or
+server/routes/mechanic-ai.ts
+
+Replace the entire content with:
+
+import { runEvoSyncAI } from "../services/ai-service";
+
+app.post("/api/evosync/mechanic-ai", async (req, res) => {
+  try {
+    const { mode, input, mechanicId, userId } = req.body;
+
+    const prompts = {
+      quote: `Create a detailed mechanic quote based on: ${input}`,
+      diagnostics: `List likely mechanical issues. Symptoms: ${input}`,
+      reply: `Write a professional mechanic reply for: ${input}`,
+      recommend: `Provide recommended maintenance for: ${input}`,
+      parts: `Find parts and best prices from AutoZone, O'Reilly, NAPA, and Amazon for: ${input}`,
+      photo: `Analyze automotive damage from description or image: ${input}`,
+      time: `Estimate average mechanic labor time for: ${input}`,
+    };
+
+    const result = await runEvoSyncAI({
+      message: prompts[mode] || input,
+      mode: mode,
+      context: {
+        mechanicId,
+        userId,
+        source: "mechanic-dashboard"
+      }
+    });
+
+    return res.json({ result });
+
+  } catch (error) {
+    console.error("Mechanic AI Error:", error);
+    return res.status(500).json({ error: "AI analysis failed" });
+  }
+});
+
+✅ 2. Update the FRONTEND request inside MechanicAIPanel.tsx
+
+Replace your fetch call with:
+
+const res = await fetch("/api/evosync/mechanic-ai", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    input,
+    mode,
+    mechanicId: mechanic?.id,
+    userId: currentUser?.id
+  })
+});
+
+✅ 3. Do NOT change the main AI service
+
+Your mechanic AI will now use the existing EvoSync AI engine via:
+
+runEvoSyncAI()
+
+🚀 RESULT AFTER FIX
+✔ Mechanic AI will respond immediately
+✔ No more pink “AI analysis failed”
+✔ AI Quote Writer works
+✔ AI Diagnostics works
+✔ AI Customer Reply works
+✔ AI Parts Finder works
+✔ AI Job Time Estimator works
+✔ WITHOUT touching your customer AI or global EvoSync Assistant

@@ -292,7 +292,7 @@ export default function MechanicDashboard() {
       </Card>
 
       {/* EvoSync AI Panel */}
-      <MechanicAIPanel />
+      <MechanicAIPanel mechanic={mechanic} />
 
       {/* Business Overview Grid */}
       <MechanicStatsGrid mechanic={mechanic} messageCount={mechanic.messagesReceived || 0} />

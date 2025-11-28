@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { FileText, Activity, MessageCircle, Sparkles, Search, Camera, Clock, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import type { Mechanics } from "@shared/schema";
 
 const modes = [
   { id: "quote", label: "AI Quote Writer", icon: FileText },
@@ -15,12 +17,21 @@ const modes = [
   { id: "time", label: "AI Job Time Estimator", icon: Clock },
 ];
 
-export default function MechanicAIPanel() {
+interface MechanicAIPanelProps {
+  mechanic?: Mechanics;
+}
+
+export default function MechanicAIPanel({ mechanic }: MechanicAIPanelProps) {
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [mode, setMode] = useState("quote");
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+
+  // Get current user
+  const { data: userData } = useQuery({
+    queryKey: ["/api/auth/user"],
+  });
 
   const handleRunAI = async () => {
     if (!input.trim()) {
@@ -40,19 +51,16 @@ export default function MechanicAIPanel() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          mode,
           input,
-          metadata: {
-            source: "mechanic-dashboard",
-            mode,
-            vehicleContext: null,
-          },
+          mode,
+          mechanicId: mechanic?.id,
+          userId: userData?.id,
         }),
       });
 
       if (!res.ok) {
         const errorData = await res.json();
-        throw new Error(errorData.message || "AI analysis failed");
+        throw new Error(errorData.error || errorData.message || "AI analysis failed");
       }
 
       const data = await res.json();

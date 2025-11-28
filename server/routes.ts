@@ -1639,35 +1639,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Mechanic AI endpoint
+  // Mechanic AI endpoint - uses existing EvoSync AI engine
   app.post("/api/evosync/mechanic-ai", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { mode, input, metadata } = req.body;
+      const { mode, input, mechanicId } = req.body;
 
       if (!mode || !input) {
         return res.status(400).json({ message: "Mode and input are required" });
       }
 
-      const promptTemplates: Record<string, string> = {
-        quote: `Generate a professional mechanic quote based on the following information:\n${input}`,
-        diagnostics: `Provide likely mechanical diagnoses based on these symptoms:\n${input}`,
-        reply: `Write a professional, friendly mechanic reply:\n${input}`,
-        recommend: `Provide recommended maintenance based on:\n${input}`,
-        parts: `List auto parts needed and show best prices from AutoZone, O'Reilly, NAPA, and Amazon for:\n${input}`,
-        photo: `Analyze automotive damage from the image or description:\n${input}`,
-        time: `Estimate average labor time for this job:\n${input}`,
+      const promptMap: Record<string, string> = {
+        quote: `Create a detailed mechanic quote based on: ${input}`,
+        diagnostics: `List likely mechanical issues. Symptoms: ${input}`,
+        reply: `Write a professional mechanic reply for: ${input}`,
+        recommend: `Provide recommended maintenance for: ${input}`,
+        parts: `Find parts and best prices from AutoZone, O'Reilly, NAPA, and Amazon for: ${input}`,
+        photo: `Analyze automotive damage from description or image: ${input}`,
+        time: `Estimate average mechanic labor time for: ${input}`,
       };
 
-      const finalPrompt = promptTemplates[mode] || input;
+      const finalMessage = promptMap[mode] || input;
 
-      // Use the existing chatWithAI function to maintain consistency with the rest of the app
-      const result = await chatWithAI(userId, finalPrompt);
+      // Use existing chatWithAI function from ai-service
+      const result = await chatWithAI(userId, finalMessage);
 
       res.json({ result });
     } catch (error) {
-      console.error("Error in mechanic AI:", error);
-      res.status(500).json({ message: "Failed to run mechanic AI analysis" });
+      console.error("Mechanic AI Error:", error);
+      res.status(500).json({ error: "AI analysis failed" });
     }
   });
 
