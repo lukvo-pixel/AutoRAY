@@ -522,15 +522,39 @@ export default function Dashboard() {
             
             <p className="text-muted-foreground text-xs flex-1">
               {t('dashboard.description')}
-      />
+
             </p>
           </div>
         </div>
       </div>
 
-      {/* 3D Hologram Visualization */}
-      <Card className="border-primary/15 bg-black/30 backdrop-blur-sm relative overflow-hidden shadow-sm">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/8 via-purple-500/8 to-transparent -z-10" />
+      <Card className="border-muted/20 bg-card/50 shadow-sm relative overflow-hidden">
+
+      {/* Insight Detail Drawer */}
+      <InsightDetailDrawer
+        isOpen={!!selectedInsight}
+        onClose={() => setSelectedInsight(null)}
+        title={selectedInsight?.title || ''}
+        summary={selectedInsight?.summary || ''}
+        details={selectedInsight?.details || []}
+        impact={selectedInsight?.impact}
+      />
+
+      {/* Seasonal Header with Animations */}
+      <SeasonalHeader />
+
+      {/* Advanced AI Insights Panel (Premium Version) */}
+      <AdvancedAIInsights 
+        vehicle={activeVehicle}
+        vehicleId={activeVehicle?.id}
+        predictions={comprehensivePredictions}
+        analytics={vehicleAnalytics}
+      />
+
+      {/* Scheduled Mechanic Appointments (booking-backed events) */}
+      {!scheduledLoading && scheduledAppointments && scheduledAppointments.length > 0 && (
+        <Card className="border-primary/15 bg-card/50 shadow-sm relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-purple-500/5 to-transparent -z-10" />
           <CardHeader className="pb-3 border-b border-muted/20">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
@@ -622,10 +646,6 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       )}
-
-
-      {/* SECTION 2: System Health - Enhanced with 12 Major Systems */}
-      <Card className="border-muted/20 bg-card/50 shadow-sm relative overflow-hidden">
         <CardHeader className="pb-4 border-b border-muted/20">
           <div className="flex items-center gap-2">
             <ShieldAlert className="h-5 w-5 text-primary" />
