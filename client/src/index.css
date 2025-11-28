@@ -1475,3 +1475,93 @@ body {
     opacity: 0.2;
   }
 }
+
+/* Uppy Dashboard Modal Dark Theme */
+.uppy-Dashboard {
+  background-color: #0d1117 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #d1d5db !important;
+}
+
+.uppy-Dashboard-inner {
+  background-color: #0d1117 !important;
+}
+
+.uppy-DashboardContent {
+  background-color: #0d1117 !important;
+}
+
+.uppy-DropPaste {
+  background-color: #0d1117 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.uppy-DropPaste-subtitle {
+  color: #9ca3af !important;
+}
+
+.uppy-DropPaste-note {
+  color: #6b7280 !important;
+}
+
+.uppy-DashboardTab-name {
+  color: #d1d5db !important;
+}
+
+.uppy-DashboardItem {
+  background-color: #111827 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.uppy-DashboardItem-name {
+  color: #d1d5db !important;
+}
+
+.uppy-DashboardItem-preview {
+  background-color: #0f172a !important;
+}
+
+.uppy-DashboardFiles {
+  background-color: #0d1117 !important;
+}
+
+.uppy-informer {
+  background-color: #111827 !important;
+  color: #d1d5db !important;
+}
+
+.uppy-informer.uppy-informer--success {
+  background-color: #064e3b !important;
+  color: #6ee7b7 !important;
+}
+
+.uppy-informer.uppy-informer--error {
+  background-color: #7c2d12 !important;
+  color: #fed7aa !important;
+}
+
+.uppy-FileCard {
+  background-color: #111827 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.uppy-FileCard-contentTitle {
+  color: #d1d5db !important;
+}
+
+.uppy-FileCard-contentSubtitle {
+  color: #9ca3af !important;
+}
+
+.uppy-u-reset button:not(.uppy-c-btn) {
+  color: #d1d5db !important;
+}
+
+/* Browse files link styling */
+.uppy-DropPaste-browseFiles {
+  color: #60a5fa !important;
+}
+
+.uppy-DropPaste-browseFiles:hover {
+  color: #93c5fd !important;
+}
