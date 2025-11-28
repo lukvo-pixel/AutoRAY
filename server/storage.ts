@@ -1638,6 +1638,55 @@ export class DatabaseStorage implements IStorage {
     return updated;
   }
 
+  // Get messages for a mechanic by their mechanic ID
+  async getMechanicMessages(mechanicId: string): Promise<any[]> {
+    const { mechanicMessages, mechanics, users, bookings } = await import("@shared/schema");
+    
+    // First get the mechanic to find their userId
+    const [mechanic] = await db
+      .select()
+      .from(mechanics)
+      .where(eq(mechanics.id, mechanicId));
+    
+    if (!mechanic) {
+      return [];
+    }
+    
+    // Get messages where this mechanic's user is sender or receiver
+    const messages = await db
+      .select({
+        message: mechanicMessages,
+        sender: users,
+      })
+      .from(mechanicMessages)
+      .leftJoin(users, eq(mechanicMessages.senderId, users.id))
+      .where(
+        or(
+          eq(mechanicMessages.senderId, mechanic.userId),
+          eq(mechanicMessages.receiverId, mechanic.userId)
+        )
+      )
+      .orderBy(desc(mechanicMessages.createdAt));
+    
+    return messages.map(row => ({
+      id: row.message.id,
+      bookingId: row.message.bookingId,
+      senderId: row.message.senderId,
+      receiverId: row.message.receiverId,
+      content: row.message.content,
+      attachmentUrl: row.message.attachmentUrl,
+      attachmentType: row.message.attachmentType,
+      isRead: row.message.isRead,
+      createdAt: row.message.createdAt,
+      sender: row.sender ? {
+        id: row.sender.id,
+        firstName: row.sender.firstName,
+        lastName: row.sender.lastName,
+        profileImageUrl: row.sender.profileImageUrl,
+      } : null,
+    }));
+  }
+
   // Recalculate and store Smart Analytics + Market Value for vehicle
   async recalculateVehicleAnalytics(userId: string, vehicleId: string): Promise<void> {
     try {

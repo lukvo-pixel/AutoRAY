@@ -3336,6 +3336,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get mechanic messages - uses authenticated user's mechanic
+  app.get("/api/mechanics/messages", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      const mechanicsList = await storage.getMechanicsByUserId(userId);
+      const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
+      if (!mechanic) {
+        return res.json([]);
+      }
+      const messages = await storage.getMechanicMessages(mechanic.id);
+      res.json(messages);
+    } catch (error: any) {
+      console.error("[/api/mechanics/messages] Error:", error);
+      res.status(500).json({ error: "Failed to fetch messages" });
+    }
+  });
+
+  // Get AI tools for mechanic - uses authenticated user's mechanic
+  app.get("/api/mechanics/ai-tools", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      const mechanicsList = await storage.getMechanicsByUserId(userId);
+      const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
+      if (!mechanic) {
+        return res.json({ aiTools: [] });
+      }
+      res.json({
+        aiTools: [
+          { id: "predictive", name: "Predictive Maintenance", enabled: true },
+          { id: "diagnostics", name: "AI Diagnostics", enabled: true },
+          { id: "pricing", name: "Smart Pricing", enabled: mechanic.subscriptionTier !== "free" },
+        ],
+        mechanicId: mechanic.id,
+        subscriptionTier: mechanic.subscriptionTier,
+      });
+    } catch (error: any) {
+      console.error("[/api/mechanics/ai-tools] Error:", error);
+      res.status(500).json({ error: "Failed to fetch AI tools" });
+    }
+  });
+
   // Get single mechanic by ID (optimized fetch) - MUST be AFTER all specific routes
   app.get("/api/mechanics/:id", async (req, res) => {
     try {
