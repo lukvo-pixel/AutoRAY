@@ -751,6 +751,78 @@ export default function Dashboard() {
         })}
       </div>
 
+      {/* Evolve AI Recommendation Section */}
+      {activeVehicle && comprehensivePredictions && comprehensivePredictions.length > 0 && (() => {
+        const topPrediction = comprehensivePredictions[0];
+        const riskLevelMap: Record<string, "low" | "medium" | "high" | "critical"> = {
+          low: "low",
+          medium: "medium",
+          high: "high",
+          critical: "critical",
+        };
+        return (
+          <Card className="border-primary/15 bg-card/50 shadow-sm relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-purple-500/5 to-transparent -z-10" />
+            <CardHeader className="pb-3 border-b border-muted/20">
+              <div className="flex items-center gap-2">
+                <Brain className="h-5 w-5 text-primary" />
+                <CardTitle className="text-base">Evolve AI Recommendation</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent className="pt-4">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {/* Left: Service Details */}
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Service</p>
+                    <p className="text-sm font-bold">{topPrediction.serviceName}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Risk Level</p>
+                    <Badge className={topPrediction.riskLevel === "high" || topPrediction.riskLevel === "critical" ? "bg-orange-500/20 text-orange-700" : "bg-green-500/20 text-green-700"}>
+                      {topPrediction.riskLevel.toUpperCase()}
+                    </Badge>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Est. Cost (30-day)</p>
+                    <p className="text-sm font-bold">${topPrediction.estimatedCost || "80"} - $${topPrediction.estimatedCost ? parseInt(topPrediction.estimatedCost) + 60 : "140"}</p>
+                  </div>
+                </div>
+
+                {/* Right: Cost Comparison + Action */}
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Cost Comparison</p>
+                    <div className="space-y-1 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span>Local Mechanic</span>
+                        <span className="text-green-600 font-semibold">${topPrediction.estimatedCost || "80"}-$${topPrediction.estimatedCost ? parseInt(topPrediction.estimatedCost) + 40 : "120"}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span>Dealership</span>
+                        <span className="text-orange-600 font-semibold">${topPrediction.estimatedCost ? parseInt(topPrediction.estimatedCost) + 40 : "120"}-$${topPrediction.estimatedCost ? parseInt(topPrediction.estimatedCost) + 80 : "160"}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span>DIY</span>
+                        <span className="text-blue-600 font-semibold">${topPrediction.estimatedCost ? Math.floor(parseInt(topPrediction.estimatedCost) / 2) : "40"}-$${topPrediction.estimatedCost ? Math.floor(parseInt(topPrediction.estimatedCost) * 0.75) : "60"}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex gap-2 pt-2">
+                    <Button variant="default" size="sm" className="flex-1">
+                      Book Service
+                    </Button>
+                    <Button variant="outline" size="sm" className="flex-1">
+                      Ask EvoSync
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        );
+      })()}
+
       {/* Mileage-Based Service Alerts + Full Plan CTA */}
       {activeVehicle && (() => {
         const alerts = calculateMileageAlerts(activeVehicle);
