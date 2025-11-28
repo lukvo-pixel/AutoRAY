@@ -1,0 +1,254 @@
+MASTER PROMPT – REBUILD SMART ANALYTICS (USE ACTIVE VEHICLE)
+
+Goal: Make Smart Analytics fully dynamic and correct:
+
+It must always use the currently selected vehicle (from “My Vehicles” / dashboard selector).
+
+When the user switches vehicles, all Smart Analytics cards must update.
+
+Remove mock text like “$37,530–$39,250” and “Good / +8%” that are hard-coded.
+
+✅ STEP 1 – Pass vehicleId into Advanced AI / Smart Analytics
+
+Find the main dashboard / advanced AI entry point, something like:
+client/src/pages/dashboard/index.tsx or client/src/components/advanced-ai-insights.tsx.
+
+Locate where you render Smart Analytics / Advanced AI component, e.g.:
+
+<AdvancedAIInsights />
+
+
+Change it to pass the currently selected vehicle ID:
+
+<AdvancedAIInsights vehicleId={selectedVehicle?.id} />
+
+
+Inside AdvancedAIInsights (or whatever component renders that right-hand column), make sure it accepts the prop:
+
+type AdvancedAIInsightsProps = {
+  vehicleId?: string;
+};
+
+export function AdvancedAIInsights({ vehicleId }: AdvancedAIInsightsProps) {
+  // use vehicleId here
+}
+
+
+🔑 From here on, ALL Smart Analytics queries must depend on vehicleId and do nothing if it’s missing.
+
+✅ STEP 2 – Replace static Smart Analytics cards with data from /api/analytics/:vehicleId
+
+In client/src/components/advanced-ai-insights.tsx, find the array where Smart Analytics cards are hard-coded, for example:
+
+{ 
+  title: "Resale Value Forecast", 
+  value: "$37,530-$39,250", 
+  description: "Projected -8% over next 12 months", 
+}
+
+
+or:
+
+const smartAnalyticsCards = [ ... ];
+
+
+Remove those hard-coded values and instead add a React Query hook at the top of the component:
+
+const { data: analytics, isLoading } = useQuery({
+  queryKey: ["smart-analytics", vehicleId],
+  enabled: !!vehicleId,
+  queryFn: async () => {
+    const res = await apiRequest("GET", `/api/analytics/${vehicleId}`);
+    return await res.json();
+  },
+});
+
+
+Expect the API to return something like:
+
+type SmartAnalytics = {
+  summary: string;                 // "Good", "Fair", "At Risk"
+  drivingBehavior: string;         // "Safe", "Aggressive"
+  efficiencyTrend: string;         // "+8%", "-3%"
+  anomaliesDetected: number;       // 0, 1, 2...
+  recommendedAction: string;       // text
+  fraudStatus: string;             // "Clean", "Possible Odometer Issues"
+  recallsCount: number;            // 0+
+  riskScore: number;               // 0–100
+  marketValueLow: number;          // 2500
+  marketValueHigh: number;         // 4000
+};
+
+
+Then rebuild the Smart Analytics cards from analytics, e.g.:
+
+const smartAnalyticsCards = analytics ? [
+  {
+    title: "Summary",
+    value: analytics.summary,
+    description: "Vehicle operating condition overview",
+  },
+  {
+    title: "Driving Behavior",
+    value: analytics.drivingBehavior,
+    description: "Estimated driving style based on age & mileage",
+  },
+  {
+    title: "Efficiency Trends",
+    value: analytics.efficiencyTrend,
+    description: "Change over the last 30 days (simulated)",
+  },
+  {
+    title: "Anomalies Detected",
+    value: `${analytics.anomaliesDetected} detected`,
+    description: "Potential issues needing attention",
+  },
+  {
+    title: "Resale Value Forecast",
+    value: `$${analytics.marketValueLow.toLocaleString()} - $${analytics.marketValueHigh.toLocaleString()}`,
+    description: "Estimated private-party value range",
+  },
+  {
+    title: "Fraud & History Integrity",
+    value: analytics.fraudStatus,
+    description: "Odometer & history check",
+  },
+  {
+    title: "Safety & Recall Alerts",
+    value: `${analytics.recallsCount} recalls`,
+    description: "Open recalls found for this vehicle",
+  },
+  {
+    title: "Driving Risk & Insurance Impact",
+    value: `${analytics.riskScore}/100`,
+    description: "Higher score = higher risk / premium",
+  },
+] : [];
+
+
+While isLoading is true, show skeletons / “Loading...” instead of stale old data.
+
+🔑 This step removes all fake numbers and forces Smart Analytics to rely 100% on the backend + current vehicle.
+
+✅ STEP 3 – Rebuild /api/analytics/:vehicleId to actually use the vehicle data
+
+In server/routes.ts, update the analytics route:
+
+app.get("/api/analytics/:vehicleId", isAuthenticated, async (req: any, res) => {
+  try {
+    const userId = req.user.claims.sub;
+    const { vehicleId } = req.params;
+
+    const vehicle = await storage.getVehicle(vehicleId);
+    if (!vehicle) {
+      return res.status(404).json({ error: "Vehicle not found" });
+    }
+    if (vehicle.userId !== userId) {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    const analytics = await storage.generateSmartAnalytics(vehicle);
+    res.json(analytics);
+  } catch (error) {
+    console.error("Error fetching analytics:", error);
+    res.status(500).json({ error: "Failed to fetch vehicle analytics" });
+  }
+});
+
+✅ STEP 4 – Implement generateSmartAnalytics() with sensible, vehicle-driven logic
+
+In server/storage.ts (or your storage layer), add:
+
+export async function generateSmartAnalytics(vehicle: any) {
+  const currentYear = new Date().getFullYear();
+  const age = currentYear - vehicle.year;
+  const mileage = vehicle.mileage ?? 0;
+
+  // Simple “health” heuristics
+  const milesPerYear = age > 0 ? mileage / age : mileage;
+
+  let summary: string;
+  if (milesPerYear < 10000 && mileage < 120000) summary = "Excellent";
+  else if (milesPerYear < 14000 && mileage < 180000) summary = "Good";
+  else if (milesPerYear < 18000) summary = "Fair";
+  else summary = "At Risk";
+
+  const drivingBehavior =
+    milesPerYear > 15000 ? "Aggressive" :
+    milesPerYear > 12000 ? "Moderate" : "Safe";
+
+  const efficiencyTrend =
+    age <= 5 ? "+10%" :
+    age <= 10 ? "+3%" :
+    "-5%";
+
+  const anomaliesDetected =
+    mileage > 200000 ? 2 :
+    mileage > 150000 ? 1 : 0;
+
+  const fraudStatus = anomaliesDetected >= 2 ? "Needs Review" : "Clean";
+
+  const recallsCount = 0; // placeholder – can be wired to real recall API later
+
+  // Risk score 0–100
+  let riskScore = 30;
+  riskScore += Math.min(age * 2, 20);
+  riskScore += Math.min(mileage / 10000 * 3, 30);
+  if (anomaliesDetected) riskScore += anomaliesDetected * 10;
+  riskScore = Math.max(0, Math.min(100, riskScore));
+
+  // Basic market value using your existing valuation helper (if you have one)
+  const valuation = await estimateMarketValue(vehicle); // low/high/estimated
+
+  return {
+    summary,
+    drivingBehavior,
+    efficiencyTrend,
+    anomaliesDetected,
+    recommendedAction:
+      anomaliesDetected > 0
+        ? "Schedule inspection and key maintenance soon"
+        : "Maintain regular service intervals to keep vehicle in good condition.",
+    fraudStatus,
+    recallsCount,
+    riskScore,
+    marketValueLow: valuation.low,
+    marketValueHigh: valuation.high,
+  };
+}
+
+
+🔑 This doesn’t try to be perfect like KBB, but it moves in the correct direction:
+
+Newer + low-mileage → “Excellent / Good / Low risk / Higher value”
+
+Older + high-mileage → “Fair / At Risk / Higher risk / Lower value”
+
+✅ STEP 5 – Make sure Smart Analytics refetches when vehicle changes
+
+Wherever you handle vehicle selection (e.g. dashboard selector):
+
+const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(...);
+
+
+When selectedVehicle changes, React Query will automatically refetch because the queryKey includes vehicleId:
+
+queryKey: ["smart-analytics", vehicleId]
+
+
+No extra invalidation needed, as long as vehicleId prop really changes.
+
+🔚 What this gives you
+
+After running those changes:
+
+When the user switches from 2009 Acura RDX → 2018 Toyota,
+👉 all Smart Analytics cards update
+
+No more hardcoded numbers
+
+Analytics is driven by age, mileage, miles/yr, etc.
+
+Resale value clearly different between old + new vehicles
+
+Risk score + behavior actually have a logic behind them

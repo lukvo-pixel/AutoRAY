@@ -1564,6 +1564,65 @@ export class DatabaseStorage implements IStorage {
     return enriched;
   }
 
+  // Generate Smart Analytics for vehicle
+  async generateSmartAnalytics(vehicle: any) {
+    const currentYear = new Date().getFullYear();
+    const age = currentYear - vehicle.year;
+    const mileage = vehicle.currentMileage ?? 0;
+
+    // Simple "health" heuristics
+    const milesPerYear = age > 0 ? mileage / age : mileage;
+
+    let summary: string;
+    if (milesPerYear < 10000 && mileage < 120000) summary = "Excellent";
+    else if (milesPerYear < 14000 && mileage < 180000) summary = "Good";
+    else if (milesPerYear < 18000) summary = "Fair";
+    else summary = "At Risk";
+
+    const drivingBehavior =
+      milesPerYear > 15000 ? "Aggressive" :
+      milesPerYear > 12000 ? "Moderate" : "Safe";
+
+    const efficiencyTrend =
+      age <= 5 ? "+10%" :
+      age <= 10 ? "+3%" :
+      "-5%";
+
+    const anomaliesDetected =
+      mileage > 200000 ? 2 :
+      mileage > 150000 ? 1 : 0;
+
+    const fraudStatus = anomaliesDetected >= 2 ? "Needs Review" : "Clean";
+
+    const recallsCount = 0; // placeholder
+
+    // Risk score 0–100
+    let riskScore = 30;
+    riskScore += Math.min(age * 2, 20);
+    riskScore += Math.min(mileage / 10000 * 3, 30);
+    if (anomaliesDetected) riskScore += anomaliesDetected * 10;
+    riskScore = Math.max(0, Math.min(100, riskScore));
+
+    // Market value using valuation helper
+    const valuation = await this.estimateMarketValue(vehicle);
+
+    return {
+      summary,
+      drivingBehavior,
+      efficiencyTrend,
+      anomaliesDetected,
+      recommendedAction:
+        anomaliesDetected > 0
+          ? "Schedule inspection and key maintenance soon"
+          : "Maintain regular service intervals to keep vehicle in good condition.",
+      fraudStatus,
+      recallsCount,
+      riskScore,
+      marketValueLow: valuation.low,
+      marketValueHigh: valuation.high,
+    };
+  }
+
   // Vehicle Market Value Estimator - Realistic depreciation curve
   async estimateMarketValue(vehicle: any) {
     const currentYear = new Date().getFullYear();

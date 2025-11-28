@@ -586,6 +586,7 @@ export default function Dashboard() {
       {/* Advanced AI Insights Panel (Premium Version) */}
       <AdvancedAIInsights 
         vehicle={activeVehicle}
+        vehicleId={activeVehicle?.id}
         predictions={comprehensivePredictions}
         analytics={vehicleAnalytics}
       />

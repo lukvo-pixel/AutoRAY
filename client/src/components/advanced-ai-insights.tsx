@@ -7,19 +7,30 @@ import { apiRequest } from "@/lib/queryClient";
 
 interface AdvancedAIInsightsProps {
   vehicle?: Vehicle;
+  vehicleId?: string;
   predictions?: any[];
   analytics?: any;
 }
 
-export function AdvancedAIInsights({ vehicle, predictions = [], analytics }: AdvancedAIInsightsProps) {
+export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analytics }: AdvancedAIInsightsProps) {
   // Fetch real market value for vehicle
   const { data: marketValue } = useQuery({
-    queryKey: ["market-value", vehicle?.id],
+    queryKey: ["market-value", vehicleId],
     queryFn: async () => {
-      const res = await apiRequest("GET", `/api/valuation/${vehicle?.id}`);
+      const res = await apiRequest("GET", `/api/valuation/${vehicleId}`);
       return res.json();
     },
-    enabled: !!vehicle?.id,
+    enabled: !!vehicleId,
+  });
+
+  // Fetch smart analytics for current vehicle
+  const { data: smartAnalytics, isLoading: analyticsLoading } = useQuery({
+    queryKey: ["smart-analytics", vehicleId],
+    queryFn: async () => {
+      const res = await apiRequest("GET", `/api/analytics/${vehicleId}`);
+      return res.json();
+    },
+    enabled: !!vehicleId,
   });
   const formatCostRange = (item: any) => {
     if (item.userCostRange) {
@@ -67,13 +78,49 @@ export function AdvancedAIInsights({ vehicle, predictions = [], analytics }: Adv
       }))
     : [];
 
-  const analyticsData = [
-    { title: "Summary", icon: Brain, value: "Good", description: "Vehicle operating optimally", color: "green" },
-    { title: "Driving Behavior", icon: Gauge, value: "Safe", description: "Estimated mileage/year pattern", color: "green" },
-    { title: "Efficiency Trends", icon: TrendingUp, value: "+8%", description: "Improved 8% over past 30 days", color: "green" },
-    { title: "Anomalies Detected", icon: AlertTriangle, value: "1 detected", description: "Schedule service soon - Vehicle has 150,000 miles", color: "orange" },
-    { title: "Recommended Actions", icon: Zap, value: "Schedule Engine Oil & Filter Change soon", description: "Schedule an Oil Filter Replacement soon. Schedule Two Replacement soon", color: "blue" },
-    { title: "Fraud & History Integrity", icon: Shield, value: "Clean", description: "No odometer anomalies detected - Low risk of odometer fraud", color: "green" },
+  const analyticsData = smartAnalytics ? [
+    { 
+      title: "Summary", 
+      icon: Brain, 
+      value: smartAnalytics.summary || "Good", 
+      description: "Vehicle operating condition overview", 
+      color: smartAnalytics.summary === "Excellent" ? "green" : smartAnalytics.summary === "Good" ? "green" : smartAnalytics.summary === "Fair" ? "yellow" : "red" 
+    },
+    { 
+      title: "Driving Behavior", 
+      icon: Gauge, 
+      value: smartAnalytics.drivingBehavior || "Safe", 
+      description: "Estimated driving style based on age & mileage", 
+      color: smartAnalytics.drivingBehavior === "Safe" ? "green" : smartAnalytics.drivingBehavior === "Moderate" ? "yellow" : "orange" 
+    },
+    { 
+      title: "Efficiency Trends", 
+      icon: TrendingUp, 
+      value: smartAnalytics.efficiencyTrend || "+5%", 
+      description: "Change over the last 30 days (simulated)", 
+      color: smartAnalytics.efficiencyTrend?.includes("+") ? "green" : "orange" 
+    },
+    { 
+      title: "Anomalies Detected", 
+      icon: AlertTriangle, 
+      value: `${smartAnalytics.anomaliesDetected || 0} detected`, 
+      description: "Potential issues needing attention", 
+      color: (smartAnalytics.anomaliesDetected || 0) > 0 ? "orange" : "green" 
+    },
+    { 
+      title: "Recommended Actions", 
+      icon: Zap, 
+      value: smartAnalytics.recommendedAction?.split(" ")[0] || "Maintain", 
+      description: smartAnalytics.recommendedAction || "Maintain regular service intervals", 
+      color: "blue" 
+    },
+    { 
+      title: "Fraud & History Integrity", 
+      icon: Shield, 
+      value: smartAnalytics.fraudStatus || "Clean", 
+      description: "Odometer & history check", 
+      color: smartAnalytics.fraudStatus === "Clean" ? "green" : "orange" 
+    },
     { 
       title: "Resale Value Forecast", 
       icon: DollarSign, 
@@ -83,9 +130,21 @@ export function AdvancedAIInsights({ vehicle, predictions = [], analytics }: Adv
         : "Loading market value...", 
       color: "orange" 
     },
-    { title: "Safety & Recall Alerts", icon: Shield, value: "0 recalls", description: "No open recalls available for reference", color: "green" },
-    { title: "Driving Risk & Insurance Impact", icon: Activity, value: "Risk Score: 82/100", description: "Aggressive braking patterns detected. Potential +0% higher premium based on driving patterns", color: "orange" },
-  ];
+    { 
+      title: "Safety & Recall Alerts", 
+      icon: Shield, 
+      value: `${smartAnalytics.recallsCount || 0} recalls`, 
+      description: "Open recalls found for this vehicle", 
+      color: (smartAnalytics.recallsCount || 0) === 0 ? "green" : "orange" 
+    },
+    { 
+      title: "Driving Risk & Insurance Impact", 
+      icon: Activity, 
+      value: `${smartAnalytics.riskScore || 50}/100`, 
+      description: "Higher score = higher risk / premium", 
+      color: (smartAnalytics.riskScore || 50) > 70 ? "orange" : "green" 
+    },
+  ] : [];
 
   const getRiskColor = (urgency: string) => {
     switch (urgency) {

@@ -1887,8 +1887,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Unauthorized" });
       }
 
-      const analytics = await storage.getPredictiveAnalytics(vehicleId);
-      res.json(analytics || null);
+      const analytics = await storage.generateSmartAnalytics(vehicle);
+      res.json(analytics);
     } catch (error) {
       console.error("Error fetching analytics:", error);
       res.status(500).json({ message: "Failed to fetch vehicle analytics" });
