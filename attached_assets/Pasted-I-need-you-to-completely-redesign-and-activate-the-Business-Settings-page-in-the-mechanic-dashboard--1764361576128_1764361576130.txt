@@ -1,0 +1,116 @@
+I need you to completely redesign and activate the Business Settings page in the mechanic dashboard. Currently, it displays an empty placeholder with no UI components or functionality. Replace the placeholder with a fully functional and visually modern settings interface that matches the high-tech EvoSync dashboard theme.
+
+Business Settings Page Requirements
+Add functional editable setting sections including:
+
+Business Profile
+
+Business Name
+
+Owner / Contact Name
+
+Phone Number
+
+Business Email
+
+Business Address
+
+Website Link
+
+Upload logo & banner image (with preview)
+
+Save changes button with success toast notification
+
+Operating Preferences
+
+Default service duration time
+
+Appointment booking buffer time (15/30/60 min)
+
+Maximum daily bookings
+
+Enable/Disable same-day bookings toggle
+
+Save button
+
+Booking & Scheduling Settings
+
+Enable Auto-Confirmation / Require Manual Approval options
+
+Time zone selection dropdown
+
+Google Calendar / iCloud / Outlook sync integration button
+
+Notification preferences (SMS, Email, Push Alerts)
+
+Payment & Billing
+
+Connect Stripe / Apple Pay / Google Pay
+
+Save bank routing & payment info
+
+Automatic invoice toggle
+
+Transaction history table
+
+Security & Account
+
+Change Password
+
+Two-factor authentication toggle
+
+API Key Management
+
+Delete Account button with confirmation modal
+
+UI / UX Requirements
+
+Use card-style panels with section titles and icons
+
+Add collapsible accordion sections
+
+Smooth animated transitions
+
+Dark theme gradient background consistent with EvoSync theme
+
+Save feedback indicators: success checkmark, red error message
+
+Responsive layout for desktop & mobile
+
+Backend / Data Handling
+
+Connect inputs to existing mechanic database entry using API endpoints:
+
+GET /mechanic/settings
+
+PUT /mechanic/settings/update
+
+Store uploaded images via cloud storage (Cloudinary, Firebase, or Supabase bucket)
+
+Link booking preference changes to booking system logic
+
+Add validation and error handling
+
+Expected Result
+
+After implementation:
+
+Business Settings page will show real editable tools instead of an empty placeholder
+
+Mechanics can manage all business configuration from this screen
+
+Changes should instantly reflect across dashboard modules
+
+Professional high-tech UI consistent with rest of platform design
+
+Deliverables
+
+Updated UI components
+
+Backend settings update route
+
+Database updates if necessary
+
+Fully working save & load functionality
+
+Visual polish to match premium dashboard style

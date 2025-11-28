@@ -1,0 +1,83 @@
+I’ve got a working mechanic booking system and a maintenance calendar, but they are not connected. When a customer books a mechanic appointment, I need that booking to automatically create/update an entry in the user’s Maintenance Calendar / Upcoming Maintenance so they get a reminder.
+
+Current state
+
+Bookings are created and visible under Mechanic → Bookings & Appointments (with service name, date/time, vehicle, customer, status, etc.).
+
+On the customer side, there is a Maintenance Calendar / Upcoming Maintenance area under the Command Center / Maintenance section, but it does NOT show booked mechanic appointments.
+
+What I want
+
+Auto-create calendar events from bookings
+
+Whenever a new booking is created (or confirmed) for a vehicle, automatically create a corresponding “Upcoming Maintenance” calendar event for that user.
+
+Calendar event fields should include:
+
+service_name (e.g., “Oil Change & Filter”)
+
+mechanic_shop_name
+
+shop_address
+
+date_time
+
+vehicle (year, make, model, nickname)
+
+booking_status (Pending, Confirmed, Completed, Cancelled)
+
+booking_id (for linking back to the booking details page)
+
+Keep bookings and calendar in sync
+
+If a booking is rescheduled, update the existing calendar event with the new date/time.
+
+If a booking is cancelled, mark the corresponding calendar event as cancelled or remove it.
+
+If a booking is marked completed, update the calendar event status to completed and move it to “Past Maintenance / History” if we support that.
+
+Show upcoming bookings in the customer UI
+
+On the customer dashboard / Command Center, in the Upcoming Maintenance / Maintenance Calendar section, display mechanic appointments pulled from this linked data.
+
+Each item should show at least:
+
+Service name
+
+Date & time
+
+Mechanic shop name
+
+Vehicle
+
+Status chip (Pending / Confirmed)
+
+Include a “View Details” or “View Booking” button that deep-links to the booking detail page.
+
+Reminder logic
+
+Add reminder metadata so EvoSync can notify the user before the appointment:
+
+Default reminders at 24 hours before and 2 hours before the appointment time.
+
+Use the user’s timezone.
+
+Make sure these reminders only trigger for active (not cancelled) bookings.
+
+Technical implementation
+
+Create a shared model or mapping between Booking and MaintenanceEvent (or equivalent) so we’re not duplicating inconsistent data.
+
+Implement hooks:
+
+onBookingCreated → create maintenance calendar event.
+
+onBookingUpdated → update linked calendar event.
+
+onBookingCancelled → cancel/remove linked calendar event.
+
+Ensure the customer’s calendar query includes these booking-backed events.
+
+Goal: After this change, when I book an appointment with a mechanic, I should immediately see it in my Upcoming Maintenance / Maintenance Calendar as an upcoming service with reminders, and any updates to the booking should stay in sync.
+
+You can tweak the naming (Command Center, Upcoming Maintenance, etc.) to match exactly what your UI labels are, but this should give the AI everything it needs to connect bookings → calendar → reminders.

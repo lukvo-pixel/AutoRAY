@@ -123,28 +123,31 @@ function Router() {
                 <Route path="/maintenance/new" component={withTransition(MaintenanceForm)} />
                 <Route path="/history" component={withTransition(ServiceHistory)} />
                 <Route path="/ai-assistant" component={withTransition(AIAssistant)} />
+                <Route path="/payment" component={withTransition(Payment)} />
+                <Route path="/profile" component={withTransition(Profile)} />
+                <Route path="/chat" component={withTransition(ChatPage)} />
+                
+                {/* Mechanic routes - specific paths BEFORE catch-all */}
                 <Route path="/mechanic" component={withTransition(MechanicDashboard)} />
-                <Route path="/mechanic/:id" component={withTransition(MechanicProfile)} />
-                <Route path="/mechanic/edit/:id" component={withTransition(MechanicEditListing)} />
-                <Route path="/mechanic/ai-tools/quote-generator" component={withTransition(AIQuoteGenerator)} />
-                <Route path="/mechanic/ai-tools/cost-estimator" component={withTransition(AIRepairCostEstimator)} />
-                <Route path="/mechanic/ai-tools/parts-finder" component={withTransition(AIPartsFinder)} />
-                <Route path="/mechanic/ai-tools/auto-reply" component={withTransition(AIAutoReply)} />
                 <Route path="/mechanic/bookings" component={withTransition(MechanicBookings)} />
                 <Route path="/mechanic/messages" component={withTransition(MechanicMessagesPage)} />
                 <Route path="/mechanic/vehicles" component={withTransition(MechanicVehicles)} />
                 <Route path="/mechanic/listings" component={withTransition(MechanicListingsPage)} />
                 <Route path="/mechanic/services" component={withTransition(MechanicServicesPage)} />
                 <Route path="/mechanic/reviews" component={withTransition(MechanicReviewsPage)} />
-                <Route path="/mechanic/ai-tools" component={withTransition(MechanicAITools)} />
                 <Route path="/mechanic/settings" component={withTransition(MechanicSettingsPage)} />
+                <Route path="/mechanic/ai-tools/quote-generator" component={withTransition(AIQuoteGenerator)} />
+                <Route path="/mechanic/ai-tools/cost-estimator" component={withTransition(AIRepairCostEstimator)} />
+                <Route path="/mechanic/ai-tools/parts-finder" component={withTransition(AIPartsFinder)} />
+                <Route path="/mechanic/ai-tools/auto-reply" component={withTransition(AIAutoReply)} />
+                <Route path="/mechanic/ai-tools" component={withTransition(MechanicAITools)} />
+                <Route path="/mechanic/edit/:id" component={withTransition(MechanicEditListing)} />
+                <Route path="/mechanic/:id" component={withTransition(MechanicProfile)} />
+                
                 <Route path="/mechanics/new" component={withTransition(MechanicOnboarding)} />
                 <Route path="/mechanics/dashboard" component={withTransition(MechanicDashboard)} />
                 <Route path="/mechanics/leads" component={withTransition(MechanicLeadsDashboard)} />
                 <Route path="/mechanics/subscription" component={withTransition(MechanicSubscriptionPayment)} />
-                <Route path="/payment" component={withTransition(Payment)} />
-                <Route path="/profile" component={withTransition(Profile)} />
-                <Route path="/chat" component={withTransition(ChatPage)} />
               </>
             )}
             <Route component={withTransition(NotFound)} />
