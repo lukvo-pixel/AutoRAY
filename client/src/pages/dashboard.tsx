@@ -497,7 +497,6 @@ export default function Dashboard() {
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 pt-1 border-t border-primary/10">
             {vehicles && vehicles.length > 0 && (
               <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                <Car className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
                 <Select 
                   value={activeVehicle?.id || ""} 
                   onValueChange={(vehicleId) => {
@@ -505,8 +504,8 @@ export default function Dashboard() {
                     localStorage.setItem("dashboard-activeVehicleId", vehicleId);
                   }}
                 >
-                  <SelectTrigger className="w-full h-7 text-xs" data-testid="select-active-vehicle">
-                    <SelectValue placeholder="Select vehicle" />
+                  <SelectTrigger className="h-9 text-sm border-primary/20" data-testid="select-vehicle-main">
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {vehicles.map((vehicle) => (
@@ -583,263 +582,134 @@ export default function Dashboard() {
                   cancelled: "bg-muted/20 text-muted-foreground border-muted/50",
                 };
                 const statusLabels: Record<string, string> = {
-                  tentative: "Pending",
+                  tentative: "Tentative",
                   confirmed: "Confirmed",
                   completed: "Completed",
                   cancelled: "Cancelled",
                 };
-                
                 return (
-                  <div
-                    key={appointment.id}
-                    className="flex items-center justify-between p-3 rounded-lg border border-primary/10 bg-background/50 hover-elevate"
-                    data-testid={`scheduled-appointment-${idx}`}
-                  >
-                    <div className="flex items-start gap-3 flex-1 min-w-0">
-                      <div className="flex-shrink-0 h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                        <Wrench className="h-4 w-4 text-primary" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{appointment.serviceTitle}</p>
-                        <div className="flex items-center gap-2 mt-0.5 text-xs text-muted-foreground">
-                          <span className="truncate">{appointment.mechanicShopName || "Mechanic Shop"}</span>
-                          <span className="hidden sm:inline">•</span>
-                          <span className="hidden sm:inline truncate">
-                            {appointment.vehicle ? `${appointment.vehicle.year} ${appointment.vehicle.make} ${appointment.vehicle.model}` : "Vehicle"}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1 mt-1 text-xs text-muted-foreground">
-                          <Clock className="h-3 w-3" />
-                          <span>
-                            {appointment.scheduledStartTime 
-                              ? format(new Date(appointment.scheduledStartTime), "MMM d, yyyy 'at' h:mm a")
-                              : "Date TBD"}
-                          </span>
-                        </div>
-                      </div>
+                  <div key={idx} className="flex items-center justify-between p-2 rounded-lg border border-primary/5 hover-elevate">
+                    <div className="flex-1">
+                      <p className="text-sm font-medium">{appointment.service}</p>
+                      <p className="text-xs text-muted-foreground">{appointment.mechanicName}</p>
                     </div>
-                    <div className="flex items-center gap-2 ml-2">
-                      <Badge className={statusColors[appointment.status] || statusColors.tentative}>
-                        {statusLabels[appointment.status] || "Pending"}
-                      </Badge>
-                      {appointment.bookingId && (
-                        <Button asChild variant="ghost" size="sm" className="h-7 px-2">
-                          <Link href={`/bookings/${appointment.bookingId}`} data-testid={`button-view-booking-${appointment.bookingId}`}>
-                            <ExternalLink className="h-3 w-3 mr-1" />
-                            <span className="hidden sm:inline">View</span>
-                          </Link>
-                        </Button>
-                      )}
-                    </div>
+                    <Badge className={`text-xs ${statusColors[appointment.status] || statusColors.tentative}`}>
+                      {statusLabels[appointment.status] || "Pending"}
+                    </Badge>
                   </div>
                 );
               })}
-              {scheduledAppointments.length > 3 && (
-                <Button asChild variant="ghost" className="w-full text-xs text-muted-foreground hover:text-foreground">
-                  <Link href="/maintenance">
-                    View all {scheduledAppointments.length} appointments
-                    <ArrowRight className="h-3 w-3 ml-1" />
-                  </Link>
-                </Button>
-              )}
             </div>
           </CardContent>
         </Card>
       )}
-        <CardHeader className="pb-4 border-b border-muted/20">
-          <div className="flex items-center gap-2">
-            <ShieldAlert className="h-5 w-5 text-primary" />
-            <CardTitle>Vehicle System Health</CardTitle>
-            <Badge variant="outline" className="ml-auto text-xs">12 Systems</Badge>
-          </div>
-          <CardDescription>Real-time health status across all major vehicle systems</CardDescription>
-        </CardHeader>
-        <CardContent className="pt-6">
-          {systemHealthLoading ? (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => <Skeleton key={i} className="h-28" />)}
-            </div>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {(() => {
-                // Major vehicle systems with health scores and insights
-                const defaultSystems = [
-                  { name: "Engine", score: 92, status: "Good", insight: "Operating optimally with no anomalies detected" },
-                  { name: "Transmission", score: 88, status: "Good", insight: "Smooth shifting, fluid levels normal" },
-                  { name: "Brakes", score: 76, status: "Routine", insight: "Brake pads at 60% wear, schedule replacement soon" },
-                  { name: "Cooling System", score: 85, status: "Good", insight: "Coolant temperature stable" },
-                  { name: "Electrical", score: 94, status: "Good", insight: "Battery voltage optimal, all systems responsive" },
-                  { name: "Exhaust System", score: 68, status: "Needs Service", insight: "Emissions slightly elevated, recommend inspection" },
-                  { name: "Suspension", score: 79, status: "Routine", insight: "Normal wear, alignment checked" },
-                  { name: "Steering", score: 91, status: "Good", insight: "Power steering functioning properly" },
-                  { name: "Tires", score: 82, status: "Good", insight: "Tread depth 6/32\", pressure nominal" },
-                  { name: "Battery", score: 96, status: "Good", insight: "Fully charged, cold cranking amps normal" },
-                  { name: "Fuel System", score: 89, status: "Good", insight: "Fuel filter clean, injectors performing well" },
-                  { name: "Air Filters", score: 65, status: "Needs Service", insight: "Engine air filter clogged, replace immediately" },
-                ];
 
-                const getStatusColor = (status: string) => {
-                  switch (status) {
-                    case "Good":
-                      return { bg: "bg-green-500/10", border: "border-green-500/30", badge: "bg-green-500/20 text-green-700 border-green-500/50", text: "text-green-600" };
-                    case "Routine":
-                      return { bg: "bg-yellow-500/10", border: "border-yellow-500/30", badge: "bg-yellow-500/20 text-yellow-700 border-yellow-500/50", text: "text-yellow-600" };
-                    case "Needs Service":
-                      return { bg: "bg-orange-500/10", border: "border-orange-500/30", badge: "bg-orange-500/20 text-orange-700 border-orange-500/50", text: "text-orange-600" };
-                    case "Critical":
-                      return { bg: "bg-red-500/10", border: "border-red-500/30", badge: "bg-red-500/20 text-red-700 border-red-500/50", text: "text-red-600" };
-                    default:
-                      return { bg: "bg-muted/10", border: "border-muted/30", badge: "bg-muted/20 text-muted-foreground border-muted/50", text: "text-muted-foreground" };
-                  }
-                };
-
-                return (systemHealth && systemHealth.length > 0 ? systemHealth : defaultSystems).map((system, idx) => {
-                  const displayName = system.systemName || system.name || "System";
-                  const displayScore = system.healthScore || system.health || system.score || 85;
-                  const statusMap: Record<number, string> = {
-                    0: "Critical", 1: "Needs Service", 2: "Routine", 3: "Good"
-                  };
-                  let displayStatus = statusMap[Math.floor(displayScore / 25)] || "Good";
-                  if (displayScore >= 90) displayStatus = "Good";
-                  else if (displayScore >= 80) displayStatus = "Good";
-                  else if (displayScore >= 70) displayStatus = "Routine";
-                  else if (displayScore >= 50) displayStatus = "Needs Service";
-                  else displayStatus = "Critical";
-
-                  const colors = getStatusColor(displayStatus);
-                  const displayInsight = (system as any).insight || `System health at ${displayScore}%`;
-
-                  const handleSystemClick = () => {
-                    const systemId = SYSTEM_MAP[displayName.toLowerCase()];
-                    if (systemId) {
-                      navigate(`/vizo-knowledge-grid?system=${systemId}`);
-                    }
-                  };
-
-                  return (
-                    <button
-                      key={idx}
-                      onClick={handleSystemClick}
-                      className={`p-4 rounded-lg border ${colors.border} ${colors.bg} hover-elevate transition-all text-left cursor-pointer`}
-                      data-testid={`system-health-${idx}`}
-                    >
-                      <div className="flex items-start justify-between gap-2 mb-3">
-                        <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-foreground text-sm">{displayName}</p>
-                        </div>
-                        <Badge className={`${colors.badge} border whitespace-nowrap text-xs font-bold`}>
-                          {displayStatus}
-                        </Badge>
-                      </div>
-                      
-                      {/* Health Score Progress Bar */}
-                      <div className="mb-2">
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-lg font-bold font-mono">{displayScore}%</span>
-                        </div>
-                        <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
-                          <div 
-                            className={`h-2 rounded-full transition-all ${
-                              displayScore >= 90 ? "bg-green-500" :
-                              displayScore >= 80 ? "bg-green-500" :
-                              displayScore >= 70 ? "bg-yellow-500" :
-                              displayScore >= 50 ? "bg-orange-500" :
-                              "bg-red-500"
-                            }`}
-                            style={{width: `${displayScore}%`}}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Insight Text */}
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        {displayInsight}
-                      </p>
-                    </button>
-                  );
-                });
-              })()}
-            </div>
-          )}
-        </CardContent>
-
-
-      {/* AI Forecasting Component */}
-      <ForecastLoading />
-
-      {/* Quick Stats - Enhanced with AI indicators */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {statCards.map((stat, index) => (
-          <Card 
-            key={index} 
-            className="glass hover-elevate relative overflow-hidden group"
-          >
-            <div className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-60 -z-10`} />
-            <div className="absolute inset-0 bg-gradient-to-br from-background/0 via-background/0 to-background/70 -z-10" />
-            <div className="absolute -top-10 -right-10 w-32 h-32 bg-gradient-to-br from-primary/20 to-transparent rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
-            
-            {/* AI Status Indicator */}
-            <div className="absolute top-3 right-3 z-10">
-              <div className="relative">
-                <Bot className={`h-3 w-3 ${stat.color === "primary" ? "text-primary" : stat.color === "accent" ? "text-accent" : stat.color === "chart-2" ? "text-chart-2" : "text-purple-500"} opacity-40`} />
-                <div className={`absolute inset-0 ${stat.accentColor} rounded-full blur-sm opacity-50 animate-pulse`} />
+      {/* Recent Maintenance Records */}
+      {!maintenanceLoading && recentMaintenance && recentMaintenance.length > 0 && (
+        <Card className="border-primary/15 bg-card/50 shadow-sm relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-purple-500/5 to-transparent -z-10" />
+          <CardHeader className="pb-3 border-b border-muted/20">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2">
+                <Wrench className="h-5 w-5 text-primary" />
+                <CardTitle className="text-base">Recent Maintenance</CardTitle>
               </div>
+              <Button asChild variant="outline" size="sm" className="border-primary/20 hover-elevate">
+                <Link href="/maintenance-history">
+                  View All
+                  <ExternalLink className="h-3 w-3 ml-1" />
+                </Link>
+              </Button>
             </div>
-            
-            <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2 relative z-10">
-              <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
-              <div className={`p-2.5 rounded-xl bg-gradient-to-br ${stat.gradient} border ${
-                stat.color === "primary" ? "border-primary/20" :
-                stat.color === "accent" ? "border-accent/20" :
-                stat.color === "chart-2" ? "border-chart-2/20" :
-                "border-purple-500/20"
-              } shadow-lg`}>
-                <stat.icon className={`h-5 w-5 ${
-                  stat.color === "primary" ? "text-primary" :
-                  stat.color === "accent" ? "text-accent" :
-                  stat.color === "chart-2" ? "text-chart-2" :
-                  "text-purple-500"
-                }`} />
-              </div>
-            </CardHeader>
-            <CardContent className="relative z-10">
-              {(index === 0 || index === 3) && vehiclesLoading ? (
-                <Skeleton className="h-10 w-20" />
-              ) : index === 1 && maintenanceLoading ? (
-                <Skeleton className="h-10 w-20" />
-              ) : (
-                <>
-                  <div 
-                    className="text-3xl font-bold font-mono mb-1 bg-gradient-to-br from-foreground to-foreground/70 bg-clip-text text-transparent" 
-                    data-testid={index === 0 ? "stat-total-vehicles" : index === 1 ? "stat-services-month" : index === 3 ? "stat-total-mileage" : undefined}
-                  >
-                    {stat.value}
+          </CardHeader>
+          <CardContent className="pt-4">
+            <div className="space-y-2">
+              {recentMaintenance.slice(0, 5).map((record, idx) => (
+                <div key={idx} className="flex items-start justify-between p-2 rounded-lg border border-primary/5 hover:bg-primary/5">
+                  <div className="flex-1">
+                    <p className="text-sm font-medium">{record.service}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {record.mileage?.toLocaleString() || 0} miles · {format(new Date(record.date), "MMM dd, yyyy")}
+                    </p>
                   </div>
-                  <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    {stat.description}
-                  </p>
-                </>
-              )}
-            </CardContent>
-          </Card>
-        ))}
+                  {record.cost && (
+                    <p className="text-sm font-semibold text-primary">${record.cost.toFixed(2)}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Stat Cards Section */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {statCards.map((stat, idx) => {
+          const Icon = stat.icon;
+          return (
+            <Card key={idx} className={`border-primary/10 bg-gradient-to-br ${stat.gradient} shadow-sm relative overflow-hidden group hover-elevate`} data-testid={`card-stat-${idx}`}>
+              <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-transparent -z-10" />
+              <CardContent className="pt-4 pb-4 px-4">
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <Icon className="h-4 w-4 text-primary flex-shrink-0" />
+                  <p className="text-xs text-muted-foreground text-right">{stat.description}</p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-2xl font-bold text-foreground">{stat.value}</p>
+                  <p className="text-xs text-muted-foreground">{stat.title}</p>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
       </div>
 
-      {/* EvoSync AI Recommendation Panel - Full Width */}
+      {/* Mileage-Based Service Alerts + Full Plan CTA */}
       {activeVehicle && (() => {
         const alerts = calculateMileageAlerts(activeVehicle);
-        const hasOverdue = alerts["Overdue"].length > 0;
+        const hasAlerts = alerts["Overdue"].length > 0 || alerts["Due Soon"].length > 0;
         
-        return hasOverdue ? (
+        return hasAlerts ? (
           <div className="w-full">
-            <EvosyncRecommendationPanel 
-              service={alerts["Overdue"][0]?.service || "Maintenance Service"}
-              riskLevel="high"
-              costRange={{ min: 89, max: 145 }}
-              nearbyMechanics={3}
-              explanation="Local mechanics offer certified service at competitive rates. This overdue maintenance is critical for vehicle safety and performance."
-              vehicle={activeVehicle}
-            />
+            <Card className="border-primary/10 bg-card/50 shadow-sm relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-blue-500/5 to-transparent -z-10" />
+              <CardHeader className="pb-3 border-b border-primary/10">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle className="h-5 w-5 text-yellow-500" />
+                    <CardTitle className="text-base">Mileage Service Alerts</CardTitle>
+                  </div>
+                  <Button asChild variant="outline" className="border-primary/20 hover-elevate shadow-sm" size="sm">
+                    <Link href="/maintenance-plan">
+                      <Sparkles className="h-3 w-3 mr-1" />
+                      Full Plan
+                    </Link>
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-4">
+                <div className="space-y-3">
+                  {alerts["Overdue"].slice(0, 2).map((alert, idx) => (
+                    <div key={idx} className="flex items-center justify-between p-2 rounded-lg bg-destructive/10 border border-destructive/20">
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-foreground">{alert.service}</p>
+                        <p className="text-xs text-destructive">Overdue by {Math.abs(alert.remaining).toLocaleString()} miles</p>
+                      </div>
+                      <AlertCircle className="h-4 w-4 text-destructive flex-shrink-0" />
+                    </div>
+                  ))}
+                  {alerts["Due Soon"].slice(0, 2).map((alert, idx) => (
+                    <div key={idx} className="flex items-center justify-between p-2 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-foreground">{alert.service}</p>
+                        <p className="text-xs text-yellow-700">{alert.remaining.toLocaleString()} miles until due</p>
+                      </div>
+                      <Clock className="h-4 w-4 text-yellow-600 flex-shrink-0" />
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
           </div>
         ) : null;
       })()}
@@ -886,3 +756,4 @@ export default function Dashboard() {
       </Card>
     </div>
   );
+}
