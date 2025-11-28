@@ -1,11 +1,8 @@
-import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DollarSign, MapPin, Zap, MessageCircle, Star, AlertCircle, Check, Brain } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { BookingModal } from "@/components/booking-modal";
-import type { Vehicle } from "@shared/schema";
 
 interface EvosyncRecommendationPanelProps {
   service: string;
@@ -13,7 +10,6 @@ interface EvosyncRecommendationPanelProps {
   costRange: { min: number; max: number };
   nearbyMechanics?: number;
   explanation: string;
-  vehicle?: Vehicle;
 }
 
 export function EvosyncRecommendationPanel({
@@ -22,10 +18,8 @@ export function EvosyncRecommendationPanel({
   costRange,
   nearbyMechanics = 3,
   explanation,
-  vehicle,
 }: EvosyncRecommendationPanelProps) {
   const { toast } = useToast();
-  const [bookingModalOpen, setBookingModalOpen] = useState(false);
 
   const getRiskColor = (risk: string) => {
     switch (risk) {
@@ -56,7 +50,10 @@ export function EvosyncRecommendationPanel({
   const riskStyle = getRiskBadgeStyle(riskLevel);
 
   const handleBookService = () => {
-    setBookingModalOpen(true);
+    toast({
+      title: "Service Booking",
+      description: `Redirecting to book ${service} service...`,
+    });
   };
 
   const handleAskEvoSync = () => {
@@ -202,13 +199,6 @@ export function EvosyncRecommendationPanel({
           </div>
         </div>
       </CardContent>
-      
-      <BookingModal
-        open={bookingModalOpen}
-        onOpenChange={setBookingModalOpen}
-        prefilledService={service}
-        prefilledVehicle={vehicle}
-      />
     </Card>
   );
 }

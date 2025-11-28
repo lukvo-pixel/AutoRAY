@@ -3,16 +3,23 @@ import {
   users,
   vehicles,
   maintenanceRecords,
-  // vehicleMileageLogs, // REMOVED
+  vehicleMileageLogs,
   maintenanceTemplates,
+  aiChatMessages,
+  aiInsights,
+  carComponents,
   userVizos,
-  // vizoCommentLikes, // REMOVED
+  vizoLikes,
+  vizoComments,
+  vizoCommentLikes,
+  userFollows,
   predictiveMaintenancePredictions,
   systemHealthScores,
   maintenanceForecasts,
   predictiveAnalytics,
   mechanics,
   vehicleDocuments,
+  aiFeedback,
   userPreferences,
   serviceBookings,
   mechanicMessages,
@@ -24,26 +31,26 @@ import {
   type InsertVehicle,
   type MaintenanceRecord,
   type InsertMaintenanceRecord,
-  // type VehicleMileageLog, // REMOVED
-  // type InsertVehicleMileageLog, // REMOVED
+  type VehicleMileageLog,
+  type InsertVehicleMileageLog,
   type MaintenanceTemplate,
   type InsertMaintenanceTemplate,
-  // type AiChatMessage, // REMOVED
-  // type InsertAiChatMessage, // REMOVED
-  // type AiInsight, // REMOVED
-  // type InsertAiInsight, // REMOVED
-  // type CarComponent, // REMOVED
-  // type InsertCarComponent, // REMOVED
+  type AiChatMessage,
+  type InsertAiChatMessage,
+  type AiInsight,
+  type InsertAiInsight,
+  type CarComponent,
+  type InsertCarComponent,
   type UserVizo,
   type InsertUserVizo,
-  // type VizoLike, // REMOVED
-  // type InsertVizoLike, // REMOVED
-  // type VizoComment, // REMOVED
-  // type InsertVizoComment, // REMOVED
-  // type VizoCommentLike, // REMOVED
-  // type InsertVizoCommentLike, // REMOVED
-  // type UserFollow, // REMOVED
-  // type InsertUserFollow, // REMOVED
+  type VizoLike,
+  type InsertVizoLike,
+  type VizoComment,
+  type InsertVizoComment,
+  type VizoCommentLike,
+  type InsertVizoCommentLike,
+  type UserFollow,
+  type InsertUserFollow,
   type PredictiveMaintenancePrediction,
   type InsertPredictiveMaintenancePrediction,
   type SystemHealthScore,
@@ -56,8 +63,8 @@ import {
   type InsertMechanics,
   type VehicleDocument,
   type InsertVehicleDocument,
-  // type AiFeedback, // REMOVED
-  // type InsertAiFeedback, // REMOVED
+  type AiFeedback,
+  type InsertAiFeedback,
   type UserPreferences,
   type InsertUserPreferences,
   type ServiceBooking,
@@ -68,7 +75,7 @@ import {
   type InsertWorkJob,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, or, sql as drizzleSql, sql, count, gte, not, asc } from "drizzle-orm";
+import { eq, desc, and, or, sql as drizzleSql, sql, count } from "drizzle-orm";
 import { getTableColumns } from "drizzle-orm";
 
 // Type for UserVizo with aggregated comment count and user info from API
@@ -219,29 +226,6 @@ export interface IStorage {
   getUserInterests(userId: string): Promise<any[]>;
   updateUserInterest(userId: string, tag: string, weight: number): Promise<void>;
   getFeedVideos(userId: string, limit?: number): Promise<any[]>;
-
-  // Scheduled maintenance events operations
-  createScheduledEventForBooking(data: {
-    bookingId: string;
-    userId: string;
-    vehicleId: string;
-    mechanicId: string;
-    serviceTitle: string;
-    mechanicShopName?: string;
-    shopAddress?: string;
-    notes?: string;
-    scheduledStartTime: Date;
-    scheduledEndTime?: Date;
-    status?: string;
-  }): Promise<any>;
-  getScheduledEventsByUser(userId: string): Promise<any[]>;
-  getScheduledEventsByVehicle(vehicleId: string): Promise<any[]>;
-  getScheduledEventByBookingId(bookingId: string): Promise<any | null>;
-  updateScheduledEventStatus(eventId: string, status: string): Promise<any>;
-  updateScheduledEventTiming(eventId: string, startTime: Date, endTime?: Date): Promise<any>;
-  deleteScheduledEventByBooking(bookingId: string): Promise<void>;
-  getUpcomingScheduledEvents(userId: string): Promise<any[]>;
-
 }
 
 export class DatabaseStorage implements IStorage {
@@ -508,13 +492,30 @@ export class DatabaseStorage implements IStorage {
     await db.delete(maintenanceRecords).where(eq(maintenanceRecords.id, id));
   }
 
-  // Vehicle mileage log operations - STUB (table does not exist)
-  async getMileageLogs(vehicleId: string, userId: string) {
-    return [];
+  // Vehicle mileage log operations
+  async getMileageLogs(vehicleId: string, userId: string): Promise<VehicleMileageLog[]> {
+    return await db
+      .select()
+      .from(vehicleMileageLogs)
+      .where(
+        and(
+          eq(vehicleMileageLogs.vehicleId, vehicleId),
+          eq(vehicleMileageLogs.userId, userId)
+        )
+      )
+      .orderBy(desc(vehicleMileageLogs.recordedAt));
   }
 
-  async createMileageLog(vehicleId: string, mileage: number, userId: string) {
-    return null;
+  async createMileageLog(vehicleId: string, mileage: number, userId: string): Promise<VehicleMileageLog> {
+    const [log] = await db
+      .insert(vehicleMileageLogs)
+      .values({
+        vehicleId,
+        mileage,
+        userId,
+      })
+      .returning();
+    return log;
   }
 
   async updateVehicleMileage(vehicleId: string, mileage: number, userId: string): Promise<Vehicle> {
@@ -523,6 +524,9 @@ export class DatabaseStorage implements IStorage {
     if (!existingVehicle || existingVehicle.userId !== userId) {
       throw new Error("Vehicle not found or access denied");
     }
+
+    // Log the mileage update first
+    await this.createMileageLog(vehicleId, mileage, userId);
 
     // Update the vehicle's current mileage
     const updateData: Partial<typeof vehicles.$inferInsert> = {
@@ -581,28 +585,112 @@ export class DatabaseStorage implements IStorage {
     await db.delete(maintenanceTemplates).where(eq(maintenanceTemplates.id, id));
   }
 
-  // AI chat message operations - STUBBED
-  // AI chat operations - STUBBED (table does not exist)
-  async getAiChatMessages() { return []; }
-  async createAiChatMessage() { return null; }
-  async clearAiChatHistory() {}
+  // AI chat message operations
+  async getAiChatMessages(userId: string, limit: number = 50): Promise<AiChatMessage[]> {
+    const messages = await db
+      .select()
+      .from(aiChatMessages)
+      .where(eq(aiChatMessages.userId, userId))
+      .orderBy(desc(aiChatMessages.createdAt))
+      .limit(limit);
+    return messages.reverse(); // Return in chronological order
+  }
 
-  // AI insight operations - STUBBED (tables do not exist)
-  async getAiInsights() { return []; }
-  async getVehicleMileageLogs() { return []; }
-  async createAiInsight() { return null; }
-  async deleteExpiredInsights() {}
+  async createAiChatMessage(messageData: InsertAiChatMessage, userId: string): Promise<AiChatMessage> {
+    const [message] = await db
+      .insert(aiChatMessages)
+      .values({
+        ...messageData,
+        userId,
+      })
+      .returning();
+    return message;
+  }
 
-  // Car component operations - STUBBED (tables do not exist)
-  async getCarComponents() { return []; }
-  async getAllSystemCarComponents() { return []; }
-  async createCarComponent() { return null; }
+  async clearAiChatHistory(userId: string): Promise<void> {
+    await db
+      .delete(aiChatMessages)
+      .where(eq(aiChatMessages.userId, userId));
+  }
+
+  // AI insight operations
+  async getAiInsights(userId: string, insightType?: string): Promise<AiInsight[]> {
+    const conditions = insightType
+      ? and(
+          eq(aiInsights.userId, userId),
+          eq(aiInsights.insightType, insightType)
+        )
+      : eq(aiInsights.userId, userId);
+
+    return await db
+      .select()
+      .from(aiInsights)
+      .where(conditions)
+      .orderBy(desc(aiInsights.createdAt));
+  }
+
+  async getVehicleMileageLogs(vehicleId: string): Promise<VehicleMileageLog[]> {
+    return await db
+      .select()
+      .from(vehicleMileageLogs)
+      .where(eq(vehicleMileageLogs.vehicleId, vehicleId))
+      .orderBy(desc(vehicleMileageLogs.recordedAt));
+  }
+
+  async createAiInsight(insightData: InsertAiInsight, userId: string): Promise<AiInsight> {
+    const [insight] = await db
+      .insert(aiInsights)
+      .values({
+        ...insightData,
+        userId,
+      })
+      .returning();
+    return insight;
+  }
+
+  async deleteExpiredInsights(): Promise<void> {
+    const now = new Date();
+    await db
+      .delete(aiInsights)
+      .where(and(
+        eq(aiInsights.expiresAt, now), // This should be a comparison, not equality
+      ));
+  }
+
+  // Car component operations
+  async getCarComponents(make: string, model: string, year: number): Promise<CarComponent[]> {
+    return await db
+      .select()
+      .from(carComponents)
+      .where(
+        and(
+          eq(carComponents.make, make),
+          eq(carComponents.model, model),
+          eq(carComponents.year, year)
+        )
+      );
+  }
+
+  async getAllSystemCarComponents(): Promise<CarComponent[]> {
+    return await db
+      .select()
+      .from(carComponents);
+  }
+
+  async createCarComponent(componentData: InsertCarComponent): Promise<CarComponent> {
+    const [component] = await db
+      .insert(carComponents)
+      .values(componentData)
+      .returning();
+    return component;
+  }
 
   // User vizos operations
   async getUserVizos(): Promise<UserVizoWithCounts[]> {
     const results = await db
       .select({
         ...getTableColumns(userVizos),
+        commentCount: sql<number>`CAST(COUNT(DISTINCT ${vizoComments.id}) AS INTEGER)`,
         userName: sql<string>`COALESCE(${users.firstName} || ' ' || ${users.lastName}, ${users.email}, 'User')`,
         userProfileImage: users.profileImage,
         // Vehicle data for car-centric clips
@@ -613,6 +701,7 @@ export class DatabaseStorage implements IStorage {
         currentMileage: vehicles.currentMileage,
       })
       .from(userVizos)
+      .leftJoin(vizoComments, eq(userVizos.id, vizoComments.vizoId))
       .leftJoin(users, eq(userVizos.userId, users.id))
       .leftJoin(vehicles, eq(userVizos.vehicleId, vehicles.id))
       .where(eq(userVizos.isPublic, 1))
@@ -626,6 +715,7 @@ export class DatabaseStorage implements IStorage {
     const results = await db
       .select({
         ...getTableColumns(userVizos),
+        commentCount: sql<number>`CAST(COUNT(DISTINCT ${vizoComments.id}) AS INTEGER)`,
         userName: sql<string>`COALESCE(${users.firstName} || ' ' || ${users.lastName}, ${users.email}, 'User')`,
         userProfileImage: users.profileImage,
         // Vehicle data for car-centric clips
@@ -636,6 +726,7 @@ export class DatabaseStorage implements IStorage {
         currentMileage: vehicles.currentMileage,
       })
       .from(userVizos)
+      .leftJoin(vizoComments, eq(userVizos.id, vizoComments.vizoId))
       .leftJoin(users, eq(userVizos.userId, users.id))
       .leftJoin(vehicles, eq(userVizos.vehicleId, vehicles.id))
       .where(eq(userVizos.userId, userId))
@@ -670,9 +761,12 @@ export class DatabaseStorage implements IStorage {
     // Check if user already liked this vizo
     const [existingLike] = await db
       .select()
+      .from(vizoLikes)
+      .where(and(eq(vizoLikes.vizoId, vizoId), eq(vizoLikes.userId, userId)));
 
     if (existingLike) {
       // Unlike: remove the like
+      await db.delete(vizoLikes).where(eq(vizoLikes.id, existingLike.id));
       
       // Decrement like count
       await db
@@ -684,6 +778,7 @@ export class DatabaseStorage implements IStorage {
       return { liked: false, likeCount: vizo?.likeCount || 0 };
     } else {
       // Like: add the like
+      await db.insert(vizoLikes).values({ vizoId, userId });
       
       // Increment like count
       await db
@@ -698,6 +793,9 @@ export class DatabaseStorage implements IStorage {
 
   async getUserVizoLikes(userId: string): Promise<string[]> {
     const likes = await db
+      .select({ vizoId: vizoLikes.vizoId })
+      .from(vizoLikes)
+      .where(eq(vizoLikes.userId, userId));
     return likes.map(like => like.vizoId);
   }
 
@@ -712,10 +810,23 @@ export class DatabaseStorage implements IStorage {
   async getVizoComments(vizoId: string): Promise<Array<VizoComment & { userName: string; userAvatar: string | null; likeCount: number; replies?: Array<VizoComment & { userName: string; userAvatar: string | null; likeCount: number }> }>> {
     const comments = await db
       .select({
+        id: vizoComments.id,
+        vizoId: vizoComments.vizoId,
+        userId: vizoComments.userId,
+        parentCommentId: vizoComments.parentCommentId,
+        text: vizoComments.text,
+        createdAt: vizoComments.createdAt,
         firstName: users.firstName,
         lastName: users.lastName,
         userAvatar: users.profileImage,
+        likeCount: count(vizoCommentLikes.id).as('likeCount'),
       })
+      .from(vizoComments)
+      .leftJoin(users, eq(vizoComments.userId, users.id))
+      .leftJoin(vizoCommentLikes, eq(vizoComments.id, vizoCommentLikes.commentId))
+      .where(eq(vizoComments.vizoId, vizoId))
+      .groupBy(vizoComments.id, vizoComments.vizoId, vizoComments.userId, vizoComments.parentCommentId, vizoComments.text, vizoComments.createdAt, users.firstName, users.lastName, users.profileImage)
+      .orderBy(desc(vizoComments.createdAt));
     
     // Map comments to proper structure
     const mappedComments = comments.map(c => ({
@@ -745,26 +856,162 @@ export class DatabaseStorage implements IStorage {
 
   async createVizoComment(commentData: InsertVizoComment & { userId: string; parentCommentId?: string }): Promise<VizoComment> {
     const [comment] = await db
+      .insert(vizoComments)
       .values(commentData)
       .returning();
     return comment;
   }
 
-  async deleteVizoComment() {}
+  async deleteVizoComment(id: string): Promise<void> {
+    await db.delete(vizoComments).where(eq(vizoComments.id, id));
+  }
 
-  // Vizo comment likes operations - STUBBED
-  async toggleCommentLike() { return { liked: false, likeCount: 0 }; }
-  async getUserCommentLikes() { return []; }
+  // Vizo comment likes operations
+  async toggleCommentLike(commentId: string, userId: string): Promise<{ liked: boolean; likeCount: number }> {
+    // Check if already liked
+    const [existingLike] = await db
+      .select()
+      .from(vizoCommentLikes)
+      .where(and(
+        eq(vizoCommentLikes.commentId, commentId),
+        eq(vizoCommentLikes.userId, userId)
+      ));
+
+    if (existingLike) {
+      // Unlike - remove the like
+      await db
+        .delete(vizoCommentLikes)
+        .where(and(
+          eq(vizoCommentLikes.commentId, commentId),
+          eq(vizoCommentLikes.userId, userId)
+        ));
+      
+      // Get updated like count
+      const [likeCountResult] = await db
+        .select({ count: count() })
+        .from(vizoCommentLikes)
+        .where(eq(vizoCommentLikes.commentId, commentId));
+      
+      return { liked: false, likeCount: Number(likeCountResult?.count) || 0 };
+    } else {
+      // Like - add a new like
+      await db.insert(vizoCommentLikes).values({ commentId, userId });
+      
+      // Get updated like count
+      const [likeCountResult] = await db
+        .select({ count: count() })
+        .from(vizoCommentLikes)
+        .where(eq(vizoCommentLikes.commentId, commentId));
+      
+      return { liked: true, likeCount: Number(likeCountResult?.count) || 0 };
+    }
+  }
+
+  async getUserCommentLikes(userId: string, vizoId: string): Promise<string[]> {
+    const likes = await db
+      .select({ commentId: vizoCommentLikes.commentId })
+      .from(vizoCommentLikes)
+      .innerJoin(vizoComments, eq(vizoCommentLikes.commentId, vizoComments.id))
+      .where(and(
+        eq(vizoCommentLikes.userId, userId),
+        eq(vizoComments.vizoId, vizoId)
+      ));
+    return likes.map(like => like.commentId);
+  }
 
   // User follows operations
-  async followUser() { return null; }
+  async followUser(followerId: string, followingId: string): Promise<UserFollow> {
+    // Check if already following
+    const [existing] = await db
+      .select()
+      .from(userFollows)
+      .where(and(
+        eq(userFollows.followerId, followerId),
+        eq(userFollows.followingId, followingId)
+      ));
+    
+    if (existing) {
+      return existing;
+    }
+    
+    // Create new follow relationship
+    const [follow] = await db
+      .insert(userFollows)
+      .values({ followerId, followingId })
+      .returning();
+    return follow;
+  }
 
-  async unfollowUser() {}
+  async unfollowUser(followerId: string, followingId: string): Promise<void> {
+    await db
+      .delete(userFollows)
+      .where(and(
+        eq(userFollows.followerId, followerId),
+        eq(userFollows.followingId, followingId)
+      ));
+  }
 
-  async getFollowing() { return []; }
-  async getFollowers() { return []; }
-  async isFollowing() { return false; }
-  async getFollowCounts() { return { followersCount: 0, followingCount: 0 }; }
+  async getFollowing(userId: string): Promise<Array<User & { followedAt: Date }>> {
+    const following = await db
+      .select({
+        ...getTableColumns(users),
+        followedAt: userFollows.createdAt,
+      })
+      .from(userFollows)
+      .innerJoin(users, eq(userFollows.followingId, users.id))
+      .where(eq(userFollows.followerId, userId))
+      .orderBy(desc(userFollows.createdAt));
+    
+    return following.map(f => ({
+      ...f,
+      followedAt: f.followedAt || new Date(),
+    }));
+  }
+
+  async getFollowers(userId: string): Promise<Array<User & { followedAt: Date }>> {
+    const followers = await db
+      .select({
+        ...getTableColumns(users),
+        followedAt: userFollows.createdAt,
+      })
+      .from(userFollows)
+      .innerJoin(users, eq(userFollows.followerId, users.id))
+      .where(eq(userFollows.followingId, userId))
+      .orderBy(desc(userFollows.createdAt));
+    
+    return followers.map(f => ({
+      ...f,
+      followedAt: f.followedAt || new Date(),
+    }));
+  }
+
+  async isFollowing(followerId: string, followingId: string): Promise<boolean> {
+    const [follow] = await db
+      .select()
+      .from(userFollows)
+      .where(and(
+        eq(userFollows.followerId, followerId),
+        eq(userFollows.followingId, followingId)
+      ));
+    return !!follow;
+  }
+
+  async getFollowCounts(userId: string): Promise<{ followersCount: number; followingCount: number }> {
+    const [followersResult] = await db
+      .select({ count: count() })
+      .from(userFollows)
+      .where(eq(userFollows.followingId, userId));
+    
+    const [followingResult] = await db
+      .select({ count: count() })
+      .from(userFollows)
+      .where(eq(userFollows.followerId, userId));
+    
+    return {
+      followersCount: followersResult?.count || 0,
+      followingCount: followingResult?.count || 0,
+    };
+  }
 
   // Predictive maintenance predictions operations
   async getPredictiveMaintenancePredictions(vehicleId: string): Promise<PredictiveMaintenancePrediction[]> {
@@ -1082,6 +1329,7 @@ export class DatabaseStorage implements IStorage {
   // AI Feedback operations
   async createAiFeedback(feedback: InsertAiFeedback & { userId: string }): Promise<AiFeedback> {
     const [record] = await db
+      .insert(aiFeedback)
       .values(feedback)
       .returning();
     return record;
@@ -1090,6 +1338,9 @@ export class DatabaseStorage implements IStorage {
   async getAiFeedback(userId: string): Promise<AiFeedback[]> {
     return await db
       .select()
+      .from(aiFeedback)
+      .where(eq(aiFeedback.userId, userId))
+      .orderBy(desc(aiFeedback.createdAt));
   }
 
   // LEVEL 5: User preference operations
@@ -1848,182 +2099,6 @@ export class DatabaseStorage implements IStorage {
       estimated: Math.round(estimatedValue),
     };
   }
-
-  // Scheduled Maintenance Events Implementation
-  async createScheduledEventForBooking(data: {
-    bookingId: string;
-    userId: string;
-    vehicleId: string;
-    mechanicId: string;
-    serviceTitle: string;
-    mechanicShopName?: string;
-    shopAddress?: string;
-    notes?: string;
-    scheduledStartTime: Date;
-    scheduledEndTime?: Date;
-    status?: string;
-  }): Promise<any> {
-    const { scheduledMaintenanceEvents } = await import("@shared/schema");
-    
-    // Calculate reminder times (24h and 2h before appointment)
-    const reminder24hAt = new Date(data.scheduledStartTime.getTime() - 24 * 60 * 60 * 1000);
-    const reminder2hAt = new Date(data.scheduledStartTime.getTime() - 2 * 60 * 60 * 1000);
-    
-    const [event] = await db
-      .insert(scheduledMaintenanceEvents)
-      .values({
-        bookingId: data.bookingId,
-        userId: data.userId,
-        vehicleId: data.vehicleId,
-        mechanicId: data.mechanicId,
-        serviceTitle: data.serviceTitle,
-        mechanicShopName: data.mechanicShopName || null,
-        shopAddress: data.shopAddress || null,
-        notes: data.notes || null,
-        scheduledStartTime: data.scheduledStartTime,
-        scheduledEndTime: data.scheduledEndTime || new Date(data.scheduledStartTime.getTime() + 60 * 60 * 1000), // Default 1 hour
-        status: data.status || "tentative",
-        reminder24hAt,
-        reminder2hAt,
-      })
-      .returning();
-    return event;
-  }
-
-  async getScheduledEventsByUser(userId: string): Promise<any[]> {
-    const { scheduledMaintenanceEvents, vehicles, mechanics, bookings } = await import("@shared/schema");
-    
-    const results = await db
-      .select({
-        event: scheduledMaintenanceEvents,
-        vehicle: vehicles,
-        mechanic: mechanics,
-        booking: bookings,
-      })
-      .from(scheduledMaintenanceEvents)
-      .leftJoin(vehicles, eq(scheduledMaintenanceEvents.vehicleId, vehicles.id))
-      .leftJoin(mechanics, eq(scheduledMaintenanceEvents.mechanicId, mechanics.id))
-      .leftJoin(bookings, eq(scheduledMaintenanceEvents.bookingId, bookings.id))
-      .where(eq(scheduledMaintenanceEvents.userId, userId))
-      .orderBy(asc(scheduledMaintenanceEvents.scheduledStartTime));
-    
-    return results.map(row => ({
-      ...row.event,
-      vehicle: row.vehicle,
-      mechanic: row.mechanic,
-      booking: row.booking,
-    }));
-  }
-
-  async getScheduledEventsByVehicle(vehicleId: string): Promise<any[]> {
-    const { scheduledMaintenanceEvents } = await import("@shared/schema");
-    return await db
-      .select()
-      .from(scheduledMaintenanceEvents)
-      .where(eq(scheduledMaintenanceEvents.vehicleId, vehicleId))
-      .orderBy(asc(scheduledMaintenanceEvents.scheduledStartTime));
-  }
-
-  async getScheduledEventByBookingId(bookingId: string): Promise<any | null> {
-    const { scheduledMaintenanceEvents } = await import("@shared/schema");
-    const [event] = await db
-      .select()
-      .from(scheduledMaintenanceEvents)
-      .where(eq(scheduledMaintenanceEvents.bookingId, bookingId));
-    return event || null;
-  }
-
-  async updateScheduledEventStatus(eventId: string, status: string): Promise<any> {
-    const { scheduledMaintenanceEvents } = await import("@shared/schema");
-    const [updated] = await db
-      .update(scheduledMaintenanceEvents)
-      .set({ 
-        status,
-        updatedAt: new Date(),
-      })
-      .where(eq(scheduledMaintenanceEvents.id, eventId))
-      .returning();
-    return updated;
-  }
-
-  async updateScheduledEventTiming(eventId: string, startTime: Date, endTime?: Date): Promise<any> {
-    const { scheduledMaintenanceEvents } = await import("@shared/schema");
-    
-    // Recalculate reminder times
-    const reminder24hAt = new Date(startTime.getTime() - 24 * 60 * 60 * 1000);
-    const reminder2hAt = new Date(startTime.getTime() - 2 * 60 * 60 * 1000);
-    
-    const [updated] = await db
-      .update(scheduledMaintenanceEvents)
-      .set({ 
-        scheduledStartTime: startTime,
-        scheduledEndTime: endTime || new Date(startTime.getTime() + 60 * 60 * 1000),
-        reminder24hAt,
-        reminder2hAt,
-        reminder24hSent: 0, // Reset reminder flags when timing changes
-        reminder2hSent: 0,
-        updatedAt: new Date(),
-      })
-      .where(eq(scheduledMaintenanceEvents.id, eventId))
-      .returning();
-    return updated;
-  }
-
-  async deleteScheduledEventByBooking(bookingId: string): Promise<void> {
-    const { scheduledMaintenanceEvents } = await import("@shared/schema");
-    await db
-      .delete(scheduledMaintenanceEvents)
-      .where(eq(scheduledMaintenanceEvents.bookingId, bookingId));
-  }
-
-  async getUpcomingScheduledEvents(userId: string): Promise<any[]> {
-    const { scheduledMaintenanceEvents, vehicles, mechanics, bookings } = await import("@shared/schema");
-    
-    const now = new Date();
-    
-    const results = await db
-      .select({
-        event: scheduledMaintenanceEvents,
-        vehicle: vehicles,
-        mechanic: mechanics,
-        booking: bookings,
-      })
-      .from(scheduledMaintenanceEvents)
-      .leftJoin(vehicles, eq(scheduledMaintenanceEvents.vehicleId, vehicles.id))
-      .leftJoin(mechanics, eq(scheduledMaintenanceEvents.mechanicId, mechanics.id))
-      .leftJoin(bookings, eq(scheduledMaintenanceEvents.bookingId, bookings.id))
-      .where(
-        and(
-          eq(scheduledMaintenanceEvents.userId, userId),
-          gte(scheduledMaintenanceEvents.scheduledStartTime, now),
-          not(eq(scheduledMaintenanceEvents.status, "cancelled")),
-          not(eq(scheduledMaintenanceEvents.status, "completed"))
-        )
-      )
-      .orderBy(asc(scheduledMaintenanceEvents.scheduledStartTime));
-    
-    return results.map(row => ({
-      ...row.event,
-      vehicle: row.vehicle,
-      mechanic: row.mechanic,
-      booking: row.booking,
-    }));
-  }
-
-  // Service Pricing operations
-  async getServicePricing(mechanicId: string) {
-    return [];
-  }
-
-  async createServicePricing() {
-    return null;
-  }
-
-  async updateServicePricing() {
-    return null;
-  }
-
-  async deleteServicePricing() {}
 }
 
 export const storage = new DatabaseStorage();
