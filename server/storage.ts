@@ -692,7 +692,7 @@ export class DatabaseStorage implements IStorage {
         ...getTableColumns(userVizos),
         commentCount: sql<number>`CAST(COUNT(DISTINCT ${vizoComments.id}) AS INTEGER)`,
         userName: sql<string>`COALESCE(${users.firstName} || ' ' || ${users.lastName}, ${users.email}, 'User')`,
-        userProfileImage: users.profileImageUrl,
+        userProfileImage: users.profileImage,
         // Vehicle data for car-centric clips
         vehicleYear: vehicles.year,
         vehicleMake: vehicles.make,
@@ -705,7 +705,7 @@ export class DatabaseStorage implements IStorage {
       .leftJoin(users, eq(userVizos.userId, users.id))
       .leftJoin(vehicles, eq(userVizos.vehicleId, vehicles.id))
       .where(eq(userVizos.isPublic, 1))
-      .groupBy(userVizos.id, users.firstName, users.lastName, users.email, users.profileImageUrl, vehicles.id)
+      .groupBy(userVizos.id, users.firstName, users.lastName, users.email, users.profileImage, vehicles.id)
       .orderBy(desc(userVizos.createdAt));
     
     return results as UserVizoWithCounts[];
@@ -717,7 +717,7 @@ export class DatabaseStorage implements IStorage {
         ...getTableColumns(userVizos),
         commentCount: sql<number>`CAST(COUNT(DISTINCT ${vizoComments.id}) AS INTEGER)`,
         userName: sql<string>`COALESCE(${users.firstName} || ' ' || ${users.lastName}, ${users.email}, 'User')`,
-        userProfileImage: users.profileImageUrl,
+        userProfileImage: users.profileImage,
         // Vehicle data for car-centric clips
         vehicleYear: vehicles.year,
         vehicleMake: vehicles.make,
@@ -730,7 +730,7 @@ export class DatabaseStorage implements IStorage {
       .leftJoin(users, eq(userVizos.userId, users.id))
       .leftJoin(vehicles, eq(userVizos.vehicleId, vehicles.id))
       .where(eq(userVizos.userId, userId))
-      .groupBy(userVizos.id, users.firstName, users.lastName, users.email, users.profileImageUrl, vehicles.id)
+      .groupBy(userVizos.id, users.firstName, users.lastName, users.email, users.profileImage, vehicles.id)
       .orderBy(desc(userVizos.createdAt));
     
     return results as UserVizoWithCounts[];
@@ -818,14 +818,14 @@ export class DatabaseStorage implements IStorage {
         createdAt: vizoComments.createdAt,
         firstName: users.firstName,
         lastName: users.lastName,
-        userAvatar: users.profileImageUrl,
+        userAvatar: users.profileImage,
         likeCount: count(vizoCommentLikes.id).as('likeCount'),
       })
       .from(vizoComments)
       .leftJoin(users, eq(vizoComments.userId, users.id))
       .leftJoin(vizoCommentLikes, eq(vizoComments.id, vizoCommentLikes.commentId))
       .where(eq(vizoComments.vizoId, vizoId))
-      .groupBy(vizoComments.id, vizoComments.vizoId, vizoComments.userId, vizoComments.parentCommentId, vizoComments.text, vizoComments.createdAt, users.firstName, users.lastName, users.profileImageUrl)
+      .groupBy(vizoComments.id, vizoComments.vizoId, vizoComments.userId, vizoComments.parentCommentId, vizoComments.text, vizoComments.createdAt, users.firstName, users.lastName, users.profileImage)
       .orderBy(desc(vizoComments.createdAt));
     
     // Map comments to proper structure
@@ -1595,7 +1595,7 @@ export class DatabaseStorage implements IStorage {
         firstName: row.user.firstName,
         lastName: row.user.lastName,
         email: row.user.email,
-        profileImageUrl: row.user.profileImageUrl,
+        profileImage: row.user.profileImage,
       } : null,
       // Include vehicle data
       vehicle: row.vehicle ? {
@@ -1679,7 +1679,7 @@ export class DatabaseStorage implements IStorage {
         id: row.customer.id,
         firstName: row.customer.firstName,
         lastName: row.customer.lastName,
-        profileImageUrl: row.customer.profileImageUrl,
+        profileImage: row.customer.profileImage,
       } : null,
       vehicle: row.vehicle ? {
         id: row.vehicle.id,
@@ -1796,7 +1796,7 @@ export class DatabaseStorage implements IStorage {
           id: row.user.id,
           firstName: row.user.firstName,
           lastName: row.user.lastName,
-          profileImageUrl: row.user.profileImageUrl,
+          profileImage: row.user.profileImage,
         } : null,
         unreadCount: unreadCount[0]?.count || 0,
       };
@@ -1825,7 +1825,7 @@ export class DatabaseStorage implements IStorage {
         id: row.sender.id,
         firstName: row.sender.firstName,
         lastName: row.sender.lastName,
-        profileImageUrl: row.sender.profileImageUrl,
+        profileImage: row.sender.profileImage,
       } : null,
     }));
   }
@@ -1892,7 +1892,7 @@ export class DatabaseStorage implements IStorage {
         id: row.user.id,
         firstName: row.user.firstName,
         lastName: row.user.lastName,
-        profileImageUrl: row.user.profileImageUrl,
+        profileImage: row.user.profileImage,
       } : null,
     };
   }
