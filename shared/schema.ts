@@ -1477,6 +1477,18 @@ export const mechanics = pgTable("mechanics", {
   logoUrl: varchar("logo_url", { length: 500 }), // Premium branding
   bannerUrl: varchar("banner_url", { length: 500 }), // Premium branding
   serviceCategories: text("service_categories").array().default(sql`ARRAY[]::text[]`), // Categories list
+  defaultServiceDuration: integer("default_service_duration").default(60), // in minutes
+  appointmentBufferTime: varchar("appointment_buffer_time", { length: 20 }).default("30"), // 15, 30, 60 minutes
+  maxDailyBookings: integer("max_daily_bookings").default(10),
+  sameDayBookingsEnabled: integer("same_day_bookings_enabled").default(1).notNull(),
+  autoConfirmationEnabled: integer("auto_confirmation_enabled").default(0).notNull(),
+  timezone: varchar("timezone", { length: 50 }).default("America/New_York"),
+  notificationPreferences: jsonb("notification_preferences").default(JSON.stringify({ sms: true, email: true, push: true })),
+  stripeAccountId: varchar("stripe_account_id", { length: 200 }),
+  apiKey: varchar("api_key", { length: 200 }),
+  invoiceAutomationEnabled: integer("invoice_automation_enabled").default(0).notNull(),
+  ownerName: varchar("owner_name", { length: 200 }),
+  businessEmail: varchar("business_email", { length: 200 }),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
@@ -1494,6 +1506,32 @@ export const mechanicsRelations = relations(mechanics, ({ one }) => ({
     references: [users.id],
   }),
 }));
+
+export const businessSettingsSchema = z.object({
+  businessName: z.string().min(1).max(200),
+  ownerName: z.string().max(200).optional(),
+  phone: z.string().max(20).optional().or(z.literal("")),
+  businessEmail: z.string().email().max(200).optional().or(z.literal("")),
+  address: z.string().max(300).optional(),
+  website: z.string().url().optional().or(z.literal("")).nullable(),
+  logoUrl: z.string().max(500).optional(),
+  bannerUrl: z.string().max(500).optional(),
+  defaultServiceDuration: z.number().int().min(15).max(480).default(60),
+  appointmentBufferTime: z.enum(["15", "30", "60"]).default("30"),
+  maxDailyBookings: z.number().int().min(1).max(100).default(10),
+  sameDayBookingsEnabled: z.boolean().default(true),
+  autoConfirmationEnabled: z.boolean().default(false),
+  timezone: z.string().default("America/New_York"),
+  notificationPreferences: z.object({
+    sms: z.boolean().default(true),
+    email: z.boolean().default(true),
+    push: z.boolean().default(true),
+  }).optional(),
+  stripeAccountId: z.string().max(200).optional(),
+  invoiceAutomationEnabled: z.boolean().default(false),
+});
+
+export type BusinessSettings = z.infer<typeof businessSettingsSchema>;
 
 export const insertMechanicsSchema = createInsertSchema(mechanics).omit({
   id: true,

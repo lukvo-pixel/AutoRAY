@@ -4544,6 +4544,75 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  // Mechanic Business Settings API Endpoints
+  app.get("/api/mechanic/settings", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const mechanicsList = await storage.getMechanicsByUserId(userId);
+      if (!mechanicsList || mechanicsList.length === 0) {
+        return res.status(404).json({ error: "No mechanic profile found" });
+      }
+      const mechanic = mechanicsList[0];
+      res.json({
+        businessName: mechanic.businessName,
+        ownerName: mechanic.ownerName,
+        phone: mechanic.phone,
+        businessEmail: mechanic.businessEmail,
+        address: mechanic.address,
+        website: mechanic.website,
+        logoUrl: mechanic.logoUrl,
+        bannerUrl: mechanic.bannerUrl,
+        defaultServiceDuration: mechanic.defaultServiceDuration,
+        appointmentBufferTime: mechanic.appointmentBufferTime,
+        maxDailyBookings: mechanic.maxDailyBookings,
+        sameDayBookingsEnabled: mechanic.sameDayBookingsEnabled,
+        autoConfirmationEnabled: mechanic.autoConfirmationEnabled,
+        timezone: mechanic.timezone,
+        notificationPreferences: mechanic.notificationPreferences,
+        stripeAccountId: mechanic.stripeAccountId,
+        invoiceAutomationEnabled: mechanic.invoiceAutomationEnabled,
+      });
+    } catch (error: any) {
+      console.error("[/api/mechanic/settings] Error:", error);
+      res.status(500).json({ error: "Failed to fetch settings" });
+    }
+  });
+
+  app.put("/api/mechanic/settings", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const mechanicsList = await storage.getMechanicsByUserId(userId);
+      if (!mechanicsList || mechanicsList.length === 0) {
+        return res.status(404).json({ error: "No mechanic profile found" });
+      }
+      const mechanic = mechanicsList[0];
+      const updates = {
+        businessName: req.body.businessName || mechanic.businessName,
+        ownerName: req.body.ownerName,
+        phone: req.body.phone,
+        businessEmail: req.body.businessEmail,
+        address: req.body.address,
+        website: req.body.website,
+        logoUrl: req.body.logoUrl,
+        bannerUrl: req.body.bannerUrl,
+        defaultServiceDuration: req.body.defaultServiceDuration,
+        appointmentBufferTime: req.body.appointmentBufferTime,
+        maxDailyBookings: req.body.maxDailyBookings,
+        sameDayBookingsEnabled: req.body.sameDayBookingsEnabled ? 1 : 0,
+        autoConfirmationEnabled: req.body.autoConfirmationEnabled ? 1 : 0,
+        timezone: req.body.timezone,
+        notificationPreferences: req.body.notificationPreferences,
+        stripeAccountId: req.body.stripeAccountId,
+        invoiceAutomationEnabled: req.body.invoiceAutomationEnabled ? 1 : 0,
+      };
+      const updated = await storage.updateMechanic(mechanic.id, updates);
+      res.json(updated);
+    } catch (error: any) {
+      console.error("[/api/mechanic/settings] PUT Error:", error);
+      res.status(500).json({ error: "Failed to update settings" });
+    }
+  });
+
   // Chat/Messaging API Endpoints
   app.get("/messages/mechanics", isAuthenticated, async (req: any, res) => {
     try {
