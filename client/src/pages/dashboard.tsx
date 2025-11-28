@@ -542,6 +542,7 @@ export default function Dashboard() {
       <SeasonalHeader />
 
       {/* Advanced AI Insights Panel (Premium Version) */}
+      <div className="w-full">
       <AdvancedAIInsights 
         vehicle={activeVehicle}
         vehicleId={activeVehicle?.id}
@@ -884,4 +885,3 @@ export default function Dashboard() {
       </Card>
     </div>
   );
-}
