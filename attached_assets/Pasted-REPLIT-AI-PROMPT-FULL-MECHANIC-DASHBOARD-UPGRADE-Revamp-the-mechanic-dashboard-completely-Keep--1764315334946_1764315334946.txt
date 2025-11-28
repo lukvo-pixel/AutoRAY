@@ -1,0 +1,196 @@
+REPLIT AI PROMPT — FULL MECHANIC DASHBOARD UPGRADE
+
+"Revamp the mechanic dashboard completely.
+Keep the top mechanic info card, but below it, ADD MANY new components and advanced features.
+Follow the exact structure below and rewrite the entire dashboard layout.
+
+✅ 1. Add a “Business Overview” Grid Section
+
+Add a 4-card grid under the top profile header:
+
+Total Leads (dynamic)
+
+Total Bookings (dynamic)
+
+Pending Messages
+
+Customer Satisfaction Score (placeholder 4.8 ★)
+
+Example card design:
+
+<div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+  <DashboardStat label="Leads" value={mechanic.leadsReceived} icon="Zap" />
+  <DashboardStat label="Bookings" value={bookingCount} icon="Calendar" />
+  <DashboardStat label="Messages" value={messageCount} icon="MessageCircle" />
+  <DashboardStat label="Rating" value="4.8 ★" icon="Star" />
+</div>
+
+✅ 2. Add “Quick Actions” Section (buttons like Fiverr/Upwork)
+
+Below the stats, add:
+
+Create Quote
+
+Create Invoice
+
+Add New Service
+
+Respond to Inquiries
+
+Upload Shop Photos
+
+Edit Business Description
+
+Design:
+
+<div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mt-6">
+  <QuickAction icon="FileText" label="Create Quote" onClick={...} />
+  <QuickAction icon="FileCheck" label="Create Invoice" onClick={...} />
+  <QuickAction icon="Wrench" label="Add Service" onClick={...} />
+  <QuickAction icon="MessageCircle" label="Customer Inbox" onClick={...} />
+  <QuickAction icon="Upload" label="Upload Photos" onClick={...} />
+  <QuickAction icon="Settings" label="Edit Shop" onClick={...} />
+</div>
+
+✅ 3. Add “Active Jobs in Progress” Section
+
+Under Quick Actions:
+
+<div className="mt-10">
+  <h2 className="text-xl font-semibold text-white mb-4">Active Jobs</h2>
+  <ActiveJobsTable jobs={activeBookings} />
+</div>
+
+
+Show:
+
+Customer Name
+
+Vehicle
+
+Service
+
+Status
+
+Estimated Completion
+
+✅ 4. Add a LIVE “Incoming Leads Feed” (like notifications)
+
+Real-time list of customers requesting services:
+
+<div className="mt-10">
+  <h2 className="text-xl font-semibold text-white mb-4">Incoming Leads</h2>
+  <LeadsFeed leads={recentLeads} />
+</div>
+
+
+Each card:
+
+Name
+
+Vehicle
+
+Service Requested
+
+Distance
+
+Button: Accept / Decline
+
+✅ 5. Add “Revenue Breakdown” Chart Section
+
+Add a graph container:
+
+<div className="mt-10 p-6 bg-[#0d1117] rounded-xl border border-white/10">
+  <h2 className="text-lg text-white mb-4">Revenue Breakdown</h2>
+  <RevenueChart data={revenueData} />
+</div>
+
+✅ 6. Add “Service Performance Analytics”
+
+Add analytics cards:
+
+Most requested service
+
+Average completion time
+
+Average quote amount
+
+Repeat customer rate
+
+Layout:
+
+<div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+  <AnalyticsCard title="Top Service" value="Brake Repair" />
+  <AnalyticsCard title="Avg Completion" value="2.4 hrs" />
+  <AnalyticsCard title="Avg Quote" value="$187" />
+  <AnalyticsCard title="Repeat Customers" value="38%" />
+</div>
+
+✅ 7. Add “Customer Reviews Carousel”
+
+Show your mechanic reviews:
+
+<div className="mt-10">
+  <h2 className="text-xl text-white mb-4">Customer Reviews</h2>
+  <ReviewsCarousel reviews={reviewList} />
+</div>
+
+✅ 8. Add “Shop Media Gallery”
+
+Let mechanics upload + showcase photos:
+
+<div className="mt-10">
+  <h2 className="text-xl text-white mb-4">Shop Media</h2>
+  <MediaGallery photos={mechanic.photos} />
+</div>
+
+✅ 9. Add “Tasks & Reminders” Panel
+
+For mechanic workflow:
+
+<TaskPanel tasks={mechanicTasks} />
+
+
+Example tasks:
+
+"Follow up with 2 customers"
+
+"Order brake rotors"
+
+"Respond to new lead"
+
+"Upload service photos"
+
+✅ 10. Add “AI Insights for Your Shop”
+
+AI-powered improvement suggestions:
+
+<div className="mt-10 p-6 bg-[#0b1117] rounded-xl border border-white/10">
+  <h2 className="text-lg font-semibold text-white mb-4">AI Insights</h2>
+  <AIShopInsights mechanic={mechanic} />
+</div>
+
+
+Examples:
+
+"You received 14 leads this week — 18% above your average."
+
+"Customers frequently request oil changes on Tuesdays."
+
+"Improving response time could boost conversion by 11%."
+
+🚀 FINAL RESULT
+
+This upgrade adds:
+
+✔ business analytics
+✔ charts
+✔ active job management
+✔ leads feed
+✔ revenue tracking
+✔ quick actions
+✔ shop media
+✔ customer reviews
+✔ AI insights
+✔ tasks/reminders
+✔ professional da
