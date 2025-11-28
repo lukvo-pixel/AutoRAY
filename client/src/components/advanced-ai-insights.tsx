@@ -15,7 +15,7 @@ interface AdvancedAIInsightsProps {
 export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analytics }: AdvancedAIInsightsProps) {
   // Fetch real market value for vehicle
   const { data: marketValue } = useQuery({
-    queryKey: ["market-value", vehicleId],
+    queryKey: ["market-value", vehicleId, vehicle?.currentMileage],
     queryFn: async () => {
       const res = await apiRequest("GET", `/api/valuation/${vehicleId}`);
       return res.json();
@@ -25,7 +25,7 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
 
   // Fetch smart analytics for current vehicle
   const { data: smartAnalytics, isLoading: analyticsLoading } = useQuery({
-    queryKey: ["smart-analytics", vehicleId],
+    queryKey: ["smart-analytics", vehicleId, vehicle?.currentMileage],
     queryFn: async () => {
       const res = await apiRequest("GET", `/api/analytics/${vehicleId}`);
       return res.json();
