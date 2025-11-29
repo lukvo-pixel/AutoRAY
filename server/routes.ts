@@ -493,6 +493,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/vehicles/active", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const vehicles = await storage.getVehicles(userId);
+      if (!vehicles || vehicles.length === 0) {
+        return res.json(null);
+      }
+      
+      // Try to get the active vehicle from localStorage preference
+      const activeVehicleId = req.query.activeVehicleId;
+      if (activeVehicleId) {
+        const activeVehicle = vehicles.find(v => v.id === activeVehicleId);
+        if (activeVehicle) {
+          return res.json(activeVehicle);
+        }
+      }
+      
+      // Fall back to first vehicle
+      res.json(vehicles[0]);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch active vehicle" });
+    }
+  });
+
   app.get("/api/vehicles/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;

@@ -122,7 +122,7 @@ function selectModel(message: string): "gpt-4.1" | "gpt-4.1-mini" {
 }
 
 // Build vehicle context from user's vehicle and maintenance history
-async function buildVehicleContext(userId: string, activeVehicleId?: string): Promise<string> {
+export async function buildVehicleContext(userId: string, activeVehicleId?: string): Promise<string> {
   try {
     const vehicles = await storage.getVehicles(userId);
     

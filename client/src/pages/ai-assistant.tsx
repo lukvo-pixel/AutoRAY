@@ -73,9 +73,18 @@ export default function AIAssistant() {
     queryKey: ["/api/vehicles"],
   });
 
-  const activeVehicle = activeVehicleId 
-    ? vehicles.find(v => v.id === activeVehicleId) || vehicles[0]
-    : vehicles[0];
+  // Fetch active vehicle with full context
+  const { data: activeVehicle } = useQuery<any>({
+    queryKey: ["/api/vehicles/active", activeVehicleId],
+    queryFn: async () => {
+      const url = activeVehicleId 
+        ? `/api/vehicles/active?activeVehicleId=${activeVehicleId}` 
+        : `/api/vehicles/active`;
+      const res = await fetch(url, { credentials: 'include' });
+      if (!res.ok) return null;
+      return res.json();
+    },
+  });
 
   const { data: chatHistory = [], isLoading: loadingHistory } = useQuery<ChatMessage[]>({
     queryKey: ["/api/ai/chat-history"],
