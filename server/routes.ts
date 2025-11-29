@@ -4849,9 +4849,77 @@ You behave EXACTLY like a real professional mechanic.
 
   app.get("/messages/vizo", isAuthenticated, async (req: any, res) => {
     try {
-      res.json([]); // Vizo messaging stub - return empty for now
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      if (!user) return res.status(404).json({ error: "User not found" });
+      
+      const friendIds = (user.friends || []) as string[];
+      if (friendIds.length === 0) return res.json([]);
+      
+      // Get last message for each friend conversation
+      const friends = await storage.getUsersByIds(friendIds);
+      const friendsWithMessages = await Promise.all(
+        friends.map(async (friend) => {
+          const conv = await storage.getOrCreateFriendConversation(userId, friend.id);
+          const messages = await storage.getFriendMessages(conv.id, 1);
+          const lastMsg = messages[messages.length - 1];
+          return {
+            id: friend.id,
+            firstName: friend.firstName,
+            lastName: friend.lastName,
+            username: friend.username,
+            profileImage: friend.profileImage,
+            isVerified: friend.isVerified,
+            lastMessage: lastMsg?.content || null,
+            lastMessageAt: conv.lastMessageAt,
+            conversationId: conv.id,
+          };
+        })
+      );
+      
+      res.json(friendsWithMessages.sort((a, b) => {
+        const timeA = new Date(a.lastMessageAt || 0).getTime();
+        const timeB = new Date(b.lastMessageAt || 0).getTime();
+        return timeB - timeA;
+      }));
     } catch (error) {
+      console.error("[/messages/vizo] Error:", error);
       res.status(500).json({ error: "Failed to fetch vizo messages" });
+    }
+  });
+
+  // Get friend messages
+  app.get("/api/vizo/messages/:conversationId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { conversationId } = req.params;
+      const messages = await storage.getFriendMessages(conversationId, 100);
+      res.json(messages.map(msg => ({
+        id: msg.id,
+        senderId: msg.senderId,
+        content: msg.content,
+        createdAt: msg.createdAt,
+      })));
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch messages" });
+    }
+  });
+
+  // Send friend message
+  app.post("/api/vizo/messages/:conversationId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { conversationId } = req.params;
+      const { content } = req.body;
+      const userId = req.user.claims.sub;
+      
+      if (!content || !content.trim()) {
+        return res.status(400).json({ error: "Message cannot be empty" });
+      }
+      
+      const message = await storage.sendFriendMessage(conversationId, userId, content);
+      res.json(message);
+    } catch (error) {
+      console.error("[/api/vizo/messages POST] Error:", error);
+      res.status(500).json({ error: "Failed to send message" });
     }
   });
 

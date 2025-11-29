@@ -83,9 +83,9 @@ export default function ChatPage() {
     queryKey: ["/api/auth/user"],
   });
 
-  const { data: conversations, isLoading: loadingConversations } = useQuery<Conversation[]>({
+  const { data: conversations, isLoading: loadingConversations } = useQuery({
     queryKey: [activeTab === "vizo" ? "/messages/vizo" : "/messages/mechanics"],
-    refetchInterval: 10000,
+    refetchInterval: 5000,
   });
 
   // Fetch separate unread counts for tabs
@@ -100,18 +100,22 @@ export default function ChatPage() {
   });
 
 
-  const { data: chatData, isLoading: loadingMessages } = useQuery<{ conversation: any; messages: Message[] }>({
-    queryKey: ["/api/chat/conversations", selectedConversation, "messages"],
+  const { data: chatData, isLoading: loadingMessages } = useQuery({
+    queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"],
     enabled: !!selectedConversation,
-    refetchInterval: 5000,
+    refetchInterval: 3000,
   });
 
   const sendMutation = useMutation({
     mutationFn: async (content: string) => {
-      return apiRequest("POST", `/api/chat/conversations/${selectedConversation}/messages`, { content });
+      if (activeTab === "vizo") {
+        return apiRequest("POST", `/api/vizo/messages/${selectedConversation}`, { content });
+      } else {
+        return apiRequest("POST", `/api/chat/conversations/${selectedConversation}/messages`, { content });
+      }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations", selectedConversation, "messages"] });
+      queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"] });
       queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/messages/vizo" : "/messages/mechanics"] });
       setMessageInput("");
     },
@@ -174,7 +178,7 @@ export default function ChatPage() {
     }
   };
 
-  const messages = chatData?.messages || [];
+  const messages = Array.isArray(chatData) ? chatData : (chatData?.messages || []);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<any[]>([]);
@@ -411,12 +415,53 @@ export default function ChatPage() {
             </ScrollArea>
           ) : (
             <ScrollArea className="flex-1">
-              {activeTab === "vizo" && !searchQuery ? (
+              {activeTab === "vizo" && !searchQuery && conversations ? (
+                <div className="divide-y divide-border/20">
+                  {conversations.length === 0 ? (
+                    <div className="p-6 text-center text-muted-foreground">
+                      <p className="text-sm mb-4">No friends yet</p>
+                      <Button variant="outline" onClick={() => setLocation("/vizo")} className="text-xs" data-testid="button-browse-vizo">
+                        Browse Vizo Feed
+                      </Button>
+                    </div>
+                  ) : (
+                    conversations.map((friend: any) => (
+                      <button
+                        key={friend.id}
+                        onClick={() => setSelectedConversation(friend.conversationId)}
+                        className={`w-full px-4 py-3 text-left transition-colors hover:bg-card/40 ${
+                          selectedConversation === friend.conversationId ? "bg-card/60" : ""
+                        }`}
+                        data-testid={`friend-${friend.id}`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <Avatar className="h-10 w-10 flex-shrink-0">
+                            <AvatarImage src={friend.profileImage || undefined} />
+                            <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                              {(friend.firstName?.[0] || '?')}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2 mb-0.5">
+                              <span className="text-sm font-medium truncate">
+                                {friend.firstName} {friend.lastName}
+                              </span>
+                              {friend.isVerified && (
+                                <Badge className="text-xs">✓</Badge>
+                              )}
+                            </div>
+                            <p className="text-xs text-muted-foreground truncate">
+                              {friend.lastMessage ? friend.lastMessage.substring(0, 40) + (friend.lastMessage.length > 40 ? '...' : '') : 'No messages'}
+                            </p>
+                          </div>
+                        </div>
+                      </button>
+                    ))
+                  )}
+                </div>
+              ) : activeTab === "vizo" && !searchQuery ? (
                 <div className="p-6 text-center text-muted-foreground">
-                  <p className="text-sm mb-4">Search for friends to start messaging</p>
-                  <Button variant="outline" onClick={() => setLocation("/vizo")} className="text-xs" data-testid="button-browse-vizo">
-                    Browse Vizo Feed
-                  </Button>
+                  <p className="text-sm mb-4">Loading friends...</p>
                 </div>
               ) : activeTab === "mechanic" && loadingConversations ? (
                 <div className="flex items-center justify-center h-20 text-muted-foreground text-sm">Loading...</div>
@@ -471,14 +516,14 @@ export default function ChatPage() {
 
         {/* Right Panel - Chat Window */}
         <div className="flex-1 flex flex-col">
-          {activeTab === "vizo" ? (
+          {activeTab === "vizo" && !selectedConversation ? (
             <div className="flex-1 flex items-center justify-center text-muted-foreground">
               <div className="text-center">
                 <p className="text-lg">Vizo Messages</p>
-                <p className="text-sm mt-2">Social feed interactions only</p>
+                <p className="text-sm mt-2">Select a friend to start messaging</p>
               </div>
             </div>
-          ) : !selectedConversation ? (
+          ) : activeTab === "mechanic" && !selectedConversation ? (
             <div className="flex-1 flex items-center justify-center text-muted-foreground">
               <div className="text-center">
                 <p className="text-lg">Select a conversation</p>
