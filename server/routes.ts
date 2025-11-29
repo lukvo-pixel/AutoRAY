@@ -3172,7 +3172,7 @@ You behave EXACTLY like a real professional mechanic.
   // Friend request endpoints
   app.get("/api/friends/requests", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.id;
+      const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       if (!user) return res.status(404).json({ error: "User not found" });
       
@@ -3189,7 +3189,7 @@ You behave EXACTLY like a real professional mechanic.
 
   app.post("/api/friends/requests/:userId/accept", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.id;
+      const userId = req.user.claims.sub;
       const requesterId = req.params.userId;
       
       const currentUser = await storage.getUser(userId);
@@ -3241,7 +3241,7 @@ You behave EXACTLY like a real professional mechanic.
 
   app.post("/api/friends/requests/:userId/decline", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.id;
+      const userId = req.user.claims.sub;
       const requesterId = req.params.userId;
       
       const currentUser = await storage.getUser(userId);

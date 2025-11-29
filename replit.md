@@ -25,23 +25,25 @@ The platform features an Apple-inspired glassmorphism aesthetic with frosted gla
 - **Multilingual Support**: Full i18n infrastructure across all features in English, Spanish, and Chinese.
 - **Payment Integration**: Stripe Elements for multi-payment method processing.
 - **User Profile System**: A LinkedIn-style professional profile with verification and role-based badges.
-- **@Username Social System** (NEW): Complete Instagram-style @mention autocomplete, verified badges, profile hover cards, and friend discovery with suggested users. Includes real-time username search, mutual friends tracking, and seamless follow/unfollow workflow.
+- **@Username Social System**: Complete Instagram-style @mention autocomplete, verified badges, profile hover cards, and friend discovery with suggested users. Includes real-time username search, mutual friends tracking, and seamless follow/unfollow workflow.
+- **Friend Request System**: Complete friend request workflow with accept/decline buttons in Vizo Messages, friend/following/followers arrays, and real-time status updates.
 
 ### Technical Implementations
 - **Frontend**: React with TypeScript, Vite, Wouter, Shadcn UI (Radix UI + Tailwind CSS), TanStack Query, React Hook Form with Zod validation. Styling uses Tailwind CSS with custom glassmorphism utilities and electric cyan/purple accents.
-- **Backend**: Express.js server with TypeScript, modular, route-based architecture. OIDC authentication with Replit Auth via Passport.js and PostgreSQL sessions. RESTful APIs support maintenance, predictions, system health, forecasts, analytics, and social features (user search, follow/unfollow, suggested users). Replit Object Storage for user uploads.
+- **Backend**: Express.js server with TypeScript, modular, route-based architecture. OIDC authentication with Replit Auth via Passport.js and PostgreSQL sessions. RESTful APIs support maintenance, predictions, system health, forecasts, analytics, and social features (user search, follow/unfollow, friend requests). Replit Object Storage for user uploads.
 - **AI Service**: GPT-5 streaming chat with comprehensive function tools, including vehicle data access, smart navigation, intelligent car recommendations, VIN decoding, and predictive maintenance tools (`generate_predictive_maintenance`, `get_predictive_maintenance`, `get_system_health`, `suggest_predictive_maintenance`).
-- **Database**: PostgreSQL (Neon serverless driver) with Drizzle ORM. Schema includes core tables (`users`, `vehicles`, `maintenanceRecords`, `userVizos`), social tables (`userFollows`, `vizoConversations`, `vizoMessages`), and predictive maintenance tables (`predictiveMaintenancePredictions`, `systemHealthScores`, `maintenanceForecasts`, `predictiveAnalytics`) with UUID-based varchar IDs and indexed username/verified fields for performance.
+- **Database**: PostgreSQL (Neon serverless driver) with Drizzle ORM. Schema includes core tables (`users`, `vehicles`, `maintenanceRecords`, `userVizos`), social tables (`userFollows`, `vizoConversations`, `vizoMessages`), and predictive maintenance tables (`predictiveMaintenancePredictions`, `systemHealthScores`, `maintenanceForecasts`, `predictiveAnalytics`). Users table extended with social arrays: `friends`, `followers`, `following`, `pending_requests`, `sent_requests`, `notifications`.
 - **Authentication**: Replit OAuth using OpenID Connect (OIDC) with HTTP-only, secure cookies, and resource-based access control.
 
-## Recent Features (Session: @Username Social System)
-- Added `username` (unique, indexed) and `isVerified` (boolean) fields to users table
-- Created reusable components: `MentionAutocomplete`, `ProfileHoverCard`, `UserSearchResultCard`, `UserBadge`
-- Implemented backend endpoints: `/api/users/search-mention` (real-time @mention lookup), `/api/users/suggested` (personalized user discovery)
-- Integrated friend search + suggested users into Vizo Messages tab with Instagram-style UI
-- Added follower/following system with `userFollows` table for tracking relationships
-- Implemented verified badge display across autocomplete, hover cards, and search results
-- Fixed database migration: manually added username and isVerified columns to PostgreSQL
+## Recent Features (Session: Friend Request System)
+- Added database array fields to users: friends, followers, following, pending_requests, sent_requests, notifications
+- Created `FriendRequestPanel` component showing incoming friend requests with Accept/Decline buttons
+- Created `FriendRequestCard` component for individual request display with verified badge support
+- Implemented backend endpoints: `/api/friends/requests` (GET), `/api/friends/requests/:userId/accept` (POST), `/api/friends/requests/:userId/decline` (POST)
+- Integrated friend request panel into Vizo Messages tab above search bar
+- Added real-time friend request polling (10-second refetch interval)
+- Implemented accept/decline mutations with automatic cache invalidation and toast notifications
+- Fixed auth user ID to use consistent `req.user.claims.sub` pattern across all new endpoints
 
 ## External Dependencies
 
