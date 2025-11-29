@@ -30,6 +30,41 @@
   border-bottom: 2px solid #7a4bff;
 }
 
+/* Vizo/Mechanic Segmented Control */
+.vizo-mechanic-switch {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 6px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+
+.switch-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 0;
+  cursor: pointer;
+  color: #aaa;
+  font-size: 14px;
+  transition: all 0.25s ease;
+  font-weight: 500;
+}
+
+.switch-btn:hover {
+  color: #fff;
+}
+
+.switch-btn.active {
+  background: rgba(122, 75, 255, 0.25);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(122, 75, 255, 0.5);
+}
+
 /* Ensure proper viewport scaling and prevent zoom-in on load */
 html {
   width: 100%;

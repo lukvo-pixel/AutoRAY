@@ -422,7 +422,31 @@ export default function ChatPage() {
             </div>
           )}
 
-          {/* Search Bar - Below Friend Requests */}
+          {/* Vizo/Mechanic Segmented Control */}
+          {activeTab === "vizo" && (
+            <div className="px-4 pt-4">
+              <div className="vizo-mechanic-switch">
+                <button
+                  className={`switch-btn ${!searchQuery ? "active" : ""}`}
+                  data-view="vizo"
+                  data-testid="switch-vizo-view"
+                  onClick={() => setSearchQuery("")}
+                >
+                  Vizo
+                </button>
+                <button
+                  className={`switch-btn ${searchQuery ? "active" : ""}`}
+                  data-view="mechanic"
+                  data-testid="switch-mechanic-view"
+                  onClick={() => setSearchQuery("mechanic")}
+                >
+                  Mechanic
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Search Bar - Below Segmented Control */}
           <div className="relative z-10 p-4 border-b border-border/20 bg-background/30">
             <Input 
               placeholder={activeTab === "vizo" ? "Search friends..." : "Search..."} 
