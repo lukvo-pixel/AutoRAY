@@ -417,32 +417,36 @@ export class DatabaseStorage implements IStorage {
 
   async getUserVizos(userId?: string, limit = 100, offset = 0): Promise<UserVizoWithAggregates[]> {
     let query = db
-      .select({
-        ...getTableColumns(userVizos),
-        userName: users.username,
-        userProfileImage: users.profileImage,
-      })
+      .select()
       .from(userVizos)
       .leftJoin(users, eq(userVizos.userId, users.id));
     
     if (userId) {
       query = query.where(eq(userVizos.userId, userId));
     }
-    const vizos = await query.orderBy(desc(userVizos.createdAt)).limit(limit).offset(offset);
-    return vizos as UserVizoWithAggregates[];
+    const results = await query.orderBy(desc(userVizos.createdAt)).limit(limit).offset(offset);
+    
+    return results.map(row => ({
+      ...row.user_vizos,
+      userName: row.users?.username || '',
+      userProfileImage: row.users?.profileImage || null,
+    })) as UserVizoWithAggregates[];
   }
 
   async getVizo(vizoId: string): Promise<UserVizoWithAggregates | undefined> {
-    const [vizo] = await db
-      .select({
-        ...getTableColumns(userVizos),
-        userName: users.username,
-        userProfileImage: users.profileImage,
-      })
+    const [result] = await db
+      .select()
       .from(userVizos)
       .leftJoin(users, eq(userVizos.userId, users.id))
       .where(eq(userVizos.id, vizoId));
-    return vizo as UserVizoWithAggregates | undefined;
+    
+    if (!result) return undefined;
+    
+    return {
+      ...result.user_vizos,
+      userName: result.users?.username || '',
+      userProfileImage: result.users?.profileImage || null,
+    } as UserVizoWithAggregates;
   }
 
   async updateVizoViews(vizoId: string): Promise<void> {
