@@ -104,8 +104,6 @@ function Router() {
             <Route path="/explore/cars" component={withTransition(ExploreCarFinder)} />
             <Route path="/request-service" component={withTransition(RequestService)} />
             <Route path="/car-hologram" component={withTransition(CarHologram)} />
-            <Route path="/vizo" component={withTransition(Vizo)} />
-            <Route path="/my-vizo" component={withTransition(MyVizo)} />
             <Route path="/marketplace" component={withTransition(Marketplace)} />
             <Route path="/privacy-policy" component={withTransition(PrivacyPolicy)} />
             <Route path="/terms-of-service" component={withTransition(TermsOfService)} />
@@ -122,6 +120,8 @@ function Router() {
                 <Route path="/maintenance-plan" component={withTransition(Maintenance)} />
                 <Route path="/maintenance/new" component={withTransition(MaintenanceForm)} />
                 <Route path="/history" component={withTransition(ServiceHistory)} />
+                <Route path="/vizo" component={withTransition(Vizo)} />
+                <Route path="/my-vizo" component={withTransition(MyVizo)} />
                 <Route path="/ai-assistant" component={withTransition(AIAssistant)} />
                 <Route path="/payment" component={withTransition(Payment)} />
                 <Route path="/profile" component={withTransition(Profile)} />
