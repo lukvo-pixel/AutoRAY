@@ -4772,6 +4772,27 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  app.get("/api/users/search-mention", isAuthenticated, async (req: any, res) => {
+    try {
+      const { q = "" } = req.query;
+      if (!q || q.length < 1) return res.json([]);
+      const results = await storage.searchUsersByUsername(q as string, 20);
+      res.json(results);
+    } catch (error) {
+      res.status(500).json({ error: "Search failed" });
+    }
+  });
+
+  app.get("/api/users/suggested", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const suggested = await storage.getSuggestedUsers(userId, 10);
+      res.json(suggested);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch suggestions" });
+    }
+  });
+
   app.get("/api/chat/conversations/:conversationId/messages", isAuthenticated, async (req: any, res) => {
     try {
       const { conversationId } = req.params;

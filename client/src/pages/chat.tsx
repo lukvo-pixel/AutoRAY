@@ -11,6 +11,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film, Check, CheckCheck } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
+import { MentionAutocomplete } from "@/components/mention-autocomplete";
+import { UserSearchResultCard } from "@/components/user-search-result-card";
 
 type MessageTab = "vizo" | "mechanic";
 
@@ -174,6 +176,9 @@ export default function ChatPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [followingMap, setFollowingMap] = useState<Record<string, boolean>>({});
+  const [messageText, setMessageText] = useState("");
+  const [suggestedUsers, setSuggestedUsers] = useState<any[]>([]);
+  const [mentionOpen, setMentionOpen] = useState(false);
 
   const searchQuery_deb = useQuery({
     queryKey: ["/api/vizo/search-users", searchQuery],
@@ -185,9 +190,22 @@ export default function ChatPage() {
     enabled: !!searchQuery && searchQuery.length >= 2,
   });
 
+  const suggestedQuery = useQuery({
+    queryKey: ["/api/users/suggested"],
+    queryFn: async () => {
+      const res = await fetch("/api/users/suggested");
+      if (!res.ok) return [];
+      return res.json();
+    },
+  });
+
   useEffect(() => {
     if (searchQuery_deb.data) setSearchResults(searchQuery_deb.data);
   }, [searchQuery_deb.data]);
+
+  useEffect(() => {
+    if (suggestedQuery.data) setSuggestedUsers(suggestedQuery.data);
+  }, [suggestedQuery.data]);
 
   const followMutation = useMutation({
     mutationFn: (userId: string) => apiRequest("POST", "/api/vizo/follow", { followingId: userId }),
@@ -203,6 +221,15 @@ export default function ChatPage() {
       setFollowingMap(p => ({ ...p, [userId]: false }));
     },
   });
+
+  const insertMention = (username: string) => {
+    const lastAtIndex = messageText.lastIndexOf("@");
+    if (lastAtIndex === -1) return;
+    const before = messageText.substring(0, lastAtIndex);
+    const after = messageText.substring(messageText.indexOf(" ", lastAtIndex) || messageText.length);
+    setMessageText(before + "@" + username + after);
+    setMentionOpen(false);
+  };
 
   return (
     <div className="h-screen flex flex-col" style={{
@@ -255,48 +282,48 @@ export default function ChatPage() {
               {searchResults.length === 0 ? (
                 <div className="p-4 text-center text-muted-foreground text-sm">No users found</div>
               ) : (
-                <div className="divide-y divide-border/20">
+                <div className="space-y-2 p-4">
                   {searchResults.map((user) => (
-                    <div key={user.id} className="px-4 py-3 hover:bg-card/40 transition-colors flex items-center gap-3">
-                      <Avatar className="h-10 w-10 flex-shrink-0 border border-border/30">
-                        <AvatarImage src={user.profileImage || undefined} />
-                        <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20 text-xs">
-                          {user.firstName?.[0]}{user.lastName?.[0]}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{user.firstName} {user.lastName}</p>
-                        <p className="text-xs text-muted-foreground truncate">{user.location || user.email}</p>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant={followingMap[user.id] ? "secondary" : "default"}
-                        onClick={() => followingMap[user.id] ? unfollowMutation.mutate(user.id) : followMutation.mutate(user.id)}
-                        disabled={followMutation.isPending || unfollowMutation.isPending}
-                        className="flex-shrink-0 text-xs"
-                        data-testid={`button-follow-${user.id}`}
-                      >
-                        {followingMap[user.id] ? "Following" : "Follow"}
-                      </Button>
-                    </div>
+                    <UserSearchResultCard
+                      key={user.id}
+                      user={user}
+                      onFollow={() => followMutation.mutate(user.id)}
+                    />
                   ))}
                 </div>
               )}
             </ScrollArea>
+          ) : activeTab === "vizo" && suggestedUsers.length > 0 ? (
+            <ScrollArea className="flex-1">
+              <div className="p-4 space-y-4">
+                <div>
+                  <p className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wider">Suggested For You</p>
+                  <div className="space-y-2">
+                    {suggestedUsers.slice(0, 5).map((user) => (
+                      <UserSearchResultCard
+                        key={user.id}
+                        user={user}
+                        onFollow={() => followMutation.mutate(user.id)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </ScrollArea>
           ) : (
             <ScrollArea className="flex-1">
-              {activeTab === "vizo" ? (
+              {activeTab === "vizo" && !searchQuery ? (
                 <div className="p-6 text-center text-muted-foreground">
                   <p className="text-sm mb-4">Search for friends to start messaging</p>
                   <Button variant="outline" onClick={() => setLocation("/vizo")} className="text-xs" data-testid="button-browse-vizo">
                     Browse Vizo Feed
                   </Button>
                 </div>
-              ) : loadingConversations ? (
+              ) : activeTab === "mechanic" && loadingConversations ? (
                 <div className="flex items-center justify-center h-20 text-muted-foreground text-sm">Loading...</div>
-              ) : !conversations?.length ? (
+              ) : activeTab === "mechanic" && !conversations?.length ? (
                 <div className="flex items-center justify-center h-20 text-muted-foreground text-sm">No mechanic messages</div>
-              ) : (
+              ) : activeTab === "mechanic" && (
                 <div className="divide-y divide-border/20">
                   {conversations.map((conv) => (
                     <button

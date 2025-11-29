@@ -31,6 +31,7 @@ export const users = pgTable("users", {
   email: varchar("email").unique(),
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
+  username: varchar("username", { length: 50 }).unique(),
   profileImage: varchar("profile_image"),
   role: varchar("role", { length: 50 }),
   phoneNumber: varchar("phone_number", { length: 20 }),
@@ -40,6 +41,7 @@ export const users = pgTable("users", {
   location: varchar("location", { length: 200 }),
   birthday: timestamp("birthday"),
   bio: text("bio"),
+  isVerified: integer("is_verified").default(0).notNull(),
   preferredLatitude: text("preferred_latitude"),
   preferredLongitude: text("preferred_longitude"),
   preferredLocationName: varchar("preferred_location_name", { length: 200 }),
@@ -48,7 +50,9 @@ export const users = pgTable("users", {
   mechanicListingId: varchar("mechanic_listing_id").references(() => mechanics.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => [
+  index("idx_users_username").on(table.username),
+]);
 
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;

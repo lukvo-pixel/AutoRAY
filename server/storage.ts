@@ -2238,6 +2238,44 @@ Your appointment for **${serviceName}** with **${mechanicName}** status is now: 
     )).limit(limit);
   }
 
+  async searchUsersByUsername(query: string, limit: number = 20): Promise<any[]> {
+    const { users } = await import("@shared/schema");
+    if (!query || query.length < 1) return [];
+    const searchStart = query;
+    const searchEnd = query + "\uf8ff";
+    return await db.select({
+      id: users.id,
+      firstName: users.firstName,
+      lastName: users.lastName,
+      username: users.username,
+      profileImage: users.profileImage,
+      isVerified: users.isVerified,
+      bio: users.bio,
+      location: users.location,
+    }).from(users).where(and(
+      sql`${users.username} >= ${searchStart}`,
+      sql`${users.username} <= ${searchEnd}`
+    )).limit(limit);
+  }
+
+  async getSuggestedUsers(userId: string, limit: number = 5): Promise<any[]> {
+    const { users, userFollows } = await import("@shared/schema");
+    return await db.select({
+      id: users.id,
+      firstName: users.firstName,
+      lastName: users.lastName,
+      username: users.username,
+      profileImage: users.profileImage,
+      isVerified: users.isVerified,
+      bio: users.bio,
+      location: users.location,
+    }).from(users).where(
+      sql`${users.id} != ${userId} AND ${users.id} NOT IN (
+        SELECT ${userFollows.followingId} FROM ${userFollows} WHERE ${userFollows.followerId} = ${userId}
+      )`
+    ).limit(limit);
+  }
+
   async getUpcomingScheduledEvents(userId: string): Promise<any[]> {
     const { scheduledMaintenanceEvents, vehicles, mechanics, bookings } = await import("@shared/schema");
     
