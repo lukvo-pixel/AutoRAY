@@ -71,6 +71,12 @@ export function FloatingChat() {
   const [isStreaming, setIsStreaming] = useState(false);
   const [expandedMessage, setExpandedMessage] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  
+  // Dragging state
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
 
   const { data: chatHistory = [] } = useQuery<ChatMessage[]>({
     queryKey: ["/api/ai/chat-history"],
@@ -80,6 +86,49 @@ export function FloatingChat() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatHistory, streamingMessage]);
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    setIsDragging(true);
+    setDragOffset({
+      x: e.clientX - rect.left + position.x,
+      y: e.clientY - rect.top + position.y,
+    });
+  };
+
+  useEffect(() => {
+    if (!isDragging) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const newX = e.clientX - dragOffset.x;
+      const newY = e.clientY - dragOffset.y;
+
+      // Viewport bounds checking
+      const maxX = window.innerWidth - 380 - 24; // widget width + padding
+      const maxY = window.innerHeight - 600 - 24; // widget height + padding
+      
+      const boundedX = Math.max(0, Math.min(newX, maxX));
+      const boundedY = Math.max(0, Math.min(newY, maxY));
+
+      // Prevent overlap with message input (if on messages page)
+      const finalY = Math.max(0, Math.min(boundedY, window.innerHeight - 620));
+
+      setPosition({ x: boundedX, y: finalY });
+    };
+
+    const handleMouseUp = () => {
+      setIsDragging(false);
+    };
+
+    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mouseup", handleMouseUp);
+
+    return () => {
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, [isDragging, dragOffset]);
 
   useEffect(() => {
     const handlePageExit = () => {
@@ -237,9 +286,17 @@ export function FloatingChat() {
   }
 
   return (
-    <Card className="fixed bottom-6 right-6 w-[380px] h-[600px] shadow-2xl z-50 flex flex-col border-primary/30 bg-card/95 backdrop-blur-sm shadow-[0_0_40px_rgba(0,240,255,0.2)]">
+    <Card 
+      ref={cardRef}
+      className="fixed w-[380px] h-[600px] shadow-2xl z-50 flex flex-col border-primary/30 bg-card/95 backdrop-blur-sm shadow-[0_0_40px_rgba(0,240,255,0.2)]"
+      style={{ left: `${position.x}px`, top: `${position.y}px` }}
+    >
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-primary/20 bg-gradient-to-r from-primary/10 to-accent/10">
+      <div 
+        className="flex items-center justify-between p-4 border-b border-primary/20 bg-gradient-to-r from-primary/10 to-accent/10 cursor-grab active:cursor-grabbing"
+        onMouseDown={handleMouseDown}
+        data-testid="header-draggable"
+      >
         <div className="flex items-center gap-3">
           <EvoAvatar size="sm" animated />
           <div>
