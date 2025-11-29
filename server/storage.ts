@@ -2205,6 +2205,39 @@ Your appointment for **${serviceName}** with **${mechanicName}** status is now: 
       .where(eq(scheduledMaintenanceEvents.bookingId, bookingId));
   }
 
+  // Vizo friend operations
+  async followUser(followerId: string, followingId: string): Promise<boolean> {
+    const { userFollows } = await import("@shared/schema");
+    try {
+      await db.insert(userFollows).values({ followerId, followingId });
+      return true;
+    } catch {
+      return false; // Already following
+    }
+  }
+
+  async unfollowUser(followerId: string, followingId: string): Promise<void> {
+    const { userFollows } = await import("@shared/schema");
+    await db.delete(userFollows).where(and(eq(userFollows.followerId, followerId), eq(userFollows.followingId, followingId)));
+  }
+
+  async isFollowing(followerId: string, followingId: string): Promise<boolean> {
+    const { userFollows } = await import("@shared/schema");
+    const result = await db.select().from(userFollows).where(and(eq(userFollows.followerId, followerId), eq(userFollows.followingId, followingId))).limit(1);
+    return result.length > 0;
+  }
+
+  async searchUsers(query: string, limit: number = 10): Promise<any[]> {
+    const { users } = await import("@shared/schema");
+    const searchPattern = `%${query}%`;
+    return await db.select().from(users).where(or(
+      sql`${users.firstName} ILIKE ${searchPattern}`,
+      sql`${users.lastName} ILIKE ${searchPattern}`,
+      sql`${users.email} ILIKE ${searchPattern}`,
+      sql`${users.phoneNumber} ILIKE ${searchPattern}`
+    )).limit(limit);
+  }
+
   async getUpcomingScheduledEvents(userId: string): Promise<any[]> {
     const { scheduledMaintenanceEvents, vehicles, mechanics, bookings } = await import("@shared/schema");
     

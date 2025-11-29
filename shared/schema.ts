@@ -443,6 +443,49 @@ export const vizoLikes = pgTable("vizo_likes", {
 
 export type VizoLike = typeof vizoLikes.$inferSelect;
 
+// User Follows table - for Vizo friend discovery
+export const userFollows = pgTable("user_follows", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  followerId: varchar("follower_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  followingId: varchar("following_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  uniqueIndex("idx_user_follow_unique").on(table.followerId, table.followingId),
+  index("idx_user_follows_follower_id").on(table.followerId),
+  index("idx_user_follows_following_id").on(table.followingId),
+]);
+
+export type UserFollow = typeof userFollows.$inferSelect;
+
+// Vizo Conversations table - separate from mechanic messages
+export const vizoConversations = pgTable("vizo_conversations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  user1Id: varchar("user1_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  user2Id: varchar("user2_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  lastMessageAt: timestamp("last_message_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  uniqueIndex("idx_vizo_conv_unique").on(table.user1Id, table.user2Id),
+  index("idx_vizo_conv_user1_id").on(table.user1Id),
+  index("idx_vizo_conv_user2_id").on(table.user2Id),
+]);
+
+export type VizoConversation = typeof vizoConversations.$inferSelect;
+
+// Vizo Messages table - separate from mechanic messages
+export const vizoMessages = pgTable("vizo_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  conversationId: varchar("conversation_id").notNull().references(() => vizoConversations.id, { onDelete: "cascade" }),
+  senderId: varchar("sender_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  content: text("content").notNull(),
+  isRead: integer("is_read").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_vizo_messages_conversation_id").on(table.conversationId),
+  index("idx_vizo_messages_sender_id").on(table.senderId),
+  index("idx_vizo_messages_is_read").on(table.isRead),
+]);
+
 // Mechanics table
 export const mechanics = pgTable("mechanics", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -820,10 +863,24 @@ export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   createdAt: true,
 });
 
+export const insertVizoConversationSchema = createInsertSchema(vizoConversations).omit({
+  id: true,
+  lastMessageAt: true,
+  createdAt: true,
+});
+
+export const insertVizoMessageSchema = createInsertSchema(vizoMessages).omit({
+  id: true,
+  isRead: true,
+  createdAt: true,
+});
+
 export type InsertChatConversation = z.infer<typeof insertChatConversationSchema>;
 export type ChatConversation = typeof chatConversations.$inferSelect;
 export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
 export type ChatMessage = typeof chatMessages.$inferSelect;
+export type InsertVizoConversation = z.infer<typeof insertVizoConversationSchema>;
+export type InsertVizoMessage = z.infer<typeof insertVizoMessageSchema>;
 
 // Maintenance Categories
 export const MAINTENANCE_CATEGORIES = [

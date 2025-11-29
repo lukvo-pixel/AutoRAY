@@ -171,6 +171,39 @@ export default function ChatPage() {
 
   const messages = chatData?.messages || [];
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [followingMap, setFollowingMap] = useState<Record<string, boolean>>({});
+
+  const searchQuery_deb = useQuery({
+    queryKey: ["/api/vizo/search-users", searchQuery],
+    queryFn: async () => {
+      if (!searchQuery || searchQuery.length < 2) return [];
+      const res = await fetch(`/api/vizo/search-users?q=${encodeURIComponent(searchQuery)}`);
+      return res.json();
+    },
+    enabled: !!searchQuery && searchQuery.length >= 2,
+  });
+
+  useEffect(() => {
+    if (searchQuery_deb.data) setSearchResults(searchQuery_deb.data);
+  }, [searchQuery_deb.data]);
+
+  const followMutation = useMutation({
+    mutationFn: (userId: string) => apiRequest("POST", "/api/vizo/follow", { followingId: userId }),
+    onSuccess: (_, userId) => {
+      setFollowingMap(p => ({ ...p, [userId]: true }));
+      toast({ title: "Followed!", duration: 2000 });
+    },
+  });
+
+  const unfollowMutation = useMutation({
+    mutationFn: (userId: string) => apiRequest("POST", "/api/vizo/unfollow", { followingId: userId }),
+    onSuccess: (_, userId) => {
+      setFollowingMap(p => ({ ...p, [userId]: false }));
+    },
+  });
+
   return (
     <div className="h-screen flex flex-col" style={{
       background: 'linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%)'
@@ -179,7 +212,7 @@ export default function ChatPage() {
       <div className="flex items-center gap-6 px-6 py-4 border-b border-border/20">
         <div className="flex gap-8">
           <button
-            onClick={() => { setActiveTab("vizo"); setSelectedConversation(null); }}
+            onClick={() => { setActiveTab("vizo"); setSelectedConversation(null); setSearchQuery(""); }}
             className={`font-medium text-sm transition-all pb-2 relative ${
               activeTab === "vizo" ? "text-white" : "text-muted-foreground hover:text-foreground"
             }`}
@@ -203,69 +236,111 @@ export default function ChatPage() {
 
       {/* Main Content - Two Column Layout */}
       <div className="flex flex-1 overflow-hidden">
-        {/* Left Panel - Conversation List */}
+        {/* Left Panel - Conversation List / Friend Search */}
         <div className="w-80 border-r border-border/20 flex flex-col">
           {/* Search Bar */}
           <div className="p-4 border-b border-border/20">
             <Input 
-              placeholder="Search..." 
+              placeholder={activeTab === "vizo" ? "Search friends..." : "Search..."} 
+              value={activeTab === "vizo" ? searchQuery : ""}
+              onChange={(e) => activeTab === "vizo" && setSearchQuery(e.target.value)}
               className="h-10 bg-background/40 border-border/30 rounded-full text-sm"
               data-testid="input-search-conversations"
             />
           </div>
 
-          {/* Conversation List */}
-          <ScrollArea className="flex-1">
-            {loadingConversations ? (
-              <div className="flex items-center justify-center h-20 text-muted-foreground text-sm">Loading...</div>
-            ) : !conversations?.length ? (
-              <div className="flex items-center justify-center h-20 text-muted-foreground text-sm">
-                {activeTab === "vizo" ? "No Vizo messages" : "No mechanic messages"}
-              </div>
-            ) : (
-              <div className="divide-y divide-border/20">
-                {conversations.map((conv) => (
-                  <button
-                    key={conv.id}
-                    onClick={() => setSelectedConversation(conv.id)}
-                    className={`w-full px-4 py-3 text-left transition-colors hover:bg-card/40 ${
-                      selectedConversation === conv.id ? "bg-card/60" : ""
-                    }`}
-                    data-testid={`conversation-item-${conv.id}`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="relative flex-shrink-0">
-                        <Avatar className="h-12 w-12 border border-border/30">
-                          <AvatarImage src={conv.mechanic?.logoUrl || undefined} />
-                          <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                            <Wrench className="h-5 w-5 text-cyan-400" />
-                          </AvatarFallback>
-                        </Avatar>
-                        {conv.unreadCount > 0 && (
-                          <div className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-blue-500 flex items-center justify-center">
-                            <span className="text-xs font-semibold text-white">
-                              {conv.unreadCount > 9 ? "9+" : conv.unreadCount}
+          {/* Vizo Friend Search Results */}
+          {activeTab === "vizo" && searchQuery ? (
+            <ScrollArea className="flex-1">
+              {searchResults.length === 0 ? (
+                <div className="p-4 text-center text-muted-foreground text-sm">No users found</div>
+              ) : (
+                <div className="divide-y divide-border/20">
+                  {searchResults.map((user) => (
+                    <div key={user.id} className="px-4 py-3 hover:bg-card/40 transition-colors flex items-center gap-3">
+                      <Avatar className="h-10 w-10 flex-shrink-0 border border-border/30">
+                        <AvatarImage src={user.profileImage || undefined} />
+                        <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20 text-xs">
+                          {user.firstName?.[0]}{user.lastName?.[0]}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate">{user.firstName} {user.lastName}</p>
+                        <p className="text-xs text-muted-foreground truncate">{user.location || user.email}</p>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant={followingMap[user.id] ? "secondary" : "default"}
+                        onClick={() => followingMap[user.id] ? unfollowMutation.mutate(user.id) : followMutation.mutate(user.id)}
+                        disabled={followMutation.isPending || unfollowMutation.isPending}
+                        className="flex-shrink-0 text-xs"
+                        data-testid={`button-follow-${user.id}`}
+                      >
+                        {followingMap[user.id] ? "Following" : "Follow"}
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </ScrollArea>
+          ) : (
+            <ScrollArea className="flex-1">
+              {activeTab === "vizo" ? (
+                <div className="p-6 text-center text-muted-foreground">
+                  <p className="text-sm mb-4">Search for friends to start messaging</p>
+                  <Button variant="outline" onClick={() => setLocation("/vizo")} className="text-xs" data-testid="button-browse-vizo">
+                    Browse Vizo Feed
+                  </Button>
+                </div>
+              ) : loadingConversations ? (
+                <div className="flex items-center justify-center h-20 text-muted-foreground text-sm">Loading...</div>
+              ) : !conversations?.length ? (
+                <div className="flex items-center justify-center h-20 text-muted-foreground text-sm">No mechanic messages</div>
+              ) : (
+                <div className="divide-y divide-border/20">
+                  {conversations.map((conv) => (
+                    <button
+                      key={conv.id}
+                      onClick={() => setSelectedConversation(conv.id)}
+                      className={`w-full px-4 py-3 text-left transition-colors hover:bg-card/40 ${
+                        selectedConversation === conv.id ? "bg-card/60" : ""
+                      }`}
+                      data-testid={`conversation-item-${conv.id}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="relative flex-shrink-0">
+                          <Avatar className="h-12 w-12 border border-border/30">
+                            <AvatarImage src={conv.mechanic?.logoUrl || undefined} />
+                            <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                              <Wrench className="h-5 w-5 text-cyan-400" />
+                            </AvatarFallback>
+                          </Avatar>
+                          {conv.unreadCount > 0 && (
+                            <div className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-blue-500 flex items-center justify-center">
+                              <span className="text-xs font-semibold text-white">
+                                {conv.unreadCount > 9 ? "9+" : conv.unreadCount}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2 mb-0.5">
+                            <span className={`text-sm truncate ${conv.unreadCount > 0 ? "font-semibold" : "font-medium"}`}>
+                              {conv.mechanic?.businessName || "Mechanic"}
+                            </span>
+                            <span className="text-xs text-muted-foreground flex-shrink-0">
+                              {formatConversationDate(new Date(conv.lastMessageAt))}
                             </span>
                           </div>
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2 mb-0.5">
-                          <span className={`text-sm truncate ${conv.unreadCount > 0 ? "font-semibold" : "font-medium"}`}>
-                            {conv.mechanic?.businessName || "Mechanic"}
-                          </span>
-                          <span className="text-xs text-muted-foreground flex-shrink-0">
-                            {formatConversationDate(new Date(conv.lastMessageAt))}
-                          </span>
+                          <p className="text-xs text-muted-foreground truncate">Last message preview...</p>
                         </div>
-                        <p className="text-xs text-muted-foreground truncate">Last message preview...</p>
                       </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            )}
-          </ScrollArea>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </ScrollArea>
+          )}
         </div>
 
         {/* Right Panel - Chat Window */}

@@ -4721,6 +4721,57 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  app.get("/api/vizo/search-users", isAuthenticated, async (req: any, res) => {
+    try {
+      const { q = "" } = req.query;
+      if (!q || q.length < 2) return res.json([]);
+      const results = await storage.searchUsers(q as string, 20);
+      res.json(results.map(u => ({
+        id: u.id,
+        firstName: u.firstName,
+        lastName: u.lastName,
+        email: u.email,
+        profileImage: u.profileImage,
+        location: u.preferredLocationName,
+      })));
+    } catch (error) {
+      res.status(500).json({ error: "Search failed" });
+    }
+  });
+
+  app.post("/api/vizo/follow", isAuthenticated, async (req: any, res) => {
+    try {
+      const { followingId } = req.body;
+      const followerId = req.user.id;
+      const success = await storage.followUser(followerId, followingId);
+      res.json({ success, following: success });
+    } catch (error) {
+      res.status(500).json({ error: "Follow failed" });
+    }
+  });
+
+  app.post("/api/vizo/unfollow", isAuthenticated, async (req: any, res) => {
+    try {
+      const { followingId } = req.body;
+      const followerId = req.user.id;
+      await storage.unfollowUser(followerId, followingId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Unfollow failed" });
+    }
+  });
+
+  app.get("/api/vizo/is-following/:userId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { userId } = req.params;
+      const followerId = req.user.id;
+      const following = await storage.isFollowing(followerId, userId);
+      res.json({ following });
+    } catch (error) {
+      res.status(500).json({ error: "Check failed" });
+    }
+  });
+
   app.get("/api/chat/conversations/:conversationId/messages", isAuthenticated, async (req: any, res) => {
     try {
       const { conversationId } = req.params;
