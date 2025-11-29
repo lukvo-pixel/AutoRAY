@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useNotification } from "@/contexts/notification-context";
-import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film, Check, CheckCheck, ImagePlus } from "lucide-react";
+import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film, Check, CheckCheck } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
 import { MentionAutocomplete } from "@/components/mention-autocomplete";
 import { UserSearchResultCard } from "@/components/user-search-result-card";

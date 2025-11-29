@@ -73,7 +73,7 @@ import {
   type VizoConversation,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, or, sql as drizzleSql, sql, count, gte, not, asc, ne } from "drizzle-orm";
+import { eq, desc, and, or, sql as drizzleSql, sql, count, gte, not, asc } from "drizzle-orm";
 import { getTableColumns } from "drizzle-orm";
 
 // Type for UserVizo with aggregated comment count and user info from API
@@ -871,29 +871,6 @@ export class DatabaseStorage implements IStorage {
       .limit(limit);
   }
 
-  async markFriendMessagesAsRead(conversationId: string, userId: string): Promise<void> {
-    await db
-      .update(vizoMessages)
-      .set({ isRead: 1, readAt: new Date(), status: "read" })
-      .where(
-        and(
-          eq(vizoMessages.conversationId, conversationId),
-          ne(vizoMessages.senderId, userId)
-        )
-      );
-  }
-
-  async markChatMessagesAsRead(conversationId: string, userId: string): Promise<void> {
-    await db
-      .update(chatMessages)
-      .set({ isRead: 1, readAt: new Date(), status: "read" })
-      .where(
-        and(
-          eq(chatMessages.conversationId, conversationId),
-          ne(chatMessages.senderId, userId)
-        )
-      );
-  }
 
   async getUserFriends(userId: string): Promise<(User & { lastMessage?: string; lastMessageAt?: Date })[]> {
     const user = await this.getUser(userId);
