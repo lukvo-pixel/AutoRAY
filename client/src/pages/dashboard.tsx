@@ -26,7 +26,6 @@ import { SeasonalHeader } from "@/components/seasonal-header";
 import { ForecastLoading } from "@/components/forecast-loading";
 import { ProactiveMaintenanceCard } from "@/components/proactive-maintenance-card";
 import { ThemeSelector } from "@/components/theme-selector";
-import { LanguageSelector } from "@/components/language-selector";
 import { EvosyncRecommendationPanel } from "@/components/evosync-recommendation-panel";
 
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
@@ -421,9 +420,8 @@ export default function Dashboard() {
       background: "linear-gradient(145deg, #0A0F18 0%, #111826 60%, #0F0F19 100%)",
       backdropFilter: "blur(20px)",
     }}>
-      {/* Utility Bar - Language + Theme in top-right (compact cluster) */}
+      {/* Utility Bar - Theme selector (Language selector now in global header) */}
       <div className="flex items-center justify-end gap-0 flex-wrap">
-        <LanguageSelector />
         <ThemeSelector currentTheme={backgroundTheme} onThemeChange={changeBackgroundTheme} />
       </div>
 
