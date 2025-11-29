@@ -4256,7 +4256,10 @@ You behave EXACTLY like a real professional mechanic.
       const userId = req.user.claims.sub;
       const { mechanicId, vehicleId, serviceType, description, requestedDate } = req.body;
       
+      console.log("[Booking] Received request:", { mechanicId, vehicleId, serviceType, userId, requestedDate });
+      
       if (!mechanicId || !vehicleId || !serviceType) {
+        console.error("[Booking] Missing required fields:", { mechanicId, vehicleId, serviceType });
         return res.status(400).json({ error: "Missing required fields" });
       }
       
@@ -4270,6 +4273,8 @@ You behave EXACTLY like a real professional mechanic.
         preferredDate: requestedDate ? new Date(requestedDate) : null,
         status: "pending",
       });
+      
+      console.log("[Booking] Created successfully:", booking.id);
       
       // HOOK: Auto-create scheduled maintenance event for the customer's calendar
       if (booking && requestedDate) {
@@ -4298,8 +4303,9 @@ You behave EXACTLY like a real professional mechanic.
       
       res.json({ success: true, booking });
     } catch (error: any) {
-      console.error("Error creating booking:", error);
-      res.status(500).json({ error: "Failed to create booking" });
+      console.error("[Booking] Database error:", error.message);
+      console.error("[Booking] Full error:", error);
+      res.status(500).json({ error: "Failed to create booking", details: error.message });
     }
   });
 

@@ -1260,19 +1260,28 @@ export class DatabaseStorage implements IStorage {
 
   async createBooking(data: any): Promise<any> {
     const { bookings } = await import("@shared/schema");
-    const [booking] = await db
-      .insert(bookings)
-      .values({
-        userId: data.userId,
-        mechanicId: data.mechanicId,
-        vehicleId: data.vehicleId,
-        serviceNeeded: data.serviceNeeded || data.serviceType || "",
-        additionalDetails: data.additionalDetails || data.notes || "",
-        preferredDate: data.preferredDate || data.scheduledTime || new Date(),
-        status: "pending",
-      })
-      .returning();
-    return booking;
+    try {
+      console.log("[Storage] createBooking input data:", data);
+      
+      const [booking] = await db
+        .insert(bookings)
+        .values({
+          userId: data.userId,
+          mechanicId: data.mechanicId,
+          vehicleId: data.vehicleId,
+          serviceNeeded: data.serviceNeeded || data.serviceType || "",
+          additionalDetails: data.additionalDetails || data.notes || "",
+          preferredDate: data.preferredDate || data.scheduledTime || new Date(),
+          status: data.status || "pending",
+        })
+        .returning();
+      
+      console.log("[Storage] Booking created successfully:", booking?.id);
+      return booking;
+    } catch (error: any) {
+      console.error("[Storage] createBooking error:", error.message);
+      throw error;
+    }
   }
 
   // Unified booking query with SQL JOINs - returns complete booking data
