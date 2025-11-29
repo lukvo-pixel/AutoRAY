@@ -345,34 +345,6 @@ export default function ChatPage() {
     <div className="flex flex-col h-screen overflow-hidden" style={{
       background: 'linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%)'
     }}>
-      {/* Top Tab Bar */}
-      <div className="chat-tabs flex items-center justify-between flex-shrink-0">
-        <div className="flex">
-          <button
-            onClick={() => { setActiveTab("vizo"); setSelectedConversation(null); setSearchQuery(""); }}
-            className={`tab ${activeTab === "vizo" ? "active" : ""}`}
-            data-testid="tab-vizo-messages"
-          >
-            Vizo
-          </button>
-          <button
-            onClick={() => { setActiveTab("mechanic"); setSelectedConversation(null); }}
-            className={`tab ${activeTab === "mechanic" ? "active" : ""}`}
-            data-testid="tab-mechanic-messages"
-          >
-            Mechanic
-          </button>
-        </div>
-
-        {/* Friend Request Button - Visible in Vizo Tab */}
-        {activeTab === "vizo" && (
-          <FriendRequestButton
-            pendingCount={pendingRequests.length}
-            onClick={() => setShowFriendRequestModal(true)}
-          />
-        )}
-      </div>
-
       {/* Friend Request Modal */}
       <FriendRequestModal
         isOpen={showFriendRequestModal}
