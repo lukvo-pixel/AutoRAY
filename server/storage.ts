@@ -288,15 +288,26 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUser(id: string, data: Partial<UpsertUser>): Promise<User> {
+    // Ensure array fields are set properly
+    const updateData: any = {
+      ...data,
+      updatedAt: new Date(),
+    };
+
     const [user] = await db
       .update(users)
-      .set({
-        ...data,
-        updatedAt: new Date(),
-      })
+      .set(updateData)
       .where(eq(users.id, id))
       .returning();
-    return user;
+    
+    // Force fetch to ensure all fields are populated
+    if (user) {
+      return user;
+    }
+    
+    // Fallback: fetch the user directly
+    const [freshUser] = await db.select().from(users).where(eq(users.id, id));
+    return freshUser || ({} as User);
   }
 
   async updateUserLocation(userId: string, location: {

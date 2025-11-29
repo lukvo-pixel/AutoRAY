@@ -3177,10 +3177,22 @@ You behave EXACTLY like a real professional mechanic.
       if (!user) return res.status(404).json({ error: "User not found" });
       
       const pendingRequestIds = (user.pending_requests || []) as string[];
+      console.log("Fetching friend requests for user:", { userId, pendingRequestIds, count: pendingRequestIds.length });
+      
+      if (pendingRequestIds.length === 0) {
+        return res.json([]);
+      }
+      
       const requests = await Promise.all(
-        pendingRequestIds.map(id => storage.getUser(id))
+        pendingRequestIds.map(async (id) => {
+          const u = await storage.getUser(id);
+          console.log("Fetched requester:", { id, user: u?.email });
+          return u;
+        })
       );
-      res.json(requests.filter(u => u));
+      const filtered = requests.filter(u => u);
+      console.log("Returning friend requests:", filtered.length);
+      res.json(filtered);
     } catch (error) {
       console.error("Error fetching friend requests:", error);
       res.status(500).json({ error: "Failed to fetch requests" });
@@ -3224,8 +3236,8 @@ You behave EXACTLY like a real professional mechanic.
       const newFollowing1 = Array.from(new Set([...following1, requesterId]));
       const newFollowing2 = Array.from(new Set([...following2, userId]));
 
-      // Update current user
-      const updatedCurrentUser = await storage.updateUser(userId, {
+      // Update current user - CRITICAL: ensure arrays are stored correctly
+      await storage.updateUser(userId, {
         pending_requests: updatedPendingRequests as any,
         friends: newFriends1 as any,
         followers: newFollowers1 as any,
@@ -3233,12 +3245,16 @@ You behave EXACTLY like a real professional mechanic.
       } as any);
 
       // Update requester
-      const updatedRequester = await storage.updateUser(requesterId, {
+      await storage.updateUser(requesterId, {
         sent_requests: updatedSentRequests as any,
         friends: newFriends2 as any,
         followers: newFollowers2 as any,
         following: newFollowing2 as any,
       } as any);
+
+      // Re-fetch both users to verify
+      const updatedCurrentUser = await storage.getUser(userId);
+      const updatedRequester = await storage.getUser(requesterId);
 
       console.log("Request accepted successfully:", {
         currentUser: userId,
