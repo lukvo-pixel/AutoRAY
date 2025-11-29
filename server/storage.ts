@@ -1664,11 +1664,21 @@ export class DatabaseStorage implements IStorage {
     
     await db
       .update(chatMessages)
-      .set({ isRead: 1 })
+      .set({ isRead: 1, readAt: new Date() })
       .where(and(
         eq(chatMessages.conversationId, conversationId),
         sql`${chatMessages.senderId} != ${userId}`
       ));
+  }
+
+  // Mark a single message as read
+  async markMessageAsRead(messageId: string): Promise<void> {
+    const { chatMessages } = await import("@shared/schema");
+    
+    await db
+      .update(chatMessages)
+      .set({ isRead: 1, readAt: new Date() })
+      .where(eq(chatMessages.id, messageId));
   }
 
   // Get conversation by ID with full details

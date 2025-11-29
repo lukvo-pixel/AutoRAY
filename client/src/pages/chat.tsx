@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film, Check, CheckCheck } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
 
 type MessageTab = "vizo" | "mechanic";
@@ -37,6 +38,8 @@ interface Message {
   senderId: string;
   content: string;
   isRead: number;
+  readAt?: string | null;
+  deliveredAt?: string | null;
   createdAt: string;
   sender: {
     id: string;
@@ -60,11 +63,13 @@ function formatConversationDate(date: Date) {
 
 export default function ChatPage() {
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<MessageTab>("vizo");
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [messageInput, setMessageInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [mechanicOnline, setMechanicOnline] = useState(true);
+  const [prevMessagesCount, setPrevMessagesCount] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -107,19 +112,32 @@ export default function ChatPage() {
     },
   });
 
-  // Play sound notification on new message
+  // Toast notifications for new messages + sound + read receipt
   useEffect(() => {
-    if (chatData?.messages && chatData.messages.length > 0) {
-      const lastMessage = chatData.messages[chatData.messages.length - 1];
-      if (lastMessage.sender?.id !== user?.id) {
-        // Play notification sound for incoming message
-        if (!audioRef.current) {
-          audioRef.current = new Audio("data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==");
+    if (chatData?.messages && chatData.messages.length > prevMessagesCount) {
+      const newMessages = chatData.messages.slice(prevMessagesCount);
+      
+      newMessages.forEach(msg => {
+        if (msg.sender?.id !== user?.id) {
+          // Toast notification for incoming message
+          const senderName = msg.sender?.firstName || "Mechanic";
+          toast({
+            title: `Message from ${senderName}`,
+            description: msg.content.substring(0, 50) + (msg.content.length > 50 ? "..." : ""),
+            duration: 4000,
+          });
+
+          // Play sound notification
+          if (!audioRef.current) {
+            audioRef.current = new Audio("data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==");
+          }
+          audioRef.current.play().catch(() => {});
         }
-        audioRef.current.play().catch(() => {});
-      }
+      });
+
+      setPrevMessagesCount(chatData.messages.length);
     }
-  }, [chatData?.messages, user?.id]);
+  }, [chatData?.messages, user?.id, toast, prevMessagesCount]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -330,9 +348,18 @@ export default function ChatPage() {
                             >
                               <p className="break-words">{msg.content}</p>
                             </div>
-                            <span className={`text-xs text-muted-foreground mt-1 ${isMe ? "text-right" : "text-left"}`}>
-                              {format(new Date(msg.createdAt), "h:mm a")}
-                            </span>
+                            <div className={`flex items-center gap-1 text-xs text-muted-foreground mt-1 ${isMe ? "justify-end" : "justify-start"}`}>
+                              <span>{format(new Date(msg.createdAt), "h:mm a")}</span>
+                              {isMe && (
+                                msg.readAt ? (
+                                  <CheckCheck className="h-3 w-3 text-blue-400" data-testid={`read-receipt-${msg.id}`} />
+                                ) : msg.deliveredAt ? (
+                                  <Check className="h-3 w-3" data-testid={`delivered-receipt-${msg.id}`} />
+                                ) : (
+                                  <Check className="h-3 w-3 text-gray-500" data-testid={`sent-receipt-${msg.id}`} />
+                                )
+                              )}
+                            </div>
                           </div>
                         </div>
                       );

@@ -764,11 +764,14 @@ export const chatMessages = pgTable("chat_messages", {
   senderId: varchar("sender_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   content: text("content").notNull(),
   isRead: integer("is_read").default(0).notNull(),
+  deliveredAt: timestamp("delivered_at"),
+  readAt: timestamp("read_at"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   index("idx_chat_messages_conversation_id").on(table.conversationId),
   index("idx_chat_messages_sender_id").on(table.senderId),
   index("idx_chat_messages_created_at").on(table.createdAt),
+  index("idx_chat_messages_is_read").on(table.isRead),
 ]);
 
 export const chatMessagesRelations = relations(chatMessages, ({ one }) => ({
@@ -812,6 +815,8 @@ export const insertChatConversationSchema = createInsertSchema(chatConversations
 export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   id: true,
   isRead: true,
+  deliveredAt: true,
+  readAt: true,
   createdAt: true,
 });
 

@@ -4754,6 +4754,16 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  app.patch("/api/chat/messages/:messageId/read", isAuthenticated, async (req: any, res) => {
+    try {
+      const { messageId } = req.params;
+      await storage.markMessageAsRead(messageId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to mark message as read" });
+    }
+  });
+
   app.get("/api/chat/unread/mechanic", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
