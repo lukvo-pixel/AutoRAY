@@ -218,6 +218,10 @@ export interface IStorage {
   createAiChatMessage(message: { role: string; content: string }, userId: string): Promise<any>;
   getUserUnreadCount(userId: string): Promise<number>;
   getMechanicUnreadCount(mechanicId: string): Promise<number>;
+  
+  // Vehicle knowledge operations
+  getAllUniqueMakesModels(): Promise<any[]>;
+  getSystemHealthScores(vehicleId: string): Promise<SystemHealthScore | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1000,13 +1004,65 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getMechanicUnreadCount(mechanicId: string): Promise<number> {
-    const conversations = await this.getMechanicConversations(mechanicId);
-    let unreadCount = 0;
-    for (const conv of conversations) {
-      const count = await this.getUnreadConversationCount(conv.id, mechanicId);
-      unreadCount += count;
+    try {
+      const conversations = await this.getMechanicConversations(mechanicId);
+      let unreadCount = 0;
+      for (const conv of conversations) {
+        const count = await this.getUnreadConversationCount(conv.id, mechanicId);
+        unreadCount += count;
+      }
+      return unreadCount;
+    } catch (error) {
+      // Fallback for DB errors
+      return 0;
     }
-    return unreadCount;
+  }
+
+  // Vehicle knowledge operations
+  async getAllUniqueMakesModels(): Promise<any[]> {
+    try {
+      const result = await db
+        .select({
+          make: vehicles.make,
+          model: vehicles.model,
+          year: vehicles.year,
+          count: sql<number>`count(*) OVER (PARTITION BY ${vehicles.make}, ${vehicles.model})`,
+        })
+        .from(vehicles)
+        .limit(100);
+
+      const grouped: Record<string, any> = {};
+      result.forEach(row => {
+        const key = `${row.make}-${row.model}`;
+        if (!grouped[key]) {
+          grouped[key] = {
+            make: row.make,
+            model: row.model,
+            years: [],
+            count: row.count || 1,
+          };
+        }
+        if (!grouped[key].years.includes(row.year)) {
+          grouped[key].years.push(row.year);
+        }
+      });
+
+      return Object.values(grouped);
+    } catch (error) {
+      return [];
+    }
+  }
+
+  async getSystemHealthScores(vehicleId: string): Promise<SystemHealthScore | undefined> {
+    try {
+      const [score] = await db
+        .select()
+        .from(systemHealthScores)
+        .where(eq(systemHealthScores.vehicleId, vehicleId));
+      return score;
+    } catch (error) {
+      return undefined;
+    }
   }
 }
 
