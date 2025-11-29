@@ -4558,43 +4558,48 @@ You behave EXACTLY like a real professional mechanic.
       
       const updated = await storage.updateBooking(bookingId, { status });
       
-      // HOOK: Sync calendar event status with booking status
-      // Note: Calendar sync functions to be implemented
-      // try {
-      //   const scheduledEvent = await storage.getScheduledEventByBookingId(bookingId);
-      //   if (scheduledEvent) {
-      //     // Map booking status to calendar event status
-      //     const calendarStatusMap: Record<string, string> = {
-      //       "pending": "tentative",
-      //       "accepted": "confirmed",
-      //       "declined": "cancelled",
-      //       "completed": "completed",
-      //       "cancelled": "cancelled",
-      //     };
-      //     const calendarStatus = calendarStatusMap[status] || "tentative";
-      //     await storage.updateScheduledEventStatus(scheduledEvent.id, calendarStatus);
-      //     console.log(`[Booking→Calendar] Updated event ${scheduledEvent.id} status to ${calendarStatus}`);
-      //   }
-      // } catch (calendarError) {
-      //   // Log but don't fail status update if calendar sync fails
-      //   console.error("[Booking→Calendar] Failed to sync calendar event status:", calendarError);
-      // }
-      
-      // HOOK: Send automated notification to customer's chat inbox
-      // Note: Notification function to be implemented
-      // try {
-      //   const { declineReason } = req.body;
-      //   const notification = await storage.sendBookingStatusNotification(
-      //     { ...booking, ...updated },
-      //     mechanic,
-      //     status,
-      //     declineReason
-      //   );
-      //   console.log(`[Booking→Chat] Sent notification to customer:`, notification?.id);
-      // } catch (chatError) {
-      //   // Log but don't fail status update if chat notification fails
-      //   console.error("[Booking→Chat] Failed to send notification:", chatError);
-      // }
+      // AUTO-MESSAGING: Send automatic chat message on booking status change
+      if (["accepted", "declined", "completed"].includes(status)) {
+        try {
+          // Get or create conversation between mechanic's user and booking's user
+          const conversation = await storage.getOrCreateFriendConversation(mechanic.userId, booking.userId);
+          
+          if (conversation && conversation.id) {
+            // Define messages for each status
+            const messageTemplates: Record<string, string> = {
+              accepted: `Hello! Your appointment has been accepted by the mechanic.
+We're preparing everything for your visit and look forward to servicing your vehicle.
+
+If you have any questions or updates before your appointment, feel free to message us here anytime.
+Thank you for choosing AutoRAY — we appreciate your trust!`,
+              
+              declined: `Hello,
+Unfortunately, your recent appointment request has been declined by the mechanic.
+
+This may be due to scheduling conflicts or limited availability at the selected time.
+Feel free to submit a new appointment request, and we'll be happy to assist you.
+
+Thank you for understanding, and thank you for choosing AutoRAY.`,
+              
+              completed: `Your service appointment has been successfully completed.
+Thank you for visiting! We hope your experience was smooth and helpful.
+
+If you have any follow-up questions, need additional services, or would like to schedule future maintenance, feel free to reach out anytime.
+Thank you for trusting AutoRAY with your vehicle.`
+            };
+            
+            const messageContent = messageTemplates[status];
+            if (messageContent) {
+              // Send message from mechanic's user account
+              await storage.sendFriendMessage(conversation.id, mechanic.userId, messageContent);
+              console.log(`[Booking→Chat] Auto-sent ${status} message to customer for booking ${bookingId}`);
+            }
+          }
+        } catch (chatError) {
+          // Log but don't fail status update if chat notification fails
+          console.error("[Booking→Chat] Failed to send auto-message:", chatError);
+        }
+      }
       
       res.json({ success: true, booking: updated });
     } catch (error: any) {
