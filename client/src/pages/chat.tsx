@@ -319,7 +319,7 @@ export default function ChatPage() {
       <div className="flex flex-1 overflow-hidden">
         {/* Left Panel - Conversation List / Friend Search */}
         <div className="w-80 border-r border-border/20 flex flex-col">
-          {/* Friend Requests Panel */}
+          {/* Friend Requests Panel - Always show in Vizo tab */}
           {activeTab === "vizo" && (
             <FriendRequestPanel
               requests={pendingRequests}
