@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film, Heart, UserCheck, UserX, UserPlus, Search, X } from "lucide-react";
+import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
 
 type MessageTab = "vizo" | "mechanic";
@@ -63,7 +63,6 @@ export default function ChatPage() {
   const [activeTab, setActiveTab] = useState<MessageTab>("vizo");
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [messageInput, setMessageInput] = useState("");
-  const [showSocialHub, setShowSocialHub] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -87,19 +86,6 @@ export default function ChatPage() {
     refetchInterval: 5000,
   });
 
-  // Mock Vizo user count
-  const vizoActiveUsers = 12400;
-
-  // Fetch followers and following for current user (Vizo tab only)
-  const { data: followers = [] } = useQuery<any[]>({
-    queryKey: ["/api/users", user?.id, "followers"],
-    enabled: !!user?.id && activeTab === "vizo",
-  });
-
-  const { data: following = [] } = useQuery<any[]>({
-    queryKey: ["/api/users", user?.id, "following"],
-    enabled: !!user?.id && activeTab === "vizo",
-  });
 
   const { data: chatData, isLoading: loadingMessages } = useQuery<{ conversation: any; messages: Message[] }>({
     queryKey: ["/api/chat/conversations", selectedConversation, "messages"],
@@ -184,7 +170,6 @@ export default function ChatPage() {
             >
               <Users className="h-4 w-4" />
               Vizo Messages
-              <span className="text-xs opacity-75">({(vizoActiveUsers / 1000).toFixed(1)}k)</span>
               {vizoUnread > 0 && (
                 <Badge className="h-5 px-1.5 bg-white/20 text-white text-xs" data-testid="badge-vizo-unread">
                   {vizoUnread > 9 ? "9+" : vizoUnread}
@@ -211,98 +196,26 @@ export default function ChatPage() {
           </div>
         </div>
 
-        {/* Social Hub Modal/Panel */}
-        {showSocialHub && activeTab === "vizo" && (
-          <SocialHubPanel 
-            onClose={() => setShowSocialHub(false)}
-            followers={followers}
-            following={following}
-          />
-        )}
-
         {/* Main Chat Layout */}
         <div className="flex flex-1 overflow-hidden">
           <div className="w-96 border-r border-border/30 flex flex-col bg-card/30">
-            {/* Vizo Messages Info Banner */}
-            {activeTab === "vizo" && (
-              <div className="p-3 border-b border-cyan-400/20 bg-cyan-400/5">
-                <p className="text-xs text-cyan-400 text-center font-medium">
-                  This channel is for Vizo feed interactions only
-                </p>
-              </div>
-            )}
-
-            {/* Social Hub Button (Vizo tab only) */}
-            {activeTab === "vizo" && (
+            {/* Search - Show only when conversations exist */}
+            {conversations && conversations.length > 0 && (
               <div className="p-3 border-b border-border/20">
-                <Button 
-                  onClick={() => setShowSocialHub(true)}
-                  className="w-full bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border border-cyan-400/30 text-cyan-400 hover:from-cyan-500/30 hover:to-blue-500/30 hover-elevate transition-all"
-                  data-testid="button-social-hub"
-                >
-                  <Heart className="h-4 w-4 mr-2" />
-                  Social Hub
-                </Button>
+                <Input 
+                  placeholder="Search conversations..." 
+                  className="bg-background/50"
+                  data-testid="input-search-conversations"
+                />
               </div>
             )}
-
-            {/* Search */}
-            <div className="p-3 border-b border-border/20">
-              <Input 
-                placeholder="Search conversations..." 
-                className="bg-background/50"
-                data-testid="input-search-conversations"
-              />
-            </div>
 
             {/* Messages List */}
             <ScrollArea className="flex-1">
               {loadingConversations ? (
                 <div className="p-4 text-center text-muted-foreground">Loading conversations...</div>
               ) : !conversations?.length ? (
-                <div className="p-6 text-center">
-                  {activeTab === "vizo" ? (
-                    <>
-                      <Users className="h-10 w-10 mx-auto mb-3 opacity-30 text-cyan-400" />
-                      <p className="font-medium">No messages yet</p>
-                      <p className="text-sm text-muted-foreground mt-1">Start a conversation with Vizo creators or followers.</p>
-                      <div className="flex flex-col gap-2 mt-6">
-                        <Button 
-                          className="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white hover-elevate shadow-lg shadow-blue-500/20"
-                          onClick={() => setLocation("/vizo")}
-                          data-testid="button-browse-vizo"
-                        >
-                          <Film className="h-4 w-4 mr-2" />
-                          Browse Vizo
-                        </Button>
-                        <Button 
-                          variant="outline"
-                          className="w-full border-cyan-400/30 hover-elevate"
-                          onClick={() => setLocation("/vizo")}
-                          data-testid="button-find-friends"
-                        >
-                          <Users className="h-4 w-4 mr-2" />
-                          Find Friends
-                        </Button>
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-4">{(vizoActiveUsers / 1000).toFixed(1)}k users active on Vizo</p>
-                    </>
-                  ) : (
-                    <>
-                      <MessageCircle className="h-10 w-10 mx-auto mb-3 opacity-30" />
-                      <p>No messages yet</p>
-                      <p className="text-sm text-muted-foreground mt-1">Start a chat from a mechanic's profile</p>
-                      <Button 
-                        variant="outline" 
-                        className="mt-4 border-cyan-400/30"
-                        onClick={() => setLocation("/marketplace")}
-                        data-testid="button-browse-mechanics"
-                      >
-                        Browse Mechanics
-                      </Button>
-                    </>
-                  )}
-                </div>
+                <div className="p-6 text-center" />  
               ) : (
                 conversations.map((conv) => (
                   <button
@@ -351,29 +264,31 @@ export default function ChatPage() {
           <div className="flex-1 flex flex-col">
             {activeTab === "vizo" ? (
               <div className="flex-1 flex items-center justify-center text-muted-foreground">
-                <div className="text-center max-w-md">
+                <div className="text-center">
                   <Users className="h-16 w-16 mx-auto mb-4 opacity-20 text-cyan-400" />
                   <p className="text-lg font-medium">Vizo Messages</p>
-                  <p className="text-sm mt-2">Vizo Messages are for social feed interactions only.</p>
-                  <p className="text-sm text-muted-foreground mt-2">To book a mechanic or view appointment updates, use the <span className="text-cyan-400 font-medium">Mechanic Messages</span> tab.</p>
-                  <div className="flex flex-col gap-2 mt-6">
-                    <Button 
-                      className="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white hover-elevate"
-                      onClick={() => setLocation("/vizo")}
-                      data-testid="button-browse-vizo-featured"
-                    >
-                      <Film className="h-4 w-4 mr-2" />
-                      Browse Vizo Feed
-                    </Button>
-                  </div>
+                  <p className="text-sm mt-1">Social feed interactions only.</p>
+                  {!conversations?.length && (
+                    <div className="flex flex-col gap-2 mt-6">
+                      <Button 
+                        className="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white hover-elevate"
+                        onClick={() => setLocation("/vizo")}
+                        data-testid="button-browse-vizo-featured"
+                      >
+                        <Film className="h-4 w-4 mr-2" />
+                        Browse Vizo Feed
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </div>
             ) : !selectedConversation ? (
               <div className="flex-1 flex items-center justify-center text-muted-foreground">
                 <div className="text-center">
                   <MessageCircle className="h-16 w-16 mx-auto mb-4 opacity-20" />
-                  <p className="text-lg">Select a conversation</p>
-                  <p className="text-sm mt-1">Choose a mechanic to view appointment messages</p>
+                  <p className="text-lg font-medium">Mechanic Messages</p>
+                  <p className="text-sm mt-1">Chat with your mechanic about bookings and service updates.</p>
+                  <p className="text-sm text-muted-foreground mt-2">No messages yet. Your conversations will appear after booking a service.</p>
                 </div>
               </div>
             ) : (
@@ -447,14 +362,22 @@ export default function ChatPage() {
                           >
                             <div className={`max-w-[70%] ${isMe ? "order-1" : ""}`}>
                               <div
-                                className={`rounded-2xl px-4 py-2 ${
+                                className={`rounded-[18px] px-4 py-2 ${
                                   isMe
                                     ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white"
-                                    : "bg-card/80 border border-border/30"
+                                    : "bg-slate-700/50 border border-border/30"
                                 }`}
                               >
-                                <p className="break-words">{msg.content}</p>
+                                <p className="break-words text-sm">{msg.content}</p>
                               </div>
+                              {isMe && (
+                                <div className="text-xs text-cyan-400 mt-1 text-right flex items-center justify-end gap-1">
+                                  <span>{formatMessageDate(new Date(msg.createdAt))}</span>
+                                  <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" />
+                                  </svg>
+                                </div>
+                              )}
                               <div className={`text-xs text-muted-foreground mt-1 ${isMe ? "text-right" : ""}`}>
                                 {formatMessageDate(new Date(msg.createdAt))}
                               </div>
@@ -498,113 +421,3 @@ export default function ChatPage() {
   );
 }
 
-// Social Hub Panel Component
-function SocialHubPanel({
-  onClose,
-  followers,
-  following,
-}: {
-  onClose: () => void;
-  followers: any[];
-  following: any[];
-}) {
-  return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-
-      {/* Sliding Panel */}
-      <div className="absolute inset-y-0 right-0 w-full max-w-2xl bg-background border-l border-border/30 shadow-2xl flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-border/30">
-          <div className="flex items-center gap-3">
-            <Heart className="h-6 w-6 text-cyan-400" />
-            <h2 className="text-2xl font-bold">Social Hub</h2>
-          </div>
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            onClick={onClose}
-            data-testid="button-close-social-hub"
-          >
-            <X className="h-5 w-5" />
-          </Button>
-        </div>
-
-        {/* Content */}
-        <ScrollArea className="flex-1">
-          <div className="p-6 space-y-8">
-            {/* Mutual Connections */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Heart className="h-5 w-5 text-cyan-400" />
-                <h3 className="font-semibold text-lg">Mutual Connections</h3>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <Card className="p-4 bg-gradient-to-br from-cyan-500/10 to-blue-500/10 border-cyan-400/20 hover-elevate transition-all">
-                  <div className="text-3xl font-bold text-cyan-400 mb-1">{followers.length}</div>
-                  <p className="text-sm text-muted-foreground">Followers</p>
-                  <p className="text-xs text-cyan-400/60 mt-2">Growing community</p>
-                </Card>
-                <Card className="p-4 bg-gradient-to-br from-blue-500/10 to-purple-500/10 border-blue-400/20 hover-elevate transition-all">
-                  <div className="text-3xl font-bold text-blue-400 mb-1">{following.length}</div>
-                  <p className="text-sm text-muted-foreground">Following</p>
-                  <p className="text-xs text-blue-400/60 mt-2">People you follow</p>
-                </Card>
-              </div>
-            </div>
-
-            {/* Followers */}
-            <div className="space-y-4">
-              <h3 className="font-semibold text-lg">Followers ({followers.length})</h3>
-              {followers.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No followers yet</p>
-              ) : (
-                <div className="space-y-2">
-                  {followers.map((f, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-3 rounded-lg bg-card/30 border border-border/20">
-                      <div className="flex items-center gap-2">
-                        <Avatar className="h-8 w-8">
-                          <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20 text-xs">
-                            {f.firstName?.[0]}{f.lastName?.[0]}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="text-sm font-medium">{f.firstName} {f.lastName}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Following */}
-            <div className="space-y-4">
-              <h3 className="font-semibold text-lg">Following ({following.length})</h3>
-              {following.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Not following anyone yet</p>
-              ) : (
-                <div className="space-y-2">
-                  {following.map((f, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-3 rounded-lg bg-card/30 border border-border/20">
-                      <div className="flex items-center gap-2">
-                        <Avatar className="h-8 w-8">
-                          <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20 text-xs">
-                            {f.firstName?.[0]}{f.lastName?.[0]}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="text-sm font-medium">{f.firstName} {f.lastName}</span>
-                      </div>
-                      <Button size="sm" variant="ghost" className="text-xs text-cyan-400 hover-elevate" data-testid={`button-unfollow-${f.id}`}>
-                        Following
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </ScrollArea>
-      </div>
-    </div>
-  );
-}
