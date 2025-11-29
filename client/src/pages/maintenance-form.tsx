@@ -332,7 +332,7 @@ export default function MaintenanceForm() {
 
   return (
     <>
-      <div className="max-w-3xl mx-auto pb-32">
+      <div className="max-w-3xl mx-auto pb-32 overflow-visible">
         <Button asChild variant="ghost" size="sm" data-testid="button-back">
           <Link href="/history">
             <ArrowLeft className="h-4 w-4 mr-2" />
@@ -340,7 +340,7 @@ export default function MaintenanceForm() {
           </Link>
         </Button>
 
-        <Card className="mt-6">
+        <Card className="mt-6 overflow-visible">
           <CardHeader>
             <div className="flex items-center gap-3">
               <Wrench className="h-8 w-8 text-primary" />
@@ -352,7 +352,7 @@ export default function MaintenanceForm() {
               </div>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="overflow-visible">
             <Tabs defaultValue="manual" className="w-full">
               <TabsList className="grid w-full grid-cols-3 mb-6">
                 <TabsTrigger value="manual" data-testid="tab-manual">
@@ -554,7 +554,7 @@ export default function MaintenanceForm() {
                                     <SelectValue placeholder="Select a category" />
                                   </SelectTrigger>
                                 </FormControl>
-                                <SelectContent className="max-h-[300px]">
+                                <SelectContent className="max-h-[300px] z-50" side="bottom" sideOffset={4}>
                                   {Object.values(MAINTENANCE_CATEGORIES).map((category) => (
                                     <SelectItem key={category.name} value={category.name}>
                                       {category.name}
@@ -593,7 +593,7 @@ export default function MaintenanceForm() {
                                       <SelectValue placeholder="Select an item" />
                                     </SelectTrigger>
                                   </FormControl>
-                                  <SelectContent className="max-h-[300px]">
+                                  <SelectContent className="max-h-[300px] z-50" side="bottom" sideOffset={4}>
                                     {availableItems.map((item) => (
                                       <SelectItem key={item.name} value={item.name}>
                                         {item.name} {formatInterval(item.intervalMiles, item.intervalMonths)}
@@ -643,7 +643,7 @@ export default function MaintenanceForm() {
                                     <SelectValue placeholder="Select service type" />
                                   </SelectTrigger>
                                 </FormControl>
-                                <SelectContent className="max-h-[300px]">
+                                <SelectContent className="max-h-[300px] z-50" side="bottom" sideOffset={4}>
                                   {SERVICE_TYPES.map((type) => (
                                     <SelectItem key={type} value={type}>
                                       {type}
