@@ -72,7 +72,7 @@ export async function generateFastFallbackPredictions(
     const { calculateRiskScore } = await import("./risk-scoring-engine");
     
     // Generate predictions with data-driven risk scores
-    const predictions = upcomingServices.slice(0, 8).map((service) => {
+    let predictions = upcomingServices.slice(0, 8).map((service) => {
       // Calculate real risk based on mileage, time, driving conditions
       const riskResult = calculateRiskScore(
         {
@@ -115,6 +115,18 @@ export async function generateFastFallbackPredictions(
               ? 70
               : 50
         ),
+      };
+    });
+
+    // PHASE 4: Apply failure cascades (fixes: "No Failure Cascades – Treats components independently")
+    const { adjustRiskWithCascades } = await import("./failure-cascade-engine");
+    predictions = predictions.map(pred => {
+      const { adjustedRisk, cascadeNote } = adjustRiskWithCascades(pred.componentName, predictions);
+      return {
+        ...pred,
+        failureRiskPercent: adjustedRisk,
+        cascadeNote: cascadeNote,
+        predictionReason: cascadeNote ? `${pred.predictionReason}. ${cascadeNote}` : pred.predictionReason,
       };
     });
     
