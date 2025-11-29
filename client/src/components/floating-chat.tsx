@@ -71,12 +71,6 @@ export function FloatingChat() {
   const [isStreaming, setIsStreaming] = useState(false);
   const [expandedMessage, setExpandedMessage] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
-  
-  // Dragging state
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
 
   const { data: chatHistory = [] } = useQuery<ChatMessage[]>({
     queryKey: ["/api/ai/chat-history"],
@@ -87,53 +81,61 @@ export function FloatingChat() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatHistory, streamingMessage]);
 
-  const handleHeaderMouseDown = (e: React.MouseEvent) => {
-    // Only allow drag from header, not from buttons
-    if ((e.target as HTMLElement).closest('button')) return;
-    
-    e.preventDefault();
-    
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    setIsDragging(true);
-    setDragOffset({
-      x: e.clientX - rect.left + position.x,
-      y: e.clientY - rect.top + position.y,
-    });
-  };
-
+  // Setup drag handlers on mount and when isOpen changes
   useEffect(() => {
-    if (!isDragging) return;
+    const widget = document.getElementById("evosync-widget");
+    const header = document.getElementById("evosync-header");
 
-    const handleMouseMove = (e: MouseEvent) => {
-      const newX = e.clientX - dragOffset.x;
-      const newY = e.clientY - dragOffset.y;
+    if (!widget || !header) return;
 
-      // Viewport bounds checking
-      const maxX = window.innerWidth - 380 - 24; // widget width + padding
-      const maxY = window.innerHeight - 600 - 24; // widget height + padding
+    let offsetX = 0;
+    let offsetY = 0;
+    let isDragging = false;
+
+    const handleHeaderMouseDown = (e: MouseEvent) => {
+      // Only allow drag from header, not from buttons
+      if ((e.target as HTMLElement).closest('button')) return;
       
-      const boundedX = Math.max(0, Math.min(newX, maxX));
-      const boundedY = Math.max(0, Math.min(newY, maxY));
-
-      // Prevent overlap with message input (if on messages page)
-      const finalY = Math.max(0, Math.min(boundedY, window.innerHeight - 620));
-
-      setPosition({ x: boundedX, y: finalY });
+      isDragging = true;
+      offsetX = e.clientX - widget.offsetLeft;
+      offsetY = e.clientY - widget.offsetTop;
+      document.body.style.userSelect = "none";
     };
 
     const handleMouseUp = () => {
-      setIsDragging(false);
+      isDragging = false;
+      document.body.style.userSelect = "auto";
     };
 
-    document.addEventListener("mousemove", handleMouseMove);
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isDragging) return;
+
+      requestAnimationFrame(() => {
+        let newLeft = e.clientX - offsetX;
+        let newTop = e.clientY - offsetY;
+
+        // Keep widget inside viewport
+        const maxLeft = window.innerWidth - widget.offsetWidth - 20;
+        const maxTop = window.innerHeight - widget.offsetHeight - 20;
+
+        newLeft = Math.max(20, Math.min(newLeft, maxLeft));
+        newTop = Math.max(20, Math.min(newTop, maxTop));
+
+        widget.style.left = newLeft + "px";
+        widget.style.top = newTop + "px";
+      });
+    };
+
+    header.addEventListener("mousedown", handleHeaderMouseDown);
     document.addEventListener("mouseup", handleMouseUp);
+    document.addEventListener("mousemove", handleMouseMove);
 
     return () => {
-      document.removeEventListener("mousemove", handleMouseMove);
+      header.removeEventListener("mousedown", handleHeaderMouseDown);
       document.removeEventListener("mouseup", handleMouseUp);
+      document.removeEventListener("mousemove", handleMouseMove);
     };
-  }, [isDragging, dragOffset]);
+  }, [isOpen]);
 
   useEffect(() => {
     const handlePageExit = () => {
@@ -293,17 +295,18 @@ export function FloatingChat() {
   return (
     <Card 
       ref={cardRef}
-      className="fixed w-[380px] h-[600px] shadow-2xl z-50 flex flex-col border-primary/30 bg-card/95 backdrop-blur-sm shadow-[0_0_40px_rgba(0,240,255,0.2)] pointer-events-auto"
+      id="evosync-widget"
+      className="fixed w-[380px] h-[600px] shadow-2xl z-[999999] flex flex-col border-primary/30 bg-card/95 backdrop-blur-sm shadow-[0_0_40px_rgba(0,240,255,0.2)] pointer-events-auto"
       style={{ 
-        left: `${position.x}px`, 
-        top: `${position.y}px`,
-        userSelect: isDragging ? 'none' : 'auto',
+        left: '60%',
+        top: '60%',
+        transition: 'none',
       }}
     >
       {/* Header */}
       <div 
+        id="evosync-header"
         className="flex items-center justify-between p-4 border-b border-primary/20 bg-gradient-to-r from-primary/10 to-accent/10 cursor-grab active:cursor-grabbing"
-        onMouseDown={handleHeaderMouseDown}
         data-testid="header-draggable"
         style={{
           userSelect: 'none',

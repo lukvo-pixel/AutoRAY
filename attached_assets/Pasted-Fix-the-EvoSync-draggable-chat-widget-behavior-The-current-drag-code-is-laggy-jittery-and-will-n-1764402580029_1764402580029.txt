@@ -1,0 +1,86 @@
+Fix the EvoSync draggable chat widget behavior.
+
+The current drag code is laggy, jittery, and will not drag down past a certain point. Replace the existing drag implementation with this exact behavior:
+
+1. Use a smooth drag system:
+   - Save initial mouse position (startX, startY)
+   - Save the widget’s initial position (initialLeft, initialTop)
+   - Update position using requestAnimationFrame for smoothness.
+
+2. Allow full screen movement:
+   - No artificial boundaries except keeping the widget inside the viewport.
+   - The bottom boundary MUST allow dragging down to 20px from the bottom of the screen.
+   - No parent containers should clip or restrict movement.
+
+3. Remove ANY wrappers that have:
+   overflow: hidden;
+   position: relative;
+   pointer-events: none;
+
+4. Dragging only works by grabbing the header:
+   - Only .evosync-header triggers drag.
+   - The body of the widget should not initiate dragging.
+
+5. Prevent select-highlighting:
+   Add user-select: none on body ONLY while dragging.
+
+6. Fix lag:
+   - Use requestAnimationFrame inside the drag move handler.
+   - Do NOT update React state on every movement; use direct style transform updates.
+
+7. Ensure the widget floats above all content:
+   z-index: 999999;
+
+8. Allow the widget to be moved horizontally and vertically without resistance.
+
+9. Keep the widget design EXACTLY the same — only change the drag logic.
+
+Implement this clean, modern draggable code:
+
+// PASTE THIS EXACT WIDGET DRAG CODE:
+
+const widget = document.getElementById("evosync-widget");
+const header = document.getElementById("evosync-header");
+
+let offsetX = 0;
+let offsetY = 0;
+let isDragging = false;
+
+header.onmousedown = (e) => {
+  isDragging = true;
+  offsetX = e.clientX - widget.offsetLeft;
+  offsetY = e.clientY - widget.offsetTop;
+  document.body.style.userSelect = "none";
+};
+
+document.onmouseup = () => {
+  isDragging = false;
+  document.body.style.userSelect = "auto";
+};
+
+document.onmousemove = (e) => {
+  if (!isDragging) return;
+
+  requestAnimationFrame(() => {
+    let newLeft = e.clientX - offsetX;
+    let newTop = e.clientY - offsetY;
+
+    // Keep widget inside viewport
+    const maxLeft = window.innerWidth - widget.offsetWidth - 20;
+    const maxTop = window.innerHeight - widget.offsetHeight - 20;
+
+    newLeft = Math.max(20, Math.min(newLeft, maxLeft));
+    newTop = Math.max(20, Math.min(newTop, maxTop));
+
+    widget.style.left = newLeft + "px";
+    widget.style.top = newTop + "px";
+  });
+};
+
+Make sure the widget has:
+position: fixed;
+left: 60%;
+top: 60%;
+transition: none;
+
+Apply all of this without modifying any UI or design. Only update the dragging system.
