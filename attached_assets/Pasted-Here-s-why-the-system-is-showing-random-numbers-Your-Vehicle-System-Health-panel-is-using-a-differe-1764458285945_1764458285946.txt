@@ -1,0 +1,98 @@
+Here’s why the system is showing random numbers
+
+Your Vehicle System Health panel is using a different legacy engine than your new risk model.
+
+Meaning:
+
+The AI side (chat + predictions) got upgraded
+
+But the dashboard UI is still connected to the old fake data generator
+
+These system health bars usually come from something like:
+
+system.health = Math.floor(Math.random() * 30) + 60;
+
+
+or:
+
+system.health = 100 - (index * 5 + 20);
+
+
+or:
+
+system.health = defaultSystemHealth[systemKey];
+
+
+or:
+
+system.health = baseScore + noise;
+
+
+This is NOT based on:
+
+actual mileage
+
+service interval wear
+
+environmental stress
+
+driving style
+
+predictive failure risk
+
+part deterioration
+
+So yes — it feels like real diagnostics… but it’s all fake.
+
+🛑 BEFORE SOMEONE SUES YOU: Add a Safety Disclaimer
+
+Until we fix it, add this temporary line on the dashboard:
+
+“These values are AI estimates for educational purposes only and are NOT certified automotive diagnostics.”
+
+🔥 NOW — Here’s how to FIX IT (Copy and Paste into Replit)**
+
+This is the exact fix prompt to Replit AI:
+
+Fix the Vehicle System Health dashboard. Right now the system-health values being displayed (Brakes 74%, Engine 78%, Steering 67%, etc.) are NOT based on real vehicle data and appear random or placeholder.
+
+Replace ALL fake, static, or placeholder health scores with the actual risk scoring engine from ai-service.ts.
+
+Implementation requirements:
+
+1. For each system (brakes, engine, cooling, tires, transmission, etc.), compute health = (100 - failureRiskPercent).
+   - failureRiskPercent must come from the Phase 1 risk engine you already upgraded.
+   - failureRiskPercent must be clamped between 0 and 95.
+   - health must be clamped between 5 and 100.
+
+2. Remove:
+   - any random number generation
+   - sequential placeholder math
+   - constant fallback values
+   - index-based calculations
+
+3. Use the same 6 weighted signals you already implemented:
+   - mileage wear
+   - time degradation
+   - driving style
+   - environment
+   - climate
+   - vehicle age
+
+4. Ensure the dashboard uses the SAME logic as the AI predictions so both match.
+
+5. Output for each system:
+   {
+     systemName,
+     healthPercent,
+     failureRiskPercent,
+     confidence,
+     topFactors
+   }
+
+6. Update the frontend UI to read the new fields:
+   - healthPercent → progress bar
+   - confidence → badge (Good / Routine / Warning)
+   - topFactors → tooltip or hover explanation
+
+7. DO NOT generate placeholder numbers. Everything must be calculated from the real risk engine.

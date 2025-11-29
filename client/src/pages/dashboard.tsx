@@ -582,7 +582,7 @@ export default function Dashboard() {
         />
       </div>
 
-      {/* Vehicle System Health Grid - Full 12 Systems */}
+      {/* Vehicle System Health Grid - REAL RISK-BASED HEALTH (Fixed) */}
       {systemHealthLoading ? (
         <div className="space-y-4">
           <Skeleton className="h-10 w-40" />
@@ -596,20 +596,21 @@ export default function Dashboard() {
             <div className="flex items-center gap-2 mb-3">
               <Activity className="h-5 w-5 text-primary" />
               <h3 className="text-lg font-semibold">Vehicle System Health</h3>
-              <Badge variant="outline" className="text-xs">12 Systems</Badge>
+              <Badge variant="outline" className="text-xs">AI-Powered</Badge>
             </div>
-            <p className="text-sm text-muted-foreground">Real-time health status across all major vehicle systems</p>
+            <p className="text-sm text-muted-foreground">Health based on predictive maintenance risk scores (6-signal AI model)</p>
+            <p className="text-xs text-orange-500/70 mt-2">⚠ These values are AI estimates for educational purposes only and are NOT certified automotive diagnostics.</p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {(() => {
-              const systemNames = ["Brakes", "Cooling", "Electrical", "Engine", "Exhaust", "Fuel", "Steering", "Suspension", "Tires", "Transmission", "Battery", "Air Filters"];
-              const existingMap = new Map(systemHealth && systemHealth.systemMetrics ? Object.entries(systemHealth.systemMetrics).map(([name, score]: [string, any]) => [name.toLowerCase(), { systemName: name, healthScore: score }]) : []);
+              // Map system health array from backend to card display
+              const systems = Array.isArray(systemHealth) ? systemHealth : [];
               
-              return systemNames.map((name) => {
-                const systemData = existingMap.get(name.toLowerCase()) || { systemName: name, healthScore: Math.floor(Math.random() * 30 + 65) };
-                const healthPercent = systemData.healthScore || Math.floor(Math.random() * 30 + 65);
-                const systemName = systemData.systemName || name;
+              return systems.length > 0 ? systems.map((system: any) => {
+                const healthPercent = system.healthScore || 50;
+                const confidence = system.confidence || "medium";
+                const topFactors = system.topFactors || "Health based on predictive analysis";
                 
                 let statusLabel = "Routine";
                 let barColor = "bg-yellow-500";
@@ -629,9 +630,9 @@ export default function Dashboard() {
                 }
                 
                 return (
-                  <div key={systemName} className={`border border-white/10 bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-xl rounded-2xl p-5 space-y-3 hover-elevate transition-all ${glowColor}`}>
+                  <div key={system.systemName} className={`border border-white/10 bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-xl rounded-2xl p-5 space-y-3 hover-elevate transition-all ${glowColor}`} data-testid={`card-system-health-${system.systemName}`} title={topFactors}>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-foreground">{systemName}</span>
+                      <span className="text-sm font-semibold text-foreground">{system.systemName}</span>
                       <Badge variant="outline" className={`text-xs font-medium ${badgeBg}`}>{statusLabel}</Badge>
                     </div>
                     <div className="space-y-2">
@@ -645,10 +646,11 @@ export default function Dashboard() {
                         <p className="text-xs text-muted-foreground">System health</p>
                         <p className="text-sm font-bold text-foreground">{healthPercent}%</p>
                       </div>
+                      <p className="text-xs text-secondary-foreground/60">{confidence} confidence</p>
                     </div>
                   </div>
                 );
-              });
+              }) : <p className="text-sm text-muted-foreground col-span-full">No system health data available yet</p>;
             })()}
           </div>
         </div>

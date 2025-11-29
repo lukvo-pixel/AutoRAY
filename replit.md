@@ -66,7 +66,9 @@ The platform features an Apple-inspired glassmorphism aesthetic with frosted gla
 
 ### App Status
 - ✅ **LIVE:** Phase 1, 2, 4 active in production
-- ✅ App running successfully (11:12:08 PM)
+- ✅ Dashboard System Health FIXED: Now uses real risk scores (not fakes)
+- ✅ Safety disclaimer added to dashboard
+- ✅ App running successfully (11:19:18 PM)
 
 ## Previous Session Features (Session: Message Status & Image Upload)
 - Added message status tracking fields: status, readAt, deliveredAt, imageUrl to both vizoMessages and chatMessages tables

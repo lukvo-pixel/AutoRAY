@@ -130,20 +130,33 @@ export async function generateFastFallbackPredictions(
       };
     });
     
-    // Generate system health scores from profile defaults
+    // DASHBOARD FIX: Generate REAL system health scores using the same risk engine as predictions
+    // Map each system to its related predictions to calculate actual health
     const systemHealthScores = Object.entries(maintenanceProfile.systemHealthDefaults).map(([systemName, baseScore]) => {
-      // Adjust score based on mileage and age
-      const vehicleAge = new Date().getFullYear() - enrichedData.year;
-      const mileageDeduction = Math.min(15, Math.floor(enrichedData.currentMileage / 20000));
-      const ageDeduction = Math.min(10, vehicleAge);
-      const adjustedScore = Math.max(50, baseScore - mileageDeduction - ageDeduction);
+      // Find all predictions related to this system
+      const systemPredictions = predictions.filter(p => 
+        p.componentCategory?.toLowerCase().includes(systemName.toLowerCase()) ||
+        systemName.toLowerCase().includes(p.componentCategory?.toLowerCase() || '')
+      );
+      
+      // Calculate health from predictions' risk scores
+      const avgFailureRisk = systemPredictions.length > 0 
+        ? Math.round(systemPredictions.reduce((sum, p) => sum + p.failureRiskPercent, 0) / systemPredictions.length)
+        : 0;
+      
+      // Health = 100 - risk (e.g., 30% risk = 70% health)
+      const healthPercent = Math.max(5, Math.min(100, 100 - avgFailureRisk));
+      const topPrediction = systemPredictions.length > 0 ? systemPredictions[0] : null;
       
       return {
         systemName: systemName.charAt(0).toUpperCase() + systemName.slice(1),
-        healthScore: adjustedScore,
+        healthScore: healthPercent,
+        failureRiskPercent: avgFailureRisk,
+        confidence: topPrediction?.confidence || "medium",
+        topFactors: topPrediction?.riskExplanation || `System health based on ${systemPredictions.length} components`,
         baseline: baseScore,
-        issues: adjustedScore < 70 ? [`${systemName} showing signs of age and wear`] : [],
-        recommendations: adjustedScore < 80 ? [`Schedule inspection for ${systemName}`] : [],
+        issues: healthPercent < 70 ? [topPrediction?.predictionReason || `${systemName} showing elevated risk`] : [],
+        recommendations: healthPercent < 80 ? [`Review ${systemName} maintenance schedule`] : [],
       };
     });
     
