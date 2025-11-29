@@ -101,13 +101,6 @@ export default function ChatPage() {
     enabled: !!user?.id && activeTab === "vizo",
   });
 
-  // Mock suggested users
-  const suggestedUsers = [
-    { id: "s1", firstName: "Jordan", lastName: "Smith", profileImage: null },
-    { id: "s2", firstName: "Casey", lastName: "Williams", profileImage: null },
-    { id: "s3", firstName: "Morgan", lastName: "Davis", profileImage: null },
-  ];
-
   const { data: chatData, isLoading: loadingMessages } = useQuery<{ conversation: any; messages: Message[] }>({
     queryKey: ["/api/chat/conversations", selectedConversation, "messages"],
     enabled: !!selectedConversation,
@@ -224,7 +217,6 @@ export default function ChatPage() {
             onClose={() => setShowSocialHub(false)}
             followers={followers}
             following={following}
-            suggestedUsers={suggestedUsers}
           />
         )}
 
@@ -483,12 +475,10 @@ function SocialHubPanel({
   onClose,
   followers,
   following,
-  suggestedUsers,
 }: {
   onClose: () => void;
   followers: any[];
   following: any[];
-  suggestedUsers: any[];
 }) {
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
@@ -533,34 +523,6 @@ function SocialHubPanel({
                   <p className="text-sm text-muted-foreground">Following</p>
                   <p className="text-xs text-blue-400/60 mt-2">People you follow</p>
                 </Card>
-              </div>
-            </div>
-
-            {/* Suggested For You */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <UserPlus className="h-5 w-5 text-cyan-400" />
-                <h3 className="font-semibold text-lg">Suggested For You</h3>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                {suggestedUsers.map(user => (
-                  <Card key={user.id} className="p-4 bg-card/50 border-border/30 hover-elevate transition-all">
-                    <div className="flex flex-col items-center text-center gap-3">
-                      <Avatar className="h-12 w-12 border-2 border-cyan-400/30">
-                        <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                          {user.firstName[0]}{user.lastName[0]}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="min-w-0">
-                        <p className="font-medium text-sm">{user.firstName} {user.lastName}</p>
-                        <p className="text-xs text-muted-foreground">Creator</p>
-                      </div>
-                      <Button size="sm" variant="default" className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-xs" data-testid={`button-follow-${user.id}`}>
-                        Follow
-                      </Button>
-                    </div>
-                  </Card>
-                ))}
               </div>
             </div>
 
