@@ -1,0 +1,51 @@
+Fix the Vizo follow/unfollow system so it works like Instagram while keeping the auto-chat creation:
+
+FOLLOW BEHAVIOR:
+1. When user A follows user B:
+    - Create a Follow record in the DB.
+    - Immediately auto-create a chat conversation (upsert) if one does NOT already exist:
+        prisma.vizoConversation.upsert({
+            where: { participantPair: { userA: A.id, userB: B.id } },
+            update: {},
+            create: {
+                participants: { connect: [{ id: A.id }, { id: B.id }] }
+            }
+        });
+    - Add user B to A’s “Following” list and show them in Vizo Messages.
+
+UNFOLLOW BEHAVIOR:
+2. When user A unfollows user B:
+    - Delete the Follow record for A → B.
+    - DO NOT delete the conversation.
+    - In the UI:
+        • Remove user B from A’s "Following" list.
+        • Keep the DM thread active (like Instagram).
+        • Allow them to continue messaging.
+    - Make sure the Vizo Messages list still shows anyone who has an existing chat thread, even if they were unfollowed.
+
+FOLLOW-BACK LOGIC:
+3. If user B follows back:
+    - Do NOT create a duplicate conversation.
+    - Use the same upsert logic (conversation will already exist).
+
+PROFILE SYNC:
+4. Ensure Vizo user profiles use the main User.profileImg + User.displayName fields so the profile picture always matches.
+
+MESSAGES SYNC:
+5. Update the message sidebar:
+    - Show all conversations where currentUser is a participant.
+    - Not dependent on following.
+    - Following only affects who appears in the “Following Circles” UI.
+
+FOLLOWING CIRCLES (Top UI):
+6. Create the Instagram-style “circles” row:
+    - Show all users the current user is following.
+    - If the user unfollows someone, remove them from this circle row.
+    - Clicking a circle opens the DM with that user if a chat exists.
+
+RESULT:
+- Following someone creates a chat automatically.
+- Unfollowing someone does NOT remove the chat.
+- DM threads remain active even if users unfollow each other.
+- “Following” list updates instantly.
+- Messages list syncs from conversation records only.

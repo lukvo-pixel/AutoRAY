@@ -5062,6 +5062,7 @@ You behave EXACTLY like a real professional mechanic.
       const { followingId } = req.body;
       const followerId = req.user.claims.sub;
       
+      // Unfollow but DO NOT delete the conversation - keep it active
       await storage.unfollowUser(followerId, followingId);
       res.json({ success: true });
     } catch (error) {
