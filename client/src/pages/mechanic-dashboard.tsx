@@ -506,16 +506,63 @@ export default function MechanicDashboard() {
       {/* EvoSync AI Panel */}
       <MechanicAIPanel mechanic={mechanic} />
 
-      {/* Revenue Snapshot */}
-      <div className="space-y-3">
-        <h3 className="text-lg font-semibold">Business Intelligence</h3>
-        <MechanicRevenueSnapshot 
-          monthlyRevenue={3420}
-          upcomingEarnings={1250}
-          unpaidWork={890}
-          conversionRate={42}
-        />
-      </div>
+      {/* Comprehensive Business Intelligence Metrics */}
+      {dashboardStats && (
+        <div className="space-y-3">
+          <h3 className="text-lg font-semibold">Business Intelligence</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {/* Top Service */}
+            <div className="p-4 rounded-lg bg-gradient-to-br from-blue-500/5 to-cyan-500/5 border border-blue-500/10 hover-elevate">
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Top Service</p>
+                  <p className="text-xl font-bold mt-2 line-clamp-2">
+                    {dashboardStats.topService || "No bookings"}
+                  </p>
+                </div>
+                <Wrench className="h-5 w-5 text-blue-400/60 flex-shrink-0" />
+              </div>
+            </div>
+
+            {/* Repeat Customer Rate */}
+            <div className="p-4 rounded-lg bg-gradient-to-br from-green-500/5 to-emerald-500/5 border border-green-500/10 hover-elevate">
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Repeat Rate</p>
+                  <p className="text-xl font-bold mt-2">
+                    {dashboardStats.repeatCustomerRate.toFixed(1)}%
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {dashboardStats.totalUniqueCustomers} customers
+                  </p>
+                </div>
+                <Users className="h-5 w-5 text-green-400/60 flex-shrink-0" />
+              </div>
+            </div>
+
+            {/* Anomalies Total */}
+            <div className="p-4 rounded-lg bg-gradient-to-br from-red-500/5 to-orange-500/5 border border-red-500/10 hover-elevate">
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">Issues Today</p>
+                  <p className="text-xl font-bold mt-2">
+                    {dashboardStats.anomaliesToday.total}
+                  </p>
+                  <div className="flex gap-1 mt-1 text-xs flex-wrap">
+                    {dashboardStats.anomaliesToday.brake > 0 && (
+                      <Badge variant="outline" className="text-red-400">Brake: {dashboardStats.anomaliesToday.brake}</Badge>
+                    )}
+                    {dashboardStats.anomaliesToday.coolant > 0 && (
+                      <Badge variant="outline" className="text-blue-400">Coolant: {dashboardStats.anomaliesToday.coolant}</Badge>
+                    )}
+                  </div>
+                </div>
+                <AlertTriangle className="h-5 w-5 text-red-400/60 flex-shrink-0" />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Diagnostic Snapshot */}
       {vehicleIssues && vehicleIssues.length > 0 && (

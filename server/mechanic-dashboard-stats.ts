@@ -1,7 +1,20 @@
 import { db } from "./db";
-import { bookings, mechanicMessages, predictiveAnalytics } from "@shared/schema";
-import { eq, and, gte, lt, desc } from "drizzle-orm";
-import { count } from "drizzle-orm";
+import {
+  bookings,
+  mechanicMessages,
+  predictiveAnalytics,
+  users,
+  mechanics,
+} from "@shared/schema";
+import {
+  eq,
+  and,
+  gte,
+  lt,
+  desc,
+  inArray,
+  count as sqlCount,
+} from "drizzle-orm";
 
 export interface MetricData {
   total: number;
@@ -25,6 +38,20 @@ export interface VehicleIssue {
   severity: "critical" | "warning" | "info";
 }
 
+export interface ComprehensiveBusinessIntelligence {
+  stats: DashboardStats;
+  topService: string | null;
+  repeatCustomerRate: number; // percentage 0-100
+  totalUniqueCustomers: number;
+  anomaliesToday: {
+    brake: number;
+    coolant: number;
+    oil: number;
+    temperature: number;
+    total: number;
+  };
+}
+
 function getDeltaPercent(current: number, previous: number): number {
   if (previous <= 0 && current <= 0) return 0;
   if (previous <= 0 && current > 0) return 100;
@@ -38,16 +65,11 @@ export async function getMechanicDashboardStats(
   const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
   const fourteenDaysAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
 
-  // Get all bookings for this mechanic (not cancelled)
+  // Get all bookings for this mechanic
   const allBookings = await db
     .select()
     .from(bookings)
-    .where(
-      and(
-        eq(bookings.mechanicId, mechanicId),
-        // Exclude cancelled bookings
-      )
-    );
+    .where(eq(bookings.mechanicId, mechanicId));
 
   // Count bookings by week
   const currentWeekBookings = allBookings.filter(
@@ -138,9 +160,7 @@ export async function getVehicleIssuesToday(
     .from(predictiveAnalytics)
     .where(
       and(
-        // Filter by vehicle IDs
-        // Note: this is a simplified approach; in production you might want
-        // to filter differently
+        inArray(predictiveAnalytics.vehicleId, vehicleIds),
         gte(predictiveAnalytics.createdAt, today),
         lt(predictiveAnalytics.createdAt, tomorrow)
       )
@@ -212,4 +232,142 @@ export async function getVehicleIssuesToday(
   }
 
   return Array.from(issueMap.values());
+}
+
+export async function getTopServiceType(
+  mechanicId: string
+): Promise<string | null> {
+  // Get all bookings for this mechanic and count service types
+  const allBookings = await db
+    .select()
+    .from(bookings)
+    .where(eq(bookings.mechanicId, mechanicId));
+
+  if (allBookings.length === 0) {
+    return null;
+  }
+
+  // Group by serviceNeeded and count
+  const serviceMap = new Map<string, number>();
+  for (const booking of allBookings) {
+    const service = booking.serviceNeeded;
+    serviceMap.set(service, (serviceMap.get(service) || 0) + 1);
+  }
+
+  // Find top service
+  let topService: string | null = null;
+  let maxCount = 0;
+
+  for (const [service, count] of serviceMap) {
+    if (count > maxCount) {
+      maxCount = count;
+      topService = service;
+    }
+  }
+
+  return topService;
+}
+
+export async function getRepeatCustomerRate(
+  mechanicId: string
+): Promise<{ rate: number; totalCustomers: number; repeatCustomers: number }> {
+  // Get all bookings for this mechanic
+  const allBookings = await db
+    .select({ userId: bookings.userId })
+    .from(bookings)
+    .where(eq(bookings.mechanicId, mechanicId));
+
+  if (allBookings.length === 0) {
+    return { rate: 0, totalCustomers: 0, repeatCustomers: 0 };
+  }
+
+  // Count unique customers
+  const uniqueCustomers = new Set(allBookings.map((b) => b.userId));
+  const totalCustomers = uniqueCustomers.size;
+
+  // Count repeat customers (those with >1 booking)
+  const customerBookingMap = new Map<string, number>();
+  for (const booking of allBookings) {
+    customerBookingMap.set(
+      booking.userId!,
+      (customerBookingMap.get(booking.userId!) || 0) + 1
+    );
+  }
+
+  let repeatCustomers = 0;
+  for (const count of customerBookingMap.values()) {
+    if (count > 1) {
+      repeatCustomers++;
+    }
+  }
+
+  const rate =
+    totalCustomers > 0 ? (repeatCustomers / totalCustomers) * 100 : 0;
+
+  return { rate, totalCustomers, repeatCustomers };
+}
+
+export async function getAnomaliesCountByType(
+  mechanicId: string
+): Promise<{
+  brake: number;
+  coolant: number;
+  oil: number;
+  temperature: number;
+  total: number;
+}> {
+  const issues = await getVehicleIssuesToday(mechanicId);
+
+  const counts = {
+    brake: 0,
+    coolant: 0,
+    oil: 0,
+    temperature: 0,
+    total: 0,
+  };
+
+  for (const issue of issues) {
+    counts[issue.type] += issue.count;
+  }
+
+  counts.total =
+    counts.brake + counts.coolant + counts.oil + counts.temperature;
+
+  return counts;
+}
+
+export async function getComprehensiveBusinessIntelligence(
+  mechanicId: string,
+  mechanic: any
+): Promise<ComprehensiveBusinessIntelligence> {
+  const stats = await getMechanicDashboardStats(mechanicId);
+  const topService = await getTopServiceType(mechanicId);
+  const { rate: repeatCustomerRate, totalUniqueCustomers } =
+    await getRepeatCustomerRate(mechanicId);
+  const anomaliesToday = await getAnomaliesCountByType(mechanicId);
+
+  // Enrich stats with mechanic data
+  const enrichedStats = {
+    ...stats,
+    services: {
+      ...stats.services,
+      total: mechanic.services?.length || 0,
+    },
+    leads: {
+      ...stats.leads,
+      total: mechanic.leadsReceived || 0,
+    },
+    views: {
+      ...stats.views,
+      total: mechanic.views || 0,
+    },
+  };
+
+  return {
+    stats: enrichedStats,
+    topService: topService || "No bookings yet",
+    repeatCustomerRate: Math.round(repeatCustomerRate * 10) / 10, // Round to 1 decimal
+    totalUniqueCustomers,
+    anomaliesToday,
+  };
 }

@@ -15,7 +15,11 @@ import { setupPartsRoutes } from "./routes/parts-comparison";
 import { generateOEMMaintenanceSchedule as generateOEMSchedule } from "./oem-maintenance-intelligence-engine";
 import { calculateItemPricing } from "./pricing-intelligence-service";
 import { calculateVideoScore, calculatePersonalizedScore, updateUserInterests, calculateInteractionMetrics, getPromotionStage, rankFeedWithExploration } from "./recommendation-service";
-import { getMechanicDashboardStats, getVehicleIssuesToday } from "./mechanic-dashboard-stats";
+import {
+  getMechanicDashboardStats,
+  getVehicleIssuesToday,
+  getComprehensiveBusinessIntelligence,
+} from "./mechanic-dashboard-stats";
 import Stripe from "stripe";
 import multer from "multer";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
@@ -4300,37 +4304,23 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
-  // Get mechanic dashboard stats with real data and weekly deltas
+  // Get comprehensive mechanic business intelligence with real data
   app.get("/api/mechanic/dashboard-stats", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
       const mechanicsList = await storage.getMechanicsByUserId(userId);
-      
+
       if (mechanicsList.length === 0) {
         return res.status(404).json({ error: "Mechanic not found" });
       }
 
       const mechanic = mechanicsList[0];
-      const stats = await getMechanicDashboardStats(mechanic.id);
+      const businessIntel = await getComprehensiveBusinessIntelligence(
+        mechanic.id,
+        mechanic
+      );
 
-      // Enrich with data from mechanic record
-      const enrichedStats = {
-        ...stats,
-        services: {
-          ...stats.services,
-          total: mechanic.services?.length || 0,
-        },
-        leads: {
-          ...stats.leads,
-          total: mechanic.leadsReceived || 0,
-        },
-        views: {
-          ...stats.views,
-          total: mechanic.views || 0,
-        },
-      };
-
-      res.json(enrichedStats);
+      res.json(businessIntel);
     } catch (error: any) {
       console.error("Error fetching dashboard stats:", error);
       res.status(500).json({ error: "Failed to fetch dashboard stats" });

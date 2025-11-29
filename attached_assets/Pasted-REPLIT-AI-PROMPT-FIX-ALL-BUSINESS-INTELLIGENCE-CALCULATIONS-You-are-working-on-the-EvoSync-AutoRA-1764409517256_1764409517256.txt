@@ -1,0 +1,128 @@
+REPLIT AI PROMPT — FIX ALL BUSINESS INTELLIGENCE CALCULATIONS
+
+You are working on the EvoSync/AutoRAY project.
+I need you to fix the Business Intelligence statistics in the Mechanic Dashboard.
+
+🚨 Right now the BI is incorrect and uses placeholder/fake/static data. I want every number to come from REAL database queries, using the mechanic's real bookings, services, quotes, customers, and anomalies.
+
+👉 DO NOT hardcode ANY stats. Everything must be computed from live data.
+
+1. DATA SOURCE
+
+Use the EXISTING database models already used in the project (Bookings, Quotes, Messages, Services, Customers, Anomalies, etc.).
+Do NOT invent new schemas unless absolutely needed.
+
+Identify the current mechanic with:
+
+The logged-in user's ID
+
+Then find the associated Shop/Mechanic record
+
+2. FIX EACH BUSINESS INTELLIGENCE METRIC
+
+Replace all placeholder values with REAL calculations:
+
+A. Top Service
+
+Query all completed bookings for this mechanic.
+Group by service type.
+Sort by count desc.
+Return the top 1.
+
+B. Average Completion Time
+
+For all completed services:
+duration = endTime - startTime
+return average duration
+
+C. Average Quote Amount
+
+Query all quotes created by this mechanic.
+Return AVG(quote.amount).
+
+D. Repeat Customers %
+
+totalCustomers = count distinct customers served
+repeatCustomers = customers with >1 booking
+repeatRate = repeatCustomers / totalCustomers * 100
+
+E. Weekly Growth Percentages
+
+For each metric (leads, bookings, messages, views, services):
+
+currentWeek = count records created in last 7 days
+
+previousWeek = count created in the 7 days before that
+
+deltaPercent = (currentWeek - previousWeek) / max(previousWeek, 1)
+
+DO NOT hardcode +12%, +15%, etc.
+
+F. Vehicle Issues Detected Today (AI Insights panel)
+
+Query the anomalies table:
+
+Filter by mechanic → vehicles linked to this shop
+
+Filter by createdAt = today
+
+Group by anomalyType
+Return:
+
+brake issues count
+
+coolant issues count
+
+oil change issues count
+
+high temperature events count
+
+totalIssues = sum
+
+3. BACKEND DESIGN
+
+Create a single API or server-side function:
+
+getMechanicDashboardData(mechanicId: string)
+
+
+This should return:
+
+{
+  stats: {
+    services: { total, currentWeek, previousWeek, deltaPercent },
+    leads: { ... },
+    bookings: { ... },
+    views: { ... },
+    messages: { ... }
+  },
+  topService: string,
+  avgCompletionTime: number,
+  avgQuote: number,
+  repeatRate: number,
+  anomaliesToday: {
+    brake: number,
+    coolant: number,
+    oil: number,
+    temperature: number,
+    total: number
+  }
+}
+
+IMPORTANT:
+
+All numbers must be computed from REAL DB queries.
+The UI must render the REAL values.
+No more fake business intelligence.
+
+4. FRONTEND UPDATE
+
+In the Mechanic Dashboard UI:
+
+Replace fake stats with real values from the response
+
+Remove any hardcoded strings
+
+Automatically style deltaPercent green/red based on positive/negative values
+
+After building this, show me the updated code so I can review it.
