@@ -24,7 +24,27 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
-const SERVICE_TYPES = ["oil change", "tire rotation", "brake service", "battery service", "transmission service", "inspection"];
+const SERVICE_TYPES = [
+  "Oil Change",
+  "Tire Rotation", 
+  "Tire Replacement",
+  "Brake Service",
+  "Battery Service",
+  "Battery Replacement",
+  "Transmission Service",
+  "Engine Inspection",
+  "General Inspection",
+  "Fluid Change",
+  "Filter Replacement",
+  "Air Filter",
+  "Cabin Filter",
+  "Spark Plugs",
+  "Alignment",
+  "Suspension",
+  "Cooling System",
+  "Electrical",
+  "Other"
+];
 
 // AI Suggestions Database
 const AI_SUGGESTIONS: Record<string, { items: string[]; costRange: string; interval: string }> = {
@@ -623,10 +643,10 @@ export default function MaintenanceForm() {
                                     <SelectValue placeholder="Select service type" />
                                   </SelectTrigger>
                                 </FormControl>
-                                <SelectContent>
+                                <SelectContent className="max-h-[300px]">
                                   {SERVICE_TYPES.map((type) => (
                                     <SelectItem key={type} value={type}>
-                                      {type.charAt(0).toUpperCase() + type.slice(1)}
+                                      {type}
                                     </SelectItem>
                                   ))}
                                 </SelectContent>
