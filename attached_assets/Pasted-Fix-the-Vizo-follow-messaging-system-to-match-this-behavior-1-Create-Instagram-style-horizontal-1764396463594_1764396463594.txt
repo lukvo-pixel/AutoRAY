@@ -1,0 +1,45 @@
+Fix the Vizo follow + messaging system to match this behavior:
+
+1. Create Instagram-style horizontal "friend circles" at the top of the Messages page.
+   - Each circle shows the profile picture of a user I follow.
+   - Circles show ALL users I follow, even if they don't follow me back.
+   - If the user does follow me back, the circle should glow or show a “✓” badge.
+   - Clicking a circle loads or creates a chat conversation with that user.
+   - If they don’t follow me back, clicking opens a “Follow Request Sent / Pending” sheet.
+
+2. BACKEND FIX — Follow syncing:
+   - Merge ALL follow logic into a single `UserFollow` table (followerId, followingId).
+   - Any Vizo follow action MUST write to `UserFollow`.
+   - Remove or ignore any old Vizo-specific follow tables.
+   - Messages page must retrieve following via:
+       followerId = currentUser.id
+   - Followers list should use:
+       followingId = currentUser.id
+
+3. MESSAGES PAGE CHANGES:
+   - The top of the Messages UI should show a horizontal scroll row of circles.
+   - Use this backend query to fill them:
+       const following = await prisma.userFollow.findMany({
+         where: { followerId: currentUser.id },
+         include: { following: true }
+       });
+   - The circles represent each `following` user.
+
+4. Sync Vizo Feed profile pictures with the user’s main profile:
+   - The profile picture used in Vizo Feed, Vizo Messages, and the follow circles must come from the User model’s main profileImg field.
+   - Remove any separate “Vizo profile picture”.
+
+5. When a user follows another:
+   - Call a sync function that guarantees an entry exists in `UserFollow`.
+   - Then immediately update the UI so the new follow appears in the circle row.
+
+6. Messaging unlock logic:
+   - Users CAN message someone even if it’s not mutual.
+   - BUT if it is a mutual follow, show a small “Friend ✓” tag.
+
+7. Fix the empty Messages state:
+   - If I follow someone, they should appear instantly in the circles.
+   - If I have zero follows, show “Browse Vizo Users” button.
+
+Please implement both backend + frontend changes.
+Make sure the circles match the design style (neon glow, clean, rounded, Instagram-like).
