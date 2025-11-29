@@ -52,7 +52,9 @@ export function SystemHealthTooltip({
   }, [isOpen]);
 
   const confidenceLabel =
-    confidence === "high" ? "High" : confidence === "medium" ? "Medium" : "Low";
+    confidence === "high" ? "High" : confidence === "medium" ? "Medium" : confidence === "low" ? "Low" : "Unknown";
+
+  const hasTopFactors = Array.isArray(topFactors) && topFactors.length > 0;
 
   return (
     <>
@@ -69,7 +71,7 @@ export function SystemHealthTooltip({
       {isOpen && (
         <div
           ref={tooltipRef}
-          className="fixed z-50 max-w-xs"
+          className="fixed z-50 max-w-xs animate-in fade-in duration-150"
           style={{
             top: `${position.top}px`,
             left: `${position.left}px`,
@@ -78,7 +80,7 @@ export function SystemHealthTooltip({
         >
           {/* Tooltip arrow */}
           <div
-            className="absolute -bottom-1.5 left-1/2 transform -translate-x-1/2 w-3 h-3 bg-slate-950 border border-cyan-400/50 rotate-45"
+            className="absolute -bottom-1.5 left-1/2 transform -translate-x-1/2 w-3 h-3 border border-cyan-400/50 rotate-45 animate-in fade-in duration-150"
             style={{
               background: "rgba(15, 16, 21, 0.85)",
             }}
@@ -86,7 +88,7 @@ export function SystemHealthTooltip({
 
           {/* Tooltip content */}
           <div
-            className="rounded-xl p-3 border border-cyan-400/50 space-y-2 shadow-2xl backdrop-blur-xl"
+            className="rounded-xl p-3 border border-cyan-400/50 space-y-2 shadow-2xl backdrop-blur-xl animate-in fade-in duration-150"
             style={{
               background: "rgba(15, 16, 21, 0.85)",
             }}
@@ -95,17 +97,21 @@ export function SystemHealthTooltip({
               Why is your {systemName.toLowerCase()} at {healthPercent}%?
             </p>
 
-            <ul className="space-y-1">
-              {topFactors.map((factor, idx) => (
-                <li
-                  key={idx}
-                  className="text-xs text-cyan-100/90 flex gap-2 items-start"
-                >
-                  <span className="text-cyan-400 flex-shrink-0 mt-0.5">•</span>
-                  <span>{factor}</span>
-                </li>
-              ))}
-            </ul>
+            {hasTopFactors ? (
+              <ul className="space-y-1">
+                {topFactors.map((factor, idx) => (
+                  <li
+                    key={idx}
+                    className="text-xs text-cyan-100/90 flex gap-2 items-start"
+                  >
+                    <span className="text-cyan-400 flex-shrink-0 mt-0.5">•</span>
+                    <span>{factor}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs text-cyan-100/70 italic">No diagnostic factors available.</p>
+            )}
 
             <div className="pt-1 flex items-center gap-2 border-t border-cyan-400/20">
               <span className="text-xs text-cyan-100/70">Confidence:</span>
