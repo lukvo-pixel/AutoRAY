@@ -1,0 +1,117 @@
+PROMPT START
+
+The friend request UI shows “No pending friend requests” even when another user sends a request.
+This means the system is NOT listening to Firestore updates correctly.
+
+Fix this by implementing a real-time Firestore listener for the pendingRequests array, and ensure pending requests update instantly in the Vizo section.
+
+✅ 1. FIX FIRESTORE WRITE LOGIC
+
+When User A sends User B a friend request, update BOTH documents correctly:
+
+User B (receiver)
+pendingRequests: arrayUnion(senderUID)
+notifications: arrayUnion({
+  type: "friend_request",
+  from: senderUID,
+  timestamp: Date.now()
+})
+
+User A (sender)
+sentRequests: arrayUnion(receiverUID)
+
+
+Make sure this write happens successfully — if it fails, show an error.
+
+✅ 2. ADD REAL-TIME LISTENER FOR pendingRequests
+
+In the Vizo screen (for the logged-in user), add:
+
+useEffect(() => {
+  const ref = doc(db, "users", currentUser.uid);
+  const unsub = onSnapshot(ref, (snapshot) => {
+    const data = snapshot.data();
+    setPendingRequests(data.pendingRequests || []);
+  });
+
+  return () => unsub();
+}, [currentUser.uid]);
+
+
+This MUST replace any old fetch logic.
+We need a real-time onSnapshot listener, not a manual fetch.
+
+✅ 3. FIX USER LOOKUP FOR REQUEST SENDERS
+
+Right now, the UI cannot show requests because you never fetch the user profiles of people in pendingRequests.
+
+Add a query:
+
+if (pendingRequests.length > 0) {
+  const q = query(
+    collection(db, "users"),
+    where("uid", "in", pendingRequests)
+  );
+  // fetch user profile info
+}
+
+
+This should populate:
+
+profile picture
+
+name
+
+username
+
+✅ 4. SHOW THE FRIEND REQUEST PANEL AUTOMATICALLY
+
+If pendingRequests.length > 0, show this block at the top:
+
+<FriendRequestPanel requests={pendingUserProfiles} />
+
+
+If no requests:
+
+Hide the panel
+
+Hide the “No pending friend requests” message
+
+Do not show an empty box
+
+✅ 5. FIX EDGE CASE: pendingRequests NOT SAVING
+
+Sometimes Firestore rejects array updates unless the field exists.
+Initialize these fields for every user:
+
+pendingRequests: [],
+sentRequests: [],
+friends: [],
+following: [],
+followers: []
+
+
+Make sure Replit AI creates a migration script or auto-initialization.
+
+✅ 6. FIX LIVE UI UPDATE FOR ACCEPT / DECLINE
+
+When Accept or Decline is pressed:
+
+Update Firestore
+
+onSnapshot should automatically reflect the changes
+
+Remove the request from view immediately
+
+Update following/friends lists live
+
+🚀 RESULT YOU MUST ACHIEVE
+
+After implementing this:
+
+When another user clicks “Follow” → “Request Sent”, your account should immediately show:
+✔ a notification
+✔ a pending friend request
+✔ the request panel opening at the top
+✔ the “Friend Requests” badge showing
+✔ live UI update without refresh

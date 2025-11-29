@@ -209,18 +209,25 @@ export default function ChatPage() {
     queryFn: async () => {
       const res = await fetch("/api/friends/requests");
       if (!res.ok) return [];
-      return res.json();
+      const data = await res.json();
+      console.log("Friend requests fetched:", data);
+      return data;
     },
     enabled: activeTab === "vizo",
-    refetchInterval: 5000, // More frequent polling
+    refetchInterval: 3000, // Very frequent polling for real-time feel
   });
 
-  // Refetch friend requests when switching to Vizo tab
+  // Refetch friend requests when switching to Vizo tab and continuously
   useEffect(() => {
     if (activeTab === "vizo") {
       friendRequestsQuery.refetch();
+      // Also refetch every 2 seconds in Vizo tab for real-time feel
+      const interval = setInterval(() => {
+        friendRequestsQuery.refetch();
+      }, 2000);
+      return () => clearInterval(interval);
     }
-  }, [activeTab]);
+  }, [activeTab, friendRequestsQuery]);
 
   useEffect(() => {
     if (searchQuery_deb.data) setSearchResults(searchQuery_deb.data);

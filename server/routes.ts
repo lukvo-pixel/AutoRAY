@@ -4875,15 +4875,22 @@ You behave EXACTLY like a real professional mechanic.
       }
 
       // Update both users
-      await Promise.all([
-        storage.updateUser(senderId, { sent_requests: senderRequests }),
-        storage.updateUser(followingId, { pending_requests: recipientRequests })
+      const [updatedSender, updatedRecipient] = await Promise.all([
+        storage.updateUser(senderId, { sent_requests: senderRequests as any }),
+        storage.updateUser(followingId, { pending_requests: recipientRequests as any })
       ]);
+
+      console.log("Friend request sent:", {
+        sender: senderId,
+        recipient: followingId,
+        senderSentRequests: updatedSender.sent_requests,
+        recipientPendingRequests: updatedRecipient.pending_requests
+      });
 
       res.json({ success: true, requestSent: true });
     } catch (error) {
       console.error("Error sending friend request:", error);
-      res.status(500).json({ error: "Friend request failed" });
+      res.status(500).json({ error: "Friend request failed", details: String(error) });
     }
   });
 

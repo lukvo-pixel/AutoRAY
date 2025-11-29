@@ -253,9 +253,20 @@ export class DatabaseStorage implements IStorage {
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
+    // Initialize array fields if not present
+    const dataWithArrays = {
+      ...userData,
+      pending_requests: userData.pending_requests || [],
+      sent_requests: userData.sent_requests || [],
+      friends: userData.friends || [],
+      following: userData.following || [],
+      followers: userData.followers || [],
+      notifications: userData.notifications || [],
+    };
+
     const [user] = await db
       .insert(users)
-      .values(userData)
+      .values(dataWithArrays as any)
       .onConflictDoUpdate({
         target: users.email,
         set: {
@@ -263,6 +274,12 @@ export class DatabaseStorage implements IStorage {
           lastName: userData.lastName,
           email: userData.email,
           profileImage: userData.profileImage,
+          pending_requests: dataWithArrays.pending_requests as any,
+          sent_requests: dataWithArrays.sent_requests as any,
+          friends: dataWithArrays.friends as any,
+          following: dataWithArrays.following as any,
+          followers: dataWithArrays.followers as any,
+          notifications: dataWithArrays.notifications as any,
           updatedAt: new Date(),
         },
       })
