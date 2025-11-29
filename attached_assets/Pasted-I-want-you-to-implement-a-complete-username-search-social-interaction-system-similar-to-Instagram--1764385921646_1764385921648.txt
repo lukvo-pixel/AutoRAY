@@ -1,0 +1,247 @@
+I want you to implement a complete username search & social interaction system similar to Instagram/TikTok. Keep everything in the current EvoSync/Vizo neon dark theme. DO NOT break any of the existing layouts.
+
+1. @username Autocomplete (Global System)
+
+Whenever the user types @ inside:
+
+Vizo Messages input
+
+Vizo Feed comment input
+
+Vizo search bar
+
+Trigger a real-time username autocomplete dropdown.
+
+Requirements:
+
+Autocomplete matches usernames starting with the typed characters.
+
+Query the database:
+
+where("username", ">=", searchText)
+where("username", "<=", searchText + "\uf8ff")
+
+
+150–200ms debounce to reduce load.
+
+UI Style:
+
+Dark glassmorphism panel
+
+Neon blue/purple glow
+
+12–16px rounded corners
+
+Each row shows:
+
+Profile picture (small circle)
+
+Full name
+
+@username (lighter grey)
+
+Verified badge (if applicable)
+
+Mutual friends count
+
+Smooth fade + slide-in animation.
+
+Clicking a user should insert the mention (e.g., @ashley) OR open their profile if in search mode.
+
+2. Profile Hover Card (Instagram-style)
+
+When hovering over:
+
+A @username
+
+A profile picture
+
+A name in search results
+
+Show a hover card with:
+
+Larger profile picture
+
+Full name
+
+@username
+
+Verified badge
+
+Mutual friends preview
+
+Follow button
+
+Message button
+
+Mini bio (if set)
+
+Animation: quick fade + slight upward slide.
+
+3. Suggested Users Section
+
+In the Vizo area, under the Search Friends box, add:
+
+“Suggested For You”
+
+Logic:
+
+Prioritize accounts with mutuals
+
+People who recently interacted with your posts
+
+People with similar cars (optional)
+
+Recently active accounts
+
+UI:
+
+Horizontal scroll list of user cards
+
+Profile pic + name + username
+
+Follow button
+
+4. Mutual Friends System
+
+For each user, show:
+
+“X mutual friends”
+
+List of mutuals in hover card
+
+Optional tiny profile icons of mutuals
+
+Database logic:
+
+Compare friend lists
+
+Count intersections
+
+Cache for performance
+
+5. Verified Badge Support
+
+Add a simple badge system for special accounts.
+
+Badge:
+
+Small neon check
+
+Shows next to username
+
+Appears everywhere: autocomplete, profile hover card, search results, comments, messages.
+
+Backend:
+
+Add a boolean isVerified to user schema.
+
+6. Full User Directory Search (Instagram-like)
+
+When using Vizo → Search Friends:
+
+Add a full user discovery module.
+
+Search results must show:
+
+Profile pic
+
+Name
+
+Username
+
+Verified badge
+
+Follow or Message button
+
+Use reusable component:
+
+<UserSearchResultCard user={user} />
+
+7. Consistent Theme
+
+Everything added MUST follow the EvoSync/Vizo theme:
+
+Dark navy/charcoal background
+
+Neon blue & purple accents
+
+Light glass blur
+
+No white backgrounds
+
+Rounded corners everywhere
+
+8. Reusable Components to Build
+
+Create these components so the system stays clean:
+
+A. <UsernameAutocomplete />
+
+Props:
+
+trigger="@"
+
+placement behavior
+
+onSelect callback
+
+B. <ProfileHoverCard />
+
+Appears on hover.
+
+C. <UserSearchResultCard />
+
+Reusable for search results & suggested users.
+
+D. <UserBadge />
+
+Shows verified & any future badge types.
+
+9. Integration Locations
+
+Install this system in:
+
+Vizo Messages (chat)
+
+Vizo Feed comments
+
+Global Search Friends
+
+Mechanic section if messaging is available
+
+Everywhere usernames appear
+
+10. DON’T BREAK ANY EXISTING LAYOUTS
+
+Keep current message layout
+
+Keep chat UI
+
+Keep Vizo feed
+
+Only inject new components
+
+Only add new features
+
+Keep the 3D hologram & AI insights untouched
+
+11. Mobile Support
+
+Dropdown must reposition above keyboard
+
+Hover card turns into tap-to-preview
+
+Scrolling must not break
+
+Performance optimized
+
+12. Animations
+
+Use smooth transitions:
+
+Fade 120ms
+
+Slide 10–12px
+
+Scale-in for hover cards (1.00 → 1.03)
