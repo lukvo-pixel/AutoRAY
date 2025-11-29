@@ -1,0 +1,94 @@
+Redesign the Messaging UI to be cleaner, modern, and more functional. This update includes a full UI overhaul, simplified layout, and improved usability for both Vizo social messaging and Mechanic booking conversations.
+
+------------------------------------
+🎨 UI Redesign & Structure Requirements
+------------------------------------
+1. Create a two-tab messaging interface:
+   - **Vizo Messages**
+   - **Mechanic Messages**
+   - Remove the "12.4k" user count next to Vizo Messages.
+
+2. Redesign the layout similar to Discord / Slack / iMessage:
+   - **Left Sidebar:** List of conversations
+     - Show conversation previews only when conversations exist
+     - Include unread message indicators and timestamp
+     - Search bar should only appear when conversations exist
+   - **Main Chat Panel (Right):**
+     - Active chat view
+     - Message bubbles style modern and rounded
+     - Input bar at bottom with attachments icon
+
+3. Remove unnecessary UI clutter:
+   - Remove "Social Hub", "Find Friends", and extra large containers
+   - Remove text describing UI concepts
+   - Use minimal dark theme (glass / blurred transparency recommended)
+
+------------------------------------
+📭 Empty State Screens (Redesigned)
+------------------------------------
+
+### **Vizo Messages Empty State**
+Icon: users/people icon
+Title: *Vizo Messages*
+Subtitle: *Social feed interactions only.*
+Body: *No Vizo conversations yet.*
+Button (Primary): **Browse Vizo Feed**
+Centered and visually balanced
+
+### **Mechanic Messages Empty State**
+Icon: chat bubble icon
+Title: *Mechanic Messages*
+Subtitle: *Chat with your mechanic about bookings and service updates.*
+Body: *No messages yet. Your conversations will appear after booking a service.*
+No extra buttons or clutter.
+
+------------------------------------
+📐 Wireframe Layout Specification
+------------------------------------
+
+| Left Sidebar (25%) | Chat Panel (75%) |
+|--------------------|----------------|
+| Tab Switcher       | Chat Header w/ Name & Status |
+| Conversations List | Chat Messages Scroll View |
+| Search (conditional) | Message Input Field |
+| Status indicators | Attachments + Send buttons |
+
+Message bubble styling:
+- Incoming: dark grey, left aligned
+- Outgoing: blue gradient, right aligned
+- Rounded 18px radius
+- Read receipts checkmarks
+
+------------------------------------
+🔔 Functional Enhancements to Add
+------------------------------------
+- Typing indicator ("Mechanic is typing…")
+- Online/offline presence
+- Sound notification on new message
+- Unread badge count on sidebar icons
+- Attachment support (photos, documents, invoices, estimates)
+- Auto message trigger:
+     - When appointment is created
+     - When appointment is updated to pending/approved/denied/completed
+
+------------------------------------
+🤖 Automated System Messages Requirements
+------------------------------------
+When booking status changes, send automatic chat messages:
+- Pending: "Your appointment request has been submitted and is awaiting review."
+- Approved: "Your appointment for {service} on {date} at {time} has been approved."
+- Denied: "Your appointment request was not approved. Contact the mechanic for more details."
+- Completed: "Your appointment has been marked completed. Thank you for your business!"
+
+(Use template-based messages so system auto-generates with dynamic values.)
+
+------------------------------------
+⭐ Goal
+------------------------------------
+Create an intuitive, visually appealing messaging system that cleanly separates the social Vizo channel and mechanic appointment communication. The UI must feel premium, simple, and modern with reduced clutter, intuitive navigation, and clear message states.
+
+------------------------------------
+🚨 Important
+------------------------------------
+Backend message routing should remain unchanged. This is a UI/UX redesign plus enhancements, not a replacement of messaging logic.
+Render all new UI in React/Next.js components (Typescript) with Tailwind and Framer Motion animations.
