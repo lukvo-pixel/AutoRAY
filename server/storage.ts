@@ -670,6 +670,9 @@ export class DatabaseStorage implements IStorage {
     // Check if user already liked this vizo
     const [existingLike] = await db
       .select()
+      .from(userVizos)
+      .where(eq(userVizos.id, vizoId))
+      .limit(1);
 
     if (existingLike) {
       // Unlike: remove the like
@@ -698,6 +701,9 @@ export class DatabaseStorage implements IStorage {
 
   async getUserVizoLikes(userId: string): Promise<string[]> {
     const likes = await db
+      .select({ vizoId: userVizos.id })
+      .from(userVizos)
+      .where(eq(userVizos.userId, userId));
     return likes.map(like => like.vizoId);
   }
 
@@ -712,10 +718,14 @@ export class DatabaseStorage implements IStorage {
   async getVizoComments(vizoId: string): Promise<Array<VizoComment & { userName: string; userAvatar: string | null; likeCount: number; replies?: Array<VizoComment & { userName: string; userAvatar: string | null; likeCount: number }> }>> {
     const comments = await db
       .select({
+        ...getTableColumns(vizoComments),
         firstName: users.firstName,
         lastName: users.lastName,
         userAvatar: users.profileImage,
       })
+      .from(vizoComments)
+      .leftJoin(users, eq(vizoComments.userId, users.id))
+      .where(eq(vizoComments.vizoId, vizoId));
     
     // Map comments to proper structure
     const mappedComments = comments.map(c => ({
@@ -745,6 +755,7 @@ export class DatabaseStorage implements IStorage {
 
   async createVizoComment(commentData: InsertVizoComment & { userId: string; parentCommentId?: string }): Promise<VizoComment> {
     const [comment] = await db
+      .insert(vizoComments)
       .values(commentData)
       .returning();
     return comment;
