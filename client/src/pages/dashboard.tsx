@@ -26,7 +26,7 @@ import { SeasonalHeader } from "@/components/seasonal-header";
 import { ForecastLoading } from "@/components/forecast-loading";
 import { ProactiveMaintenanceCard } from "@/components/proactive-maintenance-card";
 import { EvosyncRecommendationPanel } from "@/components/evosync-recommendation-panel";
-import { NextBookingCard } from "@/components/next-booking-card";
+import { NextBookingTile } from "@/components/next-booking-tile";
 
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
@@ -572,11 +572,6 @@ export default function Dashboard() {
         </CardContent>
       </Card>
 
-      {/* Next Booking Card - Calendar Section */}
-      <div className="w-full">
-        <NextBookingCard />
-      </div>
-
       {/* Advanced AI Insights Panel - BEFORE Vehicle System Health */}
       <div className="w-full">
         <AdvancedAIInsights 
@@ -659,8 +654,12 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Stat Cards Section */}
+      {/* Stat Cards Section - includes Next Booking tile */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {/* Next Booking Tile */}
+        <NextBookingTile />
+        
+        {/* Stat Cards */}
         {statCards.map((stat, idx) => {
           const Icon = stat.icon;
           return (
