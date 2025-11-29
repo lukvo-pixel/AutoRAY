@@ -705,7 +705,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const maintenanceRecords = await storage.getMaintenanceRecords(userId, id);
           const effectiveMileage = await getEffectiveMileage(id, userId, validatedVehicleData.currentMileage);
           
-          const enrichedPredictions = await Promise.all(predictions.map(async pred => {
+          const enrichedPredictions = predictions.map(pred => {
             const remaining = Math.max(0, (pred.timeframeMiles || 5000) - (effectiveMileage - (vehicle.currentMileage || 0)));
             const pricing = calculateItemPricing(updatedVehicle, pred.componentName, maintenanceRecords || []);
             // PHASE 2: Real mileage trending instead of hardcoded 1200
@@ -725,7 +725,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               localMechanicCostRange: [pricing.localLow, pricing.localHigh],
               timeframeMonths,
             };
-          });
+          };
           
           return res.json({ vehicle: updatedVehicle, predictions: enrichedPredictions });
         } catch (predError) {
