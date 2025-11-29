@@ -582,7 +582,7 @@ export default function ChatPage() {
         </div>
 
         {/* Right Panel - Chat Window */}
-        <div className="flex-1 flex flex-col h-screen overflow-y-auto" style={{ padding: '24px' }}>
+        <div className="flex-1 flex flex-col h-screen" style={{ padding: '16px' }}>
           {activeTab === "vizo" && !selectedConversation ? (
             <div className="flex-1 flex items-center justify-center text-muted-foreground">
               <div className="text-center">
@@ -598,75 +598,75 @@ export default function ChatPage() {
               </div>
             </div>
           ) : activeTab === "vizo" && selectedConversation ? (
-            <div style={{ padding: '24px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '18px', boxShadow: '0 0 35px rgba(0,0,0,0.4) inset, 0 0 20px rgba(0,150,255,0.15)', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', minHeight: 0 }}>
+            <div style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(15,23,42,0.8), rgba(30,41,59,0.6))', border: '1px solid rgba(100,200,255,0.15)', borderRadius: '24px', boxShadow: '0 0 50px rgba(0,0,0,0.5) inset, 0 0 20px rgba(59,130,246,0.08)', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', minHeight: 0 }}>
               {/* Vizo Chat Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-border/20 flex-shrink-0">
-                <div className="flex items-center gap-3">
-                  <Avatar className="h-10 w-10">
+              <div className="flex items-center justify-between pb-3 border-b border-blue-500/10 flex-shrink-0">
+                <div className="flex items-center gap-2">
+                  <Avatar className="h-8 w-8">
                     <AvatarImage src={selectedFriend?.profileImage || undefined} />
-                    <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                    <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20 text-xs">
                       {(selectedFriend?.firstName?.[0] || '?')}
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="text-sm font-semibold">
+                    <p className="text-xs font-semibold">
                       {selectedFriend?.firstName} {selectedFriend?.lastName}
                     </p>
                     {selectedFriend?.isVerified && (
-                      <p className="text-xs text-blue-400">Verified</p>
+                      <p className="text-xs text-cyan-400">Verified</p>
                     )}
                   </div>
+                  <div className="w-2 h-2 rounded-full bg-green-400 ml-2" />
                 </div>
               </div>
 
               {/* Vizo Messages - Scrollable */}
               <ScrollArea className="flex-1 overflow-y-auto" style={{ minHeight: 0 }}>
-                <div className="pb-20" style={{ padding: '24px' }}>
+                <div className="pb-16" style={{ padding: '12px 16px' }}>
                   {loadingMessages ? (
                     <div className="flex items-center justify-center h-32">
                       <div className="animate-spin h-6 w-6 border-2 border-blue-500 border-t-transparent rounded-full" />
                     </div>
                   ) : !Array.isArray(messages) || messages.length === 0 ? (
-                    <div className="flex items-center justify-center h-32 text-muted-foreground text-sm">
+                    <div className="flex items-center justify-center h-32 text-muted-foreground text-xs">
                       No messages yet. Start the conversation!
                     </div>
                   ) : (
-                    <div className="space-y-3">
-                      {messages.map((msg: any) => {
+                    <div className="space-y-1 flex flex-col">
+                      {messages.map((msg: any, idx: number) => {
                         const isMe = msg.senderId === user?.id;
+                        const showTimestamp = idx === 0 || (messages[idx-1] && new Date(messages[idx-1].createdAt).getTime() - new Date(msg.createdAt).getTime() > 600000);
                         return (
-                          <div
-                            key={msg.id}
-                            className={`flex ${isMe ? "justify-end" : "justify-start"}`}
-                            data-testid={`message-${msg.id}`}
-                          >
-                            <div className={`${isMe ? "items-end" : "items-start"} flex flex-col`} style={{ maxWidth: '65%' }}>
-                              <div
-                                style={{ borderRadius: '14px', padding: '10px 14px' }}
-                                className={`text-sm ${
-                                  isMe
-                                    ? "bg-gradient-to-br from-blue-600 to-blue-500 text-white"
-                                    : "bg-gray-700 text-gray-100"
-                                }`}
-                              >
-                                <p className="break-words">{msg.content || ''}</p>
+                          <div key={msg.id} data-testid={`message-${msg.id}`}>
+                            {showTimestamp && (
+                              <div className="flex justify-center py-2">
+                                <span className="text-xs text-muted-foreground/60">{format(new Date(msg.createdAt), "h:mm a")}</span>
                               </div>
-                              {msg.createdAt && (
-                                <div className={`flex items-center gap-1 text-xs text-muted-foreground mt-1 ${isMe ? "justify-end" : "justify-start"}`}>
-                                  <span>{format(new Date(msg.createdAt), "h:mm a")}</span>
+                            )}
+                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-2`}>
+                              <div style={{ maxWidth: '70%', marginLeft: isMe ? '0' : '8px', marginRight: isMe ? '8px' : '0' }}>
+                                <div
+                                  style={{ borderRadius: '18px', padding: '8px 12px', animation: 'fadeIn 0.3s ease-in' }}
+                                  className={`text-xs ${
+                                    isMe
+                                      ? "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-500/20"
+                                      : "bg-slate-700/60 text-slate-100 border border-slate-600/30"
+                                  }`}
+                                >
+                                  <p className="break-words">{msg.content || ''}</p>
                                 </div>
-                              )}
+                              </div>
                             </div>
                           </div>
                         );
                       })}
                       {isTyping && (
-                        <div className="flex justify-start">
-                          <div style={{ borderRadius: '14px', padding: '10px 14px' }} className="bg-gray-700">
+                        <div className="flex justify-start px-2">
+                          <div style={{ borderRadius: '18px', padding: '8px 12px', background: 'rgba(100,116,139,0.4)' }}>
                             <div className="flex gap-1">
-                              <div className="h-2 w-2 rounded-full bg-gray-400 animate-bounce" />
-                              <div className="h-2 w-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: "0.1s" }} />
-                              <div className="h-2 w-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: "0.2s" }} />
+                              <div className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce" />
+                              <div className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: "0.1s" }} />
+                              <div className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: "0.2s" }} />
                             </div>
                           </div>
                         </div>
@@ -677,127 +677,117 @@ export default function ChatPage() {
                 </div>
               </ScrollArea>
 
-              {/* Vizo Message Input - Sticky at Bottom */}
-              <div className="flex-shrink-0" style={{ position: 'sticky', bottom: 0, padding: '16px 24px', borderTop: '1px solid rgba(255,255,255,0.08)', background: 'rgba(0,0,0,0.2)' }}>
-                <div className="flex justify-center">
-                  <div style={{ width: '92%', maxWidth: '820px', background: 'rgba(0,0,0,0.35)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: '12px 18px', display: 'flex', alignItems: 'center', gap: '8px', backdropFilter: 'blur(10px)' }}>
-                    <Textarea
-                      ref={inputRef}
-                      placeholder="Message…"
-                      value={messageInput}
-                      onChange={(e) => setMessageInput(e.target.value)}
-                      onKeyDown={handleKeyDown}
-                      className="resize-none border-0 bg-transparent text-sm p-0 focus-visible:ring-0 min-h-10 max-h-24 flex-1"
-                      rows={1}
-                      data-testid="input-message"
-                    />
-                    <EmojiPicker onEmojiSelect={handleEmojiInsert} />
-                    <Button
-                      size="icon"
-                      variant="default"
-                      onClick={handleSendMessage}
-                      disabled={!messageInput.trim() || sendMutation.isPending}
-                      className="h-9 w-9"
-                      data-testid="button-send-message"
-                    >
-                      <Send className="h-4 w-4" />
-                    </Button>
-                  </div>
+              {/* Vizo Message Input */}
+              <div className="flex-shrink-0" style={{ padding: '12px 16px', borderTop: '1px solid rgba(100,200,255,0.1)' }}>
+                <div style={{ background: 'rgba(30,41,59,0.8)', border: '1px solid rgba(100,200,255,0.2)', borderRadius: '18px', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: '8px', backdropFilter: 'blur(12px)' }}>
+                  <Textarea
+                    ref={inputRef}
+                    placeholder="Message…"
+                    value={messageInput}
+                    onChange={(e) => setMessageInput(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    className="resize-none border-0 bg-transparent text-xs p-0 focus-visible:ring-0 min-h-8 max-h-20 flex-1"
+                    rows={1}
+                    data-testid="input-message"
+                  />
+                  <EmojiPicker onEmojiSelect={handleEmojiInsert} />
+                  <Button
+                    size="icon"
+                    onClick={handleSendMessage}
+                    disabled={!messageInput.trim() || sendMutation.isPending}
+                    className="h-7 w-7 bg-blue-600 hover:bg-blue-500 hover:shadow-lg hover:shadow-blue-500/30"
+                    data-testid="button-send-message"
+                  >
+                    <Send className="h-3 w-3" />
+                  </Button>
                 </div>
               </div>
+              <style>{`@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }`}</style>
             </div>
           ) : (
-            <div style={{ padding: '24px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '18px', boxShadow: '0 0 35px rgba(0,0,0,0.4) inset, 0 0 20px rgba(0,150,255,0.15)', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', minHeight: 0 }}>
+            <div style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(15,23,42,0.8), rgba(30,41,59,0.6))', border: '1px solid rgba(100,200,255,0.15)', borderRadius: '24px', boxShadow: '0 0 50px rgba(0,0,0,0.5) inset, 0 0 20px rgba(59,130,246,0.08)', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', minHeight: 0 }}>
               {/* Mechanic Chat Header */}
-              <div className="flex items-center justify-between pb-4 border-b border-border/20 flex-shrink-0">
-                <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between pb-3 border-b border-blue-500/10 flex-shrink-0">
+                <div className="flex items-center gap-2">
                   <div className="relative">
-                    <Avatar className="h-10 w-10">
+                    <Avatar className="h-8 w-8">
                       <AvatarImage src={chatData?.conversation?.mechanic?.logoUrl || undefined} />
                       <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                        <Wrench className="h-5 w-5 text-cyan-400" />
+                        <Wrench className="h-4 w-4 text-cyan-400" />
                       </AvatarFallback>
                     </Avatar>
-                    <div className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-background ${mechanicOnline ? 'bg-green-500' : 'bg-gray-500'}`} data-testid="status-indicator" />
+                    <div className={`absolute bottom-0 right-0 h-2 w-2 rounded-full border border-background ${mechanicOnline ? 'bg-green-400' : 'bg-slate-500'}`} data-testid="status-indicator" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold">
+                    <p className="text-xs font-semibold">
                       {chatData?.conversation?.mechanic?.businessName || "Mechanic"}
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      {mechanicOnline ? "Active now" : "Inactive"}
+                    <p className="text-xs text-muted-foreground/80">
+                      {mechanicOnline ? "Active" : "Offline"}
                     </p>
                   </div>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setLocation(`/mechanic/${chatData?.conversation?.mechanicId}`)}
-                  className="text-xs"
-                  data-testid="button-view-profile"
-                >
-                  View Profile
-                </Button>
               </div>
 
               {/* Messages - Scrollable */}
               <ScrollArea className="flex-1 overflow-y-auto" style={{ minHeight: 0 }}>
-                <div className="pb-20" style={{ padding: '24px' }}>
+                <div className="pb-16" style={{ padding: '12px 16px' }}>
                   {loadingMessages ? (
                     <div className="flex items-center justify-center h-32">
                       <div className="animate-spin h-6 w-6 border-2 border-blue-500 border-t-transparent rounded-full" />
                     </div>
                   ) : !Array.isArray(messages) || messages.length === 0 ? (
-                    <div className="flex items-center justify-center h-32 text-muted-foreground text-sm">
+                    <div className="flex items-center justify-center h-32 text-muted-foreground text-xs">
                       No messages yet. Start the conversation!
                     </div>
                   ) : (
-                    <div className="space-y-3">
-                      {messages.map((msg: any) => {
+                    <div className="space-y-1 flex flex-col">
+                      {messages.map((msg: any, idx: number) => {
                         const isMe = activeTab === "vizo" ? msg.senderId === user?.id : msg.sender?.id === user?.id;
+                        const showTimestamp = idx === 0 || (messages[idx-1] && new Date(messages[idx-1].createdAt).getTime() - new Date(msg.createdAt).getTime() > 600000);
                         return (
-                          <div
-                            key={msg.id}
-                            className={`flex ${isMe ? "justify-end" : "justify-start"}`}
-                            data-testid={`message-${msg.id}`}
-                          >
-                            <div className={`${isMe ? "items-end" : "items-start"} flex flex-col`} style={{ maxWidth: '65%' }}>
-                              <div
-                                style={{ borderRadius: '14px', padding: '10px 14px' }}
-                                className={`text-sm ${
-                                  isMe
-                                    ? "bg-gradient-to-br from-blue-600 to-blue-500 text-white"
-                                    : "bg-gray-700 text-gray-100"
-                                }`}
-                              >
-                                <p className="break-words">{msg.content || ''}</p>
+                          <div key={msg.id} data-testid={`message-${msg.id}`}>
+                            {showTimestamp && (
+                              <div className="flex justify-center py-2">
+                                <span className="text-xs text-muted-foreground/60">{format(new Date(msg.createdAt), "h:mm a")}</span>
                               </div>
-                              {msg.createdAt && (
-                                <div className={`flex items-center gap-1 text-xs text-muted-foreground mt-1 ${isMe ? "justify-end" : "justify-start"}`}>
-                                  <span>{format(new Date(msg.createdAt), "h:mm a")}</span>
-                                  {isMe && (
-                                    msg.readAt ? (
-                                      <CheckCheck className="h-3 w-3 text-blue-400" data-testid={`read-receipt-${msg.id}`} />
-                                    ) : msg.deliveredAt ? (
-                                      <Check className="h-3 w-3" data-testid={`delivered-receipt-${msg.id}`} />
-                                    ) : (
-                                      <Check className="h-3 w-3 text-gray-500" data-testid={`sent-receipt-${msg.id}`} />
-                                    )
+                            )}
+                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-2`}>
+                              <div style={{ maxWidth: '70%', marginLeft: isMe ? '0' : '8px', marginRight: isMe ? '8px' : '0' }}>
+                                <div
+                                  style={{ borderRadius: '18px', padding: '8px 12px', animation: 'fadeIn 0.3s ease-in' }}
+                                  className={`text-xs ${
+                                    isMe
+                                      ? "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-500/20"
+                                      : "bg-slate-700/60 text-slate-100 border border-slate-600/30"
+                                  }`}
+                                >
+                                  <p className="break-words">{msg.content || ''}</p>
+                                  {isMe && msg.createdAt && (
+                                    <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
+                                      {msg.readAt ? (
+                                        <CheckCheck className="h-2.5 w-2.5" data-testid={`read-receipt-${msg.id}`} />
+                                      ) : msg.deliveredAt ? (
+                                        <Check className="h-2.5 w-2.5" data-testid={`delivered-receipt-${msg.id}`} />
+                                      ) : (
+                                        <Check className="h-2.5 w-2.5" data-testid={`sent-receipt-${msg.id}`} />
+                                      )}
+                                    </div>
                                   )}
                                 </div>
-                              )}
+                              </div>
                             </div>
                           </div>
                         );
                       })}
                       {/* Typing Indicator */}
                       {isTyping && (
-                        <div className="flex justify-start">
-                          <div style={{ borderRadius: '14px', padding: '10px 14px' }} className="bg-gray-700">
-                            <div className="flex items-center gap-1.5">
-                              <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '0s' }} />
-                              <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '0.2s' }} />
-                              <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '0.4s' }} />
+                        <div className="flex justify-start px-2">
+                          <div style={{ borderRadius: '18px', padding: '8px 12px', background: 'rgba(100,116,139,0.4)' }}>
+                            <div className="flex items-center gap-1">
+                              <div className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: '0s' }} />
+                              <div className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: '0.2s' }} />
+                              <div className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: '0.4s' }} />
                             </div>
                           </div>
                         </div>
@@ -808,33 +798,32 @@ export default function ChatPage() {
                 </div>
               </ScrollArea>
 
-              {/* Message Input - Sticky at Bottom */}
-              <div className="flex-shrink-0" style={{ position: 'sticky', bottom: 0, padding: '16px 24px', borderTop: '1px solid rgba(255,255,255,0.08)', background: 'rgba(0,0,0,0.2)' }}>
-                <div className="flex justify-center">
-                  <div style={{ width: '92%', maxWidth: '820px', background: 'rgba(0,0,0,0.35)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: '12px 18px', display: 'flex', alignItems: 'center', gap: '8px', backdropFilter: 'blur(10px)' }}>
-                    <Input
-                      ref={inputRef}
-                      value={messageInput}
-                      onChange={(e) => setMessageInput(e.target.value)}
-                      onKeyDown={handleKeyDown}
-                      placeholder="Message…"
-                      className="flex-1 h-auto bg-transparent border-0 text-sm p-0 focus-visible:ring-0 min-h-10"
-                      disabled={sendMutation.isPending}
-                      data-testid="input-message"
-                    />
-                    <EmojiPicker onEmojiSelect={handleEmojiInsert} />
-                    <Button
-                      onClick={handleSendMessage}
-                      disabled={!messageInput.trim() || sendMutation.isPending}
-                      size="icon"
-                      className="h-9 w-9"
-                      data-testid="button-send-message"
-                    >
-                      <Send className="h-4 w-4" />
-                    </Button>
-                  </div>
+              {/* Message Input */}
+              <div className="flex-shrink-0" style={{ padding: '12px 16px', borderTop: '1px solid rgba(100,200,255,0.1)' }}>
+                <div style={{ background: 'rgba(30,41,59,0.8)', border: '1px solid rgba(100,200,255,0.2)', borderRadius: '18px', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: '8px', backdropFilter: 'blur(12px)' }}>
+                  <Input
+                    ref={inputRef}
+                    value={messageInput}
+                    onChange={(e) => setMessageInput(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder="Message…"
+                    className="flex-1 h-auto bg-transparent border-0 text-xs p-0 focus-visible:ring-0 min-h-8"
+                    disabled={sendMutation.isPending}
+                    data-testid="input-message"
+                  />
+                  <EmojiPicker onEmojiSelect={handleEmojiInsert} />
+                  <Button
+                    onClick={handleSendMessage}
+                    disabled={!messageInput.trim() || sendMutation.isPending}
+                    size="icon"
+                    className="h-7 w-7 bg-blue-600 hover:bg-blue-500 hover:shadow-lg hover:shadow-blue-500/30"
+                    data-testid="button-send-message"
+                  >
+                    <Send className="h-3 w-3" />
+                  </Button>
                 </div>
               </div>
+              <style>{`@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }`}</style>
             </div>
           )}
         </div>
