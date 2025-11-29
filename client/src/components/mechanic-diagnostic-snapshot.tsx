@@ -10,7 +10,7 @@ interface DiagnosticIssue {
 }
 
 interface MechanicDiagnosticSnapshotProps {
-  issues?: DiagnosticIssue[];
+  issues?: DiagnosticIssue[] | any[];
   title?: string;
 }
 
@@ -29,14 +29,16 @@ const severityColors = {
 };
 
 export function MechanicDiagnosticSnapshot({
-  issues = [
+  issues,
+  title = "Vehicle Issues Detected Today",
+}: MechanicDiagnosticSnapshotProps) {
+  // Use provided issues or default demo issues
+  const displayIssues = issues && issues.length > 0 ? issues : [
     { id: "1", type: "brake", count: 2, severity: "critical" },
     { id: "2", type: "coolant", count: 1, severity: "warning" },
     { id: "3", type: "oil", count: 3, severity: "warning" },
     { id: "4", type: "temperature", count: 1, severity: "critical" },
-  ],
-  title = "Vehicle Issues Detected Today",
-}: MechanicDiagnosticSnapshotProps) {
+  ];
   return (
     <Card className="p-6 border-red-500/30 bg-gradient-to-br from-red-500/5 to-orange-500/5 hover-elevate">
       <div className="space-y-4">
@@ -48,9 +50,9 @@ export function MechanicDiagnosticSnapshot({
         </div>
 
         <div className="space-y-2 pl-11">
-          {issues.map((issue) => {
-            const config = typeConfig[issue.type];
-            const Icon = config.icon;
+          {displayIssues.map((issue) => {
+            const config = typeConfig[issue.type as keyof typeof typeConfig];
+            const Icon = config?.icon || AlertTriangle;
             return (
               <div
                 key={issue.id}
@@ -59,7 +61,7 @@ export function MechanicDiagnosticSnapshot({
                 <div className="flex items-center gap-2">
                   <Icon className="h-4 w-4 text-muted-foreground" />
                   <span className="text-sm">
-                    {issue.count} {config.label}
+                    {issue.count} {config?.label || "Issues"}
                   </span>
                 </div>
                 <Badge
@@ -70,7 +72,7 @@ export function MechanicDiagnosticSnapshot({
                       : issue.severity === "warning"
                         ? "border-orange-500/50 bg-orange-500/10"
                         : "border-blue-500/50 bg-blue-500/10"
-                  } ${severityColors[issue.severity]}`}
+                  } ${severityColors[issue.severity as keyof typeof severityColors]}`}
                 >
                   {issue.severity.charAt(0).toUpperCase() + issue.severity.slice(1)}
                 </Badge>
@@ -81,7 +83,7 @@ export function MechanicDiagnosticSnapshot({
 
         <div className="pt-2 border-t border-muted/20">
           <p className="text-xs text-muted-foreground">
-            {issues.reduce((sum, i) => sum + i.count, 0)} issues require attention · Review with EvoSync AI for smart recommendations
+            {displayIssues.reduce((sum: number, i: any) => sum + i.count, 0)} issues require attention · Review with EvoSync AI for smart recommendations
           </p>
         </div>
       </div>

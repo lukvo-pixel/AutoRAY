@@ -76,6 +76,26 @@ export default function MechanicDashboard() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const queryClient = useQueryClient();
 
+  // Fetch real dashboard stats from backend
+  const { data: dashboardStats } = useQuery({
+    queryKey: ["/api/mechanic/dashboard-stats"],
+    queryFn: async () => {
+      const res = await apiRequest("GET", "/api/mechanic/dashboard-stats");
+      return res.json();
+    },
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
+
+  // Fetch real vehicle issues from backend
+  const { data: vehicleIssues } = useQuery({
+    queryKey: ["/api/mechanic/vehicle-issues-today"],
+    queryFn: async () => {
+      const res = await apiRequest("GET", "/api/mechanic/vehicle-issues-today");
+      return res.json();
+    },
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
+
   const { data: myListingData, refetch, isFetching, isLoading } = useQuery<{ hasMechanic: boolean; mechanic: Mechanics | null }>({
     queryKey: ["/api/mechanic/my-listing"],
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
@@ -311,43 +331,45 @@ export default function MechanicDashboard() {
           </div>
         )}
 
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 py-4">
-          <MechanicAnalyticsCard 
-            label="Services" 
-            value={mechanic.services?.length || 0} 
-            percentChange={12}
-            icon={<Wrench className="h-5 w-5" />}
-            color="blue"
-          />
-          <MechanicAnalyticsCard 
-            label="Leads" 
-            value={mechanic.leadsReceived || 0} 
-            percentChange={-2}
-            icon={<Users className="h-5 w-5" />}
-            color="green"
-          />
-          <MechanicAnalyticsCard 
-            label="Bookings" 
-            value={mechanic.bookingsRequested || 0} 
-            percentChange={4}
-            icon={<Calendar className="h-5 w-5" />}
-            color="orange"
-          />
-          <MechanicAnalyticsCard 
-            label="Views" 
-            value={mechanic.views || 0} 
-            percentChange={8}
-            icon={<Eye className="h-5 w-5" />}
-            color="blue"
-          />
-          <MechanicAnalyticsCard 
-            label="Messages" 
-            value={mechanic.messagesReceived || 0} 
-            percentChange={15}
-            icon={<MessageCircle className="h-5 w-5" />}
-            color="green"
-          />
-        </div>
+        {dashboardStats && (
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3 py-4">
+            <MechanicAnalyticsCard 
+              label="Services" 
+              value={dashboardStats.services.total} 
+              percentChange={Math.round(dashboardStats.services.deltaPercent)}
+              icon={<Wrench className="h-5 w-5" />}
+              color="blue"
+            />
+            <MechanicAnalyticsCard 
+              label="Leads" 
+              value={dashboardStats.leads.total} 
+              percentChange={Math.round(dashboardStats.leads.deltaPercent)}
+              icon={<Users className="h-5 w-5" />}
+              color="green"
+            />
+            <MechanicAnalyticsCard 
+              label="Bookings" 
+              value={dashboardStats.bookings.total} 
+              percentChange={Math.round(dashboardStats.bookings.deltaPercent)}
+              icon={<Calendar className="h-5 w-5" />}
+              color="orange"
+            />
+            <MechanicAnalyticsCard 
+              label="Views" 
+              value={dashboardStats.views.total} 
+              percentChange={Math.round(dashboardStats.views.deltaPercent)}
+              icon={<Eye className="h-5 w-5" />}
+              color="blue"
+            />
+            <MechanicAnalyticsCard 
+              label="Messages" 
+              value={dashboardStats.messages.total} 
+              percentChange={Math.round(dashboardStats.messages.deltaPercent)}
+              icon={<MessageCircle className="h-5 w-5" />}
+              color="green"
+            />
+          </div>
+        )}
 
         <div className="flex gap-2 pt-2 justify-center flex-wrap">
           <Button
@@ -496,10 +518,12 @@ export default function MechanicDashboard() {
       </div>
 
       {/* Diagnostic Snapshot */}
-      <div className="space-y-3">
-        <h3 className="text-lg font-semibold">AI Insights</h3>
-        <MechanicDiagnosticSnapshot />
-      </div>
+      {vehicleIssues && vehicleIssues.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-lg font-semibold">AI Insights</h3>
+          <MechanicDiagnosticSnapshot issues={vehicleIssues} />
+        </div>
+      )}
 
       {/* Business Overview Grid */}
       <MechanicStatsGrid mechanic={mechanic} messageCount={mechanic.messagesReceived || 0} />

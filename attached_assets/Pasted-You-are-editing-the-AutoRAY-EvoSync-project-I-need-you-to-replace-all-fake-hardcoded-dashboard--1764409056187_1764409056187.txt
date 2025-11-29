@@ -1,0 +1,172 @@
+You are editing the AutoRAY / EvoSync project.
+I need you to replace all fake / hardcoded dashboard stats with real data from the database on the mechanic dashboard.
+
+Context
+
+Screen: Mechanic Dashboard (the one showing: Services, Leads, Bookings, Views, Messages, % change this week, Next Appointment, etc.).
+
+Tech stack: use whatever data access layer is already used elsewhere in this project (Prisma / Drizzle / Supabase / tRPC / API routes). Don’t invent a new pattern – reuse existing ones.
+
+The current UI is already built; I just need the numbers and “this week %” to be computed from real data instead of hardcoded strings.
+
+1. Wire the top stat cards to real data
+
+The stat cards in the mechanic dashboard currently show static values like:
+
+Services: 2
+
+Leads: 16
+
+Bookings: 10
+
+Views: 0
+
+Messages: 0
+
+And fake text like “+12% this week”
+
+Replace all of this with live queries using the currently logged-in mechanic’s shop.
+
+Use this logic (adapt to existing models):
+
+Identify the mechanic from the current user (e.g. via session.user.id → Mechanic / Shop record).
+
+For that mechanic/shop:
+
+totalServices: count of completed services/jobs for this mechanic.
+
+totalLeads: count of lead records associated with this mechanic (e.g. Lead table with mechanicId).
+
+totalBookings: count of bookings/appointments linked to this mechanic that are not cancelled.
+
+totalViews: count of profile / listing views for this mechanic (if you have a ShopView or similar table).
+
+totalMessages: count of messages in the mechanic’s inbox (or unread messages).
+
+Create a single function like getMechanicDashboardStats(mechanicId, { from, to }) on the server that returns all of these in one query so the UI doesn’t spam multiple requests.
+
+2. Compute “this week” percentage deltas instead of hardcoded values
+
+For each metric (services, leads, bookings, views, messages), compute:
+
+currentWeek = count in the last 7 days
+
+previousWeek = count in the 7 days before that
+
+deltaPercent = percentage difference between currentWeek and previousWeek
+
+Use this formula:
+
+function getDeltaPercent(current: number, previous: number) {
+  if (previous <= 0 && current <= 0) return 0;
+  if (previous <= 0 && current > 0) return 100;
+  return ((current - previous) / previous) * 100;
+}
+
+
+Return this for each metric from the backend as:
+
+{
+  services: { total, currentWeek, previousWeek, deltaPercent },
+  leads:    { total, currentWeek, previousWeek, deltaPercent },
+  bookings: { total, currentWeek, previousWeek, deltaPercent },
+  views:    { total, currentWeek, previousWeek, deltaPercent },
+  messages: { total, currentWeek, previousWeek, deltaPercent },
+}
+
+
+Then in the React UI:
+
+Use total for the big number.
+
+Show deltaPercent with:
+
+Green +arrow when > 0
+
+Red –arrow when < 0
+
+Neutral when = 0
+
+Do not hardcode text like “+12% this week” anymore.
+
+3. Make “Vehicle Issues Detected Today” use real anomalies data
+
+The “AI Insights → Vehicle Issues Detected Today” panel currently uses fake numbers like:
+
+2 Brake Pad Anomalies
+
+1 Coolant Issues
+
+3 Oil Changes Overdue
+
+1 High Temperature Events
+
+“7 issues require attention”
+
+Replace this with a real query against our anomalies / alerts data.
+
+Use the existing data model (adapt names as needed), e.g.:
+
+VehicleAnomaly or Alert table with fields:
+
+type (e.g. BRAKE_PAD, COOLANT, OIL_CHANGE, HIGH_TEMPERATURE, etc.)
+
+severity (e.g. warning, critical)
+
+createdAt
+
+mechanicId or shopId or attached via Vehicle → Mechanic
+
+For the currently logged-in mechanic/shop:
+
+Filter anomalies where createdAt is today (based on shop timezone if available; otherwise server timezone).
+
+Group by type and return counts for:
+
+brake pad anomalies
+
+coolant issues
+
+overdue oil changes
+
+high temperature events
+
+Also compute totalIssuesToday = sum of all those counts.
+
+Server function example (adapt to project style):
+
+async function getVehicleIssuesToday(mechanicId: string) {
+  // 1. Compute start/end of today
+  // 2. Query anomalies for this mechanic in that date range
+  // 3. Group counts by type
+  // 4. Return an object the dashboard can render
+}
+
+
+In the UI:
+
+Use the real counts instead of hardcoded numbers.
+
+The “7 issues require attention” line should use totalIssuesToday.
+
+4. Next Appointment & Recent Bookings
+
+Ensure that:
+
+“Next Appointment” shows the earliest upcoming booking (status PENDING or CONFIRMED) for this mechanic, ordered by start time.
+
+“Recent Bookings” lists the last few bookings (e.g. last 5) with real data: service type, customer name/vehicle, status badge (Pending / Confirmed / Completed).
+
+Reuse existing booking queries if they’re already used in the mechanic bookings/appointments page; don’t duplicate logic.
+
+5. General rules
+
+Remove all magic numbers and text in the dashboard that reference fake stats.
+
+Every number and “this week” label must be sourced from real queries.
+
+Keep the existing styling and layout, just swap the data layer.
+
+Make sure the dashboard still works even when the mechanic has 0 data (avoid crashes; show “0” and “—%” or similar).
+
+Once you’ve updated the code, show me the updated React/TypeScript and server-side code so I can review it.
