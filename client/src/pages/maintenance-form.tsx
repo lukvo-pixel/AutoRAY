@@ -554,7 +554,7 @@ export default function MaintenanceForm() {
                                     <SelectValue placeholder="Select a category" />
                                   </SelectTrigger>
                                 </FormControl>
-                                <SelectContent>
+                                <SelectContent className="max-h-[300px]">
                                   {Object.values(MAINTENANCE_CATEGORIES).map((category) => (
                                     <SelectItem key={category.name} value={category.name}>
                                       {category.name}
