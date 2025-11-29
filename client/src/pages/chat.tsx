@@ -371,7 +371,7 @@ export default function ChatPage() {
                       {chatData?.conversation?.mechanic?.shopName || "Mechanic"}
                     </span>
                     <div className="text-xs text-muted-foreground flex items-center gap-2">
-                      {chatData?.conversation?.mechanic?.rating && (
+                      {chatData?.conversation?.mechanic?.rating && typeof chatData.conversation.mechanic.rating === "number" && (
                         <span className="flex items-center gap-1">
                           <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
                           {chatData.conversation.mechanic.rating.toFixed(1)}
