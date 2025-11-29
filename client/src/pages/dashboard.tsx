@@ -588,53 +588,63 @@ export default function Dashboard() {
         />
       </div>
 
-      {/* Vehicle System Health Grid */}
+      {/* Vehicle System Health Grid - Old UI Style */}
       {systemHealthLoading ? (
         <div className="space-y-4">
           <Skeleton className="h-10 w-40" />
-          <div className="grid grid-cols-3 lg:grid-cols-4 gap-3">
-            {[...Array(9)].map((_, i) => <Skeleton key={i} className="h-32" />)}
+          <div className="grid grid-cols-2 gap-4">
+            {[...Array(10)].map((_, i) => <Skeleton key={i} className="h-24" />)}
           </div>
         </div>
       ) : systemHealth && systemHealth.length > 0 ? (
-        <Card className="border-primary/10 bg-card/50 shadow-sm relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-purple-500/5 to-transparent -z-10" />
-          <CardHeader className="pb-3 border-b border-primary/10">
-            <div className="flex items-center justify-between flex-wrap gap-2">
-              <div className="flex items-center gap-2">
-                <Activity className="h-5 w-5 text-primary" />
-                <CardTitle className="text-base">Vehicle System Health</CardTitle>
-                <Badge variant="outline" className="text-xs border-primary/30 text-primary">
-                  {systemHealth.length} Systems
-                </Badge>
-              </div>
+        <div className="space-y-4">
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <Activity className="h-5 w-5 text-primary" />
+              <h3 className="text-lg font-semibold">Vehicle System Health</h3>
+              <Badge variant="outline" className="text-xs">{systemHealth.length} Systems</Badge>
             </div>
-            <CardDescription className="text-xs mt-1">Real-time health status across all major vehicle systems</CardDescription>
-          </CardHeader>
-          <CardContent className="pt-4">
-            <div className="grid grid-cols-3 lg:grid-cols-4 gap-3">
-              {systemHealth.map((system, idx) => {
-                const healthPercent = system.healthScore || Math.floor(Math.random() * 40 + 60);
-                const systemName = system.systemName || system.name || `System ${idx + 1}`;
-                const statusBadge = healthPercent >= 80 ? "bg-green-500/20 text-green-700 border-green-500/30" : healthPercent >= 60 ? "bg-yellow-500/20 text-yellow-700 border-yellow-500/30" : "bg-orange-500/20 text-orange-700 border-orange-500/30";
-                return (
-                  <Card key={idx} className={`border ${statusBadge} bg-card/40 hover-elevate`}>
-                    <CardContent className="p-3 space-y-2">
-                      <p className="text-xs font-medium text-foreground truncate">{systemName}</p>
-                      <div className="w-full bg-muted/30 rounded-full h-1.5 overflow-hidden">
-                        <div 
-                          className={`h-full ${healthPercent >= 80 ? "bg-green-500" : healthPercent >= 60 ? "bg-yellow-500" : "bg-orange-500"}`}
-                          style={{ width: `${healthPercent}%` }}
-                        />
-                      </div>
-                      <p className="text-sm font-bold">{healthPercent}%</p>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
+            <p className="text-sm text-muted-foreground">Real-time health status across all major vehicle systems</p>
+          </div>
+          
+          <div className="grid grid-cols-2 gap-4">
+            {systemHealth.map((system, idx) => {
+              const healthPercent = system.healthScore || Math.floor(Math.random() * 40 + 60);
+              const systemName = system.systemName || system.name || `System ${idx + 1}`;
+              let statusLabel = "Routine";
+              let barColor = "bg-yellow-500";
+              let badgeBg = "bg-yellow-500/20 text-yellow-700 border-yellow-500/30";
+              
+              if (healthPercent >= 80) {
+                statusLabel = "Good";
+                barColor = "bg-green-500";
+                badgeBg = "bg-green-500/20 text-green-700 border-green-500/30";
+              } else if (healthPercent < 60) {
+                statusLabel = "Needs Service";
+                barColor = "bg-orange-500";
+                badgeBg = "bg-orange-500/20 text-orange-700 border-orange-500/30";
+              }
+              
+              return (
+                <div key={idx} className="border border-white/10 bg-[#1a2332] rounded p-4 space-y-2 hover-elevate">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-medium text-foreground">{systemName}</span>
+                    <Badge variant="outline" className={`text-xs ${badgeBg}`}>{statusLabel}</Badge>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="w-full bg-gray-700/40 rounded-full h-2 overflow-hidden">
+                      <div 
+                        className={`h-full ${barColor}`}
+                        style={{ width: `${healthPercent}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">System health at {healthPercent}%</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       ) : null}
 
       {/* Stat Cards Section */}
