@@ -14,6 +14,8 @@ import { format, isToday, isYesterday } from "date-fns";
 import { MentionAutocomplete } from "@/components/mention-autocomplete";
 import { UserSearchResultCard } from "@/components/user-search-result-card";
 import { FriendRequestPanel } from "@/components/friend-request-panel";
+import { FriendRequestButton } from "@/components/friend-request-button";
+import { FriendRequestModal } from "@/components/friend-request-modal";
 
 type MessageTab = "vizo" | "mechanic";
 
@@ -181,6 +183,7 @@ export default function ChatPage() {
   const [suggestedUsers, setSuggestedUsers] = useState<any[]>([]);
   const [mentionOpen, setMentionOpen] = useState(false);
   const [pendingRequests, setPendingRequests] = useState<any[]>([]);
+  const [showFriendRequestModal, setShowFriendRequestModal] = useState(false);
 
   const searchQuery_deb = useQuery({
     queryKey: ["/api/vizo/search-users", searchQuery],
@@ -269,7 +272,7 @@ export default function ChatPage() {
       background: 'linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%)'
     }}>
       {/* Top Tab Bar */}
-      <div className="flex items-center gap-6 px-6 py-4 border-b border-border/20">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-border/20">
         <div className="flex gap-8">
           <button
             onClick={() => { setActiveTab("vizo"); setSelectedConversation(null); setSearchQuery(""); }}
@@ -292,7 +295,25 @@ export default function ChatPage() {
             {activeTab === "mechanic" && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />}
           </button>
         </div>
+
+        {/* Friend Request Button - Visible in Vizo Tab */}
+        {activeTab === "vizo" && (
+          <FriendRequestButton
+            pendingCount={pendingRequests.length}
+            onClick={() => setShowFriendRequestModal(true)}
+          />
+        )}
       </div>
+
+      {/* Friend Request Modal */}
+      <FriendRequestModal
+        isOpen={showFriendRequestModal}
+        onClose={() => setShowFriendRequestModal(false)}
+        requests={pendingRequests}
+        onAccept={(userId) => acceptRequestMutation.mutate(userId)}
+        onDecline={(userId) => declineRequestMutation.mutate(userId)}
+        isLoading={acceptRequestMutation.isPending || declineRequestMutation.isPending}
+      />
 
       {/* Main Content - Two Column Layout */}
       <div className="flex flex-1 overflow-hidden">
