@@ -342,11 +342,11 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="h-screen flex flex-col" style={{
+    <div className="flex flex-col h-screen overflow-hidden" style={{
       background: 'linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%)'
     }}>
       {/* Top Tab Bar */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-border/20">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-border/20 flex-shrink-0">
         <div className="flex gap-8">
           <button
             onClick={() => { setActiveTab("vizo"); setSelectedConversation(null); setSearchQuery(""); }}
@@ -390,9 +390,9 @@ export default function ChatPage() {
       />
 
       {/* Main Content - Two Column Layout */}
-      <div className="flex flex-1 overflow-hidden pb-20">
+      <div className="flex flex-1 overflow-hidden">
         {/* Left Panel - Conversation List / Friend Search */}
-        <div className="w-80 border-r border-border/20 flex flex-col bg-background/50">
+        <div className="w-80 border-r border-border/20 flex flex-col bg-background/50 h-full overflow-hidden">
           {/* Follow Circles Bubble Bar - Top Left (Vizo Tab Only) */}
           {activeTab === "vizo" && (
             <FollowCircles
@@ -587,7 +587,7 @@ export default function ChatPage() {
         </div>
 
         {/* Right Panel - Chat Window */}
-        <div className="flex-1 flex flex-col h-full">
+        <div className="flex-1 flex flex-col h-full overflow-hidden">
           {activeTab === "vizo" && !selectedConversation ? (
             <div className="flex-1 flex items-center justify-center text-muted-foreground">
               <div className="text-center">
@@ -603,7 +603,7 @@ export default function ChatPage() {
               </div>
             </div>
           ) : activeTab === "vizo" && selectedConversation ? (
-            <div style={{ margin: '20px 20px 0 20px', padding: '24px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '18px', boxShadow: '0 0 35px rgba(0,0,0,0.4) inset, 0 0 20px rgba(0,150,255,0.15)', display: 'flex', flexDirection: 'column', height: '100%' }}>
+            <div style={{ margin: '20px 20px 0 20px', padding: '24px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '18px', boxShadow: '0 0 35px rgba(0,0,0,0.4) inset, 0 0 20px rgba(0,150,255,0.15)', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
               {/* Vizo Chat Header */}
               <div className="flex items-center justify-between pb-4 border-b border-border/20 flex-shrink-0">
                 <div className="flex items-center gap-3">
@@ -625,8 +625,8 @@ export default function ChatPage() {
               </div>
 
               {/* Vizo Messages - Scrollable */}
-              <ScrollArea className="flex-1 overflow-y-auto" style={{ height: 'calc(100vh - 260px)', paddingRight: '12px' }}>
-                <div className="pb-20">
+              <ScrollArea className="flex-1 overflow-y-auto">
+                <div className="pb-20" style={{ padding: '24px' }}>
                   {loadingMessages ? (
                     <div className="flex items-center justify-center h-32">
                       <div className="animate-spin h-6 w-6 border-2 border-blue-500 border-t-transparent rounded-full" />
@@ -683,7 +683,7 @@ export default function ChatPage() {
               </ScrollArea>
 
               {/* Vizo Message Input - Fixed at Bottom */}
-              <div className="pt-4 flex-shrink-0">
+              <div className="flex-shrink-0" style={{ position: 'relative', padding: '16px 24px', borderTop: '1px solid rgba(255,255,255,0.08)', background: 'rgba(0,0,0,0.2)' }}>
                 <div className="flex justify-center">
                   <div style={{ width: '92%', maxWidth: '820px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '12px 18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Textarea
@@ -712,7 +712,7 @@ export default function ChatPage() {
               </div>
             </div>
           ) : (
-            <div style={{ margin: '20px 20px 0 20px', padding: '24px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '18px', boxShadow: '0 0 35px rgba(0,0,0,0.4) inset, 0 0 20px rgba(0,150,255,0.15)', display: 'flex', flexDirection: 'column', height: '100%' }}>
+            <div style={{ margin: '20px 20px 0 20px', padding: '24px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '18px', boxShadow: '0 0 35px rgba(0,0,0,0.4) inset, 0 0 20px rgba(0,150,255,0.15)', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
               {/* Mechanic Chat Header */}
               <div className="flex items-center justify-between pb-4 border-b border-border/20 flex-shrink-0">
                 <div className="flex items-center gap-3">
@@ -746,8 +746,8 @@ export default function ChatPage() {
               </div>
 
               {/* Messages - Scrollable */}
-              <ScrollArea className="flex-1 overflow-y-auto" style={{ height: 'calc(100vh - 260px)', paddingRight: '12px' }}>
-                <div className="pb-20">
+              <ScrollArea className="flex-1 overflow-y-auto">
+                <div className="pb-20" style={{ padding: '24px' }}>
                   {loadingMessages ? (
                     <div className="flex items-center justify-center h-32">
                       <div className="animate-spin h-6 w-6 border-2 border-blue-500 border-t-transparent rounded-full" />
@@ -814,7 +814,7 @@ export default function ChatPage() {
               </ScrollArea>
 
               {/* Message Input - Fixed at Bottom */}
-              <div className="pt-4 flex-shrink-0">
+              <div className="flex-shrink-0" style={{ position: 'relative', padding: '16px 24px', borderTop: '1px solid rgba(255,255,255,0.08)', background: 'rgba(0,0,0,0.2)' }}>
                 <div className="flex justify-center">
                   <div style={{ width: '92%', maxWidth: '820px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '12px 18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Input
