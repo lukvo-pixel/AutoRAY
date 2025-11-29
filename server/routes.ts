@@ -3981,7 +3981,7 @@ You behave EXACTLY like a real professional mechanic.
   // Get single mechanic by ID (optimized fetch) - MUST be AFTER all specific routes
   app.get("/api/mechanics/:id", async (req, res) => {
     try {
-      const mechanic = await storage.getMechanic(req.params.id);
+      const mechanic = await storage.getMechanicById(req.params.id);
       if (!mechanic) {
         return res.status(404).json({ error: "Mechanic not found" });
       }
@@ -4012,7 +4012,7 @@ You behave EXACTLY like a real professional mechanic.
   // Update mechanic listing
   app.put("/api/mechanics/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const mechanic = await storage.getMechanic(req.params.id);
+      const mechanic = await storage.getMechanicById(req.params.id);
       if (!mechanic) {
         return res.status(404).json({ error: "Mechanic not found" });
       }
@@ -4160,7 +4160,7 @@ You behave EXACTLY like a real professional mechanic.
   app.delete("/api/mechanics/:id", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
-      const mechanic = await storage.getMechanic(req.params.id);
+      const mechanic = await storage.getMechanicById(req.params.id);
       if (!mechanic) {
         return res.status(404).json({ error: "Mechanic not found" });
       }
@@ -4237,7 +4237,7 @@ You behave EXACTLY like a real professional mechanic.
   app.post("/api/mechanics/:mechanicId/subscription", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
-      const mechanic = await storage.getMechanic(req.params.mechanicId);
+      const mechanic = await storage.getMechanicById(req.params.mechanicId);
       if (!mechanic || mechanic.userId !== userId) {
         return res.status(403).json({ error: "Unauthorized" });
       }
@@ -4269,7 +4269,7 @@ You behave EXACTLY like a real professional mechanic.
   // Track mechanic listing view
   app.post("/api/mechanics/:mechanicId/track-view", async (req: any, res) => {
     try {
-      const mechanic = await storage.getMechanic(req.params.mechanicId);
+      const mechanic = await storage.getMechanicById(req.params.mechanicId);
       if (!mechanic) {
         return res.status(404).json({ error: "Mechanic not found" });
       }
@@ -4285,7 +4285,7 @@ You behave EXACTLY like a real professional mechanic.
   // Track booking request
   app.post("/api/mechanics/:mechanicId/track-book", isAuthenticated, async (req: any, res) => {
     try {
-      const mechanic = await storage.getMechanic(req.params.mechanicId);
+      const mechanic = await storage.getMechanicById(req.params.mechanicId);
       if (!mechanic) {
         return res.status(404).json({ error: "Mechanic not found" });
       }
@@ -4302,7 +4302,7 @@ You behave EXACTLY like a real professional mechanic.
   // Track message sent to mechanic
   app.post("/api/mechanics/:mechanicId/track-message", isAuthenticated, async (req: any, res) => {
     try {
-      const mechanic = await storage.getMechanic(req.params.mechanicId);
+      const mechanic = await storage.getMechanicById(req.params.mechanicId);
       if (!mechanic) {
         return res.status(404).json({ error: "Mechanic not found" });
       }
@@ -4388,7 +4388,7 @@ You behave EXACTLY like a real professional mechanic.
   app.get("/api/service-requests/mechanic/:mechanicId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
-      const mechanic = await storage.getMechanic(req.params.mechanicId);
+      const mechanic = await storage.getMechanicById(req.params.mechanicId);
       
       // Verify that current user is the owner of this mechanic listing
       if (!mechanic || mechanic.userId !== userId) {
@@ -4425,7 +4425,7 @@ You behave EXACTLY like a real professional mechanic.
       }
 
       // Verify mechanic owns this service request
-      const mechanic = await storage.getMechanic(request.mechanicId);
+      const mechanic = await storage.getMechanicById(request.mechanicId);
       if (!mechanic || mechanic.userId !== userId) {
         return res.status(403).json({ error: "Unauthorized" });
       }
@@ -4491,14 +4491,15 @@ You behave EXACTLY like a real professional mechanic.
       }
       
       // HOOK: Send initial booking confirmation to customer's chat inbox
-      if (booking && mechanic) {
-        try {
-          await storage.sendBookingCreatedNotification(booking, mechanic);
-          console.log(`[Booking→Chat] Sent initial confirmation to customer for booking ${booking.id}`);
-        } catch (chatError) {
-          console.error("[Booking→Chat] Failed to send initial confirmation:", chatError);
-        }
-      }
+      // Note: Notification function to be implemented
+      // if (booking && mechanic) {
+      //   try {
+      //     await storage.sendBookingCreatedNotification(booking, mechanic);
+      //     console.log(`[Booking→Chat] Sent initial confirmation to customer for booking ${booking.id}`);
+      //   } catch (chatError) {
+      //     console.error("[Booking→Chat] Failed to send initial confirmation:", chatError);
+      //   }
+      // }
       
       res.json({ success: true, booking });
     } catch (error: any) {
@@ -4516,7 +4517,7 @@ You behave EXACTLY like a real professional mechanic.
       const mechanicId = req.params.mechanicId;
       
       // Verify mechanic belongs to current user
-      const mechanic = await storage.getMechanic(mechanicId);
+      const mechanic = await storage.getMechanicById(mechanicId);
       if (!mechanic || mechanic.userId !== userId) {
         return res.status(403).json({ error: "Unauthorized" });
       }
@@ -4549,7 +4550,7 @@ You behave EXACTLY like a real professional mechanic.
       }
       
       // Verify mechanic owns this booking
-      const mechanic = await storage.getMechanic(booking.mechanicId);
+      const mechanic = await storage.getMechanicById(booking.mechanicId);
       if (!mechanic || mechanic.userId !== userId) {
         return res.status(403).json({ error: "Unauthorized" });
       }
@@ -4578,19 +4579,20 @@ You behave EXACTLY like a real professional mechanic.
       }
       
       // HOOK: Send automated notification to customer's chat inbox
-      try {
-        const { declineReason } = req.body;
-        const notification = await storage.sendBookingStatusNotification(
-          { ...booking, ...updated },
-          mechanic,
-          status,
-          declineReason
-        );
-        console.log(`[Booking→Chat] Sent notification to customer:`, notification?.id);
-      } catch (chatError) {
-        // Log but don't fail status update if chat notification fails
-        console.error("[Booking→Chat] Failed to send notification:", chatError);
-      }
+      // Note: Notification function to be implemented
+      // try {
+      //   const { declineReason } = req.body;
+      //   const notification = await storage.sendBookingStatusNotification(
+      //     { ...booking, ...updated },
+      //     mechanic,
+      //     status,
+      //     declineReason
+      //   );
+      //   console.log(`[Booking→Chat] Sent notification to customer:`, notification?.id);
+      // } catch (chatError) {
+      //   // Log but don't fail status update if chat notification fails
+      //   console.error("[Booking→Chat] Failed to send notification:", chatError);
+      // }
       
       res.json({ success: true, booking: updated });
     } catch (error: any) {
