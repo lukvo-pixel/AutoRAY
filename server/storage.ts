@@ -1754,16 +1754,21 @@ export class DatabaseStorage implements IStorage {
       cancelled: "Cancelled",
     };
     
-    const formattedDate = booking.preferredDate 
-      ? new Date(booking.preferredDate).toLocaleString("en-US", {
+    // Safely format date with validation
+    let formattedDate = "To be scheduled";
+    if (booking.preferredDate) {
+      const date = new Date(booking.preferredDate);
+      if (!isNaN(date.getTime())) {
+        formattedDate = date.toLocaleString("en-US", {
           month: "short",
           day: "numeric",
           year: "numeric",
           hour: "numeric",
           minute: "2-digit",
           hour12: true,
-        })
-      : "To be scheduled";
+        });
+      }
+    }
     
     let message = `📅 Booking Update\n\nYour request for **${booking.serviceNeeded}** with **${mechanic.businessName || "Mechanic"}** on **${formattedDate}** has been **${statusEmojis[status] || status}**.`;
     
