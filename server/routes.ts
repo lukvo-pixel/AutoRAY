@@ -3169,6 +3169,109 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  // Friend request endpoints
+  app.get("/api/friends/requests", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const user = await storage.getUser(userId);
+      if (!user) return res.status(404).json({ error: "User not found" });
+      
+      const pendingRequestIds = (user.pending_requests || []) as string[];
+      const requests = await Promise.all(
+        pendingRequestIds.map(id => storage.getUser(id))
+      );
+      res.json(requests.filter(u => u));
+    } catch (error) {
+      console.error("Error fetching friend requests:", error);
+      res.status(500).json({ error: "Failed to fetch requests" });
+    }
+  });
+
+  app.post("/api/friends/requests/:userId/accept", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const requesterId = req.params.userId;
+      
+      const currentUser = await storage.getUser(userId);
+      const requester = await storage.getUser(requesterId);
+      
+      if (!currentUser || !requester) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      const pendingRequests = (currentUser.pending_requests || []) as string[];
+      const sentRequests = (requester.sent_requests || []) as string[];
+      const friends1 = (currentUser.friends || []) as string[];
+      const friends2 = (requester.friends || []) as string[];
+      const followers1 = (currentUser.followers || []) as string[];
+      const followers2 = (requester.followers || []) as string[];
+      const following1 = (currentUser.following || []) as string[];
+      const following2 = (requester.following || []) as string[];
+
+      const updatedPendingRequests = pendingRequests.filter(id => id !== requesterId);
+      const updatedSentRequests = sentRequests.filter(id => id !== userId);
+      
+      const newFriends1 = [...friends1, requesterId];
+      const newFriends2 = [...friends2, userId];
+      const newFollowers1 = [...followers1, requesterId];
+      const newFollowers2 = [...followers2, userId];
+      const newFollowing1 = [...following1, requesterId];
+      const newFollowing2 = [...following2, userId];
+
+      await storage.updateUser(userId, {
+        pending_requests: updatedPendingRequests as any,
+        friends: newFriends1 as any,
+        followers: newFollowers1 as any,
+        following: newFollowing1 as any,
+      } as any);
+
+      await storage.updateUser(requesterId, {
+        sent_requests: updatedSentRequests as any,
+        friends: newFriends2 as any,
+        followers: newFollowers2 as any,
+        following: newFollowing2 as any,
+      } as any);
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error accepting friend request:", error);
+      res.status(500).json({ error: "Failed to accept request" });
+    }
+  });
+
+  app.post("/api/friends/requests/:userId/decline", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const requesterId = req.params.userId;
+      
+      const currentUser = await storage.getUser(userId);
+      const requester = await storage.getUser(requesterId);
+      
+      if (!currentUser || !requester) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      const pendingRequests = (currentUser.pending_requests || []) as string[];
+      const sentRequests = (requester.sent_requests || []) as string[];
+
+      const updatedPendingRequests = pendingRequests.filter(id => id !== requesterId);
+      const updatedSentRequests = sentRequests.filter(id => id !== userId);
+
+      await storage.updateUser(userId, {
+        pending_requests: updatedPendingRequests as any,
+      } as any);
+
+      await storage.updateUser(requesterId, {
+        sent_requests: updatedSentRequests as any,
+      } as any);
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error declining friend request:", error);
+      res.status(500).json({ error: "Failed to decline request" });
+    }
+  });
+
   // Follow API routes (alternate paths for frontend compatibility)
   app.post("/api/follows/:userId", isAuthenticated, async (req: any, res) => {
     try {

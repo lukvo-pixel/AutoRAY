@@ -13,6 +13,7 @@ import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film, Check
 import { format, isToday, isYesterday } from "date-fns";
 import { MentionAutocomplete } from "@/components/mention-autocomplete";
 import { UserSearchResultCard } from "@/components/user-search-result-card";
+import { FriendRequestPanel } from "@/components/friend-request-panel";
 
 type MessageTab = "vizo" | "mechanic";
 
@@ -179,6 +180,7 @@ export default function ChatPage() {
   const [messageText, setMessageText] = useState("");
   const [suggestedUsers, setSuggestedUsers] = useState<any[]>([]);
   const [mentionOpen, setMentionOpen] = useState(false);
+  const [pendingRequests, setPendingRequests] = useState<any[]>([]);
 
   const searchQuery_deb = useQuery({
     queryKey: ["/api/vizo/search-users", searchQuery],
@@ -199,6 +201,17 @@ export default function ChatPage() {
     },
   });
 
+  const friendRequestsQuery = useQuery({
+    queryKey: ["/api/friends/requests"],
+    queryFn: async () => {
+      const res = await fetch("/api/friends/requests");
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: activeTab === "vizo",
+    refetchInterval: 10000,
+  });
+
   useEffect(() => {
     if (searchQuery_deb.data) setSearchResults(searchQuery_deb.data);
   }, [searchQuery_deb.data]);
@@ -206,6 +219,10 @@ export default function ChatPage() {
   useEffect(() => {
     if (suggestedQuery.data) setSuggestedUsers(suggestedQuery.data);
   }, [suggestedQuery.data]);
+
+  useEffect(() => {
+    if (friendRequestsQuery.data) setPendingRequests(friendRequestsQuery.data);
+  }, [friendRequestsQuery.data]);
 
   const followMutation = useMutation({
     mutationFn: (userId: string) => apiRequest("POST", "/api/vizo/follow", { followingId: userId }),
@@ -219,6 +236,22 @@ export default function ChatPage() {
     mutationFn: (userId: string) => apiRequest("POST", "/api/vizo/unfollow", { followingId: userId }),
     onSuccess: (_, userId) => {
       setFollowingMap(p => ({ ...p, [userId]: false }));
+    },
+  });
+
+  const acceptRequestMutation = useMutation({
+    mutationFn: (userId: string) => apiRequest("POST", `/api/friends/requests/${userId}/accept`, {}),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/friends/requests"] });
+      toast({ title: "Request accepted!", duration: 2000 });
+    },
+  });
+
+  const declineRequestMutation = useMutation({
+    mutationFn: (userId: string) => apiRequest("POST", `/api/friends/requests/${userId}/decline`, {}),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/friends/requests"] });
+      toast({ title: "Request declined", duration: 2000 });
     },
   });
 
@@ -265,6 +298,16 @@ export default function ChatPage() {
       <div className="flex flex-1 overflow-hidden">
         {/* Left Panel - Conversation List / Friend Search */}
         <div className="w-80 border-r border-border/20 flex flex-col">
+          {/* Friend Requests Panel */}
+          {activeTab === "vizo" && (
+            <FriendRequestPanel
+              requests={pendingRequests}
+              onAccept={(userId) => acceptRequestMutation.mutate(userId)}
+              onDecline={(userId) => declineRequestMutation.mutate(userId)}
+              isLoading={acceptRequestMutation.isPending || declineRequestMutation.isPending}
+            />
+          )}
+
           {/* Search Bar */}
           <div className="p-4 border-b border-border/20">
             <Input 
