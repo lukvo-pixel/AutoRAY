@@ -229,6 +229,9 @@ export interface IStorage {
   // Vehicle valuation
   estimateMarketValue(vehicleId: string): Promise<number>;
   
+  // Booking operations
+  getBookingsByMechanic(mechanicId: string): Promise<any[]>;
+  
   // Vehicle knowledge operations
   getAllUniqueMakesModels(): Promise<any[]>;
   getSystemHealthScores(vehicleId: string): Promise<SystemHealthScore | undefined>;
@@ -1145,6 +1148,16 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error("Failed to estimate market value:", error);
       return 0;
+    }
+  }
+
+  // Get bookings for a mechanic
+  async getBookingsByMechanic(mechanicId: string): Promise<any[]> {
+    try {
+      return await db.select().from(bookings).where(eq(bookings.mechanicId, mechanicId));
+    } catch (error) {
+      console.error("Failed to get bookings for mechanic:", error);
+      return [];
     }
   }
 }
