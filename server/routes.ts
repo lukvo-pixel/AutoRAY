@@ -4466,7 +4466,7 @@ You behave EXACTLY like a real professional mechanic.
       console.log("[Booking] Created successfully:", booking.id);
       
       // Get mechanic details for notifications
-      const mechanic = await storage.getMechanic(mechanicId);
+      const mechanic = await storage.getMechanicById(mechanicId);
       
       // HOOK: Auto-create scheduled maintenance event for the customer's calendar
       if (booking && requestedDate) {
