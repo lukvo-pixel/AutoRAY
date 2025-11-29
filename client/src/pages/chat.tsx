@@ -75,11 +75,10 @@ export default function ChatPage() {
   const [activeTab, setActiveTab] = useState<MessageTab>("vizo");
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   
-  // Reset conversation when tab changes
-  const handleTabChange = (tab: MessageTab) => {
-    setActiveTab(tab);
+  // CRITICAL: Reset conversation ID when tab switches to prevent message mixing
+  useEffect(() => {
     setSelectedConversation(null);
-  };
+  }, [activeTab]);
   const [messageInput, setMessageInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [mechanicOnline, setMechanicOnline] = useState(true);

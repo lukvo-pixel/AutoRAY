@@ -1,0 +1,106 @@
+You are working on the AutoRAY / EvoSync project.
+There is a bug in the chat/messaging system:
+
+When I send a message while the Vizo tab is active, that conversation and its messages also appear under the Mechanic tab.
+
+When I switch to Mechanic, I see the exact same chat thread.
+
+I need you to fully separate Vizo chats from Mechanic chats so they are different “channels”.
+
+1. Add a conversation type / channel field
+
+Inspect the models used for conversations and messages (e.g. Conversation, ChatThread, Message etc.).
+
+Add a field at the conversation level:
+
+type ConversationType = "vizo" | "mechanic";
+
+// example shape – adapt to our schema
+interface Conversation {
+  id: string;
+  participants: string[]; // user ids
+  type: ConversationType; // NEW FIELD
+  // …existing fields
+}
+
+
+If we already store something like isMechanic or role, reuse/normalize that instead of inventing a third way.
+But the key point: every conversation must have a type that clearly says whether it is a Vizo chat or a Mechanic chat.
+
+2. Set the type correctly when starting or sending messages
+
+In the UI code for the messaging page, there is a toggle or tabs:
+
+Vizo tab
+
+Mechanic tab
+
+When the user is on the Vizo tab and creates/sends a message:
+
+The conversation must be created with type = "vizo".
+
+Any API call that creates a conversation must include this type.
+
+When the user is on the Mechanic tab:
+
+The conversation must be created with type = "mechanic".
+
+Make sure the send-message endpoint does not silently reuse a conversation of a different type.
+
+If you have something like:
+
+const existing = await findConversationBetween(userId, otherUserId);
+
+
+change it to:
+
+const existing = await findConversationBetween(userId, otherUserId, activeTabType); // "vizo" or "mechanic"
+
+
+So Vizo and Mechanic conversations between the same two users are different threads.
+
+3. Filter conversations by type in the UI
+
+In the React components that render the sidebar list and the chat pane:
+
+When the Vizo tab is selected, only fetch and display conversations where type === "vizo".
+
+When the Mechanic tab is selected, only fetch and display conversations where type === "mechanic".
+
+Do not render conversations of the other type, even if the participants match.
+
+For example:
+
+const activeType = activeTab === "Vizo" ? "vizo" : "mechanic";
+const conversations = allConversations.filter(
+  (c) => c.type === activeType
+);
+
+
+Make sure the search bar on each tab also respects this filter.
+
+4. Migration / existing messages
+
+If there are existing conversations in the DB that have no type, default them to "vizo" so we don’t break anything.
+
+Then, ensure newly created mechanic chats get type = "mechanic".
+
+5. Acceptance criteria (must verify)
+
+When I send a message while on Vizo, it appears only in the Vizo tab, and does not show up when I click the Mechanic tab.
+
+When I send a message while on Mechanic, it appears only in the Mechanic tab.
+
+Switching between Vizo/Mechanic no longer shows the same conversation duplicated.
+
+The left “Following” list for each tab only shows conversations of that tab’s type.
+
+Please update:
+
+The DB models / Prisma schema (or equivalent)
+
+Backend conversation + message queries
+
+Frontend state / filters in the messaging page
+
+Then show me the key updated files so I can review them.
