@@ -294,7 +294,6 @@ export function FloatingChat() {
 
   return (
     <Card 
-      ref={cardRef}
       id="evosync-widget"
       className="fixed w-[380px] h-[600px] shadow-2xl z-[999999] flex flex-col border-primary/30 bg-card/95 backdrop-blur-sm shadow-[0_0_40px_rgba(0,240,255,0.2)] pointer-events-auto"
       style={{ 
