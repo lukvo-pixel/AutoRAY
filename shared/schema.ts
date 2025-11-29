@@ -150,21 +150,14 @@ export const maintenanceRecords = pgTable("maintenance_records", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
-  categoryId: varchar("category_id"),
   category: varchar("category", { length: 50 }).notNull(),
-  name: varchar("name", { length: 200 }).notNull(),
-  description: text("description"),
+  partName: varchar("part_name", { length: 200 }),
+  serviceType: varchar("service_type", { length: 100 }),
   date: timestamp("date").notNull(),
   mileage: integer("mileage"),
-  cost: integer("cost"), // Store in cents
-  providerName: varchar("provider_name", { length: 200 }),
-  invoiceUrl: varchar("invoice_url"),
+  cost: integer("cost"),
   notes: text("notes"),
-  isManualEntry: boolean("is_manual_entry").default(true),
-  isAIGenerated: boolean("is_ai_generated").default(false),
-  predictedDescription: text("predicted_description"), // For AI-generated entries
-  confidence: integer("confidence"), // 0-100 confidence score from AI
-  odometerVerified: boolean("odometer_verified").default(false),
+  templateId: varchar("template_id"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
@@ -191,6 +184,7 @@ export const insertMaintenanceRecordSchema = createInsertSchema(maintenanceRecor
   createdAt: true,
   updatedAt: true,
 }).extend({
+  category: z.string(),
   date: z.date().or(z.string()),
   cost: z.number().int().optional(),
   mileage: z.number().int().optional(),
@@ -203,12 +197,11 @@ export type MaintenanceRecord = typeof maintenanceRecords.$inferSelect;
 export const maintenanceTemplates = pgTable("maintenance_templates", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  categoryId: varchar("category_id"),
   category: varchar("category", { length: 50 }).notNull(),
   name: varchar("name", { length: 200 }).notNull(),
   description: text("description"),
-  intervalMileage: integer("interval_mileage"), // Every N miles
-  intervalMonths: integer("interval_months"), // Every N months
+  intervalMileage: integer("interval_mileage"),
+  intervalMonths: integer("interval_months"),
   estimatedCost: integer("estimated_cost"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -355,26 +348,32 @@ export const predictiveAnalytics = pgTable("predictive_analytics", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
-  metricName: varchar("metric_name", { length: 100 }).notNull(),
-  value: integer("value"),
-  unit: varchar("unit", { length: 50 }),
-  trend: varchar("trend", { length: 20 }), // up, down, stable
-  analysis: text("analysis"),
-  recommendation: text("recommendation"),
+  drivingBehaviorAnalysis: jsonb("driving_behavior_analysis"),
+  wearPatterns: jsonb("wear_patterns"),
+  fuelEfficiencyTrends: jsonb("fuel_efficiency_trends"),
+  knownWeakPoints: text("known_weak_points").array(),
+  anomaliesDetected: jsonb("anomalies_detected"),
+  recommendedActions: text("recommended_actions").array(),
+  summaryInsight: text("summary_insight"),
+  performanceFlags: text("performance_flags").array(),
+  expiresAt: timestamp("expires_at"),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
   index("idx_analytics_user_id").on(table.userId),
   index("idx_analytics_vehicle_id").on(table.vehicleId),
+  { unique: true, columns: [table.vehicleId] },
 ]);
 
-export const insertPredictiveAnalyticSchema = createInsertSchema(predictiveAnalytics).omit({
+export const insertPredictiveAnalyticsSchema = createInsertSchema(predictiveAnalytics).omit({
   id: true,
   userId: true,
   createdAt: true,
+  updatedAt: true,
 });
 
-export type InsertPredictiveAnalytic = z.infer<typeof insertPredictiveAnalyticSchema>;
-export type PredictiveAnalytic = typeof predictiveAnalytics.$inferSelect;
+export type InsertPredictiveAnalytics = z.infer<typeof insertPredictiveAnalyticsSchema>;
+export type PredictiveAnalytics = typeof predictiveAnalytics.$inferSelect;
 
 // User Vizos table (user-generated content)
 export const userVizos = pgTable("user_vizos", {
@@ -433,10 +432,9 @@ export const mechanics = pgTable("mechanics", {
   specializations: text("specializations").array().default(sql`ARRAY[]::text[]`),
   certifications: text("certifications").array().default(sql`ARRAY[]::text[]`),
   yearsInBusiness: integer("years_in_business"),
-  rating: integer("rating").default(500), // Store as integer (0-500) to represent 0-5 stars with decimals
+  rating: varchar("rating"),
   reviewCount: integer("review_count").default(0),
-  responseTime: integer("response_time"), // in hours
-  acceptanceRate: integer("acceptance_rate"), // percentage 0-100
+  acceptanceRate: integer("acceptance_rate"),
   isVerified: integer("is_verified").default(0).notNull(),
   subscriptionTier: varchar("subscription_tier", { length: 20 }).default("free").notNull(),
   leadNotificationsEnabled: integer("lead_notifications_enabled").default(1).notNull(),
