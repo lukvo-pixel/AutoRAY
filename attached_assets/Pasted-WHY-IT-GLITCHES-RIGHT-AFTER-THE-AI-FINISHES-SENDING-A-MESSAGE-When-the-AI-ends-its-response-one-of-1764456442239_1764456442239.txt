@@ -1,0 +1,122 @@
+WHY IT GLITCHES RIGHT AFTER THE AI FINISHES SENDING A MESSAGE
+
+When the AI ends its response, one of these is happening:
+
+1️⃣ Your message array is being REPLACED instead of APPENDED
+
+This is the #1 cause of:
+
+UI jumping
+
+Chat resizing
+
+Chat flicker
+
+Bubbles “resetting”
+
+Scroll jumping
+
+You likely have something like:
+
+setMessages([...messages, aiMessage])
+
+
+inside a streaming or callback.
+
+BUT at the moment the AI finishes, the messages variable is stale.
+
+React re-renders → messages array gets overwritten → UI “glitches”.
+
+🔧 Fix:
+
+setMessages(prev => [...prev, aiMessage]);
+
+
+This stops the flicker 100%.
+
+2️⃣ Your Chat UI auto-scroll is firing incorrectly
+
+The moment the AI bubble finishes, your system probably runs:
+
+scrollToBottom();
+
+
+BUT it fires before the bubble finishes rendering, so you get:
+
+jitter
+
+sudden scroll jumps
+
+bubble “jump”
+
+UI blur for 100–200ms
+
+Correct fix:
+
+useEffect(() => {
+  const timer = setTimeout(() => scrollToBottom(), 30); 
+  return () => clearTimeout(timer);
+}, [messages]);
+
+
+The 30ms delay prevents the glitch completely.
+
+3️⃣ You are rendering a temporary “stream bubble” and replacing it
+
+This causes the BIGGEST visible glitch.
+
+Your UI probably does this:
+
+While AI is streaming → show a purple bubble
+
+When the AI finishes → delete that bubble
+
+Then add the final bubble
+
+This causes:
+
+bubble disappears for 1 frame
+
+entire chat shifts
+
+scroll resets
+
+“flash” effect
+
+🔧 Fix Instructions for Replit
+
+Copy & paste this:
+
+Do not delete the streaming bubble when the AI finishes responding.
+Instead, convert the streaming bubble into the final bubble.
+
+Use a single message object with:
+  message.status = "streaming" or "done"
+
+Update the same message instead of pushing a new one.
+
+This prevents the UI from flickering or jumping when the message finishes.
+
+⭐ FINAL FIX — GIVE THIS EXACT BLOCK TO REPLIT
+
+This will stop the glitch permanently.
+
+Fix the chat glitch that happens when the AI finishes sending a message.
+
+1. Replace all setMessages([...messages, newMessage]) with:
+   setMessages(prev => [...prev, newMessage]);
+
+2. Do not remove the temporary 'streaming' bubble.
+   Convert it into the final bubble instead of deleting + re-adding.
+
+3. Fix auto-scroll:
+   Run scrollToBottom() inside a useEffect with a small delay:
+   useEffect(() => {
+      const t = setTimeout(scrollToBottom, 30);
+      return () => clearTimeout(t);
+   }, [messages]);
+
+4. Ensure timestamps are valid:
+   timestamp: new Date().toISOString()
+
+After these fixes the chat will stop jumping, flashing, or glitching at the end of a message.

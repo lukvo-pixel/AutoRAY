@@ -112,9 +112,12 @@ export default function AIAssistant() {
     enabled: !!activeVehicle?.id,
   });
 
-  // Auto-scroll to bottom whenever messages or streaming content changes
+  // Auto-scroll to bottom with delay to prevent jitter
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const timer = setTimeout(() => {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, 30);
+    return () => clearTimeout(timer);
   }, [chatHistory, streamingMessage, isStreaming]);
 
   // Clear chat history on unload
@@ -293,8 +296,12 @@ export default function AIAssistant() {
           query.queryKey[0] === "/api/analytics"
       });
       
-      setStreamingMessage("");
-      setStreamingActions([]);
+      // Don't immediately clear streaming message - let chat history refetch populate it first
+      // This prevents the bubble from disappearing and reappearing
+      setTimeout(() => {
+        setStreamingMessage("");
+        setStreamingActions([]);
+      }, 100);
     },
     onError: (error: Error) => {
       setIsStreaming(false);
