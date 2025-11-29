@@ -48,6 +48,12 @@ export const users = pgTable("users", {
   preferredZipCode: varchar("preferred_zip_code", { length: 10 }),
   subscriptionTier: varchar("subscription_tier", { length: 20 }).default("free").notNull(),
   mechanicListingId: varchar("mechanic_listing_id").references(() => mechanics.id, { onDelete: "set null" }),
+  pending_requests: jsonb("pending_requests").$type<string[]>().default([]),
+  sent_requests: jsonb("sent_requests").$type<string[]>().default([]),
+  friends: jsonb("friends").$type<string[]>().default([]),
+  followers: jsonb("followers").$type<string[]>().default([]),
+  following: jsonb("following").$type<string[]>().default([]),
+  notifications: jsonb("notifications").$type<string[]>().default([]),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
