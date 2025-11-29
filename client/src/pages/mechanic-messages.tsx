@@ -119,23 +119,32 @@ export default function MechanicMessagesPage() {
             </Badge>
           </div>
           
+          {/* Info Banner */}
+          <div className="px-4 py-2 bg-cyan-400/5 border-b border-cyan-400/20">
+            <p className="text-xs text-cyan-400 text-center">
+              Mechanic Messages: Booking confirmations, approvals, and service updates appear here
+            </p>
+          </div>
+
           {/* Tab Buttons */}
-          <div className="flex gap-2">
+          <div className="flex gap-2 px-4 pt-4">
             <Button
               onClick={() => { setActiveTab("vizo"); setSelectedConversation(null); }}
-              className={`rounded-full transition-all ${
+              disabled
+              className={`rounded-full transition-all opacity-50 cursor-not-allowed ${
                 activeTab === "vizo"
                   ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50"
-                  : "bg-card/50 hover-elevate border border-border/30"
+                  : "bg-card/50 border border-border/30"
               }`}
               data-testid="tab-vizo-messages"
+              title="Vizo Messages are for social feed interactions - use the main Messages page for those"
             >
               <Users className="h-4 w-4 mr-2" />
               Vizo Messages
             </Button>
             <Button
               onClick={() => { setActiveTab("mechanic"); setSelectedConversation(null); }}
-              className={`rounded-full transition-all ${
+              className={`rounded-full transition-all flex-1 ${
                 activeTab === "mechanic"
                   ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50"
                   : "bg-card/50 hover-elevate border border-border/30"

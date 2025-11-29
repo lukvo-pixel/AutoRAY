@@ -223,6 +223,15 @@ export default function ChatPage() {
         {/* Main Chat Layout */}
         <div className="flex flex-1 overflow-hidden">
           <div className="w-96 border-r border-border/30 flex flex-col bg-card/30">
+            {/* Vizo Messages Info Banner */}
+            {activeTab === "vizo" && (
+              <div className="p-3 border-b border-cyan-400/20 bg-cyan-400/5">
+                <p className="text-xs text-cyan-400 text-center font-medium">
+                  This channel is for Vizo feed interactions only
+                </p>
+              </div>
+            )}
+
             {/* Social Hub Button (Vizo tab only) */}
             {activeTab === "vizo" && (
               <div className="p-3 border-b border-border/20">
@@ -340,12 +349,31 @@ export default function ChatPage() {
 
           {/* Chat Window */}
           <div className="flex-1 flex flex-col">
-            {!selectedConversation ? (
+            {activeTab === "vizo" ? (
+              <div className="flex-1 flex items-center justify-center text-muted-foreground">
+                <div className="text-center max-w-md">
+                  <Users className="h-16 w-16 mx-auto mb-4 opacity-20 text-cyan-400" />
+                  <p className="text-lg font-medium">Vizo Messages</p>
+                  <p className="text-sm mt-2">Vizo Messages are for social feed interactions only.</p>
+                  <p className="text-sm text-muted-foreground mt-2">To book a mechanic or view appointment updates, use the <span className="text-cyan-400 font-medium">Mechanic Messages</span> tab.</p>
+                  <div className="flex flex-col gap-2 mt-6">
+                    <Button 
+                      className="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white hover-elevate"
+                      onClick={() => setLocation("/vizo")}
+                      data-testid="button-browse-vizo-featured"
+                    >
+                      <Film className="h-4 w-4 mr-2" />
+                      Browse Vizo Feed
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ) : !selectedConversation ? (
               <div className="flex-1 flex items-center justify-center text-muted-foreground">
                 <div className="text-center">
                   <MessageCircle className="h-16 w-16 mx-auto mb-4 opacity-20" />
                   <p className="text-lg">Select a conversation</p>
-                  <p className="text-sm mt-1">Choose a mechanic to view messages</p>
+                  <p className="text-sm mt-1">Choose a mechanic to view appointment messages</p>
                 </div>
               </div>
             ) : (

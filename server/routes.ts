@@ -3599,15 +3599,15 @@ You behave EXACTLY like a real professional mechanic.
 
   // ============= NEW MESSAGE ENDPOINTS FOR DUAL TABS =============
 
-  // Get Vizo Messages (user-to-user conversations for followers/network)
+  // Get Vizo Messages (user-to-user conversations for followers/network - NOT booking-related)
   app.get("/messages/vizo", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }
-      const conversations = await storage.getUserConversations(userId);
-      res.json(conversations);
+      // Return empty for now - Vizo Messages are for social feed interactions only, not DMs
+      res.json([]);
     } catch (error: any) {
       console.error("[/messages/vizo] Error:", error);
       res.status(500).json({ error: "Failed to fetch Vizo messages" });
