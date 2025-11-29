@@ -158,30 +158,8 @@ export default function ChatPage() {
       background: 'radial-gradient(ellipse at center, #111526 0%, #090a13 100%)'
     }}>
       <div className="max-w-7xl mx-auto h-screen flex flex-col">
-        {/* Header */}
-        <div className="p-4 border-b border-border/30">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <MessageCircle className="h-7 w-7 text-cyan-400" />
-              <h1 className="text-2xl font-bold">Messages</h1>
-              <Badge variant="outline" className="ml-2 border-cyan-400/30 text-cyan-400">
-                {conversations?.reduce((acc, c) => acc + c.unreadCount, 0) || 0} unread
-              </Badge>
-            </div>
-            {activeTab === "mechanic" && (
-              <Button 
-                variant="outline" 
-                onClick={() => setLocation("/marketplace")}
-                className="border-cyan-400/30 hover:bg-cyan-400/10"
-                data-testid="button-find-mechanics"
-              >
-                <Wrench className="h-4 w-4 mr-2" />
-                Find Mechanics
-              </Button>
-            )}
-          </div>
-          
-          {/* Tab Buttons */}
+        {/* Tab Buttons - Top Row */}
+        <div className="p-4 border-b border-border/30 flex items-center justify-between">
           <div className="flex gap-2">
             <Button
               onClick={() => { setActiveTab("vizo"); setSelectedConversation(null); }}
@@ -195,9 +173,7 @@ export default function ChatPage() {
               <Users className="h-4 w-4" />
               Vizo Messages
               {vizoUnread > 0 && (
-                <Badge className="h-5 px-1.5 bg-white/20 text-white text-xs" data-testid="badge-vizo-unread">
-                  {vizoUnread > 9 ? "9+" : vizoUnread}
-                </Badge>
+                <span className="text-xs font-semibold">({vizoUnread > 9 ? "9+" : vizoUnread})</span>
               )}
             </Button>
             <Button
@@ -212,12 +188,21 @@ export default function ChatPage() {
               <MessageCircle className="h-4 w-4" />
               Mechanic Messages
               {mechanicUnread > 0 && (
-                <Badge className="h-5 px-1.5 bg-white/20 text-white text-xs" data-testid="badge-mechanic-unread">
-                  {mechanicUnread > 9 ? "9+" : mechanicUnread}
-                </Badge>
+                <span className="text-xs font-semibold">({mechanicUnread > 9 ? "9+" : mechanicUnread})</span>
               )}
             </Button>
           </div>
+          {activeTab === "mechanic" && (
+            <Button 
+              variant="outline" 
+              onClick={() => setLocation("/marketplace")}
+              className="border-cyan-400/30 hover:bg-cyan-400/10"
+              data-testid="button-find-mechanics"
+            >
+              <Wrench className="h-4 w-4 mr-2" />
+              Find Mechanics
+            </Button>
+          )}
         </div>
 
         {/* Main Chat Layout */}
