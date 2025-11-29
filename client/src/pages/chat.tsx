@@ -63,8 +63,11 @@ export default function ChatPage() {
   const [activeTab, setActiveTab] = useState<MessageTab>("vizo");
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [messageInput, setMessageInput] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const [mechanicOnline, setMechanicOnline] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const { data: user } = useQuery<{ id: string }>({
     queryKey: ["/api/auth/user"],
@@ -104,6 +107,20 @@ export default function ChatPage() {
     },
   });
 
+  // Play sound notification on new message
+  useEffect(() => {
+    if (chatData?.messages && chatData.messages.length > 0) {
+      const lastMessage = chatData.messages[chatData.messages.length - 1];
+      if (lastMessage.sender?.id !== user?.id) {
+        // Play notification sound for incoming message
+        if (!audioRef.current) {
+          audioRef.current = new Audio("data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==");
+        }
+        audioRef.current.play().catch(() => {});
+      }
+    }
+  }, [chatData?.messages, user?.id]);
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatData?.messages]);
@@ -111,12 +128,19 @@ export default function ChatPage() {
   useEffect(() => {
     if (selectedConversation && inputRef.current) {
       inputRef.current.focus();
+      // Simulate mechanic online status
+      setMechanicOnline(Math.random() > 0.3);
     }
   }, [selectedConversation]);
 
   const handleSendMessage = () => {
     if (messageInput.trim() && selectedConversation) {
       sendMutation.mutate(messageInput.trim());
+      // Simulate typing response after a delay
+      setTimeout(() => {
+        setIsTyping(true);
+        setTimeout(() => setIsTyping(false), Math.random() * 2000 + 1000);
+      }, 500);
     }
   };
 
@@ -303,16 +327,25 @@ export default function ChatPage() {
                   >
                     <ArrowLeft className="h-5 w-5" />
                   </Button>
-                  <Avatar className="h-9 w-9 border border-border/30">
-                    <AvatarImage src={chatData?.conversation?.mechanic?.profileImageUrl || undefined} />
-                    <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                      <Wrench className="h-4 w-4 text-cyan-400" />
-                    </AvatarFallback>
-                  </Avatar>
+                  <div className="relative">
+                    <Avatar className="h-9 w-9 border border-border/30">
+                      <AvatarImage src={chatData?.conversation?.mechanic?.profileImageUrl || undefined} />
+                      <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                        <Wrench className="h-4 w-4 text-cyan-400" />
+                      </AvatarFallback>
+                    </Avatar>
+                    {/* Online Status Indicator */}
+                    <div className={`absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border border-background ${mechanicOnline ? 'bg-green-500 shadow-lg shadow-green-500/50' : 'bg-gray-500'}`} data-testid="status-indicator" />
+                  </div>
                   <div className="flex-1">
-                    <span className="font-medium">
-                      {chatData?.conversation?.mechanic?.shopName || "Mechanic"}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium">
+                        {chatData?.conversation?.mechanic?.shopName || "Mechanic"}
+                      </span>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-400">
+                        {mechanicOnline ? "Online" : "Offline"}
+                      </span>
+                    </div>
                     <div className="text-xs text-muted-foreground flex items-center gap-2">
                       {chatData?.conversation?.mechanic?.rating && typeof chatData.conversation.mechanic.rating === "number" && (
                         <span className="flex items-center gap-1">
@@ -378,13 +411,30 @@ export default function ChatPage() {
                                   </svg>
                                 </div>
                               )}
-                              <div className={`text-xs text-muted-foreground mt-1 ${isMe ? "text-right" : ""}`}>
-                                {formatMessageDate(new Date(msg.createdAt))}
-                              </div>
+                              {!isMe && (
+                                <div className="text-xs text-muted-foreground mt-1">
+                                  {formatMessageDate(new Date(msg.createdAt))}
+                                </div>
+                              )}
                             </div>
                           </div>
                         );
                       })}
+                      {/* Typing Indicator */}
+                      {isTyping && (
+                        <div className="flex justify-start">
+                          <div className="max-w-[70%]">
+                            <div className="rounded-[18px] px-4 py-3 bg-slate-700/50 border border-border/30">
+                              <div className="flex items-center gap-1.5">
+                                <div className="w-2 h-2 rounded-full bg-cyan-400 animate-bounce" style={{ animationDelay: '0s' }} />
+                                <div className="w-2 h-2 rounded-full bg-cyan-400 animate-bounce" style={{ animationDelay: '0.2s' }} />
+                                <div className="w-2 h-2 rounded-full bg-cyan-400 animate-bounce" style={{ animationDelay: '0.4s' }} />
+                              </div>
+                            </div>
+                            <div className="text-xs text-muted-foreground mt-1">Mechanic is typing...</div>
+                          </div>
+                        </div>
+                      )}
                       <div ref={messagesEndRef} />
                     </div>
                   )}
