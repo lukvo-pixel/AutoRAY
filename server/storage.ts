@@ -21,6 +21,7 @@ import {
   bookings,
   vizoConversations,
   vizoMessages,
+  userFollows,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -809,6 +810,108 @@ export class DatabaseStorage implements IStorage {
       mechanic: row.mechanic,
       booking: row.booking,
     }));
+  }
+
+  // Follow operations
+  async followUser(followerId: string, followingId: string): Promise<any> {
+    const [follow] = await db
+      .insert(userFollows)
+      .values({ followerId, followingId })
+      .onConflictDoNothing()
+      .returning();
+    return follow || { followerId, followingId };
+  }
+
+  async unfollowUser(followerId: string, followingId: string): Promise<void> {
+    await db
+      .delete(userFollows)
+      .where(and(eq(userFollows.followerId, followerId), eq(userFollows.followingId, followingId)));
+  }
+
+  async getFollowing(userId: string): Promise<User[]> {
+    const follows = await db
+      .select({ followingId: userFollows.followingId })
+      .from(userFollows)
+      .where(eq(userFollows.followerId, userId));
+    
+    const userIds = follows.map(f => f.followingId);
+    if (userIds.length === 0) return [];
+    return this.getUsersByIds(userIds);
+  }
+
+  async getFollowers(userId: string): Promise<User[]> {
+    const follows = await db
+      .select({ followerId: userFollows.followerId })
+      .from(userFollows)
+      .where(eq(userFollows.followingId, userId));
+    
+    const userIds = follows.map(f => f.followerId);
+    if (userIds.length === 0) return [];
+    return this.getUsersByIds(userIds);
+  }
+
+  async getMutuals(userId: string): Promise<User[]> {
+    const mutuals = await db
+      .select({ userId: userFollows.followerId })
+      .from(userFollows)
+      .where(
+        and(
+          eq(userFollows.followingId, userId),
+          sql`EXISTS (
+            SELECT 1 FROM ${userFollows} uf2
+            WHERE uf2.follower_id = ${userId}
+            AND uf2.following_id = ${userFollows.followerId}
+          )`
+        )
+      );
+    
+    const userIds = mutuals.map(m => m.userId);
+    if (userIds.length === 0) return [];
+    return this.getUsersByIds(userIds);
+  }
+
+  async checkMutualFollow(userId1: string, userId2: string): Promise<boolean> {
+    const [mutual] = await db
+      .select()
+      .from(userFollows)
+      .where(and(eq(userFollows.followerId, userId1), eq(userFollows.followingId, userId2)))
+      .limit(1);
+    
+    if (!mutual) return false;
+    
+    const [mutual2] = await db
+      .select()
+      .from(userFollows)
+      .where(and(eq(userFollows.followerId, userId2), eq(userFollows.followingId, userId1)))
+      .limit(1);
+    
+    return !!mutual2;
+  }
+
+  async isFollowing(followerId: string, followingId: string): Promise<boolean> {
+    const [follow] = await db
+      .select()
+      .from(userFollows)
+      .where(and(eq(userFollows.followerId, followerId), eq(userFollows.followingId, followingId)))
+      .limit(1);
+    return !!follow;
+  }
+
+  async getFollowCounts(userId: string): Promise<{ following: number; followers: number }> {
+    const [followingCount] = await db
+      .select({ count: count() })
+      .from(userFollows)
+      .where(eq(userFollows.followerId, userId));
+    
+    const [followersCount] = await db
+      .select({ count: count() })
+      .from(userFollows)
+      .where(eq(userFollows.followingId, userId));
+    
+    return {
+      following: followingCount?.count || 0,
+      followers: followersCount?.count || 0,
+    };
   }
 
   // Service Pricing operations
