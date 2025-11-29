@@ -4918,11 +4918,12 @@ You behave EXACTLY like a real professional mechanic.
               firstName: person.firstName,
               lastName: person.lastName,
               username: person.username || '',
-              profileImage: person.profileImage,
-              isVerified: person.isVerified,
+              profileImage: person.profileImage || null,
+              isVerified: person.isVerified || 0,
               lastMessage: lastMsg,
               lastMessageAt: conv?.lastMessageAt,
               conversationId: conv?.id || '',
+              isFollowing: true,
             };
           } catch (err) {
             return null;
@@ -5042,14 +5043,14 @@ You behave EXACTLY like a real professional mechanic.
 
       await storage.followUser(followerId, followingId);
       
-      // Auto-create Vizo conversation when following
+      // Auto-create Vizo conversation when following (upsert pattern)
       try {
-        await storage.getOrCreateFriendConversation(followerId, followingId);
+        const conversation = await storage.getOrCreateFriendConversation(followerId, followingId);
+        res.json({ success: true, conversationId: conversation.id });
       } catch (convError) {
         console.warn("Failed to create conversation on follow:", convError);
+        res.json({ success: true });
       }
-      
-      res.json({ success: true });
     } catch (error) {
       console.error("Error following user:", error);
       res.status(500).json({ error: "Follow failed" });

@@ -262,9 +262,11 @@ export default function ChatPage() {
     mutationFn: (userId: string) => apiRequest("POST", "/api/vizo/follow", { followingId: userId }),
     onSuccess: (_, userId) => {
       setFollowingMap(p => ({ ...p, [userId]: true }));
+      // Refetch conversations to include new follow
+      queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
       // Refetch friend requests in case they accepted your follow
       queryClient.invalidateQueries({ queryKey: ["/api/friends/requests"] });
-      toast({ title: "Friend request sent!", duration: 2000 });
+      toast({ title: "Following! Chat ready.", duration: 2000 });
     },
   });
 
@@ -463,19 +465,23 @@ export default function ChatPage() {
                         Browse Vizo Feed
                       </Button>
                     </div>
-                  ) : conversations.length === 0 ? (
+                  ) : conversations.length === 0 && followCircles.length > 0 ? (
                     <div className="p-6 text-center text-muted-foreground">
-                      <p className="text-sm">Select someone to start messaging</p>
+                      <p className="text-sm">Click a profile above to start messaging</p>
                     </div>
                   ) : (
                     conversations.map((friend: any) => (
                       <button
                         key={friend.id}
-                        onClick={() => setSelectedConversation(friend.conversationId)}
-                        className={`w-full px-4 py-3 text-left transition-colors hover:bg-card/40 ${
+                        onClick={() => {
+                          if (friend.conversationId) {
+                            setSelectedConversation(friend.conversationId);
+                          }
+                        }}
+                        className={`w-full px-4 py-3 text-left transition-colors hover:bg-card/40 cursor-pointer ${
                           selectedConversation === friend.conversationId ? "bg-card/60" : ""
                         }`}
-                        data-testid={`friend-${friend.id}`}
+                        data-testid={`friend-message-${friend.id}`}
                       >
                         <div className="flex items-center gap-3">
                           <Avatar className="h-10 w-10 flex-shrink-0">
