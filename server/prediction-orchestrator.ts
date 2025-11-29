@@ -67,27 +67,56 @@ export async function generateFastFallbackPredictions(
       enrichedData.currentMileage
     );
     
-    // Generate predictions from fallback data
-    const predictions = upcomingServices.slice(0, 8).map((service, index) => ({
-      componentName: service.serviceName,
-      componentCategory: service.category,
-      failureRiskPercent: Math.min(95, 35 + index * 8),
-      severity: service.priority,
-      estimatedCostMin: service.estimatedCost.min,
-      estimatedCostMax: service.estimatedCost.max,
-      timeframeMiles: service.milesUntilDue,
-      timeframeDays: Math.round(service.milesUntilDue / 40),
-      estimatedMileageRemaining: service.milesUntilDue,
-      estimatedTimeRemaining: `~${Math.round(service.milesUntilDue / 40)} days`,
-      costEstimateCents: Math.round((service.estimatedCost.min + service.estimatedCost.max) / 2 * 100),
-      description: service.description,
-      oemRecommendation: `Standard ${enrichedData.vehicleType} maintenance interval for ${enrichedData.year} ${enrichedData.make} ${enrichedData.model}`,
-      performanceImpact: "Ensures optimal vehicle performance and reliability",
-      relatedComponents: [],
-      predictionReason: `Based on ${enrichedData.vehicleType} vehicle maintenance schedule at ${enrichedData.currentMileage} miles`,
-      isOemRecommended: 1,
-      confidenceScore: 85,
-    }));
+    // PHASE 1 FIX: Generate predictions from REAL risk signals, not fake sequential numbers
+    // Import risk scoring engine
+    const { calculateRiskScore } = await import("./risk-scoring-engine");
+    
+    // Generate predictions with data-driven risk scores
+    const predictions = upcomingServices.slice(0, 8).map((service) => {
+      // Calculate real risk based on mileage, time, driving conditions
+      const riskResult = calculateRiskScore(
+        {
+          intervalMiles: service.milesUntilDue,
+          intervalMonths: 6, // Approximate
+          serviceName: service.serviceName,
+        },
+        vehicle,
+        vehicle.lastServiceMileage,
+        vehicle.lastServiceDate,
+        vehicle.drivingBehavior || "normal",
+        vehicle.drivingEnvironment || "mixed",
+        vehicle.climate || "mild"
+      );
+
+      return {
+        componentName: service.serviceName,
+        componentCategory: service.category,
+        failureRiskPercent: riskResult.failureRiskPercent, // NOW DATA-DRIVEN!
+        confidence: riskResult.confidenceLevel,
+        riskExplanation: riskResult.riskExplanation,
+        severity: service.priority,
+        estimatedCostMin: service.estimatedCost.min,
+        estimatedCostMax: service.estimatedCost.max,
+        timeframeMiles: service.milesUntilDue,
+        timeframeDays: Math.round(service.milesUntilDue / 40),
+        estimatedMileageRemaining: service.milesUntilDue,
+        estimatedTimeRemaining: `~${Math.round(service.milesUntilDue / 40)} days`,
+        costEstimateCents: Math.round((service.estimatedCost.min + service.estimatedCost.max) / 2 * 100),
+        description: service.description,
+        oemRecommendation: `Standard ${enrichedData.vehicleType} maintenance interval for ${enrichedData.year} ${enrichedData.make} ${enrichedData.model}`,
+        performanceImpact: "Ensures optimal vehicle performance and reliability",
+        relatedComponents: [],
+        predictionReason: `Based on ${enrichedData.vehicleType} vehicle maintenance schedule at ${enrichedData.currentMileage} miles. ${riskResult.riskExplanation}`,
+        isOemRecommended: 1,
+        confidenceScore: Math.round(
+          riskResult.confidenceLevel === "high"
+            ? 90
+            : riskResult.confidenceLevel === "medium"
+              ? 70
+              : 50
+        ),
+      };
+    });
     
     // Generate system health scores from profile defaults
     const systemHealthScores = Object.entries(maintenanceProfile.systemHealthDefaults).map(([systemName, baseScore]) => {

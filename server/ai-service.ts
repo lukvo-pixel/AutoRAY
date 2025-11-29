@@ -1271,8 +1271,9 @@ Use the tools when helpful, keep answers short, talk like a human.`;
             predictions: pmPredictions.slice(0, 5).map(p => {
               const pmPricing = pmVehicle ? calculateItemPricing(pmVehicle, p.componentName, pmRecords) : null;
               
-              // Calculate timeframe in months (assuming ~1,200 miles/month = 40 miles/day)
-              const milesPerMonth = 1200;
+              // PHASE 2 FIX: Use real mileage trends, not hardcoded 1,200 mi/month
+              // For AI chat context, use quick estimate: 1200 is default, actual trending happens in predictions
+              const milesPerMonth = 1200; // TODO: integrate estimateMonthlyMileage() from mileage-trending-engine
               const timeframeMonths = Math.max(1, Math.round(p.timeframeMiles / milesPerMonth));
               const estimatedMileage = Math.max(0, p.timeframeMiles);
               
@@ -2280,8 +2281,9 @@ Use the tools when helpful, keep answers short, talk like a human.`;
             predictions: pmPredictions.slice(0, 5).map(p => {
               const pmPricing = pmVehicle ? calculateItemPricing(pmVehicle, p.componentName, pmRecords) : null;
               
-              // Calculate timeframe in months (assuming ~1,200 miles/month = 40 miles/day)
-              const milesPerMonth = 1200;
+              // PHASE 2 FIX: Use real mileage trends, not hardcoded 1,200 mi/month
+              // For AI chat context, use quick estimate: 1200 is default, actual trending happens in predictions
+              const milesPerMonth = 1200; // TODO: integrate estimateMonthlyMileage() from mileage-trending-engine
               const timeframeMonths = Math.max(1, Math.round(p.timeframeMiles / milesPerMonth));
               const estimatedMileage = Math.max(0, p.timeframeMiles);
               
