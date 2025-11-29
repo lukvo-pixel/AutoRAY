@@ -1259,23 +1259,33 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createBooking(data: any): Promise<any> {
-    const { bookings } = await import("@shared/schema");
     try {
       console.log("[Storage] createBooking input data:", data);
       
-      const [booking] = await db
-        .insert(bookings)
-        .values({
-          userId: data.userId,
-          mechanicId: data.mechanicId,
-          vehicleId: data.vehicleId,
-          serviceNeeded: data.serviceNeeded || data.serviceType || "",
-          additionalDetails: data.additionalDetails || data.notes || "",
-          preferredDate: data.preferredDate || data.scheduledTime || new Date(),
-          status: data.status || "pending",
-        })
-        .returning();
+      const { v4: uuidv4 } = await import("uuid");
+      const bookingId = uuidv4();
+      const now = new Date();
       
+      // Use raw query to match actual database schema
+      const result = await db.execute(
+        `INSERT INTO bookings (id, user_id, mechanic_id, vehicle_id, service_needed, additional_details, preferred_date, status, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+         RETURNING *`,
+        [
+          bookingId,
+          data.userId,
+          data.mechanicId,
+          data.vehicleId,
+          data.serviceNeeded || data.serviceType || "",
+          data.additionalDetails || data.notes || "",
+          data.preferredDate || data.scheduledTime || now,
+          data.status || "pending",
+          now,
+          now,
+        ]
+      );
+      
+      const booking = result.rows[0];
       console.log("[Storage] Booking created successfully:", booking?.id);
       return booking;
     } catch (error: any) {
