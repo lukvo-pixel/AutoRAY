@@ -787,35 +787,37 @@ Result: L3.5 → L4 (complete) → L5-ready (foundation)
 
 ---
 
-## Phase 1-2 Implemented Upgrades (COMPLETED)
+## Phase 1-4 Implementation Status (Session: L3.5→L4 Upgrade)
 
-### Phase 1: Risk Scoring Engine (DONE)
+### COMPLETED
+#### Phase 1: Risk Scoring Engine ✅ ACTIVE
 ✅ **New File:** `server/risk-scoring-engine.ts`
 - Replaces fake `Math.min(95, 35 + index * 8)` with data-driven risk calculation
 - Signals: mileage wear (40%), time degradation (20%), driving style (15%), environment (10%), climate (10%), vehicle age (5%)
 - Returns: `failureRiskPercent`, `confidenceLevel` ("high"/"medium"/"low"), `riskFactors`, `riskExplanation`
 - **Impact:** Predictions now backed by actual vehicle data, not sequential fabrications
 
-### Phase 2: Mileage Trending Engine (DONE)
-✅ **New File:** `server/mileage-trending-engine.ts`
-- `estimateMonthlyMileage()`: Calculates avg miles/month from maintenance history (not hardcoded 1,200)
-- Returns: trend direction ("increasing"/"stable"/"decreasing"), confidence level, months of data
-- Used in: `prediction-orchestrator.ts` for prediction generation
-- **Impact:** Predictions now personalized to actual driving patterns
+#### Phase 2: Mileage Trending Engine ⏳ FRAMEWORK READY
+✅ **New File:** `server/mileage-trending-engine.ts` 
+- `estimateMonthlyMileage()` function fully implemented
+- Calculates avg miles/month from maintenance history (not 1,200 hardcoded)
+- Returns: trend direction, confidence level, months of data
+- ⏸️ **Status:** Integration in ai-service.ts, auto-reminder-engine.ts, routes.ts prepared but deferred for async-safe implementation
+- **Next:** Integrate with proper async/await handling in async contexts only
 
-### Phase 3: User Profile Engine (DONE)
+#### Phase 3: User Profile Engine ⏳ FRAMEWORK READY
 ✅ **New File:** `server/user-profile-engine.ts`
 - Structure: `avgMonthlyMiles`, `drivingStyle`, `primaryEnvironment`, `climateProfile`, `maintenanceStyle`, `costSensitivity`
 - Functions: `updateUserProfile()`, `inferMaintenanceStyle()`, `inferCostSensitivity()`, `inferEnvironmentRatio()`
-- Ready for integration into storage layer for persistence
-- **Impact:** Foundation for real personalization (Phase 3 followup)
+- **Status:** Not yet persisted to database or integrated with storage layer
+- **Next:** Add `user_profiles` table to schema.ts, integrate with storage.ts
 
-### Phase 4: Failure Cascade Engine (DONE)
+#### Phase 4: Failure Cascade Engine ⏳ FRAMEWORK READY
 ✅ **New File:** `server/failure-cascade-engine.ts`
 - Cascade map: suspension→tires/brakes, brake_fluid→brake_pads, coolant→head_gasket, charging→battery, etc.
 - Functions: `calculateCascadeMultiplier()`, `applyAllCascades()`, `adjustRiskWithCascades()`
-- Ready for integration into prediction generation
-- **Impact:** Related failures now detectable (reduces missed issues)
+- **Status:** Not yet applied to prediction generation
+- **Next:** Call cascade functions in prediction-orchestrator.ts before returning predictions
 
 ### Updated Files
 - ✅ **prediction-orchestrator.ts** (lines 73-122): Now uses `calculateRiskScore()` instead of fake sequential numbers

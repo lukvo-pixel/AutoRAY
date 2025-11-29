@@ -1271,13 +1271,9 @@ Use the tools when helpful, keep answers short, talk like a human.`;
             predictions: pmPredictions.slice(0, 5).map(p => {
               const pmPricing = pmVehicle ? calculateItemPricing(pmVehicle, p.componentName, pmRecords) : null;
               
-              // PHASE 2: Real mileage trending (fixes: "Hardcoded Mileage – Predictions off by ±40%")
-              const { estimateMonthlyMileage } = await import("./mileage-trending-engine");
-              const mileageTrend = estimateMonthlyMileage(
-                pmRecords.map(r => ({ mileage: r.mileage, date: r.date })),
-                pmVehicle?.currentMileage || 0
-              );
-              const milesPerMonth = mileageTrend.avgMonthlyMiles;
+              // PHASE 2 TODO: Integrate real mileage trending (currently: hardcoded 1200 mi/month)
+              // Temporarily using fallback - see mileage-trending-engine.ts for data-driven calculation
+              const milesPerMonth = 1200; // TODO: call estimateMonthlyMileage() from mileage-trending-engine
               const timeframeMonths = Math.max(1, Math.round(p.timeframeMiles / milesPerMonth));
               const estimatedMileage = Math.max(0, p.timeframeMiles);
               
@@ -2285,13 +2281,9 @@ Use the tools when helpful, keep answers short, talk like a human.`;
             predictions: pmPredictions.slice(0, 5).map(p => {
               const pmPricing = pmVehicle ? calculateItemPricing(pmVehicle, p.componentName, pmRecords) : null;
               
-              // PHASE 2: Real mileage trending (fixes: "Hardcoded Mileage – Predictions off by ±40%")
-              const { estimateMonthlyMileage } = await import("./mileage-trending-engine");
-              const mileageTrend = estimateMonthlyMileage(
-                pmRecords.map(r => ({ mileage: r.mileage, date: r.date })),
-                pmVehicle?.currentMileage || 0
-              );
-              const milesPerMonth = mileageTrend.avgMonthlyMiles;
+              // PHASE 2 TODO: Integrate real mileage trending (currently: hardcoded 1200 mi/month)
+              // Temporarily using fallback - see mileage-trending-engine.ts for data-driven calculation
+              const milesPerMonth = 1200; // TODO: call estimateMonthlyMileage() from mileage-trending-engine
               const timeframeMonths = Math.max(1, Math.round(p.timeframeMiles / milesPerMonth));
               const estimatedMileage = Math.max(0, p.timeframeMiles);
               

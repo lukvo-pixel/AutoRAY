@@ -705,16 +705,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const maintenanceRecords = await storage.getMaintenanceRecords(userId, id);
           const effectiveMileage = await getEffectiveMileage(id, userId, validatedVehicleData.currentMileage);
           
+          // PHASE 2: Calculate real mileage trend once (fixes: hardcoded 1200 mi/month assumption)
+          const { estimateMonthlyMileage } = require("./mileage-trending-engine");
+          const mileageTrend = estimateMonthlyMileage(
+            maintenanceRecords.map(r => ({ mileage: r.mileage, date: r.date })),
+            updatedVehicle.currentMileage || 0
+          );
+          const milesPerMonth = mileageTrend.avgMonthlyMiles;
+          
           const enrichedPredictions = predictions.map(pred => {
             const remaining = Math.max(0, (pred.timeframeMiles || 5000) - (effectiveMileage - (vehicle.currentMileage || 0)));
             const pricing = calculateItemPricing(updatedVehicle, pred.componentName, maintenanceRecords || []);
-            // PHASE 2: Real mileage trending instead of hardcoded 1200
-            const { estimateMonthlyMileage } = await import("./mileage-trending-engine");
-            const mileageTrend = estimateMonthlyMileage(
-              maintenanceRecords.map(r => ({ mileage: r.mileage, date: r.date })),
-              updatedVehicle.currentMileage || 0
-            );
-            const milesPerMonth = mileageTrend.avgMonthlyMiles;
             const timeframeMonths = Math.max(1, Math.round(remaining / milesPerMonth));
             
             return {
@@ -725,7 +726,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               localMechanicCostRange: [pricing.localLow, pricing.localHigh],
               timeframeMonths,
             };
-          };
+          });
           
           return res.json({ vehicle: updatedVehicle, predictions: enrichedPredictions });
         } catch (predError) {

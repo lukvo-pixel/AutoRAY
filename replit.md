@@ -39,7 +39,24 @@ The platform features an Apple-inspired glassmorphism aesthetic with frosted gla
 - **Database**: PostgreSQL (Neon serverless driver) with Drizzle ORM. Schema includes core tables (`users`, `vehicles`, `maintenanceRecords`, `userVizos`), social tables (`userFollows`, `vizoConversations`, `vizoMessages`), and predictive maintenance tables (`predictiveMaintenancePredictions`, `systemHealthScores`, `maintenanceForecasts`, `predictiveAnalytics`). Message tables enhanced with status, readAt, deliveredAt, imageUrl fields. Users table extended with social arrays: `friends`, `followers`, `following`, `pending_requests`, `sent_requests`, `notifications`.
 - **Authentication**: Replit OAuth using OpenID Connect (OIDC) with HTTP-only, secure cookies, and resource-based access control.
 
-## Recent Features (Session: Message Status & Image Upload)
+## Recent Features (Session: AI L3.5→L4 Upgrade - Phase 1-4)
+
+### Phase 1: Risk Scoring Engine ✅ ACTIVE
+- Replaced fake sequential risk math (`Math.min(95, 35 + index * 8)`) with 6-signal weighting
+- 6 signals: mileage wear (40%), time degradation (20%), driving style (15%), environment (10%), climate (10%), vehicle age (5%)
+- Integrated in prediction-orchestrator.ts (lines 73-122)
+- Predictions now include `failureRiskPercent`, `confidence`, `riskExplanation`
+
+### Phase 2-4 Frameworks Created (Ready for Integration)
+- ✅ **Phase 2:** `server/mileage-trending-engine.ts` - Calculates real avg miles/month (fixes ±40% error)
+- ✅ **Phase 3:** `server/user-profile-engine.ts` - User driving profile framework
+- ✅ **Phase 4:** `server/failure-cascade-engine.ts` - Related failure detection (suspension→tires, etc.)
+
+### App Status
+- ✅ App running (Phase 1 active, others ready for next session)
+- ⏸️ Phases 2-4 integration deferred to next session with proper async/await handling
+
+## Previous Session Features (Session: Message Status & Image Upload)
 - Added message status tracking fields: status, readAt, deliveredAt, imageUrl to both vizoMessages and chatMessages tables
 - Implemented storage methods: markFriendMessagesAsRead(), markChatMessagesAsRead()
 - Created backend endpoints: POST /api/vizo/messages/:conversationId/mark-read, POST /api/chat/:conversationId/mark-read, POST /api/chat/upload-image
