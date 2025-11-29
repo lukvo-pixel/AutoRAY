@@ -603,9 +603,9 @@ export default function ChatPage() {
               </div>
             </div>
           ) : activeTab === "vizo" && selectedConversation ? (
-            <>
+            <div style={{ margin: '20px 20px 0 20px', padding: '24px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '18px', boxShadow: '0 0 35px rgba(0,0,0,0.4) inset, 0 0 20px rgba(0,150,255,0.15)', display: 'flex', flexDirection: 'column', height: '100%' }}>
               {/* Vizo Chat Header */}
-              <div className="flex items-center justify-between px-8 py-4 border-b border-border/20 flex-shrink-0">
+              <div className="flex items-center justify-between pb-4 border-b border-border/20 flex-shrink-0">
                 <div className="flex items-center gap-3">
                   <Avatar className="h-10 w-10">
                     <AvatarImage src={selectedFriend?.profileImage || undefined} />
@@ -625,8 +625,8 @@ export default function ChatPage() {
               </div>
 
               {/* Vizo Messages - Scrollable */}
-              <ScrollArea className="flex-1 overflow-y-auto">
-                <div className="px-8 py-6 pb-24">
+              <ScrollArea className="flex-1 overflow-y-auto" style={{ height: 'calc(100vh - 260px)', paddingRight: '12px' }}>
+                <div className="pb-20">
                   {loadingMessages ? (
                     <div className="flex items-center justify-center h-32">
                       <div className="animate-spin h-6 w-6 border-2 border-blue-500 border-t-transparent rounded-full" />
@@ -645,11 +645,12 @@ export default function ChatPage() {
                             className={`flex ${isMe ? "justify-end" : "justify-start"}`}
                             data-testid={`message-${msg.id}`}
                           >
-                            <div className={`max-w-xs ${isMe ? "items-end" : "items-start"} flex flex-col`}>
+                            <div className={`${isMe ? "items-end" : "items-start"} flex flex-col`} style={{ maxWidth: '65%' }}>
                               <div
-                                className={`rounded-lg px-4 py-2 text-sm ${
+                                style={{ borderRadius: '14px', padding: '10px 14px' }}
+                                className={`text-sm ${
                                   isMe
-                                    ? "bg-blue-600 text-white"
+                                    ? "bg-gradient-to-br from-blue-600 to-blue-500 text-white"
                                     : "bg-gray-700 text-gray-100"
                                 }`}
                               >
@@ -666,7 +667,7 @@ export default function ChatPage() {
                       })}
                       {isTyping && (
                         <div className="flex justify-start">
-                          <div className="bg-gray-700 rounded-lg px-4 py-2">
+                          <div style={{ borderRadius: '14px', padding: '10px 14px' }} className="bg-gray-700">
                             <div className="flex gap-1">
                               <div className="h-2 w-2 rounded-full bg-gray-400 animate-bounce" />
                               <div className="h-2 w-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: "0.1s" }} />
@@ -682,12 +683,12 @@ export default function ChatPage() {
               </ScrollArea>
 
               {/* Vizo Message Input - Fixed at Bottom */}
-              <div className="border-t border-border/20 bg-background/30 p-5 flex-shrink-0">
-                <div className="flex gap-2 items-end justify-center">
-                  <div className="flex items-center gap-1 px-3 py-2 border border-border/40 rounded-lg bg-background/50 hover:border-border/60 transition-colors" style={{ width: '95%', maxWidth: '900px' }}>
+              <div className="pt-4 flex-shrink-0">
+                <div className="flex justify-center">
+                  <div style={{ width: '92%', maxWidth: '820px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '12px 18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Textarea
                       ref={inputRef}
-                      placeholder="Message..."
+                      placeholder="Message…"
                       value={messageInput}
                       onChange={(e) => setMessageInput(e.target.value)}
                       onKeyDown={handleKeyDown}
@@ -696,24 +697,24 @@ export default function ChatPage() {
                       data-testid="input-message"
                     />
                     <EmojiPicker onEmojiSelect={handleEmojiInsert} />
+                    <Button
+                      size="icon"
+                      variant="default"
+                      onClick={handleSendMessage}
+                      disabled={!messageInput.trim() || sendMutation.isPending}
+                      className="h-9 w-9"
+                      data-testid="button-send-message"
+                    >
+                      <Send className="h-4 w-4" />
+                    </Button>
                   </div>
-                  <Button
-                    size="icon"
-                    variant="default"
-                    onClick={handleSendMessage}
-                    disabled={!messageInput.trim() || sendMutation.isPending}
-                    className="h-10 w-10"
-                    data-testid="button-send-message"
-                  >
-                    <Send className="h-4 w-4" />
-                  </Button>
                 </div>
               </div>
-            </>
+            </div>
           ) : (
-            <>
+            <div style={{ margin: '20px 20px 0 20px', padding: '24px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '18px', boxShadow: '0 0 35px rgba(0,0,0,0.4) inset, 0 0 20px rgba(0,150,255,0.15)', display: 'flex', flexDirection: 'column', height: '100%' }}>
               {/* Mechanic Chat Header */}
-              <div className="flex items-center justify-between px-8 py-4 border-b border-border/20 flex-shrink-0">
+              <div className="flex items-center justify-between pb-4 border-b border-border/20 flex-shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="relative">
                     <Avatar className="h-10 w-10">
@@ -745,8 +746,8 @@ export default function ChatPage() {
               </div>
 
               {/* Messages - Scrollable */}
-              <ScrollArea className="flex-1 overflow-y-auto">
-                <div className="px-8 py-6 pb-24">
+              <ScrollArea className="flex-1 overflow-y-auto" style={{ height: 'calc(100vh - 260px)', paddingRight: '12px' }}>
+                <div className="pb-20">
                   {loadingMessages ? (
                     <div className="flex items-center justify-center h-32">
                       <div className="animate-spin h-6 w-6 border-2 border-blue-500 border-t-transparent rounded-full" />
@@ -765,11 +766,12 @@ export default function ChatPage() {
                             className={`flex ${isMe ? "justify-end" : "justify-start"}`}
                             data-testid={`message-${msg.id}`}
                           >
-                            <div className={`max-w-xs ${isMe ? "items-end" : "items-start"} flex flex-col`}>
+                            <div className={`${isMe ? "items-end" : "items-start"} flex flex-col`} style={{ maxWidth: '65%' }}>
                               <div
-                                className={`rounded-lg px-4 py-2 text-sm ${
+                                style={{ borderRadius: '14px', padding: '10px 14px' }}
+                                className={`text-sm ${
                                   isMe
-                                    ? "bg-blue-600 text-white"
+                                    ? "bg-gradient-to-br from-blue-600 to-blue-500 text-white"
                                     : "bg-gray-700 text-gray-100"
                                 }`}
                               >
@@ -796,7 +798,7 @@ export default function ChatPage() {
                       {/* Typing Indicator */}
                       {isTyping && (
                         <div className="flex justify-start">
-                          <div className="bg-gray-700 rounded-lg px-4 py-3">
+                          <div style={{ borderRadius: '14px', padding: '10px 14px' }} className="bg-gray-700">
                             <div className="flex items-center gap-1.5">
                               <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '0s' }} />
                               <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '0.2s' }} />
@@ -812,33 +814,33 @@ export default function ChatPage() {
               </ScrollArea>
 
               {/* Message Input - Fixed at Bottom */}
-              <div className="border-t border-border/20 bg-background/30 p-5 flex-shrink-0">
-                <div className="flex gap-2 items-end justify-center">
-                  <div className="flex items-center gap-1 px-3 py-2 border border-border/40 rounded-lg bg-background/50 hover:border-border/60 transition-colors" style={{ width: '95%', maxWidth: '900px' }}>
+              <div className="pt-4 flex-shrink-0">
+                <div className="flex justify-center">
+                  <div style={{ width: '92%', maxWidth: '820px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '14px', padding: '12px 18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Input
                       ref={inputRef}
                       value={messageInput}
                       onChange={(e) => setMessageInput(e.target.value)}
                       onKeyDown={handleKeyDown}
-                      placeholder="Message..."
+                      placeholder="Message…"
                       className="flex-1 h-auto bg-transparent border-0 text-sm p-0 focus-visible:ring-0 min-h-10"
                       disabled={sendMutation.isPending}
                       data-testid="input-message"
                     />
                     <EmojiPicker onEmojiSelect={handleEmojiInsert} />
+                    <Button
+                      onClick={handleSendMessage}
+                      disabled={!messageInput.trim() || sendMutation.isPending}
+                      size="icon"
+                      className="h-9 w-9"
+                      data-testid="button-send-message"
+                    >
+                      <Send className="h-4 w-4" />
+                    </Button>
                   </div>
-                  <Button
-                    onClick={handleSendMessage}
-                    disabled={!messageInput.trim() || sendMutation.isPending}
-                    size="icon"
-                    className="h-10 w-10"
-                    data-testid="button-send-message"
-                  >
-                    <Send className="h-4 w-4" />
-                  </Button>
                 </div>
               </div>
-            </>
+            </div>
           )}
         </div>
       </div>
