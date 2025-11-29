@@ -416,7 +416,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserVizos(userId?: string, limit = 100, offset = 0): Promise<UserVizoWithAggregates[]> {
-    let query = db.select().from(userVizos);
+    let query = db
+      .select({
+        ...getTableColumns(userVizos),
+        userName: users.username,
+        userProfileImage: users.profileImage,
+      })
+      .from(userVizos)
+      .leftJoin(users, eq(userVizos.userId, users.id));
+    
     if (userId) {
       query = query.where(eq(userVizos.userId, userId));
     }
@@ -425,7 +433,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getVizo(vizoId: string): Promise<UserVizoWithAggregates | undefined> {
-    const [vizo] = await db.select().from(userVizos).where(eq(userVizos.id, vizoId));
+    const [vizo] = await db
+      .select({
+        ...getTableColumns(userVizos),
+        userName: users.username,
+        userProfileImage: users.profileImage,
+      })
+      .from(userVizos)
+      .leftJoin(users, eq(userVizos.userId, users.id))
+      .where(eq(userVizos.id, vizoId));
     return vizo as UserVizoWithAggregates | undefined;
   }
 
