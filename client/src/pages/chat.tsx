@@ -300,7 +300,7 @@ export default function ChatPage() {
       queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
       // Refetch friend requests in case they accepted your follow
       queryClient.invalidateQueries({ queryKey: ["/api/friends/requests"] });
-      toast({ title: "Following! Chat ready.", duration: 2000 });
+      addNotification({ title: "Following! Chat ready.", duration: 2000 });
     },
   });
 
@@ -321,11 +321,11 @@ export default function ChatPage() {
       // Invalidate and immediately refetch
       queryClient.invalidateQueries({ queryKey: ["/api/friends/requests"] });
       friendRequestsQuery.refetch();
-      toast({ title: "✓ Friend request accepted!", duration: 2000 });
+      addNotification({ title: "✓ Friend request accepted!", duration: 2000 });
     },
     onError: (error) => {
       console.error("Accept error:", error);
-      toast({ title: "Failed to accept request", variant: "destructive", duration: 3000 });
+      addNotification({ title: "Failed to accept request", type: "error", duration: 3000 });
     },
   });
 
@@ -338,11 +338,11 @@ export default function ChatPage() {
       console.log("Decline success:", data);
       queryClient.invalidateQueries({ queryKey: ["/api/friends/requests"] });
       friendRequestsQuery.refetch();
-      toast({ title: "Request declined", duration: 2000 });
+      addNotification({ title: "Request declined", duration: 2000 });
     },
     onError: (error) => {
       console.error("Decline error:", error);
-      toast({ title: "Failed to decline request", variant: "destructive", duration: 3000 });
+      addNotification({ title: "Failed to decline request", type: "error", duration: 3000 });
     },
   });
 
@@ -389,7 +389,7 @@ export default function ChatPage() {
                   }
                 } catch (error) {
                   console.error("Failed to load conversation:", error);
-                  toast({ title: "Failed to load conversation", variant: "destructive" });
+                  addNotification({ title: "Failed to load conversation", type: "error" });
                 }
               }}
               isLoading={loadingCircles}
