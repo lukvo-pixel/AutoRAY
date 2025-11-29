@@ -112,10 +112,10 @@ export default function AIAssistant() {
     enabled: !!activeVehicle?.id,
   });
 
-  // Auto-scroll to bottom
+  // Auto-scroll to bottom whenever messages or streaming content changes
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [chatHistory, streamingMessage]);
+  }, [chatHistory, streamingMessage, isStreaming]);
 
   // Clear chat history on unload
   useEffect(() => {
@@ -678,9 +678,9 @@ export default function AIAssistant() {
                         {msg.suggestedActions && msg.suggestedActions.length > 0 && (
                           <div className="flex justify-start pl-0">
                             <div className="flex flex-wrap gap-2 max-w-xs lg:max-w-md">
-                              {msg.suggestedActions.map((action, idx) => (
+                              {msg.suggestedActions.map((action) => (
                                 <Button
-                                  key={idx}
+                                  key={action.action}
                                   size="sm"
                                   variant="outline"
                                   className="text-xs h-7 px-2"
@@ -714,9 +714,9 @@ export default function AIAssistant() {
                         {streamingActions.length > 0 && !isStreaming && (
                           <div className="flex justify-start pl-0">
                             <div className="flex flex-wrap gap-2 max-w-xs lg:max-w-md">
-                              {streamingActions.map((action, idx) => (
+                              {streamingActions.map((action) => (
                                 <Button
-                                  key={idx}
+                                  key={action.action}
                                   size="sm"
                                   variant="outline"
                                   className="text-xs h-7 px-2"
@@ -743,12 +743,12 @@ export default function AIAssistant() {
               <div className="flex-shrink-0 px-6 py-3 border-t border-primary/10 space-y-2">
                 <p className="text-xs text-muted-foreground font-medium">Try Asking Me About...</p>
                 <div className="grid grid-cols-2 gap-2">
-                  {smartPrompts.map((prompt, i) => (
+                  {smartPrompts.map((prompt) => (
                     <button
-                      key={i}
+                      key={prompt.text}
                       onClick={() => handleQuickAction(prompt.text)}
                       className="text-left px-3 py-2 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-all text-xs line-clamp-2 flex items-start gap-2"
-                      data-testid={`prompt-suggestion-${i}`}
+                      data-testid={`prompt-suggestion-${prompt.text.substring(0, 8)}`}
                     >
                       <prompt.icon className="h-3 w-3 text-primary flex-shrink-0 mt-0.5" />
                       {prompt.text}
