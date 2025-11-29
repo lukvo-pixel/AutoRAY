@@ -84,7 +84,7 @@ export default function MaintenanceForm() {
       mileage: 0,
       category: "",
       partName: "",
-      serviceType: "inspection",
+      serviceType: "General Inspection",
       cost: 0,
       notes: "",
     },
