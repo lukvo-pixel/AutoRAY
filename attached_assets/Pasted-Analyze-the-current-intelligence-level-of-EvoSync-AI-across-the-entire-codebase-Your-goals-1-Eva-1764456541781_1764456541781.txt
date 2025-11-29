@@ -1,0 +1,59 @@
+Analyze the current intelligence level of EvoSync AI across the entire codebase.
+
+Your goals:
+1. Evaluate the AI’s actual “intelligence level” (L1–L5) based on its abilities:
+   - context-awareness
+   - vehicle-specific reasoning
+   - prediction accuracy
+   - maintenance logic
+   - natural language understanding
+   - mechanic-level domain knowledge
+   - personalization depth
+   - memory consistency
+   - ability to combine multiple data sources
+   - reasoning quality (chain of thought)
+   - speed and response correctness
+   - error handling and fallback logic
+
+2. Identify what EvoSync is currently doing:
+   - What features are functioning?
+   - What is the reasoning quality of the assistant?
+   - How well does it use the loaded vehicle context?
+   - Does it make correct predictions?
+   - Does it hallucinate?
+   - Does it follow specifications?
+
+3. Detect problems or weaknesses:
+   - missing context injection
+   - broken mileage logic
+   - inaccurate next-service predictions
+   - repeated or duplicated AI responses
+   - low mechanic knowledge depth
+   - incorrect chain-of-thought handling
+   - missing multi-step reasoning
+   - failure to follow instructions
+   - poor understanding of car parts/functions
+   - missing memory between messages
+
+4. Based on your analysis, classify EvoSync into one of these levels:
+   L1 – Basic chatbot with generic responses  
+   L2 – Context-aware but shallow reasoning  
+   L3 – Automotive-aware with structured logic  
+   L4 – Intelligent multi-step reasoning, personalized  
+   L5 – Advanced diagnostic-grade predictive assistant
+
+5. Then provide specific upgrades needed to raise it to the next level:
+   - exact files to edit
+   - codeblocks to modify
+   - missing algorithms
+   - mechanic reasoning improvements
+   - prediction engine upgrades
+   - better context injection
+   - memory-layer fixes
+   - improved message parsing
+
+6. After evaluation, output:
+   - Current Level (L1–L5)
+   - Evidence for the rating
+   - All improvements needed
+   - A step-by-step upgrade plan
