@@ -3156,6 +3156,36 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  app.post("/api/users/:userId/follow", isAuthenticated, async (req: any, res) => {
+    try {
+      const followerId = req.user.claims.sub;
+      const followingId = req.params.userId;
+      
+      if (followerId === followingId) {
+        return res.status(400).json({ error: "Cannot follow yourself" });
+      }
+
+      await storage.followUser(followerId, followingId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error following user:", error);
+      res.status(500).json({ error: "Follow failed" });
+    }
+  });
+
+  app.delete("/api/users/:userId/follow", isAuthenticated, async (req: any, res) => {
+    try {
+      const followerId = req.user.claims.sub;
+      const followingId = req.params.userId;
+      
+      await storage.unfollowUser(followerId, followingId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error unfollowing user:", error);
+      res.status(500).json({ error: "Unfollow failed" });
+    }
+  });
+
   app.get("/api/users/:userId/is-following/:targetUserId", isAuthenticated, async (req: any, res) => {
     try {
       const followerId = req.user.claims.sub;

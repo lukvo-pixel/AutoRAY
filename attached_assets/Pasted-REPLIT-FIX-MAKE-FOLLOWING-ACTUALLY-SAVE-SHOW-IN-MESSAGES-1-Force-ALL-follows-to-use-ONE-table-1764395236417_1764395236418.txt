@@ -1,0 +1,142 @@
+REPLIT FIX — MAKE “FOLLOWING” ACTUALLY SAVE + SHOW IN MESSAGES
+1. Force ALL follows to use ONE table: UserFollow
+
+Tell Replit:
+
+“Stop using any Vizo-specific follow model.
+Every follow action must write into one unified table called UserFollow.”
+
+If the table doesn’t exist, create it:
+
+model UserFollow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower    User @relation("UserFollower", fields: [followerId], references: [id])
+  following   User @relation("UserFollowing", fields: [followingId], references: [id])
+}
+
+2. When the user presses “Follow” in Vizo → Write HERE
+
+Replace ANYTHING like:
+
+vizoFollow.create
+creatorFollow.create
+dashboardFollow.create
+
+
+with:
+
+await prisma.userFollow.create({
+  data: {
+    followerId: currentUser.id,
+    followingId: targetUserId,
+  }
+});
+
+3. Make the Vizo search / list use UserFollow
+
+Replace:
+
+getFriendsFromVizo()
+getVizoConnections()
+
+
+Tell Replit:
+
+“Stop fetching from Vizo follow tables.
+Fetch followers and following from UserFollow.”
+
+Example:
+
+const following = await prisma.userFollow.findMany({
+  where: { followerId: currentUser.id },
+  include: { following: true }
+});
+
+4. Messages page must also use UserFollow
+
+Change the query:
+
+const connections = await prisma.userFollow.findMany({
+  where: { followerId: currentUser.id }
+});
+
+
+Then display each following user.
+
+5. AUTO-CONNECT VIZO TO MESSAGES
+
+This part makes your follow actually appear on the messages list.
+
+Add this hook:
+
+// When someone follows another user
+async function syncVizoFollowToMessages(followerId, followingId) {
+  await prisma.userFollow.upsert({
+    where: {
+      followerId_followingId: {
+        followerId,
+        followingId
+      }
+    },
+    create: {
+      followerId,
+      followingId
+    },
+    update: {}
+  });
+}
+
+
+Call it in the Vizo follow button click:
+
+await syncVizoFollowToMessages(currentUser.id, targetUserId);
+
+6. SHOW FOLLOWED USERS ON THE LEFT (MESSAGES)
+
+Your current UI is looking at the WRONG table.
+
+Replace the list query in Messages.tsx or messagesRoute:
+
+const friends = await prisma.userFollow.findMany({
+  where: {
+    followerId: currentUser.id
+  },
+  include: {
+    following: true
+  }
+});
+
+
+Now the friends will show.
+
+7. MUTUAL FOLLOW = UNLOCK MESSAGING
+
+Tell Replit:
+
+“Messaging should only unlock when both users follow each other, using the UserFollow table.”
+
+Check:
+
+const meFollowThem = await prisma.userFollow.findFirst({
+  where: { followerId: currentUser.id, followingId: friendId }
+});
+
+const themFollowMe = await prisma.userFollow.findFirst({
+  where: { followerId: friendId, followingId: currentUser.id }
+});
+
+if (meFollowThem && themFollowMe) {
+  unlock messaging thread
+}
+
+🚀 RESULT AFTER FIX
+✔ “Following” actually saves
+✔ They appear under your friends list
+✔ They show under Messages immediately
+✔ Mutual follow auto-enables messaging
+✔ Profile pic + name match on Vizo Feed
+✔ Messages + Vizo are finally connected
