@@ -583,13 +583,13 @@ export default function Dashboard() {
         />
       </div>
 
-      {/* Vehicle System Health Grid - Two Column Layout */}
+      {/* Vehicle System Health Grid - Three Column Responsive Layout */}
       {systemHealthLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[...Array(12)].map((_, i) => <Skeleton key={i} className="h-24" />)}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {(() => {
             // Map system health array from backend to card display
             const systems = Array.isArray(systemHealth) ? systemHealth : [];
