@@ -615,8 +615,7 @@ export class DatabaseStorage implements IStorage {
       .from(userVizos)
       .leftJoin(users, eq(userVizos.userId, users.id))
       .leftJoin(vehicles, eq(userVizos.vehicleId, vehicles.id))
-      .where(eq(userVizos.isPublic, 1))
-      .groupBy(userVizos.id, users.firstName, users.lastName, users.email, users.profileImage, vehicles.id)
+      .where(eq(userVizos.visibility, "public"))
       .orderBy(desc(userVizos.createdAt));
     
     return results as UserVizoWithCounts[];
@@ -639,7 +638,6 @@ export class DatabaseStorage implements IStorage {
       .leftJoin(users, eq(userVizos.userId, users.id))
       .leftJoin(vehicles, eq(userVizos.vehicleId, vehicles.id))
       .where(eq(userVizos.userId, userId))
-      .groupBy(userVizos.id, users.firstName, users.lastName, users.email, users.profileImage, vehicles.id)
       .orderBy(desc(userVizos.createdAt));
     
     return results as UserVizoWithCounts[];
