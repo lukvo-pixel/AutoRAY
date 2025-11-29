@@ -1259,27 +1259,36 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createBooking(data: any): Promise<any> {
+    const { bookings } = await import("@shared/schema");
     try {
       console.log("[Storage] createBooking input data:", data);
       
-      const { v4: uuidv4 } = await import("uuid");
-      const { sql } = await import("drizzle-orm");
+      // Parse preferred date
+      let preferredDate: Date | null = null;
+      if (data.preferredDate) {
+        preferredDate = new Date(data.preferredDate);
+      } else if (data.requestedDate) {
+        preferredDate = new Date(data.requestedDate);
+      }
       
-      const bookingId = uuidv4();
-      const now = new Date();
+      const [booking] = await db
+        .insert(bookings)
+        .values({
+          userId: data.userId,
+          mechanicId: data.mechanicId,
+          vehicleId: data.vehicleId || null,
+          serviceNeeded: data.serviceNeeded || data.serviceType || "General Service",
+          additionalDetails: data.additionalDetails || data.description || data.notes || null,
+          preferredDate: preferredDate,
+          status: data.status || "pending",
+        })
+        .returning();
       
-      // Use Drizzle sql for parameterized queries
-      const result = await db.execute(sql`
-        INSERT INTO bookings (id, user_id, mechanic_id, vehicle_id, service_needed, additional_details, preferred_date, status, created_at, updated_at)
-        VALUES (${bookingId}, ${data.userId}, ${data.mechanicId}, ${data.vehicleId}, ${data.serviceNeeded || data.serviceType || ""}, ${data.additionalDetails || data.notes || ""}, ${data.preferredDate || data.scheduledTime || now}, ${data.status || "pending"}, ${now}, ${now})
-        RETURNING *
-      `);
-      
-      const booking = Array.isArray(result) ? result[0] : result;
       console.log("[Storage] Booking created successfully:", booking?.id);
       return booking;
     } catch (error: any) {
       console.error("[Storage] createBooking error:", error.message);
+      console.error("[Storage] Full error:", error);
       throw error;
     }
   }
