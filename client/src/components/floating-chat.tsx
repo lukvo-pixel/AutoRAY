@@ -81,62 +81,6 @@ export function FloatingChat() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatHistory, streamingMessage]);
 
-  // Setup drag handlers on mount and when isOpen changes
-  useEffect(() => {
-    const widget = document.getElementById("evosync-widget");
-    const header = document.getElementById("evosync-header");
-
-    if (!widget || !header) return;
-
-    let offsetX = 0;
-    let offsetY = 0;
-    let isDragging = false;
-
-    const handleHeaderMouseDown = (e: MouseEvent) => {
-      // Only allow drag from header, not from buttons
-      if ((e.target as HTMLElement).closest('button')) return;
-      
-      isDragging = true;
-      offsetX = e.clientX - widget.offsetLeft;
-      offsetY = e.clientY - widget.offsetTop;
-      document.body.style.userSelect = "none";
-    };
-
-    const handleMouseUp = () => {
-      isDragging = false;
-      document.body.style.userSelect = "auto";
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!isDragging) return;
-
-      requestAnimationFrame(() => {
-        let newLeft = e.clientX - offsetX;
-        let newTop = e.clientY - offsetY;
-
-        // Keep widget inside viewport
-        const maxLeft = window.innerWidth - widget.offsetWidth - 20;
-        const maxTop = window.innerHeight - widget.offsetHeight - 20;
-
-        newLeft = Math.max(20, Math.min(newLeft, maxLeft));
-        newTop = Math.max(20, Math.min(newTop, maxTop));
-
-        widget.style.left = newLeft + "px";
-        widget.style.top = newTop + "px";
-      });
-    };
-
-    header.addEventListener("mousedown", handleHeaderMouseDown);
-    document.addEventListener("mouseup", handleMouseUp);
-    document.addEventListener("mousemove", handleMouseMove);
-
-    return () => {
-      header.removeEventListener("mousedown", handleHeaderMouseDown);
-      document.removeEventListener("mouseup", handleMouseUp);
-      document.removeEventListener("mousemove", handleMouseMove);
-    };
-  }, [isOpen]);
-
   useEffect(() => {
     const handlePageExit = () => {
       navigator.sendBeacon('/api/ai/chat-history-clear');
@@ -257,7 +201,7 @@ export function FloatingChat() {
 
   if (!isOpen) {
     return (
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="fixed bottom-7 right-7 z-[999999]">
         {/* Animated glow rings */}
         <div className="absolute inset-0 rounded-full bg-primary/30 blur-xl animate-pulse" />
         <div className="absolute inset-0 rounded-full bg-accent/30 blur-2xl animate-pulse" style={{ animationDelay: '0.5s' }} />
@@ -277,7 +221,7 @@ export function FloatingChat() {
 
   if (isMinimized) {
     return (
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="fixed bottom-7 right-7 z-[999999]">
         <div className="absolute inset-0 rounded-full bg-primary/20 blur-lg animate-pulse" />
         <Button
           onClick={() => setIsMinimized(false)}
@@ -294,23 +238,18 @@ export function FloatingChat() {
 
   return (
     <Card 
-      id="evosync-widget"
-      className="fixed w-[380px] h-[600px] shadow-2xl z-[999999] flex flex-col border-primary/30 bg-card/95 backdrop-blur-sm shadow-[0_0_40px_rgba(0,240,255,0.2)] pointer-events-auto"
+      className="fixed w-[380px] h-[600px] shadow-2xl z-[999999] flex flex-col border-primary/30 bg-card/95 backdrop-blur-sm shadow-[0_0_40px_rgba(0,240,255,0.2)] pointer-events-auto transition-all duration-300"
       style={{ 
-        left: '60%',
-        top: '60%',
-        transition: 'none',
+        bottom: '28px',
+        right: '28px',
+        opacity: isOpen ? 1 : 0,
+        transform: isOpen ? 'scale(1)' : 'scale(0.95)',
+        pointerEvents: isOpen ? 'auto' : 'none',
       }}
     >
       {/* Header */}
       <div 
-        id="evosync-header"
-        className="flex items-center justify-between p-4 border-b border-primary/20 bg-gradient-to-r from-primary/10 to-accent/10 cursor-grab active:cursor-grabbing"
-        data-testid="header-draggable"
-        style={{
-          userSelect: 'none',
-          WebkitUserSelect: 'none',
-        }}
+        className="flex items-center justify-between p-4 border-b border-primary/20 bg-gradient-to-r from-primary/10 to-accent/10"
       >
         <div className="flex items-center gap-3">
           <EvoAvatar size="sm" animated />
