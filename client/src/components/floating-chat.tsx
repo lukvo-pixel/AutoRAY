@@ -87,7 +87,12 @@ export function FloatingChat() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatHistory, streamingMessage]);
 
-  const handleMouseDown = (e: React.MouseEvent) => {
+  const handleHeaderMouseDown = (e: React.MouseEvent) => {
+    // Only allow drag from header, not from buttons
+    if ((e.target as HTMLElement).closest('button')) return;
+    
+    e.preventDefault();
+    
     if (!cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     setIsDragging(true);
@@ -288,14 +293,22 @@ export function FloatingChat() {
   return (
     <Card 
       ref={cardRef}
-      className="fixed w-[380px] h-[600px] shadow-2xl z-50 flex flex-col border-primary/30 bg-card/95 backdrop-blur-sm shadow-[0_0_40px_rgba(0,240,255,0.2)]"
-      style={{ left: `${position.x}px`, top: `${position.y}px` }}
+      className="fixed w-[380px] h-[600px] shadow-2xl z-50 flex flex-col border-primary/30 bg-card/95 backdrop-blur-sm shadow-[0_0_40px_rgba(0,240,255,0.2)] pointer-events-auto"
+      style={{ 
+        left: `${position.x}px`, 
+        top: `${position.y}px`,
+        userSelect: isDragging ? 'none' : 'auto',
+      }}
     >
       {/* Header */}
       <div 
         className="flex items-center justify-between p-4 border-b border-primary/20 bg-gradient-to-r from-primary/10 to-accent/10 cursor-grab active:cursor-grabbing"
-        onMouseDown={handleMouseDown}
+        onMouseDown={handleHeaderMouseDown}
         data-testid="header-draggable"
+        style={{
+          userSelect: 'none',
+          WebkitUserSelect: 'none',
+        }}
       >
         <div className="flex items-center gap-3">
           <EvoAvatar size="sm" animated />
