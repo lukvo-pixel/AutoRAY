@@ -134,9 +134,9 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
     { 
       title: "Resale Value Forecast", 
       icon: DollarSign, 
-      value: marketValue ? `$${marketValue.estimated.toLocaleString()}` : "Estimating...", 
+      value: marketValue ? `$${Math.round(marketValue).toLocaleString()}` : "Estimating...", 
       description: marketValue 
-        ? `Estimated value: $${marketValue.low.toLocaleString()} – $${marketValue.high.toLocaleString()} based on ${vehicle?.year} ${vehicle?.make} ${vehicle?.model} with ${vehicle?.currentMileage.toLocaleString()} miles`
+        ? `Estimated value based on ${vehicle?.year} ${vehicle?.make} ${vehicle?.model} with ${vehicle?.currentMileage?.toLocaleString() || 0} miles`
         : "Loading market value...", 
       color: "orange" 
     },
