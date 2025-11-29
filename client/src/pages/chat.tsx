@@ -109,6 +109,20 @@ export default function ChatPage() {
 
   const { data: chatData = { messages: [] }, isLoading: loadingMessages } = useQuery<any>({
     queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"],
+    queryFn: async () => {
+      if (!selectedConversation) return { messages: [] };
+      if (activeTab === "vizo") {
+        const res = await fetch(`/api/vizo/messages/${selectedConversation}`);
+        if (!res.ok) return { messages: [] };
+        const messages = await res.json();
+        return { messages: Array.isArray(messages) ? messages : [] };
+      } else {
+        const res = await fetch(`/api/chat/conversations/${selectedConversation}/messages`);
+        if (!res.ok) return { messages: [] };
+        const data = await res.json();
+        return data;
+      }
+    },
     enabled: !!selectedConversation,
     refetchInterval: 3000,
   });
