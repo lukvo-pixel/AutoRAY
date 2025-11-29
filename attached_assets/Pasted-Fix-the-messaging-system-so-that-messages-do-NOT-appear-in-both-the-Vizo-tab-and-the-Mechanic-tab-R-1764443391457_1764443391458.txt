@@ -1,0 +1,43 @@
+Fix the messaging system so that messages do NOT appear in both the Vizo tab and the Mechanic tab. Right now, all messages are showing up in both lists, which is incorrect. We need strict separation based on message type and recipient type.
+
+Here is what to do:
+
+1. Add or confirm a field in the message model that identifies the message category:
+   - category: "vizo" or "mechanic"
+   OR
+   - messageType: "user" | "mechanic"
+   OR
+   - recipientRole: "user" | "mechanic"
+   Use whatever naming matches the current schema.
+
+2. When sending a message:
+   - If the user is chatting in the Vizo tab, mark all outgoing messages with category = "vizo".
+   - If the user is chatting in the Mechanic tab, mark all outgoing messages with category = "mechanic".
+
+3. When fetching the conversation list:
+   - The Vizo tab should ONLY fetch messages where category = "vizo".
+   - The Mechanic tab should ONLY fetch messages where category = "mechanic".
+   - Do NOT return messages with the wrong category.
+
+4. Update the backend message query:
+   Example logic:
+   getVizoMessages(userId) {
+     return messages.filter(msg => msg.userId === userId && msg.category === "vizo");
+   }
+   getMechanicMessages(userId) {
+     return messages.filter(msg => msg.userId === userId && msg.category === "mechanic");
+   }
+
+5. Update the frontend to call the correct message endpoint based on active tab.
+   - When the Vizo tab is selected → loadVizoMessages()
+   - When the Mechanic tab is selected → loadMechanicMessages()
+
+6. Make sure that the messages list on the left only displays the correct conversations based on category. No cross-leaking.
+
+7. Verify the UI state:
+   - The Vizo conversation list should show ONLY Vizo friends/conversations.
+   - The Mechanic conversation list should show ONLY mechanic chats.
+
+8. Ensure that when creating a new conversation, it automatically assigns the correct category depending on which tab initiated the conversation.
+
+Implement all changes, update API routes, and test to confirm isolation between the two messaging categories.

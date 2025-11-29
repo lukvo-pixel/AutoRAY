@@ -3,7 +3,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertVehicleSchema, updateVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, type VehicleDocument } from "@shared/schema";
+import { insertVehicleSchema, updateVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, type VehicleDocument, chatConversations, vizoConversations } from "@shared/schema";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance, runEvoSyncAI } from "./ai-service";
 import { orchestratePredictions, addSSEClient, removeSSEClient } from "./prediction-orchestrator";
@@ -3800,26 +3801,8 @@ You behave EXACTLY like a real professional mechanic.
   });
 
   // ============= NEW MESSAGE ENDPOINTS FOR DUAL TABS =============
-
-  // Get Mechanic Messages (mechanic-to-user conversations)
-  app.get("/messages/mechanics", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user?.claims?.sub || req.user?.id;
-      if (!userId) {
-        return res.status(401).json({ error: "Unauthorized" });
-      }
-      const mechanicsList = await storage.getMechanicsByUserId(userId);
-      const mechanic = mechanicsList.length > 0 ? mechanicsList[0] : null;
-      if (!mechanic) {
-        return res.json([]);
-      }
-      const conversations = await storage.getMechanicConversations(mechanic.id);
-      res.json(conversations);
-    } catch (error: any) {
-      console.error("[/messages/mechanics] Error:", error);
-      res.status(500).json({ error: "Failed to fetch Mechanic messages" });
-    }
-  });
+  // NOTE: /messages/mechanics endpoint for USER view is at line ~4956
+  // Mechanic view is handled by /api/chat/mechanic/conversations above
 
   // Start or get existing conversation with a mechanic
   app.post("/api/chat/start", isAuthenticated, async (req: any, res) => {
@@ -4953,16 +4936,27 @@ Thank you for trusting AutoRAY with your vehicle.`
   });
 
   // Chat/Messaging API Endpoints
+  // USER VIEW: Get mechanic booking conversations (for the Mechanic tab in chat)
   app.get("/messages/mechanics", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.id;
-      const conversations = await storage.getUserConversations(userId);
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      // Get chat conversations (booking-related messages) for this user
+      const conversations = await db
+        .select()
+        .from(chatConversations)
+        .where(eq(chatConversations.userId, userId));
+      
       res.json(conversations);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch conversations" });
+    } catch (error: any) {
+      console.error("[/messages/mechanics] Error:", error);
+      res.status(500).json({ error: "Failed to fetch mechanic conversations" });
     }
   });
 
+  // VIZO CONVERSATION LIST: Get Vizo friend conversations
   app.get("/messages/vizo", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
