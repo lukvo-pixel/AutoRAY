@@ -593,7 +593,7 @@ export default function ChatPage() {
               </div>
             </div>
           ) : activeTab === "vizo" && selectedConversation ? (
-            <div style={{ margin: '20px 20px 0 20px', padding: '24px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '18px', boxShadow: '0 0 35px rgba(0,0,0,0.4) inset, 0 0 20px rgba(0,150,255,0.15)', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+            <div style={{ margin: '20px 20px 20px 20px', padding: '24px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '18px', boxShadow: '0 0 35px rgba(0,0,0,0.4) inset, 0 0 20px rgba(0,150,255,0.15)', display: 'flex', flexDirection: 'column', height: 'calc(100% - 40px)', overflow: 'hidden', minHeight: 0 }}>
               {/* Vizo Chat Header */}
               <div className="flex items-center justify-between pb-4 border-b border-border/20 flex-shrink-0">
                 <div className="flex items-center gap-3">
@@ -615,7 +615,7 @@ export default function ChatPage() {
               </div>
 
               {/* Vizo Messages - Scrollable */}
-              <ScrollArea className="flex-1 overflow-y-auto">
+              <ScrollArea className="flex-1 overflow-y-auto" style={{ minHeight: 0 }}>
                 <div className="pb-20" style={{ padding: '24px' }}>
                   {loadingMessages ? (
                     <div className="flex items-center justify-center h-32">
@@ -702,7 +702,7 @@ export default function ChatPage() {
               </div>
             </div>
           ) : (
-            <div style={{ margin: '20px 20px 0 20px', padding: '24px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '18px', boxShadow: '0 0 35px rgba(0,0,0,0.4) inset, 0 0 20px rgba(0,150,255,0.15)', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+            <div style={{ margin: '20px 20px 20px 20px', padding: '24px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '18px', boxShadow: '0 0 35px rgba(0,0,0,0.4) inset, 0 0 20px rgba(0,150,255,0.15)', display: 'flex', flexDirection: 'column', height: 'calc(100% - 40px)', overflow: 'hidden', minHeight: 0 }}>
               {/* Mechanic Chat Header */}
               <div className="flex items-center justify-between pb-4 border-b border-border/20 flex-shrink-0">
                 <div className="flex items-center gap-3">
@@ -736,7 +736,7 @@ export default function ChatPage() {
               </div>
 
               {/* Messages - Scrollable */}
-              <ScrollArea className="flex-1 overflow-y-auto">
+              <ScrollArea className="flex-1 overflow-y-auto" style={{ minHeight: 0 }}>
                 <div className="pb-20" style={{ padding: '24px' }}>
                   {loadingMessages ? (
                     <div className="flex items-center justify-center h-32">
