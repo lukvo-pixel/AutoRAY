@@ -101,12 +101,6 @@ export default function ChatPage() {
     enabled: !!user?.id && activeTab === "vizo",
   });
 
-  // Mock friend requests data
-  const friendRequests = [
-    { id: "1", firstName: "Alex", lastName: "Johnson", profileImage: null },
-    { id: "2", firstName: "Sarah", lastName: "Chen", profileImage: null },
-  ];
-
   // Mock suggested users
   const suggestedUsers = [
     { id: "s1", firstName: "Jordan", lastName: "Smith", profileImage: null },
@@ -228,7 +222,6 @@ export default function ChatPage() {
         {showSocialHub && activeTab === "vizo" && (
           <SocialHubPanel 
             onClose={() => setShowSocialHub(false)}
-            friendRequests={friendRequests}
             followers={followers}
             following={following}
             suggestedUsers={suggestedUsers}
@@ -488,13 +481,11 @@ export default function ChatPage() {
 // Social Hub Panel Component
 function SocialHubPanel({
   onClose,
-  friendRequests,
   followers,
   following,
   suggestedUsers,
 }: {
   onClose: () => void;
-  friendRequests: any[];
   followers: any[];
   following: any[];
   suggestedUsers: any[];
@@ -525,43 +516,6 @@ function SocialHubPanel({
         {/* Content */}
         <ScrollArea className="flex-1">
           <div className="p-6 space-y-8">
-            {/* Friend Requests */}
-            {friendRequests.length > 0 && (
-              <div className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <UserPlus className="h-5 w-5 text-cyan-400" />
-                  <h3 className="font-semibold text-lg">Friend Requests ({friendRequests.length})</h3>
-                </div>
-                <div className="space-y-3">
-                  {friendRequests.map(req => (
-                    <Card key={req.id} className="p-4 bg-card/50 border-border/30 hover-elevate transition-all">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <Avatar className="h-10 w-10 border border-cyan-400/30">
-                            <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                              {req.firstName[0]}{req.lastName[0]}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <p className="font-medium">{req.firstName} {req.lastName}</p>
-                            <p className="text-xs text-muted-foreground">Sent you a request</p>
-                          </div>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button size="sm" variant="default" className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600" data-testid={`button-accept-${req.id}`}>
-                            <UserCheck className="h-4 w-4" />
-                          </Button>
-                          <Button size="sm" variant="outline" className="border-red-500/30 hover:bg-red-500/10" data-testid={`button-deny-${req.id}`}>
-                            <UserX className="h-4 w-4 text-red-400" />
-                          </Button>
-                        </div>
-                      </div>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {/* Mutual Connections */}
             <div className="space-y-4">
               <div className="flex items-center gap-2">
