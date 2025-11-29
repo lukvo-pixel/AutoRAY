@@ -3192,13 +3192,17 @@ You behave EXACTLY like a real professional mechanic.
       const userId = req.user.claims.sub;
       const requesterId = req.params.userId;
       
+      console.log("Accept request:", { userId, requesterId });
+
       const currentUser = await storage.getUser(userId);
       const requester = await storage.getUser(requesterId);
       
       if (!currentUser || !requester) {
+        console.error("User not found:", { userId, requesterId });
         return res.status(404).json({ error: "User not found" });
       }
 
+      // Get arrays, ensuring they exist
       const pendingRequests = (currentUser.pending_requests || []) as string[];
       const sentRequests = (requester.sent_requests || []) as string[];
       const friends1 = (currentUser.friends || []) as string[];
@@ -3208,34 +3212,45 @@ You behave EXACTLY like a real professional mechanic.
       const following1 = (currentUser.following || []) as string[];
       const following2 = (requester.following || []) as string[];
 
+      // Remove request
       const updatedPendingRequests = pendingRequests.filter(id => id !== requesterId);
       const updatedSentRequests = sentRequests.filter(id => id !== userId);
       
-      const newFriends1 = [...friends1, requesterId];
-      const newFriends2 = [...friends2, userId];
-      const newFollowers1 = [...followers1, requesterId];
-      const newFollowers2 = [...followers2, userId];
-      const newFollowing1 = [...following1, requesterId];
-      const newFollowing2 = [...following2, userId];
+      // Add to friends/followers/following (avoid duplicates)
+      const newFriends1 = Array.from(new Set([...friends1, requesterId]));
+      const newFriends2 = Array.from(new Set([...friends2, userId]));
+      const newFollowers1 = Array.from(new Set([...followers1, requesterId]));
+      const newFollowers2 = Array.from(new Set([...followers2, userId]));
+      const newFollowing1 = Array.from(new Set([...following1, requesterId]));
+      const newFollowing2 = Array.from(new Set([...following2, userId]));
 
-      await storage.updateUser(userId, {
+      // Update current user
+      const updatedCurrentUser = await storage.updateUser(userId, {
         pending_requests: updatedPendingRequests as any,
         friends: newFriends1 as any,
         followers: newFollowers1 as any,
         following: newFollowing1 as any,
       } as any);
 
-      await storage.updateUser(requesterId, {
+      // Update requester
+      const updatedRequester = await storage.updateUser(requesterId, {
         sent_requests: updatedSentRequests as any,
         friends: newFriends2 as any,
         followers: newFollowers2 as any,
         following: newFollowing2 as any,
       } as any);
 
-      res.json({ success: true });
+      console.log("Request accepted successfully:", {
+        currentUser: userId,
+        requester: requesterId,
+        newFriends1,
+        newFriends2,
+      });
+
+      res.json({ success: true, currentUser: updatedCurrentUser, requester: updatedRequester });
     } catch (error) {
       console.error("Error accepting friend request:", error);
-      res.status(500).json({ error: "Failed to accept request" });
+      res.status(500).json({ error: "Failed to accept request", details: String(error) });
     }
   });
 

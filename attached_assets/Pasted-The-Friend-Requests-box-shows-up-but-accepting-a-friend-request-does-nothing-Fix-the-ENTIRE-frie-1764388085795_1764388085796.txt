@@ -1,0 +1,143 @@
+The “Friend Requests” box shows up, but accepting a friend request does nothing.
+Fix the ENTIRE friend request accept workflow so it:
+
+Accepts correctly
+
+Updates both users’ Firestore documents
+
+Removes the pending request
+
+Adds each other as friends
+
+Adds followers/following
+
+Reflects in the UI immediately
+
+Loads into Vizo Messages
+
+Implement ALL of the following:
+
+✅ 1. FIX THE ACCEPT REQUEST FUNCTION (REQUIRED)
+
+Create or repair the acceptFriendRequest() function.
+
+This function must:
+
+Step 1 — Remove from pendingRequests (receiver)
+updateDoc(userRef, {
+  pendingRequests: arrayRemove(senderUID),
+  friends: arrayUnion(senderUID),
+  followers: arrayUnion(senderUID),
+  following: arrayUnion(senderUID)
+});
+
+Step 2 — Remove from sentRequests (sender)
+updateDoc(senderRef, {
+  sentRequests: arrayRemove(currentUserUID),
+  friends: arrayUnion(currentUserUID),
+  followers: arrayUnion(currentUserUID),
+  following: arrayUnion(currentUserUID)
+});
+
+Step 3 — Add notification to sender
+updateDoc(senderRef, {
+  notifications: arrayUnion({
+    type: "request_accepted",
+    from: currentUserUID,
+    timestamp: Date.now()
+  })
+});
+
+
+This must happen reliably and atomically.
+
+✅ 2. USE A TRANSACTION (IMPORTANT)
+
+If needed, wrap the logic in a Firestore transaction:
+
+await runTransaction(db, async (transaction) => {
+  const userSnap = await transaction.get(userRef);
+  const senderSnap = await transaction.get(senderRef);
+
+  transaction.update(userRef, {...});
+  transaction.update(senderRef, {...});
+});
+
+
+This prevents partial updates.
+
+✅ 3. FIX THE UI CALLBACK
+
+The accept button MUST call:
+
+onAccept(requestUser.uid)
+
+
+NOT a placeholder.
+Make sure the function signature looks like:
+
+const acceptFriendRequest = async (senderUID) => { ... }
+
+
+Then inside the button:
+
+<button onClick={() => acceptFriendRequest(user.uid)}>Accept</button>
+
+
+Make sure the accept button isn’t wrapped in a form that prevents async.
+
+✅ 4. REAL-TIME UPDATE AFTER ACCEPTING
+
+The Firestore onSnapshot() listener must update the UI immediately.
+
+If you have:
+
+setPendingRequests(updatedRequests);
+
+
+Make sure it runs after Firestore updates, not before.
+
+The friend request card must disappear the moment the transaction completes.
+
+✅ 5. UPDATE VIZO MESSAGES LIST
+
+When friends are added:
+
+The Vizo Messages list must include the newly accepted friend
+
+They should appear under the search bar
+
+Clicking them should open a chat
+
+Add this listener:
+
+onSnapshot(doc(db, "users", currentUser.uid), (snap) => {
+   setFriends(snap.data().friends || []);
+});
+
+
+And pass friends into your VizoMessages list.
+
+🚀 EXPECTED RESULT
+
+After this fix:
+
+When User A sends a request
+
+User B sees it instantly in “Friend Requests”.
+
+When User B clicks Accept
+
+Request disappears
+
+Both users appear in each other's Friends list
+
+Follow/following is created
+
+User A gets a notification
+
+They appear in Vizo Messages immediately
+
+No reload needed
+
+This is the mandatory behavior.

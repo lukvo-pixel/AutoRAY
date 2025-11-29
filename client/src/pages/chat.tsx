@@ -259,18 +259,37 @@ export default function ChatPage() {
   });
 
   const acceptRequestMutation = useMutation({
-    mutationFn: (userId: string) => apiRequest("POST", `/api/friends/requests/${userId}/accept`, {}),
-    onSuccess: () => {
+    mutationFn: (userId: string) => {
+      console.log("Accepting friend request from:", userId);
+      return apiRequest("POST", `/api/friends/requests/${userId}/accept`, {});
+    },
+    onSuccess: (data) => {
+      console.log("Accept success:", data);
+      // Invalidate and immediately refetch
       queryClient.invalidateQueries({ queryKey: ["/api/friends/requests"] });
-      toast({ title: "Request accepted!", duration: 2000 });
+      friendRequestsQuery.refetch();
+      toast({ title: "✓ Friend request accepted!", duration: 2000 });
+    },
+    onError: (error) => {
+      console.error("Accept error:", error);
+      toast({ title: "Failed to accept request", variant: "destructive", duration: 3000 });
     },
   });
 
   const declineRequestMutation = useMutation({
-    mutationFn: (userId: string) => apiRequest("POST", `/api/friends/requests/${userId}/decline`, {}),
-    onSuccess: () => {
+    mutationFn: (userId: string) => {
+      console.log("Declining friend request from:", userId);
+      return apiRequest("POST", `/api/friends/requests/${userId}/decline`, {});
+    },
+    onSuccess: (data) => {
+      console.log("Decline success:", data);
       queryClient.invalidateQueries({ queryKey: ["/api/friends/requests"] });
+      friendRequestsQuery.refetch();
       toast({ title: "Request declined", duration: 2000 });
+    },
+    onError: (error) => {
+      console.error("Decline error:", error);
+      toast({ title: "Failed to decline request", variant: "destructive", duration: 3000 });
     },
   });
 
