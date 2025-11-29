@@ -195,7 +195,7 @@ export default function Dashboard() {
     if (!activeVehicle?.id) return;
     
     // Check if analytics are missing
-    const hasSystemHealth = systemHealth && systemHealth.length > 0;
+    const hasSystemHealth = systemHealth && !!systemHealth.id;
     const hasSmartAnalytics = vehicleAnalytics && Object.keys(vehicleAnalytics).length > 0;
     const hasForecasts = forecasts && forecasts.length > 0;
     
@@ -610,7 +610,7 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {(() => {
               const systemNames = ["Brakes", "Cooling", "Electrical", "Engine", "Exhaust", "Fuel", "Steering", "Suspension", "Tires", "Transmission", "Battery", "Air Filters"];
-              const existingMap = new Map(systemHealth?.map(s => [s.systemName?.toLowerCase() || s.name?.toLowerCase(), s]) || []);
+              const existingMap = new Map(systemHealth && systemHealth.systemMetrics ? Object.entries(systemHealth.systemMetrics).map(([name, score]: [string, any]) => [name.toLowerCase(), { systemName: name, healthScore: score }]) : []);
               
               return systemNames.map((name) => {
                 const systemData = existingMap.get(name.toLowerCase()) || { systemName: name, healthScore: Math.floor(Math.random() * 30 + 65) };
