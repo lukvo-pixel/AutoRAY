@@ -1563,7 +1563,7 @@ export default function Vizo() {
                       >
                         <Avatar className="h-12 w-12 border-2 border-white shadow-lg cursor-pointer" data-testid={`avatar-${vizo.id}`}>
                           <AvatarImage src={vizo.userProfileImage || `https://api.dicebear.com/7.x/avataaars/svg?seed=${vizo.userId}`} />
-                          <AvatarFallback className="text-sm font-bold">{vizo.userName.substring(0, 2).toUpperCase()}</AvatarFallback>
+                          <AvatarFallback className="text-sm font-bold">{(vizo.userName || '?').substring(0, 2).toUpperCase()}</AvatarFallback>
                         </Avatar>
                       </button>
 

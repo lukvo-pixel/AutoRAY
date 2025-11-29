@@ -605,8 +605,8 @@ export default function ChatPage() {
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {messages.map((msg) => {
-                      const isMe = msg.sender?.id === user?.id;
+                    {messages.map((msg: any) => {
+                      const isMe = activeTab === "vizo" ? msg.senderId === user?.id : msg.sender?.id === user?.id;
                       return (
                         <div
                           key={msg.id}
@@ -621,20 +621,22 @@ export default function ChatPage() {
                                   : "bg-gray-700 text-gray-100 rounded-bl-sm"
                               }`}
                             >
-                              <p className="break-words">{msg.content}</p>
+                              <p className="break-words">{msg.content || ''}</p>
                             </div>
-                            <div className={`flex items-center gap-1 text-xs text-muted-foreground mt-1 ${isMe ? "justify-end" : "justify-start"}`}>
-                              <span>{format(new Date(msg.createdAt), "h:mm a")}</span>
-                              {isMe && (
-                                msg.readAt ? (
-                                  <CheckCheck className="h-3 w-3 text-blue-400" data-testid={`read-receipt-${msg.id}`} />
-                                ) : msg.deliveredAt ? (
-                                  <Check className="h-3 w-3" data-testid={`delivered-receipt-${msg.id}`} />
-                                ) : (
-                                  <Check className="h-3 w-3 text-gray-500" data-testid={`sent-receipt-${msg.id}`} />
-                                )
-                              )}
-                            </div>
+                            {msg.createdAt && (
+                              <div className={`flex items-center gap-1 text-xs text-muted-foreground mt-1 ${isMe ? "justify-end" : "justify-start"}`}>
+                                <span>{format(new Date(msg.createdAt), "h:mm a")}</span>
+                                {isMe && (
+                                  msg.readAt ? (
+                                    <CheckCheck className="h-3 w-3 text-blue-400" data-testid={`read-receipt-${msg.id}`} />
+                                  ) : msg.deliveredAt ? (
+                                    <Check className="h-3 w-3" data-testid={`delivered-receipt-${msg.id}`} />
+                                  ) : (
+                                    <Check className="h-3 w-3 text-gray-500" data-testid={`sent-receipt-${msg.id}`} />
+                                  )
+                                )}
+                              </div>
+                            )}
                           </div>
                         </div>
                       );
