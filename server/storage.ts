@@ -19,6 +19,8 @@ import {
   mechanicMessages,
   workJobs,
   bookings,
+  vizoConversations,
+  vizoMessages,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -67,182 +69,147 @@ import {
   type InsertMechanicMessage,
   type WorkJob,
   type InsertWorkJob,
+  type VizoConversation,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count, gte, not, asc } from "drizzle-orm";
 import { getTableColumns } from "drizzle-orm";
 
 // Type for UserVizo with aggregated comment count and user info from API
-export type UserVizoWithCounts = UserVizo & { 
+export interface UserVizoWithAggregates extends UserVizo {
   commentCount: number;
-  userName: string;
-  userProfileImage: string | null;
-};
+  user?: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    profileImage: string | null;
+    username: string | null;
+    isVerified: number;
+  };
+}
 
 export interface IStorage {
-  // User operations (required for Replit Auth)
+  // User operations
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   updateUser(id: string, data: Partial<UpsertUser>): Promise<User>;
-  updateUserLocation(userId: string, location: {
-    latitude?: string;
-    longitude?: string;
-    locationName?: string;
-    zipCode?: string;
-  }): Promise<User>;
+  updateUserLocation(
+    userId: string,
+    location: {
+      latitude?: string;
+      longitude?: string;
+      locationName?: string;
+      zipCode?: string;
+    }
+  ): Promise<User>;
+  searchUsers(query: string, limit: number): Promise<User[]>;
+  getUsersByIds(ids: string[]): Promise<User[]>;
+  getAllUsers(): Promise<User[]>;
 
   // Vehicle operations
   getVehicles(userId: string): Promise<Vehicle[]>;
-  getVehicle(id: string): Promise<Vehicle | undefined>;
+  getVehicleById(vehicleId: string): Promise<Vehicle | undefined>;
   createVehicle(vehicle: InsertVehicle): Promise<Vehicle>;
-  updateVehicle(id: string, vehicle: Partial<InsertVehicle>): Promise<Vehicle>;
+  updateVehicle(id: string, data: Partial<Vehicle>): Promise<Vehicle | undefined>;
   deleteVehicle(id: string): Promise<void>;
-  getAllUniqueMakesModels(): Promise<Array<{ make: string; model: string; years: number[]; count: number }>>;
-  getVehiclesByMakeModel(make: string, model?: string): Promise<Vehicle[]>;
+  updateVehicleMileage(vehicleId: string, mileage: number): Promise<Vehicle | undefined>;
 
-  // Vehicle document operations
-  getVehicleDocuments(vehicleId: string): Promise<VehicleDocument[]>;
-  createVehicleDocument(doc: InsertVehicleDocument & { userId: string }): Promise<VehicleDocument>;
-  deleteVehicleDocument(id: string): Promise<void>;
-
-  // Maintenance record operations
-  getMaintenanceRecords(userId: string, vehicleId?: string): Promise<MaintenanceRecord[]>;
-  getRecentMaintenanceRecords(userId: string, limit?: number): Promise<MaintenanceRecord[]>;
-  getMaintenanceRecord(id: string): Promise<MaintenanceRecord | undefined>;
+  // Maintenance operations
+  getMaintenanceRecords(vehicleId: string): Promise<MaintenanceRecord[]>;
   createMaintenanceRecord(record: InsertMaintenanceRecord): Promise<MaintenanceRecord>;
-  updateMaintenanceRecord(id: string, record: Partial<InsertMaintenanceRecord>): Promise<MaintenanceRecord>;
+  updateMaintenanceRecord(id: string, data: Partial<MaintenanceRecord>): Promise<MaintenanceRecord | undefined>;
   deleteMaintenanceRecord(id: string): Promise<void>;
 
-  // Vehicle mileage log operations
-  getMileageLogs(vehicleId: string, userId: string): Promise<VehicleMileageLog[]>;
-  createMileageLog(vehicleId: string, mileage: number, userId: string): Promise<VehicleMileageLog>;
-  updateVehicleMileage(vehicleId: string, mileage: number, userId: string): Promise<Vehicle>;
-
-  // Maintenance template operations
-  getMaintenanceTemplates(userId: string): Promise<MaintenanceTemplate[]>;
-  getMaintenanceTemplate(id: string): Promise<MaintenanceTemplate | undefined>;
-  createMaintenanceTemplate(template: InsertMaintenanceTemplate & { userId: string }): Promise<MaintenanceTemplate>;
-  updateMaintenanceTemplate(id: string, template: Partial<InsertMaintenanceTemplate>): Promise<MaintenanceTemplate>;
+  // MaintenanceTemplate operations
+  getMaintenanceTemplates(): Promise<MaintenanceTemplate[]>;
+  createMaintenanceTemplate(template: InsertMaintenanceTemplate): Promise<MaintenanceTemplate>;
+  updateMaintenanceTemplate(id: string, data: Partial<MaintenanceTemplate>): Promise<MaintenanceTemplate | undefined>;
   deleteMaintenanceTemplate(id: string): Promise<void>;
 
-  // AI chat message operations
-  getAiChatMessages(userId: string, limit?: number): Promise<AiChatMessage[]>;
-  createAiChatMessage(message: InsertAiChatMessage, userId: string): Promise<AiChatMessage>;
-  clearAiChatHistory(userId: string): Promise<void>;
-  
-  // AI feedback operations
-  createAiFeedback(feedback: InsertAiFeedback & { userId: string }): Promise<AiFeedback>;
-  getAiFeedback(userId: string): Promise<AiFeedback[]>;
+  // Vizo operations
+  createUserVizo(vizo: InsertUserVizo): Promise<UserVizo>;
+  getUserVizos(
+    userId?: string,
+    limit?: number,
+    offset?: number
+  ): Promise<UserVizoWithAggregates[]>;
+  getVizo(vizoId: string): Promise<UserVizoWithAggregates | undefined>;
+  updateVizoViews(vizoId: string): Promise<void>;
+  deleteUserVizo(vizoId: string): Promise<void>;
 
-  // AI insight operations
-  getAiInsights(userId: string, insightType?: string): Promise<AiInsight[]>;
-  getVehicleMileageLogs(vehicleId: string): Promise<VehicleMileageLog[]>;
-  createAiInsight(insight: InsertAiInsight, userId: string): Promise<AiInsight>;
-  deleteExpiredInsights(): Promise<void>;
+  likeVizo(vizoId: string, userId: string): Promise<void>;
+  unlikeVizo(vizoId: string, userId: string): Promise<void>;
+  getUserLikedVizos(userId: string): Promise<string[]>;
 
-  // Car component operations
-  getCarComponents(make: string, model: string, year: number): Promise<CarComponent[]>;
-  getAllSystemCarComponents(): Promise<CarComponent[]>;
-  createCarComponent(component: InsertCarComponent): Promise<CarComponent>;
-
-  // User vizos operations
-  getUserVizos(): Promise<UserVizoWithCounts[]>;
-  getUserVizosByUserId(userId: string): Promise<UserVizoWithCounts[]>;
-  getUserVizo(id: string): Promise<UserVizo | undefined>;
-  createUserVizo(vizo: InsertUserVizo & { userId: string }): Promise<UserVizo>;
-  deleteUserVizo(id: string): Promise<void>;
-  
-  // Vizo likes operations
-  toggleVizoLike(vizoId: string, userId: string): Promise<{ liked: boolean; likeCount: number }>;
-  getUserVizoLikes(userId: string): Promise<string[]>; // Returns array of vizo IDs
-  incrementVizoViewCount(vizoId: string): Promise<void>;
-  
-  // Vizo comments operations
-  getVizoComments(vizoId: string): Promise<Array<VizoComment & { userName: string; userAvatar: string | null; likeCount: number; replies?: Array<VizoComment & { userName: string; userAvatar: string | null; likeCount: number }> }>>;
-  createVizoComment(comment: InsertVizoComment & { userId: string; parentCommentId?: string }): Promise<VizoComment>;
-  deleteVizoComment(id: string): Promise<void>;
-  
-  // Vizo comment likes operations
-  toggleCommentLike(commentId: string, userId: string): Promise<{ liked: boolean; likeCount: number }>;
-  getUserCommentLikes(userId: string, vizoId: string): Promise<string[]>; // Returns array of comment IDs
-  
-  // User follows operations
-  followUser(followerId: string, followingId: string): Promise<UserFollow>;
-  unfollowUser(followerId: string, followingId: string): Promise<void>;
-  getFollowing(userId: string): Promise<Array<User & { followedAt: Date }>>;
-  getFollowers(userId: string): Promise<Array<User & { followedAt: Date }>>;
-  isFollowing(followerId: string, followingId: string): Promise<boolean>;
-  getFollowCounts(userId: string): Promise<{ followersCount: number; followingCount: number }>;
-
-  // Predictive maintenance predictions operations
-  getPredictiveMaintenancePredictions(vehicleId: string): Promise<PredictiveMaintenancePrediction[]>;
-  createPredictiveMaintenancePrediction(prediction: InsertPredictiveMaintenancePrediction, userId: string): Promise<PredictiveMaintenancePrediction>;
-  updatePredictiveMaintenancePredictions(vehicleId: string, predictions: Array<InsertPredictiveMaintenancePrediction>, userId: string): Promise<PredictiveMaintenancePrediction[]>;
-  deleteExpiredPredictions(): Promise<void>;
-
-  // System health scores operations
-  getSystemHealthScores(vehicleId: string): Promise<SystemHealthScore[]>;
-  upsertSystemHealthScore(score: InsertSystemHealthScore, userId: string): Promise<SystemHealthScore>;
-  updateSystemHealthScores(vehicleId: string, scores: Array<InsertSystemHealthScore>, userId: string): Promise<SystemHealthScore[]>;
-
-  // Maintenance forecasts operations
-  getMaintenanceForecasts(vehicleId: string): Promise<MaintenanceForecast[]>;
-  createMaintenanceForecast(forecast: InsertMaintenanceForecast, userId: string): Promise<MaintenanceForecast>;
-  updateMaintenanceForecasts(vehicleId: string, forecasts: Array<InsertMaintenanceForecast>, userId: string): Promise<MaintenanceForecast[]>;
-
-  // Predictive analytics operations
-  getPredictiveAnalytics(vehicleId: string): Promise<PredictiveAnalytics | undefined>;
-  upsertPredictiveAnalytics(analytics: InsertPredictiveAnalytics, userId: string): Promise<PredictiveAnalytics>;
-
-  // Mechanics operations
-  getMechanics(): Promise<Mechanics[]>;
-  getMechanic(id: string): Promise<Mechanics | undefined>;
-  getServiceMechanic(id: string): Promise<Mechanics | undefined>;
-  getMechanicsByLocation(latitude: string, longitude: string, radiusMiles?: number): Promise<Mechanics[]>;
-  getMechanicsByServices(services: string[]): Promise<Mechanics[]>;
-  createMechanic(mechanic: InsertMechanics & { userId: string }): Promise<Mechanics>;
-  updateMechanic(id: string, mechanic: Partial<Mechanics>): Promise<Mechanics>;
-  deleteMechanic(id: string): Promise<void>;
+  // Mechanic operations
+  createMechanic(mechanic: InsertMechanics): Promise<Mechanics>;
   getMechanicsByUserId(userId: string): Promise<Mechanics[]>;
-  getFeaturedMechanics(limit?: number): Promise<Mechanics[]>;
-  updateMechanicSubscription(id: string, subscription: any): Promise<Mechanics>;
-  getMechanicsRevenue(startDate?: Date, endDate?: Date): Promise<Array<{ tier: string; count: number; revenue: number }>>;
+  getMechanicById(mechanicId: string): Promise<Mechanics | undefined>;
+  updateMechanic(id: string, data: Partial<Mechanics>): Promise<Mechanics | undefined>;
+  getAllMechanics(): Promise<Mechanics[]>;
+  getMechanicsWithinRadius(
+    latitude: number,
+    longitude: number,
+    radiusMiles: number
+  ): Promise<Array<Mechanics & { distance: number }>>;
+  getMechanicsByServiceCategory(category: string): Promise<Mechanics[]>;
+  updateMechanicRating(mechanicId: string, rating: string): Promise<void>;
+  updateMechanicStats(mechanicId: string, stats: Partial<Mechanics>): Promise<void>;
 
-  // LEVEL 5: User preference operations
-  getUserPreferences(userId: string): Promise<UserPreferences | undefined>;
-  createUserPreferences(userId: string): Promise<UserPreferences>;
-  updateUserPreferences(userId: string, action: string): Promise<UserPreferences>;
+  // Booking operations
+  createBooking(booking: any): Promise<any>;
+  getBookingsByUserId(userId: string): Promise<any[]>;
+  getBookingsByMechanicId(mechanicId: string): Promise<any[]>;
+  getBookingById(bookingId: string): Promise<any>;
+  updateBooking(id: string, data: Partial<any>): Promise<any>;
+  deleteBooking(id: string): Promise<void>;
 
-  // Vizo recommendation engine operations
-  trackVideoWatch(userId: string, videoId: string, watchData: any): Promise<void>;
-  getOrCreateVideoStats(videoId: string): Promise<any>;
-  updateVideoStats(videoId: string, stats: any): Promise<void>;
-  getUserInterests(userId: string): Promise<any[]>;
-  updateUserInterest(userId: string, tag: string, weight: number): Promise<void>;
-  getFeedVideos(userId: string, limit?: number): Promise<any[]>;
+  // Mechanic conversation/messages operations
+  createMechanicConversation(mechanicId: string, userId: string, bookingId?: string | null): Promise<any>;
+  getMechanicConversations(mechanicId: string): Promise<any[]>;
+  getUserConversations(userId: string): Promise<any[]>;
+  getConversationMessages(conversationId: string): Promise<any[]>;
+  createMessage(conversationId: string, senderId: string, content: string): Promise<any>;
+  markConversationAsRead(conversationId: string, userId: string): Promise<void>;
+  getUnreadConversationCount(conversationId: string, userId: string): Promise<number>;
+  getUnreadCount(mechanicId: string, limit?: number): Promise<number>;
 
-  // Scheduled maintenance events operations
-  createScheduledEventForBooking(data: {
-    bookingId: string;
-    userId: string;
-    vehicleId: string;
-    mechanicId: string;
-    serviceTitle: string;
-    mechanicShopName?: string;
-    shopAddress?: string;
-    notes?: string;
-    scheduledStartTime: Date;
-    scheduledEndTime?: Date;
-    status?: string;
-  }): Promise<any>;
-  getScheduledEventsByUser(userId: string): Promise<any[]>;
-  getScheduledEventsByVehicle(vehicleId: string): Promise<any[]>;
-  getScheduledEventByBookingId(bookingId: string): Promise<any | null>;
-  updateScheduledEventStatus(eventId: string, status: string): Promise<any>;
-  updateScheduledEventTiming(eventId: string, startTime: Date, endTime?: Date): Promise<any>;
-  deleteScheduledEventByBooking(bookingId: string): Promise<void>;
+  // Predictive maintenance operations
+  createPredictiveMaintenancePrediction(prediction: InsertPredictiveMaintenancePrediction): Promise<PredictiveMaintenancePrediction>;
+  getPredictiveMaintenancePredictions(vehicleId: string): Promise<PredictiveMaintenancePrediction[]>;
+  updatePredictiveMaintenancePrediction(id: string, data: Partial<PredictiveMaintenancePrediction>): Promise<PredictiveMaintenancePrediction | undefined>;
+  deletePredictiveMaintenancePrediction(id: string): Promise<void>;
+  getSystemHealthScore(vehicleId: string): Promise<SystemHealthScore | undefined>;
+  createSystemHealthScore(score: InsertSystemHealthScore): Promise<SystemHealthScore>;
+  updateSystemHealthScore(id: string, data: Partial<SystemHealthScore>): Promise<SystemHealthScore | undefined>;
+  getMaintenanceForecasts(vehicleId: string): Promise<MaintenanceForecast[]>;
+  createMaintenanceForecast(forecast: InsertMaintenanceForecast): Promise<MaintenanceForecast>;
+  updateMaintenanceForecast(id: string, data: Partial<MaintenanceForecast>): Promise<MaintenanceForecast | undefined>;
+  deleteMaintenanceForecast(id: string): Promise<void>;
+  createPredictiveAnalytics(analytics: InsertPredictiveAnalytics): Promise<PredictiveAnalytics>;
+  getPredictiveAnalytics(vehicleId: string): Promise<PredictiveAnalytics[]>;
+  updatePredictiveAnalytics(id: string, data: Partial<PredictiveAnalytics>): Promise<PredictiveAnalytics | undefined>;
+  deletePredictiveAnalytics(id: string): Promise<void>;
+
+  // Vehicle document operations
+  createVehicleDocument(document: InsertVehicleDocument): Promise<VehicleDocument>;
+  getVehicleDocuments(vehicleId: string): Promise<VehicleDocument[]>;
+  deleteVehicleDocument(id: string): Promise<void>;
+
+  // Service Pricing operations
+  getServicePricing(mechanicId: string): Promise<any>;
+  createServicePricing(): Promise<any>;
+  updateServicePricing(): Promise<any>;
+  deleteServicePricing(): Promise<void>;
+
+  // Friend messaging operations
+  getOrCreateFriendConversation(userId1: string, userId2: string): Promise<VizoConversation>;
+  getFriendConversations(userId: string): Promise<(VizoConversation & { otherUser?: User; lastMessage?: string; lastMessageAt?: Date })[]>;
+  sendFriendMessage(conversationId: string, senderId: string, content: string): Promise<any>;
+  getFriendMessages(conversationId: string, limit?: number): Promise<any[]>;
+  getUserFriends(userId: string): Promise<(User & { lastMessage?: string; lastMessageAt?: Date })[]>;
+
   getUpcomingScheduledEvents(userId: string): Promise<any[]>;
-
 }
 
 export class DatabaseStorage implements IStorage {
@@ -320,1988 +287,494 @@ export class DatabaseStorage implements IStorage {
     // This prevents partial coordinate updates that would break mechanics search
     const hasLat = location.latitude !== undefined;
     const hasLon = location.longitude !== undefined;
-    
-    // Build update object conditionally
-    const updateData: {
-      preferredLatitude?: string | null;
-      preferredLongitude?: string | null;
-      preferredLocationName?: string;
-      preferredZipCode?: string;
-      updatedAt: Date;
-    } = {
-      updatedAt: new Date(),
+
+    const updateData: Partial<User> = {
+      preferredLocationName: location.locationName,
+      preferredZipCode: location.zipCode,
     };
-    
-    // Handle coordinates atomically
+
+    // Both must be present to set them
     if (hasLat && hasLon) {
-      // Both present - update both
-      updateData.preferredLatitude = location.latitude!;
-      updateData.preferredLongitude = location.longitude!;
-    } else if (hasLat || hasLon) {
-      // Only one present - clear both (atomic update)
-      updateData.preferredLatitude = null;
-      updateData.preferredLongitude = null;
+      updateData.preferredLatitude = location.latitude;
+      updateData.preferredLongitude = location.longitude;
+    } else {
+      // If either is missing, clear both
+      updateData.preferredLatitude = undefined;
+      updateData.preferredLongitude = undefined;
     }
-    // If neither present, don't include coordinates in update (leave unchanged)
-    
-    // Update other fields if provided
-    if (location.locationName !== undefined) {
-      updateData.preferredLocationName = location.locationName;
-    }
-    if (location.zipCode !== undefined) {
-      updateData.preferredZipCode = location.zipCode;
-    }
-    
+
     const [user] = await db
       .update(users)
       .set(updateData)
       .where(eq(users.id, userId))
       .returning();
-    return user;
+
+    return user!;
+  }
+
+  async searchUsers(query: string, limit: number = 10): Promise<User[]> {
+    return db.select().from(users).where(
+      sql`${users.firstName} ILIKE ${'%' + query + '%'} OR ${users.lastName} ILIKE ${'%' + query + '%'} OR ${users.username} ILIKE ${'%' + query + '%'}`
+    ).limit(limit);
+  }
+
+  async getUsersByIds(ids: string[]): Promise<User[]> {
+    if (ids.length === 0) return [];
+    return db.select().from(users).where(
+      sql`${users.id} IN (${sql.join(ids.map(id => sql.raw(`'${id}'`)), sql`, `)})`
+    );
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return db.select().from(users);
   }
 
   // Vehicle operations
   async getVehicles(userId: string): Promise<Vehicle[]> {
-    return await db
-      .select()
-      .from(vehicles)
-      .where(eq(vehicles.userId, userId))
-      .orderBy(desc(vehicles.createdAt));
+    return db.select().from(vehicles).where(eq(vehicles.userId, userId));
   }
 
-  async getVehicle(id: string): Promise<Vehicle | undefined> {
-    const [vehicle] = await db
-      .select()
-      .from(vehicles)
-      .where(eq(vehicles.id, id));
+  async getVehicleById(vehicleId: string): Promise<Vehicle | undefined> {
+    const [vehicle] = await db.select().from(vehicles).where(eq(vehicles.id, vehicleId));
     return vehicle;
   }
 
-  async createVehicle(vehicleData: InsertVehicle): Promise<Vehicle> {
-    const [vehicle] = await db
-      .insert(vehicles)
-      .values([vehicleData])
-      .returning();
-    return vehicle;
+  async createVehicle(vehicle: InsertVehicle): Promise<Vehicle> {
+    const [newVehicle] = await db.insert(vehicles).values(vehicle).returning();
+    return newVehicle;
   }
 
-  async updateVehicle(id: string, vehicleData: Partial<InsertVehicle>): Promise<Vehicle> {
-    const [vehicle] = await db
-      .update(vehicles)
-      .set({
-        ...vehicleData,
-        updatedAt: new Date(),
-      })
-      .where(eq(vehicles.id, id))
-      .returning();
-    return vehicle;
+  async updateVehicle(id: string, data: Partial<Vehicle>): Promise<Vehicle | undefined> {
+    const [updated] = await db.update(vehicles).set(data).where(eq(vehicles.id, id)).returning();
+    return updated;
   }
 
   async deleteVehicle(id: string): Promise<void> {
     await db.delete(vehicles).where(eq(vehicles.id, id));
   }
 
-  // Vehicle document operations
-  async getVehicleDocuments(vehicleId: string): Promise<VehicleDocument[]> {
-    return await db
-      .select()
-      .from(vehicleDocuments)
-      .where(eq(vehicleDocuments.vehicleId, vehicleId))
-      .orderBy(desc(vehicleDocuments.uploadedAt));
-  }
-
-  async createVehicleDocument(doc: InsertVehicleDocument & { userId: string }): Promise<VehicleDocument> {
-    const [document] = await db
-      .insert(vehicleDocuments)
-      .values(doc)
+  async updateVehicleMileage(vehicleId: string, mileage: number): Promise<Vehicle | undefined> {
+    const [updated] = await db
+      .update(vehicles)
+      .set({ currentMileage: mileage, updatedAt: new Date() })
+      .where(eq(vehicles.id, vehicleId))
       .returning();
-    return document;
+    return updated;
   }
 
-  async deleteVehicleDocument(id: string): Promise<void> {
-    await db.delete(vehicleDocuments).where(eq(vehicleDocuments.id, id));
+  // Maintenance operations
+  async getMaintenanceRecords(vehicleId: string): Promise<MaintenanceRecord[]> {
+    return db.select().from(maintenanceRecords).where(eq(maintenanceRecords.vehicleId, vehicleId));
   }
 
-  async getAllUniqueMakesModels(): Promise<Array<{ make: string; model: string; years: number[]; count: number }>> {
-    const allVehicles = await db.select().from(vehicles);
-    
-    const makeModelMap = new Map<string, { years: Set<number>; users: Set<string> }>();
-    
-    allVehicles.forEach(vehicle => {
-      const key = `${vehicle.make}|${vehicle.model}`;
-      if (!makeModelMap.has(key)) {
-        makeModelMap.set(key, { years: new Set(), users: new Set() });
-      }
-      const entry = makeModelMap.get(key)!;
-      entry.years.add(vehicle.year);
-      entry.users.add(vehicle.userId);
-    });
-    
-    return Array.from(makeModelMap.entries()).map(([key, data]) => {
-      const [make, model] = key.split('|');
-      return {
-        make,
-        model,
-        years: Array.from(data.years).sort((a, b) => a - b),
-        count: data.users.size,
-      };
-    }).sort((a, b) => b.count - a.count);
+  async createMaintenanceRecord(record: InsertMaintenanceRecord): Promise<MaintenanceRecord> {
+    const [newRecord] = await db.insert(maintenanceRecords).values(record).returning();
+    return newRecord;
   }
 
-  async getVehiclesByMakeModel(make: string, model?: string): Promise<Vehicle[]> {
-    if (model) {
-      return await db
-        .select()
-        .from(vehicles)
-        .where(
-          and(
-            eq(vehicles.make, make),
-            eq(vehicles.model, model)
-          )
-        )
-        .orderBy(desc(vehicles.year));
-    }
-    return await db
-      .select()
-      .from(vehicles)
-      .where(eq(vehicles.make, make))
-      .orderBy(desc(vehicles.year));
-  }
-
-  // Maintenance record operations
-  async getMaintenanceRecords(userId: string, vehicleId?: string): Promise<MaintenanceRecord[]> {
-    if (vehicleId) {
-      return await db
-        .select()
-        .from(maintenanceRecords)
-        .where(
-          and(
-            eq(maintenanceRecords.userId, userId),
-            eq(maintenanceRecords.vehicleId, vehicleId)
-          )
-        )
-        .orderBy(desc(maintenanceRecords.date));
-    }
-    return await db
-      .select()
-      .from(maintenanceRecords)
-      .where(eq(maintenanceRecords.userId, userId))
-      .orderBy(desc(maintenanceRecords.date));
-  }
-
-  async getRecentMaintenanceRecords(userId: string, limit: number = 5): Promise<MaintenanceRecord[]> {
-    return await db
-      .select()
-      .from(maintenanceRecords)
-      .where(eq(maintenanceRecords.userId, userId))
-      .orderBy(desc(maintenanceRecords.date))
-      .limit(limit);
-  }
-
-  async getMaintenanceRecord(id: string): Promise<MaintenanceRecord | undefined> {
-    const [record] = await db
-      .select()
-      .from(maintenanceRecords)
-      .where(eq(maintenanceRecords.id, id));
-    return record;
-  }
-
-  async createMaintenanceRecord(recordData: InsertMaintenanceRecord): Promise<MaintenanceRecord> {
-    const [record] = await db
-      .insert(maintenanceRecords)
-      .values([recordData])
-      .returning();
-    return record;
-  }
-
-  async updateMaintenanceRecord(id: string, recordData: Partial<InsertMaintenanceRecord>): Promise<MaintenanceRecord> {
-    // Convert string dates to Date objects
-    const updateData: any = {
-      ...recordData,
-      updatedAt: new Date(),
-    };
-    
-    if (updateData.date && typeof updateData.date === 'string') {
-      updateData.date = new Date(updateData.date);
-    }
-    
-    const [record] = await db
+  async updateMaintenanceRecord(id: string, data: Partial<MaintenanceRecord>): Promise<MaintenanceRecord | undefined> {
+    const [updated] = await db
       .update(maintenanceRecords)
-      .set(updateData)
+      .set(data)
       .where(eq(maintenanceRecords.id, id))
       .returning();
-    return record;
+    return updated;
   }
 
   async deleteMaintenanceRecord(id: string): Promise<void> {
     await db.delete(maintenanceRecords).where(eq(maintenanceRecords.id, id));
   }
 
-  // Vehicle mileage log operations - STUB (table does not exist)
-  async getMileageLogs(vehicleId: string, userId: string) {
-    return [];
+  // MaintenanceTemplate operations
+  async getMaintenanceTemplates(): Promise<MaintenanceTemplate[]> {
+    return db.select().from(maintenanceTemplates);
   }
 
-  async createMileageLog(vehicleId: string, mileage: number, userId: string) {
-    return null;
+  async createMaintenanceTemplate(template: InsertMaintenanceTemplate): Promise<MaintenanceTemplate> {
+    const [newTemplate] = await db.insert(maintenanceTemplates).values(template).returning();
+    return newTemplate;
   }
 
-  async updateVehicleMileage(vehicleId: string, mileage: number, userId: string): Promise<Vehicle> {
-    // Verify vehicle ownership before updating
-    const existingVehicle = await this.getVehicle(vehicleId);
-    if (!existingVehicle || existingVehicle.userId !== userId) {
-      throw new Error("Vehicle not found or access denied");
-    }
-
-    // Update the vehicle's current mileage
-    const updateData: Partial<typeof vehicles.$inferInsert> = {
-      currentMileage: mileage,
-    };
-
-    const [vehicle] = await db
-      .update(vehicles)
-      .set(updateData)
-      .where(and(eq(vehicles.id, vehicleId), eq(vehicles.userId, userId)))
-      .returning();
-
-    return vehicle;
-  }
-
-  // Maintenance template operations
-  async getMaintenanceTemplates(userId: string): Promise<MaintenanceTemplate[]> {
-    return await db
-      .select()
-      .from(maintenanceTemplates)
-      .where(
-        or(
-          eq(maintenanceTemplates.userId, userId),
-          eq(maintenanceTemplates.isSystem, 1)
-        )
-      )
-      .orderBy(desc(maintenanceTemplates.createdAt));
-  }
-
-  async getMaintenanceTemplate(id: string): Promise<MaintenanceTemplate | undefined> {
-    const [template] = await db
-      .select()
-      .from(maintenanceTemplates)
-      .where(eq(maintenanceTemplates.id, id));
-    return template;
-  }
-
-  async createMaintenanceTemplate(templateData: InsertMaintenanceTemplate & { userId: string }): Promise<MaintenanceTemplate> {
-    const [template] = await db
-      .insert(maintenanceTemplates)
-      .values(templateData)
-      .returning();
-    return template;
-  }
-
-  async updateMaintenanceTemplate(id: string, templateData: Partial<InsertMaintenanceTemplate>): Promise<MaintenanceTemplate> {
-    const [template] = await db
+  async updateMaintenanceTemplate(id: string, data: Partial<MaintenanceTemplate>): Promise<MaintenanceTemplate | undefined> {
+    const [updated] = await db
       .update(maintenanceTemplates)
-      .set({ ...templateData, updatedAt: new Date() })
+      .set(data)
       .where(eq(maintenanceTemplates.id, id))
       .returning();
-    return template;
+    return updated;
   }
 
   async deleteMaintenanceTemplate(id: string): Promise<void> {
     await db.delete(maintenanceTemplates).where(eq(maintenanceTemplates.id, id));
   }
 
-  // AI chat message operations - STUBBED
-  // AI chat operations - STUBBED (table does not exist)
-  async getAiChatMessages() { return []; }
-  async createAiChatMessage() { return null; }
-  async clearAiChatHistory() {}
-
-  // AI insight operations - STUBBED (tables do not exist)
-  async getAiInsights() { return []; }
-  async getVehicleMileageLogs() { return []; }
-  async createAiInsight() { return null; }
-  async deleteExpiredInsights() {}
-
-  // Car component operations - STUBBED (tables do not exist)
-  async getCarComponents() { return []; }
-  async getAllSystemCarComponents() { return []; }
-  async createCarComponent() { return null; }
-
-  // User vizos operations
-  async getUserVizos(): Promise<UserVizoWithCounts[]> {
-    const results = await db
-      .select({
-        ...getTableColumns(userVizos),
-        userName: sql<string>`COALESCE(${users.firstName} || ' ' || ${users.lastName}, ${users.email}, 'User')`,
-        userProfileImage: users.profileImage,
-        // Vehicle data for car-centric clips
-        vehicleYear: vehicles.year,
-        vehicleMake: vehicles.make,
-        vehicleModel: vehicles.model,
-        vehicleType: vehicles.vehicleType,
-        currentMileage: vehicles.currentMileage,
-      })
-      .from(userVizos)
-      .leftJoin(users, eq(userVizos.userId, users.id))
-      .leftJoin(vehicles, eq(userVizos.vehicleId, vehicles.id))
-      .where(eq(userVizos.isPublic, 1))
-      .orderBy(desc(userVizos.createdAt));
-    
-    return results as UserVizoWithCounts[];
+  // Vizo operations
+  async createUserVizo(vizo: InsertUserVizo): Promise<UserVizo> {
+    const [newVizo] = await db.insert(userVizos).values(vizo).returning();
+    return newVizo;
   }
 
-  async getUserVizosByUserId(userId: string): Promise<UserVizoWithCounts[]> {
-    const results = await db
-      .select({
-        ...getTableColumns(userVizos),
-        userName: sql<string>`COALESCE(${users.firstName} || ' ' || ${users.lastName}, ${users.email}, 'User')`,
-        userProfileImage: users.profileImage,
-        // Vehicle data for car-centric clips
-        vehicleYear: vehicles.year,
-        vehicleMake: vehicles.make,
-        vehicleModel: vehicles.model,
-        vehicleType: vehicles.vehicleType,
-        currentMileage: vehicles.currentMileage,
-      })
-      .from(userVizos)
-      .leftJoin(users, eq(userVizos.userId, users.id))
-      .leftJoin(vehicles, eq(userVizos.vehicleId, vehicles.id))
-      .where(eq(userVizos.userId, userId))
-      .orderBy(desc(userVizos.createdAt));
-    
-    return results as UserVizoWithCounts[];
-  }
-
-  async getUserVizo(id: string): Promise<UserVizo | undefined> {
-    const [vizo] = await db
-      .select()
-      .from(userVizos)
-      .where(eq(userVizos.id, id));
-    return vizo;
-  }
-
-  async createUserVizo(vizoData: InsertUserVizo & { userId: string }): Promise<UserVizo> {
-    const [vizo] = await db
-      .insert(userVizos)
-      .values(vizoData)
-      .returning();
-    return vizo;
-  }
-
-  async deleteUserVizo(id: string): Promise<void> {
-    await db.delete(userVizos).where(eq(userVizos.id, id));
-  }
-
-  // Vizo likes operations
-  async toggleVizoLike(vizoId: string, userId: string): Promise<{ liked: boolean; likeCount: number }> {
-    // Check if user already liked this vizo
-    const [existingLike] = await db
-      .select()
-      .from(vizoLikes)
-      .where(and(eq(vizoLikes.vizoId, vizoId), eq(vizoLikes.userId, userId)))
-      .limit(1);
-
-    const [vizo] = await db
-      .select()
-      .from(userVizos)
-      .where(eq(userVizos.id, vizoId))
-      .limit(1);
-
-    if (!vizo) {
-      return { liked: false, likeCount: 0 };
+  async getUserVizos(userId?: string, limit = 100, offset = 0): Promise<UserVizoWithAggregates[]> {
+    let query = db.select().from(userVizos);
+    if (userId) {
+      query = query.where(eq(userVizos.userId, userId));
     }
+    const vizos = await query.orderBy(desc(userVizos.createdAt)).limit(limit).offset(offset);
+    return vizos as UserVizoWithAggregates[];
+  }
 
-    let newLikeCount: number;
-    if (existingLike) {
-      // User already liked - remove the like
-      await db
-        .delete(vizoLikes)
-        .where(and(eq(vizoLikes.vizoId, vizoId), eq(vizoLikes.userId, userId)));
-      newLikeCount = Math.max(0, (vizo.likeCount || 0) - 1);
-    } else {
-      // User hasn't liked - add the like
-      await db
-        .insert(vizoLikes)
-        .values({ vizoId, userId });
-      newLikeCount = (vizo.likeCount || 0) + 1;
-    }
+  async getVizo(vizoId: string): Promise<UserVizoWithAggregates | undefined> {
+    const [vizo] = await db.select().from(userVizos).where(eq(userVizos.id, vizoId));
+    return vizo as UserVizoWithAggregates | undefined;
+  }
 
+  async updateVizoViews(vizoId: string): Promise<void> {
     await db
       .update(userVizos)
-      .set({ likeCount: newLikeCount })
-      .where(eq(userVizos.id, vizoId));
-    
-    return { liked: !existingLike, likeCount: newLikeCount };
-  }
-
-  async getUserVizoLikes(userId: string): Promise<string[]> {
-    const likes = await db
-      .select({ vizoId: vizoLikes.vizoId })
-      .from(vizoLikes)
-      .where(eq(vizoLikes.userId, userId));
-    return likes.map(like => like.vizoId);
-  }
-
-  async incrementVizoViewCount(vizoId: string): Promise<void> {
-    await db
-      .update(userVizos)
-      .set({ viewCount: drizzleSql`${userVizos.viewCount} + 1` })
+      .set({ views: sql`${userVizos.views} + 1` })
       .where(eq(userVizos.id, vizoId));
   }
 
-  // Vizo comments operations - STUBBED (table not yet created)
-  async getVizoComments(vizoId: string): Promise<any[]> {
-    return [];
+  async deleteUserVizo(vizoId: string): Promise<void> {
+    await db.delete(userVizos).where(eq(userVizos.id, vizoId));
   }
 
-  async createVizoComment(commentData: any): Promise<any> {
-    return null;
-  }
-
-  async deleteVizoComment() {}
-
-  // Vizo comment likes operations - STUBBED
-  async toggleCommentLike() { return { liked: false, likeCount: 0 }; }
-  async getUserCommentLikes() { return []; }
-
-  // User follows operations
-  async followUser() { return null; }
-
-  async unfollowUser() {}
-
-  async getFollowing() { return []; }
-  async getFollowers() { return []; }
-  async isFollowing() { return false; }
-  async getFollowCounts() { return { followersCount: 0, followingCount: 0 }; }
-
-  // Predictive maintenance predictions operations
-  async getPredictiveMaintenancePredictions(vehicleId: string): Promise<PredictiveMaintenancePrediction[]> {
-    const predictions = await db
-      .select()
-      .from(predictiveMaintenancePredictions)
-      .where(eq(predictiveMaintenancePredictions.vehicleId, vehicleId))
-      .orderBy(desc(predictiveMaintenancePredictions.failureRiskPercent));
-    return predictions;
-  }
-
-  async createPredictiveMaintenancePrediction(prediction: InsertPredictiveMaintenancePrediction, userId: string): Promise<PredictiveMaintenancePrediction> {
-    const [newPrediction] = await db
-      .insert(predictiveMaintenancePredictions)
-      .values({ ...prediction, userId })
-      .returning();
-    return newPrediction;
-  }
-
-  async updatePredictiveMaintenancePredictions(vehicleId: string, predictions: Array<InsertPredictiveMaintenancePrediction>, userId: string): Promise<PredictiveMaintenancePrediction[]> {
-    await db.delete(predictiveMaintenancePredictions).where(eq(predictiveMaintenancePredictions.vehicleId, vehicleId));
-    
-    if (predictions.length === 0) {
-      return [];
+  async likeVizo(vizoId: string, userId: string): Promise<void> {
+    try {
+      await db.insert(vizoLikes).values({ vizoId, userId });
+    } catch (e) {
+      // Ignore duplicate likes
     }
-    
-    const newPredictions = await db
-      .insert(predictiveMaintenancePredictions)
-      .values(predictions.map(p => ({ ...p, userId })))
-      .returning();
-    return newPredictions;
   }
 
-  async deleteExpiredPredictions(): Promise<void> {
-    await db
-      .delete(predictiveMaintenancePredictions)
-      .where(drizzleSql`${predictiveMaintenancePredictions.expiresAt} < NOW()`);
+  async unlikeVizo(vizoId: string, userId: string): Promise<void> {
+    await db.delete(vizoLikes).where(and(eq(vizoLikes.vizoId, vizoId), eq(vizoLikes.userId, userId)));
   }
 
-  // System health scores operations
-  async getSystemHealthScores(vehicleId: string): Promise<SystemHealthScore[]> {
-    const scores = await db
-      .select()
-      .from(systemHealthScores)
-      .where(eq(systemHealthScores.vehicleId, vehicleId))
-      .orderBy(systemHealthScores.systemName);
-    return scores;
+  async getUserLikedVizos(userId: string): Promise<string[]> {
+    const likes = await db.select({ vizoId: vizoLikes.vizoId }).from(vizoLikes).where(eq(vizoLikes.userId, userId));
+    return likes.map(l => l.vizoId);
   }
 
-  async upsertSystemHealthScore(score: InsertSystemHealthScore, userId: string): Promise<SystemHealthScore> {
-    const [upsertedScore] = await db
-      .insert(systemHealthScores)
-      .values({ ...score, userId })
-      .onConflictDoUpdate({
-        target: [systemHealthScores.vehicleId, systemHealthScores.systemName],
-        set: {
-          healthScore: score.healthScore,
-          baseline: score.baseline,
-          issues: score.issues,
-          recommendations: score.recommendations,
-          lastAssessedAt: new Date(),
-          expiresAt: score.expiresAt,
-          updatedAt: new Date(),
-        },
-      })
-      .returning();
-    return upsertedScore;
-  }
-
-  async updateSystemHealthScores(vehicleId: string, scores: Array<InsertSystemHealthScore>, userId: string): Promise<SystemHealthScore[]> {
-    const updatedScores: SystemHealthScore[] = [];
-    for (const score of scores) {
-      const updated = await this.upsertSystemHealthScore(score, userId);
-      updatedScores.push(updated);
-    }
-    return updatedScores;
-  }
-
-  // Maintenance forecasts operations
-  async getMaintenanceForecasts(vehicleId: string): Promise<MaintenanceForecast[]> {
-    const forecasts = await db
-      .select()
-      .from(maintenanceForecasts)
-      .where(eq(maintenanceForecasts.vehicleId, vehicleId))
-      .orderBy(maintenanceForecasts.forecastMileage);
-    return forecasts;
-  }
-
-  async createMaintenanceForecast(forecast: InsertMaintenanceForecast, userId: string): Promise<MaintenanceForecast> {
-    const [newForecast] = await db
-      .insert(maintenanceForecasts)
-      .values({ ...forecast, userId })
-      .returning();
-    return newForecast;
-  }
-
-  async updateMaintenanceForecasts(vehicleId: string, forecasts: Array<InsertMaintenanceForecast>, userId: string): Promise<MaintenanceForecast[]> {
-    await db.delete(maintenanceForecasts).where(eq(maintenanceForecasts.vehicleId, vehicleId));
-    
-    if (forecasts.length === 0) {
-      return [];
-    }
-    
-    const newForecasts = await db
-      .insert(maintenanceForecasts)
-      .values(forecasts.map(f => ({ ...f, userId })))
-      .returning();
-    return newForecasts;
-  }
-
-  // Predictive analytics operations
-  async getPredictiveAnalytics(vehicleId: string): Promise<PredictiveAnalytics | undefined> {
-    const [analytics] = await db
-      .select()
-      .from(predictiveAnalytics)
-      .where(eq(predictiveAnalytics.vehicleId, vehicleId));
-    return analytics;
-  }
-
-  async upsertPredictiveAnalytics(analytics: InsertPredictiveAnalytics, userId: string): Promise<PredictiveAnalytics> {
-    const [upsertedAnalytics] = await db
-      .insert(predictiveAnalytics)
-      .values({ ...analytics, userId })
-      .onConflictDoUpdate({
-        target: predictiveAnalytics.vehicleId,
-        set: {
-          drivingBehaviorAnalysis: analytics.drivingBehaviorAnalysis,
-          wearPatterns: analytics.wearPatterns,
-          fuelEfficiencyTrends: analytics.fuelEfficiencyTrends,
-          knownWeakPoints: analytics.knownWeakPoints,
-          anomaliesDetected: analytics.anomaliesDetected,
-          recommendedActions: analytics.recommendedActions,
-          summaryInsight: analytics.summaryInsight,
-          performanceFlags: analytics.performanceFlags,
-          expiresAt: analytics.expiresAt,
-          updatedAt: new Date(),
-        },
-      })
-      .returning();
-    return upsertedAnalytics;
-  }
-
-  // Mechanics operations
-  async getMechanics(): Promise<Mechanics[]> {
-    return await db
-      .select()
-      .from(mechanics)
-      .where(eq(mechanics.status, "active"))
-      .orderBy(
-        // Sort by: premium > pro > free, then by rating
-        sql`CASE WHEN subscription_tier = 'premium' THEN 0 
-                WHEN subscription_tier = 'pro' THEN 1 
-                ELSE 2 END`,
-        desc(mechanics.rating),
-        desc(mechanics.views)
-      );
-  }
-
-  async getMechanic(id: string): Promise<Mechanics | undefined> {
-    const [mechanic] = await db
-      .select()
-      .from(mechanics)
-      .where(eq(mechanics.id, id));
-    return mechanic;
-  }
-
-  async getMechanicByUserId(userId: string): Promise<Mechanics | undefined> {
-    const [mechanic] = await db
-      .select()
-      .from(mechanics)
-      .where(eq(mechanics.userId, userId));
-    return mechanic;
-  }
-
-  async getMechanicsByLocation(latitude: string, longitude: string, radiusMiles: number = 25): Promise<Mechanics[]> {
-    // Simplified distance calculation: return mechanics within radius
-    // In production, use PostGIS for accurate distance queries
-    const allMechanics = await db
-      .select()
-      .from(mechanics)
-      .where(eq(mechanics.status, "active"));
-    
-    return allMechanics.filter(m => {
-      if (!m.latitude || !m.longitude) return false;
-      const lat1 = parseFloat(latitude);
-      const lon1 = parseFloat(longitude);
-      const lat2 = parseFloat(m.latitude);
-      const lon2 = parseFloat(m.longitude);
-      
-      const R = 3959; // Earth's radius in miles
-      const dLat = (lat2 - lat1) * Math.PI / 180;
-      const dLon = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                Math.sin(dLon/2) * Math.sin(dLon/2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-      const distance = R * c;
-      return distance <= radiusMiles;
-    }).sort((a, b) => parseFloat(b.rating || "0") - parseFloat(a.rating || "0"));
-  }
-
-  async getMechanicsByServices(services: string[]): Promise<Mechanics[]> {
-    const allMechanics = await db
-      .select()
-      .from(mechanics)
-      .where(eq(mechanics.status, "active"));
-    
-    return allMechanics.filter(m =>
-      m.services.some(s => services.some(req => s.toLowerCase().includes(req.toLowerCase())))
-    ).sort((a, b) => parseFloat(b.rating || "0") - parseFloat(a.rating || "0"));
-  }
-
-  async createMechanic(mechanicData: InsertMechanics & { userId: string }): Promise<Mechanics> {
-    const [mechanic] = await db
-      .insert(mechanics)
-      .values(mechanicData as any)
-      .returning();
-    return mechanic;
-  }
-
-  async updateMechanic(id: string, mechanicData: Partial<Mechanics>): Promise<Mechanics> {
-    const [mechanic] = await db
-      .update(mechanics)
-      .set({
-        ...mechanicData,
-        updatedAt: new Date(),
-      })
-      .where(eq(mechanics.id, id))
-      .returning();
-    return mechanic;
-  }
-
-  async deleteMechanic(id: string): Promise<void> {
-    await db.delete(mechanics).where(eq(mechanics.id, id));
+  // Mechanic operations
+  async createMechanic(mechanic: InsertMechanics): Promise<Mechanics> {
+    const [newMechanic] = await db.insert(mechanics).values(mechanic).returning();
+    return newMechanic;
   }
 
   async getMechanicsByUserId(userId: string): Promise<Mechanics[]> {
-    return await db
-      .select()
-      .from(mechanics)
-      .where(eq(mechanics.userId, userId))
-      .orderBy(desc(mechanics.createdAt));
+    return db.select().from(mechanics).where(eq(mechanics.userId, userId));
   }
 
-  async getFeaturedMechanics(limit: number = 10): Promise<Mechanics[]> {
-    return await db
-      .select()
-      .from(mechanics)
-      .where(and(
-        eq(mechanics.isVerified, 1),
-        or(
-          eq(mechanics.subscriptionTier, "pro"),
-          eq(mechanics.subscriptionTier, "premium")
-        )
-      ))
-      .orderBy(desc(mechanics.rating))
-      .limit(limit);
-  }
-
-  async getServiceMechanic(id: string): Promise<Mechanics | undefined> {
-    const [mechanic] = await db
-      .select()
-      .from(mechanics)
-      .where(eq(mechanics.id, id));
+  async getMechanicById(mechanicId: string): Promise<Mechanics | undefined> {
+    const [mechanic] = await db.select().from(mechanics).where(eq(mechanics.id, mechanicId));
     return mechanic;
   }
 
-  async updateMechanicSubscription(id: string, subscription: any): Promise<Mechanics> {
-    const updateData: any = {
-      subscriptionTier: subscription.subscriptionTier,
-      updatedAt: new Date(),
-    };
-    
-    if (subscription.subscriptionTier === "pro" || subscription.subscriptionTier === "premium") {
-      updateData.leadNotificationsEnabled = 1;
-      updateData.messagingPriority = 1;
-      updateData.subscribedAt = new Date();
-      updateData.subscriptionExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days
-    } else if (subscription.subscriptionTier === "free") {
-      updateData.leadNotificationsEnabled = 0;
-      updateData.messagingPriority = 0;
-      updateData.subscriptionExpiresAt = null;
-    }
-
-    const [mechanic] = await db
-      .update(mechanics)
-      .set(updateData)
-      .where(eq(mechanics.id, id))
-      .returning();
-    return mechanic;
+  async updateMechanic(id: string, data: Partial<Mechanics>): Promise<Mechanics | undefined> {
+    const [updated] = await db.update(mechanics).set(data).where(eq(mechanics.id, id)).returning();
+    return updated;
   }
 
-  async getMechanicsRevenue(startDate?: Date, endDate?: Date): Promise<Array<{ tier: string; count: number; revenue: number }>> {
-    const allMechanics = await db.select().from(mechanics);
-    
-    const revenue: Record<string, { count: number; revenue: number }> = {
-      free: { count: 0, revenue: 0 },
-      pro: { count: 0, revenue: 0 },
-      premium: { count: 0, revenue: 0 },
-    };
-    
-    allMechanics.forEach(m => {
-      if (revenue[m.subscriptionTier]) {
-        revenue[m.subscriptionTier].count += 1;
-        revenue[m.subscriptionTier].revenue += (m.totalRevenue || 0);
-      }
-    });
-    
-    return Object.entries(revenue).map(([tier, data]) => ({
-      tier,
-      ...data,
-    }));
+  async getAllMechanics(): Promise<Mechanics[]> {
+    return db.select().from(mechanics).where(eq(mechanics.status, "active"));
   }
 
-  // AI Feedback operations
-  async createAiFeedback(feedback: InsertAiFeedback & { userId: string }): Promise<AiFeedback> {
-    const [record] = await db
-      .values(feedback)
-      .returning();
-    return record;
-  }
-
-  async getAiFeedback(userId: string): Promise<AiFeedback[]> {
-    return await db
-      .select()
-  }
-
-  // LEVEL 5: User preference operations
-  async getUserPreferences(userId: string): Promise<UserPreferences | undefined> {
-    const [prefs] = await db.select().from(userPreferences).where(eq(userPreferences.userId, userId));
-    return prefs;
-  }
-
-  async createUserPreferences(userId: string): Promise<UserPreferences> {
-    const [prefs] = await db
-      .insert(userPreferences)
-      .values({
-        userId,
-        maintenanceStyle: "balanced",
-        actionBiasCreateReminder: 50,
-        actionBiasScheduleService: 60,
-        actionBiasOrderParts: 30,
-        actionBiasViewHistory: 20,
-        costSensitivity: "midrange",
-        communicationStyle: "neutral",
-        riskTolerance: "medium",
-      })
-      .returning();
-    return prefs;
-  }
-
-  async updateUserPreferences(userId: string, updates: Partial<UserPreferences>): Promise<UserPreferences> {
-    const [prefs] = await db
-      .update(userPreferences)
-      .set({
-        ...updates,
-        updatedAt: new Date(),
-      })
-      .where(eq(userPreferences.userId, userId))
-      .returning();
-    return prefs;
-  }
-
-  // Vizo recommendation engine operations
-  async trackVideoWatch(userId: string, videoId: string, watchData: any): Promise<void> {
-    const { userVideoStats, videoStats } = await import("@shared/schema");
-    
-    // Upsert user video stats
-    await db
-      .insert(userVideoStats)
-      .values({
-        userId,
-        videoId,
-        ...watchData,
-      })
-      .onConflictDoUpdate({
-        target: [userVideoStats.userId, userVideoStats.videoId],
-        set: watchData,
-      });
-  }
-
-  async getOrCreateVideoStats(videoId: string): Promise<any> {
-    const { videoStats } = await import("@shared/schema");
-    const [stats] = await db.select().from(videoStats).where(eq(videoStats.videoId, videoId));
-    
-    if (stats) return stats;
-    
-    const [newStats] = await db
-      .insert(videoStats)
-      .values({
-        videoId,
-        avgWatchRatio: 0,
-        likeCount: 0,
-        commentCount: 0,
-        shareCount: 0,
-        followCount: 0,
-        skipCount: 0,
-        totalViews: 0,
-        score: 0,
-        promotionStage: 0,
-      })
-      .returning();
-    
-    return newStats;
-  }
-
-  async updateVideoStats(videoId: string, stats: any): Promise<void> {
-    const { videoStats } = await import("@shared/schema");
-    
-    await db
-      .update(videoStats)
-      .set({
-        ...stats,
-        updatedAt: new Date(),
-      })
-      .where(eq(videoStats.videoId, videoId));
-  }
-
-  async getUserInterests(userId: string): Promise<any[]> {
-    const { userInterests } = await import("@shared/schema");
-    return await db
-      .select()
-      .from(userInterests)
-      .where(eq(userInterests.userId, userId))
-      .orderBy(desc(userInterests.weight));
-  }
-
-  async updateUserInterest(userId: string, tag: string, weight: number): Promise<void> {
-    const { userInterests } = await import("@shared/schema");
-    
-    await db
-      .insert(userInterests)
-      .values({
-        userId,
-        tag,
-        weight: Math.round(weight),
-      })
-      .onConflictDoUpdate({
-        target: [userInterests.userId, userInterests.tag],
-        set: { weight: Math.round(weight), updatedAt: new Date() },
-      });
-  }
-
-  async getFeedVideos(userId: string, limit: number = 30): Promise<any[]> {
-    const { userVizos, videoStats } = await import("@shared/schema");
-    
-    // Get public videos with stats
-    const videos = await db
+  async getMechanicsWithinRadius(
+    latitude: number,
+    longitude: number,
+    radiusMiles: number
+  ): Promise<Array<Mechanics & { distance: number }>> {
+    const radiusEarth = 3959; // Earth's radius in miles
+    return db
       .select({
-        vizo: userVizos,
-        stats: videoStats,
+        ...getTableColumns(mechanics),
+        distance: sql<number>`
+          (${radiusEarth} * acos(
+            cos(radians(${latitude})) * cos(radians(cast(${mechanics.latitude} as float))) *
+            cos(radians(cast(${mechanics.longitude} as float)) - radians(${longitude})) +
+            sin(radians(${latitude})) * sin(radians(cast(${mechanics.latitude} as float)))
+          ))
+        `.as("distance"),
       })
-      .from(userVizos)
-      .leftJoin(videoStats, eq(userVizos.id, videoStats.videoId))
-      .where(eq(userVizos.isPublic, 1))
-      .limit(limit)
-      .orderBy(desc(videoStats.score));
-    
-    return videos.map(v => ({
-      ...v.vizo,
-      stats: v.stats,
-    }));
+      .from(mechanics)
+      .where(
+        sql`
+          (${radiusEarth} * acos(
+            cos(radians(${latitude})) * cos(radians(cast(${mechanics.latitude} as float))) *
+            cos(radians(cast(${mechanics.longitude} as float)) - radians(${longitude})) +
+            sin(radians(${latitude})) * sin(radians(cast(${mechanics.latitude} as float)))
+          )) <= ${radiusMiles}
+        `
+      )
+      .orderBy(sql`distance`);
   }
 
-  async createServiceRequest(data: any): Promise<any> {
-    const { serviceRequests } = await import("@shared/schema");
-    const [serviceRequest] = await db
-      .insert(serviceRequests)
-      .values({
-        userId: data.userId,
-        mechanicId: data.mechanicId,
-        vehicleId: data.vehicleId,
-        serviceType: data.serviceType,
-        description: data.description || "",
-        requestedDate: data.requestedDate,
-        status: "pending",
-      })
-      .returning();
-    return serviceRequest;
-  }
-
-  async getServiceRequestsByMechanic(mechanicId: string): Promise<any[]> {
-    const { serviceRequests } = await import("@shared/schema");
-    const requests = await db
-      .select()
-      .from(serviceRequests)
-      .where(eq(serviceRequests.mechanicId, mechanicId))
-      .orderBy(desc(serviceRequests.createdAt));
-    
-    // Enrich with user and vehicle data
-    const enriched = await Promise.all(
-      requests.map(async (req: any) => ({
-        ...req,
-        user: await this.getUser(req.userId),
-        vehicle: await this.getVehicle(req.vehicleId),
-      }))
+  async getMechanicsByServiceCategory(category: string): Promise<Mechanics[]> {
+    return db.select().from(mechanics).where(
+      sql`EXISTS (SELECT 1 FROM unnest(${mechanics.serviceCategories}) AS cat WHERE cat = ${category})`
     );
-    return enriched;
   }
 
-  async updateServiceRequest(id: string, data: any): Promise<any> {
-    const { serviceRequests } = await import("@shared/schema");
-    const [updated] = await db
-      .update(serviceRequests)
-      .set({
-        status: data.status,
-        updatedAt: new Date(),
-      })
-      .where(eq(serviceRequests.id, id))
-      .returning();
+  async updateMechanicRating(mechanicId: string, rating: string): Promise<void> {
+    await db.update(mechanics).set({ rating }).where(eq(mechanics.id, mechanicId));
+  }
+
+  async updateMechanicStats(mechanicId: string, stats: Partial<Mechanics>): Promise<void> {
+    await db.update(mechanics).set(stats).where(eq(mechanics.id, mechanicId));
+  }
+
+  // Booking operations
+  async createBooking(booking: any): Promise<any> {
+    const [newBooking] = await db.insert(bookings).values(booking).returning();
+    return newBooking;
+  }
+
+  async getBookingsByUserId(userId: string): Promise<any[]> {
+    return db.select().from(bookings).where(eq(bookings.userId, userId));
+  }
+
+  async getBookingsByMechanicId(mechanicId: string): Promise<any[]> {
+    return db.select().from(bookings).where(eq(bookings.mechanicId, mechanicId));
+  }
+
+  async getBookingById(bookingId: string): Promise<any> {
+    const [booking] = await db.select().from(bookings).where(eq(bookings.id, bookingId));
+    return booking;
+  }
+
+  async updateBooking(id: string, data: Partial<any>): Promise<any> {
+    const [updated] = await db.update(bookings).set(data).where(eq(bookings.id, id)).returning();
     return updated;
   }
 
-  async createBooking(data: any): Promise<any> {
-    const { bookings } = await import("@shared/schema");
-    try {
-      console.log("[Storage] createBooking input data:", data);
-      
-      // Parse preferred date
-      let preferredDate: Date | null = null;
-      if (data.preferredDate) {
-        preferredDate = new Date(data.preferredDate);
-      } else if (data.requestedDate) {
-        preferredDate = new Date(data.requestedDate);
-      }
-      
-      const [booking] = await db
-        .insert(bookings)
-        .values({
-          userId: data.userId,
-          mechanicId: data.mechanicId,
-          vehicleId: data.vehicleId || null,
-          serviceNeeded: data.serviceNeeded || data.serviceType || "General Service",
-          additionalDetails: data.additionalDetails || data.description || data.notes || null,
-          preferredDate: preferredDate,
-          status: data.status || "pending",
-        })
-        .returning();
-      
-      console.log("[Storage] Booking created successfully:", booking?.id);
-      return booking;
-    } catch (error: any) {
-      console.error("[Storage] createBooking error:", error.message);
-      console.error("[Storage] Full error:", error);
-      throw error;
-    }
+  async deleteBooking(id: string): Promise<void> {
+    await db.delete(bookings).where(eq(bookings.id, id));
   }
 
-  // Unified booking query with SQL JOINs - returns complete booking data
-  // Always includes mechanic, user, and vehicle data to prevent "Mechanic not found" errors
-  async getBookingsByMechanic(mechanicId: string): Promise<any[]> {
-    const { bookings, mechanics, users, vehicles } = await import("@shared/schema");
-    
-    const results = await db
-      .select({
-        booking: bookings,
-        mechanic: mechanics,
-        user: users,
-        vehicle: vehicles,
-      })
-      .from(bookings)
-      .leftJoin(mechanics, eq(bookings.mechanicId, mechanics.id))
-      .leftJoin(users, eq(bookings.userId, users.id))
-      .leftJoin(vehicles, eq(bookings.vehicleId, vehicles.id))
-      .where(eq(bookings.mechanicId, mechanicId))
-      .orderBy(desc(bookings.createdAt));
-    
-    // Transform to flattened structure for frontend compatibility
-    return results.map((row) => ({
-      id: row.booking.id,
-      mechanicId: row.booking.mechanicId,
-      userId: row.booking.userId,
-      vehicleId: row.booking.vehicleId,
-      serviceType: row.booking.serviceNeeded,
-      serviceNeeded: row.booking.serviceNeeded,
-      description: row.booking.additionalDetails,
-      additionalDetails: row.booking.additionalDetails,
-      requestedDate: row.booking.preferredDate,
-      preferredDate: row.booking.preferredDate,
-      status: row.booking.status,
-      createdAt: row.booking.createdAt,
-      updatedAt: row.booking.updatedAt,
-      // Always include mechanic data (prevents "Mechanic not found")
-      mechanic: row.mechanic ? {
-        id: row.mechanic.id,
-        businessName: row.mechanic.businessName,
-        address: row.mechanic.address,
-        phone: row.mechanic.phone,
-        rating: row.mechanic.rating,
-        services: row.mechanic.services,
-      } : null,
-      // Include user data
-      user: row.user ? {
-        id: row.user.id,
-        firstName: row.user.firstName,
-        lastName: row.user.lastName,
-        email: row.user.email,
-        profileImage: row.user.profileImage,
-      } : null,
-      // Include vehicle data
-      vehicle: row.vehicle ? {
-        id: row.vehicle.id,
-        make: row.vehicle.make,
-        model: row.vehicle.model,
-        year: row.vehicle.year,
-        vehicleType: row.vehicle.vehicleType,
-        currentMileage: row.vehicle.currentMileage,
-      } : null,
-    }));
-  }
-
-  // Alias for unified bookings - same implementation
-  async getUnifiedBookingsByMechanic(mechanicId: string): Promise<any[]> {
-    return this.getBookingsByMechanic(mechanicId);
-  }
-  
-  // Get a single booking by ID
-  async getBookingById(bookingId: string): Promise<any | null> {
-    const { bookings } = await import("@shared/schema");
-    const [booking] = await db
-      .select()
-      .from(bookings)
-      .where(eq(bookings.id, bookingId));
-    return booking || null;
-  }
-  
-  // Update booking status
-  async updateBookingStatus(bookingId: string, status: string): Promise<any> {
-    const { bookings } = await import("@shared/schema");
-    const [updated] = await db
-      .update(bookings)
-      .set({ 
-        status,
-        updatedAt: new Date(),
-      })
-      .where(eq(bookings.id, bookingId))
-      .returning();
-    return updated;
-  }
-
-  // Get bookings for a customer (user)
-  async getBookingsByUser(userId: string): Promise<any[]> {
-    const { bookings, mechanics, users, vehicles } = await import("@shared/schema");
-    
-    const results = await db
-      .select({
-        booking: bookings,
-        mechanic: mechanics,
-        user: users,
-        vehicle: vehicles,
-      })
-      .from(bookings)
-      .leftJoin(mechanics, eq(bookings.mechanicId, mechanics.id))
-      .leftJoin(users, eq(bookings.userId, users.id))
-      .leftJoin(vehicles, eq(bookings.vehicleId, vehicles.id))
-      .where(eq(bookings.userId, userId))
-      .orderBy(desc(bookings.createdAt));
-    
-    return results.map((row) => ({
-      id: row.booking.id,
-      mechanicId: row.booking.mechanicId,
-      userId: row.booking.userId,
-      vehicleId: row.booking.vehicleId,
-      serviceType: row.booking.serviceNeeded,
-      serviceNeeded: row.booking.serviceNeeded,
-      description: row.booking.additionalDetails,
-      additionalDetails: row.booking.additionalDetails,
-      requestedDate: row.booking.preferredDate,
-      preferredDate: row.booking.preferredDate,
-      status: row.booking.status,
-      createdAt: row.booking.createdAt,
-      updatedAt: row.booking.updatedAt,
-      mechanic: row.mechanic ? {
-        id: row.mechanic.id,
-        businessName: row.mechanic.businessName,
-        address: row.mechanic.address,
-        phone: row.mechanic.phone,
-        rating: row.mechanic.rating,
-        services: row.mechanic.services,
-      } : null,
-      user: row.user ? {
-        id: row.user.id,
-        firstName: row.user.firstName,
-        lastName: row.user.lastName,
-        email: row.user.email,
-        profileImage: row.user.profileImage,
-      } : null,
-      vehicle: row.vehicle ? {
-        id: row.vehicle.id,
-        make: row.vehicle.make,
-        model: row.vehicle.model,
-        year: row.vehicle.year,
-        vehicleType: row.vehicle.vehicleType,
-        currentMileage: row.vehicle.currentMileage,
-      } : null,
-    }));
-  }
-
-  // Get messages for a mechanic by their mechanic ID
-  async getMechanicMessages(mechanicId: string): Promise<any[]> {
-    const { mechanicMessages, mechanics, users, bookings, vehicles } = await import("@shared/schema");
-    
-    // Get messages with proper joins through bookings to mechanic data
-    const messages = await db
-      .select({
-        msg: mechanicMessages,
-        booking: bookings,
-        mechanic: mechanics,
-        customer: users,
-        vehicle: vehicles,
-      })
-      .from(mechanicMessages)
-      .leftJoin(bookings, eq(mechanicMessages.bookingId, bookings.id))
-      .leftJoin(mechanics, eq(bookings.mechanicId, mechanics.id))
-      .leftJoin(users, eq(bookings.userId, users.id))
-      .leftJoin(vehicles, eq(bookings.vehicleId, vehicles.id))
-      .where(eq(bookings.mechanicId, mechanicId))
-      .orderBy(desc(mechanicMessages.createdAt));
-    
-    return messages.map(row => ({
-      id: row.msg.id,
-      bookingId: row.msg.bookingId,
-      senderId: row.msg.senderId,
-      receiverId: row.msg.receiverId,
-      content: row.msg.content,
-      attachmentUrl: row.msg.attachmentUrl,
-      attachmentType: row.msg.attachmentType,
-      isRead: row.msg.isRead,
-      createdAt: row.msg.createdAt,
-      mechanic: row.mechanic ? {
-        id: row.mechanic.id,
-        businessName: row.mechanic.businessName,
-        logoUrl: row.mechanic.logoUrl,
-        phone: row.mechanic.phone,
-      } : null,
-      customer: row.customer ? {
-        id: row.customer.id,
-        firstName: row.customer.firstName,
-        lastName: row.customer.lastName,
-        profileImage: row.customer.profileImage,
-      } : null,
-      vehicle: row.vehicle ? {
-        id: row.vehicle.id,
-        make: row.vehicle.make,
-        model: row.vehicle.model,
-        year: row.vehicle.year,
-        nickname: row.vehicle.nickname,
-      } : null,
-    }));
-  }
-
-  // Chat System - Get or create conversation between user and mechanic
-  async getOrCreateConversation(userId: string, mechanicId: string, bookingId?: string): Promise<any> {
-    const { chatConversations, mechanics, users } = await import("@shared/schema");
-    
-    // Check if conversation already exists
-    const existing = await db
-      .select()
-      .from(chatConversations)
-      .where(and(
-        eq(chatConversations.userId, userId),
-        eq(chatConversations.mechanicId, mechanicId)
-      ))
-      .limit(1);
-    
-    if (existing.length > 0) {
-      return existing[0];
-    }
-    
-    // Create new conversation
+  // Mechanic conversation/messages operations
+  async createMechanicConversation(mechanicId: string, userId: string, bookingId?: string | null): Promise<any> {
     const [conversation] = await db
-      .insert(chatConversations)
+      .insert(mechanicMessages)
       .values({
-        userId,
         mechanicId,
+        userId,
         bookingId: bookingId || null,
+        lastMessageAt: new Date(),
+        createdAt: new Date(),
       })
       .returning();
-    
     return conversation;
   }
 
-  // Get all conversations for a user
-  async getUserConversations(userId: string): Promise<any[]> {
-    const { chatConversations, chatMessages, mechanics, users } = await import("@shared/schema");
-    
-    const conversations = await db
-      .select({
-        conversation: chatConversations,
-        mechanic: mechanics,
-      })
-      .from(chatConversations)
-      .leftJoin(mechanics, eq(chatConversations.mechanicId, mechanics.id))
-      .where(eq(chatConversations.userId, userId))
-      .orderBy(desc(chatConversations.lastMessageAt));
-    
-    // Get unread count for each conversation
-    const result = await Promise.all(conversations.map(async (row) => {
-      const unreadCount = await db
-        .select({ count: count() })
-        .from(chatMessages)
-        .where(and(
-          eq(chatMessages.conversationId, row.conversation.id),
-          eq(chatMessages.isRead, 0),
-          sql`${chatMessages.senderId} != ${userId}`
-        ));
-      
-      return {
-        ...row.conversation,
-        mechanic: row.mechanic,
-        unreadCount: unreadCount[0]?.count || 0,
-      };
-    }));
-    
-    return result;
-  }
-
-  // Get all conversations for a mechanic
   async getMechanicConversations(mechanicId: string): Promise<any[]> {
-    const { chatConversations, chatMessages, mechanics, users } = await import("@shared/schema");
-    
-    // First get the mechanic's userId
-    const [mechanic] = await db
-      .select()
-      .from(mechanics)
-      .where(eq(mechanics.id, mechanicId));
-    
-    if (!mechanic) return [];
-    
-    const conversations = await db
-      .select({
-        conversation: chatConversations,
-        user: users,
-      })
-      .from(chatConversations)
-      .leftJoin(users, eq(chatConversations.userId, users.id))
-      .where(eq(chatConversations.mechanicId, mechanicId))
-      .orderBy(desc(chatConversations.lastMessageAt));
-    
-    // Get unread count for each conversation
-    const result = await Promise.all(conversations.map(async (row) => {
-      const unreadCount = await db
-        .select({ count: count() })
-        .from(chatMessages)
-        .where(and(
-          eq(chatMessages.conversationId, row.conversation.id),
-          eq(chatMessages.isRead, 0),
-          sql`${chatMessages.senderId} != ${mechanic.userId}`
-        ));
-      
-      return {
-        ...row.conversation,
-        user: row.user ? {
-          id: row.user.id,
-          firstName: row.user.firstName,
-          lastName: row.user.lastName,
-          profileImage: row.user.profileImage,
-        } : null,
-        unreadCount: unreadCount[0]?.count || 0,
-      };
-    }));
-    
-    return result;
+    return db.select().from(mechanicMessages).where(eq(mechanicMessages.mechanicId, mechanicId));
   }
 
-  // Get messages for a conversation
+  async getUserConversations(userId: string): Promise<any[]> {
+    return db.select().from(mechanicMessages).where(eq(mechanicMessages.userId, userId));
+  }
+
   async getConversationMessages(conversationId: string): Promise<any[]> {
-    const { chatMessages, users } = await import("@shared/schema");
-    
-    const messages = await db
-      .select({
-        message: chatMessages,
-        sender: users,
-      })
-      .from(chatMessages)
-      .leftJoin(users, eq(chatMessages.senderId, users.id))
-      .where(eq(chatMessages.conversationId, conversationId))
-      .orderBy(chatMessages.createdAt);
-    
-    return messages.map(row => ({
-      ...row.message,
-      sender: row.sender ? {
-        id: row.sender.id,
-        firstName: row.sender.firstName,
-        lastName: row.sender.lastName,
-        profileImage: row.sender.profileImage,
-      } : null,
-    }));
+    return db.select().from(workJobs).where(eq(workJobs.conversationId, conversationId));
   }
 
-  // Send a chat message
-  async sendChatMessage(conversationId: string, senderId: string, content: string): Promise<any> {
-    const { chatMessages, chatConversations } = await import("@shared/schema");
-    
-    // Insert the message
+  async createMessage(conversationId: string, senderId: string, content: string): Promise<any> {
     const [message] = await db
-      .insert(chatMessages)
+      .insert(workJobs)
       .values({
         conversationId,
         senderId,
         content,
+        createdAt: new Date(),
       })
       .returning();
-    
-    // Update conversation's lastMessageAt
+    return message;
+  }
+
+  async markConversationAsRead(conversationId: string, userId: string): Promise<void> {
     await db
-      .update(chatConversations)
+      .update(mechanicMessages)
+      .set({ unreadCount: 0 })
+      .where(and(eq(mechanicMessages.id, conversationId), eq(mechanicMessages.userId, userId)));
+  }
+
+  async getUnreadConversationCount(conversationId: string, userId: string): Promise<number> {
+    const [result] = await db
+      .select({ count: count() })
+      .from(workJobs)
+      .where(
+        and(eq(workJobs.conversationId, conversationId), not(eq(workJobs.senderId, userId)))
+      );
+    return result?.count || 0;
+  }
+
+  async getUnreadCount(mechanicId: string, limit?: number): Promise<number> {
+    const [result] = await db
+      .select({ count: sql<number>`sum(${mechanicMessages.unreadCount})` })
+      .from(mechanicMessages)
+      .where(eq(mechanicMessages.mechanicId, mechanicId));
+    return result?.count || 0;
+  }
+
+  // Predictive maintenance operations
+  async createPredictiveMaintenancePrediction(prediction: InsertPredictiveMaintenancePrediction): Promise<PredictiveMaintenancePrediction> {
+    const [newPrediction] = await db.insert(predictiveMaintenancePredictions).values(prediction).returning();
+    return newPrediction;
+  }
+
+  async getPredictiveMaintenancePredictions(vehicleId: string): Promise<PredictiveMaintenancePrediction[]> {
+    return db.select().from(predictiveMaintenancePredictions).where(eq(predictiveMaintenancePredictions.vehicleId, vehicleId));
+  }
+
+  async updatePredictiveMaintenancePrediction(id: string, data: Partial<PredictiveMaintenancePrediction>): Promise<PredictiveMaintenancePrediction | undefined> {
+    const [updated] = await db
+      .update(predictiveMaintenancePredictions)
+      .set(data)
+      .where(eq(predictiveMaintenancePredictions.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deletePredictiveMaintenancePrediction(id: string): Promise<void> {
+    await db.delete(predictiveMaintenancePredictions).where(eq(predictiveMaintenancePredictions.id, id));
+  }
+
+  async getSystemHealthScore(vehicleId: string): Promise<SystemHealthScore | undefined> {
+    const [score] = await db.select().from(systemHealthScores).where(eq(systemHealthScores.vehicleId, vehicleId));
+    return score;
+  }
+
+  async createSystemHealthScore(score: InsertSystemHealthScore): Promise<SystemHealthScore> {
+    const [newScore] = await db.insert(systemHealthScores).values(score).returning();
+    return newScore;
+  }
+
+  async updateSystemHealthScore(id: string, data: Partial<SystemHealthScore>): Promise<SystemHealthScore | undefined> {
+    const [updated] = await db
+      .update(systemHealthScores)
+      .set(data)
+      .where(eq(systemHealthScores.id, id))
+      .returning();
+    return updated;
+  }
+
+  async getMaintenanceForecasts(vehicleId: string): Promise<MaintenanceForecast[]> {
+    return db.select().from(maintenanceForecasts).where(eq(maintenanceForecasts.vehicleId, vehicleId));
+  }
+
+  async createMaintenanceForecast(forecast: InsertMaintenanceForecast): Promise<MaintenanceForecast> {
+    const [newForecast] = await db.insert(maintenanceForecasts).values(forecast).returning();
+    return newForecast;
+  }
+
+  async updateMaintenanceForecast(id: string, data: Partial<MaintenanceForecast>): Promise<MaintenanceForecast | undefined> {
+    const [updated] = await db
+      .update(maintenanceForecasts)
+      .set(data)
+      .where(eq(maintenanceForecasts.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteMaintenanceForecast(id: string): Promise<void> {
+    await db.delete(maintenanceForecasts).where(eq(maintenanceForecasts.id, id));
+  }
+
+  async createPredictiveAnalytics(analytics: InsertPredictiveAnalytics): Promise<PredictiveAnalytics> {
+    const [newAnalytics] = await db.insert(predictiveAnalytics).values(analytics).returning();
+    return newAnalytics;
+  }
+
+  async getPredictiveAnalytics(vehicleId: string): Promise<PredictiveAnalytics[]> {
+    return db.select().from(predictiveAnalytics).where(eq(predictiveAnalytics.vehicleId, vehicleId));
+  }
+
+  async updatePredictiveAnalytics(id: string, data: Partial<PredictiveAnalytics>): Promise<PredictiveAnalytics | undefined> {
+    const [updated] = await db
+      .update(predictiveAnalytics)
+      .set(data)
+      .where(eq(predictiveAnalytics.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deletePredictiveAnalytics(id: string): Promise<void> {
+    await db.delete(predictiveAnalytics).where(eq(predictiveAnalytics.id, id));
+  }
+
+  // Vehicle document operations
+  async createVehicleDocument(document: InsertVehicleDocument): Promise<VehicleDocument> {
+    const [newDoc] = await db.insert(vehicleDocuments).values(document).returning();
+    return newDoc;
+  }
+
+  async getVehicleDocuments(vehicleId: string): Promise<VehicleDocument[]> {
+    return db.select().from(vehicleDocuments).where(eq(vehicleDocuments.vehicleId, vehicleId));
+  }
+
+  async deleteVehicleDocument(id: string): Promise<void> {
+    await db.delete(vehicleDocuments).where(eq(vehicleDocuments.id, id));
+  }
+
+  // Friend messaging operations
+  async getOrCreateFriendConversation(userId1: string, userId2: string): Promise<VizoConversation> {
+    const [u1, u2] = userId1 < userId2 ? [userId1, userId2] : [userId2, userId1];
+    
+    let [conversation] = await db
+      .select()
+      .from(vizoConversations)
+      .where(and(eq(vizoConversations.user1Id, u1), eq(vizoConversations.user2Id, u2)));
+    
+    if (!conversation) {
+      [conversation] = await db
+        .insert(vizoConversations)
+        .values({ user1Id: u1, user2Id: u2 })
+        .returning();
+    }
+    
+    return conversation;
+  }
+
+  async getFriendConversations(userId: string): Promise<(VizoConversation & { otherUser?: User; lastMessage?: string })[]> {
+    const convs = await db
+      .select()
+      .from(vizoConversations)
+      .where(or(eq(vizoConversations.user1Id, userId), eq(vizoConversations.user2Id, userId)))
+      .orderBy(desc(vizoConversations.lastMessageAt));
+    
+    return convs;
+  }
+
+  async sendFriendMessage(conversationId: string, senderId: string, content: string): Promise<any> {
+    const [message] = await db
+      .insert(vizoMessages)
+      .values({ conversationId, senderId, content })
+      .returning();
+    
+    await db
+      .update(vizoConversations)
       .set({ lastMessageAt: new Date() })
-      .where(eq(chatConversations.id, conversationId));
+      .where(eq(vizoConversations.id, conversationId));
     
     return message;
   }
 
-  // Mark messages as read
-  async markMessagesAsRead(conversationId: string, userId: string): Promise<void> {
-    const { chatMessages } = await import("@shared/schema");
-    
-    await db
-      .update(chatMessages)
-      .set({ isRead: 1, readAt: new Date() })
-      .where(and(
-        eq(chatMessages.conversationId, conversationId),
-        sql`${chatMessages.senderId} != ${userId}`
-      ));
-  }
-
-  // Mark a single message as read
-  async markMessageAsRead(messageId: string): Promise<void> {
-    const { chatMessages } = await import("@shared/schema");
-    
-    await db
-      .update(chatMessages)
-      .set({ isRead: 1, readAt: new Date() })
-      .where(eq(chatMessages.id, messageId));
-  }
-
-  // Get conversation by ID with full details
-  async getConversation(conversationId: string): Promise<any | null> {
-    const { chatConversations, mechanics, users } = await import("@shared/schema");
-    
-    const result = await db
-      .select({
-        conversation: chatConversations,
-        mechanic: mechanics,
-        user: users,
-      })
-      .from(chatConversations)
-      .leftJoin(mechanics, eq(chatConversations.mechanicId, mechanics.id))
-      .leftJoin(users, eq(chatConversations.userId, users.id))
-      .where(eq(chatConversations.id, conversationId))
-      .limit(1);
-    
-    if (result.length === 0) return null;
-    
-    const row = result[0];
-    return {
-      ...row.conversation,
-      mechanic: row.mechanic,
-      user: row.user ? {
-        id: row.user.id,
-        firstName: row.user.firstName,
-        lastName: row.user.lastName,
-        profileImage: row.user.profileImage,
-      } : null,
-    };
-  }
-
-  // Find or create a conversation between a user and a mechanic
-  async findOrCreateConversation(userId: string, mechanicId: string): Promise<string> {
-    const { chatConversations } = await import("@shared/schema");
-    
-    // Check if conversation already exists
-    const existing = await db
+  async getFriendMessages(conversationId: string, limit = 50): Promise<any[]> {
+    return db
       .select()
-      .from(chatConversations)
-      .where(and(
-        eq(chatConversations.userId, userId),
-        eq(chatConversations.mechanicId, mechanicId)
-      ))
-      .limit(1);
-    
-    if (existing.length > 0) {
-      return existing[0].id;
-    }
-    
-    // Create new conversation
-    const [conversation] = await db
-      .insert(chatConversations)
-      .values({
-        userId,
-        mechanicId,
-        lastMessageAt: new Date(),
-      })
-      .returning();
-    
-    return conversation.id;
+      .from(vizoMessages)
+      .where(eq(vizoMessages.conversationId, conversationId))
+      .orderBy(asc(vizoMessages.createdAt))
+      .limit(limit);
   }
 
-  // Helper: Format date and time for booking messages
-  private formatBookingDateTime(preferredDate: any): { date: string; time: string } {
-    if (!preferredDate) {
-      return { date: "TBD", time: "TBD" };
-    }
-    const dateObj = new Date(preferredDate);
-    if (isNaN(dateObj.getTime())) {
-      return { date: "TBD", time: "TBD" };
-    }
-    const date = dateObj.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-    const time = dateObj.toLocaleTimeString("en-US", {
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    });
-    return { date, time };
-  }
-
-  // Send initial booking confirmation when booking is CREATED (status = Pending)
-  async sendBookingCreatedNotification(
-    booking: any,
-    mechanic: any
-  ): Promise<any> {
-    const { chatMessages, chatConversations } = await import("@shared/schema");
+  async getUserFriends(userId: string): Promise<(User & { lastMessage?: string; lastMessageAt?: Date })[]> {
+    const user = await this.getUser(userId);
+    if (!user || !user.friends) return [];
     
-    // Find or create conversation between customer and mechanic
-    const conversationId = await this.findOrCreateConversation(booking.userId, booking.mechanicId);
-    
-    const { date, time } = this.formatBookingDateTime(booking.preferredDate);
-    const serviceName = booking.serviceNeeded || "Service";
-    const mechanicName = mechanic.businessName || "Mechanic";
-    
-    const message = `📅 **Booking Request Submitted**
-
-Your appointment request for **${serviceName}** with **${mechanicName}** on **${date}** at **${time}** has been received.
-
-**Current status:** Pending
-
-We'll notify you when the mechanic responds to your request.`;
-    
-    // Insert the message (send from mechanic's user account as system notification)
-    const [notificationMessage] = await db
-      .insert(chatMessages)
-      .values({
-        conversationId,
-        senderId: mechanic.userId, // Message from mechanic's user account
-        content: message,
-        isRead: 0,
-      })
-      .returning();
-    
-    // Update conversation's lastMessageAt
-    await db
-      .update(chatConversations)
-      .set({ lastMessageAt: new Date() })
-      .where(eq(chatConversations.id, conversationId));
-    
-    return notificationMessage;
-  }
-
-  // Send automated booking status notification when mechanic changes status
-  async sendBookingStatusNotification(
-    booking: any,
-    mechanic: any,
-    status: string,
-    declineReason?: string
-  ): Promise<any> {
-    const { chatMessages, chatConversations } = await import("@shared/schema");
-    
-    // Find or create conversation between customer and mechanic
-    const conversationId = await this.findOrCreateConversation(booking.userId, booking.mechanicId);
-    
-    const { date, time } = this.formatBookingDateTime(booking.preferredDate);
-    const serviceName = booking.serviceNeeded || "Service";
-    const mechanicName = mechanic.businessName || "Mechanic";
-    
-    let message = "";
-    
-    if (status === "accepted") {
-      message = `✅ **Booking Approved**
-
-Your appointment for **${serviceName}** with **${mechanicName}** on **${date}** at **${time}** has been approved.
-
-Please arrive on time. Contact the shop if you need to reschedule.`;
-    } else if (status === "declined") {
-      message = `❌ **Booking Declined**
-
-Your appointment request for **${serviceName}** with **${mechanicName}** was declined.`;
-      if (declineReason) {
-        message += `\n\n**Reason:** ${declineReason}`;
-      }
-    } else if (status === "completed") {
-      message = `✔️ **Service Completed**
-
-Your appointment for **${serviceName}** with **${mechanicName}** on **${date}** at **${time}** has been marked as completed.
-
-Thank you for choosing our service! We appreciate your business.`;
-    } else if (status === "cancelled") {
-      message = `🚫 **Booking Cancelled**
-
-Your appointment for **${serviceName}** with **${mechanicName}** has been cancelled.`;
-    } else {
-      // Generic status update for any other status
-      message = `📋 **Booking Update**
-
-Your appointment for **${serviceName}** with **${mechanicName}** status is now: **${status}**`;
-    }
-    
-    // Insert the message (send from mechanic's user account)
-    const [notificationMessage] = await db
-      .insert(chatMessages)
-      .values({
-        conversationId,
-        senderId: mechanic.userId, // Message from mechanic's user account
-        content: message,
-        isRead: 0,
-      })
-      .returning();
-    
-    // Update conversation's lastMessageAt
-    await db
-      .update(chatConversations)
-      .set({ lastMessageAt: new Date() })
-      .where(eq(chatConversations.id, conversationId));
-    
-    return notificationMessage;
-  }
-
-  // Get unread message count for a user
-  async getUserUnreadCount(userId: string): Promise<number> {
-    const { chatConversations, chatMessages } = await import("@shared/schema");
-    
-    const result = await db
-      .select({ count: count() })
-      .from(chatMessages)
-      .innerJoin(chatConversations, eq(chatMessages.conversationId, chatConversations.id))
-      .where(and(
-        eq(chatConversations.userId, userId),
-        eq(chatMessages.isRead, 0),
-        sql`${chatMessages.senderId} != ${userId}`
-      ));
-    
-    return result[0]?.count || 0;
-  }
-
-  // Get unread message count for a mechanic
-  async getMechanicUnreadCount(mechanicId: string): Promise<number> {
-    const { chatConversations, chatMessages, mechanics } = await import("@shared/schema");
-    
-    // Get mechanic's userId
-    const [mechanic] = await db
-      .select()
-      .from(mechanics)
-      .where(eq(mechanics.id, mechanicId));
-    
-    if (!mechanic) return 0;
-    
-    const result = await db
-      .select({ count: count() })
-      .from(chatMessages)
-      .innerJoin(chatConversations, eq(chatMessages.conversationId, chatConversations.id))
-      .where(and(
-        eq(chatConversations.mechanicId, mechanicId),
-        eq(chatMessages.isRead, 0),
-        sql`${chatMessages.senderId} != ${mechanic.userId}`
-      ));
-    
-    return result[0]?.count || 0;
-  }
-
-  // Recalculate and store Smart Analytics + Market Value for vehicle
-  async recalculateVehicleAnalytics(userId: string, vehicleId: string): Promise<void> {
-    try {
-      const vehicle = await this.getVehicle(vehicleId);
-      if (!vehicle) return;
-      if (vehicle.userId !== userId) return;
-
-      // Generate Smart Analytics
-      const smart = await this.generateSmartAnalytics(vehicle);
-
-      // Generate Market Value
-      const valuation = await this.estimateMarketValue(vehicle);
-
-      // Upsert into predictiveAnalytics table
-      await this.upsertPredictiveAnalytics({
-        vehicleId: vehicle.id,
-        summaryInsight: smart.summary,
-        drivingBehaviorAnalysis: smart.drivingBehavior,
-        fuelEfficiencyTrends: smart.efficiencyTrend,
-        anomaliesDetected: smart.anomaliesDetected,
-        recommendedActions: smart.recommendedAction,
-        performanceFlags: `Risk: ${smart.riskScore}/100, Fraud: ${smart.fraudStatus}`,
-        knownWeakPoints: `Recalls: ${smart.recallsCount}`,
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
-      }, userId);
-
-      console.log(`✓ Recalculated analytics for vehicle ${vehicleId}`);
-    } catch (error) {
-      console.error(`❌ Failed to recalculate analytics for ${vehicleId}:`, error);
-    }
-  }
-
-  // Generate Smart Analytics for vehicle
-  async generateSmartAnalytics(vehicle: any) {
-    const currentYear = new Date().getFullYear();
-    const age = currentYear - vehicle.year;
-    const mileage = vehicle.currentMileage ?? 0;
-
-    // Simple "health" heuristics
-    const milesPerYear = age > 0 ? mileage / age : mileage;
-
-    let summary: string;
-    if (milesPerYear < 10000 && mileage < 120000) summary = "Excellent";
-    else if (milesPerYear < 14000 && mileage < 180000) summary = "Good";
-    else if (milesPerYear < 18000) summary = "Fair";
-    else summary = "At Risk";
-
-    const drivingBehavior =
-      milesPerYear > 15000 ? "Aggressive" :
-      milesPerYear > 12000 ? "Moderate" : "Safe";
-
-    const efficiencyTrend =
-      age <= 5 ? "+10%" :
-      age <= 10 ? "+3%" :
-      "-5%";
-
-    const anomaliesDetected =
-      mileage > 200000 ? 2 :
-      mileage > 150000 ? 1 : 0;
-
-    const fraudStatus = anomaliesDetected >= 2 ? "Needs Review" : "Clean";
-
-    const recallsCount = 0; // placeholder
-
-    // Risk score 0–100
-    let riskScore = 30;
-    riskScore += Math.min(age * 2, 20);
-    riskScore += Math.min(mileage / 10000 * 3, 30);
-    if (anomaliesDetected) riskScore += anomaliesDetected * 10;
-    riskScore = Math.max(0, Math.min(100, riskScore));
-
-    // Market value using valuation helper
-    const valuation = await this.estimateMarketValue(vehicle);
-
-    return {
-      summary,
-      drivingBehavior,
-      efficiencyTrend,
-      anomaliesDetected,
-      recommendedAction:
-        anomaliesDetected > 0
-          ? "Schedule inspection and key maintenance soon"
-          : "Maintain regular service intervals to keep vehicle in good condition.",
-      fraudStatus,
-      recallsCount,
-      riskScore,
-      marketValueLow: valuation.low,
-      marketValueHigh: valuation.high,
-    };
-  }
-
-  // Vehicle Market Value Estimator - Realistic depreciation curve
-  async estimateMarketValue(vehicle: any) {
-    const currentYear = new Date().getFullYear();
-    const age = currentYear - vehicle.year;
-
-    // Base MSRP estimate for make/model tier
-    const brandTiers: any = {
-      "acura": 38000,
-      "honda": 31000,
-      "toyota": 33000,
-      "lexus": 42000,
-      "bmw": 52000,
-      "mercedes": 55000,
-      "ford": 30000,
-      "chevrolet": 29000,
-      "nissan": 30000,
-      "kia": 27000,
-      "hyundai": 28000,
-    };
-
-    const basePrice = brandTiers[vehicle.make.toLowerCase()] || 30000;
-
-    // Depreciation curve:
-    // First 5 years = 60% drop, then slows down heavily
-    const depreciationTable = [
-      0.18, // year 1
-      0.15, // year 2
-      0.12, // year 3
-      0.10, // year 4
-      0.08, // year 5
-      0.04, // 6-10: slow depreciation
-      0.03,
-      0.03,
-      0.02,
-      0.02,
-      0.015, // 10+ years: VERY slow depreciation
-      0.015,
-      0.015,
-      0.01,
-      0.01,
-    ];
-
-    let depreciation = 0;
-    for (let i = 0; i < age; i++) {
-      const yearly = depreciationTable[i] ?? 0.01;
-      depreciation += basePrice * yearly;
-    }
-
-    // Mileage penalty (realistic)
-    // 0–150k: mild linear
-    // 150k–200k: moderate
-    // 200k+: heavier penalty
-    let mileagePenalty = 0;
-    if (vehicle.currentMileage <= 150000) {
-      mileagePenalty = vehicle.currentMileage * 0.02; // 2 cents per mile
-    } else if (vehicle.currentMileage <= 200000) {
-      mileagePenalty = (150000 * 0.02) + ((vehicle.currentMileage - 150000) * 0.03);
-    } else {
-      mileagePenalty = (150000 * 0.02) + (50000 * 0.03) + ((vehicle.currentMileage - 200000) * 0.05);
-    }
-
-    const estimatedValue = Math.max(basePrice - depreciation - mileagePenalty, 1200);
-
-    return {
-      low: Math.round(estimatedValue * 0.8),
-      high: Math.round(estimatedValue * 1.2),
-      estimated: Math.round(estimatedValue),
-    };
-  }
-
-  // Scheduled Maintenance Events Implementation
-  async createScheduledEventForBooking(data: {
-    bookingId: string;
-    userId: string;
-    vehicleId: string;
-    mechanicId: string;
-    serviceTitle: string;
-    mechanicShopName?: string;
-    shopAddress?: string;
-    notes?: string;
-    scheduledStartTime: Date;
-    scheduledEndTime?: Date;
-    status?: string;
-  }): Promise<any> {
-    const { scheduledMaintenanceEvents } = await import("@shared/schema");
-    
-    // Calculate reminder times (24h and 2h before appointment)
-    const reminder24hAt = new Date(data.scheduledStartTime.getTime() - 24 * 60 * 60 * 1000);
-    const reminder2hAt = new Date(data.scheduledStartTime.getTime() - 2 * 60 * 60 * 1000);
-    
-    const [event] = await db
-      .insert(scheduledMaintenanceEvents)
-      .values({
-        bookingId: data.bookingId,
-        userId: data.userId,
-        vehicleId: data.vehicleId,
-        mechanicId: data.mechanicId,
-        serviceTitle: data.serviceTitle,
-        mechanicShopName: data.mechanicShopName || null,
-        shopAddress: data.shopAddress || null,
-        notes: data.notes || null,
-        scheduledStartTime: data.scheduledStartTime,
-        scheduledEndTime: data.scheduledEndTime || new Date(data.scheduledStartTime.getTime() + 60 * 60 * 1000), // Default 1 hour
-        status: data.status || "tentative",
-        reminder24hAt,
-        reminder2hAt,
-      })
-      .returning();
-    return event;
-  }
-
-  async getScheduledEventsByUser(userId: string): Promise<any[]> {
-    const { scheduledMaintenanceEvents, vehicles, mechanics, bookings } = await import("@shared/schema");
-    
-    const results = await db
-      .select({
-        event: scheduledMaintenanceEvents,
-        vehicle: vehicles,
-        mechanic: mechanics,
-        booking: bookings,
-      })
-      .from(scheduledMaintenanceEvents)
-      .leftJoin(vehicles, eq(scheduledMaintenanceEvents.vehicleId, vehicles.id))
-      .leftJoin(mechanics, eq(scheduledMaintenanceEvents.mechanicId, mechanics.id))
-      .leftJoin(bookings, eq(scheduledMaintenanceEvents.bookingId, bookings.id))
-      .where(eq(scheduledMaintenanceEvents.userId, userId))
-      .orderBy(asc(scheduledMaintenanceEvents.scheduledStartTime));
-    
-    return results.map(row => ({
-      ...row.event,
-      vehicle: row.vehicle,
-      mechanic: row.mechanic,
-      booking: row.booking,
-    }));
-  }
-
-  async getScheduledEventsByVehicle(vehicleId: string): Promise<any[]> {
-    const { scheduledMaintenanceEvents } = await import("@shared/schema");
-    return await db
-      .select()
-      .from(scheduledMaintenanceEvents)
-      .where(eq(scheduledMaintenanceEvents.vehicleId, vehicleId))
-      .orderBy(asc(scheduledMaintenanceEvents.scheduledStartTime));
-  }
-
-  async getScheduledEventByBookingId(bookingId: string): Promise<any | null> {
-    const { scheduledMaintenanceEvents } = await import("@shared/schema");
-    const [event] = await db
-      .select()
-      .from(scheduledMaintenanceEvents)
-      .where(eq(scheduledMaintenanceEvents.bookingId, bookingId));
-    return event || null;
-  }
-
-  async updateScheduledEventStatus(eventId: string, status: string): Promise<any> {
-    const { scheduledMaintenanceEvents } = await import("@shared/schema");
-    const [updated] = await db
-      .update(scheduledMaintenanceEvents)
-      .set({ 
-        status,
-        updatedAt: new Date(),
-      })
-      .where(eq(scheduledMaintenanceEvents.id, eventId))
-      .returning();
-    return updated;
-  }
-
-  async updateScheduledEventTiming(eventId: string, startTime: Date, endTime?: Date): Promise<any> {
-    const { scheduledMaintenanceEvents } = await import("@shared/schema");
-    
-    // Recalculate reminder times
-    const reminder24hAt = new Date(startTime.getTime() - 24 * 60 * 60 * 1000);
-    const reminder2hAt = new Date(startTime.getTime() - 2 * 60 * 60 * 1000);
-    
-    const [updated] = await db
-      .update(scheduledMaintenanceEvents)
-      .set({ 
-        scheduledStartTime: startTime,
-        scheduledEndTime: endTime || new Date(startTime.getTime() + 60 * 60 * 1000),
-        reminder24hAt,
-        reminder2hAt,
-        reminder24hSent: 0, // Reset reminder flags when timing changes
-        reminder2hSent: 0,
-        updatedAt: new Date(),
-      })
-      .where(eq(scheduledMaintenanceEvents.id, eventId))
-      .returning();
-    return updated;
-  }
-
-  async deleteScheduledEventByBooking(bookingId: string): Promise<void> {
-    const { scheduledMaintenanceEvents } = await import("@shared/schema");
-    await db
-      .delete(scheduledMaintenanceEvents)
-      .where(eq(scheduledMaintenanceEvents.bookingId, bookingId));
-  }
-
-  // Vizo friend operations
-  async followUser(followerId: string, followingId: string): Promise<boolean> {
-    const { userFollows } = await import("@shared/schema");
-    try {
-      await db.insert(userFollows).values({ followerId, followingId });
-      return true;
-    } catch {
-      return false; // Already following
-    }
-  }
-
-  async unfollowUser(followerId: string, followingId: string): Promise<void> {
-    const { userFollows } = await import("@shared/schema");
-    await db.delete(userFollows).where(and(eq(userFollows.followerId, followerId), eq(userFollows.followingId, followingId)));
-  }
-
-  async isFollowing(followerId: string, followingId: string): Promise<boolean> {
-    const { userFollows } = await import("@shared/schema");
-    const result = await db.select().from(userFollows).where(and(eq(userFollows.followerId, followerId), eq(userFollows.followingId, followingId))).limit(1);
-    return result.length > 0;
-  }
-
-  async searchUsers(query: string, limit: number = 10): Promise<any[]> {
-    const { users } = await import("@shared/schema");
-    const searchPattern = `%${query}%`;
-    return await db.select().from(users).where(or(
-      sql`${users.firstName} ILIKE ${searchPattern}`,
-      sql`${users.lastName} ILIKE ${searchPattern}`,
-      sql`${users.email} ILIKE ${searchPattern}`,
-      sql`${users.phoneNumber} ILIKE ${searchPattern}`
-    )).limit(limit);
-  }
-
-  async searchUsersByUsername(query: string, limit: number = 20): Promise<any[]> {
-    const { users } = await import("@shared/schema");
-    if (!query || query.length < 1) return [];
-    const searchStart = query;
-    const searchEnd = query + "\uf8ff";
-    return await db.select({
-      id: users.id,
-      firstName: users.firstName,
-      lastName: users.lastName,
-      username: users.username,
-      profileImage: users.profileImage,
-      isVerified: users.isVerified,
-      bio: users.bio,
-      location: users.location,
-    }).from(users).where(and(
-      sql`${users.username} >= ${searchStart}`,
-      sql`${users.username} <= ${searchEnd}`
-    )).limit(limit);
-  }
-
-  async getSuggestedUsers(userId: string, limit: number = 5): Promise<any[]> {
-    const { users, userFollows } = await import("@shared/schema");
-    return await db.select({
-      id: users.id,
-      firstName: users.firstName,
-      lastName: users.lastName,
-      username: users.username,
-      profileImage: users.profileImage,
-      isVerified: users.isVerified,
-      bio: users.bio,
-      location: users.location,
-    }).from(users).where(
-      sql`${users.id} != ${userId} AND ${users.id} NOT IN (
-        SELECT ${userFollows.followingId} FROM ${userFollows} WHERE ${userFollows.followerId} = ${userId}
-      )`
-    ).limit(limit);
+    const friendIds = (user.friends as string[]).slice(0, 20);
+    return this.getUsersByIds(friendIds);
   }
 
   async getUpcomingScheduledEvents(userId: string): Promise<any[]> {
