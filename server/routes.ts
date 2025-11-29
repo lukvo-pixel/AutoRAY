@@ -5327,6 +5327,48 @@ Thank you for trusting AutoRAY with your vehicle.`
     }
   });
 
+  // Mark Vizo messages as read
+  app.post("/api/vizo/messages/:conversationId/mark-read", isAuthenticated, async (req: any, res) => {
+    try {
+      const { conversationId } = req.params;
+      const userId = req.user.claims.sub;
+      await storage.markFriendMessagesAsRead(conversationId, userId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to mark messages as read" });
+    }
+  });
+
+  // Mark Chat messages as read
+  app.post("/api/chat/:conversationId/mark-read", isAuthenticated, async (req: any, res) => {
+    try {
+      const { conversationId } = req.params;
+      const userId = req.user.id;
+      await storage.markChatMessagesAsRead(conversationId, userId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to mark messages as read" });
+    }
+  });
+
+  // Image upload for chat messages
+  app.post("/api/chat/upload-image", isAuthenticated, upload.single("image"), async (req: any, res) => {
+    try {
+      if (!req.file) return res.status(400).json({ error: "No image provided" });
+      const allowedMimes = ["image/jpeg", "image/png", "image/webp", "image/heic"];
+      if (!allowedMimes.includes(req.file.mimetype)) {
+        return res.status(400).json({ error: "Invalid image format. Allowed: JPG, PNG, WEBP, HEIC" });
+      }
+      const fileName = `chat-${Date.now()}-${Math.random().toString(36).substr(2, 9)}.${req.file.mimetype.split("/")[1]}`;
+      const objectStorage = await import("./object-storage.js");
+      const url = await objectStorage.uploadFile(fileName, req.file.buffer, req.file.mimetype);
+      res.json({ imageUrl: url });
+    } catch (error) {
+      console.error("Image upload error:", error);
+      res.status(500).json({ error: "Failed to upload image" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

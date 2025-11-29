@@ -488,12 +488,17 @@ export const vizoMessages = pgTable("vizo_messages", {
   conversationId: varchar("conversation_id").notNull().references(() => vizoConversations.id, { onDelete: "cascade" }),
   senderId: varchar("sender_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   content: text("content").notNull(),
+  status: varchar("status", { length: 20 }).default("sent").notNull(), // sent, delivered, read
+  imageUrl: varchar("image_url", { length: 500 }),
   isRead: integer("is_read").default(0).notNull(),
+  readAt: timestamp("read_at"),
+  deliveredAt: timestamp("delivered_at"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   index("idx_vizo_messages_conversation_id").on(table.conversationId),
   index("idx_vizo_messages_sender_id").on(table.senderId),
   index("idx_vizo_messages_is_read").on(table.isRead),
+  index("idx_vizo_messages_status").on(table.status),
 ]);
 
 // Mechanics table
@@ -816,6 +821,8 @@ export const chatMessages = pgTable("chat_messages", {
   conversationId: varchar("conversation_id").notNull().references(() => chatConversations.id, { onDelete: "cascade" }),
   senderId: varchar("sender_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   content: text("content").notNull(),
+  status: varchar("status", { length: 20 }).default("sent").notNull(), // sent, delivered, read
+  imageUrl: varchar("image_url", { length: 500 }),
   isRead: integer("is_read").default(0).notNull(),
   deliveredAt: timestamp("delivered_at"),
   readAt: timestamp("read_at"),
@@ -825,6 +832,7 @@ export const chatMessages = pgTable("chat_messages", {
   index("idx_chat_messages_sender_id").on(table.senderId),
   index("idx_chat_messages_created_at").on(table.createdAt),
   index("idx_chat_messages_is_read").on(table.isRead),
+  index("idx_chat_messages_status").on(table.status),
 ]);
 
 export const chatMessagesRelations = relations(chatMessages, ({ one }) => ({
