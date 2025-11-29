@@ -265,14 +265,17 @@ export const predictiveMaintenancePredictions = pgTable("predictive_maintenance_
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
-  systemName: varchar("system_name", { length: 200 }).notNull(),
-  issue: varchar("issue", { length: 500 }).notNull(),
-  severity: varchar("severity", { length: 20 }).notNull(), // critical, high, medium, low
-  estimatedMileage: integer("estimated_mileage"),
-  failureRiskPercentage: integer("failure_risk_percentage"), // 0-100
-  estimatedCost: integer("estimated_cost"), // in cents
-  recommendedAction: text("recommended_action"),
-  aiConfidence: integer("ai_confidence"), // 0-100
+  componentName: varchar("component_name", { length: 200 }).notNull(),
+  failureRiskPercent: integer("failure_risk_percent"),
+  severity: varchar("severity", { length: 20 }),
+  estimatedMileageRemaining: integer("estimated_mileage_remaining"),
+  estimatedTimeRemaining: varchar("estimated_time_remaining", { length: 100 }),
+  predictionReason: text("prediction_reason"),
+  costEstimateCents: integer("cost_estimate_cents"),
+  relatedComponents: text("related_components").array(),
+  isOemRecommended: integer("is_oem_recommended"),
+  confidenceScore: integer("confidence_score"),
+  expiresAt: timestamp("expires_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
@@ -296,18 +299,19 @@ export const systemHealthScores = pgTable("system_health_scores", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
-  engine: integer("engine").default(100), // 0-100
-  transmission: integer("transmission").default(100),
-  suspension: integer("suspension").default(100),
-  brakes: integer("brakes").default(100),
-  electrical: integer("electrical").default(100),
-  cooling: integer("cooling").default(100),
-  battery: integer("battery").default(100), // For EVs
-  overall: integer("overall").default(100),
-  lastUpdated: timestamp("last_updated").defaultNow(),
+  systemName: varchar("system_name", { length: 100 }),
+  healthScore: integer("health_score"),
+  baseline: integer("baseline"),
+  issues: jsonb("issues"),
+  recommendations: text("recommendations").array(),
+  lastAssessedAt: timestamp("last_assessed_at"),
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
   index("idx_system_health_user_id").on(table.userId),
   index("idx_system_health_vehicle_id").on(table.vehicleId),
+  { unique: true, columns: [table.vehicleId, table.systemName] },
 ]);
 
 export const insertSystemHealthScoreSchema = createInsertSchema(systemHealthScores).omit({
@@ -324,11 +328,16 @@ export const maintenanceForecasts = pgTable("maintenance_forecasts", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
-  milesAhead: integer("miles_ahead").notNull(), // e.g., 5000, 10000, 30000
-  forecastText: text("forecast_text").notNull(),
-  estimatedCost: integer("estimated_cost"), // Total estimated cost in cents
-  priority: varchar("priority", { length: 20 }).notNull(), // routine, due_soon, critical
+  serviceName: varchar("service_name", { length: 200 }),
+  forecastMileage: integer("forecast_mileage"),
+  timing: varchar("timing", { length: 100 }),
+  severity: varchar("severity", { length: 20 }),
+  estimatedCostCents: integer("estimated_cost_cents"),
+  isOemInterval: integer("is_oem_interval"),
+  forecastPeriod: varchar("forecast_period", { length: 100 }),
+  expiresAt: timestamp("expires_at"),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
   index("idx_forecasts_user_id").on(table.userId),
   index("idx_forecasts_vehicle_id").on(table.vehicleId),
