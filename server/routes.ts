@@ -2797,12 +2797,12 @@ You behave EXACTLY like a real professional mechanic.
 
       // Map frontend fields to database schema
       const vizoDataWithDefaults = {
-        videoUrl: mediaPath,
+        mediaUrl: mediaPath,
+        mediaType: req.body.mediaType || "video",
         title: req.body.title || "Untitled Clip",
         description: req.body.description || "",
-        category: req.body.category || "other",
         tags: req.body.tags || [],
-        visibility: "public",
+        isPublic: 1,
       };
 
       const vizoData = insertUserVizoSchema.parse(vizoDataWithDefaults);

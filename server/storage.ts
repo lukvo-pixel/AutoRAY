@@ -615,7 +615,7 @@ export class DatabaseStorage implements IStorage {
       .from(userVizos)
       .leftJoin(users, eq(userVizos.userId, users.id))
       .leftJoin(vehicles, eq(userVizos.vehicleId, vehicles.id))
-      .where(eq(userVizos.visibility, "public"))
+      .where(eq(userVizos.isPublic, 1))
       .orderBy(desc(userVizos.createdAt));
     
     return results as UserVizoWithCounts[];
@@ -666,35 +666,29 @@ export class DatabaseStorage implements IStorage {
   // Vizo likes operations
   async toggleVizoLike(vizoId: string, userId: string): Promise<{ liked: boolean; likeCount: number }> {
     // Check if user already liked this vizo
-    const [existingLike] = await db
+    const [vizo] = await db
       .select()
       .from(userVizos)
       .where(eq(userVizos.id, vizoId))
       .limit(1);
 
-    if (existingLike) {
-      // Unlike: remove the like
-      
-      // Decrement like count
-      await db
-        .update(userVizos)
-        .set({ likeCount: drizzleSql`${userVizos.likeCount} - 1` })
-        .where(eq(userVizos.id, vizoId));
-      
-      const [vizo] = await db.select().from(userVizos).where(eq(userVizos.id, vizoId));
-      return { liked: false, likeCount: vizo?.likeCount || 0 };
-    } else {
-      // Like: add the like
-      
-      // Increment like count
-      await db
-        .update(userVizos)
-        .set({ likeCount: drizzleSql`${userVizos.likeCount} + 1` })
-        .where(eq(userVizos.id, vizoId));
-      
-      const [vizo] = await db.select().from(userVizos).where(eq(userVizos.id, vizoId));
-      return { liked: true, likeCount: vizo?.likeCount || 0 };
+    if (!vizo) {
+      return { liked: false, likeCount: 0 };
     }
+
+    // Simple toggle: just increment/decrement like_count
+    const isCurrentlyLiked = (vizo.likeCount || 0) > 0;
+    
+    const newLikeCount = isCurrentlyLiked 
+      ? Math.max(0, (vizo.likeCount || 0) - 1)
+      : (vizo.likeCount || 0) + 1;
+    
+    await db
+      .update(userVizos)
+      .set({ likeCount: newLikeCount })
+      .where(eq(userVizos.id, vizoId));
+    
+    return { liked: !isCurrentlyLiked, likeCount: newLikeCount };
   }
 
   async getUserVizoLikes(userId: string): Promise<string[]> {

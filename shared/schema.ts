@@ -388,24 +388,32 @@ export type PredictiveAnalytics = typeof predictiveAnalytics.$inferSelect;
 export const userVizos = pgTable("user_vizos", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  mechanicId: varchar("mechanic_id"),
   title: varchar("title", { length: 255 }).notNull(),
   description: text("description"),
-  videoUrl: varchar("video_url", { length: 500 }),
-  thumbnailUrl: varchar("thumbnail_url", { length: 500 }),
-  views: integer("views").default(0),
-  likes: integer("likes").default(0),
-  shares: integer("shares").default(0),
-  comments: integer("comments").default(0),
-  category: varchar("category", { length: 50 }), // maintenance, review, tutorial, shop, other
-  tags: text("tags").array().default(sql`ARRAY[]::text[]`),
-  visibility: varchar("visibility", { length: 20 }).default("public"), // public, private, followers-only
+  mediaUrl: text("media_url"),
+  mediaType: varchar("media_type"),
+  thumbnailUrl: text("thumbnail_url"),
+  viewCount: integer("view_count").default(0),
+  likeCount: integer("like_count").default(0),
+  isPublic: integer("is_public").default(1),
+  musicTrack: varchar("music_track"),
+  musicArtist: varchar("music_artist"),
+  spotifyTrackId: varchar("spotify_track_id"),
+  spotifyTrackName: varchar("spotify_track_name"),
+  spotifyArtistNames: text("spotify_artist_names").array(),
+  spotifyPreviewUrl: text("spotify_preview_url"),
+  spotifyExternalUrl: text("spotify_external_url"),
+  spotifyAlbumArt: text("spotify_album_art"),
+  vehicleId: varchar("vehicle_id"),
+  location: varchar("location"),
+  clipMods: jsonb("clip_mods"),
+  tags: text("tags").array(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
   index("idx_user_vizos_user_id").on(table.userId),
   index("idx_user_vizos_created_at").on(table.createdAt),
-  index("idx_user_vizos_views").on(table.views),
+  index("idx_user_vizos_view_count").on(table.viewCount),
 ]);
 
 export const insertUserVizoSchema = createInsertSchema(userVizos).omit({
