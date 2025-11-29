@@ -178,7 +178,7 @@ export default function ChatPage() {
     }
   };
 
-  const messages = Array.isArray(chatData) ? chatData : (chatData?.messages || []);
+  const messages = Array.isArray(chatData) ? chatData : (Array.isArray(chatData?.messages) ? chatData.messages : []);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<any[]>([]);
@@ -451,7 +451,9 @@ export default function ChatPage() {
                               )}
                             </div>
                             <p className="text-xs text-muted-foreground truncate">
-                              {friend.lastMessage ? friend.lastMessage.substring(0, 40) + (friend.lastMessage.length > 40 ? '...' : '') : 'No messages'}
+                              {friend.lastMessage && typeof friend.lastMessage === 'string' 
+                                ? friend.lastMessage.substring(0, 40) + (friend.lastMessage.length > 40 ? '...' : '') 
+                                : 'No messages yet'}
                             </p>
                           </div>
                         </div>

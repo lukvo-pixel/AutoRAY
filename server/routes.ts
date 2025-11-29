@@ -4856,28 +4856,39 @@ You behave EXACTLY like a real professional mechanic.
       const friendIds = (user.friends || []) as string[];
       if (friendIds.length === 0) return res.json([]);
       
-      // Get last message for each friend conversation
-      const friends = await storage.getUsersByIds(friendIds);
+      // Get all friends in single query
+      const allUsers = await storage.getAllUsers();
+      const friends = allUsers.filter(u => friendIds.includes(u.id));
+      
+      // Get messages for each friend
       const friendsWithMessages = await Promise.all(
         friends.map(async (friend) => {
-          const conv = await storage.getOrCreateFriendConversation(userId, friend.id);
-          const messages = await storage.getFriendMessages(conv.id, 1);
-          const lastMsg = messages[messages.length - 1];
-          return {
-            id: friend.id,
-            firstName: friend.firstName,
-            lastName: friend.lastName,
-            username: friend.username,
-            profileImage: friend.profileImage,
-            isVerified: friend.isVerified,
-            lastMessage: lastMsg?.content || null,
-            lastMessageAt: conv.lastMessageAt,
-            conversationId: conv.id,
-          };
+          try {
+            const convs = await storage.getFriendConversations(userId);
+            const conv = convs.find(c => c.user1Id === friend.id || c.user2Id === friend.id);
+            let lastMsg = '';
+            if (conv) {
+              const messages = await storage.getFriendMessages(conv.id, 1);
+              lastMsg = messages.length > 0 ? messages[0]?.content : '';
+            }
+            return {
+              id: friend.id,
+              firstName: friend.firstName,
+              lastName: friend.lastName,
+              username: friend.username || '',
+              profileImage: friend.profileImage,
+              isVerified: friend.isVerified,
+              lastMessage: lastMsg,
+              lastMessageAt: conv?.lastMessageAt,
+              conversationId: conv?.id || '',
+            };
+          } catch (err) {
+            return null;
+          }
         })
       );
       
-      res.json(friendsWithMessages.sort((a, b) => {
+      res.json(friendsWithMessages.filter(Boolean).sort((a: any, b: any) => {
         const timeA = new Date(a.lastMessageAt || 0).getTime();
         const timeB = new Date(b.lastMessageAt || 0).getTime();
         return timeB - timeA;
