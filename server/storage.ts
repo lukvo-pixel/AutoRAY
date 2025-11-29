@@ -6,6 +6,7 @@ import {
   // vehicleMileageLogs, // REMOVED
   maintenanceTemplates,
   userVizos,
+  vizoLikes,
   // vizoCommentLikes, // REMOVED
   predictiveMaintenancePredictions,
   systemHealthScores,
@@ -36,7 +37,7 @@ import {
   // type InsertCarComponent, // REMOVED
   type UserVizo,
   type InsertUserVizo,
-  // type VizoLike, // REMOVED
+  type VizoLike,
   // type InsertVizoLike, // REMOVED
   // type VizoComment, // REMOVED
   // type InsertVizoComment, // REMOVED
@@ -666,6 +667,12 @@ export class DatabaseStorage implements IStorage {
   // Vizo likes operations
   async toggleVizoLike(vizoId: string, userId: string): Promise<{ liked: boolean; likeCount: number }> {
     // Check if user already liked this vizo
+    const [existingLike] = await db
+      .select()
+      .from(vizoLikes)
+      .where(and(eq(vizoLikes.vizoId, vizoId), eq(vizoLikes.userId, userId)))
+      .limit(1);
+
     const [vizo] = await db
       .select()
       .from(userVizos)
@@ -676,26 +683,34 @@ export class DatabaseStorage implements IStorage {
       return { liked: false, likeCount: 0 };
     }
 
-    // Simple toggle: just increment/decrement like_count
-    const isCurrentlyLiked = (vizo.likeCount || 0) > 0;
-    
-    const newLikeCount = isCurrentlyLiked 
-      ? Math.max(0, (vizo.likeCount || 0) - 1)
-      : (vizo.likeCount || 0) + 1;
-    
+    let newLikeCount: number;
+    if (existingLike) {
+      // User already liked - remove the like
+      await db
+        .delete(vizoLikes)
+        .where(and(eq(vizoLikes.vizoId, vizoId), eq(vizoLikes.userId, userId)));
+      newLikeCount = Math.max(0, (vizo.likeCount || 0) - 1);
+    } else {
+      // User hasn't liked - add the like
+      await db
+        .insert(vizoLikes)
+        .values({ vizoId, userId });
+      newLikeCount = (vizo.likeCount || 0) + 1;
+    }
+
     await db
       .update(userVizos)
       .set({ likeCount: newLikeCount })
       .where(eq(userVizos.id, vizoId));
     
-    return { liked: !isCurrentlyLiked, likeCount: newLikeCount };
+    return { liked: !existingLike, likeCount: newLikeCount };
   }
 
   async getUserVizoLikes(userId: string): Promise<string[]> {
     const likes = await db
-      .select({ vizoId: userVizos.id })
-      .from(userVizos)
-      .where(eq(userVizos.userId, userId));
+      .select({ vizoId: vizoLikes.vizoId })
+      .from(vizoLikes)
+      .where(eq(vizoLikes.userId, userId));
     return likes.map(like => like.vizoId);
   }
 

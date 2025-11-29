@@ -430,6 +430,19 @@ export const insertUserVizoSchema = createInsertSchema(userVizos).omit({
 export type InsertUserVizo = z.infer<typeof insertUserVizoSchema>;
 export type UserVizo = typeof userVizos.$inferSelect;
 
+// Vizo Likes junction table
+export const vizoLikes = pgTable("vizo_likes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vizoId: varchar("vizo_id").notNull().references(() => userVizos.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  uniqueIndex("idx_vizo_like_unique").on(table.vizoId, table.userId),
+  index("idx_vizo_likes_user_id").on(table.userId),
+]);
+
+export type VizoLike = typeof vizoLikes.$inferSelect;
+
 // Mechanics table
 export const mechanics = pgTable("mechanics", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
