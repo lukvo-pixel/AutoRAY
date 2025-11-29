@@ -45,7 +45,26 @@ The platform features an Apple-inspired glassmorphism aesthetic with frosted gla
 - Created backend endpoints: POST /api/vizo/messages/:conversationId/mark-read, POST /api/chat/:conversationId/mark-read, POST /api/chat/upload-image
 - Fixed storage.ts imports: added `ne` to drizzle-orm imports for proper query filtering
 - Frontend ImagePlus icon added for image upload UI component
+- Fixed AI chat re-render glitches with streaming message persistence and scroll delay
 - All changes deployed and app running successfully
+
+## EvoSync AI Intelligence Analysis (Session: L1-L5 Evaluation)
+- **Current Level: L3.5 (Transitioning between L3: Structured and L4: Intelligent Multi-Step)**
+- **Key Findings:**
+  - ✓ Strong: Structured maintenance logic, OEM intervals, urgency tier system, 12-dimension evaluation
+  - ✗ Critical Issues: Fabricated failure risk percentages (sequential Math.min formula, not ML-backed), hardcoded user preferences, no learning loops
+  - ✗ Hallucination Risk: ~20-25% (predictions appear confident but lack real data backing)
+  - ✗ Missing: Chain-of-thought reasoning, failure cascade logic, cross-session memory, ML signals
+  
+- **5-Week Upgrade Plan to L4-L5:**
+  - **Week 1:** Fix hallucinations, add confidence reasoning, load user prefs from DB, implement mileage trending (3-4 hrs)
+  - **Week 2:** Add failure cascade patterns, regional pricing, prediction accuracy tracking (7-8 hrs)
+  - **Week 3:** Cross-session memory, user action bias learning, feedback loops (4-5 hrs)
+  - **Week 4:** Failure mode analysis, multi-step reasoning, OEM knowledge base (8-10 hrs)
+  - **Week 5:** Anomaly detection, failure sequencing, cost optimization (7-8 hrs)
+  
+- **Severity Assessment:** 6 HIGH/CRITICAL issues identified; 1-2 demand immediate attention
+- **Full analysis document: EVOSYNC_AI_INTELLIGENCE_ANALYSIS.md** (see attached for complete L1-L5 evaluation, specific code locations, detailed upgrade plan)
 
 ## External Dependencies
 
