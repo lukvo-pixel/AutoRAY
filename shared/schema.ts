@@ -489,6 +489,8 @@ export const vizoMessages = pgTable("vizo_messages", {
   senderId: varchar("sender_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   content: text("content").notNull(),
   isRead: integer("is_read").default(0).notNull(),
+  deliveredAt: timestamp("delivered_at"),
+  readAt: timestamp("read_at"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   index("idx_vizo_messages_conversation_id").on(table.conversationId),

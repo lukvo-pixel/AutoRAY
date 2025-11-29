@@ -71,10 +71,15 @@ function formatConversationDate(date: Date) {
 
 export default function ChatPage() {
   const [, setLocation] = useLocation();
-  const { addNotification } = useNotification();
+  const { addNotification, setActiveConversation } = useNotification();
   const [activeTab, setActiveTab] = useState<MessageTab>("vizo");
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   
+  // Update active conversation in notification context
+  useEffect(() => {
+    setActiveConversation(selectedConversation);
+  }, [selectedConversation, setActiveConversation]);
+
   // CRITICAL: Reset conversation ID when tab switches to prevent message mixing
   useEffect(() => {
     setSelectedConversation(null);
@@ -156,14 +161,17 @@ export default function ChatPage() {
       const newMessages = messages.slice(prevMessagesCount);
       
       newMessages.forEach((msg: any) => {
-        if (msg.sender?.id !== user?.id) {
-          // Global notification for incoming message
-          const senderName = msg.sender?.firstName || "Mechanic";
+        if (msg.senderId !== user?.id) {
+          // Only notify if NOT already in this conversation
+          const senderName = msg.sender?.firstName || (msg.senderName || "Someone");
           addNotification({
             title: `Message from ${senderName}`,
             description: msg.content.substring(0, 50) + (msg.content.length > 50 ? "..." : ""),
             type: "info",
             duration: 4000,
+          }, {
+            skipIfConversationOpen: true,
+            conversationId: selectedConversation || undefined,
           });
 
           // Play sound notification

@@ -10,16 +10,24 @@ export interface Notification {
 
 interface NotificationContextType {
   notifications: Notification[];
-  addNotification: (notification: Omit<Notification, "id">) => string;
+  addNotification: (notification: Omit<Notification, "id">, options?: { skipIfConversationOpen?: boolean; conversationId?: string }) => string;
   removeNotification: (id: string) => void;
+  setActiveConversation: (conversationId: string | null) => void;
+  activeConversation: string | null;
 }
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 
 export function NotificationProvider({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [activeConversation, setActiveConversation] = useState<string | null>(null);
 
-  const addNotification = useCallback((notification: Omit<Notification, "id">) => {
+  const addNotification = useCallback((notification: Omit<Notification, "id">, options?: { skipIfConversationOpen?: boolean; conversationId?: string }) => {
+    // Skip if user is already in this conversation
+    if (options?.skipIfConversationOpen && options?.conversationId && activeConversation === options.conversationId) {
+      return "";
+    }
+
     const id = Math.random().toString(36).substr(2, 9);
     const fullNotification: Notification = { ...notification, id, type: notification.type || "default" };
     
@@ -32,14 +40,14 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     }
     
     return id;
-  }, []);
+  }, [activeConversation]);
 
   const removeNotification = useCallback((id: string) => {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
   }, []);
 
   return (
-    <NotificationContext.Provider value={{ notifications, addNotification, removeNotification }}>
+    <NotificationContext.Provider value={{ notifications, addNotification, removeNotification, setActiveConversation, activeConversation }}>
       {children}
     </NotificationContext.Provider>
   );
