@@ -4378,6 +4378,21 @@ You behave EXACTLY like a real professional mechanic.
         console.error("[Booking→Calendar] Failed to sync calendar event status:", calendarError);
       }
       
+      // HOOK: Send automated notification to customer's chat inbox
+      try {
+        const { declineReason } = req.body;
+        const notification = await storage.sendBookingStatusNotification(
+          { ...booking, ...updated },
+          mechanic,
+          status,
+          declineReason
+        );
+        console.log(`[Booking→Chat] Sent notification to customer:`, notification?.id);
+      } catch (chatError) {
+        // Log but don't fail status update if chat notification fails
+        console.error("[Booking→Chat] Failed to send notification:", chatError);
+      }
+      
       res.json({ success: true, booking: updated });
     } catch (error: any) {
       console.error("Error updating booking status:", error);

@@ -1702,6 +1702,103 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
+  // Find or create a conversation between a user and a mechanic
+  async findOrCreateConversation(userId: string, mechanicId: string): Promise<string> {
+    const { chatConversations } = await import("@shared/schema");
+    
+    // Check if conversation already exists
+    const existing = await db
+      .select()
+      .from(chatConversations)
+      .where(and(
+        eq(chatConversations.userId, userId),
+        eq(chatConversations.mechanicId, mechanicId)
+      ))
+      .limit(1);
+    
+    if (existing.length > 0) {
+      return existing[0].id;
+    }
+    
+    // Create new conversation
+    const [conversation] = await db
+      .insert(chatConversations)
+      .values({
+        userId,
+        mechanicId,
+        lastMessageAt: new Date(),
+      })
+      .returning();
+    
+    return conversation.id;
+  }
+
+  // Send automated booking status notification to customer
+  async sendBookingStatusNotification(
+    booking: any,
+    mechanic: any,
+    status: string,
+    declineReason?: string
+  ): Promise<any> {
+    const { chatMessages, chatConversations } = await import("@shared/schema");
+    
+    // Find or create conversation between customer and mechanic
+    const conversationId = await this.findOrCreateConversation(booking.userId, booking.mechanicId);
+    
+    // Format the notification message
+    const statusEmojis: Record<string, string> = {
+      accepted: "Approved",
+      declined: "Declined",
+      completed: "Completed",
+      pending: "Pending",
+      cancelled: "Cancelled",
+    };
+    
+    const formattedDate = booking.preferredDate 
+      ? new Date(booking.preferredDate).toLocaleString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        })
+      : "To be scheduled";
+    
+    let message = `📅 Booking Update\n\nYour request for **${booking.serviceNeeded}** with **${mechanic.businessName || "Mechanic"}** on **${formattedDate}** has been **${statusEmojis[status] || status}**.`;
+    
+    if (status === "declined" && declineReason) {
+      message += `\n\nReason: ${declineReason}`;
+    }
+    
+    if (status === "accepted") {
+      message += `\n\nPlease arrive on time. Contact the shop if you need to reschedule.`;
+    }
+    
+    if (status === "completed") {
+      message += `\n\nThank you for choosing our service! We appreciate your business.`;
+    }
+    
+    // Insert the message (send from mechanic's user account)
+    const [notificationMessage] = await db
+      .insert(chatMessages)
+      .values({
+        conversationId,
+        senderId: mechanic.userId, // Message from mechanic's user account
+        content: message,
+        isRead: 0,
+      })
+      .returning();
+    
+    // Update conversation's lastMessageAt
+    await db
+      .update(chatConversations)
+      .set({ lastMessageAt: new Date() })
+      .where(eq(chatConversations.id, conversationId));
+    
+    return notificationMessage;
+  }
+
   // Get unread message count for a user
   async getUserUnreadCount(userId: string): Promise<number> {
     const { chatConversations, chatMessages } = await import("@shared/schema");
