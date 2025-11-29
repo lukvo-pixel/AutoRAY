@@ -26,6 +26,7 @@ import { SeasonalHeader } from "@/components/seasonal-header";
 import { ForecastLoading } from "@/components/forecast-loading";
 import { ProactiveMaintenanceCard } from "@/components/proactive-maintenance-card";
 import { EvosyncRecommendationPanel } from "@/components/evosync-recommendation-panel";
+import { NextBookingCard } from "@/components/next-booking-card";
 
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
@@ -570,6 +571,11 @@ export default function Dashboard() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Next Booking Card - Calendar Section */}
+      <div className="w-full">
+        <NextBookingCard />
+      </div>
 
       {/* Advanced AI Insights Panel - BEFORE Vehicle System Health */}
       <div className="w-full">

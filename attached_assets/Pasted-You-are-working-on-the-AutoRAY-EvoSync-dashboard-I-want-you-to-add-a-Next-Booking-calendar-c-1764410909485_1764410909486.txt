@@ -1,0 +1,86 @@
+You are working on the AutoRAY / EvoSync dashboard.
+
+I want you to add a **"Next Booking" calendar card** under the Maintenance section on the main dashboard/Command Center screen. This card should show the user's next upcoming mechanic appointment and what it’s for.
+
+Requirements:
+
+1. DATA LOGIC
+   - Create a server-side helper or API (reuse existing patterns in the project) to fetch the current user’s next booking.
+   - The function should:
+     - Identify the current user (session user).
+     - Look up bookings linked to this user (via userId or vehicleId, depending on our schema).
+     - Filter for future bookings only: bookingDateTime >= now.
+     - Filter to relevant statuses: PENDING, CONFIRMED, or IN_PROGRESS (exclude CANCELLED / COMPLETED).
+     - Order by date/time ascending and return the first booking.
+   - Return fields at least:
+     - id
+     - startDateTime
+     - serviceName (e.g. "Oil Change", "Brake Repair")
+     - mechanicName or shopName
+     - status
+
+   Example TypeScript shape (adapt to our real models):
+
+   interface NextBooking {
+     id: string;
+     startDateTime: Date;
+     serviceName: string;
+     mechanicName: string;
+     status: "PENDING" | "CONFIRMED" | "IN_PROGRESS";
+   }
+
+2. UI COMPONENT
+   - Create a reusable React component, e.g. `NextBookingCard.tsx`.
+   - Place it on the main dashboard / command center screen, under the Maintenance section (in the same column as Maintenance Plan / Add Maintenance / Service History, or just below "Advanced AI Insights" if that’s where maintenance lives).
+   - The card should be a square/rectangular tile styled consistently with the existing glassmorphism theme.
+
+   Layout inside the card (desktop):
+
+   ┌───────────────────────────────────────┐
+   │  [calendar icon]  Next Booking       │
+   │  2025 Toyota Tacoma (small text)     │
+   │                                       │
+   │  BIG DATE:  Sat, Nov 30              │
+   │  TIME:      2:30 PM                  │
+   │  SERVICE:   Oil Change & Inspection  │
+   │  MECHANIC:  Luat Vo Auto Repair      │
+   │                                       │
+   │  [ status pill: Confirmed ]  [ View Details › ]  │
+   └───────────────────────────────────────┘
+
+   - Use a small calendar or clock icon in the header.
+   - Use a bigger font for the date, smaller labels for service + mechanic.
+   - Status pill colors:
+     - Pending: amber/yellow
+     - Confirmed: green
+     - In Progress: blue
+
+3. EMPTY STATE
+   - If the user has **no upcoming bookings**, the card should display:
+
+     Title: Next Booking
+     Body:  "No upcoming bookings."
+     Button: "Book a Service"
+
+   - The button should navigate to the existing mechanic marketplace / booking flow route.
+
+4. INTERACTIONS
+   - Clicking "View Details" should take the user to the booking details page or the bookings list filtered to that booking (reuse whatever route we already have for booking details).
+   - The whole card can have a subtle hover effect (slight lift / glow) but don’t overdo the animation.
+
+5. STYLE
+   - Match the current AutoRAY theme:
+     - Dark glassmorphism background
+     - Soft rounded corners (same radius as other cards)
+     - Subtle border / gradient consistent with our UI.
+   - On small screens, stack the text vertically so it remains readable.
+
+6. IMPLEMENTATION DETAILS
+   - Reuse our existing data-fetching pattern (tRPC / API route / server component) instead of inventing a new one.
+   - Make sure the card handles the loading state gracefully (e.g., skeleton shimmer or a simple "Loading next booking…" line).
+   - Do not hardcode any date/service/mechanic values; everything must come from real booking data.
+
+After you implement this, show me:
+- The new server/utility function that fetches the next booking.
+- The `NextBookingCard` React component.
+- The place in the dashboard where you mounted this component.

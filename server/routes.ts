@@ -20,6 +20,7 @@ import {
   getVehicleIssuesToday,
   getComprehensiveBusinessIntelligence,
 } from "./mechanic-dashboard-stats";
+import { getNextBooking } from "./next-booking-helper";
 import Stripe from "stripe";
 import multer from "multer";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
@@ -4576,6 +4577,18 @@ You behave EXACTLY like a real professional mechanic.
     } catch (error: any) {
       console.error("Error fetching bookings:", error);
       res.status(500).json({ error: "Failed to fetch bookings" });
+    }
+  });
+
+  // Get next upcoming booking for current user
+  app.get("/api/bookings/next", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      const nextBooking = await getNextBooking(userId);
+      res.json(nextBooking);
+    } catch (error: any) {
+      console.error("Error fetching next booking:", error);
+      res.status(500).json({ error: "Failed to fetch next booking" });
     }
   });
 
