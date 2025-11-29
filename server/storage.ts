@@ -110,13 +110,14 @@ export interface IStorage {
   // Vehicle operations
   getVehicles(userId: string): Promise<Vehicle[]>;
   getVehicleById(vehicleId: string): Promise<Vehicle | undefined>;
+  getVehicle(vehicleId: string): Promise<Vehicle | undefined>;
   createVehicle(vehicle: InsertVehicle): Promise<Vehicle>;
   updateVehicle(id: string, data: Partial<Vehicle>): Promise<Vehicle | undefined>;
   deleteVehicle(id: string): Promise<void>;
   updateVehicleMileage(vehicleId: string, mileage: number): Promise<Vehicle | undefined>;
 
   // Maintenance operations
-  getMaintenanceRecords(vehicleId: string): Promise<MaintenanceRecord[]>;
+  getMaintenanceRecords(userId: string, vehicleId?: string): Promise<MaintenanceRecord[]>;
   createMaintenanceRecord(record: InsertMaintenanceRecord): Promise<MaintenanceRecord>;
   updateMaintenanceRecord(id: string, data: Partial<MaintenanceRecord>): Promise<MaintenanceRecord | undefined>;
   deleteMaintenanceRecord(id: string): Promise<void>;
@@ -211,9 +212,18 @@ export interface IStorage {
   getUserFriends(userId: string): Promise<(User & { lastMessage?: string; lastMessageAt?: Date })[]>;
 
   getUpcomingScheduledEvents(userId: string): Promise<any[]>;
+
+  // AI Chat operations
+  getAiChatMessages(userId: string, limit?: number): Promise<any[]>;
+  createAiChatMessage(message: { role: string; content: string }, userId: string): Promise<any>;
+  getUserUnreadCount(userId: string): Promise<number>;
+  getMechanicUnreadCount(mechanicId: string): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
+  // AI Chat in-memory store (transient session data)
+  private aiChatSessions: Map<string, Array<{ role: string; content: string }>> = new Map();
+
   // User operations
   async getUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
@@ -340,6 +350,10 @@ export class DatabaseStorage implements IStorage {
     return vehicle;
   }
 
+  async getVehicle(vehicleId: string): Promise<Vehicle | undefined> {
+    return this.getVehicleById(vehicleId);
+  }
+
   async createVehicle(vehicle: InsertVehicle): Promise<Vehicle> {
     const [newVehicle] = await db.insert(vehicles).values(vehicle).returning();
     return newVehicle;
@@ -364,8 +378,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Maintenance operations
-  async getMaintenanceRecords(vehicleId: string): Promise<MaintenanceRecord[]> {
-    return db.select().from(maintenanceRecords).where(eq(maintenanceRecords.vehicleId, vehicleId));
+  async getMaintenanceRecords(userId: string, vehicleId?: string): Promise<MaintenanceRecord[]> {
+    if (vehicleId) {
+      return db.select().from(maintenanceRecords).where(eq(maintenanceRecords.vehicleId, vehicleId));
+    }
+    // If no vehicleId, get all records for user's vehicles
+    const userVehicles = await this.getVehicles(userId);
+    if (userVehicles.length === 0) return [];
+    const vehicleIds = userVehicles.map(v => v.id);
+    return db.select().from(maintenanceRecords).where(sql`${maintenanceRecords.vehicleId} IN (${sql.join(vehicleIds)})`);
   }
 
   async createMaintenanceRecord(record: InsertMaintenanceRecord): Promise<MaintenanceRecord> {
@@ -948,6 +969,45 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteServicePricing() {}
+
+  // AI Chat operations
+  async getAiChatMessages(userId: string, limit = 10): Promise<any[]> {
+    const messages = this.aiChatSessions.get(userId) || [];
+    return messages.slice(-limit);
+  }
+
+  async createAiChatMessage(message: { role: string; content: string }, userId: string): Promise<any> {
+    if (!this.aiChatSessions.has(userId)) {
+      this.aiChatSessions.set(userId, []);
+    }
+    const messages = this.aiChatSessions.get(userId)!;
+    messages.push(message);
+    // Keep only last 50 messages per session to avoid memory bloat
+    if (messages.length > 50) {
+      messages.shift();
+    }
+    return message;
+  }
+
+  async getUserUnreadCount(userId: string): Promise<number> {
+    const conversations = await this.getUserConversations(userId);
+    let unreadCount = 0;
+    for (const conv of conversations) {
+      const count = await this.getUnreadConversationCount(conv.id, userId);
+      unreadCount += count;
+    }
+    return unreadCount;
+  }
+
+  async getMechanicUnreadCount(mechanicId: string): Promise<number> {
+    const conversations = await this.getMechanicConversations(mechanicId);
+    let unreadCount = 0;
+    for (const conv of conversations) {
+      const count = await this.getUnreadConversationCount(conv.id, mechanicId);
+      unreadCount += count;
+    }
+    return unreadCount;
+  }
 }
 
 export const storage = new DatabaseStorage();
