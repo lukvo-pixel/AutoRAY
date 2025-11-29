@@ -376,10 +376,18 @@ export default function ChatPage() {
             <FollowCircles
               circles={followCircles}
               selectedId={selectedConversation || undefined}
-              onSelectCircle={(userId) => {
-                const friend = conversations?.find((f: any) => f.id === userId);
-                if (friend) {
-                  setSelectedConversation(friend.conversationId);
+              onSelectCircle={async (userId) => {
+                try {
+                  // Get or create conversation with this user
+                  const response = await apiRequest("POST", `/api/vizo/conversation/${userId}`, {}) as any;
+                  if (response?.conversationId) {
+                    setSelectedConversation(response.conversationId);
+                    // Refetch conversations to include this user
+                    queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
+                  }
+                } catch (error) {
+                  console.error("Failed to load conversation:", error);
+                  toast({ title: "Failed to load conversation", variant: "destructive" });
                 }
               }}
               isLoading={loadingCircles}
@@ -448,12 +456,16 @@ export default function ChatPage() {
 
               {activeTab === "vizo" && !searchQuery && Array.isArray(conversations) ? (
                 <div className="divide-y divide-border/20">
-                  {!Array.isArray(conversations) || conversations.length === 0 ? (
+                  {!Array.isArray(conversations) || (conversations.length === 0 && followCircles.length === 0) ? (
                     <div className="p-6 text-center text-muted-foreground">
-                      <p className="text-sm mb-4">No friends yet</p>
+                      <p className="text-sm mb-4">No one to message yet</p>
                       <Button variant="outline" onClick={() => setLocation("/vizo")} className="text-xs" data-testid="button-browse-vizo">
                         Browse Vizo Feed
                       </Button>
+                    </div>
+                  ) : conversations.length === 0 ? (
+                    <div className="p-6 text-center text-muted-foreground">
+                      <p className="text-sm">Select someone to start messaging</p>
                     </div>
                   ) : (
                     conversations.map((friend: any) => (

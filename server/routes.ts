@@ -4891,28 +4891,28 @@ You behave EXACTLY like a real professional mechanic.
     try {
       const userId = req.user.claims.sub;
       
-      // Get mutual followers (only show people who follow each other)
-      const mutuals = await storage.getMutuals(userId);
-      if (mutuals.length === 0) return res.json([]);
+      // Get all people I follow (not just mutuals)
+      const following = await storage.getFollowing(userId);
+      if (following.length === 0) return res.json([]);
       
-      // Get messages for each mutual
-      const mutualsWithMessages = await Promise.all(
-        mutuals.map(async (mutual) => {
+      // Get messages for each person I follow
+      const followingWithMessages = await Promise.all(
+        following.map(async (person) => {
           try {
             const convs = await storage.getFriendConversations(userId);
-            const conv = convs.find(c => c.user1Id === mutual.id || c.user2Id === mutual.id);
+            const conv = convs.find(c => c.user1Id === person.id || c.user2Id === person.id);
             let lastMsg = '';
             if (conv) {
               const messages = await storage.getFriendMessages(conv.id, 1);
               lastMsg = messages.length > 0 ? messages[0]?.content : '';
             }
             return {
-              id: mutual.id,
-              firstName: mutual.firstName,
-              lastName: mutual.lastName,
-              username: mutual.username || '',
-              profileImage: mutual.profileImage,
-              isVerified: mutual.isVerified,
+              id: person.id,
+              firstName: person.firstName,
+              lastName: person.lastName,
+              username: person.username || '',
+              profileImage: person.profileImage,
+              isVerified: person.isVerified,
               lastMessage: lastMsg,
               lastMessageAt: conv?.lastMessageAt,
               conversationId: conv?.id || '',
@@ -4923,7 +4923,7 @@ You behave EXACTLY like a real professional mechanic.
         })
       );
       
-      res.json(mutualsWithMessages.filter(Boolean).sort((a: any, b: any) => {
+      res.json(followingWithMessages.filter(Boolean).sort((a: any, b: any) => {
         const timeA = new Date(a.lastMessageAt || 0).getTime();
         const timeB = new Date(b.lastMessageAt || 0).getTime();
         return timeB - timeA;
@@ -4931,6 +4931,42 @@ You behave EXACTLY like a real professional mechanic.
     } catch (error) {
       console.error("[/messages/vizo] Error:", error);
       res.status(500).json({ error: "Failed to fetch vizo messages" });
+    }
+  });
+
+  // Get or create Vizo conversation with a user
+  app.post("/api/vizo/conversation/:userId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const targetUserId = req.params.userId;
+      
+      if (!targetUserId) {
+        return res.status(400).json({ error: "Target user ID required" });
+      }
+      
+      // Get or create conversation
+      const conversation = await storage.getOrCreateFriendConversation(userId, targetUserId);
+      
+      // Get user info for targetUserId
+      const targetUser = await storage.getUser(targetUserId);
+      
+      // Get last message
+      const messages = await storage.getFriendMessages(conversation.id, 1);
+      const lastMsg = messages.length > 0 ? messages[0]?.content : '';
+      
+      res.json({
+        conversationId: conversation.id,
+        id: targetUser?.id,
+        firstName: targetUser?.firstName,
+        lastName: targetUser?.lastName,
+        username: targetUser?.username || '',
+        profileImage: targetUser?.profileImage,
+        isVerified: targetUser?.isVerified,
+        lastMessage: lastMsg,
+      });
+    } catch (error: any) {
+      console.error("[/api/vizo/conversation] Error:", error);
+      res.status(500).json({ error: "Failed to get or create conversation" });
     }
   });
 
