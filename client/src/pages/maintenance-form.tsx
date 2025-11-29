@@ -555,9 +555,9 @@ export default function MaintenanceForm() {
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent className="max-h-[300px] z-50" side="bottom" sideOffset={4}>
-                                  {Object.values(MAINTENANCE_CATEGORIES).map((category) => (
-                                    <SelectItem key={category.name} value={category.name}>
-                                      {category.name}
+                                  {MAINTENANCE_CATEGORIES.map((category) => (
+                                    <SelectItem key={category} value={category}>
+                                      {category}
                                     </SelectItem>
                                   ))}
                                 </SelectContent>
