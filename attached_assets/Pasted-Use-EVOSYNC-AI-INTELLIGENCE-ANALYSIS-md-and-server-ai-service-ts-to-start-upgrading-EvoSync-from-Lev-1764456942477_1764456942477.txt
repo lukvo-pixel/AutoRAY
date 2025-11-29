@@ -1,0 +1,81 @@
+Use EVOSYNC_AI_INTELLIGENCE_ANALYSIS.md and server/ai-service.ts to start upgrading EvoSync from Level 3.5 toward Level 4.
+
+Focus on fixing the critical weaknesses the analysis identified WITHOUT breaking the existing UI or routes.
+
+PHASE 1 – STOP FAKE INTELLIGENCE (NO MORE FABRICATED NUMBERS)
+1. Replace the hardcoded failure risk sequence:
+   - Currently something like: Math.min(95, 35 + index * 8)
+   - Remove any “index-based” fake math.
+2. Instead, compute failure_risk% from REAL signals:
+   - mileage since last service vs recommended interval
+   - driving style (aggressive / normal / gentle)
+   - environment (city vs highway, hot vs cold)
+   - age of component
+   - any existing anomalies/warnings for that system
+3. Keep it simple: start with a weighted scoring system, then map to a 0–100% risk score.
+4. In the response object, include a `risk_explanation` field that clearly explains WHY the risk is high (list the top 2–4 contributing factors).
+
+PHASE 2 – REAL MILEAGE TRENDS
+1. Implement a function like `estimateMonthlyMileage(history)`:
+   - Input: array of { odometer, date } from service history and/or logged mileage.
+   - Compute actual miles per month using the date gaps, not a fixed 1,200 mi/month.
+2. Fall back to 1,200 mi/month ONLY if the user has no history at all.
+3. Use this function everywhere you currently assume a constant monthly mileage:
+   - next-service prediction
+   - wear progression
+   - risk trend projections
+
+PHASE 3 – BASIC USER LEARNING (PERSONALIZATION V2)
+1. Create a lightweight user profile structure, for example:
+   {
+     driverId,
+     avgMonthlyMileage,
+     drivingStyle,
+     climateProfile,
+     cityVsHighwayRatio,
+     lastUpdated
+   }
+2. On each new request, update this profile based on:
+   - new mileage data
+   - selected driving type (city/highway/mixed)
+   - climate or region info if available
+3. Use this profile to slightly adjust:
+   - risk scores
+   - recommended intervals
+   - priority of suggested actions
+4. IMPORTANT: personalize based on stored profile, not just the current request body.
+
+PHASE 4 – FAILURE CASCADES (RELATED SYSTEMS)
+1. Add a simple failure-cascade model:
+   - Example relationships:
+     - brake_fluid issues → increase risk for brake_pads + rotors
+     - coolant system issues → increase risk for engine_overheat + head_gasket
+     - charging system issues → affect battery + starting subsystem
+2. Implement a small map like:
+   const failureGraph = {
+     "coolant_system": ["engine_block", "head_gasket"],
+     "brake_fluid": ["front_brakes", "rear_brakes"],
+     ...
+   };
+3. When one system has high risk or anomalies, bump the risk of its related systems by a small, controlled amount (e.g., +5–15%, capped).
+
+PHASE 5 – REDUCE HALLUCINATIONS
+1. Only generate predictions that are backed by data:
+   - If there is no mileage, no history, and no vehicle metadata, mark the item as:
+     { confidence: "low", reason: "Insufficient data" }
+   - Do NOT invent precise percentages in this case.
+2. Introduce a `confidence_level` field: "high", "medium", "low".
+3. In any AI message or explanation, reference this confidence level and reason explicitly.
+
+GENERAL REQUIREMENTS
+- Keep APIs backward-compatible: do not break the response shape used by the frontend.
+- Add inline comments explaining where each change corresponds to the analysis findings.
+- Wherever you change risk logic, include TODO comments pointing back to the relevant section of EVOSYNC_AI_INTELLIGENCE_ANALYSIS.md.
+- After implementing, add a short summary of what changed into EVOSYNC_AI_INTELLIGENCE_ANALYSIS.md under a new section: "Phase 1–2 Implemented Upgrades".
+
+When you’re done, show me:
+- The updated functions for risk scoring
+- The new mileage trend function
+- The user profile structure
+- The failure_cascade logic
+so I can review and iterate.
