@@ -16,6 +16,7 @@ import { UserSearchResultCard } from "@/components/user-search-result-card";
 import { FriendRequestPanel } from "@/components/friend-request-panel";
 import { FriendRequestButton } from "@/components/friend-request-button";
 import { FriendRequestModal } from "@/components/friend-request-modal";
+import { FollowCircles } from "@/components/follow-circles";
 
 type MessageTab = "vizo" | "mechanic";
 
@@ -86,6 +87,12 @@ export default function ChatPage() {
   const { data: conversations, isLoading: loadingConversations } = useQuery({
     queryKey: [activeTab === "vizo" ? "/messages/vizo" : "/messages/mechanics"],
     refetchInterval: 5000,
+  });
+
+  const { data: followCircles = [], isLoading: loadingCircles } = useQuery({
+    queryKey: ["/api/follows/following-with-profile"],
+    enabled: activeTab === "vizo",
+    refetchInterval: 10000,
   });
 
   // Fetch separate unread counts for tabs
@@ -363,6 +370,21 @@ export default function ChatPage() {
       <div className="flex flex-1 overflow-hidden">
         {/* Left Panel - Conversation List / Friend Search */}
         <div className="w-80 border-r border-border/20 flex flex-col">
+          {/* Follow Circles - Show in Vizo tab */}
+          {activeTab === "vizo" && (
+            <FollowCircles
+              circles={followCircles}
+              selectedId={selectedConversation || undefined}
+              onSelectCircle={(userId) => {
+                const friend = conversations?.find((f: any) => f.id === userId);
+                if (friend) {
+                  setSelectedConversation(friend.conversationId);
+                }
+              }}
+              isLoading={loadingCircles}
+            />
+          )}
+
           {/* Friend Requests Panel - Always show in Vizo tab */}
           {activeTab === "vizo" && (
             <FriendRequestPanel

@@ -5028,6 +5028,29 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  app.get("/api/follows/following-with-profile", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const following = await storage.getFollowing(userId);
+      
+      // Check which ones are mutual follows
+      const result = await Promise.all(
+        following.map(async (user) => ({
+          id: user.id,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          profileImage: user.profileImage,
+          isMutual: await storage.checkMutualFollow(userId, user.id),
+        }))
+      );
+      
+      res.json(result);
+    } catch (error) {
+      console.error("[/api/follows/following-with-profile] Error:", error);
+      res.status(500).json({ error: "Failed to fetch following" });
+    }
+  });
+
   app.get("/api/chat/conversations/:conversationId/messages", isAuthenticated, async (req: any, res) => {
     try {
       const { conversationId } = req.params;
