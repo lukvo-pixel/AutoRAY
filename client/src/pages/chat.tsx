@@ -617,6 +617,84 @@ export default function ChatPage() {
                   </div>
                 </div>
               </div>
+
+              {/* Vizo Messages */}
+              <ScrollArea className="flex-1 px-6 py-4">
+                {loadingMessages ? (
+                  <div className="flex items-center justify-center h-full">
+                    <div className="animate-spin h-6 w-6 border-2 border-blue-500 border-t-transparent rounded-full" />
+                  </div>
+                ) : !Array.isArray(messages) || messages.length === 0 ? (
+                  <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
+                    No messages yet. Start the conversation!
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {messages.map((msg: any) => {
+                      const isMe = msg.senderId === user?.id;
+                      return (
+                        <div
+                          key={msg.id}
+                          className={`flex ${isMe ? "justify-end" : "justify-start"}`}
+                          data-testid={`message-${msg.id}`}
+                        >
+                          <div className={`max-w-xs ${isMe ? "items-end" : "items-start"} flex flex-col`}>
+                            <div
+                              className={`rounded-2xl px-4 py-2 text-sm ${
+                                isMe
+                                  ? "bg-blue-600 text-white rounded-br-sm"
+                                  : "bg-gray-700 text-gray-100 rounded-bl-sm"
+                              }`}
+                            >
+                              <p className="break-words">{msg.content || ''}</p>
+                            </div>
+                            {msg.createdAt && (
+                              <div className={`flex items-center gap-1 text-xs text-muted-foreground mt-1 ${isMe ? "justify-end" : "justify-start"}`}>
+                                <span>{format(new Date(msg.createdAt), "h:mm a")}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {isTyping && (
+                      <div className="flex justify-start">
+                        <div className="bg-gray-700 rounded-2xl px-4 py-2 rounded-bl-sm">
+                          <div className="flex gap-1">
+                            <div className="h-2 w-2 rounded-full bg-gray-400 animate-bounce" />
+                            <div className="h-2 w-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: "0.1s" }} />
+                            <div className="h-2 w-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: "0.2s" }} />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    <div ref={messagesEndRef} />
+                  </div>
+                )}
+              </ScrollArea>
+
+              {/* Vizo Message Input */}
+              <div className="flex gap-3 items-end p-6 border-t border-border/20">
+                <Textarea
+                  ref={inputRef}
+                  placeholder="Message..."
+                  value={messageInput}
+                  onChange={(e) => setMessageInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  className="resize-none border-border/30 rounded-2xl text-sm"
+                  rows={1}
+                  data-testid="input-message"
+                />
+                <Button
+                  size="icon"
+                  variant="default"
+                  onClick={handleSendMessage}
+                  disabled={!messageInput.trim() || sendMutation.isPending}
+                  data-testid="button-send-message"
+                >
+                  <Send className="h-4 w-4" />
+                </Button>
+              </div>
             </>
           ) : (
             <>
