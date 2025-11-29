@@ -706,51 +706,13 @@ export class DatabaseStorage implements IStorage {
       .where(eq(userVizos.id, vizoId));
   }
 
-  // Vizo comments operations
-  async getVizoComments(vizoId: string): Promise<Array<VizoComment & { userName: string; userAvatar: string | null; likeCount: number; replies?: Array<VizoComment & { userName: string; userAvatar: string | null; likeCount: number }> }>> {
-    const comments = await db
-      .select({
-        ...getTableColumns(vizoComments),
-        firstName: users.firstName,
-        lastName: users.lastName,
-        userAvatar: users.profileImage,
-      })
-      .from(vizoComments)
-      .leftJoin(users, eq(vizoComments.userId, users.id))
-      .where(eq(vizoComments.vizoId, vizoId));
-    
-    // Map comments to proper structure
-    const mappedComments = comments.map(c => ({
-      id: c.id,
-      vizoId: c.vizoId,
-      userId: c.userId,
-      parentCommentId: c.parentCommentId,
-      text: c.text,
-      createdAt: c.createdAt,
-      userName: c.firstName && c.lastName ? `${c.firstName} ${c.lastName}` : c.firstName || 'Anonymous',
-      userAvatar: c.userAvatar || null,
-      likeCount: Number(c.likeCount) || 0,
-    }));
-
-    // Organize comments into threaded structure
-    const parentComments = mappedComments.filter(c => !c.parentCommentId);
-    const replyComments = mappedComments.filter(c => c.parentCommentId);
-    
-    // Attach replies to their parent comments - always include replies array (empty if no replies)
-    return parentComments.map(parent => ({
-      ...parent,
-      replies: replyComments
-        .filter(reply => reply.parentCommentId === parent.id)
-        .sort((a, b) => (a.createdAt && b.createdAt) ? new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() : 0) // Sort replies oldest first - filter().sort() always returns array
-    }));
+  // Vizo comments operations - STUBBED (table not yet created)
+  async getVizoComments(vizoId: string): Promise<any[]> {
+    return [];
   }
 
-  async createVizoComment(commentData: InsertVizoComment & { userId: string; parentCommentId?: string }): Promise<VizoComment> {
-    const [comment] = await db
-      .insert(vizoComments)
-      .values(commentData)
-      .returning();
-    return comment;
+  async createVizoComment(commentData: any): Promise<any> {
+    return null;
   }
 
   async deleteVizoComment() {}
