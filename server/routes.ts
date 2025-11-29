@@ -3563,10 +3563,11 @@ You behave EXACTLY like a real professional mechanic.
   // Get all verified mechanics
   app.get("/api/mechanics", async (req, res) => {
     try {
-      const mechanics = await storage.getMechanics();
-      res.json({ mechanics });
+      const mechanics = await storage.getAllMechanics();
+      res.json(mechanics || []);
     } catch (error: any) {
-      res.status(500).json({ error: "Failed to fetch mechanics" });
+      console.error("Error fetching mechanics:", error);
+      res.status(200).json([]);
     }
   });
 
