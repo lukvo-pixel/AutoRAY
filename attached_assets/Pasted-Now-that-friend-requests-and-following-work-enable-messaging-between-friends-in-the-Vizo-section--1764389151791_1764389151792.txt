@@ -1,0 +1,128 @@
+Now that friend requests and following work, enable messaging between friends in the Vizo section.
+
+I want the system to work like Instagram/TikTok DMs:
+
+✅ 1. Show Friends in the Messages Sidebar
+
+In Vizo → Messages, automatically load and list every user who is in:
+
+friends[]
+
+
+For each friend, show:
+
+profile picture
+
+full name
+
+@username
+
+last message preview (if exists)
+
+online indicator (optional)
+
+This should appear on the left panel, replacing the “Social feed interactions only” text when friends exist.
+
+✅ 2. Clicking a Friend Opens a Chat
+
+When clicking a friend:
+
+Open a chat window on the right side
+
+Show a full messaging UI
+
+Display conversation history
+
+Scroll to newest message
+
+Match the EvoSync/Vizo neon theme
+
+✅ 3. Create / Load Chat Rooms
+
+Chats should be created using a consistent schema:
+
+messages/
+   chatId (created from sorted UIDs: uidA_uidB)
+       participants: [uidA, uidB]
+       lastMessage: "text"
+       lastTimestamp: 123456789
+       messages: [
+           { from, to, text, timestamp }
+       ]
+
+
+Generate chatId by sorting the two user IDs alphabetically so that both users open the same room.
+
+✅ 4. Sending Messages
+
+When sending a message:
+
+Add message to Firestore:
+
+messages/chatId/messages
+
+
+Update:
+
+lastMessage
+lastTimestamp
+
+
+Auto-scroll to bottom
+
+Update the sidebar preview text
+
+✅ 5. Real-Time Updates
+
+Use onSnapshot() listeners so messages appear instantly for both users.
+
+Listeners needed:
+
+listen to the chat document
+
+listen to messages subcollection
+
+Messages should update in real time without refresh.
+
+✅ 6. Message Input UI
+
+Message input needs:
+
+text input box
+
+send button
+
+enter-key to send
+
+neon glow outline
+
+auto-expanding textarea
+
+Match existing EvoSync/Vizo styling.
+
+✅ 7. Only Friends Can Message
+
+Only allow opening a chat if:
+
+both users follow each other
+OR
+
+both users are in each other’s friends[]
+
+If not friends:
+
+show a “Follow to start messaging” block
+
+❗ DO NOT CHANGE ANY EXISTING NAVIGATION
+
+Keep:
+
+Vizo tab structure
+
+2-column layout (friends list on left, chat on right)
+
+Neon styling
+
+Dark background
+
+Only add the messaging system.
