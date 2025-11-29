@@ -4469,26 +4469,27 @@ You behave EXACTLY like a real professional mechanic.
       const mechanic = await storage.getMechanicById(mechanicId);
       
       // HOOK: Auto-create scheduled maintenance event for the customer's calendar
-      if (booking && requestedDate) {
-        try {
-          await storage.createScheduledEventForBooking({
-            bookingId: booking.id,
-            userId,
-            vehicleId,
-            mechanicId,
-            serviceTitle: serviceType,
-            mechanicShopName: mechanic?.businessName || mechanic?.name || "Mechanic Shop",
-            shopAddress: mechanic?.address || null,
-            notes: description || null,
-            scheduledStartTime: new Date(requestedDate),
-            status: "tentative", // Tentative until mechanic accepts
-          });
-          console.log(`[Booking→Calendar] Created scheduled event for booking ${booking.id}`);
-        } catch (calendarError) {
-          // Log but don't fail the booking if calendar creation fails
-          console.error("[Booking→Calendar] Failed to create calendar event:", calendarError);
-        }
-      }
+      // Note: Calendar function to be implemented
+      // if (booking && requestedDate) {
+      //   try {
+      //     await storage.createScheduledEventForBooking({
+      //       bookingId: booking.id,
+      //       userId,
+      //       vehicleId,
+      //       mechanicId,
+      //       serviceTitle: serviceType,
+      //       mechanicShopName: mechanic?.businessName || mechanic?.name || "Mechanic Shop",
+      //       shopAddress: mechanic?.address || null,
+      //       notes: description || null,
+      //       scheduledStartTime: new Date(requestedDate),
+      //       status: "tentative", // Tentative until mechanic accepts
+      //     });
+      //     console.log(`[Booking→Calendar] Created scheduled event for booking ${booking.id}`);
+      //   } catch (calendarError) {
+      //     // Log but don't fail the booking if calendar creation fails
+      //     console.error("[Booking→Calendar] Failed to create calendar event:", calendarError);
+      //   }
+      // }
       
       // HOOK: Send initial booking confirmation to customer's chat inbox
       // Note: Notification function to be implemented
@@ -4555,28 +4556,29 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(403).json({ error: "Unauthorized" });
       }
       
-      const updated = await storage.updateBookingStatus(bookingId, status);
+      const updated = await storage.updateBooking(bookingId, { status });
       
       // HOOK: Sync calendar event status with booking status
-      try {
-        const scheduledEvent = await storage.getScheduledEventByBookingId(bookingId);
-        if (scheduledEvent) {
-          // Map booking status to calendar event status
-          const calendarStatusMap: Record<string, string> = {
-            "pending": "tentative",
-            "accepted": "confirmed",
-            "declined": "cancelled",
-            "completed": "completed",
-            "cancelled": "cancelled",
-          };
-          const calendarStatus = calendarStatusMap[status] || "tentative";
-          await storage.updateScheduledEventStatus(scheduledEvent.id, calendarStatus);
-          console.log(`[Booking→Calendar] Updated event ${scheduledEvent.id} status to ${calendarStatus}`);
-        }
-      } catch (calendarError) {
-        // Log but don't fail status update if calendar sync fails
-        console.error("[Booking→Calendar] Failed to sync calendar event status:", calendarError);
-      }
+      // Note: Calendar sync functions to be implemented
+      // try {
+      //   const scheduledEvent = await storage.getScheduledEventByBookingId(bookingId);
+      //   if (scheduledEvent) {
+      //     // Map booking status to calendar event status
+      //     const calendarStatusMap: Record<string, string> = {
+      //       "pending": "tentative",
+      //       "accepted": "confirmed",
+      //       "declined": "cancelled",
+      //       "completed": "completed",
+      //       "cancelled": "cancelled",
+      //     };
+      //     const calendarStatus = calendarStatusMap[status] || "tentative";
+      //     await storage.updateScheduledEventStatus(scheduledEvent.id, calendarStatus);
+      //     console.log(`[Booking→Calendar] Updated event ${scheduledEvent.id} status to ${calendarStatus}`);
+      //   }
+      // } catch (calendarError) {
+      //   // Log but don't fail status update if calendar sync fails
+      //   console.error("[Booking→Calendar] Failed to sync calendar event status:", calendarError);
+      // }
       
       // HOOK: Send automated notification to customer's chat inbox
       // Note: Notification function to be implemented
