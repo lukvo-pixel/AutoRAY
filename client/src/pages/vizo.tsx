@@ -2386,16 +2386,16 @@ export default function Vizo() {
               <div className="flex flex-col items-center gap-4">
                 <Avatar className="h-24 w-24 border-4 border-primary" data-testid="dialog-profile-avatar">
                   <AvatarImage src={selectedProfile.image || `https://api.dicebear.com/7.x/avataaars/svg?seed=${selectedProfile.userId}`} />
-                  <AvatarFallback className="text-2xl">{selectedProfile.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="text-2xl">{(selectedProfile.name || '?').substring(0, 2).toUpperCase()}</AvatarFallback>
                 </Avatar>
                 
                 <div className="text-center space-y-2">
                   <h3 className="text-2xl font-bold text-white" data-testid="dialog-profile-name">
-                    {selectedProfile.name}
+                    {selectedProfile.name || 'Unknown User'}
                   </h3>
                   <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 border border-primary/30 rounded-full">
                     <span className="text-primary font-semibold text-sm" data-testid="dialog-vizo-name">
-                      Vizo Name: @{selectedProfile.name.toLowerCase().replace(/\s+/g, '_')}
+                      Vizo Name: @{(selectedProfile.name || 'unknown').toLowerCase().replace(/\s+/g, '_')}
                     </span>
                   </div>
                 </div>
