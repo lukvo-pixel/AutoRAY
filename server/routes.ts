@@ -4842,24 +4842,85 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  // Follow on Vizo = send friend request
   app.post("/api/vizo/follow", isAuthenticated, async (req: any, res) => {
     try {
       const { followingId } = req.body;
-      const followerId = req.user.id;
-      const success = await storage.followUser(followerId, followingId);
-      res.json({ success, following: success });
+      const senderId = req.user.claims.sub;
+      
+      if (senderId === followingId) {
+        return res.status(400).json({ error: "Cannot send friend request to yourself" });
+      }
+
+      // Get both users
+      const [sender, recipient] = await Promise.all([
+        storage.getUser(senderId),
+        storage.getUser(followingId)
+      ]);
+
+      if (!sender || !recipient) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Add to sender's sent_requests
+      const senderRequests = (sender.sent_requests || []) as string[];
+      if (!senderRequests.includes(followingId)) {
+        senderRequests.push(followingId);
+      }
+
+      // Add to recipient's pending_requests
+      const recipientRequests = (recipient.pending_requests || []) as string[];
+      if (!recipientRequests.includes(senderId)) {
+        recipientRequests.push(senderId);
+      }
+
+      // Update both users
+      await Promise.all([
+        storage.updateUser(senderId, { sent_requests: senderRequests }),
+        storage.updateUser(followingId, { pending_requests: recipientRequests })
+      ]);
+
+      res.json({ success: true, requestSent: true });
     } catch (error) {
-      res.status(500).json({ error: "Follow failed" });
+      console.error("Error sending friend request:", error);
+      res.status(500).json({ error: "Friend request failed" });
     }
   });
 
+  // Unfollow on Vizo = decline friend request if pending, or remove from following
   app.post("/api/vizo/unfollow", isAuthenticated, async (req: any, res) => {
     try {
       const { followingId } = req.body;
-      const followerId = req.user.id;
-      await storage.unfollowUser(followerId, followingId);
+      const userId = req.user.claims.sub;
+      
+      // Get user to check sent_requests
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      const targetUser = await storage.getUser(followingId);
+      if (!targetUser) {
+        return res.status(404).json({ error: "Target user not found" });
+      }
+
+      // Remove from sent_requests if present
+      const sentRequests = (user.sent_requests || []) as string[];
+      const updatedSent = sentRequests.filter(id => id !== followingId);
+
+      // Remove from recipient's pending_requests if present
+      const recipientPending = (targetUser.pending_requests || []) as string[];
+      const updatedPending = recipientPending.filter(id => id !== userId);
+
+      // Update both users
+      await Promise.all([
+        storage.updateUser(userId, { sent_requests: updatedSent }),
+        storage.updateUser(followingId, { pending_requests: updatedPending })
+      ]);
+
       res.json({ success: true });
     } catch (error) {
+      console.error("Error declining friend request:", error);
       res.status(500).json({ error: "Unfollow failed" });
     }
   });
@@ -4867,10 +4928,20 @@ You behave EXACTLY like a real professional mechanic.
   app.get("/api/vizo/is-following/:userId", isAuthenticated, async (req: any, res) => {
     try {
       const { userId } = req.params;
-      const followerId = req.user.id;
-      const following = await storage.isFollowing(followerId, userId);
-      res.json({ following });
+      const currentUserId = req.user.claims.sub;
+
+      // Get current user to check sent_requests
+      const currentUser = await storage.getUser(currentUserId);
+      if (!currentUser) {
+        return res.json({ following: false });
+      }
+
+      const sentRequests = (currentUser.sent_requests || []) as string[];
+      const isFollowing = sentRequests.includes(userId);
+
+      res.json({ following: isFollowing });
     } catch (error) {
+      console.error("Error checking follow status:", error);
       res.status(500).json({ error: "Check failed" });
     }
   });
