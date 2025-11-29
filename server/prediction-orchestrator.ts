@@ -148,12 +148,27 @@ export async function generateFastFallbackPredictions(
       const healthPercent = Math.max(5, Math.min(100, 100 - avgFailureRisk));
       const topPrediction = systemPredictions.length > 0 ? systemPredictions[0] : null;
       
+      // Build topFactors array from predictions for tooltip
+      const topFactors: string[] = [];
+      if (topPrediction?.predictionReason) {
+        topFactors.push(topPrediction.predictionReason);
+      }
+      if (topPrediction?.riskExplanation) {
+        topFactors.push(topPrediction.riskExplanation);
+      }
+      if (systemPredictions.length > 1) {
+        topFactors.push(`${systemPredictions.length} systems monitored in this category`);
+      }
+      if (topFactors.length === 0) {
+        topFactors.push(`System health based on ${systemPredictions.length} components`);
+      }
+      
       return {
         systemName: systemName.charAt(0).toUpperCase() + systemName.slice(1),
         healthScore: healthPercent,
         failureRiskPercent: avgFailureRisk,
         confidence: topPrediction?.confidence || "medium",
-        topFactors: topPrediction?.riskExplanation || `System health based on ${systemPredictions.length} components`,
+        topFactors: topFactors,
         baseline: baseScore,
         issues: healthPercent < 70 ? [topPrediction?.predictionReason || `${systemName} showing elevated risk`] : [],
         recommendations: healthPercent < 80 ? [`Review ${systemName} maintenance schedule`] : [],

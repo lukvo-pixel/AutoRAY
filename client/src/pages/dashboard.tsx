@@ -27,6 +27,7 @@ import { ForecastLoading } from "@/components/forecast-loading";
 import { ProactiveMaintenanceCard } from "@/components/proactive-maintenance-card";
 import { EvosyncRecommendationPanel } from "@/components/evosync-recommendation-panel";
 import { NextBookingTile } from "@/components/next-booking-tile";
+import { SystemHealthTooltip } from "@/components/system-health-tooltip";
 
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
@@ -610,7 +611,7 @@ export default function Dashboard() {
               return systems.length > 0 ? systems.map((system: any) => {
                 const healthPercent = system.healthScore || 50;
                 const confidence = system.confidence || "medium";
-                const topFactors = system.topFactors || "Health based on predictive analysis";
+                const topFactors = Array.isArray(system.topFactors) ? system.topFactors : [system.topFactors || "Health based on predictive analysis"];
                 
                 let statusLabel = "Routine";
                 let barColor = "bg-yellow-500";
@@ -630,25 +631,33 @@ export default function Dashboard() {
                 }
                 
                 return (
-                  <div key={system.systemName} className={`border border-white/10 bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-xl rounded-2xl p-5 space-y-3 hover-elevate transition-all ${glowColor}`} data-testid={`card-system-health-${system.systemName}`} title={topFactors}>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-foreground">{system.systemName}</span>
-                      <Badge variant="outline" className={`text-xs font-medium ${badgeBg}`}>{statusLabel}</Badge>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="w-full bg-white/5 rounded-full h-2.5 overflow-hidden border border-white/5">
-                        <div 
-                          className={`h-full ${barColor} transition-all duration-500`}
-                          style={{ width: `${healthPercent}%` }}
-                        />
+                  <SystemHealthTooltip
+                    key={system.systemName}
+                    systemName={system.systemName}
+                    healthPercent={healthPercent}
+                    confidence={confidence}
+                    topFactors={topFactors}
+                  >
+                    <div className={`border border-white/10 bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-xl rounded-2xl p-5 space-y-3 hover-elevate transition-all ${glowColor}`} data-testid={`card-system-health-${system.systemName}`}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-foreground">{system.systemName}</span>
+                        <Badge variant="outline" className={`text-xs font-medium ${badgeBg}`}>{statusLabel}</Badge>
                       </div>
-                      <div className="flex items-center justify-between">
-                        <p className="text-xs text-muted-foreground">System health</p>
-                        <p className="text-sm font-bold text-foreground">{healthPercent}%</p>
+                      <div className="space-y-2">
+                        <div className="w-full bg-white/5 rounded-full h-2.5 overflow-hidden border border-white/5">
+                          <div 
+                            className={`h-full ${barColor} transition-all duration-500`}
+                            style={{ width: `${healthPercent}%` }}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <p className="text-xs text-muted-foreground">System health</p>
+                          <p className="text-sm font-bold text-foreground">{healthPercent}%</p>
+                        </div>
+                        <p className="text-xs text-secondary-foreground/60">{confidence} confidence</p>
                       </div>
-                      <p className="text-xs text-secondary-foreground/60">{confidence} confidence</p>
                     </div>
-                  </div>
+                  </SystemHealthTooltip>
                 );
               }) : <p className="text-sm text-muted-foreground col-span-full">No system health data available yet</p>;
             })()}
