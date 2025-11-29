@@ -18,6 +18,7 @@ import { FriendRequestPanel } from "@/components/friend-request-panel";
 import { FriendRequestButton } from "@/components/friend-request-button";
 import { FriendRequestModal } from "@/components/friend-request-modal";
 import { FollowCircles } from "@/components/follow-circles";
+import { EmojiPicker } from "@/components/emoji-picker";
 
 type MessageTab = "vizo" | "mechanic";
 
@@ -199,6 +200,10 @@ export default function ChatPage() {
       e.preventDefault();
       handleSendMessage();
     }
+  };
+
+  const handleEmojiInsert = (emoji: string) => {
+    setMessageInput(prev => prev + emoji);
   };
 
   const messages = Array.isArray(chatData) ? chatData : (Array.isArray(chatData?.messages) ? chatData.messages : []);
@@ -385,7 +390,7 @@ export default function ChatPage() {
       />
 
       {/* Main Content - Two Column Layout */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 overflow-hidden pb-20">
         {/* Left Panel - Conversation List / Friend Search */}
         <div className="w-80 border-r border-border/20 flex flex-col bg-background/50">
           {/* Follow Circles Bubble Bar - Top Left (Vizo Tab Only) */}
@@ -630,7 +635,7 @@ export default function ChatPage() {
                     No messages yet. Start the conversation!
                   </div>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {messages.map((msg: any) => {
                       const isMe = msg.senderId === user?.id;
                       return (
@@ -641,10 +646,10 @@ export default function ChatPage() {
                         >
                           <div className={`max-w-xs ${isMe ? "items-end" : "items-start"} flex flex-col`}>
                             <div
-                              className={`rounded-2xl px-4 py-2 text-sm ${
+                              className={`rounded-lg px-4 py-2 text-sm ${
                                 isMe
-                                  ? "bg-blue-600 text-white rounded-br-sm"
-                                  : "bg-gray-700 text-gray-100 rounded-bl-sm"
+                                  ? "bg-blue-600 text-white"
+                                  : "bg-gray-700 text-gray-100"
                               }`}
                             >
                               <p className="break-words">{msg.content || ''}</p>
@@ -660,7 +665,7 @@ export default function ChatPage() {
                     })}
                     {isTyping && (
                       <div className="flex justify-start">
-                        <div className="bg-gray-700 rounded-2xl px-4 py-2 rounded-bl-sm">
+                        <div className="bg-gray-700 rounded-lg px-4 py-2">
                           <div className="flex gap-1">
                             <div className="h-2 w-2 rounded-full bg-gray-400 animate-bounce" />
                             <div className="h-2 w-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: "0.1s" }} />
@@ -675,22 +680,26 @@ export default function ChatPage() {
               </ScrollArea>
 
               {/* Vizo Message Input */}
-              <div className="flex gap-3 items-end p-6 border-t border-border/20">
-                <Textarea
-                  ref={inputRef}
-                  placeholder="Message..."
-                  value={messageInput}
-                  onChange={(e) => setMessageInput(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  className="resize-none border-border/30 rounded-2xl text-sm"
-                  rows={1}
-                  data-testid="input-message"
-                />
+              <div className="flex gap-2 items-end p-5 border-t border-border/20 bg-background/30">
+                <div className="flex-1 flex items-center gap-1 px-3 py-2 border border-border/40 rounded-lg bg-background/50 hover:border-border/60 transition-colors">
+                  <Textarea
+                    ref={inputRef}
+                    placeholder="Message..."
+                    value={messageInput}
+                    onChange={(e) => setMessageInput(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    className="resize-none border-0 bg-transparent text-sm p-0 focus-visible:ring-0 min-h-10 max-h-24"
+                    rows={1}
+                    data-testid="input-message"
+                  />
+                  <EmojiPicker onEmojiSelect={handleEmojiInsert} />
+                </div>
                 <Button
                   size="icon"
                   variant="default"
                   onClick={handleSendMessage}
                   disabled={!messageInput.trim() || sendMutation.isPending}
+                  className="h-10 w-10"
                   data-testid="button-send-message"
                 >
                   <Send className="h-4 w-4" />
@@ -742,7 +751,7 @@ export default function ChatPage() {
                     No messages yet. Start the conversation!
                   </div>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {messages.map((msg: any) => {
                       const isMe = activeTab === "vizo" ? msg.senderId === user?.id : msg.sender?.id === user?.id;
                       return (
@@ -753,10 +762,10 @@ export default function ChatPage() {
                         >
                           <div className={`max-w-xs ${isMe ? "items-end" : "items-start"} flex flex-col`}>
                             <div
-                              className={`rounded-2xl px-4 py-2 text-sm ${
+                              className={`rounded-lg px-4 py-2 text-sm ${
                                 isMe
-                                  ? "bg-blue-600 text-white rounded-br-sm"
-                                  : "bg-gray-700 text-gray-100 rounded-bl-sm"
+                                  ? "bg-blue-600 text-white"
+                                  : "bg-gray-700 text-gray-100"
                               }`}
                             >
                               <p className="break-words">{msg.content || ''}</p>
@@ -782,7 +791,7 @@ export default function ChatPage() {
                     {/* Typing Indicator */}
                     {isTyping && (
                       <div className="flex justify-start">
-                        <div className="bg-gray-700 rounded-2xl rounded-bl-sm px-4 py-3">
+                        <div className="bg-gray-700 rounded-lg px-4 py-3">
                           <div className="flex items-center gap-1.5">
                             <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '0s' }} />
                             <div className="w-2 h-2 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: '0.2s' }} />
@@ -797,23 +806,26 @@ export default function ChatPage() {
               </ScrollArea>
 
               {/* Message Input */}
-              <div className="px-6 py-4 border-t border-border/20">
-                <div className="flex items-end gap-3">
-                  <Input
-                    ref={inputRef}
-                    value={messageInput}
-                    onChange={(e) => setMessageInput(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    placeholder="Aa"
-                    className="flex-1 h-10 bg-background/40 border-border/30 rounded-full text-sm"
-                    disabled={sendMutation.isPending}
-                    data-testid="input-message"
-                  />
+              <div className="px-5 py-4 border-t border-border/20 bg-background/30">
+                <div className="flex items-end gap-2">
+                  <div className="flex-1 flex items-center gap-1 px-3 py-2 border border-border/40 rounded-lg bg-background/50 hover:border-border/60 transition-colors">
+                    <Input
+                      ref={inputRef}
+                      value={messageInput}
+                      onChange={(e) => setMessageInput(e.target.value)}
+                      onKeyDown={handleKeyDown}
+                      placeholder="Message..."
+                      className="flex-1 h-auto bg-transparent border-0 text-sm p-0 focus-visible:ring-0 min-h-10"
+                      disabled={sendMutation.isPending}
+                      data-testid="input-message"
+                    />
+                    <EmojiPicker onEmojiSelect={handleEmojiInsert} />
+                  </div>
                   <Button
                     onClick={handleSendMessage}
                     disabled={!messageInput.trim() || sendMutation.isPending}
                     size="icon"
-                    className="h-10 w-10 rounded-full bg-blue-600 hover:bg-blue-700"
+                    className="h-10 w-10"
                     data-testid="button-send-message"
                   >
                     <Send className="h-4 w-4" />

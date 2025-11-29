@@ -1,0 +1,46 @@
+Fix the Vizo Messages chat UI with the following requirements:
+
+1. EMOJI SUPPORT
+   - Add an emoji picker inside the message input field.
+   - Use a small emoji icon on the right side of the input (inside the border).
+   - When clicked, a popup emoji selector should appear above the input.
+   - Emoji inserts directly into the text input.
+   - Must work on mobile & desktop.
+
+2. FIX CHAT OVERLAY (Bottom Right Chat Button Overlapping)
+   - The circular floating chat/help button on the bottom right must NEVER overlap or cover:
+        • The message input field
+        • The send button
+   - Add bottom padding/margin to the chat container so the input bar floats ABOVE the button.
+   - Or auto-move the button 60–80px further down-right when inside the Messages page.
+
+3. FIX MESSAGE INPUT BAR LAYOUT
+   - Keep the left sidebar and following list EXACTLY how it is now.
+   - Only fix the chat panel on the right.
+   - Ensure:
+        • The message input bar spans full width of the chat area.
+        • The input bar stays pinned to the bottom with 20–24px padding.
+        • Add a SEND button on the right side of the input.
+        • Input border should remain neon/glow theme, but be slimmer (1.5px max).
+
+4. CHAT BUBBLE IMPROVEMENTS
+   - Add slight rounding to message bubbles (16–20px).
+   - Increase spacing between each message by 6–8px.
+   - Make user and friend messages align properly:
+        • Friend's messages → left and dark bubble
+        • My messages → right and neon bubble
+
+5. RESPONSIVE FIXES
+   - On laptop/mobile, the message bar should resize:
+        • min-height: 50px
+        • max-height: 120px (auto-expand)
+   - Ensure chat scroll area never hides behind the input bar.
+
+6. DO NOT CHANGE:
+   - The left “Following” avatars
+   - The friends list logic
+   - The auto-chat creation
+   - The DM layout structure
+   - The colors or overall theme
+
+Make only UI adjustments to the message input area, emoji picker, chat bubble styling, and floating action button offset so the UI looks clean and nothing overlaps.
