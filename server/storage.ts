@@ -218,6 +218,16 @@ export interface IStorage {
   createAiChatMessage(message: { role: string; content: string }, userId: string): Promise<any>;
   getUserUnreadCount(userId: string): Promise<number>;
   getMechanicUnreadCount(mechanicId: string): Promise<number>;
+  clearAiChatHistory(userId: string): Promise<void>;
+  
+  // Vizo view count
+  incrementVizoViewCount(vizoId: string): Promise<void>;
+  
+  // Maintenance operations
+  getRecentMaintenanceRecords(userId: string, limit?: number): Promise<MaintenanceRecord[]>;
+  
+  // Vehicle valuation
+  estimateMarketValue(vehicleId: string): Promise<number>;
   
   // Vehicle knowledge operations
   getAllUniqueMakesModels(): Promise<any[]>;
@@ -994,13 +1004,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserUnreadCount(userId: string): Promise<number> {
-    const conversations = await this.getUserConversations(userId);
-    let unreadCount = 0;
-    for (const conv of conversations) {
-      const count = await this.getUnreadConversationCount(conv.id, userId);
-      unreadCount += count;
+    try {
+      const conversations = await this.getUserConversations(userId);
+      let unreadCount = 0;
+      for (const conv of conversations) {
+        const count = await this.getUnreadConversationCount(conv.id, userId);
+        unreadCount += count;
+      }
+      return unreadCount;
+    } catch (error) {
+      // Fallback for DB errors
+      return 0;
     }
-    return unreadCount;
   }
 
   async getMechanicUnreadCount(mechanicId: string): Promise<number> {
@@ -1062,6 +1077,74 @@ export class DatabaseStorage implements IStorage {
       return score;
     } catch (error) {
       return undefined;
+    }
+  }
+
+  // Vizo view count increment
+  async incrementVizoViewCount(vizoId: string): Promise<void> {
+    try {
+      const vizo = await this.getVizo(vizoId);
+      if (vizo) {
+        const newViewCount = (vizo.viewCount || 0) + 1;
+        await db
+          .update(userVizos)
+          .set({ viewCount: newViewCount })
+          .where(eq(userVizos.id, vizoId));
+      }
+    } catch (error) {
+      console.error("Failed to increment vizo view count:", error);
+    }
+  }
+
+  // Clear AI chat history for a user
+  async clearAiChatHistory(userId: string): Promise<void> {
+    this.aiChatSessions.delete(userId);
+  }
+
+  // Get recent maintenance records
+  async getRecentMaintenanceRecords(userId: string, limit = 10): Promise<MaintenanceRecord[]> {
+    try {
+      return await db
+        .select()
+        .from(maintenanceRecords)
+        .where(eq(maintenanceRecords.userId, userId))
+        .orderBy(desc(maintenanceRecords.createdAt))
+        .limit(limit);
+    } catch (error) {
+      console.error("Failed to fetch recent maintenance records:", error);
+      return [];
+    }
+  }
+
+  // Estimate market value for a vehicle
+  async estimateMarketValue(vehicleId: string): Promise<number> {
+    try {
+      const vehicle = await this.getVehicleById(vehicleId);
+      if (!vehicle) return 0;
+
+      // Simple valuation formula: newer cars worth more, mileage reduces value
+      const currentYear = new Date().getFullYear();
+      const vehicleAge = currentYear - (vehicle.year || currentYear);
+      const mileage = vehicle.mileage || 0;
+      
+      // Base value depends on year (newer = more valuable)
+      let baseValue = 25000; // Default base
+      if (vehicleAge <= 2) baseValue = 35000;
+      else if (vehicleAge <= 5) baseValue = 28000;
+      else if (vehicleAge <= 10) baseValue = 18000;
+      else if (vehicleAge > 10) baseValue = 10000;
+
+      // Depreciation based on mileage (0.10 per mile)
+      const mileageDeduction = Math.min(mileage * 0.10, baseValue * 0.7);
+      
+      // Age depreciation: 10% per year, capped at 80%
+      const ageDepreciation = Math.min(vehicleAge * 0.10, 0.80);
+      const estimatedValue = baseValue * (1 - ageDepreciation) - mileageDeduction;
+
+      return Math.max(estimatedValue, 1000); // Minimum $1000
+    } catch (error) {
+      console.error("Failed to estimate market value:", error);
+      return 0;
     }
   }
 }
