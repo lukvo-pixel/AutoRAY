@@ -346,27 +346,21 @@ export default function ChatPage() {
       background: 'linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%)'
     }}>
       {/* Top Tab Bar */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-border/20 flex-shrink-0">
-        <div className="flex gap-8">
+      <div className="chat-tabs flex items-center justify-between flex-shrink-0">
+        <div className="flex">
           <button
             onClick={() => { setActiveTab("vizo"); setSelectedConversation(null); setSearchQuery(""); }}
-            className={`font-medium text-sm transition-all pb-2 relative ${
-              activeTab === "vizo" ? "text-white" : "text-muted-foreground hover:text-foreground"
-            }`}
+            className={`tab ${activeTab === "vizo" ? "active" : ""}`}
             data-testid="tab-vizo-messages"
           >
             Vizo
-            {activeTab === "vizo" && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />}
           </button>
           <button
             onClick={() => { setActiveTab("mechanic"); setSelectedConversation(null); }}
-            className={`font-medium text-sm transition-all pb-2 relative ${
-              activeTab === "mechanic" ? "text-white" : "text-muted-foreground hover:text-foreground"
-            }`}
+            className={`tab ${activeTab === "mechanic" ? "active" : ""}`}
             data-testid="tab-mechanic-messages"
           >
             Mechanic
-            {activeTab === "mechanic" && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />}
           </button>
         </div>
 

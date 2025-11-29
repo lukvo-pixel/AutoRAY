@@ -2,6 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Chat Tabs Styling */
+.chat-tabs {
+  display: flex;
+  gap: 24px;
+  padding: 12px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tab {
+  background: none;
+  border: none;
+  color: #aaa;
+  font-size: 16px;
+  padding-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.tab:hover {
+  color: #fff;
+}
+
+.tab.active {
+  color: #fff;
+  border-bottom: 2px solid #7a4bff;
+}
+
 /* Ensure proper viewport scaling and prevent zoom-in on load */
 html {
   width: 100%;
