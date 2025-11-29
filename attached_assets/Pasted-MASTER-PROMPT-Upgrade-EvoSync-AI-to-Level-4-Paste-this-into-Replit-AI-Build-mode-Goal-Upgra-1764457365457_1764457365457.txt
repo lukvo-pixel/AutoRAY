@@ -1,0 +1,183 @@
+MASTER PROMPT: “Upgrade EvoSync AI to Level 4”
+
+Paste this into Replit AI (Build mode):
+
+Goal: Upgrade EvoSync AI from Level 3.5 → Level 4 (Intelligent Multi-Step Reasoning) using the findings in EVOSYNC_AI_INTELLIGENCE_ANALYSIS.md.
+
+You already analyzed the project and identified:
+- Current level: L3.5
+- Strengths: structured OEM logic, 6-signal risk scoring, confidence levels, rich vehicle context
+- Weaknesses: hardcoded 1200 mi/month, no failure cascades, user profiles not persisted, no cross-session memory, reactive rules only, no learning
+
+Now IMPLEMENT the missing pieces while keeping the existing APIs and frontend working.
+
+### PART 1 – Integrate REAL mileage trending (Phase 2)
+
+1. Find the function(s) that:
+   - Assume 1,200 miles/month
+   - Estimate time-to-next-service or risk based on a fixed average
+
+2. Implement and use a new function, for example:
+   `estimateMonthlyMileage(mileageHistory: { odometer: number; date: string; }[]): number`
+
+   Behavior:
+   - If there is enough data (2+ odometer entries with dates), compute:
+       - miles driven / days between entries → convert to miles/month
+   - If history is thin, use a weighted blend:
+       - 70%: calculated trend (if any)
+       - 30%: default (1200)
+   - If there is absolutely no history, fall back to 1200 mi/month.
+
+3. Replace all hardcoded monthly mileage assumptions in the risk/prediction logic with this function:
+   - next-service predictions
+   - wear progression
+   - any "miles per month" calculations
+
+4. Add inline comments marking where this addresses: “Hardcoded Mileage – Predictions off by ±40%”.
+
+### PART 2 – Activate user profiles & learning (Phase 3)
+
+1. Locate the user or driver entity (e.g., userId, driverId) and the persistence layer used for vehicles or maintenance records.
+
+2. Create or extend a `user_profile` model (naming can fit the existing codebase), for example:
+   - driverId / userId
+   - avgMonthlyMileage
+   - drivingStyle (aggressive / normal / gentle)
+   - cityVsHighwayRatio (0–1)
+   - climateProfile (hot / cold / mixed / coastal, etc.)
+   - lastUpdated
+
+3. Implement functions:
+   - `getUserProfile(userId)`
+   - `upsertUserProfile(userId, partialProfileUpdate)`
+
+   Follow the same database or storage patterns you already use for vehicles and maintenance records.
+
+4. On each AI evaluation request:
+   - Load the user profile.
+   - Update it with any new info: mileage history, selected driving style, environment, region if available.
+   - Persist the updated profile (so it works across sessions).
+
+5. Use the profile to bias predictions and recommendations:
+   - High avgMonthlyMileage → slightly increase risk scores and shorten recommended intervals.
+   - Aggressive drivingStyle → increase wear on brakes, suspension, tires.
+   - City-heavy ratio → more stress on brakes, less on highway fuel efficiency, etc.
+
+6. Add comments referencing: “User Personalization – Framework exists but not active” and “What’s Required to Reach L4 – Persist user profiles to database”.
+
+### PART 3 – Implement failure cascades (Phase 4)
+
+1. Implement a simple failure cascade map, for example:
+
+   ```ts
+   const failureGraph: Record<string, string[]> = {
+     coolant_system: ["engine_block", "head_gasket"],
+     brake_fluid: ["front_brakes", "rear_brakes"],
+     suspension: ["tires", "braking_performance"],
+     charging_system: ["battery", "starting_system"],
+     // extend based on existing system keys
+   };
+
+
+After computing base risk scores for each system, apply cascade logic:
+
+For each system with high risk (e.g., >70%) or active anomalies:
+
+Look up related systems in failureGraph.
+
+Increase their risk by a small controlled amount (e.g., +5–15%, capped at 95%).
+
+Ensure we never exceed 95% and document the source of cascade increases.
+
+Include cascade details inside the explanation or reasoning:
+
+e.g., “Risk elevated due to related coolant system issues.”
+
+Mark this section in code as addressing: “No Failure Cascades – Treats components independently.”
+
+PART 4 – Cross-session memory (chat + context)
+
+Identify where chat sessions or AI conversations are handled.
+
+Add a minimal form of cross-session memory:
+
+Persist the last known vehicle context + key conclusions per user:
+
+e.g., last risk summary, previous anomalies, last predicted next-service date.
+
+On a new chat session:
+
+Load this stored context and inject it into the AI’s reasoning, so it doesn’t behave like a fresh start every time.
+
+Optionally persist short-form chat memory:
+
+Store a summarized “state” per user:
+
+e.g., lastSessionSummary like:
+“High brake wear risk, overdue coolant flush, aggressive city driver, recommended brake inspection in 2 weeks.”
+
+Use this to shape the greeting / first responses and recommendations.
+
+Do this using the same persistence / storage system you already use elsewhere (DB, KV, or JSON store). Don’t introduce a new database – follow existing patterns.
+
+Add comments referencing: “Cross-Session Memory – Not yet implemented” and “Next milestone: Activate Phase 2–4 engines”.
+
+PART 5 – Multi-step reasoning & explanation surfacing
+
+For each prediction generated, structure the internal reasoning as a short chain:
+
+Example (structure, not text):
+
+Step 1: Evaluate mileage vs OEM interval.
+
+Step 2: Evaluate time since last service.
+
+Step 3: Apply user profile: high monthly mileage, city driving.
+
+Step 4: Check related systems via failureGraph.
+
+Step 5: Compute risk and confidence.
+
+Expose this reasoning in a user-friendly way in the API response:
+
+reasoningSteps: string[]
+
+e.g., ["1.5x normal mileage since last brake service", "200 days since last fluid change", "City driving with frequent braking", "Related suspension wear increases tire risk"]
+
+Ensure the AI chat layer uses these reasoningSteps to explain why something is urgent, instead of inventing text from scratch.
+
+This satisfies: “Lacks True L4 Multi-Step Reasoning” by making the logic explicit and multi-step.
+
+PART 6 – Keep compatibility & update analysis doc
+
+Do NOT break existing API response shapes used by the frontend; only add new fields (e.g., reasoningSteps, cascadeExplanation, etc.) or enrich existing ones.
+
+After all changes, update EVOSYNC_AI_INTELLIGENCE_ANALYSIS.md:
+
+Add a new section “Phase 2–4 Implemented Upgrades”
+
+Summarize:
+
+Real mileage trending integrated
+
+User profiles persisted and used for personalization
+
+Failure cascades added
+
+Cross-session memory implemented
+
+Multi-step reasoning surfaced
+
+Briefly re-evaluate the intelligence level inside that doc and tentatively classify EvoSync as Level 4 if the above is implemented and working.
+
+When done, show me:
+
+The final risk scoring function(s)
+
+The mileage trending function
+
+User profile model / functions
+
+FailureGraph implementation
+
+A sample response object with risk, confidence, and reasoningSteps.

@@ -705,10 +705,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const maintenanceRecords = await storage.getMaintenanceRecords(userId, id);
           const effectiveMileage = await getEffectiveMileage(id, userId, validatedVehicleData.currentMileage);
           
-          const enrichedPredictions = predictions.map(pred => {
+          const enrichedPredictions = await Promise.all(predictions.map(async pred => {
             const remaining = Math.max(0, (pred.timeframeMiles || 5000) - (effectiveMileage - (vehicle.currentMileage || 0)));
             const pricing = calculateItemPricing(updatedVehicle, pred.componentName, maintenanceRecords || []);
-            const milesPerMonth = 1200;
+            // PHASE 2: Real mileage trending instead of hardcoded 1200
+            const { estimateMonthlyMileage } = await import("./mileage-trending-engine");
+            const mileageTrend = estimateMonthlyMileage(
+              maintenanceRecords.map(r => ({ mileage: r.mileage, date: r.date })),
+              updatedVehicle.currentMileage || 0
+            );
+            const milesPerMonth = mileageTrend.avgMonthlyMiles;
             const timeframeMonths = Math.max(1, Math.round(remaining / milesPerMonth));
             
             return {

@@ -239,9 +239,15 @@ export async function getProactiveInsights(userId: string) {
       // Find upcoming services (within next 1000 miles)
       for (const record of vehicleRecords) {
         if (record.mileage > currentMileage && record.mileage <= currentMileage + 1000) {
-          const pricing = calculateItemPricing(vehicle, record.serviceType, vehicleRecords);
-          const milesPerMonth = 1200;
+          // PHASE 2: Real mileage trending instead of hardcoded 1200
+          const { estimateMonthlyMileage } = await import("./mileage-trending-engine");
+          const mileageTrend = estimateMonthlyMileage(
+            vehicleRecords.map(r => ({ mileage: r.mileage, date: r.date })),
+            currentMileage
+          );
+          const milesPerMonth = mileageTrend.avgMonthlyMiles;
           const timeframeMonths = Math.max(1, Math.round((record.mileage - currentMileage) / milesPerMonth));
+          const pricing = calculateItemPricing(vehicle, record.serviceType, vehicleRecords);
           
           upcoming.push({
             vehicleId: vehicle.id,
