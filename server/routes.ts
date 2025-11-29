@@ -4942,7 +4942,31 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
-  // Get or create Vizo conversation with a user
+  // Get or create Vizo conversation with a user (NEW - Returns full conversation with participants and messages)
+  app.post("/api/vizo/start-conversation/:targetUserId", isAuthenticated, async (req: any, res) => {
+    try {
+      const currentUserId = req.user.claims.sub;
+      const targetUserId = req.params.targetUserId;
+      
+      if (!targetUserId) {
+        return res.status(400).json({ error: "Target user ID required" });
+      }
+      
+      // Get or create conversation with participants and messages
+      const conversation = await storage.getOrCreateVizoConversation(currentUserId, targetUserId);
+      
+      res.json({
+        id: conversation.id,
+        participants: conversation.participants,
+        messages: conversation.messages
+      });
+    } catch (error: any) {
+      console.error("[/api/vizo/start-conversation] Error:", error);
+      res.status(500).json({ error: error.message || "Failed to start conversation" });
+    }
+  });
+
+  // Get or create Vizo conversation with a user (LEGACY - for backwards compatibility)
   app.post("/api/vizo/conversation/:userId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
@@ -5043,10 +5067,15 @@ You behave EXACTLY like a real professional mechanic.
 
       await storage.followUser(followerId, followingId);
       
-      // Auto-create Vizo conversation when following (upsert pattern)
+      // Auto-create Vizo conversation when following (enables messaging immediately)
       try {
-        const conversation = await storage.getOrCreateFriendConversation(followerId, followingId);
-        res.json({ success: true, conversationId: conversation.id });
+        const conversation = await storage.getOrCreateVizoConversation(followerId, followingId);
+        res.json({ 
+          success: true, 
+          conversationId: conversation.id,
+          participants: conversation.participants,
+          messages: conversation.messages
+        });
       } catch (convError) {
         console.warn("Failed to create conversation on follow:", convError);
         res.json({ success: true });

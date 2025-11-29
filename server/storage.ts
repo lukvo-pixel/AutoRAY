@@ -206,6 +206,7 @@ export interface IStorage {
 
   // Friend messaging operations
   getOrCreateFriendConversation(userId1: string, userId2: string): Promise<VizoConversation>;
+  getOrCreateVizoConversation(currentUserId: string, targetUserId: string): Promise<{ id: string; participants: User[]; messages: any[] }>;
   getFriendConversations(userId: string): Promise<(VizoConversation & { otherUser?: User; lastMessage?: string; lastMessageAt?: Date })[]>;
   sendFriendMessage(conversationId: string, senderId: string, content: string): Promise<any>;
   getFriendMessages(conversationId: string, limit?: number): Promise<any[]>;
@@ -793,6 +794,48 @@ export class DatabaseStorage implements IStorage {
     }
     
     return conversation;
+  }
+
+  async getOrCreateVizoConversation(currentUserId: string, targetUserId: string): Promise<{ id: string; participants: User[]; messages: any[] }> {
+    if (currentUserId === targetUserId) throw new Error("Cannot DM yourself");
+
+    const [u1, u2] = currentUserId < targetUserId ? [currentUserId, targetUserId] : [targetUserId, currentUserId];
+    
+    let [conversation] = await db
+      .select()
+      .from(vizoConversations)
+      .where(and(eq(vizoConversations.user1Id, u1), eq(vizoConversations.user2Id, u2)));
+    
+    if (!conversation) {
+      [conversation] = await db
+        .insert(vizoConversations)
+        .values({ user1Id: u1, user2Id: u2 })
+        .returning();
+    }
+
+    // Get participants
+    const [user1, user2] = await Promise.all([
+      this.getUser(u1),
+      this.getUser(u2)
+    ]);
+
+    // Get messages ordered by createdAt
+    const messages = await db
+      .select()
+      .from(vizoMessages)
+      .where(eq(vizoMessages.conversationId, conversation.id))
+      .orderBy(asc(vizoMessages.createdAt));
+
+    return {
+      id: conversation.id,
+      participants: [user1, user2].filter(Boolean) as User[],
+      messages: messages.map(msg => ({
+        id: msg.id,
+        senderId: msg.senderId,
+        content: msg.content,
+        createdAt: msg.createdAt,
+      }))
+    };
   }
 
   async getFriendConversations(userId: string): Promise<(VizoConversation & { otherUser?: User; lastMessage?: string })[]> {
