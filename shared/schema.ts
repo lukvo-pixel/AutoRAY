@@ -442,16 +442,15 @@ export const mechanics = pgTable("mechanics", {
   latitude: varchar("latitude"),
   longitude: varchar("longitude"),
   phone: varchar("phone", { length: 20 }),
-  website: varchar("website", { length: 200 }),
+  website: text("website"),
   description: text("description"),
-  photos: text("photos").array().default(sql`ARRAY[]::text[]`),
-  services: text("services").array().default(sql`ARRAY[]::text[]`),
-  specializations: text("specializations").array().default(sql`ARRAY[]::text[]`),
-  certifications: text("certifications").array().default(sql`ARRAY[]::text[]`),
+  photos: text("photos").array(),
+  services: text("services").array(),
+  specializations: text("specializations").array(),
+  certifications: text("certifications").array(),
   yearsInBusiness: integer("years_in_business"),
   rating: varchar("rating"),
   reviewCount: integer("review_count").default(0),
-  acceptanceRate: integer("acceptance_rate"),
   isVerified: integer("is_verified").default(0).notNull(),
   subscriptionTier: varchar("subscription_tier", { length: 20 }).default("free").notNull(),
   leadNotificationsEnabled: integer("lead_notifications_enabled").default(1).notNull(),
@@ -461,23 +460,13 @@ export const mechanics = pgTable("mechanics", {
   leadsReceived: integer("leads_received").default(0),
   totalRevenue: integer("total_revenue").default(0),
   status: varchar("status", { length: 20 }).default("active").notNull(),
-  bookingsRequested: integer("bookings_requested").default(0), // Booking requests
-  messagesReceived: integer("messages_received").default(0), // DM count
-  logoUrl: varchar("logo_url", { length: 500 }), // Premium branding
-  bannerUrl: varchar("banner_url", { length: 500 }), // Premium branding
-  serviceCategories: text("service_categories").array().default(sql`ARRAY[]::text[]`), // Categories list
-  defaultServiceDuration: integer("default_service_duration").default(60), // in minutes
-  appointmentBufferTime: varchar("appointment_buffer_time", { length: 20 }).default("30"), // 15, 30, 60 minutes
-  maxDailyBookings: integer("max_daily_bookings").default(10),
-  sameDayBookingsEnabled: integer("same_day_bookings_enabled").default(1).notNull(),
-  autoConfirmationEnabled: integer("auto_confirmation_enabled").default(0).notNull(),
-  timezone: varchar("timezone", { length: 50 }).default("America/New_York"),
-  notificationPreferences: jsonb("notification_preferences").default(JSON.stringify({ sms: true, email: true, push: true })),
-  stripeAccountId: varchar("stripe_account_id", { length: 200 }),
-  apiKey: varchar("api_key", { length: 200 }),
-  invoiceAutomationEnabled: integer("invoice_automation_enabled").default(0).notNull(),
-  ownerName: varchar("owner_name", { length: 200 }),
-  businessEmail: varchar("business_email", { length: 200 }),
+  bookingsRequested: integer("bookings_requested").default(0),
+  messagesReceived: integer("messages_received").default(0),
+  logoUrl: varchar("logo_url", { length: 500 }),
+  bannerUrl: varchar("banner_url", { length: 500 }),
+  serviceCategories: text("service_categories").array(),
+  servicesOfferedCount: integer("services_offered_count").default(0),
+  views: integer("views").default(0),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
@@ -486,7 +475,6 @@ export const mechanics = pgTable("mechanics", {
   index("idx_mechanics_rating").on(table.rating),
   index("idx_mechanics_verified").on(table.isVerified),
   index("idx_mechanics_tier").on(table.subscriptionTier),
-  index("idx_mechanics_featured").on(table.subscriptionTier, table.rating),
 ]);
 
 export const mechanicsRelations = relations(mechanics, ({ one }) => ({
