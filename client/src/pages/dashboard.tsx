@@ -578,16 +578,6 @@ export default function Dashboard() {
         </CardContent>
       </Card>
 
-      {/* Advanced AI Insights Panel - BEFORE Vehicle System Health */}
-      <div className="w-full">
-        <AdvancedAIInsights 
-          vehicle={activeVehicle}
-          vehicleId={activeVehicle?.id}
-          predictions={comprehensivePredictions}
-          analytics={vehicleAnalytics}
-        />
-      </div>
-
       {/* Vehicle System Health Grid */}
       {systemHealthLoading ? (
         <div className="space-y-4">
@@ -637,6 +627,15 @@ export default function Dashboard() {
         </Card>
       ) : null}
 
+      {/* Advanced AI Insights Panel - AFTER Vehicle System Health */}
+      <div className="w-full">
+        <AdvancedAIInsights 
+          vehicle={activeVehicle}
+          vehicleId={activeVehicle?.id}
+          predictions={comprehensivePredictions}
+          analytics={vehicleAnalytics}
+        />
+      </div>
 
       {/* Stat Cards Section */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
