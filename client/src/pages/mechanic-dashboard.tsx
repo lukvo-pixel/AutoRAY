@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageSquare, Wrench, X, Trash2, Calendar, CheckCircle2, MapPin } from "lucide-react";
+import { Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageSquare, Wrench, X, Trash2, Calendar, CheckCircle2, MapPin, Activity, Users, Eye, MessageCircle } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
@@ -17,6 +17,10 @@ import { MechanicAnalytics } from "@/components/mechanic-analytics";
 import { MechanicActiveJobs } from "@/components/mechanic-active-jobs";
 import { MechanicLeadsFeed } from "@/components/mechanic-leads-feed";
 import MechanicAIPanel from "@/components/mechanic/mechanic-ai-panel";
+import { MechanicAnalyticsCard } from "@/components/mechanic-analytics-card";
+import { MechanicRevenueSnapshot } from "@/components/mechanic-revenue-snapshot";
+import { MechanicTrustBadges } from "@/components/mechanic-trust-badges";
+import { MechanicDiagnosticSnapshot } from "@/components/mechanic-diagnostic-snapshot";
 import type { Mechanics } from "@shared/schema";
 
 const SUBSCRIPTION_TIERS = {
@@ -271,12 +275,20 @@ export default function MechanicDashboard() {
               >
                 {currentTier.charAt(0).toUpperCase() + currentTier.slice(1)}
               </Badge>
-              <span className="text-sm text-muted-foreground">Rating: {mechanic.rating || "5.0"}</span>
               {(mechanic.city || mechanic.state) && (
                 <span className="text-sm text-muted-foreground">
                   📍 {mechanic.city && mechanic.state ? `${mechanic.city}, ${mechanic.state}` : mechanic.city || mechanic.state}
                 </span>
               )}
+            </div>
+            <div className="mt-3">
+              <MechanicTrustBadges 
+                isVerified={true}
+                rating={parseFloat(mechanic.rating || "4.8")}
+                responseTime="24h"
+                topRating={true}
+                customerSatisfaction={96}
+              />
             </div>
           </div>
         </div>
@@ -299,27 +311,42 @@ export default function MechanicDashboard() {
           </div>
         )}
 
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 py-4">
-          <div className="space-y-1">
-            <div className="text-xs font-semibold text-muted-foreground">Services</div>
-            <div className="text-2xl font-bold">{mechanic.services?.length || 0}</div>
-          </div>
-          <div className="space-y-1">
-            <div className="text-xs font-semibold text-muted-foreground">Leads</div>
-            <div className="text-2xl font-bold">{mechanic.leadsReceived || 0}</div>
-          </div>
-          <div className="space-y-1">
-            <div className="text-xs font-semibold text-muted-foreground">Bookings</div>
-            <div className="text-2xl font-bold">{mechanic.bookingsRequested || 0}</div>
-          </div>
-          <div className="space-y-1">
-            <div className="text-xs font-semibold text-muted-foreground">Views</div>
-            <div className="text-2xl font-bold">{mechanic.views || 0}</div>
-          </div>
-          <div className="space-y-1">
-            <div className="text-xs font-semibold text-muted-foreground">Messages</div>
-            <div className="text-2xl font-bold">{mechanic.messagesReceived || 0}</div>
-          </div>
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 py-4">
+          <MechanicAnalyticsCard 
+            label="Services" 
+            value={mechanic.services?.length || 0} 
+            percentChange={12}
+            icon={<Wrench className="h-5 w-5" />}
+            color="blue"
+          />
+          <MechanicAnalyticsCard 
+            label="Leads" 
+            value={mechanic.leadsReceived || 0} 
+            percentChange={-2}
+            icon={<Users className="h-5 w-5" />}
+            color="green"
+          />
+          <MechanicAnalyticsCard 
+            label="Bookings" 
+            value={mechanic.bookingsRequested || 0} 
+            percentChange={4}
+            icon={<Calendar className="h-5 w-5" />}
+            color="orange"
+          />
+          <MechanicAnalyticsCard 
+            label="Views" 
+            value={mechanic.views || 0} 
+            percentChange={8}
+            icon={<Eye className="h-5 w-5" />}
+            color="blue"
+          />
+          <MechanicAnalyticsCard 
+            label="Messages" 
+            value={mechanic.messagesReceived || 0} 
+            percentChange={15}
+            icon={<MessageCircle className="h-5 w-5" />}
+            color="green"
+          />
         </div>
 
         <div className="flex gap-2 pt-2 justify-center flex-wrap">
@@ -456,6 +483,23 @@ export default function MechanicDashboard() {
 
       {/* EvoSync AI Panel */}
       <MechanicAIPanel mechanic={mechanic} />
+
+      {/* Revenue Snapshot */}
+      <div className="space-y-3">
+        <h3 className="text-lg font-semibold">Business Intelligence</h3>
+        <MechanicRevenueSnapshot 
+          monthlyRevenue={3420}
+          upcomingEarnings={1250}
+          unpaidWork={890}
+          conversionRate={42}
+        />
+      </div>
+
+      {/* Diagnostic Snapshot */}
+      <div className="space-y-3">
+        <h3 className="text-lg font-semibold">AI Insights</h3>
+        <MechanicDiagnosticSnapshot />
+      </div>
 
       {/* Business Overview Grid */}
       <MechanicStatsGrid mechanic={mechanic} messageCount={mechanic.messagesReceived || 0} />
