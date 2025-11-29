@@ -1263,29 +1263,19 @@ export class DatabaseStorage implements IStorage {
       console.log("[Storage] createBooking input data:", data);
       
       const { v4: uuidv4 } = await import("uuid");
+      const { sql } = await import("drizzle-orm");
+      
       const bookingId = uuidv4();
       const now = new Date();
       
-      // Use raw query to match actual database schema
-      const result = await db.execute(
-        `INSERT INTO bookings (id, user_id, mechanic_id, vehicle_id, service_needed, additional_details, preferred_date, status, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-         RETURNING *`,
-        [
-          bookingId,
-          data.userId,
-          data.mechanicId,
-          data.vehicleId,
-          data.serviceNeeded || data.serviceType || "",
-          data.additionalDetails || data.notes || "",
-          data.preferredDate || data.scheduledTime || now,
-          data.status || "pending",
-          now,
-          now,
-        ]
-      );
+      // Use Drizzle sql for parameterized queries
+      const result = await db.execute(sql`
+        INSERT INTO bookings (id, user_id, mechanic_id, vehicle_id, service_needed, additional_details, preferred_date, status, created_at, updated_at)
+        VALUES (${bookingId}, ${data.userId}, ${data.mechanicId}, ${data.vehicleId}, ${data.serviceNeeded || data.serviceType || ""}, ${data.additionalDetails || data.notes || ""}, ${data.preferredDate || data.scheduledTime || now}, ${data.status || "pending"}, ${now}, ${now})
+        RETURNING *
+      `);
       
-      const booking = result.rows[0];
+      const booking = Array.isArray(result) ? result[0] : result;
       console.log("[Storage] Booking created successfully:", booking?.id);
       return booking;
     } catch (error: any) {
