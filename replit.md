@@ -28,23 +28,24 @@ The platform features an Apple-inspired glassmorphism aesthetic with frosted gla
 - **@Username Social System**: Complete Instagram-style @mention autocomplete, verified badges, profile hover cards, and friend discovery with suggested users. Includes real-time username search, mutual friends tracking, and seamless follow/unfollow workflow.
 - **Friend Request System**: Complete friend request workflow with accept/decline buttons in Vizo Messages, friend/following/followers arrays, and real-time status updates.
 - **Vizo Messages (Instagram-style)**: Follow-based messaging system where following enables instant messaging without mutual follow requirement. Conversations persist after unfollowing. Profile circles at top for quick access to followed users.
+- **Chat Message Status & Image Support**: Message status tracking (sent/delivered/read) with visual indicators, image upload capability for chat messages, per-room typing indicators.
 
 ### Technical Implementations
 - **Frontend**: React with TypeScript, Vite, Wouter, Shadcn UI (Radix UI + Tailwind CSS), TanStack Query, React Hook Form with Zod validation. Styling uses Tailwind CSS with custom glassmorphism utilities and electric cyan/purple accents.
 - **Backend**: Express.js server with TypeScript, modular, route-based architecture. OIDC authentication with Replit Auth via Passport.js and PostgreSQL sessions. RESTful APIs support maintenance, predictions, system health, forecasts, analytics, and social features (user search, follow/unfollow, friend requests). Replit Object Storage for user uploads.
 - **Vizo Messaging**: Custom queryFn pattern for loading messages from conversations. Auto-creates conversations on follow using upsert pattern. Uses conversationId consistently across all endpoints.
+- **Chat Messaging System**: Message status tracking with sent/delivered/read indicators, image upload support, per-room typing indicators. Backend endpoints: POST `/api/vizo/messages/:conversationId/mark-read`, POST `/api/chat/:conversationId/mark-read`, POST `/api/chat/upload-image`.
 - **AI Service**: GPT-5 streaming chat with comprehensive function tools, including vehicle data access, smart navigation, intelligent car recommendations, VIN decoding, and predictive maintenance tools (`generate_predictive_maintenance`, `get_predictive_maintenance`, `get_system_health`, `suggest_predictive_maintenance`).
-- **Database**: PostgreSQL (Neon serverless driver) with Drizzle ORM. Schema includes core tables (`users`, `vehicles`, `maintenanceRecords`, `userVizos`), social tables (`userFollows`, `vizoConversations`, `vizoMessages`), and predictive maintenance tables (`predictiveMaintenancePredictions`, `systemHealthScores`, `maintenanceForecasts`, `predictiveAnalytics`). Users table extended with social arrays: `friends`, `followers`, `following`, `pending_requests`, `sent_requests`, `notifications`.
+- **Database**: PostgreSQL (Neon serverless driver) with Drizzle ORM. Schema includes core tables (`users`, `vehicles`, `maintenanceRecords`, `userVizos`), social tables (`userFollows`, `vizoConversations`, `vizoMessages`), and predictive maintenance tables (`predictiveMaintenancePredictions`, `systemHealthScores`, `maintenanceForecasts`, `predictiveAnalytics`). Message tables enhanced with status, readAt, deliveredAt, imageUrl fields. Users table extended with social arrays: `friends`, `followers`, `following`, `pending_requests`, `sent_requests`, `notifications`.
 - **Authentication**: Replit OAuth using OpenID Connect (OIDC) with HTTP-only, secure cookies, and resource-based access control.
 
-## Recent Features (Session: Vizo Messaging Complete)
-- Fixed messages query with custom queryFn to properly load messages from `/api/vizo/messages/:conversationId`
-- Fixed selectedFriend calculation to find actual friend data from conversations array
-- Auto-creates Vizo conversations on follow using upsert pattern (participantPair unique constraint)
-- Messages persist after unfollowing (conversation remains active)
-- Profile circles clickable to instantly load chats
-- Backend returns conversationId for all Vizo conversation endpoints
-- Proper message display with sender identification and timestamps
+## Recent Features (Session: Message Status & Image Upload)
+- Added message status tracking fields: status, readAt, deliveredAt, imageUrl to both vizoMessages and chatMessages tables
+- Implemented storage methods: markFriendMessagesAsRead(), markChatMessagesAsRead()
+- Created backend endpoints: POST /api/vizo/messages/:conversationId/mark-read, POST /api/chat/:conversationId/mark-read, POST /api/chat/upload-image
+- Fixed storage.ts imports: added `ne` to drizzle-orm imports for proper query filtering
+- Frontend ImagePlus icon added for image upload UI component
+- All changes deployed and app running successfully
 
 ## External Dependencies
 
@@ -62,6 +63,7 @@ The platform features an Apple-inspired glassmorphism aesthetic with frosted gla
 - **Backend**: `express`, `passport`, `openid-client`, `express-session`, `connect-pg-simple`, `@neondatabase/serverless`.
 - **3D Graphics**: `three`, `@react-three/fiber`, `@react-three/drei`.
 - **Internationalization**: `i18next`, `i18next-browser-languagedetector`, `react-i18next`.
+- **File Upload**: `multer` for multipart form data handling.
 
 ### Environment Variables Required
 - `DATABASE_URL`
