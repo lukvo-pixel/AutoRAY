@@ -202,9 +202,9 @@ export default function ChatPage() {
 
   const messages = Array.isArray(chatData) ? chatData : (Array.isArray(chatData?.messages) ? chatData.messages : []);
   
-  // Get selected friend from conversations list
-  const selectedFriend = activeTab === "vizo" && selectedConversation && Array.isArray(conversations)
-    ? conversations.find((f: any) => f.conversationId === selectedConversation)
+  // Get selected friend data from conversations list
+  const selectedFriend = activeTab === "vizo" && selectedConversation 
+    ? conversations.find((c: any) => c.conversationId === selectedConversation)
     : null;
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -658,7 +658,7 @@ export default function ChatPage() {
                   <div className="flex items-center justify-center h-full">
                     <div className="animate-spin h-6 w-6 border-2 border-blue-500 border-t-transparent rounded-full" />
                   </div>
-                ) : messages.length === 0 ? (
+                ) : !Array.isArray(messages) || messages.length === 0 ? (
                   <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
                     No messages yet. Start the conversation!
                   </div>
