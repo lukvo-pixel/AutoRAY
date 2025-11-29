@@ -342,7 +342,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div style={{ width: '100vw', height: '100vh', overflow: 'hidden', background: 'linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%)' }}>
+    <div style={{ width: '100vw', height: '100vh', background: 'linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%)' }}>
       {/* Friend Request Modal */}
       <FriendRequestModal
         isOpen={showFriendRequestModal}
@@ -353,10 +353,8 @@ export default function ChatPage() {
         isLoading={acceptRequestMutation.isPending || declineRequestMutation.isPending}
       />
 
-      {/* Main Content - Two Column Layout */}
-      <div style={{ display: 'flex', flexDirection: 'row', width: '100%', height: '100%' }}>
-        {/* Left Panel - Conversation List / Friend Search */}
-        <div style={{ width: '360px', minWidth: '360px', maxWidth: '360px', height: '100vh', position: 'relative', overflow: 'auto', flexShrink: 0 }} className="border-r border-border/20 flex flex-col bg-background/50">
+      {/* Left Panel - Conversation List / Friend Search - FIXED */}
+      <div className="left-panel border-r border-border/20 flex flex-col bg-background/50">
           {/* Follow Circles Bubble Bar - Top Left (Vizo Tab Only) */}
           {activeTab === "vizo" && (
             <FollowCircles
@@ -574,8 +572,8 @@ export default function ChatPage() {
           </ScrollArea>
         </div>
 
-        {/* Right Panel - Chat Window */}
-        <div className="flex-1 flex flex-col h-screen overflow-y-auto" style={{ padding: '24px' }}>
+      {/* Right Panel - Chat Window - SHIFTED RIGHT */}
+      <div className="chat-panel">
           {activeTab === "vizo" && !selectedConversation ? (
             <div className="flex-1 flex items-center justify-center text-muted-foreground">
               <div className="text-center">
@@ -671,16 +669,16 @@ export default function ChatPage() {
               </ScrollArea>
 
               {/* Vizo Message Input - Sticky at Bottom */}
-              <div className="flex-shrink-0" style={{ position: 'sticky', bottom: 0, padding: '16px 24px', borderTop: '1px solid rgba(255,255,255,0.08)', background: 'rgba(0,0,0,0.2)' }}>
+              <div className="message-bar-container">
                 <div className="flex justify-center">
-                  <div style={{ width: '92%', maxWidth: '820px', background: 'rgba(0,0,0,0.35)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: '12px 18px', display: 'flex', alignItems: 'center', gap: '8px', backdropFilter: 'blur(10px)' }}>
+                  <div style={{ width: '92%', maxWidth: '820px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Textarea
                       ref={inputRef as any}
                       placeholder="Message…"
                       value={messageInput}
                       onChange={(e) => setMessageInput(e.target.value)}
                       onKeyDown={handleKeyDown}
-                      className="resize-none border-0 bg-transparent text-sm p-0 focus-visible:ring-0 min-h-10 max-h-24 flex-1"
+                      className="message-input resize-none text-sm p-3 min-h-10 max-h-24 flex-1"
                       rows={1}
                       data-testid="input-message"
                     />
@@ -802,16 +800,16 @@ export default function ChatPage() {
               </ScrollArea>
 
               {/* Message Input - Sticky at Bottom */}
-              <div className="flex-shrink-0" style={{ position: 'sticky', bottom: 0, padding: '16px 24px', borderTop: '1px solid rgba(255,255,255,0.08)', background: 'rgba(0,0,0,0.2)' }}>
+              <div className="message-bar-container">
                 <div className="flex justify-center">
-                  <div style={{ width: '92%', maxWidth: '820px', background: 'rgba(0,0,0,0.35)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '16px', padding: '12px 18px', display: 'flex', alignItems: 'center', gap: '8px', backdropFilter: 'blur(10px)' }}>
+                  <div style={{ width: '92%', maxWidth: '820px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Input
                       ref={inputRef}
                       value={messageInput}
                       onChange={(e) => setMessageInput(e.target.value)}
                       onKeyDown={handleKeyDown}
                       placeholder="Message…"
-                      className="flex-1 h-auto bg-transparent border-0 text-sm p-0 focus-visible:ring-0 min-h-10"
+                      className="message-input flex-1 h-auto text-sm p-3 min-h-10"
                       disabled={sendMutation.isPending}
                       data-testid="input-message"
                     />
@@ -830,7 +828,6 @@ export default function ChatPage() {
               </div>
             </div>
           )}
-        </div>
       </div>
     </div>
   );
