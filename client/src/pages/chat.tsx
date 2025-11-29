@@ -212,8 +212,15 @@ export default function ChatPage() {
       return res.json();
     },
     enabled: activeTab === "vizo",
-    refetchInterval: 10000,
+    refetchInterval: 5000, // More frequent polling
   });
+
+  // Refetch friend requests when switching to Vizo tab
+  useEffect(() => {
+    if (activeTab === "vizo") {
+      friendRequestsQuery.refetch();
+    }
+  }, [activeTab]);
 
   useEffect(() => {
     if (searchQuery_deb.data) setSearchResults(searchQuery_deb.data);
@@ -231,7 +238,9 @@ export default function ChatPage() {
     mutationFn: (userId: string) => apiRequest("POST", "/api/vizo/follow", { followingId: userId }),
     onSuccess: (_, userId) => {
       setFollowingMap(p => ({ ...p, [userId]: true }));
-      toast({ title: "Followed!", duration: 2000 });
+      // Refetch friend requests in case they accepted your follow
+      queryClient.invalidateQueries({ queryKey: ["/api/friends/requests"] });
+      toast({ title: "Friend request sent!", duration: 2000 });
     },
   });
 
