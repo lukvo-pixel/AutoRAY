@@ -1,0 +1,73 @@
+Feature Request: Booking Confirmation Auto Message to Client Chat
+
+I need you to implement an automatic chat message that is sent to the client’s Messages inbox every time a booking is created for a mechanic.
+
+Behavior:
+
+When a client successfully submits a service request and the booking record is created (status = Pending by default), immediately:
+
+Create a new Message entry in the conversation between that client and the selected mechanic.
+
+If a conversation thread does not exist yet, create one and then add the message.
+
+The message content should look like this:
+
+Title/text:
+
+📅 Booking Request Submitted
+
+Your appointment request for [SERVICE_NAME] with [MECHANIC_NAME] on [DATE] at [TIME] has been received.
+
+Current status: Pending
+
+When the mechanic later changes the status of that same booking:
+
+If status becomes Approved, send:
+
+✅ Booking Approved
+
+Your appointment for [SERVICE_NAME] with [MECHANIC_NAME] on [DATE] at [TIME] has been approved.
+
+If status becomes Declined, send:
+
+❌ Booking Declined
+
+Your appointment request for [SERVICE_NAME] with [MECHANIC_NAME] was declined. [REASON_IF_AVAILABLE]
+
+If status becomes Completed, send:
+
+✔️ Service Completed
+
+Your appointment for [SERVICE_NAME] with [MECHANIC_NAME] on [DATE] at [TIME] has been marked as completed.
+
+Make sure these messages:
+
+Are stored in the same messages table/model used by the chat system.
+
+Appear in the client’s Messages → Vizo Messages (or main chat) list.
+
+Trigger the unread/badge counter for that conversation.
+
+Use the existing booking data fields:
+
+Service name
+
+Mechanic/shop name
+
+Appointment date & time
+
+Booking status
+
+Optional decline reason.
+
+Do not require any extra clicks from the mechanic or client — this must be fully automatic whenever:
+
+A booking is created.
+
+A booking status is updated.
+
+Goal:
+
+As soon as a client books an appointment, they see an automatic confirmation message in their chat with status = Pending.
+
+When the mechanic approves/declines/completes the job, the client gets another automatic status message in the same chat thread.

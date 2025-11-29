@@ -4184,6 +4184,14 @@ You behave EXACTLY like a real professional mechanic.
         leadsReceived: updatedLeads,
       } as any);
 
+      // HOOK: Send initial booking confirmation to customer's chat inbox
+      try {
+        await storage.sendBookingCreatedNotification(booking, mechanic);
+        console.log(`[Booking→Chat] Sent initial confirmation to customer for booking ${booking.id}`);
+      } catch (chatError) {
+        console.error("[Booking→Chat] Failed to send initial confirmation:", chatError);
+      }
+
       res.status(201).json({ 
         success: true, 
         message: "Service request sent to mechanic",
@@ -4276,12 +4284,12 @@ You behave EXACTLY like a real professional mechanic.
       
       console.log("[Booking] Created successfully:", booking.id);
       
+      // Get mechanic details for notifications
+      const mechanic = await storage.getMechanic(mechanicId);
+      
       // HOOK: Auto-create scheduled maintenance event for the customer's calendar
       if (booking && requestedDate) {
         try {
-          // Get mechanic details for the calendar event
-          const mechanic = await storage.getMechanic(mechanicId);
-          
           await storage.createScheduledEventForBooking({
             bookingId: booking.id,
             userId,
@@ -4298,6 +4306,16 @@ You behave EXACTLY like a real professional mechanic.
         } catch (calendarError) {
           // Log but don't fail the booking if calendar creation fails
           console.error("[Booking→Calendar] Failed to create calendar event:", calendarError);
+        }
+      }
+      
+      // HOOK: Send initial booking confirmation to customer's chat inbox
+      if (booking && mechanic) {
+        try {
+          await storage.sendBookingCreatedNotification(booking, mechanic);
+          console.log(`[Booking→Chat] Sent initial confirmation to customer for booking ${booking.id}`);
+        } catch (chatError) {
+          console.error("[Booking→Chat] Failed to send initial confirmation:", chatError);
         }
       }
       

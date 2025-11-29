@@ -1733,7 +1733,71 @@ export class DatabaseStorage implements IStorage {
     return conversation.id;
   }
 
-  // Send automated booking status notification to customer
+  // Helper: Format date and time for booking messages
+  private formatBookingDateTime(preferredDate: any): { date: string; time: string } {
+    if (!preferredDate) {
+      return { date: "TBD", time: "TBD" };
+    }
+    const dateObj = new Date(preferredDate);
+    if (isNaN(dateObj.getTime())) {
+      return { date: "TBD", time: "TBD" };
+    }
+    const date = dateObj.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+    const time = dateObj.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+    return { date, time };
+  }
+
+  // Send initial booking confirmation when booking is CREATED (status = Pending)
+  async sendBookingCreatedNotification(
+    booking: any,
+    mechanic: any
+  ): Promise<any> {
+    const { chatMessages, chatConversations } = await import("@shared/schema");
+    
+    // Find or create conversation between customer and mechanic
+    const conversationId = await this.findOrCreateConversation(booking.userId, booking.mechanicId);
+    
+    const { date, time } = this.formatBookingDateTime(booking.preferredDate);
+    const serviceName = booking.serviceNeeded || "Service";
+    const mechanicName = mechanic.businessName || "Mechanic";
+    
+    const message = `📅 **Booking Request Submitted**
+
+Your appointment request for **${serviceName}** with **${mechanicName}** on **${date}** at **${time}** has been received.
+
+**Current status:** Pending
+
+We'll notify you when the mechanic responds to your request.`;
+    
+    // Insert the message (send from mechanic's user account as system notification)
+    const [notificationMessage] = await db
+      .insert(chatMessages)
+      .values({
+        conversationId,
+        senderId: mechanic.userId, // Message from mechanic's user account
+        content: message,
+        isRead: 0,
+      })
+      .returning();
+    
+    // Update conversation's lastMessageAt
+    await db
+      .update(chatConversations)
+      .set({ lastMessageAt: new Date() })
+      .where(eq(chatConversations.id, conversationId));
+    
+    return notificationMessage;
+  }
+
+  // Send automated booking status notification when mechanic changes status
   async sendBookingStatusNotification(
     booking: any,
     mechanic: any,
@@ -1745,43 +1809,40 @@ export class DatabaseStorage implements IStorage {
     // Find or create conversation between customer and mechanic
     const conversationId = await this.findOrCreateConversation(booking.userId, booking.mechanicId);
     
-    // Format the notification message
-    const statusEmojis: Record<string, string> = {
-      accepted: "Approved",
-      declined: "Declined",
-      completed: "Completed",
-      pending: "Pending",
-      cancelled: "Cancelled",
-    };
+    const { date, time } = this.formatBookingDateTime(booking.preferredDate);
+    const serviceName = booking.serviceNeeded || "Service";
+    const mechanicName = mechanic.businessName || "Mechanic";
     
-    // Safely format date with validation
-    let formattedDate = "To be scheduled";
-    if (booking.preferredDate) {
-      const date = new Date(booking.preferredDate);
-      if (!isNaN(date.getTime())) {
-        formattedDate = date.toLocaleString("en-US", {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: true,
-        });
-      }
-    }
-    
-    let message = `📅 Booking Update\n\nYour request for **${booking.serviceNeeded}** with **${mechanic.businessName || "Mechanic"}** on **${formattedDate}** has been **${statusEmojis[status] || status}**.`;
-    
-    if (status === "declined" && declineReason) {
-      message += `\n\nReason: ${declineReason}`;
-    }
+    let message = "";
     
     if (status === "accepted") {
-      message += `\n\nPlease arrive on time. Contact the shop if you need to reschedule.`;
-    }
-    
-    if (status === "completed") {
-      message += `\n\nThank you for choosing our service! We appreciate your business.`;
+      message = `✅ **Booking Approved**
+
+Your appointment for **${serviceName}** with **${mechanicName}** on **${date}** at **${time}** has been approved.
+
+Please arrive on time. Contact the shop if you need to reschedule.`;
+    } else if (status === "declined") {
+      message = `❌ **Booking Declined**
+
+Your appointment request for **${serviceName}** with **${mechanicName}** was declined.`;
+      if (declineReason) {
+        message += `\n\n**Reason:** ${declineReason}`;
+      }
+    } else if (status === "completed") {
+      message = `✔️ **Service Completed**
+
+Your appointment for **${serviceName}** with **${mechanicName}** on **${date}** at **${time}** has been marked as completed.
+
+Thank you for choosing our service! We appreciate your business.`;
+    } else if (status === "cancelled") {
+      message = `🚫 **Booking Cancelled**
+
+Your appointment for **${serviceName}** with **${mechanicName}** has been cancelled.`;
+    } else {
+      // Generic status update for any other status
+      message = `📋 **Booking Update**
+
+Your appointment for **${serviceName}** with **${mechanicName}** status is now: **${status}**`;
     }
     
     // Insert the message (send from mechanic's user account)
