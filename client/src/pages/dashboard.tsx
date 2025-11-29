@@ -419,7 +419,6 @@ export default function Dashboard() {
       background: "linear-gradient(145deg, #0A0F18 0%, #111826 60%, #0F0F19 100%)",
       backdropFilter: "blur(20px)",
     }}>
-      {/* Theme selector now in global header - removed from here */}
 
       {/* Header with EvoSync presence - Command Center */}
       <div className="glass-strong relative overflow-hidden rounded-xl p-4 border border-primary/10 shadow-sm">

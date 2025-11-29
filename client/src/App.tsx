@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
-import { ThemeSelector } from "@/components/theme-selector";
+import { CombinedThemeDropdown } from "@/components/combined-theme-dropdown";
 import { LanguageSelector } from "@/components/language-selector";
 import { FloatingChat } from "@/components/floating-chat";
 import { CommentsProvider } from "@/contexts/comments-context";
@@ -163,6 +163,9 @@ function AppContent() {
   const [backgroundTheme, setBackgroundTheme] = useState<"default" | "neon" | "cyberpunk" | "matrix" | "sunset">(() => {
     return (localStorage.getItem("dashboard-background") as "default" | "neon" | "cyberpunk" | "matrix" | "sunset") || "default";
   });
+  const [accentColor, setAccentColor] = useState<"cyberpunk" | "ocean" | "sunset" | "matrix" | "purple">(() => {
+    return (localStorage.getItem("app-accent-color") as "cyberpunk" | "ocean" | "sunset" | "matrix" | "purple") || "cyberpunk";
+  });
   
   // SSE listener for real-time prediction updates (continues even when tab changes)
   usePredictionSSE(isAuthenticated);
@@ -194,10 +197,27 @@ function AppContent() {
                 <SidebarTrigger data-testid="button-sidebar-toggle" />
                 <div className="flex items-center gap-2 ml-auto">
                   <LanguageSelector />
-                  <ThemeSelector currentTheme={backgroundTheme} onThemeChange={(theme) => {
-                    setBackgroundTheme(theme);
-                    localStorage.setItem("dashboard-background", theme);
-                  }} />
+                  <CombinedThemeDropdown
+                    currentUITheme={backgroundTheme}
+                    currentAccentColor={accentColor}
+                    onUIThemeChange={(theme) => {
+                      setBackgroundTheme(theme);
+                      localStorage.setItem("dashboard-background", theme);
+                    }}
+                    onAccentColorChange={(color) => {
+                      setAccentColor(color);
+                      localStorage.setItem("app-accent-color", color);
+                      // Apply accent color theme
+                      document.documentElement.classList.remove(
+                        "theme-cyberpunk",
+                        "theme-ocean",
+                        "theme-sunset",
+                        "theme-matrix",
+                        "theme-purple"
+                      );
+                      document.documentElement.classList.add(`theme-${color}`);
+                    }}
+                  />
                 </div>
               </header>
               <main className="flex-1 overflow-y-auto">
