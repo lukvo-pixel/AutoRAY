@@ -2781,23 +2781,6 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(400).json({ error: "mediaUrl is required" });
       }
 
-      if (!req.body.mediaType) {
-        return res.status(400).json({ error: "mediaType is required" });
-      }
-
-      // Provide defaults for optional fields
-      const vizoDataWithDefaults = {
-        mediaUrl: req.body.mediaUrl,
-        mediaType: req.body.mediaType,
-        title: req.body.title || "Untitled Clip",
-        description: req.body.description || "",
-        location: req.body.location || undefined,
-        vehicleId: req.body.vehicleId || undefined,
-        clipMods: req.body.clipMods || [],
-      };
-
-      const vizoData = insertUserVizoSchema.parse(vizoDataWithDefaults);
-
       const objectStorageService = new ObjectStorageService();
       
       // Normalize the presigned URL to get the canonical object path
@@ -2812,9 +2795,20 @@ You behave EXACTLY like a real professional mechanic.
         }
       );
 
+      // Map frontend fields to database schema
+      const vizoDataWithDefaults = {
+        videoUrl: mediaPath,
+        title: req.body.title || "Untitled Clip",
+        description: req.body.description || "",
+        category: req.body.category || "other",
+        tags: req.body.tags || [],
+        visibility: "public",
+      };
+
+      const vizoData = insertUserVizoSchema.parse(vizoDataWithDefaults);
+
       const vizo = await storage.createUserVizo({
         ...vizoData,
-        mediaUrl: mediaPath,
         userId,
       });
 
