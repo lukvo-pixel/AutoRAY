@@ -1,0 +1,123 @@
+REPLIT AI FIX — FOLLOWING + MUTUALS + MESSAGING
+
+Fix the entire Vizo follow system. The UI already works, but the backend is NOT saving or returning correct follow data. Implement the following:
+
+1. Create / Fix Follow Model in Database
+
+Add a Follow table (if it doesn’t exist) with:
+
+id
+followerId  // user who follows
+followedId  // user being followed
+createdAt
+status: "pending" | "accepted"
+
+2. When a user presses “Follow”
+
+Create a Follow record with status "pending" IF the other person has not followed them yet
+
+If the other user already followed them, set both records to "accepted" → this means MUTUAL
+
+This enables “follow-back” logic.
+
+3. Add API endpoints:
+POST /api/follow
+
+Creates or accepts follow relationships.
+
+GET /api/following?userId=…
+
+Returns the list of people this user follows.
+
+GET /api/followers?userId=…
+
+Returns the list of people who follow this user.
+
+GET /api/mutuals?userId=…
+
+Returns users where:
+followerId = userId AND followedId = userId (accepted both ways)
+
+4. Messaging should ONLY unlock if:
+
+Mutual follow exists:
+
+status === "accepted" both directions
+
+
+If NOT mutual → do NOT let them chat.
+
+5. Vizo Messages Sidebar Must Display:
+
+All MUTUALS
+
+With a green “Active” dot
+
+Clicking their avatar opens DM chat
+
+Last message preview
+
+Online status stored in User.lastActive
+
+6. Following should SAVE immediately
+
+After clicking Follow, do:
+
+await prisma.follow.create(...)
+
+
+And update UI:
+
+button → "Pending"
+OR
+button → "Mutual"
+
+7. Fix the “empty messages” issue
+
+Messages panel is blank because backend is returning zero mutuals.
+
+Add:
+
+getUserMutuals(userId)
+
+
+And populate the “Vizo Messages” sidebar with mutual users.
+
+8. Make following persistent on refresh
+
+Ensure:
+
+useEffect fetches:
+
+/api/following
+/api/followers
+/api/mutuals
+
+
+store in React state
+
+cache in local state or context
+
+9. Add notification events
+
+When someone follows you:
+
+create a Notification row
+
+show banner: “____ followed you back!”
+
+show badge on messages
+
+🔥 THE RESULT YOU WILL GET
+
+After this fix:
+
+✔ Following stays after refresh
+✔ Mutual follow automatically updates
+✔ “Follows you back” badge shows
+✔ Mutuals appear instantly
+✔ Messages unlock only with mutual follow
+✔ Your username appears in THEIR followers list
+✔ You can see all mutuals in sidebar
+
+Your Vizo social network will finally work like IG/TikTok.
