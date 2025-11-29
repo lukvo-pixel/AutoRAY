@@ -11,6 +11,8 @@ import { FloatingChat } from "@/components/floating-chat";
 import { CommentsProvider } from "@/contexts/comments-context";
 import { RecommendationProvider } from "@/contexts/recommendation-context";
 import { MechanicProvider } from "@/contexts/mechanic-context";
+import { NotificationProvider } from "@/contexts/notification-context";
+import { NotificationContainer } from "@/components/notification-container";
 import { useAuth } from "@/hooks/useAuth";
 import { usePredictionSSE } from "@/hooks/usePredictionSSE";
 import { PageTransition } from "@/components/page-transition";
@@ -186,10 +188,11 @@ function AppContent() {
   }
 
   return (
-    <CommentsProvider>
-      <RecommendationProvider>
-        <MechanicProvider>
-          <SidebarProvider style={style as React.CSSProperties}>
+    <NotificationProvider>
+      <CommentsProvider>
+        <RecommendationProvider>
+          <MechanicProvider>
+            <SidebarProvider style={style as React.CSSProperties}>
             <div className="flex h-screen w-full">
               <AppSidebar />
             <div className="flex flex-col flex-1">
@@ -226,11 +229,13 @@ function AppContent() {
             </div>
           </div>
             <Toaster />
+            <NotificationContainer />
           </SidebarProvider>
           <FloatingChat />
         </MechanicProvider>
       </RecommendationProvider>
     </CommentsProvider>
+    </NotificationProvider>
   );
 }
 

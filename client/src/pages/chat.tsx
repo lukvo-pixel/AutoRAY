@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useToast } from "@/hooks/use-toast";
+import { useNotification } from "@/contexts/notification-context";
 import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film, Check, CheckCheck } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
 import { MentionAutocomplete } from "@/components/mention-autocomplete";
@@ -71,7 +71,7 @@ function formatConversationDate(date: Date) {
 
 export default function ChatPage() {
   const [, setLocation] = useLocation();
-  const { toast } = useToast();
+  const { addNotification } = useNotification();
   const [activeTab, setActiveTab] = useState<MessageTab>("vizo");
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   
@@ -157,11 +157,12 @@ export default function ChatPage() {
       
       newMessages.forEach((msg: any) => {
         if (msg.sender?.id !== user?.id) {
-          // Toast notification for incoming message
+          // Global notification for incoming message
           const senderName = msg.sender?.firstName || "Mechanic";
-          toast({
+          addNotification({
             title: `Message from ${senderName}`,
             description: msg.content.substring(0, 50) + (msg.content.length > 50 ? "..." : ""),
+            type: "info",
             duration: 4000,
           });
 
@@ -175,7 +176,7 @@ export default function ChatPage() {
 
       setPrevMessagesCount(messages.length);
     }
-  }, [chatData?.messages, user?.id, toast, prevMessagesCount]);
+  }, [chatData?.messages, user?.id, addNotification, prevMessagesCount]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
