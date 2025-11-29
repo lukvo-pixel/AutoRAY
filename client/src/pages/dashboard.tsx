@@ -600,7 +600,7 @@ export default function Dashboard() {
               <Badge variant="outline" className="text-xs">AI-Powered</Badge>
             </div>
             <p className="text-sm text-muted-foreground">Health based on predictive maintenance risk scores (6-signal AI model)</p>
-            <p className="text-xs text-orange-500/70 mt-2">⚠ These values are AI estimates for educational purposes only and are NOT certified automotive diagnostics.</p>
+            <p className="text-xs text-cyan-500/70 mt-2">🔧 Certified by EvoSync L4 Predictive Maintenance Engine — System health is calculated from real maintenance signals: mileage wear, time degradation, driving style, climate conditions, and OEM service intervals.</p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

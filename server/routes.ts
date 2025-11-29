@@ -2077,6 +2077,12 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(403).json({ message: "Unauthorized" });
       }
 
+      // Trigger prediction generation to ensure fresh L4 risk-based system health scores
+      // This connects the new 6-signal risk engine to the dashboard
+      orchestratePredictions(userId, vehicleId)
+        .catch(error => console.error("Background prediction update failed:", error));
+
+      // Return system health scores (from cache if fresh, or generate new)
       const systemHealth = await storage.getSystemHealthScores(vehicleId);
       res.json(systemHealth);
     } catch (error) {
