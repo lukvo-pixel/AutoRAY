@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useNotification } from "@/contexts/notification-context";
-import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film, Check, CheckCheck } from "lucide-react";
+import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film, Check, CheckCheck, Plus } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
 import { MentionAutocomplete } from "@/components/mention-autocomplete";
 import { UserSearchResultCard } from "@/components/user-search-result-card";
@@ -85,11 +85,11 @@ export default function ChatPage() {
     setSelectedConversation(null);
   }, [activeTab]);
   const [messageInput, setMessageInput] = useState("");
-  const [isTyping, setIsTyping] = useState(false);
   const [mechanicOnline, setMechanicOnline] = useState(true);
   const [prevMessagesCount, setPrevMessagesCount] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const { data: user } = useQuery<{ id: string }>({
@@ -201,12 +201,17 @@ export default function ChatPage() {
   const handleSendMessage = () => {
     if (messageInput.trim() && selectedConversation) {
       sendMutation.mutate(messageInput.trim());
-      // Simulate typing response after a delay
-      setTimeout(() => {
-        setIsTyping(true);
-        setTimeout(() => setIsTyping(false), Math.random() * 2000 + 1000);
-      }, 500);
     }
+  };
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file && selectedConversation) {
+      // For now, just create a text message with image description
+      // TODO: Implement actual image upload to object storage
+      setMessageInput(prev => prev + `[Image: ${file.name}]`);
+    }
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -669,17 +674,6 @@ export default function ChatPage() {
                           </div>
                         );
                       })}
-                      {isTyping && (
-                        <div className="flex justify-start px-2">
-                          <div style={{ borderRadius: '18px', padding: '8px 12px', background: 'rgba(100,116,139,0.4)' }}>
-                            <div className="flex gap-1">
-                              <div className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce" />
-                              <div className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: "0.1s" }} />
-                              <div className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: "0.2s" }} />
-                            </div>
-                          </div>
-                        </div>
-                      )}
                       <div ref={messagesEndRef} />
                     </div>
                   )}
@@ -689,6 +683,10 @@ export default function ChatPage() {
               {/* Vizo Message Input */}
               <div className="flex-shrink-0" style={{ padding: '12px 16px', borderTop: '1px solid rgba(100,200,255,0.1)' }}>
                 <div style={{ background: 'rgba(30,41,59,0.8)', border: '1px solid rgba(100,200,255,0.2)', borderRadius: '18px', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: '8px', backdropFilter: 'blur(12px)' }}>
+                  <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" className="hidden" data-testid="input-image-upload" />
+                  <Button size="icon" onClick={() => fileInputRef.current?.click()} variant="ghost" className="h-7 w-7 text-cyan-400 hover:text-cyan-300" data-testid="button-upload-image">
+                    <Plus className="h-3.5 w-3.5" />
+                  </Button>
                   <Textarea
                     ref={inputRef}
                     placeholder="Message…"
@@ -789,18 +787,6 @@ export default function ChatPage() {
                           </div>
                         );
                       })}
-                      {/* Typing Indicator */}
-                      {isTyping && (
-                        <div className="flex justify-start px-2">
-                          <div style={{ borderRadius: '18px', padding: '8px 12px', background: 'rgba(100,116,139,0.4)' }}>
-                            <div className="flex items-center gap-1">
-                              <div className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: '0s' }} />
-                              <div className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: '0.2s' }} />
-                              <div className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce" style={{ animationDelay: '0.4s' }} />
-                            </div>
-                          </div>
-                        </div>
-                      )}
                       <div ref={messagesEndRef} />
                     </div>
                   )}
@@ -810,6 +796,10 @@ export default function ChatPage() {
               {/* Message Input */}
               <div className="flex-shrink-0" style={{ padding: '12px 16px', borderTop: '1px solid rgba(100,200,255,0.1)' }}>
                 <div style={{ background: 'rgba(30,41,59,0.8)', border: '1px solid rgba(100,200,255,0.2)', borderRadius: '18px', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: '8px', backdropFilter: 'blur(12px)' }}>
+                  <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" className="hidden" data-testid="input-image-upload" />
+                  <Button size="icon" onClick={() => fileInputRef.current?.click()} variant="ghost" className="h-7 w-7 text-cyan-400 hover:text-cyan-300" data-testid="button-upload-image">
+                    <Plus className="h-3.5 w-3.5" />
+                  </Button>
                   <Input
                     ref={inputRef}
                     value={messageInput}
