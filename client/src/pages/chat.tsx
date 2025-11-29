@@ -369,34 +369,38 @@ export default function ChatPage() {
       {/* Main Content - Two Column Layout */}
       <div className="flex flex-1 overflow-hidden">
         {/* Left Panel - Conversation List / Friend Search */}
-        <div className="w-80 border-r border-border/20 flex flex-col">
-          {/* Follow Circles - Show in Vizo tab */}
+        <div className="w-80 border-r border-border/20 flex flex-col bg-background/50">
+          {/* Follow Circles Bubble Bar - Top Priority */}
           {activeTab === "vizo" && (
-            <FollowCircles
-              circles={followCircles}
-              selectedId={selectedConversation || undefined}
-              onSelectCircle={(userId) => {
-                const friend = conversations?.find((f: any) => f.id === userId);
-                if (friend) {
-                  setSelectedConversation(friend.conversationId);
-                }
-              }}
-              isLoading={loadingCircles}
-            />
+            <div className="relative z-30 border-b border-border/20">
+              <FollowCircles
+                circles={followCircles}
+                selectedId={selectedConversation || undefined}
+                onSelectCircle={(userId) => {
+                  const friend = conversations?.find((f: any) => f.id === userId);
+                  if (friend) {
+                    setSelectedConversation(friend.conversationId);
+                  }
+                }}
+                isLoading={loadingCircles}
+              />
+            </div>
           )}
 
-          {/* Friend Requests Panel - Always show in Vizo tab */}
-          {activeTab === "vizo" && (
-            <FriendRequestPanel
-              requests={pendingRequests}
-              onAccept={(userId) => acceptRequestMutation.mutate(userId)}
-              onDecline={(userId) => declineRequestMutation.mutate(userId)}
-              isLoading={acceptRequestMutation.isPending || declineRequestMutation.isPending}
-            />
+          {/* Friend Requests Panel - Highest Visibility Below Bubble Bar */}
+          {activeTab === "vizo" && pendingRequests.length > 0 && (
+            <div className="relative z-20 border-b border-border/20">
+              <FriendRequestPanel
+                requests={pendingRequests}
+                onAccept={(userId) => acceptRequestMutation.mutate(userId)}
+                onDecline={(userId) => declineRequestMutation.mutate(userId)}
+                isLoading={acceptRequestMutation.isPending || declineRequestMutation.isPending}
+              />
+            </div>
           )}
 
-          {/* Search Bar */}
-          <div className="p-4 border-b border-border/20">
+          {/* Search Bar - Below Friend Requests */}
+          <div className="relative z-10 p-4 border-b border-border/20 bg-background/30">
             <Input 
               placeholder={activeTab === "vizo" ? "Search friends..." : "Search..."} 
               value={activeTab === "vizo" ? searchQuery : ""}
@@ -406,25 +410,26 @@ export default function ChatPage() {
             />
           </div>
 
-          {/* Vizo Friend Search Results */}
-          {activeTab === "vizo" && searchQuery ? (
-            <ScrollArea className="flex-1">
-              {searchResults.length === 0 ? (
-                <div className="p-4 text-center text-muted-foreground text-sm">No users found</div>
-              ) : (
-                <div className="space-y-2 p-4">
-                  {searchResults.map((user) => (
-                    <UserSearchResultCard
-                      key={user.id}
-                      user={user}
-                      onFollow={() => followMutation.mutate(user.id)}
-                    />
-                  ))}
-                </div>
-              )}
-            </ScrollArea>
-          ) : activeTab === "vizo" && suggestedUsers.length > 0 ? (
-            <ScrollArea className="flex-1">
+          {/* Scrollable Content Area - Handles Search Results, Suggestions, and Friends List */}
+          <ScrollArea className="flex-1 relative z-0">
+            {/* Vizo Friend Search Results */}
+            {activeTab === "vizo" && searchQuery ? (
+              <>
+                {searchResults.length === 0 ? (
+                  <div className="p-4 text-center text-muted-foreground text-sm">No users found</div>
+                ) : (
+                  <div className="space-y-2 p-4">
+                    {searchResults.map((user) => (
+                      <UserSearchResultCard
+                        key={user.id}
+                        user={user}
+                        onFollow={() => followMutation.mutate(user.id)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : activeTab === "vizo" && suggestedUsers.length > 0 ? (
               <div className="p-4 space-y-4">
                 <div>
                   <p className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wider">Suggested For You</p>
@@ -439,9 +444,9 @@ export default function ChatPage() {
                   </div>
                 </div>
               </div>
-            </ScrollArea>
-          ) : (
-            <ScrollArea className="flex-1">
+            ) : (
+              <>
+
               {activeTab === "vizo" && !searchQuery && conversations ? (
                 <div className="divide-y divide-border/20">
                   {conversations.length === 0 ? (
@@ -539,8 +544,9 @@ export default function ChatPage() {
                   ))}
                 </div>
               )}
-            </ScrollArea>
-          )}
+              </>
+            )}
+          </ScrollArea>
         </div>
 
         {/* Right Panel - Chat Window */}
