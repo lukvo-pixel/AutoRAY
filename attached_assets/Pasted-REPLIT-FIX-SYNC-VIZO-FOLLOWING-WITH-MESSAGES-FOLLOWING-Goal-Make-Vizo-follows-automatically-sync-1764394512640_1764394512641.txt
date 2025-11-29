@@ -1,0 +1,144 @@
+REPLIT FIX — SYNC VIZO FOLLOWING WITH MESSAGES FOLLOWING
+
+Goal:
+Make Vizo follows automatically sync with the main social graph so they appear inside Messages → Connections.
+If two users follow each other (mutual follow), automatically unlock messaging between them.
+
+1. Merge Vizo Follow System With Main Follow System
+
+Replace any Vizo-only follow table (examples):
+
+VizoFollow
+CreatorFollow
+vizoFollowers
+creatorConnections
+
+
+with your existing main relationship table:
+
+UserFollow
+
+
+If you don’t have one, create:
+
+model UserFollow {
+  id        String   @id @default(cuid())
+  followerId String
+  followingId String
+  createdAt DateTime @default(now())
+
+  follower  User @relation("FollowerRelations", fields: [followerId], references: [id])
+  following User @relation("FollowingRelations", fields: [followingId], references: [id])
+}
+
+2. When someone follows on Vizo Feed
+
+On Follow button:
+
+await prisma.userFollow.create({
+  data: {
+    followerId: currentUser.id,
+    followingId: targetUserId,
+  }
+});
+
+
+NOT a Vizo table.
+
+3. When displaying Vizo Feed
+
+Load follow status from UserFollow:
+
+const isFollowing = await prisma.userFollow.findFirst({
+  where: {
+    followerId: currentUser.id,
+    followingId: video.userId,
+  }
+});
+
+4. Sync Messaging System
+
+Messaging page should check the same follow table.
+
+Replace:
+vizoFollowers
+vizoConnections
+creatorFollowers
+
+
+WITH:
+
+UserFollow
+
+5. Unlock Messaging When Mutual Follow
+
+Messaging route gate:
+
+const isMutual = await prisma.userFollow.findFirst({
+  where: {
+    followerId: targetUser.id,
+    followingId: currentUser.id,
+  }
+}) && await prisma.userFollow.findFirst({
+  where: {
+    followerId: currentUser.id,
+    followingId: targetUser.id,
+  }
+});
+
+if (!isMutual) {
+  throw new Error("Must follow each other to message");
+}
+
+
+Or show "Follow Back to Message" instead of an error.
+
+6. Messages UI Should Show New Followers Automatically
+
+Update the messages list query:
+
+const connections = await prisma.userFollow.findMany({
+  where: {
+    followerId: currentUser.id,
+  },
+  include: {
+    following: true,
+  }
+});
+
+
+Then display:
+
+Their name
+
+Avatar
+
+“Followed you back” status
+
+Button to open chat
+
+7. Auto-Sync Vizo → Messages
+
+Add hook:
+
+// When following someone through Vizo
+await syncFollows(currentUser.id, targetUserId);
+
+async function syncFollows(a, b) {
+  // if both follow, mark mutual and enable messaging
+  const aFollowsB = await prisma.userFollow.findFirst({ where: { followerId: a, followingId: b } });
+  const bFollowsA = await prisma.userFollow.findFirst({ where: { followerId: b, followingId: a } });
+
+  if (aFollowsB && bFollowsA) {
+    await prisma.messageThread.upsert({
+      where: {
+        pairId: `${a}-${b}`
+      },
+      create: {
+        userA: a,
+        userB: b
+      },
+      update: {}
+    });
+  }
+}
