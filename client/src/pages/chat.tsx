@@ -84,12 +84,12 @@ export default function ChatPage() {
     queryKey: ["/api/auth/user"],
   });
 
-  const { data: conversations, isLoading: loadingConversations } = useQuery({
+  const { data: conversations = [], isLoading: loadingConversations } = useQuery<any[]>({
     queryKey: [activeTab === "vizo" ? "/messages/vizo" : "/messages/mechanics"],
     refetchInterval: 5000,
   });
 
-  const { data: followCircles = [], isLoading: loadingCircles } = useQuery({
+  const { data: followCircles = [], isLoading: loadingCircles } = useQuery<any[]>({
     queryKey: ["/api/follows/following-with-profile"],
     enabled: activeTab === "vizo",
     refetchInterval: 10000,
@@ -107,7 +107,7 @@ export default function ChatPage() {
   });
 
 
-  const { data: chatData, isLoading: loadingMessages } = useQuery({
+  const { data: chatData = { messages: [] }, isLoading: loadingMessages } = useQuery<any>({
     queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"],
     enabled: !!selectedConversation,
     refetchInterval: 3000,
@@ -130,10 +130,11 @@ export default function ChatPage() {
 
   // Toast notifications for new messages + sound + read receipt
   useEffect(() => {
-    if (chatData?.messages && chatData.messages.length > prevMessagesCount) {
-      const newMessages = chatData.messages.slice(prevMessagesCount);
+    const messages = Array.isArray(chatData?.messages) ? chatData.messages : [];
+    if (messages && messages.length > prevMessagesCount) {
+      const newMessages = messages.slice(prevMessagesCount);
       
-      newMessages.forEach(msg => {
+      newMessages.forEach((msg: any) => {
         if (msg.sender?.id !== user?.id) {
           // Toast notification for incoming message
           const senderName = msg.sender?.firstName || "Mechanic";
@@ -151,13 +152,13 @@ export default function ChatPage() {
         }
       });
 
-      setPrevMessagesCount(chatData.messages.length);
+      setPrevMessagesCount(messages.length);
     }
   }, [chatData?.messages, user?.id, toast, prevMessagesCount]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [chatData?.messages]);
+  }, [chatData]);
 
   useEffect(() => {
     if (selectedConversation && inputRef.current) {
@@ -188,8 +189,8 @@ export default function ChatPage() {
   const messages = Array.isArray(chatData) ? chatData : (Array.isArray(chatData?.messages) ? chatData.messages : []);
   
   // Get selected friend from conversations list
-  const selectedFriend = activeTab === "vizo" && selectedConversation 
-    ? (conversations as any[])?.find((f: any) => f.conversationId === selectedConversation)
+  const selectedFriend = activeTab === "vizo" && selectedConversation && Array.isArray(conversations)
+    ? conversations.find((f: any) => f.conversationId === selectedConversation)
     : null;
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -413,11 +414,11 @@ export default function ChatPage() {
             {/* Vizo Friend Search Results */}
             {activeTab === "vizo" && searchQuery ? (
               <>
-                {searchResults.length === 0 ? (
+                {!Array.isArray(searchResults) || searchResults.length === 0 ? (
                   <div className="p-4 text-center text-muted-foreground text-sm">No users found</div>
                 ) : (
                   <div className="space-y-2 p-4">
-                    {searchResults.map((user) => (
+                    {searchResults.map((user: any) => (
                       <UserSearchResultCard
                         key={user.id}
                         user={user}
@@ -445,9 +446,9 @@ export default function ChatPage() {
             ) : (
               <>
 
-              {activeTab === "vizo" && !searchQuery && conversations ? (
+              {activeTab === "vizo" && !searchQuery && Array.isArray(conversations) ? (
                 <div className="divide-y divide-border/20">
-                  {conversations.length === 0 ? (
+                  {!Array.isArray(conversations) || conversations.length === 0 ? (
                     <div className="p-6 text-center text-muted-foreground">
                       <p className="text-sm mb-4">No friends yet</p>
                       <Button variant="outline" onClick={() => setLocation("/vizo")} className="text-xs" data-testid="button-browse-vizo">
