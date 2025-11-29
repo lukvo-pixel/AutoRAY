@@ -3306,6 +3306,13 @@ You behave EXACTLY like a real professional mechanic.
         following: newFollowing2 as any,
       } as any);
 
+      // Auto-create Vizo conversation when accepting friend request
+      try {
+        await storage.getOrCreateFriendConversation(userId, requesterId);
+      } catch (convError) {
+        console.warn("Failed to create conversation on accept:", convError);
+      }
+
       // Re-fetch both users to verify
       const updatedCurrentUser = await storage.getUser(userId);
       const updatedRequester = await storage.getUser(requesterId);
@@ -4960,8 +4967,8 @@ You behave EXACTLY like a real professional mechanic.
         firstName: targetUser?.firstName,
         lastName: targetUser?.lastName,
         username: targetUser?.username || '',
-        profileImage: targetUser?.profileImage,
-        isVerified: targetUser?.isVerified,
+        profileImage: targetUser?.profileImage || null,
+        isVerified: targetUser?.isVerified || 0,
         lastMessage: lastMsg,
       });
     } catch (error: any) {
@@ -5034,6 +5041,14 @@ You behave EXACTLY like a real professional mechanic.
       }
 
       await storage.followUser(followerId, followingId);
+      
+      // Auto-create Vizo conversation when following
+      try {
+        await storage.getOrCreateFriendConversation(followerId, followingId);
+      } catch (convError) {
+        console.warn("Failed to create conversation on follow:", convError);
+      }
+      
       res.json({ success: true });
     } catch (error) {
       console.error("Error following user:", error);
