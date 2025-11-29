@@ -1,0 +1,167 @@
+Fix the entire friend system, follow system, and friend request display inside the Vizo section. The current UI shows “Search friends…” but friend requests never appear, following someone doesn’t update, and the Vizo Messages list stays empty. Implement the full social logic below WITHOUT breaking any existing layouts or themes.
+
+1. DATABASE FIX
+
+Update each user document with these fields if missing:
+
+friends: []            // confirmed friends
+followers: []          // who follows me
+following: []          // who I follow
+pendingRequests: []    // users requesting to follow me
+sentRequests: []       // users I requested
+notifications: []      // in-app alerts
+
+
+All arrays must store user IDs, not strings.
+
+2. FOLLOW BUTTON LOGIC
+PUBLIC PROFILE (auto-follow):
+
+When the user taps Follow:
+
+Add my UID → their followers
+
+Add their UID → my following
+
+Create notification: “@username followed you”
+
+Button changes to Following
+
+PRIVATE PROFILE (requires approval):
+
+When I tap Follow:
+
+Add my UID → their pendingRequests
+
+Add their UID → my sentRequests
+
+Button becomes Requested
+
+Notification: “@username requested to follow you”
+
+3. FRIEND REQUESTS UI (MUST FIX)
+
+In the Vizo Messages page, ABOVE “Search friends…”, add a visible panel:
+
+Friend Requests Section
+
+It should show each user inside pendingRequests[]:
+
+Each request card includes:
+
+Profile picture
+
+Full name
+
+@username
+
+Accept button
+
+Decline button
+
+Place it at the TOP of the Vizo Messages screen.
+
+4. ACCEPT / DECLINE LOGIC
+Accept:
+
+Remove requester UID from my pendingRequests
+
+Remove my UID from requester’s sentRequests
+
+Add each other to friends
+
+Add each other to followers + following
+
+Notification: “You and @username are now friends”
+
+Decline:
+
+Remove from pendingRequests
+
+Remove from sentRequests
+
+NO friend relationship created
+
+Update UI instantly.
+
+5. UPDATE VIZO MESSAGES LIST
+
+Fix Vizo Messages so users show up correctly.
+
+Show these users:
+
+Friends
+
+Mutual follows
+
+Users I follow on public profiles
+
+Users who follow me
+
+The current empty state should only show when NO connections exist.
+
+6. LIVE BUTTON UPDATE
+
+Fix the follow/friend buttons on profile cards in Vizo Feed, Search Friends, and Messages:
+
+Follow → Following
+
+Follow → Requested (private)
+
+Requested → Pending
+
+Following → Friends (if mutual)
+
+Make sure buttons update without page refresh.
+
+7. SEARCH FRIENDS FIX
+
+The search bar should show:
+
+Friends
+
+Following
+
+Followers
+
+Pending requests
+
+Suggested users
+Not just an empty list.
+
+8. NOTIFICATIONS
+
+Whenever a follow or request happens, add a notification object:
+
+{
+  type: "follow" | "request" | "accepted",
+  from: userId,
+  message: "...",
+  timestamp: Date.now()
+}
+
+9. FRONTEND COMPONENTS TO ADD
+
+Create reusable components:
+
+<FriendRequestPanel requests={pendingRequests} />
+<FriendRequestCard user={user} />
+
+
+Include Accept() and Decline() callbacks.
+
+Mount FriendRequestPanel into the Vizo Messages page above the search bar.
+
+10. DO NOT CHANGE ANY EXISTING THEME
+
+Keep:
+
+Dark Vizo theme
+
+Glassmorphism UI
+
+Neon blue/purple accents
+
+Layout structure
+
+Only add the friend request + follow logic.
