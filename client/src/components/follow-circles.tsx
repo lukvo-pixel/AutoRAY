@@ -20,10 +20,14 @@ interface FollowCirclesProps {
 export function FollowCircles({ circles, selectedId, onSelectCircle, isLoading }: FollowCirclesProps) {
   if (isLoading) {
     return (
-      <div className="px-4 py-3 border-b border-border/20">
-        <div className="flex gap-3">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-12 w-12 rounded-full bg-muted animate-pulse flex-shrink-0" />
+      <div className="px-4 py-4 border-b border-border/10">
+        <p className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wider">Following</p>
+        <div className="flex gap-4">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="flex flex-col items-center gap-2">
+              <div className="h-16 w-16 rounded-full bg-muted animate-pulse flex-shrink-0" />
+              <div className="h-2 w-10 bg-muted animate-pulse rounded" />
+            </div>
           ))}
         </div>
       </div>
@@ -35,40 +39,50 @@ export function FollowCircles({ circles, selectedId, onSelectCircle, isLoading }
   }
 
   return (
-    <div className="px-4 py-3 border-b border-border/20">
-      <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wider">Following</p>
+    <div className="px-4 py-4 border-b border-border/10">
+      <p className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wider">Following</p>
       <ScrollArea className="w-full">
-        <div className="flex gap-3 pb-2">
-          {circles.map((circle) => (
-            <button
-              key={circle.id}
-              onClick={() => onSelectCircle(circle.id)}
-              className={`relative flex-shrink-0 transition-all ${
-                selectedId === circle.id ? "ring-2 ring-primary" : ""
-              }`}
-              data-testid={`follow-circle-${circle.id}`}
-            >
-              <Avatar 
-                className={`h-12 w-12 border-2 ${
-                  selectedId === circle.id 
-                    ? "border-primary" 
-                    : circle.isMutual 
-                    ? "border-green-500" 
-                    : "border-border/40"
-                } cursor-pointer`}
+        <div className="flex gap-4 pb-3 pr-4">
+          {circles.map((circle) => {
+            const displayName = circle.firstName ? circle.firstName.substring(0, 12) : "User";
+            return (
+              <button
+                key={circle.id}
+                onClick={() => onSelectCircle(circle.id)}
+                className="flex flex-col items-center gap-1.5 flex-shrink-0 transition-all hover:opacity-80"
+                data-testid={`follow-circle-${circle.id}`}
               >
-                <AvatarImage src={circle.profileImage || undefined} />
-                <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                  {(circle.firstName?.[0] || "?").toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              {circle.isMutual && (
-                <div className="absolute bottom-0 right-0 bg-green-500 rounded-full p-0.5">
-                  <Check className="h-2.5 w-2.5 text-white" />
+                <div className={`relative transition-all ${
+                  selectedId === circle.id 
+                    ? "drop-shadow-[0_0_12px_rgba(0,229,255,0.8)]" 
+                    : "hover:drop-shadow-[0_0_8px_rgba(0,229,255,0.4)]"
+                }`}>
+                  <Avatar 
+                    className={`h-16 w-16 border-2 flex-shrink-0 cursor-pointer transition-all ${
+                      selectedId === circle.id 
+                        ? "border-cyan-400" 
+                        : circle.isMutual 
+                        ? "border-green-500/60" 
+                        : "border-border/30 hover:border-cyan-400/50"
+                    }`}
+                  >
+                    <AvatarImage src={circle.profileImage || undefined} />
+                    <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20 text-sm font-semibold">
+                      {(circle.firstName?.[0] || "?").toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  {circle.isMutual && (
+                    <div className="absolute bottom-0 right-0 bg-green-500 rounded-full p-0.5 border border-background">
+                      <Check className="h-3 w-3 text-white" />
+                    </div>
+                  )}
                 </div>
-              )}
-            </button>
-          ))}
+                <span className="text-xs text-muted-foreground truncate max-w-[70px] text-center hover:text-foreground transition-colors">
+                  {displayName}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </ScrollArea>
     </div>

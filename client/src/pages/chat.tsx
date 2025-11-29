@@ -366,27 +366,25 @@ export default function ChatPage() {
         isLoading={acceptRequestMutation.isPending || declineRequestMutation.isPending}
       />
 
-      {/* Floating Bubble Bar - Top Right Corner (Vizo Tab Only) */}
-      {activeTab === "vizo" && (
-        <div className="fixed top-20 right-6 z-40 backdrop-blur-md bg-background/40 rounded-2xl border border-border/20 p-4 max-w-xs shadow-lg">
-          <FollowCircles
-            circles={followCircles}
-            selectedId={selectedConversation || undefined}
-            onSelectCircle={(userId) => {
-              const friend = conversations?.find((f: any) => f.id === userId);
-              if (friend) {
-                setSelectedConversation(friend.conversationId);
-              }
-            }}
-            isLoading={loadingCircles}
-          />
-        </div>
-      )}
-
       {/* Main Content - Two Column Layout */}
       <div className="flex flex-1 overflow-hidden">
         {/* Left Panel - Conversation List / Friend Search */}
         <div className="w-80 border-r border-border/20 flex flex-col bg-background/50">
+          {/* Follow Circles Bubble Bar - Top Left (Vizo Tab Only) */}
+          {activeTab === "vizo" && (
+            <FollowCircles
+              circles={followCircles}
+              selectedId={selectedConversation || undefined}
+              onSelectCircle={(userId) => {
+                const friend = conversations?.find((f: any) => f.id === userId);
+                if (friend) {
+                  setSelectedConversation(friend.conversationId);
+                }
+              }}
+              isLoading={loadingCircles}
+            />
+          )}
+
           {/* Friend Requests Panel - Highest Visibility Below Bubble Bar */}
           {activeTab === "vizo" && pendingRequests.length > 0 && (
             <div className="relative z-20 border-b border-border/20">
