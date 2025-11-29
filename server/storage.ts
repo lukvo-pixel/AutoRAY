@@ -1266,9 +1266,9 @@ export class DatabaseStorage implements IStorage {
         userId: data.userId,
         mechanicId: data.mechanicId,
         vehicleId: data.vehicleId,
-        serviceType: data.serviceType || data.serviceNeeded || "",
-        notes: data.additionalDetails || data.notes || "",
-        scheduledTime: data.scheduledTime || data.preferredDate || new Date(),
+        serviceNeeded: data.serviceNeeded || data.serviceType || "",
+        additionalDetails: data.additionalDetails || data.notes || "",
+        preferredDate: data.preferredDate || data.scheduledTime || new Date(),
         status: "pending",
       })
       .returning();
