@@ -228,7 +228,7 @@ export interface IStorage {
   getRecentMaintenanceRecords(userId: string, limit?: number): Promise<MaintenanceRecord[]>;
   
   // Vehicle valuation
-  estimateMarketValue(vehicleId: string): Promise<number>;
+  estimateMarketValue(vehicle: Vehicle): number;
   
   // Booking operations
   getBookingsByMechanic(mechanicId: string): Promise<any[]>;
@@ -1162,16 +1162,13 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  // Estimate market value for a vehicle
-  async estimateMarketValue(vehicleId: string): Promise<number> {
+  // Estimate market value for a vehicle (instant calculation, no DB queries)
+  estimateMarketValue(vehicle: Vehicle): number {
     try {
-      const vehicle = await this.getVehicleById(vehicleId);
-      if (!vehicle) return 0;
-
       // Simple valuation formula: newer cars worth more, mileage reduces value
       const currentYear = new Date().getFullYear();
       const vehicleAge = currentYear - (vehicle.year || currentYear);
-      const mileage = vehicle.mileage || 0;
+      const mileage = vehicle.currentMileage || 0;
       
       // Base value depends on year (newer = more valuable)
       let baseValue = 25000; // Default base

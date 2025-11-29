@@ -2138,7 +2138,7 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
-  // Get vehicle market value
+  // Get vehicle market value (instant calculation)
   app.get("/api/valuation/:vehicleId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
@@ -2148,7 +2148,7 @@ You behave EXACTLY like a real professional mechanic.
       if (!vehicle) return res.status(404).json({ error: "Vehicle not found" });
       if (vehicle.userId !== userId) return res.status(403).json({ error: "Unauthorized" });
 
-      const valuation = await storage.estimateMarketValue(vehicle);
+      const valuation = storage.estimateMarketValue(vehicle);
       res.json(valuation);
     } catch (error) {
       console.error("Error getting valuation:", error);
