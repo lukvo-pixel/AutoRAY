@@ -179,6 +179,11 @@ export default function ChatPage() {
   };
 
   const messages = Array.isArray(chatData) ? chatData : (Array.isArray(chatData?.messages) ? chatData.messages : []);
+  
+  // Get selected friend from conversations list
+  const selectedFriend = activeTab === "vizo" && selectedConversation 
+    ? (conversations as any[])?.find((f: any) => f.conversationId === selectedConversation)
+    : null;
 
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<any[]>([]);
@@ -532,9 +537,31 @@ export default function ChatPage() {
                 <p className="text-sm mt-2">Choose a mechanic to start messaging</p>
               </div>
             </div>
+          ) : activeTab === "vizo" && selectedConversation ? (
+            <>
+              {/* Vizo Chat Header */}
+              <div className="flex items-center justify-between px-6 py-4 border-b border-border/20">
+                <div className="flex items-center gap-3">
+                  <Avatar className="h-10 w-10">
+                    <AvatarImage src={selectedFriend?.profileImage || undefined} />
+                    <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                      {(selectedFriend?.firstName?.[0] || '?')}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <p className="text-sm font-semibold">
+                      {selectedFriend?.firstName} {selectedFriend?.lastName}
+                    </p>
+                    {selectedFriend?.isVerified && (
+                      <p className="text-xs text-blue-400">Verified</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </>
           ) : (
             <>
-              {/* Chat Header */}
+              {/* Mechanic Chat Header */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-border/20">
                 <div className="flex items-center gap-3">
                   <div className="relative">
