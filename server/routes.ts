@@ -4385,6 +4385,23 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  // Get bookings for current customer (user) - shows their booked appointments
+  app.get("/api/user/bookings", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      
+      // Get all bookings for this user with mechanic and vehicle data
+      const bookings = await storage.getBookingsByUser(userId);
+      res.json(bookings);
+    } catch (error: any) {
+      console.error("Error fetching user bookings:", error);
+      res.status(500).json({ error: "Failed to fetch bookings" });
+    }
+  });
+
   // LEVEL 8.5: OEM Predictive Maintenance Schedule
   app.post("/api/ai/oem-schedule", isAuthenticated, async (req: any, res) => {
     try {

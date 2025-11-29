@@ -1385,6 +1385,64 @@ export class DatabaseStorage implements IStorage {
     return updated;
   }
 
+  // Get bookings for a customer (user)
+  async getBookingsByUser(userId: string): Promise<any[]> {
+    const { bookings, mechanics, users, vehicles } = await import("@shared/schema");
+    
+    const results = await db
+      .select({
+        booking: bookings,
+        mechanic: mechanics,
+        user: users,
+        vehicle: vehicles,
+      })
+      .from(bookings)
+      .leftJoin(mechanics, eq(bookings.mechanicId, mechanics.id))
+      .leftJoin(users, eq(bookings.userId, users.id))
+      .leftJoin(vehicles, eq(bookings.vehicleId, vehicles.id))
+      .where(eq(bookings.userId, userId))
+      .orderBy(desc(bookings.createdAt));
+    
+    return results.map((row) => ({
+      id: row.booking.id,
+      mechanicId: row.booking.mechanicId,
+      userId: row.booking.userId,
+      vehicleId: row.booking.vehicleId,
+      serviceType: row.booking.serviceNeeded,
+      serviceNeeded: row.booking.serviceNeeded,
+      description: row.booking.additionalDetails,
+      additionalDetails: row.booking.additionalDetails,
+      requestedDate: row.booking.preferredDate,
+      preferredDate: row.booking.preferredDate,
+      status: row.booking.status,
+      createdAt: row.booking.createdAt,
+      updatedAt: row.booking.updatedAt,
+      mechanic: row.mechanic ? {
+        id: row.mechanic.id,
+        businessName: row.mechanic.businessName,
+        address: row.mechanic.address,
+        phone: row.mechanic.phone,
+        rating: row.mechanic.rating,
+        services: row.mechanic.services,
+      } : null,
+      user: row.user ? {
+        id: row.user.id,
+        firstName: row.user.firstName,
+        lastName: row.user.lastName,
+        email: row.user.email,
+        profileImage: row.user.profileImage,
+      } : null,
+      vehicle: row.vehicle ? {
+        id: row.vehicle.id,
+        make: row.vehicle.make,
+        model: row.vehicle.model,
+        year: row.vehicle.year,
+        vehicleType: row.vehicle.vehicleType,
+        currentMileage: row.vehicle.currentMileage,
+      } : null,
+    }));
+  }
+
   // Get messages for a mechanic by their mechanic ID
   async getMechanicMessages(mechanicId: string): Promise<any[]> {
     const { mechanicMessages, mechanics, users, bookings, vehicles } = await import("@shared/schema");

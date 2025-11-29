@@ -209,7 +209,33 @@ export default function MechanicBookingsPage() {
                   )}
                 </div>
 
-                {request.status !== "completed" && (
+                {request.status === "pending" && (
+                  <div className="flex gap-2 pt-4 border-t border-muted/30">
+                    <Button
+                      variant="default"
+                      size="sm"
+                      onClick={() => updateStatusMutation.mutate({ bookingId: request.id, status: "accepted" })}
+                      disabled={updateStatusMutation.isPending}
+                      data-testid={`button-accept-booking-${request.id}`}
+                      className="flex-1 bg-green-600 hover:bg-green-700"
+                    >
+                      <CheckCircle2 className="h-4 w-4 mr-2" />
+                      Accept
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => updateStatusMutation.mutate({ bookingId: request.id, status: "declined" })}
+                      disabled={updateStatusMutation.isPending}
+                      data-testid={`button-decline-booking-${request.id}`}
+                      className="flex-1"
+                    >
+                      <AlertCircle className="h-4 w-4 mr-2" />
+                      Decline
+                    </Button>
+                  </div>
+                )}
+                {request.status === "accepted" && (
                   <div className="flex gap-2 pt-4 border-t border-muted/30">
                     <Button
                       variant="default"
