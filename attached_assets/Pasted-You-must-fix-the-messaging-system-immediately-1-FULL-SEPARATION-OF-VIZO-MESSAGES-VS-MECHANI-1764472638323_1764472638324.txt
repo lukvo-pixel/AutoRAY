@@ -1,0 +1,69 @@
+You must fix the messaging system immediately.  
+
+### 1. FULL SEPARATION OF VIZO MESSAGES VS MECHANIC MESSAGES
+Right now Vizo messages and Mechanic messages are sharing the same logic/state.  
+You need to split them into two completely independent systems.
+
+Do the following:
+
+- Create TWO SEPARATE database collections/tables:
+    • vizo_messages  
+    • mechanic_messages  
+
+- Each message must include:
+    { id, senderId, receiverId, content, timestamp, type: "text" | "image", status: "sent" | "delivered" | "read" }
+
+- In the UI code, create two separate states:
+    • vizoConversations  
+    • mechanicConversations  
+
+- When user switches tabs (Vizo / Mechanic), ONLY load that tab’s conversations.  
+  Never share state, never reuse the same message list.
+
+- When user clicks a Vizo friend -> open only Vizo chat  
+- When user clicks a mechanic -> open only Mechanic chat  
+
+Currently the system loads the mechanic’s chat when opening a Vizo friend. FIX THIS.
+
+### 2. FIX FALSE TYPING INDICATOR
+The typing indicator shows 3 dots when the other person is NOT typing.
+
+Fix this by:
+- Emit typing events ONLY for the current chat room.
+- Typing events must be scoped by conversation ID.
+- Stop listening to typing events when switching between Vizo and Mechanic tabs.
+
+### 3. FIX WRONG NOTIFICATIONS
+You keep showing “New message from mechanic” even when the user is chatting with a friend.
+
+Fix this by:
+- Only show mechanic notifications if the user is inside the Mechanic tab.
+- Only show Vizo notifications if user is inside the Vizo tab.
+- If a message arrives in the OTHER tab, only show a SMALL tab badge — NOT a popup.
+
+### 4. ADD DELIVERED + READ RECEIPTS
+Implement:
+- When message reaches server → status = "delivered"
+- When receiver opens the chat → status = "read"
+- In UI, show "Delivered" or "Seen at HH:MM"
+
+### 5. ADD IMAGE UPLOAD IN CHAT
+Inside both Vizo and Mechanic chats:
+- Add an image upload button next to the message input.
+- Allow selecting a photo → upload to storage → send message with type: "image"
+- Display image bubble inside chat.
+
+### 6. ENSURE BOTH MESSAGE SYSTEMS WORK FULLY INDEPENDENTLY
+Double check:
+- No cross-notifications  
+- No cross typing indicators  
+- No cross conversation loading  
+- No cross message histories  
+- No cross state bleeding
+
+### 7. CLEAN UP UNUSED OR BROKEN CODE
+Delete any leftover shared chat state, shared hooks, or shared useEffect listeners.
+
+---
+
+Make all necessary backend, frontend, and WebSocket changes to guarantee complete separation between the two chat systems and ensure correct typing, receipts, and notifications.

@@ -75,7 +75,10 @@ export default function ChatPage() {
   const [, setLocation] = useLocation();
   const { addNotification, setActiveConversation, setActiveTab: setNotificationActiveTab } = useNotification();
   const [activeTab, setActiveTab] = useState<MessageTab>("vizo");
-  const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
+  // CRITICAL SEPARATION: Independent conversation states for each tab
+  const [vizoConversationId, setVizoConversationId] = useState<string | null>(null);
+  const [mechanicConversationId, setMechanicConversationId] = useState<string | null>(null);
+  const selectedConversation = activeTab === "vizo" ? vizoConversationId : mechanicConversationId;
   
   // Update active conversation and tab in notification context
   useEffect(() => {
@@ -83,10 +86,9 @@ export default function ChatPage() {
     setNotificationActiveTab(activeTab);
   }, [selectedConversation, activeTab, setActiveConversation, setNotificationActiveTab]);
 
-  // CRITICAL: Reset conversation ID and clear cached messages when tab switches to prevent message mixing
+  // CRITICAL: Clear cached messages and reset counter when tab switches to prevent message mixing
   useEffect(() => {
-    setSelectedConversation(null);
-    setPrevMessagesCount(0); // Reset message counter to prevent stale notification logic
+    setPrevMessagesCount(0); // Reset message counter immediately
     // Invalidate all message caches when tab changes
     queryClient.removeQueries({ queryKey: ["/api/vizo/messages"] });
     queryClient.removeQueries({ queryKey: ["/api/chat/conversations"] });
@@ -417,7 +419,7 @@ export default function ChatPage() {
                   // Get or create conversation with this user
                   const response = await apiRequest("POST", `/api/vizo/conversation/${userId}`, {}) as any;
                   if (response?.conversationId) {
-                    setSelectedConversation(response.conversationId);
+                    setVizoConversationId(response.conversationId);
                     // Refetch conversations to include this user
                     queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
                   }
@@ -532,7 +534,7 @@ export default function ChatPage() {
                         key={friend.id}
                         onClick={() => {
                           if (friend.conversationId) {
-                            setSelectedConversation(friend.conversationId);
+                            setVizoConversationId(friend.conversationId);
                           }
                         }}
                         className={`w-full px-4 py-3 text-left transition-colors hover:bg-card/40 cursor-pointer ${
@@ -580,7 +582,7 @@ export default function ChatPage() {
                   {conversations.map((conv) => (
                     <button
                       key={conv.id}
-                      onClick={() => setSelectedConversation(conv.id)}
+                      onClick={() => setMechanicConversationId(conv.id)}
                       className={`w-full px-4 py-3 text-left transition-colors hover:bg-card/40 ${
                         selectedConversation === conv.id ? "bg-card/60" : ""
                       }`}
