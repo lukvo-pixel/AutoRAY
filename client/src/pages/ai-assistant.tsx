@@ -284,8 +284,16 @@ export default function AIAssistant() {
     },
     onSuccess: async () => {
       setChatMessage("");
-      await queryClient.invalidateQueries({ queryKey: ["/api/ai/chat-history"] });
-      await queryClient.refetchQueries({ queryKey: ["/api/ai/chat-history"] });
+      
+      // Wait for chat history to refetch before clearing streaming message
+      const result = await queryClient.refetchQueries({ queryKey: ["/api/ai/chat-history"] });
+      
+      // Only clear streaming message after chat history has been updated
+      if (result.some(q => q.isSuccess)) {
+        setStreamingMessage("");
+        setStreamingActions([]);
+      }
+      
       queryClient.invalidateQueries({ 
         predicate: (query) => 
           query.queryKey[0] === "/api/ai/predictions-cache" ||
@@ -295,13 +303,6 @@ export default function AIAssistant() {
           query.queryKey[0] === "/api/forecasts" ||
           query.queryKey[0] === "/api/analytics"
       });
-      
-      // Don't immediately clear streaming message - let chat history refetch populate it first
-      // This prevents the bubble from disappearing and reappearing
-      setTimeout(() => {
-        setStreamingMessage("");
-        setStreamingActions([]);
-      }, 100);
     },
     onError: (error: Error) => {
       setIsStreaming(false);
