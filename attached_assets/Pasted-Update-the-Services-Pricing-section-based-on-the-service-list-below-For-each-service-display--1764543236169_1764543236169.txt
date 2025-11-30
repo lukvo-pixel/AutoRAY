@@ -1,0 +1,71 @@
+Update the Services & Pricing section based on the service list below. 
+For each service, display:
+• Service name
+• Average U.S. price range (auto-filled, editable)
+• Labor time range (read-only as provided)
+• Category grouping (Maintenance, Brakes, Engine, AC/Cooling, Suspension/Steering, Transmission/Drivetrain, Electrical, Exhaust, Inspections)
+• A checkbox toggle to enable/disable the service
+• Ability to manually add a custom service
+• UI layout similar to a modern service catalog with clear spacing
+
+Also add Smog Check / Emissions Test as a selectable item with a price range of $50–$80 and 0.5 hrs.
+
+Add a pricing field next to each service using current average national price ranges from online sources (RepairPal, Kelley Blue Book, Firestone, YourMechanic, Midas, and Valvoline). 
+Ensure pricing is editable by the mechanic after auto-fill.
+
+Add a search bar at the top to filter services by name or category. 
+Add category filters (tabs or dropdown).
+
+Build a clean card design layout: card contains service name, labor time, price field, and toggle checkbox.
+
+Here is the complete list of services and required labor times to use:
+
+Oil Change — 0.3–0.5 hrs — $65–$120
+Brake Pads Replacement — 1–1.5 hrs — $150–$350
+Rotors + Pads — 1.5–2 hrs — $280–$550
+Tire Rotation — 0.3 hrs — $25–$50
+Wheel Alignment — 1–1.5 hrs — $80–$150
+Tire Mount/Balancing — 0.8–1.2 hrs — $60–$120
+Air Filter — 0.2 hrs — $25–$45
+Cabin Filter — 0.3 hrs — $40–$85
+Battery Replacement — 0.3–0.5 hrs — $180–$350
+Spark Plugs — 1–2.5 hrs — $180–$320
+Engine Diagnostic — 0.3–0.5 hrs — $120–$160
+Serpentine Belt — 0.5–1 hrs — $120–$250
+Timing Belt — 4–7 hrs — $650–$1200
+Water Pump — 2–4 hrs — $450–$900
+Valve Cover Gasket — 1.5–3 hrs — $350–$750
+Oil Leak Diagnosis — 1–2 hrs — $120–$240
+Transmission Fluid Change — 1–1.5 hrs — $180–$350
+Transmission Flush — 1.5–2 hrs — $250–$480
+Differential Service — 0.5–1 hrs — $110–$250
+CV Axle — 1–1.5 hrs — $300–$600
+Clutch Replacement — 5–8 hrs — $900–$1900
+Coolant Flush — 0.5–1 hrs — $120–$200
+Radiator Replacement — 1.5–3 hrs — $500–$1100
+Thermostat Replacement — 1–2 hrs — $180–$350
+Hose Replacement — 0.5–1 hrs — $100–$250
+Struts/Shocks — 2–3 hrs — $450–$1200
+Control Arm — 1.5–3 hrs — $350–$850
+Ball Joint — 1–1.5 hrs — $250–$550
+Tie Rod — 1–1.5 hrs — $180–$450
+Power Steering Flush — 0.5 hrs — $80–$150
+Muffler Replacement — 0.5–1 hrs — $250–$500
+Catalytic Converter — 1.5–2.5 hrs — $900–$2700
+Exhaust Leak Repair — 0.5–1 hrs — $80–$200
+Alternator — 1–2 hrs — $450–$850
+Starter — 1–1.5 hrs — $300–$650
+Sensor Replacement — 0.5–1 hrs — $80–$280
+Headlight/Bulb — 0.2–0.5 hrs — $30–$80
+AC Recharge — 0.5–1 hrs — $180–$600
+AC Diagnosis — 0.5–1 hrs — $80–$160
+Full Vehicle Inspection — 1 hr — $120–$250
+Pre-Purchase Inspection — 1–1.5 hrs — $120–$250
+Smog / Emissions Test — 0.5 hrs — $50–$80
+
+Deliverables:
+• Fully implemented Services & Pricing UI with editable price inputs
+• Search + Filters
+• Proper spacing layout
+• Default pricing auto-filled from the list above
+• Supports adding custom service items
