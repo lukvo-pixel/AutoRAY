@@ -1,0 +1,137 @@
+TASK:
+Upgrade the AutoRAY web platform with full functionality, UI redesign, and system logic improvements detailed below. Implement service pricing management, Instagram-style messaging, automated booking alerts, notification indicators, and improved user experience structure.
+
+GOAL:
+Create a fully functional, scalable mechanic service system with AI-powered pricing, professional service management, and a modern communication interface.
+
+--------------------------------------------
+SECTION 1 — MANAGE SERVICES & PRICING MODULE
+--------------------------------------------
+
+REQUIREMENTS:
+1. Replace current placeholder on "Manage Services & Pricing" page with a fully dynamic service catalog.
+2. Allow user to:
+   - Add, edit, delete and reorder service items
+   - Enable/disable visibility on public shop page
+   - Set price range and duration estimates
+   - Add service descriptions and required parts
+   - Upload icons or thumbnails
+3. Add default categories & service examples (prepopulate database):
+
+Categories Include:
+Maintenance, Diagnostics, Brakes, Tires, AC/Heating, Oil Change, Engine, Electrical, Suspension, Transmission, Batteries, Body Work, Performance Upgrades, Hybrid/EV
+
+Example services auto-load:
+Oil Change — $65-$125 — 1 hr  
+Brake Pads — $250-$420 — 2 hrs  
+Tire Rotation — $45-$70 — 30 min  
+AC Recharge — $150-$350 — 1.5 hr  
+Wheel Alignment — $95-$180 — 1 hr  
+Diagnostic Scan — $85-$150 — 45 min  
+Engine Tune-Up — $350-$850 — 4 hr  
+Hybrid Battery Test — $120-$300 — 1 hr  
+Transmission Flush — $180-$400 — 3 hr  
+Battery Replacement — $120-$260 — 45 min  
+
+4. Integrate AI pricing automation:
+   - Suggest competitive pricing based on location, national average, demand, vehicle type, and past sales.
+   - Display “Suggested Price,” “Competitive,” or “High Demand” badges.
+   - Store pricing logic in database and use it to auto-populate booking estimates.
+
+5. Integrate with bookings:
+   - Booking screen must now pull services from catalog rather than manual typing
+   - Customer sees price range + time estimate when booking
+
+6. Add search bar & filtering in service catalog
+
+--------------------------------------------
+SECTION 2 — BOOKING & APPOINTMENT LOGIC
+--------------------------------------------
+
+1. Fix booking error: error 500 when creating a booking
+2. Ensure booking auto-syncs to mechanic dashboard & customer's dashboard instantly
+3. Add logic so:
+   - When booking is created → auto message sent to customer chat: "Your appointment has been requested and is pending approval."
+   - When booking is approved → auto message sent with date + time confirmation
+   - When booking is denied → automatic message explaining rejection
+   - When marked completed → automatic completion message sent
+
+Template messages:
+- Pending: "Your appointment request has been submitted and is awaiting approval."
+- Approved: "Your booking has been approved! See you on [date] at [time]."
+- Denied: "Unfortunately your request was declined. You may select another time."
+- Completed: "Thank you! Your service has been marked complete. We appreciate your business."
+
+--------------------------------------------
+SECTION 3 — INSTAGRAM-STYLE MESSAGING REDESIGN
+--------------------------------------------
+
+Redesign the Messages UI to match Instagram DMs layout:
+- Remove top text “Messages” and message icon bubble
+- Clean two-tab structure: [Vizo] [Mechanic]
+- Search bar at top like Instagram
+- Left panel = message list with avatars, names, unread bold styling, last message preview, unread count
+- Right panel = chat window with modern UI bubbles, profile preview, call button disabled for now
+- Add typing indicator animations
+- Add real-time socket-based messaging
+- Add read receipts ("Seen" & double-check icon)
+- Add unread notification badges on sidebar menu
+- Separate Vizo messages feed and mechanic messages cleanly
+
+--------------------------------------------
+SECTION 4 — VIZO SOCIAL MESSAGING RULES
+--------------------------------------------
+
+- Regular users may only send messages to Mechanics and Vizo friends within Vizo feed environment
+- Remove ability for users to randomly message people outside connections
+- Add search engine for finding Vizo users by username, location, category, or tag
+- Add friend request / Follow system
+- Add notifications for new messages, unread messages, friend requests, mentions
+
+--------------------------------------------
+SECTION 5 — NOTIFICATION SYSTEM
+--------------------------------------------
+
+Implement global notification handling:
+- Red dot indicator for unread chats in sidebar next to "Messages"
+- Per-chat unread badge count on list items
+- Real-time websockets push notifications
+- Push notifications for:
+  - booking updates,
+  - new chat messages,
+  - review posted,
+  - payment update,
+  - system alerts
+
+--------------------------------------------
+SECTION 6 — UI IMPROVEMENTS
+--------------------------------------------
+
+Apply modern clean dark-theme layouts:
+- Remove clutter text and unnecessary elements
+- Add spacing and improved alignment
+- Add glow hover styling with AutoRAY neon palette
+- Add icons for service categories
+- Add scrolling behavior enhancements
+
+--------------------------------------------
+SECTION 7 — DATABASE & BACKEND STRUCTURE
+--------------------------------------------
+
+Collections that must be created or updated:
+- services
+- booking_requests
+- service_catalog
+- message_threads
+- notifications
+- users
+- mechanics_profiles
+- vizo_social_graph (friends/followers)
+
+--------------------------------------------
+
+END GOAL:
+The service catalog and pricing system must be fully operational with a redesigned messaging interface modeled on Instagram, real-time notifications, automated chat status updates, and stable booking synchronization between mechanic & customer dashboards.
+
+Deliver working code implementation with full UI polish, functionality validation, responsive design, and production-level deployment.
+
