@@ -1,0 +1,109 @@
+You are updating ONLY the mechanic dashboard UI.  
+Keep the dark/cyberpunk theme, styling, shadows, rounded corners, and animations — but rebuild the layout structure using the second reference screenshot (RepairPal) as inspiration.
+
+IMPORTANT:  
+❗ Remove all membership plans  
+❗ Remove unnecessary boxes  
+❗ Focus on mechanic productivity tools and metrics only
+
+────────────────────────────────────────
+REQUIRED MECHANIC DASHBOARD STRUCTURE
+────────────────────────────────────────
+
+TOP SECTION — SHOP HEADER
+• Shop name
+• Location
+• Rating
+• Certification badges
+• Buttons: [View Profile] [Edit Shop]
+
+────────────────────────────────────────
+ROW 1 — HIGH-LEVEL STAT CARDS (4)
+────────────────────────────────────────
+Use equal-sized small boxes like RepairPal:
+
+• Messages Requiring Response (dynamic count)
+• Bookings Needing Confirmation (dynamic count)
+• Vehicles in Service Today
+• Revenue This Month
+
+Rules:
+- Numbers should be pulled from REAL mechanic data, not dummy numbers.
+- If 0, show “No new updates”.
+
+────────────────────────────────────────
+ROW 2 — TRAFFIC / ANALYTICS (BIG CARD)
+────────────────────────────────────────
+A single wide card with:
+• Customer Activity Over Last 30 Days
+• Graph options: Donut graph OR bar graph
+• Stats:
+  - Phone Calls %
+  - Online Requests %
+  - Confirmed Bookings %
+  - Repeat Customers %
+
+Data must use actual mechanic-shop records.
+
+────────────────────────────────────────
+ROW 3 — QUICK ACTION BUTTONS (5 buttons)
+────────────────────────────────────────
+Keep them tight and aligned horizontally:
+
+[ Create Quote ] [ Create Invoice ] [ Add Service ] [ Customer Inbox ] [ Upload Photos ]
+
+Buttons must be clean, small, professional — not giant tiles.
+
+────────────────────────────────────────
+ROW 4 — AI MECHANIC TOOLS (3 clean cards)
+────────────────────────────────────────
+Place these three tools centered in a single row:
+
+• AI Diagnostics  
+• Quote Generator  
+• Parts Finder  
+
+Make boxes shorter and more compact — clean, simple.
+
+REMOVE:
+- Recommendations tool
+- Photo analyzer
+- Job estimator
+
+────────────────────────────────────────
+ROW 5 — ACTIVE VEHICLES & BOOKINGS
+────────────────────────────────────────
+A clean table:
+
+Columns:
+• Customer Name  
+• Vehicle  
+• Service Needed  
+• Date  
+• Status (Pending / In Progress / Completed)
+
+If empty:
+“ No active jobs at the moment ”
+
+────────────────────────────────────────
+RULES / STYLE
+────────────────────────────────────────
+• Keep theme exactly like the existing dark/cyberpunk UI.
+• Use RepairPal’s layout structure: left labels, right analytics, clean cards.
+• DO NOT use huge boxes — keep spacing tight and dashboard very professional.
+• Remove all subscription/membership displays completely.
+• Replace dummy data with REAL mechanic-shop-driven stats (services, bookings, messages, reviews).
+• Make sure data dynamically updates as mechanics receive jobs, messages, or leads.
+
+────────────────────────────────────────
+EXPECTED OUTPUT
+────────────────────────────────────────
+Refactor the mechanic dashboard page file(s) to match the above structure exactly.
+
+Ensure:
+✔ No membership section  
+✔ No irrelevant stats  
+✔ Compact professional mechanic CRM dashboard  
+✔ Real data only  
+✔ Modern dark theme preserved  
+✔ No redesign of non-mechanic dashboards  
