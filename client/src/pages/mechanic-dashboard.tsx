@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import MechanicCreateListing from "@/pages/mechanic-create-listing";
 import { useMechanicContext } from "@/contexts/mechanic-context";
+import { SmartToolsBar } from "@/components/smart-tools-bar";
 import { 
   LineChart, Line, BarChart, Bar, PieChart as PieChartComponent, Pie, Cell, 
   ResponsiveContainer, Legend, Tooltip, XAxis, YAxis, CartesianGrid
@@ -280,6 +281,11 @@ export default function MechanicDashboard() {
             Edit Shop
           </Button>
         </div>
+      </div>
+
+      {/* SMART TOOLS BAR - EVOSYNX AI THEME */}
+      <div className="mt-6">
+        <SmartToolsBar />
       </div>
 
       {/* KPI TILES - ALL REAL DATA */}
