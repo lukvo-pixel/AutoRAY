@@ -985,6 +985,53 @@ export const insertServicePricingSchema = createInsertSchema(servicePricing).omi
 export type InsertServicePricing = z.infer<typeof insertServicePricingSchema>;
 export type ServicePricing = typeof servicePricing.$inferSelect;
 
+// Service Categories with icons
+export const SERVICE_CATEGORIES = [
+  { id: "engine", name: "Engine", icon: "Zap", color: "text-orange-500" },
+  { id: "brakes", name: "Brakes", icon: "Shield", color: "text-red-500" },
+  { id: "suspension", name: "Suspension", icon: "Gauge", color: "text-blue-500" },
+  { id: "maintenance", name: "Maintenance", icon: "Wrench", color: "text-green-500" },
+  { id: "ac_heating", name: "AC & Heating", icon: "Wind", color: "text-cyan-500" },
+  { id: "electrical", name: "Electrical", icon: "Zap", color: "text-yellow-500" },
+  { id: "tires", name: "Tires", icon: "Circle", color: "text-gray-500" },
+  { id: "exhaust", name: "Exhaust", icon: "Smoke", color: "text-purple-500" },
+];
+
+export const PREDEFINED_SERVICE_ITEMS = [
+  // ENGINE
+  { categoryId: "engine", name: "Engine Diagnostics", laborHours: 1.0, suggestedPrice: 10000 },
+  { categoryId: "engine", name: "Spark Plugs", laborHours: 1.5, suggestedPrice: 15000 },
+  { categoryId: "engine", name: "Coil Packs", laborHours: 1.0, suggestedPrice: 12000 },
+  { categoryId: "engine", name: "Air Filter", laborHours: 0.5, suggestedPrice: 5000 },
+  // BRAKES
+  { categoryId: "brakes", name: "Brake Pads", laborHours: 1.5, suggestedPrice: 15000 },
+  { categoryId: "brakes", name: "Rotors", laborHours: 2.0, suggestedPrice: 20000 },
+  { categoryId: "brakes", name: "Brake Fluid Flush", laborHours: 1.0, suggestedPrice: 10000 },
+  // SUSPENSION
+  { categoryId: "suspension", name: "Struts", laborHours: 2.5, suggestedPrice: 25000 },
+  { categoryId: "suspension", name: "Shocks", laborHours: 2.0, suggestedPrice: 20000 },
+  { categoryId: "suspension", name: "Bearings", laborHours: 1.5, suggestedPrice: 15000 },
+  { categoryId: "suspension", name: "Control Arms", laborHours: 1.5, suggestedPrice: 15000 },
+  // MAINTENANCE
+  { categoryId: "maintenance", name: "Oil Change", laborHours: 0.5, suggestedPrice: 5000 },
+  { categoryId: "maintenance", name: "Coolant Flush", laborHours: 1.0, suggestedPrice: 10000 },
+  { categoryId: "maintenance", name: "Transmission Fluid", laborHours: 1.5, suggestedPrice: 15000 },
+  // AC & HEATING
+  { categoryId: "ac_heating", name: "AC Recharge", laborHours: 1.0, suggestedPrice: 10000 },
+  { categoryId: "ac_heating", name: "Compressor", laborHours: 3.0, suggestedPrice: 30000 },
+  { categoryId: "ac_heating", name: "Cabin Filter", laborHours: 0.5, suggestedPrice: 5000 },
+  // ELECTRICAL
+  { categoryId: "electrical", name: "Alternator", laborHours: 2.0, suggestedPrice: 20000 },
+  { categoryId: "electrical", name: "Starter", laborHours: 1.5, suggestedPrice: 15000 },
+  { categoryId: "electrical", name: "Battery", laborHours: 0.5, suggestedPrice: 5000 },
+  // TIRES
+  { categoryId: "tires", name: "Tire Mount/Balance", laborHours: 1.0, suggestedPrice: 10000 },
+  { categoryId: "tires", name: "Alignment", laborHours: 1.0, suggestedPrice: 10000 },
+  // EXHAUST
+  { categoryId: "exhaust", name: "Muffler", laborHours: 1.5, suggestedPrice: 15000 },
+  { categoryId: "exhaust", name: "Catalytic Converter", laborHours: 2.5, suggestedPrice: 25000 },
+];
+
 // Predefined services catalog (in-memory registry)
 export const PREDEFINED_SERVICES = [
   // General Maintenance

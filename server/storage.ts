@@ -23,6 +23,8 @@ import {
   vizoMessages,
   userFollows,
   PREDEFINED_SERVICES,
+  SERVICE_CATEGORIES,
+  PREDEFINED_SERVICE_ITEMS,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -1328,6 +1330,19 @@ export class DatabaseStorage implements IStorage {
       }
     } catch (error) {
       console.error("Failed to update/create mechanic service:", error);
+      throw error;
+    }
+  }
+
+  async updateMechanicService(serviceId: string, data: Partial<any>): Promise<any> {
+    try {
+      const [result] = await db.update(servicePricing)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(servicePricing.id, serviceId))
+        .returning();
+      return result;
+    } catch (error) {
+      console.error("Failed to update mechanic service:", error);
       throw error;
     }
   }

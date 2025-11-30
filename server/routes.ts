@@ -5406,6 +5406,72 @@ Thank you for trusting AutoRAY with your vehicle.`
     }
   });
 
+  // Mechanic Services Management
+  app.get("/api/mechanic/services/:mechanicId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { mechanicId } = req.params;
+      const services = await storage.getMechanicServices(mechanicId);
+      res.json(services);
+    } catch (error: any) {
+      console.error("Error fetching mechanic services:", error);
+      res.status(500).json({ error: "Failed to fetch services" });
+    }
+  });
+
+  app.post("/api/mechanic/services/item", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const mechanicId = req.body.mechanicId;
+      if (!mechanicId) return res.status(400).json({ error: "Mechanic ID is required" });
+
+      const service = await storage.updateOrCreateMechanicService(mechanicId, req.body.serviceName, {
+        category: req.body.category,
+        description: req.body.description,
+        baseLaborRate: req.body.baseLaborRate || 10000,
+        estimatedLaborHours: `${req.body.estimatedLaborHours}-${req.body.estimatedLaborHours}`,
+        estimatedPartsCost: req.body.estimatedPartsCost || 0,
+        minPrice: req.body.minPrice || req.body.recommendedPrice,
+        maxPrice: req.body.maxPrice || req.body.recommendedPrice,
+        recommendedPrice: req.body.recommendedPrice,
+        profitMargin: req.body.profitMargin || 20,
+        isActive: 1,
+      });
+      res.status(201).json(service);
+    } catch (error: any) {
+      console.error("Error creating service:", error);
+      res.status(500).json({ error: "Failed to create service" });
+    }
+  });
+
+  app.put("/api/mechanic/services/:serviceId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { serviceId } = req.params;
+      const updated = await storage.updateMechanicService(serviceId, {
+        category: req.body.category,
+        description: req.body.description,
+        estimatedLaborHours: `${req.body.estimatedLaborHours}-${req.body.estimatedLaborHours}`,
+        recommendedPrice: req.body.recommendedPrice,
+      });
+      res.json(updated);
+    } catch (error: any) {
+      console.error("Error updating service:", error);
+      res.status(500).json({ error: "Failed to update service" });
+    }
+  });
+
+  app.delete("/api/mechanic/services/:serviceId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { serviceId } = req.params;
+      await db.delete(servicePricing).where(eq(servicePricing.id, serviceId));
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Error deleting service:", error);
+      res.status(500).json({ error: "Failed to delete service" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
