@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Wrench, MapPin, Star, Loader2, AlertCircle, Search, Filter } from "lucide-react";
+import { Wrench, MapPin, Star, Loader2, AlertCircle, Search, Filter, Plus } from "lucide-react";
 import { MechanicCard } from "@/components/mechanic-card";
 import { apiRequest } from "@/lib/queryClient";
 import type { Mechanics } from "@shared/schema";
@@ -157,35 +157,42 @@ export default function MechanicsMarketplace() {
         <p className="text-white/60 text-sm">Find and book trusted mechanics in your area</p>
       </div>
 
-      {/* Filter Bar - Compact Glass Morphism */}
-      <div className="flex gap-2 flex-wrap items-center p-3 rounded-lg border border-cyan-500/30 bg-gradient-to-r from-cyan-500/5 via-purple-500/5 to-transparent backdrop-blur-sm">
+      {/* Filter Bar - Premium Horizontal Glass Morphism */}
+      <div 
+        className="flex gap-4 items-center p-4 rounded-xl border backdrop-blur-xl transition-all duration-300"
+        style={{
+          background: "rgba(20, 25, 45, 0.4)",
+          borderImage: "linear-gradient(135deg, rgba(77, 124, 255, 0.4) 0%, rgba(138, 43, 226, 0.3) 100%) 1",
+          boxShadow: "0 0 20px rgba(77, 124, 255, 0.1), inset 0 0 15px rgba(77, 124, 255, 0.05)",
+        }}
+      >
         
-        {/* Search Input */}
-        <div className="flex-1 min-w-56 relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-cyan-400/50 pointer-events-none" />
+        {/* Main Search Input - Flex to fill */}
+        <div className="flex-1 relative">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-cyan-400/60 pointer-events-none" />
           <Input
-            placeholder="Search shops, services..."
+            placeholder="Search mechanics, shops, or services…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-9 h-9 text-sm bg-white/5 border-cyan-400/30 text-white placeholder:text-white/40 focus:border-cyan-400/70 focus:shadow-md focus:shadow-cyan-500/20 transition-all rounded-md"
+            className="pl-11 h-11 text-sm bg-white/5 border border-cyan-400/25 text-white placeholder:text-white/35 focus:border-cyan-400/60 focus:shadow-lg focus:shadow-cyan-500/15 transition-all rounded-lg"
             data-testid="input-search-mechanics"
           />
         </div>
 
-        {/* Location Input */}
+        {/* Location Input - Compact Pill */}
         <Input
-          placeholder="City or ZIP..."
+          placeholder="City or ZIP"
           value={location}
           onChange={(e) => setLocation(e.target.value)}
-          className="h-9 text-sm w-32 bg-white/5 border border-cyan-400/30 text-white placeholder:text-white/40 focus:border-cyan-400/70 focus:shadow-md focus:shadow-cyan-500/20 transition-all rounded-md"
+          className="h-11 text-sm w-40 bg-white/5 border border-cyan-400/25 text-white placeholder:text-white/35 focus:border-cyan-400/60 focus:shadow-lg focus:shadow-cyan-500/15 transition-all rounded-lg"
           data-testid="input-location-filter"
         />
 
-        {/* Rating Filter */}
+        {/* Rating Filter - Compact Dropdown */}
         <select
           value={minRating}
           onChange={(e) => setMinRating(Number(e.target.value))}
-          className="h-9 px-2.5 text-sm rounded-md bg-white/5 border border-cyan-400/30 text-white focus:border-cyan-400/70 focus:outline-none focus:shadow-md focus:shadow-cyan-500/20 transition-all"
+          className="h-11 px-3 text-sm rounded-lg bg-white/5 border border-cyan-400/25 text-white focus:border-cyan-400/60 focus:outline-none focus:shadow-lg focus:shadow-cyan-500/15 transition-all"
           data-testid="select-rating-filter"
         >
           {RATING_OPTIONS.map((option) => (
@@ -199,20 +206,20 @@ export default function MechanicsMarketplace() {
         <div className="relative">
           <Button
             size="sm"
-            className="justify-start gap-2 h-9 text-sm bg-white/5 border border-cyan-400/30 text-cyan-200 hover:bg-white/10 hover:border-cyan-400/70 hover:shadow-md hover:shadow-cyan-500/20 transition-all"
+            className="justify-center gap-2 h-11 px-4 text-sm bg-white/5 border border-cyan-400/25 text-cyan-200 hover:bg-white/8 hover:border-cyan-400/50 hover:shadow-lg hover:shadow-cyan-500/15 transition-all rounded-lg"
             onClick={() => setShowServiceDropdown(!showServiceDropdown)}
             data-testid="button-service-filter"
           >
-            <Filter className="h-3.5 w-3.5" />
-            <span>
+            <Filter className="h-4 w-4" />
+            <span className="hidden sm:inline">
               {selectedServices.length > 0 ? `${selectedServices.length}` : "Services"}
             </span>
           </Button>
 
           {showServiceDropdown && (
-            <div className="absolute top-full mt-2 right-0 z-10 bg-gradient-to-br from-[#1a2a4a]/90 to-[#0a1a2a]/90 border border-cyan-500/30 rounded-lg p-3 backdrop-blur-lg shadow-2xl shadow-cyan-500/10 w-56 space-y-2">
+            <div className="absolute top-full mt-2 right-0 z-10 bg-gradient-to-br from-[#1a2a4a]/95 to-[#0a1a2a]/95 border border-cyan-500/30 rounded-xl p-3 backdrop-blur-xl shadow-2xl shadow-cyan-500/10 w-56 space-y-2">
               {SERVICE_OPTIONS.map((service) => (
-                <label key={service} className="flex items-center gap-2 cursor-pointer hover:bg-cyan-500/10 p-2 rounded transition-colors">
+                <label key={service} className="flex items-center gap-2 cursor-pointer hover:bg-cyan-500/10 p-2 rounded-lg transition-colors">
                   <input
                     type="checkbox"
                     checked={selectedServices.includes(service)}
@@ -227,15 +234,15 @@ export default function MechanicsMarketplace() {
           )}
         </div>
 
-        {/* Create Listing Button - Circular FAB Style */}
+        {/* Create Listing Button - Compact Circular */}
         <Button 
           size="icon"
           onClick={() => navigate("/explore/mechanics/create")} 
-          className="h-9 w-9 ml-auto flex-shrink-0 rounded-full bg-gradient-to-r from-cyan-500/40 to-purple-500/40 border border-cyan-400/70 text-cyan-50 hover:from-cyan-500/50 hover:to-purple-500/50 hover:border-cyan-400 hover:shadow-md hover:shadow-cyan-500/30 transition-all"
+          className="h-11 w-11 flex-shrink-0 rounded-full bg-gradient-to-r from-cyan-500/30 to-purple-500/30 border border-cyan-400/60 text-cyan-100 hover:from-cyan-500/50 hover:to-purple-500/50 hover:border-cyan-400/80 hover:shadow-lg hover:shadow-cyan-500/25 transition-all active:shadow-cyan-500/40"
           data-testid="button-create-listing"
           title="Create a new listing"
         >
-          <Wrench className="h-4 w-4" />
+          <Plus className="h-5 w-5" />
         </Button>
       </div>
 
