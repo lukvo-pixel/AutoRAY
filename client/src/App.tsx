@@ -63,7 +63,6 @@ const MechanicListingsPage = lazy(() => import("@/pages/mechanic-listings-page")
 const MechanicServicesPage = lazy(() => import("@/pages/mechanic-services-page"));
 const MechanicReviewsPage = lazy(() => import("@/pages/mechanic-reviews-page"));
 const MechanicAITools = lazy(() => import("@/pages/mechanic-ai-tools"));
-const ManageServices = lazy(() => import("@/pages/manage-services"));
 const RequestService = lazy(() => import("@/pages/request-service"));
 const AIQuoteGenerator = lazy(() => import("@/pages/ai-tools-quote-generator"));
 const AIRepairCostEstimator = lazy(() => import("@/pages/ai-tools-cost-estimator"));
@@ -153,7 +152,6 @@ function Router() {
                 
                 <Route path="/mechanics/new" component={withTransition(MechanicOnboarding)} />
                 <Route path="/mechanics/dashboard" component={withTransition(MechanicDashboard)} />
-                <Route path="/mechanics/manage-services" component={withTransition(ManageServices)} />
                 <Route path="/mechanics/leads" component={withTransition(MechanicLeadsDashboard)} />
                 <Route path="/mechanics/subscription" component={withTransition(MechanicSubscriptionPayment)} />
               </>
