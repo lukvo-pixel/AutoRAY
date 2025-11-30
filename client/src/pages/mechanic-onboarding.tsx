@@ -74,9 +74,9 @@ export default function MechanicOnboarding() {
   return (
     <div className="p-6 max-w-2xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Create Mechanic Listing</h1>
+        <h1 className="text-3xl font-bold mb-2">Setup Your Pricing & Services</h1>
         <p className="text-muted-foreground">
-          Get listed on AutoRAY and connect with vehicle owners
+          Configure and customize your service offerings, pricing, and shop profile.
         </p>
       </div>
 

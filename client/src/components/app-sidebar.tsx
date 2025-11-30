@@ -370,7 +370,7 @@ export function AppSidebar() {
                     </Link>
                   </Button>
 
-                  {/* Setup Shop - Always Available */}
+                  {/* Setup Pricing & Services - Always Available */}
                   {!hasShop && (
                     <Button
                       variant="ghost"
@@ -379,7 +379,7 @@ export function AppSidebar() {
                     >
                       <Link href="/mechanics/new" data-testid="link-mechanic-setup">
                         <Store className="h-4 w-4 text-yellow-400" />
-                        <span className="text-xs">Setup Your Shop</span>
+                        <span className="text-xs">Setup Your Pricing & Services</span>
                       </Link>
                     </Button>
                   )}
