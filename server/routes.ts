@@ -2880,7 +2880,7 @@ You behave EXACTLY like a real professional mechanic.
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
-      const likedVizoIds = await storage.getUserVizoLikes(userId);
+      const likedVizoIds = await storage.getUserLikedVizos(userId);
       res.json(likedVizoIds);
     } catch (error) {
       console.error("Error fetching user likes:", error);
@@ -2893,8 +2893,18 @@ You behave EXACTLY like a real professional mechanic.
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { vizoId } = req.params;
-      const result = await storage.toggleVizoLike(vizoId, userId);
-      res.json(result);
+      
+      // Check if already liked
+      const likedVizos = await storage.getUserLikedVizos(userId);
+      const isLiked = likedVizos.includes(vizoId);
+      
+      if (isLiked) {
+        await storage.unlikeVizo(vizoId, userId);
+        res.json({ liked: false });
+      } else {
+        await storage.likeVizo(vizoId, userId);
+        res.json({ liked: true });
+      }
     } catch (error) {
       console.error("Error toggling like:", error);
       res.status(500).json({ message: "Failed to toggle like" });
@@ -2913,68 +2923,6 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
-  // Vizo comments routes
-  app.get("/api/vizos/:vizoId/comments", async (req, res) => {
-    try {
-      const { vizoId } = req.params;
-      const comments = await storage.getVizoComments(vizoId);
-      res.json(comments);
-    } catch (error) {
-      console.error("Error fetching comments:", error);
-      res.status(500).json({ message: "Failed to fetch comments" });
-    }
-  });
-
-  app.post("/api/vizos/:vizoId/comments", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user?.claims?.sub || req.user?.id;
-      if (!userId) return res.status(401).json({ error: "Unauthorized" });
-      const { vizoId } = req.params;
-      const { text } = req.body;
-      
-      if (!text || text.trim().length === 0) {
-        return res.status(400).json({ message: "Comment text is required" });
-      }
-
-      const comment = await storage.createVizoComment({
-        vizoId,
-        userId,
-        text: text.trim(),
-      });
-
-      res.status(201).json(comment);
-    } catch (error) {
-      console.error("Error creating comment:", error);
-      res.status(500).json({ message: "Failed to create comment" });
-    }
-  });
-
-  // Comment likes routes
-  app.post("/api/vizos/:vizoId/comments/:commentId/like", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user?.claims?.sub || req.user?.id;
-      if (!userId) return res.status(401).json({ error: "Unauthorized" });
-      const { commentId } = req.params;
-      const result = await storage.toggleCommentLike(commentId, userId);
-      res.json(result);
-    } catch (error) {
-      console.error("Error toggling comment like:", error);
-      res.status(500).json({ message: "Failed to toggle comment like" });
-    }
-  });
-
-  app.get("/api/vizos/:vizoId/comments/likes", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user?.claims?.sub || req.user?.id;
-      if (!userId) return res.status(401).json({ error: "Unauthorized" });
-      const { vizoId } = req.params;
-      const likedCommentIds = await storage.getUserCommentLikes(userId, vizoId);
-      res.json(likedCommentIds);
-    } catch (error) {
-      console.error("Error fetching comment likes:", error);
-      res.status(500).json({ message: "Failed to fetch comment likes" });
-    }
-  });
 
   // VIZO FEED RECOMMENDATION ENGINE ENDPOINTS
 
