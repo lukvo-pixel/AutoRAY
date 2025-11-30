@@ -1,0 +1,108 @@
+You must redesign ONLY the MECHANIC DASHBOARD.  
+Do not change the customer dashboard or any other section.
+
+Replace the current mechanic dashboard layout with a cleaner, simpler, real-world shop dashboard.  
+Remove unnecessary features.  
+Keep everything organized into clear sections.
+
+FOLLOW THIS STRUCTURE EXACTLY:
+
+===========================================================
+MECHANIC DASHBOARD LAYOUT (NEW)
+===========================================================
+
+TOP SECTION — SHOP HEADER  
+- Shop Name  
+- Shop Status (Open / Closed)  
+- Location  
+- Verified badge (if verified)  
+- Rating (stars)  
+- “View Profile” and “Edit Shop” buttons  
+- Membership badge (Free, Pro, Premium)
+
+===========================================================
+QUICK METRICS — SMALL CARDS  
+Show 5 clean stats in a row:
+
+1. Jobs Today  
+2. Upcoming Bookings  
+3. New Messages  
+4. Repeat Customers %  
+5. Total Revenue (This Month)
+
+These must pull REAL DATA — no fake placeholders.
+
+===========================================================
+UPCOMING BOOKING — IMPORTANT  
+Under the metrics row, add a large square card:
+
+"Next Booking"
+- Customer Name  
+- Vehicle  
+- Service  
+- Date + Time  
+- “View All Bookings” button  
+If no bookings → show “No upcoming bookings” + “Book a Job”
+
+===========================================================
+ACTIVE JOBS  
+A horizontal list of current jobs being worked on:
+- Vehicle  
+- Service Type  
+- Assigned Mechanic  
+- ETA  
+If none → show nothing.
+
+===========================================================
+SERVICE SHORTCUT BUTTONS  
+Simple row of buttons:
+
+[ Create Quote ]  
+[ Create Invoice ]  
+[ Add Service ]  
+[ Customer Inbox ]  
+[ Upload Photos ]
+
+Make them small, clean, and NOT huge.
+
+===========================================================
+SERVICE PERFORMANCE (Optional but useful)  
+Two cards only:
+
+Top Service This Month  
+Avg Job Time
+
+===========================================================
+AI MECHANIC TOOLS  
+Keep ONLY the following:
+
+- AI Diagnostics  
+- AI Quote Generator  
+- AI Parts Finder  
+- AI Recommendations  
+
+Remove everything else.  
+Make them small, clean button-cards in one row.
+
+===========================================================
+SUBSCRIPTION / MEMBERSHIP (Keep Simple)
+- Free  
+- Pro  
+- Premium  
+Shorten the descriptions — remove the long paragraphs.
+
+===========================================================
+
+DESIGN NOTES:
+- Keep spacing tight. No empty areas.  
+- Remove all fake stats (no “+12% this week,” no random numbers).  
+- Everything must use REAL mechanic data or show clean placeholders.  
+- No duplicate toolbars, no duplicate themes.  
+- Keep dark, cyberpunk styling but simple and professional.
+
+===========================================================
+
+IMPORTANT:
+- Do NOT break the customer dashboard.  
+- Do NOT change messaging UI here.  
+- This new layout should ONLY apply to the mechanic dashboard route.
