@@ -1,0 +1,286 @@
+Paste this entire block into Replit AI:
+
+🔧 EvoSync AI – FULL SYSTEM DEBUG & FIX CHECKLIST (DO NOT SKIP ANY STEP)
+
+You are performing a full-system debugging + patching pass on the entire EvoSync AI platform.
+Your goal:
+✔️ Identify bugs
+✔️ Patch them
+✔️ Verify them
+✔️ Produce a Success Checklist for each fix
+✔️ Prevent future regressions
+
+Do NOT introduce new components unless needed.
+Do NOT remove working features.
+Fix issues one module at a time in the order below.
+
+PHASE 1 — GLOBAL SYSTEM CHECK
+🔍 1. Check for:
+
+State mismatches (React useState/useEffect issues)
+
+“Rendered more hooks than previous render” errors
+
+Missing providers (ThemeProvider, AuthProvider, UserContext)
+
+Suspense, routing, race conditions
+
+Broken imports
+
+Stale components still rendering old UI
+
+Duplicate components rendering twice (theme + language duplicates)
+
+Zod validation errors
+
+API endpoints mismatching frontend structure
+
+Fix all issues.
+
+PHASE 2 — MODULE DEBUGGING
+🟦 1. Messaging System
+
+Fix:
+
+Typing indicator showing when user is NOT typing
+
+Wrong user receiving notifications
+
+Messages duplicated
+
+“3 dots” stuck forever
+
+Delivered / Read not functioning
+
+Wrong channel listening (mechanic notifications triggering in friend chat)
+
+Add:
+
+Delivered / Seen timestamps
+
+Upload images inside chat
+
+Success Checklist:
+
+No false typing bubbles
+
+Notifications route ONLY to correct chat
+
+Delivered/Read display correctly
+
+Image upload works
+
+No console errors
+
+🟩 2. Mechanic Dashboard
+
+Fix:
+
+Fake Business Intelligence numbers (use REAL backend data only)
+
+Duplicate theme / language icons
+
+Booking showing wrong mechanic or “mechanic not found”
+
+Shop creation Zod errors (objects received instead of strings)
+
+Add:
+
+Calendar card: “Next Booking” under Maintenance
+
+Clean shop creation UI
+
+Proper validation
+
+Success Checklist:
+
+Profile creation submits with NO Zod errors
+
+Booking → Dashboard → Appointments all connected
+
+Real data appears (services, leads, bookings)
+
+No duplicates in top nav
+
+🟪 3. Car Finder System
+
+Fix:
+
+Filters not working
+
+Listings are fake → REMOVE dummy data
+
+Add “Create Listing Form” (photo upload, price, mileage, VIN, location)
+
+Add “Used / New” tabs
+
+Success Checklist:
+
+Filters update results
+
+Listings only appear if real users created them
+
+Create Listing saves to database
+
+Tabs switch between used/new
+
+🟧 4. Parts Finder
+
+Fix:
+
+API calls failing
+
+“Error fetching parts”
+
+Results returning empty
+
+Delivery ETA / stock status missing
+
+Add:
+
+Multi-store comparison (AutoZone, O’Reilly, NAPA, OfferUp if possible)
+
+“Out of Stock” labeling
+
+Auto-search when clicked
+
+Success Checklist:
+
+API returns valid JSON
+
+Results show price, stock, shipping
+
+No errors in UI
+
+🟫 5. Vizo Reels
+
+Fix:
+
+Audio not playing unless dragging finger
+
+Reel zoom level wrong
+
+Profile circle misaligned
+
+Video scaling glitchy
+
+Add:
+
+View counter
+
+Bigger delete button
+
+Success Checklist:
+
+Video autoplay works on Safari
+
+Audio plays normally
+
+Profile picture aligned
+
+Default zoom correct
+
+🟨 6. AI Assistant / Smart Analytics
+
+Fix:
+
+Analytics not updating when mileage changes
+
+Predictive maintenance using outdated data
+
+“Object Object” bug in anomalies
+
+Vehicle context injection not consistent
+
+Success Checklist:
+
+Mileage change triggers recompute
+
+Predictive output matches car model + mileage
+
+No “Object Object” anywhere
+
+Recommendations accurate
+
+🟥 7. Theme + Language
+
+Fix:
+
+Two menus showing
+
+Wrong theme state persisting
+
+Not saving user preference
+
+Success Checklist:
+
+One theme menu
+
+One translation menu
+
+Saved in localStorage/user profile
+
+No UI overlap
+
+🟦 8. Backend / Database Validation
+
+Fix:
+
+All Zod issues
+
+Wrong types
+
+Missing fields
+
+Null values allowed where they shouldn’t
+
+Wrong relations (User → Mechanic → Booking)
+
+Success Checklist:
+
+No 400 errors
+
+All schemas match frontend
+
+All POST/PUT routes validate properly
+
+PHASE 3 — FINAL SYSTEMWIDE TEST
+
+After all fixes → run a full QA checklist:
+
+✔️ Login
+✔️ Navigation
+✔️ Messaging
+✔️ Mechanic booking
+✔️ Car listing
+✔️ Parts finder
+✔️ Themes & translations
+✔️ AI assistant
+✔️ Push notifications
+✔️ Database writes/reads
+
+All tests must show:
+
+No console errors
+
+No UI bugs
+
+No hook violations
+
+No missing context
+
+No hardcoded fake data
+
+No stale components
+
+PHASE 4 — DELIVERABLE
+
+Replit must provide:
+
+🟦 1. List of bugs found
+🟩 2. Fixes implemented
+🟧 3. Success Checklist confirmation for each fix
+🟪 4. Final QA pass results
+END OF PROMPT
+
+Follow this EXACT structure. Fix everything. Do not skip modules.
