@@ -144,6 +144,9 @@ body {
   --shadow-2xl: 0px 24px 48px 0px hsl(0 0% 0% / 0.8);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
+  --apple-shadow: 0px 8px 25px 0px hsl(0 0% 0% / 0.3);
+  --glow-reduced: 0.15;
+  --card-radius: 20px;
 
 /* Fallback for older browsers */
   --sidebar-primary-border: hsl(var(--sidebar-primary));

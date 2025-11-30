@@ -589,7 +589,7 @@ export default function Dashboard() {
           {[...Array(12)].map((_, i) => <Skeleton key={i} className="h-24" />)}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {(() => {
             // Map system health array from backend to card display
             const systems = Array.isArray(systemHealth) ? systemHealth : [];
@@ -605,18 +605,18 @@ export default function Dashboard() {
               let statusLabel = "Routine";
               let barColor = "bg-yellow-500";
               let badgeBg = "bg-yellow-500/20 text-yellow-700 border-yellow-500/30";
-              let glowColor = "shadow-lg shadow-yellow-500/20";
+              let glowColor = "shadow-sm shadow-yellow-500/15";
               
               if (healthPercent >= 80) {
                 statusLabel = "Good";
                 barColor = "bg-green-500";
                 badgeBg = "bg-green-500/20 text-green-700 border-green-500/30";
-                glowColor = "shadow-lg shadow-green-500/20";
+                glowColor = "shadow-sm shadow-green-500/15";
               } else if (healthPercent < 60) {
                 statusLabel = "Warning";
                 barColor = "bg-orange-500";
                 badgeBg = "bg-orange-500/20 text-orange-700 border-orange-500/30";
-                glowColor = "shadow-lg shadow-orange-500/20";
+                glowColor = "shadow-sm shadow-orange-500/15";
               }
               
               return (
@@ -627,7 +627,7 @@ export default function Dashboard() {
                   confidence={confidence}
                   topFactors={topFactors}
                 >
-                  <div className={`border border-white/10 bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-xl rounded-2xl p-5 space-y-3 hover-elevate transition-all ${glowColor}`} data-testid={`card-system-health-${name}`}>
+                  <div className={`border border-white/5 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-[20px] p-6 space-y-4 hover-elevate transition-all ${glowColor}`} data-testid={`card-system-health-${name}`}>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-foreground">{name}</span>
                       <Badge variant="outline" className={`text-xs font-medium ${badgeBg}`}>{statusLabel}</Badge>
@@ -651,7 +651,7 @@ export default function Dashboard() {
       )}
 
       {/* Stat Cards Section - includes Next Booking tile */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Next Booking Tile */}
         <NextBookingTile />
         

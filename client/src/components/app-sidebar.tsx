@@ -186,9 +186,9 @@ export function AppSidebar() {
       <SidebarContent className="flex-1 overflow-y-auto">
         {/* Main Navigation */}
         <SidebarGroup className="py-1">
-          <SidebarGroupLabel className="flex items-center gap-1.5 text-sm py-1">
-            <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-            {t('sidebar.main')}
+          <SidebarGroupLabel className="flex items-center gap-1.5 text-sm py-2">
+            <div className="h-1.5 w-1.5 rounded-full bg-primary/70 animate-pulse" />
+            <span className="tracking-wide text-xs font-semibold text-primary/80">{t('sidebar.main')}</span>
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -271,10 +271,10 @@ export function AppSidebar() {
 
         {/* Maintenance Section */}
         <SidebarGroup className="py-1">
-          <SidebarGroupLabel className="flex items-center gap-1.5 text-sm py-1">
-            <div className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse" />
-            {t('sidebar.maintenance')}
-            <Badge variant="outline" className="ml-auto border-purple-500/30 text-purple-500 text-[10px] px-1 py-0">
+          <SidebarGroupLabel className="flex items-center gap-1.5 text-sm py-2">
+            <div className="h-1.5 w-1.5 rounded-full bg-accent/70 animate-pulse" />
+            <span className="tracking-wide text-xs font-semibold text-accent/80">{t('sidebar.maintenance')}</span>
+            <Badge variant="outline" className="ml-auto border-purple-500/20 text-purple-500/70 text-[10px] px-1 py-0">
               <Bot className="h-2.5 w-2.5 mr-0.5" />
               AI
             </Badge>
