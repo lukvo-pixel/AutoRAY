@@ -27,8 +27,11 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
   const addNotification = useCallback((notification: Omit<Notification, "id">, options?: { skipIfConversationOpen?: boolean; conversationId?: string; activeTab?: "vizo" | "mechanic" }) => {
     // Skip if user is already in this conversation AND on the same tab
-    if (options?.skipIfConversationOpen && options?.conversationId && activeConversation === options.conversationId && (!options?.activeTab || options.activeTab === activeTab)) {
-      return "";
+    if (options?.skipIfConversationOpen && options?.conversationId) {
+      // Only skip if conversation ID matches AND tab matches
+      if (activeConversation === options.conversationId && options?.activeTab === activeTab) {
+        return "";
+      }
     }
 
     const id = Math.random().toString(36).substr(2, 9);

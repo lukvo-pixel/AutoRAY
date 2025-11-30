@@ -93,9 +93,11 @@ export default function ChatPage() {
     setNotificationActiveTab(activeTab);
   }, [selectedConversation, activeTab, setActiveConversation, setNotificationActiveTab]);
 
-  // Clear caches when tab switches
+  // Clear caches and reset state when tab switches
   useEffect(() => {
     setPrevMessagesCount(0);
+    setVizoConversationId(null);
+    setMechanicConversationId(null);
     queryClient.removeQueries({ queryKey: ["/api/vizo/messages"] });
     queryClient.removeQueries({ queryKey: ["/api/chat/conversations"] });
   }, [activeTab]);
@@ -716,7 +718,7 @@ export default function ChatPage() {
                     value={messageInput}
                     onChange={(e) => setMessageInput(e.target.value)}
                     onKeyDown={handleKeyDown}
-                    className="resize-none border-0 bg-transparent text-xs p-0 focus-visible:ring-0 min-h-8 max-h-20 flex-1"
+                    className="resize-none border-0 bg-transparent text-xs p-0 focus-visible:ring-0 focus-visible:outline-none min-h-8 max-h-20 flex-1"
                     rows={1}
                     data-testid="input-message"
                   />
@@ -840,7 +842,7 @@ export default function ChatPage() {
                     onChange={(e) => setMessageInput(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder="Message…"
-                    className="flex-1 h-auto bg-transparent border-0 text-xs p-0 focus-visible:ring-0 min-h-8"
+                    className="flex-1 h-auto bg-transparent border-0 text-xs p-0 focus-visible:ring-0 focus-visible:outline-none min-h-8"
                     disabled={sendMutation.isPending}
                     data-testid="input-message"
                   />
