@@ -1,0 +1,174 @@
+Redesign the Car Finder page UI to be a full marketplace instead of a “Coming Soon” card, while keeping the left sidebar, top navbar, and overall cyberpunk / glassmorphism theme exactly as they are.
+
+Overall layout
+
+Keep the existing page title “Car Finder” at the top.
+
+Replace the big “Car Finder Coming Soon” card with a two-column marketplace layout inside the same main container.
+
+At the top of the container, add a horizontal toggle strip with two pill buttons:
+
+Used Cars Marketplace
+
+New Cars Marketplace
+
+The active tab should glow in neon (subtle cyan/blue) and look slightly raised. The inactive tab should be dim but still visible.
+
+Hero + summary bar
+
+Under the tab pills, add a thin hero summary bar with:
+
+A small hologram-style car icon.
+
+Text like:
+
+For Used: “Browse verified used vehicles or list your own car for sale.”
+
+For New: “Discover brand-new vehicles from trusted dealers.”
+
+On the right side of this bar, show quick stats (dummy for now, but wired to be dynamic later):
+
+<Total Listings>
+
+<Average Price>
+
+<Top Region>
+Use subtle glowing chips for the stats.
+
+Used Cars Marketplace (tab 1)
+
+When Used Cars Marketplace is selected:
+
+Left: Filters panel (glass card)
+
+Narrow card docked on the left inside the main container.
+
+Sections with small titles:
+
+Price Range (slider)
+
+Year (multi-select chips: 2015–2018, 2019–2021, 2022+)
+
+Body Type (chips: Sedan, Coupe, SUV, Truck, EV, Other)
+
+Mileage (slider or preset chips: <50k, 50–100k, 100k+)
+
+Location (text input or dropdown)
+
+Add a compact “Reset Filters” link at the bottom right of this panel.
+
+Right: Listings grid
+
+A responsive grid (2–3 cards per row depending on screen size).
+
+Each car card should be a glassmorphism tile with:
+
+Photo placeholder at the top (rectangle with subtle gradient until real images are uploaded).
+
+Car title: “2018 BMW 3 Series · Sport Line”
+
+Metadata row: year, mileage, location (each with an icon).
+
+Price in a bigger font: “$24,900”
+
+Small chip for condition (e.g. “Verified Owner” or “Private Seller”).
+
+At the bottom, a button row:
+
+View Details (primary)
+
+Message Seller (outline)
+
+Add hover effect: slight scale-up + stronger glow.
+
+Call-to-Action for sellers
+
+Above the listings, aligned right, add a primary CTA button:
+
+Label: “+ List Your Car for Sale”
+
+Clicking this should open a slide-in panel or modal (you can stub the logic) with fields:
+
+Photos upload (drag and drop area + “Upload photos” button)
+
+Year, Make, Model, Trim
+
+Mileage
+
+Asking Price
+
+Location
+
+Description
+
+Make this modal consistent with the app styling and ready to be wired later.
+
+New Cars Marketplace (tab 2)
+
+When New Cars Marketplace is selected:
+
+Reuse the same layout, but tweak content:
+
+Filters more focused on:
+
+Brand / Make
+
+Model
+
+Fuel Type (Gas, Hybrid, EV)
+
+Monthly Payment Range (optional)
+
+Listings cards showcase:
+
+Dealer name chip (e.g. “AutoRAY Partner Dealer”)
+
+MSRP or “From $XX,XXX”
+
+“Available Offers” tag.
+
+Buttons on each card:
+
+View Offer
+
+Schedule Test Drive
+
+In the hero summary bar, update copy for new cars and stats like:
+
+“32 new vehicles”
+
+“Avg Payment: $520/mo”
+
+Empty states
+
+If there are no listings yet in either tab:
+
+Show a centered, friendly empty state instead of an empty grid:
+
+Icon (car + plus sign).
+
+Text:
+
+Used tab: “No used cars listed yet. Be the first to sell on EvoSync.”
+
+New tab: “No dealer inventory is connected yet.”
+
+Button:
+
+Used: “+ List Your Car for Sale”
+
+New: “Contact Sales to Connect Dealer Inventory”
+
+Visual polish
+
+Keep everything consistent with the current dark/cyberpunk aesthetic:
+
+Rounded corners (lg/xl), soft shadows, subtle neon borders.
+
+Smooth hover transitions.
+
+Make sure the Car Finder tool buttons at the very top (“Find Mechanics / Parts Finder / Car Finder”) still work and Car Finder stays highlighted/active.
+
+Ensure the layout remains responsive and doesn’t create vertical dead space: the main container should scroll if there are many listings.
+
+Do NOT remove or change the sidebar, navbar, or theme system. Only modify the main Car Finder content area to match this spec.
