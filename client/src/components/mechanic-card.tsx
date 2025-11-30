@@ -29,7 +29,7 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
       <div className="h-full flex flex-col rounded-xl border border-cyan-500/30 bg-gradient-to-br from-cyan-500/5 via-purple-500/5 to-transparent backdrop-blur-sm overflow-hidden shadow-xl">
         
         {/* Banner Section - Fixed Height */}
-        <div className="relative w-full h-40 flex-shrink-0 bg-gradient-to-br from-cyan-500/20 via-purple-500/20 to-blue-600/20 overflow-hidden group">
+        <div className="relative w-full h-36 flex-shrink-0 bg-gradient-to-br from-cyan-500/20 via-purple-500/20 to-blue-600/20 overflow-hidden group">
           {bannerImage ? (
             <img
               src={bannerImage}
@@ -46,16 +46,16 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
         </div>
 
         {/* Info Section - Flexible */}
-        <div className="flex-1 flex flex-col p-5 space-y-3.5">
+        <div className="flex-1 flex flex-col p-4 space-y-3">
           
           {/* Name + Rating Row */}
-          <div className="space-y-2.5">
+          <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-bold text-base leading-snug flex-1 text-white" data-testid={`text-mechanic-name-${mechanic.id}`}>
+              <h3 className="font-bold text-sm leading-tight flex-1 text-white" data-testid={`text-mechanic-name-${mechanic.id}`}>
                 {mechanic.businessName}
               </h3>
               {mechanic.isVerified === 1 && (
-                <CheckCircle className="h-4 w-4 text-cyan-400 flex-shrink-0" data-testid="icon-verified" />
+                <CheckCircle className="h-3.5 w-3.5 text-cyan-400 flex-shrink-0" data-testid="icon-verified" />
               )}
             </div>
             <div className="flex items-center gap-2.5">
@@ -73,8 +73,8 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
 
           {/* Location */}
           {(mechanic.city || mechanic.state) && (
-            <div className="flex items-center gap-1.5 text-xs text-white/65">
-              <MapPin className="h-3.5 w-3.5 flex-shrink-0 text-cyan-400/70" />
+            <div className="flex items-center gap-1 text-xs text-white/60">
+              <MapPin className="h-3 w-3 flex-shrink-0 text-cyan-400/70" />
               <span>
                 {mechanic.city && mechanic.state
                   ? `${mechanic.city}, ${mechanic.state}`
@@ -84,13 +84,13 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
           )}
 
           {/* Description */}
-          <p className="text-xs text-white/55 line-clamp-2 leading-relaxed">
+          <p className="text-xs text-white/50 line-clamp-2 leading-snug">
             {descriptionPreview}
           </p>
 
           {/* Services Tags */}
           {mechanic.services && mechanic.services.length > 0 && (
-            <div className="flex flex-wrap gap-2 pt-0.5">
+            <div className="flex flex-wrap gap-1.5 pt-0">
               {mechanic.services.slice(0, 3).map((service, i) => (
                 <Badge
                   key={i}
@@ -109,10 +109,10 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
           )}
 
           {/* Action Button Bar */}
-          <div className="flex gap-2 mt-auto pt-4 border-t border-white/10">
+          <div className="flex gap-1.5 mt-auto pt-3 border-t border-white/10">
             <Button
               size="sm"
-              className="flex-1 h-8 text-xs bg-gradient-to-r from-cyan-500/20 to-purple-500/20 border border-cyan-400/50 text-cyan-200 hover:from-cyan-500/30 hover:to-purple-500/30 hover:border-cyan-400/80 hover:shadow-lg hover:shadow-cyan-500/20 transition-all duration-200"
+              className="flex-1 h-7 text-xs bg-gradient-to-r from-cyan-500/20 to-purple-500/20 border border-cyan-400/50 text-cyan-200 hover:from-cyan-500/30 hover:to-purple-500/30 hover:border-cyan-400/80 hover:shadow-md hover:shadow-cyan-500/20 transition-all duration-200"
               onClick={(e) => {
                 e.stopPropagation();
                 navigate(`/mechanic/${mechanic.id}`);
@@ -124,7 +124,7 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
             {mechanic.phone && (
               <Button
                 size="sm"
-                className="flex-1 h-8 text-xs bg-gradient-to-r from-cyan-500/30 to-purple-500/30 border border-cyan-400/60 text-cyan-100 hover:from-cyan-500/40 hover:to-purple-500/40 hover:border-cyan-400/90 hover:shadow-lg hover:shadow-cyan-500/30 transition-all duration-200"
+                className="flex-1 h-7 text-xs bg-gradient-to-r from-cyan-500/30 to-purple-500/30 border border-cyan-400/60 text-cyan-100 hover:from-cyan-500/40 hover:to-purple-500/40 hover:border-cyan-400/90 hover:shadow-md hover:shadow-cyan-500/30 transition-all duration-200"
                 onClick={(e) => {
                   e.stopPropagation();
                   apiRequest("POST", `/api/mechanics/${mechanic.id}/track-message`, {}).catch(() => {});
@@ -132,13 +132,13 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
                 }}
                 data-testid="button-call"
               >
-                <Phone className="h-3 w-3 mr-1" />
+                <Phone className="h-3 w-3 mr-0.5" />
                 Call
               </Button>
             )}
             <Button
               size="sm"
-              className="flex-1 h-8 text-xs bg-gradient-to-r from-cyan-500/40 to-purple-500/40 border border-cyan-400/70 text-cyan-50 hover:from-cyan-500/50 hover:to-purple-500/50 hover:border-cyan-400 hover:shadow-lg hover:shadow-cyan-500/40 transition-all duration-200"
+              className="flex-1 h-7 text-xs bg-gradient-to-r from-cyan-500/40 to-purple-500/40 border border-cyan-400/70 text-cyan-50 hover:from-cyan-500/50 hover:to-purple-500/50 hover:border-cyan-400 hover:shadow-md hover:shadow-cyan-500/40 transition-all duration-200"
               onClick={(e) => {
                 e.stopPropagation();
                 apiRequest("POST", `/api/mechanics/${mechanic.id}/track-book`, {}).catch(() => {});

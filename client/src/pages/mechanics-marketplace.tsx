@@ -148,26 +148,26 @@ export default function MechanicsMarketplace() {
   }
 
   return (
-    <div className="px-6 py-8 max-w-6xl mx-auto space-y-8">
+    <div className="px-6 pt-6 pb-8 max-w-7xl mx-auto space-y-5">
       {/* Header */}
-      <div className="space-y-2">
+      <div className="space-y-1">
         <h1 className="text-4xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
           Mechanic Marketplace
         </h1>
-        <p className="text-white/60">Find and book trusted mechanics in your area</p>
+        <p className="text-white/60 text-sm">Find and book trusted mechanics in your area</p>
       </div>
 
-      {/* Filter Bar - Glass Morphism */}
-      <div className="flex gap-3 flex-wrap items-center p-4 rounded-lg border border-cyan-500/30 bg-gradient-to-r from-cyan-500/5 via-purple-500/5 to-transparent backdrop-blur-sm">
+      {/* Filter Bar - Compact Glass Morphism */}
+      <div className="flex gap-2 flex-wrap items-center p-3 rounded-lg border border-cyan-500/30 bg-gradient-to-r from-cyan-500/5 via-purple-500/5 to-transparent backdrop-blur-sm">
         
         {/* Search Input */}
-        <div className="flex-1 min-w-64 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-cyan-400/50 pointer-events-none" />
+        <div className="flex-1 min-w-56 relative">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-cyan-400/50 pointer-events-none" />
           <Input
             placeholder="Search shops, services..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 bg-white/5 border-cyan-400/30 text-white placeholder:text-white/40 focus:border-cyan-400/70 focus:shadow-lg focus:shadow-cyan-500/20 transition-all"
+            className="pl-9 h-9 text-sm bg-white/5 border-cyan-400/30 text-white placeholder:text-white/40 focus:border-cyan-400/70 focus:shadow-md focus:shadow-cyan-500/20 transition-all rounded-md"
             data-testid="input-search-mechanics"
           />
         </div>
@@ -177,7 +177,7 @@ export default function MechanicsMarketplace() {
           placeholder="City or ZIP..."
           value={location}
           onChange={(e) => setLocation(e.target.value)}
-          className="w-40 bg-white/5 border-cyan-400/30 text-white placeholder:text-white/40 focus:border-cyan-400/70 focus:shadow-lg focus:shadow-cyan-500/20 transition-all"
+          className="h-9 text-sm w-32 bg-white/5 border border-cyan-400/30 text-white placeholder:text-white/40 focus:border-cyan-400/70 focus:shadow-md focus:shadow-cyan-500/20 transition-all rounded-md"
           data-testid="input-location-filter"
         />
 
@@ -185,7 +185,7 @@ export default function MechanicsMarketplace() {
         <select
           value={minRating}
           onChange={(e) => setMinRating(Number(e.target.value))}
-          className="px-3 py-2 rounded-md bg-white/5 border border-cyan-400/30 text-white text-sm focus:border-cyan-400/70 focus:outline-none focus:shadow-lg focus:shadow-cyan-500/20 transition-all"
+          className="h-9 px-2.5 text-sm rounded-md bg-white/5 border border-cyan-400/30 text-white focus:border-cyan-400/70 focus:outline-none focus:shadow-md focus:shadow-cyan-500/20 transition-all"
           data-testid="select-rating-filter"
         >
           {RATING_OPTIONS.map((option) => (
@@ -198,13 +198,14 @@ export default function MechanicsMarketplace() {
         {/* Service Filter Dropdown */}
         <div className="relative">
           <Button
-            className="justify-start gap-2 bg-white/5 border border-cyan-400/30 text-cyan-200 hover:bg-white/10 hover:border-cyan-400/70 hover:shadow-lg hover:shadow-cyan-500/20 transition-all"
+            size="sm"
+            className="justify-start gap-2 h-9 text-sm bg-white/5 border border-cyan-400/30 text-cyan-200 hover:bg-white/10 hover:border-cyan-400/70 hover:shadow-md hover:shadow-cyan-500/20 transition-all"
             onClick={() => setShowServiceDropdown(!showServiceDropdown)}
             data-testid="button-service-filter"
           >
-            <Filter className="h-4 w-4" />
-            <span className="text-sm">
-              {selectedServices.length > 0 ? `${selectedServices.length} selected` : "Services"}
+            <Filter className="h-3.5 w-3.5" />
+            <span>
+              {selectedServices.length > 0 ? `${selectedServices.length}` : "Services"}
             </span>
           </Button>
 
@@ -228,19 +229,20 @@ export default function MechanicsMarketplace() {
 
         {/* Create Listing Button */}
         <Button 
+          size="sm"
           onClick={() => navigate("/explore/mechanics/create")} 
-          className="ml-auto bg-gradient-to-r from-cyan-500/40 to-purple-500/40 border border-cyan-400/70 text-cyan-50 hover:from-cyan-500/50 hover:to-purple-500/50 hover:border-cyan-400 hover:shadow-lg hover:shadow-cyan-500/30 transition-all"
+          className="h-9 text-sm ml-auto bg-gradient-to-r from-cyan-500/40 to-purple-500/40 border border-cyan-400/70 text-cyan-50 hover:from-cyan-500/50 hover:to-purple-500/50 hover:border-cyan-400 hover:shadow-md hover:shadow-cyan-500/30 transition-all"
           data-testid="button-create-listing"
         >
-          <Wrench className="h-4 w-4 mr-2" />
-          Create Listing
+          <Wrench className="h-3.5 w-3.5 mr-1.5" />
+          Create
         </Button>
       </div>
 
       {/* Active Filters Display */}
       {(searchTerm || location || selectedServices.length > 0 || minRating > 0) && (
-        <div className="flex gap-2 flex-wrap items-center">
-          <span className="text-sm text-white/60">Active filters:</span>
+        <div className="flex gap-2 flex-wrap items-center -mt-2">
+          <span className="text-xs text-white/60">Filters:</span>
           {searchTerm && (
             <Badge className="gap-1 bg-gradient-to-r from-cyan-500/30 to-purple-500/30 border border-cyan-400/50 text-cyan-200" data-testid="badge-search-filter">
               Search: {searchTerm}
@@ -296,16 +298,16 @@ export default function MechanicsMarketplace() {
       ) : (
         <>
           {/* Results Count */}
-          <div className="text-sm text-white/60">
+          <div className="text-xs text-white/60">
             Showing <span className="text-cyan-400 font-semibold">{filteredMechanics.length}</span> of <span className="text-cyan-400 font-semibold">{allMechanics.length}</span> mechanics
           </div>
 
-          {/* Grid - Premium 2-Column Layout */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {/* Grid - Premium 3-Column Layout */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredMechanics.map((mechanic: Mechanics) => (
               <div 
                 key={mechanic.id} 
-                className="h-96"
+                className="h-80"
                 onClick={() => {
                   apiRequest("POST", `/api/mechanics/${mechanic.id}/track-view`, {}).catch(() => {});
                 }}
