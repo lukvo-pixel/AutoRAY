@@ -460,12 +460,12 @@ body {
     animation: ambientGlow 20s ease infinite;
   }
 
-  .light body {
+  html.light body {
     background: hsl(var(--background));
     animation: none;
   }
 
-  .light body::before {
+  html.light body::before {
     background: none;
     animation: none;
   }

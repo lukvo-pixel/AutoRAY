@@ -1,4 +1,5 @@
 import { Switch, Route, useLocation } from "wouter";
+import { useState, useEffect } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -18,7 +19,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { usePredictionSSE } from "@/hooks/usePredictionSSE";
 import { PageTransition } from "@/components/page-transition";
 import { AnimatePresence } from "framer-motion";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense } from "react";
 import { Loader2 } from "lucide-react";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
@@ -176,12 +177,16 @@ function AppContent() {
   // SSE listener for real-time prediction updates (continues even when tab changes)
   usePredictionSSE(isAuthenticated);
 
-  // Apply color mode to document
-  import.meta.env.SSR || (typeof document !== 'undefined' && (
-    colorMode === "light" 
-      ? document.documentElement.classList.add("light")
-      : document.documentElement.classList.remove("light")
-  ));
+  // Apply color mode to document with proper scoping
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      if (colorMode === "light") {
+        document.documentElement.classList.add("light");
+      } else {
+        document.documentElement.classList.remove("light");
+      }
+    }
+  }, [colorMode]);
 
   // Custom sidebar width for automotive application
   const style = {
