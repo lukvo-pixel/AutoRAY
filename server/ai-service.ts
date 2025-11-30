@@ -2917,7 +2917,7 @@ export async function runEvoSyncAI(options: {
   context?: any;
 }): Promise<string> {
   try {
-    const model = "gpt-4.1-mini";
+    const model = "gpt-4-mini";
     
     const response = await openai.chat.completions.create({
       model,
