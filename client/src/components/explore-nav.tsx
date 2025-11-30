@@ -55,35 +55,45 @@ export function ExploreNav() {
             <Link key={item.href} href={item.href}>
               <Button
                 variant="ghost"
-                className="relative rounded-lg overflow-hidden group transition-all duration-200 bg-white hover:bg-gray-50"
+                className="relative rounded-xl overflow-hidden group transition-all duration-200"
                 style={{
-                  border: "1px solid #D1D5DB",
-                  color: "#111827",
+                  background: "rgba(20, 25, 45, 0.6)",
+                  border: "1px solid rgba(77, 124, 255, 0.3)",
+                  color: "rgba(255, 255, 255, 0.9)",
                   padding: "10px 18px",
                 }}
                 onMouseEnter={(e) => {
                   const el = e.currentTarget;
-                  el.style.background = "#F3F4F6";
-                  el.style.boxShadow = "0 2px 6px rgba(0, 0, 0, 0.05)";
+                  el.style.background = "rgba(30, 40, 70, 0.8)";
+                  el.style.boxShadow = "0 0 20px rgba(77, 124, 255, 0.4), inset 0 0 10px rgba(77, 124, 255, 0.1)";
                   el.style.transform = "scale(1.03)";
                 }}
                 onMouseLeave={(e) => {
                   const el = e.currentTarget;
-                  el.style.background = "#FFFFFF";
+                  el.style.background = "rgba(20, 25, 45, 0.6)";
                   el.style.boxShadow = "none";
                   el.style.transform = "scale(1)";
                 }}
                 data-testid={item.testId}
               >
+                {/* Radial glow effect on hover */}
+                <div 
+                  className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-50 transition-opacity duration-200 pointer-events-none"
+                  style={{
+                    background: "radial-gradient(circle, rgba(77, 124, 255, 0.2) 0%, transparent 70%)",
+                  }}
+                />
+
                 {/* Button content */}
                 <div className="relative flex items-center gap-2 h-full">
-                  <IconComponent className="h-4 w-4 text-blue-500 group-hover:text-blue-600 transition-colors duration-200" />
+                  <IconComponent className="h-4 w-4 text-cyan-400 group-hover:text-cyan-300 transition-colors duration-200" />
                   <span
                     className="font-semibold leading-tight tracking-tight whitespace-nowrap transition-all duration-200"
                     style={{
                       fontSize: "14px",
                       fontWeight: 600,
-                      color: "#111827",
+                      color: "rgba(255, 255, 255, 0.92)",
+                      textShadow: "0 0 8px rgba(77, 124, 255, 0.25)",
                     }}
                   >
                     {item.label}
