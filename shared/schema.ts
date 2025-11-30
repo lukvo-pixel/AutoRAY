@@ -523,6 +523,11 @@ export const mechanics = pgTable("mechanics", {
   specializations: text("specializations").array(),
   certifications: text("certifications").array(),
   yearsInBusiness: integer("years_in_business"),
+  specialDiscountDescription: text("special_discount_description"),
+  negotiablePricing: integer("negotiable_pricing").default(0),
+  negotiablePricingNote: text("negotiable_pricing_note"),
+  flatRateDeal: text("flat_rate_deal"),
+  bundleOffer: text("bundle_offer"),
   rating: varchar("rating"),
   reviewCount: integer("review_count").default(0),
   isVerified: integer("is_verified").default(0).notNull(),
@@ -614,6 +619,11 @@ export const insertMechanicsSchema = createInsertSchema(mechanics).omit({
   latitude: z.string().optional().or(z.literal("")),
   longitude: z.string().optional().or(z.literal("")),
   yearsInBusiness: z.number().int().optional(),
+  specialDiscountDescription: z.string().max(500).optional(),
+  negotiablePricing: z.number().int().optional(),
+  negotiablePricingNote: z.string().max(300).optional(),
+  flatRateDeal: z.string().max(200).optional(),
+  bundleOffer: z.string().max(300).optional(),
   certifications: z.array(z.string()).optional(),
 });
 

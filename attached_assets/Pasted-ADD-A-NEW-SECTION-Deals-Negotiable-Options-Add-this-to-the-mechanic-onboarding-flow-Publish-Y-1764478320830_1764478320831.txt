@@ -1,0 +1,89 @@
+ADD A NEW SECTION: “Deals & Negotiable Options”
+
+Add this to the mechanic onboarding flow (Publish Your Shop → the multi-step wizard with tabs: Business, Location, Services, Shop, Business, Photos, Review).
+
+WHERE IT GOES
+
+Insert a new tab right after Services and before Shop:
+
+Business → Location → Services → Deals → Shop → Photos → Review
+
+WHAT THE NEW “Deals” TAB MUST CONTAIN
+
+Inside the “Deals” step, add these UI elements:
+
+🟣 Section Title
+
+Deals & Negotiable Options
+
+📝 Options to Display
+
+Special Discount Description (text field)
+
+Placeholder: "Describe any discounts, promotions, or seasonal deals…"
+
+Negotiable Pricing Toggle
+
+Toggle ON/OFF
+
+Label: "Allow customers to negotiate prices"
+
+When ON → reveal a small note field
+
+Placeholder: "Add any conditions (optional)…"
+
+Flat-Rate Deal Input (optional)
+
+Placeholder: "Ex: $40 Brake Pad Inspection"
+
+Validates numeric + text
+
+Bundle Offer Input (optional)
+
+Placeholder: "Ex: Oil Change + Tire Rotation for $89"
+
+Save & Continue Button
+
+📌 BEHAVIOR REQUIREMENTS
+
+These fields must be saved to the mechanic’s shop profile in the database (shop.deals, shop.negotiable, etc.)
+
+These deals must show on:
+
+The mechanic’s public listing card
+
+The mechanic profile page (under “Deals & Pricing”)
+
+The booking page (below the selected service)
+
+CLIENT VIEW DISPLAY
+
+Add a new box on the mechanic's public shop profile page:
+
+┌──────────────────────────────┐
+│   🔖 Deals & Negotiable Prices
+├──────────────────────────────┤
+│ • Special Discount: {text}   │
+│ • Negotiable Pricing: Yes/No │
+│ • Flat-Rate Deal: {text}     │
+│ • Bundle Offer: {text}       │
+└──────────────────────────────┘
+
+
+Use same theme as existing cards (glassmorphism + neon accent border).
+
+DESIGN REQUIREMENTS
+
+Match your current neon-dark EvoSync AI theme
+
+Rounded corners, glass background (frosted #0d1117 → #141a23)
+
+Soft neon borders (#0ff, #6cf, #49c)
+
+DO NOT CHANGE ANYTHING ELSE
+
+Don’t edit existing business, service, or shop steps
+
+Don’t touch the dashboard styling
+
+Just add this new Deals step + displays

@@ -19,6 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { insertMechanicsSchema, type InsertMechanics } from "@shared/schema";
 import { useMechanicContext } from "@/contexts/mechanic-context";
+import { Switch } from "@/components/ui/switch";
 import { Loader2 } from "lucide-react";
 
 export default function MechanicOnboarding() {
@@ -37,6 +38,11 @@ export default function MechanicOnboarding() {
       latitude: "",
       longitude: "",
       yearsInBusiness: undefined,
+      specialDiscountDescription: "",
+      negotiablePricing: 0,
+      negotiablePricingNote: "",
+      flatRateDeal: "",
+      bundleOffer: "",
     },
   });
 
@@ -237,6 +243,112 @@ export default function MechanicOnboarding() {
                 </FormItem>
               )}
             />
+
+            {/* Deals & Negotiable Options Section */}
+            <div className="border-t pt-6 space-y-4">
+              <h3 className="text-lg font-semibold">Deals & Negotiable Options</h3>
+
+              {/* Special Discount Description */}
+              <FormField
+                control={form.control}
+                name="specialDiscountDescription"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Special Discount Description (Optional)</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Describe any discounts, promotions, or seasonal deals…"
+                        {...field}
+                        value={field.value || ""}
+                        className="min-h-20"
+                        data-testid="input-discount-description"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Negotiable Pricing Toggle */}
+              <FormField
+                control={form.control}
+                name="negotiablePricing"
+                render={({ field }) => (
+                  <FormItem className="flex items-center justify-between">
+                    <FormLabel>Allow customers to negotiate prices</FormLabel>
+                    <FormControl>
+                      <Switch
+                        checked={field.value === 1}
+                        onCheckedChange={(checked) => field.onChange(checked ? 1 : 0)}
+                        data-testid="toggle-negotiable-pricing"
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
+              {/* Negotiable Pricing Note (shown when toggle is on) */}
+              {form.watch("negotiablePricing") === 1 && (
+                <FormField
+                  control={form.control}
+                  name="negotiablePricingNote"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Conditions (Optional)</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Add any conditions…"
+                          {...field}
+                          value={field.value || ""}
+                          data-testid="input-negotiable-note"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+
+              {/* Flat-Rate Deal */}
+              <FormField
+                control={form.control}
+                name="flatRateDeal"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Flat-Rate Deal (Optional)</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Ex: $40 Brake Pad Inspection"
+                        {...field}
+                        value={field.value || ""}
+                        data-testid="input-flat-rate"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Bundle Offer */}
+              <FormField
+                control={form.control}
+                name="bundleOffer"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Bundle Offer (Optional)</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Ex: Oil Change + Tire Rotation for $89"
+                        {...field}
+                        value={field.value || ""}
+                        data-testid="input-bundle-offer"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             {/* Submit */}
             <div className="flex gap-4 pt-4">
