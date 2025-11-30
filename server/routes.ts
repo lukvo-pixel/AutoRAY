@@ -8,6 +8,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance, runEvoSyncAI } from "./ai-service";
 import { orchestratePredictions, addSSEClient, removeSSEClient } from "./prediction-orchestrator";
+import { calculateSystemHealthScores } from "./system-health-calculator";
 import { orchestrateDeepAnalysis } from "./deep-analysis-orchestrator";
 import { notificationService } from "./notification-service";
 import { generatePartListings, findNearbyMechanics } from "./parts-service";
@@ -837,6 +838,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const updatedVehicle = await storage.updateVehicleMileage(id, mileage, userId);
+
+      // TRIGGER: Re-run all AI engines when mileage changes
+      orchestratePredictions(userId, id)
+        .catch(error => console.error("Prediction orchestration after mileage update failed:", error));
 
       res.json(updatedVehicle);
     } catch (error) {
@@ -2073,13 +2078,18 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(403).json({ message: "Unauthorized" });
       }
 
-      // Trigger prediction generation to ensure fresh L4 risk-based system health scores
-      // This connects the new 6-signal risk engine to the dashboard
+      // Trigger prediction generation to ensure fresh L4 risk-based predictions + AI engines
       orchestratePredictions(userId, vehicleId)
         .catch(error => console.error("Background prediction update failed:", error));
 
-      // Return system health scores (from cache if fresh, or generate new)
-      const systemHealth = await storage.getSystemHealthScores(vehicleId);
+      // DYNAMIC: Calculate real system health based on mileage + vehicle age (not static values)
+      const healthScores = calculateSystemHealthScores(vehicle);
+      const systemHealth = Object.entries(healthScores).map(([systemName, data]) => ({
+        systemName,
+        healthScore: Math.round(data.healthScore),
+        confidence: data.confidence as "high" | "medium" | "low"
+      }));
+      
       res.json(systemHealth);
     } catch (error) {
       console.error("Error fetching system health:", error);
