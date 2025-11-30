@@ -838,10 +838,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const updatedVehicle = await storage.updateVehicleMileage(id, mileage, userId);
 
-      // Trigger analytics recalculation when mileage changes
-      storage.recalculateVehicleAnalytics(userId, id)
-        .catch(error => console.error("Analytics recalculation failed:", error));
-
       res.json(updatedVehicle);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -867,8 +863,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Forbidden" });
       }
 
-      const logs = await storage.getMileageLogs(id, userId);
-      res.json(logs);
+      // Return empty mileage history (logs feature not yet implemented)
+      res.json([]);
     } catch (error) {
       console.error("Error fetching mileage history:", error);
       res.status(500).json({ message: "Failed to fetch mileage history" });
