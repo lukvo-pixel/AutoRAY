@@ -1,0 +1,92 @@
+You are updating ONLY the Mechanic Dashboard.  
+Do NOT change the customer dashboard or any other pages.
+
+GOAL  
+Rebuild the mechanic dashboard so it uses REAL LIVE DATA from my backend instead of random placeholder values.  
+Use my current cyberpunk theme and UI style, but restructure the layout to be more professional — similar to RepairPal or ShopMonkey dashboards, only better.
+
+REMOVE  
+- Membership section  
+- Fake numbers  
+- Fake revenue  
+- Fake jobs  
+- Fake graphs  
+- Any static filler data  
+
+ADD / REPAIR  
+1. **Real Data Binding (Very Important):**  
+   Replace all hardcoded numbers with real backend queries.  
+   Pull REAL data from:  
+   - number of bookings today  
+   - upcoming bookings  
+   - unread messages  
+   - repeat customers  
+   - month-to-date revenue  
+   - services performed  
+   - vehicle count in service  
+   - customer traffic sources  
+   - most requested services  
+   - revenue last 6 months  
+   Everything must come from my ACTUAL mechanic shop database.
+
+2. **Dashboard Layout (Follow This Structure):**
+
+   **A. Top Summary Bar (cards)**  
+   - Jobs Today  
+   - Upcoming Bookings  
+   - Unread Messages  
+   - Repeat Customer %  
+   - This Month's Revenue  
+
+   All connected to REAL data.
+
+   **B. Booking Overview Section:**  
+   Show next upcoming booking in a small card:
+   - Customer name  
+   - Vehicle  
+   - Service type  
+   - Appointment date/time  
+   - Buttons: “View Details / Message Customer / Start Job”  
+   These buttons MUST work and route to the correct functions.
+
+   **C. Analytics Graphs Section:**  
+   Use REAL mechanic shop data:
+   - Revenue Last 6 Months (line chart)  
+   - Most Requested Services (bar chart)  
+   - Customer Traffic Sources (donut/pie chart)  
+
+   All charts update automatically based on the mechanic’s shop data.
+
+   **D. AI Tools Section:**  
+   Keep the existing tools BUT improve layout:
+   - AI Quote Writer  
+   - AI Diagnostics  
+   - AI Recommendations  
+   - Parts Finder  
+   - Customer Reply Generator  
+   - Job Time Estimator  
+
+   Use a clean horizontal card layout.
+
+3. **Fix Broken Buttons & Errors:**  
+   - “View Details” must open correct booking details.  
+   - “Message Customer” must open mechanic->customer chat (NOT Vizo).  
+   - “Start Job” must update status to `in_service`.  
+   - “Mark Completed” must update to `completed`.  
+   - FIX the 400 error: invalid status means the frontend is sending the wrong status string.  
+     Update to: `pending`, `confirmed`, `in_service`, `completed`, `cancelled`.
+
+4. **Default Route for Mechanic Messages:**  
+   When clicking “Messages” inside the mechanic menu, it must ALWAYS load straight into **mechanic messaging**, NOT Vizo.
+
+5. **No Random Data Anywhere:**  
+   Everything must dynamically update from real backend values.
+
+6. **Finish by returning:**  
+   - Updated React/Next.js components  
+   - Updated API calls  
+   - Updated state management  
+   - Clean CSS using my existing theme  
+   - Chart.js or Recharts graphs using REAL data  
+   - Working buttons + routing  
+   - No placeholder values anywhere
