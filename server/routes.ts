@@ -4386,7 +4386,7 @@ You behave EXACTLY like a real professional mechanic.
       
       // ✅ CRITICAL FIX: Create conversation for two-way messaging
       try {
-        const conversation = await storage.getOrCreateMechanicConversation(mechanicId, userId, booking.id);
+        const conversation = await storage.createMechanicConversation(mechanicId, userId, booking.id);
         
         // ✅ Add system message to conversation for booking confirmation
         const systemMessage = await storage.createMessage(
