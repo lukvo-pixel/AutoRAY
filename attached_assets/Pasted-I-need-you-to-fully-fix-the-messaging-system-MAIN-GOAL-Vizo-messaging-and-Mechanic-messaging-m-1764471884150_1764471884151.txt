@@ -1,0 +1,127 @@
+I need you to fully fix the messaging system.
+
+🔥 MAIN GOAL:
+Vizo messaging and Mechanic messaging must be 100% separate.  
+They should NEVER share chats, listeners, states, or message histories.
+
+Right now:
+- When I open a Vizo message, it still loads the Mechanic chat.
+- The typing indicator shows even when the other person is NOT typing.
+- The notification bubble shows messages from the Mechanic even when I am chatting with a friend on Vizo.
+- I need delivered ✔️ and read ✔️✔️ indicators.
+- I want an image-upload button added to the message input.
+
+Fix ALL of this exactly:
+
+---------------------------------------------------------
+1️⃣ **SEPARATE COLLECTIONS / CHANNELS**
+Create two independent message systems:
+
+• vizo_messages  
+• mechanic_messages  
+
+They must NOT share:
+- queries
+- listeners
+- sockets
+- room IDs
+- conversation objects
+- sender/receiver types
+
+Each system should have its own:
+- sendMessage handler
+- fetchMessages handler
+- typing indicator logic
+- notifications
+- read receipts
+
+When I click **Vizo**, ONLY vizo_messages load.  
+When I click **Mechanic**, ONLY mechanic_messages load.
+
+Make sure switching tabs resets the active listener.
+
+---------------------------------------------------------
+2️⃣ **FIX TYPING INDICATOR**
+Typing indicator must only appear when the ACTUAL user in that conversation is typing.
+
+Fix by:
+- Using a per-room `typingStatus` field  
+- Clearing typing when user stops typing
+- Removing the fake “…” bubble that appears on its own
+
+---------------------------------------------------------
+3️⃣ **NOTIFICATION LOGIC**
+Notifications must ONLY fire for the conversation that belongs to that tab.
+
+• If I am in Vizo → mechanic messages CANNOT send notifications  
+• If I am in Mechanic → Vizo messages CANNOT send notifications  
+
+Also fix the "Message from Mechanic" popup that keeps triggering incorrectly.
+
+---------------------------------------------------------
+4️⃣ **DELIVERED & READ SYSTEM**
+Add message metadata:
+
+{
+  delivered: boolean,
+  deliveredAt: timestamp,
+  read: boolean,
+  readAt: timestamp
+}
+
+Rules:
+- delivered = when message successfully writes to DB  
+- read = when receiver opens that specific chat room  
+- Show ✔️ for delivered, ✔️✔️ for read (like iMessage/WhatsApp)
+
+---------------------------------------------------------
+5️⃣ **ADD IMAGE UPLOAD**
+Inside the message input area, add:
+
+• an image upload icon
+• preview before sending
+• message type = “image”
+
+Upload can use:
+- Firebase Storage
+- or your existing storage setup
+
+Store:
+{
+  type: "image",
+  url: "<image_url>"
+}
+
+Render images inside the chat bubbles if type === "image".
+
+---------------------------------------------------------
+6️⃣ **UI BEHAVIOR FIXES**
+When I click a Vizo contact:
+- Highlight the row
+- Load ONLY Vizo messages
+
+When I click a Mechanic:
+- Highlight only mechanic row  
+- Load ONLY Mechanic messages
+
+Fix the right side so it doesn’t reuse cached chat from the wrong section.
+
+---------------------------------------------------------
+7️⃣ **CLEAN ALL OLD CODE**
+Remove any old or shared:
+- global listeners
+- shared message fetchers
+- shared “currentRoom”
+- shared notification handlers
+
+Refactor into clean, separate logic.
+
+---------------------------------------------------------
+
+Implement ALL of the above. DO NOT leave anything partially implemented. Make sure Vizo messaging and Mechanic messaging function as fully separated systems with:
+- correct notifications
+- correct typing indicators
+- correct message loading
+- delivered/read receipts
+- image uploads
+- no cross-contamination of chats
