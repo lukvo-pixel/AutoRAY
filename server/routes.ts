@@ -591,10 +591,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       orchestratePredictions(userId, vehicle.id)
         .then(() => console.log(`✓ Fast predictions generated for new vehicle ${vehicle.id}`))
         .catch(error => console.error("Auto-prediction orchestration failed:", error));
-
-      // Auto-trigger analytics recalculation in background
-      storage.recalculateVehicleAnalytics(userId, vehicle.id)
-        .catch(error => console.error("Analytics recalculation failed:", error));
       
       res.status(201).json(vehicle);
     } catch (error) {
