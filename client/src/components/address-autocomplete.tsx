@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
+import { Loader2 } from "lucide-react";
 
 interface AddressPrediction {
   description: string;
@@ -38,11 +39,17 @@ export function AddressAutocomplete({
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const sessionTokenRef = useRef<string>(crypto.randomUUID());
+  const debounceTimerRef = useRef<NodeJS.Timeout>();
 
-  // Handle input change
+  // Handle input change with debouncing (300ms as per requirements)
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
     onChange(inputValue);
+
+    // Clear previous timer
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
 
     if (!inputValue.trim()) {
       setPredictions([]);
@@ -50,7 +57,10 @@ export function AddressAutocomplete({
       return;
     }
 
-    getPlacePredictions(inputValue);
+    // Debounce API call by 300ms
+    debounceTimerRef.current = setTimeout(() => {
+      getPlacePredictions(inputValue);
+    }, 300);
   };
 
   // Get place predictions from backend API
@@ -87,6 +97,15 @@ export function AddressAutocomplete({
       setLoading(false);
     }
   };
+
+  // Cleanup debounce timer on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, []);
 
   // Get place details and extract address components
   const handleSelectPrediction = async (prediction: AddressPrediction) => {
