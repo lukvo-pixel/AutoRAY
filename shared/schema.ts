@@ -609,7 +609,7 @@ export const insertMechanicsSchema = createInsertSchema(mechanics).omit({
   state: z.string().max(50).optional(),
   zipcode: z.string().max(20).optional(),
   phone: z.string().max(20).optional().or(z.literal("")),
-  website: z.string().url().optional().or(z.literal("")).nullable(),
+  website: z.union([z.string().url(), z.literal("")]).optional(),
   description: z.string().max(5000).optional(),
   photos: z.array(z.string()).default([]),
   services: z.array(z.string()).min(1), // Allow multiple services

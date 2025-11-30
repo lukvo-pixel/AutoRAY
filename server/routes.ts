@@ -3987,6 +3987,10 @@ You behave EXACTLY like a real professional mechanic.
       if (req.body.latitude !== undefined) updateData.latitude = req.body.latitude;
       if (req.body.longitude !== undefined) updateData.longitude = req.body.longitude;
       if (req.body.yearsInBusiness !== undefined) updateData.yearsInBusiness = req.body.yearsInBusiness;
+      if (req.body.specialDealTitle !== undefined) updateData.specialDealTitle = req.body.specialDealTitle;
+      if (req.body.specialDealDescription !== undefined) updateData.specialDealDescription = req.body.specialDealDescription;
+      if (req.body.isNegotiable !== undefined) updateData.isNegotiable = req.body.isNegotiable;
+      if (req.body.negotiationNotes !== undefined) updateData.negotiationNotes = req.body.negotiationNotes;
 
       const updated = await storage.updateMechanic(req.params.id, updateData);
       res.json({ mechanic: updated });
