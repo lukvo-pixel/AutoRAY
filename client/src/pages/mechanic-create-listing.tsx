@@ -715,15 +715,14 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                       name="city"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>City</FormLabel>
+                          <FormLabel>City *</FormLabel>
                           <FormControl>
                             <Input
-                              placeholder="Auto-filled"
+                              placeholder="Enter City"
                               {...field}
                               value={(field.value as string) || ""}
                               className="bg-background/50 border-primary/20 focus:border-primary/50"
                               data-testid="input-city"
-                              readOnly
                             />
                           </FormControl>
                           <FormMessage />
@@ -736,15 +735,14 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                       name="state"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>State</FormLabel>
+                          <FormLabel>State *</FormLabel>
                           <FormControl>
                             <Input
-                              placeholder="Auto-filled"
+                              placeholder="Enter State"
                               {...field}
                               value={(field.value as string) || ""}
                               className="bg-background/50 border-primary/20 focus:border-primary/50"
                               data-testid="input-state"
-                              readOnly
                             />
                           </FormControl>
                           <FormMessage />
@@ -757,15 +755,14 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                       name="zip"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>ZIP Code</FormLabel>
+                          <FormLabel>ZIP Code *</FormLabel>
                           <FormControl>
                             <Input
-                              placeholder="Auto-filled"
+                              placeholder="Enter ZIP Code"
                               {...field}
                               value={(field.value as string) || ""}
                               className="bg-background/50 border-primary/20 focus:border-primary/50"
                               data-testid="input-zip"
-                              readOnly
                             />
                           </FormControl>
                           <FormMessage />
