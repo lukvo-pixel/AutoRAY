@@ -330,7 +330,7 @@ export default function MechanicBookingsPage() {
                       variant="outline"
                       className="w-full text-xs h-8 gap-1"
                       onClick={() => {
-                        navigate(`/chat?booking=${booking.id}&customer=${booking.userId}`);
+                        navigate(`/messages/mechanic?conversation=${booking.userId}`);
                       }}
                       data-testid={`button-message-${booking.id}`}
                     >

@@ -130,6 +130,8 @@ function Router() {
                 <Route path="/payment" component={withTransition(Payment)} />
                 <Route path="/profile" component={withTransition(Profile)} />
                 <Route path="/chat" component={withTransition(ChatPage)} />
+                <Route path="/messages/vizo" component={withTransition(ChatPage)} />
+                <Route path="/messages/mechanic" component={withTransition(ChatPage)} />
                 
                 {/* Mechanic routes - specific paths BEFORE catch-all */}
                 <Route path="/mechanic" component={withTransition(MechanicDashboard)} />

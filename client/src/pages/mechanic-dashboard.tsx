@@ -273,7 +273,7 @@ export default function MechanicDashboard() {
               <Button size="sm" variant="outline" className="text-xs h-9">+ Quote</Button>
               <Button size="sm" variant="outline" className="text-xs h-9">+ Invoice</Button>
               <Button size="sm" variant="outline" className="text-xs h-9">+ Service</Button>
-              <Button size="sm" variant="outline" className="text-xs h-9" onClick={() => navigate("/mechanic/messages")}>Inbox</Button>
+              <Button size="sm" variant="outline" className="text-xs h-9" onClick={() => navigate("/messages/mechanic")}>Inbox</Button>
               <Button size="sm" variant="outline" className="text-xs h-9 col-span-2">+ Photos</Button>
             </div>
           </Card>

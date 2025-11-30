@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useLocation } from "wouter";
@@ -72,27 +72,34 @@ function formatConversationDate(date: Date) {
 }
 
 export default function ChatPage() {
+  const [location] = useLocation();
   const [, setLocation] = useLocation();
   const { addNotification, setActiveConversation, setActiveTab: setNotificationActiveTab } = useNotification();
-  const [activeTab, setActiveTab] = useState<MessageTab>("vizo");
-  // CRITICAL SEPARATION: Independent conversation states for each tab
+  
+  // ROUTING DETECTION: Determine default tab from URL
+  const getDefaultTab = (): MessageTab => {
+    if (location?.includes("/messages/mechanic")) return "mechanic";
+    if (location?.includes("/messages/vizo")) return "vizo";
+    return "vizo";
+  };
+
+  const [activeTab, setActiveTab] = useState<MessageTab>(getDefaultTab());
   const [vizoConversationId, setVizoConversationId] = useState<string | null>(null);
   const [mechanicConversationId, setMechanicConversationId] = useState<string | null>(null);
   const selectedConversation = activeTab === "vizo" ? vizoConversationId : mechanicConversationId;
   
-  // Update active conversation and tab in notification context
   useEffect(() => {
     setActiveConversation(selectedConversation);
     setNotificationActiveTab(activeTab);
   }, [selectedConversation, activeTab, setActiveConversation, setNotificationActiveTab]);
 
-  // CRITICAL: Clear cached messages and reset counter when tab switches to prevent message mixing
+  // Clear caches when tab switches
   useEffect(() => {
-    setPrevMessagesCount(0); // Reset message counter immediately
-    // Invalidate all message caches when tab changes
+    setPrevMessagesCount(0);
     queryClient.removeQueries({ queryKey: ["/api/vizo/messages"] });
     queryClient.removeQueries({ queryKey: ["/api/chat/conversations"] });
   }, [activeTab]);
+
   const [messageInput, setMessageInput] = useState("");
   const [mechanicOnline, setMechanicOnline] = useState(true);
   const [prevMessagesCount, setPrevMessagesCount] = useState(0);
@@ -106,10 +113,23 @@ export default function ChatPage() {
     queryKey: ["/api/auth/user"],
   });
 
-  const { data: conversations = [], isLoading: loadingConversations } = useQuery<any[]>({
-    queryKey: [activeTab === "vizo" ? "/messages/vizo" : "/messages/mechanics"],
+  // SEPARATE QUERIES: Vizo conversations
+  const { data: vizoConversations = [], isLoading: loadingVizoConversations } = useQuery<any[]>({
+    queryKey: ["/messages/vizo"],
+    enabled: activeTab === "vizo",
     refetchInterval: 5000,
   });
+
+  // SEPARATE QUERIES: Mechanic conversations
+  const { data: mechanicConversations = [], isLoading: loadingMechanicConversations } = useQuery<any[]>({
+    queryKey: ["/messages/mechanics"],
+    enabled: activeTab === "mechanic",
+    refetchInterval: 5000,
+  });
+
+  // Use the correct conversations array based on active tab
+  const conversations = activeTab === "vizo" ? vizoConversations : mechanicConversations;
+  const loadingConversations = activeTab === "vizo" ? loadingVizoConversations : loadingMechanicConversations;
 
   const { data: followCircles = [], isLoading: loadingCircles } = useQuery<any[]>({
     queryKey: ["/api/follows/following-with-profile"],
@@ -117,7 +137,6 @@ export default function ChatPage() {
     refetchInterval: 10000,
   });
 
-  // Fetch separate unread counts for tabs
   const { data: vizoUnread = 0 } = useQuery<number>({
     queryKey: ["/api/chat/unread/vizo"],
     refetchInterval: 5000,
@@ -127,7 +146,6 @@ export default function ChatPage() {
     queryKey: ["/api/chat/unread/mechanic"],
     refetchInterval: 5000,
   });
-
 
   const { data: chatData = { messages: [] }, isLoading: loadingMessages } = useQuery<any>({
     queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"],
@@ -164,7 +182,7 @@ export default function ChatPage() {
     },
   });
 
-  // Toast notifications for new messages + sound + read receipt
+  // NOTIFICATION: Tab-aware with correct tab filtering
   useEffect(() => {
     const messages = Array.isArray(chatData?.messages) ? chatData.messages : [];
     if (messages && messages.length > prevMessagesCount) {
@@ -172,7 +190,6 @@ export default function ChatPage() {
       
       newMessages.forEach((msg: any) => {
         if (msg.senderId !== user?.id) {
-          // Only notify if NOT already in this conversation AND on the same tab
           const senderName = msg.sender?.firstName || (msg.senderName || "Someone");
           addNotification({
             title: `Message from ${senderName}`,
@@ -185,7 +202,6 @@ export default function ChatPage() {
             activeTab: activeTab,
           });
 
-          // Play sound notification
           if (!audioRef.current) {
             audioRef.current = new Audio("data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==");
           }
@@ -195,7 +211,7 @@ export default function ChatPage() {
 
       setPrevMessagesCount(messages.length);
     }
-  }, [chatData?.messages, user?.id, addNotification, prevMessagesCount]);
+  }, [chatData?.messages, user?.id, addNotification, prevMessagesCount, activeTab]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -204,13 +220,6 @@ export default function ChatPage() {
   useEffect(() => {
     if (selectedConversation && inputRef.current) {
       inputRef.current.focus();
-      // Fetch actual mechanic online status from backend
-      fetch(`/api/mechanics/${selectedConversation}/status`)
-        .then(res => res.json())
-        .then(data => setMechanicOnline(data?.online ?? true))
-        .catch(() => setMechanicOnline(true)); // Default to online if fetch fails
-      
-      // Mark messages as read when conversation opens
       if (activeTab === "vizo") {
         apiRequest("POST", `/api/vizo/messages/${selectedConversation}/mark-read`, {}).catch(() => {});
       } else {
@@ -270,7 +279,6 @@ export default function ChatPage() {
 
   const messages = Array.isArray(chatData) ? chatData : (Array.isArray(chatData?.messages) ? chatData.messages : []);
   
-  // Get selected friend data from conversations list
   const selectedFriend = activeTab === "vizo" && selectedConversation 
     ? conversations.find((c: any) => c.conversationId === selectedConversation)
     : null;
@@ -312,10 +320,9 @@ export default function ChatPage() {
       return data;
     },
     enabled: activeTab === "vizo",
-    refetchInterval: 10000, // Reduced from 3000ms for better performance
+    refetchInterval: 10000,
   });
 
-  // Refetch friend requests when switching to Vizo tab
   useEffect(() => {
     if (activeTab === "vizo") {
       friendRequestsQuery.refetch();
@@ -338,9 +345,7 @@ export default function ChatPage() {
     mutationFn: (userId: string) => apiRequest("POST", "/api/vizo/follow", { followingId: userId }),
     onSuccess: (_, userId) => {
       setFollowingMap(p => ({ ...p, [userId]: true }));
-      // Refetch conversations to include new follow
       queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
-      // Refetch friend requests in case they accepted your follow
       queryClient.invalidateQueries({ queryKey: ["/api/friends/requests"] });
       addNotification({ title: "Following! Chat ready.", description: "", duration: 2000 });
     },
@@ -358,7 +363,6 @@ export default function ChatPage() {
       return apiRequest("POST", `/api/friends/requests/${userId}/accept`, {});
     },
     onSuccess: (data) => {
-      // Invalidate and immediately refetch
       queryClient.invalidateQueries({ queryKey: ["/api/friends/requests"] });
       friendRequestsQuery.refetch();
       addNotification({ title: "✓ Friend request accepted!", description: "", duration: 2000 });
@@ -395,7 +399,6 @@ export default function ChatPage() {
     <div className="flex flex-col h-screen overflow-hidden" style={{
       background: 'linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%)'
     }}>
-      {/* Friend Request Modal */}
       <FriendRequestModal
         isOpen={showFriendRequestModal}
         onClose={() => setShowFriendRequestModal(false)}
@@ -405,22 +408,17 @@ export default function ChatPage() {
         isLoading={acceptRequestMutation.isPending || declineRequestMutation.isPending}
       />
 
-      {/* Main Content - Two Column Layout */}
       <div className="flex flex-row h-screen">
-        {/* Left Panel - Conversation List / Friend Search */}
         <div style={{ width: '360px', minWidth: '360px', maxWidth: '360px', height: '100vh', position: 'relative', overflow: 'auto', flexShrink: 0 }} className="border-r border-border/20 flex flex-col bg-background/50">
-          {/* Follow Circles Bubble Bar - Top Left (Vizo Tab Only) */}
           {activeTab === "vizo" && (
             <FollowCircles
               circles={followCircles}
               selectedId={selectedConversation || undefined}
               onSelectCircle={async (userId) => {
                 try {
-                  // Get or create conversation with this user
                   const response = await apiRequest("POST", `/api/vizo/conversation/${userId}`, {}) as any;
                   if (response?.conversationId) {
                     setVizoConversationId(response.conversationId);
-                    // Refetch conversations to include this user
                     queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
                   }
                 } catch (error) {
@@ -431,7 +429,6 @@ export default function ChatPage() {
             />
           )}
 
-          {/* Friend Requests Panel - Highest Visibility Below Bubble Bar */}
           {activeTab === "vizo" && pendingRequests.length > 0 && (
             <div className="relative z-20 border-b border-border/20">
               <FriendRequestPanel
@@ -443,31 +440,30 @@ export default function ChatPage() {
             </div>
           )}
 
-          {/* Vizo/Mechanic Segmented Control */}
-          {activeTab === "vizo" && (
-            <div className="px-4 pt-4">
-              <div className="vizo-mechanic-switch">
-                <button
-                  className={`switch-btn ${!searchQuery ? "active" : ""}`}
-                  data-view="vizo"
-                  data-testid="switch-vizo-view"
-                  onClick={() => setSearchQuery("")}
-                >
-                  Vizo
-                </button>
-                <button
-                  className={`switch-btn ${searchQuery ? "active" : ""}`}
-                  data-view="mechanic"
-                  data-testid="switch-mechanic-view"
-                  onClick={() => setSearchQuery("mechanic")}
-                >
-                  Mechanic
-                </button>
-              </div>
+          {/* Tab Switcher */}
+          <div className="px-4 pt-4 pb-2 border-b border-border/20">
+            <div className="flex gap-2">
+              <Button 
+                size="sm" 
+                variant={activeTab === "vizo" ? "default" : "outline"} 
+                className="flex-1 text-xs" 
+                onClick={() => setActiveTab("vizo")}
+                data-testid="tab-vizo"
+              >
+                Vizo
+              </Button>
+              <Button 
+                size="sm" 
+                variant={activeTab === "mechanic" ? "default" : "outline"} 
+                className="flex-1 text-xs"
+                onClick={() => setActiveTab("mechanic")}
+                data-testid="tab-mechanic"
+              >
+                Mechanic
+              </Button>
             </div>
-          )}
+          </div>
 
-          {/* Search Bar - Below Segmented Control */}
           <div className="relative z-10 p-4 border-b border-border/20 bg-background/30">
             <Input 
               placeholder={activeTab === "vizo" ? "Search friends..." : "Search..."} 
@@ -478,9 +474,7 @@ export default function ChatPage() {
             />
           </div>
 
-          {/* Scrollable Content Area - Handles Search Results, Suggestions, and Friends List */}
           <ScrollArea className="flex-1 relative z-0">
-            {/* Vizo Friend Search Results */}
             {activeTab === "vizo" && searchQuery ? (
               <>
                 {!Array.isArray(searchResults) || searchResults.length === 0 ? (
@@ -512,138 +506,121 @@ export default function ChatPage() {
                   </div>
                 </div>
               </div>
-            ) : (
-              <>
-
-              {activeTab === "vizo" && !searchQuery && Array.isArray(conversations) ? (
-                <div className="divide-y divide-border/20">
-                  {!Array.isArray(conversations) || (conversations.length === 0 && followCircles.length === 0) ? (
-                    <div className="p-6 text-center text-muted-foreground">
-                      <p className="text-sm mb-4">No one to message yet</p>
-                      <Button variant="outline" onClick={() => setLocation("/vizo")} className="text-xs" data-testid="button-browse-vizo">
-                        Browse Vizo Feed
-                      </Button>
-                    </div>
-                  ) : conversations.length === 0 && followCircles.length > 0 ? (
-                    <div className="p-6 text-center text-muted-foreground">
-                      <p className="text-sm">Click a profile above to start messaging</p>
-                    </div>
-                  ) : (
-                    conversations.map((friend: any) => (
-                      <button
-                        key={friend.id}
-                        onClick={() => {
-                          if (friend.conversationId) {
-                            setVizoConversationId(friend.conversationId);
-                          }
-                        }}
-                        className={`w-full px-4 py-3 text-left transition-colors hover:bg-card/40 cursor-pointer ${
-                          selectedConversation === friend.conversationId ? "bg-card/60" : ""
-                        }`}
-                        data-testid={`friend-message-${friend.id}`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <Avatar className="h-10 w-10 flex-shrink-0">
-                            <AvatarImage src={friend.profileImage || undefined} />
-                            <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                              {(friend.firstName?.[0] || '?')}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between gap-2 mb-0.5">
-                              <span className="text-sm font-medium truncate">
-                                {friend.firstName} {friend.lastName}
-                              </span>
-                              {friend.isVerified && (
-                                <Badge className="text-xs">✓</Badge>
-                              )}
-                            </div>
-                            <p className="text-xs text-muted-foreground truncate">
-                              {friend.lastMessage && typeof friend.lastMessage === 'string' 
-                                ? friend.lastMessage.substring(0, 40) + (friend.lastMessage.length > 40 ? '...' : '') 
-                                : 'No messages yet'}
-                            </p>
-                          </div>
-                        </div>
-                      </button>
-                    ))
-                  )}
-                </div>
-              ) : activeTab === "vizo" && !searchQuery ? (
-                <div className="p-6 text-center text-muted-foreground">
-                  <p className="text-sm mb-4">Loading friends...</p>
-                </div>
-              ) : activeTab === "mechanic" && loadingConversations ? (
-                <div className="flex items-center justify-center h-20 text-muted-foreground text-sm">Loading...</div>
-              ) : activeTab === "mechanic" && !conversations?.length ? (
-                <div className="flex items-center justify-center h-20 text-muted-foreground text-sm">No mechanic messages</div>
-              ) : activeTab === "mechanic" && (
-                <div className="divide-y divide-border/20">
-                  {conversations.map((conv) => (
+            ) : activeTab === "vizo" && !searchQuery && Array.isArray(conversations) ? (
+              <div className="divide-y divide-border/20">
+                {!Array.isArray(conversations) || (conversations.length === 0 && followCircles.length === 0) ? (
+                  <div className="p-6 text-center text-muted-foreground">
+                    <p className="text-sm mb-4">Select a friend to start messaging</p>
+                    <Button variant="outline" onClick={() => setLocation("/vizo")} className="text-xs" data-testid="button-browse-vizo">
+                      Browse Vizo Feed
+                    </Button>
+                  </div>
+                ) : conversations.length === 0 && followCircles.length > 0 ? (
+                  <div className="p-6 text-center text-muted-foreground">
+                    <p className="text-sm">Click a profile above to start messaging</p>
+                  </div>
+                ) : (
+                  conversations.map((friend: any) => (
                     <button
-                      key={conv.id}
-                      onClick={() => setMechanicConversationId(conv.id)}
-                      className={`w-full px-4 py-3 text-left transition-colors hover:bg-card/40 ${
-                        selectedConversation === conv.id ? "bg-card/60" : ""
+                      key={friend.id}
+                      onClick={() => {
+                        if (friend.conversationId) {
+                          setVizoConversationId(friend.conversationId);
+                        }
+                      }}
+                      className={`w-full px-4 py-3 text-left transition-colors hover:bg-card/40 cursor-pointer ${
+                        selectedConversation === friend.conversationId ? "bg-card/60" : ""
                       }`}
-                      data-testid={`conversation-item-${conv.id}`}
+                      data-testid={`friend-message-${friend.id}`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="relative flex-shrink-0">
-                          <Avatar className="h-12 w-12 border border-border/30">
-                            <AvatarImage src={conv.mechanic?.logoUrl || undefined} />
-                            <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                              <Wrench className="h-5 w-5 text-cyan-400" />
-                            </AvatarFallback>
-                          </Avatar>
-                          {conv.unreadCount > 0 && (
-                            <div className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-blue-500 flex items-center justify-center">
-                              <span className="text-xs font-semibold text-white">
-                                {conv.unreadCount > 9 ? "9+" : conv.unreadCount}
-                              </span>
-                            </div>
-                          )}
-                        </div>
+                        <Avatar className="h-10 w-10 flex-shrink-0">
+                          <AvatarImage src={friend.profileImage || undefined} />
+                          <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                            {(friend.firstName?.[0] || '?')}
+                          </AvatarFallback>
+                        </Avatar>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2 mb-0.5">
-                            <span className={`text-sm truncate ${conv.unreadCount > 0 ? "font-semibold" : "font-medium"}`}>
-                              {conv.mechanic?.businessName || "Mechanic"}
+                            <span className="text-sm font-medium truncate">
+                              {friend.firstName} {friend.lastName}
                             </span>
-                            <span className="text-xs text-muted-foreground flex-shrink-0">
-                              {formatConversationDate(new Date(conv.lastMessageAt))}
-                            </span>
+                            {friend.isVerified && (
+                              <Badge className="text-xs">✓</Badge>
+                            )}
                           </div>
-                          <p className="text-xs text-muted-foreground truncate">Last message preview...</p>
+                          <p className="text-xs text-muted-foreground truncate">
+                            {friend.lastMessage && typeof friend.lastMessage === 'string' 
+                              ? friend.lastMessage.substring(0, 40) + (friend.lastMessage.length > 40 ? '...' : '') 
+                              : 'No messages yet'}
+                          </p>
                         </div>
                       </div>
                     </button>
-                  ))}
-                </div>
-              )}
-              </>
+                  ))
+                )}
+              </div>
+            ) : activeTab === "mechanic" && loadingConversations ? (
+              <div className="flex items-center justify-center h-20 text-muted-foreground text-sm">Loading...</div>
+            ) : activeTab === "mechanic" && !conversations?.length ? (
+              <div className="flex items-center justify-center h-20 text-muted-foreground text-sm">No mechanic messages</div>
+            ) : activeTab === "mechanic" && (
+              <div className="divide-y divide-border/20">
+                {conversations.map((conv) => (
+                  <button
+                    key={conv.id}
+                    onClick={() => setMechanicConversationId(conv.id)}
+                    className={`w-full px-4 py-3 text-left transition-colors hover:bg-card/40 ${
+                      selectedConversation === conv.id ? "bg-card/60" : ""
+                    }`}
+                    data-testid={`conversation-item-${conv.id}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="relative flex-shrink-0">
+                        <Avatar className="h-12 w-12 border border-border/30">
+                          <AvatarImage src={conv.mechanic?.logoUrl || undefined} />
+                          <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                            <Wrench className="h-5 w-5 text-cyan-400" />
+                          </AvatarFallback>
+                        </Avatar>
+                        {conv.unreadCount > 0 && (
+                          <div className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-blue-500 flex items-center justify-center">
+                            <span className="text-xs font-semibold text-white">
+                              {conv.unreadCount > 9 ? "9+" : conv.unreadCount}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2 mb-0.5">
+                          <span className={`text-sm truncate ${conv.unreadCount > 0 ? "font-semibold" : "font-medium"}`}>
+                            {conv.mechanic?.businessName || "Mechanic"}
+                          </span>
+                          <span className="text-xs text-muted-foreground flex-shrink-0">
+                            {formatConversationDate(new Date(conv.lastMessageAt))}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground truncate">Last message preview...</p>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
             )}
           </ScrollArea>
         </div>
 
         {/* Right Panel - Chat Window */}
         <div className="flex-1 flex flex-col h-screen" style={{ padding: '16px' }}>
-          {activeTab === "vizo" && !selectedConversation ? (
+          {!selectedConversation ? (
             <div className="flex-1 flex items-center justify-center text-muted-foreground">
               <div className="text-center">
-                <p className="text-lg">Vizo Messages</p>
-                <p className="text-sm mt-2">Select a friend to start messaging</p>
-              </div>
-            </div>
-          ) : activeTab === "mechanic" && !selectedConversation ? (
-            <div className="flex-1 flex items-center justify-center text-muted-foreground">
-              <div className="text-center">
-                <p className="text-lg">Select a conversation</p>
-                <p className="text-sm mt-2">Choose a mechanic to start messaging</p>
+                <p className="text-lg">{activeTab === "vizo" ? "Vizo Messages" : "Mechanic Messages"}</p>
+                <p className="text-sm mt-2">{activeTab === "vizo" ? "Select a friend to start messaging" : "Select a mechanic to start messaging"}</p>
               </div>
             </div>
           ) : activeTab === "vizo" && selectedConversation ? (
             <div style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(15,23,42,0.8), rgba(30,41,59,0.6))', border: '1px solid rgba(100,200,255,0.15)', borderRadius: '24px', boxShadow: '0 0 50px rgba(0,0,0,0.5) inset, 0 0 20px rgba(59,130,246,0.08)', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', minHeight: 0 }}>
-              {/* Vizo Chat Header */}
               <div className="flex items-center justify-between pb-3 border-b border-blue-500/10 flex-shrink-0">
                 <div className="flex items-center gap-2">
                   <Avatar className="h-8 w-8">
@@ -664,7 +641,6 @@ export default function ChatPage() {
                 </div>
               </div>
 
-              {/* Vizo Messages - Scrollable */}
               <ScrollArea className="flex-1 overflow-y-auto" style={{ minHeight: 0 }}>
                 <div className="pb-16" style={{ padding: '12px 16px' }}>
                   {loadingMessages ? (
@@ -728,7 +704,6 @@ export default function ChatPage() {
                 </div>
               </ScrollArea>
 
-              {/* Vizo Message Input */}
               <div className="flex-shrink-0" style={{ padding: '12px 16px', borderTop: '1px solid rgba(100,200,255,0.1)' }}>
                 <div style={{ background: 'rgba(30,41,59,0.8)', border: '1px solid rgba(100,200,255,0.2)', borderRadius: '18px', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: '8px', backdropFilter: 'blur(12px)' }}>
                   <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" className="hidden" data-testid="input-image-upload" />
@@ -761,7 +736,6 @@ export default function ChatPage() {
             </div>
           ) : (
             <div style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(15,23,42,0.8), rgba(30,41,59,0.6))', border: '1px solid rgba(100,200,255,0.15)', borderRadius: '24px', boxShadow: '0 0 50px rgba(0,0,0,0.5) inset, 0 0 20px rgba(59,130,246,0.08)', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', minHeight: 0 }}>
-              {/* Mechanic Chat Header */}
               <div className="flex items-center justify-between pb-3 border-b border-blue-500/10 flex-shrink-0">
                 <div className="flex items-center gap-2">
                   <div className="relative">
@@ -784,7 +758,6 @@ export default function ChatPage() {
                 </div>
               </div>
 
-              {/* Messages - Scrollable */}
               <ScrollArea className="flex-1 overflow-y-auto" style={{ minHeight: 0 }}>
                 <div className="pb-16" style={{ padding: '12px 16px' }}>
                   {loadingMessages ? (
@@ -798,7 +771,7 @@ export default function ChatPage() {
                   ) : (
                     <div className="space-y-1 flex flex-col">
                       {messages.map((msg: any, idx: number) => {
-                        const isMe = activeTab === "vizo" ? msg.senderId === user?.id : msg.sender?.id === user?.id;
+                        const isMe = msg.sender?.id === user?.id;
                         const showTimestamp = idx === 0 || (messages[idx-1] && new Date(messages[idx-1].createdAt).getTime() - new Date(msg.createdAt).getTime() > 600000);
                         return (
                           <div key={msg.id} data-testid={`message-${msg.id}`}>
@@ -820,7 +793,6 @@ export default function ChatPage() {
                                   <p className="break-words">{msg.content || ''}</p>
                                   {isMe && (
                                     <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
-                                      {/* Delivery checkmarks */}
                                       {msg.readAt ? (
                                         <>
                                           <CheckCheck className="h-2.5 w-2.5" />
@@ -856,7 +828,6 @@ export default function ChatPage() {
                 </div>
               </ScrollArea>
 
-              {/* Message Input */}
               <div className="flex-shrink-0" style={{ padding: '12px 16px', borderTop: '1px solid rgba(100,200,255,0.1)' }}>
                 <div style={{ background: 'rgba(30,41,59,0.8)', border: '1px solid rgba(100,200,255,0.2)', borderRadius: '18px', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: '8px', backdropFilter: 'blur(12px)' }}>
                   <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/*" className="hidden" data-testid="input-image-upload" />
@@ -893,4 +864,3 @@ export default function ChatPage() {
     </div>
   );
 }
-
