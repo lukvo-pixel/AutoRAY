@@ -179,12 +179,12 @@ export function ServicesCatalogComponent({ selectedServices = [], onServicesChan
               data-testid="input-search-services"
             />
           </div>
-          <Select value={selectedCategory || ""} onValueChange={(v) => setSelectedCategory(v || null)}>
+          <Select value={selectedCategory || "all"} onValueChange={(v) => setSelectedCategory(v === "all" ? null : v)}>
             <SelectTrigger className="bg-slate-600 border-slate-500 text-white">
               <SelectValue placeholder="All Categories" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Categories</SelectItem>
+              <SelectItem value="all">All Categories</SelectItem>
               {CATEGORIES.map(cat => (
                 <SelectItem key={cat} value={cat}>{cat}</SelectItem>
               ))}
