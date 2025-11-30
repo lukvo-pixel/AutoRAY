@@ -39,9 +39,35 @@ The platform features an Apple-inspired glassmorphism aesthetic with frosted gla
 - **Database**: PostgreSQL (Neon serverless driver) with Drizzle ORM. Schema includes core tables (`users`, `vehicles`, `maintenanceRecords`, `userVizos`), social tables (`userFollows`, `vizoConversations`, `vizoMessages`), chat tables (`chatConversations`, `chatMessages`), and predictive maintenance tables. Message tables include status, readAt, deliveredAt, imageUrl, type fields for full delivery/read tracking. Users table extended with social arrays: `friends`, `followers`, `following`, `pending_requests`, `sent_requests`, `notifications`.
 - **Authentication**: Replit OAuth using OpenID Connect (OIDC) with HTTP-only, secure cookies, and resource-based access control.
 
-## Recent Features & Bug Fixes (Session: Service Catalog Implementation & Type Safety Fixes)
+## Recent Features & Bug Fixes (Session: Marketplace UI Polish & Hooks Fixes)
 
-### ✅ COMPLETED
+### ✅ COMPLETED (This Session)
+
+#### Mechanic Marketplace Search Bar Redesign ✅
+- **Single Horizontal Row Layout**: Converted from wrapped/vertical to compact single-line search
+- **Premium Glassmorphism Styling**: 
+  - Background: rgba(20,25,45,0.4) with neon border gradient (#4D7CFF → #8A2BE2)
+  - 44px input height (h-11) with consistent spacing
+  - Proper rounded corners and hover glow effects
+- **Layout Optimization**:
+  - Main search field expands with flex-1 to fill available width
+  - Location, Rating, Services filters compact and aligned right
+  - Create button as circular icon (+) at end of row
+  - 16px consistent spacing between elements
+- **Fixed Card Overflow Issues**:
+  - Removed fixed h-80 height on mechanic cards that was cropping buttons
+  - Cards now use natural flex layout with flex-shrink-0 action bar
+  - All mechanic cards now fully visible with action buttons
+- **Rating Component**: Clean inline neon style (⭐ rating number) with no background badge
+
+#### Edit Shop Hooks Error Fix ✅
+- **Root Cause**: useState called after early return statements violated React hook rules
+- **Solution**: 
+  - Moved all useState hooks to top of component
+  - Added useEffect to sync negotiable state when mechanic data loads
+  - Ensures consistent hook call order on all renders
+
+### ✅ COMPLETED (Previous Sessions)
 
 #### Service Catalog System Implementation ✅
 - **Predefined Services**: Added 33 industry-standard services across 8 categories:
