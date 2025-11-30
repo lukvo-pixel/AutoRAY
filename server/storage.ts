@@ -148,6 +148,7 @@ export interface IStorage {
   getMechanicsByUserId(userId: string): Promise<Mechanics[]>;
   getMechanicById(mechanicId: string): Promise<Mechanics | undefined>;
   updateMechanic(id: string, data: Partial<Mechanics>): Promise<Mechanics | undefined>;
+  deleteMechanic(id: string): Promise<void>;
   getAllMechanics(): Promise<Mechanics[]>;
   getMechanicsWithinRadius(
     latitude: number,
@@ -568,6 +569,10 @@ export class DatabaseStorage implements IStorage {
   async updateMechanic(id: string, data: Partial<Mechanics>): Promise<Mechanics | undefined> {
     const [updated] = await db.update(mechanics).set(data).where(eq(mechanics.id, id)).returning();
     return updated;
+  }
+
+  async deleteMechanic(id: string): Promise<void> {
+    await db.delete(mechanics).where(eq(mechanics.id, id));
   }
 
   async getAllMechanics(): Promise<Mechanics[]> {
