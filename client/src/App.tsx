@@ -169,9 +169,19 @@ function AppContent() {
   const [accentColor, setAccentColor] = useState<"cyberpunk" | "ocean" | "sunset" | "matrix" | "purple">(() => {
     return (localStorage.getItem("app-accent-color") as "cyberpunk" | "ocean" | "sunset" | "matrix" | "purple") || "cyberpunk";
   });
+  const [colorMode, setColorMode] = useState<"light" | "dark">(() => {
+    return (localStorage.getItem("color-mode") as "light" | "dark") || "dark";
+  });
   
   // SSE listener for real-time prediction updates (continues even when tab changes)
   usePredictionSSE(isAuthenticated);
+
+  // Apply color mode to document
+  import.meta.env.SSR || (typeof document !== 'undefined' && (
+    colorMode === "light" 
+      ? document.documentElement.classList.add("light")
+      : document.documentElement.classList.remove("light")
+  ));
 
   // Custom sidebar width for automotive application
   const style = {
@@ -205,6 +215,7 @@ function AppContent() {
                   <CombinedThemeDropdown
                     currentUITheme={backgroundTheme}
                     currentAccentColor={accentColor}
+                    currentColorMode={colorMode}
                     onUIThemeChange={(theme) => {
                       setBackgroundTheme(theme);
                       localStorage.setItem("dashboard-background", theme);
@@ -221,6 +232,10 @@ function AppContent() {
                         "theme-purple"
                       );
                       document.documentElement.classList.add(`theme-${color}`);
+                    }}
+                    onColorModeChange={(mode) => {
+                      setColorMode(mode);
+                      localStorage.setItem("color-mode", mode);
                     }}
                   />
                 </div>

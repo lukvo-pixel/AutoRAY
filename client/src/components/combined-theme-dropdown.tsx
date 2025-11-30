@@ -7,10 +7,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { Palette, Check } from "lucide-react";
+import { Palette, Check, Sun, Moon } from "lucide-react";
 
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 type AccentColor = "cyberpunk" | "ocean" | "sunset" | "matrix" | "purple";
+type ColorMode = "light" | "dark";
 
 const uiThemes: Array<{ id: BackgroundTheme; name: string }> = [
   { id: "default", name: "Default" },
@@ -31,15 +32,19 @@ const accentColors: Array<{ id: AccentColor; name: string; color: string }> = [
 interface CombinedThemeDropdownProps {
   currentUITheme: BackgroundTheme;
   currentAccentColor: AccentColor;
+  currentColorMode: ColorMode;
   onUIThemeChange: (theme: BackgroundTheme) => void;
   onAccentColorChange: (color: AccentColor) => void;
+  onColorModeChange: (mode: ColorMode) => void;
 }
 
 export function CombinedThemeDropdown({
   currentUITheme,
   currentAccentColor,
+  currentColorMode,
   onUIThemeChange,
   onAccentColorChange,
+  onColorModeChange,
 }: CombinedThemeDropdownProps) {
   return (
     <DropdownMenu>
@@ -55,6 +60,40 @@ export function CombinedThemeDropdown({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
+        {/* Light/Dark Mode Section */}
+        <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          Appearance
+        </DropdownMenuLabel>
+        <DropdownMenuItem
+          onClick={() => onColorModeChange("light")}
+          data-testid="menuitem-color-mode-light"
+          className="flex items-center justify-between gap-3 cursor-pointer"
+        >
+          <div className="flex items-center gap-2">
+            <Sun className="h-4 w-4" />
+            <span className="text-sm">Light</span>
+          </div>
+          {currentColorMode === "light" && (
+            <Check className="h-4 w-4 text-primary" />
+          )}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={() => onColorModeChange("dark")}
+          data-testid="menuitem-color-mode-dark"
+          className="flex items-center justify-between gap-3 cursor-pointer"
+        >
+          <div className="flex items-center gap-2">
+            <Moon className="h-4 w-4" />
+            <span className="text-sm">Dark</span>
+          </div>
+          {currentColorMode === "dark" && (
+            <Check className="h-4 w-4 text-primary" />
+          )}
+        </DropdownMenuItem>
+
+        {/* Divider */}
+        <DropdownMenuSeparator className="my-2" />
+
         {/* UI Themes Section */}
         <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
           UI Themes
