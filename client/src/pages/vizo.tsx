@@ -1362,7 +1362,7 @@ export default function Vizo() {
   }
 
   return (
-    <div className="fixed inset-0 w-full h-full bg-black">
+    <div className="relative w-full h-screen bg-black" style={{ '--nav-height': '80px' } as React.CSSProperties}>
       {/* Animated Background Canvas */}
       <canvas 
         ref={backgroundCanvasRef}
@@ -1374,7 +1374,7 @@ export default function Vizo() {
       <div className="absolute inset-0 bg-gradient-radial from-transparent via-transparent to-black/40 pointer-events-none" style={{ zIndex: 1 }} />
 
       {/* Top Navigation */}
-      <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-4">
+      <div className="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-4 pt-4 h-20 bg-black/30 backdrop-blur-xl border-b border-white/5">
         <div className="flex items-center gap-4">
           <Button
             size="icon"
@@ -1400,13 +1400,15 @@ export default function Vizo() {
       {/* Vizos Container - TikTok Style Scrolling with Native CSS Snap */}
       <div
         ref={vizosContainerRef}
-        className="absolute inset-0 w-full overflow-y-scroll scrollbar-hide"
+        className="w-full overflow-y-scroll scrollbar-hide"
         style={{ 
-          height: '100vh',
+          height: 'calc(100vh - 80px)',
+          marginTop: '80px',
           scrollBehavior: 'auto',
           scrollSnapType: 'y mandatory',
-          scrollPaddingTop: 0,
+          scrollPaddingTop: '80px',
           zIndex: 10,
+          position: 'relative',
           margin: 0,
           padding: 0,
           border: 'none',
