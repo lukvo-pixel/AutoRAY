@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageSquare, Wrench, X, MapPin, Star, PieChart, BarChart3, MessageCircle, Clock, DollarSign } from "lucide-react";
+import { Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageSquare, Wrench, X, MapPin, Star, PieChart, BarChart3, MessageCircle, Clock, DollarSign, TrendingUp } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
@@ -23,7 +23,6 @@ export default function MechanicDashboard() {
   const [chartType, setChartType] = useState<"pie" | "bar">("pie");
   const queryClient = useQueryClient();
 
-  // Fetch mechanic listing
   const { data: myListingData, refetch } = useQuery<{ hasMechanic: boolean; mechanic: Mechanics | null }>({
     queryKey: ["/api/mechanic/my-listing"],
     staleTime: 5 * 60 * 1000,
@@ -32,7 +31,6 @@ export default function MechanicDashboard() {
 
   const mechanic = myListingData?.mechanic ? (myListingData.mechanic as Mechanics) : undefined;
 
-  // Fetch bookings
   const { data: bookingsData } = useQuery({
     queryKey: ["/api/mechanics/bookings"],
     queryFn: async () => {
@@ -43,7 +41,6 @@ export default function MechanicDashboard() {
     gcTime: 0,
   });
 
-  // Fetch dashboard stats
   const { data: dashboardStats } = useQuery({
     queryKey: ["/api/mechanic/dashboard-stats"],
     queryFn: async () => {
@@ -87,7 +84,6 @@ export default function MechanicDashboard() {
     },
   });
 
-  // If no mechanic profile, show setup screen
   if (!mechanic) {
     return (
       <>
@@ -134,7 +130,6 @@ export default function MechanicDashboard() {
     );
   }
 
-  // Calculate customer activity data
   const activityData = [
     { name: "Phone Calls", value: dashboardStats?.phoneCallsPercent || 35 },
     { name: "Online Requests", value: dashboardStats?.onlineRequestsPercent || 40 },
@@ -143,9 +138,8 @@ export default function MechanicDashboard() {
   ];
 
   const COLORS = ["#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899"];
-
-  // Filter active jobs for table
-  const activeJobs = bookings.filter((b: any) => b.status === "accepted" || b.status === "pending");
+  const activeJobs = bookings.filter((b: any) => b.status === "accepted" || b.status === "in_service");
+  const incomingLeads = bookings.filter((b: any) => b.status === "pending");
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
@@ -181,236 +175,197 @@ export default function MechanicDashboard() {
         </div>
       </div>
 
-      {/* ROW 1 — 4 STAT CARDS */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        {/* Messages Requiring Response */}
-        <Card className="p-5 bg-gradient-to-br from-blue-500/10 to-blue-500/5 border-blue-500/20">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs text-muted-foreground font-medium mb-2">MESSAGES</p>
-              <p className="text-3xl font-bold">{dashboardStats?.messagesRequiringResponse || 0}</p>
-              <p className="text-xs text-muted-foreground mt-1">Requiring response</p>
-            </div>
-            <MessageCircle className="h-5 w-5 text-blue-400/60" />
-          </div>
+      {/* 5 KPI TILES ROW */}
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+        <Card className="p-4 bg-gradient-to-br from-amber-500/10 to-amber-500/5 border-amber-500/20">
+          <div className="text-xs text-muted-foreground font-medium mb-2">JOBS TODAY</div>
+          <div className="text-2xl font-bold">{activeJobs.length}</div>
+          <p className="text-xs text-muted-foreground mt-1">Currently active</p>
         </Card>
-
-        {/* Bookings Needing Confirmation */}
-        <Card className="p-5 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5 border-cyan-500/20">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs text-muted-foreground font-medium mb-2">BOOKINGS</p>
-              <p className="text-3xl font-bold">{bookings.filter((b: any) => b.status === "pending").length}</p>
-              <p className="text-xs text-muted-foreground mt-1">Needing confirmation</p>
-            </div>
-            <Clock className="h-5 w-5 text-cyan-400/60" />
-          </div>
+        <Card className="p-4 bg-gradient-to-br from-blue-500/10 to-blue-500/5 border-blue-500/20">
+          <div className="text-xs text-muted-foreground font-medium mb-2">BOOKINGS</div>
+          <div className="text-2xl font-bold">{incomingLeads.length}</div>
+          <p className="text-xs text-muted-foreground mt-1">Pending requests</p>
         </Card>
-
-        {/* Vehicles in Service Today */}
-        <Card className="p-5 bg-gradient-to-br from-purple-500/10 to-purple-500/5 border-purple-500/20">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs text-muted-foreground font-medium mb-2">IN SERVICE</p>
-              <p className="text-3xl font-bold">{bookings.filter((b: any) => b.status === "accepted").length}</p>
-              <p className="text-xs text-muted-foreground mt-1">Vehicles today</p>
-            </div>
-            <Wrench className="h-5 w-5 text-purple-400/60" />
-          </div>
+        <Card className="p-4 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5 border-cyan-500/20">
+          <div className="text-xs text-muted-foreground font-medium mb-2">MESSAGES</div>
+          <div className="text-2xl font-bold">{dashboardStats?.messagesRequiringResponse || 0}</div>
+          <p className="text-xs text-muted-foreground mt-1">Need response</p>
         </Card>
-
-        {/* Revenue This Month */}
-        <Card className="p-5 bg-gradient-to-br from-amber-500/10 to-amber-500/5 border-amber-500/20">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-xs text-muted-foreground font-medium mb-2">REVENUE</p>
-              <p className="text-3xl font-bold">${dashboardStats?.revenue?.thisMonth || 0}</p>
-              <p className="text-xs text-muted-foreground mt-1">This month</p>
-            </div>
-            <DollarSign className="h-5 w-5 text-amber-400/60" />
-          </div>
+        <Card className="p-4 bg-gradient-to-br from-purple-500/10 to-purple-500/5 border-purple-500/20">
+          <div className="text-xs text-muted-foreground font-medium mb-2">REPEAT %</div>
+          <div className="text-2xl font-bold">{dashboardStats?.repeatPercent || 0}%</div>
+          <p className="text-xs text-muted-foreground mt-1">Customers</p>
+        </Card>
+        <Card className="p-4 bg-gradient-to-br from-green-500/10 to-green-500/5 border-green-500/20">
+          <div className="text-xs text-muted-foreground font-medium mb-2">REVENUE</div>
+          <div className="text-2xl font-bold">${dashboardStats?.revenue?.thisMonth || 0}</div>
+          <p className="text-xs text-muted-foreground mt-1">This month</p>
         </Card>
       </div>
 
-      {/* ROW 2 — ANALYTICS / CUSTOMER ACTIVITY CARD */}
-      <Card className="p-6 bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold">Customer Activity (Last 30 Days)</h3>
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                variant={chartType === "pie" ? "default" : "outline"}
-                onClick={() => setChartType("pie")}
-                className="h-8 w-8 p-0"
-              >
-                <PieChart className="h-4 w-4" />
-              </Button>
-              <Button
-                size="sm"
-                variant={chartType === "bar" ? "default" : "outline"}
-                onClick={() => setChartType("bar")}
-                className="h-8 w-8 p-0"
-              >
-                <BarChart3 className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-
-          {chartType === "pie" ? (
-            <div className="flex justify-center h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChartComponent>
-                  <Pie data={activityData} cx="50%" cy="50%" innerRadius={60} outerRadius={90} paddingAngle={2} dataKey="value">
-                    {activityData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                  <Legend />
-                </PieChartComponent>
-              </ResponsiveContainer>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
-              {activityData.map((item, idx) => (
-                <div key={idx} className="text-center p-3 bg-slate-900/40 rounded-lg border border-slate-700/30">
-                  <p className="text-2xl font-bold text-cyan-400">{item.value}%</p>
-                  <p className="text-xs text-muted-foreground mt-1">{item.name}</p>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </Card>
-
-      {/* ROW 3 — 5 QUICK ACTION BUTTONS */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
-        <Button size="sm" variant="outline" className="text-xs h-9">
-          + Create Quote
-        </Button>
-        <Button size="sm" variant="outline" className="text-xs h-9">
-          + Create Invoice
-        </Button>
-        <Button size="sm" variant="outline" className="text-xs h-9">
-          + Add Service
-        </Button>
-        <Button size="sm" variant="outline" className="text-xs h-9" onClick={() => navigate("/mechanic/messages")}>
-          Customer Inbox
-        </Button>
-        <Button size="sm" variant="outline" className="text-xs h-9">
-          + Upload Photos
-        </Button>
-      </div>
-
-      {/* ROW 4 — 3 AI TOOLS */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="p-5 hover-elevate cursor-pointer bg-gradient-to-br from-blue-500/10 to-blue-500/5 border-blue-500/20" onClick={() => navigate("/mechanic/ai-tools/quote-generator")} data-testid="card-ai-diagnostics">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-blue-500/20 rounded-lg">
-              <Zap className="h-4 w-4 text-blue-400" />
-            </div>
-            <h4 className="font-semibold text-sm">AI Diagnostics</h4>
-          </div>
-          <p className="text-xs text-muted-foreground">Analyze vehicle issues</p>
-        </Card>
-
-        <Card className="p-5 hover-elevate cursor-pointer bg-gradient-to-br from-cyan-500/10 to-cyan-500/5 border-cyan-500/20" onClick={() => navigate("/mechanic/ai-tools/quote-generator")} data-testid="card-ai-quote-gen">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-cyan-500/20 rounded-lg">
-              <Calculator className="h-4 w-4 text-cyan-400" />
-            </div>
-            <h4 className="font-semibold text-sm">Quote Generator</h4>
-          </div>
-          <p className="text-xs text-muted-foreground">Generate professional quotes</p>
-        </Card>
-
-        <Card className="p-5 hover-elevate cursor-pointer bg-gradient-to-br from-purple-500/10 to-purple-500/5 border-purple-500/20" onClick={() => navigate("/mechanic/ai-tools/parts-finder")} data-testid="card-ai-parts-finder">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-purple-500/20 rounded-lg">
-              <Search className="h-4 w-4 text-purple-400" />
-            </div>
-            <h4 className="font-semibold text-sm">Parts Finder</h4>
-          </div>
-          <p className="text-xs text-muted-foreground">Find parts automatically</p>
-        </Card>
-      </div>
-
-      {/* ROW 5 — ACTIVE VEHICLES & BOOKINGS TABLE */}
-      <Card className="p-6 bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
-        <h3 className="text-lg font-semibold mb-4">Active Jobs & Bookings</h3>
-        
-        {activeJobs.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            <p className="text-sm">No active jobs at the moment</p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-slate-700/30">
-                  <th className="text-left py-3 px-4 font-semibold text-muted-foreground">Customer Name</th>
-                  <th className="text-left py-3 px-4 font-semibold text-muted-foreground">Vehicle</th>
-                  <th className="text-left py-3 px-4 font-semibold text-muted-foreground">Service Needed</th>
-                  <th className="text-left py-3 px-4 font-semibold text-muted-foreground">Date</th>
-                  <th className="text-left py-3 px-4 font-semibold text-muted-foreground">Status</th>
-                  <th className="text-left py-3 px-4 font-semibold text-muted-foreground">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {activeJobs.map((booking: any) => (
-                  <tr key={booking.id} className="border-b border-slate-700/20 hover:bg-slate-900/20 transition-colors">
-                    <td className="py-3 px-4">{booking.user?.firstName} {booking.user?.lastName}</td>
-                    <td className="py-3 px-4 text-sm">{booking.vehicle?.year} {booking.vehicle?.make} {booking.vehicle?.model}</td>
-                    <td className="py-3 px-4 text-sm">{booking.serviceNeeded}</td>
-                    <td className="py-3 px-4 text-sm">
-                      {booking.preferredDate ? format(new Date(booking.preferredDate), "MMM d, h:mm a") : "TBD"}
-                    </td>
-                    <td className="py-3 px-4">
-                      <Badge className={booking.status === "pending" ? "bg-yellow-500/20 text-yellow-400" : "bg-blue-500/20 text-blue-400"}>
-                        {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+      {/* TWO-COLUMN LAYOUT */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* LEFT COLUMN: Work & Customers */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Active Jobs */}
+          <Card className="p-6 bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
+            <h3 className="text-lg font-semibold mb-4">Active Jobs ({activeJobs.length})</h3>
+            {activeJobs.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No active jobs at the moment</p>
+            ) : (
+              <div className="space-y-2">
+                {activeJobs.map((job: any) => (
+                  <div key={job.id} className="p-3 bg-slate-900/30 rounded-lg border border-slate-700/20 flex items-start justify-between">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-sm truncate">{job.user?.firstName} {job.user?.lastName}</p>
+                      <p className="text-xs text-muted-foreground">{job.vehicle?.year} {job.vehicle?.make}</p>
+                      <p className="text-xs text-cyan-400 mt-1">{job.serviceNeeded}</p>
+                    </div>
+                    <div className="text-right ml-2">
+                      <Badge className={job.status === "in_service" ? "bg-purple-500/20 text-purple-400" : "bg-blue-500/20 text-blue-400"} variant="outline">
+                        {job.status === "in_service" ? "In Service" : "Confirmed"}
                       </Badge>
-                    </td>
-                    <td className="py-3 px-4">
-                      {booking.status === "pending" && (
-                        <Button
-                          size="sm"
-                          onClick={() => updateStatusMutation.mutate({ bookingId: booking.id, status: "accepted" })}
-                          disabled={updateStatusMutation.isPending}
-                          className="h-7 text-xs"
-                        >
-                          {updateStatusMutation.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3 mr-1" />}
-                          Accept
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {job.preferredDate ? format(new Date(job.preferredDate), "h:mm a") : "TBD"}
+                      </p>
+                    </div>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
+              </div>
+            )}
+          </Card>
 
-      {/* Delete Confirmation Dialog */}
+          {/* Incoming Leads */}
+          <Card className="p-6 bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
+            <h3 className="text-lg font-semibold mb-4">Incoming Leads ({incomingLeads.length})</h3>
+            {incomingLeads.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No pending booking requests</p>
+            ) : (
+              <div className="space-y-2">
+                {incomingLeads.map((lead: any) => (
+                  <div key={lead.id} className="p-3 bg-slate-900/30 rounded-lg border border-slate-700/20 flex items-start justify-between">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-sm truncate">{lead.user?.firstName} {lead.user?.lastName}</p>
+                      <p className="text-xs text-muted-foreground">{lead.vehicle?.year} {lead.vehicle?.make}</p>
+                      <p className="text-xs text-yellow-400 mt-1">{lead.serviceNeeded}</p>
+                    </div>
+                    <div className="text-right ml-2">
+                      <Badge className="bg-yellow-500/20 text-yellow-400" variant="outline">Pending</Badge>
+                      <Button size="sm" variant="ghost" className="text-xs h-7 mt-1" onClick={() => updateStatusMutation.mutate({ bookingId: lead.id, status: "accepted" })}>
+                        <Check className="h-3 w-3 mr-1" />
+                        Accept
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        </div>
+
+        {/* RIGHT COLUMN: Tools & Insights */}
+        <div className="space-y-6">
+          {/* Quick Actions */}
+          <Card className="p-4 bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
+            <h3 className="text-sm font-semibold mb-3">Quick Actions</h3>
+            <div className="grid grid-cols-2 gap-2">
+              <Button size="sm" variant="outline" className="text-xs h-9">+ Quote</Button>
+              <Button size="sm" variant="outline" className="text-xs h-9">+ Invoice</Button>
+              <Button size="sm" variant="outline" className="text-xs h-9">+ Service</Button>
+              <Button size="sm" variant="outline" className="text-xs h-9" onClick={() => navigate("/mechanic/messages")}>Inbox</Button>
+              <Button size="sm" variant="outline" className="text-xs h-9 col-span-2">+ Photos</Button>
+            </div>
+          </Card>
+
+          {/* Service Performance */}
+          <Card className="p-4 bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
+            <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
+              <TrendingUp className="h-4 w-4" />
+              Performance
+            </h3>
+            <div className="space-y-2 text-xs">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Top Service:</span>
+                <span className="font-medium">Oil Change</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Avg Time:</span>
+                <span className="font-medium">45 min</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Avg Quote:</span>
+                <span className="font-medium">$150</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Repeat Rate:</span>
+                <span className="font-medium text-cyan-400">{dashboardStats?.repeatPercent || 0}%</span>
+              </div>
+            </div>
+          </Card>
+
+          {/* AI Tools */}
+          <Card className="p-4 bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
+            <h3 className="text-sm font-semibold mb-3">AI Tools</h3>
+            <div className="space-y-2">
+              <Button size="sm" variant="outline" className="w-full text-xs h-8 justify-start gap-2" onClick={() => navigate("/mechanic/ai-tools/quote-generator")}>
+                <Zap className="h-3 w-3" /> Diagnostics
+              </Button>
+              <Button size="sm" variant="outline" className="w-full text-xs h-8 justify-start gap-2" onClick={() => navigate("/mechanic/ai-tools/quote-generator")}>
+                <Calculator className="h-3 w-3" /> Quote Gen
+              </Button>
+              <Button size="sm" variant="outline" className="w-full text-xs h-8 justify-start gap-2" onClick={() => navigate("/mechanic/ai-tools/parts-finder")}>
+                <Search className="h-3 w-3" /> Parts
+              </Button>
+            </div>
+          </Card>
+
+          {/* Customer Activity Chart */}
+          <Card className="p-4 bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-semibold">Activity</h3>
+              <div className="flex gap-1">
+                <Button size="icon" variant={chartType === "pie" ? "default" : "ghost"} className="h-6 w-6" onClick={() => setChartType("pie")}>
+                  <PieChart className="h-3 w-3" />
+                </Button>
+              </div>
+            </div>
+            {chartType === "pie" ? (
+              <div className="flex justify-center h-32">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChartComponent>
+                    <Pie data={activityData} cx="50%" cy="50%" innerRadius={25} outerRadius={50} paddingAngle={1} dataKey="value">
+                      {activityData.map((_, idx) => (
+                        <Cell key={`cell-${idx}`} fill={COLORS[idx % COLORS.length]} />
+                      ))}
+                    </Pie>
+                  </PieChartComponent>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <div className="space-y-1 text-xs">
+                {activityData.map((item, idx) => (
+                  <div key={idx} className="flex justify-between">
+                    <span className="text-muted-foreground">{item.name}:</span>
+                    <span className="font-medium">{item.value}%</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        </div>
+      </div>
+
+      {/* Delete Dialog */}
       <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Delete Shop Listing</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete this shop? This action cannot be undone.
-            </DialogDescription>
+            <DialogDescription>Are you sure you want to delete this shop? This action cannot be undone.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowDeleteConfirm(false)} data-testid="button-cancel-delete">
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => deleteMutation.mutate()}
-              disabled={deleteMutation.isPending}
-              data-testid="button-confirm-delete"
-            >
+            <Button variant="outline" onClick={() => setShowDeleteConfirm(false)} data-testid="button-cancel-delete">Cancel</Button>
+            <Button variant="destructive" onClick={() => deleteMutation.mutate()} disabled={deleteMutation.isPending} data-testid="button-confirm-delete">
               {deleteMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
               Delete
             </Button>

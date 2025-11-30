@@ -4540,7 +4540,7 @@ You behave EXACTLY like a real professional mechanic.
       const { bookingId } = req.params;
       const { status } = req.body;
       
-      if (!["pending", "accepted", "declined", "completed", "cancelled"].includes(status)) {
+      if (!["pending", "accepted", "in_service", "declined", "completed", "cancelled"].includes(status)) {
         return res.status(400).json({ error: "Invalid status" });
       }
       
@@ -4560,7 +4560,7 @@ You behave EXACTLY like a real professional mechanic.
       const updated = await storage.updateBooking(bookingId, { status });
       
       // AUTO-MESSAGING: Send automatic chat message on booking status change
-      if (["accepted", "declined", "completed"].includes(status)) {
+      if (["accepted", "in_service", "declined", "completed"].includes(status)) {
         try {
           // Get or create conversation between mechanic's user and booking's user
           const conversation = await storage.getOrCreateFriendConversation(mechanic.userId, booking.userId);

@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -327,6 +328,9 @@ export default function MechanicBookingsPage() {
                       size="sm"
                       variant="outline"
                       className="w-full text-xs h-8 gap-1"
+                      onClick={() => {
+                        navigate(`/chat?booking=${booking.id}&customer=${booking.userId}`);
+                      }}
                       data-testid={`button-message-${booking.id}`}
                     >
                       <MessageCircle className="h-3 w-3" />
