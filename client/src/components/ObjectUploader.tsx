@@ -56,7 +56,7 @@ export function ObjectUploader({
     <div>
       <Button 
         onClick={() => {
-          console.log("Upload button clicked, opening modal...");
+          // REMOVED:("Upload button clicked, opening modal...");
           setShowModal(true);
         }} 
         className={buttonClassName}
@@ -72,7 +72,7 @@ export function ObjectUploader({
           uppy={uppy}
           open={showModal}
           onRequestClose={() => {
-            console.log("Modal close requested");
+            // REMOVED:("Modal close requested");
             setShowModal(false);
           }}
           proudlyDisplayPoweredByUppy={false}

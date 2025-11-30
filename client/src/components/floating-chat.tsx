@@ -145,7 +145,7 @@ export function FloatingChat() {
               
               if (data.error) throw new Error(data.error);
             } catch (parseError) {
-              console.warn('SSE parse error:', parseError);
+              // REMOVED:('SSE parse error:', parseError);
             }
           }
         }
@@ -190,7 +190,7 @@ export function FloatingChat() {
         }),
       });
     } catch (error) {
-      console.warn('Failed to save feedback:', error);
+      // REMOVED:('Failed to save feedback:', error);
     }
   };
 

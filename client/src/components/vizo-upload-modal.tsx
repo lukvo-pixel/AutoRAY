@@ -143,7 +143,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
     setIsUploading(true);
 
     try {
-      console.log("[Vizo Upload] Step 1: Getting presigned upload URL...");
+      // REMOVED:("[Vizo Upload] Step 1: Getting presigned upload URL...");
       
       // Step 1: Get presigned upload URL from backend
       const urlResponse = await fetch("/api/vizos/upload", {
@@ -157,7 +157,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
       }
 
       const { uploadURL, fileURL } = await urlResponse.json();
-      console.log("[Vizo Upload] Step 2: Got presigned URL, uploading file to storage...");
+      // REMOVED:("[Vizo Upload] Step 2: Got presigned URL, uploading file to storage...");
 
       if (!uploadURL || !fileURL) {
         throw new Error("Invalid upload URL response");
@@ -176,7 +176,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
         throw new Error(`Storage upload failed: ${uploadResponse.status}`);
       }
 
-      console.log("[Vizo Upload] Step 3: File uploaded successfully, creating vizo record...");
+      // REMOVED:("[Vizo Upload] Step 3: File uploaded successfully, creating vizo record...");
 
       // Step 3: Create vizo record in database
       const vizoResponse = await createVizoMutation.mutateAsync({
@@ -189,7 +189,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
         clipMods: mods,
       });
 
-      console.log("[Vizo Upload] Success! Vizo created:", vizoResponse);
+      // REMOVED:("[Vizo Upload] Success! Vizo created:", vizoResponse);
 
       toast({
         title: "Success!",

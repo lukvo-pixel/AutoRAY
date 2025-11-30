@@ -1157,16 +1157,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const currentMileage = vehicle.currentMileage || 0;
 
         // Process all items from MAINTENANCE_CATEGORIES for this vehicle
-        for (const [categoryKey, categoryData] of Object.entries(MAINTENANCE_CATEGORIES)) {
-          for (const item of categoryData.items) {
-            // Skip items without intervals
-            if (!item.intervalMiles && !item.intervalMonths) {
-              continue;
-            }
+        for (const category of MAINTENANCE_CATEGORIES) {
+          // Skip items without data
+          if (!category) {
+            continue;
+          }
 
-            // Find the last service record for this item on this vehicle
-            const recordKey = `${vehicle.id}|${categoryData.name}|${item.name}`;
-            const lastRecord = lastServiceMap.get(recordKey);
+          // Find the last service record for this category on this vehicle
+          const recordKey = `${vehicle.id}|${category}|${category}`;
+          const lastRecord = lastServiceMap.get(recordKey);
 
             let lastServiceDate: Date;
             let lastServiceMileage: number;

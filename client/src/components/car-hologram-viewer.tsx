@@ -95,18 +95,18 @@ export function CarHologramViewer({
     function initializeRenderer() {
       if (initialized || !canvasRef.current) return;
       
-      console.log('[Hologram] Canvas mounted');
+      // REMOVED:('[Hologram] Canvas mounted');
       
       // Check for valid canvas dimensions
       const width = canvasRef.current.clientWidth;
       const height = canvasRef.current.clientHeight;
       
       if (width <= 0 || height <= 0) {
-        console.warn('[Hologram] Canvas dimensions invalid:', { width, height });
+        // REMOVED:('[Hologram] Canvas dimensions invalid:', { width, height });
         return;
       }
 
-      console.log('[Hologram] Initializing renderer with dimensions:', { width, height });
+      // REMOVED:('[Hologram] Initializing renderer with dimensions:', { width, height });
       initialized = true;
 
       // Clean up timeout and observer
@@ -116,7 +116,7 @@ export function CarHologramViewer({
       try {
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x000000);
-        console.log('[Hologram] Scene created');
+        // REMOVED:('[Hologram] Scene created');
 
         const camera = new THREE.PerspectiveCamera(
           50,
@@ -125,7 +125,7 @@ export function CarHologramViewer({
           1000
         );
         camera.position.set(1.0 * initialDistance, 0.8 * initialDistance, 2.0 * initialDistance);
-        console.log('[Hologram] Camera initialized');
+        // REMOVED:('[Hologram] Camera initialized');
 
         renderer = new THREE.WebGLRenderer({
           canvas: canvasRef.current!,
@@ -141,7 +141,7 @@ export function CarHologramViewer({
         renderer.setSize(width, height);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setClearColor(0x000000, 0.1);
-        console.log('[Hologram] Renderer initialized');
+        // REMOVED:('[Hologram] Renderer initialized');
 
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
@@ -368,7 +368,7 @@ export function CarHologramViewer({
       }
 
         // Load the vehicle model with fallback
-        console.log('[Hologram] Model load started for:', modelPath);
+        // REMOVED:('[Hologram] Model load started for:', modelPath);
         const loader = new GLTFLoader();
         let modelLoaded = false;
         
@@ -376,7 +376,7 @@ export function CarHologramViewer({
           modelPath,
           (gltf) => {
             modelLoaded = true;
-            console.log('[Hologram] Model load success:', modelPath);
+            // REMOVED:('[Hologram] Model load success:', modelPath);
             const model = gltf.scene;
           
           // First pass: collect meshes and map zones
@@ -470,11 +470,11 @@ export function CarHologramViewer({
           model.position.sub(center.multiplyScalar(scale));
           
           scene.add(model);
-          console.log('[Hologram] Model added to scene');
-          console.log('[Hologram] Model meshes count:', 
+          // REMOVED:('[Hologram] Model added to scene');
+          // REMOVED:('[Hologram] Model meshes count:', 
             Array.from(model.children || []).filter((child: any) => child.isMesh).length
           );
-          console.log('[Hologram] Scene children count:', scene.children.length);
+          // REMOVED:('[Hologram] Scene children count:', scene.children.length);
         },
           undefined,
           (error) => {
@@ -494,7 +494,7 @@ export function CarHologramViewer({
             const fallbackBox = new THREE.Mesh(fallbackGeo, fallbackMaterial);
             scene.add(fallbackBox);
             sceneRef.current!.model = fallbackBox;
-            console.log('[Hologram] Using fallback wireframe box');
+            // REMOVED:('[Hologram] Using fallback wireframe box');
           }
         }
       );
@@ -527,11 +527,11 @@ export function CarHologramViewer({
           animationId = requestAnimationFrame(animate);
           
           if (renderCount === 0) {
-            console.log('[Hologram] Starting render loop');
+            // REMOVED:('[Hologram] Starting render loop');
           }
           renderCount++;
           if (renderCount % 300 === 0) {
-            console.log('[Hologram] Render loop running, frames rendered:', renderCount);
+            // REMOVED:('[Hologram] Render loop running, frames rendered:', renderCount);
           }
           
           // Update time for shader animations
@@ -589,13 +589,13 @@ export function CarHologramViewer({
           renderer.render(scene, camera);
           
           if (renderCount === 1) {
-            console.log('[Hologram] First render call completed');
-            console.log('[Hologram] Scene visible:', scene.visible);
-            console.log('[Hologram] Scene children:', scene.children.length);
-            console.log('[Hologram] Camera position:', camera.position);
+            // REMOVED:('[Hologram] First render call completed');
+            // REMOVED:('[Hologram] Scene visible:', scene.visible);
+            // REMOVED:('[Hologram] Scene children:', scene.children.length);
+            // REMOVED:('[Hologram] Camera position:', camera.position);
           }
         };
-        console.log('[Hologram] Calling animate function');
+        // REMOVED:('[Hologram] Calling animate function');
         animate();
 
         return () => {
@@ -629,7 +629,7 @@ export function CarHologramViewer({
       // Timeout fallback: if dimensions never appear, log warning
       initTimeoutId = setTimeout(() => {
         if (!initialized && canvasRef.current) {
-          console.warn('[Hologram] Canvas dimensions not established after 1 second. Attempting fallback with default dimensions.');
+          // REMOVED:('[Hologram] Canvas dimensions not established after 1 second. Attempting fallback with default dimensions.');
           const width = canvasRef.current.clientWidth || 800;
           const height = canvasRef.current.clientHeight || 600;
           if (width > 0 && height > 0) {
