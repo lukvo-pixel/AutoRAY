@@ -34,7 +34,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    const id = Math.random().toString(36).substr(2, 9);
+    const id = `notif-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
     const fullNotification: Notification = { ...notification, id, type: notification.type || "default" };
     
     setNotifications((prev) => [...prev, fullNotification]);
