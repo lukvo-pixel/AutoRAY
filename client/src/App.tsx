@@ -197,10 +197,10 @@ function AppContent() {
             <div className="flex h-screen w-full">
               <AppSidebar />
             <div className="flex flex-col flex-1">
-              <header className="flex items-center justify-between gap-4 p-4 border-b bg-background/80 backdrop-blur-sm flex-shrink-0 sticky top-0 z-40">
+              <header className="flex items-center justify-between gap-4 px-4 py-3.5 border-b bg-background/70 backdrop-blur-md flex-shrink-0 sticky top-0 z-40 border-white/8">
                 <SidebarTrigger data-testid="button-sidebar-toggle" />
                 <ExploreNav />
-                <div className="flex items-center gap-2 ml-auto">
+                <div className="flex items-center gap-3 ml-auto">
                   <LanguageSelector />
                   <CombinedThemeDropdown
                     currentUITheme={backgroundTheme}
