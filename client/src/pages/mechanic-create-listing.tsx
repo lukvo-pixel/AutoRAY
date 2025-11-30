@@ -314,7 +314,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
 
   const generateDescription = async () => {
     const shopName = form.getValues("businessName");
-    const services = selectedServices.join(", ");
+    const services = selectedServices.map(s => s.name).join(", ");
     if (!shopName || !services) {
       toast({
         title: "Missing Info",
@@ -1271,8 +1271,8 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                     <p className="text-sm font-medium mb-2">Services Offered:</p>
                     <div className="flex flex-wrap gap-2">
                       {selectedServices.map((service) => (
-                        <Badge key={service} variant="outline" className="border-primary/30">
-                          {service}
+                        <Badge key={service.name} variant="outline" className="border-primary/30">
+                          {service.name}
                         </Badge>
                       ))}
                     </div>
