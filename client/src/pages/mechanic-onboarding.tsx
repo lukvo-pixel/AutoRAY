@@ -45,8 +45,9 @@ export default function MechanicOnboarding() {
 
   const createMechanicMutation = useMutation({
     mutationFn: async (data: InsertMechanics) => {
-      const response = await apiRequest("/api/mechanics", "POST", data);
-      return response.mechanic;
+      const response = await apiRequest("POST", "/api/mechanics", data);
+      const json = await response.json();
+      return json.mechanic;
     },
     onSuccess: (mechanic: any) => {
       toast({
