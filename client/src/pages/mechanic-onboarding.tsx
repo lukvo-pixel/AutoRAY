@@ -21,6 +21,7 @@ import { insertMechanicsSchema, type InsertMechanics } from "@shared/schema";
 import { useMechanicContext } from "@/contexts/mechanic-context";
 import { Switch } from "@/components/ui/switch";
 import { Loader2 } from "lucide-react";
+import { ServicesCatalogComponent } from "@/components/services-pricing-catalog";
 
 export default function MechanicOnboarding() {
   const [, navigate] = useLocation();
