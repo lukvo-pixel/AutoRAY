@@ -227,15 +227,15 @@ export default function MechanicsMarketplace() {
           )}
         </div>
 
-        {/* Create Listing Button */}
+        {/* Create Listing Button - Circular FAB Style */}
         <Button 
-          size="sm"
+          size="icon"
           onClick={() => navigate("/explore/mechanics/create")} 
-          className="h-9 text-sm ml-auto bg-gradient-to-r from-cyan-500/40 to-purple-500/40 border border-cyan-400/70 text-cyan-50 hover:from-cyan-500/50 hover:to-purple-500/50 hover:border-cyan-400 hover:shadow-md hover:shadow-cyan-500/30 transition-all"
+          className="h-9 w-9 ml-auto flex-shrink-0 rounded-full bg-gradient-to-r from-cyan-500/40 to-purple-500/40 border border-cyan-400/70 text-cyan-50 hover:from-cyan-500/50 hover:to-purple-500/50 hover:border-cyan-400 hover:shadow-md hover:shadow-cyan-500/30 transition-all"
           data-testid="button-create-listing"
+          title="Create a new listing"
         >
-          <Wrench className="h-3.5 w-3.5 mr-1.5" />
-          Create
+          <Wrench className="h-4 w-4" />
         </Button>
       </div>
 
@@ -307,7 +307,6 @@ export default function MechanicsMarketplace() {
             {filteredMechanics.map((mechanic: Mechanics) => (
               <div 
                 key={mechanic.id} 
-                className="h-80"
                 onClick={() => {
                   apiRequest("POST", `/api/mechanics/${mechanic.id}/track-view`, {}).catch(() => {});
                 }}

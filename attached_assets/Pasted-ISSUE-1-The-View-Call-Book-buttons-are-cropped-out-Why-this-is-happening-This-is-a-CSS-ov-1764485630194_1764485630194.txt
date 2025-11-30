@@ -1,0 +1,113 @@
+ISSUE 1 — The “View / Call / Book” buttons are cropped out
+✅ Why this is happening
+
+This is a CSS overflow + fixed-height card problem.
+
+Your mechanic card has:
+
+a fixed height
+
+plus dynamic content (varies by mechanic)
+
+plus a bottom button row
+
+When the content grows by even a few pixels, the bottom row gets pushed down outside the card, and since the card uses:
+
+overflow: hidden;
+
+
+…the call/message/book bar gets cut off.
+
+This is why one card shows the bar cleanly, and the other shows it chopped.
+
+🔥 Fix
+
+Remove fixed height
+
+OR wrap the bottom buttons in a “sticky” / “attached” footer
+
+OR increase card max-height + auto layout
+
+❌ ISSUE 2 — The rating background looks grey instead of neon
+✅ Why this is happening
+
+The rating pill is probably using:
+
+background: rgba(255,255,255,0.1)
+
+
+OR the gradient/glow wasn’t applied correctly.
+
+Also likely conflicting styles:
+
+the star icon has one color
+
+the text has another
+
+the container has a fallback grey background
+
+You asked for “Tools-style glow,” but it appears Replit used a default pill style.
+
+🔥 Fix
+
+Make the rating text inline like:
+
+⭐ 5.0
+
+
+No pill box.
+No background.
+No badge.
+Just clean neon text.
+
+❌ ISSUE 3 — The “Create Listing” button should be a round + icon
+
+It currently looks like a huge rectangle with text, which:
+
+steals visual attention
+
+ruins the balance
+
+doesn’t match your theme
+
+🔥 Fix
+
+Make it a small floating pill or circular button:
+
++ 
+
+
+With a glow.
+
+Place it at the right of the filter bar.
+
+🎯 HERE IS THE EXACT FIX PROMPT FOR REPLIT AI
+
+Copy/paste this — it fixes all 3 issues:
+
+Fix three issues in the Mechanic Marketplace layout:
+
+1. FIX CROPPED BOTTOM BUTTONS (IMPORTANT)
+- The "View / Call / Book" button bar is getting cut off in some mechanic cards.
+- Remove any fixed heights on mechanic cards.
+- Allow the card height to grow naturally with content.
+- Ensure the bottom action bar never gets cropped by using:
+  • auto height on card
+  • overflow: visible
+  • or wrap the action bar in a sticky bottom footer container.
+- All mechanic cards MUST have the same padding and full visible button bar.
+
+2. FIX THE RATING STYLE (NO MORE GREY BADGE)
+- Remove the grey background box entirely.
+- Convert rating to a simple inline style: [star icon] [rating number]
+- Star icon should use neon blue (#4D7CFF).
+- Rating text should be rgba(255,255,255,0.9).
+- No pill, no background, no borders.
+
+3. FIX THE “CREATE LISTING” BUTTON
+- Replace the rectangular “Create Listing” button with a small circular button containing a "+" icon.
+- Style it using the same neon cyberpunk glow as the Tools icons.
+- Position it at the right of the filter bar.
+- Keep padding minimal so it looks like a floating action button.
+
+Make no other changes to unrelated UI elements.

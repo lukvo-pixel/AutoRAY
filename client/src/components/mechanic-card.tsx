@@ -21,12 +21,12 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
 
   return (
     <div
-      className="h-full flex flex-col cursor-pointer transition-all duration-300 hover-elevate"
+      className="flex flex-col cursor-pointer transition-all duration-300 hover-elevate h-full"
       onClick={() => navigate(`/explore/mechanics/${mechanic.id}`)}
       data-testid={`card-mechanic-${mechanic.id}`}
     >
       {/* Glass-morphism Card Container */}
-      <div className="h-full flex flex-col rounded-xl border border-cyan-500/30 bg-gradient-to-br from-cyan-500/5 via-purple-500/5 to-transparent backdrop-blur-sm overflow-hidden shadow-xl">
+      <div className="flex flex-col rounded-xl border border-cyan-500/30 bg-gradient-to-br from-cyan-500/5 via-purple-500/5 to-transparent backdrop-blur-sm overflow-visible shadow-xl h-full">
         
         {/* Banner Section - Fixed Height */}
         <div className="relative w-full h-36 flex-shrink-0 bg-gradient-to-br from-cyan-500/20 via-purple-500/20 to-blue-600/20 overflow-hidden group">
@@ -108,8 +108,8 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
             </div>
           )}
 
-          {/* Action Button Bar */}
-          <div className="flex gap-1.5 mt-auto pt-3 border-t border-white/10">
+          {/* Action Button Bar - Sticky Footer */}
+          <div className="flex gap-1.5 mt-auto pt-3 pb-0 border-t border-white/10 flex-shrink-0">
             <Button
               size="sm"
               className="flex-1 h-7 text-xs bg-gradient-to-r from-cyan-500/20 to-purple-500/20 border border-cyan-400/50 text-cyan-200 hover:from-cyan-500/30 hover:to-purple-500/30 hover:border-cyan-400/80 hover:shadow-md hover:shadow-cyan-500/20 transition-all duration-200"
