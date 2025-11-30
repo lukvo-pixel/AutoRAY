@@ -45,6 +45,8 @@ interface Message {
   conversationId: string;
   senderId: string;
   content: string;
+  type?: string;
+  imageUrl?: string;
   isRead: number;
   readAt?: string | null;
   deliveredAt?: string | null;
@@ -215,12 +217,34 @@ export default function ChatPage() {
     }
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeElement<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file && selectedConversation) {
-      // For now, just create a text message with image description
-      // TODO: Implement actual image upload to object storage
-      setMessageInput(prev => prev + `[Image: ${file.name}]`);
+    if (!file || !selectedConversation) return;
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const endpoint = activeTab === "vizo" 
+        ? `/api/vizo/messages/${selectedConversation}/upload`
+        : `/api/chat/${selectedConversation}/upload`;
+      
+      const res = await fetch(endpoint, { method: "POST", body: formData });
+      if (!res.ok) throw new Error("Upload failed");
+      
+      const { imageUrl } = await res.json();
+      const messagePayload = activeTab === "vizo"
+        ? { content: "[Image]", type: "image", imageUrl }
+        : { content: "[Image]", type: "image", imageUrl };
+      
+      if (activeTab === "vizo") {
+        await apiRequest(`/api/vizo/messages/${selectedConversation}`, "POST", messagePayload);
+      } else {
+        await apiRequest(`/api/chat/conversations/${selectedConversation}/messages`, "POST", messagePayload);
+      }
+      
+      queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"] });
+    } catch (error) {
+      addNotification({ title: "Image upload failed", description: "", type: "error" });
     }
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
@@ -658,14 +682,18 @@ export default function ChatPage() {
                             <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-2`}>
                               <div style={{ maxWidth: '70%', marginLeft: isMe ? '0' : '8px', marginRight: isMe ? '8px' : '0' }}>
                                 <div
-                                  style={{ borderRadius: '18px', padding: '8px 12px', animation: 'fadeIn 0.3s ease-in' }}
+                                  style={{ borderRadius: '18px', padding: msg.type === "image" ? '4px' : '8px 12px', animation: 'fadeIn 0.3s ease-in' }}
                                   className={`text-xs ${
                                     isMe
                                       ? "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-500/20"
                                       : "bg-slate-700/60 text-slate-100 border border-slate-600/30"
                                   }`}
                                 >
-                                  <p className="break-words">{msg.content || ''}</p>
+                                  {msg.type === "image" && msg.imageUrl ? (
+                                    <img src={msg.imageUrl} alt="Message" className="max-w-xs rounded-lg" style={{ maxHeight: '300px', objectFit: 'contain' }} />
+                                  ) : (
+                                    <p className="break-words">{msg.content || ''}</p>
+                                  )}
                                   {isMe && (
                                     <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
                                       {msg.readAt ? (

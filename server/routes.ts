@@ -5118,14 +5118,14 @@ Thank you for trusting AutoRAY with your vehicle.`
   app.post("/api/vizo/messages/:conversationId", isAuthenticated, async (req: any, res) => {
     try {
       const { conversationId } = req.params;
-      const { content } = req.body;
+      const { content, type = "text", imageUrl } = req.body;
       const userId = req.user.claims.sub;
       
       if (!content || !content.trim()) {
         return res.status(400).json({ error: "Message cannot be empty" });
       }
       
-      const message = await storage.sendFriendMessage(conversationId, userId, content);
+      const message = await storage.sendFriendMessage(conversationId, userId, content, type, imageUrl);
       res.json(message);
     } catch (error) {
       console.error("[/api/vizo/messages POST] Error:", error);
@@ -5292,7 +5292,8 @@ Thank you for trusting AutoRAY with your vehicle.`
         return res.status(400).json({ error: "Message content is required" });
       }
 
-      const message = await storage.sendChatMessage(conversationId, senderId, content.trim());
+      const { type = "text", imageUrl } = req.body;
+      const message = await storage.sendChatMessage(conversationId, senderId, content.trim(), type, imageUrl);
       res.json(message);
     } catch (error) {
       res.status(500).json({ error: "Failed to send message" });
@@ -5324,6 +5325,34 @@ Thank you for trusting AutoRAY with your vehicle.`
       res.json(0); // Vizo unread stub - return 0 for now
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch unread count" });
+    }
+  });
+
+  // Image Upload - Vizo Messages
+  app.post("/api/vizo/messages/:conversationId/upload", isAuthenticated, upload.single("file"), async (req: any, res) => {
+    try {
+      if (!req.file) return res.status(400).json({ error: "No file provided" });
+      const objectService = new ObjectStorageService();
+      const fileName = `vizo-msg-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+      const imageUrl = await objectService.uploadFile(req.file.buffer, fileName, req.file.mimetype);
+      res.json({ imageUrl });
+    } catch (error) {
+      console.error("Image upload failed:", error);
+      res.status(500).json({ error: "Upload failed" });
+    }
+  });
+
+  // Image Upload - Chat Messages
+  app.post("/api/chat/:conversationId/upload", isAuthenticated, upload.single("file"), async (req: any, res) => {
+    try {
+      if (!req.file) return res.status(400).json({ error: "No file provided" });
+      const objectService = new ObjectStorageService();
+      const fileName = `chat-msg-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+      const imageUrl = await objectService.uploadFile(req.file.buffer, fileName, req.file.mimetype);
+      res.json({ imageUrl });
+    } catch (error) {
+      console.error("Image upload failed:", error);
+      res.status(500).json({ error: "Upload failed" });
     }
   });
 

@@ -208,7 +208,7 @@ export interface IStorage {
   getOrCreateFriendConversation(userId1: string, userId2: string): Promise<VizoConversation>;
   getOrCreateVizoConversation(currentUserId: string, targetUserId: string): Promise<{ id: string; participants: User[]; messages: any[] }>;
   getFriendConversations(userId: string): Promise<(VizoConversation & { otherUser?: User; lastMessage?: string; lastMessageAt?: Date })[]>;
-  sendFriendMessage(conversationId: string, senderId: string, content: string): Promise<any>;
+  sendFriendMessage(conversationId: string, senderId: string, content: string, type?: string, imageUrl?: string): Promise<any>;
   getFriendMessages(conversationId: string, limit?: number): Promise<any[]>;
   getUserFriends(userId: string): Promise<(User & { lastMessage?: string; lastMessageAt?: Date })[]>;
 
@@ -911,10 +911,10 @@ export class DatabaseStorage implements IStorage {
     return convs;
   }
 
-  async sendFriendMessage(conversationId: string, senderId: string, content: string): Promise<any> {
+  async sendFriendMessage(conversationId: string, senderId: string, content: string, type: string = "text", imageUrl?: string): Promise<any> {
     const [message] = await db
       .insert(vizoMessages)
-      .values({ conversationId, senderId, content })
+      .values({ conversationId, senderId, content, type, imageUrl })
       .returning();
     
     await db
