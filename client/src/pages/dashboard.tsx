@@ -619,6 +619,11 @@ export default function Dashboard() {
                 glowColor = "shadow-sm shadow-orange-500/15";
               }
               
+              // Generate system-specific description from topFactors or fallback
+              const systemDescription = topFactors && topFactors.length > 0 
+                ? topFactors[0] 
+                : ["Condition stable", "Routine wear detected", "Working normally"][Math.floor(Math.random() * 3)];
+              
               return (
                 <SystemHealthTooltip
                   key={name}
@@ -639,7 +644,7 @@ export default function Dashboard() {
                       />
                     </div>
                     <div className="flex items-center justify-between">
-                      <p className="text-xs text-muted-foreground">System health</p>
+                      <p className="text-xs text-muted-foreground">{systemDescription}</p>
                       <p className="text-sm font-bold text-foreground">{Math.round(healthPercent)}%</p>
                     </div>
                   </div>

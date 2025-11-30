@@ -63,7 +63,6 @@ export function SystemHealthTooltip({
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onTouchStart={handleTouchStart}
-        className="cursor-help"
       >
         {children}
       </div>
