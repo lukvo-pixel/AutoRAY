@@ -1,0 +1,71 @@
+Update the “Create Your Shop Listing” → “Services” step to include a complete mechanic service catalog with estimated labor hours. Autofill each service with the industry-standard labor times below, and allow the mechanic to input their price.
+
+Add a new toggle for each service:
+• “Negotiable Pricing: Yes/No”
+If Yes: show a note on the public shop listing that the shop offers negotiable rates.
+
+Here is the full list of services to add:
+
+Core Maintenance:
+- Oil Change (0.3–0.5 hrs)
+- Brake Pads Replacement (1–1.5 hrs)
+- Rotors + Pads (1.5–2 hrs)
+- Tire Rotation (0.3 hrs)
+- Wheel Alignment (1–1.5 hrs)
+- Tire Mount/Balancing (0.8–1.2 hrs)
+- Air Filter (0.2 hrs)
+- Cabin Filter (0.3 hrs)
+- Battery Replacement (0.3–0.5 hrs)
+
+Engine:
+- Spark Plugs (1–2.5 hrs)
+- Engine Diagnostic (0.3–0.5 hrs)
+- Serpentine Belt (0.5–1 hr)
+- Timing Belt (4–7 hrs)
+- Water Pump (2–4 hrs)
+- Valve Cover Gasket (1.5–3 hrs)
+- Oil Leak Diagnosis (1–2 hrs)
+
+Transmission & Drivetrain:
+- Transmission Fluid Change (1–1.5 hrs)
+- Transmission Flush (1.5–2 hrs)
+- Differential Service (0.5–1 hr)
+- CV Axle (1–1.5 hrs)
+- Clutch Replacement (5–8 hrs)
+
+Cooling System:
+- Coolant Flush (0.5–1 hr)
+- Radiator Replacement (1.5–3 hrs)
+- Thermostat Replacement (1–2 hrs)
+- Hose Replacement (0.5–1 hr)
+
+Suspension & Steering:
+- Struts/Shocks (2–3 hrs)
+- Control Arm (1.5–3 hrs)
+- Ball Joint (1–1.5 hrs)
+- Tie Rod (1–1.5 hrs)
+- Power Steering Flush (0.5 hrs)
+
+Exhaust:
+- Muffler Replacement (0.5–1 hr)
+- Catalytic Converter (1.5–2.5 hrs)
+- Exhaust Leak Repair (0.5–1 hr)
+
+Electrical:
+- Alternator (1–2 hrs)
+- Starter (1–1.5 hrs)
+- Sensor Replacement (0.5–1 hr)
+- Headlight/Bulb (0.2–0.5 hrs)
+
+Additional Services:
+- AC Recharge (0.5–1 hr)
+- AC Diagnosis (0.5–1 hr)
+- Full Vehicle Inspection (1 hr)
+- Pre-Purchase Inspection (1–1.5 hrs)
+
+Make sure:
+1. All these services appear as selectable boxes.
+2. Each has an estimated labor time pre-filled.
+3. Mechanics can enter their own labor price.
+4. Add the new “Negotiable Pricing” option.
+5. Save properly to the shop profile and display to customers.
