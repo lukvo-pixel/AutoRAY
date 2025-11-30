@@ -250,16 +250,22 @@ export function ServicesCatalogComponent({ selectedServices = [], onServicesChan
 
             {/* Services Grid */}
             {expandedCategories.has(group.category) && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 ml-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-4 w-full">
                 {group.services.map(service => (
-                  <Card
+                  <div
                     key={service.name}
-                    className={`bg-slate-700/30 border-slate-600 p-4 transition ${
-                      service.enabled ? "border-cyan-500/50 bg-cyan-500/5" : ""
+                    className={`flex flex-col h-full p-5 rounded-lg border transition-all ${
+                      service.enabled 
+                        ? "bg-cyan-500/15 border-cyan-500/50" 
+                        : "bg-slate-700/30 border-slate-600 hover:border-slate-500"
                     }`}
                     data-testid={`card-service-${service.name}`}
+                    style={{
+                      backdropFilter: "blur(20px)",
+                      WebkitBackdropFilter: "blur(20px)",
+                    }}
                   >
-                    <div className="space-y-3">
+                    <div className="space-y-4 flex flex-col h-full">
                       {/* Service Name + Checkbox */}
                       <div className="flex items-start gap-3">
                         <Checkbox
@@ -269,31 +275,31 @@ export function ServicesCatalogComponent({ selectedServices = [], onServicesChan
                           data-testid={`checkbox-${service.name}`}
                         />
                         <div className="flex-1">
-                          <h4 className="font-semibold text-white">{service.name}</h4>
-                          <p className="text-xs text-slate-400">{service.category}</p>
+                          <h4 className="font-semibold text-white text-sm">{service.name}</h4>
+                          <p className="text-xs text-slate-400 mt-1">{service.category}</p>
                         </div>
                       </div>
 
                       {/* Pricing Fields */}
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="text-xs text-slate-400">Min Price</label>
+                          <label className="text-xs text-slate-400 block mb-1.5">Min Price</label>
                           <Input
                             type="number"
                             value={service.priceMin}
                             onChange={(e) => handlePriceChange(service.name, 'priceMin', Number(e.target.value))}
-                            className="h-8 bg-slate-600 border-slate-500 text-white text-sm"
+                            className="h-8 bg-slate-600/50 border-slate-500 text-white text-sm"
                             placeholder="Min"
                             data-testid={`input-price-min-${service.name}`}
                           />
                         </div>
                         <div>
-                          <label className="text-xs text-slate-400">Max Price</label>
+                          <label className="text-xs text-slate-400 block mb-1.5">Max Price</label>
                           <Input
                             type="number"
                             value={service.priceMax}
                             onChange={(e) => handlePriceChange(service.name, 'priceMax', Number(e.target.value))}
-                            className="h-8 bg-slate-600 border-slate-500 text-white text-sm"
+                            className="h-8 bg-slate-600/50 border-slate-500 text-white text-sm"
                             placeholder="Max"
                             data-testid={`input-price-max-${service.name}`}
                           />
@@ -301,27 +307,27 @@ export function ServicesCatalogComponent({ selectedServices = [], onServicesChan
                       </div>
 
                       {/* Labor Hours */}
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="text-xs text-slate-400">Min Hours</label>
+                          <label className="text-xs text-slate-400 block mb-1.5">Min Hours</label>
                           <Input
                             type="number"
                             step="0.1"
                             value={service.laborMin}
                             onChange={(e) => handleLaborChange(service.name, 'laborMin', Number(e.target.value))}
-                            className="h-8 bg-slate-600 border-slate-500 text-white text-sm"
+                            className="h-8 bg-slate-600/50 border-slate-500 text-white text-sm"
                             placeholder="Min"
                             data-testid={`input-labor-min-${service.name}`}
                           />
                         </div>
                         <div>
-                          <label className="text-xs text-slate-400">Max Hours</label>
+                          <label className="text-xs text-slate-400 block mb-1.5">Max Hours</label>
                           <Input
                             type="number"
                             step="0.1"
                             value={service.laborMax}
                             onChange={(e) => handleLaborChange(service.name, 'laborMax', Number(e.target.value))}
-                            className="h-8 bg-slate-600 border-slate-500 text-white text-sm"
+                            className="h-8 bg-slate-600/50 border-slate-500 text-white text-sm"
                             placeholder="Max"
                             data-testid={`input-labor-max-${service.name}`}
                           />
@@ -329,11 +335,11 @@ export function ServicesCatalogComponent({ selectedServices = [], onServicesChan
                       </div>
 
                       {/* Summary */}
-                      <div className="text-xs text-slate-400 pt-2 border-t border-slate-600">
-                        <p>${service.priceMin}–${service.priceMax} • {service.laborMin}–{service.laborMax} hrs</p>
+                      <div className="text-xs text-slate-400 pt-3 border-t border-slate-600/50 mt-auto">
+                        <p className="font-medium">${service.priceMin}–${service.priceMax} • {service.laborMin}–{service.laborMax} hrs</p>
                       </div>
                     </div>
-                  </Card>
+                  </div>
                 ))}
               </div>
             )}
