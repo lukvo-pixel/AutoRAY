@@ -25,11 +25,11 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
       onClick={() => navigate(`/explore/mechanics/${mechanic.id}`)}
       data-testid={`card-mechanic-${mechanic.id}`}
     >
-      {/* Glass-morphism Card Container */}
-      <div className="flex flex-col rounded-xl border border-cyan-500/30 bg-gradient-to-br from-cyan-500/5 via-purple-500/5 to-transparent backdrop-blur-sm overflow-visible shadow-xl h-full">
+      {/* Card Container - Light Mode */}
+      <div className="flex flex-col rounded-xl border border-gray-200 bg-white overflow-visible shadow-sm hover:shadow-md transition-shadow h-full">
         
         {/* Banner Section - Fixed Height */}
-        <div className="relative w-full h-36 flex-shrink-0 bg-gradient-to-br from-cyan-500/20 via-purple-500/20 to-blue-600/20 overflow-hidden group">
+        <div className="relative w-full h-36 flex-shrink-0 bg-gradient-to-br from-blue-100 via-blue-50 to-gray-100 overflow-hidden group">
           {bannerImage ? (
             <img
               src={bannerImage}
@@ -37,8 +37,8 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
               className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-cyan-500/30 to-purple-500/30">
-              <Wrench className="h-8 w-8 text-cyan-400/50" />
+            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-100 to-gray-100">
+              <Wrench className="h-8 w-8 text-blue-300" />
             </div>
           )}
           {/* Overlay Gradient */}
