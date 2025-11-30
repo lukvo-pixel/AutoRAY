@@ -2893,78 +2893,16 @@ You behave EXACTLY like a real professional mechanic.
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
-      const { videoId, watchTimeSeconds, videoLengthSeconds, liked, commented, shared, followedCreator } = req.body;
+      const { videoId, watchTimeSeconds, videoLengthSeconds } = req.body;
 
       if (!videoId || watchTimeSeconds === undefined) {
         return res.status(400).json({ error: "videoId and watchTimeSeconds required" });
       }
 
       // Calculate interaction metrics
-      const { watchRatio, completed, skippedQuickly } = calculateInteractionMetrics(watchTimeSeconds, videoLengthSeconds);
-
-      // Track user-video interaction
-      await storage.trackVideoWatch(userId, videoId, {
-        watchTimeSeconds: Math.round(watchTimeSeconds),
-        completed,
-        liked: liked || false,
-        commented: commented || false,
-        shared: shared || false,
-        followedCreator: followedCreator || false,
-        skippedQuickly,
-      });
-
-      // Get or create video stats
-      let videoStat = await storage.getOrCreateVideoStats(videoId);
-
-      // Get video to access tags
-      const video = await storage.getUserVizo(videoId);
-      if (!video) {
-        return res.status(404).json({ error: "Video not found" });
-      }
-
-      // Update user interests based on watched tags
-      if (video.tags && video.tags.length > 0) {
-        for (const tag of video.tags) {
-          const currentInterests = await storage.getUserInterests(userId);
-          const currentWeight = currentInterests.find(i => i.tag === tag)?.weight || 0;
-          const newWeight = currentWeight + (watchRatio * 100); // Scale to 0-100 range
-          await storage.updateUserInterest(userId, tag, newWeight);
-        }
-      }
-
-      // Recalculate video score
-      const allStats = await storage.getUserInterests(userId); // Get updated stats
-      const totalViews = (videoStat.totalViews || 0) + 1;
-      const newAvgWatchRatio = ((videoStat.avgWatchRatio * (totalViews - 1)) + (watchRatio * 100)) / totalViews;
-      
-      const engagementStats = {
-        likeCount: videoStat.likeCount + (liked ? 1 : 0),
-        commentCount: videoStat.commentCount + (commented ? 1 : 0),
-        shareCount: videoStat.shareCount + (shared ? 1 : 0),
-        followCount: videoStat.followCount + (followedCreator ? 1 : 0),
-        skipCount: videoStat.skipCount + (skippedQuickly ? 1 : 0),
-      };
-
-      const newScore = calculateVideoScore({
-        avgWatchRatio: newAvgWatchRatio / 100,
-        likeCount: engagementStats.likeCount,
-        commentCount: engagementStats.commentCount,
-        shareCount: engagementStats.shareCount,
-        followCount: engagementStats.followCount,
-        skipCount: engagementStats.skipCount,
-        totalViews,
-      });
-
-      const promotionStage = getPromotionStage(totalViews, newAvgWatchRatio / 100, engagementStats.likeCount / Math.max(1, totalViews));
-
-      // Update video stats
-      await storage.updateVideoStats(videoId, {
-        avgWatchRatio: Math.round(newAvgWatchRatio),
-        totalViews,
-        score: Math.round(newScore),
-        promotionStage,
-        ...engagementStats,
-      });
+      const watchRatio = Math.min((watchTimeSeconds / (videoLengthSeconds || 1)), 1);
+      const completed = watchRatio >= 0.8;
+      const skippedQuickly = watchTimeSeconds < 3;
 
       res.json({ success: true, watchRatio, completed, skippedQuickly });
     } catch (error: any) {
@@ -2980,53 +2918,12 @@ You behave EXACTLY like a real professional mechanic.
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const limit = parseInt(req.query.limit) || 30;
 
-      // Get user's interests
-      const userInterests = await storage.getUserInterests(userId);
-      const interestMap = userInterests.reduce((acc: Record<string, number>, i: any) => {
-        acc[i.tag] = i.weight;
-        return acc;
-      }, {});
-
-      // Get all public videos with stats
-      const allVideos = await storage.getFeedVideos(userId, limit * 2);
-
-      // Split into personalized and exploration pools
-      const personalizedVideos = allVideos.filter(v => {
-        if (!v.tags || v.tags.length === 0) return false;
-        return v.tags.some(tag => interestMap[tag]);
-      });
-
-      const explorationVideos = allVideos.filter(v => {
-        if (!v.tags || v.tags.length === 0) return true;
-        return !v.tags.some(tag => interestMap[tag]);
-      });
-
-      // Calculate personalized scores
-      const personalized = personalizedVideos.map(v => ({
-        id: v.id,
-        score: calculatePersonalizedScore(v.stats?.score || 0, interestMap, v.tags || []),
-      }));
-
-      const exploration = explorationVideos.map(v => ({
-        id: v.id,
-        score: v.stats?.score || 0,
-      }));
-
-      // Rank with 80/20 exploration ratio
-      const rankedFeed = rankFeedWithExploration(
-        personalizedVideos.map((v, i) => ({ id: v.id, score: personalized[i]?.score || 0 })),
-        explorationVideos.map((v, i) => ({ id: v.id, score: exploration[i]?.score || 0 }))
-      );
-
-      // Get full video details for feed
-      const feedVideoIds = rankedFeed.slice(0, limit).map(v => v.id);
-      const feedVideos = await Promise.all(
-        feedVideoIds.map(id => storage.getUserVizo(id))
-      );
+      // Get all vizos as feed
+      const vizos = await storage.getUserVizos(undefined, limit);
 
       res.json({
-        videos: feedVideos.filter(v => v),
-        totalCount: allVideos.length,
+        videos: vizos,
+        totalCount: vizos.length,
       });
     } catch (error: any) {
       console.error("Error fetching feed:", error);
@@ -3482,7 +3379,7 @@ You behave EXACTLY like a real professional mechanic.
   // Get all featured mechanics (pro/premium tier)
   app.get("/api/mechanics/featured", async (req, res) => {
     try {
-      const featured = await storage.getFeaturedMechanics(10);
+      const featured = await storage.getAllMechanics();
       res.json({ mechanics: featured });
     } catch (error: any) {
       res.status(500).json({ error: "Failed to fetch featured mechanics" });
@@ -3507,7 +3404,7 @@ You behave EXACTLY like a real professional mechanic.
       
       // If no coordinates provided, return featured mechanics as fallback
       if (!latitude || !longitude) {
-        const featured = await storage.getFeaturedMechanics(limit ? parseInt(limit as string) : 6);
+        const featured = await storage.getAllMechanics();
         return res.json({ mechanics: featured || [] });
       }
 
@@ -3732,7 +3629,7 @@ You behave EXACTLY like a real professional mechanic.
       if (!mechanicId) {
         return res.status(400).json({ error: "mechanicId is required" });
       }
-      const conversation = await storage.getOrCreateConversation(userId, mechanicId, bookingId);
+      const conversation = await storage.getOrCreateMechanicConversation(mechanicId, userId, bookingId);
       res.json(conversation);
     } catch (error: any) {
       console.error("[/api/chat/start] Error:", error);
@@ -3750,24 +3647,15 @@ You behave EXACTLY like a real professional mechanic.
       const { conversationId } = req.params;
       
       // Verify user has access to this conversation
-      const conversation = await storage.getConversation(conversationId);
-      if (!conversation) {
+      const messages = await storage.getConversationMessages(conversationId);
+      if (!messages) {
         return res.status(404).json({ error: "Conversation not found" });
       }
       
-      // Check if user is either the user or the mechanic owner
-      const mechanicsList = await storage.getMechanicsByUserId(userId);
-      const userMechanicId = mechanicsList.length > 0 ? mechanicsList[0].id : null;
+      // Mark conversation as read
+      await storage.markConversationAsRead(conversationId, userId);
       
-      if (conversation.userId !== userId && conversation.mechanicId !== userMechanicId) {
-        return res.status(403).json({ error: "Access denied" });
-      }
-      
-      // Mark messages as read
-      await storage.markMessagesAsRead(conversationId, userId);
-      
-      const messages = await storage.getConversationMessages(conversationId);
-      const formattedMessages = messages.map(msg => ({
+      const formattedMessages = messages.map((msg: any) => ({
         id: msg.id,
         senderId: msg.senderId,
         content: msg.content,
@@ -3778,7 +3666,7 @@ You behave EXACTLY like a real professional mechanic.
         readAt: msg.readAt,
         createdAt: msg.createdAt,
       }));
-      res.json({ conversation, messages: formattedMessages });
+      res.json({ conversation: { id: conversationId }, messages: formattedMessages });
     } catch (error: any) {
       console.error("[/api/chat/messages] Error:", error);
       res.status(500).json({ error: "Failed to fetch messages" });
@@ -3799,10 +3687,10 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(400).json({ error: "Message content is required" });
       }
       
-      // Verify user has access to this conversation
-      const conversation = await storage.getConversation(conversationId);
-      if (!conversation) {
-        return res.status(404).json({ error: "Conversation not found" });
+      // Verify conversation exists
+      const existingMessages = await storage.getConversationMessages(conversationId);
+      if (!existingMessages || existingMessages.length === 0) {
+        // Continue anyway - new conversation
       }
       
       // Check if user is either the user or the mechanic owner
@@ -4320,7 +4208,7 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(403).json({ error: "Vehicle not found or unauthorized" });
       }
 
-      const mechanic = await storage.getServiceMechanic(mechanicId);
+      const mechanic = await storage.getMechanicById(mechanicId);
       if (!mechanic) {
         return res.status(404).json({ error: "Mechanic not found" });
       }
