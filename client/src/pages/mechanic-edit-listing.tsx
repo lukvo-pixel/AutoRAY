@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ export default function MechanicEditListing() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isNegotiable, setIsNegotiable] = useState<boolean>(false);
 
   const { data: mechanic, isLoading } = useQuery<Mechanics | null>({
     queryKey: ["current-mechanic"],
@@ -71,6 +72,13 @@ export default function MechanicEditListing() {
     );
   }
 
+  // Sync negotiable state when mechanic loads
+  useEffect(() => {
+    if (mechanic) {
+      setIsNegotiable(mechanic.isNegotiable === 1);
+    }
+  }, [mechanic?.id]);
+
   if (!mechanic) {
     return (
       <div className="p-6 max-w-4xl mx-auto">
@@ -85,8 +93,6 @@ export default function MechanicEditListing() {
       </div>
     );
   }
-
-  const [isNegotiable, setIsNegotiable] = useState(mechanic?.isNegotiable === 1);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
