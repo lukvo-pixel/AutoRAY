@@ -1,0 +1,151 @@
+“Update the mechanic ‘Service Catalog’ and ‘Services Offered’ sections. I need you to pull in a complete list of services that real mechanic shops offer and add them as selectable items inside the mechanic dashboard. Each service must include:
+
+1. Service Name
+2. Description
+3. Estimated Labor Hours (industry-accurate averages)
+4. Optional: Negotiable / discounted pricing toggle
+Here is the full list of services to add:
+General Maintenance
+
+Oil Change — 0.5 hrs
+
+Tire Rotation — 0.8 hrs
+
+Wheel Alignment — 1.0 hr
+
+Brake Pad Replacement — 1.5 hrs
+
+Brake Rotor + Pad Replacement — 2.0 hrs
+
+Battery Replacement — 0.5 hrs
+
+Cabin Air Filter Replacement — 0.3 hrs
+
+Engine Air Filter Replacement — 0.3 hrs
+
+Spark Plug Replacement — 1.0–1.5 hrs
+
+Coolant Flush — 1.0 hr
+
+Transmission Fluid Service — 1.5 hrs
+
+Brake Fluid Flush — 1.0 hr
+
+Advanced Diagnostics
+
+Check Engine Light Diagnostic — 1.0 hr
+
+Electrical System Diagnostic — 1.5 hrs
+
+AC Performance Diagnostic — 1.0 hr
+
+Suspension & Steering
+
+Shock/Strut Replacement — 2–3 hrs
+
+Control Arm Replacement — 1.5–2 hrs
+
+Ball Joint Replacement — 1.5 hrs
+
+Tie Rod Replacement — 1.0 hr
+
+Power Steering Flush — 1.0 hr
+
+Engine Work
+
+Serpentine Belt Replacement — 0.7 hrs
+
+Timing Belt Replacement — 4–6 hrs
+
+Water Pump Replacement — 3–4 hrs
+
+Valve Cover Gasket — 2–3 hrs
+
+Exhaust Services
+
+Muffler Replacement — 1.5 hrs
+
+Exhaust Leak Repair — 1.0–2 hrs
+
+Tires & Wheels
+
+Tire Mount & Balance — 1.0 hr per set
+
+TPMS Sensor Replacement — 0.5 hr
+
+Heating & AC
+
+AC Recharge — 1 hr
+
+Heater Core Replacement — 6–8 hrs
+
+Drivetrain
+
+CV Axle Replacement — 1.5–2 hrs
+
+Differential Service — 1.0 hr
+
+Apply these updates:
+A. Service Catalog Page
+
+Populate the “Service Catalog” with all the above services.
+
+Each service should appear as its own card with:
+
+Name
+
+Short description
+
+Estimated labor hours
+
+(Optional) checkbox: “Negotiable Pricing Available”
+
+B. ‘Create Your Shop Listing’ → Services Step
+
+Add all services as selectable toggles.
+
+Allow the mechanic to set:
+
+Custom price
+
+Whether price is negotiable
+
+Labor rate per hour
+
+Total estimated cost (auto-calculated)
+
+C. Dashboard Integration
+
+Update mechanic dashboard so graphs (labor cost, hours worked, top services) pull from these real services when used.
+
+D. Save All Services to Database
+
+Add new fields:
+
+laborHours
+
+isNegotiable
+
+baseLaborRate
+
+estimatedLaborCost
+
+E. Do NOT break existing mechanic shops
+
+If a shop already exists, just add the new fields and default them to null until the mechanic updates their services.
+
+Make sure everything works in:
+
+Shop Listings
+
+Services Offered
+
+Booking system
+
+Job Time Estimator
+
+Quotes
+
+AI Suggestions
+
+Implement all of the above now.”
