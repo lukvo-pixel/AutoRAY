@@ -328,7 +328,6 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
       return;
     }
 
-    const data = form.getValues();
     if (selectedServices.length === 0) {
       toast({
         title: "Required",
@@ -337,6 +336,28 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
       });
       return;
     }
+
+    const formData = form.getValues();
+    
+    // Map form data to API schema (only send fields that schema expects)
+    const data = {
+      businessName: formData.businessName,
+      address: formData.address,
+      city: formData.city,
+      state: formData.state,
+      zipcode: formData.zip, // Map 'zip' to 'zipcode'
+      phone: formData.phone,
+      website: formData.website || "",
+      description: formData.description,
+      photos: uploadedImages,
+      services: selectedServices,
+      certifications: selectedCertifications,
+      yearsInBusiness: formData.yearsInBusiness || 0,
+      specialDealTitle: formData.specialDealTitle,
+      specialDealDescription: formData.specialDealDescription,
+      isNegotiable: formData.isNegotiable ? 1 : 0,
+      negotiationNotes: formData.isNegotiable ? formData.negotiationNotes : undefined,
+    };
 
     createMechanicMutation.mutate(data);
   };
