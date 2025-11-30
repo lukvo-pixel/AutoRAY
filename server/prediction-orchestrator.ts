@@ -29,36 +29,30 @@ export async function generateFastFallbackPredictions(
   const startTime = Date.now();
   
   try {
-    // Get or create vehicle with enrichment
+    // CRITICAL: Load full vehicle context FIRST - ensure nothing is null
     let vehicle = await storage.getVehicle(vehicleId);
-    const enrichedData = enrichVehicleData(vehicle ? {
+    
+    if (!vehicle) {
+      throw new Error(`Vehicle ${vehicleId} not found`);
+    }
+    
+    // Reload to ensure ALL fields are present (year, make, model, environment, climate, etc.)
+    vehicle = await storage.getVehicle(vehicleId);
+    if (!vehicle) {
+      throw new Error(`Failed to reload vehicle ${vehicleId}`);
+    }
+    
+    const enrichedData = enrichVehicleData({
       make: vehicle.make,
       model: vehicle.model,
       year: vehicle.year,
       vehicleType: vehicle.vehicleType,
       currentMileage: vehicle.currentMileage,
-    } : {});
+    });
     
-    if (!vehicle) {
-      vehicle = {
-        id: vehicleId,
-        userId: userId,
-        make: enrichedData.make,
-        model: enrichedData.model,
-        year: enrichedData.year,
-        vehicleType: enrichedData.vehicleType,
-        currentMileage: enrichedData.currentMileage,
-        vin: null,
-        licensePlate: null,
-        color: null,
-        nickname: null,
-        oilType: enrichedData.oilType,
-        drivingBehavior: enrichedData.drivingBehavior,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      } as Vehicle;
-    } else if (!vehicle.currentMileage || vehicle.currentMileage === 0) {
-      vehicle.currentMileage = enrichedData.currentMileage;
+    // Ensure mileage is always set
+    if (!vehicle.currentMileage || vehicle.currentMileage === 0) {
+      vehicle.currentMileage = enrichedData.currentMileage || 50000;
     }
     
     const maintenanceProfile = getMaintenanceProfile(enrichedData.vehicleType);

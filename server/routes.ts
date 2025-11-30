@@ -833,7 +833,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "New mileage cannot be less than current mileage" });
       }
 
-      const updatedVehicle = await storage.updateVehicleMileage(id, mileage, userId);
+      const updatedVehicle = await storage.updateVehicleMileage(id, mileage);
 
       // CRITICAL FIX: Reload full vehicle context after mileage update
       // This ensures orchestratePredictions has complete vehicle data (year, make, model, etc.)
