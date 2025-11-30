@@ -1,0 +1,204 @@
+1. Create a new route/page
+
+Route:
+/marketplace/list-car
+
+Component name:
+ListCarForm.tsx
+
+Purpose:
+User can upload photos + enter full car info → save to Firestore/DB → listing should appear in the Used Cars Marketplace page.
+
+📌 2. UI REQUIREMENTS (IMPORTANT)
+
+Theme:
+
+EvoSync Glassmorphism
+
+Dark matte background
+
+Neon cyan / purple accents
+
+Rounded edges (16–22px)
+
+High readability
+
+Smooth shadows
+
+Not overly bright
+
+Layout:
+
+Centered container with ~800px width
+
+Multi-step or long form (single page is fine)
+
+Sections:
+
+SECTION A: Photos (drag + upload)
+
+Up to 10 photos
+
+Drag-and-drop zone
+
+Preview thumbnails
+
+Ability to delete before posting
+
+Save to database/storage
+
+SECTION B: Basic Car Info
+
+Year (dropdown 1990–2025)
+
+Make
+
+Model
+
+Trim (optional)
+
+Body Type (Sedan, Coupe, SUV, Truck, EV, Other)
+
+Mileage
+
+Condition
+
+Excellent
+
+Good
+
+Fair
+
+Needs Work
+
+SECTION C: Pricing
+
+Price
+
+Negotiable toggle (yes/no)
+
+Firm Price toggle (if no negotiation)
+
+SECTION D: Vehicle Details
+
+VIN (optional)
+
+Transmission (Auto / Manual)
+
+Drivetrain (FWD / RWD / AWD)
+
+Fuel Type (Gas / Hybrid / EV / Diesel)
+
+Color
+
+Title Status
+
+Clean
+
+Salvage
+
+Rebuilt
+
+Missing
+
+Description text box (up to 2000 chars)
+
+SECTION E: Seller Info
+
+Pre-fill from user:
+
+Name
+
+City / ZIP (from profile)
+
+Phone number (optional)
+
+Allow messaging (toggle)
+
+SECTION F: Submit Listing
+
+Button: "Publish Listing"
+Requirements:
+
+Validate fields
+
+Show beautiful loading animation
+
+Success redirect → /marketplace/used
+
+📌 3. DATABASE REQUIREMENTS
+
+Create a CarListings collection/table with fields:
+
+listingId
+sellerId
+photos[] (URLs)
+year
+make
+model
+trim
+bodyType
+mileage
+condition
+price
+negotiable
+vin
+transmission
+drivetrain
+fuelType
+color
+titleStatus
+description
+location
+dateCreated
+viewsCount
+status ("active")
+
+📌 4. BACKEND API ENDPOINT
+
+Create:
+
+POST /api/listings/create
+
+
+This should:
+
+Validate inputs
+
+Upload photos to storage
+
+Save listing to database
+
+Return the listing ID
+
+📌 5. SUCCESS CHECKLIST (DO NOT SKIP)
+
+Replit must confirm each item is working:
+
+✔ Photos upload + preview
+✔ Form validation
+✔ Listing saved to DB
+✔ Redirect to marketplace after posting
+✔ New listing appears dynamically on Used Cars Marketplace
+✔ Filters read from new listing data
+✔ Error handling visible to user
+✔ UI matches EvoSync theme
+📌 6. MAKE THE USED CARS PAGE DYNAMIC
+
+Replace fake numbers with real values:
+
+Total listings = DB count
+
+Average price = real average
+
+Top region = most frequent region
+
+📌 7. OPTIONAL (IF EASY)
+
+Add a "Boost Listing" toggle with:
+
+Highlight glow
+
+Push to top sorting
+
+🚀 Tell Replit: Build this exactly. Don’t skip any sections. Make it pixel-perfect.
