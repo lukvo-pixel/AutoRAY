@@ -5395,6 +5395,17 @@ Thank you for trusting AutoRAY with your vehicle.`
     }
   });
 
+  // Services Catalog API
+  app.get("/api/services-catalog", isAuthenticated, async (req: any, res) => {
+    try {
+      const catalog = await storage.getServicesCatalog();
+      res.json(catalog);
+    } catch (error: any) {
+      console.error("Error fetching services catalog:", error);
+      res.status(500).json({ error: "Failed to fetch services catalog" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

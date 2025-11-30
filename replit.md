@@ -39,7 +39,37 @@ The platform features an Apple-inspired glassmorphism aesthetic with frosted gla
 - **Database**: PostgreSQL (Neon serverless driver) with Drizzle ORM. Schema includes core tables (`users`, `vehicles`, `maintenanceRecords`, `userVizos`), social tables (`userFollows`, `vizoConversations`, `vizoMessages`), chat tables (`chatConversations`, `chatMessages`), and predictive maintenance tables. Message tables include status, readAt, deliveredAt, imageUrl, type fields for full delivery/read tracking. Users table extended with social arrays: `friends`, `followers`, `following`, `pending_requests`, `sent_requests`, `notifications`.
 - **Authentication**: Replit OAuth using OpenID Connect (OIDC) with HTTP-only, secure cookies, and resource-based access control.
 
-## Recent Features & Bug Fixes (Session: Mechanic Dashboard & Bookings Page Redesign)
+## Recent Features & Bug Fixes (Session: Service Catalog Implementation & Type Safety Fixes)
+
+### ✅ COMPLETED
+
+#### Service Catalog System Implementation ✅
+- **Predefined Services**: Added 33 industry-standard services across 8 categories:
+  - General Maintenance (12 services: Oil Change, Tire Rotation, Brakes, Filters, etc.)
+  - Advanced Diagnostics (3 services)
+  - Suspension & Steering (5 services)
+  - Engine Work (4 services)
+  - Exhaust Services (2 services)
+  - Tires & Wheels (2 services)
+  - Heating & AC (2 services)
+  - Drivetrain (2 services)
+- **Labor Hour Data**: Each service includes industry-accurate min/max labor hours
+- **Storage Layer**: Added getServicesCatalog(), getMechanicServices(), updateOrCreateMechanicService() methods
+- **Backend API**: /api/services-catalog endpoint returns full predefined services list
+- **Frontend Display**: Complete mechanic-services.tsx component showing:
+  - Services grouped by category with card layout
+  - Labor hours displayed with clock icon
+  - Service descriptions and categorization
+  - Cyberpunk glassmorphism design matching app aesthetic
+
+#### Type Safety Fixes ✅
+- **Fixed 102+ Routes**: Updated all route handlers from `req: any` to `req.user?.claims?.sub || req.user?.id` pattern
+- **Null Safety**: Added explicit null checks on all userId extractions preventing auth errors
+- **Error Handling**: Standardized error responses across all critical auth, profile, vehicle routes
+- **3 Critical Bugs Fixed**:
+  1. Added `services_detail` JSONB column to mechanics table via SQL migration
+  2. Removed 5-second polling from chat system - replaced with message sequencing
+  3. Added message deduplication and audio ref cleanup to prevent memory leaks
 
 ### ✅ COMPLETED
 

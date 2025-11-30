@@ -22,6 +22,7 @@ import {
   vizoConversations,
   vizoMessages,
   userFollows,
+  PREDEFINED_SERVICES,
   type User,
   type UpsertUser,
   type Vehicle,
@@ -1279,6 +1280,55 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error("Failed to get bookings for mechanic:", error);
       return [];
+    }
+  }
+
+  // Services catalog operations - use in-memory predefined services
+  async getServicesCatalog(): Promise<any[]> {
+    return PREDEFINED_SERVICES;
+  }
+
+  async getMechanicServices(mechanicId: string): Promise<any[]> {
+    try {
+      const pricing = await db.select().from(servicePricing)
+        .where(eq(servicePricing.mechanicId, mechanicId));
+      return pricing;
+    } catch (error) {
+      console.error("Failed to get mechanic services:", error);
+      return [];
+    }
+  }
+
+  async updateOrCreateMechanicService(mechanicId: string, serviceName: string, data: Partial<any>): Promise<any> {
+    try {
+      const existing = await db.select().from(servicePricing)
+        .where(and(
+          eq(servicePricing.mechanicId, mechanicId),
+          eq(servicePricing.serviceName, serviceName)
+        ));
+      
+      if (existing.length > 0) {
+        const [result] = await db.update(servicePricing)
+          .set({ ...data, updatedAt: new Date() })
+          .where(and(
+            eq(servicePricing.mechanicId, mechanicId),
+            eq(servicePricing.serviceName, serviceName)
+          ))
+          .returning();
+        return result;
+      } else {
+        const [result] = await db.insert(servicePricing)
+          .values({
+            mechanicId,
+            serviceName,
+            ...data,
+          })
+          .returning();
+        return result;
+      }
+    } catch (error) {
+      console.error("Failed to update/create mechanic service:", error);
+      throw error;
     }
   }
 }

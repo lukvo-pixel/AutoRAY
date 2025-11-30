@@ -984,3 +984,47 @@ export const insertServicePricingSchema = createInsertSchema(servicePricing).omi
 
 export type InsertServicePricing = z.infer<typeof insertServicePricingSchema>;
 export type ServicePricing = typeof servicePricing.$inferSelect;
+
+// Predefined services catalog (in-memory registry)
+export const PREDEFINED_SERVICES = [
+  // General Maintenance
+  { name: "Oil Change", category: "General Maintenance", description: "Oil and filter replacement", laborHoursMin: 0.5, laborHoursMax: 0.5 },
+  { name: "Tire Rotation", category: "General Maintenance", description: "Rotate and balance tires", laborHoursMin: 0.8, laborHoursMax: 0.8 },
+  { name: "Wheel Alignment", category: "General Maintenance", description: "Two/four-wheel alignment service", laborHoursMin: 1.0, laborHoursMax: 1.0 },
+  { name: "Brake Pad Replacement", category: "General Maintenance", description: "Front or rear brake pad replacement", laborHoursMin: 1.5, laborHoursMax: 1.5 },
+  { name: "Brake Rotor + Pad Replacement", category: "General Maintenance", description: "Complete brake system service", laborHoursMin: 2.0, laborHoursMax: 2.0 },
+  { name: "Battery Replacement", category: "General Maintenance", description: "Car battery replacement", laborHoursMin: 0.5, laborHoursMax: 0.5 },
+  { name: "Cabin Air Filter Replacement", category: "General Maintenance", description: "Replace cabin air filter", laborHoursMin: 0.3, laborHoursMax: 0.3 },
+  { name: "Engine Air Filter Replacement", category: "General Maintenance", description: "Replace engine air filter", laborHoursMin: 0.3, laborHoursMax: 0.3 },
+  { name: "Spark Plug Replacement", category: "General Maintenance", description: "Replace spark plugs", laborHoursMin: 1.0, laborHoursMax: 1.5 },
+  { name: "Coolant Flush", category: "General Maintenance", description: "System coolant flush and refill", laborHoursMin: 1.0, laborHoursMax: 1.0 },
+  { name: "Transmission Fluid Service", category: "General Maintenance", description: "Transmission fluid change", laborHoursMin: 1.5, laborHoursMax: 1.5 },
+  { name: "Brake Fluid Flush", category: "General Maintenance", description: "Brake fluid system flush", laborHoursMin: 1.0, laborHoursMax: 1.0 },
+  // Advanced Diagnostics
+  { name: "Check Engine Light Diagnostic", category: "Advanced Diagnostics", description: "Read and diagnose warning codes", laborHoursMin: 1.0, laborHoursMax: 1.0 },
+  { name: "Electrical System Diagnostic", category: "Advanced Diagnostics", description: "Diagnose electrical issues", laborHoursMin: 1.5, laborHoursMax: 1.5 },
+  { name: "AC Performance Diagnostic", category: "Advanced Diagnostics", description: "Diagnose AC system issues", laborHoursMin: 1.0, laborHoursMax: 1.0 },
+  // Suspension & Steering
+  { name: "Shock/Strut Replacement", category: "Suspension & Steering", description: "Replace shocks or struts", laborHoursMin: 2.0, laborHoursMax: 3.0 },
+  { name: "Control Arm Replacement", category: "Suspension & Steering", description: "Replace control arm assembly", laborHoursMin: 1.5, laborHoursMax: 2.0 },
+  { name: "Ball Joint Replacement", category: "Suspension & Steering", description: "Replace ball joints", laborHoursMin: 1.5, laborHoursMax: 1.5 },
+  { name: "Tie Rod Replacement", category: "Suspension & Steering", description: "Replace tie rods", laborHoursMin: 1.0, laborHoursMax: 1.0 },
+  { name: "Power Steering Flush", category: "Suspension & Steering", description: "Power steering fluid flush", laborHoursMin: 1.0, laborHoursMax: 1.0 },
+  // Engine Work
+  { name: "Serpentine Belt Replacement", category: "Engine Work", description: "Replace serpentine belt", laborHoursMin: 0.7, laborHoursMax: 0.7 },
+  { name: "Timing Belt Replacement", category: "Engine Work", description: "Replace timing belt", laborHoursMin: 4.0, laborHoursMax: 6.0 },
+  { name: "Water Pump Replacement", category: "Engine Work", description: "Replace water pump", laborHoursMin: 3.0, laborHoursMax: 4.0 },
+  { name: "Valve Cover Gasket", category: "Engine Work", description: "Replace valve cover gasket", laborHoursMin: 2.0, laborHoursMax: 3.0 },
+  // Exhaust Services
+  { name: "Muffler Replacement", category: "Exhaust Services", description: "Replace muffler", laborHoursMin: 1.5, laborHoursMax: 1.5 },
+  { name: "Exhaust Leak Repair", category: "Exhaust Services", description: "Repair exhaust system leaks", laborHoursMin: 1.0, laborHoursMax: 2.0 },
+  // Tires & Wheels
+  { name: "Tire Mount & Balance", category: "Tires & Wheels", description: "Mount and balance tires", laborHoursMin: 1.0, laborHoursMax: 1.0 },
+  { name: "TPMS Sensor Replacement", category: "Tires & Wheels", description: "Replace tire pressure sensor", laborHoursMin: 0.5, laborHoursMax: 0.5 },
+  // Heating & AC
+  { name: "AC Recharge", category: "Heating & AC", description: "Recharge AC system refrigerant", laborHoursMin: 1.0, laborHoursMax: 1.0 },
+  { name: "Heater Core Replacement", category: "Heating & AC", description: "Replace heater core", laborHoursMin: 6.0, laborHoursMax: 8.0 },
+  // Drivetrain
+  { name: "CV Axle Replacement", category: "Drivetrain", description: "Replace CV axles", laborHoursMin: 1.5, laborHoursMax: 2.0 },
+  { name: "Differential Service", category: "Drivetrain", description: "Differential fluid service", laborHoursMin: 1.0, laborHoursMax: 1.0 },
+];
