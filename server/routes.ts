@@ -3871,7 +3871,18 @@ You behave EXACTLY like a real professional mechanic.
       await storage.markMessagesAsRead(conversationId, userId);
       
       const messages = await storage.getConversationMessages(conversationId);
-      res.json({ conversation, messages });
+      const formattedMessages = messages.map(msg => ({
+        id: msg.id,
+        senderId: msg.senderId,
+        content: msg.content,
+        type: msg.type || "text",
+        imageUrl: msg.imageUrl,
+        status: msg.status || "sent",
+        deliveredAt: msg.deliveredAt,
+        readAt: msg.readAt,
+        createdAt: msg.createdAt,
+      }));
+      res.json({ conversation, messages: formattedMessages });
     } catch (error: any) {
       console.error("[/api/chat/messages] Error:", error);
       res.status(500).json({ error: "Failed to fetch messages" });
@@ -3886,7 +3897,7 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(401).json({ error: "Unauthorized" });
       }
       const { conversationId } = req.params;
-      const { content } = req.body;
+      const { content, type = "text", imageUrl } = req.body;
       
       if (!content?.trim()) {
         return res.status(400).json({ error: "Message content is required" });
@@ -3906,7 +3917,7 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(403).json({ error: "Access denied" });
       }
       
-      const message = await storage.sendChatMessage(conversationId, userId, content.trim());
+      const message = await storage.sendChatMessage(conversationId, userId, content.trim(), type, imageUrl);
       res.json(message);
     } catch (error: any) {
       console.error("[/api/chat/send] Error:", error);
@@ -5107,6 +5118,11 @@ Thank you for trusting AutoRAY with your vehicle.`
         id: msg.id,
         senderId: msg.senderId,
         content: msg.content,
+        type: msg.type || "text",
+        imageUrl: msg.imageUrl,
+        status: msg.status || "sent",
+        deliveredAt: msg.deliveredAt,
+        readAt: msg.readAt,
         createdAt: msg.createdAt,
       })));
     } catch (error) {
