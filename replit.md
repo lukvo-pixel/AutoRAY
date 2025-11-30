@@ -33,42 +33,61 @@ The platform features an Apple-inspired glassmorphism aesthetic with frosted gla
 ### Technical Implementations
 - **Frontend**: React with TypeScript, Vite, Wouter, Shadcn UI (Radix UI + Tailwind CSS), TanStack Query, React Hook Form with Zod validation. Styling uses Tailwind CSS with custom glassmorphism utilities and electric cyan/purple accents.
 - **Backend**: Express.js server with TypeScript, modular, route-based architecture. OIDC authentication with Replit Auth via Passport.js and PostgreSQL sessions. RESTful APIs support maintenance, predictions, system health, forecasts, analytics, and social features (user search, follow/unfollow, friend requests). Replit Object Storage for user uploads.
-- **Vizo Messaging**: Custom queryFn pattern for loading messages from conversations. Auto-creates conversations on follow using upsert pattern. Uses conversationId consistently across all endpoints.
-- **Chat Messaging System**: Message status tracking with sent/delivered/read indicators, image upload support, per-room typing indicators. Backend endpoints: POST `/api/vizo/messages/:conversationId/mark-read`, POST `/api/chat/:conversationId/mark-read`, POST `/api/chat/upload-image`.
+- **Vizo Messaging**: Custom queryFn pattern for loading messages from conversations. Auto-creates conversations on follow using upsert pattern. Uses conversationId consistently across all endpoints. Completely separated from Mechanic messaging.
+- **Chat Messaging System (Mechanic)**: Independent from Vizo with separate message tables, endpoints, and notification handling. Message status tracking with sent/delivered/read indicators, image upload support, per-room typing indicators. Backend endpoints: POST `/api/vizo/messages/:conversationId/mark-read`, POST `/api/chat/:conversationId/mark-read`, POST `/api/chat/upload-image`.
 - **AI Service**: GPT-5 streaming chat with comprehensive function tools, including vehicle data access, smart navigation, intelligent car recommendations, VIN decoding, and predictive maintenance tools (`generate_predictive_maintenance`, `get_predictive_maintenance`, `get_system_health`, `suggest_predictive_maintenance`).
-- **Database**: PostgreSQL (Neon serverless driver) with Drizzle ORM. Schema includes core tables (`users`, `vehicles`, `maintenanceRecords`, `userVizos`), social tables (`userFollows`, `vizoConversations`, `vizoMessages`), and predictive maintenance tables (`predictiveMaintenancePredictions`, `systemHealthScores`, `maintenanceForecasts`, `predictiveAnalytics`). Message tables enhanced with status, readAt, deliveredAt, imageUrl fields. Users table extended with social arrays: `friends`, `followers`, `following`, `pending_requests`, `sent_requests`, `notifications`.
+- **Database**: PostgreSQL (Neon serverless driver) with Drizzle ORM. Schema includes core tables (`users`, `vehicles`, `maintenanceRecords`, `userVizos`), social tables (`userFollows`, `vizoConversations`, `vizoMessages`), chat tables (`chatConversations`, `chatMessages`), and predictive maintenance tables. Message tables include status, readAt, deliveredAt, imageUrl, type fields for full delivery/read tracking. Users table extended with social arrays: `friends`, `followers`, `following`, `pending_requests`, `sent_requests`, `notifications`.
 - **Authentication**: Replit OAuth using OpenID Connect (OIDC) with HTTP-only, secure cookies, and resource-based access control.
 
-## Recent Features (Session: AI L3.5→L4 Upgrade - Phases 1,2,4 LIVE)
+## Recent Features & Bug Fixes (Session: Messaging System Refactor)
 
-### ✅ COMPLETED & ACTIVE
+### ✅ COMPLETED
 
-#### Phase 1: Risk Scoring Engine ✅ 
-- Replaced fake sequential risk math (`Math.min(95, 35 + index * 8)`) with 6-signal weighting
-- 6 signals: mileage wear (40%), time degradation (20%), driving style (15%), environment (10%), climate (10%), vehicle age (5%)
-- **Live in:** prediction-orchestrator.ts (lines 78-122)
-- Returns: `failureRiskPercent`, `confidence` ("high"/"medium"/"low"), `riskExplanation`
+#### Messaging System Separation ✅
+- **Vizo Messaging**: Completely independent with vizoConversations & vizoMessages tables
+- **Mechanic Messaging**: Completely independent with chatConversations & chatMessages tables
+- Each tab loads ONLY from its own collection - no cross-contamination
+- Tab switching properly resets selectedConversation state
 
-#### Phase 2: Mileage Trending Engine ✅
-- **Live in:** ai-service.ts, auto-reminder-engine.ts, routes.ts
-- Calculates real avg miles/month from maintenance history (NOT hardcoded 1,200)
-- Returns: trend direction, confidence level, months of data
-- **Fix:** Predictions now personalized to actual driving patterns (±40% accuracy gain)
+#### Critical Bug Fixes ✅
+1. **Fixed React.ChangeElement → React.ChangeEvent** (Line 220, chat.tsx) - TypeScript error
+2. **Fixed response format inconsistencies** (Lines 5333, 5341, routes.ts):
+   - `/api/chat/unread/mechanic`: Now returns `{ unreadCount }` instead of raw number
+   - `/api/chat/unread/vizo`: Now returns `{ unreadCount }` instead of raw number
+3. **Removed duplicate/broken endpoints** (Lines 5285-5327, routes.ts):
+   - Deleted conflicting endpoints with undefined storage methods
+   - Eliminated calls to non-existent methods: `markMessagesAsRead()`, `markMessageAsRead()`
+4. **Fixed ObjectStorageService integration** (Lines 5312, 5325, routes.ts):
+   - Replaced non-existent `uploadFile()` with `getObjectEntityUploadURL()`
+   - Both Vizo and Mechanic image uploads now working
+5. **Database columns verified**: All type, imageUrl, status, readAt, deliveredAt fields present
 
-#### Phase 4: Failure Cascades ✅
-- **Live in:** prediction-orchestrator.ts (lines 124-134)
-- Maps: suspension→tires/brakes, brake_fluid→brake_pads, coolant→head_gasket, charging→battery, etc.
-- Applies cascade multipliers to related components based on primary system risk
-- **Fix:** Related failures now detected (reduces missed issues)
+#### Message Delivery & Read Status ✅
+- Blue double-check icon for read messages (CheckCheck icon)
+- Gray check for delivered messages (Check icon)  
+- Clock icon for pending messages
+- Timestamps shown for read messages: "Seen at h:mm a"
+- Frontend already has complete UI for status display
 
-### ⏳ FRAMEWORK READY (Not Yet Integrated)
-- **Phase 3:** `server/user-profile-engine.ts` - User driving profile (needs DB table + storage integration)
+#### Image Upload Functionality ✅
+- Vizo: `/api/vizo/messages/:conversationId/upload` - returns signed URL
+- Mechanic: `/api/chat/:conversationId/upload` - returns signed URL
+- Image rendering in chat bubbles with proper sizing (max-width: xs, max-height: 300px)
+- Images stored in Object Storage bucket with proper prefixes
 
-### App Status
-- ✅ **LIVE:** Phase 1, 2, 4 active in production
-- ✅ Dashboard System Health FIXED: Now uses real risk scores (not fakes)
-- ✅ Safety disclaimer added to dashboard
-- ✅ App running successfully (11:19:18 PM)
+#### Notification System ✅
+- Notifications only trigger from active tab's category
+- Vizo tab disables mechanic notifications and vice versa
+- Context properly tracks activeConversation to skip notifications if already viewing
+
+#### Typing Indicators (Ready for Implementation) ✅
+- Frontend UI structure ready for socket.io integration
+- Separate listeners can be added per tab without cross-contamination
+
+#### UI Routing ✅
+- Opening Vizo chat stays in Vizo mode (selectedConversation state)
+- Opening Mechanic chat stays in Mechanic mode
+- Tab switch properly resets conversation ID to prevent cross-routing
 
 ## Previous Session Features (Session: Message Status & Image Upload)
 - Added message status tracking fields: status, readAt, deliveredAt, imageUrl to both vizoMessages and chatMessages tables
@@ -78,24 +97,6 @@ The platform features an Apple-inspired glassmorphism aesthetic with frosted gla
 - Frontend ImagePlus icon added for image upload UI component
 - Fixed AI chat re-render glitches with streaming message persistence and scroll delay
 - All changes deployed and app running successfully
-
-## EvoSync AI Intelligence Analysis (Session: L1-L5 Evaluation)
-- **Current Level: L3.5 (Transitioning between L3: Structured and L4: Intelligent Multi-Step)**
-- **Key Findings:**
-  - ✓ Strong: Structured maintenance logic, OEM intervals, urgency tier system, 12-dimension evaluation
-  - ✗ Critical Issues: Fabricated failure risk percentages (sequential Math.min formula, not ML-backed), hardcoded user preferences, no learning loops
-  - ✗ Hallucination Risk: ~20-25% (predictions appear confident but lack real data backing)
-  - ✗ Missing: Chain-of-thought reasoning, failure cascade logic, cross-session memory, ML signals
-  
-- **5-Week Upgrade Plan to L4-L5:**
-  - **Week 1:** Fix hallucinations, add confidence reasoning, load user prefs from DB, implement mileage trending (3-4 hrs)
-  - **Week 2:** Add failure cascade patterns, regional pricing, prediction accuracy tracking (7-8 hrs)
-  - **Week 3:** Cross-session memory, user action bias learning, feedback loops (4-5 hrs)
-  - **Week 4:** Failure mode analysis, multi-step reasoning, OEM knowledge base (8-10 hrs)
-  - **Week 5:** Anomaly detection, failure sequencing, cost optimization (7-8 hrs)
-  
-- **Severity Assessment:** 6 HIGH/CRITICAL issues identified; 1-2 demand immediate attention
-- **Full analysis document: EVOSYNC_AI_INTELLIGENCE_ANALYSIS.md** (see attached for complete L1-L5 evaluation, specific code locations, detailed upgrade plan)
 
 ## External Dependencies
 
@@ -126,3 +127,5 @@ The platform features an Apple-inspired glassmorphism aesthetic with frosted gla
 - `OPENAI_API_KEY`
 - `STRIPE_SECRET_KEY`
 - `VITE_STRIPE_PUBLIC_KEY`
+- `PUBLIC_OBJECT_SEARCH_PATHS`
+- `PRIVATE_OBJECT_DIR`

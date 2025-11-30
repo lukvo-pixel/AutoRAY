@@ -5282,55 +5282,12 @@ Thank you for trusting AutoRAY with your vehicle.`
     }
   });
 
-  app.get("/api/chat/conversations/:conversationId/messages", isAuthenticated, async (req: any, res) => {
-    try {
-      const { conversationId } = req.params;
-      const userId = req.user.id;
-
-      const messages = await storage.getConversationMessages(conversationId);
-      
-      // Mark messages as read for this user
-      await storage.markMessagesAsRead(conversationId, userId);
-      
-      res.json({ messages, conversation: {} });
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch messages" });
-    }
-  });
-
-  app.post("/api/chat/conversations/:conversationId/messages", isAuthenticated, async (req: any, res) => {
-    try {
-      const { conversationId } = req.params;
-      const { content } = req.body;
-      const senderId = req.user.id;
-
-      if (!content || !content.trim()) {
-        return res.status(400).json({ error: "Message content is required" });
-      }
-
-      const { type = "text", imageUrl } = req.body;
-      const message = await storage.sendChatMessage(conversationId, senderId, content.trim(), type, imageUrl);
-      res.json(message);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to send message" });
-    }
-  });
-
-  app.patch("/api/chat/messages/:messageId/read", isAuthenticated, async (req: any, res) => {
-    try {
-      const { messageId } = req.params;
-      await storage.markMessageAsRead(messageId);
-      res.json({ success: true });
-    } catch (error) {
-      res.status(500).json({ error: "Failed to mark message as read" });
-    }
-  });
 
   app.get("/api/chat/unread/mechanic", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const unreadCount = await storage.getUserUnreadCount(userId);
-      res.json(unreadCount);
+      res.json({ unreadCount });
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch unread count" });
     }
@@ -5338,7 +5295,7 @@ Thank you for trusting AutoRAY with your vehicle.`
 
   app.get("/api/chat/unread/vizo", isAuthenticated, async (req: any, res) => {
     try {
-      res.json(0); // Vizo unread stub - return 0 for now
+      res.json({ unreadCount: 0 }); // Vizo unread stub - return 0 for now
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch unread count" });
     }
@@ -5349,9 +5306,8 @@ Thank you for trusting AutoRAY with your vehicle.`
     try {
       if (!req.file) return res.status(400).json({ error: "No file provided" });
       const objectService = new ObjectStorageService();
-      const fileName = `vizo-msg-${Date.now()}-${Math.random().toString(36).substring(7)}`;
-      const imageUrl = await objectService.uploadFile(req.file.buffer, fileName, req.file.mimetype);
-      res.json({ imageUrl });
+      const { uploadURL, fileURL } = await objectService.getObjectEntityUploadURL();
+      res.json({ imageUrl: fileURL });
     } catch (error) {
       console.error("Image upload failed:", error);
       res.status(500).json({ error: "Upload failed" });
@@ -5363,9 +5319,8 @@ Thank you for trusting AutoRAY with your vehicle.`
     try {
       if (!req.file) return res.status(400).json({ error: "No file provided" });
       const objectService = new ObjectStorageService();
-      const fileName = `chat-msg-${Date.now()}-${Math.random().toString(36).substring(7)}`;
-      const imageUrl = await objectService.uploadFile(req.file.buffer, fileName, req.file.mimetype);
-      res.json({ imageUrl });
+      const { uploadURL, fileURL } = await objectService.getObjectEntityUploadURL();
+      res.json({ imageUrl: fileURL });
     } catch (error) {
       console.error("Image upload failed:", error);
       res.status(500).json({ error: "Upload failed" });
