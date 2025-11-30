@@ -71,6 +71,7 @@ const AIAutoReply = lazy(() => import("@/pages/ai-tools-auto-reply"));
 const MechanicEditListing = lazy(() => import("@/pages/mechanic-edit-listing"));
 const ChatPage = lazy(() => import("@/pages/chat"));
 const PartsEncyclopediaAsKnowledgeGrid = lazy(() => import("@/pages/parts-encyclopedia"));
+const ManageServicesPricing = lazy(() => import("@/pages/manage-services-pricing"));
 
 // Loading fallback component
 const PageLoader = () => (
@@ -140,6 +141,7 @@ function Router() {
                 <Route path="/mechanic/vehicles" component={withTransition(MechanicVehicles)} />
                 <Route path="/mechanic/listings" component={withTransition(MechanicListingsPage)} />
                 <Route path="/mechanic/services" component={withTransition(MechanicServicesPage)} />
+                <Route path="/mechanic/services/manage" component={withTransition(ManageServicesPricing)} />
                 <Route path="/mechanic/reviews" component={withTransition(MechanicReviewsPage)} />
                 <Route path="/mechanic/settings" component={withTransition(MechanicSettingsPage)} />
                 <Route path="/mechanic/ai-tools/quote-generator" component={withTransition(AIQuoteGenerator)} />
