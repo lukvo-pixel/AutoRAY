@@ -69,13 +69,6 @@ export default function MechanicOnboarding() {
 
   return (
     <div className="p-6 max-w-2xl mx-auto">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Setup Your Pricing & Services</h1>
-        <p className="text-muted-foreground">
-          Configure and customize your service offerings, pricing, and shop profile.
-        </p>
-      </div>
-
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit((data) => createMechanicMutation.mutate(data))}
