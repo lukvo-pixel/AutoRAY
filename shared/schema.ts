@@ -603,6 +603,11 @@ export const insertMechanicsSchema = createInsertSchema(mechanics).omit({
   leadsReceived: true,
   totalRevenue: true,
   status: true,
+  rating: true, // Backend manages rating
+  reviewCount: true, // Backend manages review count
+  bookingsRequested: true, // Backend manages this
+  messagesReceived: true, // Backend manages this
+  views: true, // Backend manages this
 }).extend({
   businessName: z.string().min(1).max(200),
   address: z.string().min(1).max(300),
@@ -622,7 +627,6 @@ export const insertMechanicsSchema = createInsertSchema(mechanics).omit({
     isNegotiable: z.boolean().default(false),
   })).optional(),
   specializations: z.array(z.string()).optional(),
-  rating: z.number().min(0).max(5).default(5),
   latitude: z.string().optional().or(z.literal("")),
   longitude: z.string().optional().or(z.literal("")),
   yearsInBusiness: z.number().int().optional(),
