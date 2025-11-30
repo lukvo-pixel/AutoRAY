@@ -46,40 +46,51 @@ export function ExploreNav() {
 
   return (
     <>
-      {/* Desktop: Centered premium pill buttons */}
-      <div className="hidden md:flex items-center justify-center gap-3 flex-1 px-8">
+      {/* Desktop: Centered neon glass buttons matching SmartToolsBar */}
+      <div className="hidden md:flex items-center justify-center gap-2 flex-1 px-8">
         {exploreItems.map((item) => {
           const IconComponent = item.icon;
-          const isActive = location.startsWith(item.href);
           
           return (
             <Link key={item.href} href={item.href}>
               <Button
                 variant="ghost"
-                className={`relative rounded-full px-6 py-3 gap-2.5 transition-all duration-250 font-medium text-sm
-                  border border-white/12 backdrop-blur-xl
-                  ${
-                    isActive
-                      ? `bg-gradient-to-r ${item.color} bg-opacity-15 text-white/95
-                         shadow-lg ${item.glowColor} shadow-2xl
-                         hover:shadow-xl hover:${item.glowColor}
-                         before:absolute before:inset-0 before:rounded-full before:bg-gradient-to-r before:${item.color} 
-                         before:opacity-0 before:transition-opacity before:duration-250 before:-z-10 before:blur-lg`
-                      : `bg-white/8 text-white/70 hover:text-white/95
-                         hover:bg-white/12 hover:shadow-lg hover:shadow-blue-500/20
-                         hover:before:absolute hover:before:inset-0 hover:before:rounded-full hover:before:bg-gradient-to-r 
-                         hover:before:from-blue-400/30 hover:before:to-purple-500/30 hover:before:opacity-100 
-                         hover:before:transition-opacity hover:before:duration-250 hover:before:-z-10 hover:before:blur-lg`
-                  }
-                  group`}
+                className="relative rounded-xl overflow-hidden group transition-all duration-200"
+                style={{
+                  background: "rgba(20, 25, 45, 0.6)",
+                  border: "1px solid rgba(77, 124, 255, 0.3)",
+                  color: "rgba(255, 255, 255, 0.9)",
+                  padding: "10px 18px",
+                }}
+                onMouseEnter={(e) => {
+                  const el = e.currentTarget;
+                  el.style.background = "rgba(30, 40, 70, 0.8)";
+                  el.style.boxShadow = "0 0 20px rgba(77, 124, 255, 0.4), inset 0 0 10px rgba(77, 124, 255, 0.1)";
+                  el.style.transform = "scale(1.03)";
+                }}
+                onMouseLeave={(e) => {
+                  const el = e.currentTarget;
+                  el.style.background = "rgba(20, 25, 45, 0.6)";
+                  el.style.boxShadow = "none";
+                  el.style.transform = "scale(1)";
+                }}
                 data-testid={item.testId}
               >
-                <IconComponent className={`h-5 w-5 transition-all duration-250 ${
-                  isActive 
-                    ? 'text-white/95 drop-shadow-lg' 
-                    : 'text-white/60 group-hover:text-white/90 group-hover:drop-shadow-md'
-                }`} />
-                <span className="tracking-tight">{item.label}</span>
+                {/* Radial glow effect on hover */}
+                <div 
+                  className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-50 transition-opacity duration-200 pointer-events-none"
+                  style={{
+                    background: "radial-gradient(circle, rgba(77, 124, 255, 0.2) 0%, transparent 70%)",
+                  }}
+                />
+
+                {/* Button content */}
+                <div className="relative flex items-center gap-2">
+                  <IconComponent className="h-4 w-4 text-cyan-400 group-hover:text-cyan-300 transition-colors duration-200" />
+                  <span className="text-xs font-semibold leading-tight tracking-tight whitespace-nowrap">
+                    {item.label}
+                  </span>
+                </div>
               </Button>
             </Link>
           );
