@@ -1,0 +1,151 @@
+TASK: Fix Messaging System — Messages Must Go to BOTH Sides
+
+Our current booking system sends the auto message only to the Vizo Inbox, NOT the mechanic inbox.
+We need a full two-way messaging system so mechanics and customers can chat.
+
+📌 REQUIREMENTS
+1. Create a unified Conversation model
+
+A conversation must include:
+
+conversationId
+userId
+mechanicId
+messages: [
+   {
+      senderId,
+      senderRole: "user" | "mechanic",
+      text,
+      timestamp
+   }
+]
+lastMessage
+updatedAt
+
+2. When a booking is created:
+
+Do the following:
+
+Check if a conversation between user + mechanic already exists
+
+If not → create a new conversation
+
+Insert a system message:
+
+"Your appointment has been accepted by the mechanic..."
+
+
+Save it with:
+
+senderRole: "system"
+senderId: null
+
+3. Route Messages Based on User Role
+
+When the user or mechanic sends a message:
+
+If sender is user, push message into conversation AND show it on the Mechanic Messages page.
+
+If sender is mechanic, push message into conversation AND show it on the Vizo Messages page.
+
+Messages should appear instantly for BOTH dashboards.
+
+4. Fix UI Routing
+
+Inside the UI:
+
+Vizo Side
+
+Shows all conversations where conversation.userId == currentUserId
+
+Clicking opens the chat window
+
+Mechanic Side
+
+Shows all conversations where conversation.mechanicId == currentMechanicId
+
+Clicking opens mechanic chat window
+
+5. Sync in Real-Time
+
+Use one of these (depending on existing code):
+
+existing websockets
+
+pusher / supabase realtime
+
+or fallback to polling every 3s
+
+Mechanic and User should both instantly see new messages.
+
+📌 BUGS TO FIX
+
+Mechanic inbox currently does NOT display conversations
+
+Auto-message from booking only routes to Vizo inbox
+
+Messages sent by user go nowhere (or only appear on user side)
+
+Mechanic side always says “No mechanic messages”
+
+Chat routing is not role-aware
+
+Booking-created messages are not assigned to conversation
+
+Conversation list UI must display:
+
+name
+
+vehicle
+
+last message
+
+timestamp
+
+unread indicator
+
+📌 SUCCESS CHECKLIST
+
+Replit AI MUST confirm each item works:
+
+Conversation
+
+ A single conversation is created between mechanic + user
+
+ Conversation loads on both dashboards
+
+Auto Message
+
+ Booking message appears in Vizo inbox
+
+ Booking message appears in Mechanic inbox
+
+Manual Messaging
+
+ User → mechanic works
+
+ Mechanic → user works
+
+ Messages appear chronologically on both sides
+
+UI
+
+ Mechanic inbox is not empty
+
+ No more “No mechanic messages”
+
+ Both sides see the same messages
+
+📌 OUTPUT FORMAT
+
+Replit must produce:
+
+updated DB schema
+
+updated backend endpoints
+
+message routing logic
+
+UI fixes for both inboxes
+
+confirmation that all items in the checklist are satisfied
