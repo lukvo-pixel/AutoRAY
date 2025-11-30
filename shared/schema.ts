@@ -1091,7 +1091,13 @@ export const carListings = pgTable("car_listings", {
   price: integer("price").notNull(), // in cents
   mileage: integer("mileage").notNull(),
   bodyType: varchar("body_type", { length: 50 }).notNull(), // Sedan, SUV, Truck, Coupe, EV, Other
-  condition: varchar("condition", { length: 20 }).notNull(), // used, new
+  condition: varchar("condition", { length: 20 }).notNull(), // excellent, good, fair, needs-work
+  transmission: varchar("transmission", { length: 20 }), // Auto, Manual
+  drivetrain: varchar("drivetrain", { length: 20 }), // FWD, RWD, AWD
+  fuelType: varchar("fuel_type", { length: 20 }), // Gas, Hybrid, EV, Diesel
+  color: varchar("color", { length: 50 }),
+  titleStatus: varchar("title_status", { length: 50 }), // Clean, Salvage, Rebuilt, Missing
+  negotiable: boolean("negotiable").default(true),
   vin: varchar("vin", { length: 17 }),
   city: varchar("city", { length: 100 }).notNull(),
   state: varchar("state", { length: 50 }).notNull(),
@@ -1119,11 +1125,17 @@ export const insertCarListingSchema = createInsertSchema(carListings).omit({
   price: z.number().int().min(0),
   mileage: z.number().int().min(0),
   bodyType: z.enum(["Sedan", "Coupe", "SUV", "Truck", "EV", "Other"]),
-  condition: z.enum(["used", "new"]),
+  condition: z.enum(["excellent", "good", "fair", "needs-work"]),
+  transmission: z.enum(["Auto", "Manual"]).optional(),
+  drivetrain: z.enum(["FWD", "RWD", "AWD"]).optional(),
+  fuelType: z.enum(["Gas", "Hybrid", "EV", "Diesel"]).optional(),
+  color: z.string().max(50).optional(),
+  titleStatus: z.enum(["Clean", "Salvage", "Rebuilt", "Missing"]).optional(),
+  negotiable: z.boolean().optional(),
   vin: z.string().max(17).optional(),
   city: z.string().min(1).max(100),
   state: z.string().min(1).max(50),
-  description: z.string().max(5000).optional(),
+  description: z.string().max(2000).optional(),
   photos: z.array(z.string().url()).max(10).default([]),
 });
 

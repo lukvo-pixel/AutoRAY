@@ -72,6 +72,8 @@ const MechanicEditListing = lazy(() => import("@/pages/mechanic-edit-listing"));
 const ChatPage = lazy(() => import("@/pages/chat"));
 const PartsEncyclopediaAsKnowledgeGrid = lazy(() => import("@/pages/parts-encyclopedia"));
 const ManageServicesPricing = lazy(() => import("@/pages/manage-services-pricing"));
+const ListCarForm = lazy(() => import("@/pages/list-car"));
+const MarketplaceUsed = lazy(() => import("@/pages/marketplace-used"));
 
 // Loading fallback component
 const PageLoader = () => (
@@ -156,6 +158,8 @@ function Router() {
                 <Route path="/mechanics/dashboard" component={withTransition(MechanicDashboard)} />
                 <Route path="/mechanics/leads" component={withTransition(MechanicLeadsDashboard)} />
                 <Route path="/mechanics/subscription" component={withTransition(MechanicSubscriptionPayment)} />
+                <Route path="/marketplace/list-car" component={withTransition(ListCarForm)} />
+                <Route path="/marketplace/used" component={withTransition(MarketplaceUsed)} />
               </>
             )}
             <Route component={withTransition(NotFound)} />

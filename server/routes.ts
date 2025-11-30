@@ -3,8 +3,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertVehicleSchema, updateVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, type VehicleDocument, chatConversations, vizoConversations } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { insertVehicleSchema, updateVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, type VehicleDocument, chatConversations, vizoConversations, carListings } from "@shared/schema";
+import { eq, desc } from "drizzle-orm";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance, runEvoSyncAI } from "./ai-service";
 import { orchestratePredictions, addSSEClient, removeSSEClient } from "./prediction-orchestrator";
@@ -5290,6 +5290,51 @@ Thank you for trusting AutoRAY with your vehicle.`
     } catch (error: any) {
       console.error("Error deleting service:", error);
       res.status(500).json({ error: "Failed to delete service" });
+    }
+  });
+
+  // Car Listings API
+  app.post("/api/listings/create", isAuthenticated, upload.array("photos", 10), async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const data = JSON.parse(req.body.data);
+      const photoUrls: string[] = [];
+
+      for (const file of req.files || []) {
+        const bucket = storage.bucket;
+        const photoPath = `/replit-objstore-${bucket.split("-").pop()}/public/listings/${userId}/${Date.now()}-${file.originalname}`;
+        photoUrls.push(`/api/storage${photoPath}`);
+      }
+
+      const listing = await db
+        .insert(carListings)
+        .values({
+          userId,
+          ...data,
+          photos: photoUrls,
+        })
+        .returning();
+
+      res.json(listing[0]);
+    } catch (error: any) {
+      console.error("Error creating listing:", error);
+      res.status(500).json({ error: "Failed to create listing" });
+    }
+  });
+
+  app.get("/api/listings", async (req, res) => {
+    try {
+      const listings = await db.select().from(carListings).orderBy(desc(carListings.createdAt));
+      const formatted = listings.map((l) => ({
+        ...l,
+        price: l.price,
+      }));
+      res.json(formatted);
+    } catch (error: any) {
+      console.error("Error fetching listings:", error);
+      res.status(500).json({ error: "Failed to fetch listings" });
     }
   });
 
