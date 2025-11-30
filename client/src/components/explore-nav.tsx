@@ -85,9 +85,17 @@ export function ExploreNav() {
                 />
 
                 {/* Button content */}
-                <div className="relative flex items-center gap-2">
+                <div className="relative flex items-center gap-2 h-full">
                   <IconComponent className="h-4 w-4 text-cyan-400 group-hover:text-cyan-300 transition-colors duration-200" />
-                  <span className="text-xs font-semibold leading-tight tracking-tight whitespace-nowrap">
+                  <span
+                    className="font-semibold leading-tight tracking-tight whitespace-nowrap transition-all duration-200"
+                    style={{
+                      fontSize: "14px",
+                      fontWeight: 600,
+                      color: "rgba(255, 255, 255, 0.92)",
+                      textShadow: "0 0 8px rgba(77, 124, 255, 0.25)",
+                    }}
+                  >
                     {item.label}
                   </span>
                 </div>
