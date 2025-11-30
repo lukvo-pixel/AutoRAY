@@ -211,6 +211,9 @@ export interface IStorage {
   sendFriendMessage(conversationId: string, senderId: string, content: string, type?: string, imageUrl?: string): Promise<any>;
   getFriendMessages(conversationId: string, limit?: number): Promise<any[]>;
   getUserFriends(userId: string): Promise<(User & { lastMessage?: string; lastMessageAt?: Date })[]>;
+  
+  // Chat messaging operations (mechanic chat)
+  sendChatMessage(conversationId: string, senderId: string, content: string, type?: string, imageUrl?: string): Promise<any>;
 
   getUpcomingScheduledEvents(userId: string): Promise<any[]>;
 
@@ -921,6 +924,15 @@ export class DatabaseStorage implements IStorage {
       .update(vizoConversations)
       .set({ lastMessageAt: new Date() })
       .where(eq(vizoConversations.id, conversationId));
+    
+    return message;
+  }
+
+  async sendChatMessage(conversationId: string, senderId: string, content: string, type: string = "text", imageUrl?: string): Promise<any> {
+    const [message] = await db
+      .insert(chatMessages)
+      .values({ conversationId, senderId, content, type, imageUrl })
+      .returning();
     
     return message;
   }
