@@ -256,18 +256,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Profile routes
   app.get('/api/profile', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const user = await storage.getUser(userId);
+      if (!user) return res.status(404).json({ error: "User not found" });
       res.json(user);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching profile:", error);
-      res.status(500).json({ message: "Failed to fetch profile" });
+      res.status(500).json({ error: error.message || "Failed to fetch profile" });
     }
   });
 
   app.patch('/api/profile', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const profileData = updateProfileSchema.parse(req.body);
       
       // Convert birthday string to Date if needed
@@ -304,7 +307,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Confirm profile picture upload and update user profile
   app.post('/api/profile/picture', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       
       if (!req.body.profileImage) {
         return res.status(400).json({ error: "profileImage is required" });
@@ -347,7 +351,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "No file provided" });
       }
 
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const objectStorageService = new ObjectStorageService();
       
       // Get a presigned upload URL
@@ -404,7 +409,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "No file provided" });
       }
 
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const objectStorageService = new ObjectStorageService();
       
       // Get a presigned upload URL
@@ -497,18 +503,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Vehicle routes
   app.get("/api/vehicles", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const vehiclesList = await storage.getVehicles(userId);
       res.json(vehiclesList);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching vehicles:", error);
-      res.status(500).json({ message: "Failed to fetch vehicles" });
+      res.status(500).json({ error: error.message || "Failed to fetch vehicles" });
     }
   });
 
   app.get("/api/vehicles/active", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const vehicles = await storage.getVehicles(userId);
       if (!vehicles || vehicles.length === 0) {
         return res.status(404).json({ message: "No vehicles found" });
@@ -533,28 +541,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/vehicles/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
+      if (!id) return res.status(400).json({ error: "Vehicle ID is required" });
       const vehicle = await storage.getVehicle(id);
       
       if (!vehicle) {
-        return res.status(404).json({ message: "Vehicle not found" });
+        return res.status(404).json({ error: "Vehicle not found" });
       }
 
-      // Verify ownership
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (vehicle.userId !== userId) {
-        return res.status(403).json({ message: "Forbidden" });
+        return res.status(403).json({ error: "Not authorized to view this vehicle" });
       }
 
       res.json(vehicle);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching vehicle:", error);
-      res.status(500).json({ message: "Failed to fetch vehicle" });
+      res.status(500).json({ error: error.message || "Failed to fetch vehicle" });
     }
   });
 
   app.post("/api/vehicles", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       let vehicleData = req.body;
       const currentYear = new Date().getFullYear();
       
@@ -610,16 +620,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch("/api/vehicles/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
+      if (!id) return res.status(400).json({ error: "Vehicle ID is required" });
       const vehicle = await storage.getVehicle(id);
       
       if (!vehicle) {
-        return res.status(404).json({ message: "Vehicle not found" });
+        return res.status(404).json({ error: "Vehicle not found" });
       }
 
-      // Verify ownership
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (vehicle.userId !== userId) {
-        return res.status(403).json({ message: "Forbidden" });
+        return res.status(403).json({ error: "Not authorized to update this vehicle" });
       }
 
       let vehicleData = req.body;
@@ -799,7 +810,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Verify ownership
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (vehicle.userId !== userId) {
         return res.status(403).json({ message: "Forbidden" });
       }
@@ -823,7 +835,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Verify ownership
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (vehicle.userId !== userId) {
         return res.status(403).json({ message: "Forbidden" });
       }
@@ -870,7 +883,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Verify ownership
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (vehicle.userId !== userId) {
         return res.status(403).json({ message: "Forbidden" });
       }
@@ -887,7 +901,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/vehicles/:vehicleId/documents", isAuthenticated, documentUpload.array('documents', 10), async (req: any, res) => {
     try {
       const { vehicleId } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const files = req.files as Express.Multer.File[];
 
       if (!files || files.length === 0) {
@@ -948,7 +963,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/vehicles/:vehicleId/documents", isAuthenticated, async (req: any, res) => {
     try {
       const { vehicleId } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
       const vehicle = await storage.getVehicle(vehicleId);
       if (!vehicle) {
@@ -970,7 +986,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/vehicles/:vehicleId/documents/:docId", isAuthenticated, async (req: any, res) => {
     try {
       const { vehicleId, docId } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
       const vehicle = await storage.getVehicle(vehicleId);
       if (!vehicle) {
@@ -1011,7 +1028,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/maintenance/recommendations/:vehicleId", isAuthenticated, async (req: any, res) => {
     try {
       const { vehicleId } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       
       const vehicle = await storage.getVehicle(vehicleId);
       
@@ -1092,7 +1110,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Maintenance record routes
   app.get("/api/maintenance", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { vehicleId } = req.query;
       const records = await storage.getMaintenanceRecords(userId, vehicleId as string | undefined);
       res.json(records);
@@ -1104,7 +1123,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/maintenance/recent", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const limit = req.query.limit ? parseInt(req.query.limit as string) : 5;
       const records = await storage.getRecentMaintenanceRecords(userId, limit);
       res.json(records);
@@ -1117,7 +1137,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Scheduled maintenance events (booking-backed calendar events)
   app.get("/api/maintenance/scheduled", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { vehicleId, upcoming } = req.query;
       
       let events;
@@ -1138,7 +1159,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/maintenance/upcoming", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const records = await storage.getMaintenanceRecords(userId);
       const vehicles = await storage.getVehicles(userId);
 
@@ -1260,7 +1282,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Verify ownership
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (record.userId !== userId) {
         return res.status(403).json({ message: "Forbidden" });
       }
@@ -1274,7 +1297,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/maintenance", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       // Validate client data first (without userId)
       const validatedData = insertMaintenanceRecordSchema.parse(req.body);
       // Add userId after validation and convert date string to Date object
@@ -1311,7 +1335,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Verify ownership
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (record.userId !== userId) {
         return res.status(403).json({ message: "Forbidden" });
       }
@@ -1345,7 +1370,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Verify ownership
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (record.userId !== userId) {
         return res.status(403).json({ message: "Forbidden" });
       }
@@ -1361,7 +1387,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Maintenance template routes
   app.get("/api/templates", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const templates = await storage.getMaintenanceTemplates(userId);
       res.json(templates);
     } catch (error) {
@@ -1380,7 +1407,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Verify ownership or system template
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (template.userId !== userId && template.isSystem !== 1) {
         return res.status(403).json({ message: "Forbidden" });
       }
@@ -1394,7 +1422,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/templates", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const validatedData = insertMaintenanceTemplateSchema.parse(req.body);
       const templateData = {
         ...validatedData,
@@ -1423,7 +1452,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Verify ownership and prevent editing system templates
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (template.userId !== userId || template.isSystem === 1) {
         return res.status(403).json({ message: "Cannot edit this template" });
       }
@@ -1452,7 +1482,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Verify ownership and prevent deleting system templates
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (template.userId !== userId || template.isSystem === 1) {
         return res.status(403).json({ message: "Cannot delete this template" });
       }
@@ -1468,7 +1499,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // AI routes - EVO assistant with predictive maintenance, chatbot, and analytics
   app.post("/api/ai/predict", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       let { vehicleId } = req.body;
       
       // If no vehicleId provided, use primary vehicle
@@ -1495,7 +1527,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Streaming AI chat endpoint with Server-Sent Events
   app.post("/api/ai/chat-stream", isAuthenticated, upload.array('images', 5), async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { message, activeVehicleId, context, recentHistory } = req.body;
 
       if (!message || typeof message !== "string") {
@@ -1600,7 +1633,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Non-streaming fallback endpoint
   app.post("/api/ai/chat", isAuthenticated, upload.array('images', 5), async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { message, activeVehicleId } = req.body;
 
       if (!message || typeof message !== "string") {
@@ -1624,7 +1658,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Mechanic AI endpoint - specialized automotive professional
   app.post("/api/evosync/mechanic-ai", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { mode, input, mechanicId } = req.body;
 
       if (!mode || !input) {
@@ -1676,7 +1711,8 @@ You behave EXACTLY like a real professional mechanic.
 
   app.post("/api/ai/analyze", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       let { vehicleId } = req.body;
       
       // If no vehicleId provided, use primary vehicle
@@ -1708,7 +1744,8 @@ You behave EXACTLY like a real professional mechanic.
   // Get cached AI predictions for dashboard (most recent, not expired)
   app.get("/api/ai/predictions-cache", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       
       // Get prediction insights
       const insights = await storage.getAiInsights(userId, "prediction");
@@ -1735,7 +1772,8 @@ You behave EXACTLY like a real professional mechanic.
   // Get cached AI analytics for dashboard (most recent, not expired)
   app.get("/api/ai/analytics-cache", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       
       // Get analytics insights (stored as "anomaly" type)
       const insights = await storage.getAiInsights(userId, "anomaly");
@@ -1761,7 +1799,8 @@ You behave EXACTLY like a real professional mechanic.
 
   app.get("/api/ai/chat-history", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const limit = parseInt(req.query.limit as string) || 50;
       
       const messages = await storage.getAiChatMessages(userId, limit);
@@ -1774,7 +1813,8 @@ You behave EXACTLY like a real professional mechanic.
 
   app.delete("/api/ai/chat-history", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       
       await storage.clearAiChatHistory(userId);
       res.status(204).send();
@@ -1787,7 +1827,8 @@ You behave EXACTLY like a real professional mechanic.
   // POST endpoint for sendBeacon (called on page unload)
   app.post("/api/ai/chat-history-clear", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       
       await storage.clearAiChatHistory(userId);
       res.status(204).send();
@@ -1860,7 +1901,8 @@ You behave EXACTLY like a real professional mechanic.
   // Predictive Maintenance routes
   app.post("/api/predictions/:vehicleId/generate", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { vehicleId } = req.params;
 
       const vehicle = await storage.getVehicle(vehicleId);
@@ -1884,7 +1926,8 @@ You behave EXACTLY like a real professional mechanic.
   // Deep Analytics Generation (fire-and-forget)
   app.post("/api/deep-analysis/:vehicleId", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { vehicleId } = req.params;
 
       const vehicle = await storage.getVehicle(vehicleId);
@@ -1913,7 +1956,8 @@ You behave EXACTLY like a real professional mechanic.
 
   app.get("/api/predictions/:vehicleId", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { vehicleId } = req.params;
 
       const vehicle = await storage.getVehicle(vehicleId);
@@ -1987,7 +2031,8 @@ You behave EXACTLY like a real professional mechanic.
 
   app.get("/api/system-health/:vehicleId", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { vehicleId } = req.params;
 
       const vehicle = await storage.getVehicle(vehicleId);
@@ -2020,7 +2065,8 @@ You behave EXACTLY like a real professional mechanic.
 
   app.get("/api/forecasts/:vehicleId", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { vehicleId } = req.params;
 
       const vehicle = await storage.getVehicle(vehicleId);
@@ -2042,7 +2088,8 @@ You behave EXACTLY like a real professional mechanic.
 
   app.get("/api/analytics/:vehicleId", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { vehicleId } = req.params;
 
       const vehicle = await storage.getVehicle(vehicleId);
@@ -2088,7 +2135,8 @@ You behave EXACTLY like a real professional mechanic.
   // Get vehicle market value (instant calculation)
   app.get("/api/valuation/:vehicleId", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { vehicleId } = req.params;
 
       const vehicle = await storage.getVehicle(vehicleId);
@@ -2106,7 +2154,8 @@ You behave EXACTLY like a real professional mechanic.
   // Maintenance History Import routes
   app.post("/api/maintenance/import/photo", isAuthenticated, upload.array('images', 10), async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { vehicleId } = req.body;
 
       if (!req.files || req.files.length === 0) {
@@ -2149,7 +2198,8 @@ You behave EXACTLY like a real professional mechanic.
 
   app.post("/api/maintenance/import/text", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { text, vehicleId } = req.body;
 
       if (!text || typeof text !== "string") {
@@ -2578,7 +2628,8 @@ You behave EXACTLY like a real professional mechanic.
   app.patch("/api/users/location", isAuthenticated, async (req: any, res) => {
     try {
       // SECURITY: Use authenticated user ID from session, not from client
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       
       // Validate request body
       const validatedData = updateLocationSchema.parse(req.body);
@@ -2724,7 +2775,8 @@ You behave EXACTLY like a real professional mechanic.
 
   app.get("/api/vizos/my-vizos", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const vizos = await storage.getUserVizosByUserId(userId);
       res.json(vizos);
     } catch (error) {
@@ -2746,7 +2798,8 @@ You behave EXACTLY like a real professional mechanic.
 
   app.post("/api/vizos", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       
       if (!req.body.mediaUrl) {
         return res.status(400).json({ error: "mediaUrl is required" });
@@ -2796,7 +2849,8 @@ You behave EXACTLY like a real professional mechanic.
   // Delete a vizo (owner only)
   app.delete("/api/vizos/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const vizoId = req.params.id;
 
       // Get the vizo to check ownership
@@ -2824,7 +2878,8 @@ You behave EXACTLY like a real professional mechanic.
   // Vizo likes routes
   app.get("/api/vizos/likes", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const likedVizoIds = await storage.getUserVizoLikes(userId);
       res.json(likedVizoIds);
     } catch (error) {
@@ -2835,7 +2890,8 @@ You behave EXACTLY like a real professional mechanic.
 
   app.post("/api/vizos/:vizoId/like", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { vizoId } = req.params;
       const result = await storage.toggleVizoLike(vizoId, userId);
       res.json(result);
@@ -2871,7 +2927,8 @@ You behave EXACTLY like a real professional mechanic.
 
   app.post("/api/vizos/:vizoId/comments", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { vizoId } = req.params;
       const { text } = req.body;
       
@@ -2895,7 +2952,8 @@ You behave EXACTLY like a real professional mechanic.
   // Comment likes routes
   app.post("/api/vizos/:vizoId/comments/:commentId/like", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { commentId } = req.params;
       const result = await storage.toggleCommentLike(commentId, userId);
       res.json(result);
@@ -2907,7 +2965,8 @@ You behave EXACTLY like a real professional mechanic.
 
   app.get("/api/vizos/:vizoId/comments/likes", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { vizoId } = req.params;
       const likedCommentIds = await storage.getUserCommentLikes(userId, vizoId);
       res.json(likedCommentIds);
@@ -2922,7 +2981,8 @@ You behave EXACTLY like a real professional mechanic.
   // Track video watch event with interaction metrics
   app.post("/api/vizo/track-watch", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { videoId, watchTimeSeconds, videoLengthSeconds, liked, commented, shared, followedCreator } = req.body;
 
       if (!videoId || watchTimeSeconds === undefined) {
@@ -3006,7 +3066,8 @@ You behave EXACTLY like a real professional mechanic.
   // Get personalized feed with ranked videos
   app.get("/api/feed", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const limit = parseInt(req.query.limit) || 30;
 
       // Get user's interests
@@ -3173,7 +3234,8 @@ You behave EXACTLY like a real professional mechanic.
   // Friend request endpoints
   app.get("/api/friends/requests", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const user = await storage.getUser(userId);
       if (!user) return res.status(404).json({ error: "User not found" });
       
@@ -3202,7 +3264,8 @@ You behave EXACTLY like a real professional mechanic.
 
   app.post("/api/friends/requests/:userId/accept", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const requesterId = req.params.userId;
       
       console.log("Accept request:", { userId, requesterId });
@@ -3280,7 +3343,8 @@ You behave EXACTLY like a real professional mechanic.
 
   app.post("/api/friends/requests/:userId/decline", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const requesterId = req.params.userId;
       
       const currentUser = await storage.getUser(userId);
@@ -3361,7 +3425,8 @@ You behave EXACTLY like a real professional mechanic.
 
   app.get("/api/follows/following", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const following = await storage.getFollowing(userId);
       res.json(following);
     } catch (error) {
@@ -3592,7 +3657,8 @@ You behave EXACTLY like a real professional mechanic.
   // Get bookings for current user's mechanic (auto-detected from auth)
   app.get("/api/mechanics/bookings", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }
@@ -3618,7 +3684,8 @@ You behave EXACTLY like a real professional mechanic.
   // Get current user's mechanic (for bookings page and other mechanic features)
   app.get("/api/mechanics/me", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (!userId) {
         return res.status(401).json(null);
       }
@@ -4329,7 +4396,8 @@ You behave EXACTLY like a real professional mechanic.
   // Create service request - vehicle owner books a mechanic
   app.post("/api/service-requests", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { mechanicId, vehicleId, serviceType, description, requestedDate } = req.body;
 
       if (!mechanicId || !vehicleId || !serviceType) {
@@ -4451,7 +4519,8 @@ You behave EXACTLY like a real professional mechanic.
   // Create a new unified booking (customer booking a mechanic)
   app.post("/api/bookings", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { mechanicId, vehicleId, serviceType, description, requestedDate } = req.body;
       
       console.log("[Booking] Received request:", { mechanicId, vehicleId, serviceType, userId, requestedDate });
@@ -4556,7 +4625,8 @@ You behave EXACTLY like a real professional mechanic.
   // Update booking status (accept, decline, complete)
   app.patch("/api/bookings/:bookingId/status", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { bookingId } = req.params;
       const { status } = req.body;
       
@@ -4632,7 +4702,8 @@ Thank you for trusting AutoRAY with your vehicle.`
   // Get bookings for current customer (user) - shows their booked appointments
   app.get("/api/user/bookings", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }
@@ -4661,7 +4732,8 @@ Thank you for trusting AutoRAY with your vehicle.`
   // LEVEL 8.5: Proactive Insights - Upcoming/overdue/predicted maintenance
   app.get("/api/ai/proactive-insights", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { getProactiveInsights } = await import("./auto-reminder-engine");
       const insights = await getProactiveInsights(userId);
       res.json(insights);
@@ -4674,7 +4746,8 @@ Thank you for trusting AutoRAY with your vehicle.`
   // LEVEL 8.5: Maintenance Plan - Predicted services for a vehicle
   app.get("/api/ai/maintenance-plan", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { vehicleId } = req.query;
       if (!vehicleId) {
         return res.status(400).json({ error: "vehicleId required" });
@@ -4937,7 +5010,8 @@ Thank you for trusting AutoRAY with your vehicle.`
   // VIZO CONVERSATION LIST: Get Vizo friend conversations
   app.get("/messages/vizo", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       
       // Get all people I follow (not just mutuals)
       const following = await storage.getFollowing(userId);
@@ -5010,7 +5084,8 @@ Thank you for trusting AutoRAY with your vehicle.`
   // Get or create Vizo conversation with a user (LEGACY - for backwards compatibility)
   app.post("/api/vizo/conversation/:userId", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const targetUserId = req.params.userId;
       
       if (!targetUserId) {
@@ -5069,7 +5144,8 @@ Thank you for trusting AutoRAY with your vehicle.`
     try {
       const { conversationId } = req.params;
       const { content, type = "text", imageUrl } = req.body;
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       
       if (!content || !content.trim()) {
         return res.status(400).json({ error: "Message cannot be empty" });
@@ -5195,7 +5271,8 @@ Thank you for trusting AutoRAY with your vehicle.`
 
   app.get("/api/follows/following-with-profile", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const following = await storage.getFollowing(userId);
       
       // Check which ones are mutual follows
