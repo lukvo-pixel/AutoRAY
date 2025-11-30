@@ -288,8 +288,8 @@ export default function AIAssistant() {
       // Wait for chat history to refetch before clearing streaming message
       const result = await queryClient.refetchQueries({ queryKey: ["/api/ai/chat-history"] });
       
-      // Only clear streaming message after chat history has been updated
-      if (result.some(q => q.isSuccess)) {
+      // Only clear streaming message after chat history has been updated (defensive check for array)
+      if (Array.isArray(result) && result.some(q => q.isSuccess)) {
         setStreamingMessage("");
         setStreamingActions([]);
       }
