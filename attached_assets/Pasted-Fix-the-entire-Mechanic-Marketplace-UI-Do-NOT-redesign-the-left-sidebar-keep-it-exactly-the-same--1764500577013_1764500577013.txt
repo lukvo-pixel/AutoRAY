@@ -1,0 +1,108 @@
+Fix the entire Mechanic Marketplace UI. Do NOT redesign the left sidebar — keep it exactly the same. Only fix the content on the right side.
+Here is what needs to be corrected:
+
+🔧 1. Fix the Color Issues
+
+The mechanic cards have a blinding neon gradient — replace it with:
+
+A soft blurred dark gradient
+
+Subtle cyan edge glow (very soft)
+
+Make sure all text has high contrast (white / light gray).
+
+The rating badge should use my theme colors, not white rectangles.
+
+🔧 2. Fix the Search Bar (It Looks Horrible)
+
+Replace the current search bar with a single unified search bar row:
+
+New layout inside the search bar row:
+
+Search input
+
+City/ZIP input
+
+Ratings dropdown
+
+Services dropdown
+
+button for “List Your Shop”
+
+Design rules:
+
+Inputs MUST have soft rounded corners, glassmorphism, low opacity.
+
+Placeholder text should be subtle (light gray).
+
+Remove all white backgrounds — they ruin the theme.
+
+🔧 3. Fix the Mechanic Cards
+
+Each mechanic card should:
+
+Use a smooth dark gradient background (same as the rest of the site).
+
+Show the mechanic icon centered at the top.
+
+Display name, rating, location, and services cleanly.
+
+Buttons (View, Call, Book) must:
+
+Be evenly spaced
+
+Same height
+
+Soft neon outline
+
+DO NOT use big gradients or bright neon boxes.
+
+🔧 4. Add Hover Animations
+
+Card lifts slightly on hover
+
+Buttons glow lightly on hover
+
+Search bar highlights on focus
+
+🔧 5. Remove Fake Data
+
+Right now the marketplace is showing dummy mechanics.
+
+Replace the mechanic list with:
+
+A check → If database has 0 mechanics
+→ Show an empty state with a “No mechanics found” placeholder
+
+A clean CTA:
+“Be the first to list your shop.”
+
+NEVER show fake listings.
+
+🔧 6. Fix Filters (Currently Broken)
+
+All filters must:
+
+Update state correctly
+
+Filter mechanics based on real DB values
+
+Reset button must work
+
+Sliders and checkboxes must not be static or decorative
+
+🔧 7. FULL SUCCESS CHECKLIST
+
+Before you finalize, verify the following:
+
+✔ UI renders without “blinding” colors
+✔ Search bar is fully aligned and unified
+✔ Cards match the dark neon theme
+✔ No white or light backgrounds
+✔ Filters work and update results
+✔ Empty state shows when no mechanics exist
+✔ No dummy mechanics appear
+✔ Hover animations feel premium
+✔ No React errors (like “Rendered more hooks than during the previous render”)
+
+Make small commits and fix one category at a time. DO NOT break other pages.
