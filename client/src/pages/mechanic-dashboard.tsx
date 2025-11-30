@@ -58,8 +58,8 @@ export default function MechanicDashboard() {
   }, [bookingsData]);
 
   // Fetch REAL labor cost stats
-  const { data: laborCostStats } = useQuery({
-    queryKey: ["/api/mechanic/labor-cost-stats", mechanic?.id],
+  const { data: laborCostStats = { monthlyLabels: [], monthlyLaborTotals: [], estimatedLaborThisMonth: 0 } } = useQuery({
+    queryKey: ["/api/mechanic/labor-cost-stats", mechanic?.id || "none"],
     queryFn: async () => {
       if (!mechanic?.id) return { monthlyLabels: [], monthlyLaborTotals: [], estimatedLaborThisMonth: 0 };
       try {
@@ -72,6 +72,14 @@ export default function MechanicDashboard() {
     enabled: !!mechanic?.id,
     refetchInterval: 30000,
   });
+
+  // Build labor cost data directly (no extra useMemo needed)
+  const laborCostData = useMemo(() => {
+    return (laborCostStats?.monthlyLabels || []).map((month: string, idx: number) => ({
+      month,
+      laborCost: ((laborCostStats?.monthlyLaborTotals?.[idx]) || 0) / 100,
+    }));
+  }, [laborCostStats]);
 
   const handleListingCreated = async () => {
     await refetch();
@@ -202,15 +210,6 @@ export default function MechanicDashboard() {
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
-
-  // Build labor cost data from API
-  const laborCostData = useMemo(() => {
-    if (!laborCostStats?.monthlyLabels) return [];
-    return laborCostStats.monthlyLabels.map((month: string, idx: number) => ({
-      month,
-      laborCost: (laborCostStats.monthlyLaborTotals?.[idx] || 0) / 100, // Convert cents to dollars
-    }));
-  }, [laborCostStats]);
 
   // Build traffic sources from REAL bookings (referral types)
   const trafficSourceMap = new Map<string, number>();
