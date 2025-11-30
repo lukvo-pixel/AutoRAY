@@ -1,0 +1,175 @@
+Redesign ONLY the Mechanic Dashboard UI. Do NOT touch the main user dashboard or any other pages.
+You must clean up the layout, remove unnecessary sections, and make all graphs and statistics update using REAL data from the mechanic’s shop, not random example numbers.
+
+1. REMOVE & CLEAN UP
+
+Remove the following from the mechanic dashboard:
+
+Membership / pricing boxes
+
+Anything labeled “Free, Pro, Premium”
+
+Random placeholder numbers
+
+All fake analytics
+
+Remove repeated or empty sections
+
+Keep only mechanic-related data and analytics.
+
+2. NEW MECHANIC DASHBOARD LAYOUT (use this EXACT structure)
+
+TOP ROW — KPI CARDS (5 cards):
+
+Jobs Today → show number of active jobs (default 0)
+
+Upcoming Bookings → count of confirmed or pending appointments (default 0)
+
+Messages → unread customer inbox messages (default 0)
+
+Repeat % → returning customers percentage (default 0%)
+
+Revenue (This Month) → total revenue for current month (default $0)
+
+Card styling must match the dark neon theme (same theme as current app).
+
+3. NEXT APPOINTMENT BOX
+
+Below the KPIs add a large box:
+
+Next Appointment:
+Status: [Confirmed / Pending]
+Vehicle: 
+Service:
+Appointment Date & Time
+Buttons: [Details] [Message] [Start Job]
+
+
+If no upcoming booking → show:
+“No upcoming appointments.”
+
+4. SERVICE PERFORMANCE OVERVIEW (Graphs Section)
+
+Add 3 graph cards side-by-side:
+
+1. Revenue Last 6 Months
+
+Line chart
+
+Should pull from REAL mechanic invoices
+
+Default all data to 0 if mechanic hasn’t entered anything
+
+2. Most Requested Services
+
+Bar chart
+
+Uses actual service history logs
+
+Default: empty state
+
+3. Customer Traffic Sources
+
+Donut chart
+
+Uses real referral types (Google, Marketplace, Returning customer, Vizo users, etc.)
+
+Default: empty
+
+IMPORTANT:
+No random seeded values. All data must be pulled from:
+
+Services table
+Jobs table
+Invoices table
+Bookings table
+Messages table
+
+
+If no data exists — display 0 or an empty chart state.
+
+5. EVO SYNC AI SECTION (Mechanic Tools)
+
+Below graphs add:
+
+EvoSync AI — Mechanic Intelligence Suite
+
+Tools:
+
+AI Quote Writer
+
+AI Diagnostics
+
+AI Recommendations
+
+Parts Finder
+
+Customer Reply Generator
+
+Job Time Estimator
+
+These must appear as clean square buttons.
+
+6. BACKEND FIXES — DATA MUST BE REAL, NOT RANDOM
+
+Make sure:
+
+Dashboard KPIs pull from real database values
+
+Graphs use real aggregated data
+
+Next Appointment is the soonest booking
+
+Most Requested Services uses mechanic service logs
+
+Remove any hardcoded / mock data
+
+Numbers should remain 0 until the mechanic actually has activity
+
+7. STYLE REQUIREMENTS
+
+Keep your current theme:
+
+Cyberpunk dark
+
+Neon accents (blue, purple, cyan)
+
+Soft shadows
+
+Smooth card radius
+
+Clean minimal spacing (more uniform)
+
+Model the layout structure from the second reference image (RepairPal) but keep the EvoSync theme.
+
+8. ENSURE FUNCTIONAL FIXES
+
+Fix the following issues:
+
+KPI cards must update dynamically
+
+Graphs must pull live data
+
+Next Appointment must detect real bookings
+
+Buttons “Details”, “Message”, “Start Job”, “Mark Completed” must work
+
+Remove any “Invalid status” API errors
+
+Make sure “Message” button opens the mechanic-customer chat
+
+Ensure messages default to Mechanic tab, not Vizo tab
+
+9. DO NOT MODIFY THESE:
+
+Vizo feed
+
+User dashboard
+
+Themes
+
+Hologram screen
+
+AI Assistant
+
+Only modify mechanic dashboard.

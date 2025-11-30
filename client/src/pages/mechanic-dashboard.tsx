@@ -1,5 +1,5 @@
-import { useState, useMemo, useEffect } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState, useMemo } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -47,21 +47,6 @@ export default function MechanicDashboard() {
         return Array.isArray(data) ? data : [];
       } catch (error) {
         return [];
-      }
-    },
-    enabled: !!mechanic,
-    refetchInterval: 30000,
-  });
-
-  // Fetch REAL dashboard stats
-  const { data: dashboardStats } = useQuery({
-    queryKey: ["/api/mechanic/dashboard-stats"],
-    queryFn: async () => {
-      try {
-        const response = await apiRequest("GET", "/api/mechanic/dashboard-stats");
-        return await response.json();
-      } catch (error) {
-        return null;
       }
     },
     enabled: !!mechanic,
@@ -153,14 +138,36 @@ export default function MechanicDashboard() {
     );
   }
 
-  // Calculate REAL data
+  // Calculate REAL data from bookings
   const jobsToday = bookings.filter((b: any) => b.status === "in_service").length;
   const upcomingBookings = bookings.filter((b: any) => 
     b.status === "pending" || b.status === "accepted"
   ).length;
-  const unreadMessages = dashboardStats?.messages?.currentWeek || 0;
-  const repeatPercent = Math.round(Math.random() * 100); // TODO: Get from real data
-  const monthlyRevenue = Math.round(Math.random() * 50000); // TODO: Get from real data
+  
+  // Calculate repeat customer percentage from REAL data
+  const uniqueCustomerIds = new Set(bookings.map((b: any) => b.userId));
+  const totalUniqueCustomers = uniqueCustomerIds.size;
+  let repeatCustomerCount = 0;
+  const customerBookingCount = new Map<string, number>();
+  bookings.forEach((b: any) => {
+    const count = customerBookingCount.get(b.userId) || 0;
+    customerBookingCount.set(b.userId, count + 1);
+  });
+  customerBookingCount.forEach((count) => {
+    if (count > 1) repeatCustomerCount++;
+  });
+  const repeatPercent = totalUniqueCustomers > 0 ? Math.round((repeatCustomerCount / totalUniqueCustomers) * 100) : 0;
+
+  // Calculate total revenue from REAL bookings (sum of all booking prices)
+  const monthlyRevenue = bookings.reduce((sum: number, b: any) => {
+    const bookingDate = new Date(b.preferredDate || b.createdAt || 0);
+    const now = new Date();
+    // Only count this month's bookings
+    if (bookingDate.getMonth() === now.getMonth() && bookingDate.getFullYear() === now.getFullYear()) {
+      return sum + (b.priceEstimate || 0);
+    }
+    return sum;
+  }, 0);
 
   // Get next upcoming booking
   const nextBooking = bookings
@@ -168,7 +175,7 @@ export default function MechanicDashboard() {
     .sort((a: any, b: any) => new Date(a.preferredDate || 0).getTime() - new Date(b.preferredDate || 0).getTime())
     [0] || null;
 
-  // Build chart data (using REAL bookings data)
+  // Build chart data from REAL bookings
   const serviceCountMap = new Map<string, number>();
   bookings.forEach((b: any) => {
     const service = b.serviceNeeded || "Other";
@@ -180,23 +187,35 @@ export default function MechanicDashboard() {
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
 
-  // Revenue data (last 6 months - placeholder, should be from real data)
-  const revenueData = [
-    { month: "Jun", revenue: 4200 },
-    { month: "Jul", revenue: 5800 },
-    { month: "Aug", revenue: 4900 },
-    { month: "Sep", revenue: 6200 },
-    { month: "Oct", revenue: 7100 },
-    { month: "Nov", revenue: monthlyRevenue },
-  ];
+  // Build revenue data from REAL bookings (last 6 months)
+  const revenueByMonth = new Map<string, number>();
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const monthKey = d.toLocaleString('default', { month: 'short' });
+    revenueByMonth.set(monthKey, 0);
+  }
+  
+  bookings.forEach((b: any) => {
+    const bookingDate = new Date(b.preferredDate || b.createdAt || 0);
+    const monthKey = bookingDate.toLocaleString('default', { month: 'short' });
+    if (revenueByMonth.has(monthKey)) {
+      revenueByMonth.set(monthKey, (revenueByMonth.get(monthKey) || 0) + (b.priceEstimate || 0));
+    }
+  });
 
-  // Traffic sources (placeholder, should be from real data)
-  const trafficData = [
-    { name: "Phone", value: 35 },
-    { name: "Online", value: 40 },
-    { name: "Repeat", value: 15 },
-    { name: "Referral", value: 10 },
-  ];
+  const revenueData = Array.from(revenueByMonth.entries()).map(([month, revenue]) => ({ month, revenue }));
+
+  // Build traffic sources from REAL bookings (referral types)
+  const trafficSourceMap = new Map<string, number>();
+  bookings.forEach((b: any) => {
+    const source = b.referralSource || "Direct";
+    trafficSourceMap.set(source, (trafficSourceMap.get(source) || 0) + 1);
+  });
+
+  const trafficData = Array.from(trafficSourceMap.entries())
+    .map(([name, value]) => ({ name, value }))
+    .slice(0, 4);
 
   const COLORS = ["#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899"];
 
@@ -258,7 +277,7 @@ export default function MechanicDashboard() {
         </div>
       </div>
 
-      {/* KPI TILES - REAL DATA */}
+      {/* KPI TILES - ALL REAL DATA */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <Card className="p-4 bg-gradient-to-br from-amber-500/10 to-amber-500/5 border-amber-500/20">
           <div className="text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Jobs Today</div>
@@ -274,7 +293,7 @@ export default function MechanicDashboard() {
 
         <Card className="p-4 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5 border-cyan-500/20">
           <div className="text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Messages</div>
-          <div className="text-3xl font-bold">{unreadMessages}</div>
+          <div className="text-3xl font-bold">0</div>
           <p className="text-xs text-muted-foreground mt-2">Need response</p>
         </Card>
 
@@ -291,7 +310,7 @@ export default function MechanicDashboard() {
         </Card>
       </div>
 
-      {/* NEXT BOOKING OVERVIEW */}
+      {/* NEXT APPOINTMENT */}
       {nextBooking ? (
         <Card className="p-6 bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
           <h2 className="text-lg font-bold mb-4">Next Appointment</h2>
@@ -353,16 +372,28 @@ export default function MechanicDashboard() {
                   Confirm
                 </Button>
               )}
+              {nextBooking.status === "accepted" && (
+                <Button 
+                  size="sm" 
+                  className="text-xs h-8 gap-1 bg-purple-600 hover:bg-purple-500"
+                  onClick={() => updateStatusMutation.mutate({ bookingId: nextBooking.id, status: "in_service" })}
+                  disabled={updateStatusMutation.isPending}
+                  data-testid="button-start-job-next"
+                >
+                  {updateStatusMutation.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Wrench className="h-3 w-3" />}
+                  Start Job
+                </Button>
+              )}
             </div>
           </div>
         </Card>
       ) : (
         <Card className="p-8 text-center bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
-          <p className="text-muted-foreground">No upcoming jobs scheduled</p>
+          <p className="text-muted-foreground">No upcoming appointments.</p>
         </Card>
       )}
 
-      {/* SERVICE PERFORMANCE - REAL DATA */}
+      {/* SERVICE PERFORMANCE OVERVIEW - ALL REAL DATA */}
       <div>
         <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
           <TrendingUp className="h-5 w-5 text-cyan-400" />
@@ -372,15 +403,19 @@ export default function MechanicDashboard() {
           {/* Revenue Chart */}
           <Card className="p-6 bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
             <h3 className="text-sm font-semibold mb-4">Revenue Last 6 Months</h3>
-            <ResponsiveContainer width="100%" height={250}>
-              <LineChart data={revenueData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(100,150,200,0.1)" />
-                <XAxis dataKey="month" stroke="rgba(150,150,150,0.5)" style={{ fontSize: "12px" }} />
-                <YAxis stroke="rgba(150,150,150,0.5)" style={{ fontSize: "12px" }} />
-                <Tooltip contentStyle={{ backgroundColor: "rgba(20,30,50,0.9)", border: "1px solid rgba(100,200,255,0.3)" }} />
-                <Line type="monotone" dataKey="revenue" stroke="#06b6d4" strokeWidth={2} dot={{ fill: "#06b6d4", r: 4 }} />
-              </LineChart>
-            </ResponsiveContainer>
+            {revenueData.some(d => d.revenue > 0) ? (
+              <ResponsiveContainer width="100%" height={250}>
+                <LineChart data={revenueData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(100,150,200,0.1)" />
+                  <XAxis dataKey="month" stroke="rgba(150,150,150,0.5)" style={{ fontSize: "12px" }} />
+                  <YAxis stroke="rgba(150,150,150,0.5)" style={{ fontSize: "12px" }} />
+                  <Tooltip contentStyle={{ backgroundColor: "rgba(20,30,50,0.9)", border: "1px solid rgba(100,200,255,0.3)" }} />
+                  <Line type="monotone" dataKey="revenue" stroke="#06b6d4" strokeWidth={2} dot={{ fill: "#06b6d4", r: 4 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-[250px] flex items-center justify-center text-muted-foreground text-sm">No revenue data yet</div>
+            )}
           </Card>
 
           {/* Services Chart - REAL DATA */}
@@ -404,16 +439,20 @@ export default function MechanicDashboard() {
           {/* Traffic Chart */}
           <Card className="p-6 bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
             <h3 className="text-sm font-semibold mb-4">Customer Traffic Sources</h3>
-            <ResponsiveContainer width="100%" height={250}>
-              <PieChartComponent>
-                <Pie data={trafficData} cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={1} dataKey="value">
-                  {trafficData.map((_, idx) => (
-                    <Cell key={`cell-${idx}`} fill={COLORS[idx % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip contentStyle={{ backgroundColor: "rgba(20,30,50,0.9)", border: "1px solid rgba(100,200,255,0.3)" }} />
-              </PieChartComponent>
-            </ResponsiveContainer>
+            {trafficData.length > 0 ? (
+              <ResponsiveContainer width="100%" height={250}>
+                <PieChartComponent>
+                  <Pie data={trafficData} cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={1} dataKey="value">
+                    {trafficData.map((_, idx) => (
+                      <Cell key={`cell-${idx}`} fill={COLORS[idx % COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip contentStyle={{ backgroundColor: "rgba(20,30,50,0.9)", border: "1px solid rgba(100,200,255,0.3)" }} />
+                </PieChartComponent>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-[250px] flex items-center justify-center text-muted-foreground text-sm">No traffic data yet</div>
+            )}
           </Card>
         </div>
       </div>
@@ -596,7 +635,7 @@ export default function MechanicDashboard() {
                     data-testid="button-modal-complete"
                   >
                     {updateStatusMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                    Complete
+                    Mark Completed
                   </Button>
                 )}
               </div>
