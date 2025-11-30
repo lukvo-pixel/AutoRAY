@@ -13,14 +13,13 @@ export function usePredictionSSE(isAuthenticated: boolean) {
         eventSource = new EventSource("/api/predictions/events");
 
         eventSource.addEventListener("open", () => {
-          console.log("✓ SSE connected - listening for prediction updates");
+          // SSE connected
         });
 
         // Listen for prediction completion events
         eventSource.addEventListener("prediction:completed", (event) => {
           try {
             const data = JSON.parse(event.data);
-            console.log(`✓ Prediction completed (${data.phase}):`, data);
 
             // Invalidate prediction-related queries for this specific vehicle
             // Handle both string and array query keys (TanStack Query v5)
@@ -50,10 +49,8 @@ export function usePredictionSSE(isAuthenticated: boolean) {
                 );
               },
             });
-
-            console.log("Dashboard queries invalidated - will auto-refresh");
           } catch (error) {
-            console.error("Error parsing prediction:completed event:", error);
+            // Silent error handling
           }
         });
 
@@ -61,7 +58,6 @@ export function usePredictionSSE(isAuthenticated: boolean) {
         eventSource.addEventListener("prediction:refined", (event) => {
           try {
             const data = JSON.parse(event.data);
-            console.log(`✓ AI refinement completed:`, data);
 
             // Invalidate queries again to show refined AI predictions
             // Handle both string and array query keys (TanStack Query v5)
@@ -91,10 +87,8 @@ export function usePredictionSSE(isAuthenticated: boolean) {
                 );
               },
             });
-
-            console.log("Dashboard queries refreshed with AI-refined predictions");
           } catch (error) {
-            console.error("Error parsing prediction:refined event:", error);
+            // Silent error handling
           }
         });
 
@@ -102,12 +96,9 @@ export function usePredictionSSE(isAuthenticated: boolean) {
         eventSource.addEventListener("prediction:error", (event) => {
           try {
             const data = JSON.parse(event.data);
-            console.error(`✗ Prediction failed:`, data);
-            
-            // Could show a toast notification here if needed
-            // For now, just log the error - predictions will retry on next request
+            // Silent error - predictions will retry on next request
           } catch (error) {
-            console.error("Error parsing prediction:error event:", error);
+            // Silent error handling
           }
         });
 
@@ -115,7 +106,6 @@ export function usePredictionSSE(isAuthenticated: boolean) {
         eventSource.addEventListener("analysis:fallback", (event) => {
           try {
             const data = JSON.parse(event.data);
-            console.log(`✓ Deep Analysis fallback completed:`, data);
 
             // Invalidate all analytics-related queries to show new data
             queryClient.invalidateQueries({
@@ -140,10 +130,8 @@ export function usePredictionSSE(isAuthenticated: boolean) {
                 );
               },
             });
-
-            console.log("Dashboard analytics queries invalidated - will auto-refresh");
           } catch (error) {
-            console.error("Error parsing analysis:fallback event:", error);
+            // Silent error handling
           }
         });
 
@@ -151,7 +139,6 @@ export function usePredictionSSE(isAuthenticated: boolean) {
         eventSource.addEventListener("analysis:refined", (event) => {
           try {
             const data = JSON.parse(event.data);
-            console.log(`✓ Deep Analysis AI refinement completed:`, data);
 
             // Invalidate queries again to show AI-refined analytics
             queryClient.invalidateQueries({
@@ -176,10 +163,8 @@ export function usePredictionSSE(isAuthenticated: boolean) {
                 );
               },
             });
-
-            console.log("Dashboard queries refreshed with AI-refined analytics");
           } catch (error) {
-            console.error("Error parsing analysis:refined event:", error);
+            // Silent error handling
           }
         });
 
@@ -187,16 +172,13 @@ export function usePredictionSSE(isAuthenticated: boolean) {
         eventSource.addEventListener("analysis:error", (event) => {
           try {
             const data = JSON.parse(event.data);
-            console.error(`✗ Deep Analysis failed:`, data);
-            
-            // Log error for debugging - analytics will retry on next request
+            // Silent error - analytics will retry on next request
           } catch (error) {
-            console.error("Error parsing analysis:error event:", error);
+            // Silent error handling
           }
         });
 
         eventSource.addEventListener("error", (error) => {
-          console.error("SSE connection error:", error);
           eventSource?.close();
           
           // Reconnect after 5 seconds
@@ -207,7 +189,7 @@ export function usePredictionSSE(isAuthenticated: boolean) {
           }, 5000);
         });
       } catch (error) {
-        console.error("Failed to establish SSE connection:", error);
+        // Silent error handling
       }
     };
 
@@ -216,7 +198,6 @@ export function usePredictionSSE(isAuthenticated: boolean) {
     // Cleanup on unmount or auth change
     return () => {
       if (eventSource) {
-        console.log("Closing SSE connection");
         eventSource.close();
       }
     };

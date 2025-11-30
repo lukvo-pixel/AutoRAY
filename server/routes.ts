@@ -506,7 +506,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const vehicles = await storage.getVehicles(userId);
       if (!vehicles || vehicles.length === 0) {
-        return res.json(null);
+        return res.status(404).json({ message: "No vehicles found" });
       }
       
       // Try to get the active vehicle from localStorage preference

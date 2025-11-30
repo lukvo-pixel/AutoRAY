@@ -142,9 +142,9 @@ export default function ChatPage() {
   const sendMutation = useMutation({
     mutationFn: async (content: string) => {
       if (activeTab === "vizo") {
-        return apiRequest("POST", `/api/vizo/messages/${selectedConversation}`, { content });
+        return apiRequest(`/api/vizo/messages/${selectedConversation}`, "POST", { content });
       } else {
-        return apiRequest("POST", `/api/chat/conversations/${selectedConversation}/messages`, { content });
+        return apiRequest(`/api/chat/conversations/${selectedConversation}/messages`, "POST", { content });
       }
     },
     onSuccess: () => {

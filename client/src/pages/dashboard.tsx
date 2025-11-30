@@ -203,13 +203,12 @@ export default function Dashboard() {
     
     // If analytics missing and not already triggered for this vehicle
     if (!analyticsExist && !analyticsTriggeredRef.current.has(activeVehicle.id)) {
-      console.log("🚀 Auto-triggering deep analysis for vehicle", activeVehicle.id);
       analyticsTriggeredRef.current.add(activeVehicle.id);
       
       // Fire-and-forget API call
-      apiRequest(`/api/deep-analysis/${activeVehicle.id}`, "POST")
-        .then(() => console.log("✓ Deep analysis triggered"))
-        .catch((error) => console.error("❌ Failed to trigger deep analysis:", error));
+      apiRequest(`/api/deep-analysis/${activeVehicle.id}`, "POST").catch(() => {
+        // Silently ignore failures - predictions will retry on next request
+      });
     }
   }, [activeVehicle?.id, systemHealth, vehicleAnalytics, forecasts]);
 
@@ -228,8 +227,6 @@ export default function Dashboard() {
     if (hologramRequestedRef.current.has(vehicleKey)) return;
     hologramRequestedRef.current.add(vehicleKey);
     
-    console.log("🎨 Requesting hologram model for:", vehicleQuery);
-    
     // Request the hologram model
     fetch("/api/hologram/request-model", {
       method: "POST",
@@ -239,13 +236,17 @@ export default function Dashboard() {
     })
       .then(res => res.json())
       .then(data => {
-        if (data.status === "ready" && data.slug) {
+        if (data?.status === "ready" && data?.slug) {
           const modelPath = `/models/${data.slug}.glb`;
-          console.log("✓ Hologram model ready:", modelPath);
           setHologramModelPath(modelPath);
+        } else if (!data?.slug) {
+          // Fallback: generate placeholder if no model available
+          setHologramModelPath(`/models/default-${activeVehicle.vehicleType || 'sedan'}.glb`);
         }
       })
-      .catch(error => console.error("❌ Failed to request hologram model:", error));
+      .catch(() => {
+        // Silently fail - hologram is optional
+      });
   }, [activeVehicle]);
 
   // Get next service due from upcoming maintenance (filter to active vehicle)
