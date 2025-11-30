@@ -3983,6 +3983,7 @@ You behave EXACTLY like a real professional mechanic.
       if (req.body.description !== undefined) updateData.description = req.body.description;
       if (req.body.photos !== undefined) updateData.photos = req.body.photos;
       if (req.body.services !== undefined) updateData.services = req.body.services;
+      if (req.body.servicesDetail !== undefined) updateData.servicesDetail = req.body.servicesDetail;
       if (req.body.website !== undefined) updateData.website = req.body.website;
       if (req.body.latitude !== undefined) updateData.latitude = req.body.latitude;
       if (req.body.longitude !== undefined) updateData.longitude = req.body.longitude;

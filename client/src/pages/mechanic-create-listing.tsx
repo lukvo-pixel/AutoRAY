@@ -44,18 +44,56 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { z } from "zod";
 
-const SERVICES = [
-  "Oil Change",
-  "Brake Service",
-  "Engine Diagnostics",
-  "Battery Replacement",
-  "Transmission Repair",
-  "AC / Heating",
-  "Tire Service",
-  "Hybrid / EV Service",
-  "General Inspection",
-  "Suspension / Steering",
-  "Alignment / Balancing",
+const SERVICES_CATALOG = [
+  // Core Maintenance
+  { name: "Oil Change", minHours: 0.3, maxHours: 0.5 },
+  { name: "Brake Pads Replacement", minHours: 1, maxHours: 1.5 },
+  { name: "Rotors + Pads", minHours: 1.5, maxHours: 2 },
+  { name: "Tire Rotation", minHours: 0.3, maxHours: 0.3 },
+  { name: "Wheel Alignment", minHours: 1, maxHours: 1.5 },
+  { name: "Tire Mount/Balancing", minHours: 0.8, maxHours: 1.2 },
+  { name: "Air Filter", minHours: 0.2, maxHours: 0.2 },
+  { name: "Cabin Filter", minHours: 0.3, maxHours: 0.3 },
+  { name: "Battery Replacement", minHours: 0.3, maxHours: 0.5 },
+  // Engine
+  { name: "Spark Plugs", minHours: 1, maxHours: 2.5 },
+  { name: "Engine Diagnostic", minHours: 0.3, maxHours: 0.5 },
+  { name: "Serpentine Belt", minHours: 0.5, maxHours: 1 },
+  { name: "Timing Belt", minHours: 4, maxHours: 7 },
+  { name: "Water Pump", minHours: 2, maxHours: 4 },
+  { name: "Valve Cover Gasket", minHours: 1.5, maxHours: 3 },
+  { name: "Oil Leak Diagnosis", minHours: 1, maxHours: 2 },
+  // Transmission & Drivetrain
+  { name: "Transmission Fluid Change", minHours: 1, maxHours: 1.5 },
+  { name: "Transmission Flush", minHours: 1.5, maxHours: 2 },
+  { name: "Differential Service", minHours: 0.5, maxHours: 1 },
+  { name: "CV Axle", minHours: 1, maxHours: 1.5 },
+  { name: "Clutch Replacement", minHours: 5, maxHours: 8 },
+  // Cooling System
+  { name: "Coolant Flush", minHours: 0.5, maxHours: 1 },
+  { name: "Radiator Replacement", minHours: 1.5, maxHours: 3 },
+  { name: "Thermostat Replacement", minHours: 1, maxHours: 2 },
+  { name: "Hose Replacement", minHours: 0.5, maxHours: 1 },
+  // Suspension & Steering
+  { name: "Struts/Shocks", minHours: 2, maxHours: 3 },
+  { name: "Control Arm", minHours: 1.5, maxHours: 3 },
+  { name: "Ball Joint", minHours: 1, maxHours: 1.5 },
+  { name: "Tie Rod", minHours: 1, maxHours: 1.5 },
+  { name: "Power Steering Flush", minHours: 0.5, maxHours: 0.5 },
+  // Exhaust
+  { name: "Muffler Replacement", minHours: 0.5, maxHours: 1 },
+  { name: "Catalytic Converter", minHours: 1.5, maxHours: 2.5 },
+  { name: "Exhaust Leak Repair", minHours: 0.5, maxHours: 1 },
+  // Electrical
+  { name: "Alternator", minHours: 1, maxHours: 2 },
+  { name: "Starter", minHours: 1, maxHours: 1.5 },
+  { name: "Sensor Replacement", minHours: 0.5, maxHours: 1 },
+  { name: "Headlight/Bulb", minHours: 0.2, maxHours: 0.5 },
+  // Additional Services
+  { name: "AC Recharge", minHours: 0.5, maxHours: 1 },
+  { name: "AC Diagnosis", minHours: 0.5, maxHours: 1 },
+  { name: "Full Vehicle Inspection", minHours: 1, maxHours: 1 },
+  { name: "Pre-Purchase Inspection", minHours: 1, maxHours: 1.5 },
 ];
 
 const CERTIFICATIONS = [
@@ -109,13 +147,21 @@ interface MechanicCreateListingProps {
   onCreated?: () => void;
 }
 
+interface ServiceWithPrice {
+  name: string;
+  laborHoursMin: number;
+  laborHoursMax: number;
+  price: number;
+  isNegotiable: boolean;
+}
+
 export default function MechanicCreateListing({ onCreated }: MechanicCreateListingProps = {}) {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const { refreshMechanicState } = useMechanicContext();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [currentStep, setCurrentStep] = useState(1);
-  const [selectedServices, setSelectedServices] = useState<string[]>([]);
+  const [selectedServices, setSelectedServices] = useState<ServiceWithPrice[]>([]);
   const [selectedCertifications, setSelectedCertifications] = useState<string[]>([]);
   const [selectedContactMethods, setSelectedContactMethods] = useState<string[]>([]);
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
@@ -225,9 +271,32 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
     setUploadedImages((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleServiceToggle = (service: string) => {
+  const handleServiceToggle = (serviceFromCatalog: { name: string; minHours: number; maxHours: number }) => {
+    setSelectedServices((prev) => {
+      const exists = prev.find(s => s.name === serviceFromCatalog.name);
+      if (exists) {
+        return prev.filter(s => s.name !== serviceFromCatalog.name);
+      } else {
+        return [...prev, {
+          name: serviceFromCatalog.name,
+          laborHoursMin: serviceFromCatalog.minHours,
+          laborHoursMax: serviceFromCatalog.maxHours,
+          price: 0,
+          isNegotiable: false,
+        }];
+      }
+    });
+  };
+
+  const handleServicePriceChange = (serviceName: string, price: number) => {
     setSelectedServices((prev) =>
-      prev.includes(service) ? prev.filter((s) => s !== service) : [...prev, service]
+      prev.map(s => s.name === serviceName ? { ...s, price } : s)
+    );
+  };
+
+  const handleServiceNegotiableToggle = (serviceName: string) => {
+    setSelectedServices((prev) =>
+      prev.map(s => s.name === serviceName ? { ...s, isNegotiable: !s.isNegotiable } : s)
     );
   };
 
@@ -350,7 +419,8 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
       website: formData.website || "",
       description: formData.description,
       photos: uploadedImages,
-      services: selectedServices,
+      services: selectedServices.map(s => s.name),
+      servicesDetail: selectedServices,
       certifications: selectedCertifications,
       yearsInBusiness: formData.yearsInBusiness || 0,
       specialDealTitle: formData.specialDealTitle,
@@ -721,38 +791,72 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                 <div className="space-y-6">
                   <div>
                     <h2 className="text-2xl font-bold flex items-center gap-2 mb-2">
-                      <span className="text-3xl">🔧</span> Services Offered
+                      <span className="text-3xl">🔧</span> Services & Pricing
                     </h2>
-                    <p className="text-muted-foreground">Select at least one service your shop provides *</p>
+                    <p className="text-muted-foreground">Select services and set your labor rates *</p>
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    {SERVICES.map((service) => (
-                      <button
-                        key={service}
-                        type="button"
-                        onClick={() => handleServiceToggle(service)}
-                        className={`p-3 rounded-lg border-2 transition-all font-medium text-sm ${
-                          selectedServices.includes(service)
-                            ? "bg-primary/20 border-primary text-primary"
-                            : "border-primary/20 bg-background/50 text-muted-foreground hover:border-primary/50"
-                        }`}
-                        data-testid={`button-service-${service}`}
-                      >
-                        {service}
-                      </button>
-                    ))}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-96 overflow-y-auto pr-2">
+                    {SERVICES_CATALOG.map((service) => {
+                      const selected = selectedServices.find(s => s.name === service.name);
+                      return (
+                        <div key={service.name} className={`p-4 rounded-lg border-2 transition-all ${
+                          selected
+                            ? "bg-primary/10 border-primary/50"
+                            : "border-primary/20 bg-background/50"
+                        }`}>
+                          <div className="flex items-start justify-between gap-2 mb-3">
+                            <div>
+                              <p className="font-medium text-sm">{service.name}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {service.minHours}–{service.maxHours} hrs
+                              </p>
+                            </div>
+                            <Checkbox
+                              checked={!!selected}
+                              onCheckedChange={() => handleServiceToggle(service)}
+                              data-testid={`checkbox-service-${service.name}`}
+                            />
+                          </div>
+                          {selected && (
+                            <div className="space-y-2">
+                              <div>
+                                <label className="text-xs font-medium">Labor Price ($)</label>
+                                <Input
+                                  type="number"
+                                  min="0"
+                                  step="0.01"
+                                  value={selected.price}
+                                  onChange={(e) => handleServicePriceChange(service.name, parseFloat(e.target.value) || 0)}
+                                  placeholder="0.00"
+                                  className="bg-background/50 border-primary/20 text-sm"
+                                  data-testid={`input-price-${service.name}`}
+                                />
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Checkbox
+                                  checked={selected.isNegotiable}
+                                  onCheckedChange={() => handleServiceNegotiableToggle(service.name)}
+                                  data-testid={`checkbox-negotiable-${service.name}`}
+                                />
+                                <label className="text-xs font-medium">Negotiable</label>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
 
                   {selectedServices.length === 0 && (
-                    <p className="text-sm text-destructive">At least one service is required</p>
+                    <p className="text-sm text-destructive">Select at least one service</p>
                   )}
 
                   {selectedServices.length > 0 && (
                     <div className="p-4 bg-primary/10 border border-primary/30 rounded-lg">
                       <p className="text-sm text-muted-foreground">
                         <strong>Selected: </strong>
-                        {selectedServices.join(", ")}
+                        {selectedServices.length} service{selectedServices.length !== 1 ? 's' : ''}
                       </p>
                     </div>
                   )}

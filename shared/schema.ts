@@ -613,6 +613,13 @@ export const insertMechanicsSchema = createInsertSchema(mechanics).omit({
   description: z.string().max(5000).optional(),
   photos: z.array(z.string()).default([]),
   services: z.array(z.string()).min(1), // Allow multiple services
+  servicesDetail: z.array(z.object({
+    name: z.string(),
+    laborHoursMin: z.number(),
+    laborHoursMax: z.number(),
+    price: z.number(),
+    isNegotiable: z.boolean().default(false),
+  })).optional(),
   specializations: z.array(z.string()).optional(),
   rating: z.number().min(0).max(5).default(5),
   latitude: z.string().optional().or(z.literal("")),
