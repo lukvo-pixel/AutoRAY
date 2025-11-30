@@ -31,15 +31,15 @@ export default function MechanicOnboarding() {
       address: "",
       phone: "",
       website: "",
-      services: [""],
+      services: [],
+      servicesDetail: [],
       latitude: "",
       longitude: "",
       yearsInBusiness: undefined,
-      specialDiscountDescription: "",
-      negotiablePricing: 0,
-      negotiablePricingNote: "",
-      flatRateDeal: "",
-      bundleOffer: "",
+      description: "",
+      photos: [],
+      specializations: [],
+      certifications: [],
     },
   });
 
@@ -71,9 +71,56 @@ export default function MechanicOnboarding() {
     <div className="p-6 max-w-2xl mx-auto">
       <Form {...form}>
         <form
-          onSubmit={form.handleSubmit((data) => createMechanicMutation.mutate(data))}
+          onSubmit={form.handleSubmit((data) => {
+            console.log("Form data:", data);
+            createMechanicMutation.mutate(data);
+          })}
           className="space-y-6"
         >
+          {/* Business Info */}
+          <div className="space-y-4">
+            <h2 className="text-lg font-semibold">Business Information</h2>
+            <FormField
+              control={form.control}
+              name="businessName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Business Name *</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Your Shop Name" {...field} data-testid="input-business-name" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="address"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Address *</FormLabel>
+                  <FormControl>
+                    <Input placeholder="123 Main St" {...field} data-testid="input-address" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="phone"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Phone</FormLabel>
+                  <FormControl>
+                    <Input placeholder="(555) 123-4567" {...field} data-testid="input-phone" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
           {/* Services & Pricing Catalog */}
           <ServicesCatalogComponent
             onServicesChange={(selectedServices) => {
