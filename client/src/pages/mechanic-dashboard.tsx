@@ -7,7 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { 
   Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageCircle, Wrench, X, MapPin, Star, 
-  BarChart3, MessageSquare, Clock, DollarSign, TrendingUp, Eye
+  BarChart3, MessageSquare, Clock, DollarSign, TrendingUp, Eye, Sparkles, 
+  Award, Bot
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -120,32 +121,93 @@ export default function MechanicDashboard() {
   if (!mechanic) {
     return (
       <>
-        <div className="p-6 max-w-7xl mx-auto">
-          <div className="mb-6 p-4 bg-amber-500/10 border border-amber-500/20 rounded-lg flex items-start gap-3">
-            <AlertCircle className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" />
-            <div className="flex-1">
-              <h3 className="font-semibold text-amber-900 dark:text-amber-100">Complete Your Mechanic Setup</h3>
-              <p className="text-sm text-amber-800 dark:text-amber-200 mt-1">
-                Create your shop profile to unlock all mechanic tools and start receiving bookings.
-              </p>
-            </div>
+        <div className="relative min-h-screen overflow-hidden" style={{ background: 'linear-gradient(135deg, #0A0F1F 0%, #1a1a3a 100%)' }}>
+          {/* Subtle hologram background lines */}
+          <div className="absolute inset-0 opacity-5 pointer-events-none">
+            <svg className="w-full h-full" preserveAspectRatio="none">
+              <defs>
+                <pattern id="hologram" x="100" y="100" width="100" height="100" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="100" y2="100" stroke="#4D7CFF" strokeWidth="0.5" />
+                  <line x1="100" y1="0" x2="0" y2="100" stroke="#8A2BE2" strokeWidth="0.5" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#hologram)" />
+            </svg>
           </div>
 
-          <div className="flex items-center justify-center min-h-[calc(100vh-200px)]">
-            <Card className="p-12 bg-gradient-to-br from-primary/10 via-purple-500/5 to-transparent border-primary/20 text-center space-y-6 max-w-md">
-              <div className="flex justify-center">
-                <div className="p-4 bg-primary/10 rounded-full">
-                  <Wrench className="h-16 w-16 text-primary" />
+          {/* Main Content */}
+          <div className="relative z-10 min-h-screen flex items-center justify-center p-6">
+            <div className="w-full max-w-2xl">
+              {/* Premium Glassmorphism Card */}
+              <Card className="relative border border-cyan-400/20 bg-gradient-to-br from-[rgba(20,25,45,0.7)] via-[rgba(20,25,45,0.6)] to-[rgba(20,25,45,0.5)] backdrop-blur-xl shadow-2xl space-y-8 p-8 md:p-12">
+                {/* Neon glow effect */}
+                <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-cyan-400/5 via-purple-400/5 to-cyan-400/5 pointer-events-none" />
+
+                <div className="relative z-10 space-y-8">
+                  {/* Header */}
+                  <div className="text-center space-y-3">
+                    <div className="flex justify-center mb-4">
+                      <div className="p-3 rounded-full bg-gradient-to-r from-cyan-400/20 to-purple-400/20 border border-cyan-400/30">
+                        <Sparkles className="h-8 w-8 text-cyan-400" />
+                      </div>
+                    </div>
+                    <h1 className="text-4xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+                      Create Your Mechanic Shop Profile
+                    </h1>
+                    <p className="text-muted-foreground text-lg">
+                      Unlock bookings, shop tools, customer messages, and full EvoSync AI support.
+                    </p>
+                  </div>
+
+                  {/* Three Steps */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {[
+                      { step: 1, title: "Shop Info", desc: "Shop name, location, description" },
+                      { step: 2, title: "Services Offered", desc: "Services + pricing" },
+                      { step: 3, title: "Verification", desc: "Upload photos, optional license" }
+                    ].map((item) => (
+                      <div key={item.step} className="p-4 rounded-lg border border-cyan-400/20 bg-[rgba(20,25,45,0.4)] backdrop-blur text-center space-y-2 hover:border-cyan-400/40 transition-colors">
+                        <div className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-gradient-to-r from-cyan-400/30 to-purple-400/30 border border-cyan-400/50 text-xs font-bold text-cyan-400">
+                          {item.step}
+                        </div>
+                        <p className="font-semibold text-sm">{item.title}</p>
+                        <p className="text-xs text-muted-foreground">{item.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Benefits Row */}
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-4 border-t border-cyan-400/10">
+                    {[
+                      { icon: Zap, label: "Instant booking\nmanagement" },
+                      { icon: MessageCircle, label: "Customer\nmessaging" },
+                      { icon: Award, label: "Review & rating\ntools" },
+                      { icon: Bot, label: "EvoSync AI quoting &\ndiagnostics" }
+                    ].map((item, i) => (
+                      <div key={i} className="flex flex-col items-center gap-2 text-center">
+                        <item.icon className="h-5 w-5 text-cyan-400" />
+                        <p className="text-xs text-muted-foreground leading-tight">{item.label}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* CTA Button */}
+                  <Button
+                    size="lg"
+                    onClick={() => setShowWizard(true)}
+                    data-testid="button-create-first-listing"
+                    className="w-full h-14 text-base font-semibold relative overflow-hidden group"
+                    style={{
+                      background: 'linear-gradient(90deg, #4D7CFF 0%, #8A2BE2 100%)',
+                      boxShadow: '0 0 20px rgba(77, 124, 255, 0.5), 0 0 40px rgba(138, 43, 226, 0.3)'
+                    }}
+                  >
+                    <span className="relative z-10">✨ Create My Shop</span>
+                    <div className="absolute inset-0 bg-white/10 group-hover:bg-white/20 transition-colors" />
+                  </Button>
                 </div>
-              </div>
-              <div className="space-y-2">
-                <h2 className="text-3xl font-bold">Create Your Shop</h2>
-                <p className="text-muted-foreground text-lg">Set up your shop profile and start receiving bookings.</p>
-              </div>
-              <Button size="lg" onClick={() => setShowWizard(true)} data-testid="button-create-first-listing" className="h-12 px-8 text-base">
-                + Create Your Shop
-              </Button>
-            </Card>
+              </Card>
+            </div>
           </div>
 
           <Dialog open={showWizard} onOpenChange={setShowWizard}>
