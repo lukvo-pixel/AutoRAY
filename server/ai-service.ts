@@ -458,11 +458,15 @@ export async function chatWithAIStream(
   recentHistory?: any[]
 ) {
   try {
+    console.log('🤖 [EvoSync] chatWithAIStream called:', { userId: userId.substring(0, 8), messageLength: message.length, hasImages: !!imageFiles?.length });
+    
     // Get user's vehicle data and chat history
     const [chatHistory, vehicles] = await Promise.all([
       storage.getAiChatMessages(userId, 10),
       storage.getVehicles(userId),
     ]);
+    
+    console.log('📊 [EvoSync] Retrieved data:', { chatHistoryLength: chatHistory.length, vehicleCount: vehicles.length });
     
     // Build vehicle context with active vehicle ID - BEFORE system prompt
     let vehicleContext = injectedContext || (await buildVehicleContext(userId, activeVehicleId));

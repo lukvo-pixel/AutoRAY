@@ -1521,7 +1521,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { message, activeVehicleId, context, recentHistory } = req.body;
 
+      console.log('🎙️ [EvoSync] Chat stream endpoint called:', { userId, message: message?.substring(0, 50), hasContext: !!context, hasHistory: !!recentHistory });
+
       if (!message || typeof message !== "string") {
+        console.error('❌ [EvoSync] Message validation failed:', { message, type: typeof message });
         return res.status(400).json({ message: "Message is required" });
       }
 
