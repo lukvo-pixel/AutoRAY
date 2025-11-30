@@ -16,15 +16,13 @@ export interface NextBooking {
  * Filters for future bookings with relevant statuses
  */
 export async function getNextBooking(userId: string): Promise<NextBooking | null> {
-  const now = new Date();
-  
   try {
     const result = await db
       .select({
         id: bookings.id,
         startDateTime: bookings.preferredDate,
         serviceName: bookings.serviceNeeded,
-        mechanicName: mechanics.shopName,
+        mechanicName: mechanics.businessName,
         vehicleName: vehicles.nickname,
         status: bookings.status,
       })
@@ -34,7 +32,7 @@ export async function getNextBooking(userId: string): Promise<NextBooking | null
       .where(
         and(
           eq(bookings.userId, userId),
-          inArray(bookings.status, ["pending", "confirmed", "in_progress"])
+          inArray(bookings.status, ["pending", "accepted", "in_service"])
         )
       )
       .orderBy(bookings.preferredDate)
@@ -51,7 +49,7 @@ export async function getNextBooking(userId: string): Promise<NextBooking | null
       serviceName: booking.serviceName,
       mechanicName: booking.mechanicName || "Mechanic",
       vehicleName: booking.vehicleName || "Your Vehicle",
-      status: (booking.status as "pending" | "confirmed" | "in_progress") || "pending",
+      status: "confirmed",
     };
   } catch (error) {
     console.error("Error fetching next booking:", error);
