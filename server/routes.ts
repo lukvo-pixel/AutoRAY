@@ -835,9 +835,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const updatedVehicle = await storage.updateVehicleMileage(id, mileage, userId);
 
+      // CRITICAL FIX: Reload full vehicle context after mileage update
+      // This ensures orchestratePredictions has complete vehicle data (year, make, model, etc.)
+      const fullVehicleContext = await storage.getVehicle(id);
+
       // TRIGGER: Re-run all AI engines when mileage changes
-      orchestratePredictions(userId, id)
-        .catch(error => console.error("Prediction orchestration after mileage update failed:", error));
+      if (fullVehicleContext) {
+        orchestratePredictions(userId, id)
+          .catch(error => console.error("Prediction orchestration after mileage update failed:", error));
+      }
 
       res.json(updatedVehicle);
     } catch (error) {

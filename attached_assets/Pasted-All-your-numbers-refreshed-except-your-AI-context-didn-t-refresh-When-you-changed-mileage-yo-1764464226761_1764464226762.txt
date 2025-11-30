@@ -1,0 +1,129 @@
+All your numbers refreshed except…
+
+your AI context didn’t refresh.**
+
+When you changed mileage →
+your UI updated the display
+but your AI backend lost the previous vehicle context,
+so your predictive engine now thinks:
+
+“No data found → No Critical Issues”
+
+That’s why:
+
+✔ Predictive Maintenance = blank / empty
+✔ Smart Analytics looks static / empty
+✔ System Health now jumped to 0–51% randomly
+✔ Badges switched to “Warning”
+✔ Some systems show “0%” (brakes)
+✔ That’s why everything is orange
+
+This is not random — it means your app is now missing:
+
+vehicleContext.lastService
+
+vehicleContext.mileageHistory
+
+vehicleContext.drivingStyle
+
+vehicleContext.environment
+
+vehicleContext.climate
+
+vehicleContext.serviceRecords
+
+And your predictive model is trying to run:
+with NOTHING.
+
+When context = undefined → predictive model returns:
+
+empty arrays
+
+null
+
+default warnings
+
+“0%”
+
+“condition stable”
+
+etc.
+
+That’s why predictive maintenance is ENTIRELY BLANK.
+
+🧠 THE ROOT CAUSE:
+
+Your code just did this:
+
+vehicleContext = null
+
+
+because when you updated mileage, your API update call overwrote your entire vehicle object instead of merging it.
+
+Your function likely looks like:
+
+updateVehicle(vehicleId, newData)
+
+
+But instead of MERGING this:
+
+{ mileage: 100000 }
+
+
+You replaced the whole vehicle:
+
+{ mileage: 100000 }
+
+
+Meaning every other field died.
+
+🔥 WHAT YOU NEED: A FIX IN REPLIT
+
+Copy + paste this into Replit AI:
+
+Fix the critical issue where updating vehicle mileage wipes out the rest of the vehicle context.
+
+The updateVehicle API call is replacing the entire vehicle object with ONLY the new mileage field, causing:
+- lost service history
+- lost driving style
+- lost environment/climate
+- lost maintenance logs
+- vehicleContext becomes null
+- predictive maintenance returns empty
+- smart analytics freezes
+- system health becomes 0–40%
+- everything switches to "Warning"
+
+Implement the following fix:
+
+1. Update updateVehicle() so that it MERGES fields instead of replacing the whole object:
+   - load previous vehicle object first
+   - merge new fields into the existing object
+   - write back the merged object
+
+2. Add a redundant protection layer:
+   If a field is missing in the update request, keep the existing value.
+
+3. After fixing the merge behavior:
+   - regenerate vehicleContext
+   - rerun predictive maintenance
+   - rerun smart analytics
+   - rerun vehicle system health calculations
+
+4. Ensure vehicleContext ALWAYS contains:
+   mileage
+   year, make, model
+   type
+   service history
+   environment
+   driving habits
+   climate
+   maintenance logs
+   odometer history
+
+Use deep merge logic, not shallow overwrite.
+
+Confirm by updating from 20,000 → 100,000 miles:
+- Predictive Maintenance should show 3–5 items
+- Smart Analytics should adjust trends
+- System Health should show real percentages (not zeros)

@@ -111,10 +111,16 @@ export function applyAllCascades(
 ): number {
   let cascadeMultiplier = 1.0;
 
+  // CRITICAL FIX: Ensure allPredictions is a valid array before iterating
+  if (!allPredictions || !Array.isArray(allPredictions) || allPredictions.length === 0) {
+    return cascadeMultiplier;
+  }
+
   // Check all predictions for related components at high risk
   for (const prediction of allPredictions) {
+    if (!prediction || !prediction.componentName) continue;
     const adjustment = calculateCascadeMultiplier(
-      prediction.failureRiskPercent,
+      prediction.failureRiskPercent || 0,
       prediction.componentName,
       component
     );
@@ -142,18 +148,21 @@ export function adjustRiskWithCascades(
   const riskIncrease = adjustedRisk - baseRisk;
 
   // Find which component caused the increase
-  const causingComponent = allPredictions.find((p) => {
-    const adj = calculateCascadeMultiplier(
-      p.failureRiskPercent,
-      p.componentName,
-      component
-    );
-    return adj > 1.0;
-  });
-
   let cascadeNote: string | undefined;
-  if (causingComponent && riskIncrease > 0) {
-    cascadeNote = `Risk increased by ${riskIncrease}% due to potential cascade from ${causingComponent.componentName}`;
+  if (Array.isArray(allPredictions) && allPredictions.length > 0) {
+    const causingComponent = allPredictions.find((p) => {
+      if (!p || !p.componentName) return false;
+      const adj = calculateCascadeMultiplier(
+        p.failureRiskPercent || 0,
+        p.componentName,
+        component
+      );
+      return adj > 1.0;
+    });
+
+    if (causingComponent && riskIncrease > 0) {
+      cascadeNote = `Risk increased by ${riskIncrease}% due to potential cascade from ${causingComponent.componentName}`;
+    }
   }
 
   return { adjustedRisk, cascadeNote };
