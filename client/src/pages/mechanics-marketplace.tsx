@@ -148,51 +148,51 @@ export default function MechanicsMarketplace() {
   }
 
   return (
-    <div className="px-6 pt-6 pb-8 max-w-7xl mx-auto space-y-5">
+    <div className="px-6 pt-6 pb-8 max-w-7xl mx-auto space-y-6">
       {/* Header */}
-      <div className="space-y-1">
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+      <div className="space-y-2">
+        <h1 className="text-4xl font-bold text-white">
           Mechanic Marketplace
         </h1>
-        <p className="text-white/60 text-sm">Find and book trusted mechanics in your area</p>
+        <p className="text-slate-400 text-sm">Find and book trusted mechanics in your area</p>
       </div>
 
-      {/* Filter Bar - Premium Horizontal Glass Morphism */}
+      {/* Filter Bar - Unified Search Row */}
       <div 
-        className="flex gap-3 items-center p-4 rounded-full border backdrop-blur-xl transition-all duration-300"
+        className="flex gap-2 items-center p-3 rounded-lg border backdrop-blur-sm transition-all duration-300"
         style={{
-          background: "rgba(11, 15, 23, 0.5)",
-          borderImage: "linear-gradient(135deg, rgba(77, 124, 255, 0.2) 0%, rgba(138, 43, 226, 0.15) 100%) 1",
-          boxShadow: "0 0 15px rgba(77, 124, 255, 0.05), inset 0 0 10px rgba(77, 124, 255, 0.02)",
+          background: "rgba(15, 23, 42, 0.6)",
+          border: "1px solid rgba(77, 124, 255, 0.15)",
+          boxShadow: "0 0 10px rgba(77, 124, 255, 0.03)",
         }}
       >
         
-        {/* Main Search Input - Flex to fill with pill shape */}
+        {/* Main Search Input */}
         <div className="flex-1 relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-cyan-400/50 pointer-events-none" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
           <Input
-            placeholder="Search mechanics, shops, or services…"
+            placeholder="Search mechanics or services…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-12 h-11 text-sm bg-white/3 border border-cyan-400/20 text-white placeholder:text-white/30 focus:border-cyan-400/50 focus:shadow-lg focus:shadow-cyan-500/10 transition-all rounded-full"
+            className="pl-10 h-10 text-sm bg-slate-800/30 border border-slate-700/50 text-white placeholder:text-slate-500 focus:border-cyan-400/40 focus:shadow-md focus:shadow-cyan-500/5 transition-all rounded-md"
             data-testid="input-search-mechanics"
           />
         </div>
 
-        {/* Location Input - Compact Pill */}
+        {/* Location Input */}
         <Input
           placeholder="City or ZIP"
           value={location}
           onChange={(e) => setLocation(e.target.value)}
-          className="h-11 text-sm w-40 bg-white/3 border border-cyan-400/20 text-white placeholder:text-white/30 focus:border-cyan-400/50 focus:shadow-lg focus:shadow-cyan-500/10 transition-all rounded-full"
+          className="h-10 text-sm w-32 bg-slate-800/30 border border-slate-700/50 text-white placeholder:text-slate-500 focus:border-cyan-400/40 focus:shadow-md focus:shadow-cyan-500/5 transition-all rounded-md"
           data-testid="input-location-filter"
         />
 
-        {/* Rating Filter - Compact Dropdown */}
+        {/* Rating Filter */}
         <select
           value={minRating}
           onChange={(e) => setMinRating(Number(e.target.value))}
-          className="h-11 px-3 text-sm rounded-full bg-white/3 border border-cyan-400/20 text-white focus:border-cyan-400/50 focus:outline-none focus:shadow-lg focus:shadow-cyan-500/10 transition-all"
+          className="h-10 px-3 text-sm rounded-md bg-slate-800/30 border border-slate-700/50 text-white focus:border-cyan-400/40 focus:outline-none focus:shadow-md focus:shadow-cyan-500/5 transition-all"
           data-testid="select-rating-filter"
         >
           {RATING_OPTIONS.map((option) => (
@@ -206,7 +206,7 @@ export default function MechanicsMarketplace() {
         <div className="relative">
           <Button
             size="sm"
-            className="justify-center gap-2 h-11 px-4 text-sm bg-white/3 border border-cyan-400/20 text-cyan-200 hover:bg-white/5 hover:border-cyan-400/40 hover:shadow-lg hover:shadow-cyan-500/10 transition-all rounded-full"
+            className="justify-center gap-2 h-10 px-3 text-sm bg-slate-800/30 border border-slate-700/50 text-slate-200 hover:bg-slate-800/50 hover:border-slate-600/70 transition-all rounded-md"
             onClick={() => setShowServiceDropdown(!showServiceDropdown)}
             data-testid="button-service-filter"
           >
@@ -234,15 +234,16 @@ export default function MechanicsMarketplace() {
           )}
         </div>
 
-        {/* Create Listing Button - Compact Circular */}
+        {/* List Your Shop Button */}
         <Button 
-          size="icon"
+          size="sm"
           onClick={() => navigate("/explore/mechanics/create")} 
-          className="h-11 w-11 flex-shrink-0 rounded-full bg-gradient-to-r from-cyan-500/20 to-purple-500/20 border border-cyan-400/40 text-cyan-100 hover:from-cyan-500/30 hover:to-purple-500/30 hover:border-cyan-400/50 hover:shadow-lg hover:shadow-cyan-500/15 transition-all active:shadow-cyan-500/25"
+          className="h-10 px-4 text-sm bg-cyan-600/20 border border-cyan-500/40 text-cyan-200 hover:bg-cyan-600/30 hover:border-cyan-500/60 hover:shadow-md hover:shadow-cyan-500/10 transition-all rounded-md whitespace-nowrap"
           data-testid="button-create-listing"
           title="Create a new listing"
         >
-          <Plus className="h-5 w-5" />
+          <Plus className="h-4 w-4 mr-1" />
+          List Shop
         </Button>
       </div>
 
