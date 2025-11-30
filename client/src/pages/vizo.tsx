@@ -1362,7 +1362,7 @@ export default function Vizo() {
   }
 
   return (
-    <div className="relative w-full h-screen bg-black" style={{ '--nav-height': '80px' } as React.CSSProperties}>
+    <div className="relative w-full h-screen bg-black overflow-hidden" style={{ '--nav-height': '80px' } as React.CSSProperties}>
       {/* Animated Background Canvas */}
       <canvas 
         ref={backgroundCanvasRef}
@@ -1373,42 +1373,40 @@ export default function Vizo() {
       {/* Vignette Overlay */}
       <div className="absolute inset-0 bg-gradient-radial from-transparent via-transparent to-black/40 pointer-events-none" style={{ zIndex: 1 }} />
 
-      {/* Top Navigation */}
-      <div className="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-4 pt-4 h-20 bg-black/30 backdrop-blur-xl border-b border-white/5">
-        <div className="flex items-center gap-4">
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={() => setUploadModalOpen(true)}
-            className="h-10 w-10 text-white backdrop-blur-xl bg-white/5 hover:bg-white/10 border border-white/10"
-            data-testid="button-create-vizo"
-          >
-            <Plus className="h-6 w-6" />
-          </Button>
-        </div>
+      {/* Top Navigation Bar - Fixed Height */}
+      <div className="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-4 pt-4 pb-4 h-20 bg-gradient-to-b from-black/50 to-black/20 backdrop-blur-xl border-b border-white/5">
+        <Button
+          size="icon"
+          variant="ghost"
+          onClick={() => setUploadModalOpen(true)}
+          className="h-10 w-10 text-white backdrop-blur-xl bg-white/5 hover:bg-white/10 border border-white/10"
+          data-testid="button-create-vizo"
+        >
+          <Plus className="h-6 w-6" />
+        </Button>
+        <div className="w-10" />
+      </div>
 
-        {/* Glassmorphic Pill Tab */}
+      {/* Vizo Feed Pill Tab - Floats above content, centered */}
+      <div className="fixed top-24 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
         <div className="rounded-full px-6 py-2 backdrop-blur-2xl bg-gradient-to-r from-cyan-400/20 via-purple-500/20 to-cyan-400/20 border border-white/15 shadow-[0_0_30px_rgba(0,212,255,0.3),0_0_60px_rgba(179,102,255,0.2)]">
           <span className="text-white font-bold text-lg tracking-wide bg-gradient-to-r from-cyan-300 via-white to-purple-300 bg-clip-text text-transparent" data-testid="tab-vizo-feed">
             Vizo Feed
           </span>
         </div>
-
-        <div className="w-10" />
       </div>
 
-      {/* Vizos Container - TikTok Style Scrolling with Native CSS Snap */}
+      {/* Vizos Container - TikTok Style, starts BELOW navbar */}
       <div
         ref={vizosContainerRef}
-        className="w-full overflow-y-scroll scrollbar-hide"
+        className="fixed inset-0 w-full overflow-y-scroll scrollbar-hide"
         style={{ 
+          top: '80px',
           height: 'calc(100vh - 80px)',
-          marginTop: '80px',
           scrollBehavior: 'auto',
           scrollSnapType: 'y mandatory',
-          scrollPaddingTop: '80px',
-          zIndex: 10,
-          position: 'relative',
+          scrollPaddingTop: '0px',
+          zIndex: 2,
           margin: 0,
           padding: 0,
           border: 'none',
@@ -1416,7 +1414,7 @@ export default function Vizo() {
         }}
       >
         {userVizos.length === 0 ? (
-          <div className="h-screen flex items-center justify-center">
+          <div className="w-full h-full flex items-center justify-center">
             <div className="text-center text-white space-y-4">
               <Plus className="h-16 w-16 mx-auto text-white/40" />
               <h2 className="text-2xl font-semibold">No Vizos Yet</h2>
@@ -1432,8 +1430,9 @@ export default function Vizo() {
             <div
               key={vizo.id}
               data-vizo-id={vizo.id}
-              className="relative w-full flex items-center justify-center"
+              className="w-full flex items-center justify-center"
               style={{
+                minHeight: '100vh',
                 height: '100vh',
                 width: '100%',
                 scrollSnapAlign: 'start',
@@ -1442,18 +1441,24 @@ export default function Vizo() {
                 margin: 0,
                 padding: 0,
                 border: 'none',
-                display: 'flex'
+                display: 'flex',
+                position: 'relative'
               }}
             >
               {/* TikTok-Style Vertical Reel Container - Responsive size for all devices */}
               <div 
-                className="relative flex items-center justify-center w-full h-full px-4"
+                className="flex items-center justify-center w-full h-full px-4"
+                style={{
+                  position: 'relative',
+                  padding: '0px'
+                }}
               >
                 <div 
                   className="relative w-full max-w-[600px]"
                   style={{
                     aspectRatio: '9/16',
-                    maxHeight: '95vh'
+                    maxHeight: '100vh',
+                    minHeight: '100vh'
                   }}
                 >
                   {/* Gradient Outline Glow */}
