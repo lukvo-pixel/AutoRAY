@@ -327,7 +327,8 @@ export const systemHealthScores = pgTable("system_health_scores", {
 export const insertSystemHealthScoreSchema = createInsertSchema(systemHealthScores).omit({
   id: true,
   userId: true,
-  lastUpdated: true,
+  updatedAt: true,
+  createdAt: true,
 });
 
 export type InsertSystemHealthScore = z.infer<typeof insertSystemHealthScoreSchema>;
@@ -370,7 +371,7 @@ export const predictiveAnalytics = pgTable("predictive_analytics", {
   drivingBehaviorAnalysis: jsonb("driving_behavior_analysis"),
   wearPatterns: jsonb("wear_patterns"),
   fuelEfficiencyTrends: jsonb("fuel_efficiency_trends"),
-  knownWeakPoints: text("known_weak_points").array(),
+  knownWeakPoints: text("known_weak_points"),
   anomaliesDetected: jsonb("anomalies_detected"),
   recommendedActions: text("recommended_actions").array(),
   summaryInsight: text("summary_insight"),
@@ -632,7 +633,7 @@ export const insertMechanicsSchema = createInsertSchema(mechanics).omit({
   yearsInBusiness: z.number().int().optional(),
   specialDealTitle: z.string().max(150).optional(),
   specialDealDescription: z.string().max(500).optional(),
-  isNegotiable: z.number().int().optional(),
+  isNegotiable: z.boolean().optional(),
   negotiationNotes: z.string().max(500).optional(),
   certifications: z.array(z.string()).optional(),
 });
