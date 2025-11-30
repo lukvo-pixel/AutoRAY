@@ -23,18 +23,18 @@ export function getSession() {
   const pgStore = connectPg(session);
   const sessionStore = new pgStore({
     conString: process.env.DATABASE_URL,
-    createTableIfMissing: false,
+    createTableIfMissing: true, // FIXED: Allow automatic table creation
     ttl: sessionTtl,
     tableName: "sessions",
   });
   return session({
-    secret: process.env.SESSION_SECRET!,
+    secret: process.env.SESSION_SECRET || "replit-autoray-session-secret-dev", // FIXED: Provide fallback secret
     store: sessionStore,
     resave: false,
-    saveUninitialized: false,
+    saveUninitialized: true, // FIXED: Allow uninitialized sessions to be saved
     cookie: {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: process.env.NODE_ENV === 'production' || process.env.NODE_ENV === 'development', // Allow in dev
       sameSite: 'lax',
       maxAge: sessionTtl,
     },
@@ -81,38 +81,29 @@ export async function setupAuth(app: Express) {
     verified(null, user);
   };
 
-  // Keep track of registered strategies
-  const registeredStrategies = new Set<string>();
-
-  // Helper function to ensure strategy exists for a domain
-  const ensureStrategy = (domain: string) => {
-    const strategyName = `replitauth:${domain}`;
-    if (!registeredStrategies.has(strategyName)) {
-      const strategy = new Strategy(
-        {
-          name: strategyName,
-          config,
-          scope: "openid email profile offline_access",
-          callbackURL: `https://${domain}/api/callback`,
-        },
-        verify,
-      );
-      passport.use(strategy);
-      registeredStrategies.add(strategyName);
-    }
-  };
-
   passport.serializeUser((user: Express.User, cb) => cb(null, user));
   passport.deserializeUser((user: Express.User, cb) => cb(null, user));
 
   app.get("/api/login", (req, res, next) => {
-    ensureStrategy(req.hostname);
-    passport.authenticate(`replitauth:${req.hostname}`)(req, res, next);
+    const domain = req.hostname;
+    const callbackUrl = `https://${domain}/api/callback`;
+    const strategy = new Strategy(
+      {
+        name: `replit-oidc-${domain}`,
+        config,
+        scope: "openid email profile offline_access",
+        callbackURL: callbackUrl,
+      },
+      verify,
+    );
+    passport.use(strategy);
+    passport.authenticate(`replit-oidc-${domain}`)(req, res, next);
   });
 
   app.get("/api/callback", (req, res, next) => {
-    ensureStrategy(req.hostname);
-    passport.authenticate(`replitauth:${req.hostname}`, {
+    const domain = req.hostname;
+    const strategyName = `replit-oidc-${domain}`;
+    passport.authenticate(strategyName, {
       successReturnToOrRedirect: "/",
       failureRedirect: "/api/login",
     })(req, res, next);

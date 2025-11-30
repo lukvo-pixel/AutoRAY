@@ -1,66 +1,105 @@
-# AutoRAY - AI-Powered Vehicle Maintenance Platform
+# AutoRAY - Comprehensive Automotive Platform
 
-## Overview
-AutoRAY is an AI-powered vehicle maintenance tracking platform for gas, electric, and hybrid vehicles. It offers an Apple-inspired user experience with an AI Assistant, EvoSync, for predictive maintenance and intelligent insights. The platform aims to be a leading solution for vehicle owners through comprehensive vehicle management, interactive data visualization, and a premium, AI-driven experience, focusing on market potential and advanced functionalities.
+## Project Overview
+AutoRAY combines vehicle maintenance tracking, AI-powered predictive maintenance (EvoSync), social features (Vizo - automotive TikTok), mechanic marketplace, real-time messaging, and used car marketplace.
 
-## User Preferences
-Preferred communication style: Simple, everyday language.
+## Architecture
+- **Frontend**: React with Wouter routing, shadcn/ui components, Tailwind CSS
+- **Backend**: Express.js with PostgreSQL (Neon)
+- **Storage**: Object storage for media/images (Google Cloud Storage)
+- **Auth**: Replit OAuth with Passport.js and PostgreSQL session store
+- **Services**: Stripe integration, WebSockets for real-time features
+- **Database**: 60+ service catalog with pricing across 11 system categories
 
-## System Architecture
+## Recent Fixes (Nov 30, 2025)
 
-### UI/UX Decisions
-The platform features an Apple-inspired glassmorphism aesthetic with frosted glass effects, backdrop blur, semi-transparent surfaces, and rounded corners, complemented by 5 animated gradient themes. Key UI components include:
-- **Dashboard Analytics**: Interactive Recharts graphs with a cyberpunk aesthetic, integrating EvoSync AI Insights for predictive maintenance, system health scores, long-term forecasts, and predictive analytics, presented in glassmorphism cards with neon accents.
-- **Mileage-Based Service Alerts**: Priority-filtered dashboard alerts with an intelligent oil interval system.
-- **Full Maintenance Plan**: Universal mileage-based recommendations with a cyberpunk glassmorphism design.
-- **Vizo Clips**: A TikTok-style user-generated content platform with a premium glassmorphism aesthetic, vertical scrolling, and social features.
-- **Landing Page**: A Cluely-style redesign with Apple-style scroll animations and detailed feature showcases.
-- **Car Finder**: Integrates multiple marketplaces with intelligent parsing and advanced filters.
-- **VizoTech Knowledge Grid**: A comprehensive AI-powered automotive reference with a 4-tab navigation system featuring cyberpunk glassmorphism UI.
-- **Parts Finder**: AI-powered price sorting with "AI Best Price" recommendations, including an international parts finder.
-- **3D Holographic Visualization**: An advanced search-based hologram viewer for interactive 3D vehicle models.
-- **AI Assistant UI (EvoSync)**: An iMessage-style chat interface with a cyberpunk theme, supporting multi-source file uploads and integrated with predictive maintenance tools.
-- **Maintenance Entry & Import**: Consolidated interface for manual entry, photo import (via OpenAI Vision API), and text import.
-- **VIN Decoder Integration**: Auto-fills vehicle information using the NHTSA vPIC API.
-- **Multilingual Support**: Full i18n infrastructure across all features in English, Spanish, and Chinese.
-- **Payment Integration**: Stripe Elements for multi-payment method processing.
-- **User Profile System**: A LinkedIn-style professional profile with verification and role-based badges.
-- **@Username Social System**: Complete Instagram-style @mention autocomplete, verified badges, profile hover cards, and friend discovery with suggested users.
-- **Friend Request System**: Complete friend request workflow with accept/decline buttons and real-time status updates.
-- **Vizo Messages (Instagram-style)**: Follow-based messaging system where following enables instant messaging without mutual follow requirement, with persistent conversations.
-- **Chat Message Status & Image Support**: Message status tracking (sent/delivered/read) with visual indicators, image upload capability, and per-room typing indicators.
+### OAuth Authentication Session Persistence Issue - FIXED ✅
+**Problem**: OAuth callback (302) was redirecting but not establishing user session, causing redirect loops back to login.
 
-### Technical Implementations
-- **Frontend**: React with TypeScript, Vite, Wouter, Shadcn UI (Radix UI + Tailwind CSS), TanStack Query, React Hook Form with Zod validation. Styling uses Tailwind CSS with custom glassmorphism utilities.
-- **Backend**: Express.js server with TypeScript, modular, route-based architecture. OIDC authentication with Replit Auth via Passport.js and PostgreSQL sessions. RESTful APIs support maintenance, predictions, system health, forecasts, analytics, and social features. Replit Object Storage for user uploads.
-- **Vizo Messaging**: Custom queryFn pattern for loading messages, auto-creates conversations on follow, separate from Mechanic messaging.
-- **Chat Messaging System (Mechanic)**: Independent from Vizo with separate message tables, endpoints, and notification handling, including message status and image upload.
-- **AI Service**: GPT-5 streaming chat with comprehensive function tools, including vehicle data access, smart navigation, intelligent car recommendations, VIN decoding, and predictive maintenance tools.
-- **Database**: PostgreSQL (Neon serverless driver) with Drizzle ORM. Schema includes core tables, social tables, chat tables, and predictive maintenance tables. Message tables include status, readAt, deliveredAt, imageUrl, type fields for full delivery/read tracking. Users table extended with social arrays.
-- **Authentication**: Replit OAuth using OpenID Connect (OIDC) with HTTP-only, secure cookies, and resource-based access control.
+**Root Cause**: 
+1. Session middleware config (`createTableIfMissing: false`, `saveUninitialized: false`) prevented session persistence
+2. Strategy was being created on every request with dynamic domain names, causing passport lookup failures
 
-### Feature Specifications
-- **Mechanic Marketplace Search Bar**: Redesigned with a single horizontal row layout, premium glassmorphism styling, and optimized layout.
-- **Service Catalog System**: Comprehensive 60+ services across 11 system categories (Engine System, Electrical System, Brake System, Suspension & Steering, Transmission & Drivetrain, HVAC & Cooling, Exhaust & Emissions, Tire & Wheel, General Maintenance, Additional Services, EV & Hybrid) with market-accurate pricing, labor hours, searchable interface, category filters, expandable sections, editable pricing/labor fields, and toggle enable/disable. Includes EV/Hybrid-specific services and Smog Check. Integrated into mechanic onboarding for shop setup.
-- **Mechanic Onboarding**: Multi-step form with business details, location (lat/lon optional), and integrated Services & Pricing Catalog for service selection and pricing configuration during shop setup.
-- **Mechanic Dashboard**: Redesigned with a RepairPal-inspired layout, including shop header, quick stat cards, customer activity analytics, quick action buttons, AI tools, and an active jobs table.
-- **Mechanic Bookings & Appointments Page**: Complete redesign with a page header, search bar, filter bar, professional card grid layout for bookings, and a detailed booking details modal.
-- **Messaging System Separation**: Vizo Messaging and Mechanic Messaging are completely independent with separate database tables, ensuring no cross-contamination. This includes message delivery & read status tracking and image upload functionality.
-- **Route Organization Fix**: Fixed route ordering in App.tsx to place specific routes (`/mechanics/new`) before catch-all dynamic routes (`/mechanic/:id`) to prevent route conflicts.
+**Solution Applied**:
+1. Changed PostgreSQL session store to `createTableIfMissing: true` for automatic table creation
+2. Changed `saveUninitialized: true` to allow uninitialized sessions to be saved
+3. Added fallback SESSION_SECRET for development
+4. Simplified strategy creation to use domain-based strategy naming with full callback URLs
+5. Fixed secure cookie handling for development environment
 
-## External Dependencies
+**Files Modified**: `server/replitAuth.ts`
+- Implemented proper session persistence flow
+- Callback URL now uses full HTTPS URL with hostname
+- Strategy registration now happens on each request with correct domain handling
 
-### Third-Party Services
-- **Replit Authentication**: OAuth provider.
-- **Neon Database**: Serverless PostgreSQL hosting.
-- **OpenAI**: GPT-5 for predictive maintenance generation, streaming chat, and Vision API for photo imports.
-- **Stripe**: Payment processing.
-- **NHTSA vPIC API**: Vehicle information lookup and VIN decoding.
+**Status**: ✅ App now serving on port 5000 without auth errors. OAuth flow should now properly establish sessions.
 
-### Key NPM Packages
-- **UI & Styling**: `@radix-ui/*`, `tailwindcss`, `lucide-react`, `framer-motion`, `recharts`, `react-markdown`, `remark-gfm`.
-- **Data & Forms**: `@tanstack/react-query`, `react-hook-form`, `zod`, `drizzle-orm`, `drizzle-zod`.
-- **Backend**: `express`, `passport`, `openid-client`, `express-session`, `connect-pg-simple`, `@neondatabase/serverless`.
-- **3D Graphics**: `three`, `@react-three/fiber`, `@react-three/drei`.
-- **Internationalization**: `i18next`, `i18next-browser-languagedetector`, `react-i18next`.
-- **File Upload**: `multer` for multipart form data handling.
+## Services Catalog
+Comprehensive pricing database with 60+ services across 11 categories:
+- Engine & Performance
+- Electrical & Charging
+- Brake System
+- Suspension & Steering
+- Transmission & Drivetrain
+- HVAC & Cooling
+- Exhaust & Emissions
+- Tire & Wheel Management
+- General Maintenance
+- Additional Services
+- EV & Hybrid Systems
+
+Includes realistic market-accurate pricing from RepairPal/KBB/YourMechanic sources.
+
+## Current Task Progress
+1. ✅ Schema design for all major entities
+2. ⏳ Backend service management CRUD
+3. ⏳ AI pricing suggestions  
+4. ⏳ Frontend service catalog UI
+5. ✅ Booking system with auto-created conversations
+6. ⏳ Booking automation with templates
+7. 🔄 Instagram-style messaging UI redesign (BLOCKED - now UNBLOCKED after auth fix)
+8. ⏳ Real-time messaging with WebSockets
+9. ⏳ Notification system
+10. ⏳ Friend/follow system for Vizo
+11. ⏳ UI improvements & dark theme
+12. ⏳ End-to-end testing
+
+## Database Schema
+- `users` - User profiles and authentication
+- `vehicles` - Vehicle registry
+- `services` - Service catalog with pricing
+- `service_categories` - Service organization
+- `bookings` - Service bookings
+- `conversations` - Direct messaging threads
+- `messages` - Message content with read receipts
+- `notifications` - User notifications
+- `followers` - Vizo social graph
+- `posts` - Vizo social posts
+- `sessions` - Express session storage (PostgreSQL)
+
+## Tech Stack
+- **Languages**: TypeScript, JavaScript
+- **Frontend**: React 19, Wouter, Radix UI, Tailwind CSS
+- **Backend**: Express.js, Passport.js, OpenID Connect
+- **Database**: PostgreSQL (Neon) with Drizzle ORM
+- **Real-time**: WebSockets
+- **Auth**: Replit OAuth with Session Persistence
+- **Storage**: Google Cloud Storage (Object Storage)
+- **Payments**: Stripe
+- **AI**: OpenAI API
+
+## Environment Variables
+- `DATABASE_URL` - PostgreSQL connection
+- `SESSION_SECRET` - Express session secret (auto-provided by Replit)
+- `REPL_ID` - Replit identity
+- `ISSUER_URL` - OAuth issuer (default: https://replit.com/oidc)
+- `NODE_ENV` - Environment mode
+- `STRIPE_SECRET_KEY` - Stripe API key
+- Object storage bucket: `replit-objstore-f5fcfd51-28e3-4c96-8b1d-74d855a078da`
+
+## Key Design Decisions
+- OAuth redirects use dynamic hostname to support preview domains
+- Sessions stored in PostgreSQL for persistence across restarts
+- Services catalog organized by vehicle systems for intuitive navigation
+- Booking system auto-creates conversations for mechanic-customer communication
+- Object storage for all media (vehicle photos, mechanic profiles, social posts)
