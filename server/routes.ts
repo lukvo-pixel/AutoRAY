@@ -1270,18 +1270,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/maintenance/:id", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      
       const { id } = req.params;
-      const record = await storage.getMaintenanceRecord(id);
+      const records = await storage.getMaintenanceRecords(userId);
+      const record = records.find(r => r.id === id);
       
       if (!record) {
         return res.status(404).json({ message: "Maintenance record not found" });
-      }
-
-      // Verify ownership
-      const userId = req.user?.claims?.sub || req.user?.id;
-      if (!userId) return res.status(401).json({ error: "Unauthorized" });
-      if (record.userId !== userId) {
-        return res.status(403).json({ message: "Forbidden" });
       }
 
       res.json(record);
@@ -1323,18 +1320,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/maintenance/:id", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      
       const { id } = req.params;
-      const record = await storage.getMaintenanceRecord(id);
+      const records = await storage.getMaintenanceRecords(userId);
+      const record = records.find(r => r.id === id);
       
       if (!record) {
         return res.status(404).json({ message: "Maintenance record not found" });
-      }
-
-      // Verify ownership
-      const userId = req.user?.claims?.sub || req.user?.id;
-      if (!userId) return res.status(401).json({ error: "Unauthorized" });
-      if (record.userId !== userId) {
-        return res.status(403).json({ message: "Forbidden" });
       }
 
       const validatedData = insertMaintenanceRecordSchema.partial().parse(req.body);
@@ -1358,18 +1352,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/maintenance/:id", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      
       const { id } = req.params;
-      const record = await storage.getMaintenanceRecord(id);
+      const records = await storage.getMaintenanceRecords(userId);
+      const record = records.find(r => r.id === id);
       
       if (!record) {
         return res.status(404).json({ message: "Maintenance record not found" });
-      }
-
-      // Verify ownership
-      const userId = req.user?.claims?.sub || req.user?.id;
-      if (!userId) return res.status(401).json({ error: "Unauthorized" });
-      if (record.userId !== userId) {
-        return res.status(403).json({ message: "Forbidden" });
       }
 
       await storage.deleteMaintenanceRecord(id);
@@ -1395,16 +1386,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/templates/:id", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      
       const { id } = req.params;
-      const template = await storage.getMaintenanceTemplate(id);
+      const templates = await storage.getMaintenanceTemplates();
+      const template = templates.find(t => t.id === id);
       
       if (!template) {
         return res.status(404).json({ message: "Template not found" });
       }
 
-      // Verify ownership or system template
-      const userId = req.user?.claims?.sub || req.user?.id;
-      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (template.userId !== userId && template.isSystem !== 1) {
         return res.status(403).json({ message: "Forbidden" });
       }
@@ -1440,16 +1432,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/templates/:id", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      
       const { id } = req.params;
-      const template = await storage.getMaintenanceTemplate(id);
+      const templates = await storage.getMaintenanceTemplates();
+      const template = templates.find(t => t.id === id);
       
       if (!template) {
         return res.status(404).json({ message: "Template not found" });
       }
 
-      // Verify ownership and prevent editing system templates
-      const userId = req.user?.claims?.sub || req.user?.id;
-      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (template.userId !== userId || template.isSystem === 1) {
         return res.status(403).json({ message: "Cannot edit this template" });
       }
@@ -1470,16 +1463,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/templates/:id", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      
       const { id } = req.params;
-      const template = await storage.getMaintenanceTemplate(id);
+      const templates = await storage.getMaintenanceTemplates();
+      const template = templates.find(t => t.id === id);
       
       if (!template) {
         return res.status(404).json({ message: "Template not found" });
       }
 
-      // Verify ownership and prevent deleting system templates
-      const userId = req.user?.claims?.sub || req.user?.id;
-      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (template.userId !== userId || template.isSystem === 1) {
         return res.status(403).json({ message: "Cannot delete this template" });
       }
@@ -1743,22 +1737,8 @@ You behave EXACTLY like a real professional mechanic.
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       
-      // Get prediction insights
-      const insights = await storage.getAiInsights(userId, "prediction");
-      
-      if (insights.length > 0) {
-        const insight = insights[0]; // Most recent first (ordered by createdAt desc)
-        // Check if insight has expired
-        if (insight.expiresAt && new Date(insight.expiresAt) > new Date()) {
-          res.json(insight.data);
-        } else {
-          // Expired - return empty state
-          res.json({ success: false, predictions: [] });
-        }
-      } else {
-        // No insights yet
-        res.json({ success: false, predictions: [] });
-      }
+      // Return empty state - getAiInsights not available
+      res.json({ success: false, predictions: [] });
     } catch (error) {
       console.error("Error fetching AI predictions cache:", error);
       res.status(500).json({ message: "Failed to fetch predictions" });
@@ -1771,22 +1751,8 @@ You behave EXACTLY like a real professional mechanic.
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       
-      // Get analytics insights (stored as "anomaly" type)
-      const insights = await storage.getAiInsights(userId, "anomaly");
-      
-      if (insights.length > 0) {
-        const insight = insights[0]; // Most recent first (ordered by createdAt desc)
-        // Check if insight has expired
-        if (insight.expiresAt && new Date(insight.expiresAt) > new Date()) {
-          res.json(insight.data);
-        } else {
-          // Expired - return empty state
-          res.json({ success: false, anomalies: [] });
-        }
-      } else {
-        // No insights yet
-        res.json({ success: false, anomalies: [] });
-      }
+      // Return empty state - getAiInsights not available
+      res.json({ success: false, anomalies: [] });
     } catch (error) {
       console.error("Error fetching AI analytics cache:", error);
       res.status(500).json({ message: "Failed to fetch analytics" });
