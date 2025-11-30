@@ -489,11 +489,17 @@ export const vizoMessages = pgTable("vizo_messages", {
   senderId: varchar("sender_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   content: text("content").notNull(),
   isRead: integer("is_read").default(0).notNull(),
+  status: varchar("status", { length: 20 }).default("sent").notNull(), // sent, delivered, read
+  delivered: integer("delivered").default(0).notNull(),
+  read: integer("read").default(0).notNull(),
+  readAt: timestamp("read_at"),
+  deliveredAt: timestamp("delivered_at"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   index("idx_vizo_messages_conversation_id").on(table.conversationId),
   index("idx_vizo_messages_sender_id").on(table.senderId),
   index("idx_vizo_messages_is_read").on(table.isRead),
+  index("idx_vizo_messages_status").on(table.status),
 ]);
 
 // Mechanics table
@@ -817,12 +823,18 @@ export const chatMessages = pgTable("chat_messages", {
   senderId: varchar("sender_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   content: text("content").notNull(),
   isRead: integer("is_read").default(0).notNull(),
+  status: varchar("status", { length: 20 }).default("sent").notNull(), // sent, delivered, read
+  delivered: integer("delivered").default(0).notNull(),
+  read: integer("read").default(0).notNull(),
+  readAt: timestamp("read_at"),
+  deliveredAt: timestamp("delivered_at"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   index("idx_chat_messages_conversation_id").on(table.conversationId),
   index("idx_chat_messages_sender_id").on(table.senderId),
   index("idx_chat_messages_created_at").on(table.createdAt),
   index("idx_chat_messages_is_read").on(table.isRead),
+  index("idx_chat_messages_status").on(table.status),
 ]);
 
 export const chatMessagesRelations = relations(chatMessages, ({ one }) => ({
@@ -866,6 +878,11 @@ export const insertChatConversationSchema = createInsertSchema(chatConversations
 export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   id: true,
   isRead: true,
+  status: true,
+  delivered: true,
+  read: true,
+  readAt: true,
+  deliveredAt: true,
   createdAt: true,
 });
 
@@ -878,6 +895,11 @@ export const insertVizoConversationSchema = createInsertSchema(vizoConversations
 export const insertVizoMessageSchema = createInsertSchema(vizoMessages).omit({
   id: true,
   isRead: true,
+  status: true,
+  delivered: true,
+  read: true,
+  readAt: true,
+  deliveredAt: true,
   createdAt: true,
 });
 
