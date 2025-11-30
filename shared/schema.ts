@@ -26,7 +26,7 @@ export const sessions = pgTable(
 );
 
 // User storage table (required for Replit Auth)
-export const users = pgTable("users", {
+export const users: any = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: varchar("email").unique(),
   firstName: varchar("first_name"),
@@ -47,7 +47,7 @@ export const users = pgTable("users", {
   preferredLocationName: varchar("preferred_location_name", { length: 200 }),
   preferredZipCode: varchar("preferred_zip_code", { length: 10 }),
   subscriptionTier: varchar("subscription_tier", { length: 20 }).default("free").notNull(),
-  mechanicListingId: varchar("mechanic_listing_id").references(() => mechanics.id, { onDelete: "set null" }),
+  mechanicListingId: varchar("mechanic_listing_id").references((): any => mechanics.id, { onDelete: "set null" }),
   pending_requests: jsonb("pending_requests").$type<string[]>().default([]),
   sent_requests: jsonb("sent_requests").$type<string[]>().default([]),
   friends: jsonb("friends").$type<string[]>().default([]),
@@ -504,9 +504,9 @@ export const vizoMessages = pgTable("vizo_messages", {
 ]);
 
 // Mechanics table
-export const mechanics = pgTable("mechanics", {
+export const mechanics: any = pgTable("mechanics", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references((): any => users.id, { onDelete: "cascade" }),
   businessName: varchar("business_name", { length: 200 }).notNull(),
   address: varchar("address", { length: 300 }).notNull(),
   city: varchar("city", { length: 100 }),
