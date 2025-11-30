@@ -1,0 +1,197 @@
+REPLIT AI — PLEASE FIX BUGS SLOWLY & SAFELY (DO NOT REFACTOR EVERYTHING)
+
+PRIORITY: Stabilize the platform, NOT restyle or rebuild. Fix one bug at a time.
+
+✅ 1. GENERAL DEBUGGING INSTRUCTIONS
+
+Fix bugs incrementally.
+
+Do NOT delete unrelated components.
+
+Do NOT rename files or variables unless absolutely required.
+
+Do NOT rewrite entire pages.
+
+Only fix what is listed below.
+
+After every fix, run the app and make sure nothing else breaks.
+
+🔧 BUG LIST — FIX IN THIS ORDER
+(1) Chat System Bugs
+A. Typing Indicator Bug
+
+Issue:
+The three dots (“typing…”) appear even when the friend is NOT typing.
+It also shows the mechanic typing when I am chatting with my friend.
+
+Fix:
+Type indicators should only appear when the current chat recipient is actually typing.
+
+Required Behavior:
+
+Only show typing indicator for the user in the currently open chat.
+
+Do NOT show typing dots globally.
+
+Typing state should clear after 3–5 seconds of inactivity.
+
+B. Wrong Notification Source
+
+Issue:
+I receive notifications from “Mechanic” even when I’m chatting with my friend.
+
+Fix:
+Notifications must only trigger for conversations that are not currently open.
+
+Required Behavior:
+
+If a user is inside a chat → no pop-up notification.
+
+Only show pop-up notification for messages received in other conversations.
+
+Label must show the correct sender.
+
+C. Add “Delivered” & “Read” System
+
+Implement message status:
+
+Delivered: message stored in DB
+Read: when recipient opens the chat
+Unread: highlight in left sidebar
+
+Add these fields to chat messages:
+
+{
+  "delivered": true,
+  "read": false,
+  "readAt": null
+}
+
+(2) Car Finder Page
+A. Remove Fake Listings
+
+Everything currently shown is fake.
+We must not display fake inventory.
+
+Fix:
+
+Remove all placeholder cars.
+
+If no listings exist → show “No listings found”.
+
+B. Build New “Create Listing” Form
+
+Create a new modal/page:
+
+Fields Required:
+
+Car Title
+
+Year
+
+Make
+
+Model
+
+Trim
+
+Mileage
+
+Price
+
+Location
+
+Body Type
+
+Condition (Used/New)
+
+Description
+
+Upload Photos (multiple)
+
+Store in database:
+
+cars/
+   listingId
+   ownerId
+   …fields…
+   createdAt
+
+
+After submission, show the listing on the Car Finder page.
+
+C. Fix Filters
+
+Filters currently do nothing.
+
+Fix:
+
+Wire price range → filters DB query
+
+Wire year → filters DB query
+
+Wire body type, location, mileage → filters DB query
+
+Return results properly
+
+Handle empty results
+
+(3) Mechanic Shop Creation Errors
+A. 400 ERROR WITH INVALID TYPE
+
+You are receiving errors like:
+
+“Expected string, received object in services”
+
+Root Cause:
+The “services” array is not being matched to your Zod validator.
+
+Fix:
+
+Make sure services is an array of objects with the correct schema.
+
+Validate each item properly.
+
+Convert frontend submission to match expected backend format.
+
+(4) Car Finder New/Used Tabs
+
+Add two tabs:
+
+USED
+
+User listings only
+
+NEW
+
+Future marketplace integration (empty for now)
+
+Tabs should visually switch the dataset.
+
+(5) General Crash: “Rendered more hooks than previous render”
+
+This error happens when React hooks are inside conditional logic.
+
+Fix:
+
+Ensure all useState, useEffect, etc. are called at the top-level of the component.
+
+Never place hooks inside:
+
+if statements
+
+loops
+
+early returns
+
+Replit AI must scan the Car Finder, Chat, Shop Setup pages for this issue.
+
+🔥 IMPORTANT FINAL INSTRUCTION
+
+After each fix Replit AI must:
+
+✔️ Run the app
+✔️ Confirm nothing else broke
+✔️ Then move to the next bug
+
+Do NOT solve everything at once — fix in order, step by step.

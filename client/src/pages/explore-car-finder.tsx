@@ -18,21 +18,8 @@ interface CarListing {
   image?: string;
 }
 
-const USED_CARS: CarListing[] = [
-  { id: "1", year: 2018, make: "BMW", model: "3 Series", trim: "Sport Line", price: 24900, mileage: 45000, location: "Los Angeles, CA", condition: "Verified Owner" },
-  { id: "2", year: 2020, make: "Toyota", model: "Camry", trim: "LE", price: 19500, mileage: 32000, location: "San Francisco, CA", condition: "Private Seller" },
-  { id: "3", year: 2017, make: "Honda", model: "Civic", trim: "EX", price: 16800, mileage: 58000, location: "San Diego, CA", condition: "Certified" },
-  { id: "4", year: 2019, make: "Tesla", model: "Model 3", trim: "Standard", price: 35200, mileage: 28000, location: "Oakland, CA", condition: "Verified Owner" },
-  { id: "5", year: 2021, make: "Hyundai", model: "Elantra", trim: "SEL", price: 18900, mileage: 15000, location: "Santa Ana, CA", condition: "Private Seller" },
-  { id: "6", year: 2016, make: "Ford", model: "F-150", trim: "XLT", price: 22500, mileage: 72000, location: "Fresno, CA", condition: "Verified Owner" },
-];
-
-const NEW_CARS: CarListing[] = [
-  { id: "n1", year: 2025, make: "BMW", model: "3 Series", trim: "330i", price: 45000, mileage: 0, location: "Los Angeles, CA", condition: "AutoRAY Partner" },
-  { id: "n2", year: 2025, make: "Tesla", model: "Model Y", trim: "Long Range", price: 58000, mileage: 0, location: "San Francisco, CA", condition: "AutoRAY Partner" },
-  { id: "n3", year: 2025, make: "Toyota", model: "Camry", trim: "LE", price: 28000, mileage: 0, location: "San Diego, CA", condition: "AutoRAY Partner" },
-  { id: "n4", year: 2025, make: "Honda", model: "Accord", trim: "EX", price: 32000, mileage: 0, location: "Oakland, CA", condition: "AutoRAY Partner" },
-];
+// Real listings will be fetched from database
+// No fake/placeholder data - only real user-created listings
 
 export default function ExploreCarFinder() {
   const [activeTab, setActiveTab] = useState<MarketplaceTab>("used");
@@ -43,7 +30,8 @@ export default function ExploreCarFinder() {
   const [selectedMileage, setSelectedMileage] = useState<string[]>([]);
   const [location, setLocation] = useState("");
 
-  const cars = activeTab === "used" ? USED_CARS : NEW_CARS;
+  // Real listings - will be fetched from database via API
+  const cars: CarListing[] = [];
 
   const yearOptions = ["2015–2018", "2019–2021", "2022+"];
   const bodyTypeOptions = ["Sedan", "Coupe", "SUV", "Truck", "EV", "Other"];
