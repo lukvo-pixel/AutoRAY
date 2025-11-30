@@ -148,7 +148,7 @@ export default function MechanicsMarketplace() {
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="px-6 py-8 max-w-6xl mx-auto space-y-8">
       {/* Header */}
       <div className="space-y-2">
         <h1 className="text-4xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
@@ -300,12 +300,12 @@ export default function MechanicsMarketplace() {
             Showing <span className="text-cyan-400 font-semibold">{filteredMechanics.length}</span> of <span className="text-cyan-400 font-semibold">{allMechanics.length}</span> mechanics
           </div>
 
-          {/* Grid - Premium Layout */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Grid - Premium 2-Column Layout */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {filteredMechanics.map((mechanic: Mechanics) => (
               <div 
                 key={mechanic.id} 
-                className="h-80"
+                className="h-96"
                 onClick={() => {
                   apiRequest("POST", `/api/mechanics/${mechanic.id}/track-view`, {}).catch(() => {});
                 }}
