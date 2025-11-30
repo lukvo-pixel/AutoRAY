@@ -90,6 +90,7 @@ export default function ChatPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const { data: user } = useQuery<{ id: string }>({
@@ -309,7 +310,7 @@ export default function ChatPage() {
       queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
       // Refetch friend requests in case they accepted your follow
       queryClient.invalidateQueries({ queryKey: ["/api/friends/requests"] });
-      addNotification({ title: "Following! Chat ready.", duration: 2000 });
+      addNotification({ title: "Following! Chat ready.", description: "", duration: 2000 });
     },
   });
 
@@ -322,36 +323,30 @@ export default function ChatPage() {
 
   const acceptRequestMutation = useMutation({
     mutationFn: (userId: string) => {
-      console.log("Accepting friend request from:", userId);
       return apiRequest("POST", `/api/friends/requests/${userId}/accept`, {});
     },
     onSuccess: (data) => {
-      console.log("Accept success:", data);
       // Invalidate and immediately refetch
       queryClient.invalidateQueries({ queryKey: ["/api/friends/requests"] });
       friendRequestsQuery.refetch();
-      addNotification({ title: "✓ Friend request accepted!", duration: 2000 });
+      addNotification({ title: "✓ Friend request accepted!", description: "", duration: 2000 });
     },
     onError: (error) => {
-      console.error("Accept error:", error);
-      addNotification({ title: "Failed to accept request", type: "error", duration: 3000 });
+      addNotification({ title: "Failed to accept request", description: "", type: "error", duration: 3000 });
     },
   });
 
   const declineRequestMutation = useMutation({
     mutationFn: (userId: string) => {
-      console.log("Declining friend request from:", userId);
       return apiRequest("POST", `/api/friends/requests/${userId}/decline`, {});
     },
     onSuccess: (data) => {
-      console.log("Decline success:", data);
       queryClient.invalidateQueries({ queryKey: ["/api/friends/requests"] });
       friendRequestsQuery.refetch();
-      addNotification({ title: "Request declined", duration: 2000 });
+      addNotification({ title: "Request declined", description: "", duration: 2000 });
     },
     onError: (error) => {
-      console.error("Decline error:", error);
-      addNotification({ title: "Failed to decline request", type: "error", duration: 3000 });
+      addNotification({ title: "Failed to decline request", description: "", type: "error", duration: 3000 });
     },
   });
 
@@ -397,8 +392,7 @@ export default function ChatPage() {
                     queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
                   }
                 } catch (error) {
-                  console.error("Failed to load conversation:", error);
-                  addNotification({ title: "Failed to load conversation", type: "error" });
+                  addNotification({ title: "Failed to load conversation", description: "", type: "error" });
                 }
               }}
               isLoading={loadingCircles}
@@ -706,7 +700,7 @@ export default function ChatPage() {
                     <Plus className="h-3.5 w-3.5" />
                   </Button>
                   <Textarea
-                    ref={inputRef}
+                    ref={textareaRef}
                     placeholder="Message…"
                     value={messageInput}
                     onChange={(e) => setMessageInput(e.target.value)}
