@@ -96,10 +96,8 @@ export function AppSidebar() {
   const { t } = useTranslation();
   const [location] = useLocation();
   const [vizoOpen, setVizoOpen] = useState(false);
-  const [exploreOpen, setExploreOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [mechanicOpen, setMechanicOpen] = useState(false);
-  const exploreDropdownRef = useRef<HTMLDivElement>(null);
   const toolsDropdownRef = useRef<HTMLDivElement>(null);
   const mechanicDropdownRef = useRef<HTMLDivElement>(null);
   const [, navigate] = useLocation();
@@ -124,15 +122,6 @@ export function AppSidebar() {
     e.preventDefault();
     navigate("/mechanic");
   };
-
-  // Auto-scroll Explore dropdown into view when expanded
-  useEffect(() => {
-    if (exploreOpen && exploreDropdownRef.current) {
-      setTimeout(() => {
-        exploreDropdownRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }, 50);
-    }
-  }, [exploreOpen]);
 
   // Auto-scroll Tools dropdown into view when expanded
   useEffect(() => {
@@ -297,73 +286,6 @@ export function AppSidebar() {
 
         <Separator />
 
-        {/* Explore Section - Collapsible Dropdown */}
-        <SidebarGroup className="py-1.5">
-          <SidebarGroupContent>
-            <Collapsible open={exploreOpen} onOpenChange={setExploreOpen} className="mt-1">
-              <CollapsibleTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="w-full justify-between px-1.5 py-1.5 h-auto hover-elevate"
-                  data-testid="button-explore-collapse"
-                >
-                  <span className="font-semibold tracking-wide text-sm bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                    Explore
-                  </span>
-                  <ChevronDown 
-                    className={`h-4 w-4 text-muted-foreground transition-transform duration-300 ${
-                      exploreOpen ? "" : "-rotate-90"
-                    }`} 
-                  />
-                </Button>
-              </CollapsibleTrigger>
-              <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
-                <div 
-                  ref={exploreDropdownRef}
-                  className="pl-3 mt-1 space-y-1"
-                >
-                  {/* Find Mechanics */}
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                    asChild
-                  >
-                    <Link href="/explore/mechanics" data-testid="link-explore-find-mechanics">
-                      <Wrench className="h-4 w-4 text-blue-400" />
-                      <span className="text-xs">Find Mechanics</span>
-                    </Link>
-                  </Button>
-
-                  {/* Parts Finder */}
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                    asChild
-                  >
-                    <Link href="/explore/parts" data-testid="link-explore-parts-finder">
-                      <Search className="h-4 w-4 text-purple-400" />
-                      <span className="text-xs">Parts Finder</span>
-                    </Link>
-                  </Button>
-
-                  {/* Car Finder */}
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                    asChild
-                  >
-                    <Link href="/explore/cars" data-testid="link-explore-car-finder">
-                      <ShoppingCart className="h-4 w-4 text-cyan-400" />
-                      <span className="text-xs">Car Finder</span>
-                    </Link>
-                  </Button>
-                </div>
-              </CollapsibleContent>
-            </Collapsible>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <Separator />
 
         {/* Tools Section - Collapsible Dropdown */}
         <SidebarGroup className="py-1">

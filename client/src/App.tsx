@@ -8,6 +8,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { CombinedThemeDropdown } from "@/components/combined-theme-dropdown";
 import { LanguageSelector } from "@/components/language-selector";
 import { FloatingChat } from "@/components/floating-chat";
+import { ExploreNav } from "@/components/explore-nav";
 import { CommentsProvider } from "@/contexts/comments-context";
 import { RecommendationProvider } from "@/contexts/recommendation-context";
 import { MechanicProvider } from "@/contexts/mechanic-context";
@@ -196,8 +197,9 @@ function AppContent() {
             <div className="flex h-screen w-full">
               <AppSidebar />
             <div className="flex flex-col flex-1">
-              <header className="flex items-center justify-between gap-4 p-4 border-b bg-background flex-shrink-0">
+              <header className="flex items-center justify-between gap-4 p-4 border-b bg-background/80 backdrop-blur-sm flex-shrink-0 sticky top-0 z-40">
                 <SidebarTrigger data-testid="button-sidebar-toggle" />
+                <ExploreNav />
                 <div className="flex items-center gap-2 ml-auto">
                   <LanguageSelector />
                   <CombinedThemeDropdown
