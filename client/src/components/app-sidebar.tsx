@@ -371,18 +371,16 @@ export function AppSidebar() {
                   </Button>
 
                   {/* Setup Pricing & Services - Always Available */}
-                  {!hasShop && (
-                    <Button
-                      variant="ghost"
-                      className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
-                      asChild
-                    >
-                      <Link href="/mechanics/new" data-testid="link-mechanic-setup">
-                        <Store className="h-4 w-4 text-yellow-400" />
-                        <span className="text-xs">Setup Your Pricing & Services</span>
-                      </Link>
-                    </Button>
-                  )}
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-foreground hover-elevate transition-all duration-200"
+                    asChild
+                  >
+                    <Link href="/mechanics/new" data-testid="link-mechanic-setup">
+                      <Store className="h-4 w-4 text-yellow-400" />
+                      <span className="text-xs">Setup Your Pricing & Services</span>
+                    </Link>
+                  </Button>
 
                   {/* Bookings & Appointments */}
                   <Button 
