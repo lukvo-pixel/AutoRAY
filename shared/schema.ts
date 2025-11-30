@@ -1079,3 +1079,53 @@ export const PREDEFINED_SERVICES = [
   { name: "CV Axle Replacement", category: "Drivetrain", description: "Replace CV axles", laborHoursMin: 1.5, laborHoursMax: 2.0 },
   { name: "Differential Service", category: "Drivetrain", description: "Differential fluid service", laborHoursMin: 1.0, laborHoursMax: 1.0 },
 ];
+
+// Car Listings table for marketplace
+export const carListings = pgTable("car_listings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  year: integer("year").notNull(),
+  make: varchar("make", { length: 100 }).notNull(),
+  model: varchar("model", { length: 100 }).notNull(),
+  trim: varchar("trim", { length: 100 }),
+  price: integer("price").notNull(), // in cents
+  mileage: integer("mileage").notNull(),
+  bodyType: varchar("body_type", { length: 50 }).notNull(), // Sedan, SUV, Truck, Coupe, EV, Other
+  condition: varchar("condition", { length: 20 }).notNull(), // used, new
+  vin: varchar("vin", { length: 17 }),
+  city: varchar("city", { length: 100 }).notNull(),
+  state: varchar("state", { length: 50 }).notNull(),
+  description: text("description"),
+  photos: text("photos").array().default([]),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_car_listings_user_id").on(table.userId),
+  index("idx_car_listings_condition").on(table.condition),
+  index("idx_car_listings_price").on(table.price),
+  index("idx_car_listings_year").on(table.year),
+]);
+
+export const insertCarListingSchema = createInsertSchema(carListings).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  year: z.number().int().min(1900).max(new Date().getFullYear() + 1),
+  make: z.string().min(1).max(100),
+  model: z.string().min(1).max(100),
+  trim: z.string().max(100).optional(),
+  price: z.number().int().min(0),
+  mileage: z.number().int().min(0),
+  bodyType: z.enum(["Sedan", "Coupe", "SUV", "Truck", "EV", "Other"]),
+  condition: z.enum(["used", "new"]),
+  vin: z.string().max(17).optional(),
+  city: z.string().min(1).max(100),
+  state: z.string().min(1).max(50),
+  description: z.string().max(5000).optional(),
+  photos: z.array(z.string().url()).max(10).default([]),
+});
+
+export type InsertCarListing = z.infer<typeof insertCarListingSchema>;
+export type CarListing = typeof carListings.$inferSelect;
