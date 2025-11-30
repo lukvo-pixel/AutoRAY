@@ -105,6 +105,15 @@ export default function ChatPage() {
   const [messageInput, setMessageInput] = useState("");
   const [mechanicOnline, setMechanicOnline] = useState(true);
   const [prevMessagesCount, setPrevMessagesCount] = useState(0);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [followingMap, setFollowingMap] = useState<Record<string, boolean>>({});
+  const [messageText, setMessageText] = useState("");
+  const [suggestedUsers, setSuggestedUsers] = useState<any[]>([]);
+  const [mentionOpen, setMentionOpen] = useState(false);
+  const [pendingRequests, setPendingRequests] = useState<any[]>([]);
+  const [showFriendRequestModal, setShowFriendRequestModal] = useState(false);
+  
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -289,15 +298,6 @@ export default function ChatPage() {
   const selectedFriend = activeTab === "vizo" && selectedConversation 
     ? conversations.find((c: any) => c.conversationId === selectedConversation)
     : null;
-
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<any[]>([]);
-  const [followingMap, setFollowingMap] = useState<Record<string, boolean>>({});
-  const [messageText, setMessageText] = useState("");
-  const [suggestedUsers, setSuggestedUsers] = useState<any[]>([]);
-  const [mentionOpen, setMentionOpen] = useState(false);
-  const [pendingRequests, setPendingRequests] = useState<any[]>([]);
-  const [showFriendRequestModal, setShowFriendRequestModal] = useState(false);
 
   const searchQuery_deb = useQuery({
     queryKey: ["/api/vizo/search-users", searchQuery],
