@@ -337,6 +337,44 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
     setGeocodingError("");
   };
 
+  const geocodeAddress = async () => {
+    const address = form.getValues("address");
+    const city = form.getValues("city");
+    const state = form.getValues("state");
+    const zip = form.getValues("zip");
+
+    if (!address || !city || !state || !zip) {
+      setGeocodingStatus("error");
+      setGeocodingError("All address fields are required");
+      return;
+    }
+
+    setGeocodingStatus("geocoding");
+    setGeocodingError("");
+
+    try {
+      const fullAddress = `${address}, ${city}, ${state} ${zip}`;
+      const response = await apiRequest("POST", "/api/geocode", { address: fullAddress });
+      const json = await response.json();
+
+      if (json?.latitude && json?.longitude) {
+        form.setValue("latitude", json.latitude);
+        form.setValue("longitude", json.longitude);
+        setGeocodingStatus("success");
+        toast({
+          title: "Success",
+          description: "Location verified successfully",
+        });
+      } else {
+        setGeocodingStatus("error");
+        setGeocodingError(json?.error || "Unable to verify this location. Please check the address.");
+      }
+    } catch (error) {
+      setGeocodingStatus("error");
+      setGeocodingError("Unable to verify this location. Please check the address.");
+    }
+  };
+
   const generateDescription = async () => {
     const shopName = form.getValues("businessName");
     const services = selectedServices.map(s => s.name).join(", ");
@@ -771,6 +809,34 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                     />
                   </div>
 
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={geocodeAddress}
+                    disabled={geocodingStatus === "geocoding"}
+                    className="w-full gap-2"
+                    data-testid="button-verify-location"
+                  >
+                    {geocodingStatus === "geocoding" ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Verifying Location...
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="h-4 w-4" />
+                        Verify Location
+                      </>
+                    )}
+                  </Button>
+
+                  {geocodingStatus === "geocoding" && (
+                    <div className="p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg flex items-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+                      <p className="text-sm text-blue-600 dark:text-blue-400">Verifying location...</p>
+                    </div>
+                  )}
+
                   {geocodingStatus === "success" && (
                     <div className="p-3 bg-green-500/10 border border-green-500/30 rounded-lg flex items-center gap-2">
                       <CheckCircle2 className="h-4 w-4 text-green-500" />
@@ -780,7 +846,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
 
                   {geocodingStatus === "error" && (
                     <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
-                      <p className="text-sm text-red-600 dark:text-red-400">Address not found. Try selecting from the dropdown list.</p>
+                      <p className="text-sm text-red-600 dark:text-red-400">{geocodingError}</p>
                     </div>
                   )}
                 </div>
