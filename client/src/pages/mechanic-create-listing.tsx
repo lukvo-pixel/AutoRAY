@@ -203,15 +203,25 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
   });
 
   const createMechanicMutation = useMutation({
-    mutationFn: async (data: CreateListingForm) => {
-      const submitData = {
-        ...data,
-        services: selectedServices.length > 0 ? selectedServices : data.services,
-        certifications: selectedCertifications,
-        contactMethods: selectedContactMethods,
-        photos: uploadedImages,
+    mutationFn: async (submitData: any) => {
+      // Ensure services are clean strings, servicesDetail are objects
+      const cleanedData = {
+        ...submitData,
+        services: Array.isArray(submitData.services)
+          ? submitData.services.map((s: any) => (typeof s === 'string' ? s : s.name))
+          : [],
+        servicesDetail: Array.isArray(submitData.servicesDetail)
+          ? submitData.servicesDetail.map((s: any) => ({
+              name: typeof s.name === 'string' ? s.name : s.name?.value || s.name,
+              laborHoursMin: Number(s.laborHoursMin) || 0,
+              laborHoursMax: Number(s.laborHoursMax) || 0,
+              price: Number(s.price) || 0,
+              isNegotiable: Boolean(s.isNegotiable),
+            }))
+          : [],
       };
-      const response: any = await apiRequest("POST", "/api/mechanics", submitData);
+      console.log("Submitting mechanic payload:", JSON.stringify(cleanedData, null, 2));
+      const response: any = await apiRequest("POST", "/api/mechanics", cleanedData);
       const json = await response.json();
       return json?.mechanic || json;
     },
