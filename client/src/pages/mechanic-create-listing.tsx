@@ -758,6 +758,11 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                               value={(field.value as string) || ""}
                               className="bg-background/50 border-primary/20 focus:border-primary/50"
                               data-testid="input-city"
+                              onChange={(e) => {
+                                field.onChange(e);
+                                setGeocodingStatus("idle");
+                                setGeocodingError("");
+                              }}
                             />
                           </FormControl>
                           <FormMessage />
@@ -778,6 +783,11 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                               value={(field.value as string) || ""}
                               className="bg-background/50 border-primary/20 focus:border-primary/50"
                               data-testid="input-state"
+                              onChange={(e) => {
+                                field.onChange(e);
+                                setGeocodingStatus("idle");
+                                setGeocodingError("");
+                              }}
                             />
                           </FormControl>
                           <FormMessage />
@@ -798,6 +808,11 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                               value={(field.value as string) || ""}
                               className="bg-background/50 border-primary/20 focus:border-primary/50"
                               data-testid="input-zip"
+                              onChange={(e) => {
+                                field.onChange(e);
+                                setGeocodingStatus("idle");
+                                setGeocodingError("");
+                              }}
                               onBlur={geocodeAddress}
                             />
                           </FormControl>
@@ -809,6 +824,28 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                       )}
                     />
                   </div>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={geocodeAddress}
+                    disabled={geocodingStatus === "geocoding"}
+                    className="gap-2 w-full md:w-auto"
+                    data-testid="button-verify-location"
+                  >
+                    {geocodingStatus === "geocoding" ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Verifying...
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="h-4 w-4" />
+                        Verify Location
+                      </>
+                    )}
+                  </Button>
 
                   {geocodingStatus === "geocoding" && (
                     <div className="p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg flex items-center gap-2">
