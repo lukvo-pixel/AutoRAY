@@ -124,11 +124,11 @@ const extendedSchema = insertMechanicsSchema.extend({
   contactMethods: z.array(z.string()).default([]),
   chatEnabled: z.boolean().default(true),
   mobileServiceEnabled: z.boolean().default(false),
-  shopPolicies: z.string().optional(),
-  specialDealTitle: z.string().max(150).optional(),
-  specialDealDescription: z.string().max(500).optional(),
+  shopPolicies: z.string().default(""),
+  specialDealTitle: z.string().max(150).default(""),
+  specialDealDescription: z.string().max(500).default(""),
   isNegotiable: z.boolean().default(false),
-  negotiationNotes: z.string().max(500).optional(),
+  negotiationNotes: z.string().max(500).default(""),
 });
 
 type CreateListingForm = z.infer<typeof extendedSchema>;

@@ -430,10 +430,8 @@ export const userVizos = pgTable("user_vizos", {
 export const insertUserVizoSchema = createInsertSchema(userVizos).omit({
   id: true,
   userId: true,
-  views: true,
-  likes: true,
-  shares: true,
-  comments: true,
+  viewCount: true,
+  likeCount: true,
   createdAt: true,
   updatedAt: true,
 });
