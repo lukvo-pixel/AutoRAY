@@ -39,7 +39,9 @@ import {
   Image,
   FileText,
   Sparkles,
+  Tag,
 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 import { z } from "zod";
 
 const SERVICES = [
@@ -85,6 +87,10 @@ const extendedSchema = insertMechanicsSchema.extend({
   chatEnabled: z.boolean().default(true),
   mobileServiceEnabled: z.boolean().default(false),
   shopPolicies: z.string().optional(),
+  specialDealTitle: z.string().max(150).optional(),
+  specialDealDescription: z.string().max(500).optional(),
+  isNegotiable: z.boolean().default(false),
+  negotiationNotes: z.string().max(500).optional(),
 });
 
 type CreateListingForm = z.infer<typeof extendedSchema>;
@@ -822,6 +828,93 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                       </FormItem>
                     )}
                   />
+
+                  <div className="border-t pt-6 space-y-4">
+                    <h3 className="font-bold flex items-center gap-2">
+                      <Tag className="h-5 w-5 text-primary" />
+                      Pricing Deals & Negotiable Options (Optional)
+                    </h3>
+
+                    <FormField
+                      control={form.control}
+                      name="specialDealTitle"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Special Deal Title</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Holiday Brake Deal"
+                              {...field}
+                              maxLength={150}
+                              data-testid="input-deal-title-step4"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="specialDealDescription"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Deal Description</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              placeholder="20% off brake pads for new customers"
+                              {...field}
+                              maxLength={500}
+                              rows={3}
+                              className="bg-background/50 border-primary/20 focus:border-primary/50 resize-none"
+                              data-testid="textarea-deal-desc-step4"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="isNegotiable"
+                      render={({ field }) => (
+                        <FormItem className="flex items-center justify-between">
+                          <FormLabel>Are prices negotiable?</FormLabel>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                              data-testid="toggle-negotiable-step4"
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+
+                    {form.watch("isNegotiable") && (
+                      <FormField
+                        control={form.control}
+                        name="negotiationNotes"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Negotiation Notes</FormLabel>
+                            <FormControl>
+                              <Textarea
+                                placeholder="Willing to lower price depending on parts cost or returning customers."
+                                {...field}
+                                maxLength={500}
+                                rows={3}
+                                className="bg-background/50 border-primary/20 focus:border-primary/50 resize-none"
+                                data-testid="textarea-negotiation-step4"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
+                  </div>
 
                   <div className="space-y-3 p-4 bg-primary/10 border border-primary/30 rounded-lg">
                     <h3 className="font-bold text-sm">Communication Settings</h3>

@@ -1,0 +1,80 @@
+“Update the Create Your Shop Listing flow (Step 1–7) to include a new optional section for mechanic pricing deals. This section must appear in the Business step OR the Services step (you choose the cleanest UI placement). Implement the following changes:
+
+1. Add a new field group labeled: “Pricing Deals & Negotiable Options”
+
+Inside this group add the following inputs:
+
+Special Deal Title (text)
+Example placeholder: “Holiday Brake Deal”
+
+Deal Description (textarea)
+Example placeholder: “20% off brake pads for new customers”
+
+Are prices negotiable? (toggle switch)
+Default: OFF
+
+Negotiation Notes (Optional) (textarea)
+Example placeholder: “Willing to lower price depending on parts cost or returning customers.”
+
+2. Save the deal data inside the existing Shop Listing model
+
+Add new fields:
+
+specialDealTitle
+specialDealDescription
+isNegotiable
+negotiationNotes
+
+
+All fields must save to the same shop object that includes businessName, phone, website, yearsInBusiness, etc.
+
+3. Ensure the deal information appears publicly on the customer-facing shop page
+
+Add a new section on the public shop listing:
+
+🔧 Deals & Negotiable Pricing
+
+Show the deal title
+
+Show the description
+
+Show a badge if “Negotiable” is ON
+Example: “💬 Prices negotiable”
+
+Show negotiation notes if provided
+
+4. Make sure the deal fields are editable
+
+Update the Edit Listing page to include the same 4 inputs above, populated with the saved values.
+
+5. Styling Instructions
+
+Keep the existing neon/cyber UI theme
+
+Use the same dark rounded glass UI components as the other fields
+
+Group new fields in a collapsible section for clean layout
+
+Do not break step navigation or existing validation
+
+6. Validation Rules
+
+All fields are optional
+
+If “isNegotiable = true”, show the negotiationNotes textarea automatically
+
+Character limit: 150 for title, 500 for description, 500 for negotiationNotes
+
+7. Final Requirement
+
+After implementing, verify:
+
+Shop creation works
+
+Editing works
+
+Public shop listing displays deal info
+
+Nothing breaks in Shop Listings, Marketplace, or Mechanic Dashboard
+
+Mobile responsive layout remains intact

@@ -8,6 +8,8 @@ import { Loader2, ArrowLeft, AlertCircle, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import type { Mechanics } from "@shared/schema";
 
 export default function MechanicEditListing() {
@@ -84,6 +86,8 @@ export default function MechanicEditListing() {
     );
   }
 
+  const [isNegotiable, setIsNegotiable] = useState(mechanic?.isNegotiable === 1);
+
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -93,6 +97,10 @@ export default function MechanicEditListing() {
       address: formData.get("address"),
       website: formData.get("website"),
       yearsInBusiness: parseInt(formData.get("yearsInBusiness") as string) || 0,
+      specialDealTitle: formData.get("specialDealTitle") || undefined,
+      specialDealDescription: formData.get("specialDealDescription") || undefined,
+      isNegotiable: isNegotiable ? 1 : 0,
+      negotiationNotes: isNegotiable ? formData.get("negotiationNotes") || undefined : undefined,
     };
     mutation.mutate(data);
   };
@@ -171,7 +179,60 @@ export default function MechanicEditListing() {
             </Button>
           </div>
 
-          <div className="pt-6 border-t">
+          <div className="pt-6 space-y-4 border-t">
+            {/* Deals & Negotiable Pricing Section */}
+            <div className="space-y-4 p-4 bg-card/50 rounded-lg border border-primary/20">
+              <h3 className="font-semibold flex items-center gap-2">
+                Pricing Deals & Negotiable Options
+              </h3>
+
+              <div>
+                <label className="text-sm font-semibold mb-2 block">Special Deal Title (Optional)</label>
+                <Input
+                  name="specialDealTitle"
+                  defaultValue={mechanic.specialDealTitle || ""}
+                  placeholder="Holiday Brake Deal"
+                  maxLength={150}
+                  data-testid="input-deal-title"
+                />
+              </div>
+
+              <div>
+                <label className="text-sm font-semibold mb-2 block">Deal Description (Optional)</label>
+                <Textarea
+                  name="specialDealDescription"
+                  defaultValue={mechanic.specialDealDescription || ""}
+                  placeholder="20% off brake pads for new customers"
+                  maxLength={500}
+                  rows={3}
+                  data-testid="textarea-deal-description"
+                />
+              </div>
+
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-semibold">Are prices negotiable?</label>
+                <Switch
+                  checked={isNegotiable}
+                  onCheckedChange={setIsNegotiable}
+                  data-testid="toggle-negotiable"
+                />
+              </div>
+
+              {isNegotiable && (
+                <div>
+                  <label className="text-sm font-semibold mb-2 block">Negotiation Notes (Optional)</label>
+                  <Textarea
+                    name="negotiationNotes"
+                    defaultValue={mechanic.negotiationNotes || ""}
+                    placeholder="Willing to lower price depending on parts cost or returning customers."
+                    maxLength={500}
+                    rows={3}
+                    data-testid="textarea-negotiation-notes"
+                  />
+                </div>
+              )}
+            </div>
+
             <Button
               type="button"
               variant="destructive"
