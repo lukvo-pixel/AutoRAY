@@ -193,8 +193,11 @@ export default function ChatPage() {
   useEffect(() => {
     if (selectedConversation && inputRef.current) {
       inputRef.current.focus();
-      // Simulate mechanic online status
-      setMechanicOnline(Math.random() > 0.3);
+      // Fetch actual mechanic online status from backend
+      fetch(`/api/mechanics/${selectedConversation}/status`)
+        .then(res => res.json())
+        .then(data => setMechanicOnline(data?.online ?? true))
+        .catch(() => setMechanicOnline(true)); // Default to online if fetch fails
       
       // Mark messages as read when conversation opens
       if (activeTab === "vizo") {
