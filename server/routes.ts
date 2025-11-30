@@ -4104,7 +4104,7 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
-  // Delete mechanic listing
+  // Delete mechanic listing (with full cleanup)
   app.delete("/api/mechanics/:id", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
@@ -4113,18 +4113,28 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(404).json({ error: "Mechanic not found" });
       }
 
-      // If userId is missing (old listings), auto-assign it for ownership check
       const mechanicUserId = mechanic.userId;
-      
-      // Only owner can delete
       if (mechanicUserId !== userId) {
         return res.status(403).json({ error: "Not authorized to delete this listing" });
       }
 
+      // Delete all service pricing for this mechanic
+      try {
+        const services = await storage.getServicePricing(req.params.id);
+        for (const service of services) {
+          await storage.deleteServicePricing(service.id);
+        }
+      } catch (e) {
+        // Continue even if service deletion fails
+      }
+
+      // Delete the mechanic listing
       await storage.deleteMechanic(req.params.id);
-      res.json({ success: true, message: "Mechanic listing deleted successfully" });
+
+      res.json({ success: true, message: "Shop deleted successfully" });
     } catch (error: any) {
-      res.status(500).json({ error: "Failed to delete mechanic listing" });
+      console.error("Error deleting mechanic:", error);
+      res.status(500).json({ error: "Failed to delete shop" });
     }
   });
 

@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Loader2, ArrowLeft, AlertCircle } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Loader2, ArrowLeft, AlertCircle, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLocation } from "wouter";
@@ -11,6 +13,7 @@ import type { Mechanics } from "@shared/schema";
 export default function MechanicEditListing() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const { data: mechanic, isLoading } = useQuery<Mechanics | null>({
     queryKey: ["current-mechanic"],
@@ -36,6 +39,25 @@ export default function MechanicEditListing() {
     },
     onError: (error: any) => {
       toast({ title: "Error", description: error.message || "Failed to update listing", variant: "destructive" });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async () => {
+      if (!mechanic?.id) throw new Error("No mechanic found");
+      const response = await apiRequest("DELETE", `/api/mechanics/${mechanic.id}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      setShowDeleteConfirm(false);
+      toast({ title: "Success", description: "Shop deleted successfully" });
+      queryClient.invalidateQueries({ queryKey: ["current-mechanic"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/mechanic/my-listing"] });
+      queryClient.clear();
+      navigate("/");
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message || "Failed to delete shop", variant: "destructive" });
     },
   });
 
@@ -148,8 +170,57 @@ export default function MechanicEditListing() {
               )}
             </Button>
           </div>
+
+          <div className="pt-6 border-t">
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => setShowDeleteConfirm(true)}
+              disabled={deleteMutation.isPending}
+              className="w-full gap-2"
+              data-testid="button-delete-shop"
+            >
+              <Trash2 className="h-4 w-4" />
+              {deleteMutation.isPending ? "Deleting..." : "Delete Shop"}
+            </Button>
+          </div>
         </form>
       </Card>
+
+      <Dialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Shop</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to permanently delete your mechanic shop? This action cannot be undone. All shop data, services, and listings will be removed.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setShowDeleteConfirm(false)}
+              data-testid="button-cancel-delete"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => deleteMutation.mutate()}
+              disabled={deleteMutation.isPending}
+              data-testid="button-confirm-delete"
+            >
+              {deleteMutation.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  Deleting...
+                </>
+              ) : (
+                "Delete"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
