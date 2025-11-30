@@ -1,0 +1,155 @@
+USE THIS EXACT FORMAT FOR EVERY BUG YOU FIX.
+Fix ONE bug at a time. Do NOT move to the next bug until ALL success checks pass.
+
+🧩 Example Bug Entry Format (Use for EVERY bug)
+Bug Title:
+
+(short name of the bug)
+
+Bug Description:
+
+(explain the issue clearly — what happens vs what should happen)
+
+✔️ Success Checklist Requirements (Must ALL pass)
+1. Reproduce the Bug
+
+ I can trigger the bug consistently
+
+ Logs show exactly where it breaks
+
+ I verified this is not a UI-only glitch
+
+ I verified this is not cached data
+
+2. Understand the Cause
+
+ I traced the component / file responsible
+
+ I identified the exact function or line breaking
+
+ I checked related API routes
+
+ I checked database schema consistency
+
+ I confirmed the bug is not caused by earlier fixes
+
+3. Apply the Fix Safely
+
+ I implemented a fix in the correct file
+
+ I added null-safety / fallback logic
+
+ I ensured no unrelated components were modified
+
+ No console errors or warnings after fix
+
+ No new bugs were introduced
+
+4. Test the Fix
+
+ I tested on desktop
+
+ I tested on mobile viewport
+
+ I tested both dark & light mode
+
+ I tested with empty data
+
+ I tested with real data
+
+ I tested after refreshing the website
+
+ I tested after logging out/in
+
+5. Regression Testing
+
+ I verified no older features broke
+
+ I checked related components that share the same logic
+
+ I confirmed the fix works across all pages where relevant
+
+6. Final Confirmation
+
+ The bug is 100% gone
+
+ The UI behaves as expected
+
+ The UX feels consistent
+
+ The fix does not degrade performance
+
+ The code is clean and readable
+
+ I commented the code so future changes don’t break it
+
+🧱 AFTER Fixing ONE Bug
+
+Replit MUST confirm:
+
+“Bug #X is fully fixed.
+All Success Checklist items passed.
+You may now give me the next bug.”
+
+🧰 Starter List of Bugs to Feed One-by-One
+
+You can hand these individually to Replit, using the success checklist:
+
+Bug 1 — Typing Indicator Broken
+
+Shows “…” even when user is NOT typing
+
+Mechanic notifications appearing when chatting with friends
+
+Bug 2 — Notification Routing Broken
+
+Message notifications show wrong sender
+
+Mechanic receives ghost messages
+
+Incorrect user context
+
+Bug 3 — Car Finder Listings Are Fake
+
+Showing fake cars
+
+Filters don’t work
+
+No real database connection
+
+Needs “Create Listing” form (Used/New)
+
+Bug 4 — Mechanic Shop Setup Error 400
+
+zod parsing error
+
+expects string but receives object
+
+form validation broken
+
+Bug 5 — Next Booking Component Bug
+
+Shows “No booking” even when user booked
+
+Needs dashboard integration
+
+Bug 6 — UI: Theme System Duplicated
+
+Two theme icons
+
+Merge into 1 with sub-options inside
+
+⭐ A Message You Give Replit AI Before Starting
+
+Copy/paste:
+
+REPLIT AI — READ THIS FIRST
+
+Fix one bug at a time using the “Success Checklist System.”
+Do not move to the next bug until you confirm ALL checklist items passed.
+Do not rush.
+Do not guess.
+Do not break other parts of the system.
+Analyze, fix, test, and only then confirm.
+
+Start with Bug #1: Typing Indicator Broken.
