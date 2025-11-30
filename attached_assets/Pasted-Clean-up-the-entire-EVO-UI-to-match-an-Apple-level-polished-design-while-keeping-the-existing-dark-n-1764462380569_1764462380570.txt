@@ -1,0 +1,56 @@
+Clean up the entire EVO UI to match an Apple-level polished design while keeping the existing dark neon/cyberpunk theme.
+
+Implement the following refinements across ALL components:
+
+1. Spacing & Alignment:
+   - Increase vertical spacing between cards by +8 to +12px.
+   - Increase internal card padding to 22–26px consistently.
+   - Ensure all sections align on a 12px grid.
+   - Remove any inconsistent margins and align all text baselines.
+
+2. Corners & Shadows:
+   - Use a single consistent border-radius across all cards (choose 18px or 24px).
+   - Reduce neon glows by 25% for a cleaner Apple-inspired look.
+   - Use soft, diffused drop-shadows (Apple style): rgba(0,0,0,0.3) at 25px blur.
+   - Remove thick borders and replace with 1px translucent white borders.
+
+3. Typography:
+   - Use a clear hierarchy:
+       Title: semibold, slightly larger
+       Subtitle: medium, muted
+       Label text: gray-400 tone
+       Body text: clean white
+   - Make all status badges uniform in size, padding, and font.
+   - Reduce unnecessary bold text.
+
+4. Icons:
+   - Replace or restyle all icons using minimal thin-line style (Apple SF Symbols aesthetic).
+   - Use consistent icon sizes across sidebar and cards.
+
+5. Buttons:
+   - Make all buttons slimmer with subtle outlines or soft glows.
+   - 160–180ms hover fade animations.
+   - Apply consistent padding (10–14px vertical).
+
+6. Components:
+   - Clean up the System Health cards:
+       * Ensure all bars use the same thickness.
+       * Normalize badge positions.
+       * Tone down bar glow for cleaner visuals.
+   - Clean the Command Center section:
+       * Remove heavy borders.
+       * Use softer background gradients.
+   - Clean up the 3D hologram container:
+       * Remove harsh glow.
+       * Use Apple-like translucent overlay on controls.
+
+7. Animations:
+   - Add 150ms soft hover animations to all interactive elements.
+   - Smooth card fade-in animations on load.
+
+8. Sidebar:
+   - Reduce color saturation by ~20%.
+   - Use minimal text + subtle glow on active item.
+   - Keep theme but clean up spacing and icon alignment.
+
+Apply all these refinements globally WITHOUT changing the layout structure or theme identity. The goal is a cleaner, more premium, more Apple-inspired version of the existing EvoSync interface.
