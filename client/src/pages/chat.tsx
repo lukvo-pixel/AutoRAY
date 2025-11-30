@@ -83,9 +83,13 @@ export default function ChatPage() {
     setNotificationActiveTab(activeTab);
   }, [selectedConversation, activeTab, setActiveConversation, setNotificationActiveTab]);
 
-  // CRITICAL: Reset conversation ID when tab switches to prevent message mixing
+  // CRITICAL: Reset conversation ID and clear cached messages when tab switches to prevent message mixing
   useEffect(() => {
     setSelectedConversation(null);
+    setPrevMessagesCount(0); // Reset message counter to prevent stale notification logic
+    // Invalidate all message caches when tab changes
+    queryClient.removeQueries({ queryKey: ["/api/vizo/messages"] });
+    queryClient.removeQueries({ queryKey: ["/api/chat/conversations"] });
   }, [activeTab]);
   const [messageInput, setMessageInput] = useState("");
   const [mechanicOnline, setMechanicOnline] = useState(true);
