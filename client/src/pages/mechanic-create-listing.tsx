@@ -409,25 +409,25 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
     const formData = form.getValues();
     
     // Map form data to API schema (only send fields that schema expects)
-    const data = {
+    const data: any = {
       businessName: formData.businessName,
       address: formData.address,
       city: formData.city,
       state: formData.state,
       zipcode: formData.zip, // Map 'zip' to 'zipcode'
-      phone: formData.phone,
+      phone: formData.phone || "",
       website: formData.website || "",
       description: formData.description,
       photos: uploadedImages,
       services: selectedServices.map(s => s.name),
       servicesDetail: selectedServices,
       certifications: selectedCertifications,
-      yearsInBusiness: formData.yearsInBusiness || 0,
-      specialDealTitle: formData.specialDealTitle,
-      specialDealDescription: formData.specialDealDescription,
-      isNegotiable: formData.isNegotiable ? 1 : 0,
-      negotiationNotes: formData.isNegotiable ? formData.negotiationNotes : undefined,
     };
+
+    // Only add optional fields if they have values
+    if (formData.yearsInBusiness) data.yearsInBusiness = formData.yearsInBusiness;
+    if (formData.specialDealTitle) data.specialDealTitle = formData.specialDealTitle;
+    if (formData.specialDealDescription) data.specialDealDescription = formData.specialDealDescription;
 
     createMechanicMutation.mutate(data);
   };
