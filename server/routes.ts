@@ -225,6 +225,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication middleware
   await setupAuth(app);
 
+  // Geocoding endpoint (no auth required)
+  app.post("/api/geocode", async (req: any, res) => {
+    try {
+      const { address } = req.body;
+      if (!address) {
+        return res.status(400).json({ error: "Address is required" });
+      }
+
+      const apiKey = process.env.VITE_GOOGLE_MAPS_API_KEY;
+      if (!apiKey) {
+        console.error("VITE_GOOGLE_MAPS_API_KEY not configured");
+        return res.status(500).json({ error: "Geocoding service not available" });
+      }
+
+      const response = await fetch(
+        `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(address)}&key=${apiKey}`
+      );
+      const data = await response.json();
+
+      if (data.results && data.results.length > 0) {
+        const location = data.results[0].geometry.location;
+        return res.json({
+          latitude: location.lat,
+          longitude: location.lng,
+          address: data.results[0].formatted_address,
+        });
+      } else {
+        return res.status(400).json({ error: "Unable to verify this location. Please check the address." });
+      }
+    } catch (error: any) {
+      console.error("Geocoding error:", error);
+      res.status(500).json({ error: "Unable to verify this location. Please check the address." });
+    }
+  });
+
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
