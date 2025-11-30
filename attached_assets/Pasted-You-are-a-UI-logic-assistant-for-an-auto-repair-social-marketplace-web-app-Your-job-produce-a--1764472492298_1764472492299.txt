@@ -1,0 +1,43 @@
+You are a UI logic assistant for an auto-repair / social/marketplace web app.  
+Your job: produce a JSON (or pseudo-code) layout schema for the “Messages” section, ensuring that the “Vizo chat” and “Mechanic chat” are **fully separated** (different state, different conversation list, no cross-overs), and incorporate correct “typing indicator”, “delivered”, and “read receipt” functionality.  
+
+Requirements / Rules:
+
+1. There are two modes/tabs:  
+   - “Vizo” — for social / owner-to-owner chats  
+   - “Mechanic” — for shop / owner-to-mechanic chats  
+
+2. When user switches between tabs, the chat list and conversation view must reload only the relevant conversations:  
+   - Vizo tab shows only Vizo-chats (friends)  
+   - Mechanic tab shows only mechanic-chats (shop / mechanic contacts)  
+   There should be **no mixing** (i.e. no scenario where mechanic-messages appear while Vizo tab is open, or vice versa).
+
+3. Each conversation should support:
+   - Message sending & receiving  
+   - Typing indicator (e.g. three-dot “...” when opposite party is typing)  
+   - Delivered receipt (message sent from you to them gets a “Delivered” status)  
+   - Read receipt (when other party opens chat, your message shows “Seen at <timestamp>”)  
+
+4. UI layout:  
+   - Left panel: contact list (friends or mechanics depending on selected tab)  
+   - Right panel: chat history + input box  
+   - Notification badge icons should appear only for new messages in the currently selected tab’s contact list  
+
+5. Backend/data model:  
+   - Conversations must track `type` field (“vizo” or “mechanic”)  
+   - Each message: { sender_id, receiver_id, timestamp, content, status } where status can be: “sent”, “delivered”, “read”  
+   - Typing indicator: backend sends a “typing” event to UI based on WebSocket or similar  
+
+6. Edge-case handling:  
+   - If user sends message while on Vizo tab but a mechanics message arrives at same time — no cross-tab popup; only show badge in mechanic tab.  
+   - If user switches tab while the other party is typing, typing indicator should stop (you’re not viewing that chat) — optionally show “mechanic or Vizo typing...” badge on tab header.  
+
+Output:  
+Return a JSON (or JS object) schema named `chat_UI_schema` that defines:  
+- tabs  
+- contact list containers  
+- chat container per tab  
+- message data model fields  
+- status/typing indicator logic pseudocode  
+
+Also output a short explanation of how this separation prevents cross-interference between Vizo and Mechanic chats.  
