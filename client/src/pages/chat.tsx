@@ -136,7 +136,7 @@ export default function ChatPage() {
       }
     },
     enabled: !!selectedConversation,
-    refetchInterval: 3000,
+    refetchInterval: 5000,
   });
 
   const sendMutation = useMutation({
@@ -273,24 +273,18 @@ export default function ChatPage() {
       const res = await fetch("/api/friends/requests");
       if (!res.ok) return [];
       const data = await res.json();
-      console.log("Friend requests fetched:", data);
       return data;
     },
     enabled: activeTab === "vizo",
-    refetchInterval: 3000, // Very frequent polling for real-time feel
+    refetchInterval: 10000, // Reduced from 3000ms for better performance
   });
 
-  // Refetch friend requests when switching to Vizo tab and continuously
+  // Refetch friend requests when switching to Vizo tab
   useEffect(() => {
     if (activeTab === "vizo") {
       friendRequestsQuery.refetch();
-      // Also refetch every 2 seconds in Vizo tab for real-time feel
-      const interval = setInterval(() => {
-        friendRequestsQuery.refetch();
-      }, 2000);
-      return () => clearInterval(interval);
     }
-  }, [activeTab, friendRequestsQuery]);
+  }, [activeTab]);
 
   useEffect(() => {
     if (searchQuery_deb.data) setSearchResults(searchQuery_deb.data);
