@@ -1,0 +1,155 @@
+You are editing my AutoRAY / EvoSync AI project.
+Only touch the mechanic area of the app – DO NOT change the regular owner dashboard.
+
+1. Mechanic Dashboard – layout redesign
+
+File(s): (find and open the component used for the mechanic dashboard view, e.g. MechanicDashboard.tsx, MechanicDashboard.vue, or similar).
+
+Goal: Keep my existing dark cyberpunk theme, but simplify and restructure the mechanic dashboard using the RepairPal “Shop Dashboard” example (the second screenshot) as UX inspiration.
+
+Do this:
+
+Remove the Membership section from the bottom of the mechanic dashboard. That pricing block (Free, Pro, Premium) should NOT appear on this page at all. Keep membership controls only in whatever “Account/Membership” area already exists, not in the mechanic dashboard.
+
+At the top, keep the shop header (shop name, location, rating, badges, “View Profile” and “Edit Shop” buttons).
+
+Directly below the header, create a row of 5 summary KPI tiles, similar to my current ones but cleaner:
+
+Jobs Today
+
+Upcoming Bookings
+
+New Messages
+
+Repeat Customers %
+
+Revenue (Month)
+Each tile should have a clear label, a large value, and small subtle sub-text (e.g., “vs last 30 days”). Use the existing theme and card styles.
+
+Under the KPI row, split the page into two columns inspired by the RepairPal layout:
+
+Left column: “Work & Customers”
+
+Section 1: “Active Jobs” – list of current jobs with status and appointment time.
+
+Section 2: “Incoming Leads” – list of new leads / booking requests.
+
+Right column: “Tools & Insights”
+
+Put the Quick Actions (Create Quote, Create Invoice, Add Service, Customer Inbox, Upload Photos) in a single compact horizontal or 2×2 button grid at the top of this column.
+
+Below that, add a small “Service Performance” card with:
+
+Top Service
+
+Avg Completion Time
+
+Avg Quote
+
+Repeat Customers %
+Reuse the existing data but present it in a compact, readable way like the chart+summary section in the RepairPal screenshot.
+
+Make sure the mechanic dashboard layout is responsive and doesn’t leave a big blank area; cards should stretch nicely on desktop and stack on smaller widths.
+
+2. Bookings & Appointments – layout & functionality
+
+File(s): component used for Mechanic → “Bookings & Appointments” page.
+I already have status tabs (All, Pending, Confirmed, In Service, Completed, Cancelled) and a booking card with buttons like:
+
+Confirmed / Pending
+
+View Details
+
+Message Customer
+
+Start Job
+
+Mark Completed
+
+A. Improve layout
+
+Keep the top search bar and status filter tabs.
+
+Under the filters, show a list of booking cards in a scrollable column. Each card should clearly show:
+
+Customer name (or ID if name missing)
+
+Vehicle info
+
+Service name
+
+Appointment date & time
+
+Current status badge (Pending / Confirmed / In Service / Completed / Cancelled)
+
+On each card, keep the action buttons but make them visually distinct and in a logical order:
+
+Primary (colored) button: status action for the current state (e.g., “Confirm Booking” if Pending, “Start Job” if Confirmed, “Mark Completed” if In Service).
+
+Secondary buttons: “View Details” and “Message Customer”.
+
+If there are no bookings, show a friendly empty state with a short explanation and a “No Service Requests Yet / Customers will see your shop…” message.
+
+B. Fix the “400: Invalid status” error
+
+Find the code that calls the backend / API when I click:
+
+Confirm / Confirmed button
+
+Start Job
+
+Mark Completed
+
+Inspect the payload being sent to the backend (probably something like status: 'confirmed' or similar).
+
+Then locate the backend route / API handler that processes status updates for bookings (for example, /api/mechanics/bookings/:id/status or similar).
+
+Identify the allowed status values (e.g. "pending", "confirmed", "in_service", "completed", "cancelled").
+
+Make sure the front-end buttons send only those exact allowed status strings.
+
+If the backend expects snake_case (in_service) but front-end uses In Service or inService, normalize the values before sending.
+
+Add defensive checks: if a button is clicked and the transition is invalid (e.g., trying to go from “Completed” back to “Pending”), disable the button or show a friendly toast instead of sending a bad request.
+
+Ensure the error toast is handled gracefully:
+
+If the server still returns 400, show a message like “Could not update job status. Please refresh and try again.” instead of raw {"error":"Invalid status"}.
+
+C. Wire up “View Details” and “Message Customer”
+
+View Details button:
+
+Should open a detailed view of that booking (either a modal or a details panel), showing full info: customer, vehicle, service, notes, price estimate, etc.
+
+Reuse any existing booking detail component if one exists; if not, create a simple modal with the same dark theme.
+
+Message Customer button:
+
+When clicked, it should open the Mechanic messaging view, focusing on the conversation with that customer.
+
+Make sure this uses the mechanic chat, NOT the Vizo social chat. Use or add a conversationType: 'mechanic' or similar field so the messaging system knows this is a mechanic→customer thread.
+
+Pre-select the correct customer in the left contact list and load that conversation on the right.
+
+3. Do not touch the owner dashboard
+
+All changes above apply only to:
+
+Mechanic Dashboard
+
+Mechanic Bookings & Appointments page
+
+Do not modify the main owner dashboard, owner command center, or owner Vizo views.
+
+After implementing, run the app and confirm:
+
+Mechanic dashboard has no membership pricing cards.
+
+KPI row + two main columns layout is clean and responsive.
+
+Bookings page shows cards with working buttons.
+
+Clicking Confirm/Start Job/Mark Completed updates status without a 400 error.
+
+“Message Customer” opens the correct mechanic conversation.
