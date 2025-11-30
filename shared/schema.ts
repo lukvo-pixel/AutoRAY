@@ -488,6 +488,8 @@ export const vizoMessages = pgTable("vizo_messages", {
   conversationId: varchar("conversation_id").notNull().references(() => vizoConversations.id, { onDelete: "cascade" }),
   senderId: varchar("sender_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   content: text("content").notNull(),
+  type: varchar("type", { length: 20 }).default("text").notNull(), // text, image
+  imageUrl: varchar("image_url", { length: 500 }),
   isRead: integer("is_read").default(0).notNull(),
   status: varchar("status", { length: 20 }).default("sent").notNull(), // sent, delivered, read
   delivered: integer("delivered").default(0).notNull(),
@@ -822,6 +824,8 @@ export const chatMessages = pgTable("chat_messages", {
   conversationId: varchar("conversation_id").notNull().references(() => chatConversations.id, { onDelete: "cascade" }),
   senderId: varchar("sender_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   content: text("content").notNull(),
+  type: varchar("type", { length: 20 }).default("text").notNull(), // text, image
+  imageUrl: varchar("image_url", { length: 500 }),
   isRead: integer("is_read").default(0).notNull(),
   status: varchar("status", { length: 20 }).default("sent").notNull(), // sent, delivered, read
   delivered: integer("delivered").default(0).notNull(),
@@ -884,6 +888,9 @@ export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   readAt: true,
   deliveredAt: true,
   createdAt: true,
+}).extend({
+  type: z.enum(["text", "image"]).default("text"),
+  imageUrl: z.string().url().optional(),
 });
 
 export const insertVizoConversationSchema = createInsertSchema(vizoConversations).omit({
@@ -901,6 +908,9 @@ export const insertVizoMessageSchema = createInsertSchema(vizoMessages).omit({
   readAt: true,
   deliveredAt: true,
   createdAt: true,
+}).extend({
+  type: z.enum(["text", "image"]).default("text"),
+  imageUrl: z.string().url().optional(),
 });
 
 export type InsertChatConversation = z.infer<typeof insertChatConversationSchema>;
