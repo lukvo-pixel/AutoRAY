@@ -53,14 +53,14 @@ function formatConversationDate(date: Date) {
 }
 
 export default function MechanicMessagesPage() {
-  const [activeTab, setActiveTab] = useState<MessageTab>("vizo");
+  const [activeTab, setActiveTab] = useState<MessageTab>("mechanic");
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [messageInput, setMessageInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const { data: conversations, isLoading: loadingConversations } = useQuery<Conversation[]>({
-    queryKey: [activeTab === "vizo" ? "/messages/vizo" : "/messages/mechanics"],
+    queryKey: ["/api/chat/conversations", activeTab],
     refetchInterval: 10000,
   });
 
@@ -76,7 +76,7 @@ export default function MechanicMessagesPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations", selectedConversation, "messages"] });
-      queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/messages/vizo" : "/messages/mechanics"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations", activeTab] });
       setMessageInput("");
     },
   });

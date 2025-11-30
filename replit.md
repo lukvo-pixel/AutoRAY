@@ -69,6 +69,11 @@ The platform features an Apple-inspired glassmorphism aesthetic with frosted gla
 - **Responsive Design**: Grid adapts from 1 column (mobile) → 2 columns (tablet) → 3 columns (desktop)
 - **Real Data Integration**: All stats and bookings pull from actual mechanic shop records
 
+#### Mechanic Messages Page Fix ✅
+- **Fixed query keys**: Changed from incorrect `/messages/vizo` endpoints to proper `/api/chat/conversations` pattern
+- **Fixed default tab**: Changed from "vizo" to "mechanic" for mechanic-messages page
+- **Messages now load properly**: Page correctly fetches conversations and messages for mechanic
+
 #### Previous Session: Messaging System Separation ✅
 - **Vizo Messaging**: Completely independent with vizoConversations & vizoMessages tables
 - **Mechanic Messaging**: Completely independent with chatConversations & chatMessages tables
