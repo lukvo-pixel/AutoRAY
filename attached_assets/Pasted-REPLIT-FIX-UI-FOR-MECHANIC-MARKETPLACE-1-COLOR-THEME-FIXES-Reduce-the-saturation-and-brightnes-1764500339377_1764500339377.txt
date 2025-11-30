@@ -1,0 +1,103 @@
+REPLIT: FIX UI FOR MECHANIC MARKETPLACE
+
+1. COLOR + THEME FIXES
+
+Reduce the saturation and brightness of the Mechanic Marketplace header gradient.
+
+Replace the current harsh neon background with a softer, darker gradient (#0b0f17 → #111622) matching the dashboard aesthetic.
+
+Remove any purple/blue overlays that create the “blinding” effect.
+
+Ensure all mechanic cards use:
+
+Subtle border glow
+
+Dark glassmorphism backgrounds
+
+Softer accent colors (#3da9fc, #9ae6ff)
+
+Ensure hover states are consistent (subtle lift + glow, no harsh flashes).
+
+2. SEARCH BAR REDESIGN
+
+Make the search bar a single unified component.
+
+Remove the boxy/ugly shape and convert to:
+
+Rounded full-pill shape
+
+Glassmorphism input
+
+Small icon inside input on left
+
+Softer placeholder text
+
+Add a clean icon button for filters instead of multiple inline dropdowns.
+
+Add a separate dropdown for location and services but styled minimally and matching the new aesthetic.
+
+3. FILTER BAR FIX
+
+Replace the long rectangular filter area with a compact pill-shaped filter row:
+
+Search
+
+Location
+
+Rating
+
+Services
+
+Add Listing (+)
+
+All components should be same height, same rounding, same glow.
+
+4. MECHANIC CARDS
+
+Reduce intensity of gradient backgrounds.
+
+Add:
+
+Clear mechanic name
+
+Location
+
+Services preview
+
+Correct spacing
+
+Replace buttons (View, Call, Book) with uniform glass buttons.
+
+Fix spacing so everything aligns perfectly in grid.
+
+5. RESPONSIVE LAYOUT
+
+Cards should fit 3 per row on desktop, 2 on medium screen, 1 on mobile.
+
+6. CODE CLEANUP
+
+Remove unused CSS classes causing theme conflicts.
+
+Centralize marketplace theme colors into the theme provider.
+
+Ensure no duplicated styles from older components bleed into marketplace styling.
+
+SUCCESS CHECKLIST
+
+ Colors match the rest of the platform
+
+ Search bar looks clean, modern, unified
+
+ No blinding gradients
+
+ Buttons match AutoRAY glass style
+
+ Cards align perfectly and scale responsively
+
+ Dropdowns + filters unified
+
+ No mismatched sizes
+
+ No bleeding CSS
+
+ All animations smooth and subtle
