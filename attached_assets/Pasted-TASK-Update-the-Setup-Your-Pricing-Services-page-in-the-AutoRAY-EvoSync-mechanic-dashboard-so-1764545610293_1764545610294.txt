@@ -1,0 +1,46 @@
+TASK:
+Update the “Setup Your Pricing & Services” page in the AutoRAY / EvoSync mechanic dashboard so that the page displays ONLY the Services & Pricing Catalog directly beneath the page header. Remove all business information fields above it.
+
+REQUIREMENTS:
+1. Keep the page title and subtitle exactly as:
+   Title: "Setup Your Pricing & Services"
+   Subtitle: "Configure your service offerings, pricing, and shop profile."
+
+2. Remove ALL of the content currently positioned above the Services & Pricing Catalog, including:
+   - Business Name input
+   - Address input
+   - Phone input
+   - Website input
+   - Any labels, divs, spacing, and validation messages associated with these fields
+
+3. The Services & Pricing Catalog section must now appear **immediately beneath** the page title and subtitle — no blank gaps, placeholder areas, or spacing blocks should remain.
+
+4. Keep and reposition the following elements directly below the subtitle:
+   - "Services & Pricing Catalog" heading
+   - Search services input
+   - Category filter dropdown
+   - All categorized service sections (Engine System, Electrical System, Brakes, Steering, Suspension, Heating & Cooling, Exhaust, Fluids, Maintenance, Inspections, etc.)
+   - All service enable toggles and price/time configuration fields
+
+5. Maintain current UI styling and align spacing to match existing screen padding and layout standards.
+
+6. Do NOT modify page routing, sidebar navigation, or backend service data connections. The page must still function as the step where mechanics activate and configure services.
+
+7. Ensure search and category filters remain fully functional and responsive.
+
+8. Ensure top-level focus is simplicity — mechanics should be able to immediately activate or configure services without scrolling past unrelated business information.
+
+DESIRED RESULT:
+When a mechanic clicks “Setup Your Pricing & Services”, they should see:
+--------------------------------------------------------------------
+Setup Your Pricing & Services
+Configure your service offerings, pricing, and shop profile.
+
+Services & Pricing Catalog
+[ Search bar ]     [ All Categories ▼ ]
+[ Service categories and items listed here ]
+--------------------------------------------------------------------
+No other inputs or panels above it.
+
+NOTES:
+A new separate page will be created later called **Shop Profile & Contact Info**, which will contain business name, address, phone, and website fields. This content should be removed now but preserved for later reuse.
