@@ -677,12 +677,12 @@ export default function ChatPage() {
                                   <p className="break-words">{msg.content || ''}</p>
                                   {isMe && (
                                     <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
-                                      {msg.read ? (
+                                      {msg.readAt ? (
                                         <>
                                           <CheckCheck className="h-2.5 w-2.5" />
-                                          {msg.readAt && <span className="text-xs opacity-50">Seen at {format(new Date(msg.readAt), 'h:mm a')}</span>}
+                                          <span className="text-xs opacity-50">Seen at {format(new Date(msg.readAt), 'h:mm a')}</span>
                                         </>
-                                      ) : msg.delivered ? (
+                                      ) : msg.deliveredAt ? (
                                         <Check className="h-2.5 w-2.5" />
                                       ) : (
                                         <Clock className="h-2.5 w-2.5" />
@@ -794,12 +794,12 @@ export default function ChatPage() {
                                   {isMe && (
                                     <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
                                       {/* Delivery checkmarks */}
-                                      {msg.read ? (
+                                      {msg.readAt ? (
                                         <>
                                           <CheckCheck className="h-2.5 w-2.5" />
-                                          {msg.readAt && <span className="text-xs opacity-50">Seen at {format(new Date(msg.readAt), 'h:mm a')}</span>}
+                                          <span className="text-xs opacity-50">Seen at {format(new Date(msg.readAt), 'h:mm a')}</span>
                                         </>
-                                      ) : msg.delivered ? (
+                                      ) : msg.deliveredAt ? (
                                         <Check className="h-2.5 w-2.5" />
                                       ) : (
                                         <Clock className="h-2.5 w-2.5" />

@@ -599,7 +599,7 @@ export default function Dashboard() {
             return systemNames.map((name) => {
               // Find matching system from backend or show placeholder
               const system = systems.find((s: any) => s.systemName === name);
-              const healthPercent = system?.healthScore ?? 65;
+              const healthPercent = system?.healthScore !== undefined ? system.healthScore : 50;
               const confidence = system?.confidence ?? "medium";
               const topFactors = system?.topFactors ? (Array.isArray(system.topFactors) ? system.topFactors : [system.topFactors]) : [];
               
@@ -620,10 +620,10 @@ export default function Dashboard() {
                 glowColor = "shadow-sm shadow-orange-500/15";
               }
               
-              // Generate system-specific description from topFactors or fallback
+              // System description from backend (data-driven, not random)
               const systemDescription = topFactors && topFactors.length > 0 
                 ? topFactors[0] 
-                : ["Condition stable", "Routine wear detected", "Working normally"][Math.floor(Math.random() * 3)];
+                : system?.description || "System monitoring active";
               
               return (
                 <SystemHealthTooltip
