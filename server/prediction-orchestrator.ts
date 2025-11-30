@@ -288,52 +288,14 @@ export async function generateFastFallbackPredictions(
     const duration = Date.now() - startTime;
     console.log(`✓ Fast fallback predictions generated in ${duration}ms (in-memory) for vehicle ${vehicleId}`);
     
-    // Store predictions in background - completely fire-and-forget
-    setImmediate(() => {
-      Promise.all([
-        storage.updatePredictiveMaintenancePredictions(
-          vehicleId,
-          predictions.map(p => ({ ...p, vehicleId, expiresAt })),
-          userId
-        ),
-        storage.updateSystemHealthScores(
-          vehicleId,
-          systemHealthScores.map(s => ({ ...s, vehicleId, expiresAt })),
-          userId
-        ),
-        storage.updateMaintenanceForecasts(
-          vehicleId,
-          maintenanceForecasts.map(f => ({ ...f, vehicleId, expiresAt })),
-          userId
-        ),
-        storage.upsertPredictiveAnalytics({
-          vehicleId,
-          ...predictiveAnalytics,
-          expiresAt,
-        }, userId),
-      ])
-      .then(() => {
-        console.log(`✓ Fallback predictions persisted to database for vehicle ${vehicleId}`);
-        // Notify SSE clients AFTER successful persistence
-        notifySSEClients(userId, 'prediction:completed', {
-          vehicleId,
-          phase: 'fallback',
-          predictionsCount: predictions.length,
-          systemHealthCount: systemHealthScores.length,
-          forecastsCount: maintenanceForecasts.length,
-          duration,
-        });
-      })
-      .catch(error => {
-        console.error(`Failed to persist fallback predictions for vehicle ${vehicleId}:`, error);
-        // Notify SSE clients about the persistence failure
-        notifySSEClients(userId, 'prediction:error', {
-          vehicleId,
-          phase: 'fallback',
-          error: error.message || "Failed to persist predictions",
-          timestamp: new Date().toISOString(),
-        });
-      });
+    // Notify SSE clients immediately with fast fallback results
+    notifySSEClients(userId, 'prediction:completed', {
+      vehicleId,
+      phase: 'fallback',
+      predictionsCount: predictions.length,
+      systemHealthCount: systemHealthScores.length,
+      forecastsCount: maintenanceForecasts.length,
+      duration,
     });
     
     // Return immediately with in-memory results
