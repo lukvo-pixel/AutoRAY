@@ -534,6 +534,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                             <Input
                               placeholder="Your shop name"
                               {...field}
+                              value={(field.value as string) || ""}
                               className="bg-background/50 border-primary/20 focus:border-primary/50"
                               data-testid="input-business-name"
                             />
@@ -553,6 +554,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                             <Input
                               placeholder="Your full name"
                               {...field}
+                              value={(field.value as string) || ""}
                               className="bg-background/50 border-primary/20 focus:border-primary/50"
                               data-testid="input-owner-name"
                             />
@@ -575,6 +577,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                               type="email"
                               placeholder="your@email.com"
                               {...field}
+                              value={(field.value as string) || ""}
                               className="bg-background/50 border-primary/20 focus:border-primary/50"
                               data-testid="input-email"
                             />
@@ -594,7 +597,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                             <Input
                               placeholder="(555) 123-4567"
                               {...field}
-                              value={field.value || ""}
+                              value={(field.value as string) || ""}
                               className="bg-background/50 border-primary/20 focus:border-primary/50"
                               data-testid="input-phone"
                             />
@@ -615,7 +618,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                           <Input
                             placeholder="https://yourshop.com"
                             {...field}
-                            value={field.value || ""}
+                            value={(field.value as string) || ""}
                             className="bg-background/50 border-primary/20 focus:border-primary/50"
                             data-testid="input-website"
                           />
@@ -636,7 +639,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                             type="number"
                             placeholder="5"
                             {...field}
-                            value={field.value || ""}
+                            value={(field.value as number | undefined) || ""}
                             onChange={(e) =>
                               field.onChange(e.target.value ? parseInt(e.target.value) : undefined)
                             }
@@ -702,6 +705,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                             <Input
                               placeholder="New York"
                               {...field}
+                              value={(field.value as string) || ""}
                               className="bg-background/50 border-primary/20 focus:border-primary/50"
                               data-testid="input-city"
                             />
@@ -721,6 +725,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                             <Input
                               placeholder="NY"
                               {...field}
+                              value={(field.value as string) || ""}
                               className="bg-background/50 border-primary/20 focus:border-primary/50"
                               data-testid="input-state"
                             />
@@ -740,6 +745,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                             <Input
                               placeholder="10001"
                               {...field}
+                              value={(field.value as string) || ""}
                               className="bg-background/50 border-primary/20 focus:border-primary/50"
                               data-testid="input-zip"
                             />
@@ -910,6 +916,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                             <Textarea
                               placeholder="Tell customers about your shop, expertise, and what makes you special..."
                               {...field}
+                              value={(field.value as string) || ""}
                               rows={5}
                               className="bg-background/50 border-primary/20 focus:border-primary/50 resize-none"
                               data-testid="textarea-description"
@@ -955,6 +962,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                           <Textarea
                             placeholder="e.g., 12-month warranty on parts, satisfaction guarantee..."
                             {...field}
+                            value={(field.value as string) || ""}
                             rows={3}
                             className="bg-background/50 border-primary/20 focus:border-primary/50 resize-none"
                           />
@@ -980,6 +988,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                             <Input
                               placeholder="Holiday Brake Deal"
                               {...field}
+                              value={(field.value as string) || ""}
                               maxLength={150}
                               data-testid="input-deal-title-step4"
                             />
@@ -999,6 +1008,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                             <Textarea
                               placeholder="20% off brake pads for new customers"
                               {...field}
+                              value={(field.value as string) || ""}
                               maxLength={500}
                               rows={3}
                               className="bg-background/50 border-primary/20 focus:border-primary/50 resize-none"
@@ -1018,7 +1028,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                           <FormLabel>Are prices negotiable?</FormLabel>
                           <FormControl>
                             <Switch
-                              checked={field.value}
+                              checked={(field.value as boolean) || false}
                               onCheckedChange={field.onChange}
                               data-testid="toggle-negotiable-step4"
                             />
@@ -1038,6 +1048,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                               <Textarea
                                 placeholder="Willing to lower price depending on parts cost or returning customers."
                                 {...field}
+                                value={(field.value as string) || ""}
                                 maxLength={500}
                                 rows={3}
                                 className="bg-background/50 border-primary/20 focus:border-primary/50 resize-none"
@@ -1078,7 +1089,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                     <div className="flex items-center gap-2 pt-2 border-t border-primary/20">
                       <Checkbox
                         id="chat-enabled"
-                        checked={form.getValues("chatEnabled")}
+                        checked={(form.getValues("chatEnabled") as boolean) || false}
                         onCheckedChange={(checked) =>
                           form.setValue("chatEnabled", checked as boolean)
                         }
@@ -1091,7 +1102,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                     <div className="flex items-center gap-2">
                       <Checkbox
                         id="mobile-service"
-                        checked={form.getValues("mobileServiceEnabled")}
+                        checked={(form.getValues("mobileServiceEnabled") as boolean) || false}
                         onCheckedChange={(checked) =>
                           form.setValue("mobileServiceEnabled", checked as boolean)
                         }
