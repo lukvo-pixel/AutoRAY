@@ -1,0 +1,99 @@
+A hook is inside an if (friendTyping) block
+
+Example of the bad pattern:
+
+if (isTyping) {
+   const [state, setState] = useState(false); // ❌ illegal
+}
+
+2. A hook is inside a try/catch or switch
+
+Example:
+
+switch(mode) {
+   case "friend":
+     const x = useState(0); // ❌ illegal
+}
+
+3. A hook runs only for mechanics or only for friends
+
+If you added logic like:
+
+if (chatType === "mechanic") {
+   useEffect(() => {...}); // ❌ illegal
+}
+
+
+This would cause:
+
+When chatting with a mechanic → hook count = 5
+
+When chatting with a friend → hook count = 4
+
+React crashes with your exact error.
+
+⚠️ This Also Explains Why:
+✔ Your friend shows as “typing” when she isn’t
+✔ You’re getting mechanic notifications in friend chat
+✔ Messages are mixed
+✔ Your dot/bubble UI is glitching
+
+Because the hook order is broken, React thinks:
+
+wrong chat is “active”
+
+wrong chat state is being tracked
+
+typing indicators are firing globally, not per-chat
+
+notifications get triggered in the wrong component
+
+state leaks between friend chat & mechanic chat
+
+JS literally thinks you’re in a different chat than you are
+
+This is EXACTLY what a “hooks mismatch” causes.
+
+✅ What to Tell Replit AI to Fix It
+
+Here’s a clean prompt to paste:
+
+🚀 REPLIT AI FIX PROMPT — HOOKS ERROR + TYPING GLITCH
+We are getting the React error: "Rendered more hooks than during the previous render."
+
+Fix the chat components so ALL hooks follow the Rules of Hooks.
+
+Instructions:
+
+1. Find all useState, useEffect, useContext, and useRef calls inside:
+   - if statements
+   - conditional returns
+   - loops
+   - switch blocks
+   - early returns
+   These MUST be moved to the top level of the functional component.
+
+2. Ensure each render path calls the exact same hooks in the exact same order.
+
+3. The typing indicator for FRIENDS should only trigger when:
+   - The friend actually types
+   - The activeChatId belongs to that friend
+   Do NOT display typing from mechanics in friend chats.
+
+4. The mechanic typing indicator should ONLY appear when chatting with a mechanic.
+
+5. Fix the notification system so:
+   - Messages from mechanics trigger mechanic notifications only
+   - Messages from friends trigger friend notifications only
+   - Notifications never fire when the user sends a message
+
+6. Add support for image uploads in chat:
+   - Allow sending images
+   - Show them in the message bubble
+   - Correctly tag them to the sender (user vs friend vs mechanic)
+
+7. Clean up the Chat component so:
+   - State does not bleed between chats
+   - activeChatId controls all chat behavior
+   - typing states are isolated per user
+   - notifications are scoped per chat
