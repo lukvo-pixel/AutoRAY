@@ -182,11 +182,20 @@ function AppContent() {
   // Apply color mode to document with proper scoping
   useEffect(() => {
     if (typeof document !== 'undefined') {
+      // Always remove both to reset
+      document.documentElement.classList.remove("light", "dark");
+      
+      // Apply the correct class
       if (colorMode === "light") {
         document.documentElement.classList.add("light");
+        document.documentElement.removeAttribute("data-theme");
       } else {
-        document.documentElement.classList.remove("light");
+        document.documentElement.classList.add("dark");
+        document.documentElement.setAttribute("data-theme", "dark");
       }
+      
+      // Force re-render of CSS variables
+      document.documentElement.style.colorScheme = colorMode;
     }
   }, [colorMode]);
 
