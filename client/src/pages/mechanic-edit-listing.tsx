@@ -64,6 +64,14 @@ export default function MechanicEditListing() {
     },
   });
 
+  // Sync negotiable state when mechanic loads - MUST be called on every render
+  useEffect(() => {
+    if (mechanic) {
+      setIsNegotiable(mechanic.isNegotiable === 1);
+    }
+  }, [mechanic?.id]);
+
+  // All hooks called - now render conditionally
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -71,13 +79,6 @@ export default function MechanicEditListing() {
       </div>
     );
   }
-
-  // Sync negotiable state when mechanic loads
-  useEffect(() => {
-    if (mechanic) {
-      setIsNegotiable(mechanic.isNegotiable === 1);
-    }
-  }, [mechanic?.id]);
 
   if (!mechanic) {
     return (
