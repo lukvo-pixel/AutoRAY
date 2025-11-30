@@ -75,21 +75,42 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
           </p>
 
           {/* Services Tags */}
-          {mechanic.services && mechanic.services.length > 0 && (
+          {(mechanic.servicesDetail && mechanic.servicesDetail.length > 0) || (mechanic.services && mechanic.services.length > 0) && (
             <div className="flex flex-wrap gap-1">
-              {mechanic.services.slice(0, 2).map((service: string, i: number) => (
-                <Badge
-                  key={i}
-                  className="text-xs bg-cyan-500/15 border border-cyan-400/25 text-cyan-300"
-                  data-testid={`badge-service-${i}`}
-                >
-                  {service}
-                </Badge>
-              ))}
-              {mechanic.services.length > 2 && (
-                <Badge className="text-xs bg-slate-700/30 border border-slate-600/50 text-slate-300">
-                  +{mechanic.services.length - 2}
-                </Badge>
+              {mechanic.servicesDetail && mechanic.servicesDetail.length > 0 ? (
+                <>
+                  {(mechanic.servicesDetail as any[]).slice(0, 2).map((service: any, i: number) => (
+                    <Badge
+                      key={i}
+                      className="text-xs bg-cyan-500/15 border border-cyan-400/25 text-cyan-300"
+                      data-testid={`badge-service-${i}`}
+                    >
+                      {service.name}
+                    </Badge>
+                  ))}
+                  {mechanic.servicesDetail.length > 2 && (
+                    <Badge className="text-xs bg-slate-700/30 border border-slate-600/50 text-slate-300">
+                      +{mechanic.servicesDetail.length - 2}
+                    </Badge>
+                  )}
+                </>
+              ) : (
+                <>
+                  {mechanic.services.slice(0, 2).map((service: string, i: number) => (
+                    <Badge
+                      key={i}
+                      className="text-xs bg-cyan-500/15 border border-cyan-400/25 text-cyan-300"
+                      data-testid={`badge-service-${i}`}
+                    >
+                      {service}
+                    </Badge>
+                  ))}
+                  {mechanic.services.length > 2 && (
+                    <Badge className="text-xs bg-slate-700/30 border border-slate-600/50 text-slate-300">
+                      +{mechanic.services.length - 2}
+                    </Badge>
+                  )}
+                </>
               )}
             </div>
           )}

@@ -77,11 +77,26 @@ export default function MechanicOnboarding() {
           {/* Services & Pricing Catalog */}
           <ServicesCatalogComponent
             onServicesChange={(selectedServices) => {
-              // Filter to get enabled services and map to names
+              // Filter to get enabled services
               const enabledServices = selectedServices
                 .filter(s => s.enabled)
                 .map(s => s.name);
+              
+              // Create detailed services array
+              const servicesDetail = selectedServices
+                .filter(s => s.enabled)
+                .map(s => ({
+                  name: s.name,
+                  category: s.category,
+                  minPrice: s.priceMin,
+                  maxPrice: s.priceMax,
+                  minHours: s.laborMin,
+                  maxHours: s.laborMax,
+                  enabled: true,
+                }));
+              
               form.setValue("services", enabledServices);
+              form.setValue("servicesDetail", servicesDetail);
             }}
           />
 

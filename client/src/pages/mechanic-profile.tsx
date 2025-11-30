@@ -11,6 +11,7 @@ import type { Mechanics } from "@shared/schema";
 import { useAuth } from "@/hooks/useAuth";
 import { BookingModal } from "@/components/booking-modal";
 import { MechanicRating } from "@/components/mechanic-rating";
+import { Badge } from "@/components/ui/badge";
 
 export default function MechanicProfile() {
   const [match, params] = useRoute("/mechanic/:id");
@@ -266,20 +267,48 @@ export default function MechanicProfile() {
       )}
 
       {/* Services */}
-      {mechanic.services && mechanic.services.length > 0 && (
+      {(mechanic.servicesDetail && mechanic.servicesDetail.length > 0) || (mechanic.services && mechanic.services.length > 0) && (
         <Card className="p-6">
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
             <Wrench className="h-5 w-5" />
             Services Offered
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {mechanic.services.map((service: string, i: number) => (
-              <div key={i} className="flex items-center gap-2 p-3 bg-primary/5 rounded-lg">
-                <div className="h-2 w-2 bg-primary rounded-full" />
-                <span>{service}</span>
-              </div>
-            ))}
-          </div>
+          {mechanic.servicesDetail && mechanic.servicesDetail.length > 0 ? (
+            <div className="space-y-3">
+              {/* Display first 4 services */}
+              {(mechanic.servicesDetail as any[]).slice(0, 4).map((service: any, i: number) => (
+                <div key={i} className="p-3 bg-primary/5 rounded-lg border border-primary/20">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <div className="font-semibold">{service.name}</div>
+                      <div className="text-sm text-muted-foreground">{service.category}</div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-semibold text-primary">${service.minPrice} - ${service.maxPrice}</div>
+                      <div className="text-sm text-muted-foreground">{service.minHours}h - {service.maxHours}h</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {/* Show +X pill if more services */}
+              {mechanic.servicesDetail.length > 4 && (
+                <div className="pt-2">
+                  <Badge variant="secondary" className="text-sm">
+                    +{mechanic.servicesDetail.length - 4} more services
+                  </Badge>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {mechanic.services && mechanic.services.map((service: string, i: number) => (
+                <div key={i} className="flex items-center gap-2 p-3 bg-primary/5 rounded-lg">
+                  <div className="h-2 w-2 bg-primary rounded-full" />
+                  <span>{service}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </Card>
       )}
 
