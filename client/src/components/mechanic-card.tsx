@@ -26,10 +26,10 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
       data-testid={`card-mechanic-${mechanic.id}`}
     >
       {/* Glass-morphism Card Container */}
-      <div className="flex flex-col rounded-xl border border-cyan-500/30 bg-gradient-to-br from-cyan-500/5 via-purple-500/5 to-transparent backdrop-blur-sm overflow-visible shadow-xl h-full">
+      <div className="flex flex-col rounded-xl border border-cyan-500/20 bg-gradient-to-br from-cyan-500/3 via-purple-500/3 to-transparent backdrop-blur-sm overflow-visible shadow-lg h-full">
         
         {/* Banner Section - Fixed Height */}
-        <div className="relative w-full h-36 flex-shrink-0 bg-gradient-to-br from-cyan-500/20 via-purple-500/20 to-blue-600/20 overflow-hidden group">
+        <div className="relative w-full h-36 flex-shrink-0 bg-gradient-to-br from-cyan-500/10 via-purple-500/10 to-blue-600/10 overflow-hidden group">
           {bannerImage ? (
             <img
               src={bannerImage}
@@ -37,7 +37,7 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
               className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-cyan-500/30 to-purple-500/30">
+            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-cyan-500/15 to-purple-500/15">
               <Wrench className="h-8 w-8 text-cyan-400/50" />
             </div>
           )}
@@ -91,7 +91,7 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
           {/* Services Tags */}
           {mechanic.services && mechanic.services.length > 0 && (
             <div className="flex flex-wrap gap-1.5 pt-0">
-              {mechanic.services.slice(0, 3).map((service, i) => (
+              {mechanic.services.slice(0, 3).map((service: string, i: number) => (
                 <Badge
                   key={i}
                   className="text-xs bg-gradient-to-r from-cyan-500/30 to-purple-500/30 border border-cyan-400/40 text-cyan-200 hover:border-cyan-400/70 transition-colors"
