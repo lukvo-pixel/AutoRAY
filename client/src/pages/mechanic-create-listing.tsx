@@ -165,8 +165,6 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
   const [selectedCertifications, setSelectedCertifications] = useState<string[]>([]);
   const [selectedContactMethods, setSelectedContactMethods] = useState<string[]>([]);
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
-  const [geocodingStatus, setGeocodingStatus] = useState<'idle' | 'geocoding' | 'success' | 'error'>('idle');
-  const [geocodingError, setGeocodingError] = useState<string>("");
   const [businessHours, setBusinessHours] = useState<
     Record<string, { open: string; close: string; closed: boolean }>
   >({
@@ -324,56 +322,6 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
     );
   };
 
-  const handleAddressSelect = (components: any) => {
-    // When address is selected from autocomplete, it's automatically verified
-    // via Google Places API (includes lat/lon)
-    form.setValue("address", components.address);
-    form.setValue("city", components.city);
-    form.setValue("state", components.state);
-    form.setValue("zip", components.zip);
-    form.setValue("latitude", components.latitude);
-    form.setValue("longitude", components.longitude);
-    setGeocodingStatus("success");
-    setGeocodingError("");
-  };
-
-  const geocodeAddress = async () => {
-    const address = form.getValues("address");
-    const city = form.getValues("city");
-    const state = form.getValues("state");
-    const zip = form.getValues("zip");
-
-    if (!address || !city || !state || !zip) {
-      setGeocodingStatus("error");
-      setGeocodingError("All address fields are required");
-      return;
-    }
-
-    setGeocodingStatus("geocoding");
-    setGeocodingError("");
-
-    try {
-      const fullAddress = `${address}, ${city}, ${state} ${zip}`;
-      const response = await apiRequest("POST", "/api/geocode", { address: fullAddress });
-      const json = await response.json();
-
-      if (json?.latitude && json?.longitude) {
-        form.setValue("latitude", json.latitude);
-        form.setValue("longitude", json.longitude);
-        setGeocodingStatus("success");
-        toast({
-          title: "Success",
-          description: "Location verified successfully",
-        });
-      } else {
-        setGeocodingStatus("error");
-        setGeocodingError(json?.error || "Unable to verify this location. Please check the address.");
-      }
-    } catch (error) {
-      setGeocodingStatus("error");
-      setGeocodingError("Unable to verify this location. Please check the address.");
-    }
-  };
 
   const generateDescription = async () => {
     const shopName = form.getValues("businessName");
@@ -415,8 +363,13 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
       case 1:
         return firstName && ownerName && email;
       case 2:
-        // Address must be verified via Google Places autocomplete
-        return geocodingStatus === "success" && form.getValues("latitude") && form.getValues("longitude");
+        // All location fields must be filled
+        return (
+          form.getValues("address") &&
+          form.getValues("city") &&
+          form.getValues("state") &&
+          form.getValues("zip")
+        );
       case 3:
         return selectedServices.length > 0;
       case 4:
@@ -465,14 +418,6 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
       return;
     }
 
-    if (geocodingStatus !== "success") {
-      toast({
-        title: "Location Not Verified",
-        description: "Please search and select a valid address from the dropdown suggestions",
-        variant: "destructive",
-      });
-      return;
-    }
 
     const formData = form.getValues();
     
@@ -736,8 +681,13 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                           <AddressAutocomplete
                             value={field.value || ""}
                             onChange={field.onChange}
-                            onAddressSelect={handleAddressSelect}
-                            placeholder="123 Main Street - search and select from suggestions"
+                            onAddressSelect={(components) => {
+                              form.setValue("address", components.address);
+                              form.setValue("city", components.city);
+                              form.setValue("state", components.state);
+                              form.setValue("zip", components.zip);
+                            }}
+                            placeholder="123 Main Street"
                             className="bg-background/50 border-primary/20 focus:border-primary/50"
                             testId="input-address"
                           />
@@ -759,6 +709,11 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                               placeholder="Enter City"
                               {...field}
                               value={(field.value as string) || ""}
+                              onChange={(e) => {
+                                // Auto-capitalize city
+                                const value = e.target.value.replace(/\b\w/g, (char) => char.toUpperCase());
+                                field.onChange(value);
+                              }}
                               className="bg-background/50 border-primary/20 focus:border-primary/50"
                               data-testid="input-city"
                             />
@@ -779,6 +734,11 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                               placeholder="Enter State"
                               {...field}
                               value={(field.value as string) || ""}
+                              onChange={(e) => {
+                                // Auto-capitalize state (2 letters)
+                                const value = e.target.value.toUpperCase().slice(0, 2);
+                                field.onChange(value);
+                              }}
                               className="bg-background/50 border-primary/20 focus:border-primary/50"
                               data-testid="input-state"
                             />
@@ -804,51 +764,13 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                             />
                           </FormControl>
                           <FormMessage />
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Enter your business location for display on your profile.
+                          </p>
                         </FormItem>
                       )}
                     />
                   </div>
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={geocodeAddress}
-                    disabled={geocodingStatus === "geocoding"}
-                    className="w-full gap-2"
-                    data-testid="button-verify-location"
-                  >
-                    {geocodingStatus === "geocoding" ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        Verifying Location...
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 className="h-4 w-4" />
-                        Verify Location
-                      </>
-                    )}
-                  </Button>
-
-                  {geocodingStatus === "geocoding" && (
-                    <div className="p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg flex items-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
-                      <p className="text-sm text-blue-600 dark:text-blue-400">Verifying location...</p>
-                    </div>
-                  )}
-
-                  {geocodingStatus === "success" && (
-                    <div className="p-3 bg-green-500/10 border border-green-500/30 rounded-lg flex items-center gap-2">
-                      <CheckCircle2 className="h-4 w-4 text-green-500" />
-                      <p className="text-sm text-green-600 dark:text-green-400">Location successfully verified ✓</p>
-                    </div>
-                  )}
-
-                  {geocodingStatus === "error" && (
-                    <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
-                      <p className="text-sm text-red-600 dark:text-red-400">{geocodingError}</p>
-                    </div>
-                  )}
                 </div>
               </Card>
             )}
