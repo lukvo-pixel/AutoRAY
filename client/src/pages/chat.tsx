@@ -720,7 +720,7 @@ export default function ChatPage() {
                     onKeyDown={handleKeyDown}
                     className="resize-none border-0 bg-transparent text-xs p-0 focus-visible:ring-0 focus-visible:outline-none min-h-8 max-h-20 flex-1"
                     rows={1}
-                    data-testid="input-message"
+                    data-testid="input-message-vizo"
                   />
                   <EmojiPicker onEmojiSelect={handleEmojiInsert} />
                   <Button
@@ -728,7 +728,7 @@ export default function ChatPage() {
                     onClick={handleSendMessage}
                     disabled={!messageInput.trim() || sendMutation.isPending}
                     className="h-7 w-7 bg-blue-600 hover:bg-blue-500 hover:shadow-lg hover:shadow-blue-500/30"
-                    data-testid="button-send-message"
+                    data-testid="button-send-message-vizo"
                   >
                     <Send className="h-3 w-3" />
                   </Button>
@@ -773,7 +773,7 @@ export default function ChatPage() {
                   ) : (
                     <div className="space-y-1 flex flex-col">
                       {messages.map((msg: any, idx: number) => {
-                        const isMe = msg.sender?.id === user?.id;
+                        const isMe = msg.senderId === user?.id;
                         const showTimestamp = idx === 0 || (messages[idx-1] && new Date(messages[idx-1].createdAt).getTime() - new Date(msg.createdAt).getTime() > 600000);
                         return (
                           <div key={msg.id} data-testid={`message-${msg.id}`}>
@@ -848,7 +848,7 @@ export default function ChatPage() {
                     placeholder="Message…"
                     className="flex-1 h-auto bg-transparent border-0 text-xs p-0 focus-visible:ring-0 focus-visible:outline-none min-h-8"
                     disabled={sendMutation.isPending}
-                    data-testid="input-message"
+                    data-testid="input-message-mechanic"
                   />
                   <EmojiPicker onEmojiSelect={handleEmojiInsert} />
                   <Button
@@ -856,7 +856,7 @@ export default function ChatPage() {
                     disabled={!messageInput.trim() || sendMutation.isPending}
                     size="icon"
                     className="h-7 w-7 bg-blue-600 hover:bg-blue-500 hover:shadow-lg hover:shadow-blue-500/30"
-                    data-testid="button-send-message"
+                    data-testid="button-send-message-mechanic"
                   >
                     <Send className="h-3 w-3" />
                   </Button>
