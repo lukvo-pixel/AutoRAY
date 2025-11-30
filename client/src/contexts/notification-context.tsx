@@ -46,7 +46,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     }
     
     return id;
-  }, [activeConversation]);
+  }, [activeConversation, activeTab]);
 
   const removeNotification = useCallback((id: string) => {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
