@@ -3914,6 +3914,18 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  // Mark chat messages as read
+  app.post("/api/chat/:conversationId/mark-read", isAuthenticated, async (req: any, res) => {
+    try {
+      const { conversationId } = req.params;
+      await storage.markChatMessagesAsRead(conversationId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("[/api/chat/mark-read] Error:", error);
+      res.status(500).json({ error: "Failed to mark messages as read" });
+    }
+  });
+
   // Get unread message count for current user
   app.get("/api/chat/unread", isAuthenticated, async (req: any, res) => {
     try {
@@ -5118,6 +5130,18 @@ Thank you for trusting AutoRAY with your vehicle.`
     } catch (error) {
       console.error("[/api/vizo/messages POST] Error:", error);
       res.status(500).json({ error: "Failed to send message" });
+    }
+  });
+
+  // Mark vizo messages as read
+  app.post("/api/vizo/messages/:conversationId/mark-read", isAuthenticated, async (req: any, res) => {
+    try {
+      const { conversationId } = req.params;
+      await storage.markVizoMessagesAsRead(conversationId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("[/api/vizo/messages/mark-read] Error:", error);
+      res.status(500).json({ error: "Failed to mark messages as read" });
     }
   });
 

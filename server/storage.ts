@@ -708,6 +708,38 @@ export class DatabaseStorage implements IStorage {
     return result?.count || 0;
   }
 
+  // Mark vizo messages as delivered
+  async markVizoMessagesDelivered(conversationId: string): Promise<void> {
+    await db
+      .update(vizoMessages)
+      .set({ delivered: 1, status: "delivered", deliveredAt: new Date() })
+      .where(eq(vizoMessages.conversationId, conversationId));
+  }
+
+  // Mark vizo messages as read
+  async markVizoMessagesAsRead(conversationId: string): Promise<void> {
+    await db
+      .update(vizoMessages)
+      .set({ read: 1, isRead: 1, status: "read", readAt: new Date() })
+      .where(eq(vizoMessages.conversationId, conversationId));
+  }
+
+  // Mark chat messages as delivered
+  async markChatMessagesDelivered(conversationId: string): Promise<void> {
+    await db
+      .update(chatMessages)
+      .set({ delivered: 1, status: "delivered", deliveredAt: new Date() })
+      .where(eq(chatMessages.conversationId, conversationId));
+  }
+
+  // Mark chat messages as read
+  async markChatMessagesAsRead(conversationId: string): Promise<void> {
+    await db
+      .update(chatMessages)
+      .set({ read: 1, isRead: 1, status: "read", readAt: new Date() })
+      .where(eq(chatMessages.conversationId, conversationId));
+  }
+
   // Predictive maintenance operations
   async createPredictiveMaintenancePrediction(prediction: InsertPredictiveMaintenancePrediction): Promise<PredictiveMaintenancePrediction> {
     const [newPrediction] = await db.insert(predictiveMaintenancePredictions).values(prediction).returning();

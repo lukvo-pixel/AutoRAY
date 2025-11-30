@@ -195,8 +195,15 @@ export default function ChatPage() {
       inputRef.current.focus();
       // Simulate mechanic online status
       setMechanicOnline(Math.random() > 0.3);
+      
+      // Mark messages as read when conversation opens
+      if (activeTab === "vizo") {
+        apiRequest("POST", `/api/vizo/messages/${selectedConversation}/mark-read`, {}).catch(() => {});
+      } else {
+        apiRequest("POST", `/api/chat/${selectedConversation}/mark-read`, {}).catch(() => {});
+      }
     }
-  }, [selectedConversation]);
+  }, [selectedConversation, activeTab]);
 
   const handleSendMessage = () => {
     if (messageInput.trim() && selectedConversation) {
@@ -668,6 +675,20 @@ export default function ChatPage() {
                                   }`}
                                 >
                                   <p className="break-words">{msg.content || ''}</p>
+                                  {isMe && (
+                                    <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
+                                      {msg.read ? (
+                                        <>
+                                          <CheckCheck className="h-2.5 w-2.5" />
+                                          {msg.readAt && <span className="text-xs opacity-50">Seen at {format(new Date(msg.readAt), 'h:mm a')}</span>}
+                                        </>
+                                      ) : msg.delivered ? (
+                                        <Check className="h-2.5 w-2.5" />
+                                      ) : (
+                                        <Clock className="h-2.5 w-2.5" />
+                                      )}
+                                    </div>
+                                  )}
                                 </div>
                               </div>
                             </div>
@@ -770,7 +791,22 @@ export default function ChatPage() {
                                   }`}
                                 >
                                   <p className="break-words">{msg.content || ''}</p>
-                                  {isMe && msg.createdAt && (
+                                  {isMe && (
+                                    <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
+                                      {/* Delivery checkmarks */}
+                                      {msg.read ? (
+                                        <>
+                                          <CheckCheck className="h-2.5 w-2.5" />
+                                          {msg.readAt && <span className="text-xs opacity-50">Seen at {format(new Date(msg.readAt), 'h:mm a')}</span>}
+                                        </>
+                                      ) : msg.delivered ? (
+                                        <Check className="h-2.5 w-2.5" />
+                                      ) : (
+                                        <Clock className="h-2.5 w-2.5" />
+                                      )}
+                                    </div>
+                                  )}
+                                  {!isMe && msg.createdAt && (
                                     <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
                                       {msg.readAt ? (
                                         <CheckCheck className="h-2.5 w-2.5" data-testid={`read-receipt-${msg.id}`} />
