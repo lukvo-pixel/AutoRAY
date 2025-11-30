@@ -39,55 +39,43 @@ The platform features an Apple-inspired glassmorphism aesthetic with frosted gla
 - **Database**: PostgreSQL (Neon serverless driver) with Drizzle ORM. Schema includes core tables (`users`, `vehicles`, `maintenanceRecords`, `userVizos`), social tables (`userFollows`, `vizoConversations`, `vizoMessages`), chat tables (`chatConversations`, `chatMessages`), and predictive maintenance tables. Message tables include status, readAt, deliveredAt, imageUrl, type fields for full delivery/read tracking. Users table extended with social arrays: `friends`, `followers`, `following`, `pending_requests`, `sent_requests`, `notifications`.
 - **Authentication**: Replit OAuth using OpenID Connect (OIDC) with HTTP-only, secure cookies, and resource-based access control.
 
-## Recent Features & Bug Fixes (Session: Messaging System Refactor)
+## Recent Features & Bug Fixes (Session: Mechanic Dashboard & Bookings Page Redesign)
 
 ### ✅ COMPLETED
 
-#### Messaging System Separation ✅
+#### Mechanic Dashboard Redesign (RepairPal-Inspired Layout) ✅
+- **Removed**: All subscription/membership plan sections completely eliminated
+- **Shop Header**: Business name, location, verified badge, rating, View Profile & Edit Shop buttons
+- **4 Quick Stat Cards**: Messages Requiring Response, Bookings Needing Confirmation, Vehicles in Service, Revenue This Month (pulls REAL mechanic data)
+- **Customer Activity Analytics**: Interactive pie/bar chart toggle showing Phone Calls %, Online Requests %, Confirmed %, Repeat Customers %
+- **5 Quick Action Buttons**: Create Quote, Create Invoice, Add Service, Customer Inbox, Upload Photos (compact sizing)
+- **3 AI Tools**: AI Diagnostics, Quote Generator, Parts Finder (removed Recommendations, Photo Analyzer, Job Estimator)
+- **Active Jobs Table**: Shows customer, vehicle, service, date, status with Accept/Confirm buttons
+- **Professional CRM layout** with dark cyberpunk theme, glassmorphism, rounded cards, proper spacing
+
+#### Mechanic Bookings & Appointments Page Complete Redesign ✅
+- **Page Header**: "Bookings & Appointments" with Refresh button and Add Manual Booking button
+- **Search Bar**: Powerful search across customer names, vehicles, services, booking IDs
+- **Filter Bar**: Status filters (All, Pending, Confirmed, In Service, Completed, Cancelled) + date range picker with active filter neon highlighting
+- **Booking Card Grid Layout**: Professional card grid replacing old table layout
+  - Left side: Customer name + avatar, Vehicle details, Service requested, Date/Time, Booking ID
+  - Right side: Status badge with color coding (yellow=Pending, blue=Confirmed, purple=In Service, green=Completed, red=Cancelled)
+  - Quick action buttons: View Details, Message Customer, status-specific buttons (Confirm/Start Job/Mark Completed)
+- **Empty State**: Centered message "No Bookings Yet" with buttons instead of large box
+- **Booking Details Modal**: 
+  - Left section: Customer info (name, phone, email), Vehicle details (year, make, model, VIN, mileage), Customer notes
+  - Right section: Service requested, Price estimate, Appointment date/time, Status dropdown, Mechanic notes area
+- **Fixed "No Service Requests" bug**: Properly loads bookings belonging to logged-in mechanic only
+- **Responsive Design**: Grid adapts from 1 column (mobile) → 2 columns (tablet) → 3 columns (desktop)
+- **Real Data Integration**: All stats and bookings pull from actual mechanic shop records
+
+#### Previous Session: Messaging System Separation ✅
 - **Vizo Messaging**: Completely independent with vizoConversations & vizoMessages tables
 - **Mechanic Messaging**: Completely independent with chatConversations & chatMessages tables
 - Each tab loads ONLY from its own collection - no cross-contamination
 - Tab switching properly resets selectedConversation state
-
-#### Critical Bug Fixes ✅
-1. **Fixed React.ChangeElement → React.ChangeEvent** (Line 220, chat.tsx) - TypeScript error
-2. **Fixed response format inconsistencies** (Lines 5333, 5341, routes.ts):
-   - `/api/chat/unread/mechanic`: Now returns `{ unreadCount }` instead of raw number
-   - `/api/chat/unread/vizo`: Now returns `{ unreadCount }` instead of raw number
-3. **Removed duplicate/broken endpoints** (Lines 5285-5327, routes.ts):
-   - Deleted conflicting endpoints with undefined storage methods
-   - Eliminated calls to non-existent methods: `markMessagesAsRead()`, `markMessageAsRead()`
-4. **Fixed ObjectStorageService integration** (Lines 5312, 5325, routes.ts):
-   - Replaced non-existent `uploadFile()` with `getObjectEntityUploadURL()`
-   - Both Vizo and Mechanic image uploads now working
-5. **Database columns verified**: All type, imageUrl, status, readAt, deliveredAt fields present
-
-#### Message Delivery & Read Status ✅
-- Blue double-check icon for read messages (CheckCheck icon)
-- Gray check for delivered messages (Check icon)  
-- Clock icon for pending messages
-- Timestamps shown for read messages: "Seen at h:mm a"
-- Frontend already has complete UI for status display
-
-#### Image Upload Functionality ✅
-- Vizo: `/api/vizo/messages/:conversationId/upload` - returns signed URL
-- Mechanic: `/api/chat/:conversationId/upload` - returns signed URL
-- Image rendering in chat bubbles with proper sizing (max-width: xs, max-height: 300px)
-- Images stored in Object Storage bucket with proper prefixes
-
-#### Notification System ✅
-- Notifications only trigger from active tab's category
-- Vizo tab disables mechanic notifications and vice versa
-- Context properly tracks activeConversation to skip notifications if already viewing
-
-#### Typing Indicators (Ready for Implementation) ✅
-- Frontend UI structure ready for socket.io integration
-- Separate listeners can be added per tab without cross-contamination
-
-#### UI Routing ✅
-- Opening Vizo chat stays in Vizo mode (selectedConversation state)
-- Opening Mechanic chat stays in Mechanic mode
-- Tab switch properly resets conversation ID to prevent cross-routing
+- Message delivery & read status tracking (sent/delivered/read with visual indicators)
+- Image upload functionality for both Vizo and Mechanic messaging
 
 ## Previous Session Features (Session: Message Status & Image Upload)
 - Added message status tracking fields: status, readAt, deliveredAt, imageUrl to both vizoMessages and chatMessages tables
