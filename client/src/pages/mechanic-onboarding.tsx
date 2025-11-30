@@ -157,25 +157,32 @@ export default function MechanicOnboarding() {
               />
             </div>
 
-            {/* Services (Free tier limited to 1) */}
+            {/* Services & Pricing Catalog */}
+            <div className="border-t pt-6">
+              <ServicesCatalogComponent
+                onServicesChange={(selectedServices) => {
+                  // Filter to get enabled services and map to names
+                  const enabledServices = selectedServices
+                    .filter(s => s.enabled)
+                    .map(s => s.name);
+                  form.setValue("services", enabledServices);
+                }}
+              />
+            </div>
+
+            {/* Hidden field for form submission */}
             <FormField
               control={form.control}
               name="services"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Primary Service *</FormLabel>
+                <FormItem className="hidden">
+                  <FormLabel>Services</FormLabel>
                   <FormControl>
-                    <div className="space-y-2">
-                      <Input
-                        placeholder="e.g., Oil Changes, Brake Service, Tire Rotation"
-                        value={services[0] || ""}
-                        onChange={(e) => field.onChange([e.target.value])}
-                        data-testid="input-service"
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        Free tier limited to 1 service. Upgrade to pro/premium for more.
-                      </p>
-                    </div>
+                    <Input
+                      {...field}
+                      value={services.join(", ") || ""}
+                      data-testid="input-services-hidden"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
