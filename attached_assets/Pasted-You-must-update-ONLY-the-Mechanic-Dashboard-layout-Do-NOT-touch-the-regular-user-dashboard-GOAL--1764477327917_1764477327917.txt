@@ -1,0 +1,93 @@
+You must update ONLY the Mechanic Dashboard layout. Do NOT touch the regular user dashboard.
+
+GOAL:
+Replace all “Revenue” terminology in the Service Performance Overview section with “Labor Cost,” and implement accurate real data calculations that update when the mechanic starts completing jobs.
+
+———————————————
+1. LAYOUT + UI CHANGES
+———————————————
+• In the “Service Performance Overview” section:
+  - Replace the “Revenue Last 6 Months” chart with:
+    “Labor Cost (Last 6 Months)”
+  - Keep the same line chart styling but rename the y-axis to “Labor Cost ($)”.
+  - Default values should be 0 when the mechanic has no completed jobs.
+  - Add a small sublabel on the chart: “Auto-updates based on mechanic-completed labor jobs.”
+
+• Leave the other two charts untouched:
+  - “Most Requested Services”
+  - “Customer Traffic Sources”
+
+• DO NOT display revenue anywhere on the mechanic dashboard.
+
+———————————————
+2. DATA LOGIC (MAKE IT ACCURATE)
+———————————————
+Implement the backend logic so the chart uses REAL data, not hardcoded values.
+
+For each completed job:
+- Pull the “laborPrice”, “laborHours”, or “combinedQuote.laborCost” fields (whichever your schema uses).
+- Add the cost to that month’s labor-cost total.
+
+If a job has no labor price:
+- Estimate labor cost using standard averages:
+  Brake Pads: $120
+  Oil Change: $35
+  Battery Replacement: $30
+  Air Filter: $20
+  General Diagnostics: $50
+  (You can store these in a constants file)
+
+These estimated defaults should ONLY be used when mechanic hasn’t provided labor pricing.
+
+———————————————
+3. ESTIMATED LABOR COST FIELD
+———————————————
+Below the line chart, add a small metric widget:
+
+Label: “Estimated Labor Cost (This Month)”
+Value: Auto-calc:
+   sum(laborCosts for jobs completed this month)
+If 0 jobs:
+   Display: “—”
+
+This must pull real mechanic data, not placeholder numbers.
+
+———————————————
+4. CHART DATA SOURCES
+———————————————
+Create or update an API endpoint:
+GET /api/mechanic/:id/labor-cost-stats
+
+It should return:
+{
+   monthlyLabels: ["Jun","Jul","Aug","Sep","Oct","Nov"],
+   monthlyLaborTotals: [numbers],
+   estimatedLaborThisMonth: number
+}
+
+———————————————
+5. FRONTEND CHART UPDATE
+———————————————
+Update the front-end chart to use the API response.
+If no data:
+Show “No labor data yet” centered.
+
+———————————————
+6. RESTRICTIONS
+———————————————
+• DO NOT modify the user dashboard.
+• DO NOT remove the existing theme or styling.
+• DO NOT change any unrelated mechanic pages.
+• Do NOT break the AI tools section.
+• Only modify the mechanic dashboard page and the supporting backend.
+• Keep the metrics at “0” until the mechanic actually completes jobs.
+
+———————————————
+7. FINAL RESULT EXPECTATION
+———————————————
+After applying all changes:
+- Mechanic Dashboard will show labor cost graphs instead of revenue.
+- Data will be accurate and auto-updating.
+- No random numbers.
+- Estimated monthly labor cost metric visible.
+- All styling matches current EvoSync dark/neon theme.

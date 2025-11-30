@@ -23,6 +23,7 @@ import {
   getComprehensiveBusinessIntelligence,
 } from "./mechanic-dashboard-stats";
 import { getNextBooking } from "./next-booking-helper";
+import { getLaborCostStats } from "./labor-cost-helper";
 import Stripe from "stripe";
 import multer from "multer";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
@@ -5286,6 +5287,17 @@ Thank you for trusting AutoRAY with your vehicle.`
     }
   });
 
+  // Get labor cost statistics for mechanic dashboard
+  app.get("/api/mechanic/:id/labor-cost-stats", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const stats = await getLaborCostStats(id);
+      res.json(stats);
+    } catch (error: any) {
+      console.error("Error fetching labor cost stats:", error);
+      res.status(500).json({ error: "Failed to fetch labor cost stats" });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;

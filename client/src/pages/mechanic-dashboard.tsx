@@ -57,6 +57,21 @@ export default function MechanicDashboard() {
     return Array.isArray(bookingsData) ? bookingsData : [];
   }, [bookingsData]);
 
+  // Fetch REAL labor cost stats
+  const { data: laborCostStats } = useQuery({
+    queryKey: [`/api/mechanic/${mechanic?.id}/labor-cost-stats`],
+    queryFn: async () => {
+      try {
+        const response = await apiRequest("GET", `/api/mechanic/${mechanic?.id}/labor-cost-stats`);
+        return await response.json();
+      } catch (error) {
+        return { monthlyLabels: [], monthlyLaborTotals: [], estimatedLaborThisMonth: 0 };
+      }
+    },
+    enabled: !!mechanic?.id,
+    refetchInterval: 30000,
+  });
+
   const handleListingCreated = async () => {
     await refetch();
     setShowWizard(false);
@@ -187,24 +202,14 @@ export default function MechanicDashboard() {
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
 
-  // Build revenue data from REAL bookings (last 6 months)
-  const revenueByMonth = new Map<string, number>();
-  const now = new Date();
-  for (let i = 5; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const monthKey = d.toLocaleString('default', { month: 'short' });
-    revenueByMonth.set(monthKey, 0);
-  }
-  
-  bookings.forEach((b: any) => {
-    const bookingDate = new Date(b.preferredDate || b.createdAt || 0);
-    const monthKey = bookingDate.toLocaleString('default', { month: 'short' });
-    if (revenueByMonth.has(monthKey)) {
-      revenueByMonth.set(monthKey, (revenueByMonth.get(monthKey) || 0) + (b.priceEstimate || 0));
-    }
-  });
-
-  const revenueData = Array.from(revenueByMonth.entries()).map(([month, revenue]) => ({ month, revenue }));
+  // Build labor cost data from API
+  const laborCostData = useMemo(() => {
+    if (!laborCostStats?.monthlyLabels) return [];
+    return laborCostStats.monthlyLabels.map((month: string, idx: number) => ({
+      month,
+      laborCost: (laborCostStats.monthlyLaborTotals?.[idx] || 0) / 100, // Convert cents to dollars
+    }));
+  }, [laborCostStats]);
 
   // Build traffic sources from REAL bookings (referral types)
   const trafficSourceMap = new Map<string, number>();
@@ -303,9 +308,9 @@ export default function MechanicDashboard() {
           <p className="text-xs text-muted-foreground mt-2">Customer loyalty</p>
         </Card>
 
-        <Card className="p-4 bg-gradient-to-br from-green-500/10 to-green-500/5 border-green-500/20">
-          <div className="text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Revenue</div>
-          <div className="text-3xl font-bold">${monthlyRevenue}</div>
+        <Card className="p-4 bg-gradient-to-br from-orange-500/10 to-orange-500/5 border-orange-500/20">
+          <div className="text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Labor Cost</div>
+          <div className="text-3xl font-bold">${(laborCostStats?.estimatedLaborThisMonth || 0) / 100}</div>
           <p className="text-xs text-muted-foreground mt-2">This month</p>
         </Card>
       </div>
@@ -400,21 +405,24 @@ export default function MechanicDashboard() {
           Service Performance Overview
         </h2>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Revenue Chart */}
+          {/* Labor Cost Chart */}
           <Card className="p-6 bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
-            <h3 className="text-sm font-semibold mb-4">Revenue Last 6 Months</h3>
-            {revenueData.some(d => d.revenue > 0) ? (
+            <div className="mb-4">
+              <h3 className="text-sm font-semibold">Labor Cost (Last 6 Months)</h3>
+              <p className="text-xs text-muted-foreground mt-1">Auto-updates based on completed jobs</p>
+            </div>
+            {laborCostData.some(d => d.laborCost > 0) ? (
               <ResponsiveContainer width="100%" height={250}>
-                <LineChart data={revenueData}>
+                <LineChart data={laborCostData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(100,150,200,0.1)" />
                   <XAxis dataKey="month" stroke="rgba(150,150,150,0.5)" style={{ fontSize: "12px" }} />
-                  <YAxis stroke="rgba(150,150,150,0.5)" style={{ fontSize: "12px" }} />
-                  <Tooltip contentStyle={{ backgroundColor: "rgba(20,30,50,0.9)", border: "1px solid rgba(100,200,255,0.3)" }} />
-                  <Line type="monotone" dataKey="revenue" stroke="#06b6d4" strokeWidth={2} dot={{ fill: "#06b6d4", r: 4 }} />
+                  <YAxis stroke="rgba(150,150,150,0.5)" style={{ fontSize: "12px" }} label={{ value: "Labor Cost ($)", angle: -90, position: "insideLeft" }} />
+                  <Tooltip contentStyle={{ backgroundColor: "rgba(20,30,50,0.9)", border: "1px solid rgba(100,200,255,0.3)" }} formatter={(value: number) => `$${value.toFixed(2)}`} />
+                  <Line type="monotone" dataKey="laborCost" stroke="#f97316" strokeWidth={2} dot={{ fill: "#f97316", r: 4 }} />
                 </LineChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-[250px] flex items-center justify-center text-muted-foreground text-sm">No revenue data yet</div>
+              <div className="h-[250px] flex items-center justify-center text-muted-foreground text-sm">No labor data yet</div>
             )}
           </Card>
 
