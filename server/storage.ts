@@ -378,7 +378,24 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateVehicle(id: string, data: Partial<Vehicle>): Promise<Vehicle | undefined> {
-    const [updated] = await db.update(vehicles).set(data).where(eq(vehicles.id, id)).returning();
+    // CRITICAL FIX: Load existing vehicle first, then merge to preserve all fields
+    const existing = await this.getVehicle(id);
+    if (!existing) {
+      throw new Error(`Vehicle ${id} not found`);
+    }
+
+    // Deep merge: only update provided fields, keep all other fields unchanged
+    const mergedData = {
+      ...existing,
+      ...data,
+      // Always preserve these critical fields if not explicitly provided
+      userId: existing.userId,
+      id: existing.id,
+      createdAt: existing.createdAt,
+      updatedAt: new Date(), // Always update timestamp
+    };
+
+    const [updated] = await db.update(vehicles).set(mergedData).where(eq(vehicles.id, id)).returning();
     return updated;
   }
 
@@ -387,9 +404,23 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateVehicleMileage(vehicleId: string, mileage: number): Promise<Vehicle | undefined> {
+    // CRITICAL FIX: Preserve full vehicle context when updating mileage
+    // This ensures year, make, model, environment, climate, etc. are never lost
+    const existing = await this.getVehicle(vehicleId);
+    if (!existing) {
+      throw new Error(`Vehicle ${vehicleId} not found`);
+    }
+
+    // Deep merge to preserve all fields except mileage
+    const mergedData = {
+      ...existing,
+      currentMileage: mileage,
+      updatedAt: new Date(),
+    };
+
     const [updated] = await db
       .update(vehicles)
-      .set({ currentMileage: mileage, updatedAt: new Date() })
+      .set(mergedData)
       .where(eq(vehicles.id, vehicleId))
       .returning();
     return updated;
