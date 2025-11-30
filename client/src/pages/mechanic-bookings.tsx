@@ -33,6 +33,7 @@ const STATUS_LABELS: Record<BookingStatus, string> = {
 };
 
 export default function MechanicBookingsPage() {
+  const [, navigate] = useLocation();
   const { toast } = useToast();
   const [filterStatus, setFilterStatus] = useState<FilterType>("all");
   const [searchQuery, setSearchQuery] = useState("");
