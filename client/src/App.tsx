@@ -152,14 +152,17 @@ function Router() {
                 <Route path="/mechanic/ai-tools/auto-reply" component={withTransition(AIAutoReply)} />
                 <Route path="/mechanic/ai-tools" component={withTransition(MechanicAITools)} />
                 <Route path="/mechanic/edit/:id" component={withTransition(MechanicEditListing)} />
-                <Route path="/mechanic/:id" component={withTransition(MechanicProfile)} />
                 
+                {/* Specific mechanic routes BEFORE catch-all dynamic route */}
                 <Route path="/mechanics/new" component={withTransition(MechanicOnboarding)} />
                 <Route path="/mechanics/dashboard" component={withTransition(MechanicDashboard)} />
                 <Route path="/mechanics/leads" component={withTransition(MechanicLeadsDashboard)} />
                 <Route path="/mechanics/subscription" component={withTransition(MechanicSubscriptionPayment)} />
                 <Route path="/marketplace/list-car" component={withTransition(ListCarForm)} />
                 <Route path="/marketplace/used" component={withTransition(MarketplaceUsed)} />
+                
+                {/* Catch-all dynamic profile route */}
+                <Route path="/mechanic/:id" component={withTransition(MechanicProfile)} />
               </>
             )}
             <Route component={withTransition(NotFound)} />
