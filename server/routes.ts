@@ -701,10 +701,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       const updatedVehicle = await storage.updateVehicle(id, finalUpdateData);
-      
-      // Re-trigger analytics recalculation
-      storage.recalculateVehicleAnalytics(userId, id)
-        .catch(error => console.error("Analytics recalculation failed:", error));
 
       // Re-trigger predictions if mileage changed (fast predictions + background AI)
       if (validatedVehicleData.currentMileage && validatedVehicleData.currentMileage !== vehicle.currentMileage) {

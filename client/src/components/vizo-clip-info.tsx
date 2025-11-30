@@ -1,7 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Eye, ShoppingCart } from "lucide-react";
-import type { ClipMod } from "@shared/schema";
 
 interface VizoClipInfoProps {
   vehicleYear?: number;
@@ -9,7 +8,7 @@ interface VizoClipInfoProps {
   vehicleModel?: string;
   vehicleType?: string;
   currentMileage?: number;
-  mods: ClipMod[];
+  mods: any[];
   onViewBuild: () => void;
 }
 
