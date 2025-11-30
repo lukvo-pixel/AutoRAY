@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Phone, Star, Wrench, CheckCircle, Image as ImageIcon } from "lucide-react";
+import { MapPin, Phone, Wrench, CheckCircle, Image as ImageIcon } from "lucide-react";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
+import { MechanicRating } from "@/components/mechanic-rating";
 import type { Mechanics } from "@shared/schema";
 
 interface MechanicCardProps {
@@ -49,7 +50,7 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
           
           {/* Name + Rating Row */}
           <div className="space-y-2">
-            <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center justify-between gap-2">
               <h3 className="font-bold text-sm leading-tight flex-1 text-white" data-testid={`text-mechanic-name-${mechanic.id}`}>
                 {mechanic.businessName}
               </h3>
@@ -58,10 +59,7 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
               )}
             </div>
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1 bg-gradient-to-r from-cyan-500/20 to-purple-500/20 rounded-full px-2 py-1">
-                <Star className="h-3 w-3 fill-cyan-400 text-cyan-400" />
-                <span className="font-semibold text-xs text-cyan-200">{mechanic.rating || "5.0"}</span>
-              </div>
+              <MechanicRating rating={mechanic.rating} showHover={true} />
               {mechanic.subscriptionTier === "premium" && (
                 <Badge
                   className="text-xs bg-gradient-to-r from-cyan-500/40 to-purple-500/40 border border-cyan-400/50 text-cyan-200"

@@ -3,13 +3,14 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { MapPin, Phone, Globe, Star, Wrench, Award, Clock, MessageSquare, ArrowLeft, Trash2, Loader2, MessageCircle, CalendarPlus } from "lucide-react";
+import { MapPin, Phone, Globe, Wrench, Award, Clock, MessageSquare, ArrowLeft, Trash2, Loader2, MessageCircle, CalendarPlus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { useState } from "react";
 import type { Mechanics } from "@shared/schema";
 import { useAuth } from "@/hooks/useAuth";
 import { BookingModal } from "@/components/booking-modal";
+import { MechanicRating } from "@/components/mechanic-rating";
 
 export default function MechanicProfile() {
   const [match, params] = useRoute("/mechanic/:id");
@@ -112,8 +113,7 @@ export default function MechanicProfile() {
           <div>
             <h1 className="text-3xl font-bold">{mechanic.businessName}</h1>
             <div className="flex items-center gap-2 mt-2">
-              <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-              <span className="text-xl font-semibold">{mechanic.rating || "5.0"}</span>
+              <MechanicRating rating={mechanic.rating} showHover={false} />
               {(mechanic.reviewCount ?? 0) > 0 && (
                 <span className="text-muted-foreground">({mechanic.reviewCount} reviews)</span>
               )}
