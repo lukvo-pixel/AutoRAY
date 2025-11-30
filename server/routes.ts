@@ -1156,133 +1156,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
       for (const vehicle of vehicles) {
         const currentMileage = vehicle.currentMileage || 0;
 
-        // Process all items from MAINTENANCE_CATEGORIES for this vehicle
-        for (const category of MAINTENANCE_CATEGORIES) {
-          // Skip items without data
-          if (!category) {
-            continue;
-          }
-
-          // Find the last service record for this category on this vehicle
-          const recordKey = `${vehicle.id}|${category}|${category}`;
+        // Process all maintenance records for this vehicle
+        for (const record of records) {
+          if (record.vehicleId !== vehicle.id) continue;
+          
+          const recordKey = `${record.vehicleId}|${record.category}|${record.partName}`;
           const lastRecord = lastServiceMap.get(recordKey);
+          
+          if (!lastRecord) continue;
 
-            let lastServiceDate: Date;
-            let lastServiceMileage: number;
-            let isNeverServiced = false;
+          let lastServiceDate = new Date(lastRecord.date);
+          let lastServiceMileage = lastRecord.mileage;
 
-            if (!lastRecord) {
-              // Never serviced - use vehicle purchase date or creation date as baseline
-              lastServiceDate = new Date(0); // Epoch time to indicate overdue
-              lastServiceMileage = 0;
-              isNeverServiced = true;
-            } else {
-              lastServiceDate = new Date(lastRecord.date);
-              lastServiceMileage = lastRecord.mileage;
-            }
-
-            // Skip items that have never been serviced to avoid overwhelming the user
-            if (isNeverServiced) {
-              continue;
-            }
-
-            // Calculate next due based on BOTH mileage AND time
-            let nextDueMileage: number | null = null;
-            let nextDueDate: Date | null = null;
-            let mileageStatus = "upcoming";
-            let timeStatus = "upcoming";
-
-            // Mileage-based calculation with intelligent interval for oil changes
-            let calculatedIntervalMiles: number | null = item.intervalMiles;
-            
-            if (item.intervalMiles) {
-              let intelligentInterval: number = item.intervalMiles;
-              
-              // Use intelligent interval calculation for Engine Oil & Filter
-              if (item.name === "Engine Oil & Filter") {
-                intelligentInterval = calculateIntelligentOilInterval(vehicle.oilType, vehicle.drivingBehavior);
-                calculatedIntervalMiles = intelligentInterval; // Store for response
-              }
-              
-              nextDueMileage = lastServiceMileage + intelligentInterval;
-              const mileageRemaining = nextDueMileage - currentMileage;
-              
-              // Special logic for oil changes with intelligent intervals and 6,000-mile absolute overdue cap
-              if (item.name === "Engine Oil & Filter") {
-                const milesSinceService = currentMileage - lastServiceMileage;
-                
-                // Priority 1: Check 6,000-mile absolute cap or past interval (safety-critical)
-                if (milesSinceService >= 6000 || mileageRemaining <= 0) {
-                  mileageStatus = "overdue";
-                }
-                // Priority 2: Check due-soon (within 20% of intelligent interval)
-                else if (mileageRemaining <= intelligentInterval * 0.2) {
-                  mileageStatus = "due_soon";
-                }
-                // Priority 3: Upcoming (default)
-              } else {
-                // Standard logic for non-oil items
-                if (mileageRemaining <= 0) {
-                  mileageStatus = "overdue";
-                } else if (mileageRemaining <= intelligentInterval * 0.2) {
-                  // Due soon when within 20% of interval
-                  mileageStatus = "due_soon";
-                }
-              }
-            }
-
-            // Time-based calculation
-            if (item.intervalMonths) {
-              nextDueDate = new Date(lastServiceDate);
-              nextDueDate.setMonth(nextDueDate.getMonth() + item.intervalMonths);
-              
-              const daysRemaining = Math.floor((nextDueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-              
-              if (daysRemaining <= 0) {
-                timeStatus = "overdue";
-              } else if (daysRemaining <= 30) {
-                timeStatus = "due_soon";
-              }
-            }
-
-            // Combine statuses - take the more urgent one
-            let dueStatus = "upcoming";
-            if (mileageStatus === "overdue" || timeStatus === "overdue") {
-              dueStatus = "overdue";
-            } else if (mileageStatus === "due_soon" || timeStatus === "due_soon") {
-              dueStatus = "due_soon";
-            }
-
-            // Calculate urgency metrics for sorting
-            let daysRemaining: number | null = null;
-            let milesRemaining: number | null = null;
-
-            if (nextDueDate) {
-              daysRemaining = Math.floor((nextDueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-            }
-
-            if (nextDueMileage) {
-              milesRemaining = nextDueMileage - currentMileage;
-            }
-
-            upcomingItems.push({
-              vehicleId: vehicle.id,
-              vehicleName: vehicle.nickname || `${vehicle.year} ${vehicle.make} ${vehicle.model}`,
-              partName: item.name,
-              category: categoryData.name,
-              lastServiceDate: isNeverServiced ? null : lastServiceDate.toISOString(),
-              lastServiceMileage: isNeverServiced ? null : lastServiceMileage,
-              currentMileage,
-              nextDueMileage,
-              nextDueDate: nextDueDate?.toISOString() || null,
-              intervalMiles: calculatedIntervalMiles, // Use calculated intelligent interval
-              intervalMonths: item.intervalMonths,
-              dueStatus,
-              isNeverServiced,
-              daysRemaining,
-              milesRemaining,
-            });
+          // Basic upcoming calculation
+          const estimatedIntervalMiles = 5000; // Default fallback
+          let nextDueMileage = lastServiceMileage + estimatedIntervalMiles;
+          let mileageStatus = "upcoming";
+          
+          if (currentMileage >= nextDueMileage) {
+            mileageStatus = "overdue";
+          } else if (currentMileage >= nextDueMileage - (estimatedIntervalMiles * 0.2)) {
+            mileageStatus = "due_soon";
           }
+
+          const milesRemaining = Math.max(0, nextDueMileage - currentMileage);
+
+          upcomingItems.push({
+            vehicleId: vehicle.id,
+            vehicleName: vehicle.nickname || `${vehicle.year} ${vehicle.make} ${vehicle.model}`,
+            partName: lastRecord.partName,
+            category: lastRecord.category,
+            lastServiceDate: lastServiceDate.toISOString(),
+            lastServiceMileage,
+            currentMileage,
+            nextDueMileage,
+            nextDueDate: null,
+            intervalMiles: estimatedIntervalMiles,
+            intervalMonths: null,
+            dueStatus: mileageStatus,
+            isNeverServiced: false,
+            daysRemaining: null,
+            milesRemaining,
+          });
         }
       }
 
