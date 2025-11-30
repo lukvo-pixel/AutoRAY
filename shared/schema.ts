@@ -1035,48 +1035,49 @@ export const PREDEFINED_SERVICE_ITEMS = [
   { categoryId: "exhaust", name: "Catalytic Converter", laborHours: 2.5, suggestedPrice: 25000 },
 ];
 
-// Predefined services catalog (in-memory registry)
+// Predefined services catalog (in-memory registry) - with market-accurate pricing
 export const PREDEFINED_SERVICES = [
   // General Maintenance
-  { name: "Oil Change", category: "General Maintenance", description: "Oil and filter replacement", laborHoursMin: 0.5, laborHoursMax: 0.5 },
-  { name: "Tire Rotation", category: "General Maintenance", description: "Rotate and balance tires", laborHoursMin: 0.8, laborHoursMax: 0.8 },
-  { name: "Wheel Alignment", category: "General Maintenance", description: "Two/four-wheel alignment service", laborHoursMin: 1.0, laborHoursMax: 1.0 },
-  { name: "Brake Pad Replacement", category: "General Maintenance", description: "Front or rear brake pad replacement", laborHoursMin: 1.5, laborHoursMax: 1.5 },
-  { name: "Brake Rotor + Pad Replacement", category: "General Maintenance", description: "Complete brake system service", laborHoursMin: 2.0, laborHoursMax: 2.0 },
-  { name: "Battery Replacement", category: "General Maintenance", description: "Car battery replacement", laborHoursMin: 0.5, laborHoursMax: 0.5 },
-  { name: "Cabin Air Filter Replacement", category: "General Maintenance", description: "Replace cabin air filter", laborHoursMin: 0.3, laborHoursMax: 0.3 },
-  { name: "Engine Air Filter Replacement", category: "General Maintenance", description: "Replace engine air filter", laborHoursMin: 0.3, laborHoursMax: 0.3 },
-  { name: "Spark Plug Replacement", category: "General Maintenance", description: "Replace spark plugs", laborHoursMin: 1.0, laborHoursMax: 1.5 },
-  { name: "Coolant Flush", category: "General Maintenance", description: "System coolant flush and refill", laborHoursMin: 1.0, laborHoursMax: 1.0 },
-  { name: "Transmission Fluid Service", category: "General Maintenance", description: "Transmission fluid change", laborHoursMin: 1.5, laborHoursMax: 1.5 },
-  { name: "Brake Fluid Flush", category: "General Maintenance", description: "Brake fluid system flush", laborHoursMin: 1.0, laborHoursMax: 1.0 },
+  { name: "Oil Change", category: "General Maintenance", description: "Oil and filter replacement (Full Synthetic)", laborHoursMin: 0.3, laborHoursMax: 0.5, priceMin: 65, priceMax: 120 },
+  { name: "Tire Rotation", category: "General Maintenance", description: "Rotate and balance tires", laborHoursMin: 0.3, laborHoursMax: 0.5, priceMin: 25, priceMax: 50 },
+  { name: "Wheel Alignment", category: "General Maintenance", description: "Two/four-wheel alignment service", laborHoursMin: 1.0, laborHoursMax: 1.2, priceMin: 90, priceMax: 180 },
+  { name: "Brake Pad Replacement", category: "General Maintenance", description: "Front or rear brake pad replacement (per axle)", laborHoursMin: 1.0, laborHoursMax: 1.5, priceMin: 150, priceMax: 300 },
+  { name: "Brake Rotor + Pad Replacement", category: "General Maintenance", description: "Complete brake system service (per axle)", laborHoursMin: 1.5, laborHoursMax: 2.5, priceMin: 250, priceMax: 550 },
+  { name: "Battery Replacement", category: "General Maintenance", description: "Car battery replacement", laborHoursMin: 0.5, laborHoursMax: 0.8, priceMin: 100, priceMax: 200 },
+  { name: "Cabin Air Filter Replacement", category: "General Maintenance", description: "Replace cabin air filter", laborHoursMin: 0.2, laborHoursMax: 0.3, priceMin: 40, priceMax: 90 },
+  { name: "Engine Air Filter Replacement", category: "General Maintenance", description: "Replace engine air filter", laborHoursMin: 0.2, laborHoursMax: 0.3, priceMin: 25, priceMax: 60 },
+  { name: "Tire Mount & Balance", category: "General Maintenance", description: "Mount and balance four tires", laborHoursMin: 1.0, laborHoursMax: 1.5, priceMin: 80, priceMax: 200 },
+  { name: "Smog Check", category: "General Maintenance", description: "Emissions testing (Standard or STAR-certified)", laborHoursMin: 0.3, laborHoursMax: 0.5, priceMin: 45, priceMax: 120 },
+  { name: "Spark Plug Replacement", category: "General Maintenance", description: "Replace spark plugs", laborHoursMin: 1.0, laborHoursMax: 1.5, priceMin: 100, priceMax: 250 },
+  { name: "Coolant Flush", category: "General Maintenance", description: "System coolant flush and refill", laborHoursMin: 1.0, laborHoursMax: 1.5, priceMin: 75, priceMax: 150 },
+  { name: "Transmission Fluid Service", category: "General Maintenance", description: "Transmission fluid change", laborHoursMin: 1.5, laborHoursMax: 2.0, priceMin: 100, priceMax: 250 },
+  { name: "Brake Fluid Flush", category: "General Maintenance", description: "Brake fluid system flush", laborHoursMin: 1.0, laborHoursMax: 1.5, priceMin: 75, priceMax: 150 },
   // Advanced Diagnostics
-  { name: "Check Engine Light Diagnostic", category: "Advanced Diagnostics", description: "Read and diagnose warning codes", laborHoursMin: 1.0, laborHoursMax: 1.0 },
-  { name: "Electrical System Diagnostic", category: "Advanced Diagnostics", description: "Diagnose electrical issues", laborHoursMin: 1.5, laborHoursMax: 1.5 },
-  { name: "AC Performance Diagnostic", category: "Advanced Diagnostics", description: "Diagnose AC system issues", laborHoursMin: 1.0, laborHoursMax: 1.0 },
+  { name: "Check Engine Light Diagnostic", category: "Advanced Diagnostics", description: "Read and diagnose warning codes", laborHoursMin: 0.8, laborHoursMax: 1.2, priceMin: 75, priceMax: 150 },
+  { name: "Electrical System Diagnostic", category: "Advanced Diagnostics", description: "Diagnose electrical issues", laborHoursMin: 1.0, laborHoursMax: 2.0, priceMin: 100, priceMax: 200 },
+  { name: "AC Performance Diagnostic", category: "Advanced Diagnostics", description: "Diagnose AC system issues", laborHoursMin: 0.8, laborHoursMax: 1.2, priceMin: 75, priceMax: 150 },
   // Suspension & Steering
-  { name: "Shock/Strut Replacement", category: "Suspension & Steering", description: "Replace shocks or struts", laborHoursMin: 2.0, laborHoursMax: 3.0 },
-  { name: "Control Arm Replacement", category: "Suspension & Steering", description: "Replace control arm assembly", laborHoursMin: 1.5, laborHoursMax: 2.0 },
-  { name: "Ball Joint Replacement", category: "Suspension & Steering", description: "Replace ball joints", laborHoursMin: 1.5, laborHoursMax: 1.5 },
-  { name: "Tie Rod Replacement", category: "Suspension & Steering", description: "Replace tie rods", laborHoursMin: 1.0, laborHoursMax: 1.0 },
-  { name: "Power Steering Flush", category: "Suspension & Steering", description: "Power steering fluid flush", laborHoursMin: 1.0, laborHoursMax: 1.0 },
+  { name: "Shock/Strut Replacement", category: "Suspension & Steering", description: "Replace shocks or struts (per axle)", laborHoursMin: 1.5, laborHoursMax: 2.5, priceMin: 300, priceMax: 600 },
+  { name: "Control Arm Replacement", category: "Suspension & Steering", description: "Replace control arm assembly", laborHoursMin: 1.5, laborHoursMax: 2.0, priceMin: 200, priceMax: 400 },
+  { name: "Ball Joint Replacement", category: "Suspension & Steering", description: "Replace ball joints", laborHoursMin: 1.0, laborHoursMax: 1.5, priceMin: 150, priceMax: 300 },
+  { name: "Tie Rod Replacement", category: "Suspension & Steering", description: "Replace tie rods", laborHoursMin: 1.0, laborHoursMax: 1.5, priceMin: 150, priceMax: 300 },
+  { name: "Power Steering Flush", category: "Suspension & Steering", description: "Power steering fluid flush", laborHoursMin: 1.0, laborHoursMax: 1.5, priceMin: 100, priceMax: 200 },
   // Engine Work
-  { name: "Serpentine Belt Replacement", category: "Engine Work", description: "Replace serpentine belt", laborHoursMin: 0.7, laborHoursMax: 0.7 },
-  { name: "Timing Belt Replacement", category: "Engine Work", description: "Replace timing belt", laborHoursMin: 4.0, laborHoursMax: 6.0 },
-  { name: "Water Pump Replacement", category: "Engine Work", description: "Replace water pump", laborHoursMin: 3.0, laborHoursMax: 4.0 },
-  { name: "Valve Cover Gasket", category: "Engine Work", description: "Replace valve cover gasket", laborHoursMin: 2.0, laborHoursMax: 3.0 },
+  { name: "Serpentine Belt Replacement", category: "Engine Work", description: "Replace serpentine belt", laborHoursMin: 0.5, laborHoursMax: 1.0, priceMin: 75, priceMax: 150 },
+  { name: "Timing Belt Replacement", category: "Engine Work", description: "Replace timing belt", laborHoursMin: 3.0, laborHoursMax: 5.0, priceMin: 400, priceMax: 900 },
+  { name: "Water Pump Replacement", category: "Engine Work", description: "Replace water pump", laborHoursMin: 2.5, laborHoursMax: 4.0, priceMin: 300, priceMax: 600 },
+  { name: "Valve Cover Gasket", category: "Engine Work", description: "Replace valve cover gasket", laborHoursMin: 1.5, laborHoursMax: 2.5, priceMin: 150, priceMax: 350 },
   // Exhaust Services
-  { name: "Muffler Replacement", category: "Exhaust Services", description: "Replace muffler", laborHoursMin: 1.5, laborHoursMax: 1.5 },
-  { name: "Exhaust Leak Repair", category: "Exhaust Services", description: "Repair exhaust system leaks", laborHoursMin: 1.0, laborHoursMax: 2.0 },
+  { name: "Muffler Replacement", category: "Exhaust Services", description: "Replace muffler", laborHoursMin: 1.0, laborHoursMax: 1.5, priceMin: 150, priceMax: 350 },
+  { name: "Exhaust Leak Repair", category: "Exhaust Services", description: "Repair exhaust system leaks", laborHoursMin: 1.0, laborHoursMax: 2.0, priceMin: 100, priceMax: 300 },
   // Tires & Wheels
-  { name: "Tire Mount & Balance", category: "Tires & Wheels", description: "Mount and balance tires", laborHoursMin: 1.0, laborHoursMax: 1.0 },
-  { name: "TPMS Sensor Replacement", category: "Tires & Wheels", description: "Replace tire pressure sensor", laborHoursMin: 0.5, laborHoursMax: 0.5 },
+  { name: "TPMS Sensor Replacement", category: "Tires & Wheels", description: "Replace tire pressure sensor", laborHoursMin: 0.3, laborHoursMax: 0.5, priceMin: 50, priceMax: 100 },
   // Heating & AC
-  { name: "AC Recharge", category: "Heating & AC", description: "Recharge AC system refrigerant", laborHoursMin: 1.0, laborHoursMax: 1.0 },
-  { name: "Heater Core Replacement", category: "Heating & AC", description: "Replace heater core", laborHoursMin: 6.0, laborHoursMax: 8.0 },
+  { name: "AC Recharge", category: "Heating & AC", description: "Recharge AC system refrigerant", laborHoursMin: 0.5, laborHoursMax: 1.0, priceMin: 75, priceMax: 150 },
+  { name: "Heater Core Replacement", category: "Heating & AC", description: "Replace heater core", laborHoursMin: 5.0, laborHoursMax: 7.0, priceMin: 500, priceMax: 1000 },
   // Drivetrain
-  { name: "CV Axle Replacement", category: "Drivetrain", description: "Replace CV axles", laborHoursMin: 1.5, laborHoursMax: 2.0 },
-  { name: "Differential Service", category: "Drivetrain", description: "Differential fluid service", laborHoursMin: 1.0, laborHoursMax: 1.0 },
+  { name: "CV Axle Replacement", category: "Drivetrain", description: "Replace CV axles", laborHoursMin: 1.5, laborHoursMax: 2.0, priceMin: 200, priceMax: 400 },
+  { name: "Differential Service", category: "Drivetrain", description: "Differential fluid service", laborHoursMin: 1.0, laborHoursMax: 1.5, priceMin: 100, priceMax: 200 },
 ];
 
 // Car Listings table for marketplace

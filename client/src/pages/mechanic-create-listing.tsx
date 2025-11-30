@@ -789,6 +789,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-96 overflow-y-auto pr-2">
                     {SERVICES_CATALOG.map((service) => {
                       const selected = selectedServices.find(s => s.name === service.name);
+                      const hasMarketPricing = (service as any).priceMin && (service as any).priceMax;
                       return (
                         <div key={service.name} className={`p-4 rounded-lg border-2 transition-all ${
                           selected
@@ -796,11 +797,18 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                             : "border-primary/20 bg-background/50"
                         }`}>
                           <div className="flex items-start justify-between gap-2 mb-3">
-                            <div>
+                            <div className="flex-1">
                               <p className="font-medium text-sm">{service.name}</p>
-                              <p className="text-xs text-muted-foreground">
-                                {service.minHours}–{service.maxHours} hrs
-                              </p>
+                              <div className="flex flex-col gap-1 mt-1">
+                                <p className="text-xs text-muted-foreground">
+                                  {service.minHours}–{service.maxHours} hrs
+                                </p>
+                                {hasMarketPricing && (
+                                  <p className="text-xs text-primary font-medium">
+                                    ${(service as any).priceMin}–${(service as any).priceMax}
+                                  </p>
+                                )}
+                              </div>
                             </div>
                             <Checkbox
                               checked={!!selected}
@@ -809,7 +817,12 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                             />
                           </div>
                           {selected && (
-                            <div className="space-y-2">
+                            <div className="space-y-2 border-t border-primary/20 pt-3">
+                              {hasMarketPricing && (
+                                <div className="bg-primary/5 p-2 rounded text-xs text-muted-foreground">
+                                  Suggested: ${(service as any).priceMin}–${(service as any).priceMax}
+                                </div>
+                              )}
                               <div>
                                 <label className="text-xs font-medium">Labor Price ($)</label>
                                 <Input
@@ -818,7 +831,7 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
                                   step="0.01"
                                   value={selected.price}
                                   onChange={(e) => handleServicePriceChange(service.name, parseFloat(e.target.value) || 0)}
-                                  placeholder="0.00"
+                                  placeholder={hasMarketPricing ? `${(service as any).priceMin}-${(service as any).priceMax}` : "0.00"}
                                   className="bg-background/50 border-primary/20 text-sm"
                                   data-testid={`input-price-${service.name}`}
                                 />
