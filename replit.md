@@ -41,10 +41,12 @@ The platform features an Apple-inspired glassmorphism aesthetic with frosted gla
 
 ### Feature Specifications
 - **Mechanic Marketplace Search Bar**: Redesigned with a single horizontal row layout, premium glassmorphism styling, and optimized layout.
-- **Service Catalog System**: Implemented with 33 industry-standard services across 8 categories, each including min/max labor hours, stored in the database, and displayed with a cyberpunk glassmorphism design.
+- **Service Catalog System**: Comprehensive 40+ services across 9 categories (General Maintenance, Brakes, Engine, HVAC/Cooling, Suspension & Steering, Transmission/Drivetrain, Electrical, Exhaust & Emissions, Additional Services) with min/max pricing, labor hours, searchable interface, category filters, expandable sections, and editable pricing/labor fields. Integrated into mechanic onboarding for shop setup.
+- **Mechanic Onboarding**: Multi-step form with business details, location (lat/lon optional), and integrated Services & Pricing Catalog for service selection and pricing configuration during shop setup.
 - **Mechanic Dashboard**: Redesigned with a RepairPal-inspired layout, including shop header, quick stat cards, customer activity analytics, quick action buttons, AI tools, and an active jobs table.
 - **Mechanic Bookings & Appointments Page**: Complete redesign with a page header, search bar, filter bar, professional card grid layout for bookings, and a detailed booking details modal.
 - **Messaging System Separation**: Vizo Messaging and Mechanic Messaging are completely independent with separate database tables, ensuring no cross-contamination. This includes message delivery & read status tracking and image upload functionality.
+- **Route Organization Fix**: Fixed route ordering in App.tsx to place specific routes (`/mechanics/new`) before catch-all dynamic routes (`/mechanic/:id`) to prevent route conflicts.
 
 ## External Dependencies
 
