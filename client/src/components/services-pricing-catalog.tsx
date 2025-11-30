@@ -8,77 +8,111 @@ import { Search, ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const COMPREHENSIVE_SERVICES = [
-  // Maintenance
-  { name: "Oil Change", category: "Maintenance", priceMin: 65, priceMax: 120, laborMin: 0.3, laborMax: 0.5 },
-  { name: "Air Filter", category: "Maintenance", priceMin: 25, priceMax: 45, laborMin: 0.2, laborMax: 0.2 },
-  { name: "Cabin Filter", category: "Maintenance", priceMin: 40, priceMax: 85, laborMin: 0.3, laborMax: 0.3 },
-  { name: "Tire Rotation", category: "Maintenance", priceMin: 25, priceMax: 50, laborMin: 0.3, laborMax: 0.3 },
-  { name: "Tire Mount/Balancing", category: "Maintenance", priceMin: 60, priceMax: 120, laborMin: 0.8, laborMax: 1.2 },
-  { name: "Serpentine Belt", category: "Maintenance", priceMin: 120, priceMax: 250, laborMin: 0.5, laborMax: 1.0 },
+  // ENGINE SYSTEM
+  { name: "Engine Diagnostic", category: "Engine System", priceMin: 120, priceMax: 160, laborMin: 0.3, laborMax: 0.5 },
+  { name: "Spark Plugs", category: "Engine System", priceMin: 180, priceMax: 320, laborMin: 1.0, laborMax: 2.5 },
+  { name: "Serpentine Belt", category: "Engine System", priceMin: 120, priceMax: 250, laborMin: 0.5, laborMax: 1.0 },
+  { name: "Timing Belt", category: "Engine System", priceMin: 650, priceMax: 1200, laborMin: 4.0, laborMax: 7.0 },
+  { name: "Water Pump", category: "Engine System", priceMin: 450, priceMax: 900, laborMin: 2.0, laborMax: 4.0 },
+  { name: "Valve Cover Gasket", category: "Engine System", priceMin: 350, priceMax: 750, laborMin: 1.5, laborMax: 3.0 },
+  { name: "Engine Mounts", category: "Engine System", priceMin: 300, priceMax: 700, laborMin: 2.0, laborMax: 4.0 },
+  { name: "Oil Leak Diagnosis", category: "Engine System", priceMin: 120, priceMax: 240, laborMin: 1.0, laborMax: 2.0 },
+  { name: "Engine Replacement", category: "Engine System", priceMin: 3500, priceMax: 7500, laborMin: 15.0, laborMax: 25.0 },
+  { name: "Fuel Injector Cleaning", category: "Engine System", priceMin: 100, priceMax: 250, laborMin: 0.5, laborMax: 1.0 },
+  { name: "Fuel Pump", category: "Engine System", priceMin: 650, priceMax: 1200, laborMin: 2.0, laborMax: 4.0 },
+  { name: "PCV Valve", category: "Engine System", priceMin: 75, priceMax: 150, laborMin: 0.5, laborMax: 0.5 },
+  { name: "Throttle Body Cleaning", category: "Engine System", priceMin: 80, priceMax: 180, laborMin: 0.5, laborMax: 0.5 },
   
-  // Brakes
-  { name: "Brake Pads Replacement", category: "Brakes", priceMin: 150, priceMax: 350, laborMin: 1.0, laborMax: 1.5 },
-  { name: "Rotors + Pads", category: "Brakes", priceMin: 280, priceMax: 550, laborMin: 1.5, laborMax: 2.0 },
+  // ELECTRICAL SYSTEM
+  { name: "Alternator", category: "Electrical System", priceMin: 450, priceMax: 850, laborMin: 1.0, laborMax: 2.0 },
+  { name: "Starter", category: "Electrical System", priceMin: 300, priceMax: 650, laborMin: 1.0, laborMax: 1.5 },
+  { name: "Battery Replacement", category: "Electrical System", priceMin: 180, priceMax: 350, laborMin: 0.3, laborMax: 0.5 },
+  { name: "Key Fob Programming", category: "Electrical System", priceMin: 90, priceMax: 180, laborMin: 0.5, laborMax: 0.5 },
+  { name: "Sensor Replacement (O2, MAF, MAP, TPS)", category: "Electrical System", priceMin: 80, priceMax: 280, laborMin: 0.5, laborMax: 1.0 },
+  { name: "Fuse Box Replacement", category: "Electrical System", priceMin: 450, priceMax: 900, laborMin: 2.0, laborMax: 4.0 },
+  { name: "ECU/PCM Reprogramming", category: "Electrical System", priceMin: 200, priceMax: 600, laborMin: 1.0, laborMax: 2.0 },
   
-  // Engine
-  { name: "Spark Plugs", category: "Engine", priceMin: 180, priceMax: 320, laborMin: 1.0, laborMax: 2.5 },
-  { name: "Engine Diagnostic", category: "Engine", priceMin: 120, priceMax: 160, laborMin: 0.3, laborMax: 0.5 },
-  { name: "Timing Belt", category: "Engine", priceMin: 650, priceMax: 1200, laborMin: 4.0, laborMax: 7.0 },
-  { name: "Water Pump", category: "Engine", priceMin: 450, priceMax: 900, laborMin: 2.0, laborMax: 4.0 },
-  { name: "Valve Cover Gasket", category: "Engine", priceMin: 350, priceMax: 750, laborMin: 1.5, laborMax: 3.0 },
-  { name: "Oil Leak Diagnosis", category: "Engine", priceMin: 120, priceMax: 240, laborMin: 1.0, laborMax: 2.0 },
+  // BRAKE SYSTEM
+  { name: "Brake Pads", category: "Brake System", priceMin: 150, priceMax: 350, laborMin: 1.0, laborMax: 1.5 },
+  { name: "Rotors + Pads", category: "Brake System", priceMin: 280, priceMax: 550, laborMin: 1.5, laborMax: 2.0 },
+  { name: "Brake Fluid Flush", category: "Brake System", priceMin: 90, priceMax: 160, laborMin: 0.6, laborMax: 1.0 },
+  { name: "ABS Diagnosis", category: "Brake System", priceMin: 120, priceMax: 240, laborMin: 1.0, laborMax: 1.0 },
+  { name: "Calipers", category: "Brake System", priceMin: 250, priceMax: 600, laborMin: 1.0, laborMax: 2.0 },
   
-  // AC/Cooling
-  { name: "Coolant Flush", category: "AC/Cooling", priceMin: 120, priceMax: 200, laborMin: 0.5, laborMax: 1.0 },
-  { name: "Radiator Replacement", category: "AC/Cooling", priceMin: 500, priceMax: 1100, laborMin: 1.5, laborMax: 3.0 },
-  { name: "Thermostat Replacement", category: "AC/Cooling", priceMin: 180, priceMax: 350, laborMin: 1.0, laborMax: 2.0 },
-  { name: "Hose Replacement", category: "AC/Cooling", priceMin: 100, priceMax: 250, laborMin: 0.5, laborMax: 1.0 },
-  { name: "AC Recharge", category: "AC/Cooling", priceMin: 180, priceMax: 600, laborMin: 0.5, laborMax: 1.0 },
-  { name: "AC Diagnosis", category: "AC/Cooling", priceMin: 80, priceMax: 160, laborMin: 0.5, laborMax: 1.0 },
+  // SUSPENSION & STEERING SYSTEM
+  { name: "Struts/Shocks", category: "Suspension & Steering", priceMin: 450, priceMax: 1200, laborMin: 2.0, laborMax: 3.0 },
+  { name: "Control Arm", category: "Suspension & Steering", priceMin: 350, priceMax: 850, laborMin: 1.5, laborMax: 3.0 },
+  { name: "Ball Joint", category: "Suspension & Steering", priceMin: 250, priceMax: 550, laborMin: 1.0, laborMax: 1.5 },
+  { name: "Tie Rod", category: "Suspension & Steering", priceMin: 180, priceMax: 450, laborMin: 1.0, laborMax: 1.5 },
+  { name: "Wheel Alignment", category: "Suspension & Steering", priceMin: 80, priceMax: 150, laborMin: 1.0, laborMax: 1.5 },
+  { name: "Sway Bar Links", category: "Suspension & Steering", priceMin: 120, priceMax: 250, laborMin: 0.5, laborMax: 1.0 },
+  { name: "Power Steering Flush", category: "Suspension & Steering", priceMin: 80, priceMax: 150, laborMin: 0.5, laborMax: 0.5 },
+  { name: "Steering Rack", category: "Suspension & Steering", priceMin: 900, priceMax: 1800, laborMin: 4.0, laborMax: 6.0 },
   
-  // Suspension/Steering
-  { name: "Wheel Alignment", category: "Suspension/Steering", priceMin: 80, priceMax: 150, laborMin: 1.0, laborMax: 1.5 },
-  { name: "Struts/Shocks", category: "Suspension/Steering", priceMin: 450, priceMax: 1200, laborMin: 2.0, laborMax: 3.0 },
-  { name: "Control Arm", category: "Suspension/Steering", priceMin: 350, priceMax: 850, laborMin: 1.5, laborMax: 3.0 },
-  { name: "Ball Joint", category: "Suspension/Steering", priceMin: 250, priceMax: 550, laborMin: 1.0, laborMax: 1.5 },
-  { name: "Tie Rod", category: "Suspension/Steering", priceMin: 180, priceMax: 450, laborMin: 1.0, laborMax: 1.5 },
-  { name: "Power Steering Flush", category: "Suspension/Steering", priceMin: 80, priceMax: 150, laborMin: 0.5, laborMax: 0.5 },
+  // TRANSMISSION & DRIVETRAIN
+  { name: "Transmission Fluid Change", category: "Transmission & Drivetrain", priceMin: 180, priceMax: 350, laborMin: 1.0, laborMax: 1.5 },
+  { name: "Transmission Flush", category: "Transmission & Drivetrain", priceMin: 250, priceMax: 480, laborMin: 1.5, laborMax: 2.0 },
+  { name: "Clutch Replacement", category: "Transmission & Drivetrain", priceMin: 900, priceMax: 1900, laborMin: 5.0, laborMax: 8.0 },
+  { name: "CV Axle", category: "Transmission & Drivetrain", priceMin: 300, priceMax: 600, laborMin: 1.0, laborMax: 1.5 },
+  { name: "Differential Service", category: "Transmission & Drivetrain", priceMin: 110, priceMax: 250, laborMin: 0.5, laborMax: 1.0 },
+  { name: "Driveshaft/U-Joint", category: "Transmission & Drivetrain", priceMin: 250, priceMax: 600, laborMin: 1.0, laborMax: 2.0 },
   
-  // Transmission/Drivetrain
-  { name: "Transmission Fluid Change", category: "Transmission/Drivetrain", priceMin: 180, priceMax: 350, laborMin: 1.0, laborMax: 1.5 },
-  { name: "Transmission Flush", category: "Transmission/Drivetrain", priceMin: 250, priceMax: 480, laborMin: 1.5, laborMax: 2.0 },
-  { name: "Differential Service", category: "Transmission/Drivetrain", priceMin: 110, priceMax: 250, laborMin: 0.5, laborMax: 1.0 },
-  { name: "CV Axle", category: "Transmission/Drivetrain", priceMin: 300, priceMax: 600, laborMin: 1.0, laborMax: 1.5 },
-  { name: "Clutch Replacement", category: "Transmission/Drivetrain", priceMin: 900, priceMax: 1900, laborMin: 5.0, laborMax: 8.0 },
+  // HVAC & COOLING SYSTEM
+  { name: "Coolant Flush", category: "HVAC & Cooling", priceMin: 120, priceMax: 200, laborMin: 0.5, laborMax: 1.0 },
+  { name: "Radiator", category: "HVAC & Cooling", priceMin: 500, priceMax: 1100, laborMin: 1.5, laborMax: 3.0 },
+  { name: "Thermostat", category: "HVAC & Cooling", priceMin: 180, priceMax: 350, laborMin: 1.0, laborMax: 2.0 },
+  { name: "Hose Replacement", category: "HVAC & Cooling", priceMin: 100, priceMax: 250, laborMin: 0.5, laborMax: 1.0 },
+  { name: "AC Recharge", category: "HVAC & Cooling", priceMin: 180, priceMax: 600, laborMin: 0.5, laborMax: 1.0 },
+  { name: "AC Compressor", category: "HVAC & Cooling", priceMin: 800, priceMax: 1800, laborMin: 3.0, laborMax: 5.0 },
+  { name: "AC System Diagnosis", category: "HVAC & Cooling", priceMin: 80, priceMax: 160, laborMin: 0.5, laborMax: 1.0 },
   
-  // Electrical
-  { name: "Battery Replacement", category: "Electrical", priceMin: 180, priceMax: 350, laborMin: 0.3, laborMax: 0.5 },
-  { name: "Alternator", category: "Electrical", priceMin: 450, priceMax: 850, laborMin: 1.0, laborMax: 2.0 },
-  { name: "Starter", category: "Electrical", priceMin: 300, priceMax: 650, laborMin: 1.0, laborMax: 1.5 },
-  { name: "Sensor Replacement", category: "Electrical", priceMin: 80, priceMax: 280, laborMin: 0.5, laborMax: 1.0 },
-  { name: "Headlight/Bulb", category: "Electrical", priceMin: 30, priceMax: 80, laborMin: 0.2, laborMax: 0.5 },
+  // EXHAUST & EMISSIONS
+  { name: "Smog Check", category: "Exhaust & Emissions", priceMin: 50, priceMax: 80, laborMin: 0.5, laborMax: 0.5 },
+  { name: "Catalytic Converter", category: "Exhaust & Emissions", priceMin: 900, priceMax: 2700, laborMin: 1.5, laborMax: 2.5 },
+  { name: "Muffler", category: "Exhaust & Emissions", priceMin: 250, priceMax: 500, laborMin: 0.5, laborMax: 1.0 },
+  { name: "Exhaust Leak Repair", category: "Exhaust & Emissions", priceMin: 80, priceMax: 200, laborMin: 0.5, laborMax: 1.0 },
+  { name: "O2 Sensor Replacement", category: "Exhaust & Emissions", priceMin: 100, priceMax: 300, laborMin: 0.5, laborMax: 1.0 },
   
-  // Exhaust
-  { name: "Muffler Replacement", category: "Exhaust", priceMin: 250, priceMax: 500, laborMin: 0.5, laborMax: 1.0 },
-  { name: "Catalytic Converter", category: "Exhaust", priceMin: 900, priceMax: 2700, laborMin: 1.5, laborMax: 2.5 },
-  { name: "Exhaust Leak Repair", category: "Exhaust", priceMin: 80, priceMax: 200, laborMin: 0.5, laborMax: 1.0 },
+  // TIRE & WHEEL SYSTEM
+  { name: "Tire Rotation", category: "Tire & Wheel", priceMin: 25, priceMax: 50, laborMin: 0.3, laborMax: 0.3 },
+  { name: "Tire Mount/Balancing", category: "Tire & Wheel", priceMin: 60, priceMax: 120, laborMin: 0.8, laborMax: 1.2 },
+  { name: "TPMS Reset", category: "Tire & Wheel", priceMin: 50, priceMax: 100, laborMin: 0.3, laborMax: 0.3 },
+  { name: "Wheel Balancing", category: "Tire & Wheel", priceMin: 60, priceMax: 120, laborMin: 0.5, laborMax: 0.5 },
   
-  // Inspections
-  { name: "Full Vehicle Inspection", category: "Inspections", priceMin: 120, priceMax: 250, laborMin: 1.0, laborMax: 1.0 },
-  { name: "Pre-Purchase Inspection", category: "Inspections", priceMin: 120, priceMax: 250, laborMin: 1.0, laborMax: 1.5 },
-  { name: "Smog / Emissions Test", category: "Inspections", priceMin: 50, priceMax: 80, laborMin: 0.5, laborMax: 0.5 },
+  // GENERAL MAINTENANCE & INSPECTIONS
+  { name: "Full Vehicle Inspection", category: "General Maintenance", priceMin: 120, priceMax: 250, laborMin: 1.0, laborMax: 1.0 },
+  { name: "Pre-Purchase Inspection", category: "General Maintenance", priceMin: 120, priceMax: 250, laborMin: 1.0, laborMax: 1.5 },
+  { name: "Multi-Point Inspection", category: "General Maintenance", priceMin: 50, priceMax: 120, laborMin: 0.5, laborMax: 1.0 },
+  { name: "Oil Change", category: "General Maintenance", priceMin: 65, priceMax: 120, laborMin: 0.3, laborMax: 0.5 },
+  { name: "Air Filter", category: "General Maintenance", priceMin: 25, priceMax: 45, laborMin: 0.2, laborMax: 0.2 },
+  { name: "Cabin Filter", category: "General Maintenance", priceMin: 40, priceMax: 85, laborMin: 0.3, laborMax: 0.3 },
+  
+  // ADDITIONAL & CUSTOM SERVICES
+  { name: "Headlight/Bulb", category: "Additional Services", priceMin: 30, priceMax: 80, laborMin: 0.2, laborMax: 0.5 },
+  { name: "Detail Service", category: "Additional Services", priceMin: 120, priceMax: 300, laborMin: 2.0, laborMax: 4.0 },
+  { name: "Window Tint", category: "Additional Services", priceMin: 180, priceMax: 350, laborMin: 1.0, laborMax: 2.0 },
+  { name: "Exhaust Customization", category: "Additional Services", priceMin: 200, priceMax: 900, laborMin: 1.0, laborMax: 3.0 },
+  { name: "Performance Tuning", category: "Additional Services", priceMin: 200, priceMax: 1200, laborMin: 1.0, laborMax: 4.0 },
+  
+  // EV & HYBRID SERVICES
+  { name: "Hybrid Battery Test", category: "EV & Hybrid", priceMin: 80, priceMax: 200, laborMin: 1.0, laborMax: 1.0 },
+  { name: "Hybrid Battery Replacement", category: "EV & Hybrid", priceMin: 2800, priceMax: 6000, laborMin: 3.0, laborMax: 6.0 },
+  { name: "High-Voltage Cable Service", category: "EV & Hybrid", priceMin: 400, priceMax: 1200, laborMin: 1.0, laborMax: 3.0 },
+  { name: "Charging System Diagnosis", category: "EV & Hybrid", priceMin: 120, priceMax: 200, laborMin: 1.0, laborMax: 1.0 },
 ];
 
 const CATEGORIES = [
-  "Maintenance",
-  "Brakes",
-  "Engine",
-  "AC/Cooling",
-  "Suspension/Steering",
-  "Transmission/Drivetrain",
-  "Electrical",
-  "Exhaust",
-  "Inspections",
+  "Engine System",
+  "Electrical System",
+  "Brake System",
+  "Suspension & Steering",
+  "Transmission & Drivetrain",
+  "HVAC & Cooling",
+  "Exhaust & Emissions",
+  "Tire & Wheel",
+  "General Maintenance",
+  "Additional Services",
+  "EV & Hybrid",
 ];
 
 interface SelectedService {
