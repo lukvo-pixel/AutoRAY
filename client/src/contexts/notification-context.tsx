@@ -10,10 +10,12 @@ export interface Notification {
 
 interface NotificationContextType {
   notifications: Notification[];
-  addNotification: (notification: Omit<Notification, "id">, options?: { skipIfConversationOpen?: boolean; conversationId?: string }) => string;
+  addNotification: (notification: Omit<Notification, "id">, options?: { skipIfConversationOpen?: boolean; conversationId?: string; activeTab?: "vizo" | "mechanic" }) => string;
   removeNotification: (id: string) => void;
   setActiveConversation: (conversationId: string | null) => void;
+  setActiveTab: (tab: "vizo" | "mechanic") => void;
   activeConversation: string | null;
+  activeTab: "vizo" | "mechanic";
 }
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
@@ -21,10 +23,11 @@ const NotificationContext = createContext<NotificationContextType | undefined>(u
 export function NotificationProvider({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [activeConversation, setActiveConversation] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<"vizo" | "mechanic">("vizo");
 
-  const addNotification = useCallback((notification: Omit<Notification, "id">, options?: { skipIfConversationOpen?: boolean; conversationId?: string }) => {
-    // Skip if user is already in this conversation
-    if (options?.skipIfConversationOpen && options?.conversationId && activeConversation === options.conversationId) {
+  const addNotification = useCallback((notification: Omit<Notification, "id">, options?: { skipIfConversationOpen?: boolean; conversationId?: string; activeTab?: "vizo" | "mechanic" }) => {
+    // Skip if user is already in this conversation AND on the same tab
+    if (options?.skipIfConversationOpen && options?.conversationId && activeConversation === options.conversationId && (!options?.activeTab || options.activeTab === activeTab)) {
       return "";
     }
 
@@ -47,7 +50,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <NotificationContext.Provider value={{ notifications, addNotification, removeNotification, setActiveConversation, activeConversation }}>
+    <NotificationContext.Provider value={{ notifications, addNotification, removeNotification, setActiveConversation, setActiveTab, activeConversation, activeTab }}>
       {children}
     </NotificationContext.Provider>
   );
