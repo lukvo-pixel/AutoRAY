@@ -1,0 +1,82 @@
+You are updating ONLY the mechanic dashboard UI. Do NOT touch the customer dashboard or any Vizo features.
+
+Redesign the MECHANIC DASHBOARD to be clean, professional, data-driven, and inspired by RepairPal/ShopMonkey layouts — while keeping our dark/cyber theme. Remove the entire Membership section completely.
+
+--- OBJECTIVE ---
+Create a mechanic dashboard that shows:
+• Shop profile info at the top (Shop name, location, rating, verification badges)
+• A row of KPIs using modern cards:
+    - Jobs Today
+    - Upcoming Bookings
+    - New Messages
+    - Repeat Customer %
+    - Monthly Revenue
+• A dedicated section for "Upcoming Jobs" with each job card clearly showing:
+    - Customer name
+    - Vehicle info (Year, Make, Model)
+    - Service type
+    - Appointment date/time
+    - Status badge (Pending / Confirmed / In Service / Completed / Cancelled)
+    - Buttons: View Details, Message Customer, Start Job, Mark Completed
+This must work and must NOT return errors like “400 invalid status”.
+
+--- GRAPH SECTION ---
+Add a new section titled **Service Performance Overview** containing:
+• A line chart for “Revenue Last 6 Months”
+• A bar chart for “Most Requested Services”
+• A pie chart for “Customer Traffic Sources”
+Use placeholder chart data if needed. Use a simple chart library compatible with our current stack (e.g., Chart.js or Recharts).
+
+--- AI MECHANIC TOOLS SECTION ---
+Below the graphs, add a unified panel called "EvoSync AI — Mechanic Intelligence Suite":
+• AI Quote Writer
+• AI Diagnostics
+• AI Customer Reply Generator
+• AI Recommendations
+• AI Parts Finder
+• AI Job Time Estimator
+Make this section clean, compact, and not oversized.
+
+--- FIX BOOKING BUTTONS ---
+Fix the logic for:
+• Confirmed
+• View Details
+• Message Customer
+• Start Job
+• Mark Completed
+These must properly update booking status in database without returning "invalid status".
+
+Ensure these API calls and routes exist or are created. Status options MUST match: ["pending", "confirmed", "in_service", "completed", "cancelled"].
+
+--- BOOKING PAGE FIX ---
+When mechanic opens “Bookings & Appointments,” show:
+• Filters: All, Pending, Confirmed, In Service, Completed, Cancelled
+• A search bar for customer, vehicle, service, or booking ID
+• A clean list of booking cards
+• Proper spacing and alignment
+• No giant empty space when no bookings exist
+
+--- DEFAULT MESSAGES FIX ---
+When the mechanic clicks “Messages” from the sidebar menu:
+• Automatically open the MECHANIC chat tab (NOT Vizo)
+• Ensure Vizo and Mechanic chats are completely separated in state, data, and UI
+• Do not show typing bubbles or notifications from Vizo when in mechanic mode
+
+--- STYLE & THEME ---
+Keep our futuristic neon/cyberpunk theme, but make everything:
+• cleaner
+• evenly spaced
+• more readable
+• professional like a real shop platform
+
+Use rounded cards, subtle glassmorphism, and soft shadows.
+
+--- DO NOT CHANGE ---
+• Navigation menu
+• Dark theme configuration
+• Customer dashboard
+• Vizo features
+
+Apply all changes ONLY to the mechanic dashboard and mechanic tools.
+
+Now rewrite the mechanic dashboard code to match this entire specification.
