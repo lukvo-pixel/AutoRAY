@@ -59,10 +59,11 @@ export default function MechanicDashboard() {
 
   // Fetch REAL labor cost stats
   const { data: laborCostStats } = useQuery({
-    queryKey: [`/api/mechanic/${mechanic?.id}/labor-cost-stats`],
+    queryKey: ["/api/mechanic/labor-cost-stats", mechanic?.id],
     queryFn: async () => {
+      if (!mechanic?.id) return { monthlyLabels: [], monthlyLaborTotals: [], estimatedLaborThisMonth: 0 };
       try {
-        const response = await apiRequest("GET", `/api/mechanic/${mechanic?.id}/labor-cost-stats`);
+        const response = await apiRequest("GET", `/api/mechanic/${mechanic.id}/labor-cost-stats`);
         return await response.json();
       } catch (error) {
         return { monthlyLabels: [], monthlyLaborTotals: [], estimatedLaborThisMonth: 0 };
@@ -411,7 +412,7 @@ export default function MechanicDashboard() {
               <h3 className="text-sm font-semibold">Labor Cost (Last 6 Months)</h3>
               <p className="text-xs text-muted-foreground mt-1">Auto-updates based on completed jobs</p>
             </div>
-            {laborCostData.some(d => d.laborCost > 0) ? (
+            {laborCostData.some((d: any) => d.laborCost > 0) ? (
               <ResponsiveContainer width="100%" height={250}>
                 <LineChart data={laborCostData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(100,150,200,0.1)" />
