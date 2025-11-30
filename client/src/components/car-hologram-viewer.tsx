@@ -470,11 +470,6 @@ export function CarHologramViewer({
           model.position.sub(center.multiplyScalar(scale));
           
           scene.add(model);
-          // [Hologram] Model added to scene');
-          // [Hologram] Model meshes count:', 
-            Array.from(model.children || []).filter((child: any) => child.isMesh).length
-          );
-          // [Hologram] Scene children count:', scene.children.length);
         },
           undefined,
           (error) => {
@@ -494,7 +489,6 @@ export function CarHologramViewer({
             const fallbackBox = new THREE.Mesh(fallbackGeo, fallbackMaterial);
             scene.add(fallbackBox);
             sceneRef.current!.model = fallbackBox;
-            // [Hologram] Using fallback wireframe box');
           }
         }
       );
