@@ -228,24 +228,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const user = await storage.getUser(userId);
+      if (!user) return res.status(404).json({ error: "User not found" });
       res.json(user);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
+      res.status(500).json({ error: error.message || "Failed to fetch user" });
     }
   });
 
   // Alias endpoint for current authenticated user
   app.get('/api/auth/me', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const user = await storage.getUser(userId);
+      if (!user) return res.status(404).json({ error: "User not found" });
       res.json(user);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching current user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
+      res.status(500).json({ error: error.message || "Failed to fetch user" });
     }
   });
 

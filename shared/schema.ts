@@ -527,6 +527,7 @@ export const mechanics = pgTable("mechanics", {
   specialDealDescription: text("special_deal_description"),
   isNegotiable: integer("is_negotiable").default(0),
   negotiationNotes: text("negotiation_notes"),
+  servicesDetail: jsonb("services_detail"),
   rating: varchar("rating"),
   reviewCount: integer("review_count").default(0),
   isVerified: integer("is_verified").default(0).notNull(),

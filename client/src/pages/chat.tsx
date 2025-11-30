@@ -115,18 +115,16 @@ export default function ChatPage() {
     queryKey: ["/api/auth/user"],
   });
 
-  // SEPARATE QUERIES: Vizo conversations
-  const { data: vizoConversations = [], isLoading: loadingVizoConversations } = useQuery<any[]>({
+  // SEPARATE QUERIES: Vizo conversations (removed polling - use manual refresh)
+  const { data: vizoConversations = [], isLoading: loadingVizoConversations, refetch: refetchVizoConversations } = useQuery<any[]>({
     queryKey: ["/messages/vizo"],
     enabled: activeTab === "vizo",
-    refetchInterval: 5000,
   });
 
-  // SEPARATE QUERIES: Mechanic conversations
-  const { data: mechanicConversations = [], isLoading: loadingMechanicConversations } = useQuery<any[]>({
+  // SEPARATE QUERIES: Mechanic conversations (removed polling - use manual refresh)
+  const { data: mechanicConversations = [], isLoading: loadingMechanicConversations, refetch: refetchMechanicConversations } = useQuery<any[]>({
     queryKey: ["/messages/mechanics"],
     enabled: activeTab === "mechanic",
-    refetchInterval: 5000,
   });
 
   // Use the correct conversations array based on active tab
@@ -136,20 +134,18 @@ export default function ChatPage() {
   const { data: followCircles = [], isLoading: loadingCircles } = useQuery<any[]>({
     queryKey: ["/api/follows/following-with-profile"],
     enabled: activeTab === "vizo",
-    refetchInterval: 10000,
   });
 
   const { data: vizoUnread = 0 } = useQuery<number>({
     queryKey: ["/api/chat/unread/vizo"],
-    refetchInterval: 5000,
   });
 
   const { data: mechanicUnread = 0 } = useQuery<number>({
     queryKey: ["/api/chat/unread/mechanic"],
-    refetchInterval: 5000,
   });
 
-  const { data: chatData = { messages: [] }, isLoading: loadingMessages } = useQuery<any>({
+  // Message sequencing: ensure messages are sorted by timestamp to prevent race conditions
+  const { data: chatData = { messages: [] }, isLoading: loadingMessages, refetch: refetchMessages } = useQuery<any>({
     queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"],
     queryFn: async () => {
       if (!selectedConversation) return { messages: [] };
@@ -157,16 +153,15 @@ export default function ChatPage() {
         const res = await fetch(`/api/vizo/messages/${selectedConversation}`);
         if (!res.ok) return { messages: [] };
         const messages = await res.json();
-        return { messages: Array.isArray(messages) ? messages : [] };
+        return { messages: Array.isArray(messages) ? messages.sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()) : [] };
       } else {
         const res = await fetch(`/api/chat/conversations/${selectedConversation}/messages`);
         if (!res.ok) return { messages: [] };
         const data = await res.json();
-        return data;
+        return { messages: Array.isArray(data.messages) ? data.messages.sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()) : [] };
       }
     },
     enabled: !!selectedConversation,
-    refetchInterval: 5000,
   });
 
   const sendMutation = useMutation({
@@ -184,14 +179,16 @@ export default function ChatPage() {
     },
   });
 
-  // NOTIFICATION: Tab-aware with correct tab filtering
+  // NOTIFICATION: Tab-aware with correct tab filtering and deduplication
   useEffect(() => {
     const messages = Array.isArray(chatData?.messages) ? chatData.messages : [];
     if (messages && messages.length > prevMessagesCount) {
       const newMessages = messages.slice(prevMessagesCount);
+      const seenIds = new Set<string>();
       
       newMessages.forEach((msg: any) => {
-        if (msg.senderId !== user?.id) {
+        if (msg.senderId !== user?.id && !seenIds.has(msg.id)) {
+          seenIds.add(msg.id);
           const senderName = msg.sender?.firstName || (msg.senderName || "Someone");
           addNotification({
             title: `Message from ${senderName}`,
@@ -213,6 +210,14 @@ export default function ChatPage() {
 
       setPrevMessagesCount(messages.length);
     }
+    
+    // Cleanup audio ref to prevent memory leaks
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
   }, [chatData?.messages, user?.id, addNotification, prevMessagesCount, activeTab]);
 
   useEffect(() => {
