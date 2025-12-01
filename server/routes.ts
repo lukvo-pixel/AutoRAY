@@ -3,7 +3,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertVehicleSchema, updateVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, type VehicleDocument, chatConversations, vizoConversations, carListings } from "@shared/schema";
+import { insertVehicleSchema, updateVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, type VehicleDocument, chatConversations, vizoConversations, carListings, insertMechanicReviewSchema, mechanicReviews } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance, runEvoSyncAI } from "./ai-service";
@@ -4307,6 +4307,84 @@ You behave EXACTLY like a real professional mechanic.
       res.json({ success: true });
     } catch (error: any) {
       res.status(500).json({ error: "Failed to track message" });
+    }
+  });
+
+  // GET mechanic reviews
+  app.get("/api/mechanics/:id/reviews", async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const reviews = await storage.db.query.mechanicReviews.findMany({
+        where: (table) => eq(table.mechanicId, id),
+        orderBy: (table) => [desc(table.createdAt)],
+      });
+      res.json({ reviews: reviews || [] });
+    } catch (error: any) {
+      console.error("Error fetching reviews:", error);
+      res.status(500).json({ error: "Failed to fetch reviews" });
+    }
+  });
+
+  // POST create mechanic review
+  app.post("/api/mechanics/:id/reviews", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const { rating, reviewText, mechanicId } = req.body;
+      const mechanicId2 = req.params.id || mechanicId;
+
+      if (!mechanicId2) {
+        return res.status(400).json({ error: "Mechanic ID is required" });
+      }
+
+      // Validate review data
+      const validation = insertMechanicReviewSchema.safeParse({
+        rating: parseInt(rating),
+        reviewText,
+        mechanicId: mechanicId2,
+        userId,
+        reviewImages: [],
+      });
+
+      if (!validation.success) {
+        return res.status(400).json({ error: validation.error.errors[0].message });
+      }
+
+      // Check mechanic exists
+      const mechanic = await storage.getMechanicById(mechanicId2);
+      if (!mechanic) {
+        return res.status(404).json({ error: "Mechanic not found" });
+      }
+
+      // Create review
+      const newReview = await storage.db.insert(mechanicReviews).values({
+        mechanicId: mechanicId2,
+        userId,
+        rating: parseInt(rating),
+        reviewText,
+        reviewImages: [],
+      }).returning();
+
+      // Update mechanic rating and review count
+      const allReviews = await storage.db.query.mechanicReviews.findMany({
+        where: (table) => eq(table.mechanicId, mechanicId2),
+      });
+
+      const avgRating = (allReviews.reduce((sum, r) => sum + r.rating, 0) / allReviews.length).toFixed(1);
+
+      await storage.updateMechanic(mechanicId2, {
+        rating: avgRating,
+        reviewCount: allReviews.length,
+      });
+
+      res.json({
+        review: newReview[0],
+        updatedMechanic: { rating: avgRating, reviewCount: allReviews.length },
+      });
+    } catch (error: any) {
+      console.error("Error creating review:", error);
+      res.status(500).json({ error: "Failed to create review" });
     }
   });
 

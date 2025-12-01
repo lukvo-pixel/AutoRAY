@@ -3,26 +3,29 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { MapPin, Phone, Globe, Wrench, Award, Clock, MessageSquare, ArrowLeft, Trash2, Loader2, MessageCircle, CalendarPlus } from "lucide-react";
+import { MapPin, Phone, Globe, Wrench, Award, Clock, MessageSquare, ArrowLeft, Trash2, Loader2, MessageCircle, CalendarPlus, Star, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useState } from "react";
-import type { Mechanics } from "@shared/schema";
+import type { Mechanics, MechanicReview } from "@shared/schema";
 import { useAuth } from "@/hooks/useAuth";
 import { BookingModal } from "@/components/booking-modal";
 import { MechanicRating } from "@/components/mechanic-rating";
 import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
 
 export default function MechanicProfile() {
   const [match, params] = useRoute("/explore/mechanics/:id");
   const [, navigate] = useLocation();
   const { toast } = useToast();
-  const queryClient = useQueryClient();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showBookingModal, setShowBookingModal] = useState(false);
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewText, setReviewText] = useState("");
   const { isAuthenticated, user } = useAuth();
 
-  const { data, isLoading } = useQuery<{ mechanic: Mechanics }>({
+  const { data, isLoading, refetch: refetchMechanic } = useQuery<{ mechanic: Mechanics }>({
     queryKey: ["/api/mechanics", params?.id],
     queryFn: async () => {
       console.log("[MechanicProfile] Fetching mechanic:", params?.id);
@@ -34,6 +37,16 @@ export default function MechanicProfile() {
         servicesCount: json.mechanic?.servicesDetail?.length || 0,
       });
       return json;
+    },
+    enabled: !!params?.id,
+  });
+
+  // Get reviews for this mechanic
+  const { data: reviewsData = { reviews: [] }, refetch: refetchReviews } = useQuery<{ reviews: MechanicReview[] }>({
+    queryKey: ["/api/mechanics", params?.id, "reviews"],
+    queryFn: async () => {
+      const response = await apiRequest("GET", `/api/mechanics/${params?.id}/reviews`);
+      return response.json();
     },
     enabled: !!params?.id,
   });
@@ -80,6 +93,37 @@ export default function MechanicProfile() {
     },
   });
 
+  const submitReviewMutation = useMutation({
+    mutationFn: async () => {
+      if (!mechanic?.id || !user?.id) throw new Error("Missing required data");
+      const response = await apiRequest("POST", `/api/mechanics/${mechanic.id}/reviews`, {
+        rating: reviewRating,
+        reviewText,
+        mechanicId: mechanic.id,
+        userId: user.id,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Review posted",
+        description: "Thank you for your review!",
+      });
+      setShowReviewModal(false);
+      setReviewText("");
+      setReviewRating(5);
+      refetchReviews();
+      refetchMechanic();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to submit review",
+        variant: "destructive",
+      });
+    },
+  });
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -104,15 +148,15 @@ export default function MechanicProfile() {
   return (
     <>
       <div className="p-6 max-w-4xl mx-auto space-y-6">
-        {/* Back Button */}
+        {/* Back Button - Fixed to go to Find Mechanics */}
         <Button
           variant="ghost"
-          onClick={() => navigate("/mechanic")}
+          onClick={() => navigate("/find-mechanics")}
           data-testid="button-back-dashboard"
           className="mb-2"
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Dashboard
+          Back to Find Mechanics
         </Button>
 
         {/* Header */}
@@ -225,6 +269,16 @@ export default function MechanicProfile() {
               {startChatMutation.isPending ? "Starting..." : "Message"}
             </Button>
           )}
+          {isAuthenticated && (
+            <Button 
+              onClick={() => setShowReviewModal(true)}
+              className="flex-1 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600"
+              data-testid="button-write-review"
+            >
+              <Star className="h-4 w-4 mr-2" />
+              Write Review
+            </Button>
+          )}
           {mechanic.phone && (
             <a href={`tel:${mechanic.phone}`} className="flex-1">
               <Button className="w-full" variant="outline" data-testid="button-call-mechanic">
@@ -275,6 +329,49 @@ export default function MechanicProfile() {
           </div>
         </Card>
       )}
+
+      {/* Reviews Section */}
+      <Card className="p-6">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h2 className="text-xl font-bold flex items-center gap-2">
+              <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+              Customer Reviews
+            </h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              {mechanic.rating ? `${mechanic.rating} average rating • ` : ""}{reviewsData.reviews.length} reviews
+            </p>
+          </div>
+        </div>
+
+        {reviewsData.reviews.length > 0 ? (
+          <div className="space-y-4">
+            {reviewsData.reviews.map((review: MechanicReview) => (
+              <div key={review.id} className="p-4 bg-secondary/50 rounded-lg border border-border/50">
+                <div className="flex items-start justify-between mb-2">
+                  <div>
+                    <p className="font-semibold text-sm">{review.userId}</p>
+                    <div className="flex items-center gap-1">
+                      {[...Array(review.rating)].map((_, i) => (
+                        <Star key={i} className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                      ))}
+                      {[...Array(5 - review.rating)].map((_, i) => (
+                        <Star key={i} className="h-3 w-3 text-muted-foreground" />
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {new Date(review.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+                <p className="text-sm text-foreground/90">{review.reviewText}</p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground text-center py-6">No reviews yet. Be the first to review this shop!</p>
+        )}
+      </Card>
 
       {/* Services */}
       {((mechanic.servicesDetail && mechanic.servicesDetail.length > 0) || (mechanic.services && mechanic.services.length > 0)) && (
@@ -373,6 +470,85 @@ export default function MechanicProfile() {
             >
               {deleteMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
               Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Write Review Modal */}
+      <Dialog open={showReviewModal} onOpenChange={setShowReviewModal}>
+        <DialogContent data-testid="dialog-write-review">
+          <DialogHeader>
+            <DialogTitle>Write a Review</DialogTitle>
+            <DialogDescription>
+              Share your experience with {mechanic?.businessName}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            {/* Rating Stars */}
+            <div className="space-y-2">
+              <p className="text-sm font-semibold">Rating</p>
+              <div className="flex gap-2">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    onClick={() => setReviewRating(star)}
+                    className="transition-transform hover:scale-110"
+                    data-testid={`button-star-${star}`}
+                  >
+                    <Star
+                      className={`h-6 w-6 ${
+                        star <= reviewRating
+                          ? "fill-yellow-400 text-yellow-400"
+                          : "text-muted-foreground"
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Review Text */}
+            <div className="space-y-2">
+              <p className="text-sm font-semibold">Your Review</p>
+              <Textarea
+                placeholder="Tell us about your experience..."
+                value={reviewText}
+                onChange={(e) => setReviewText(e.target.value)}
+                className="min-h-24"
+                data-testid="textarea-review"
+              />
+              <p className="text-xs text-muted-foreground">
+                Minimum 5 characters • Maximum 5000 characters
+              </p>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setShowReviewModal(false)}
+              data-testid="button-cancel-review"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => submitReviewMutation.mutate()}
+              disabled={reviewText.length < 5 || submitReviewMutation.isPending}
+              className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600"
+              data-testid="button-submit-review"
+            >
+              {submitReviewMutation.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Posting...
+                </>
+              ) : (
+                <>
+                  <Send className="h-4 w-4 mr-2" />
+                  Post Review
+                </>
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>

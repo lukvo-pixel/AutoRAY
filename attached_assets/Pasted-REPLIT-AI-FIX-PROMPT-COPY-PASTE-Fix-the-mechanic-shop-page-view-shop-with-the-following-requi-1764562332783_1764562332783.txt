@@ -1,0 +1,157 @@
+REPLIT AI FIX PROMPT — COPY & PASTE
+
+Fix the mechanic shop page (view shop) with the following requirements:
+
+1. Fix the "Back to Dashboard" Link
+
+The “Back to Dashboard” breadcrumb/button should navigate to the Find Mechanics main page, NOT the user dashboard.
+
+Route it to:
+
+/find-mechanics
+
+
+or whatever the correct route is in the project.
+
+Make sure the link is consistent both for mechanics and normal users.
+
+2. Add Full Review System for the Mechanic Shop
+On the mechanic shop page (public view):
+
+Add a new section under “Services Offered”:
+
+⭐ Reviews Section
+
+Title: Customer Reviews
+
+Show:
+
+Average rating
+
+Number of reviews
+
+List of past reviews (username, rating, text, date)
+
+Sort by newest
+
+Layout Example:
+
+⭐ 4.9 (23 reviews)
+
+[Review Card]
+• Username
+• Rating ⭐⭐⭐⭐⭐
+• Date
+• Review text
+
+3. Add “Write a Review” Button
+
+Only visible to logged-in users.
+
+Button opens a modal:
+
+Rating stars (1–5)
+
+Text input box
+
+Upload photos (optional)
+
+"Submit Review" button
+
+Form fields:
+
+rating (number, required)
+reviewText (string, required)
+reviewImages (array, optional)
+mechanicId (auto-filled)
+userId (auto-filled)
+
+Backend:
+
+Add POST route:
+
+POST /api/mechanics/:id/reviews
+
+
+Validate:
+
+Rating is 1-5
+
+Review text min 5 chars
+
+Save review to DB
+
+Recalculate average rating and update mechanic.shop.rating
+
+Frontend:
+
+After submit:
+
+Refresh review list automatically
+
+Update the mechanic rating everywhere (cards, listings, details)
+
+4. Improve Layout / Rearrange Components
+
+The shop page should not look empty or cramped.
+
+Stretch the Services Offered grid to use all horizontal space.
+
+Display 3 cards per row (auto-adjust on smaller screens).
+
+Add consistent spacing, padding, and glassmorphism effect.
+
+5. Fix the Mechanic Profile Header
+
+Ensure the top card (shop information) expands full width.
+
+Buttons should be evenly spaced:
+
+Book Appointment
+
+Message Shop
+
+(Optional) Write Review
+
+6. Clean Up Navigation & UI Consistency
+
+Make sure the breadcrumbs are consistent with the theme.
+
+Ensure the mechanic page matches the Find Mechanics theme.
+
+No empty whitespace on the sides.
+
+Cards should auto-fit the grid.
+
+✔ Success Checklist — Replit AI MUST confirm:
+Navigation
+
+ “Back to Dashboard” → goes to Find Mechanics home
+
+Reviews
+
+ Review section visible
+
+ Average rating calculated & displayed
+
+ Pagination or scroll for long reviews
+
+ Users can submit reviews
+
+ Reviews save correctly in DB
+
+UI Fixes
+
+ Services grid uses the full page width
+
+ Proper spacing + clean alignment
+
+Buttons
+
+ “Write Review” modal works
+
+ “Book Appointment” & “Message” buttons still functional
+
+Mechanic Rating Updates
+
+ Rating updates everywhere after posting a review

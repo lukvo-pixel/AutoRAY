@@ -555,12 +555,55 @@ export const mechanics: any = pgTable("mechanics", {
   index("idx_mechanics_tier").on(table.subscriptionTier),
 ]);
 
-export const mechanicsRelations = relations(mechanics, ({ one }) => ({
+export const mechanicsRelations = relations(mechanics, ({ one, many }) => ({
   user: one(users, {
     fields: [mechanics.userId],
     references: [users.id],
   }),
+  reviews: many(mechanicReviews),
 }));
+
+// Mechanic Reviews table
+export const mechanicReviews = pgTable("mechanic_reviews", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  mechanicId: varchar("mechanic_id").notNull().references(() => mechanics.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  rating: integer("rating").notNull(), // 1-5
+  reviewText: text("review_text").notNull(),
+  reviewImages: text("review_images").array().default([]),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_mechanic_reviews_mechanic_id").on(table.mechanicId),
+  index("idx_mechanic_reviews_user_id").on(table.userId),
+  index("idx_mechanic_reviews_created_at").on(table.createdAt),
+]);
+
+export const mechanicReviewsRelations = relations(mechanicReviews, ({ one }) => ({
+  mechanic: one(mechanics, {
+    fields: [mechanicReviews.mechanicId],
+    references: [mechanics.id],
+  }),
+  user: one(users, {
+    fields: [mechanicReviews.userId],
+    references: [users.id],
+  }),
+}));
+
+export const insertMechanicReviewSchema = createInsertSchema(mechanicReviews).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  rating: z.number().int().min(1).max(5),
+  reviewText: z.string().min(5).max(5000),
+  reviewImages: z.array(z.string()).optional(),
+  mechanicId: z.string(),
+  userId: z.string(),
+});
+
+export type InsertMechanicReview = z.infer<typeof insertMechanicReviewSchema>;
+export type MechanicReview = typeof mechanicReviews.$inferSelect;
 
 export const businessSettingsSchema = z.object({
   businessName: z.string().min(1).max(200),
