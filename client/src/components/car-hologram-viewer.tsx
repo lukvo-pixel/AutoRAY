@@ -1,11 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { Button } from "@/components/ui/button";
-import { Camera, Play, Pause } from "lucide-react";
-
-type CameraAngle = "front" | "side" | "rear";
 
 interface CarHologramViewerProps {
   autoRotate?: boolean;
@@ -27,9 +23,6 @@ export function CarHologramViewer({
   animationSpeed = 1.0
 }: CarHologramViewerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [cameraAngle, setCameraAngle] = useState<CameraAngle>("front");
-  const [rotationPaused, setRotationPaused] = useState(false);
-  const [hoveredZone, setHoveredZone] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<{
     camera: THREE.PerspectiveCamera;
@@ -42,12 +35,6 @@ export function CarHologramViewer({
   const raycasterRef = useRef(new THREE.Raycaster());
   const mouseRef = useRef(new THREE.Vector2());
 
-  // Scale camera positions based on initialDistance - closer camera
-  const CAMERA_POSITIONS = {
-    front: { x: 1.0 * initialDistance, y: 0.8 * initialDistance, z: 2.0 * initialDistance },
-    side: { x: 2.5 * initialDistance, y: 0.8 * initialDistance, z: 0 },
-    rear: { x: -1.0 * initialDistance, y: 0.8 * initialDistance, z: -2.0 * initialDistance }
-  };
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -639,42 +626,7 @@ export function CarHologramViewer({
       if (initTimeoutId) clearTimeout(initTimeoutId);
       if (resizeObserver) resizeObserver.disconnect();
     };
-  }, [autoRotate, modelPath, rotationPaused, animationSpeed]);
-
-  function changeCameraAngle(angle: CameraAngle) {
-    setCameraAngle(angle);
-    
-    if (!sceneRef.current) return;
-    
-    const { camera, controls } = sceneRef.current;
-    const targetPos = CAMERA_POSITIONS[angle];
-    
-    // Smoothly animate camera to new position
-    const startPos = camera.position.clone();
-    const endPos = new THREE.Vector3(targetPos.x, targetPos.y, targetPos.z);
-    const startTime = Date.now();
-    const duration = 800; // ms
-    
-    function animateCamera() {
-      const elapsed = Date.now() - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      
-      // Ease in-out function
-      const eased = progress < 0.5
-        ? 2 * progress * progress
-        : 1 - Math.pow(-2 * progress + 2, 2) / 2;
-      
-      camera.position.lerpVectors(startPos, endPos, eased);
-      camera.lookAt(0, 0, 0);
-      controls.update();
-      
-      if (progress < 1) {
-        requestAnimationFrame(animateCamera);
-      }
-    }
-    
-    animateCamera();
-  }
+  }, [autoRotate, modelPath, animationSpeed]);
 
   return (
     <div 
@@ -708,65 +660,6 @@ export function CarHologramViewer({
         style={{ width: "100%", height: "100%", minHeight: "400px", minWidth: "400px", display: "block", position: "relative", zIndex: 60 }}
         data-testid="canvas-hologram"
       />
-      
-      {/* Rotation Control */}
-      {autoRotate && (
-        <div className="absolute top-4 right-4 z-10">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setRotationPaused(!rotationPaused)}
-            className="h-8 gap-1 glass"
-            data-testid="button-toggle-rotation"
-          >
-            {rotationPaused ? (
-              <>
-                <Play className="h-3 w-3" />
-                <span className="text-xs">Resume</span>
-              </>
-            ) : (
-              <>
-                <Pause className="h-3 w-3" />
-                <span className="text-xs">Pause</span>
-              </>
-            )}
-          </Button>
-        </div>
-      )}
-      
-      {/* Camera Angle Controls */}
-      <div className="absolute bottom-4 right-4 flex gap-2 z-10">
-        <Button
-          variant={cameraAngle === "front" ? "default" : "outline"}
-          size="sm"
-          onClick={() => changeCameraAngle("front")}
-          className="h-8 glass"
-          data-testid="button-viewer-angle-front"
-        >
-          <Camera className="h-3 w-3 mr-1" />
-          <span className="text-xs">Front</span>
-        </Button>
-        <Button
-          variant={cameraAngle === "side" ? "default" : "outline"}
-          size="sm"
-          onClick={() => changeCameraAngle("side")}
-          className="h-8 glass"
-          data-testid="button-viewer-angle-side"
-        >
-          <Camera className="h-3 w-3 mr-1" />
-          <span className="text-xs">Side</span>
-        </Button>
-        <Button
-          variant={cameraAngle === "rear" ? "default" : "outline"}
-          size="sm"
-          onClick={() => changeCameraAngle("rear")}
-          className="h-8 glass"
-          data-testid="button-viewer-angle-rear"
-        >
-          <Camera className="h-3 w-3 mr-1" />
-          <span className="text-xs">Rear</span>
-        </Button>
-      </div>
     </div>
   );
 }
