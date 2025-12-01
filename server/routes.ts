@@ -3693,10 +3693,7 @@ You behave EXACTLY like a real professional mechanic.
       const { conversationId } = req.params;
       
       // Verify user has access to this conversation
-      const messages = await storage.getConversationMessages(conversationId);
-      if (!messages) {
-        return res.status(404).json({ error: "Conversation not found" });
-      }
+      const messages = await storage.getConversationMessages(conversationId) || [];
       
       // Mark conversation as read
       await storage.markConversationAsRead(conversationId, userId);

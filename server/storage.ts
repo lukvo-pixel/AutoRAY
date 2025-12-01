@@ -755,15 +755,55 @@ export class DatabaseStorage implements IStorage {
         createdAt: new Date(),
       })
       .returning();
-    return conversation;
+    return {
+      ...conversation,
+      participants: [
+        { id: userId, role: "user" },
+        { id: mechanicId, role: "mechanic" }
+      ]
+    };
+  }
+
+  async getOrCreateMechanicConversation(mechanicId: string, userId: string, bookingId?: string | null): Promise<any> {
+    // Check if conversation already exists
+    const existing = await db.select().from(mechanicMessages).where(
+      and(eq(mechanicMessages.mechanicId, mechanicId), eq(mechanicMessages.userId, userId))
+    );
+    
+    if (existing.length > 0) {
+      return {
+        ...existing[0],
+        participants: [
+          { id: userId, role: "user" },
+          { id: mechanicId, role: "mechanic" }
+        ]
+      };
+    }
+    
+    // Create new conversation
+    return this.createMechanicConversation(mechanicId, userId, bookingId);
   }
 
   async getMechanicConversations(mechanicId: string): Promise<any[]> {
-    return db.select().from(mechanicMessages).where(eq(mechanicMessages.mechanicId, mechanicId));
+    const conversations = await db.select().from(mechanicMessages).where(eq(mechanicMessages.mechanicId, mechanicId));
+    return conversations.map(conv => ({
+      ...conv,
+      participants: [
+        { id: conv.userId, role: "user" },
+        { id: mechanicId, role: "mechanic" }
+      ]
+    }));
   }
 
   async getUserConversations(userId: string): Promise<any[]> {
-    return db.select().from(mechanicMessages).where(eq(mechanicMessages.userId, userId));
+    const conversations = await db.select().from(mechanicMessages).where(eq(mechanicMessages.userId, userId));
+    return conversations.map(conv => ({
+      ...conv,
+      participants: [
+        { id: userId, role: "user" },
+        { id: conv.mechanicId, role: "mechanic" }
+      ]
+    }));
   }
 
   async getConversationMessages(conversationId: string): Promise<any[]> {
@@ -771,16 +811,27 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createMessage(conversationId: string, senderId: string, content: string): Promise<any> {
-    const [message] = await db
-      .insert(workJobs)
-      .values({
-        conversationId,
-        senderId,
-        content,
-        createdAt: new Date(),
-      })
-      .returning();
-    return message;
+    try {
+      const [message] = await db
+        .insert(workJobs)
+        .values({
+          conversationId,
+          senderId,
+          content,
+          createdAt: new Date(),
+        })
+        .returning();
+      
+      // Update conversation's lastMessageAt
+      await db.update(mechanicMessages)
+        .set({ lastMessageAt: new Date() })
+        .where(eq(mechanicMessages.id, conversationId));
+      
+      return message;
+    } catch (error) {
+      console.error("Error creating message:", error);
+      throw error;
+    }
   }
 
   async markConversationAsRead(conversationId: string, userId: string): Promise<void> {
