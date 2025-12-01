@@ -1,0 +1,192 @@
+REPLIT AI — UPGRADE WEEKLY CALENDAR TO A PRETTIER, MODERN, PREMIUM LAYOUT
+
+Completely redesign the weekly calendar into a cleaner, more elegant, more spacious layout inspired by Tesla/Rivian modern service schedulers. This is NOT just fixing styles — replace the entire visual layout with a premium neon-glass, minimal aesthetic.
+
+========================
+1. OVERALL VISUAL STYLE
+========================
+Use a clean, airy 7-column grid with:
+• Generous spacing between columns
+• Soft shadows
+• Frosted-glass backgrounds on headers
+• Thin neon accents instead of hard boxes
+• Clean typography (semi-bold, 15–16px)
+
+The weekly calendar should feel:
+• minimal  
+• high-end  
+• smooth  
+• professional  
+
+========================
+2. HEADER REDESIGN (Make very pretty)
+========================
+Replace the current day headers with a pill-style header strip:
+
+.header-day {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(10px);
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid rgba(255,255,255,0.08);
+  margin-bottom: 12px;
+}
+
+Day title format:
+Mon
+Dec 1
+
+Stack it on two lines, centered.
+
+Add a thin neon line under all headers:
+.header-divider {
+  height: 2px;
+  background: linear-gradient(90deg, #00E6B8, transparent);
+  margin-bottom: 20px;
+  opacity: 0.4;
+}
+
+========================
+3. TIME COLUMN BEAUTIFICATION
+========================
+Add a left-side static time column that scrolls with the grid.
+
+Time label pill:
+
+.time-label {
+  padding: 6px 10px;
+  color: #888;
+  font-size: 13px;
+  text-align: right;
+  opacity: 0.7;
+}
+
+This makes the grid feel like Tesla's timeline.
+
+========================
+4. SLOT DESIGN (MAKE BEAUTIFUL)
+========================
+
+Base slot:
+.slot {
+  padding: 10px;
+  border-radius: 16px;
+  font-size: 14px;
+  text-align: center;
+  transition: all 0.2s ease;
+  margin-bottom: 10px;
+  user-select: none;
+}
+
+AVAILABLE SLOT (PREMIUM):
+.available {
+  border: 1px solid rgba(0, 230, 184, 0.4);
+  background: rgba(0, 230, 184, 0.07);
+  color: #d9fff8;
+  cursor: pointer;
+}
+.available:hover {
+  background: rgba(0, 230, 184, 0.15);
+  box-shadow: 0 0 12px rgba(0, 230, 184, 0.6);
+  transform: translateY(-2px);
+}
+
+SELECTED SLOT (VERY PRETTY):
+.selected {
+  background: linear-gradient(135deg, #00E6B8, #009B88);
+  box-shadow: 0 0 14px rgba(0, 230, 184, 0.9);
+  color: #000;
+  font-weight: 600;
+  border: none;
+  transform: scale(1.05);
+}
+
+BOOKED SLOT (SOFTER, CLEANER):
+.booked {
+  background: rgba(255, 77, 77, 0.15);
+  border: 1px solid rgba(255, 77, 77, 0.3);
+  color: #ff6b6b;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+Add subtle dot inside booked slot:
+.booked::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: #ff4d4d;
+  border-radius: 50%;
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+UNAVAILABLE:
+.unavailable {
+  opacity: 0.15;
+  cursor: not-allowed;
+}
+
+========================
+5. SPACING & GRID BEAUTIFICATION
+========================
+Use vertical spacing between rows:
+.row {
+  display: grid;
+  grid-template-columns: 80px repeat(7, 1fr);
+  gap: 14px;
+}
+
+Use soft, subtle spacing. Remove all tight or compressed box layouts.
+
+========================
+6. HOVER ANIMATION (PRETTY)
+========================
+.slot {
+  transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+========================
+7. LEGEND BEAUTIFICATION
+========================
+Replace current legend with a horizontal neon-dot legend:
+
+• Available — neon teal dot  
+• Selected — glowing blue dot  
+• Booked — soft red dot  
+• Unavailable — dim grey dot  
+
+Make legend minimal and spaced.
+
+========================
+8. MOBILE EXPERIENCE (PRETTIER)
+========================
+• Collapse into horizontal scroll  
+• Maintain pill shapes  
+• Sticky header showing selected week  
+• Time column fixed to left
+
+========================
+9. REMOVE OLD STYLES ENTIRELY
+========================
+Delete all previous block grid CSS, square boxes, thick rectangles, and poorly spaced layouts.
+
+========================
+10. FINAL GOAL
+========================
+The weekly calendar MUST look:
+• modern  
+• premium  
+• neon-sleek  
+• minimal  
+• visually balanced  
+• rich and expensive  
+• like a luxury dealership app  
+
+Implement EXACTLY as written.
+END OF PROMPT

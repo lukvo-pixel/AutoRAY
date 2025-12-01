@@ -1,14 +1,12 @@
 import { useState, useMemo } from "react";
 import { format, addDays } from "date-fns";
-import { ChevronLeft, ChevronRight, Lock } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import {
   generateWeeklyAvailability,
   getWeekStart,
   getSlotState,
   DEFAULT_BUSINESS_HOURS,
-  type AvailabilityDay,
 } from "@/lib/availability-utils";
 
 interface WeeklyCalendarProps {
@@ -69,9 +67,9 @@ export function WeeklyCalendar({
   };
 
   return (
-    <div className="w-full space-y-4">
+    <div className="w-full space-y-6">
       {/* Week Navigation */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between px-4">
         <Button
           variant="outline"
           size="sm"
@@ -83,7 +81,7 @@ export function WeeklyCalendar({
           Previous
         </Button>
 
-        <div className="text-sm font-semibold">
+        <div className="text-sm font-semibold text-center">
           {format(weekStart, "MMM d")} - {format(addDays(weekStart, 6), "MMM d, yyyy")}
         </div>
 
@@ -99,94 +97,231 @@ export function WeeklyCalendar({
         </Button>
       </div>
 
-      {/* Calendar Grid */}
-      <div className="w-full overflow-x-auto rounded-md border border-slate-700/40 bg-slate-900/20 p-4">
-        <div className="inline-block min-w-full">
-          {/* Header row with days */}
-          <div className="grid gap-0.5" style={{ gridTemplateColumns: `60px repeat(7, 1fr)` }}>
-            {/* Time column header */}
-            <div className="h-12 flex items-center justify-center text-xs font-semibold text-muted-foreground" />
+      {/* Calendar Grid Container */}
+      <div className="px-4 w-full">
+        <div className="w-full overflow-x-auto">
+          <div className="inline-block min-w-full">
+            {/* Day Headers Row */}
+            <div className="mb-6">
+              <div className="grid gap-3.5" style={{ gridTemplateColumns: `80px repeat(7, 1fr)` }}>
+                {/* Empty time column header */}
+                <div />
 
-            {/* Day headers */}
-            {weeklyAvailability.map((day) => (
-              <div
-                key={format(day.date, "yyyy-MM-dd")}
-                className="h-12 flex flex-col items-center justify-center p-1 bg-slate-900/40 rounded-t-md border border-slate-700/40"
-              >
-                <div className="text-xs font-semibold">{day.dayName}</div>
-                <div className="text-xs text-muted-foreground">{format(day.date, "M/d")}</div>
+                {/* Day Headers with pill styling */}
+                {weeklyAvailability.map((day) => (
+                  <div
+                    key={format(day.date, "yyyy-MM-dd")}
+                    className="header-day"
+                  >
+                    <div className="text-center">
+                      <div className="text-sm font-semibold text-white">{day.dayName}</div>
+                      <div className="text-xs text-muted-foreground">{format(day.date, "MMM d")}</div>
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
+              {/* Header Divider - Neon line */}
+              <div className="header-divider mt-4" />
+            </div>
 
-            {/* Time slots grid */}
-            {allTimeSlots.map((time) => (
-              <div key={time}>
-                {/* Time label */}
-                <div className="h-9 flex items-center justify-center text-xs font-medium text-muted-foreground border-l border-slate-700/40 sticky left-0 bg-background">
-                  {time}
+            {/* Time Slots Grid */}
+            <div className="space-y-2.5">
+              {allTimeSlots.map((time) => (
+                <div
+                  key={time}
+                  className="grid gap-3.5 items-start"
+                  style={{ gridTemplateColumns: `80px repeat(7, 1fr)` }}
+                >
+                  {/* Time Label */}
+                  <div className="time-label">
+                    <span>{time}</span>
+                  </div>
+
+                  {/* Slots for each day */}
+                  {weeklyAvailability.map((day) => {
+                    const slotState = getSlotState(
+                      { time, hour: parseInt(time.split(":")[0]), minute: parseInt(time.split(":")[1]) },
+                      day
+                    );
+                    const isSelected = isSlotSelected(day.date, time);
+
+                    return (
+                      <button
+                        key={`${format(day.date, "yyyy-MM-dd")}-${time}`}
+                        onClick={() => {
+                          if (slotState === "available") {
+                            onSelectDateTime(day.date, time);
+                          }
+                        }}
+                        disabled={slotState !== "available"}
+                        data-testid={`slot-${format(day.date, "yyyy-MM-dd")}-${time}`}
+                        className={`slot ${
+                          isSelected
+                            ? "selected"
+                            : slotState === "available"
+                              ? "available"
+                              : slotState === "booked"
+                                ? "booked"
+                                : "unavailable"
+                        }`}
+                      >
+                        {slotState === "booked" && (
+                          <div className="slot-booked-dot" />
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
-
-                {/* Slots for each day */}
-                {weeklyAvailability.map((day) => {
-                  const slotState = getSlotState(
-                    { time, hour: parseInt(time.split(":")[0]), minute: parseInt(time.split(":")[1]) },
-                    day
-                  );
-                  const isSelected = isSlotSelected(day.date, time);
-
-                  return (
-                    <button
-                      key={`${format(day.date, "yyyy-MM-dd")}-${time}`}
-                      onClick={() => {
-                        if (slotState === "available") {
-                          onSelectDateTime(day.date, time);
-                        }
-                      }}
-                      disabled={slotState !== "available"}
-                      data-testid={`slot-${format(day.date, "yyyy-MM-dd")}-${time}`}
-                      className={`h-9 border transition-colors ${
-                        isSelected
-                          ? "border-2 border-blue-400 bg-blue-500/25"
-                          : slotState === "available"
-                            ? "border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 cursor-pointer"
-                            : slotState === "booked"
-                              ? "border-red-500/40 bg-red-500/15 opacity-50 cursor-not-allowed"
-                              : slotState === "past"
-                                ? "border-slate-700/20 bg-slate-900/30 opacity-40 cursor-not-allowed"
-                                : "border-slate-700/20 bg-slate-900/40 opacity-40 cursor-not-allowed"
-                      }`}
-                    >
-                      {slotState === "booked" && <Lock className="h-3 w-3 mx-auto text-red-400" />}
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Legend */}
-      <div className="flex flex-wrap gap-4 text-xs px-4 pb-2">
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded border border-cyan-500/60 bg-cyan-500/15" />
-          <span className="text-muted-foreground">Available</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded border-2 border-blue-400 bg-blue-500/25" />
-          <span className="text-muted-foreground">Selected</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded border border-red-500/60 bg-red-500/20 opacity-60 flex items-center justify-center">
-            <Lock className="h-2 w-2 text-red-400" />
+      {/* Premium Legend */}
+      <div className="px-4 pt-6 border-t border-slate-700/30">
+        <div className="flex flex-wrap gap-6 text-xs">
+          <div className="flex items-center gap-2.5">
+            <div className="legend-dot legend-dot-available" />
+            <span className="text-muted-foreground font-medium">Available</span>
           </div>
-          <span className="text-muted-foreground">Booked</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded border border-slate-700/30 bg-slate-900/40 opacity-50" />
-          <span className="text-muted-foreground">Unavailable</span>
+          <div className="flex items-center gap-2.5">
+            <div className="legend-dot legend-dot-selected" />
+            <span className="text-muted-foreground font-medium">Selected</span>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <div className="legend-dot legend-dot-booked" />
+            <span className="text-muted-foreground font-medium">Booked</span>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <div className="legend-dot legend-dot-unavailable" />
+            <span className="text-muted-foreground font-medium">Unavailable</span>
+          </div>
         </div>
       </div>
+
+      {/* Inline CSS Styles */}
+      <style>{`
+        .header-day {
+          padding: 10px 12px;
+          border-radius: 14px;
+          background: rgba(255, 255, 255, 0.05);
+          backdrop-filter: blur(10px);
+          text-align: center;
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          transition: all 0.2s ease;
+        }
+
+        .header-day:hover {
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .header-divider {
+          height: 2px;
+          background: linear-gradient(90deg, #00E6B8, transparent);
+          opacity: 0.4;
+        }
+
+        .time-label {
+          padding: 6px 10px;
+          color: #888;
+          font-size: 13px;
+          text-align: right;
+          opacity: 0.7;
+          font-weight: 500;
+        }
+
+        .slot {
+          padding: 10px;
+          border-radius: 16px;
+          font-size: 14px;
+          text-align: center;
+          transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+          margin-bottom: 0;
+          user-select: none;
+          position: relative;
+          min-height: 44px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: 500;
+        }
+
+        .slot.available {
+          border: 1px solid rgba(0, 230, 184, 0.4);
+          background: rgba(0, 230, 184, 0.07);
+          color: #d9fff8;
+          cursor: pointer;
+        }
+
+        .slot.available:hover {
+          background: rgba(0, 230, 184, 0.15);
+          box-shadow: 0 0 12px rgba(0, 230, 184, 0.6);
+          transform: translateY(-2px);
+          border-color: rgba(0, 230, 184, 0.6);
+        }
+
+        .slot.selected {
+          background: linear-gradient(135deg, #00E6B8, #009B88);
+          box-shadow: 0 0 14px rgba(0, 230, 184, 0.9);
+          color: #000;
+          font-weight: 600;
+          border: none;
+          transform: scale(1.05);
+        }
+
+        .slot.booked {
+          background: rgba(255, 77, 77, 0.15);
+          border: 1px solid rgba(255, 77, 77, 0.3);
+          color: #ff6b6b;
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+
+        .slot-booked-dot {
+          width: 6px;
+          height: 6px;
+          background: #ff4d4d;
+          border-radius: 50%;
+          position: absolute;
+          left: 12px;
+          top: 50%;
+          transform: translateY(-50%);
+        }
+
+        .slot.unavailable {
+          opacity: 0.15;
+          cursor: not-allowed;
+          color: #666;
+        }
+
+        .legend-dot {
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+        }
+
+        .legend-dot-available {
+          background: #00E6B8;
+          box-shadow: 0 0 8px rgba(0, 230, 184, 0.6);
+        }
+
+        .legend-dot-selected {
+          background: #00A8D8;
+          box-shadow: 0 0 10px rgba(0, 168, 216, 0.8);
+        }
+
+        .legend-dot-booked {
+          background: #ff4d4d;
+          box-shadow: 0 0 8px rgba(255, 77, 77, 0.6);
+        }
+
+        .legend-dot-unavailable {
+          background: #666;
+          opacity: 0.4;
+        }
+      `}</style>
     </div>
   );
 }
