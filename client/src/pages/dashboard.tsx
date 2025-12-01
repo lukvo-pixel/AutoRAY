@@ -618,36 +618,13 @@ export default function Dashboard() {
 
         return (
           <div className={`seasonal-strip seasonal-${season} relative`} data-testid="strip-seasonal-maintenance">
-            {/* Snowman for Winter */}
-            {season === "winter" && (
-              <div className="snowman-icon">
-                <svg viewBox="0 0 32 40" fill="none" stroke="currentColor" strokeWidth="1.5" className="snowman-svg">
-                  {/* Bottom snowball */}
-                  <circle cx="16" cy="28" r="8" fill="rgba(220, 230, 255, 0.8)" />
-                  {/* Middle snowball */}
-                  <circle cx="16" cy="16" r="6" fill="rgba(220, 230, 255, 0.8)" />
-                  {/* Top snowball/head */}
-                  <circle cx="16" cy="6" r="5" fill="rgba(220, 230, 255, 0.8)" />
-                  {/* Eyes */}
-                  <circle cx="14" cy="4.5" r="0.8" fill="rgba(0, 0, 0, 0.7)" />
-                  <circle cx="18" cy="4.5" r="0.8" fill="rgba(0, 0, 0, 0.7)" />
-                  {/* Carrot nose */}
-                  <polygon points="16,5.5 17.5,6 16,6.5" fill="rgba(255, 140, 60, 0.7)" />
-                  {/* Coal mouth */}
-                  <circle cx="15" cy="7" r="0.4" fill="rgba(0, 0, 0, 0.7)" />
-                  <circle cx="16" cy="7.3" r="0.4" fill="rgba(0, 0, 0, 0.7)" />
-                  <circle cx="17" cy="7" r="0.4" fill="rgba(0, 0, 0, 0.7)" />
-                </svg>
-              </div>
-            )}
-
             {/* Season-specific particles */}
-            {season === "winter" && [...Array(18)].map((_, i) => (
+            {season === "winter" && [...Array(15)].map((_, i) => (
               <div key={`snow-${i}`} className="snow-particle" style={{
                 left: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 12}s`,
-                "--duration": `${10 + Math.random() * 6}s`,
-                "--wind-drift": `${60 + Math.random() * 80}px`
+                animationDelay: `${Math.random() * 10}s`,
+                "--fall-height": `${80 + Math.random() * 40}px`,
+                "--drift": `${(Math.random() - 0.5) * 100}px`
               } as React.CSSProperties} />
             ))}
             {season === "fall" && [...Array(12)].map((_, i) => {
