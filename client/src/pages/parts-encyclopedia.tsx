@@ -590,28 +590,26 @@ export default function PartsEncyclopedia() {
   };
 
   return (
-    <div className="container mx-auto p-4 md:p-8 max-w-7xl space-y-8">
+    <div className="parts-page-bg container mx-auto p-4 md:p-8 max-w-7xl space-y-8">
       {/* Header */}
-      <div className="space-y-6">
-        <div className="flex flex-col items-center justify-center text-center space-y-4">
-          <div className="relative">
-            {/* Neon glow effect */}
-            <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/20 via-purple-500/20 to-pink-500/20 rounded-full blur-2xl" />
-            <div className="relative p-4 rounded-2xl bg-gradient-to-br from-primary/10 via-background/50 to-purple-500/10 border border-primary/30 backdrop-blur-sm">
-              <BookOpen className="h-10 w-10 text-primary" />
+      <div className="parts-finder-header space-y-4">
+        <div className="flex flex-col items-center justify-center text-center">
+          <div className="relative mb-4">
+            {/* Subtle glow backdrop */}
+            <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-purple-500/10 to-pink-500/10 rounded-full blur-2xl pointer-events-none" />
+            <div className="relative p-3 rounded-2xl bg-gradient-to-br from-primary/8 via-background/40 to-purple-500/8 border border-primary/20 backdrop-blur-sm">
+              <BookOpen className="h-9 w-9 text-primary/60" />
             </div>
           </div>
-          <div className="max-w-3xl space-y-3">
-            <div className="inline-block">
-              <p className="text-sm font-semibold tracking-wider uppercase bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent mb-2">
-                Ready for the Future?
-              </p>
-            </div>
-            <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-cyan-400 via-primary to-purple-400 bg-clip-text text-transparent">
-              VizoTech Knowledge Grid
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold tracking-widest uppercase text-muted-foreground mb-3">
+              Comprehensive Knowledge
+            </p>
+            <h1 className="parts-finder-title text-5xl md:text-6xl">
+              Parts Finder
             </h1>
-            <p className="text-base text-foreground/60 max-w-2xl mx-auto">
-              Discover the world's smartest automotive knowledge grid powered by AI — {totalParts} components across {totalSystems} systems, plus detailed performance metrics and EV technology
+            <p className="parts-finder-subtitle">
+              Explore {totalParts} automotive components across {totalSystems} systems — detailed specifications, performance data, and maintenance guides
             </p>
           </div>
           <div className="flex items-center gap-2">
