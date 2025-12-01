@@ -3841,6 +3841,61 @@ You behave EXACTLY like a real professional mechanic.
 
   // ============= END CHAT SYSTEM ROUTES =============
 
+  // Get mechanic availability for a week
+  app.get("/api/mechanics/:id/availability", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { weekStart } = req.query;
+      
+      const mechanic = await storage.getMechanicById(id);
+      if (!mechanic) {
+        return res.status(404).json({ error: "Mechanic not found" });
+      }
+
+      // Get bookings for the week
+      const allBookings = await storage.getBookingsByMechanic(id);
+      
+      // Parse week start date
+      const week = weekStart ? new Date(weekStart as string) : new Date();
+      const weekStartDate = new Date(week);
+      weekStartDate.setDate(weekStartDate.getDate() - weekStartDate.getDay() + 1); // Start on Monday
+      
+      // Filter bookings for this week
+      const weekEnd = new Date(weekStartDate);
+      weekEnd.setDate(weekEnd.getDate() + 7);
+      
+      const bookedTimes = allBookings
+        .filter(b => {
+          const bookingDate = new Date(b.preferredDate);
+          return bookingDate >= weekStartDate && bookingDate < weekEnd;
+        })
+        .map(b => ({
+          date: b.preferredDate ? new Date(b.preferredDate).toISOString().split('T')[0] : '',
+          time: b.preferredDate ? new Date(b.preferredDate).toTimeString().slice(0, 5) : '',
+        }));
+      
+      // Default business hours (9am-6pm)
+      const businessHours = {
+        monday: { open: "09:00", close: "18:00" },
+        tuesday: { open: "09:00", close: "18:00" },
+        wednesday: { open: "09:00", close: "18:00" },
+        thursday: { open: "09:00", close: "18:00" },
+        friday: { open: "09:00", close: "18:00" },
+        saturday: { open: "09:00", close: "17:00" },
+        sunday: null,
+      };
+      
+      res.json({
+        businessHours,
+        bookedTimes,
+        weekStart: weekStartDate.toISOString().split('T')[0],
+      });
+    } catch (error: any) {
+      console.error("Error fetching availability:", error);
+      res.status(500).json({ error: "Failed to fetch availability" });
+    }
+  });
+
   // Get single mechanic by ID (optimized fetch) - MUST be AFTER all specific routes
   app.get("/api/mechanics/:id", async (req, res) => {
     try {

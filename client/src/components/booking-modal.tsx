@@ -5,13 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
 import { CalendarIcon, Car, Wrench, Loader2, MapPin, Star } from "lucide-react";
 import { format } from "date-fns";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { WeeklyCalendar } from "@/components/weekly-calendar";
 import type { Vehicle, Mechanics } from "@shared/schema";
 
 interface BookingModalProps {
@@ -56,8 +55,19 @@ export function BookingModal({
     queryKey: ["/api/mechanics"],
   });
 
+  // Fetch availability for selected mechanic
+  const { data: availabilityData } = useQuery({
+    queryKey: ["/api/mechanics", selectedMechanicId, "availability"],
+    enabled: !!selectedMechanicId,
+    queryFn: async () => {
+      const response = await fetch(`/api/mechanics/${selectedMechanicId}/availability`);
+      return response.json();
+    },
+  });
+
   const vehicles = vehiclesData || [];
   const mechanics = mechanicsData?.mechanics || [];
+  const bookedTimes = availabilityData?.bookedTimes || [];
 
   const createBookingMutation = useMutation({
     mutationFn: async (bookingData: {
@@ -263,17 +273,24 @@ export function BookingModal({
             </Popover>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="time">Preferred Time (Optional)</Label>
-            <input
-              id="time"
-              type="time"
-              value={selectedTime}
-              onChange={(e) => setSelectedTime(e.target.value)}
-              className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm"
-              data-testid="input-time"
-            />
-          </div>
+          {selectedMechanicId && (
+            <div className="space-y-2">
+              <Label>Select Date & Time (Optional)</Label>
+              <WeeklyCalendar
+                mechanicId={selectedMechanicId}
+                bookedTimes={bookedTimes}
+                selectedDateTime={
+                  selectedDate && selectedTime
+                    ? { date: selectedDate, time: selectedTime }
+                    : null
+                }
+                onSelectDateTime={(date, time) => {
+                  setSelectedDate(date);
+                  setSelectedTime(time);
+                }}
+              />
+            </div>
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="description">Additional Details (Optional)</Label>
