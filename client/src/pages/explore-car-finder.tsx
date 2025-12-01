@@ -113,7 +113,7 @@ export default function ExploreCarFinder() {
           onClick={() => setActiveTab("used")}
           className={`px-6 py-2 rounded-full font-medium transition-all duration-200 ${
             activeTab === "used"
-              ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50 scale-105"
+              ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50"
               : "bg-background/50 border border-primary/20 text-muted-foreground hover:text-foreground"
           }`}
           data-testid="button-used-cars-tab"
@@ -124,7 +124,7 @@ export default function ExploreCarFinder() {
           onClick={() => setActiveTab("new")}
           className={`px-6 py-2 rounded-full font-medium transition-all duration-200 ${
             activeTab === "new"
-              ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50 scale-105"
+              ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50"
               : "bg-background/50 border border-primary/20 text-muted-foreground hover:text-foreground"
           }`}
           data-testid="button-new-cars-tab"
@@ -136,7 +136,7 @@ export default function ExploreCarFinder() {
             onClick={() => setActiveTab("seller")}
             className={`px-6 py-2 rounded-full font-medium transition-all duration-200 flex items-center gap-2 ${
               activeTab === "seller"
-                ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50 scale-105"
+                ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50"
                 : "bg-background/50 border border-primary/20 text-muted-foreground hover:text-foreground"
             }`}
             data-testid="button-seller-dashboard-tab"
@@ -188,23 +188,47 @@ export default function ExploreCarFinder() {
       {activeTab !== "seller" ? (
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Filters Panel - Left */}
-          <Card className="lg:col-span-1 p-4 bg-gradient-to-br from-card/80 to-card/40 border-primary/20 h-fit">
+          <Card className="lg:col-span-1 p-4 bg-gradient-to-br from-card/80 to-card/40 border-primary/20 h-fit lg:sticky lg:top-4">
             <div className="space-y-4">
               <p className="font-semibold text-sm">Filters</p>
 
               {/* Price Range */}
               <div>
                 <p className="text-xs font-medium text-muted-foreground mb-2">Price Range</p>
-                <input
-                  type="range"
-                  min="0"
-                  max="100000"
-                  value={priceRange[1]}
-                  onChange={(e) => setPriceRange([priceRange[0], Number(e.target.value)])}
-                  className="w-full"
-                  data-testid="slider-price"
-                />
-                <p className="text-xs mt-1">${priceRange[0].toLocaleString()} - ${priceRange[1].toLocaleString()}</p>
+                <div className="space-y-2">
+                  <div className="flex gap-2 text-xs">
+                    <input
+                      type="number"
+                      min="0"
+                      max="100000"
+                      value={priceRange[0]}
+                      onChange={(e) => setPriceRange([Math.min(Number(e.target.value), priceRange[1]), priceRange[1]])}
+                      className="flex-1 px-2 py-1 bg-background/50 border border-primary/20 rounded text-xs"
+                      placeholder="Min"
+                      data-testid="input-price-min"
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      max="100000"
+                      value={priceRange[1]}
+                      onChange={(e) => setPriceRange([priceRange[0], Math.max(Number(e.target.value), priceRange[0])])}
+                      className="flex-1 px-2 py-1 bg-background/50 border border-primary/20 rounded text-xs"
+                      placeholder="Max"
+                      data-testid="input-price-max"
+                    />
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100000"
+                    value={priceRange[1]}
+                    onChange={(e) => setPriceRange([priceRange[0], Number(e.target.value)])}
+                    className="w-full accent-cyan-500"
+                    data-testid="slider-price"
+                  />
+                </div>
+                <p className="text-xs mt-1 text-muted-foreground">${priceRange[0].toLocaleString()} - ${priceRange[1].toLocaleString()}</p>
               </div>
 
               {/* Year */}
@@ -301,9 +325,9 @@ export default function ExploreCarFinder() {
           </Card>
 
           {/* Listings Grid - Right */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-3 space-y-4">
             {/* CTA Button */}
-            <div className="flex justify-end mb-4">
+            <div className="flex justify-end">
               <Button
                 onClick={() => navigate("/marketplace/list-car")}
                 className="gap-2 bg-gradient-to-r from-cyan-500 to-blue-500"
