@@ -1,0 +1,117 @@
+REPLIT AI — FIX MECHANIC SERVICES SYNC ISSUE
+
+I need you to fix the entire mechanic service update flow. Here’s what is broken and what the system MUST do:
+
+🔧 CORE BUGS TO FIX
+1. Stop creating duplicate mechanic shops
+
+When a mechanic updates services in Setup Your Pricing & Services, the app is incorrectly creating new mechanic shop entries in the database.
+
+Instead, it should update the existing shop using the authenticated mechanic’s userId.
+
+Find where the “createMechanicShop” logic is being called.
+
+Replace it with “updateMechanicShop” if a shop already exists for that user.
+
+Success condition:
+Updating services NEVER generates a new shop entry — it only updates the existing shop record.
+
+2. Save the selected services into the mechanic shop data
+
+Right now, the selected services + min/max price + min/max hours are NOT being saved to the mechanic’s shop document.
+
+Fix this by:
+
+Creating (or correcting) a field in the mechanic shop schema:
+
+servicesOffered: [
+  {
+    serviceId: string,
+    name: string,
+    category: string,
+    minPrice: number,
+    maxPrice: number,
+    minHours: number,
+    maxHours: number
+  }
+]
+
+
+When the mechanic enables a service or updates pricing, save it into this servicesOffered field.
+
+Success condition:
+The mechanic’s shop document in the DB contains all selected services with their correct pricing + hours.
+
+3. Public “View Mechanic Shop” page must pull servicesOffered
+
+In the page /mechanic/shop/[id] or wherever the shop detail is rendered:
+
+Fix the frontend so that:
+
+It loads the mechanic shop by ID
+
+Displays each service from servicesOffered
+
+Shows:
+
+Service name
+
+Category
+
+Price range
+
+Estimated time range
+
+Success condition:
+Customers can click View Shop, and they can SEE every service the mechanic added.
+
+4. Ensure the fetch/shop update APIs return consistent data
+
+Audit the backend routes:
+
+GET /mechanic/shop/:id
+
+POST /mechanic/services/update
+
+POST /mechanic/createShop
+
+And make the data consistent.
+
+If the shop is updated, return the FULL updated shop object.
+
+Success condition:
+No more “blank mechanic shop” pages.
+The JSON response includes servicesOffered every time.
+
+5. Add a success checklist (you must complete all items)
+
+After fixing everything, check:
+
+ Updating services never creates duplicate shops
+
+ ServicesOffered persists in the database
+
+ The public mechanic shop page displays all services
+
+ The mechanic dashboard shows the updated services
+
+ API returns correct updated shop data
+
+ No undefined/null errors in console
+
+ UI no longer displays empty shop pages
+
+THIS IS IMPORTANT
+
+⚠️ You MUST track the mechanic using auth.user.id or the correct auth user ID every time.
+No more creating anonymous or duplicate shops.
+
+Final Goal
+
+When a mechanic edits Setup Your Pricing & Services, those exact services instantly appear in the public shop page when customers click View.
+
+No duplicates.
+No blank shops.
+Everything synced.
+
+Please begin implementing these fixes immediately.
