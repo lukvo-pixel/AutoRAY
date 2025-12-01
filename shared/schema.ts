@@ -1186,3 +1186,26 @@ export const insertCarListingSchema = createInsertSchema(carListings).omit({
 
 export type InsertCarListing = z.infer<typeof insertCarListingSchema>;
 export type CarListing = typeof carListings.$inferSelect;
+
+// Seller Profile table - separate from main user profile
+export const sellerProfiles = pgTable("seller_profiles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().unique().references(() => users.id, { onDelete: "cascade" }),
+  sellerName: varchar("seller_name", { length: 100 }).notNull(),
+  sellerBio: text("seller_bio"),
+  sellerPhone: varchar("seller_phone", { length: 20 }),
+  overrideAvatar: varchar("override_avatar"), // Optional custom seller avatar
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_seller_profiles_user_id").on(table.userId),
+]);
+
+export const insertSellerProfileSchema = createInsertSchema(sellerProfiles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSellerProfile = z.infer<typeof insertSellerProfileSchema>;
+export type SellerProfile = typeof sellerProfiles.$inferSelect;

@@ -22,6 +22,7 @@ import {
   vizoConversations,
   vizoMessages,
   userFollows,
+  sellerProfiles,
   PREDEFINED_SERVICES,
   SERVICE_CATEGORIES,
   PREDEFINED_SERVICE_ITEMS,
@@ -74,6 +75,8 @@ import {
   type WorkJob,
   type InsertWorkJob,
   type VizoConversation,
+  type SellerProfile,
+  type InsertSellerProfile,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count, gte, not, asc } from "drizzle-orm";
@@ -244,6 +247,11 @@ export interface IStorage {
   // Vehicle knowledge operations
   getAllUniqueMakesModels(): Promise<any[]>;
   getSystemHealthScores(vehicleId: string): Promise<SystemHealthScore | undefined>;
+
+  // Seller profile operations
+  getSellerProfile(userId: string): Promise<SellerProfile | undefined>;
+  createSellerProfile(profile: InsertSellerProfile): Promise<SellerProfile>;
+  updateSellerProfile(userId: string, data: Partial<SellerProfile>): Promise<SellerProfile | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1426,6 +1434,25 @@ export class DatabaseStorage implements IStorage {
       console.error("Failed to update mechanic service:", error);
       throw error;
     }
+  }
+
+  // Seller profile operations
+  async getSellerProfile(userId: string): Promise<SellerProfile | undefined> {
+    const [profile] = await db.select().from(sellerProfiles).where(eq(sellerProfiles.userId, userId));
+    return profile;
+  }
+
+  async createSellerProfile(profile: InsertSellerProfile): Promise<SellerProfile> {
+    const [result] = await db.insert(sellerProfiles).values(profile).returning();
+    return result;
+  }
+
+  async updateSellerProfile(userId: string, data: Partial<SellerProfile>): Promise<SellerProfile | undefined> {
+    const [result] = await db.update(sellerProfiles)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(sellerProfiles.userId, userId))
+      .returning();
+    return result;
   }
 }
 

@@ -5484,8 +5484,10 @@ Thank you for trusting AutoRAY with your vehicle.`
 
   app.get("/api/listings", async (req, res) => {
     try {
-      // Temporarily return empty array while storage.db is being debugged
-      res.json([]);
+      const listings = await storage.db.query.carListings.findMany({
+        orderBy: (table) => [desc(table.createdAt)],
+      });
+      res.json(listings || []);
     } catch (error: any) {
       console.error("Error fetching listings:", error);
       res.status(500).json({ error: "Failed to fetch listings" });
@@ -5565,6 +5567,60 @@ Thank you for trusting AutoRAY with your vehicle.`
     } catch (error: any) {
       console.error("Error deleting listing:", error);
       res.status(500).json({ error: "Failed to delete listing" });
+    }
+  });
+
+  // Seller profile endpoints
+  app.get("/api/seller/profile", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      let sellerProfile = await storage.getSellerProfile(userId);
+      
+      // Auto-create seller profile if doesn't exist
+      if (!sellerProfile) {
+        const user = await storage.getUser(userId);
+        if (!user) return res.status(404).json({ error: "User not found" });
+        
+        sellerProfile = await storage.createSellerProfile({
+          userId,
+          sellerName: `${user.firstName} ${user.lastName}`.trim() || user.username || "Seller",
+          sellerBio: "Not provided",
+          sellerPhone: user.phoneNumber || undefined,
+          overrideAvatar: undefined,
+        });
+      }
+
+      res.json(sellerProfile);
+    } catch (error: any) {
+      console.error("Error fetching seller profile:", error);
+      res.status(500).json({ error: "Failed to fetch seller profile" });
+    }
+  });
+
+  app.put("/api/seller/profile", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const { sellerName, sellerBio, sellerPhone, overrideAvatar } = req.body;
+
+      const updated = await storage.updateSellerProfile(userId, {
+        sellerName: sellerName || undefined,
+        sellerBio: sellerBio || undefined,
+        sellerPhone: sellerPhone || undefined,
+        overrideAvatar: overrideAvatar || undefined,
+      });
+
+      if (!updated) {
+        return res.status(404).json({ error: "Seller profile not found" });
+      }
+
+      res.json(updated);
+    } catch (error: any) {
+      console.error("Error updating seller profile:", error);
+      res.status(500).json({ error: "Failed to update seller profile" });
     }
   });
 
