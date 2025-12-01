@@ -829,7 +829,7 @@ export default function AIAssistant() {
                   </div>
                 ) : (
                   <>
-                    {(chatHistory.length > 0 ? chatHistory : persistedChatHistory).map((msg) => (
+                    {chatHistory.map((msg) => (
                       <div key={msg.id} className="chat-message-wrapper">
                         <div className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                           <div className={msg.role === 'user' ? 'user-message' : 'ai-message'}>
