@@ -618,15 +618,35 @@ export default function Dashboard() {
 
         return (
           <div className={`seasonal-strip seasonal-${season} relative`} data-testid="strip-seasonal-maintenance">
-            {/* Season-specific particles */}
-            {season === "winter" && [...Array(15)].map((_, i) => (
-              <div key={`snow-${i}`} className="snow-particle" style={{
-                left: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 10}s`,
-                "--fall-height": `${80 + Math.random() * 40}px`,
-                "--drift": `${(Math.random() - 0.5) * 100}px`
-              } as React.CSSProperties} />
-            ))}
+            {/* Winter: 3-Layer Snowstorm */}
+            {season === "winter" && (
+              <>
+                {/* Layer 1: Large slow-falling foreground flakes (12-20px) */}
+                {[...Array(6)].map((_, i) => (
+                  <div key={`snow-large-${i}`} className="snow-flake snow-large" style={{
+                    left: `${Math.random() * 100}%`,
+                    animationDelay: `${Math.random() * 15}s`,
+                    "--wind-drift": `${(Math.random() - 0.5) * 80}px`
+                  } as React.CSSProperties} />
+                ))}
+                {/* Layer 2: Medium normal-speed flakes (6-10px) */}
+                {[...Array(10)].map((_, i) => (
+                  <div key={`snow-medium-${i}`} className="snow-flake snow-medium" style={{
+                    left: `${Math.random() * 100}%`,
+                    animationDelay: `${Math.random() * 12}s`,
+                    "--wind-drift": `${(Math.random() - 0.5) * 60}px`
+                  } as React.CSSProperties} />
+                ))}
+                {/* Layer 3: Tiny fast-drifting background flakes (2-4px) */}
+                {[...Array(15)].map((_, i) => (
+                  <div key={`snow-tiny-${i}`} className="snow-flake snow-tiny" style={{
+                    left: `${Math.random() * 100}%`,
+                    animationDelay: `${Math.random() * 10}s`,
+                    "--wind-drift": `${(Math.random() - 0.5) * 100}px`
+                  } as React.CSSProperties} />
+                ))}
+              </>
+            )}
             {season === "fall" && [...Array(12)].map((_, i) => {
               const colors = ["leaf-orange", "leaf-red", "leaf-brown"];
               return (
@@ -648,6 +668,29 @@ export default function Dashboard() {
                 animationDelay: `${Math.random() * 6}s`
               } as React.CSSProperties} />
             ))}
+
+            {/* Snowman Icon (Winter only) */}
+            {season === "winter" && (
+              <div className="seasonal-icon" data-testid="icon-snowman">
+                <svg viewBox="0 0 32 40" fill="none" className="snowman-svg">
+                  {/* Bottom snowball */}
+                  <circle cx="16" cy="28" r="8" fill="rgba(220, 240, 255, 0.9)" stroke="rgba(200, 220, 255, 0.6)" strokeWidth="0.5" />
+                  {/* Middle snowball */}
+                  <circle cx="16" cy="15" r="6" fill="rgba(220, 240, 255, 0.85)" stroke="rgba(200, 220, 255, 0.5)" strokeWidth="0.5" />
+                  {/* Top snowball (head) */}
+                  <circle cx="16" cy="6" r="4" fill="rgba(220, 240, 255, 0.8)" stroke="rgba(200, 220, 255, 0.4)" strokeWidth="0.5" />
+                  {/* Coal eyes */}
+                  <circle cx="14" cy="5" r="0.8" fill="rgba(0, 0, 0, 0.6)" />
+                  <circle cx="18" cy="5" r="0.8" fill="rgba(0, 0, 0, 0.6)" />
+                  {/* Carrot nose */}
+                  <circle cx="16" cy="6.5" r="0.6" fill="rgba(255, 140, 60, 0.8)" />
+                  {/* Smile dots */}
+                  <circle cx="15" cy="7.5" r="0.4" fill="rgba(0, 0, 0, 0.5)" />
+                  <circle cx="16" cy="8" r="0.4" fill="rgba(0, 0, 0, 0.5)" />
+                  <circle cx="17" cy="7.5" r="0.4" fill="rgba(0, 0, 0, 0.5)" />
+                </svg>
+              </div>
+            )}
 
             {/* Centered Content */}
             <div className="seasonal-content-center">
