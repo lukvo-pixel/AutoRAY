@@ -1,0 +1,73 @@
+Redesign ONLY the Season Banner and the Advanced AI Insights section to look premium and modern. 
+DO NOT touch the 3D hologram preview above.
+
+-----------------------------------------
+🎨 SECTION 1 — REDESIGN THE SEASON BANNER
+-----------------------------------------
+Replace the current season strip with a clean, premium “Seasonal Alert Banner” that uses:
+
+• full-width frosted-glass background
+• soft vertical gradient (top: transparent → bottom: slight blue glow)
+• rounded corners (20px)
+• subtle inner shadow for depth
+• clean centered typography
+
+TEXT LAYOUT:
+• Center the word SEASON (e.g., WINTER) in uppercase with tracking (letter spacing)
+• Put the maintenance recommendation BELOW the season title in smaller, readable text
+• Add a right-aligned slim “View” button (glass style)
+
+ANIMATIONS:
+• REMOVE old particle code.
+• ADD real slow-falling snowflakes using SVG icons, NOT dots.
+• Snowflakes must be:
+    - different sizes
+    - drifting slightly side-to-side
+    - slow fall (6–12 seconds)
+    - slight fade-out near bottom
+    - 2-layer depth (foreground + background)
+• Do NOT cover the text; snow should fall behind the text but in front of the banner glass.
+
+DECORATION:
+• Add subtle icy edges on the top/bottom of the banner using transparent icicle SVG drips.
+• Keep it minimal, not cartoonish.
+
+-----------------------------------------
+🎨 SECTION 2 — ADVANCED AI INSIGHTS STYLING
+-----------------------------------------
+Make the “Advanced AI Insights” section visually match the high-tech cyber UI.
+
+STYLE:
+• Add more spacing above the header so it breathes.
+• Convert the header into a clean title row:
+     - Left: "Advanced AI Insights"
+     - Beneath: subtle subtext “AI-powered analysis for 2025 Acura TLX”
+• Use a smoother fade-in animation for the header.
+
+CARD REDESIGN:
+• Redesign the Predictive Maintenance card into a glassy, modern tile:
+    - Soft rounded corners
+    - Thin neon outline glow
+    - Slight backdrop blur
+    - Icon at top left should glow subtly
+• Improve spacing inside the card so the “No Critical Issues” looks centered and elegant.
+
+LAYOUT:
+• Align Predictive Maintenance on the left and Smart Analytics on the right with even spacing.
+• Add consistent vertical rhythm (even spacing between sections).
+• Improve typography hierarchy:
+    - Titles bolder and cleaner
+    - Labels smaller but crisp
+    - Numbers highlighted with subtle glow
+
+Do NOT modify the sidebar, hologram, or navigation bar.
+
+-----------------------------------------
+✔ FINAL CHECK REQUIREMENTS
+-----------------------------------------
+• Season banner must look premium and not childish.
+• Snowflakes must NOT be dots.
+• No duplicated season text.
+• AI Insights must look cleaner, more structured, and futuristic.
+• Spacing must be even and aligned.
+• Keep color palette subtle and elegant.
