@@ -145,10 +145,9 @@ export default function Dashboard() {
     return alerts;
   };
 
-  // Fetch AI predictions and analytics (with dynamic vehicleId for correct caching)
-  const { data: aiPredictions, isLoading: predictionsLoading } = useQuery<any>({
-    queryKey: ["/api/ai/predictions-cache", activeVehicle?.id],
-    enabled: !!activeVehicle?.id,
+  // Fetch actual proactive insights (real predictions)
+  const { data: proactiveInsights, isLoading: proactiveLoading } = useQuery<any>({
+    queryKey: ["/api/ai/proactive-insights"],
   });
 
   const { data: aiAnalytics, isLoading: analyticsLoading } = useQuery<any>({
@@ -180,12 +179,6 @@ export default function Dashboard() {
   // Fetch mileage-based recommendations
   const { data: mileageRecommendations, isLoading: mileageRecommendationsLoading } = useQuery<any>({
     queryKey: ["/api/maintenance/recommendations", activeVehicle?.id],
-    enabled: !!activeVehicle?.id,
-  });
-
-  // LEVEL 8.5: Fetch proactive insights (upcoming/overdue maintenance) - dynamic per vehicle
-  const { data: proactiveInsights, isLoading: proactiveLoading } = useQuery<any>({
-    queryKey: ["/api/ai/proactive-insights", activeVehicle?.id],
     enabled: !!activeVehicle?.id,
   });
 
@@ -702,7 +695,11 @@ export default function Dashboard() {
         <AdvancedAIInsights 
           vehicle={activeVehicle}
           vehicleId={activeVehicle?.id}
-          predictions={aiPredictions?.predictions || aiPredictions || comprehensivePredictions}
+          predictions={[
+            ...(proactiveInsights?.predicted || []),
+            ...(proactiveInsights?.overdue || []),
+            ...(proactiveInsights?.upcoming || [])
+          ]}
           analytics={aiAnalytics || vehicleAnalytics}
         />
       </div>
