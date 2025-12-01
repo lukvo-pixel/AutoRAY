@@ -88,6 +88,20 @@ export default function ChatPage() {
   const [mechanicConversationId, setMechanicConversationId] = useState<string | null>(null);
   const selectedConversation = activeTab === "vizo" ? vizoConversationId : mechanicConversationId;
   
+  // Extract conversationId from query params
+  useEffect(() => {
+    if (!location) return;
+    const params = new URLSearchParams(location.split("?")[1] || "");
+    const convId = params.get("conversationId");
+    if (convId) {
+      if (activeTab === "mechanic") {
+        setMechanicConversationId(convId);
+      } else {
+        setVizoConversationId(convId);
+      }
+    }
+  }, [location, activeTab]);
+  
   useEffect(() => {
     setActiveConversation(selectedConversation);
     setNotificationActiveTab(activeTab);
