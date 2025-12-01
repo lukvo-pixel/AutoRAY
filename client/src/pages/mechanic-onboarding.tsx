@@ -69,7 +69,7 @@ export default function MechanicOnboarding() {
   const services = form.watch("services") || [""];
 
   return (
-    <div className="p-6 max-w-2xl mx-auto">
+    <div className="w-full p-0">
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit((data) => {
@@ -78,50 +78,6 @@ export default function MechanicOnboarding() {
           })}
           className="space-y-6"
         >
-          {/* Business Info */}
-          <div className="space-y-4">
-            <h2 className="text-lg font-semibold">Business Information</h2>
-            <FormField
-              control={form.control}
-              name="businessName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Business Name *</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Your Shop Name" {...field} data-testid="input-business-name" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="address"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Address *</FormLabel>
-                  <FormControl>
-                    <Input placeholder="123 Main St" {...field} data-testid="input-address" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="phone"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Phone</FormLabel>
-                  <FormControl>
-                    <Input placeholder="(555) 123-4567" {...field} data-testid="input-phone" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-
           {/* Services & Pricing Catalog */}
           <ServicesCatalogComponent
             onServicesChange={(selectedServices) => {
@@ -168,7 +124,7 @@ export default function MechanicOnboarding() {
           />
 
           {/* Submit */}
-          <div className="flex gap-4 pt-4">
+          <div className="flex gap-4 pt-4 px-6 pb-6">
             <Button
               type="button"
               variant="outline"

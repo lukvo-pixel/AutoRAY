@@ -192,7 +192,7 @@ export function ServicesCatalogComponent({ selectedServices = [], onServicesChan
   const enabledCount = localServices.filter(s => s.enabled).length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 w-full px-6 pt-6">
       {/* Header */}
       <div>
         <h2 className="text-2xl font-bold text-white mb-2">Services & Pricing Catalog</h2>
@@ -202,7 +202,7 @@ export function ServicesCatalogComponent({ selectedServices = [], onServicesChan
 
       {/* Search and Filter */}
       <Card className="bg-slate-700/30 border-slate-600 p-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
           <div className="relative">
             <Search className="absolute left-3 top-3 h-4 w-4 text-slate-500" />
             <Input
@@ -250,7 +250,7 @@ export function ServicesCatalogComponent({ selectedServices = [], onServicesChan
 
             {/* Services Grid */}
             {expandedCategories.has(group.category) && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-4 w-full">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-4 w-full mx-0 px-0">
                 {group.services.map(service => (
                   <div
                     key={service.name}
