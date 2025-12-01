@@ -591,105 +591,52 @@ export default function Dashboard() {
       {(() => {
         const month = new Date().getMonth();
         let season = "winter";
-        let seasonIcon = "❄️";
-        let seasonTitle = "Winter Season";
-        let seasonSubtitle = "EvoSync suggests a seasonal safety inspection based on your region.";
         
         if (month >= 2 && month <= 4) {
           season = "spring";
-          seasonIcon = "🌸";
-          seasonTitle = "Spring Season";
         } else if (month >= 5 && month <= 7) {
           season = "summer";
-          seasonIcon = "☀️";
-          seasonTitle = "Summer Season";
         } else if (month >= 8 && month <= 10) {
           season = "fall";
-          seasonIcon = "🍁";
-          seasonTitle = "Fall Season";
         }
 
         const recommendations: Record<string, string> = {
-          winter: "Winter — Brake System & Battery Check Recommended",
-          spring: "Spring — AC Filter & Cabin Air Check Recommended",
-          summer: "Summer — Coolant & Heat System Check Recommended",
-          fall: "Fall — Tire Grip & Brake Pad Inspection Recommended"
+          winter: "Brake System & Battery Check Recommended",
+          spring: "AC Filter & Cabin Air Check Recommended",
+          summer: "Coolant & Heat System Check Recommended",
+          fall: "Tire Grip & Brake Pad Inspection Recommended"
+        };
+
+        const seasonTitles: Record<string, string> = {
+          winter: "WINTER",
+          spring: "SPRING",
+          summer: "SUMMER",
+          fall: "FALL"
         };
 
         return (
-          <div className={`seasonal-strip seasonal-${season} relative`} data-testid="strip-seasonal-maintenance">
-            {/* Winter: Elegant 3-Layer Snowfall */}
+          <div className="season-banner" data-testid="strip-seasonal-maintenance">
+            {/* Subtle snowfall for winter only */}
             {season === "winter" && (
               <>
-                {[...Array(4)].map((_, i) => (
-                  <div key={`snow-large-${i}`} className="snow-flake snow-large" style={{
+                {[...Array(8)].map((_, i) => (
+                  <div key={`flake-${i}`} className="snowflake" style={{
                     left: `${Math.random() * 100}%`,
-                    animationDelay: `${Math.random() * 15}s`,
-                    "--wind-drift": `${(Math.random() - 0.5) * 60}px`
-                  } as React.CSSProperties} />
-                ))}
-                {[...Array(7)].map((_, i) => (
-                  <div key={`snow-medium-${i}`} className="snow-flake snow-medium" style={{
-                    left: `${Math.random() * 100}%`,
-                    animationDelay: `${Math.random() * 12}s`,
-                    "--wind-drift": `${(Math.random() - 0.5) * 50}px`
-                  } as React.CSSProperties} />
-                ))}
-                {[...Array(10)].map((_, i) => (
-                  <div key={`snow-tiny-${i}`} className="snow-flake snow-tiny" style={{
-                    left: `${Math.random() * 100}%`,
-                    animationDelay: `${Math.random() * 10}s`,
-                    "--wind-drift": `${(Math.random() - 0.5) * 80}px`
-                  } as React.CSSProperties} />
+                    animationDelay: `${Math.random() * 12}s`
+                  }} />
                 ))}
               </>
             )}
-            {season === "fall" && [...Array(12)].map((_, i) => {
-              const colors = ["leaf-orange", "leaf-red", "leaf-brown"];
-              return (
-                <div key={`leaf-${i}`} className={`falling-leaf ${colors[i % 3]}`} style={{
-                  left: `${Math.random() * 100}%`,
-                  animationDelay: `${Math.random() * 12}s`
-                } as React.CSSProperties} />
-              );
-            })}
-            {season === "spring" && [...Array(20)].map((_, i) => (
-              <div key={`petal-${i}`} className={`floating-petal ${i % 2 === 0 ? "petal-pink" : "petal-yellow"}`} style={{
-                left: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 8}s`
-              } as React.CSSProperties} />
-            ))}
-            {season === "summer" && [...Array(10)].map((_, i) => (
-              <div key={`heat-${i}`} className="heat-shimmer" style={{
-                left: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 6}s`
-              } as React.CSSProperties} />
-            ))}
-
-            {/* Centered Content with Snowman (Winter) */}
-            <div className="seasonal-content-center">
-              {season === "winter" && (
-                <svg viewBox="0 0 24 28" className="snowman-icon" data-testid="icon-snowman">
-                  {/* Bottom ball */}
-                  <circle cx="12" cy="21" r="6" fill="rgba(230, 245, 255, 0.9)" />
-                  {/* Middle ball */}
-                  <circle cx="12" cy="11" r="4.5" fill="rgba(230, 245, 255, 0.9)" />
-                  {/* Head */}
-                  <circle cx="12" cy="4" r="3" fill="rgba(230, 245, 255, 0.9)" />
-                  {/* Eyes - minimal dots */}
-                  <circle cx="10" cy="3" r="0.6" fill="rgba(100, 150, 255, 0.8)" />
-                  <circle cx="14" cy="3" r="0.6" fill="rgba(100, 150, 255, 0.8)" />
-                </svg>
-              )}
-              <div className="seasonal-season-name">{season.charAt(0).toUpperCase() + season.slice(1)}</div>
-              <div className="seasonal-title" data-testid="text-seasonal-title">{recommendations[season]}</div>
+            
+            <div className="season-content">
+              <h2 className="season-title">{seasonTitles[season]}</h2>
+              <p className="season-subtitle">{recommendations[season]}</p>
             </div>
 
-            {/* Button */}
             <Button 
               variant="outline" 
               size="sm"
-              className="seasonal-button"
+              className="season-view-btn"
               onClick={() => document.getElementById("vehicle-system-health")?.scrollIntoView({ behavior: "smooth" })}
               data-testid="button-seasonal-maintenance"
             >
