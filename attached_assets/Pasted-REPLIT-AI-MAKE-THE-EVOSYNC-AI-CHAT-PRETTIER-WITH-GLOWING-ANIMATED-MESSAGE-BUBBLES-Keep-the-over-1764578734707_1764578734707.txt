@@ -1,0 +1,142 @@
+REPLIT AI — MAKE THE EVOSYNC AI CHAT PRETTIER WITH GLOWING ANIMATED MESSAGE BUBBLES  
+(Keep the overall layout, but improve the chat aesthetic dramatically)
+
+=====================================================
+1. IMPROVE CHAT LAYOUT (MORE PREMIUM)
+=====================================================
+• Add more horizontal breathing room on the right side  
+• Frame the conversation area with subtle neon edges  
+• Increase vertical spacing between messages  
+• Shift messages slightly inward for a “floating” feel  
+• Slight gradient background behind the entire chat section:
+
+.chat-container {
+  background: radial-gradient(circle at top left, rgba(0,20,30,0.6), rgba(0,0,0,0.95));
+  border-radius: 24px;
+  border: 1px solid rgba(255,255,255,0.05);
+  box-shadow: inset 0 0 40px rgba(0,255,200,0.12);
+  padding: 24px;
+  position: relative;
+  backdrop-filter: blur(14px);
+}
+
+=====================================================
+2. USER MESSAGE BUBBLES (RIGHT SIDE)
+=====================================================
+
+.user-message {
+  align-self: flex-end;
+  max-width: 65%;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, #00E6B8 0%, #009B88 100%);
+  color: #000;
+  font-weight: 600;
+  border-radius: 16px 16px 4px 16px;
+  box-shadow: 0 0 18px rgba(0,230,184,0.45);
+  animation: bubbleFadeIn 0.28s ease;
+}
+
+=====================================================
+3. AI MESSAGE BUBBLES (LEFT SIDE, HOLOGRAM STYLE)
+=====================================================
+
+.ai-message {
+  align-self: flex-start;
+  max-width: 65%;
+  padding: 14px 18px;
+  background: rgba(0,255,200,0.07);
+  border: 1px solid rgba(0,255,200,0.22);
+  border-radius: 16px 16px 16px 4px;
+  color: #CFFFF5;
+  box-shadow:
+    0 0 14px rgba(0,255,200,0.25),
+    inset 0 0 18px rgba(0,255,200,0.1);
+  backdrop-filter: blur(10px);
+  position: relative;
+  animation: hologramPulse 2.6s infinite ease-in-out;
+}
+
+=====================================================
+4. AI HOLOGRAM ANIMATION EFFECTS
+=====================================================
+
+Add subtle scanlines animation:
+
+.ai-message::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background: repeating-linear-gradient(
+    transparent 0px,
+    transparent 3px,
+    rgba(0,255,200,0.08) 4px
+  );
+  opacity: 0.2;
+  pointer-events:none;
+  animation: scanMove 4s linear infinite;
+}
+
+@keyframes scanMove {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(4px); }
+}
+
+Add a gentle hologram pulse:
+
+@keyframes hologramPulse {
+  0% { box-shadow: 0 0 14px rgba(0,255,200,0.25); opacity: 0.95; }
+  50% { box-shadow: 0 0 22px rgba(0,255,200,0.38); opacity: 1; }
+  100% { box-shadow: 0 0 14px rgba(0,255,200,0.25); opacity: 0.95; }
+}
+
+=====================================================
+5. MESSAGE ENTRY ANIMATION
+=====================================================
+
+@keyframes bubbleFadeIn {
+  from { transform: translateY(10px) scale(0.98); opacity: 0; }
+  to { transform: translateY(0px) scale(1); opacity: 1; }
+}
+
+Apply fade-in to both message types:
+.user-message, .ai-message { animation: bubbleFadeIn 0.25s ease-out; }
+
+=====================================================
+6. AVATAR / PROFILE LIGHTING
+=====================================================
+
+Make AI avatar glow:
+
+.ai-avatar {
+  filter: drop-shadow(0 0 10px #00E6B8);
+  animation: avatarPulse 3.5s ease-in-out infinite;
+}
+
+@keyframes avatarPulse {
+  0% { filter: drop-shadow(0 0 6px #00E6B8); }
+  50% { filter: drop-shadow(0 0 14px #00E6B8); }
+  100% { filter: drop-shadow(0 0 6px #00E6B8); }
+}
+
+=====================================================
+7. IMPROVE MESSAGE SPACING
+=====================================================
+
+.chat-message-wrapper {
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+=====================================================
+8. DO NOT CHANGE LAYOUT
+=====================================================
+Keep:
+• Left context panel the same  
+• Chat area location the same  
+• Input bar positioning the same  
+• Buttons the same shape  
+
+Only beautify the chat bubble visuals & interactions.
+
+END OF INSTRUCTIONS — IMPLEMENT EXACTLY AS WRITTEN

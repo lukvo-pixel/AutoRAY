@@ -476,7 +476,9 @@ export default function AIAssistant() {
             <div className="flex items-center gap-3">
               <div className="relative">
                 <div className="absolute inset-0 bg-accent/20 blur-xl rounded-lg" />
-                <EvoAvatar size="sm" />
+                <div className="ai-avatar">
+                  <EvoAvatar size="sm" />
+                </div>
               </div>
               <div>
                 <h1 className="text-xl font-bold bg-gradient-to-r from-accent via-primary to-accent bg-clip-text text-transparent">EvoSync</h1>
@@ -655,7 +657,7 @@ export default function AIAssistant() {
 
             {/* Chat Messages - Scrollable Content */}
             <ScrollArea className="flex-1 px-6 py-4" data-testid="scroll-chat-messages">
-              <div className="space-y-4 pr-4 pb-4">
+              <div className="space-y-4 pr-4 pb-4 chat-container">
                 {loadingHistory ? (
                   <div className="flex items-center justify-center min-h-96">
                     <div className="text-center">
@@ -670,15 +672,11 @@ export default function AIAssistant() {
                 ) : (
                   <>
                     {chatHistory.map((msg) => (
-                      <div key={msg.id} className="space-y-2">
-                        <div className={`chat-message flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                          <div className={`max-w-xs lg:max-w-md rounded-lg px-4 py-3 ${
-                            msg.role === 'user'
-                              ? 'bg-gradient-to-br from-primary/30 to-primary/20 border border-primary/30 text-foreground'
-                              : 'bg-gradient-to-br from-accent/20 to-accent/10 border border-accent/30 text-foreground'
-                          }`}>
+                      <div key={msg.id} className="chat-message-wrapper">
+                        <div className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                          <div className={msg.role === 'user' ? 'user-message' : 'ai-message'}>
                             <MarkdownMessage content={msg.content} />
-                            <p className="text-xs text-muted-foreground mt-1 opacity-70">
+                            <p className="text-xs opacity-70 mt-1">
                               {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </p>
                           </div>
@@ -706,9 +704,9 @@ export default function AIAssistant() {
                     ))}
                     
                     {streamingMessage && (
-                      <div className="space-y-2">
-                        <div className="chat-message flex justify-start">
-                          <div className="max-w-xs lg:max-w-md rounded-lg px-4 py-3 bg-gradient-to-br from-accent/20 to-accent/10 border border-accent/30 text-foreground">
+                      <div className="chat-message-wrapper">
+                        <div className="flex justify-start">
+                          <div className="ai-message">
                             <MarkdownMessage content={streamingMessage} />
                             {isStreaming && (
                               <div className="flex gap-1 mt-2">
