@@ -248,9 +248,9 @@ export function BookingModal({
             </Select>
           </div>
 
-          {selectedMechanicId && (
-            <div className="space-y-2">
-              <Label>Preferred Date & Time (Optional)</Label>
+          <div className="space-y-2">
+            <Label>Preferred Date & Time</Label>
+            {selectedMechanicId ? (
               <WeeklyCalendar
                 mechanicId={selectedMechanicId}
                 bookedTimes={bookedTimes}
@@ -264,8 +264,12 @@ export function BookingModal({
                   setSelectedTime(time);
                 }}
               />
-            </div>
-          )}
+            ) : (
+              <div className="w-full p-6 bg-slate-900/40 border border-slate-700/40 rounded-md flex items-center justify-center text-center">
+                <p className="text-sm text-muted-foreground">Select a mechanic above to view availability.</p>
+              </div>
+            )}
+          </div>
 
           <div className="space-y-2">
             <Label htmlFor="description">Additional Details (Optional)</Label>
@@ -290,7 +294,7 @@ export function BookingModal({
           </Button>
           <Button
             onClick={handleSubmit}
-            disabled={createBookingMutation.isPending || !selectedVehicleId || !selectedMechanicId || !serviceType}
+            disabled={createBookingMutation.isPending || !selectedVehicleId || !selectedMechanicId || !serviceType || !selectedDate || !selectedTime}
             className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600"
             data-testid="button-submit-booking"
           >

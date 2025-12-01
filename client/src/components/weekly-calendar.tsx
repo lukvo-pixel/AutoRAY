@@ -100,7 +100,7 @@ export function WeeklyCalendar({
       </div>
 
       {/* Calendar Grid */}
-      <div className="overflow-x-auto">
+      <div className="w-full overflow-x-auto rounded-md border border-slate-700/40 bg-slate-900/20 p-4">
         <div className="inline-block min-w-full">
           {/* Header row with days */}
           <div className="grid gap-0.5" style={{ gridTemplateColumns: `60px repeat(7, 1fr)` }}>
@@ -167,24 +167,24 @@ export function WeeklyCalendar({
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap gap-4 text-xs">
+      <div className="flex flex-wrap gap-4 text-xs px-4 pb-2">
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded border border-cyan-500/40 bg-cyan-500/10" />
-          <span>Available</span>
+          <div className="w-4 h-4 rounded border border-cyan-500/60 bg-cyan-500/15" />
+          <span className="text-muted-foreground">Available</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded border border-blue-400 bg-blue-500/25" />
-          <span>Selected</span>
+          <div className="w-4 h-4 rounded border-2 border-blue-400 bg-blue-500/25" />
+          <span className="text-muted-foreground">Selected</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded border border-red-500/40 bg-red-500/15 opacity-50 flex items-center justify-center">
+          <div className="w-4 h-4 rounded border border-red-500/60 bg-red-500/20 opacity-60 flex items-center justify-center">
             <Lock className="h-2 w-2 text-red-400" />
           </div>
-          <span>Booked</span>
+          <span className="text-muted-foreground">Booked</span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded border border-slate-700/20 bg-slate-900/30 opacity-40" />
-          <span>Unavailable</span>
+          <div className="w-4 h-4 rounded border border-slate-700/30 bg-slate-900/40 opacity-50" />
+          <span className="text-muted-foreground">Unavailable</span>
         </div>
       </div>
     </div>
