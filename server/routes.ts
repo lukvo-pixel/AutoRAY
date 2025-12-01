@@ -3856,10 +3856,16 @@ You behave EXACTLY like a real professional mechanic.
       if (!userId) {
         return res.status(401).json({ error: "User not authenticated" });
       }
-      const mechanic = await storage.createMechanic({
+      
+      // Provide defaults for businessName and address if not provided
+      const mechanicData = {
         ...validated,
         userId,
-      });
+        businessName: validated.businessName || "My Mechanic Shop",
+        address: validated.address || "Not specified",
+      };
+      
+      const mechanic = await storage.createMechanic(mechanicData);
       res.status(201).json({ success: true, mechanic });
     } catch (error: any) {
       res.status(400).json({ error: error.message });
