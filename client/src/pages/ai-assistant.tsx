@@ -61,10 +61,6 @@ export default function AIAssistant() {
     return localStorage.getItem("evosync-context-collapsed") === "true";
   });
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [persistedChatHistory, setPersistedChatHistory] = useState<ChatMessage[]>(() => {
-    const saved = localStorage.getItem("evosync_chat_history");
-    return saved ? JSON.parse(saved) : [];
-  });
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -829,7 +825,7 @@ export default function AIAssistant() {
                   </div>
                 ) : (
                   <>
-                    {(chatHistory.length > 0 ? chatHistory : persistedChatHistory).map((msg) => (
+                    {chatHistory.map((msg) => (
                       <div key={msg.id} className="chat-message-wrapper">
                         <div className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                           <div className={msg.role === 'user' ? 'user-message' : 'ai-message'}>
