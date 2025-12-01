@@ -205,9 +205,9 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
         </p>
       </div>
 
-      <div className="space-y-6">
-        {/* Predictive Maintenance Section */}
-        <div className="space-y-4 w-full">
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Left Column - Predictive Maintenance */}
+        <div className="space-y-4">
           <div className="flex items-center gap-2 mb-4">
             <AlertTriangle className="h-5 w-5 text-primary" />
             <h3 className="text-lg font-semibold">Predictive Maintenance</h3>
@@ -271,7 +271,7 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
           )}
         </div>
 
-        {/* Smart Analytics Section */}
+        {/* Right Column - Smart Analytics */}
         <div className="flex flex-col w-full">
           <div className="flex items-center gap-2 mb-4">
             <Brain className="h-5 w-5 text-purple-400" />
@@ -280,41 +280,21 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
               AI Insights
             </Badge>
           </div>
-          <div className="analytics-card-grid">
+          <div className="grid grid-cols-2 gap-4 w-full">
             {analyticsData.map((item, idx) => {
               const ItemIcon = item.icon;
-              const borderColor = 
-                item.color === 'green' ? 'border-emerald-500/40' :
-                item.color === 'orange' ? 'border-orange-500/40' :
-                item.color === 'yellow' ? 'border-yellow-500/40' :
-                item.color === 'blue' ? 'border-blue-500/40' :
-                'border-cyan-500/40';
-              
-              const glowColor = 
-                item.color === 'green' ? 'rgba(16, 185, 129, 0.15)' :
-                item.color === 'orange' ? 'rgba(249, 115, 22, 0.15)' :
-                item.color === 'yellow' ? 'rgba(234, 179, 8, 0.15)' :
-                item.color === 'blue' ? 'rgba(59, 130, 246, 0.15)' :
-                'rgba(34, 211, 238, 0.15)';
-
               return (
-                <div 
-                  key={idx} 
-                  className={`analytics-metric-card ${borderColor} hover-elevate`}
-                  style={{
-                    boxShadow: `0 0 25px ${glowColor}, inset 0 1px 2px rgba(255,255,255,0.1)`
-                  }}
-                >
-                  <div className="content">
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <ItemIcon className={`${getIconColor(item.color)} flex-shrink-0 h-5 w-5 animate-heartbeat`} />
+                <div key={idx} className="analytics-card">
+                  <div className="space-y-2">
+                    <div className="flex items-start gap-2">
+                      <ItemIcon className={`analytics-icon h-4 w-4 ${getIconColor(item.color)} flex-shrink-0 mt-0.5`} />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{item.title}</p>
+                        <p className={`text-sm font-bold ${getIconColor(item.color)} mt-0.5`}>{item.value}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">{item.title}</p>
-                      <p className={`text-lg font-bold ${getIconColor(item.color)}`}>{item.value}</p>
-                    </div>
-                    <p className="text-xs text-muted-foreground/70 leading-relaxed">{item.description}</p>
                   </div>
+                  <p className="text-xs text-muted-foreground/70 mt-1">{item.description}</p>
                 </div>
               );
             })}
