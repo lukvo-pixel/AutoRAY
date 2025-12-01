@@ -3842,8 +3842,16 @@ You behave EXACTLY like a real professional mechanic.
       if (!mechanic) {
         return res.status(404).json({ error: "Mechanic not found" });
       }
+      
+      // Log returned data for debugging
+      console.log("[GET /api/mechanics/:id] Returning mechanic:", req.params.id, {
+        hasServicesDetail: !!mechanic.servicesDetail,
+        servicesDetailCount: mechanic.servicesDetail?.length,
+      });
+      
       res.json({ mechanic });
     } catch (error: any) {
+      console.error("[GET /api/mechanics/:id] Error:", error);
       res.status(500).json({ error: "Failed to fetch mechanic" });
     }
   });
@@ -3857,6 +3865,14 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(401).json({ error: "User not authenticated" });
       }
       
+      // Log incoming data for debugging
+      console.log("[POST /api/mechanics] Creating mechanic with:", {
+        hasServices: !!validated.services,
+        serviceCount: validated.services?.length,
+        hasServicesDetail: !!validated.servicesDetail,
+        servicesDetailCount: validated.servicesDetail?.length,
+      });
+      
       // Provide defaults for businessName and address if not provided
       const mechanicData = {
         ...validated,
@@ -3866,8 +3882,16 @@ You behave EXACTLY like a real professional mechanic.
       };
       
       const mechanic = await storage.createMechanic(mechanicData);
+      
+      // Log saved mechanic for verification
+      console.log("[POST /api/mechanics] Mechanic created with ID:", mechanic.id, {
+        hasServicesDetail: !!mechanic.servicesDetail,
+        servicesDetail: mechanic.servicesDetail,
+      });
+      
       res.status(201).json({ success: true, mechanic });
     } catch (error: any) {
+      console.error("[POST /api/mechanics] Error:", error);
       res.status(400).json({ error: error.message });
     }
   });

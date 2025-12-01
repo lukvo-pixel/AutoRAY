@@ -1,0 +1,113 @@
+TASK:
+Fix the entire mechanic services → shop display pipeline.
+Right now, mechanics can configure services/prices in Setup Pricing & Services, but these changes do NOT appear on the mechanic’s public shop page when a customer clicks View Shop.
+
+You must update the system so that:
+
+Mechanics select and configure service categories + pricing.
+
+These settings are saved to the database under the mechanic’s shop.
+
+When a customer clicks on a mechanic → “View Shop,” the page loads:
+
+Services Offered
+
+Min/max price
+
+Min/max hours
+
+Category
+
+All selected services
+
+In a clean, styled layout (not blank).
+
+🔧 REQUIRED CHANGES (DO ALL OF THEM)
+1. Fix the backend schema
+
+Ensure that the mechanic shop model includes:
+
+servicesOffered: [
+  {
+    id: string,
+    name: string,
+    category: string,
+    minPrice: number,
+    maxPrice: number,
+    minHours: number,
+    maxHours: number
+  }
+]
+
+
+If the field exists but is not saving correctly → FIX the controller + API route.
+
+2. Fix the API routes
+
+Update the actions:
+
+(A) POST /mechanic/services/update
+
+Must save selected services to the mechanic’s shop profile.
+
+(B) GET /mechanic/:id
+
+Must include servicesOffered in the response.
+
+3. Fix frontend saving logic
+
+On the Services & Pricing Catalog page, the “Save” or “Publish” button should:
+
+Gather all selected services + values
+
+Submit them via the save-services API
+
+Confirm the shop’s service list updated successfully
+
+4. Fix the Shop View Page (View Shop)
+
+When a customer clicks a mechanic card → “View Shop,” the page must:
+
+Fetch the mechanic shop data
+
+Display all saved services in a clean list
+
+Include prices, hours, and category
+
+Show a “No services configured” message only if empty
+
+No blank empty pages allowed.
+
+5. Add a success checklist after completion
+
+Replit AI must confirm:
+
+ Services are saving properly
+
+ Services appear in database
+
+ Shop view correctly loads services
+
+ Component styles are aligned (3-column layout, no blank sides)
+
+ No console errors
+
+ No undefined fields
+
+🧩 Deliverables
+
+Replit AI must output:
+
+Updated backend routes
+
+Updated mechanic model
+
+Updated client-side logic
+
+Updated shop view UI component
+
+A final “All services now appear properly” confirmation
+
+🚀 ACTION
+
+“Implement all changes above. Ensure that mechanic-selected services + pricing display on the public shop page exactly as configured.”

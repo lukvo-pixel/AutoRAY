@@ -34,11 +34,32 @@ export default function MechanicOnboarding() {
 
   const createMechanicMutation = useMutation({
     mutationFn: async (data: InsertMechanics) => {
+      // Log detailed service data
+      console.log("[MechanicOnboarding] Submitting data with services:", {
+        servicesCount: data.services?.length,
+        servicesDetailCount: data.servicesDetail?.length,
+        firstService: data.servicesDetail?.[0],
+      });
+      
       const response = await apiRequest("POST", "/api/mechanics", data);
       const json = await response.json();
+      
+      // Log response
+      console.log("[MechanicOnboarding] Response received:", {
+        success: json.success,
+        mechanicId: json.mechanic?.id,
+        hasServicesDetail: !!json.mechanic?.servicesDetail,
+        servicesDetailCount: json.mechanic?.servicesDetail?.length,
+      });
+      
       return json.mechanic;
     },
     onSuccess: (mechanic: any) => {
+      console.log("[MechanicOnboarding] Success! Mechanic created:", {
+        id: mechanic.id,
+        servicesDetail: mechanic.servicesDetail,
+      });
+      
       toast({
         title: "Success",
         description: "Your mechanic listing has been created!",
@@ -47,6 +68,7 @@ export default function MechanicOnboarding() {
       navigate(`/explore/mechanics/${mechanic.id}`);
     },
     onError: (error: any) => {
+      console.error("[MechanicOnboarding] Error:", error);
       toast({
         title: "Error",
         description: error.message || "Failed to create mechanic listing",
