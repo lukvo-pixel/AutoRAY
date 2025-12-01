@@ -4545,11 +4545,11 @@ You behave EXACTLY like a real professional mechanic.
       try {
         const conversation = await storage.getOrCreateMechanicConversation(mechanicId, userId, booking.id);
         
-        // ✅ Add system message to conversation for booking confirmation
+        // ✅ Add confirmation message to conversation for booking (use userId as sender)
         const systemMessage = await storage.createMessage(
           conversation.id,
-          "system",
-          `Your appointment has been booked for ${serviceType}. Mechanic: ${mechanic?.businessName || "Your Mechanic"}. Please wait for confirmation.`
+          userId,
+          `Appointment booked for ${serviceType}. Mechanic: ${mechanic?.businessName || "Your Mechanic"}. Please wait for confirmation.`
         );
         
         console.log(`[Booking→Chat] Created conversation ${conversation.id} with system message`);

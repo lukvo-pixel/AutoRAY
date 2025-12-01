@@ -894,6 +894,7 @@ export class DatabaseStorage implements IStorage {
 
   // Mark chat messages as delivered
   async markChatMessagesDelivered(conversationId: string): Promise<void> {
+    const { chatMessages } = await import("@shared/schema");
     await db
       .update(chatMessages)
       .set({ delivered: 1, status: "delivered", deliveredAt: new Date() })
@@ -902,6 +903,7 @@ export class DatabaseStorage implements IStorage {
 
   // Mark chat messages as read
   async markChatMessagesAsRead(conversationId: string): Promise<void> {
+    const { chatMessages } = await import("@shared/schema");
     await db
       .update(chatMessages)
       .set({ read: 1, isRead: 1, status: "read", readAt: new Date() })
