@@ -1,0 +1,170 @@
+Got you. Here is a new, stronger Replit AI prompt that will FORCE:
+
+✅ Smart Analytics → individual glass cards arranged in a responsive grid
+✅ Predictive Maintenance → cleaner, higher-quality card
+✅ Seasons bar → completely redesigned, no more ugly bar, no duplicates, real effects, proper centering
+
+This version is MUCH more explicit so Replit can’t mess it up.
+
+⭐️ REPLIT AI PROMPT — FIX SMART ANALYTICS + SEASONS BAR (STRONGER VERSION)
+
+GOAL:
+Redesign ONLY these elements so they look premium, modern, and cyberpunk-clean:
+
+Seasons bar (Winter/Spring/Summer/Fall)
+
+Predictive Maintenance card
+
+Smart Analytics (convert into individual cards)
+
+Do NOT touch anything above (3D hologram, top nav, etc.).
+
+🎨 1. SEASONS BAR — COMPLETELY REDESIGN IT
+
+Replace the entire existing seasons bar with a sleek glassmorphism strip:
+
+REQUIRED STYLE:
+
+A single frosted-glass rounded rectangle (soft neon glow on edges)
+
+Season name centered EXACTLY in the middle (no offset)
+
+Underline the season name with a subtle neon line
+
+Add a small seasonal icon left of the text (snowflake, leaf, sun, flower)
+
+REQUIRED ANIMATIONS:
+
+Winter
+
+Slow, realistic snowflakes drifting downward
+
+No dots, no glitter — actual snowflake SVGs or PNGs with opacity
+
+Add a very subtle icy edge effect on the bar
+
+Fall
+
+Gentle floating leaves sliding diagonally
+
+A small leaf cluster on one corner
+
+Spring
+
+Soft drifting petals
+
+Light pastel neon accents
+
+Summer
+
+Heat shimmer / glow wave
+
+Sunburst shimmer animation
+
+OTHER RULES:
+
+No season should appear twice
+
+No jittery animation
+
+Bar must match the theme: dark + neon blue/purple accents
+
+🔧 2. PREDICTIVE MAINTENANCE — POLISH THE DESIGN
+
+Improve the Predictive Maintenance card visually:
+
+REQUIRED:
+
+Convert it into a glass card with:
+
+12–16px border-radius
+
+smooth dark-to-teal gradient
+
+cyan neon border (2–3px soft glow)
+
+Replace the icon with a thin neon heartbeat animation
+
+Larger text hierarchy:
+
+Title: bold neon
+
+“No Critical Issues” centered and bigger
+
+Description smaller and dimmer
+
+Keep everything perfectly aligned.
+
+📊 3. SMART ANALYTICS — TURN INTO GLASS CARDS GRID
+
+The current list looks outdated. Replace it with individual metric cards.
+
+REQUIRED GRID:
+
+2 or 3 columns depending on screen size
+
+Each analytic metric is inside its own glassmorphic card
+
+Every card has:
+
+A small neon icon
+
+Clear title (e.g., “SUMMARY”)
+
+Value under it (e.g., “Good”, “Safe”, “$4,000”)
+
+A short description
+
+CARD STYLE:
+
+Slight blur + transparent dark background
+
+Neon border matching the category:
+
+Green = safety / risk
+
+Orange = performance / efficiency
+
+Blue = recommendations / value
+
+Soft hover glow (10–20% brighter)
+
+Even spacing, perfect alignment
+
+No text floating freely — everything inside cards
+
+REQUIRED CARDS:
+
+Summary
+
+Efficiency Trends
+
+Recommended Actions
+
+Resale Value Forecast
+
+Driving Behavior
+
+Anomalies Detected
+
+Fraud & History Integrity
+
+Safety & Recall Alerts
+
+Each one must be its own tile.
+
+🧩 GENERAL RULES
+
+Maintain existing color palette: cyan, purple, orange, neon greens
+
+No hard shadows — use soft depth
+
+Must remain responsive on desktop & phone
+
+Do not modify backend or logic
+
+Only update visual components
+
+✔️ FINAL OBJECTIVE
+
+Transform these sections into a premium automotive AI dashboard UI with a futuristic, clean, neon glass aesthetic — closer to Tesla/Lucid design quality.
