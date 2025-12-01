@@ -5418,6 +5418,73 @@ Thank you for trusting AutoRAY with your vehicle.`
     }
   });
 
+  // Get user's car listings
+  app.get("/api/listings/user", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const listings = await db.select().from(carListings).where(eq(carListings.userId, userId)).orderBy(desc(carListings.createdAt));
+      res.json(listings);
+    } catch (error: any) {
+      console.error("Error fetching user listings:", error);
+      res.status(500).json({ error: "Failed to fetch listings" });
+    }
+  });
+
+  // Get single listing
+  app.get("/api/listings/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const listing = await db.select().from(carListings).where(eq(carListings.id, id));
+      if (!listing.length) return res.status(404).json({ error: "Listing not found" });
+      res.json(listing[0]);
+    } catch (error: any) {
+      console.error("Error fetching listing:", error);
+      res.status(500).json({ error: "Failed to fetch listing" });
+    }
+  });
+
+  // Update listing
+  app.put("/api/listings/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      const { id } = req.params;
+
+      // Verify ownership
+      const listing = await db.select().from(carListings).where(eq(carListings.id, id));
+      if (!listing.length || listing[0].userId !== userId) {
+        return res.status(403).json({ error: "Unauthorized - not your listing" });
+      }
+
+      const updated = await db.update(carListings).set(req.body).where(eq(carListings.id, id)).returning();
+      res.json(updated[0]);
+    } catch (error: any) {
+      console.error("Error updating listing:", error);
+      res.status(500).json({ error: "Failed to update listing" });
+    }
+  });
+
+  // Delete listing
+  app.delete("/api/listings/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      const { id } = req.params;
+
+      // Verify ownership
+      const listing = await db.select().from(carListings).where(eq(carListings.id, id));
+      if (!listing.length || listing[0].userId !== userId) {
+        return res.status(403).json({ error: "Unauthorized - not your listing" });
+      }
+
+      await db.delete(carListings).where(eq(carListings.id, id));
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Error deleting listing:", error);
+      res.status(500).json({ error: "Failed to delete listing" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
