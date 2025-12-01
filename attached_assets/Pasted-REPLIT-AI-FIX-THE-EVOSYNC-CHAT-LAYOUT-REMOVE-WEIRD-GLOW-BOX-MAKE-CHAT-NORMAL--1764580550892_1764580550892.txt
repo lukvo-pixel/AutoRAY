@@ -1,0 +1,104 @@
+REPLIT AI — FIX THE EVOSYNC CHAT LAYOUT (REMOVE WEIRD GLOW BOX + MAKE CHAT NORMAL)
+
+===============================
+1. REMOVE THE BIG GLOWING CHAT BOX
+===============================
+Delete or hide the large glowing container at the top of chat.
+
+Remove any element like:
+.chat-gradient-box
+.chat-holo-box
+.chat-bg-box
+
+The chat should NOT start with a giant glowing rectangle.
+
+===============================
+2. CREATE A NORMAL, CENTERED CHAT COLUMN
+===============================
+
+.chat-wrapper {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 20px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+This keeps the chat narrow, readable, and centered.
+
+===============================
+3. SIMPLE, CLEAN MESSAGE BUBBLES
+===============================
+
+.user-msg {
+  max-width: 70%;
+  margin-left: auto;
+  background: #0bd4b7;
+  color: #003b33;
+  padding: 12px 16px;
+  border-radius: 16px 16px 4px 16px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+}
+
+.ai-msg {
+  max-width: 70%;
+  margin-right: auto;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 14px 16px;
+  color: #d8fff8;
+  border-radius: 16px 16px 16px 4px;
+  backdrop-filter: blur(10px);
+}
+
+===============================
+4. BEAUTIFUL EMPTY STATE (NO BIG BOX)
+===============================
+
+When there are no messages:
+
+.empty-state {
+  text-align: center;
+  color: #9bb5b0;
+  font-size: 16px;
+  margin: 50px 0;
+}
+
+Text: “Start a conversation with EvoSync”
+
+===============================
+5. FIX INPUT BAR (CLEAN + SIMPLE)
+===============================
+
+.chat-input-container {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 10px 30px 40px;
+}
+
+.chat-input {
+  background: rgba(255,255,255,0.06);
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 14px 18px;
+  width: 100%;
+  color: #d8fff8;
+}
+
+===============================
+6. KEEP THE PAGE CLEAN
+===============================
+• Fullscreen layout is good  
+• But ***chat area should NEVER stretch full width***  
+• Remove extra glowing containers  
+• Use real bubble spacing  
+
+===============================
+7. DO NOT CHANGE OTHER PAGES
+===============================
+Only apply this to EvoSync chat.
+
+END OF INSTRUCTIONS — IMPLEMENT EXACTLY
