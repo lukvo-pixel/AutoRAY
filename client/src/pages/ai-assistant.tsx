@@ -571,38 +571,42 @@ export default function AIAssistant() {
                         <Sparkles className="h-3 w-3 text-accent" />
                         Active Context
                       </p>
-                    <div className="space-y-1.5 text-xs">
-                      {activeVehicle ? (
-                        <>
-                          <div className="p-2 rounded-lg bg-accent/10 border border-accent/20">
-                            <p className="text-muted-foreground">Last Service</p>
-                            <p className="font-semibold">
-                              {maintenanceHistory.length > 0
-                                ? maintenanceHistory[maintenanceHistory.length - 1].category
-                                : "No records"}
-                            </p>
-                          </div>
-                          <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">
-                            <p className="text-muted-foreground">Next Service</p>
-                            <p className="font-semibold">
-                              {forecasts.length > 0
-                                ? `~${forecasts[0].estimatedMiles} mi`
-                                : "Check dashboard"}
-                            </p>
-                          </div>
-                          <div className="p-2 rounded-lg bg-chart-2/10 border border-chart-2/20">
-                            <p className="text-muted-foreground">Driving Type</p>
-                            <p className="font-semibold capitalize">
-                              {activeVehicle.drivingEnvironment || "city"}
-                            </p>
-                          </div>
-                        </>
-                      ) : (
-                        <p className="text-muted-foreground">Select vehicle to load context</p>
-                      )}
+                      <div className="space-y-1.5 text-xs">
+                        {activeVehicle ? (
+                          <>
+                            <div className="p-2 rounded-lg bg-accent/10 border border-accent/20">
+                              <p className="text-muted-foreground">Last Service</p>
+                              <p className="font-semibold">
+                                {maintenanceHistory.length > 0
+                                  ? maintenanceHistory[maintenanceHistory.length - 1].category
+                                  : "No records"}
+                              </p>
+                            </div>
+                            <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">
+                              <p className="text-muted-foreground">Next Service</p>
+                              <p className="font-semibold">
+                                {forecasts.length > 0
+                                  ? `~${forecasts[0].estimatedMiles} mi`
+                                  : "Check dashboard"}
+                              </p>
+                            </div>
+                            <div className="p-2 rounded-lg bg-chart-2/10 border border-chart-2/20">
+                              <p className="text-muted-foreground">Driving Type</p>
+                              <p className="font-semibold capitalize">
+                                {activeVehicle.drivingEnvironment || "city"}
+                              </p>
+                            </div>
+                          </>
+                        ) : (
+                          <p className="text-muted-foreground">Select vehicle to load context</p>
+                        )}
+                      </div>
                     </div>
-                  </div>
 
+                    <Separator className="my-2" />
+
+                    {/* Quick Actions Section */}
+                    <div className="space-y-2">
                       <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
                         <Zap className="h-3 w-3 text-primary" />
                         Quick Actions
