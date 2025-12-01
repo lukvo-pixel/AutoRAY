@@ -4,7 +4,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Car, Plus, MapPin, Gauge, AlertCircle, Store } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Car, Plus, MapPin, Gauge, AlertCircle, Store, Check, X } from "lucide-react";
 import { lazy } from "react";
 
 const CarSellerDashboard = lazy(() => import("@/pages/car-seller-dashboard"));
@@ -23,6 +24,11 @@ interface CarListing {
   state: string;
   condition: string;
   bodyType: string;
+  transmission?: string;
+  drivetrain?: string;
+  fuelType?: string;
+  color?: string;
+  titleStatus?: string;
   photos?: string[];
   negotiable?: boolean;
 }
@@ -36,6 +42,8 @@ export default function ExploreCarFinder() {
   const [selectedBodyTypes, setSelectedBodyTypes] = useState<string[]>([]);
   const [selectedMileage, setSelectedMileage] = useState<string[]>([]);
   const [location, setLocation] = useState("");
+  const [selectedCars, setSelectedCars] = useState<Set<string>>(new Set());
+  const [showComparison, setShowComparison] = useState(false);
 
   // Fetch real listings from database
   const { data: allListings = [], isLoading } = useQuery({
@@ -95,6 +103,20 @@ export default function ExploreCarFinder() {
 
   const toggleFilter = (item: string, current: string[], setter: (v: string[]) => void) => {
     setter(current.includes(item) ? current.filter(i => i !== item) : [...current, item]);
+  };
+
+  const toggleCarSelection = (carId: string) => {
+    const newSelected = new Set(selectedCars);
+    if (newSelected.has(carId)) {
+      newSelected.delete(carId);
+    } else {
+      newSelected.add(carId);
+    }
+    setSelectedCars(newSelected);
+  };
+
+  const getSelectedCarsData = () => {
+    return filteredCars.filter(car => selectedCars.has(car.id));
   };
 
   return (
@@ -326,8 +348,18 @@ export default function ExploreCarFinder() {
 
           {/* Listings Grid - Right */}
           <div className="lg:col-span-3 space-y-4">
-            {/* CTA Button */}
-            <div className="flex justify-end">
+            {/* CTA Buttons */}
+            <div className="flex justify-end gap-2 flex-wrap">
+              {selectedCars.size >= 2 && (
+                <Button
+                  onClick={() => setShowComparison(true)}
+                  className="gap-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600"
+                  data-testid="button-compare-cars"
+                >
+                  <Check className="h-4 w-4" />
+                  Compare {selectedCars.size} Cars
+                </Button>
+              )}
               <Button
                 onClick={() => navigate("/marketplace/list-car")}
                 className="gap-2 bg-gradient-to-r from-cyan-500 to-blue-500"
@@ -348,12 +380,38 @@ export default function ExploreCarFinder() {
                 {filteredCars.map(car => (
                   <Card
                     key={car.id}
-                    className="overflow-hidden bg-gradient-to-br from-card/80 to-card/40 border-primary/20 hover-elevate transition-all cursor-pointer"
-                    onClick={() => navigate(`/car/${car.id}`)}
+                    className={`overflow-hidden bg-gradient-to-br from-card/80 to-card/40 border-primary/20 transition-all cursor-pointer relative ${
+                      selectedCars.has(car.id)
+                        ? "border-purple-500/50 ring-2 ring-purple-500/30 hover-elevate"
+                        : "hover-elevate"
+                    }`}
                     data-testid={`card-car-${car.id}`}
                   >
-                    {/* Image */}
-                    <div className="w-full h-40 bg-gradient-to-br from-primary/20 to-purple-500/20 flex items-center justify-center overflow-hidden">
+                    {/* Checkbox */}
+                    <div
+                      className="absolute top-2 right-2 z-10"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleCarSelection(car.id);
+                      }}
+                    >
+                      <div
+                        className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${
+                          selectedCars.has(car.id)
+                            ? "bg-purple-500 border-purple-600"
+                            : "border-slate-400 bg-slate-700/30 hover:border-purple-400"
+                        }`}
+                        data-testid={`checkbox-car-${car.id}`}
+                      >
+                        {selectedCars.has(car.id) && <Check className="h-3 w-3 text-white" />}
+                      </div>
+                    </div>
+
+                    {/* Image - click to navigate */}
+                    <div
+                      className="w-full h-40 bg-gradient-to-br from-primary/20 to-purple-500/20 flex items-center justify-center overflow-hidden"
+                      onClick={() => navigate(`/car/${car.id}`)}
+                    >
                       {car.photos?.[0] ? (
                         <img src={car.photos[0]} alt={`${car.year} ${car.make} ${car.model}`} className="w-full h-full object-cover" />
                       ) : (
@@ -362,7 +420,7 @@ export default function ExploreCarFinder() {
                     </div>
 
                     {/* Content */}
-                    <div className="p-4 space-y-3">
+                    <div className="p-4 space-y-3" onClick={() => navigate(`/car/${car.id}`)}>
                       {/* Title */}
                       <div>
                         <h3 className="font-bold text-white">
@@ -416,6 +474,178 @@ export default function ExploreCarFinder() {
       ) : (
         <CarSellerDashboard />
       )}
+
+      {/* Comparison Modal */}
+      <Dialog open={showComparison} onOpenChange={setShowComparison}>
+        <DialogContent className="max-w-6xl max-h-[90vh] overflow-auto bg-slate-900 border-slate-700">
+          <DialogHeader>
+            <DialogTitle className="text-2xl bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+              Compare {selectedCars.size} Cars
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-slate-700">
+                  <th className="text-left p-3 text-slate-300 font-semibold w-32">Spec</th>
+                  {getSelectedCarsData().map(car => (
+                    <th key={car.id} className="text-left p-3 text-cyan-300 font-semibold min-w-48 border-l border-slate-700">
+                      <div className="space-y-2">
+                        <p className="font-bold text-white">
+                          {car.year} {car.make} {car.model}
+                        </p>
+                        {car.photos?.[0] && (
+                          <img src={car.photos[0]} alt={`${car.year} ${car.make}`} className="w-full h-20 object-cover rounded" />
+                        )}
+                      </div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {/* Price */}
+                <tr className="border-b border-slate-700/50 hover:bg-slate-800/30">
+                  <td className="p-3 text-slate-400 font-medium">Price</td>
+                  {getSelectedCarsData().map(car => (
+                    <td key={car.id} className="p-3 border-l border-slate-700/30">
+                      <span className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
+                        ${(car.price / 100).toLocaleString()}
+                      </span>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Mileage */}
+                <tr className="border-b border-slate-700/50 hover:bg-slate-800/30">
+                  <td className="p-3 text-slate-400 font-medium">Mileage</td>
+                  {getSelectedCarsData().map(car => (
+                    <td key={car.id} className="p-3 text-slate-200 border-l border-slate-700/30">
+                      {car.mileage.toLocaleString()} mi
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Condition */}
+                <tr className="border-b border-slate-700/50 hover:bg-slate-800/30">
+                  <td className="p-3 text-slate-400 font-medium">Condition</td>
+                  {getSelectedCarsData().map(car => (
+                    <td key={car.id} className="p-3 border-l border-slate-700/30">
+                      <span className="px-2 py-1 bg-primary/20 text-cyan-300 rounded text-xs capitalize font-medium">
+                        {car.condition}
+                      </span>
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Body Type */}
+                <tr className="border-b border-slate-700/50 hover:bg-slate-800/30">
+                  <td className="p-3 text-slate-400 font-medium">Body Type</td>
+                  {getSelectedCarsData().map(car => (
+                    <td key={car.id} className="p-3 text-slate-200 border-l border-slate-700/30">
+                      {car.bodyType}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Transmission */}
+                <tr className="border-b border-slate-700/50 hover:bg-slate-800/30">
+                  <td className="p-3 text-slate-400 font-medium">Transmission</td>
+                  {getSelectedCarsData().map(car => (
+                    <td key={car.id} className="p-3 text-slate-200 border-l border-slate-700/30">
+                      {car.transmission || "—"}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Drivetrain */}
+                <tr className="border-b border-slate-700/50 hover:bg-slate-800/30">
+                  <td className="p-3 text-slate-400 font-medium">Drivetrain</td>
+                  {getSelectedCarsData().map(car => (
+                    <td key={car.id} className="p-3 text-slate-200 border-l border-slate-700/30">
+                      {car.drivetrain || "—"}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Fuel Type */}
+                <tr className="border-b border-slate-700/50 hover:bg-slate-800/30">
+                  <td className="p-3 text-slate-400 font-medium">Fuel Type</td>
+                  {getSelectedCarsData().map(car => (
+                    <td key={car.id} className="p-3 text-slate-200 border-l border-slate-700/30">
+                      {car.fuelType || "—"}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Color */}
+                <tr className="border-b border-slate-700/50 hover:bg-slate-800/30">
+                  <td className="p-3 text-slate-400 font-medium">Color</td>
+                  {getSelectedCarsData().map(car => (
+                    <td key={car.id} className="p-3 text-slate-200 border-l border-slate-700/30">
+                      {car.color || "—"}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Title Status */}
+                <tr className="border-b border-slate-700/50 hover:bg-slate-800/30">
+                  <td className="p-3 text-slate-400 font-medium">Title Status</td>
+                  {getSelectedCarsData().map(car => (
+                    <td key={car.id} className="p-3 text-slate-200 border-l border-slate-700/30">
+                      {car.titleStatus || "—"}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Location */}
+                <tr className="border-b border-slate-700/50 hover:bg-slate-800/30">
+                  <td className="p-3 text-slate-400 font-medium">Location</td>
+                  {getSelectedCarsData().map(car => (
+                    <td key={car.id} className="p-3 text-slate-200 border-l border-slate-700/30">
+                      {car.city}, {car.state}
+                    </td>
+                  ))}
+                </tr>
+
+                {/* Negotiable */}
+                <tr className="hover:bg-slate-800/30">
+                  <td className="p-3 text-slate-400 font-medium">Negotiable</td>
+                  {getSelectedCarsData().map(car => (
+                    <td key={car.id} className="p-3 border-l border-slate-700/30">
+                      {car.negotiable ? (
+                        <Check className="h-5 w-5 text-green-400" />
+                      ) : (
+                        <X className="h-5 w-5 text-red-400" />
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <DialogFooter className="pt-4">
+            <Button
+              variant="outline"
+              onClick={() => setShowComparison(false)}
+              data-testid="button-close-comparison"
+            >
+              Close
+            </Button>
+            <Button
+              className="gap-2 bg-gradient-to-r from-cyan-500 to-blue-500"
+              onClick={() => {
+                const carIds = Array.from(selectedCars);
+                navigate(`/marketplace?compare=${carIds.join(',')}`);
+              }}
+              data-testid="button-view-details"
+            >
+              View Details
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
