@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
+import { useAuth } from "@/hooks/useAuth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Car, Plus, MapPin, Gauge, AlertCircle } from "lucide-react";
+import { Car, Plus, MapPin, Gauge, AlertCircle, Store } from "lucide-react";
 
-type MarketplaceTab = "used" | "new";
+type MarketplaceTab = "used" | "new" | "seller";
 
 interface CarListing {
   id: string;
@@ -22,6 +24,8 @@ interface CarListing {
 // No fake/placeholder data - only real user-created listings
 
 export default function ExploreCarFinder() {
+  const [, navigate] = useLocation();
+  const { isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState<MarketplaceTab>("used");
   const [showListModal, setShowListModal] = useState(false);
   const [priceRange, setPriceRange] = useState([0, 100000]);
@@ -52,7 +56,7 @@ export default function ExploreCarFinder() {
       </div>
 
       {/* Tab Toggle */}
-      <div className="flex gap-3">
+      <div className="flex gap-3 flex-wrap">
         <button
           onClick={() => setActiveTab("used")}
           className={`px-6 py-2 rounded-full font-medium transition-all duration-200 ${
@@ -75,6 +79,20 @@ export default function ExploreCarFinder() {
         >
           New Cars Marketplace
         </button>
+        {isAuthenticated && (
+          <button
+            onClick={() => setActiveTab("seller")}
+            className={`px-6 py-2 rounded-full font-medium transition-all duration-200 flex items-center gap-2 ${
+              activeTab === "seller"
+                ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50 scale-105"
+                : "bg-background/50 border border-primary/20 text-muted-foreground hover:text-foreground"
+            }`}
+            data-testid="button-seller-dashboard-tab"
+          >
+            <Store className="h-4 w-4" />
+            Seller Dashboard
+          </button>
+        )}
       </div>
 
       {/* Hero Summary Bar */}

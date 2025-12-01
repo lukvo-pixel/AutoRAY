@@ -1,0 +1,148 @@
+Tell Replit AI this exact prompt:
+
+🔧 Replit AI – Implement Seller Dashboard for Car Finder
+
+I need you to create a Seller Dashboard inside the Car Finder section. Follow these requirements exactly:
+
+1. Add a new navigation entry
+
+Inside the “Car Finder” area, add a new button called:
+
+“Seller Dashboard”
+
+Place it next to the existing buttons:
+
+Used Cars Marketplace
+
+New Cars Marketplace
+
+List Your Car for Sale
+
+The button should route to a new page:
+/car-finder/seller-dashboard
+
+2. Build the Seller Dashboard page
+
+Create a new page that displays all relevant seller information.
+
+SECTION A — Seller Profile
+
+Show the seller’s stored personal information:
+
+Full Name
+
+Phone Number
+
+Email
+
+City / State
+
+Optional: Profile photo
+
+Add an Edit Profile button that allows the seller to update their information.
+
+SECTION B — Cars the Seller is Selling
+
+Display ALL vehicles the seller has listed, with a card layout similar to the mechanic's “Services Offered”.
+
+Each car card should include:
+
+Car Photo
+
+Year, Make, Model
+
+Mileage
+
+Price
+
+Condition
+
+Description
+
+Date posted
+
+Under each car card:
+
+Edit Listing button
+
+Delete Listing button
+
+(ONLY the seller can edit or delete. Buyers should not see these options.)
+
+SECTION C — Seller Tools
+
+Add a small tools section:
+
++ Add New Car Listing
+
+View My Listings
+
+Messages from Buyers
+
+Analytics (Views, Saves, Inquiries) — leave placeholder boxes for now.
+
+3. Access Control
+
+IMPORTANT:
+Only the logged-in seller can access the Seller Dashboard.
+If a buyer (normal user) tries to visit the page:
+
+Show message:
+“❌ You do not have permission to access this dashboard.”
+
+4. When a seller lists a car…
+
+Ensure that:
+
+The listing appears in the marketplace
+
+AND automatically appears inside the Seller Dashboard under “Cars I'm Selling”
+
+Do not create duplicate listings each time.
+Use the seller’s user ID to link all listings to them.
+
+5. UI Style Requirements
+
+Match the existing EvoSync / AutoRAY layout:
+
+Glassmorphism
+
+Rounded corners
+
+Neon blue accents
+
+Dark mode compatible
+
+Responsive card grid
+
+Animated hover effects
+
+Spacing consistent with the mechanic dashboard
+
+Follow the same spacing, shadows, glow, and layout styles already used.
+
+6. File Structure
+
+Create or update pages/components as needed, such as:
+
+/pages/car-finder/seller-dashboard.tsx
+
+/components/car-finder/SellerCarCard.tsx
+
+/components/car-finder/SellerProfileCard.tsx
+
+/components/car-finder/SellerTools.tsx
+
+Make sure everything hooks into existing API endpoints for listings.
+
+7. Do NOT break existing Car Finder UI
+
+Keep:
+
+Filters
+
+Stats (total listings, avg price, top region)
+
+Car listing grid
+
+Only add the dashboard; do not modify or remove existing functions.
