@@ -616,14 +616,15 @@ export default function Dashboard() {
 
         return (
           <div className="season-banner" data-testid="strip-seasonal-maintenance">
-            {/* Subtle snowfall for winter only */}
+            {/* Snowfall for winter only */}
             {season === "winter" && (
               <>
-                {[...Array(8)].map((_, i) => (
+                {[...Array(15)].map((_, i) => (
                   <div key={`flake-${i}`} className="snowflake" style={{
                     left: `${Math.random() * 100}%`,
-                    animationDelay: `${Math.random() * 12}s`
-                  }} />
+                    animationDelay: `${Math.random() * 8}s`,
+                    "--drift": `${(Math.random() - 0.5) * 40}px`
+                  } as React.CSSProperties} />
                 ))}
               </>
             )}
