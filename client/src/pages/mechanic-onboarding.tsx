@@ -27,19 +27,8 @@ export default function MechanicOnboarding() {
   const form = useForm<InsertMechanics>({
     resolver: zodResolver(insertMechanicsSchema),
     defaultValues: {
-      businessName: "",
-      address: "",
-      phone: "",
-      website: "",
       services: [],
       servicesDetail: [],
-      latitude: "",
-      longitude: "",
-      yearsInBusiness: undefined,
-      description: "",
-      photos: [],
-      specializations: [],
-      certifications: [],
     },
   });
 

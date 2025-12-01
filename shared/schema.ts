@@ -608,8 +608,8 @@ export const insertMechanicsSchema = createInsertSchema(mechanics).omit({
   messagesReceived: true, // Backend manages this
   views: true, // Backend manages this
 }).extend({
-  businessName: z.string().min(1).max(200),
-  address: z.string().min(1).max(300),
+  businessName: z.string().min(1).max(200).optional().or(z.literal("")),
+  address: z.string().min(1).max(300).optional().or(z.literal("")),
   city: z.string().max(100).optional(),
   state: z.string().max(50).optional(),
   zipcode: z.string().max(20).optional(),
