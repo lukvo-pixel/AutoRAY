@@ -641,161 +641,7 @@ export default function AIAssistant() {
         />
 
         {/* Main Content - Fullscreen Chat */}
-        <div className="flex-1 flex flex-col overflow-hidden gap-0">
-          {/* Chat Header */}
-          <div className="flex-shrink-0 border-b border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-3 flex items-center gap-2">
-            <button
-              onClick={() => setIsDrawerOpen(!isDrawerOpen)}
-              className="flex flex-col gap-1.5 cursor-pointer hover:opacity-70 transition-opacity"
-              data-testid="button-burger-menu"
-            >
-              <div className="w-5 h-0.5 bg-accent rounded-sm" />
-              <div className="w-5 h-0.5 bg-accent rounded-sm" />
-              <div className="w-5 h-0.5 bg-accent rounded-sm" />
-            </button>
-            <MessageCircle className="h-4 w-4 text-accent" />
-            <h2 className="text-sm font-semibold">EvoSync AI Assistant</h2>
-          </div>
-
-          {/* Messages Area - Scrollable */}
-          <div className="flex-1 overflow-hidden">
-            <ScrollArea className="h-full px-6 chat-scroll-area" data-testid="scroll-chat-messages">
-              <div className="chat-container chat-messages">
-                {loadingHistory ? (
-                  <div className="flex items-center justify-center py-8">
-                    <div className="text-center">
-                      <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-2" />
-                      <p className="text-sm text-muted-foreground">Loading context...</p>
-                    </div>
-                  </div>
-                ) : chatHistory.length === 0 && !isStreaming && !streamingMessage ? (
-                  <div className="text-left pt-2">
-                    <p className="text-xs text-muted-foreground">Start a conversation with EvoSync</p>
-                  </div>
-                ) : (
-                  <>
-                    {chatHistory.map((msg) => (
-                      <div key={msg.id} className="chat-message-wrapper">
-                        <div className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                          <div className={msg.role === 'user' ? 'user-message' : 'ai-message'}>
-                            <MarkdownMessage content={msg.content} />
-                            {msg.createdAt && (
-                              <p className="text-xs opacity-50 mt-1">
-                                {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                        {msg.suggestedActions && msg.suggestedActions.length > 0 && (
-                          <div className="flex justify-start pl-0 mt-2">
-                            <div className="flex flex-wrap gap-2 max-w-xs lg:max-w-md">
-                              {msg.suggestedActions.map((action) => (
-                                <Button
-                                  key={action.action}
-                                  size="sm"
-                                  variant="outline"
-                                  className="text-xs h-7 px-2"
-                                  onClick={() => handleSuggestedAction(action.action)}
-                                  data-testid={`button-action-${action.action}`}
-                                >
-                                  {action.icon ? <action.icon className="h-3 w-3 mr-1" /> : <Wrench className="h-3 w-3 mr-1" />}
-                                  {action.label}
-                                </Button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                    
-                    {streamingMessage && (
-                      <div className="chat-message-wrapper">
-                        <div className="flex justify-start">
-                          <div className="ai-message">
-                            <MarkdownMessage content={streamingMessage} />
-                            {isStreaming && (
-                              <div className="flex gap-1 mt-2">
-                                <div className="h-2 w-2 bg-accent rounded-full animate-pulse" />
-                                <div className="h-2 w-2 bg-accent rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
-                                <div className="h-2 w-2 bg-accent rounded-full animate-pulse" style={{ animationDelay: '0.4s' }} />
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                        {streamingActions.length > 0 && !isStreaming && (
-                          <div className="flex justify-start pl-0 mt-2">
-                            <div className="flex flex-wrap gap-2 max-w-xs lg:max-w-md">
-                              {streamingActions.map((action) => (
-                                <Button
-                                  key={action.action}
-                                  size="sm"
-                                  variant="outline"
-                                  className="text-xs h-7 px-2"
-                                  onClick={() => handleSuggestedAction(action.action)}
-                                  data-testid={`button-action-${action.action}`}
-                                >
-                                  {action.icon ? <action.icon className="h-3 w-3 mr-1" /> : <Wrench className="h-3 w-3 mr-1" />}
-                                  {action.label}
-                                </Button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </>
-                )}
-                <div ref={messagesEndRef} />
-              </div>
-            </ScrollArea>
-          </div>
-
-          {/* Smart Prompts (when empty) - Above Input Bar */}
-          {chatHistory.length === 0 && !streamingMessage && !isStreaming && (
-            <div className="flex-shrink-0 px-6 py-3 border-t border-primary/10 space-y-2">
-              <p className="text-xs text-muted-foreground font-medium">Try Asking Me About...</p>
-              <div className="grid grid-cols-2 gap-2">
-                {smartPrompts.map((prompt) => (
-                  <button
-                    key={prompt.text}
-                    onClick={() => handleQuickAction(prompt.text)}
-                    className="text-left px-3 py-2 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-all text-xs line-clamp-2 flex items-start gap-2"
-                    data-testid={`prompt-suggestion-${prompt.text.substring(0, 8)}`}
-                  >
-                    <prompt.icon className="h-3 w-3 text-primary flex-shrink-0 mt-0.5" />
-                    {prompt.text}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Chat Input - Fixed at Bottom */}
-          <div className="flex-shrink-0 relative z-20 border-t border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-4">
-            <form onSubmit={handleSendMessage} className="flex gap-2">
-              <Input
-                value={chatMessage}
-                onChange={(e) => setChatMessage(e.target.value)}
-                placeholder="Ask about maintenance, costs, or vehicle health..."
-                disabled={isAIActive}
-                className="flex-1 bg-gradient-to-r from-background/50 to-background/30 border-primary/20 focus:border-primary/60 rounded-full focus:ring-primary/20 transition-all duration-200"
-                data-testid="input-chat-message"
-              />
-              <Button
-                type="submit"
-                disabled={isAIActive || !chatMessage.trim()}
-                className="px-4 bg-gradient-to-r from-accent to-primary hover:opacity-90 transition-opacity rounded-full"
-                data-testid="button-send-message"
-              >
-                {isAIActive ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Send className="h-4 w-4" />
-                )}
-              </Button>
-            </form>
-          </div>
-
+        <div className="flex-1 flex overflow-hidden gap-0">
           {/* HIDDEN LEFT PANEL - Vehicle Overview (Combined) */}
           <div className="hidden w-80 flex-shrink-0 flex flex-col p-4">
             <Card className="panel flex flex-col overflow-hidden">
@@ -952,6 +798,153 @@ export default function AIAssistant() {
               </ScrollArea>
             </Card>
           </div>
+
+          {/* RIGHT PANEL - Chat */}
+          <div className="flex-1 flex flex-col overflow-hidden bg-background/40 border-l border-primary/10">
+            {/* Chat Header */}
+            <div className="flex-shrink-0 border-b border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-3">
+              <div className="flex items-center gap-2">
+                <MessageCircle className="h-4 w-4 text-accent" />
+                <h2 className="text-sm font-semibold">EvoSync AI Assistant</h2>
+              </div>
+            </div>
+
+            {/* Chat Messages - Scrollable Content */}
+            <ScrollArea className="flex-1 px-6 py-4 chat-scroll-area" data-testid="scroll-chat-messages">
+              <div className="chat-container chat-messages">
+                {loadingHistory ? (
+                  <div className="flex items-center justify-center min-h-96">
+                    <div className="text-center">
+                      <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-2" />
+                      <p className="text-sm text-muted-foreground">Loading context...</p>
+                    </div>
+                  </div>
+                ) : chatHistory.length === 0 && !isStreaming && !streamingMessage ? (
+                  <div className="text-center py-8">
+                    <p className="text-sm text-muted-foreground">Start a conversation with EvoSync</p>
+                  </div>
+                ) : (
+                  <>
+                    {chatHistory.map((msg) => (
+                      <div key={msg.id} className="chat-message-wrapper">
+                        <div className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                          <div className={msg.role === 'user' ? 'user-message' : 'ai-message'}>
+                            <MarkdownMessage content={msg.content} />
+                            <p className="text-xs opacity-70 mt-1">
+                              {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </p>
+                          </div>
+                        </div>
+                        {msg.suggestedActions && msg.suggestedActions.length > 0 && (
+                          <div className="flex justify-start pl-0">
+                            <div className="flex flex-wrap gap-2 max-w-xs lg:max-w-md">
+                              {msg.suggestedActions.map((action) => (
+                                <Button
+                                  key={action.action}
+                                  size="sm"
+                                  variant="outline"
+                                  className="text-xs h-7 px-2"
+                                  onClick={() => handleSuggestedAction(action.action)}
+                                  data-testid={`button-action-${action.action}`}
+                                >
+                                  {action.icon ? <action.icon className="h-3 w-3 mr-1" /> : <Wrench className="h-3 w-3 mr-1" />}
+                                  {action.label}
+                                </Button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                    
+                    {streamingMessage && (
+                      <div className="chat-message-wrapper">
+                        <div className="flex justify-start">
+                          <div className="ai-message">
+                            <MarkdownMessage content={streamingMessage} />
+                            {isStreaming && (
+                              <div className="flex gap-1 mt-2">
+                                <div className="h-2 w-2 bg-accent rounded-full animate-pulse" />
+                                <div className="h-2 w-2 bg-accent rounded-full animate-pulse" style={{ animationDelay: '0.2s' }} />
+                                <div className="h-2 w-2 bg-accent rounded-full animate-pulse" style={{ animationDelay: '0.4s' }} />
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        {streamingActions.length > 0 && !isStreaming && (
+                          <div className="flex justify-start pl-0">
+                            <div className="flex flex-wrap gap-2 max-w-xs lg:max-w-md">
+                              {streamingActions.map((action) => (
+                                <Button
+                                  key={action.action}
+                                  size="sm"
+                                  variant="outline"
+                                  className="text-xs h-7 px-2"
+                                  onClick={() => handleSuggestedAction(action.action)}
+                                  data-testid={`button-action-${action.action}`}
+                                >
+                                  {action.icon ? <action.icon className="h-3 w-3 mr-1" /> : <Wrench className="h-3 w-3 mr-1" />}
+                                  {action.label}
+                                </Button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+                <div ref={messagesEndRef} />
+              </div>
+            </ScrollArea>
+
+            {/* Smart Prompts (when empty) - Above Input Bar */}
+            {chatHistory.length === 0 && !streamingMessage && !isStreaming && (
+              <div className="flex-shrink-0 px-6 py-3 border-t border-primary/10 space-y-2">
+                <p className="text-xs text-muted-foreground font-medium">Try Asking Me About...</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {smartPrompts.map((prompt) => (
+                    <button
+                      key={prompt.text}
+                      onClick={() => handleQuickAction(prompt.text)}
+                      className="text-left px-3 py-2 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-all text-xs line-clamp-2 flex items-start gap-2"
+                      data-testid={`prompt-suggestion-${prompt.text.substring(0, 8)}`}
+                    >
+                      <prompt.icon className="h-3 w-3 text-primary flex-shrink-0 mt-0.5" />
+                      {prompt.text}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Chat Input - Fixed at Bottom with High Z-Index */}
+            <div className="flex-shrink-0 relative z-20 border-t border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-4">
+              <form onSubmit={handleSendMessage} className="flex gap-2">
+                <Input
+                  value={chatMessage}
+                  onChange={(e) => setChatMessage(e.target.value)}
+                  placeholder="Ask about maintenance, costs, or vehicle health..."
+                  disabled={isAIActive}
+                  className="flex-1 bg-gradient-to-r from-background/50 to-background/30 border-primary/20 focus:border-primary/60 rounded-full focus:ring-primary/20 transition-all duration-200"
+                  data-testid="input-chat-message"
+                />
+                <Button
+                  type="submit"
+                  disabled={isAIActive || !chatMessage.trim()}
+                  className="px-4 bg-gradient-to-r from-accent to-primary hover:opacity-90 transition-opacity rounded-full"
+                  data-testid="button-send-message"
+                >
+                  {isAIActive ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Send className="h-4 w-4" />
+                  )}
+                </Button>
+              </form>
+            </div>
+          </div>
+
         </div>
       </div>
       </div>
