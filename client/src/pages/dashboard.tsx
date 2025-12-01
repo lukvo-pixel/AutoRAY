@@ -553,14 +553,27 @@ export default function Dashboard() {
         </CardHeader>
         <CardContent className="relative z-10 pt-2">
           <div className="hologram-grid" />
-          <div className="relative w-full hologram-car" style={{ height: "auto", minHeight: "200px", maxHeight: "400px" }}>
+          <div className="hologram-viewer-container group">
             <CarHologramViewer 
               className="w-full h-full"
               autoRotate={true}
               initialDistance={0.65}
               modelPath={hologramModelPath || undefined}
+              style={{ height: "auto", minHeight: "200px", maxHeight: "400px" }}
             />
-            <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between bg-black/50 backdrop-blur-md border border-primary/20 rounded-md p-2">
+            {/* Circular Play/Pause Button on Hover */}
+            <button 
+              className="hologram-play-button"
+              aria-label="Play/Pause hologram"
+              data-testid="button-hologram-toggle"
+            >
+              <div className="h-5 w-5 flex items-center justify-center">
+                <div className="h-2 w-2 bg-cyan-400 rounded-full" />
+              </div>
+            </button>
+            
+            {/* Bottom Info */}
+            <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between pointer-events-none">
               <div className="flex items-center gap-1.5">
                 <div className="h-1.5 w-1.5 bg-primary rounded-full animate-pulse" />
                 <span className="text-xs font-medium text-primary/80">{t('dashboard.hologramActive')}</span>
@@ -598,9 +611,9 @@ export default function Dashboard() {
 
         const recommendations: Record<string, string> = {
           winter: "Winter — Brake System & Battery Check Recommended",
-          spring: "Spring — Suspension & Tire Alignment Check Recommended",
-          summer: "Summer — Cooling System & Fluid Levels Check Recommended",
-          fall: "Fall — Brake Pads & Lighting System Check Recommended"
+          spring: "Spring — AC Filter & Cabin Air Check Recommended",
+          summer: "Summer — Coolant & Heat System Check Recommended",
+          fall: "Fall — Tire Grip & Brake Pad Inspection Recommended"
         };
 
         return (
