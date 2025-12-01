@@ -25,23 +25,6 @@ import { useTranslation } from "react-i18next";
 import { useMechanicContext } from "@/contexts/mechanic-context";
 import { SidebarUserCard } from "@/components/sidebar-user-card";
 
-/* Sidebar Theme Styles - Using Global Variables */
-const sidebarStyles = `
-  .sidebar-icon {
-    color: var(--icon-color);
-    stroke: var(--icon-color);
-    fill: var(--icon-color);
-  }
-  .sidebar-label {
-    color: var(--text-primary);
-  }
-  .sidebar-selected {
-    color: var(--accent-color);
-    background: var(--accent-light);
-    border-left: 3px solid var(--accent-color);
-  }
-` as const;
-
 const menuItems = [
   {
     translationKey: "navigation.dashboard",

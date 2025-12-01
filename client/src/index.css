@@ -129,21 +129,6 @@ body {
   --chart-3: 197 89% 48%;
   --chart-4: 43 74% 66%;
   --chart-5: 27 87% 67%;
-  
-  /* Semantic Theme Variables - All UI elements should use these */
-  --text-primary: hsl(var(--foreground));
-  --text-secondary: hsl(var(--muted-foreground));
-  --text-tertiary: hsl(240 5% 45%);
-  --bg-primary: hsl(var(--background));
-  --bg-secondary: hsl(var(--card));
-  --bg-hover: hsl(var(--card));
-  --border-color: hsl(var(--border));
-  --accent-color: hsl(var(--primary));
-  --accent-light: hsla(var(--primary), 0.2);
-  --accent-dark: hsla(var(--primary), 0.6);
-  --icon-color: hsl(var(--primary));
-  --icon-muted: hsl(var(--muted-foreground));
-  --hologram-color: hsl(var(--primary));
 }
 
 /* DARK MODE */
@@ -153,19 +138,6 @@ body {
   --opaque-button-border-intensity: 12;
   --elevate-1: rgba(0, 212, 255, .08);
   --elevate-2: rgba(0, 212, 255, .15);
-  --text-primary: hsl(var(--foreground));
-  --text-secondary: hsl(var(--muted-foreground));
-  --text-tertiary: hsl(240 5% 45%);
-  --bg-primary: hsl(var(--background));
-  --bg-secondary: hsl(var(--card));
-  --bg-hover: hsl(var(--card));
-  --border-color: hsl(var(--border));
-  --accent-color: hsl(var(--primary));
-  --accent-light: hsla(var(--primary), 0.2);
-  --accent-dark: hsla(var(--primary), 0.6);
-  --icon-color: hsl(var(--primary));
-  --icon-muted: hsl(var(--muted-foreground));
-  --hologram-color: hsl(var(--primary));
 }
 
 @layer base {
