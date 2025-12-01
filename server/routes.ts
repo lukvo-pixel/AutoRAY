@@ -3835,7 +3835,7 @@ You behave EXACTLY like a real professional mechanic.
       res.json(count || 0);
     } catch (error: any) {
       console.error("[/api/chat/unread/mechanic] Error:", error);
-      res.json(0);
+      res.status(500).json({ error: error.message });
     }
   });
 
@@ -4633,7 +4633,7 @@ You behave EXACTLY like a real professional mechanic.
       // AUTO-MESSAGING: Send automatic system message on booking status change
       if (["accepted", "in_service", "declined", "completed"].includes(status)) {
         try {
-          // Get or create mechanic conversation
+          // Get or create mechanic conversation (between customer and mechanic's user)
           const conversation = await storage.getOrCreateMechanicConversation(booking.mechanicId, booking.userId, bookingId);
           
           if (conversation && conversation.id) {
@@ -4650,8 +4650,8 @@ You behave EXACTLY like a real professional mechanic.
             
             const messageContent = systemMessageTemplates[status];
             if (messageContent) {
-              // Send system message from mechanic account (userId as sender since system messages need a sender)
-              await storage.createMessage(conversation.id, booking.mechanicId, messageContent, "system");
+              // Send system message from mechanic's user ID
+              await storage.createMessage(conversation.id, mechanic.userId, messageContent, "system");
               console.log(`[Booking→Chat] Auto-sent ${status} system message for booking ${bookingId}`);
             }
           }

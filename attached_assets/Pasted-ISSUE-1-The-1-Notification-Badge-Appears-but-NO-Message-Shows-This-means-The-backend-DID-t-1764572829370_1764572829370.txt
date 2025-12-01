@@ -1,0 +1,168 @@
+ISSUE 1 — The “1” Notification Badge Appears, but NO Message Shows
+
+This means:
+
+✅ The backend DID try to create a conversation/message
+❌ But the conversation is linked to a shopId, NOT the mechanic’s userId
+❌ So the UI cannot load the conversation (chat list only loads user-to-user chats)
+
+This results in:
+
+Badge says 1 new message
+
+Inbox loads 0 messages
+
+Clicking mechanic conversations does nothing
+
+Sending messages does nothing
+
+This is 100% because the messaging system still uses:
+
+mechanic.shopId
+
+
+instead of:
+
+mechanic.mechanicUserId
+
+
+Your chat system only works with actual users, not shop entities.
+
+🚨 ISSUE 2 — “Mechanic Accepted Appointment” Notifications Are Being SENT but Cannot DISPLAY
+
+Why?
+
+Because your conversation model requires:
+
+participantA = userId
+
+participantB = other userId
+
+But you are passing:
+
+from = "system"
+to = mechanicUserId (OK)
+conversationId = null (NOT OK)
+
+
+So the message is created in DB but never attached to any conversation → meaning nothing renders.
+
+🧨 WE FIX BOTH IN ONE PROMPT
+
+Here is the exact prompt you paste into Replit AI.
+
+✅ REPLIT AI FIX PROMPT — MAKE MECHANIC MESSAGING + BOOKING NOTIFICATIONS WORK
+
+Fix the messaging and booking notification system so that mechanics and customers can actually chat, and booking acceptance messages appear correctly. Implement every step below:
+
+1. Conversations must ALWAYS be between two real user IDs
+
+Replace ALL logic using shopId, mechanicId, or mechanic.shopId with:
+
+mechanicUserId
+
+
+Every message and every conversation must use:
+
+participantA: customerUserId
+participantB: mechanicUserId
+
+2. When user sends a message to a mechanic
+
+Fix the Message button so it calls:
+
+startConversation({
+  otherUserId: mechanicUserId
+});
+
+
+NEVER shopId.
+
+3. Fix backend sendMessage to require a REAL user target
+
+Update the handler to:
+
+if (!toUserId) return error("Invalid message target");
+const targetUser = db.users.findUnique({ where: { id: toUserId }});
+if (!targetUser) return error("User not found");
+
+4. System booking messages must be attached to a conversation
+
+When sending a system message for booking acceptance, create (or find) the conversation FIRST:
+
+let conversation = await db.conversation.findFirst({
+  where: {
+    OR: [
+      { participantA: mechanicUserId, participantB: customerUserId },
+      { participantA: customerUserId, participantB: mechanicUserId }
+    ]
+  }
+});
+
+if (!conversation) {
+  conversation = await db.conversation.create({
+    data: {
+      participantA: mechanicUserId,
+      participantB: customerUserId
+    }
+  });
+}
+
+
+Then attach message:
+
+await db.message.create({
+  data: {
+    conversationId: conversation.id,
+    fromUserId: "system",
+    toUserId: customerUserId,
+    text: systemMessage,
+    type: "system"
+  }
+});
+
+5. Make chat UI show system messages
+
+In chat rendering:
+
+if (message.type === "system") {
+   renderCenteredGreyNotificationBubble(message.text);
+}
+
+6. Fix notification badge to reflect unread messages, not invisible conversations
+
+Unread count = count of messages where:
+
+toUserId = currentUser.id
+AND read = false
+
+
+NOT conversations count.
+
+7. Test flow
+
+After implementing all fixes, verify:
+
+CUSTOMER SIDE:
+
+Click “Message” → opens chat with mechanic
+
+Can send message
+
+Can receive reply
+
+When booking is made → mechanic receives notification
+
+When booking is accepted → customer receives “Appointment Accepted” system message
+
+MECHANIC SIDE:
+
+Notification shows
+
+Click → opens conversation normally
+
+Can reply
+
+System message is visible
+
+End of Prompt — Implement all changes exactly.
