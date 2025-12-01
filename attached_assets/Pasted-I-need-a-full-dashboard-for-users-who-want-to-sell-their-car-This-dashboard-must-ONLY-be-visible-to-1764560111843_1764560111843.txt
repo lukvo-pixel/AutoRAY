@@ -1,0 +1,184 @@
+I need a full dashboard for users who want to sell their car.
+This dashboard must ONLY be visible to the user who is listing a vehicle.
+Regular buyers browsing the Car Finder page must NOT see any editing or delete controls.
+
+✅ 1. Create a new section inside the Car Finder sidebar
+
+Under Car Finder, add a new submenu:
+
+Car Finder
+   - Used Cars Marketplace
+   - New Cars Marketplace
+   - Sell a Car Dashboard   ← NEW
+
+
+The new page should route to something like:
+
+/car-finder/seller-dashboard
+
+✅ 2. What the Seller Dashboard MUST include
+
+This dashboard should be similar in style to the mechanic dashboard:
+
+A. Summary Header
+
+Show:
+
+Seller name
+
+Number of active listings
+
+Number of pending inquiries
+
+Profile completion %
+
+Button: “Create New Car Listing”
+
+B. “Your Active Listings”
+
+Display each car the user has listed:
+
+Car Image
+
+Year, Make, Model
+
+Mileage
+
+Asking Price
+
+Status badge (Active, Pending Sale, Hidden, Sold)
+
+Buttons:
+
+Edit Listing
+
+Delete Listing
+
+View Public Page
+
+Spacing must be clean and match the dark neon UI theme.
+
+C. “Messages / Inquiries” Section
+
+Add a message inbox ONLY for car-selling interactions, similar to:
+
+Buyer name
+
+Car they are inquiring about
+
+Message snippet
+
+Button: Reply
+
+Make it look consistent with the mechanic inbox design.
+
+✅ 3. Link the “List Your Car for Sale” button
+
+On the main Car Finder screen, clicking
+
+“+ List Your Car for Sale”
+
+should redirect users to:
+
+/car-finder/seller-dashboard?create=new
+
+
+and immediately open the “Create New Listing” form.
+
+✅ 4. Create the New Listing Form
+
+A modern card-style form that includes:
+
+Car images upload (up to 12 images)
+
+Year
+
+Make
+
+Model
+
+Mileage
+
+Condition selector: (Excellent / Good / Fair / Poor)
+
+Asking Price
+
+VIN (optional)
+
+Description box
+
+Location
+
+“Preview Before Publishing”
+
+“Publish Listing” button
+
+When published:
+
+✔ Automatically adds to “Your Active Listings”
+✔ Automatically shows up in the public Car Finder marketplace
+✔ Visible to buyers, but WITHOUT edit/delete options
+
+✅ 5. Public Buyer View MUST NOT show:
+
+❌ Delete Listing
+❌ Edit Listing
+❌ Seller Dashboard
+❌ Manage Listing
+
+Only show:
+
+✔ View Details
+✔ Message Seller
+✔ Save Listing
+
+Ensure permission logic:
+
+if (currentUser.id !== listing.ownerId)
+    hide edit/delete controls
+
+✅ 6. Fix the “Seller can delete but buyers can’t” system
+
+Make sure:
+
+ONLY the owner of the listing sees:
+
+Edit
+
+Delete
+
+Manage Listing
+
+Buyers see ONLY:
+
+View
+
+Contact Seller
+
+Save the Car
+
+✅ 7. Match the UI theme
+
+The Seller Dashboard must match:
+
+Dark cyberpunk gradient background
+
+Clean card layouts
+
+Rounded corners
+
+Glassmorphism / neon outlines
+
+Perfect spacing (not crammed, no empty side gaps)
+
+✅ 8. Test the system
+
+After implementing:
+
+Test creating a listing
+
+Confirm it appears ONLY once in the marketplace
+
+Confirm dashboard shows it
+
+Confirm buyers cannot modify it
