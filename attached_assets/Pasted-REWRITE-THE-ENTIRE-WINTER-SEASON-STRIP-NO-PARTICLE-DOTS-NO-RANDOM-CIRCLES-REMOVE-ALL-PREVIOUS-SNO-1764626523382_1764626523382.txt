@@ -1,0 +1,85 @@
+REWRITE THE ENTIRE WINTER SEASON STRIP.
+NO PARTICLE DOTS. NO RANDOM CIRCLES. REMOVE ALL PREVIOUS SNOW CODE.
+
+I want REAL SNOWFLAKES with SVG icons.
+
+-------------------------------------
+❄ STEP 1 — CREATE 3 SVG SNOWFLAKE TYPES
+-------------------------------------
+Use simple geometric SVG snowflakes such as:
+
+❄ flake-small.svg  
+❅ flake-medium.svg  
+❆ flake-large.svg
+
+Each one must be a white/blue thin-line vector, NOT a filled circle.
+
+-------------------------------------
+❄ STEP 2 — SNOWFLAKE ANIMATION (REQUIRED)
+-------------------------------------
+Use CSS keyframes:
+
+• snow falls DOWN slowly (6s–12s)  
+• random horizontal drift using transform: translateX()  
+• flakes should fade-out at bottom  
+• different speeds per flake  
+• different rotation angles  
+
+Make ~50–80 flakes total.
+
+-------------------------------------
+❄ STEP 3 — SNOW LAYERING
+-------------------------------------
+Create:
+• snow-layer-back (blurred flakes, low opacity)  
+• snow-layer-front (sharp flakes, normal opacity)  
+
+The snow should appear BEHIND the text but IN FRONT of background.
+
+-------------------------------------
+❄ STEP 4 — BANNER DESIGN (FROSTED GLASS)
+-------------------------------------
+The winter banner needs:
+
+• a frosted-glass backdrop (blur + low opacity white)  
+• inner glow subtle blue  
+• border-radius: 16px  
+• padding: 18px  
+• centered text  
+
+-------------------------------------
+❄ STEP 5 — ICY EDGE EFFECT
+-------------------------------------
+Add a decorative ICE DRIP at the top OR bottom of banner.
+
+Use light-blue translucent SVG "frost drips".
+
+It should look like:
+- thin icicles
+- soft glow
+- small variations in length
+
+NOT cartoon, NOT thick.
+
+-------------------------------------
+❄ STEP 6 — WINTER TEXT LAYOUT
+-------------------------------------
+Center everything:
+
+WINTER (uppercase, spaced letters)
+Brake System & Battery Check Recommended (below, small text)
+
+-------------------------------------
+❄ STEP 7 — FINAL CHECK
+-------------------------------------
+Make sure:
+• NO dots appear anywhere  
+• Only SVG flakes fall  
+• Snowfall is slow and natural  
+• Icicles show properly on banner edges  
+• Banner does NOT stretch too tall  
+• Nothing overlaps hologram  
+
+-------------------------------------
+
+Implement all changes now.
