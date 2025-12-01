@@ -133,6 +133,7 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
               className="flex-1 h-8 text-xs bg-blue-500/15 border border-blue-400/30 text-blue-200 hover:bg-blue-500/25 hover:border-blue-400/50 hover:shadow-md hover:shadow-blue-500/15 transition-all"
               onClick={(e) => {
                 e.stopPropagation();
+                const mechanicUserId = mechanic.userId;
                 apiRequest("POST", `/api/chat/start`, { mechanicId: mechanic.id }).then((conv) => {
                   navigate(`/messages/mechanic?conversationId=${conv.id}`);
                 }).catch(() => {});

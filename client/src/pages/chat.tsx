@@ -676,7 +676,21 @@ export default function ChatPage() {
                     <div className="space-y-1 flex flex-col">
                       {messages.map((msg: any, idx: number) => {
                         const isMe = msg.senderId === user?.id;
+                        const isSystem = msg.type === "system";
                         const showTimestamp = idx === 0 || (messages[idx-1] && new Date(messages[idx-1].createdAt).getTime() - new Date(msg.createdAt).getTime() > 600000);
+                        
+                        if (isSystem) {
+                          return (
+                            <div key={msg.id} data-testid={`message-${msg.id}`}>
+                              <div className="flex justify-center py-3 px-2">
+                                <div className="bg-slate-700/30 border border-slate-600/50 rounded-lg px-3 py-2 text-xs text-slate-300 text-center max-w-sm">
+                                  {msg.content || ''}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        }
+                        
                         return (
                           <div key={msg.id} data-testid={`message-${msg.id}`}>
                             {showTimestamp && (

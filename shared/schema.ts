@@ -507,6 +507,7 @@ export const vizoMessages = pgTable("vizo_messages", {
 export const mechanics: any = pgTable("mechanics", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references((): any => users.id, { onDelete: "cascade" }),
+  mechanicUserId: varchar("mechanic_user_id").references((): any => users.id, { onDelete: "set null" }),
   businessName: varchar("business_name", { length: 200 }).notNull(),
   address: varchar("address", { length: 300 }).notNull(),
   city: varchar("city", { length: 100 }),
@@ -953,7 +954,7 @@ export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   deliveredAt: true,
   createdAt: true,
 }).extend({
-  type: z.enum(["text", "image"]).default("text"),
+  type: z.enum(["text", "image", "system"]).default("text"),
   imageUrl: z.string().url().optional(),
 });
 
