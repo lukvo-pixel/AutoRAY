@@ -1,0 +1,146 @@
+FULL SYSTEM FIX — READ CAREFULLY BEFORE MAKING CHANGES
+
+I need you to fix the mechanic service & shop system. Follow the requirements EXACTLY:
+
+1. STOP duplicate mechanic shops from being created
+
+Current bug:
+Every time a mechanic updates their services/pricing, a new shop entry is created in the database and displayed in “Find Mechanic”.
+
+Correct behavior:
+Updating “Set Your Pricing & Services” must update the existing shop document, NOT create a new one.
+
+Fix:
+
+Identify where the service/pricing data is saved.
+
+Ensure that you are using the mechanic’s existing shopId when updating services.
+
+If a shop already exists for this user:
+
+Update it with updateShop()
+
+Do NOT run createShop()
+
+Implement a check like this:
+
+const existingShop = await db.shops.findFirst({ where: { ownerId: user.id } });
+
+if (existingShop) {
+    // update existing shop
+    await db.shops.update({
+        where: { id: existingShop.id },
+        data: { servicesOffered: updatedServices }
+    });
+} else {
+    // only create shop if truly missing
+    await db.shops.create({
+        data: { ownerId: user.id, servicesOffered: updatedServices }
+    });
+}
+
+2. Services & Pricing MUST show inside the Mechanic Shop page
+
+Current bug:
+Mechanic enters pricing → but on the shop page (/mechanic/view/[id]) the services do not load.
+
+Fix:
+
+When viewing a mechanic shop:
+
+Fetch servicesOffered from the shop record.
+
+Render them under Services Offered box using the same card layout as "Set Your Pricing & Services".
+
+Example fetch:
+
+const shop = await db.shops.findUnique({
+    where: { id: params.id },
+    include: { servicesOffered: true }
+});
+
+
+Make sure the services array includes:
+
+serviceName
+
+category
+
+minPrice
+
+maxPrice
+
+minHours
+
+maxHours
+
+And DISPLAY THEM.
+
+3. Clients should NOT see “Delete Shop” button
+
+Currently customers can delete a shop — this is wrong.
+
+Fix:
+
+Only show “Delete Shop” if:
+
+if (currentUser.id === shop.ownerId)
+
+
+Hide the delete button for all other users.
+
+This is strictly permission-based UI rendering.
+
+Example:
+
+{currentUser?.id === shop.ownerId && (
+    <DeleteShopButton shopId={shop.id} />
+)}
+
+4. Verify the entire mechanic workflow
+
+SUCCESS CHECKLIST — Do NOT stop until all pass:
+
+A. Service Sync
+
+ Updating services does NOT create a new shop
+
+ Updating services properly updates the existing shop record
+
+ “Services Offered” always shows accurate pricing/hours
+
+B. Marketplace
+
+ Find Mechanic shows only one shop per mechanic
+
+ Updated service list shows when clicking “View”
+
+C. Permissions
+
+ Customers see: View / Book / Message ONLY
+
+ Mechanics see: Book / Message / Delete Shop
+
+ Only the owner can delete their shop
+
+D. UI
+
+ Services Offered box matches styling of the service cards
+
+ Layout is responsive and not cramped
+
+5. DO NOT modify unrelated files
+
+Only update:
+
+Backend shop/service models
+
+Service update endpoints
+
+Mechanic shop view page
+
+Permission checks
+
+UI rendering logic for services
+
+Do NOT alter vehicle features, Vizo Feed, login, or dashboard systems.

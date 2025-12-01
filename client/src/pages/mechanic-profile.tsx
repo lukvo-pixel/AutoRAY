@@ -20,7 +20,7 @@ export default function MechanicProfile() {
   const queryClient = useQueryClient();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showBookingModal, setShowBookingModal] = useState(false);
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
 
   const { data, isLoading } = useQuery<{ mechanic: Mechanics }>({
     queryKey: ["/api/mechanics", params?.id],
@@ -241,14 +241,17 @@ export default function MechanicProfile() {
               </Button>
             </a>
           )}
-          <Button
-            variant="destructive"
-            onClick={() => setShowDeleteConfirm(true)}
-            data-testid="button-delete-shop"
-          >
-            <Trash2 className="h-4 w-4 mr-2" />
-            Delete Shop
-          </Button>
+          {/* PERMISSION CHECK: Only show Delete Shop button to the owner */}
+          {user?.id === mechanic.userId && (
+            <Button
+              variant="destructive"
+              onClick={() => setShowDeleteConfirm(true)}
+              data-testid="button-delete-shop"
+            >
+              <Trash2 className="h-4 w-4 mr-2" />
+              Delete Shop
+            </Button>
+          )}
         </div>
       </Card>
 
