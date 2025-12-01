@@ -1,0 +1,110 @@
+PROMPT START ———————————
+
+Fix this entire issue systematically:
+
+🔧 THE CORE BUG
+
+When a mechanic updates their “Services & Pricing Catalog,” the data is not being saved to the mechanic’s existing shop record, and not being displayed when customers click View Mechanic Shop.
+
+Instead, the system is:
+
+creating duplicate shop entries
+
+not storing the selected services
+
+not linking services to the mechanic’s shop
+
+not rendering the service list on the mechanic profile page
+
+✅ WHAT THE SYSTEM MUST DO
+
+A mechanic can only have ONE shop.
+Updating services/pricing must update the existing shop document — never create a new one.
+
+Save the selected services into the mechanic’s shop database entry, including:
+
+service name
+
+min price
+
+max price
+
+min hours
+
+max hours
+
+The 'View Mechanic Shop' page must fetch and display the mechanic's services, formatted cleanly.
+
+No duplicates. No new shop IDs.
+Updating services should call something like:
+
+updateMechanicShop(userId, { services: selectedServices })
+
+
+NOT createShop().
+
+Fix the data flow so it becomes:
+
+Services & Pricing Page →
+Save Services to mechanicShop.services →
+Mechanic Marketplace uses mechanicShop data →
+Mechanic Profile page displays mechanicShop.services
+
+📌 IMPLEMENTATION CHECKLIST
+
+Fix the following:
+
+Backend:
+
+Locate where the Services & Pricing form submits.
+
+Ensure it calls an UPDATE endpoint, not CREATE.
+
+Ensure shop data is linked by userId or shopId consistently.
+
+Add/repair the services field on the mechanic shop schema.
+
+Frontend:
+
+On the mechanic-view page (/mechanic/[id]), fetch shop.services.
+
+Render each service card with pricing & time ranges.
+
+Ensure the marketplace cards DO NOT create new shops.
+
+📌 SUCCESS CHECKLIST
+
+The fix is only complete when:
+
+Updating services does NOT create extra shops.
+
+Only ONE shop shows in the marketplace per mechanic.
+
+Services & pricing appear inside the shop when customer clicks View.
+
+Refreshing the page still shows the updated services.
+
+Database contains:
+
+{
+  "shopId": "abc123",
+  "ownerId": "user123",
+  "services": [
+    {
+      "name": "Engine Diagnostic",
+      "minPrice": 120,
+      "maxPrice": 160,
+      "minHours": 0.3,
+      "maxHours": 0.5
+    }
+  ]
+}
+
+⚠️ Do NOT change UI styling.
+
+Only fix:
+✔ data saving
+✔ data linking
+✔ data fetching
+✔ data rendering
+✔ shop duplication bug

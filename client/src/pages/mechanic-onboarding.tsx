@@ -84,8 +84,17 @@ export default function MechanicOnboarding() {
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit((data) => {
-            console.log("Form data:", data);
-            createMechanicMutation.mutate(data);
+            // CRITICAL: Ensure servicesDetail is included in submission
+            const formData = {
+              ...data,
+              servicesDetail: form.getValues("servicesDetail") || [],
+            };
+            console.log("Form submission data:", {
+              hasServicesDetail: !!formData.servicesDetail,
+              servicesDetailCount: formData.servicesDetail?.length,
+              firstService: formData.servicesDetail?.[0],
+            });
+            createMechanicMutation.mutate(formData);
           })}
           className="space-y-6"
         >
@@ -134,24 +143,6 @@ export default function MechanicOnboarding() {
             )}
           />
 
-          {/* Hidden field for servicesDetail - CRITICAL: ensures services detail is submitted */}
-          <FormField
-            control={form.control}
-            name="servicesDetail"
-            render={({ field }) => (
-              <FormItem className="hidden">
-                <FormLabel>Services Detail</FormLabel>
-                <FormControl>
-                  <Input
-                    {...field}
-                    value={JSON.stringify(field.value || [])}
-                    data-testid="input-services-detail-hidden"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
 
           {/* Submit */}
           <div className="flex gap-4 pt-4 px-6 pb-6">

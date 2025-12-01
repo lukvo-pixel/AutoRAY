@@ -3870,17 +3870,22 @@ You behave EXACTLY like a real professional mechanic.
   // Create or update mechanic listing (upsert pattern - prevents duplicates)
   app.post("/api/mechanics", isAuthenticated, async (req: any, res) => {
     try {
-      // Log raw request first to debug data flow
-      console.log("[POST /api/mechanics] Raw request body keys:", Object.keys(req.body));
-      console.log("[POST /api/mechanics] Raw servicesDetail type:", typeof req.body.servicesDetail, {
-        value: req.body.servicesDetail,
-      });
-      
-      const validated = insertMechanicsSchema.parse(req.body);
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) {
         return res.status(401).json({ error: "User not authenticated" });
       }
+      
+      // Parse servicesDetail if it's a string (from form submission)
+      let bodyData = req.body;
+      if (typeof req.body.servicesDetail === "string" && req.body.servicesDetail.length > 0) {
+        try {
+          bodyData.servicesDetail = JSON.parse(req.body.servicesDetail);
+        } catch (e) {
+          console.warn("[POST /api/mechanics] Failed to parse servicesDetail string, using as-is");
+        }
+      }
+      
+      const validated = insertMechanicsSchema.parse(bodyData);
       
       // Log incoming data after validation
       console.log("[POST /api/mechanics] ✓ Schema validated for user:", userId, {
