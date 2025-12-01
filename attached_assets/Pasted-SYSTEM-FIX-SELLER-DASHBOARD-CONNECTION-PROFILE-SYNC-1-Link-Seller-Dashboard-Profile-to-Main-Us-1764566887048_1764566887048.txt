@@ -1,0 +1,64 @@
+SYSTEM FIX — SELLER DASHBOARD CONNECTION & PROFILE SYNC
+
+1. Link Seller Dashboard Profile to Main User Profile
+   - The seller profile should automatically pull:
+       • userId
+       • profile picture
+       • main account email
+   - BUT allow the user to override/change their:
+       • seller display name
+       • seller bio / description
+       • seller contact number (optional)
+   - Store seller-specific fields in a separate SellerProfile table:
+       SellerProfile {
+         id,
+         userId,
+         sellerName,
+         sellerBio,
+         sellerPhone,
+         createdAt
+       }
+
+2. Sync Avatar Logic
+   - Always show the user's main profile picture.
+   - If the user updates their main profile photo, update Seller Dashboard avatar automatically.
+   - No separate seller avatar unless they choose to overwrite it (add overrideAvatar field).
+
+3. Add “Edit Seller Profile” Modal
+   - When a user clicks "Edit Profile" in Seller Dashboard:
+       • Name (editable)
+       • Phone (editable)
+       • Email (READ ONLY)
+       • Bio (editable)
+       • Avatar override toggle: “Use main profile picture or upload custom?”
+   - Save changes to SellerProfile without touching main User profile.
+
+4. Routing Fix
+   - Clicking the user’s profile picture on ANY page should give two options:
+       1. View Main Profile
+       2. Seller Dashboard
+   - Add a Seller badge next to their name only inside Seller Dashboard and listings.
+
+5. Fix Seller Identity Everywhere
+   - When browsing listings, show:
+       • Seller name from SellerProfile
+       • Seller avatar (main avatar unless overwritten)
+       • “Verified Seller” tag if email verified
+
+6. Create Seller Account Automatically
+   - If a user opens Seller Dashboard and doesn’t have a SellerProfile:
+       → auto-generate one tied to their main userId.
+       • sellerName = user.fullName
+       • sellerBio = “Not provided”
+       • sellerPhone = null
+
+7. Clean UI
+   - Ensure the Seller Dashboard looks separate but still connected.
+   - Add breadcrumb:
+       Home → Cars Marketplace → Seller Dashboard
+
+8. Security
+   - A user CANNOT see another user’s Seller Dashboard.
+   - Only the public “Seller Page” is visible on listings.
+
+Implement all of the above and ensure the Seller dashboard uses correct user context and database records.
