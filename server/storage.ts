@@ -815,7 +815,7 @@ export class DatabaseStorage implements IStorage {
     return db.select().from(chatMessages).where(eq(chatMessages.conversationId, conversationId));
   }
 
-  async createMessage(conversationId: string, senderId: string, content: string): Promise<any> {
+  async createMessage(conversationId: string, senderId: string, content: string, type: string = "text"): Promise<any> {
     try {
       const { chatMessages, chatConversations } = await import("@shared/schema");
       const [message] = await db
@@ -824,6 +824,7 @@ export class DatabaseStorage implements IStorage {
           conversationId,
           senderId,
           content,
+          type: type as "text" | "image" | "system",
           createdAt: new Date(),
         })
         .returning();

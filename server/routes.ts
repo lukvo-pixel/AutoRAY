@@ -4630,46 +4630,34 @@ You behave EXACTLY like a real professional mechanic.
       
       const updated = await storage.updateBooking(bookingId, { status });
       
-      // AUTO-MESSAGING: Send automatic chat message on booking status change
+      // AUTO-MESSAGING: Send automatic system message on booking status change
       if (["accepted", "in_service", "declined", "completed"].includes(status)) {
         try {
-          // Get or create conversation between mechanic's user and booking's user
-          const conversation = await storage.getOrCreateFriendConversation(mechanic.userId, booking.userId);
+          // Get or create mechanic conversation
+          const conversation = await storage.getOrCreateMechanicConversation(booking.mechanicId, booking.userId, bookingId);
           
           if (conversation && conversation.id) {
-            // Define messages for each status
-            const messageTemplates: Record<string, string> = {
-              accepted: `Hello! Your appointment has been accepted by the mechanic.
-We're preparing everything for your visit and look forward to servicing your vehicle.
-
-If you have any questions or updates before your appointment, feel free to message us here anytime.
-Thank you for choosing AutoRAY — we appreciate your trust!`,
+            // Define system messages for each status
+            const systemMessageTemplates: Record<string, string> = {
+              accepted: `✓ Your booking has been accepted. The mechanic is preparing for your visit. You can message anytime with questions.`,
               
-              declined: `Hello,
-Unfortunately, your recent appointment request has been declined by the mechanic.
-
-This may be due to scheduling conflicts or limited availability at the selected time.
-Feel free to submit a new appointment request, and we'll be happy to assist you.
-
-Thank you for understanding, and thank you for choosing AutoRAY.`,
+              declined: `Your booking was declined. You may try scheduling another time or contacting the mechanic directly.`,
               
-              completed: `Your service appointment has been successfully completed.
-Thank you for visiting! We hope your experience was smooth and helpful.
-
-If you have any follow-up questions, need additional services, or would like to schedule future maintenance, feel free to reach out anytime.
-Thank you for trusting AutoRAY with your vehicle.`
+              in_service: `Your vehicle is now in service. We'll update you when completed.`,
+              
+              completed: `✓ Service completed! Thank you for choosing AutoRAY. Feel free to reach out for future maintenance needs.`
             };
             
-            const messageContent = messageTemplates[status];
+            const messageContent = systemMessageTemplates[status];
             if (messageContent) {
-              // Send message from mechanic's user account
-              await storage.sendFriendMessage(conversation.id, mechanic.userId, messageContent);
-              console.log(`[Booking→Chat] Auto-sent ${status} message to customer for booking ${bookingId}`);
+              // Send system message from mechanic account (userId as sender since system messages need a sender)
+              await storage.createMessage(conversation.id, booking.mechanicId, messageContent, "system");
+              console.log(`[Booking→Chat] Auto-sent ${status} system message for booking ${bookingId}`);
             }
           }
         } catch (chatError) {
           // Log but don't fail status update if chat notification fails
-          console.error("[Booking→Chat] Failed to send auto-message:", chatError);
+          console.error("[Booking→Chat] Failed to send system message:", chatError);
         }
       }
       
