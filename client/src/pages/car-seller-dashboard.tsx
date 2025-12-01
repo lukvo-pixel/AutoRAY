@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { Loader2, Plus, Trash2, Edit, Eye, AlertCircle, Phone, Mail, MapPin } from "lucide-react";
+import { SocialShare } from "@/components/social-share";
 import type { CarListing } from "@shared/schema";
 
 interface SellerProfile {
@@ -347,7 +348,14 @@ export default function CarSellerDashboard() {
                           )}
 
                           {/* Action Buttons */}
-                          <div className="flex gap-2 pt-2">
+                          <div className="flex gap-1 pt-2">
+                            <SocialShare
+                              title={`${listing.year} ${listing.make} ${listing.model}`}
+                              description={`${listing.mileage?.toLocaleString()} miles • $${(listing.price / 100).toLocaleString()}`}
+                              url={`${typeof window !== "undefined" ? window.location.origin : ""}/marketplace/listing/${listing.id}`}
+                              itemType="car"
+                              itemId={listing.id}
+                            />
                             <Button
                               size="sm"
                               variant="outline"

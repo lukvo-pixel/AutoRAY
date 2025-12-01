@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Car, Plus, MapPin, Gauge, AlertCircle, Store, Check, X } from "lucide-react";
+import { SocialShare } from "@/components/social-share";
 import { lazy } from "react";
 
 const CarSellerDashboard = lazy(() => import("@/pages/car-seller-dashboard"));
@@ -458,6 +459,29 @@ export default function ExploreCarFinder() {
                         <span className="text-xs px-2 py-1 bg-primary/20 text-cyan-300 rounded capitalize">
                           {car.condition}
                         </span>
+                      </div>
+
+                      {/* Share Button */}
+                      <div className="flex gap-2 mt-3 pt-3 border-t border-slate-700/50">
+                        <SocialShare
+                          title={`${car.year} ${car.make} ${car.model}`}
+                          description={`${car.mileage.toLocaleString()} miles • ${car.city}, ${car.state}`}
+                          url={`${typeof window !== "undefined" ? window.location.origin : ""}/car/${car.id}`}
+                          itemType="car"
+                          itemId={car.id}
+                        />
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="flex-1"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/car/${car.id}`);
+                          }}
+                          data-testid={`button-view-details-${car.id}`}
+                        >
+                          View Details
+                        </Button>
                       </div>
                     </div>
                   </Card>
