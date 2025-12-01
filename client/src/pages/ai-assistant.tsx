@@ -565,9 +565,9 @@ export default function AIAssistant() {
             <div className="space-y-2 text-xs">
               {activeVehicle ? (
                 <>
-                  <div><p className="text-muted-foreground">Last Service</p><p className="font-semibold">{maintenanceHistory.length > 0 ? maintenanceHistory[maintenanceHistory.length - 1].category : "No records"}</p></div>
-                  <div><p className="text-muted-foreground">Next Service</p><p className="font-semibold">{forecasts.length > 0 ? `~${forecasts[0].estimatedMiles} mi` : "Check dashboard"}</p></div>
-                  <div><p className="text-muted-foreground">Driving Type</p><p className="font-semibold capitalize">{activeVehicle.drivingEnvironment || "city"}</p></div>
+                  <div><p className="text-muted-foreground">Last Service</p><p>{maintenanceHistory?.length > 0 ? maintenanceHistory[maintenanceHistory.length - 1]?.category : "No records"}</p></div>
+                  <div><p className="text-muted-foreground">Next Service</p><p>{forecasts?.length > 0 ? `~${forecasts[0]?.estimatedMiles} mi` : "Check dashboard"}</p></div>
+                  <div><p className="text-muted-foreground">Driving Type</p><p>{activeVehicle.drivingEnvironment || "city"}</p></div>
                 </>
               ) : (
                 <p className="text-muted-foreground">Select vehicle to load context</p>
