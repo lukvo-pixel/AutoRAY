@@ -1,0 +1,127 @@
+YOU MUST FIX THIS ENTIRE FEATURE. DO NOT GUESS. FOLLOW EVERY STEP EXACTLY.
+
+TASK: MECHANIC SERVICES MUST SYNC TO MECHANIC SHOP PAGE
+
+Right now, when a mechanic selects services and pricing inside
+Setup Your Pricing & Services, the data is NOT showing up on the public mechanic shop page
+/mechanic/[shopId].
+
+Instead, the system keeps creating new mechanic shops every time the user updates their services.
+
+This behavior is WRONG.
+A mechanic should only have ONE shop, and the shop’s services should update, not generate a new shop.
+
+✔️ WHAT YOU MUST FIX
+1. STOP CREATING NEW SHOPS
+
+Find the API route that handles service submission.
+It is incorrectly using createShop() or creating a new record.
+
+Replace this with:
+
+find existing shop BY userId
+IF shop exists → update it
+IF shop does NOT exist → create ONE shop
+
+
+The mechanic MUST always map to:
+
+shop.userId = loggedInUser.id
+
+
+If there is already a shop belonging to the user, DO NOT create a new one.
+
+✔️ 2. STORE SERVICES INSIDE THE SHOP DOCUMENT
+
+Each service the mechanic enables should save in Firestore / DB like:
+
+shop.services = [
+   {
+     id: "engine_diagnostic",
+     name: "Engine Diagnostic",
+     minPrice: 120,
+     maxPrice: 160,
+     minHours: 0.3,
+     maxHours: 0.5
+   },
+   ...
+]
+
+
+Do NOT store services in their own collection unless they already do.
+Just make sure the shop document has a services field that updates properly.
+
+✔️ 3. LOAD SERVICES ON SHOP PAGE
+
+Inside the mechanic shop page:
+
+/mechanic/[shopId]/index.tsx
+
+Add a data fetch:
+
+const shop = await getShopById(shopId)
+display shop.services as a list
+
+
+Render the list EXACTLY like this:
+
+Services Offered:
+- Engine Diagnostic ($120–$160 • 0.3–0.5 hrs)
+- Spark Plugs ($180–$320 • 1–2.5 hrs)
+...
+
+✔️ 4. FIX THE UI
+
+The mechanic shop MUST show:
+
+Shop Name
+
+Location
+
+⭐ Rating
+
+Services Offered (the list you saved)
+
+Prices + Hours
+
+Buttons: Book / Message / Call
+
+✔️ 5. TEST WORKFLOW
+
+After fixing:
+
+Test Case
+
+Log in as mechanic
+
+Go to Setup Your Pricing & Services
+
+Enable 2–3 services
+
+Save
+
+Go to Find Mechanics
+
+Click View Shop
+
+EXPECTED
+
+It should show ONE shop
+
+Services should appear inside the shop page
+
+NO duplicate shop cards
+
+Updates should overwrite, not create new shops
+
+✔️ 6. DO NOT TOUCH ANY OTHER FEATURE
+
+Only fix:
+
+mechanic service saving
+
+mechanic shop update
+
+mechanic shop rendering
+
+❗ If ANY part of the fix is unclear, output the exact file(s) you need to inspect and the code blocks you need to modify.

@@ -274,7 +274,7 @@ export default function MechanicProfile() {
       )}
 
       {/* Services */}
-      {(mechanic.servicesDetail && mechanic.servicesDetail.length > 0) || (mechanic.services && mechanic.services.length > 0) && (
+      {((mechanic.servicesDetail && mechanic.servicesDetail.length > 0) || (mechanic.services && mechanic.services.length > 0)) && (
         <Card className="p-6">
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
             <Wrench className="h-5 w-5" />

@@ -34,22 +34,24 @@ export default function MechanicOnboarding() {
 
   const createMechanicMutation = useMutation({
     mutationFn: async (data: InsertMechanics) => {
-      // Log detailed service data
-      console.log("[MechanicOnboarding] Submitting data with services:", {
+      // CRITICAL: Verify services are being sent
+      console.log("[MechanicOnboarding] ✓ Submitting to /api/mechanics:", {
         servicesCount: data.services?.length,
         servicesDetailCount: data.servicesDetail?.length,
         firstService: data.servicesDetail?.[0],
+        dataKeys: Object.keys(data),
       });
       
       const response = await apiRequest("POST", "/api/mechanics", data);
       const json = await response.json();
       
-      // Log response
-      console.log("[MechanicOnboarding] Response received:", {
+      // Log response to verify services were saved
+      console.log("[MechanicOnboarding] ✓ Response from /api/mechanics:", {
         success: json.success,
         mechanicId: json.mechanic?.id,
         hasServicesDetail: !!json.mechanic?.servicesDetail,
         servicesDetailCount: json.mechanic?.servicesDetail?.length,
+        savedServices: json.mechanic?.servicesDetail,
       });
       
       return json.mechanic;
