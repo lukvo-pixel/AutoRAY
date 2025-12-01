@@ -702,8 +702,8 @@ export default function Dashboard() {
         <AdvancedAIInsights 
           vehicle={activeVehicle}
           vehicleId={activeVehicle?.id}
-          predictions={comprehensivePredictions}
-          analytics={vehicleAnalytics}
+          predictions={aiPredictions?.predictions || aiPredictions || comprehensivePredictions}
+          analytics={aiAnalytics || vehicleAnalytics}
         />
       </div>
 
