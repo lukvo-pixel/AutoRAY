@@ -534,15 +534,14 @@ export default function Dashboard() {
       />
 
       {/* 3D Holographic Preview - Moved to top */}
-      <Card className="border-primary/10 bg-card/50 shadow-sm relative overflow-hidden group">
-        <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-blue-500/5 to-transparent -z-10" />
+      <Card className="hologram-container dashboard-card">
         <CardHeader className="pb-3 border-b border-primary/10">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <Zap className="h-5 w-5 text-cyan-400" />
               <CardTitle className="text-base">3D Holographic Preview</CardTitle>
             </div>
-            <Button asChild variant="outline" className="border-primary/20 hover-elevate shadow-sm" size="sm">
+            <Button asChild variant="outline" className="border-primary/20 glass-btn" size="sm">
               <Link href={activeVehicle 
                 ? `/car-hologram?car=${encodeURIComponent(`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`)}`
                 : "/car-hologram"}>
@@ -553,7 +552,8 @@ export default function Dashboard() {
           </div>
         </CardHeader>
         <CardContent className="relative z-10 pt-2">
-          <div className="relative w-full bg-black border border-primary/15 rounded-lg overflow-hidden shadow-sm" style={{ height: "auto", minHeight: "200px", maxHeight: "400px" }}>
+          <div className="hologram-grid" />
+          <div className="relative w-full hologram-car" style={{ height: "auto", minHeight: "200px", maxHeight: "400px" }}>
             <CarHologramViewer 
               className="w-full h-full"
               autoRotate={true}

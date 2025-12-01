@@ -1841,3 +1841,118 @@ body {
 .premium-spacing {
   gap: 24px !important;
 }
+
+/* ==== PREMIUM 3D HOLOGRAM VISUALIZATION ==== */
+
+.hologram-container {
+  background: radial-gradient(circle at center, rgba(0, 12, 20, 0.85), rgba(0, 0, 0, 0.95)) !important;
+  border-radius: 22px !important;
+  padding: 0 !important;
+  border: 1px solid rgba(0, 255, 200, 0.12) !important;
+  box-shadow: 0 0 30px rgba(0, 255, 200, 0.1), inset 0 0 40px rgba(0, 255, 200, 0.08) !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+/* Hologram scanlines effect */
+.hologram-container::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 255, 200, 0.07) 0px,
+    rgba(0, 255, 200, 0.07) 1px,
+    transparent 2px,
+    transparent 4px
+  );
+  opacity: 0.12;
+  pointer-events: none;
+  animation: scanlines 8s linear infinite;
+  z-index: 10;
+}
+
+@keyframes scanlines {
+  0% {
+    transform: translateY(0px);
+  }
+  100% {
+    transform: translateY(4px);
+  }
+}
+
+/* Hologram grid glow */
+.hologram-grid {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 40%;
+  background: linear-gradient(to top, rgba(0, 255, 200, 0.25), transparent);
+  mask-image: linear-gradient(to top, black, transparent);
+  opacity: 0.25;
+  z-index: 1;
+}
+
+.hologram-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(to right, rgba(0, 255, 200, 0.1) 0px, rgba(0, 255, 200, 0.1) 1px, transparent 2px),
+    repeating-linear-gradient(to top, rgba(0, 255, 200, 0.1) 0px, rgba(0, 255, 200, 0.1) 1px, transparent 2px);
+  opacity: 0.15;
+}
+
+/* Hologram edge lights - top left */
+.hologram-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 140px;
+  height: 6px;
+  background: linear-gradient(90deg, #00E6B8, transparent);
+  opacity: 0.4;
+  z-index: 5;
+}
+
+/* Hologram car glow */
+.hologram-car {
+  filter: drop-shadow(0 0 8px rgba(0, 255, 200, 0.4)) drop-shadow(0 0 12px rgba(0, 255, 200, 0.25)) !important;
+  opacity: 0.95 !important;
+}
+
+/* Particle layer */
+.particle-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(0, 255, 200, 0.7);
+  animation: float 6s linear infinite;
+  opacity: 0.6;
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translateY(-20px) translateX(6px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) translateX(0);
+    opacity: 0.4;
+  }
+}
