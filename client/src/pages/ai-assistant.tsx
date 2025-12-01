@@ -141,22 +141,6 @@ export default function AIAssistant() {
     return () => clearTimeout(timer);
   }, [chatHistory, streamingMessage, isStreaming]);
 
-  // Clear chat history on unload
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      fetch('/api/ai/chat-history-clear', {
-        method: 'POST',
-        credentials: 'include',
-        keepalive: true,
-      }).catch(() => {});
-    };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-    };
-  }, []);
-
   // Build context from all available data - NORMALIZED FOR BACKEND
   const buildContext = () => {
     if (!activeVehicle) return null;
