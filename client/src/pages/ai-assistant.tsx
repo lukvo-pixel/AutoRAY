@@ -61,10 +61,6 @@ export default function AIAssistant() {
     return localStorage.getItem("evosync-context-collapsed") === "true";
   });
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [persistedChatHistory, setPersistedChatHistory] = useState<ChatMessage[]>(() => {
-    const saved = localStorage.getItem("evosync_chat_history");
-    return saved ? JSON.parse(saved) : [];
-  });
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -545,19 +541,16 @@ export default function AIAssistant() {
               <Car className="h-3 w-3" />
               Vehicle Info
             </p>
-            {activeVehicle ? (
+            {activeVehicle && (
               <>
                 <p className="font-semibold text-sm">
                   {activeVehicle.year} {activeVehicle.make} {activeVehicle.model}
-                  {activeVehicle.nickname && ` (${activeVehicle.nickname})`}
                 </p>
                 <div className="grid grid-cols-2 gap-2 mt-2 text-xs">
-                  <div><p className="text-muted-foreground">Mileage</p><p className="font-semibold">{activeVehicle.currentMileage?.toLocaleString() || '--'} mi</p></div>
-                  <div><p className="text-muted-foreground">Type</p><p className="font-semibold">{activeVehicle.vehicleType === 'electric' ? 'EV' : 'Gas'}</p></div>
+                  <div><p className="text-muted-foreground">Mileage</p><p>{activeVehicle.currentMileage?.toLocaleString() || '--'}</p></div>
+                  <div><p className="text-muted-foreground">Type</p><p>{activeVehicle.vehicleType === 'electric' ? 'EV' : 'Gas'}</p></div>
                 </div>
               </>
-            ) : (
-              <p className="text-xs text-muted-foreground">No vehicle selected</p>
             )}
           </div>
 
