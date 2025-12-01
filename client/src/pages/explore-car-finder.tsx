@@ -1,9 +1,11 @@
-import { useState, lazy } from "react";
+import { useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
+import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Car, Plus, MapPin, Gauge, AlertCircle, Store } from "lucide-react";
+import { lazy } from "react";
 
 const CarSellerDashboard = lazy(() => import("@/pages/car-seller-dashboard"));
 
@@ -14,34 +16,82 @@ interface CarListing {
   year: number;
   make: string;
   model: string;
-  trim: string;
+  trim?: string;
   price: number;
   mileage: number;
-  location: string;
+  city: string;
+  state: string;
   condition: string;
-  image?: string;
+  bodyType: string;
+  photos?: string[];
+  negotiable?: boolean;
 }
-
-// Real listings will be fetched from database
-// No fake/placeholder data - only real user-created listings
 
 export default function ExploreCarFinder() {
   const [, navigate] = useLocation();
   const { isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState<MarketplaceTab>("used");
-  const [showListModal, setShowListModal] = useState(false);
   const [priceRange, setPriceRange] = useState([0, 100000]);
   const [selectedYears, setSelectedYears] = useState<string[]>([]);
   const [selectedBodyTypes, setSelectedBodyTypes] = useState<string[]>([]);
   const [selectedMileage, setSelectedMileage] = useState<string[]>([]);
   const [location, setLocation] = useState("");
 
-  // Real listings - will be fetched from database via API
-  const cars: CarListing[] = [];
+  // Fetch real listings from database
+  const { data: allListings = [], isLoading } = useQuery({
+    queryKey: ["/api/listings"],
+    queryFn: async () => {
+      const res = await fetch("/api/listings");
+      if (!res.ok) throw new Error("Failed to fetch listings");
+      return res.json();
+    },
+  });
 
   const yearOptions = ["2015–2018", "2019–2021", "2022+"];
   const bodyTypeOptions = ["Sedan", "Coupe", "SUV", "Truck", "EV", "Other"];
   const mileageOptions = ["<50k", "50–100k", "100k+"];
+
+  // Filter listings based on selected filters
+  const filteredCars = allListings.filter((car: CarListing) => {
+    // Year filter
+    if (selectedYears.length > 0) {
+      const yearInRange = selectedYears.some(range => {
+        if (range === "2015–2018") return car.year >= 2015 && car.year <= 2018;
+        if (range === "2019–2021") return car.year >= 2019 && car.year <= 2021;
+        if (range === "2022+") return car.year >= 2022;
+        return true;
+      });
+      if (!yearInRange) return false;
+    }
+
+    // Body type filter
+    if (selectedBodyTypes.length > 0 && !selectedBodyTypes.includes(car.bodyType)) {
+      return false;
+    }
+
+    // Mileage filter
+    if (selectedMileage.length > 0) {
+      const mileageInRange = selectedMileage.some(range => {
+        if (range === "<50k") return car.mileage < 50000;
+        if (range === "50–100k") return car.mileage >= 50000 && car.mileage <= 100000;
+        if (range === "100k+") return car.mileage > 100000;
+        return true;
+      });
+      if (!mileageInRange) return false;
+    }
+
+    // Price filter
+    if (car.price < priceRange[0] || car.price > priceRange[1]) {
+      return false;
+    }
+
+    // Location filter
+    if (location && !`${car.city}, ${car.state}`.toLowerCase().includes(location.toLowerCase())) {
+      return false;
+    }
+
+    return true;
+  });
 
   const toggleFilter = (item: string, current: string[], setter: (v: string[]) => void) => {
     setter(current.includes(item) ? current.filter(i => i !== item) : [...current, item]);
@@ -118,21 +168,17 @@ export default function ExploreCarFinder() {
               <div className="text-center px-3">
                 <p className="text-xs text-muted-foreground">Total Listings</p>
                 <p className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
-                  {activeTab === "used" ? "1,240" : "342"}
+                  {filteredCars.length}
                 </p>
               </div>
-              <div className="text-center px-3">
-                <p className="text-xs text-muted-foreground">Average Price</p>
-                <p className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
-                  {activeTab === "used" ? "$24.9K" : "$45.2K"}
-                </p>
-              </div>
-              <div className="text-center px-3">
-                <p className="text-xs text-muted-foreground">Top Region</p>
-                <p className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
-                  California
-                </p>
-              </div>
+              {filteredCars.length > 0 && (
+                <div className="text-center px-3">
+                  <p className="text-xs text-muted-foreground">Avg Price</p>
+                  <p className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
+                    ${(filteredCars.reduce((sum, c) => sum + c.price, 0) / filteredCars.length / 100).toFixed(0)}K
+                  </p>
+                </div>
+              )}
             </div>
           </Card>
         </>
@@ -140,195 +186,209 @@ export default function ExploreCarFinder() {
 
       {/* Show Filters + Listings only for marketplace tabs */}
       {activeTab !== "seller" ? (
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {/* Filters Panel - Left */}
-        <Card className="lg:col-span-1 p-4 bg-gradient-to-br from-card/80 to-card/40 border-primary/20 h-fit">
-          <div className="space-y-4">
-            <p className="font-semibold text-sm">Filters</p>
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {/* Filters Panel - Left */}
+          <Card className="lg:col-span-1 p-4 bg-gradient-to-br from-card/80 to-card/40 border-primary/20 h-fit">
+            <div className="space-y-4">
+              <p className="font-semibold text-sm">Filters</p>
 
-            {/* Price Range */}
-            <div>
-              <p className="text-xs font-medium text-muted-foreground mb-2">Price Range</p>
-              <input type="range" min="0" max="100000" className="w-full" data-testid="slider-price" />
-              <p className="text-xs mt-1">${priceRange[0].toLocaleString()} - ${priceRange[1].toLocaleString()}</p>
-            </div>
-
-            {/* Year */}
-            <div>
-              <p className="text-xs font-medium text-muted-foreground mb-2">Year</p>
-              <div className="space-y-2">
-                {yearOptions.map(year => (
-                  <button
-                    key={year}
-                    onClick={() => toggleFilter(year, selectedYears, setSelectedYears)}
-                    className={`w-full text-left px-2 py-1 text-xs rounded transition-all ${
-                      selectedYears.includes(year)
-                        ? "bg-cyan-500/30 border border-cyan-500/50 text-cyan-300"
-                        : "bg-background/50 border border-primary/10 text-muted-foreground"
-                    }`}
-                    data-testid={`button-filter-year-${year}`}
-                  >
-                    {year}
-                  </button>
-                ))}
+              {/* Price Range */}
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-2">Price Range</p>
+                <input
+                  type="range"
+                  min="0"
+                  max="100000"
+                  value={priceRange[1]}
+                  onChange={(e) => setPriceRange([priceRange[0], Number(e.target.value)])}
+                  className="w-full"
+                  data-testid="slider-price"
+                />
+                <p className="text-xs mt-1">${priceRange[0].toLocaleString()} - ${priceRange[1].toLocaleString()}</p>
               </div>
-            </div>
 
-            {/* Body Type */}
-            <div>
-              <p className="text-xs font-medium text-muted-foreground mb-2">Body Type</p>
-              <div className="space-y-1">
-                {bodyTypeOptions.map(type => (
-                  <button
-                    key={type}
-                    onClick={() => toggleFilter(type, selectedBodyTypes, setSelectedBodyTypes)}
-                    className={`w-full text-left px-2 py-1 text-xs rounded transition-all ${
-                      selectedBodyTypes.includes(type)
-                        ? "bg-cyan-500/30 border border-cyan-500/50 text-cyan-300"
-                        : "bg-background/50 border border-primary/10 text-muted-foreground"
-                    }`}
-                    data-testid={`button-filter-type-${type}`}
-                  >
-                    {type}
-                  </button>
-                ))}
+              {/* Year */}
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-2">Year</p>
+                <div className="space-y-2">
+                  {yearOptions.map(year => (
+                    <button
+                      key={year}
+                      onClick={() => toggleFilter(year, selectedYears, setSelectedYears)}
+                      className={`w-full text-left px-2 py-1 text-xs rounded transition-all ${
+                        selectedYears.includes(year)
+                          ? "bg-cyan-500/30 border border-cyan-500/50 text-cyan-300"
+                          : "bg-background/50 border border-primary/10 text-muted-foreground"
+                      }`}
+                      data-testid={`button-filter-year-${year}`}
+                    >
+                      {year}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            {/* Mileage */}
-            <div>
-              <p className="text-xs font-medium text-muted-foreground mb-2">Mileage</p>
-              <div className="space-y-1">
-                {mileageOptions.map(m => (
-                  <button
-                    key={m}
-                    onClick={() => toggleFilter(m, selectedMileage, setSelectedMileage)}
-                    className={`w-full text-left px-2 py-1 text-xs rounded transition-all ${
-                      selectedMileage.includes(m)
-                        ? "bg-cyan-500/30 border border-cyan-500/50 text-cyan-300"
-                        : "bg-background/50 border border-primary/10 text-muted-foreground"
-                    }`}
-                    data-testid={`button-filter-mileage-${m}`}
-                  >
-                    {m}
-                  </button>
-                ))}
+              {/* Body Type */}
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-2">Body Type</p>
+                <div className="space-y-1">
+                  {bodyTypeOptions.map(type => (
+                    <button
+                      key={type}
+                      onClick={() => toggleFilter(type, selectedBodyTypes, setSelectedBodyTypes)}
+                      className={`w-full text-left px-2 py-1 text-xs rounded transition-all ${
+                        selectedBodyTypes.includes(type)
+                          ? "bg-cyan-500/30 border border-cyan-500/50 text-cyan-300"
+                          : "bg-background/50 border border-primary/10 text-muted-foreground"
+                      }`}
+                      data-testid={`button-filter-type-${type}`}
+                    >
+                      {type}
+                    </button>
+                  ))}
+                </div>
               </div>
+
+              {/* Mileage */}
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-2">Mileage</p>
+                <div className="space-y-1">
+                  {mileageOptions.map(m => (
+                    <button
+                      key={m}
+                      onClick={() => toggleFilter(m, selectedMileage, setSelectedMileage)}
+                      className={`w-full text-left px-2 py-1 text-xs rounded transition-all ${
+                        selectedMileage.includes(m)
+                          ? "bg-cyan-500/30 border border-cyan-500/50 text-cyan-300"
+                          : "bg-background/50 border border-primary/10 text-muted-foreground"
+                      }`}
+                      data-testid={`button-filter-mileage-${m}`}
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Location */}
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-2">Location</p>
+                <input
+                  type="text"
+                  placeholder="Search city..."
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  className="w-full px-2 py-1 text-xs bg-background/50 border border-primary/10 rounded text-foreground placeholder:text-muted-foreground"
+                  data-testid="input-location"
+                />
+              </div>
+
+              {/* Reset Filters */}
+              <button
+                onClick={() => {
+                  setSelectedYears([]);
+                  setSelectedBodyTypes([]);
+                  setSelectedMileage([]);
+                  setLocation("");
+                  setPriceRange([0, 100000]);
+                }}
+                className="text-xs text-cyan-400 hover:text-cyan-300 font-medium"
+                data-testid="button-reset-filters"
+              >
+                Reset Filters
+              </button>
             </div>
+          </Card>
 
-            {/* Location */}
-            <div>
-              <p className="text-xs font-medium text-muted-foreground mb-2">Location</p>
-              <input
-                type="text"
-                placeholder="Search city..."
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                className="w-full px-2 py-1 text-xs bg-background/50 border border-primary/10 rounded text-foreground placeholder:text-muted-foreground"
-                data-testid="input-location"
-              />
-            </div>
-
-            {/* Reset Filters */}
-            <button
-              onClick={() => {
-                setSelectedYears([]);
-                setSelectedBodyTypes([]);
-                setSelectedMileage([]);
-                setLocation("");
-                setPriceRange([0, 100000]);
-              }}
-              className="text-xs text-cyan-400 hover:text-cyan-300 font-medium"
-              data-testid="button-reset-filters"
-            >
-              Reset Filters
-            </button>
-          </div>
-        </Card>
-
-        {/* Listings Grid - Right */}
-        <div className="lg:col-span-3">
-          {/* CTA Button */}
-          <div className="flex justify-end mb-4">
-            <Button
-              onClick={() => setShowListModal(true)}
-              className="gap-2 bg-gradient-to-r from-cyan-500 to-blue-500"
-              data-testid="button-list-car"
-            >
-              <Plus className="h-4 w-4" />
-              {activeTab === "used" ? "List Your Car for Sale" : "Contact Sales"}
-            </Button>
-          </div>
-
-          {/* Listings Grid */}
-          {cars.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {cars.map(car => (
-                <Card
-                  key={car.id}
-                  className="overflow-hidden bg-gradient-to-br from-card/80 to-card/40 border-primary/20 hover-elevate transition-all"
-                  data-testid={`card-car-${car.id}`}
-                >
-                  {/* Image Placeholder */}
-                  <div className="w-full h-40 bg-gradient-to-br from-primary/20 to-purple-500/20 flex items-center justify-center">
-                    <Car className="h-12 w-12 text-primary/50" />
-                  </div>
-
-                  <div className="p-4 space-y-3">
-                    {/* Title */}
-                    <div>
-                      <p className="font-semibold text-sm">{car.year} {car.make} {car.model}</p>
-                      <p className="text-xs text-muted-foreground">{car.trim}</p>
-                    </div>
-
-                    {/* Metadata */}
-                    <div className="space-y-1 text-xs text-muted-foreground">
-                      <p className="flex items-center gap-1">
-                        <Gauge className="h-3 w-3" />
-                        {car.mileage > 0 ? `${car.mileage.toLocaleString()} mi` : "0 miles (New)"}
-                      </p>
-                      <p className="flex items-center gap-1">
-                        <MapPin className="h-3 w-3" />
-                        {car.location}
-                      </p>
-                    </div>
-
-                    {/* Price */}
-                    <p className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
-                      ${car.price.toLocaleString()}
-                    </p>
-
-                    {/* Condition Badge */}
-                    <div className="inline-block px-2 py-1 bg-primary/20 border border-primary/30 rounded text-xs font-medium text-primary">
-                      {car.condition}
-                    </div>
-
-                    {/* Action Buttons */}
-                    <div className="flex gap-2 pt-2">
-                      <Button variant="default" size="sm" className="flex-1" data-testid={`button-view-${car.id}`}>
-                        View Details
-                      </Button>
-                      <Button variant="outline" size="sm" className="flex-1" data-testid={`button-message-${car.id}`}>
-                        Message
-                      </Button>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-12">
-              <Car className="h-12 w-12 text-muted-foreground mx-auto mb-3 opacity-50" />
-              <p className="text-muted-foreground">
-                {activeTab === "used" ? "No used cars listed yet. Be the first to sell on EvoSync." : "No dealer inventory connected yet."}
-              </p>
-              <Button className="mt-4" data-testid="button-empty-state-cta">
-                {activeTab === "used" ? "+ List Your Car for Sale" : "Contact Sales"}
+          {/* Listings Grid - Right */}
+          <div className="lg:col-span-3">
+            {/* CTA Button */}
+            <div className="flex justify-end mb-4">
+              <Button
+                onClick={() => navigate("/list-car")}
+                className="gap-2 bg-gradient-to-r from-cyan-500 to-blue-500"
+                data-testid="button-list-car"
+              >
+                <Plus className="h-4 w-4" />
+                {activeTab === "used" ? "List Your Car for Sale" : "Contact Sales"}
               </Button>
             </div>
-          )}
+
+            {/* Listings Grid */}
+            {isLoading ? (
+              <div className="text-center py-12">
+                <p className="text-muted-foreground">Loading listings...</p>
+              </div>
+            ) : filteredCars.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredCars.map(car => (
+                  <Card
+                    key={car.id}
+                    className="overflow-hidden bg-gradient-to-br from-card/80 to-card/40 border-primary/20 hover-elevate transition-all cursor-pointer"
+                    onClick={() => navigate(`/car/${car.id}`)}
+                    data-testid={`card-car-${car.id}`}
+                  >
+                    {/* Image */}
+                    <div className="w-full h-40 bg-gradient-to-br from-primary/20 to-purple-500/20 flex items-center justify-center overflow-hidden">
+                      {car.photos?.[0] ? (
+                        <img src={car.photos[0]} alt={`${car.year} ${car.make} ${car.model}`} className="w-full h-full object-cover" />
+                      ) : (
+                        <Car className="h-12 w-12 text-primary/50" />
+                      )}
+                    </div>
+
+                    {/* Content */}
+                    <div className="p-4 space-y-3">
+                      {/* Title */}
+                      <div>
+                        <h3 className="font-bold text-white">
+                          {car.year} {car.make} {car.model}
+                        </h3>
+                        {car.trim && <p className="text-xs text-muted-foreground">{car.trim}</p>}
+                      </div>
+
+                      {/* Price */}
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
+                          ${(car.price / 100).toLocaleString()}
+                        </span>
+                        {car.negotiable && (
+                          <span className="text-xs px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded">
+                            Negotiable
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Details */}
+                      <div className="space-y-1 text-xs text-muted-foreground">
+                        <div className="flex items-center gap-2">
+                          <Gauge className="h-3 w-3" />
+                          {car.mileage.toLocaleString()} miles
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <MapPin className="h-3 w-3" />
+                          {car.city}, {car.state}
+                        </div>
+                      </div>
+
+                      {/* Condition Badge */}
+                      <div className="flex gap-2">
+                        <span className="text-xs px-2 py-1 bg-primary/20 text-cyan-300 rounded capitalize">
+                          {car.condition}
+                        </span>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <Card className="p-12 text-center border-primary/20">
+                <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+                <p className="text-muted-foreground">No listings found matching your filters</p>
+              </Card>
+            )}
+          </div>
         </div>
-      </div>
       ) : (
         <CarSellerDashboard />
       )}

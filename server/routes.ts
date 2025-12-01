@@ -5466,7 +5466,7 @@ Thank you for trusting AutoRAY with your vehicle.`
         photoUrls.push(`/api/storage${photoPath}`);
       }
 
-      const listing = await db
+      const listing = await storage.db
         .insert(carListings)
         .values({
           userId,
@@ -5484,12 +5484,10 @@ Thank you for trusting AutoRAY with your vehicle.`
 
   app.get("/api/listings", async (req, res) => {
     try {
-      const listings = await db.select().from(carListings).orderBy(desc(carListings.createdAt));
-      const formatted = listings.map((l) => ({
-        ...l,
-        price: l.price,
-      }));
-      res.json(formatted);
+      const listings = await storage.db.query.carListings.findMany({
+        orderBy: (table) => [desc(table.createdAt)],
+      });
+      res.json(listings || []);
     } catch (error: any) {
       console.error("Error fetching listings:", error);
       res.status(500).json({ error: "Failed to fetch listings" });
@@ -5502,8 +5500,11 @@ Thank you for trusting AutoRAY with your vehicle.`
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-      const listings = await db.select().from(carListings).where(eq(carListings.userId, userId)).orderBy(desc(carListings.createdAt));
-      res.json(listings);
+      const listings = await storage.db.query.carListings.findMany({
+        where: (table) => eq(table.userId, userId),
+        orderBy: (table) => [desc(table.createdAt)],
+      });
+      res.json(listings || []);
     } catch (error: any) {
       console.error("Error fetching user listings:", error);
       res.status(500).json({ error: "Failed to fetch listings" });
@@ -5514,9 +5515,11 @@ Thank you for trusting AutoRAY with your vehicle.`
   app.get("/api/listings/:id", async (req, res) => {
     try {
       const { id } = req.params;
-      const listing = await db.select().from(carListings).where(eq(carListings.id, id));
-      if (!listing.length) return res.status(404).json({ error: "Listing not found" });
-      res.json(listing[0]);
+      const listing = await storage.db.query.carListings.findFirst({
+        where: (table) => eq(table.id, id),
+      });
+      if (!listing) return res.status(404).json({ error: "Listing not found" });
+      res.json(listing);
     } catch (error: any) {
       console.error("Error fetching listing:", error);
       res.status(500).json({ error: "Failed to fetch listing" });
@@ -5530,12 +5533,14 @@ Thank you for trusting AutoRAY with your vehicle.`
       const { id } = req.params;
 
       // Verify ownership
-      const listing = await db.select().from(carListings).where(eq(carListings.id, id));
-      if (!listing.length || listing[0].userId !== userId) {
+      const listing = await storage.db.query.carListings.findFirst({
+        where: (table) => eq(table.id, id),
+      });
+      if (!listing || listing.userId !== userId) {
         return res.status(403).json({ error: "Unauthorized - not your listing" });
       }
 
-      const updated = await db.update(carListings).set(req.body).where(eq(carListings.id, id)).returning();
+      const updated = await storage.db.update(carListings).set(req.body).where(eq(carListings.id, id)).returning();
       res.json(updated[0]);
     } catch (error: any) {
       console.error("Error updating listing:", error);
@@ -5550,12 +5555,14 @@ Thank you for trusting AutoRAY with your vehicle.`
       const { id } = req.params;
 
       // Verify ownership
-      const listing = await db.select().from(carListings).where(eq(carListings.id, id));
-      if (!listing.length || listing[0].userId !== userId) {
+      const listing = await storage.db.query.carListings.findFirst({
+        where: (table) => eq(table.id, id),
+      });
+      if (!listing || listing.userId !== userId) {
         return res.status(403).json({ error: "Unauthorized - not your listing" });
       }
 
-      await db.delete(carListings).where(eq(carListings.id, id));
+      await storage.db.delete(carListings).where(eq(carListings.id, id));
       res.json({ success: true });
     } catch (error: any) {
       console.error("Error deleting listing:", error);
