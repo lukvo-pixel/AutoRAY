@@ -745,8 +745,9 @@ export class DatabaseStorage implements IStorage {
 
   // Mechanic conversation/messages operations
   async createMechanicConversation(mechanicId: string, userId: string, bookingId?: string | null): Promise<any> {
+    const { chatConversations } = await import("@shared/schema");
     const [conversation] = await db
-      .insert(mechanicMessages)
+      .insert(chatConversations)
       .values({
         mechanicId,
         userId,
@@ -765,9 +766,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getOrCreateMechanicConversation(mechanicId: string, userId: string, bookingId?: string | null): Promise<any> {
+    const { chatConversations } = await import("@shared/schema");
     // Check if conversation already exists
-    const existing = await db.select().from(mechanicMessages).where(
-      and(eq(mechanicMessages.mechanicId, mechanicId), eq(mechanicMessages.userId, userId))
+    const existing = await db.select().from(chatConversations).where(
+      and(eq(chatConversations.mechanicId, mechanicId), eq(chatConversations.userId, userId))
     );
     
     if (existing.length > 0) {
@@ -785,7 +787,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getMechanicConversations(mechanicId: string): Promise<any[]> {
-    const conversations = await db.select().from(mechanicMessages).where(eq(mechanicMessages.mechanicId, mechanicId));
+    const { chatConversations } = await import("@shared/schema");
+    const conversations = await db.select().from(chatConversations).where(eq(chatConversations.mechanicId, mechanicId));
     return conversations.map(conv => ({
       ...conv,
       participants: [
@@ -796,7 +799,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserConversations(userId: string): Promise<any[]> {
-    const conversations = await db.select().from(mechanicMessages).where(eq(mechanicMessages.userId, userId));
+    const { chatConversations } = await import("@shared/schema");
+    const conversations = await db.select().from(chatConversations).where(eq(chatConversations.userId, userId));
     return conversations.map(conv => ({
       ...conv,
       participants: [
@@ -807,13 +811,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getConversationMessages(conversationId: string): Promise<any[]> {
-    return db.select().from(workJobs).where(eq(workJobs.conversationId, conversationId));
+    const { chatMessages } = await import("@shared/schema");
+    return db.select().from(chatMessages).where(eq(chatMessages.conversationId, conversationId));
   }
 
   async createMessage(conversationId: string, senderId: string, content: string): Promise<any> {
     try {
+      const { chatMessages, chatConversations } = await import("@shared/schema");
       const [message] = await db
-        .insert(workJobs)
+        .insert(chatMessages)
         .values({
           conversationId,
           senderId,
@@ -823,9 +829,9 @@ export class DatabaseStorage implements IStorage {
         .returning();
       
       // Update conversation's lastMessageAt
-      await db.update(mechanicMessages)
+      await db.update(chatConversations)
         .set({ lastMessageAt: new Date() })
-        .where(eq(mechanicMessages.id, conversationId));
+        .where(eq(chatConversations.id, conversationId));
       
       return message;
     } catch (error) {
@@ -835,27 +841,38 @@ export class DatabaseStorage implements IStorage {
   }
 
   async markConversationAsRead(conversationId: string, userId: string): Promise<void> {
+    const { chatMessages } = await import("@shared/schema");
     await db
-      .update(mechanicMessages)
-      .set({ unreadCount: 0 })
-      .where(and(eq(mechanicMessages.id, conversationId), eq(mechanicMessages.userId, userId)));
+      .update(chatMessages)
+      .set({ isRead: 1, read: 1, readAt: new Date(), status: "read" })
+      .where(eq(chatMessages.conversationId, conversationId));
   }
 
   async getUnreadConversationCount(conversationId: string, userId: string): Promise<number> {
+    const { chatMessages } = await import("@shared/schema");
     const [result] = await db
       .select({ count: count() })
-      .from(workJobs)
+      .from(chatMessages)
       .where(
-        and(eq(workJobs.conversationId, conversationId), not(eq(workJobs.senderId, userId)))
+        and(eq(chatMessages.conversationId, conversationId), not(eq(chatMessages.senderId, userId)))
       );
     return result?.count || 0;
   }
 
   async getUnreadCount(mechanicId: string, limit?: number): Promise<number> {
+    const { chatConversations, chatMessages } = await import("@shared/schema");
+    // Count unread messages in all conversations for this mechanic
     const [result] = await db
-      .select({ count: sql<number>`sum(${mechanicMessages.unreadCount})` })
-      .from(mechanicMessages)
-      .where(eq(mechanicMessages.mechanicId, mechanicId));
+      .select({ count: count() })
+      .from(chatMessages)
+      .innerJoin(chatConversations, eq(chatMessages.conversationId, chatConversations.id))
+      .where(
+        and(
+          eq(chatConversations.mechanicId, mechanicId),
+          not(eq(chatMessages.senderId, mechanicId)),
+          eq(chatMessages.isRead, 0)
+        )
+      );
     return result?.count || 0;
   }
 
