@@ -1,0 +1,110 @@
+How Auto-Notifications Should Work
+
+When a user books a mechanic:
+
+1. Customer → Mechanic
+
+Mechanic gets:
+
+New Appointment Request Received
+A customer has requested a service for [Car Model] on [Date].
+Please accept or decline this request.
+
+2. Mechanic Accepts
+
+Customer gets:
+
+Your appointment has been accepted
+Thank you! Your mechanic has approved your appointment for:
+Date: [date]
+Service: [service name]
+Shop: [mechanic shop name]
+
+Please arrive 5–10 minutes early. If you need to reschedule, feel free to message your mechanic directly.
+
+3. Mechanic Declines
+
+Customer gets:
+
+Your appointment was not accepted
+Unfortunately, your mechanic wasn’t able to take this appointment.
+Please choose another time or another mechanic.
+
+4. Mechanic Updates Appointment
+
+Customer gets:
+
+Your appointment has been updated
+Your mechanic has made changes to your appointment:
+New Date/Time: [new date]
+Notes: [optional notes]
+
+🔥 THE EXACT REPLIT AI PROMPT (Copy/Paste)
+
+Paste this entire block into Replit AI:
+
+REPLIT AI PROMPT — ADD AUTO-NOTIFICATIONS FOR MECHANIC BOOKINGS
+
+Implement an automated notification system for the mechanic booking workflow.
+Whenever a booking is created, accepted, declined, or modified, send an internal message (chat message) using the existing messaging system.
+
+1. Add helper: sendSystemMessage(toUserId, text)
+
+Create a reusable function:
+
+async function sendSystemMessage(toUserId: string, text: string) {
+  return sendMessage({
+    fromUserId: "system",   // or null if needed
+    toUserId,
+    text,
+    type: "system",
+  });
+}
+
+
+Make sure system messages still show up in chat.
+
+2. When user creates a booking → notify mechanic
+
+Trigger after a new booking is saved:
+
+sendSystemMessage(mechanicUserId,
+  `New appointment request received.\nCustomer: ${customerName}\nVehicle: ${vehicleInfo}\nService: ${serviceName}\nRequested Date: ${formattedDate}`
+);
+
+3. When mechanic ACCEPTS → notify customer
+
+Inside the mechanic acceptance endpoint:
+
+sendSystemMessage(customerUserId,
+  `Your appointment has been accepted!\n\nDate: ${formattedDate}\nService: ${serviceName}\nShop: ${mechanicShopName}\n\nPlease arrive 5–10 minutes early.`
+);
+
+
+Also update booking status = "accepted".
+
+4. When mechanic DECLINES → notify customer
+sendSystemMessage(customerUserId,
+  `Your appointment request was not accepted.\nPlease choose another time or mechanic.`
+);
+
+
+Set status = "declined".
+
+5. When mechanic UPDATES appointment
+
+After updating:
+
+sendSystemMessage(customerUserId,
+  `Your appointment has been updated.\n\nNew Date/Time: ${newDate}\nNotes: ${notes || "None"}`
+);
+
+6. UI: show system messages in chat
+
+Make system messages render differently:
+
+if (message.type === "system") {
+   // style as grey notification bubble centered in chat
+}
+
+End of Prompt — Implement everything above.
