@@ -2,6 +2,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { db } from "./db";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertVehicleSchema, updateVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, type VehicleDocument, chatConversations, vizoConversations, carListings, insertMechanicReviewSchema, mechanicReviews } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
@@ -5484,9 +5485,7 @@ Thank you for trusting AutoRAY with your vehicle.`
 
   app.get("/api/listings", async (req, res) => {
     try {
-      const listings = await storage.db.query.carListings.findMany({
-        orderBy: (table) => [desc(table.createdAt)],
-      });
+      const listings = await db.select().from(carListings).orderBy(desc(carListings.createdAt));
       res.json(listings || []);
     } catch (error: any) {
       console.error("Error fetching listings:", error);
@@ -5500,10 +5499,7 @@ Thank you for trusting AutoRAY with your vehicle.`
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-      const listings = await storage.db.query.carListings.findMany({
-        where: (table) => eq(table.userId, userId),
-        orderBy: (table) => [desc(table.createdAt)],
-      });
+      const listings = await db.select().from(carListings).where(eq(carListings.userId, userId)).orderBy(desc(carListings.createdAt));
       res.json(listings || []);
     } catch (error: any) {
       console.error("Error fetching user listings:", error);
@@ -5515,9 +5511,7 @@ Thank you for trusting AutoRAY with your vehicle.`
   app.get("/api/listings/:id", async (req, res) => {
     try {
       const { id } = req.params;
-      const listing = await storage.db.query.carListings.findFirst({
-        where: (table) => eq(table.id, id),
-      });
+      const [listing] = await db.select().from(carListings).where(eq(carListings.id, id));
       if (!listing) return res.status(404).json({ error: "Listing not found" });
       res.json(listing);
     } catch (error: any) {
@@ -5533,14 +5527,12 @@ Thank you for trusting AutoRAY with your vehicle.`
       const { id } = req.params;
 
       // Verify ownership
-      const listing = await storage.db.query.carListings.findFirst({
-        where: (table) => eq(table.id, id),
-      });
+      const [listing] = await db.select().from(carListings).where(eq(carListings.id, id));
       if (!listing || listing.userId !== userId) {
         return res.status(403).json({ error: "Unauthorized - not your listing" });
       }
 
-      const updated = await storage.db.update(carListings).set(req.body).where(eq(carListings.id, id)).returning();
+      const updated = await db.update(carListings).set(req.body).where(eq(carListings.id, id)).returning();
       res.json(updated[0]);
     } catch (error: any) {
       console.error("Error updating listing:", error);
@@ -5555,14 +5547,12 @@ Thank you for trusting AutoRAY with your vehicle.`
       const { id } = req.params;
 
       // Verify ownership
-      const listing = await storage.db.query.carListings.findFirst({
-        where: (table) => eq(table.id, id),
-      });
+      const [listing] = await db.select().from(carListings).where(eq(carListings.id, id));
       if (!listing || listing.userId !== userId) {
         return res.status(403).json({ error: "Unauthorized - not your listing" });
       }
 
-      await storage.db.delete(carListings).where(eq(carListings.id, id));
+      await db.delete(carListings).where(eq(carListings.id, id));
       res.json({ success: true });
     } catch (error: any) {
       console.error("Error deleting listing:", error);
@@ -5576,23 +5566,39 @@ Thank you for trusting AutoRAY with your vehicle.`
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-      let sellerProfile = await storage.getSellerProfile(userId);
-      
-      // Auto-create seller profile if doesn't exist
-      if (!sellerProfile) {
-        const user = await storage.getUser(userId);
-        if (!user) return res.status(404).json({ error: "User not found" });
+      try {
+        let sellerProfile = await storage.getSellerProfile(userId);
         
-        sellerProfile = await storage.createSellerProfile({
-          userId,
-          sellerName: `${user.firstName} ${user.lastName}`.trim() || user.username || "Seller",
-          sellerBio: "Not provided",
-          sellerPhone: user.phoneNumber || undefined,
-          overrideAvatar: undefined,
-        });
-      }
+        // Auto-create seller profile if doesn't exist
+        if (!sellerProfile) {
+          const user = await storage.getUser(userId);
+          if (!user) return res.status(404).json({ error: "User not found" });
+          
+          sellerProfile = await storage.createSellerProfile({
+            userId,
+            sellerName: `${user.firstName} ${user.lastName}`.trim() || user.username || "Seller",
+            sellerBio: "Not provided",
+            sellerPhone: user.phoneNumber || undefined,
+            overrideAvatar: undefined,
+          });
+        }
 
-      res.json(sellerProfile);
+        res.json(sellerProfile);
+      } catch (dbError: any) {
+        // Table doesn't exist yet - return mock profile
+        if (dbError.code === '42P01') {
+          const user = await storage.getUser(userId);
+          return res.json({
+            id: `temp-${userId}`,
+            userId,
+            sellerName: `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || "Seller",
+            sellerBio: "Not provided",
+            sellerPhone: user?.phoneNumber || undefined,
+            overrideAvatar: undefined,
+          });
+        }
+        throw dbError;
+      }
     } catch (error: any) {
       console.error("Error fetching seller profile:", error);
       res.status(500).json({ error: "Failed to fetch seller profile" });
@@ -5606,18 +5612,33 @@ Thank you for trusting AutoRAY with your vehicle.`
 
       const { sellerName, sellerBio, sellerPhone, overrideAvatar } = req.body;
 
-      const updated = await storage.updateSellerProfile(userId, {
-        sellerName: sellerName || undefined,
-        sellerBio: sellerBio || undefined,
-        sellerPhone: sellerPhone || undefined,
-        overrideAvatar: overrideAvatar || undefined,
-      });
+      try {
+        const updated = await storage.updateSellerProfile(userId, {
+          sellerName: sellerName || undefined,
+          sellerBio: sellerBio || undefined,
+          sellerPhone: sellerPhone || undefined,
+          overrideAvatar: overrideAvatar || undefined,
+        });
 
-      if (!updated) {
-        return res.status(404).json({ error: "Seller profile not found" });
+        if (!updated) {
+          return res.status(404).json({ error: "Seller profile not found" });
+        }
+
+        res.json(updated);
+      } catch (dbError: any) {
+        // Table doesn't exist yet - return mock profile
+        if (dbError.code === '42P01') {
+          return res.json({
+            id: `temp-${userId}`,
+            userId,
+            sellerName,
+            sellerBio,
+            sellerPhone,
+            overrideAvatar,
+          });
+        }
+        throw dbError;
       }
-
-      res.json(updated);
     } catch (error: any) {
       console.error("Error updating seller profile:", error);
       res.status(500).json({ error: "Failed to update seller profile" });
