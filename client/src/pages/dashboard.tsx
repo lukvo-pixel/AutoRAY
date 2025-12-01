@@ -625,15 +625,15 @@ export default function Dashboard() {
               {season === "winter" && (
                 <>
                   {[...Array(120)].map((_, i) => {
-                    const size = 2 + Math.random() * 5;
+                    const size = 4 + Math.random() * 8;
                     return (
                       <div key={`particle-${i}`} className="particle" style={{
                         left: `${Math.random() * 100}%`,
                         top: `${Math.random() * 100}%`,
                         width: `${size}px`,
                         height: `${size}px`,
-                        animationDelay: `${Math.random() * 16}s`,
-                        "--duration": `${14 + Math.random() * 12}s`,
+                        animationDelay: `${Math.random() * 20}s`,
+                        "--duration": `${28 + Math.random() * 16}s`,
                         "--drift": `${(Math.random() - 0.5) * 80}px`,
                         "--opacity": `${0.3 + Math.random() * 0.5}`
                       } as React.CSSProperties} />
