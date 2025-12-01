@@ -407,9 +407,7 @@ export default function MechanicDashboard() {
                 <div>
                   <span className="text-muted-foreground">Appointment:</span>
                   <p className="font-medium">
-                    {nextBooking.preferredDate
-                      ? `${format(new Date(nextBooking.preferredDate), "MMM d")}${nextBooking.appointmentTime ? ` at ${nextBooking.appointmentTime}` : ""}`
-                      : "TBD"}
+                    {nextBooking.preferredDate ? format(new Date(nextBooking.preferredDate), "MMM d, h:mm a") : "TBD"}
                   </p>
                 </div>
               </div>

@@ -66,7 +66,6 @@ export function BookingModal({
       serviceType: string;
       description: string;
       requestedDate: string | null;
-      appointmentTime: string | null;
     }) => {
       const response = await apiRequest("POST", "/api/bookings", bookingData);
       return response.json();
@@ -99,13 +98,23 @@ export function BookingModal({
       return;
     }
 
+    // Combine date and time into a single datetime
+    let finalDateTime = null;
+    if (selectedDate && selectedTime) {
+      const [hours, minutes] = selectedTime.split(":").map(Number);
+      const combined = new Date(selectedDate);
+      combined.setHours(hours, minutes, 0, 0);
+      finalDateTime = combined.toISOString();
+    } else if (selectedDate) {
+      finalDateTime = selectedDate.toISOString();
+    }
+
     createBookingMutation.mutate({
       mechanicId: selectedMechanicId,
       vehicleId: selectedVehicleId,
       serviceType,
       description,
-      requestedDate: selectedDate ? selectedDate.toISOString() : null,
-      appointmentTime: selectedTime || null,
+      requestedDate: finalDateTime,
     });
   };
 
