@@ -605,35 +605,36 @@ export default function Dashboard() {
 
         return (
           <div className={`seasonal-strip seasonal-${season} relative`} data-testid="strip-seasonal-maintenance">
-            {/* Seasonal Background Animation */}
-            {season === "winter" && (
-              <div className="seasonal-winter-anim">
-                {[...Array(8)].map((_, i) => (
-                  <div key={i} className="snowflake">❄</div>
-                ))}
-              </div>
-            )}
-            {season === "spring" && (
-              <div className="seasonal-winter-anim">
-                {[...Array(5)].map((_, i) => (
-                  <div key={i} className="pollen" />
-                ))}
-              </div>
-            )}
-            {season === "summer" && (
-              <div className="seasonal-winter-anim">
-                {[...Array(3)].map((_, i) => (
-                  <div key={i} className="heat-shimmer-line" />
-                ))}
-              </div>
-            )}
-            {season === "fall" && (
-              <div className="seasonal-winter-anim">
-                {[...Array(5)].map((_, i) => (
-                  <div key={i} className="leaf">🍂</div>
-                ))}
-              </div>
-            )}
+            {/* Hologram Scan Line */}
+            <div className="seasonal-scan-line" style={{ 
+              background: season === "winter" ? "linear-gradient(to bottom, transparent, rgba(59, 201, 255, 0.6), transparent)" :
+                          season === "spring" ? "linear-gradient(to bottom, transparent, rgba(0, 255, 149, 0.6), transparent)" :
+                          season === "summer" ? "linear-gradient(to bottom, transparent, rgba(255, 214, 112, 0.6), transparent)" :
+                          "linear-gradient(to bottom, transparent, rgba(255, 122, 61, 0.6), transparent)"
+            }} />
+
+            {/* Micro Particles */}
+            {[...Array(25)].map((_, i) => {
+              const delay = Math.random() * 10;
+              const driftX = (Math.random() - 0.5) * 80;
+              const particleColor = season === "winter" ? "rgba(59, 201, 255, 0.06)" :
+                                   season === "spring" ? "rgba(0, 255, 149, 0.06)" :
+                                   season === "summer" ? "rgba(255, 214, 112, 0.06)" :
+                                   "rgba(255, 122, 61, 0.06)";
+              return (
+                <div
+                  key={i}
+                  className="micro-particle"
+                  style={{
+                    left: `${Math.random() * 100}%`,
+                    backgroundColor: particleColor,
+                    animation: `micro-drift ${6 + Math.random() * 4}s linear infinite`,
+                    animationDelay: `${delay}s`,
+                    "--drift-x": `${driftX}px`
+                  } as React.CSSProperties}
+                />
+              );
+            })}
 
             {/* Content */}
             <div className="seasonal-icon" data-testid={`icon-season-${season}`}>{seasonIcon}</div>
@@ -643,6 +644,7 @@ export default function Dashboard() {
             </div>
             <Button 
               variant="outline" 
+              size="sm"
               className="seasonal-button"
               onClick={() => document.getElementById("vehicle-system-health")?.scrollIntoView({ behavior: "smooth" })}
               data-testid="button-seasonal-maintenance"
