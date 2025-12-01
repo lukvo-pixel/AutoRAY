@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { CalendarIcon, Car, Wrench, Loader2, MapPin, Star } from "lucide-react";
+import { Car, Wrench, Loader2, MapPin, Star } from "lucide-react";
 import { format } from "date-fns";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -248,34 +248,9 @@ export function BookingModal({
             </Select>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="date">Preferred Date (Optional)</Label>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="w-full justify-start text-left font-normal"
-                  data-testid="button-select-date"
-                >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
-                  {selectedDate ? format(selectedDate, "PPP") : "Select a date"}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <Calendar
-                  mode="single"
-                  selected={selectedDate}
-                  onSelect={setSelectedDate}
-                  disabled={(date) => date < new Date()}
-                  initialFocus
-                />
-              </PopoverContent>
-            </Popover>
-          </div>
-
           {selectedMechanicId && (
             <div className="space-y-2">
-              <Label>Select Date & Time (Optional)</Label>
+              <Label>Preferred Date & Time (Optional)</Label>
               <WeeklyCalendar
                 mechanicId={selectedMechanicId}
                 bookedTimes={bookedTimes}
