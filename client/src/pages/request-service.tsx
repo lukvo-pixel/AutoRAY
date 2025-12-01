@@ -24,7 +24,8 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Loader2, MapPin, Star, Phone, Calendar, ChevronDown } from "lucide-react";
+import { Loader2, MapPin, Star, Phone, ChevronDown } from "lucide-react";
+import { WeeklyCalendar } from "@/components/weekly-calendar";
 import type { Mechanics } from "@shared/schema";
 import { z } from "zod";
 
@@ -41,6 +42,8 @@ type RequestServiceForm = z.infer<typeof requestServiceSchema>;
 export default function RequestService() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>();
+  const [selectedTime, setSelectedTime] = useState<string>("");
 
   const { data: vehiclesData } = useQuery({
     queryKey: ["/api/vehicles"],
@@ -63,6 +66,28 @@ export default function RequestService() {
       requestedDate: "",
     },
   });
+
+  const selectedMechanicId = form.watch("mechanicId");
+  
+  // Fetch availability for selected mechanic
+  const { data: availabilityData } = useQuery({
+    queryKey: ["/api/mechanics", selectedMechanicId, "availability"],
+    enabled: !!selectedMechanicId,
+    queryFn: async () => {
+      const response = await fetch(`/api/mechanics/${selectedMechanicId}/availability`);
+      return response.json();
+    },
+  });
+
+  // Combine date and time into requestedDate when they change
+  const handleDateTimeSelect = (date: Date, time: string) => {
+    setSelectedDate(date);
+    setSelectedTime(time);
+    const [hours, minutes] = time.split(":").map(Number);
+    const combined = new Date(date);
+    combined.setHours(hours, minutes, 0, 0);
+    form.setValue("requestedDate", combined.toISOString());
+  };
 
   const selectedMechanic = mechanics.find(
     (m: Mechanics) => m.id === form.watch("mechanicId")
@@ -232,28 +257,26 @@ export default function RequestService() {
                   )}
                 />
 
-                {/* Preferred Service Date */}
-                <FormField
-                  control={form.control}
-                  name="requestedDate"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-sm font-medium">Preferred Service Date</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Input
-                            type="datetime-local"
-                            {...field}
-                            className="rounded-lg h-11 border border-muted bg-background/50 pr-10 focus:ring-2 focus:ring-primary/50"
-                            data-testid="input-date"
-                          />
-                          <Calendar className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
+                {/* Preferred Service Date & Time */}
+                <div className="space-y-2">
+                  <FormLabel className="text-sm font-medium">Preferred Date & Time</FormLabel>
+                  {selectedMechanicId ? (
+                    <WeeklyCalendar
+                      mechanicId={selectedMechanicId}
+                      bookedTimes={availabilityData?.bookedTimes || []}
+                      selectedDateTime={
+                        selectedDate && selectedTime
+                          ? { date: selectedDate, time: selectedTime }
+                          : null
+                      }
+                      onSelectDateTime={handleDateTimeSelect}
+                    />
+                  ) : (
+                    <div className="w-full p-6 bg-slate-900/40 border border-slate-700/40 rounded-md flex items-center justify-center text-center">
+                      <p className="text-sm text-muted-foreground">Select a mechanic above to view availability.</p>
+                    </div>
                   )}
-                />
+                </div>
 
                 {/* Action Buttons */}
                 <div className="flex gap-4 pt-8">
@@ -268,7 +291,7 @@ export default function RequestService() {
                   </Button>
                   <Button
                     type="submit"
-                    disabled={requestServiceMutation.isPending}
+                    disabled={requestServiceMutation.isPending || !selectedDate || !selectedTime}
                     className="flex-1 rounded-lg h-11 font-medium bg-gradient-to-r from-primary to-blue-600 hover:shadow-lg"
                     data-testid="button-submit-request"
                   >
