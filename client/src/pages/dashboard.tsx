@@ -619,28 +619,26 @@ export default function Dashboard() {
             {/* Season edge decoration */}
             <div className="season-edge"></div>
             
-            {/* Main banner */}
+            {/* Main banner - Frosted Glass */}
             <div className="season-banner">
-              {/* Seasonal particles */}
+              {/* Snow layer - only for winter */}
               {season === "winter" && (
-                <>
-                  {[...Array(120)].map((_, i) => {
-                    const size = 4 + Math.random() * 8;
-                    return (
-                      <div key={`particle-${i}`} className="particle" style={{
+                <div className="snow-layer">
+                  {Array.from({ length: 35 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="snowflake"
+                      style={{
                         left: `${Math.random() * 100}%`,
-                        top: `${Math.random() * 100}%`,
-                        width: `${size}px`,
-                        height: `${size}px`,
-                        animationDelay: `${Math.random() * 20}s`,
-                        "--duration": `${28 + Math.random() * 16}s`,
-                        "--drift": `${(Math.random() - 0.5) * 80}px`,
-                        "--opacity": `${0.3 + Math.random() * 0.5}`
-                      } as React.CSSProperties} />
-                    );
-                  })}
-                </>
+                        animationDuration: `${150 + Math.random() * 120}s`,
+                        animationDelay: `${Math.random() * 5}s`
+                      }}
+                    />
+                  ))}
+                </div>
               )}
+
+              {/* Seasonal particles for other seasons */}
               {season === "fall" && (
                 <>
                   {[...Array(40)].map((_, i) => (
@@ -681,21 +679,19 @@ export default function Dashboard() {
               )}
               
               {/* Content - centered */}
-              <div className="season-content">
+              <div className="season-banner-content">
                 <h2 className="season-title">{seasonTitles[season]}</h2>
-                <p className="season-subtitle">{recommendations[season]}</p>
+                <p className="season-description">{recommendations[season]}</p>
               </div>
 
               {/* Button */}
-              <Button 
-                variant="outline" 
-                size="sm"
+              <button 
                 className="season-view-btn"
                 onClick={() => document.getElementById("vehicle-system-health")?.scrollIntoView({ behavior: "smooth" })}
                 data-testid="button-seasonal-maintenance"
               >
                 View
-              </Button>
+              </button>
             </div>
           </div>
         );

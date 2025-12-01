@@ -1,0 +1,137 @@
+Find the component responsible for rendering the seasonal banner  
+(Winter / Fall / Spring / Summer). It may be named:
+- SeasonalBanner.tsx
+- SeasonAlert.tsx
+- DashboardSeasonNotice.tsx
+- or inside Dashboard -> components folder.
+
+Replace the ENTIRE component with the following structure and styling:
+
+1) DELETE any existing particle snow, dot animations, or random circles.
+
+2) CREATE a full-width frosted glass container:
+
+<div className="season-banner">
+    <div className="season-banner-content">
+        <h2 className="season-title">WINTER</h2>
+        <p className="season-description">
+            Brake System & Battery Check Recommended
+        </p>
+        <button className="season-view-btn">View</button>
+    </div>
+
+    <!-- snow layer -->
+    <div className="snow-layer"></div>
+</div>
+
+3) ADD this exact CSS:
+
+.season-banner {
+    width: 100%;
+    padding: 22px 30px;
+    border-radius: 20px;
+    backdrop-filter: blur(14px);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    position: relative;
+    overflow: hidden;
+    margin-top: 20px;
+}
+
+.season-banner-content {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+}
+
+.season-title {
+    font-size: 15px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: #ffffffcc;
+    margin-bottom: 4px;
+}
+
+.season-description {
+    font-size: 13px;
+    color: #ffffff99;
+}
+
+.season-view-btn {
+    position: absolute;
+    right: 25px;
+    top: 22px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    transition: 0.25s ease;
+    backdrop-filter: blur(6px);
+}
+
+.season-view-btn:hover {
+    background: rgba(255,255,255,0.35);
+}
+
+--------------------------------------------------------
+4) ADD REAL SNOWFALL (not dots)
+--------------------------------------------------------
+
+Add this inside the component or global CSS:
+
+.snow-layer {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.snowflake {
+    position: absolute;
+    top: -20px;
+    width: 10px;
+    height: 10px;
+    background-image: url('/icons/snowflake.svg');
+    background-size: contain;
+    background-repeat: no-repeat;
+    opacity: 0.9;
+    animation: snowfall linear infinite;
+}
+
+@keyframes snowfall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0.7; }
+    100% { transform: translateY(200px) rotate(180deg); opacity: 0.4; }
+}
+
+5) Generate 25–40 snowflakes dynamically using this JSX:
+
+{Array.from({ length: 35 }).map((_, i) => (
+    <div
+        key={i}
+        className="snowflake"
+        style={{
+            left: `${Math.random() * 100}%`,
+            animationDuration: `${6 + Math.random() * 6}s`,
+            animationDelay: `${Math.random() * 5}s`
+        }}
+    ></div>
+))}
+
+--------------------------------------------------------
+6) ENSURE ONLY ONE SEASON TITLE RENDERS.
+--------------------------------------------------------
+Remove any duplicated “WINTER” labels from older code.
+
+--------------------------------------------------------
+7) Do NOT modify the hologram section.
+--------------------------------------------------------
+
+After updating, ensure:
+- Snow falls slowly.
+- Snowflakes use SVG and are not dots.
+- The banner is centered.
+- The icing effect is visible via a subtle white top-glow border.
+
