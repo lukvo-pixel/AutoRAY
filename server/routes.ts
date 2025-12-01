@@ -5557,6 +5557,8 @@ You behave EXACTLY like a real professional mechanic.
       const makes = Array.from(new Set(listings.map(l => l.make).filter(Boolean))).sort();
       const bodyTypes = Array.from(new Set(listings.map(l => l.bodyType).filter(Boolean))).sort();
       const years = Array.from(new Set(listings.map(l => l.year).filter(Boolean))).sort((a, b) => b - a);
+      const fuelTypes = Array.from(new Set(listings.map(l => l.fuelType).filter(Boolean))).sort();
+      const transmissions = Array.from(new Set(listings.map(l => l.transmission).filter(Boolean))).sort();
       
       // Group models by make
       const modelsByMake: { [key: string]: string[] } = {};
@@ -5571,6 +5573,8 @@ You behave EXACTLY like a real professional mechanic.
         modelsByMake,
         bodyTypes,
         years,
+        fuelTypes,
+        transmissions,
       });
     } catch (error: any) {
       console.error("Error fetching metadata:", error);
@@ -5578,22 +5582,45 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
-  // Seed test car listings (dev endpoint)
+  // Seed test car listings (dev endpoint - 35+ cars)
   app.post("/api/listings/seed", async (req, res) => {
     try {
       const testCars = [
-        { year: 2018, make: "Honda", model: "Civic", trim: "LX", price: 1850000, mileage: 45000, city: "San Jose", state: "CA", bodyType: "Sedan", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Blue" },
-        { year: 2020, make: "Toyota", model: "Camry", trim: "LE", price: 2190000, mileage: 32000, city: "San Francisco", state: "CA", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Silver" },
-        { year: 2019, make: "Tesla", model: "Model 3", trim: "Standard", price: 3100000, mileage: 25000, city: "Fremont", state: "CA", bodyType: "EV", condition: "excellent", transmission: "Automatic", fuelType: "Electric", color: "White" },
-        { year: 2017, make: "Ford", model: "F-150", trim: "XLT", price: 2600000, mileage: 80000, city: "Sacramento", state: "CA", bodyType: "Truck", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Red" },
-        { year: 2021, make: "Honda", model: "CR-V", trim: "EX", price: 2800000, mileage: 45000, city: "Seattle", state: "WA", bodyType: "SUV", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Black" },
-        { year: 2019, make: "Toyota", model: "Corolla", trim: "SE", price: 1550000, mileage: 55000, city: "Portland", state: "OR", bodyType: "Sedan", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Gray" },
-        { year: 2020, make: "Honda", model: "Accord", trim: "LX", price: 2150000, mileage: 38000, city: "Los Angeles", state: "CA", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "White" },
-        { year: 2018, make: "BMW", model: "3-Series", trim: "330i", price: 2550000, mileage: 62000, city: "San Francisco", state: "CA", bodyType: "Sedan", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Black" },
-        { year: 2019, make: "Audi", model: "A4", trim: "Premium", price: 2750000, mileage: 48000, city: "Mountain View", state: "CA", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Silver" },
-        { year: 2022, make: "Nissan", model: "Altima", trim: "SV", price: 1950000, mileage: 18000, city: "San Diego", state: "CA", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Blue" },
-        { year: 2020, make: "Hyundai", model: "Sonata", trim: "SE", price: 1650000, mileage: 42000, city: "Oakland", state: "CA", bodyType: "Sedan", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Red" },
-        { year: 2019, make: "Mercedes", model: "C-Class", trim: "C 300", price: 3250000, mileage: 55000, city: "Palo Alto", state: "CA", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Black" },
+        { year: 2018, make: "Honda", model: "Civic", trim: "LX", price: 1850000, mileage: 45000, city: "San Jose", state: "CA", bodyType: "Sedan", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Blue", drivetrain: "FWD" },
+        { year: 2020, make: "Toyota", model: "Camry", trim: "LE", price: 2190000, mileage: 32000, city: "San Francisco", state: "CA", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Silver", drivetrain: "FWD" },
+        { year: 2019, make: "Tesla", model: "Model 3", trim: "Standard", price: 3100000, mileage: 25000, city: "Fremont", state: "CA", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Electric", color: "White", drivetrain: "AWD" },
+        { year: 2017, make: "Ford", model: "F-150", trim: "XLT", price: 2600000, mileage: 80000, city: "Sacramento", state: "CA", bodyType: "Truck", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Red", drivetrain: "RWD" },
+        { year: 2021, make: "Honda", model: "CR-V", trim: "EX", price: 2800000, mileage: 45000, city: "Seattle", state: "WA", bodyType: "SUV", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Black", drivetrain: "AWD" },
+        { year: 2019, make: "Toyota", model: "Corolla", trim: "SE", price: 1550000, mileage: 55000, city: "Portland", state: "OR", bodyType: "Sedan", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Gray", drivetrain: "FWD" },
+        { year: 2020, make: "Honda", model: "Accord", trim: "LX", price: 2150000, mileage: 38000, city: "Los Angeles", state: "CA", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "White", drivetrain: "FWD" },
+        { year: 2018, make: "BMW", model: "3-Series", trim: "330i", price: 2550000, mileage: 62000, city: "San Francisco", state: "CA", bodyType: "Sedan", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Black", drivetrain: "RWD" },
+        { year: 2019, make: "Audi", model: "A4", trim: "Premium", price: 2750000, mileage: 48000, city: "Mountain View", state: "CA", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Silver", drivetrain: "AWD" },
+        { year: 2022, make: "Nissan", model: "Altima", trim: "SV", price: 1950000, mileage: 18000, city: "San Diego", state: "CA", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Blue", drivetrain: "FWD" },
+        { year: 2020, make: "Hyundai", model: "Sonata", trim: "SE", price: 1650000, mileage: 42000, city: "Oakland", state: "CA", bodyType: "Sedan", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Red", drivetrain: "FWD" },
+        { year: 2019, make: "Mercedes", model: "C-Class", trim: "C 300", price: 3250000, mileage: 55000, city: "Palo Alto", state: "CA", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Black", drivetrain: "RWD" },
+        { year: 2021, make: "Toyota", model: "RAV4", trim: "LE", price: 2750000, mileage: 28000, city: "Denver", state: "CO", bodyType: "SUV", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Blue", drivetrain: "AWD" },
+        { year: 2018, make: "Chevy", model: "Silverado", trim: "LT", price: 2450000, mileage: 72000, city: "Dallas", state: "TX", bodyType: "Truck", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Silver", drivetrain: "RWD" },
+        { year: 2020, make: "Lexus", model: "ES", trim: "350", price: 3150000, mileage: 35000, city: "Phoenix", state: "AZ", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Gold", drivetrain: "FWD" },
+        { year: 2019, make: "Mazda", model: "CX-5", trim: "Preferred", price: 2050000, mileage: 48000, city: "Portland", state: "OR", bodyType: "SUV", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Red", drivetrain: "FWD" },
+        { year: 2022, make: "Kia", model: "Sportage", trim: "LX", price: 1950000, mileage: 12000, city: "Atlanta", state: "GA", bodyType: "SUV", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "White", drivetrain: "FWD" },
+        { year: 2018, make: "Volkswagen", model: "Jetta", trim: "S", price: 1350000, mileage: 68000, city: "Austin", state: "TX", bodyType: "Sedan", condition: "fair", transmission: "Automatic", fuelType: "Gasoline", color: "Silver", drivetrain: "FWD" },
+        { year: 2020, make: "Subaru", model: "Outback", trim: "Base", price: 2250000, mileage: 41000, city: "Seattle", state: "WA", bodyType: "SUV", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Blue", drivetrain: "AWD" },
+        { year: 2019, make: "Volvo", model: "XC60", trim: "T6", price: 2950000, mileage: 52000, city: "San Francisco", state: "CA", bodyType: "SUV", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Gray", drivetrain: "AWD" },
+        { year: 2021, make: "Tesla", model: "Model Y", trim: "Long Range", price: 4250000, mileage: 15000, city: "Los Angeles", state: "CA", bodyType: "SUV", condition: "excellent", transmission: "Automatic", fuelType: "Electric", color: "White", drivetrain: "AWD" },
+        { year: 2017, make: "Honda", model: "Odyssey", trim: "EX", price: 1850000, mileage: 92000, city: "Chicago", state: "IL", bodyType: "Minivan", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Silver", drivetrain: "FWD" },
+        { year: 2020, make: "BMW", model: "X5", trim: "xDrive40i", price: 4150000, mileage: 32000, city: "New York", state: "NY", bodyType: "SUV", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Black", drivetrain: "AWD" },
+        { year: 2018, make: "Jeep", model: "Wrangler", trim: "Sport", price: 2750000, mileage: 64000, city: "Boulder", state: "CO", bodyType: "SUV", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Green", drivetrain: "AWD" },
+        { year: 2019, make: "Nissan", model: "Rogue", trim: "SV", price: 1950000, mileage: 54000, city: "Miami", state: "FL", bodyType: "SUV", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "White", drivetrain: "FWD" },
+        { year: 2021, make: "Chevrolet", model: "Equinox", trim: "LS", price: 1850000, mileage: 22000, city: "Houston", state: "TX", bodyType: "SUV", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Red", drivetrain: "FWD" },
+        { year: 2020, make: "Ford", model: "Escape", trim: "SEL", price: 2050000, mileage: 38000, city: "Boston", state: "MA", bodyType: "SUV", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Blue", drivetrain: "FWD" },
+        { year: 2019, make: "Toyota", model: "Highlander", trim: "LE", price: 2950000, mileage: 48000, city: "San Diego", state: "CA", bodyType: "SUV", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Silver", drivetrain: "AWD" },
+        { year: 2018, make: "Hyundai", model: "Tucson", trim: "SE", price: 1650000, mileage: 71000, city: "Philadelphia", state: "PA", bodyType: "SUV", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Gray", drivetrain: "FWD" },
+        { year: 2022, make: "Mazda", model: "3", trim: "Preferred", price: 1850000, mileage: 8000, city: "Austin", state: "TX", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Red", drivetrain: "FWD" },
+        { year: 2020, make: "Volkswagen", model: "Golf", trim: "S", price: 1750000, mileage: 35000, city: "Portland", state: "OR", bodyType: "Hatchback", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Blue", drivetrain: "FWD" },
+        { year: 2019, make: "Subaru", model: "Legacy", trim: "Base", price: 1950000, mileage: 51000, city: "Seattle", state: "WA", bodyType: "Sedan", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Gray", drivetrain: "AWD" },
+        { year: 2021, make: "Kia", model: "K5", trim: "LX", price: 1850000, mileage: 19000, city: "Charlotte", state: "NC", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "White", drivetrain: "FWD" },
+        { year: 2018, make: "Mercedes", model: "E-Class", trim: "E 300", price: 3750000, mileage: 68000, city: "Los Angeles", state: "CA", bodyType: "Sedan", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Black", drivetrain: "RWD" },
+        { year: 2020, make: "Lexus", model: "RX", trim: "350", price: 3550000, mileage: 32000, city: "San Francisco", state: "CA", bodyType: "SUV", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Silver", drivetrain: "AWD" },
       ];
 
       const demoUserId = "demo-user-seed";
