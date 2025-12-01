@@ -151,7 +151,7 @@ export default function MechanicProfile() {
         {/* Back Button - Fixed to go to Find Mechanics */}
         <Button
           variant="ghost"
-          onClick={() => navigate("/find-mechanics")}
+          onClick={() => navigate("/explore/mechanics")}
           data-testid="button-back-dashboard"
           className="mb-2"
         >
