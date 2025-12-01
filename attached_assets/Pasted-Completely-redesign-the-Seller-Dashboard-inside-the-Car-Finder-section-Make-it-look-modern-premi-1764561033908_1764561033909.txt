@@ -1,0 +1,121 @@
+Completely redesign the Seller Dashboard inside the Car Finder section.  
+Make it look modern, premium, and consistent with EvoSync/AutoRAY styling (dark glass UI, neon blue accents).
+
+GOAL:  
+Create a clean, functional Seller Dashboard where users who list a car for sale can manage everything easily, similar to CarGurus Seller Center or AutoTrader Dealer Hub.
+
+-----------------------------------------
+REQUIREMENTS FOR THE NEW SELLER DASHBOARD
+-----------------------------------------
+
+1. GENERAL LAYOUT
+• Full-width card container centered on the page.
+• Keep plenty of breathing room on left/right (no clutter).  
+• Use a clean 3-section layout:
+
+   SECTION A — “Seller Profile”
+   SECTION B — “Active Listings”
+   SECTION C — “Vehicle Details & Management”
+
+• Use minimal rounded cards with subtle glow borders.
+
+-----------------------------------------
+2. SECTION A — SELLER PROFILE CARD
+-----------------------------------------
+• Top-left, medium-size card.
+• Includes:
+   - Seller name (from user account)
+   - Phone number
+   - Email
+   - Location (city, state)
+   - Profile image (small circle)
+• Add "Edit Profile" button (blue outline style)
+
+-----------------------------------------
+3. SECTION B — ACTIVE LISTINGS (MAIN CARD)
+-----------------------------------------
+• Large full-width card below Seller Profile.
+• Title: “Your Active Listings”
+• Show grid of the user’s listed vehicles:
+   - Vehicle image (main photo)
+   - Year / Make / Model
+   - Price
+   - Mileage
+   - Status (Active, Pending, Sold)
+• Buttons under each listing:
+   - View  
+   - Edit  
+   - Delete  
+   *These buttons ONLY show for the owner.*
+
+If no vehicles:
+• Show an empty state:
+   “You have no cars listed yet. Click ‘List a Car’ to get started.”
+• Add a big CTA button: **+ List Your Car**
+
+-----------------------------------------
+4. SECTION C — VEHICLE DETAILS (WITHIN EDIT PAGE)
+-----------------------------------------
+When user clicks EDIT on a listing:
+Render a full car-details editor:
+
+VEHICLE INFORMATION FIELDS:
+• Year  
+• Make  
+• Model  
+• Trim  
+• Mileage  
+• Condition (dropdown: excellent / good / fair / poor)  
+• Transmission  
+• Drivetrain  
+• VIN  
+• Description text area  
+
+SELLING INFORMATION:
+• Price  
+• Negotiable? (toggle)  
+• Delivery offered? (toggle)
+
+PHOTO UPLOAD:
+• Grid to upload multiple images  
+• First image is the main thumbnail  
+
+-----------------------------------------
+5. ADD A NEW BUTTON ON CAR FINDER PAGE
+-----------------------------------------
+Next to “Used Cars Marketplace” and “New Cars Marketplace”, keep:
+
+**Seller Dashboard** (highlight blue when open)
+
+-----------------------------------------
+6. ROUTING / LOGIC FIXES
+-----------------------------------------
+• Only show “Delete Listing” to the owner of the listing.
+• If a normal user views a car listing, they see:
+   - Seller info  
+   - Contact seller  
+   - Vehicle details  
+   NOT any edit/delete controls.
+
+-----------------------------------------
+7. CLEAN VISUAL DESIGN
+-----------------------------------------
+• Use AutoRAY theme:
+   - Dark gradient background
+   - Glass panels
+   - Neon blue glow for borders
+   - Soft card shadows
+   - Rounded corners (12-16px)
+
+• Make it look like a premium automotive dashboard.
+
+-----------------------------------------
+8. DO NOT BREAK EXISTING SECTIONS
+-----------------------------------------
+• Keep Car Finder intact.
+• Just add and redesign the Seller Dashboard components.
+• Ensure it loads properly from the “Seller Dashboard” button.
+
+-----------------------------------------
+END OF PROMPT
+-----------------------------------------
