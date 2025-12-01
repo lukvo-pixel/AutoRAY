@@ -2048,7 +2048,7 @@ body {
   width: 100% !important;
   max-width: 100% !important;
   margin: 0 !important;
-  padding: 16px 20px !important;
+  padding: 16px 0 !important;
   position: relative !important;
   display: flex !important;
   flex-direction: column !important;
@@ -2070,12 +2070,12 @@ body {
 .chat-scroll-area {
   flex: 1 !important;
   overflow-y: auto !important;
-  padding: 0 !important;
+  padding: 8px 0 !important;
   margin: 0 !important;
 }
 
 .chat-message-wrapper {
-  margin-bottom: 12px !important;
+  margin-bottom: 8px !important;
   display: flex !important;
   flex-direction: column !important;
 }
@@ -2198,10 +2198,10 @@ body {
   max-width: 70% !important;
   padding: 10px 14px !important;
   background: #14f4d4 !important;
-  color: #001a16 !important;
+  color: #000000 !important;
   font-weight: 500 !important;
-  border-radius: 16px !important;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
   animation: fadeIn 0.25s ease-out !important;
   margin-left: auto !important;
   margin-right: 0 !important;
@@ -2214,15 +2214,15 @@ body {
   max-width: 70% !important;
   padding: 10px 14px !important;
   background: #1a1f28 !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: 16px !important;
-  color: #e0f5f2 !important;
+  border: none !important;
+  border-radius: 14px !important;
+  color: #ffffff !important;
   position: relative !important;
   animation: fadeIn 0.25s ease-out !important;
   margin-right: auto !important;
   margin-left: 0 !important;
   font-size: 13px !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2) !important;
+  box-shadow: none !important;
   backdrop-filter: none !important;
 }
 

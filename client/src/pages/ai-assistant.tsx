@@ -662,15 +662,15 @@ export default function AIAssistant() {
             <ScrollArea className="h-full px-6 chat-scroll-area" data-testid="scroll-chat-messages">
               <div className="chat-container chat-messages">
                 {loadingHistory ? (
-                  <div className="flex items-center justify-center min-h-96">
+                  <div className="flex items-center justify-center py-8">
                     <div className="text-center">
                       <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-2" />
                       <p className="text-sm text-muted-foreground">Loading context...</p>
                     </div>
                   </div>
                 ) : chatHistory.length === 0 && !isStreaming && !streamingMessage ? (
-                  <div className="text-center py-12">
-                    <p className="text-sm text-muted-foreground">Start a conversation with EvoSync</p>
+                  <div className="text-left pt-2">
+                    <p className="text-xs text-muted-foreground">Start a conversation with EvoSync</p>
                   </div>
                 ) : (
                   <>
