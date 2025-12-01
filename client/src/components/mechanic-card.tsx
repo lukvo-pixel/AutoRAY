@@ -134,7 +134,7 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
               onClick={(e) => {
                 e.stopPropagation();
                 apiRequest("POST", `/api/chat/start`, { mechanicId: mechanic.id }).then((conv) => {
-                  navigate(`/messages?conversationId=${conv.id}`);
+                  navigate(`/messages/mechanic?conversationId=${conv.id}`);
                 }).catch(() => {});
               }}
               data-testid="button-message"
