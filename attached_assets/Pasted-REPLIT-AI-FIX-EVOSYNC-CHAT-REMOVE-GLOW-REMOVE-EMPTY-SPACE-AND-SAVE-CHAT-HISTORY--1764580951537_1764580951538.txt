@@ -1,0 +1,140 @@
+REPLIT AI — FIX EVOSYNC CHAT: REMOVE GLOW, REMOVE EMPTY SPACE, AND SAVE CHAT HISTORY
+
+=====================================================
+1. REMOVE THE GLOW AROUND THE AI AVATAR
+=====================================================
+Find any styles that apply:
+
+.ai-avatar
+.evosync-avatar
+.avatar-glow
+.avatar-container
+
+Remove ALL glow, blur, shadows:
+
+.ai-avatar, .evosync-avatar {
+  filter: none !important;
+  box-shadow: none !important;
+  background: none !important;
+}
+
+=====================================================
+2. FIX THE EMPTY SPACE UNDER THE AVATAR
+=====================================================
+The large blank area exists because the chat wrapper is using too much padding
+and/or a fixed-height container.
+
+Fix with:
+
+.chat-header-area {
+  padding: 0 0 10px 0;
+  margin: 0;
+}
+
+.chat-container,
+.chat-scroll-area {
+  padding-top: 10px !important;
+  margin-top: 0 !important;
+}
+
+Remove any artificial height:
+
+.chat-holder,
+.chat-box,
+.chat-top {
+  height: auto !important;
+  min-height: auto !important;
+}
+
+=====================================================
+3. MAKE CHAT A NORMAL SCROLLING MESSAGE COLUMN
+=====================================================
+
+.chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: calc(100vh - 240px); 
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+Ensure messages appear at the bottom automatically:
+
+.chat-messages {
+  scroll-behavior: smooth;
+}
+
+=====================================================
+4. ENABLE CHAT HISTORY SAVING (IMPORTANT)
+=====================================================
+Every message (user + AI) should be saved into database OR local storage.
+
+If you already use Supabase / Mongo / Firebase:
+• Append each message to the conversation collection.
+
+If you are not using a backend:
+Use localStorage:
+
+When user sends a message:
+localStorage.setItem("evosync_chat", JSON.stringify(messagesArray));
+
+When AI responds:
+localStorage.setItem("evosync_chat", JSON.stringify(messagesArray));
+
+On page load:
+const saved = localStorage.getItem("evosync_chat");
+if (saved) {
+   messagesArray = JSON.parse(saved);
+   renderMessages(messagesArray);
+}
+
+=====================================================
+5. RENDER CHAT HISTORY ON PAGE LOAD
+=====================================================
+
+Call renderMessages() after mounting the component.
+Ensure messages are added to `.chat-messages` container.
+
+=====================================================
+6. FIX CHAT WIDTH (NO FULLSCREEN STRETCH)
+=====================================================
+
+.chat-wrapper {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 30px;
+}
+
+=====================================================
+7. CLEAN SIMPLE MESSAGE BUBBLES (NO GLOW)
+=====================================================
+
+.ai-msg {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 14px 16px;
+  border-radius: 14px 14px 14px 4px;
+  color: #d8fff8;
+}
+
+.user-msg {
+  background: #0bd4b7;
+  color: #003b33;
+  padding: 12px 16px;
+  border-radius: 14px 14px 4px 14px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+=====================================================
+8. DO NOT CHANGE LAYOUT STRUCTURE
+=====================================================
+Only:
+• Remove glow
+• Fix spacing
+• Fix empty gap
+• Add chat history
+• Improve message layout
+
+END OF INSTRUCTIONS — IMPLEMENT EXACTLY

@@ -61,6 +61,10 @@ export default function AIAssistant() {
     return localStorage.getItem("evosync-context-collapsed") === "true";
   });
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [persistedChatHistory, setPersistedChatHistory] = useState<ChatMessage[]>(() => {
+    const saved = localStorage.getItem("evosync_chat_history");
+    return saved ? JSON.parse(saved) : [];
+  });
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -73,6 +77,13 @@ export default function AIAssistant() {
 
   // Close drawer when clicking overlay
   const closeDrawer = () => setIsDrawerOpen(false);
+
+  // Persist chat history to localStorage
+  useEffect(() => {
+    if (chatHistory.length > 0) {
+      localStorage.setItem("evosync_chat_history", JSON.stringify(chatHistory));
+    }
+  }, [chatHistory]);
 
   // Initialize draggable hook with default bottom-right position
   const { position, containerRef, handleMouseDown, isDragging } = useDraggable({
@@ -803,8 +814,8 @@ export default function AIAssistant() {
             </div>
 
             {/* Chat Messages - Scrollable Content */}
-            <ScrollArea className="flex-1 px-6 py-4" data-testid="scroll-chat-messages">
-              <div className="space-y-4 pr-4 pb-4 chat-container">
+            <ScrollArea className="flex-1 px-6 py-4 chat-scroll-area" data-testid="scroll-chat-messages">
+              <div className="chat-container chat-messages">
                 {loadingHistory ? (
                   <div className="flex items-center justify-center min-h-96">
                     <div className="text-center">
@@ -818,7 +829,7 @@ export default function AIAssistant() {
                   </div>
                 ) : (
                   <>
-                    {chatHistory.map((msg) => (
+                    {(chatHistory.length > 0 ? chatHistory : persistedChatHistory).map((msg) => (
                       <div key={msg.id} className="chat-message-wrapper">
                         <div className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                           <div className={msg.role === 'user' ? 'user-message' : 'ai-message'}>
