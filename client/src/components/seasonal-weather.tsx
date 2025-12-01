@@ -165,7 +165,7 @@ function WinterAnimation() {
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {snowflakes.slice(0, 25).map((_, i) => {
           const drift = (Math.random() - 0.5) * 200;
-          const duration = 60 + Math.random() * 40;
+          const duration = 120 + Math.random() * 80;
           const delay = Math.random() * 3;
           const types: ('small' | 'medium' | 'large')[] = ['small', 'small', 'medium'];
           const type = types[i % types.length];
@@ -192,7 +192,7 @@ function WinterAnimation() {
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {snowflakes.slice(25).map((_, i) => {
           const drift = (Math.random() - 0.5) * 150;
-          const duration = 45 + Math.random() * 35;
+          const duration = 90 + Math.random() * 70;
           const delay = Math.random() * 4;
           const types: ('small' | 'medium' | 'large')[] = ['small', 'medium', 'large'];
           const type = types[i % types.length];
