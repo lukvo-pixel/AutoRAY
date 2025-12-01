@@ -1735,3 +1735,109 @@ body {
 .uppy-DropPaste-browseFiles:hover {
   color: #93c5fd !important;
 }
+
+/* ==== PREMIUM DASHBOARD GLASSMORPHIC DESIGN ==== */
+
+/* Command Center - Premium Glass */
+.command-bar {
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.2)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  backdrop-filter: blur(16px) !important;
+  border-radius: 18px !important;
+  transition: all 0.25s ease !important;
+  box-shadow: 0 0 22px rgba(0, 0, 0, 0.35) !important;
+}
+
+.command-bar:hover {
+  box-shadow: 0 0 18px rgba(0, 230, 184, 0.18) !important;
+  border: 1px solid rgba(0, 230, 184, 0.15) !important;
+}
+
+/* All Dashboard Cards - Premium Glassmorphic */
+.dashboard-card {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 20px !important;
+  backdrop-filter: blur(14px) !important;
+  box-shadow: 0 0 22px rgba(0, 0, 0, 0.35) !important;
+  transition: all 0.25s ease !important;
+}
+
+.dashboard-card:hover {
+  box-shadow: 0 0 18px rgba(0, 230, 184, 0.18) !important;
+  border: 1px solid rgba(0, 230, 184, 0.15) !important;
+}
+
+/* Section Headers - Premium Style */
+.header-title {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #EAFBF7;
+}
+
+.header-underline {
+  width: 50px;
+  height: 3px;
+  background: linear-gradient(90deg, #00E6B8, transparent);
+  border-radius: 20px;
+  margin-top: 4px;
+  opacity: 0.75;
+  transition: all 0.3s ease;
+}
+
+/* Feature Cards - AI Insights Boxes */
+.feature-card {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-radius: 18px !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  padding: 18px !important;
+  transition: all 0.25s ease !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.feature-card:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  box-shadow: 0 0 14px rgba(0, 230, 184, 0.18) !important;
+  border: 1px solid rgba(0, 230, 184, 0.2) !important;
+}
+
+/* Feature Icons - Glowing */
+.feature-icon {
+  color: #00E6B8;
+  filter: drop-shadow(0 0 6px rgba(0, 230, 184, 0.8));
+}
+
+/* Hologram Box - Premium */
+.hologram-box {
+  border-radius: 22px !important;
+  overflow: hidden !important;
+  background: radial-gradient(circle at center, rgba(0, 20, 30, 0.8), #050D12) !important;
+  border: 1px solid rgba(0, 230, 184, 0.18) !important;
+  box-shadow: inset 0 0 40px rgba(0, 230, 184, 0.12) !important;
+}
+
+/* Premium Button in Glass */
+.glass-btn {
+  background: rgba(0, 230, 184, 0.09) !important;
+  border: 1px solid rgba(0, 230, 184, 0.35) !important;
+  color: #00E6B8 !important;
+  transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+  border-radius: 14px !important;
+}
+
+.glass-btn:hover {
+  box-shadow: 0 0 12px rgba(0, 230, 184, 0.55) !important;
+  background: rgba(0, 230, 184, 0.18) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* Smooth Transitions */
+.premium-transition {
+  transition: all 0.2s ease !important;
+}
+
+/* General Spacing Enhancement */
+.premium-spacing {
+  gap: 24px !important;
+}

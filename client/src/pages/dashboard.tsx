@@ -424,7 +424,7 @@ export default function Dashboard() {
     }}>
 
       {/* Header with EvoSync presence - Command Center */}
-      <div className="glass-strong relative overflow-hidden rounded-xl p-4 border border-primary/10 shadow-sm">
+      <div className="command-bar relative overflow-hidden rounded-2xl p-6 premium-transition">
         <div className="absolute -top-16 -right-16 w-80 h-80 bg-primary/5 rounded-full blur-2xl -z-10" />
         <div className="absolute -bottom-8 -left-8 w-56 h-56 bg-purple-500/5 rounded-full blur-2xl -z-10" />
         
