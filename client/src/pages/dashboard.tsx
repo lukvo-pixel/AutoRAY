@@ -632,8 +632,8 @@ export default function Dashboard() {
                         top: `${Math.random() * 100}%`,
                         width: `${size}px`,
                         height: `${size}px`,
-                        animationDelay: `${Math.random() * 14}s`,
-                        "--duration": `${6 + Math.random() * 10}s`,
+                        animationDelay: `${Math.random() * 16}s`,
+                        "--duration": `${14 + Math.random() * 12}s`,
                         "--drift": `${(Math.random() - 0.5) * 80}px`,
                         "--opacity": `${0.3 + Math.random() * 0.5}`
                       } as React.CSSProperties} />

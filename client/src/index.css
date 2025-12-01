@@ -864,7 +864,7 @@ body {
   background: rgba(240, 250, 255, 0.9);
   pointer-events: none;
   z-index: 1;
-  animation: particle-fall var(--duration, 10s) ease-in infinite;
+  animation: particle-fall var(--duration, 20s) linear infinite;
 }
 
 @keyframes particle-fall {
@@ -872,10 +872,10 @@ body {
     transform: translateY(-140px) translateX(0) scale(0.8);
     opacity: 0;
   }
-  8% {
+  5% {
     opacity: var(--opacity, 0.6);
   }
-  92% {
+  95% {
     opacity: var(--opacity, 0.6);
   }
   100% {
