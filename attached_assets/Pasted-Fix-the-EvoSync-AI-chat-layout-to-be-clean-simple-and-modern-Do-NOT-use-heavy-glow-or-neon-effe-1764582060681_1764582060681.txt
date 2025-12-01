@@ -1,0 +1,42 @@
+Fix the EvoSync AI chat layout to be clean, simple, and modern.  
+Do NOT use heavy glow or neon effects. Keep subtle shadows only.  
+The chat should always show both:  
+1) The top EvoSync header section  
+2) The chat messages + input bar  
+at the same time without a huge empty space in the middle.
+
+STRUCTURAL FIXES:
+• Remove ALL large blank padding above the chat.
+• Reduce chat container top margin to 12–20px max.
+• Make the chat container vertically fill available space using flex-column.
+• Allow message area to scroll independently while the header stays fixed.
+• The message list must stick to the top of the chat container.
+• Keep the suggestions row (Try Asking Me…) right above the input bar.
+
+CHAT BUBBLES:
+• Remove glowing borders around AI messages.
+• Use simple rounded rectangles with subtle shadow.
+• User messages: right-aligned, light cyan background (#14f4d4).
+• AI messages: left-aligned, dark grey background (#1a1f28).
+• Reduce bubble width to max-width: 70% so they look natural.
+• Add small timestamp below each bubble.
+
+BURGER MENU (AI Context):
+• The three-line burger icon should slide out a panel from the left.
+• Put the entire AI context block inside that slide-out panel only.
+• Keep the chat screen itself clean with no extra cards on the left.
+• Slide-out width ≈ 280px, blur background, soft shadow.
+
+GENERAL UI:
+• Reduce excessive spacing between elements.
+• Keep everything aligned to a clean vertical flow.
+• Ensure the chat is centered, not drifting up or down.
+• Remove any leftover animations or glows from earlier versions.
+
+BEHAVIOR:
+• Chat history MUST persist so previous messages always appear.
+• Auto-scroll to bottom when a new message is added.
+• Fix the "Cannot access uninitialized variable" bug by ensuring all state variables are initialized before use.
+• Ensure the chat never collapses into a blank screen.
+
+Make all these changes without altering the sidebar, header, or the bottom floating message shortcut icon. Only fix the Chat layout and style.
