@@ -74,13 +74,6 @@ export default function AIAssistant() {
   // Close drawer when clicking overlay
   const closeDrawer = () => setIsDrawerOpen(false);
 
-  // Persist chat history to localStorage
-  useEffect(() => {
-    if (chatHistory.length > 0) {
-      localStorage.setItem("evosync_chat_history", JSON.stringify(chatHistory));
-    }
-  }, [chatHistory]);
-
   // Initialize draggable hook with default bottom-right position
   const { position, containerRef, handleMouseDown, isDragging } = useDraggable({
     defaultX: typeof window !== 'undefined' ? window.innerWidth - 400 : 0,
@@ -110,6 +103,13 @@ export default function AIAssistant() {
   const { data: chatHistory = [], isLoading: loadingHistory } = useQuery<ChatMessage[]>({
     queryKey: ["/api/ai/chat-history"],
   });
+
+  // Persist chat history to localStorage
+  useEffect(() => {
+    if (chatHistory.length > 0) {
+      localStorage.setItem("evosync_chat_history", JSON.stringify(chatHistory));
+    }
+  }, [chatHistory]);
 
   const { data: predictions = [] } = useQuery<any[]>({
     queryKey: ["/api/predictions", activeVehicle?.id],
