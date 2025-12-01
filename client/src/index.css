@@ -2060,79 +2060,95 @@ body {
   flex-direction: column !important;
 }
 
+.chat-wrapper {
+  padding: 20px !important;
+  max-width: 80% !important;
+  margin: 0 auto !important;
+}
+
+.panel {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-radius: 18px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 20px !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+.context-box,
+.quick-action,
+.quick-link {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  transition: background 0.25s ease !important;
+}
+
+.context-box:hover,
+.quick-action:hover,
+.quick-link:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.collapse-section {
+  overflow: hidden;
+  transition: height 0.25s ease, opacity 0.25s ease !important;
+}
+
+.collapse-section.collapsed {
+  height: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.msg-header {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-radius: 12px !important;
+  padding: 6px 12px !important;
+  font-size: 13px !important;
+  color: #d4e9e5 !important;
+  margin-bottom: 10px !important;
+}
+
 .user-message {
   align-self: flex-end !important;
-  max-width: 65% !important;
-  padding: 14px 18px !important;
-  background: linear-gradient(135deg, #00E6B8 0%, #009B88 100%) !important;
-  color: #000 !important;
+  max-width: 55% !important;
+  padding: 12px 16px !important;
+  background: #0bd4b7 !important;
+  color: #003b33 !important;
   font-weight: 600 !important;
-  border-radius: 16px 16px 4px 16px !important;
-  box-shadow: 0 0 18px rgba(0, 230, 184, 0.45) !important;
-  animation: bubbleFadeIn 0.28s ease !important;
+  border-radius: 14px 14px 0px 14px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+  animation: fadeIn 0.22s ease-out !important;
   margin-left: auto !important;
   margin-right: 0 !important;
+  font-size: 15px !important;
 }
 
 .ai-message {
   align-self: flex-start !important;
-  max-width: 65% !important;
+  max-width: 55% !important;
   padding: 14px 18px !important;
-  background: rgba(0, 255, 200, 0.07) !important;
-  border: 1px solid rgba(0, 255, 200, 0.22) !important;
-  border-radius: 16px 16px 16px 4px !important;
-  color: #CFFFF5 !important;
-  box-shadow: 0 0 14px rgba(0, 255, 200, 0.25), inset 0 0 18px rgba(0, 255, 200, 0.1) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 14px 14px 14px 0px !important;
+  color: #d7fff5 !important;
   backdrop-filter: blur(10px) !important;
   position: relative !important;
-  animation: hologramPulse 2.6s infinite ease-in-out !important;
+  animation: fadeIn 0.22s ease-out !important;
   margin-right: auto !important;
   margin-left: 0 !important;
+  font-size: 15px !important;
+  box-shadow: none !important;
 }
 
-.ai-message::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(transparent 0px, transparent 3px, rgba(0, 255, 200, 0.08) 4px);
-  opacity: 0.2;
-  pointer-events: none;
-  animation: scanMove 4s linear infinite;
-  border-radius: 16px 16px 16px 4px;
-}
-
-@keyframes scanMove {
-  0% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(4px);
-  }
-}
-
-@keyframes hologramPulse {
-  0% {
-    box-shadow: 0 0 14px rgba(0, 255, 200, 0.25), inset 0 0 18px rgba(0, 255, 200, 0.1);
-    opacity: 0.95;
-  }
-  50% {
-    box-shadow: 0 0 22px rgba(0, 255, 200, 0.38), inset 0 0 24px rgba(0, 255, 200, 0.15);
-    opacity: 1;
-  }
-  100% {
-    box-shadow: 0 0 14px rgba(0, 255, 200, 0.25), inset 0 0 18px rgba(0, 255, 200, 0.1);
-    opacity: 0.95;
-  }
-}
-
-@keyframes bubbleFadeIn {
+@keyframes fadeIn {
   from {
-    transform: translateY(10px) scale(0.98);
     opacity: 0;
+    transform: translateY(8px);
   }
   to {
-    transform: translateY(0px) scale(1);
     opacity: 1;
+    transform: translateY(0);
   }
 }
 

@@ -1,0 +1,134 @@
+REPLIT AI — MAKE THE EVOSYNC PAGE SIMPLER, CLEANER, AND LESS CLUTTERED
+
+KEEP THE EXISTING LAYOUT.  
+Only simplify and beautify.
+
+=============================================
+1. ADD A 3-LINE COLLAPSE BUTTON ON AI CONTEXT
+=============================================
+
+At the top-right corner of the “AI Context” panel title, add a small 3-line hamburger icon.
+
+• When tapped, collapse/expand the lower sections:
+  - Active Context
+  - Quick Actions
+  - Quick Links
+
+• Vehicle Info (year, mileage, fuel) must remain always visible.
+
+• Use smooth height animation:
+  transition: height 0.25s ease, opacity 0.25s ease;
+
+• Collapsed state: opacity 0, height 0, pointer-events:none.
+• Expanded state: auto height, normal opacity.
+
+• Save collapse state in local storage so it stays collapsed after navigation refresh.
+
+=============================================
+2. SIMPLIFY THE LEFT PANEL STYLE (PRETTIER, CLEANER)
+=============================================
+
+Reduce visual noise:
+
+.panel {
+  background: rgba(255,255,255,0.04);
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 20px;
+  backdrop-filter: blur(12px);
+}
+
+Make section boxes subtle:
+
+.context-box,
+.quick-action,
+.quick-link {
+  background: rgba(255,255,255,0.03);
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+Hover effect should be soft and subtle—not glowing:
+:hover {
+  background: rgba(255,255,255,0.08);
+}
+
+=============================================
+3. CLEAN + SIMPLE MESSAGE BUBBLES (NO OVERBOARD GLOW)
+=============================================
+
+User message (right side):
+.user-msg {
+  background: #0bd4b7;
+  color: #003b33;
+  padding: 12px 16px;
+  border-radius: 14px 14px 0px 14px;
+  max-width: 55%;
+  font-size: 15px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+}
+
+AI message (left side):
+.ai-msg {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 14px 18px;
+  border-radius: 14px 14px 14px 0px;
+  max-width: 65%;
+  color: #d7fff5;
+  backdrop-filter: blur(10px);
+  font-size: 15px;
+}
+
+Fade-in animation:
+.ai-msg, .user-msg {
+  animation: fadeIn 0.22s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity:0; transform:translateY(8px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+=============================================
+4. FIX CHAT WIDTH (NOT STRETCHED)
+=============================================
+
+.chat-wrapper {
+  padding: 20px;
+  max-width: 80%;
+  margin: 0 auto;
+}
+
+This centers the conversation and prevents the bubble from being too wide.
+
+=============================================
+5. CLEAN SHORT MESSAGE HEADER (NO BIG BOX)
+=============================================
+
+Move the small message ("Should I switch to synthetic oil?") to a simple pill:
+
+.msg-header {
+  background: rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: #d4e9e5;
+  margin-bottom: 10px;
+}
+
+=============================================
+6. CLEANER SPACING + AIR
+=============================================
+
+• Increase top margin between sections  
+• Reduce padding inside left-panel boxes  
+• Add 10–14px vertical spacing between chat messages  
+
+=============================================
+7. DO NOT CHANGE PAGE LAYOUT
+=============================================
+
+Everything stays in the same location — only visual cleanup + collapse feature.
+
+END OF INSTRUCTIONS — IMPLEMENT EXACTLY

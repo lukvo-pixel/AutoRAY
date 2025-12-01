@@ -57,8 +57,18 @@ export default function AIAssistant() {
   const [activeVehicleId] = useState<string | null>(() => {
     return localStorage.getItem("dashboard-activeVehicleId");
   });
+  const [isContextCollapsed, setIsContextCollapsed] = useState(() => {
+    return localStorage.getItem("evosync-context-collapsed") === "true";
+  });
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Save collapse state to localStorage
+  const toggleContextCollapse = () => {
+    const newState = !isContextCollapsed;
+    setIsContextCollapsed(newState);
+    localStorage.setItem("evosync-context-collapsed", String(newState));
+  };
 
   // Initialize draggable hook with default bottom-right position
   const { position, containerRef, handleMouseDown, isDragging } = useDraggable({
@@ -496,20 +506,33 @@ export default function AIAssistant() {
         <div className="flex-1 flex overflow-hidden gap-0">
           {/* LEFT PANEL - Vehicle Overview (Combined) */}
           <div className="w-80 flex-shrink-0 flex flex-col p-4">
-            <Card className="border-primary/10 bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-sm flex flex-col overflow-hidden">
+            <Card className="panel flex flex-col overflow-hidden">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <Brain className="h-4 w-4 text-accent" />
-                  AI Context
-                </CardTitle>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <Brain className="h-4 w-4 text-accent" />
+                    AI Context
+                  </CardTitle>
+                  <button
+                    onClick={toggleContextCollapse}
+                    className="p-1 hover:bg-white/10 rounded transition-colors"
+                    data-testid="button-toggle-context"
+                  >
+                    <div className="flex flex-col gap-1">
+                      <div className="w-4 h-0.5 bg-accent/60" />
+                      <div className="w-4 h-0.5 bg-accent/60" />
+                      <div className="w-4 h-0.5 bg-accent/60" />
+                    </div>
+                  </button>
+                </div>
                 <CardDescription className="text-xs">Automatic context loaded</CardDescription>
               </CardHeader>
               
               {/* Scrollable Content */}
               <ScrollArea className="flex-1 px-6">
                 <div className="space-y-3 pb-4">
-                  {/* Vehicle Status Section */}
-                  <div className="space-y-2 cursor-pointer hover:opacity-80 transition-opacity" data-testid="card-vehicle-status" onClick={handleVehicleCardClick}>
+                  {/* Vehicle Status Section - Always Visible */}
+                  <div className="context-box space-y-2 p-3 cursor-pointer" data-testid="card-vehicle-status" onClick={handleVehicleCardClick}>
                     <div className="space-y-1">
                       <p className="text-xs text-muted-foreground flex items-center gap-1">
                         <Car className="h-3 w-3" />
@@ -540,12 +563,14 @@ export default function AIAssistant() {
 
                   <Separator className="my-2" />
 
-                  {/* Context Data Section */}
-                  <div className="space-y-2">
-                    <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
-                      <Sparkles className="h-3 w-3 text-accent" />
-                      Active Context
-                    </p>
+                  {/* Collapsible Sections */}
+                  <div className={`collapse-section ${isContextCollapsed ? 'collapsed' : ''}`}>
+                    {/* Context Data Section */}
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
+                        <Sparkles className="h-3 w-3 text-accent" />
+                        Active Context
+                      </p>
                     <div className="space-y-1.5 text-xs">
                       {activeVehicle ? (
                         <>
@@ -578,67 +603,54 @@ export default function AIAssistant() {
                     </div>
                   </div>
 
-                  <Separator className="my-2" />
-
-                  {/* Quick Actions Section */}
-                  <div className="space-y-2">
-                    <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
-                      <Zap className="h-3 w-3 text-primary" />
-                      Quick Actions
-                    </p>
-                    <div className="space-y-1">
-                      {quickActions.map((action, i) => (
-                        <button
-                          key={i}
-                          onClick={() => handleQuickAction(action.prompt)}
-                          className="w-full px-2 py-1.5 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors text-xs font-medium flex items-center gap-2 text-left"
-                          data-testid={`button-quick-action-${i}`}
-                        >
-                          <action.icon className="h-3 w-3 text-primary flex-shrink-0" />
-                          <span className="truncate">{action.label}</span>
-                        </button>
-                      ))}
+                      <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
+                        <Zap className="h-3 w-3 text-primary" />
+                        Quick Actions
+                      </p>
+                      <div className="space-y-1">
+                        {quickActions.map((action, i) => (
+                          <button
+                            key={i}
+                            onClick={() => handleQuickAction(action.prompt)}
+                            className="quick-action w-full px-2 py-1.5 transition-colors text-xs font-medium flex items-center gap-2 text-left"
+                            data-testid={`button-quick-action-${i}`}
+                          >
+                            <action.icon className="h-3 w-3 text-primary flex-shrink-0" />
+                            <span className="truncate">{action.label}</span>
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
 
-                  <Separator className="my-2" />
+                    <Separator className="my-2" />
 
-                  {/* Service Timeline Section */}
-                  <div className="space-y-2">
-                    <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
-                      <Clock className="h-3 w-3 text-accent" />
-                      Quick Links
-                    </p>
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
-                      className="w-full text-xs h-auto py-1.5" 
-                      onClick={() => setLocation("/maintenance/new")}
-                      data-testid="button-add-maintenance"
-                    >
-                      <Plus className="h-3 w-3 mr-1 flex-shrink-0" />
-                      <span className="truncate">Log Service</span>
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
-                      className="w-full text-xs h-auto py-1.5"
-                      onClick={() => setShowReminderModal(true)}
-                      data-testid="button-schedule-reminder"
-                    >
-                      <Bell className="h-3 w-3 mr-1 flex-shrink-0" />
-                      <span className="truncate">Reminder</span>
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
-                      className="w-full text-xs h-auto py-1.5"
-                      onClick={() => setLocation("/history")}
-                      data-testid="button-view-history"
-                    >
-                      <BookOpen className="h-3 w-3 mr-1 flex-shrink-0" />
-                      <span className="truncate">History</span>
-                    </Button>
+                    {/* Quick Links Section */}
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1">
+                        <Clock className="h-3 w-3 text-accent" />
+                        Quick Links
+                      </p>
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="quick-link w-full text-xs h-auto py-1.5" 
+                        onClick={() => setLocation("/maintenance/new")}
+                        data-testid="button-add-maintenance"
+                      >
+                        <Plus className="h-3 w-3 mr-1 flex-shrink-0" />
+                        <span className="truncate">Log Service</span>
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className="quick-link w-full text-xs h-auto py-1.5"
+                        onClick={() => setShowReminderModal(true)}
+                        data-testid="button-schedule-reminder"
+                      >
+                        <Bell className="h-3 w-3 mr-1 flex-shrink-0" />
+                        <span className="truncate">Add Reminder</span>
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </ScrollArea>
