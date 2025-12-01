@@ -1103,6 +1103,25 @@ body {
   }
 }
 
+/* Glass Neon Components */
+.glass-neon-card {
+  background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+  border-color: currentColor;
+  border-opacity: 0.3;
+}
+
+.glass-neon-analytics {
+  background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
+}
+
+.glass-neon-empty {
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.1) 0%, rgba(34, 211, 238, 0.03) 100%);
+}
+
+.neon-text {
+  text-shadow: 0 0 10px currentColor;
+}
+
 /* ==== 3D HOLOGRAM CONTROLS ==== */
 
 .hologram-viewer-container {

@@ -1,0 +1,86 @@
+Refactor ONLY the following UI components to be visually stunning and aligned with the existing cyberpunk / neon glassmorphism theme:
+
+Seasons Bar (Winter/Spring/Summer/Fall)
+
+Predictive Maintenance section
+
+Smart Analytics section
+
+Do NOT modify the 3D hologram or any layout above these components.
+
+🎨 SEASONS BAR — DESIGN REQUIREMENTS
+
+Replace the current plain bar with a glass strip (frosted-glass background, soft neon edges).
+
+Add season-specific visual elements:
+
+Winter: slow falling snowflakes, light ice-rim on the edges
+
+Fall: floating leaves, small leaf clusters on edges
+
+Spring: subtle flower petals drifting
+
+Summer: heat-wave shimmer effect
+
+Center the season name (e.g., WINTER) perfectly.
+
+Make the season iconography higher quality and not duplicated.
+
+Ensure particle animations are soft, slow, natural, not dots or glitter.
+
+Keep the bar lightweight, no jerky animations.
+
+🔧 PREDICTIVE MAINTENANCE — DESIGN REQUIREMENTS
+
+Convert the maintenance card into a glassmorphic neon box with:
+
+Smooth rounded corners
+
+Subtle depth shadow
+
+Light neon border (blue/cyan)
+
+Replace the boring flat icon with a thin-line animated pulse icon.
+
+If there are no issues:
+
+Show: “No Critical Issues” in a clean bold neon font
+
+Add a small animated heartbeat line behind it (very soft).
+
+Improve spacing + typography so the section feels premium.
+
+📊 SMART ANALYTICS — DESIGN REQUIREMENTS
+
+Transform the Smart Analytics panel into a modern 2-column card grid with improved visual grouping.
+
+Changes to apply:
+
+Each metric gets a small glass tile card with:
+
+A neon accent icon (orange/green/purple depending on category)
+
+Better spacing
+
+Clear hierarchy (title → value → description)
+
+“Anomalies Detected” should use neon red/green icons but remain minimal.
+
+Add a smooth fade-in animation when the analytics load.
+
+Make the overall panel feel cleaner, brighter, sharper, but still dark cyberpunk.
+
+🧩 GENERAL STYLE RULES
+
+Keep all colors within the existing palette:
+#00eaff, #7f5af0, #ff7b00, #0d1117, #0a0f1f
+
+Use glass blur, soft shadows, and neon glow accents.
+
+Maintain responsiveness across desktop + mobile.
+
+DO NOT alter any logic or APIs — UI only.
+
+✔️ FINAL GOAL
+
+Make these sections look like a premium automotive AI dashboard similar to Lucid Motors or Tesla UI, with a futuristic clean aesthetic, smooth animations, and better spacing.

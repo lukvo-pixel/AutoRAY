@@ -263,9 +263,9 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
               })}
             </div>
           ) : (
-            <div className="rounded-lg border border-primary/20 bg-primary/5 p-6 text-center space-y-2">
-              <Activity className="h-8 w-8 text-primary/60 mx-auto" />
-              <p className="text-sm font-medium text-primary/80">No Critical Issues</p>
+            <div className="rounded-xl border border-cyan-500/30 bg-gradient-to-br from-cyan-500/5 to-cyan-400/5 p-6 text-center space-y-2 glass-neon-empty backdrop-blur-lg" style={{boxShadow: '0 0 30px rgba(34, 211, 238, 0.15), inset 0 1px 2px rgba(255,255,255,0.1)'}}>
+              <Activity className="h-8 w-8 text-cyan-400 mx-auto animate-pulse" />
+              <p className="text-sm font-medium text-cyan-300">No Critical Issues</p>
               <p className="text-xs text-muted-foreground">Your vehicle is operating normally with no urgent maintenance predicted</p>
             </div>
           )}

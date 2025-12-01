@@ -107,21 +107,27 @@ export function PredictiveMaintenanceCard({
   return (
     <div
       onClick={onClick}
-      className={`p-3 rounded-lg border backdrop-blur-sm ${getSeverityColor(riskLevel)} ${onClick ? 'cursor-pointer hover-elevate' : ''}`}
+      className={`p-4 rounded-xl border backdrop-blur-lg transition-all duration-300 ${getSeverityColor(riskLevel)} ${onClick ? 'cursor-pointer hover-elevate' : ''} glass-neon-card`}
       data-testid={`predictive-maintenance-${title.toLowerCase().replace(/\s+/g, '-')}`}
+      style={{
+        boxShadow: riskLevel === 'critical' ? '0 0 20px rgba(239, 68, 68, 0.15), inset 0 1px 2px rgba(255,255,255,0.1)' :
+                   riskLevel === 'high' ? '0 0 20px rgba(249, 115, 22, 0.15), inset 0 1px 2px rgba(255,255,255,0.1)' :
+                   riskLevel === 'medium' ? '0 0 20px rgba(234, 179, 8, 0.15), inset 0 1px 2px rgba(255,255,255,0.1)' :
+                   '0 0 20px rgba(34, 197, 94, 0.15), inset 0 1px 2px rgba(255,255,255,0.1)'
+      }}
     >
-      <div className="flex items-start justify-between gap-2 mb-2">
+      <div className="flex items-start justify-between gap-2 mb-3">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <Flame className={`h-3.5 w-3.5 ${getSeverityTextColor(riskLevel)}`} />
-            <p className="text-sm font-semibold">{title}</p>
+          <div className="flex items-center gap-2 mb-1.5">
+            <Flame className={`h-4 w-4 ${getSeverityTextColor(riskLevel)} animate-pulse`} />
+            <p className="text-sm font-bold tracking-wide">{title}</p>
           </div>
-          <span className={`text-xs font-bold ${getSeverityTextColor(riskLevel)}`}>
+          <span className={`text-xs font-bold ${getSeverityTextColor(riskLevel)} neon-text`}>
             {riskPercent}% Risk
           </span>
         </div>
         <Badge 
-          className={`capitalize text-xs ${getSeverityTextColor(riskLevel)} border-current`}
+          className={`capitalize text-xs ${getSeverityTextColor(riskLevel)} border-current bg-transparent`}
           variant="outline"
         >
           {riskLevel}

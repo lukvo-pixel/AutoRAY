@@ -148,11 +148,20 @@ export function SmartAnalyticsGrid({
               hover:shadow-lg hover:shadow-${metric.id}/20
               transition-all duration-300 group cursor-pointer
               aspect-square flex flex-col items-center justify-center p-4
-              hover-elevate
+              hover-elevate glass-neon-analytics
+              backdrop-blur-xl
             `}
             data-testid={`analytics-tile-${metric.id}`}
+            style={{
+              boxShadow: `0 0 30px ${metric.color === 'text-blue-400' ? 'rgba(96, 165, 250, 0.15)' : 
+                                       metric.color === 'text-yellow-400' ? 'rgba(250, 204, 21, 0.15)' :
+                                       metric.color === 'text-green-400' ? 'rgba(74, 222, 128, 0.15)' :
+                                       metric.color === 'text-orange-400' ? 'rgba(251, 146, 60, 0.15)' :
+                                       metric.color === 'text-purple-400' ? 'rgba(192, 132, 250, 0.15)' :
+                                       'rgba(239, 68, 68, 0.15)'}, inset 0 1px 2px rgba(255,255,255,0.1)`
+            }}
           >
-            {/* Neon blue glow on hover */}
+            {/* Neon glow on hover */}
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-gradient-to-r from-cyan-500/20 via-transparent to-blue-500/20 blur-2xl transition-opacity duration-300 -z-10" />
 
             <div className="relative z-10 text-center w-full">
