@@ -1,0 +1,107 @@
+REPLIT AI — FIX THESE TWO ISSUES COMPLETELY
+
+ISSUE 1 — Only the mechanic should see the “Delete Shop” button
+
+Fix the permissions logic for the mechanic shop page.
+
+When a client views a mechanic shop (from "Find Mechanics"), hide:
+
+Delete Shop button
+
+Any "Edit" buttons
+
+Anything used for shop owner editing
+
+Only show the delete option if:
+currentUser.id === shop.ownerId
+
+Make sure the client can ONLY:
+
+View services
+
+View reviews
+
+Book
+
+Message
+
+Nothing else.
+
+ISSUE 2 — Services & pricing DO NOT sync to the mechanic shop
+
+Fix the entire data flow:
+
+Correct behavior
+
+When a mechanic fills out Setup Your Pricing & Services, the data must:
+
+Be saved to their mechanic profile in the DB
+
+Use update, not create, so it does NOT generate new shops
+
+The mechanic shop page should automatically display the updated services
+
+“Find Mechanics” should NOT list duplicate shops
+
+What to fix
+
+Ensure that upsert or update is used instead of create when saving services
+
+Ensure all services save under the SAME shopId
+
+On the client “View Mechanic Shop” page, fetch services using the mechanic’s shopId:
+GET /api/shops/:shopId/services
+
+Render the service cards the same way they appear in the mechanic’s pricing page
+
+Remove any old references that create new shops on service update
+
+Confirm that servicesOffered automatically refreshes after save
+
+Make sure the “Services Offered” section is visible on the client view page
+
+UI Cleanup
+
+Fix any blank spacing or layout compression around the service cards
+
+Spread the cards edge-to-edge in responsive layout
+
+Remove any padding/margin bugs that cause cramped cards
+
+TEST CHECKLIST (must pass before finishing)
+
+Replit AI must verify these:
+
+PERMISSIONS
+
+Client cannot delete a shop
+
+Client cannot edit a shop
+
+Mechanic CAN delete/edit their own shop
+
+DATA SYNC
+
+Mechanic updates service → appears instantly on shop page
+
+No duplicate shops
+
+“Find Mechanics” remains clean and consistent
+
+UI
+
+Service cards fill width
+
+No random dead space
+
+Apply changes across:
+
+Frontend pages
+
+API routes
+
+DB schema relationships
+
+Shop service fetch logic
+
+Auth checks
