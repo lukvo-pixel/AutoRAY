@@ -2109,6 +2109,70 @@ body {
   margin-bottom: 10px !important;
 }
 
+/* ==== AI DRAWER STYLES ==== */
+
+.icon-burger {
+  width: 26px;
+  height: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  margin-right: 12px;
+}
+
+.icon-burger span {
+  height: 3px;
+  width: 100%;
+  background: #d7fff5;
+  border-radius: 2px;
+  opacity: 0.9;
+}
+
+.ai-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 340px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(14px);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 6px 0 20px rgba(0, 0, 0, 0.35);
+  padding: 24px;
+  transform: translateX(-100%);
+  transition: transform 0.28s ease-in-out;
+  overflow-y: auto;
+  z-index: 50;
+}
+
+.ai-drawer.open {
+  transform: translateX(0);
+}
+
+.ai-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease-in-out;
+  z-index: 40;
+}
+
+.ai-drawer.open ~ .ai-drawer-overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drawer-section {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 16px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+
 .user-message {
   align-self: flex-end !important;
   max-width: 55% !important;

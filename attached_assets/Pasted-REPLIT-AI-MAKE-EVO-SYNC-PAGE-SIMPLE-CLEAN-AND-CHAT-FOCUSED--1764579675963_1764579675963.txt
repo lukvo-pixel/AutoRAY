@@ -1,0 +1,148 @@
+REPLIT AI — MAKE EVO-SYNC PAGE SIMPLE, CLEAN, AND CHAT-FOCUSED
+
+========================================
+1. REMOVE LEFT CONTEXT PANEL FROM VIEW
+========================================
+• The entire left context panel must no longer appear permanently on screen.
+• The main screen should ONLY display the chat area & input bar.
+
+========================================
+2. ADD A BURGER MENU (3 LINES) IN TOP BAR
+========================================
+Place the burger icon next to the “EvoSync” title.
+
+.icon-burger {
+  width: 26px;
+  height: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+}
+.icon-burger span {
+  height: 3px;
+  width: 100%;
+  background: #d7fff5;
+  border-radius: 2px;
+  opacity: 0.9;
+}
+
+When clicked → open a slide-out sidebar containing all AI Context info.
+
+========================================
+3. BUILD A SLIDE-OUT AI CONTEXT DRAWER
+========================================
+
+Make a left-side drawer that slides in:
+
+.ai-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 340px;
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(14px);
+  border-right: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 6px 0 20px rgba(0,0,0,0.35);
+  padding: 24px;
+  transform: translateX(-100%);
+  transition: transform 0.28s ease-in-out;
+  overflow-y: auto;
+}
+
+When opened:
+.ai-drawer.open {
+  transform: translateX(0);
+}
+
+========================================
+4. PLACE ALL CONTEXT SECTIONS INSIDE DRAWER
+========================================
+Inside the drawer, include:
+
+• Vehicle Info  
+• Active Context  
+• Quick Actions  
+• Quick Links  
+
+Use:
+
+.drawer-section {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  padding: 16px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+
+Very minimal, very clean.
+
+========================================
+5. CHAT WINDOW BECOMES FULLSCREEN, CLEAN
+========================================
+
+.chat-container {
+  width: 100%;
+  padding: 24px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+Center messages:
+
+.chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+========================================
+6. SIMPLE, CLEAN MESSAGE BUBBLES
+========================================
+
+.user-msg {
+  background: #0bd4b7;
+  color: #003b33;
+  padding: 12px 16px;
+  border-radius: 16px 16px 4px 16px;
+  max-width: 55%;
+  margin-left: auto;
+}
+
+.ai-msg {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 14px 18px;
+  border-radius: 16px 16px 16px 4px;
+  max-width: 60%;
+  color: #d7fff5;
+  backdrop-filter: blur(10px);
+}
+
+========================================
+7. SIMPLE CHAT INPUT BAR
+========================================
+
+.chat-input-box {
+  width: 100%;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 18px;
+  padding: 14px 20px;
+  margin-top: 20px;
+}
+
+Send icon should be simple, not glowing.
+
+========================================
+8. KEEP PAGE STRUCTURE
+========================================
+No rearranging major components.
+Only:
+• Hide left panel
+• Add drawer
+• Fullscreen chat
+• Cleaner UI
+
+END OF INSTRUCTIONS — IMPLEMENT EXACTLY AS WRITTEN

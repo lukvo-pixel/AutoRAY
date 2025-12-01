@@ -60,6 +60,7 @@ export default function AIAssistant() {
   const [isContextCollapsed, setIsContextCollapsed] = useState(() => {
     return localStorage.getItem("evosync-context-collapsed") === "true";
   });
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -69,6 +70,9 @@ export default function AIAssistant() {
     setIsContextCollapsed(newState);
     localStorage.setItem("evosync-context-collapsed", String(newState));
   };
+
+  // Close drawer when clicking overlay
+  const closeDrawer = () => setIsDrawerOpen(false);
 
   // Initialize draggable hook with default bottom-right position
   const { position, containerRef, handleMouseDown, isDragging } = useDraggable({
@@ -484,6 +488,15 @@ export default function AIAssistant() {
         <div className="flex-shrink-0 border-b border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
+              <button
+                onClick={() => setIsDrawerOpen(!isDrawerOpen)}
+                className="icon-burger hover:opacity-70 transition-opacity"
+                data-testid="button-open-drawer"
+              >
+                <span />
+                <span />
+                <span />
+              </button>
               <div className="relative">
                 <div className="absolute inset-0 bg-accent/20 blur-xl rounded-lg" />
                 <div className="ai-avatar">
@@ -492,7 +505,7 @@ export default function AIAssistant() {
               </div>
               <div>
                 <h1 className="text-xl font-bold bg-gradient-to-r from-accent via-primary to-accent bg-clip-text text-transparent">EvoSync</h1>
-                <p className="text-xs text-muted-foreground">Context-Aware Intelligence</p>
+                <p className="text-xs text-muted-foreground">Chat</p>
               </div>
             </div>
             <Badge variant="outline" className="border-accent/30 bg-accent/5">
@@ -502,10 +515,128 @@ export default function AIAssistant() {
           </div>
         </div>
 
-        {/* Main Content - Two Columns */}
+        {/* AI Context Drawer */}
+        <div className={`ai-drawer ${isDrawerOpen ? 'open' : ''}`}>
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-sm font-semibold">AI Context</h3>
+            <button
+              onClick={closeDrawer}
+              className="p-1 hover:bg-white/10 rounded transition-colors"
+              data-testid="button-close-drawer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* Vehicle Status Section */}
+          <div className="drawer-section cursor-pointer hover:bg-white/8 transition-colors" onClick={handleVehicleCardClick}>
+            <p className="text-xs text-muted-foreground flex items-center gap-1 mb-2">
+              <Car className="h-3 w-3" />
+              Vehicle Info
+            </p>
+            {activeVehicle ? (
+              <>
+                <p className="font-semibold text-sm">
+                  {activeVehicle.year} {activeVehicle.make} {activeVehicle.model}
+                  {activeVehicle.nickname && ` (${activeVehicle.nickname})`}
+                </p>
+                <div className="grid grid-cols-2 gap-2 mt-2 text-xs">
+                  <div><p className="text-muted-foreground">Mileage</p><p className="font-semibold">{activeVehicle.currentMileage?.toLocaleString() || '--'} mi</p></div>
+                  <div><p className="text-muted-foreground">Type</p><p className="font-semibold">{activeVehicle.vehicleType === 'electric' ? 'EV' : 'Gas'}</p></div>
+                </div>
+              </>
+            ) : (
+              <p className="text-xs text-muted-foreground">No vehicle selected</p>
+            )}
+          </div>
+
+          <Separator className="my-4" />
+
+          {/* Active Context Section */}
+          <div className="drawer-section">
+            <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1 mb-3">
+              <Sparkles className="h-3 w-3 text-accent" />
+              Active Context
+            </p>
+            <div className="space-y-2 text-xs">
+              {activeVehicle ? (
+                <>
+                  <div><p className="text-muted-foreground">Last Service</p><p className="font-semibold">{maintenanceHistory.length > 0 ? maintenanceHistory[maintenanceHistory.length - 1].category : "No records"}</p></div>
+                  <div><p className="text-muted-foreground">Next Service</p><p className="font-semibold">{forecasts.length > 0 ? `~${forecasts[0].estimatedMiles} mi` : "Check dashboard"}</p></div>
+                  <div><p className="text-muted-foreground">Driving Type</p><p className="font-semibold capitalize">{activeVehicle.drivingEnvironment || "city"}</p></div>
+                </>
+              ) : (
+                <p className="text-muted-foreground">Select vehicle to load context</p>
+              )}
+            </div>
+          </div>
+
+          <Separator className="my-4" />
+
+          {/* Quick Actions Section */}
+          <div className="drawer-section">
+            <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1 mb-3">
+              <Zap className="h-3 w-3 text-primary" />
+              Quick Actions
+            </p>
+            <div className="space-y-2">
+              {quickActions.map((action, i) => (
+                <button
+                  key={i}
+                  onClick={() => { handleQuickAction(action.prompt); closeDrawer(); }}
+                  className="quick-action w-full px-2 py-1.5 transition-colors text-xs font-medium flex items-center gap-2 text-left"
+                  data-testid={`button-quick-action-drawer-${i}`}
+                >
+                  <action.icon className="h-3 w-3 text-primary flex-shrink-0" />
+                  <span className="truncate">{action.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <Separator className="my-4" />
+
+          {/* Quick Links Section */}
+          <div className="drawer-section">
+            <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1 mb-3">
+              <Clock className="h-3 w-3 text-accent" />
+              Quick Links
+            </p>
+            <div className="space-y-2">
+              <Button 
+                size="sm" 
+                variant="outline" 
+                className="quick-link w-full text-xs h-auto py-1.5" 
+                onClick={() => { setLocation("/maintenance/new"); closeDrawer(); }}
+                data-testid="button-add-maintenance-drawer"
+              >
+                <Plus className="h-3 w-3 mr-1 flex-shrink-0" />
+                <span className="truncate">Log Service</span>
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline" 
+                className="quick-link w-full text-xs h-auto py-1.5"
+                onClick={() => { setShowReminderModal(true); closeDrawer(); }}
+                data-testid="button-schedule-reminder-drawer"
+              >
+                <Bell className="h-3 w-3 mr-1 flex-shrink-0" />
+                <span className="truncate">Add Reminder</span>
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Drawer Overlay */}
+        <div 
+          className={`ai-drawer-overlay ${isDrawerOpen ? 'open' : ''}`}
+          onClick={closeDrawer}
+        />
+
+        {/* Main Content - Fullscreen Chat */}
         <div className="flex-1 flex overflow-hidden gap-0">
-          {/* LEFT PANEL - Vehicle Overview (Combined) */}
-          <div className="w-80 flex-shrink-0 flex flex-col p-4">
+          {/* HIDDEN LEFT PANEL - Vehicle Overview (Combined) */}
+          <div className="hidden w-80 flex-shrink-0 flex flex-col p-4">
             <Card className="panel flex flex-col overflow-hidden">
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
