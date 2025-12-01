@@ -161,11 +161,15 @@ function WinterAnimation() {
 
   return (
     <>
-      {/* Back layer - blurred, slower */}
+      {/* Back layer - blurred, slower, with wind */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {snowflakes.slice(0, 25).map((_, i) => {
           const drift = (Math.random() - 0.5) * 200;
-          const duration = 200 + Math.random() * 150;
+          const windAmount1 = (Math.random() - 0.5) * 100;
+          const windAmount2 = (Math.random() - 0.5) * 120;
+          const windAmount3 = (Math.random() - 0.5) * 80;
+          const fallDuration = 200 + Math.random() * 150;
+          const windDuration = 8 + Math.random() * 6;
           const delay = Math.random() * 3;
           const types: ('small' | 'medium' | 'large')[] = ['small', 'small', 'medium'];
           const type = types[i % types.length];
@@ -177,9 +181,12 @@ function WinterAnimation() {
               style={{
                 left: `${(i * 4) % 100}%`,
                 "--drift": `${drift}px`,
+                "--wind-amount": `${windAmount1}px`,
+                "--wind-amount-2": `${windAmount2}px`,
+                "--wind-amount-3": `${windAmount3}px`,
                 "--opacity": "0.4",
-                animation: `snowfall-back ${duration}s linear infinite`,
-                animationDelay: `${delay}s`,
+                animation: `snowfall-back ${fallDuration}s linear infinite, wind-drift ${windDuration}s ease-in-out infinite`,
+                animationDelay: `${delay}s, ${delay * 0.5}s`,
               } as React.CSSProperties}
             >
               <Snowflake type={type} idx={i} />
@@ -188,11 +195,15 @@ function WinterAnimation() {
         })}
       </div>
 
-      {/* Front layer - sharp, varied speeds */}
+      {/* Front layer - sharp, varied speeds, dynamic wind */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {snowflakes.slice(25).map((_, i) => {
           const drift = (Math.random() - 0.5) * 150;
-          const duration = 150 + Math.random() * 120;
+          const windAmount1 = (Math.random() - 0.5) * 140;
+          const windAmount2 = (Math.random() - 0.5) * 160;
+          const windAmount3 = (Math.random() - 0.5) * 110;
+          const fallDuration = 150 + Math.random() * 120;
+          const windDuration = 6 + Math.random() * 8;
           const delay = Math.random() * 4;
           const types: ('small' | 'medium' | 'large')[] = ['small', 'medium', 'large'];
           const type = types[i % types.length];
@@ -204,9 +215,12 @@ function WinterAnimation() {
               style={{
                 left: `${(i * 3.2) % 100}%`,
                 "--drift": `${drift}px`,
+                "--wind-amount": `${windAmount1}px`,
+                "--wind-amount-2": `${windAmount2}px`,
+                "--wind-amount-3": `${windAmount3}px`,
                 "--opacity": "0.8",
-                animation: `snowfall-front ${duration}s linear infinite`,
-                animationDelay: `${delay}s`,
+                animation: `snowfall-front ${fallDuration}s linear infinite, wind-drift ${windDuration}s ease-in-out infinite`,
+                animationDelay: `${delay}s, ${delay * 0.7}s`,
               } as React.CSSProperties}
             >
               <Snowflake type={type} idx={i} />
