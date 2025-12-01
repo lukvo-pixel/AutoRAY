@@ -212,70 +212,56 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
             <AlertTriangle className="h-5 w-5 text-primary" />
             <h3 className="text-lg font-semibold">Predictive Maintenance</h3>
             <Badge variant="outline" className="ml-auto text-xs border-primary/30 text-primary">
-              {predictions.length || "3"} Risks
+              {predictions.length || "0"} Issues
             </Badge>
           </div>
+
+          {/* Summary Header */}
+          {riskCategories.length > 0 && (
+            <div className="summary-header">
+              <div className="grid grid-cols-3 gap-3 text-center">
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">Total Issues</p>
+                  <p className="text-lg font-bold text-primary">{riskCategories.length}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">Critical</p>
+                  <p className="text-lg font-bold text-red-400">{riskCategories.filter((r: any) => r.urgency === "Critical").length}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground mb-1">Warning</p>
+                  <p className="text-lg font-bold text-yellow-400">{riskCategories.filter((r: any) => r.urgency === "Medium").length}</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Issue Cards Grid */}
           {riskCategories.length > 0 ? (
-            riskCategories.map((risk, idx) => {
-              const RiskIcon = risk.icon;
-              return (
-                <Card key={idx} className={`border hover-elevate transition-all ${getRiskColor(risk.urgency)}`}>
-                  <CardContent className="pt-6">
-                    <div className="space-y-3">
-                      <div className="flex items-start gap-3">
-                        <RiskIcon className={`h-5 w-5 ${getIconColor(risk.color)} flex-shrink-0 mt-0.5`} />
-                        <div className="flex-1">
+            <div className="grid gap-3">
+              {riskCategories.map((risk, idx) => {
+                const RiskIcon = risk.icon;
+                const severityClass = risk.urgency === "Critical" ? "severity-critical" : risk.urgency === "Medium" ? "severity-warning" : "severity-attention";
+                return (
+                  <div key={idx} className="issue-card">
+                    <div className="flex items-start gap-3">
+                      <RiskIcon className={`h-5 w-5 ${getIconColor(risk.color)} flex-shrink-0 mt-0.5`} />
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
                           <p className="font-semibold text-sm">{risk.title}</p>
-                          <Badge className={`mt-1 text-xs font-semibold ${getUrgencyColor(risk.urgency)}`} variant="outline">
-                            {risk.risk}
-                          </Badge>
+                          <span className={`severity-badge ${severityClass}`}>{risk.urgency}</span>
                         </div>
-                      </div>
-                      <div className="bg-background/50 rounded p-3 text-xs space-y-1">
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Urgency:</span>
-                          <span className={`font-semibold ${getUrgencyColor(risk.urgency)}`}>{risk.urgency}</span>
+                        <p className="text-xs text-muted-foreground mb-2">{risk.risk}</p>
+                        <div className="text-xs text-muted-foreground space-y-1">
+                          {risk.timeframe && <div>Timeframe: <span className="text-primary">{risk.timeframe}</span></div>}
+                          {risk.localCost && <div>Local: <span className="text-green-400">{risk.localCost}</span></div>}
                         </div>
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Timeframe:</span>
-                          <span className="font-semibold">{risk.timeframe}</span>
-                        </div>
-                        {risk.localCost && (
-                          <div className="flex justify-between">
-                            <span className="text-muted-foreground">Local Mechanic:</span>
-                            <span className="font-semibold text-green-400">{risk.localCost}</span>
-                          </div>
-                        )}
-                        {risk.dealershipCost && (
-                          <div className="flex justify-between">
-                            <span className="text-muted-foreground">Dealership:</span>
-                            <span className="font-semibold text-yellow-400">{risk.dealershipCost}</span>
-                          </div>
-                        )}
-                        {risk.nationalAvg && (
-                          <div className="flex justify-between">
-                            <span className="text-muted-foreground">National Avg:</span>
-                            <span className="font-semibold text-blue-400">{risk.nationalAvg}</span>
-                          </div>
-                        )}
-                        {risk.userCost && (
-                          <div className="flex justify-between">
-                            <span className="text-muted-foreground">You Typically Pay:</span>
-                            <span className="font-semibold text-cyan-400">{risk.userCost}</span>
-                          </div>
-                        )}
-                        {risk.savings && (
-                          <div className="flex justify-between text-green-400">
-                            <span className="text-muted-foreground text-green-400/70">{risk.savings}</span>
-                            <span className="font-semibold">Potential Savings</span>
-                          </div>
-                        )}
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
-              );
-            })
+                  </div>
+                );
+              })}
+            </div>
           ) : (
             <div className="rounded-lg border border-primary/20 bg-primary/5 p-6 text-center space-y-2">
               <Activity className="h-8 w-8 text-primary/60 mx-auto" />
@@ -298,10 +284,10 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
             {analyticsData.map((item, idx) => {
               const ItemIcon = item.icon;
               return (
-                <div key={idx} className="rounded-xl bg-[#0f1624]/60 border border-white/5 p-4 shadow-sm min-h-[120px] flex flex-col justify-between">
+                <div key={idx} className="analytics-card">
                   <div className="space-y-2">
                     <div className="flex items-start gap-2">
-                      <ItemIcon className={`h-4 w-4 ${getIconColor(item.color)} flex-shrink-0 mt-0.5`} />
+                      <ItemIcon className={`analytics-icon h-4 w-4 ${getIconColor(item.color)} flex-shrink-0 mt-0.5`} />
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{item.title}</p>
                         <p className={`text-sm font-bold ${getIconColor(item.color)} mt-0.5`}>{item.value}</p>

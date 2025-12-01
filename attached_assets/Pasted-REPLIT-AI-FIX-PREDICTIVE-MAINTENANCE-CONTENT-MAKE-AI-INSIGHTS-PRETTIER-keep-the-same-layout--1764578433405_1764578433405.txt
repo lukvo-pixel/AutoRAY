@@ -1,0 +1,117 @@
+REPLIT AI — FIX PREDICTIVE MAINTENANCE CONTENT + MAKE AI INSIGHTS PRETTIER  
+(keep the same layout, only improve visuals and add missing issue cards)
+
+=================================================
+1. FIX PREDICTIVE MAINTENANCE: SHOW ISSUE CARDS
+=================================================
+Right now it's always showing “No Critical Issues”.  
+Replace this with a dynamic issue card grid.
+
+Create a grid that lists each predicted issue returned by the AI model, such as:
+
+• Brake Pad Wear  
+• Battery Health Declining  
+• Coolant Efficiency Drop  
+• Worn Engine Air Filter  
+• Low Transmission Fluid Quality  
+• Suspension Wear Detected  
+
+Each issue card must include:
+• issue name  
+• severity label (Critical / Warning / Attention)  
+• a small neon icon  
+• percentage (if applicable)  
+• small description line  
+
+=================================================
+2. ISSUE CARD VISUAL DESIGN (PRETTY)
+=================================================
+Use premium neon glassmorphism:
+
+.issue-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 18px;
+  padding: 16px 20px;
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 20px rgba(0,255,200,0.06);
+  transition: 0.25s ease;
+}
+.issue-card:hover {
+  box-shadow: 0 0 18px rgba(0,255,200,0.28);
+  transform: translateY(-2px);
+}
+
+Severity Pills:
+.critical { color:#ff4d4d; background:rgba(255,77,77,0.08); }
+.warning { color:#ff9c2b; background:rgba(255,156,43,0.08); }
+.attention { color:#00E6B8; background:rgba(0,230,184,0.08); }
+
+=================================================
+3. ADD A BEAUTIFUL SUMMARY HEADER
+=================================================
+At the top of Predictive Maintenance, show:
+
+• Total issues found  
+• Severity distribution  
+• Last updated timestamp  
+
+Use neon accents and small icons.
+
+=================================================
+4. MAKE AI INSIGHTS SECTION PRETTIER
+=================================================
+Enhance every card under Smart Analytics:
+
+.analytics-card {
+  background: rgba(255,255,255,0.03);
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 18px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 14px rgba(0,0,0,0.30);
+  transition: 0.25s;
+}
+.analytics-card:hover {
+  background: rgba(255,255,255,0.06);
+  box-shadow: 0 0 15px rgba(0,255,200,0.12);
+}
+
+Icons (make prettier with glow):
+.analytics-icon {
+  color: #00E6B8;
+  font-size: 18px;
+  filter: drop-shadow(0 0 6px rgba(0,255,200,0.6));
+}
+
+=================================================
+5. BEAUTIFY HEADERS / TITLES
+=================================================
+Section titles should use:
+
+.title {
+  font-size: 22px;
+  color: #EAFBF7;
+  font-weight: 600;
+}
+
+Add neon underline bars below titles:
+.title-underline {
+  width: 45px;
+  height: 3px;
+  margin-top: 4px;
+  background: linear-gradient(90deg, #00E6B8, transparent);
+  border-radius: 12px;
+  opacity: 0.8;
+}
+
+=================================================
+6. DO NOT CHANGE PAGE LAYOUT
+=================================================
+• Keep grid structure the same  
+• Keep container placements  
+• Keep top-level layout intact  
+
+Only improve visuals + add missing content.
+
+END OF INSTRUCTIONS — IMPLEMENT EXACTLY AS WRITTEN
