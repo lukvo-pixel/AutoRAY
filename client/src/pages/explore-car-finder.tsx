@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useState, lazy } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Car, Plus, MapPin, Gauge, AlertCircle, Store } from "lucide-react";
+
+const CarSellerDashboard = lazy(() => import("@/pages/car-seller-dashboard"));
 
 type MarketplaceTab = "used" | "new" | "seller";
 
@@ -95,43 +97,49 @@ export default function ExploreCarFinder() {
         )}
       </div>
 
-      {/* Hero Summary Bar */}
-      <Card className="p-4 bg-gradient-to-r from-primary/10 via-purple-500/10 to-transparent border-primary/20 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-primary/20 rounded-lg">
-            <Car className="h-5 w-5 text-cyan-400" />
-          </div>
-          <div>
-            <p className="text-sm font-medium text-foreground">
-              {activeTab === "used"
-                ? "Browse verified used vehicles or list your own car for sale."
-                : "Discover brand-new vehicles from trusted dealers."}
-            </p>
-          </div>
-        </div>
-        <div className="flex gap-4">
-          <div className="text-center px-3">
-            <p className="text-xs text-muted-foreground">Total Listings</p>
-            <p className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
-              {activeTab === "used" ? "1,240" : "342"}
-            </p>
-          </div>
-          <div className="text-center px-3">
-            <p className="text-xs text-muted-foreground">Average Price</p>
-            <p className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
-              {activeTab === "used" ? "$24.9K" : "$45.2K"}
-            </p>
-          </div>
-          <div className="text-center px-3">
-            <p className="text-xs text-muted-foreground">Top Region</p>
-            <p className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
-              California
-            </p>
-          </div>
-        </div>
-      </Card>
+      {/* Show Hero & Filters only for marketplace tabs */}
+      {activeTab !== "seller" && (
+        <>
+          {/* Hero Summary Bar */}
+          <Card className="p-4 bg-gradient-to-r from-primary/10 via-purple-500/10 to-transparent border-primary/20 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-primary/20 rounded-lg">
+                <Car className="h-5 w-5 text-cyan-400" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-foreground">
+                  {activeTab === "used"
+                    ? "Browse verified used vehicles or list your own car for sale."
+                    : "Discover brand-new vehicles from trusted dealers."}
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-4">
+              <div className="text-center px-3">
+                <p className="text-xs text-muted-foreground">Total Listings</p>
+                <p className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
+                  {activeTab === "used" ? "1,240" : "342"}
+                </p>
+              </div>
+              <div className="text-center px-3">
+                <p className="text-xs text-muted-foreground">Average Price</p>
+                <p className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
+                  {activeTab === "used" ? "$24.9K" : "$45.2K"}
+                </p>
+              </div>
+              <div className="text-center px-3">
+                <p className="text-xs text-muted-foreground">Top Region</p>
+                <p className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
+                  California
+                </p>
+              </div>
+            </div>
+          </Card>
+        </>
+      )}
 
-      {/* Two Column Layout: Filters + Listings */}
+      {/* Show Filters + Listings only for marketplace tabs */}
+      {activeTab !== "seller" ? (
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Filters Panel - Left */}
         <Card className="lg:col-span-1 p-4 bg-gradient-to-br from-card/80 to-card/40 border-primary/20 h-fit">
@@ -321,6 +329,9 @@ export default function ExploreCarFinder() {
           )}
         </div>
       </div>
+      ) : (
+        <CarSellerDashboard />
+      )}
     </div>
   );
 }

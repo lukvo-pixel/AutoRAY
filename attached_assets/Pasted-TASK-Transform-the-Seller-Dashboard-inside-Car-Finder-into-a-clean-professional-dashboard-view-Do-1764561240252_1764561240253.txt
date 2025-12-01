@@ -1,0 +1,139 @@
+TASK:
+Transform the Seller Dashboard inside Car Finder into a clean, professional dashboard view.
+Do NOT show the car filters on the left side inside Seller Dashboard.
+Filters should ONLY appear while browsing cars (Used Cars Marketplace or New Cars Marketplace).
+
+✅ WHAT TO FIX / WHAT TO BUILD
+1. Remove Filters Only Inside Seller Dashboard
+
+When Seller Dashboard is active, hide:
+
+Price Range filter
+
+Year filters
+
+Body Type filters
+
+Mileage filters
+
+The Seller Dashboard should NOT look like the regular marketplace.
+
+✅ 2. Build a Real Seller Dashboard UI
+
+Create a proper dashboard layout similar to AutoTrader, CarGurus, Facebook Marketplace Seller Hub, or Carvana Seller Center.
+
+Organize the dashboard into clean sections:
+
+🔷 SECTION 1 — Seller Information Card
+
+Top card showing the seller’s info:
+
+Seller Name
+
+Profile Image
+
+Email
+
+Phone Number
+
+Location
+
+“Edit Profile” button
+
+Use a rectangular glassmorphism card with icons (Lucide).
+
+🔷 SECTION 2 — Listed Cars Panel
+
+A grid of cards showing all the cars this seller has listed.
+
+Each car card must show:
+
+Car Image
+
+Year + Make + Model
+
+Mileage
+
+Price
+
+Status (Active, Pending, Sold)
+
+Last Updated
+
+Buttons:
+
+Edit Listing
+
+Delete Listing
+
+View Listing
+
+Use a 2–3 column responsive grid with spacious layout (no cramped cards).
+
+🔷 SECTION 3 — “Add New Car” Button
+
+At the top-right of the Listings section create:
+
++ Add New Car Listing
+
+Clicking this will open the existing “List Your Car for Sale” modal/page.
+
+🔷 SECTION 4 — Analytics Section (Optional but recommended)
+
+Add 3–4 mini boxes:
+
+Total Cars Listed
+
+Cars Sold
+
+Pending Listings
+
+Profile Views
+
+Messages Received
+
+Keep the design consistent with your EvoSync style (glass cards, neon glow).
+
+✅ 3. Route Logic Fix
+
+Make sure:
+
+Seller Dashboard uses its own route (ex: /carfinder/seller-dashboard)
+
+Do not mix the marketplace layout with the Seller Dashboard layout
+
+Filters component must be excluded on this route only
+
+✅ 4. Visual Style Requirements
+
+Use these UI rules:
+
+Full-width layout
+
+Cleaner spacing
+
+Cards grouped with titles
+
+No cramped layout
+
+Dark/Neon EvoSync theme
+
+Glassmorphism cards
+
+Rounded corners (xl–2xl)
+
+Soft blue glow on active elements
+
+Look at modern dashboards for inspiration:
+
+AutoTrader Dealer Portal
+
+CarGurus Seller Dashboard
+
+Carvana Seller Center
+
+Facebook Marketplace Seller Hub
+
+📌 FINAL INSTRUCTIONS TO REPLIT
+
+“Rewrite the Seller Dashboard UI from scratch using the structure above, remove all car filters from that view, and build a clean, modern layout with proper spacing, cards, and seller information. Do NOT touch the marketplace browsing pages. Apply the EvoSync neon theme consistently.”
