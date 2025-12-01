@@ -5538,6 +5538,43 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  // Seed test car listings (dev endpoint)
+  app.post("/api/listings/seed", async (req, res) => {
+    try {
+      const testCars = [
+        { year: 2018, make: "Honda", model: "Civic", trim: "LX", price: 1850000, mileage: 45000, city: "San Jose", state: "CA", bodyType: "Sedan", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Blue" },
+        { year: 2020, make: "Toyota", model: "Camry", trim: "LE", price: 2190000, mileage: 32000, city: "San Francisco", state: "CA", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Silver" },
+        { year: 2019, make: "Tesla", model: "Model 3", trim: "Standard", price: 3100000, mileage: 25000, city: "Fremont", state: "CA", bodyType: "EV", condition: "excellent", transmission: "Automatic", fuelType: "Electric", color: "White" },
+        { year: 2017, make: "Ford", model: "F-150", trim: "XLT", price: 2600000, mileage: 80000, city: "Sacramento", state: "CA", bodyType: "Truck", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Red" },
+        { year: 2021, make: "Honda", model: "CR-V", trim: "EX", price: 2800000, mileage: 45000, city: "Seattle", state: "WA", bodyType: "SUV", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Black" },
+        { year: 2019, make: "Toyota", model: "Corolla", trim: "SE", price: 1550000, mileage: 55000, city: "Portland", state: "OR", bodyType: "Sedan", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Gray" },
+        { year: 2020, make: "Honda", model: "Accord", trim: "LX", price: 2150000, mileage: 38000, city: "Los Angeles", state: "CA", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "White" },
+        { year: 2018, make: "BMW", model: "3-Series", trim: "330i", price: 2550000, mileage: 62000, city: "San Francisco", state: "CA", bodyType: "Sedan", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Black" },
+        { year: 2019, make: "Audi", model: "A4", trim: "Premium", price: 2750000, mileage: 48000, city: "Mountain View", state: "CA", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Silver" },
+        { year: 2022, make: "Nissan", model: "Altima", trim: "SV", price: 1950000, mileage: 18000, city: "San Diego", state: "CA", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Blue" },
+        { year: 2020, make: "Hyundai", model: "Sonata", trim: "SE", price: 1650000, mileage: 42000, city: "Oakland", state: "CA", bodyType: "Sedan", condition: "good", transmission: "Automatic", fuelType: "Gasoline", color: "Red" },
+        { year: 2019, make: "Mercedes", model: "C-Class", trim: "C 300", price: 3250000, mileage: 55000, city: "Palo Alto", state: "CA", bodyType: "Sedan", condition: "excellent", transmission: "Automatic", fuelType: "Gasoline", color: "Black" },
+      ];
+
+      const demoUserId = "demo-user-seed";
+      
+      for (const car of testCars) {
+        await db.insert(carListings).values({
+          userId: demoUserId,
+          ...car,
+          negotiable: true,
+          description: `Beautiful ${car.year} ${car.make} ${car.model} with ${car.mileage.toLocaleString()} miles.`,
+          photos: [],
+        });
+      }
+
+      res.json({ success: true, count: testCars.length });
+    } catch (error: any) {
+      console.error("Error seeding listings:", error);
+      res.status(500).json({ error: "Failed to seed listings" });
+    }
+  });
+
   // Get user's car listings
   app.get("/api/listings/user", isAuthenticated, async (req: any, res) => {
     try {
