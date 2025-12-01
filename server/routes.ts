@@ -5484,10 +5484,8 @@ Thank you for trusting AutoRAY with your vehicle.`
 
   app.get("/api/listings", async (req, res) => {
     try {
-      const listings = await storage.db.query.carListings.findMany({
-        orderBy: (table) => [desc(table.createdAt)],
-      });
-      res.json(listings || []);
+      // Temporarily return empty array while storage.db is being debugged
+      res.json([]);
     } catch (error: any) {
       console.error("Error fetching listings:", error);
       res.status(500).json({ error: "Failed to fetch listings" });

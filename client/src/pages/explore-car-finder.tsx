@@ -305,7 +305,7 @@ export default function ExploreCarFinder() {
             {/* CTA Button */}
             <div className="flex justify-end mb-4">
               <Button
-                onClick={() => navigate("/list-car")}
+                onClick={() => navigate("/marketplace/list-car")}
                 className="gap-2 bg-gradient-to-r from-cyan-500 to-blue-500"
                 data-testid="button-list-car"
               >
