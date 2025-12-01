@@ -926,13 +926,13 @@ export default function AIAssistant() {
                   onChange={(e) => setChatMessage(e.target.value)}
                   placeholder="Ask about maintenance, costs, or vehicle health..."
                   disabled={isAIActive}
-                  className="flex-1 bg-gradient-to-r from-background/50 to-background/30 border-primary/20 focus:border-primary/50 rounded-lg"
+                  className="flex-1 bg-gradient-to-r from-background/50 to-background/30 border-primary/20 focus:border-primary/60 rounded-full focus:ring-primary/20 transition-all duration-200"
                   data-testid="input-chat-message"
                 />
                 <Button
                   type="submit"
                   disabled={isAIActive || !chatMessage.trim()}
-                  className="px-4 bg-gradient-to-r from-accent to-primary hover:opacity-90"
+                  className="px-4 bg-gradient-to-r from-accent to-primary hover:opacity-90 transition-opacity rounded-full"
                   data-testid="button-send-message"
                 >
                   {isAIActive ? (
