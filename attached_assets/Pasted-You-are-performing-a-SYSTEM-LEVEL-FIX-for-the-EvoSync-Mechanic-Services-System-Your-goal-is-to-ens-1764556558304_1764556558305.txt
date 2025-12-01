@@ -1,0 +1,91 @@
+You are performing a SYSTEM-LEVEL FIX for the EvoSync Mechanic Services System.
+
+Your goal is to ensure that any mechanic who configures their “Services & Pricing Catalog” will have those services automatically saved, published, and displayed inside their public shop profile when clients click “View” on their shop in the Mechanic Marketplace.
+
+Follow all instructions step-by-step and DO NOT skip validation.
+
+---
+
+# 🔧 1. FIX THE DATA FLOW (Backend)
+
+## A. Ensure mechanic services save correctly
+- Verify that when a mechanic selects services and sets min price, max price, min hours, max hours, each service is stored under the mechanic’s user/shop profile.
+- Must save to:  
+  **Mechanic.shop.servicesOffered[]**
+- Each service object must include:
+  - serviceId  
+  - serviceName  
+  - category  
+  - minPrice  
+  - maxPrice  
+  - minHours  
+  - maxHours  
+  - timestampUpdated  
+
+## B. Prevent blank or null data
+- Add validation so empty, undefined, or null values NEVER get saved.
+- If validation fails → return error message inside the mechanic dashboard, not server crash.
+
+---
+
+# 🎨 2. FIX THE SHOP VIEW PAGE (Frontend)
+
+## A. When a client clicks a shop → “View”
+- Fetch mechanic’s services from:  
+  **Mechanic.shop.servicesOffered[]**
+- Display services in a clean card layout:
+  - Service Name  
+  - Category  
+  - Price Range  
+  - Estimated Time  
+- No blank spaces.  
+- Cards must automatically fill row width (3 or 4 columns depending on screen size).
+
+## B. If the mechanic has no services yet
+- Show a placeholder card:
+  “This mechanic has not published their services yet.”
+
+---
+
+# 🔁 3. AUTO-SYNC BEHAVIOR
+
+### Anything changed in Services & Pricing Catalog MUST:
+1. Save to database immediately  
+2. Update the mechanic’s shop profile  
+3. Refresh the view page with the new services  
+
+No caching, no stale data.
+
+---
+
+# 🛠 4. CODE CLEANUP REQUIREMENTS
+- Remove leftover business info fields not used anymore.
+- Fix spacing/layout so service cards never appear crammed or off-center.
+- Ensure the grid is responsive and fills the screen width properly.
+
+---
+
+# 🧪 5. SUCCESS CHECKLIST (Do NOT stop until all pass)
+
+After you finish coding, verify ALL of these:
+
+### ✔ Backend saves services correctly for each mechanic  
+### ✔ Shop profile fetches the correct services  
+### ✔ Viewing a shop shows updated services instantly  
+### ✔ No blank screens, no crashes, no null errors  
+### ✔ Layout uses clean even grid with no gaps  
+### ✔ Works on mobile, Safari, Chrome, and desktop  
+### ✔ Client can book based on these services later  
+
+If any check fails → continue fixing until ALL checks pass.
+
+---
+
+# 🧩 6. DO NOT BREAK ANY EXISTING FEATURES
+- Messaging  
+- Book Appointment  
+- Mechanic Dashboard  
+- Marketplace search  
+- Authentication  
+- Vizo Feed  
+All must remain working.
