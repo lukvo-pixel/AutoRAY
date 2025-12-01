@@ -2111,17 +2111,19 @@ body {
 
 /* ==== EVOSYNC PAGE LAYOUT ==== */
 
-/* Hide sidebar only on EvoSync page */
-.evosync-page [class*="sidebar"] {
+/* Hide sidebar only on AI Assistant page */
+[data-page="ai-assistant"] > [class*="sidebar"],
+[data-page="ai-assistant"] > div:first-child {
   display: none !important;
 }
 
-.evosync-page [class*="Sidebar"] {
-  display: none !important;
+/* Make content fullscreen when sidebar is hidden */
+[data-page="ai-assistant"] {
+  position: relative;
 }
 
-/* Make content fullscreen on EvoSync */
-.evosync-page .flex-1 {
+[data-page="ai-assistant"] > .flex-1,
+[data-page="ai-assistant"] > div:nth-child(2) {
   width: 100% !important;
   max-width: 100% !important;
 }
