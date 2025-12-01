@@ -1,0 +1,109 @@
+REPLIT AI FIX PROMPT
+
+Fix the messaging system between customers and mechanics. The issue is that mechanic shops are not linked to a mechanic user account, so sendMessage() cannot find the mechanic. Implement all changes below:
+
+1. Ensure mechanic shops include a mechanicUserId
+
+Update the mechanic shop schema and API so every mechanic shop has:
+
+mechanicUserId: string; // points to Users table
+
+
+If missing, generate the field.
+When a mechanic creates a shop, automatically assign:
+
+mechanicUserId = currentUser.id
+
+2. Update “Message” button on mechanic cards
+
+When the user clicks Message, you must open the chat with:
+
+startConversation({
+  participantA: currentUser.id,
+  participantB: shop.mechanicUserId,
+});
+
+
+NOT the shop ID.
+
+3. Fix sendMessage backend handler
+
+Inside sendMessage:
+
+DO NOT search by mechanic shop ID.
+
+DO NOT use mechanic name.
+
+Instead, always require:
+
+toUserId: mechanicUserId
+
+
+Fix the backend logic:
+
+const mechanic = await db.users.findUnique({
+  where: { id: toUserId }
+});
+
+
+If mechanic exists → store message.
+
+4. In conversation list, show mechanic name + shop avatar
+
+Conversation model should store:
+
+otherUserName
+otherUserProfileImage
+
+
+Populate these from the mechanic user account, not the shop.
+
+5. Fix chat UI to actually send
+
+Make sure pressing send calls:
+
+sendMessage({
+  conversationId,
+  text: message,
+  toUserId: targetUserId
+})
+
+
+NOT toShopId.
+
+6. Create dummy mechanic user accounts for existing shops
+
+If existing shops have no userId:
+
+Create a mechanic user account automatically
+
+Link mechanicUserId to the shop
+
+7. Confirm end-to-end
+
+Test flow:
+
+User views mechanic card
+
+Clicks "Message"
+
+Backend uses mechanicUserId
+
+Chat opens
+
+Message sends & appears immediately
+
+Mechanic receives in their Messages panel
+
+End of prompt. Please fix every item above.
+✅ What Will Change After This Fix
+
+Messaging will finally work
+
+Conversations will show the mechanic
+
+Sending a message will display instantly
+
+Booking → mechanic notification will also work
+
+Messaging will never say “Mechanic not found” again
