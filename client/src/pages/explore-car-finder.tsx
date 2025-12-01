@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
@@ -34,11 +34,18 @@ interface CarListing {
   negotiable?: boolean;
 }
 
+interface MetaData {
+  makes: string[];
+  modelsByMake: { [key: string]: string[] };
+  bodyTypes: string[];
+  years: number[];
+}
+
 export default function ExploreCarFinder() {
   const [, navigate] = useLocation();
   const { isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState<MarketplaceTab>("used");
-  const [priceRange, setPriceRange] = useState([0, 100000]);
+  const [priceRange, setPriceRange] = useState([0, 5000000]);
   const [selectedMake, setSelectedMake] = useState("");
   const [selectedModel, setSelectedModel] = useState("");
   const [selectedYears, setSelectedYears] = useState<string[]>([]);
@@ -49,33 +56,36 @@ export default function ExploreCarFinder() {
   const [showComparison, setShowComparison] = useState(false);
 
   // Fetch real listings from database
-  const { data: allListings = [], isLoading } = useQuery({
-    queryKey: ["/api/listings"],
+  const { data: allListings = [], isLoading: listingsLoading } = useQuery({
+    queryKey: ["/api/car-listings"],
     queryFn: async () => {
-      const res = await fetch("/api/listings");
+      const res = await fetch("/api/car-listings");
       if (!res.ok) throw new Error("Failed to fetch listings");
       return res.json();
     },
   });
 
+  // Fetch metadata (makes, models, body types, years)
+  const { data: metadata = {} as MetaData, isLoading: metaLoading } = useQuery({
+    queryKey: ["/api/car-listings/meta"],
+    queryFn: async () => {
+      const res = await fetch("/api/car-listings/meta");
+      if (!res.ok) throw new Error("Failed to fetch metadata");
+      return res.json();
+    },
+  });
+
   const yearOptions = ["2015–2018", "2019–2021", "2022+"];
-  const bodyTypeOptions = ["Sedan", "Coupe", "SUV", "Truck", "EV", "Other"];
   const mileageOptions = ["<50k", "50–100k", "100k+"];
 
-  // Get unique makes
-  const availableMakes = Array.from(new Set(allListings.map((car: CarListing) => car.make).filter(Boolean))).sort();
+  // Get available makes from metadata
+  const availableMakes = metadata.makes || [];
 
-  // Get unique models for selected make
-  const availableModels = selectedMake
-    ? Array.from(
-        new Set(
-          allListings
-            .filter((car: CarListing) => car.make.toLowerCase() === selectedMake.toLowerCase())
-            .map((car: CarListing) => car.model)
-            .filter(Boolean)
-        )
-      ).sort()
-    : [];
+  // Get unique models for selected make from metadata
+  const availableModels = selectedMake && metadata.modelsByMake ? metadata.modelsByMake[selectedMake] || [] : [];
+  
+  // Get body types from metadata
+  const bodyTypeOptions = metadata.bodyTypes || [];
 
   // Filter listings based on selected filters
   const filteredCars = allListings.filter((car: CarListing) => {
@@ -286,7 +296,7 @@ export default function ExploreCarFinder() {
                     <input
                       type="number"
                       min="0"
-                      max="100000"
+                      max="5000000"
                       value={priceRange[0]}
                       onChange={(e) => setPriceRange([Math.min(Number(e.target.value), priceRange[1]), priceRange[1]])}
                       className="flex-1 px-2 py-1 bg-background/50 border border-primary/20 rounded text-xs"
@@ -296,7 +306,7 @@ export default function ExploreCarFinder() {
                     <input
                       type="number"
                       min="0"
-                      max="100000"
+                      max="5000000"
                       value={priceRange[1]}
                       onChange={(e) => setPriceRange([priceRange[0], Math.max(Number(e.target.value), priceRange[0])])}
                       className="flex-1 px-2 py-1 bg-background/50 border border-primary/20 rounded text-xs"
@@ -307,7 +317,7 @@ export default function ExploreCarFinder() {
                   <input
                     type="range"
                     min="0"
-                    max="100000"
+                    max="5000000"
                     value={priceRange[1]}
                     onChange={(e) => setPriceRange([priceRange[0], Number(e.target.value)])}
                     className="w-full accent-cyan-500"
@@ -402,7 +412,7 @@ export default function ExploreCarFinder() {
                   setSelectedBodyTypes([]);
                   setSelectedMileage([]);
                   setLocation("");
-                  setPriceRange([0, 100000]);
+                  setPriceRange([0, 5000000]);
                 }}
                 className="text-xs text-cyan-400 hover:text-cyan-300 font-medium"
                 data-testid="button-reset-filters"
@@ -437,7 +447,7 @@ export default function ExploreCarFinder() {
             </div>
 
             {/* Listings Grid */}
-            {isLoading ? (
+            {listingsLoading || metaLoading ? (
               <div className="text-center py-12">
                 <p className="text-muted-foreground">Loading listings...</p>
               </div>

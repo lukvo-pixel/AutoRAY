@@ -5538,6 +5538,46 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  // Get listings (alias endpoint for consistency)
+  app.get("/api/car-listings", async (req, res) => {
+    try {
+      const listings = await db.select().from(carListings).orderBy(desc(carListings.createdAt));
+      res.json(listings || []);
+    } catch (error: any) {
+      console.error("Error fetching listings:", error);
+      res.status(500).json({ error: "Failed to fetch listings" });
+    }
+  });
+
+  // Get car listings metadata (makes, models, body types, years)
+  app.get("/api/car-listings/meta", async (req, res) => {
+    try {
+      const listings = await db.select().from(carListings);
+      
+      const makes = Array.from(new Set(listings.map(l => l.make).filter(Boolean))).sort();
+      const bodyTypes = Array.from(new Set(listings.map(l => l.bodyType).filter(Boolean))).sort();
+      const years = Array.from(new Set(listings.map(l => l.year).filter(Boolean))).sort((a, b) => b - a);
+      
+      // Group models by make
+      const modelsByMake: { [key: string]: string[] } = {};
+      makes.forEach(make => {
+        modelsByMake[make] = Array.from(
+          new Set(listings.filter(l => l.make === make).map(l => l.model).filter(Boolean))
+        ).sort();
+      });
+
+      res.json({
+        makes,
+        modelsByMake,
+        bodyTypes,
+        years,
+      });
+    } catch (error: any) {
+      console.error("Error fetching metadata:", error);
+      res.status(500).json({ error: "Failed to fetch metadata" });
+    }
+  });
+
   // Seed test car listings (dev endpoint)
   app.post("/api/listings/seed", async (req, res) => {
     try {
