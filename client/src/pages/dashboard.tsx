@@ -574,6 +574,85 @@ export default function Dashboard() {
         </CardContent>
       </Card>
 
+      {/* Seasonal Maintenance Strip */}
+      {(() => {
+        const month = new Date().getMonth();
+        let season = "winter";
+        let seasonIcon = "❄️";
+        let seasonTitle = "Winter Season";
+        let seasonSubtitle = "EvoSync suggests a seasonal safety inspection based on your region.";
+        
+        if (month >= 2 && month <= 4) {
+          season = "spring";
+          seasonIcon = "🌸";
+          seasonTitle = "Spring Season";
+        } else if (month >= 5 && month <= 7) {
+          season = "summer";
+          seasonIcon = "☀️";
+          seasonTitle = "Summer Season";
+        } else if (month >= 8 && month <= 10) {
+          season = "fall";
+          seasonIcon = "🍁";
+          seasonTitle = "Fall Season";
+        }
+
+        const recommendations: Record<string, string> = {
+          winter: "Winter — Brake System & Battery Check Recommended",
+          spring: "Spring — Suspension & Tire Alignment Check Recommended",
+          summer: "Summer — Cooling System & Fluid Levels Check Recommended",
+          fall: "Fall — Brake Pads & Lighting System Check Recommended"
+        };
+
+        return (
+          <div className={`seasonal-strip seasonal-${season} relative`} data-testid="strip-seasonal-maintenance">
+            {/* Seasonal Background Animation */}
+            {season === "winter" && (
+              <div className="seasonal-winter-anim">
+                {[...Array(8)].map((_, i) => (
+                  <div key={i} className="snowflake">❄</div>
+                ))}
+              </div>
+            )}
+            {season === "spring" && (
+              <div className="seasonal-winter-anim">
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="pollen" />
+                ))}
+              </div>
+            )}
+            {season === "summer" && (
+              <div className="seasonal-winter-anim">
+                {[...Array(3)].map((_, i) => (
+                  <div key={i} className="heat-shimmer-line" />
+                ))}
+              </div>
+            )}
+            {season === "fall" && (
+              <div className="seasonal-winter-anim">
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="leaf">🍂</div>
+                ))}
+              </div>
+            )}
+
+            {/* Content */}
+            <div className="seasonal-icon" data-testid={`icon-season-${season}`}>{seasonIcon}</div>
+            <div className="seasonal-content">
+              <div className="seasonal-title" data-testid="text-seasonal-title">{recommendations[season]}</div>
+              <div className="seasonal-subtitle" data-testid="text-seasonal-subtitle">{seasonSubtitle}</div>
+            </div>
+            <Button 
+              variant="outline" 
+              className="seasonal-button"
+              onClick={() => document.getElementById("vehicle-system-health")?.scrollIntoView({ behavior: "smooth" })}
+              data-testid="button-seasonal-maintenance"
+            >
+              {t('dashboard.viewMaintenance')}
+            </Button>
+          </div>
+        );
+      })()}
+
       {/* Advanced AI Insights Panel - BEFORE Vehicle System Health */}
       <div className="w-full">
         <AdvancedAIInsights 
@@ -585,6 +664,7 @@ export default function Dashboard() {
       </div>
 
       {/* Vehicle System Health Grid - Three Column Responsive Layout */}
+      <div id="vehicle-system-health">
       {systemHealthLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[...Array(12)].map((_, i) => <Skeleton key={i} className="h-24" />)}
@@ -655,6 +735,7 @@ export default function Dashboard() {
           })()}
         </div>
       )}
+      </div>
 
       {/* Stat Cards Section - includes Next Booking tile */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
