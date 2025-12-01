@@ -555,8 +555,8 @@ export function CarHologramViewer({
             const model = sceneRef.current.model;
             model.position.y = Math.sin(timeRef.current * 0.7) * 0.08;
             
-            // Manual rotation
-            if (autoRotate && !rotationPaused) {
+            // Auto rotation
+            if (autoRotate) {
               model.rotation.y += 0.002 * animationSpeed;
             }
           }
