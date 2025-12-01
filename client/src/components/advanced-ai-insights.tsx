@@ -216,62 +216,54 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
             </Badge>
           </div>
 
-          {/* Summary Header */}
-          {riskCategories.length > 0 && (
-            <div className="summary-header">
-              <div className="grid grid-cols-3 gap-3 text-center">
-                <div>
-                  <p className="text-xs text-muted-foreground mb-1">Total Issues</p>
-                  <p className="text-lg font-bold text-primary">{riskCategories.length}</p>
+          {/* Simple Summary Card */}
+          <div 
+            className="backdrop-blur-md border border-cyan-500/30 rounded-lg p-4 transition-all duration-300"
+            style={{
+              background: `linear-gradient(135deg, rgba(34, 211, 238, 0.08) 0%, rgba(34, 211, 238, 0.03) 100%)`,
+            }}
+            data-testid="predictive-maintenance-summary"
+          >
+            <div className="space-y-3">
+              {/* Status Line with Icon */}
+              <div className="flex items-center gap-3">
+                <div className="flex-shrink-0">
+                  <Activity className="h-5 w-5 text-cyan-400 animate-pulse" style={{
+                    animation: 'heartbeat 1.5s ease-in-out infinite'
+                  }} />
                 </div>
-                <div>
-                  <p className="text-xs text-muted-foreground mb-1">Critical</p>
-                  <p className="text-lg font-bold text-red-400">{riskCategories.filter((r: any) => r.urgency === "Critical").length}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground mb-1">Warning</p>
-                  <p className="text-lg font-bold text-yellow-400">{riskCategories.filter((r: any) => r.urgency === "Medium").length}</p>
+                <div className="flex-1">
+                  <p className="text-sm font-semibold text-white">
+                    {riskCategories.length === 0 ? "No Critical Issues" : `${riskCategories.length} Issue${riskCategories.length !== 1 ? 's' : ''} Detected`}
+                  </p>
                 </div>
               </div>
-            </div>
-          )}
 
-          {/* System Status Grid - 2 columns */}
-          <div className="grid grid-cols-2 gap-4">
-            {[
-              { name: "Brakes", status: "Good", progress: 85 },
-              { name: "Cooling", status: "Good", progress: 90 },
-              { name: "Electrical", status: riskCategories.some((r: any) => r.urgency === "Critical") ? "Critical" : "Good", progress: riskCategories.some((r: any) => r.urgency === "Critical") ? 40 : 85 },
-              { name: "Engine", status: riskCategories.some((r: any) => r.urgency === "Medium") ? "Warning" : "Good", progress: riskCategories.some((r: any) => r.urgency === "Medium") ? 60 : 88 },
-              { name: "Tires", status: "Good", progress: 92 },
-              { name: "Battery", status: "Good", progress: 87 },
-            ].map((system, idx) => {
-              const statusColor = system.status === "Critical" ? "text-red-400" : system.status === "Warning" ? "text-yellow-400" : "text-green-400";
-              const progressColor = system.status === "Critical" ? "bg-red-500/50" : system.status === "Warning" ? "bg-yellow-500/50" : "bg-green-500/50";
-              return (
-                <div 
-                  key={idx} 
-                  className="backdrop-blur-md border border-white/5 rounded-lg p-3 transition-all duration-300 hover:-translate-y-0.5"
-                  style={{
-                    background: `linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%)`,
-                  }}
-                  data-testid={`system-card-${system.name.toLowerCase()}`}
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-semibold text-muted-foreground/80 uppercase tracking-wider">{system.name}</p>
-                      <span className={`text-xs font-bold ${statusColor}`}>{system.status}</span>
-                    </div>
-                    <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
-                      <div 
-                        className={`h-full ${progressColor} transition-all duration-500`}
-                        style={{ width: `${system.progress}%` }}
-                      />
-                    </div>
+              {/* Description */}
+              <p className="text-xs text-muted-foreground/70">
+                {riskCategories.length === 0 
+                  ? "Your vehicle is operating normally with no urgent maintenance predicted"
+                  : `${riskCategories.filter((r: any) => r.urgency === "Critical").length} critical, ${riskCategories.filter((r: any) => r.urgency === "Medium").length} warning`}
+              </p>
+
+              {/* Quick Status Tiles - Max 2 */}
+              {riskCategories.length > 0 && (
+                <div className="grid grid-cols-2 gap-2 pt-2">
+                  <div className="text-xs bg-white/5 border border-white/10 rounded p-2">
+                    <p className="text-muted-foreground/60">Engine</p>
+                    <p className={`font-bold ${riskCategories.some((r: any) => r.title.includes("Engine")) ? "text-yellow-400" : "text-green-400"}`}>
+                      {riskCategories.some((r: any) => r.title.includes("Engine")) ? "Warning" : "Good"}
+                    </p>
+                  </div>
+                  <div className="text-xs bg-white/5 border border-white/10 rounded p-2">
+                    <p className="text-muted-foreground/60">Brakes</p>
+                    <p className={`font-bold ${riskCategories.some((r: any) => r.title.includes("Brake")) ? "text-red-400" : "text-green-400"}`}>
+                      {riskCategories.some((r: any) => r.title.includes("Brake")) ? "Critical" : "Good"}
+                    </p>
                   </div>
                 </div>
-              );
-            })}
+              )}
+            </div>
           </div>
         </div>
 
