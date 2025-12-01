@@ -1,0 +1,95 @@
+RESET AND REBUILD THE SEASON BANNER SYSTEM.
+
+❗ STEP 1 — DELETE EVERYTHING CURRENTLY RELATED TO SEASONS:
+• Remove all previous season-banner HTML, CSS, and animations
+• Remove the duplicated “WINTER”
+• Remove ALL floating circles / dots / particles
+• Remove any placeholder snowman, random icons, or glitchy objects
+• Remove any scripts generating random shapes
+We are starting clean.
+
+-----------------------------------------
+
+❗ STEP 2 — CREATE A NEW SEASON BANNER (CLEAN + CENTERED)
+
+<div class="season-container">
+  <div class="season-edge"></div>
+  <div class="season-banner">
+    <h2 class="season-title">WINTER</h2>
+    <p class="season-subtitle">Brake System & Battery Check Recommended</p>
+  </div>
+  <button class="season-view-btn">View</button>
+</div>
+
+This must be centered horizontally.
+No duplicates. Only one banner.
+
+-----------------------------------------
+
+❗ STEP 3 — STYLE THE BANNER (SUBTLE GLASS)
+
+• Frosted glass gradient background (very subtle)
+• Slight border-radius
+• Very soft inner glow
+• No bright neon
+• No dots inside the banner
+
+-----------------------------------------
+
+❗ STEP 4 — ADD REAL WINTER ANIMATION:
+
+Make snow fall DOWNWARD slowly.
+
+SNOW REQUIREMENTS:
+• White flakes (3–5px)
+• 80–120 flakes total
+• Different fall speeds (slow, natural)
+• Some flakes sway slightly left/right
+• Flakes fade out near bottom
+
+IMPORTANT:
+Snow must fall *outside* the banner text, not inside it.
+
+-----------------------------------------
+
+❗ STEP 5 — ADD ICING ON THE BANNER EDGES
+
+Create a decorative “ice drip” border ONLY ON WINTER:
+
+• Subtle white-blue icy drips hanging off the bottom edge
+• Slight transparency
+• Smooth curves (SVG or CSS)
+• NOT cartoonish
+• NOT large or distracting
+
+-----------------------------------------
+
+❗ STEP 6 — PREPARE OTHER SEASONS (NO DOTS)
+
+FALL:
+• Add leaf edges (orange/brown) on top border
+• Add falling leaves animation (slow, rotating)
+• Leaves must be SVG shapes (not circles)
+
+SPRING:
+• Add soft flower-petal “blossom” edges
+• Add drifting petals (pink/white, slow)
+
+SUMMER:
+• Add heat shimmer/wave effect on top edge
+• Very subtle warm light
+
+-----------------------------------------
+
+❗ STEP 7 — ENSURE THE SEASON BANNER:
+• Sits directly under the hologram section
+• Does NOT overlap the car hologram
+• Does NOT create large empty spacing
+• NEVER duplicates the title again
+• Only shows ONE season strip at a time
+
+-----------------------------------------
+
+IMPORTANT:
+No random generators, no placeholder particles, no circles disguised as “snow”.
+Build REAL snow, REAL leaves, REAL petals using SVG or CSS keyframes.

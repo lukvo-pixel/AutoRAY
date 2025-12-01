@@ -615,34 +615,82 @@ export default function Dashboard() {
         };
 
         return (
-          <div className="season-banner" data-testid="strip-seasonal-maintenance">
-            {/* Snowfall for winter only */}
-            {season === "winter" && (
-              <>
-                {[...Array(15)].map((_, i) => (
-                  <div key={`flake-${i}`} className="snowflake" style={{
-                    left: `${Math.random() * 100}%`,
-                    animationDelay: `${Math.random() * 8}s`,
-                    "--drift": `${(Math.random() - 0.5) * 40}px`
-                  } as React.CSSProperties} />
-                ))}
-              </>
-            )}
+          <div className={`season-container season-${season}`} data-testid="strip-seasonal-maintenance">
+            {/* Season edge decoration */}
+            <div className="season-edge"></div>
             
-            <div className="season-content">
-              <h2 className="season-title">{seasonTitles[season]}</h2>
-              <p className="season-subtitle">{recommendations[season]}</p>
-            </div>
+            {/* Main banner */}
+            <div className="season-banner">
+              {/* Seasonal particles */}
+              {season === "winter" && (
+                <>
+                  {[...Array(100)].map((_, i) => (
+                    <div key={`flake-${i}`} className="snowflake" style={{
+                      left: `${Math.random() * 100}%`,
+                      top: `${Math.random() * 100}%`,
+                      animationDelay: `${Math.random() * 12}s`,
+                      "--duration": `${8 + Math.random() * 6}s`,
+                      "--drift": `${(Math.random() - 0.5) * 60}px`
+                    } as React.CSSProperties} />
+                  ))}
+                </>
+              )}
+              {season === "fall" && (
+                <>
+                  {[...Array(40)].map((_, i) => (
+                    <div key={`leaf-${i}`} className="falling-leaf" style={{
+                      left: `${Math.random() * 100}%`,
+                      top: `${Math.random() * 100}%`,
+                      animationDelay: `${Math.random() * 10}s`,
+                      "--duration": `${10 + Math.random() * 8}s`,
+                      "--drift": `${(Math.random() - 0.5) * 80}px`
+                    } as React.CSSProperties} />
+                  ))}
+                </>
+              )}
+              {season === "spring" && (
+                <>
+                  {[...Array(50)].map((_, i) => (
+                    <div key={`petal-${i}`} className={`petal ${i % 2 === 0 ? "petal-pink" : "petal-white"}`} style={{
+                      left: `${Math.random() * 100}%`,
+                      top: `${Math.random() * 100}%`,
+                      animationDelay: `${Math.random() * 8}s`,
+                      "--duration": `${8 + Math.random() * 5}s`,
+                      "--drift": `${(Math.random() - 0.5) * 50}px`
+                    } as React.CSSProperties} />
+                  ))}
+                </>
+              )}
+              {season === "summer" && (
+                <>
+                  {[...Array(30)].map((_, i) => (
+                    <div key={`heat-${i}`} className="heat-wave" style={{
+                      left: `${Math.random() * 100}%`,
+                      top: `${Math.random() * 100}%`,
+                      animationDelay: `${Math.random() * 8}s`,
+                      "--duration": `${6 + Math.random() * 4}s`
+                    } as React.CSSProperties} />
+                  ))}
+                </>
+              )}
+              
+              {/* Content - centered */}
+              <div className="season-content">
+                <h2 className="season-title">{seasonTitles[season]}</h2>
+                <p className="season-subtitle">{recommendations[season]}</p>
+              </div>
 
-            <Button 
-              variant="outline" 
-              size="sm"
-              className="season-view-btn"
-              onClick={() => document.getElementById("vehicle-system-health")?.scrollIntoView({ behavior: "smooth" })}
-              data-testid="button-seasonal-maintenance"
-            >
-              View
-            </Button>
+              {/* Button */}
+              <Button 
+                variant="outline" 
+                size="sm"
+                className="season-view-btn"
+                onClick={() => document.getElementById("vehicle-system-health")?.scrollIntoView({ behavior: "smooth" })}
+                data-testid="button-seasonal-maintenance"
+              >
+                View
+              </Button>
+            </div>
           </div>
         );
       })()}
