@@ -35,6 +35,7 @@ export function BookingModal({
   const [serviceType, setServiceType] = useState("");
   const [description, setDescription] = useState("");
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+  const [selectedTime, setSelectedTime] = useState<string>("");
 
   useEffect(() => {
     if (open) {
@@ -43,6 +44,7 @@ export function BookingModal({
       setServiceType(prefilledService || "");
       setDescription("");
       setSelectedDate(undefined);
+      setSelectedTime("");
     }
   }, [open, prefilledVehicle?.id, prefilledMechanic?.id, prefilledService]);
 
@@ -64,6 +66,7 @@ export function BookingModal({
       serviceType: string;
       description: string;
       requestedDate: string | null;
+      appointmentTime: string | null;
     }) => {
       const response = await apiRequest("POST", "/api/bookings", bookingData);
       return response.json();
@@ -102,6 +105,7 @@ export function BookingModal({
       serviceType,
       description,
       requestedDate: selectedDate ? selectedDate.toISOString() : null,
+      appointmentTime: selectedTime || null,
     });
   };
 
@@ -248,6 +252,18 @@ export function BookingModal({
                 />
               </PopoverContent>
             </Popover>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="time">Preferred Time (Optional)</Label>
+            <input
+              id="time"
+              type="time"
+              value={selectedTime}
+              onChange={(e) => setSelectedTime(e.target.value)}
+              className="w-full px-3 py-2 rounded-md border border-input bg-background text-sm"
+              data-testid="input-time"
+            />
           </div>
 
           <div className="space-y-2">

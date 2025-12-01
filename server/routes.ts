@@ -4516,9 +4516,9 @@ You behave EXACTLY like a real professional mechanic.
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
-      const { mechanicId, vehicleId, serviceType, description, requestedDate } = req.body;
+      const { mechanicId, vehicleId, serviceType, description, requestedDate, appointmentTime } = req.body;
       
-      console.log("[Booking] Received request:", { mechanicId, vehicleId, serviceType, userId, requestedDate });
+      console.log("[Booking] Received request:", { mechanicId, vehicleId, serviceType, userId, requestedDate, appointmentTime });
       
       if (!mechanicId || !vehicleId || !serviceType) {
         console.error("[Booking] Missing required fields:", { mechanicId, vehicleId, serviceType });
@@ -4533,6 +4533,7 @@ You behave EXACTLY like a real professional mechanic.
         serviceNeeded: serviceType,
         additionalDetails: description || null,
         preferredDate: requestedDate ? new Date(requestedDate) : null,
+        appointmentTime: appointmentTime || null,
         status: "pending",
       });
       

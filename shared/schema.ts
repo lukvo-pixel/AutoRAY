@@ -797,6 +797,7 @@ export const bookings = pgTable("bookings", {
   serviceNeeded: varchar("service_needed", { length: 255 }).notNull(),
   additionalDetails: text("additional_details"),
   preferredDate: timestamp("preferred_date"),
+  appointmentTime: varchar("appointment_time", { length: 10 }), // HH:MM format
   status: varchar("status", { length: 20 }).default("pending").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
