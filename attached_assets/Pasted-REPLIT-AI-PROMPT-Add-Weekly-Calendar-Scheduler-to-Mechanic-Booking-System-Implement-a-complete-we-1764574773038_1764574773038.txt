@@ -1,0 +1,141 @@
+REPLIT AI PROMPT — Add Weekly Calendar Scheduler to Mechanic Booking System
+
+Implement a complete weekly calendar system for selecting mechanic appointment slots.
+
+1. Add API endpoint to fetch weekly availability
+
+Create:
+
+GET /api/mechanics/{id}/availability?weekStart=YYYY-MM-DD
+
+
+Backend should return:
+
+Mechanic business hours (Mon–Sun)
+
+All bookings within the 7-day window
+
+Example return:
+
+{
+  businessHours: {
+    monday: { open: "09:00", close: "18:00" },
+    tuesday: { open: "09:00", close: "18:00" },
+    ...
+  },
+  bookings: [
+    { date: "2025-11-30", time: "10:30" },
+    { date: "2025-12-01", time: "14:00" },
+    ...
+  ]
+}
+
+2. Generate 30-minute time slots
+
+Add helper:
+
+function generateTimeSlots(open, close) {
+  // returns ["09:00", "09:30", "10:00", ...]
+}
+
+3. Render a weekly calendar grid
+
+UI layout:
+
+7 columns (Mon → Sun)
+
+rows based on generated time slots
+
+Cells represent a specific datetime
+
+Each cell should:
+
+Determine if inside business hours
+
+Determine if booked
+
+Determine if past (for current day)
+
+Render states:
+
+if (isPast) disabled grey
+if (isClosed) disabled dark grey
+if (isBooked) red with lock icon
+if (isAvailable) neon cyan + clickable
+
+4. When user selects a slot
+
+Store:
+
+selectedDate = columnDate
+selectedTime = rowTime
+
+
+Show selected slot with a highlighted border.
+
+5. Modify booking submission
+
+Submit:
+
+createBooking({
+  mechanicId,
+  vehicleId,
+  serviceId,
+  appointmentDate: selectedDate,
+  appointmentTime: selectedTime
+});
+
+6. UI Styling (dark + neon theme)
+
+Available slot:
+
+.available {
+  background: rgba(0, 230, 184, 0.15);
+  border: 1px solid #00E6B8;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+
+Booked slot:
+
+.booked {
+  background: rgba(255, 77, 77, 0.25);
+  border: 1px solid #FF4D4D;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+Closed slot:
+
+.closed {
+  background: #1B1B1B;
+  opacity: 0.4;
+}
+
+
+Selected slot:
+
+.selected {
+  border: 2px solid #4B9FFF;
+  background: rgba(75,159,255,0.25);
+}
+
+7. Integrate week navigation
+
+Add:
+
+< Previous Week
+
+> Next Week
+
+When clicked:
+
+Shift weekStart date
+
+Refetch availability
+
+Re-render grid
+
+End of Prompt — Implement ALL items above
