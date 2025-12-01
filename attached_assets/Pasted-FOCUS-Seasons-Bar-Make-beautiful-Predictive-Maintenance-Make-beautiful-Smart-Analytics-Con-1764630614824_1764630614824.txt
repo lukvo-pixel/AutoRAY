@@ -1,0 +1,137 @@
+FOCUS:
+
+Seasons Bar → Make beautiful
+
+Predictive Maintenance → Make beautiful
+
+Smart Analytics → Convert into right-side card grid (but stay on right)
+
+Do NOT move layout sections to new rows or columns.
+Do NOT change the hologram or anything above it.
+
+🎨 1. SEASONS BAR (FULL REBUILD, KEEP SAME SIZE + LOCATION)
+
+Replace the current seasons bar with a premium glass strip, same width/position, but visually elevated:
+
+What to build:
+
+Frosted-glass rectangle with neon blue/purple glow
+
+Center the season name exactly
+
+Add a clean seasonal icon above or left of the season name
+
+Remove all weird circles, duplicated shapes, or random particles
+
+Add slow, natural snowflake animation (real flakes, not dots)
+
+Add a light icy border or frosted edge (very subtle)
+
+Ensure animation is soft and elegant, not jittery or glitchy
+
+Behavior:
+
+Seasons change → update icon + background particles
+
+Keep whole bar thin and modern (no bulky borders)
+
+🔧 2. PREDICTIVE MAINTENANCE CARD (MAKE PREMIUM, SAME POSITION)
+
+Convert into a glassmorphic neon card
+
+Rounded corners (12–16px)
+
+Soft teal/cyan glow border
+
+Add animated thin-line heartbeat icon
+
+Re-center content properly
+
+Increase visual hierarchy:
+
+Title bold
+
+Status larger
+
+Description smaller
+
+Do NOT move it to a new position.
+
+📊 3. SMART ANALYTICS (STAYS ON RIGHT SIDE — JUST MAKE INTO CARDS)
+
+Smart Analytics must remain on the right, exactly where it is today.
+Only change the style and grouping.
+
+Replace the current bullet list with:
+
+A vertical stack of individual glass cards, each one the same width as the current Smart Analytics column.
+
+Structure of each mini-card:
+
+Small neon icon (orange/green/purple depending on category)
+
+Title on top (e.g., SUMMARY)
+
+Value beneath it (Good, +5%, $25,000, etc.)
+
+Description in tiny text
+
+Soft glowing border
+
+Floating glass effect
+
+Slight hover brightness
+
+Cards that must be created:
+
+Summary
+
+Efficiency Trends
+
+Recommended Actions
+
+Resale Value Forecast
+
+Driving Behavior
+
+Anomalies Detected
+
+Fraud & History Integrity
+
+Safety & Recall Alerts
+
+Rules:
+
+Keep cards in a single vertical right-side column
+
+Match height and spacing so the column looks clean
+
+Do NOT shift Smart Analytics under Predictive Maintenance
+
+Do NOT let it float left
+
+Do NOT change grid structure
+
+Just redesign the look, not the layout.
+
+🧩 GENERAL STYLING RULES
+
+Dark background with neon cyan + purple accents
+
+Glass blur (backdrop-filter)
+
+Soft shadows, not harsh
+
+Smooth fade-in animations
+
+Match the rest of the site's cyberpunk aesthetic
+
+✔️ FINAL OBJECTIVE
+
+Upgrade visual quality while keeping the same layout structure:
+
+Seasons bar → centered, beautiful, and animated
+
+Predictive Maintenance → premium glass card
+
+Smart Analytics → still on the right, but now premium vertical cards

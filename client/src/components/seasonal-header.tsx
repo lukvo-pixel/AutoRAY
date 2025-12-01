@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Snowflake, Sprout, Sun, Leaf } from "lucide-react";
 
 export function SeasonalHeader() {
   const [season, setSeason] = useState<"spring" | "summer" | "fall" | "winter">("summer");
@@ -13,194 +14,164 @@ export function SeasonalHeader() {
 
   const seasonConfig = {
     spring: {
-      text: "Spring Check – Pollen increases air filter wear",
-      particleEmoji: "🌸",
-      windDirection: "left-to-right",
+      icon: Sprout,
+      title: "SPRING",
+      text: "Pollen increases air filter wear",
+      description: "Spring Check & Filter Maintenance Recommended",
+      color: "text-green-400",
+      glowColor: "rgba(74, 222, 128, 0.15)",
+      borderColor: "border-green-500/30",
+      bg: "from-green-500/5 to-green-400/5",
     },
     summer: {
-      text: "Summer Heat – Higher engine temps and tire pressure",
-      particleEmoji: "✨",
-      windDirection: "right-to-left",
+      icon: Sun,
+      title: "SUMMER",
+      text: "Higher engine temps and tire pressure",
+      description: "Heat Check & Coolant System Recommended",
+      color: "text-orange-400",
+      glowColor: "rgba(251, 146, 60, 0.15)",
+      borderColor: "border-orange-500/30",
+      bg: "from-orange-500/5 to-orange-400/5",
     },
     fall: {
-      text: "Fall Mode – Cooler temps increase tire pressure loss",
-      particleEmoji: "🍂",
-      windDirection: "left-to-right",
+      icon: Leaf,
+      title: "FALL",
+      text: "Cooler temps increase tire pressure loss",
+      description: "Fall Check & Tire Pressure Maintenance",
+      color: "text-yellow-400",
+      glowColor: "rgba(250, 204, 21, 0.15)",
+      borderColor: "border-yellow-500/30",
+      bg: "from-yellow-500/5 to-yellow-400/5",
     },
     winter: {
-      text: "Winter Mode – Cold weather impacts engine performance",
-      particleEmoji: "❄️",
-      windDirection: "right-to-left",
+      icon: Snowflake,
+      title: "WINTER",
+      text: "Cold weather impacts engine performance",
+      description: "Brake System & Battery Check Recommended",
+      color: "text-cyan-400",
+      glowColor: "rgba(34, 211, 238, 0.15)",
+      borderColor: "border-cyan-500/30",
+      bg: "from-cyan-500/5 to-cyan-400/5",
     },
   };
 
   const config = seasonConfig[season];
-
-  if (season === "winter") {
-    return (
-      <div className="relative mb-4">
-        <style>{`
-          @keyframes ice-drip-down {
-            0% {
-              transform: translateY(-100%);
-              opacity: 0;
-            }
-            10% {
-              opacity: 1;
-            }
-            90% {
-              opacity: 1;
-            }
-            100% {
-              transform: translateY(0);
-              opacity: 0;
-            }
-          }
-        `}</style>
-
-        {/* Frosted Glass Banner */}
-        <div 
-          className="relative mx-auto max-w-md backdrop-blur-md border border-blue-300/20 rounded-2xl p-5 text-center"
-          style={{
-            background: 'linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(200,230,255,0.05) 100%)',
-            boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.2), 0 8px 32px rgba(31, 38, 135, 0.15)',
-          }}
-        >
-          {/* Top Ice Drips */}
-          <div className="absolute -top-3 left-0 right-0 flex justify-center gap-8 pointer-events-none">
-            {[...Array(5)].map((_, i) => (
-              <svg key={`drip-${i}`} width="4" height="12" viewBox="0 0 4 12">
-                <path 
-                  d="M2 0 Q 2 4, 1 8 Q 0.5 10, 2 12" 
-                  stroke="rgba(176, 224, 230, 0.6)" 
-                  strokeWidth="0.5" 
-                  fill="none"
-                  strokeLinecap="round"
-                />
-              </svg>
-            ))}
-          </div>
-
-          {/* Inner Glow */}
-          <div 
-            className="absolute inset-0 rounded-2xl pointer-events-none"
-            style={{
-              background: 'radial-gradient(ellipse 400px 300px at 50% 0%, rgba(135, 206, 250, 0.1), transparent)',
-            }}
-          />
-
-          {/* Text Content */}
-          <div className="relative z-10">
-            <h3 className="text-lg font-bold tracking-widest text-white/90 mb-1">
-              WINTER
-            </h3>
-            <p className="text-xs text-blue-100/70 tracking-wide">
-              Brake System & Battery Check Recommended
-            </p>
-          </div>
-        </div>
-
-        {/* Minimal Info Below Banner */}
-        <div className="relative mt-3 text-center">
-          <p className="text-xs font-medium text-foreground/50 tracking-widest">
-            {config.text}
-          </p>
-        </div>
-      </div>
-    );
-  }
+  const SeasonIcon = config.icon;
 
   return (
-    <div className="relative mb-4">
-      <style>{`
-        @keyframes wind-drift-left {
-          0% {
-            transform: translateX(-100px) translateY(var(--drift-y, 0px)) rotate(var(--rotate-start, 0deg));
-            opacity: 0;
-          }
-          10% {
-            opacity: var(--particle-opacity, 0.15);
-          }
-          90% {
-            opacity: var(--particle-opacity, 0.15);
-          }
-          100% {
-            transform: translateX(calc(100vw + 100px)) translateY(calc(var(--drift-y, 0px) + var(--sway, 0px))) rotate(var(--rotate-end, 360deg));
-            opacity: 0;
-          }
-        }
-        @keyframes wind-drift-right {
-          0% {
-            transform: translateX(100vw) translateY(var(--drift-y, 0px)) rotate(var(--rotate-start, 0deg));
-            opacity: 0;
-          }
-          10% {
-            opacity: var(--particle-opacity, 0.15);
-          }
-          90% {
-            opacity: var(--particle-opacity, 0.15);
-          }
-          100% {
-            transform: translateX(-100px) translateY(calc(var(--drift-y, 0px) + var(--sway, 0px))) rotate(var(--rotate-end, 360deg));
-            opacity: 0;
-          }
-        }
-        @keyframes gentle-sway {
-          0%, 100% { transform: translateX(0px); }
-          50% { transform: translateX(var(--sway-amount, 15px)); }
-        }
-        .wind-particle-left {
-          animation: wind-drift-left var(--duration, 12s) linear infinite;
-        }
-        .wind-particle-right {
-          animation: wind-drift-right var(--duration, 14s) linear infinite;
-        }
-      `}</style>
+    <div className="relative mb-6">
+      {/* Premium Frosted Glass Bar */}
+      <div 
+        className={`backdrop-blur-xl border rounded-xl p-4 text-center transition-all duration-300 ${config.borderColor} bg-gradient-to-br ${config.bg}`}
+        style={{
+          boxShadow: `0 0 30px ${config.glowColor}, inset 0 1px 2px rgba(255,255,255,0.1)`,
+        }}
+        data-testid="seasonal-header-bar"
+      >
+        {/* Icon */}
+        <div className="flex justify-center mb-2">
+          <SeasonIcon className={`h-6 w-6 ${config.color} animate-pulse`} />
+        </div>
 
-      {/* Atmospheric Particle Layer - Transparent Wind Effect */}
-      <div className="absolute -inset-y-8 inset-x-0 pointer-events-none overflow-hidden">
-        {/* Drifting Particles */}
-        {[...Array(12)].map((_, i) => {
-          const isLeftWind = config.windDirection === "left-to-right";
-          const randomDelay = Math.random() * 8;
-          const randomDuration = 10 + Math.random() * 8;
-          const randomDriftY = -30 + Math.random() * 60;
-          const randomSway = 20 + Math.random() * 40;
-          const randomOpacity = 0.08 + Math.random() * 0.15;
-          const randomRotate = Math.random() * 360;
-          const randomRotateEnd = randomRotate + 180 + Math.random() * 360;
+        {/* Season Name */}
+        <h3 className={`text-2xl font-bold tracking-widest ${config.color} neon-text mb-1`}>
+          {config.title}
+        </h3>
 
-          return (
-            <div
-              key={i}
-              className={`absolute top-8 text-2xl filter ${isLeftWind ? "wind-particle-left" : "wind-particle-right"}`}
-              style={{
-                "--duration": `${randomDuration}s`,
-                "--drift-y": `${randomDriftY}px`,
-                "--sway": `${randomSway * (Math.random() > 0.5 ? 1 : -1)}px`,
-                "--particle-opacity": `${randomOpacity}`,
-                "--rotate-start": `${randomRotate}deg`,
-                "--rotate-end": `${randomRotateEnd}deg`,
-                animationDelay: `${randomDelay}s`,
-              } as React.CSSProperties}
-            >
-              {config.particleEmoji}
-            </div>
-          );
-        })}
-      </div>
+        {/* Description */}
+        <p className="text-xs text-muted-foreground/80 tracking-wide mb-2">
+          {config.description}
+        </p>
 
-      {/* Subtle Wind Trails - Wispy transparent streaks (optional enhancement) */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-20">
-        <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-white/5 to-transparent blur-xl" />
-      </div>
-
-      {/* Minimal Seasonal Label */}
-      <div className="relative py-2 text-center">
-        <p className="text-xs font-medium text-foreground/60 tracking-widest">
+        {/* Info Text */}
+        <p className="text-xs text-muted-foreground/60 tracking-wider">
           {config.text}
         </p>
       </div>
+
+      {/* Seasonal animations based on season */}
+      {season === "winter" && <SeasonalAnimationWinter />}
+      {season === "spring" && <SeasonalAnimationSpring />}
+      {season === "summer" && <SeasonalAnimationSummer />}
+      {season === "fall" && <SeasonalAnimationFall />}
+    </div>
+  );
+}
+
+function SeasonalAnimationWinter() {
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-40">
+      {[...Array(6)].map((_, i) => (
+        <Snowflake
+          key={`winter-${i}`}
+          className="absolute text-cyan-400/30 animate-pulse"
+          style={{
+            width: "16px",
+            height: "16px",
+            left: `${10 + i * 15}%`,
+            top: "-20px",
+            animation: `snowfall-back ${200 + Math.random() * 150}s linear infinite`,
+            animationDelay: `${Math.random() * 3}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function SeasonalAnimationSpring() {
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-30">
+      {[...Array(6)].map((_, i) => (
+        <Sprout
+          key={`spring-${i}`}
+          className="absolute text-green-400/40"
+          style={{
+            width: "14px",
+            height: "14px",
+            left: `${10 + i * 15}%`,
+            top: "-20px",
+            animation: `gentle-sway ${4 + Math.random() * 2}s ease-in-out infinite`,
+            animationDelay: `${Math.random() * 2}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function SeasonalAnimationSummer() {
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-20">
+      <div 
+        className="absolute inset-0"
+        style={{
+          background: 'radial-gradient(circle at 50% -50%, rgba(251, 146, 60, 0.15), transparent)',
+          animation: 'pulse 3s ease-in-out infinite',
+        }}
+      />
+    </div>
+  );
+}
+
+function SeasonalAnimationFall() {
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-30">
+      {[...Array(6)].map((_, i) => (
+        <Leaf
+          key={`fall-${i}`}
+          className="absolute text-yellow-400/40"
+          style={{
+            width: "14px",
+            height: "14px",
+            left: `${10 + i * 15}%`,
+            top: "-20px",
+            animation: `wind-drift ${6 + Math.random() * 4}s ease-in-out infinite`,
+            animationDelay: `${Math.random() * 2}s`,
+            transform: `rotate(${Math.random() * 360}deg)`,
+          }}
+        />
+      ))}
     </div>
   );
 }
