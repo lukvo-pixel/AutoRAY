@@ -61,6 +61,10 @@ export default function AIAssistant() {
     return localStorage.getItem("evosync-context-collapsed") === "true";
   });
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [persistedChatHistory, setPersistedChatHistory] = useState<ChatMessage[]>(() => {
+    const saved = localStorage.getItem("evosync_chat_history");
+    return saved ? JSON.parse(saved) : [];
+  });
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -541,16 +545,19 @@ export default function AIAssistant() {
               <Car className="h-3 w-3" />
               Vehicle Info
             </p>
-            {activeVehicle && (
+            {activeVehicle ? (
               <>
                 <p className="font-semibold text-sm">
                   {activeVehicle.year} {activeVehicle.make} {activeVehicle.model}
+                  {activeVehicle.nickname && ` (${activeVehicle.nickname})`}
                 </p>
                 <div className="grid grid-cols-2 gap-2 mt-2 text-xs">
-                  <div><p className="text-muted-foreground">Mileage</p><p>{activeVehicle.currentMileage?.toLocaleString() || '--'}</p></div>
-                  <div><p className="text-muted-foreground">Type</p><p>{activeVehicle.vehicleType === 'electric' ? 'EV' : 'Gas'}</p></div>
+                  <div><p className="text-muted-foreground">Mileage</p><p className="font-semibold">{activeVehicle.currentMileage?.toLocaleString() || '--'} mi</p></div>
+                  <div><p className="text-muted-foreground">Type</p><p className="font-semibold">{activeVehicle.vehicleType === 'electric' ? 'EV' : 'Gas'}</p></div>
                 </div>
               </>
+            ) : (
+              <p className="text-xs text-muted-foreground">No vehicle selected</p>
             )}
           </div>
 
@@ -565,9 +572,9 @@ export default function AIAssistant() {
             <div className="space-y-2 text-xs">
               {activeVehicle ? (
                 <>
-                  <div><p className="text-muted-foreground">Last Service</p><p>{maintenanceHistory?.length > 0 ? maintenanceHistory[maintenanceHistory.length - 1]?.category : "No records"}</p></div>
-                  <div><p className="text-muted-foreground">Next Service</p><p>{forecasts?.length > 0 ? `~${forecasts[0]?.estimatedMiles} mi` : "Check dashboard"}</p></div>
-                  <div><p className="text-muted-foreground">Driving Type</p><p>{activeVehicle.drivingEnvironment || "city"}</p></div>
+                  <div><p className="text-muted-foreground">Last Service</p><p className="font-semibold">{maintenanceHistory.length > 0 ? maintenanceHistory[maintenanceHistory.length - 1].category : "No records"}</p></div>
+                  <div><p className="text-muted-foreground">Next Service</p><p className="font-semibold">{forecasts.length > 0 ? `~${forecasts[0].estimatedMiles} mi` : "Check dashboard"}</p></div>
+                  <div><p className="text-muted-foreground">Driving Type</p><p className="font-semibold capitalize">{activeVehicle.drivingEnvironment || "city"}</p></div>
                 </>
               ) : (
                 <p className="text-muted-foreground">Select vehicle to load context</p>
@@ -822,7 +829,7 @@ export default function AIAssistant() {
                   </div>
                 ) : (
                   <>
-                    {chatHistory.map((msg) => (
+                    {(chatHistory.length > 0 ? chatHistory : persistedChatHistory).map((msg) => (
                       <div key={msg.id} className="chat-message-wrapper">
                         <div className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                           <div className={msg.role === 'user' ? 'user-message' : 'ai-message'}>
