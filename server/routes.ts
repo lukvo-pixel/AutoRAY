@@ -3424,13 +3424,20 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
-  // Get all verified mechanics
+  // Get all verified mechanics (marketplace list - deduped by userId)
   app.get("/api/mechanics", async (req, res) => {
     try {
+      console.log("[GET /api/mechanics] Marketplace request");
       const mechanics = await storage.getAllMechanics();
+      
+      console.log("[GET /api/mechanics] Returning mechanics:", {
+        count: mechanics.length,
+        mechanicIds: mechanics.map(m => ({ id: m.id, userId: m.userId })),
+      });
+      
       res.json(mechanics || []);
     } catch (error: any) {
-      console.error("Error fetching mechanics:", error);
+      console.error("[GET /api/mechanics] Error fetching mechanics:", error);
       res.status(200).json([]);
     }
   });
@@ -3881,22 +3888,32 @@ You behave EXACTLY like a real professional mechanic.
         address: validated.address || "Not specified",
       };
       
-      // Use upsert to prevent duplicates
+      // Use upsert to prevent duplicates - THIS IS CRITICAL
       const mechanic = await storage.upsertMechanic(mechanicData);
+      
+      console.log("[POST /api/mechanics] Mechanic upsert result:", {
+        mechanicId: mechanic.id,
+        userId: userId,
+        servicesCount: mechanic.servicesDetail?.length || 0,
+        status: mechanic.status,
+        isFirstTime: !mechanicData.id,
+      });
       
       // CRITICAL: Link mechanic to user profile via mechanicListingId
       // This ensures ONE shop per user and prevents duplicates
       try {
         await storage.updateUser(userId, { mechanicListingId: mechanic.id });
-        console.log("[POST /api/mechanics] Linked user to mechanic:", userId, "->", mechanic.id);
+        console.log("[POST /api/mechanics] ✓ User linked to mechanic:", {
+          userId,
+          mechanicId: mechanic.id,
+        });
       } catch (linkError) {
-        console.error("[POST /api/mechanics] Warning: Failed to link user to mechanic:", linkError);
+        console.error("[POST /api/mechanics] ✗ Failed to link user to mechanic:", linkError);
       }
       
-      // Log result
-      console.log("[POST /api/mechanics] Mechanic upserted:", mechanic.id, {
-        hasServicesDetail: !!mechanic.servicesDetail,
-        servicesDetailCount: mechanic.servicesDetail?.length,
+      console.log("[POST /api/mechanics] ✓ Complete - mechanic saved with services:", {
+        mechanicId: mechanic.id,
+        servicesDetail: mechanic.servicesDetail,
       });
       
       res.status(201).json({ success: true, mechanic });

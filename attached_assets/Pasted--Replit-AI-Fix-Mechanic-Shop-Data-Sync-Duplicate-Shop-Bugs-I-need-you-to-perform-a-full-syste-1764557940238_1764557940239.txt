@@ -1,0 +1,142 @@
+🔧 Replit AI — Fix Mechanic Shop Data Sync + Duplicate Shop Bugs
+
+I need you to perform a full system fix for the mechanic shop data architecture.
+Here are the exact requirements:
+
+1. STOP creating duplicate shops
+
+When a mechanic updates Services & Pricing, the system incorrectly creates a new shop document in the database.
+
+✔ Fix:
+
+Detect if the mechanic already has an existing shop document.
+
+If it exists = update it only (do NOT create a new one).
+
+Only create a shop once—during “Create Your Shop”.
+
+Add a backend guard so the API never inserts a new shop for the same userId.
+
+2. Services & Pricing must sync to the Shop Listing
+
+When a mechanic edits their services:
+
+✔ Fix:
+
+Save selected services (+ prices, min/max hours, min/max prices) to the mechanic’s shop document as servicesOffered.
+
+Structure example:
+
+servicesOffered: [
+  {
+    id: "spark_plugs",
+    name: "Spark Plugs",
+    minPrice: 180,
+    maxPrice: 320,
+    minHours: 1,
+    maxHours: 2.5
+  },
+  ...
+]
+
+
+Ensure the update API stores this inside the mechanic’s shop doc, not a temporary table.
+
+3. Mechanic Marketplace → View Shop must load services
+
+The public mechanic shop page currently shows only:
+
+Shop name
+
+Rating
+
+Location
+(no services…)
+
+✔ Fix:
+
+When loading /mechanic/[id], fetch:
+
+shop.name
+
+shop.description
+
+shop.location
+
+shop.servicesOffered (must display the pricing catalog)
+
+Render services in a clean list/grid.
+
+4. Bind Shop to User Correctly
+
+Right now the system loses track of user → shop mapping.
+
+✔ Fix:
+
+Every shop must contain ownerId = current authenticated user.
+
+Marketplace query should filter by ownerId.
+
+Editing services must reference the correct shop via ownerId.
+
+5. Ensure “View Mechanic Shop” Updates Instantly
+
+After saving services, the mechanic’s public “View Shop” page must:
+
+✔ Fix:
+
+Refresh with the new data
+
+No caching
+
+No stale state
+
+No duplicated shops
+
+No blank service list
+
+6. Add Logs for Debugging
+
+Add console logs to verify:
+
+When shop is fetched
+
+When shop is updated
+
+When services are saved
+
+When the UI fetches shop data for viewing
+
+7. Success Checklist (DO NOT SKIP)
+
+After fixing, verify all items:
+
+ Updating services does NOT create a new shop
+
+ Only 1 shop per mechanic appears in “Find Mechanics”
+
+ The “View Shop” page correctly shows all services & prices
+
+ The mechanic shop updates instantly after saving
+
+ Services & Pricing Catalog is synced to the shop document
+
+ API uses update() not insert() when editing services
+
+ ownerId is stored persistently and references the logged-in user
+
+Make these changes across:
+
+Backend API routes for shop creation & updating
+
+Database schema or upsert logic
+
+Shop listing query
+
+Services & Pricing save handler
+
+Mechanic “View Shop” page data loader
+
+This bug is breaking the core mechanic marketplace, so apply a system-wide fix, not a surface-level patch.
+
+👉 Implement all fixes now.

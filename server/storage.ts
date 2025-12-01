@@ -619,7 +619,29 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllMechanics(): Promise<Mechanics[]> {
-    return db.select().from(mechanics).where(eq(mechanics.status, "active"));
+    // CRITICAL: Deduplicate by userId to ensure ONE shop per mechanic in marketplace
+    const allMechanics = await db
+      .select()
+      .from(mechanics)
+      .where(eq(mechanics.status, "active"))
+      .orderBy(desc(mechanics.createdAt));
+    
+    // Map to track unique users - keep only latest shop per user
+    const uniqueByUser = new Map<string, Mechanics>();
+    for (const mechanic of allMechanics) {
+      if (!uniqueByUser.has(mechanic.userId)) {
+        uniqueByUser.set(mechanic.userId, mechanic);
+      }
+    }
+    
+    const result = Array.from(uniqueByUser.values());
+    console.log("[getAllMechanics] Marketplace query:", {
+      totalActive: allMechanics.length,
+      uniqueUsers: result.length,
+      deduplicated: allMechanics.length - result.length,
+    });
+    
+    return result;
   }
 
   async getMechanicsWithinRadius(

@@ -25,8 +25,15 @@ export default function MechanicProfile() {
   const { data, isLoading } = useQuery<{ mechanic: Mechanics }>({
     queryKey: ["/api/mechanics", params?.id],
     queryFn: async () => {
+      console.log("[MechanicProfile] Fetching mechanic:", params?.id);
       const response = await apiRequest("GET", `/api/mechanics/${params?.id}`);
-      return response.json();
+      const json = await response.json();
+      console.log("[MechanicProfile] ✓ Mechanic loaded:", {
+        id: json.mechanic?.id,
+        hasServicesDetail: !!json.mechanic?.servicesDetail,
+        servicesCount: json.mechanic?.servicesDetail?.length || 0,
+      });
+      return json;
     },
     enabled: !!params?.id,
   });
