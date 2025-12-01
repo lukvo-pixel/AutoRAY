@@ -618,77 +618,41 @@ export default function Dashboard() {
 
         return (
           <div className={`seasonal-strip seasonal-${season} relative`} data-testid="strip-seasonal-maintenance">
-            {/* Subtle Snowflake Particles */}
-            {[...Array(12)].map((_, i) => {
-              const delay = Math.random() * 8;
-              const driftX = (Math.random() - 0.5) * 60;
-              const duration = 8 + Math.random() * 3;
+            {/* Season-specific particles */}
+            {season === "winter" && [...Array(15)].map((_, i) => (
+              <div key={`snow-${i}`} className="snow-particle" style={{
+                left: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 10}s`,
+                "--fall-height": `${80 + Math.random() * 40}px`,
+                "--drift": `${(Math.random() - 0.5) * 100}px`
+              } as React.CSSProperties} />
+            ))}
+            {season === "fall" && [...Array(12)].map((_, i) => {
+              const colors = ["leaf-orange", "leaf-red", "leaf-brown"];
               return (
-                <div
-                  key={i}
-                  className="snowflake-particle"
-                  style={{
-                    left: `${Math.random() * 100}%`,
-                    animation: `snowflake-gentle-drift ${duration}s linear infinite`,
-                    animationDelay: `${delay}s`,
-                    "--drift-x": `${driftX}px`,
-                    top: `${Math.random() * 30}px`
-                  } as React.CSSProperties}
-                />
+                <div key={`leaf-${i}`} className={`falling-leaf ${colors[i % 3]}`} style={{
+                  left: `${Math.random() * 100}%`,
+                  animationDelay: `${Math.random() * 12}s`
+                } as React.CSSProperties} />
               );
             })}
+            {season === "spring" && [...Array(20)].map((_, i) => (
+              <div key={`petal-${i}`} className={`floating-petal ${i % 2 === 0 ? "petal-pink" : "petal-yellow"}`} style={{
+                left: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 8}s`
+              } as React.CSSProperties} />
+            ))}
+            {season === "summer" && [...Array(10)].map((_, i) => (
+              <div key={`heat-${i}`} className="heat-shimmer" style={{
+                left: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 6}s`
+              } as React.CSSProperties} />
+            ))}
 
-            {/* SVG Icon */}
-            <div className="seasonal-icon-wrapper" data-testid={`icon-season-${season}`}>
-              {season === "winter" && (
-                <svg className="seasonal-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <line x1="12" y1="1" x2="12" y2="6" />
-                  <line x1="12" y1="18" x2="12" y2="23" />
-                  <line x1="4.22" y1="4.22" x2="8.29" y2="8.29" />
-                  <line x1="15.71" y1="15.71" x2="19.78" y2="19.78" />
-                  <line x1="1" y1="12" x2="6" y2="12" />
-                  <line x1="18" y1="12" x2="23" y2="12" />
-                  <line x1="4.22" y1="19.78" x2="8.29" y2="15.71" />
-                  <line x1="15.71" y1="8.29" x2="19.78" y2="4.22" />
-                  <circle cx="12" cy="12" r="2" />
-                </svg>
-              )}
-              {season === "spring" && (
-                <svg className="seasonal-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <path d="M12 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z" />
-                  <path d="M8 6c-.5 1-2 3-2 5 0 2.5 2 4.5 4 4.5s4-2 4-4.5c0-2-1.5-4-2-5" />
-                  <path d="M6 14c1 .5 3 1 6 1s5-.5 6-1" />
-                  <path d="M8 16c.5 1 2 3 2 5 0 2.5-1 4-3 4s-3-1.5-3-4c0-2 1.5-4 2-5" />
-                  <path d="M16 16c.5 1 2 3 2 5 0 2.5-1 4-3 4s-3-1.5-3-4c0-2 1.5-4 2-5" />
-                </svg>
-              )}
-              {season === "summer" && (
-                <svg className="seasonal-icon-svg" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1">
-                  <circle cx="12" cy="12" r="5" />
-                  <line x1="12" y1="1" x2="12" y2="3" strokeWidth="2" />
-                  <line x1="12" y1="21" x2="12" y2="23" strokeWidth="2" />
-                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" strokeWidth="2" />
-                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" strokeWidth="2" />
-                  <line x1="1" y1="12" x2="3" y2="12" strokeWidth="2" />
-                  <line x1="21" y1="12" x2="23" y2="12" strokeWidth="2" />
-                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" strokeWidth="2" />
-                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" strokeWidth="2" />
-                </svg>
-              )}
-              {season === "fall" && (
-                <svg className="seasonal-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <path d="M12 2c-2 3-4 6-4 10 0 4.4 2.7 8 6 8s6-3.6 6-8c0-4-2-7-4-10" />
-                  <path d="M8 14c-.5-1-1-2-1-4 0-1.5.5-3 1-4" />
-                  <path d="M16 14c.5-1 1-2 1-4 0-1.5-.5-3-1-4" />
-                  <path d="M12 16v6" />
-                </svg>
-              )}
-            </div>
-
-            {/* Content */}
-            <div className="seasonal-content">
+            {/* Centered Content */}
+            <div className="seasonal-content-center">
+              <div className="seasonal-season-name">{season.charAt(0).toUpperCase() + season.slice(1)}</div>
               <div className="seasonal-title" data-testid="text-seasonal-title">{recommendations[season]}</div>
-              <div className="seasonal-subtitle" data-testid="text-seasonal-subtitle">{seasonSubtitle}</div>
             </div>
 
             {/* Button */}
@@ -699,7 +663,7 @@ export default function Dashboard() {
               onClick={() => document.getElementById("vehicle-system-health")?.scrollIntoView({ behavior: "smooth" })}
               data-testid="button-seasonal-maintenance"
             >
-              View Maintenance
+              View
             </Button>
           </div>
         );
