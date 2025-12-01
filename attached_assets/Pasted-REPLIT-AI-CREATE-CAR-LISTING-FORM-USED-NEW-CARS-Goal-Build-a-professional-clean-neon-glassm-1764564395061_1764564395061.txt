@@ -1,0 +1,223 @@
+REPLIT AI — CREATE CAR LISTING FORM (USED & NEW CARS)
+Goal: Build a professional, clean, neon-glassmorphism Car Listing Form that supports:
+
+Private Sellers
+
+Dealerships
+
+Car photos
+
+VIN decoding (when available)
+
+Price, negotiable toggle
+
+Condition (used / new)
+
+Mileage
+
+Trim / features
+
+Full description
+
+Location
+
+Preview card before submission
+
+Stores listings into backend database
+
+Displays them in the Used Cars Marketplace
+
+🎨 UI / UX Requirements
+Overall Theme
+
+EvoSync AI theme
+
+Dark mode
+
+Soft glassmorphism panels
+
+Neon glowing accents (blue/purple)
+
+Smooth rounded corners
+
+Drop shadows
+
+Absolutely no cramped elements
+
+Use wide layout, 2-column or 3-column structure
+
+Replace all blank/empty areas with clean spacing rules
+
+🧩 Form Sections (Exactly in this order)
+1. Seller Type
+Seller Type:
+( ) Private Seller
+( ) Dealership
+
+
+If dealership = true → show dealership name + license fields.
+
+2. Vehicle Photos (max 10 photos)
+
+Drag & drop area
+
+Image preview grid
+
+Remove button per image
+
+3. Vehicle Basics
+• Year (dropdown: 1995–2025)
+• Make (text or dropdown)
+• Model (text)
+• Trim
+• VIN (optional) → if entered, call decodeVIN() and auto-fill fields
+• Condition: New / Used
+• Body Type (Sedan, Coupe, SUV, Truck, EV, Other)
+• Mileage (only required if Used)
+• Color (Exterior)
+• Color (Interior)
+
+4. Pricing Section
+Price: $_________
+[ ] Negotiable toggle
+
+5. Seller Contact Info
+• Full Name
+• Phone Number
+• Email
+• City, State
+
+6. Additional Details
+• Description (textarea)
+• Features (checkbox list):
+   - Bluetooth
+   - Leather Seats
+   - Backup Camera
+   - Sunroof
+   - Heated Seats
+   - Navigation
+   - Apple CarPlay / Android Auto
+   - Premium Audio
+   - All-Wheel Drive
+   - Parking Sensors
+   - Remote Start
+   - More...
+
+7. Listing Preview (Client-Side)
+
+Show a live preview card on the right side
+
+Updates as the seller fills the form
+
+Exactly same style as marketplace cards
+
+8. Submit Button
+
+Blue → Neon glow
+
+On submit:
+
+Validate all fields
+
+Upload images
+
+Save to DB under /car_listings
+
+Redirect to the Used Cars Marketplace
+
+⚙️ Backend Requirements
+Create a new database model:
+CarListing {
+  id
+  sellerType
+  dealershipName
+  dealershipLicense
+  images[]
+  year
+  make
+  model
+  trim
+  vin
+  condition
+  mileage
+  colorExterior
+  colorInterior
+  price
+  negotiable
+  description
+  features[]
+  sellerName
+  phone
+  email
+  locationCity
+  locationState
+  createdAt
+}
+
+API Endpoints to implement
+POST /api/car-listings
+GET /api/car-listings
+GET /api/car-listings/:id
+DELETE /api/car-listings/:id
+
+🔨 Marketplace Integration
+
+After submission:
+
+Listing appears automatically in Used Cars Marketplace
+
+Cards should show:
+
+Main photo
+
+Year / Make / Model
+
+Price
+
+Mileage
+
+Location
+
+Tags (Negotiable, Verified Seller, etc.)
+
+Remove placeholder “fake cars”
+
+Filters must work with real data:
+
+Year
+
+Body Type
+
+Mileage
+
+Price range
+
+🧹 Fix Layout Issues
+
+Apply these fixes across all pages:
+
+1. Remove ALL blank white spaces
+2. Stretch grid to full available width
+
+3 cards per row on desktop
+2 cards per row on tablet
+1 on mobile
+
+3. Center everything properly
+
+Never left-cramped.
+
+🚨 Extra Rules
+
+DO NOT break Vizo Feed layout
+
+DO NOT break Find Mechanics section
+
+Maintain consistent margin/padding
+
+Keep everything responsive
+
+🙏 Final instruction
+
+Start implementing everything section by section, not all at once.
+After each major step, output a SUCCESS CHECKLIST so I can confirm.
