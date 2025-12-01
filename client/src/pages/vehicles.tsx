@@ -309,18 +309,17 @@ export default function Vehicles() {
               <CardContent className="space-y-4">
                 {/* 3D Hologram Preview */}
                 <Link href={`/car-hologram?car=${encodeURIComponent(`${vehicle.year} ${vehicle.make} ${vehicle.model}`)}`}>
-                  <div className="relative rounded-lg overflow-hidden bg-black/40 border border-primary/20 hover-elevate cursor-pointer group" data-testid={`hologram-preview-${vehicle.id}`}>
-                    <div className="h-48 relative">
-                      <CarHologramViewer 
-                        modelPath={getVehicleModelPath(vehicle)}
-                        autoRotate={true}
-                        initialDistance={1.0}
-                        className="w-full h-full"
-                      />
-                      <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-sm px-2 py-1 rounded-md flex items-center gap-1.5 text-xs text-primary border border-primary/30">
-                        <Layers className="h-3 w-3" />
-                        <span>View 3D</span>
-                      </div>
+                  <div className="hologram-container h-48 relative cursor-pointer group" data-testid={`hologram-preview-${vehicle.id}`}>
+                    <CarHologramViewer 
+                      modelPath={getVehicleModelPath(vehicle)}
+                      autoRotate={true}
+                      initialDistance={1.0}
+                      className="w-full h-full hologram-car"
+                    />
+                    <div className="hologram-grid" />
+                    <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-sm px-2 py-1 rounded-md flex items-center gap-1.5 text-xs text-primary border border-primary/30">
+                      <Layers className="h-3 w-3" />
+                      <span>View 3D</span>
                     </div>
                   </div>
                 </Link>
