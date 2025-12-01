@@ -122,7 +122,7 @@ export function MechanicCard({ mechanic }: MechanicCardProps) {
               className="flex-1 h-8 text-xs bg-cyan-500/15 border border-cyan-400/30 text-cyan-200 hover:bg-cyan-500/25 hover:border-cyan-400/50 hover:shadow-md hover:shadow-cyan-500/15 transition-all"
               onClick={(e) => {
                 e.stopPropagation();
-                navigate(`/mechanic/${mechanic.id}`);
+                navigate(`/explore/mechanics/${mechanic.id}`);
               }}
               data-testid="button-view-profile"
             >

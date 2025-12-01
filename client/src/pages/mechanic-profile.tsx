@@ -14,7 +14,7 @@ import { MechanicRating } from "@/components/mechanic-rating";
 import { Badge } from "@/components/ui/badge";
 
 export default function MechanicProfile() {
-  const [match, params] = useRoute("/mechanic/:id");
+  const [match, params] = useRoute("/explore/mechanics/:id");
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -274,30 +274,23 @@ export default function MechanicProfile() {
             Services Offered
           </h2>
           {mechanic.servicesDetail && mechanic.servicesDetail.length > 0 ? (
-            <div className="space-y-3">
-              {/* Display first 4 services */}
-              {(mechanic.servicesDetail as any[]).slice(0, 4).map((service: any, i: number) => (
-                <div key={i} className="p-3 bg-primary/5 rounded-lg border border-primary/20">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <div className="font-semibold">{service.name}</div>
-                      <div className="text-sm text-muted-foreground">{service.category}</div>
-                    </div>
-                    <div className="text-right">
-                      <div className="font-semibold text-primary">${service.minPrice} - ${service.maxPrice}</div>
-                      <div className="text-sm text-muted-foreground">{service.minHours}h - {service.maxHours}h</div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {/* Display ALL services */}
+              {(mechanic.servicesDetail as any[]).map((service: any, i: number) => (
+                <div 
+                  key={i} 
+                  className="p-4 bg-gradient-to-br from-cyan-500/10 to-blue-500/10 rounded-lg border border-cyan-400/30 hover:border-cyan-400/60 transition-all"
+                  data-testid={`card-service-${service.name}`}
+                >
+                  <div className="space-y-2">
+                    <div className="font-semibold text-sm text-white">{service.name}</div>
+                    <div className="text-xs text-cyan-300/70">{service.category}</div>
+                    <div className="text-sm text-cyan-300 font-medium">
+                      ${service.minPrice}–${service.maxPrice} • {service.minHours}–{service.maxHours} hrs
                     </div>
                   </div>
                 </div>
               ))}
-              {/* Show +X pill if more services */}
-              {mechanic.servicesDetail.length > 4 && (
-                <div className="pt-2">
-                  <Badge variant="secondary" className="text-sm">
-                    +{mechanic.servicesDetail.length - 4} more services
-                  </Badge>
-                </div>
-              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
