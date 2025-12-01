@@ -825,7 +825,15 @@ export default function AIAssistant() {
                   </div>
                 ) : (
                   <>
-                    {chatHistory.map((msg) => (
+                    {(() => {
+                      // Deduplicate messages by ID to prevent duplicates
+                      const seen = new Set<string>();
+                      const deduplicated = chatHistory.filter(msg => {
+                        if (seen.has(msg.id)) return false;
+                        seen.add(msg.id);
+                        return true;
+                      });
+                      return deduplicated.map((msg) => (
                       <div key={msg.id} className="chat-message-wrapper">
                         <div className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                           <div className={msg.role === 'user' ? 'user-message' : 'ai-message'}>
@@ -855,7 +863,8 @@ export default function AIAssistant() {
                           </div>
                         )}
                       </div>
-                    ))}
+                      ));
+                    })()}
                     
                     {streamingMessage && (
                       <div className="chat-message-wrapper">
