@@ -713,27 +713,27 @@ export default function PartsEncyclopedia() {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="categories" className="mt-6 space-y-6">
+          <TabsContent value="categories" className="mt-4 space-y-4">
           {/* Search and Filters */}
-          <Card className="backdrop-blur-xl bg-card/50 border-border/50">
-            <CardContent className="p-4 space-y-4">
-              <div className="flex flex-col md:flex-row gap-4">
+          <Card className="parts-main-card">
+            <CardContent className="p-0 space-y-3">
+              <div className="flex flex-col md:flex-row gap-3 items-start md:items-center">
                 {/* Search */}
-                <div className="flex-1">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                <div className="flex-1 w-full">
+                  <div className="relative flex items-center gap-2">
+                    <Search className="absolute left-5 h-5 w-5 text-primary/60 pointer-events-none" />
                     <Input
-                      placeholder="Search parts or symptoms (e.g., brake pads, car shakes, battery)..."
+                      placeholder="Search parts, symptoms, or components..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10"
+                      className="parts-search-input pl-16"
                       data-testid="input-search-parts"
                     />
                   </div>
                 </div>
 
                 {/* Filters */}
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 parts-filter-row w-full md:w-auto">
                   <Select value={vehicleFilter} onValueChange={setVehicleFilter}>
                     <SelectTrigger className="w-[140px]" data-testid="select-vehicle-filter">
                       <SelectValue placeholder="Vehicle Type" />
@@ -773,46 +773,48 @@ export default function PartsEncyclopedia() {
               </div>
 
               {/* Active Filters Display */}
-              <div className="flex flex-wrap gap-2">
-                {searchQuery && (
-                  <Badge variant="secondary" className="gap-1">
-                    Search: {searchQuery}
-                    <button
-                      onClick={() => setSearchQuery("")}
-                      className="ml-1 hover:text-destructive"
-                    >
-                      ×
-                    </button>
-                  </Badge>
-                )}
-                {vehicleFilter !== "all" && (
-                  <Badge variant="secondary" className="gap-1">
-                    {vehicleFilter}
-                    <button
-                      onClick={() => setVehicleFilter("all")}
-                      className="ml-1 hover:text-destructive"
-                    >
-                      ×
-                    </button>
-                  </Badge>
-                )}
-                {difficultyFilter !== "all" && (
-                  <Badge variant="secondary" className="gap-1">
-                    {difficultyFilter}
-                    <button
-                      onClick={() => setDifficultyFilter("all")}
-                      className="ml-1 hover:text-destructive"
-                    >
-                      ×
-                    </button>
-                  </Badge>
-                )}
-              </div>
+              {(searchQuery || vehicleFilter !== "all" || difficultyFilter !== "all") && (
+                <div className="flex flex-wrap gap-2 pt-2 border-t border-border/30">
+                  {searchQuery && (
+                    <Badge variant="secondary" className="gap-1 text-xs">
+                      {searchQuery}
+                      <button
+                        onClick={() => setSearchQuery("")}
+                        className="ml-1 hover:text-destructive"
+                      >
+                        ×
+                      </button>
+                    </Badge>
+                  )}
+                  {vehicleFilter !== "all" && (
+                    <Badge variant="secondary" className="gap-1 text-xs">
+                      {vehicleFilter}
+                      <button
+                        onClick={() => setVehicleFilter("all")}
+                        className="ml-1 hover:text-destructive"
+                      >
+                        ×
+                      </button>
+                    </Badge>
+                  )}
+                  {difficultyFilter !== "all" && (
+                    <Badge variant="secondary" className="gap-1 text-xs">
+                      {difficultyFilter}
+                      <button
+                        onClick={() => setDifficultyFilter("all")}
+                        className="ml-1 hover:text-destructive"
+                      >
+                        ×
+                      </button>
+                    </Badge>
+                  )}
+                </div>
+              )}
             </CardContent>
           </Card>
 
           {/* Category Grid View */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
             {Object.entries(sortedCategories).map(([category, parts]) => {
               const config = systemCategories[category as keyof typeof systemCategories];
               if (!config) return null;
