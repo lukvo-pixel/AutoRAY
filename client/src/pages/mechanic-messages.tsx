@@ -60,7 +60,7 @@ export default function MechanicMessagesPage() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const { data: conversations, isLoading: loadingConversations } = useQuery<Conversation[]>({
-    queryKey: ["/api/chat/conversations", activeTab],
+    queryKey: ["/api/chat/mechanic/conversations", activeTab],
     refetchInterval: 10000,
   });
 

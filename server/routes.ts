@@ -3723,31 +3723,32 @@ You behave EXACTLY like a real professional mechanic.
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }
-      const { conversationId } = req.params;
-      const { content, type = "text", imageUrl } = req.body;
+      let { conversationId } = req.params;
+      const { content, type = "text", imageUrl, mechanicId } = req.body;
       
       if (!content?.trim()) {
         return res.status(400).json({ error: "Message content is required" });
       }
       
-      // ✅ CRITICAL FIX: Get conversation first
-      const existingMessages = await storage.getConversationMessages(conversationId);
-      if (!existingMessages) {
-        return res.status(404).json({ error: "Conversation not found" });
+      // ✅ AUTO-CREATE conversation if missing
+      if (!conversationId || conversationId === "undefined") {
+        if (!mechanicId) {
+          return res.status(400).json({ error: "mechanicId required to create conversation" });
+        }
+        try {
+          const newConversation = await storage.getOrCreateMechanicConversation(mechanicId, userId);
+          conversationId = newConversation.id;
+          console.log(`[sendMessage] Auto-created conversation: ${conversationId}`);
+        } catch (createError) {
+          console.error("[sendMessage] Failed to create conversation:", createError);
+          return res.status(500).json({ error: "Failed to create conversation" });
+        }
       }
       
-      // Get user's mechanic ID if they are a mechanic
-      const mechanicsList = await storage.getMechanicsByUserId(userId);
-      const userMechanicId = mechanicsList.length > 0 ? mechanicsList[0].id : null;
-      
-      // ✅ FIX: Don't check access here - trust routing already validated sender
-      // Access check done by API routing layer
-      
       // ✅ Create message - will be visible to BOTH sides
-      const message = await storage.sendChatMessage(conversationId, userId, content.trim(), type, imageUrl);
+      const message = await storage.createMessage(conversationId, userId, content.trim());
       
-      // ✅ Update conversation lastMessageAt so it appears in both inboxes
-      res.json(message);
+      res.json({ ...message, conversationId });
     } catch (error: any) {
       console.error("[/api/chat/send] Error:", error);
       res.status(500).json({ error: "Failed to send message" });
@@ -4542,7 +4543,7 @@ You behave EXACTLY like a real professional mechanic.
       
       // ✅ CRITICAL FIX: Create conversation for two-way messaging
       try {
-        const conversation = await storage.createMechanicConversation(mechanicId, userId, booking.id);
+        const conversation = await storage.getOrCreateMechanicConversation(mechanicId, userId, booking.id);
         
         // ✅ Add system message to conversation for booking confirmation
         const systemMessage = await storage.createMessage(
@@ -4552,6 +4553,9 @@ You behave EXACTLY like a real professional mechanic.
         );
         
         console.log(`[Booking→Chat] Created conversation ${conversation.id} with system message`);
+        
+        // ✅ Update booking with conversationId for reference
+        booking.conversationId = conversation.id;
       } catch (chatError) {
         console.error("[Booking→Chat] Failed to create conversation/message:", chatError);
         // Don't fail booking if chat creation fails
