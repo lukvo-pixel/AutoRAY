@@ -216,55 +216,72 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
             </Badge>
           </div>
 
-          {/* Simple Summary Card */}
-          <div 
-            className="backdrop-blur-md border border-cyan-500/30 rounded-lg p-4 transition-all duration-300"
-            style={{
-              background: `linear-gradient(135deg, rgba(34, 211, 238, 0.08) 0%, rgba(34, 211, 238, 0.03) 100%)`,
-            }}
-            data-testid="predictive-maintenance-summary"
-          >
-            <div className="space-y-3">
-              {/* Status Line with Icon */}
-              <div className="flex items-center gap-3">
-                <div className="flex-shrink-0">
-                  <Activity className="h-5 w-5 text-cyan-400 animate-pulse" style={{
-                    animation: 'heartbeat 1.5s ease-in-out infinite'
-                  }} />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-white">
-                    {riskCategories.length === 0 ? "No Critical Issues" : `${riskCategories.length} Issue${riskCategories.length !== 1 ? 's' : ''} Detected`}
+          {/* Simple Summary Card - Synced with System Health */}
+          {(() => {
+            const criticalCount = riskCategories.filter((r: any) => r.urgency === "Critical").length;
+            const warningCount = riskCategories.filter((r: any) => r.urgency === "Medium").length;
+            const hasCritical = criticalCount > 0;
+            const hasWarning = warningCount > 0;
+            const borderColor = hasCritical ? "border-red-500/30" : hasWarning ? "border-yellow-500/30" : "border-cyan-500/30";
+            const bgGradient = hasCritical 
+              ? "rgba(239, 68, 68, 0.08) 0%, rgba(239, 68, 68, 0.03) 100%" 
+              : hasWarning 
+              ? "rgba(250, 204, 21, 0.08) 0%, rgba(250, 204, 21, 0.03) 100%" 
+              : "rgba(34, 211, 238, 0.08) 0%, rgba(34, 211, 238, 0.03) 100%";
+            const iconColor = hasCritical ? "text-red-400" : hasWarning ? "text-yellow-400" : "text-cyan-400";
+            const statusText = hasCritical 
+              ? "Check System Health - Urgent Care" 
+              : hasWarning 
+              ? "System Check Recommended" 
+              : "No Critical Issues";
+            const topIssue = riskCategories.length > 0 ? riskCategories[0] : null;
+
+            return (
+              <div 
+                className={`backdrop-blur-md border rounded-lg p-4 transition-all duration-300 ${borderColor}`}
+                style={{
+                  background: `linear-gradient(135deg, ${bgGradient})`,
+                }}
+                data-testid="predictive-maintenance-summary"
+              >
+                <div className="space-y-3">
+                  {/* Status Line with Icon */}
+                  <div className="flex items-center gap-3">
+                    <div className="flex-shrink-0">
+                      <Activity className="h-5 w-5 animate-pulse" style={{
+                        animation: 'heartbeat 1.5s ease-in-out infinite',
+                        color: iconColor,
+                      }} />
+                    </div>
+                    <div className="flex-1">
+                      <p className={`text-sm font-semibold ${hasCritical ? "text-red-400" : hasWarning ? "text-yellow-400" : "text-cyan-400"}`}>
+                        {statusText}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Description - Dynamic based on system health */}
+                  <p className="text-xs text-muted-foreground/70">
+                    {riskCategories.length === 0 
+                      ? "Your vehicle is operating normally with no urgent maintenance predicted"
+                      : hasCritical
+                      ? `${criticalCount} critical issue${criticalCount !== 1 ? 's' : ''} require${criticalCount !== 1 ? '' : 's'} immediate attention`
+                      : `${warningCount} warning${warningCount !== 1 ? 's' : ''} detected. Preventive maintenance recommended`}
                   </p>
+
+                  {/* Top Issue Preview - If any issues exist */}
+                  {topIssue && (
+                    <div className="text-xs bg-white/5 border border-white/10 rounded p-2.5 mt-1">
+                      <p className="text-muted-foreground/60">Top Issue:</p>
+                      <p className={`font-bold ${topIssue.color === "red" ? "text-red-400" : topIssue.color === "yellow" ? "text-yellow-400" : topIssue.color === "orange" ? "text-orange-400" : "text-green-400"}`}>
+                        {topIssue.title} {topIssue.urgency === "Critical" ? "• CRITICAL" : topIssue.urgency === "Medium" ? "• WARNING" : ""}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
-
-              {/* Description */}
-              <p className="text-xs text-muted-foreground/70">
-                {riskCategories.length === 0 
-                  ? "Your vehicle is operating normally with no urgent maintenance predicted"
-                  : `${riskCategories.filter((r: any) => r.urgency === "Critical").length} critical, ${riskCategories.filter((r: any) => r.urgency === "Medium").length} warning`}
-              </p>
-
-              {/* Quick Status Tiles - Max 2 */}
-              {riskCategories.length > 0 && (
-                <div className="grid grid-cols-2 gap-2 pt-2">
-                  <div className="text-xs bg-white/5 border border-white/10 rounded p-2">
-                    <p className="text-muted-foreground/60">Engine</p>
-                    <p className={`font-bold ${riskCategories.some((r: any) => r.title.includes("Engine")) ? "text-yellow-400" : "text-green-400"}`}>
-                      {riskCategories.some((r: any) => r.title.includes("Engine")) ? "Warning" : "Good"}
-                    </p>
-                  </div>
-                  <div className="text-xs bg-white/5 border border-white/10 rounded p-2">
-                    <p className="text-muted-foreground/60">Brakes</p>
-                    <p className={`font-bold ${riskCategories.some((r: any) => r.title.includes("Brake")) ? "text-red-400" : "text-green-400"}`}>
-                      {riskCategories.some((r: any) => r.title.includes("Brake")) ? "Critical" : "Good"}
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+            );
+          })()}
         </div>
 
         {/* Right Column - Smart Analytics */}
