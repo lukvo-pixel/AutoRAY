@@ -1,0 +1,154 @@
+You are working on the AutoRAY “Used Cars Marketplace” page.
+Right now, the filters on the left side are NOT correct and there is NO way to filter by car make/model, which is critical for this feature.
+
+I need you to refactor the Used Cars Marketplace filtering system end-to-end so it is accurate, consistent with the UI, and supports make/model filters.
+
+1. Understand the current implementation
+
+Find the components and code that render the Used Cars Marketplace:
+
+The “Used Cars Marketplace / New Cars Marketplace / Seller Dashboard” tabbed layout.
+
+The filter panel (Price Range, Year, Body Type, Mileage, Location).
+
+The listings grid (or empty state that shows “No listings found matching your filters”).
+
+Identify:
+
+The data model for a car listing (fields like year, make, model, bodyType, mileage, price, location, sellerType, etc.).
+
+Where the filter state is stored (local React state, Zustand, context, URL query params, etc.).
+
+Where the filtered listings are computed (client-side array filter vs. API query).
+
+Do NOT change unrelated pages like Find Mechanics or Messages.
+
+2. Add Make & Model filters to the UI
+
+In the Filters panel on the left:
+
+Add two new controls above Body Type:
+
+Make:
+
+A text input with autocomplete OR a dropdown that lists unique car makes from the currently available listings (e.g., Honda, Toyota, BMW, Tesla, etc.).
+
+It should show “All makes” when nothing is selected.
+
+Model:
+
+A text input with autocomplete OR a dropdown that lists models filtered by the selected make (e.g., if make = Honda → Civic, Accord, CR-V, etc.).
+
+If no make is selected, this should either be disabled or show “Select a make first”.
+
+UI details:
+
+Match the existing glassmorphism / dark theme: same spacing, font, input styles as the other filters.
+
+Ensure the filter panel scrolls cleanly on smaller screens without breaking layout.
+
+3. Fix the filtering logic (accuracy)
+
+Currently the filters are not accurate and appear to give “No listings found matching your filters” even when listings exist or the filters don’t match correctly.
+
+Refactor the filtering logic so that:
+
+Filter combination logic
+
+All active filters should be applied together with AND semantics:
+
+Price RANGE: minPrice <= listing.price <= maxPrice
+
+Year options (2015–2018, 2019–2021, 2022+): pick the matching year range.
+
+Body Type (“Sedan”, “SUV”, “Truck”, etc.): match listing.bodyType.
+
+Mileage buckets (<50k, 50–100k, 100k+): map to numeric ranges and match against listing.mileage.
+
+Location text: substring / case-insensitive match on city/state/region fields.
+
+Make: case-insensitive match against listing.make.
+
+Model: case-insensitive match against listing.model.
+
+Empty vs. “no match” states
+
+If there are zero listings in the system at all, show an empty state like:
+
+“No cars listed yet. Be the first to sell on EvoSync.”
+
+If there are listings, but none match the current filters, show:
+
+“No listings found matching your filters.”
+
+Do not show “No listings found matching your filters” just because the database is empty.
+
+Performance & source of truth
+
+If filtering is done client-side:
+
+Fetch the full listings dataset once.
+
+Keep allListings in state and derive filteredListings via a single pure filter function.
+
+If filtering is done server-side (preferred for large data):
+
+Map the UI filter state into a clean request payload (e.g., query params or JSON body).
+
+Update the API endpoint to accept all filter parameters (price range, year range, bodyType, mileage bucket, location, make, model).
+
+Ensure the query builds the correct WHERE clauses.
+
+4. Reset Filters behavior
+
+Fix / confirm the “Reset Filters” button at the bottom of the filter panel:
+
+When clicked, it must:
+
+Reset ALL filter state to defaults:
+
+Price range back to min/max available.
+
+Year, Body Type, Mileage, Make, Model, Location all cleared.
+
+Trigger a refresh of listings so the full list shows again.
+
+Visually update all inputs/sliders so it’s obvious everything has been cleared.
+
+5. Data integrity for Make/Model
+
+Ensure every car listing has these fields populated:
+
+make (e.g., "Toyota")
+
+model (e.g., "Camry")
+
+If any listing is missing make/model:
+
+Decide on a consistent fallback (e.g., “Unknown”) but these should not break filters.
+
+If possible, normalize values (e.g., capitalize first letter) so filtering is stable even if the database has different casing.
+
+6. Success checklist (do NOT skip)
+
+When you finish, verify ALL of the following:
+
+I can see Make and Model inputs in the Filters panel.
+
+Selecting a Make filters the listings correctly to that make.
+
+Selecting a Model filters correctly within that make (e.g., “Toyota” + “Camry”).
+
+Price, Year, Body Type, Mileage, Location all still work and combine correctly with Make/Model.
+
+If there are no listings in the database, the message specifically says there are no cars listed yet (not “no match”).
+
+If there ARE listings but my filters are too strict, I see “No listings found matching your filters.”
+
+“Reset Filters” clears every filter and shows all listings again.
+
+No runtime errors in console (React warnings, TypeScript errors, etc.).
+
+The layout remains clean: filter panel on the left, results area on the right, no weird overlaps or scroll issues.
+
+Make all code changes, then run the app and test with multiple dummy car listings so that filters can be verified concretely.

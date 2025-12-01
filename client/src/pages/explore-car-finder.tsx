@@ -39,6 +39,8 @@ export default function ExploreCarFinder() {
   const { isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState<MarketplaceTab>("used");
   const [priceRange, setPriceRange] = useState([0, 100000]);
+  const [selectedMake, setSelectedMake] = useState("");
+  const [selectedModel, setSelectedModel] = useState("");
   const [selectedYears, setSelectedYears] = useState<string[]>([]);
   const [selectedBodyTypes, setSelectedBodyTypes] = useState<string[]>([]);
   const [selectedMileage, setSelectedMileage] = useState<string[]>([]);
@@ -60,8 +62,33 @@ export default function ExploreCarFinder() {
   const bodyTypeOptions = ["Sedan", "Coupe", "SUV", "Truck", "EV", "Other"];
   const mileageOptions = ["<50k", "50–100k", "100k+"];
 
+  // Get unique makes
+  const availableMakes = Array.from(new Set(allListings.map((car: CarListing) => car.make).filter(Boolean))).sort();
+
+  // Get unique models for selected make
+  const availableModels = selectedMake
+    ? Array.from(
+        new Set(
+          allListings
+            .filter((car: CarListing) => car.make.toLowerCase() === selectedMake.toLowerCase())
+            .map((car: CarListing) => car.model)
+            .filter(Boolean)
+        )
+      ).sort()
+    : [];
+
   // Filter listings based on selected filters
   const filteredCars = allListings.filter((car: CarListing) => {
+    // Make filter
+    if (selectedMake && car.make.toLowerCase() !== selectedMake.toLowerCase()) {
+      return false;
+    }
+
+    // Model filter
+    if (selectedModel && car.model.toLowerCase() !== selectedModel.toLowerCase()) {
+      return false;
+    }
+
     // Year filter
     if (selectedYears.length > 0) {
       const yearInRange = selectedYears.some(range => {
@@ -215,6 +242,42 @@ export default function ExploreCarFinder() {
             <div className="space-y-4">
               <p className="font-semibold text-sm">Filters</p>
 
+              {/* Make */}
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-2">Make</p>
+                <select
+                  value={selectedMake}
+                  onChange={(e) => {
+                    setSelectedMake(e.target.value);
+                    setSelectedModel(""); // Reset model when make changes
+                  }}
+                  className="w-full px-2 py-1 text-xs bg-background/50 border border-primary/10 rounded text-foreground"
+                  data-testid="select-filter-make"
+                >
+                  <option value="">All Makes</option>
+                  {availableMakes.map(make => (
+                    <option key={make} value={make}>{make}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Model */}
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-2">Model</p>
+                <select
+                  value={selectedModel}
+                  onChange={(e) => setSelectedModel(e.target.value)}
+                  disabled={!selectedMake}
+                  className={`w-full px-2 py-1 text-xs bg-background/50 border border-primary/10 rounded text-foreground ${!selectedMake ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  data-testid="select-filter-model"
+                >
+                  <option value="">All Models</option>
+                  {availableModels.map(model => (
+                    <option key={model} value={model}>{model}</option>
+                  ))}
+                </select>
+              </div>
+
               {/* Price Range */}
               <div>
                 <p className="text-xs font-medium text-muted-foreground mb-2">Price Range</p>
@@ -333,6 +396,8 @@ export default function ExploreCarFinder() {
               {/* Reset Filters */}
               <button
                 onClick={() => {
+                  setSelectedMake("");
+                  setSelectedModel("");
                   setSelectedYears([]);
                   setSelectedBodyTypes([]);
                   setSelectedMileage([]);
@@ -490,7 +555,11 @@ export default function ExploreCarFinder() {
             ) : (
               <Card className="p-12 text-center border-primary/20">
                 <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-                <p className="text-muted-foreground">No listings found matching your filters</p>
+                <p className="text-muted-foreground">
+                  {allListings.length === 0 
+                    ? "No cars listed yet. Be the first to sell on EvoSync."
+                    : "No listings found matching your filters."}
+                </p>
               </Card>
             )}
           </div>
