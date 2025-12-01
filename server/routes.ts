@@ -3856,7 +3856,7 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
-  // Create new mechanic listing (free tier by default)
+  // Create or update mechanic listing (upsert pattern - prevents duplicates)
   app.post("/api/mechanics", isAuthenticated, async (req: any, res) => {
     try {
       const validated = insertMechanicsSchema.parse(req.body);
@@ -3865,8 +3865,8 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(401).json({ error: "User not authenticated" });
       }
       
-      // Log incoming data for debugging
-      console.log("[POST /api/mechanics] Creating mechanic with:", {
+      // Log incoming data
+      console.log("[POST /api/mechanics] Upserting mechanic for user:", userId, {
         hasServices: !!validated.services,
         serviceCount: validated.services?.length,
         hasServicesDetail: !!validated.servicesDetail,
@@ -3881,12 +3881,13 @@ You behave EXACTLY like a real professional mechanic.
         address: validated.address || "Not specified",
       };
       
-      const mechanic = await storage.createMechanic(mechanicData);
+      // Use upsert to prevent duplicates
+      const mechanic = await storage.upsertMechanic(mechanicData);
       
-      // Log saved mechanic for verification
-      console.log("[POST /api/mechanics] Mechanic created with ID:", mechanic.id, {
+      // Log result
+      console.log("[POST /api/mechanics] Mechanic upserted:", mechanic.id, {
         hasServicesDetail: !!mechanic.servicesDetail,
-        servicesDetail: mechanic.servicesDetail,
+        servicesDetailCount: mechanic.servicesDetail?.length,
       });
       
       res.status(201).json({ success: true, mechanic });

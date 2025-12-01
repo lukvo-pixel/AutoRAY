@@ -148,6 +148,7 @@ export interface IStorage {
 
   // Mechanic operations
   createMechanic(mechanic: InsertMechanics): Promise<Mechanics>;
+  upsertMechanic(mechanic: InsertMechanics): Promise<Mechanics>;
   getMechanicsByUserId(userId: string): Promise<Mechanics[]>;
   getMechanicById(mechanicId: string): Promise<Mechanics | undefined>;
   updateMechanic(id: string, data: Partial<Mechanics>): Promise<Mechanics | undefined>;
@@ -558,6 +559,45 @@ export class DatabaseStorage implements IStorage {
   async createMechanic(mechanic: InsertMechanics): Promise<Mechanics> {
     const [newMechanic] = await db.insert(mechanics).values(mechanic).returning();
     return newMechanic;
+  }
+
+  async upsertMechanic(mechanic: InsertMechanics): Promise<Mechanics> {
+    const userId = mechanic.userId;
+    if (!userId) {
+      throw new Error("userId is required for upsert");
+    }
+
+    // Check if mechanic already exists for this user
+    const existing = await db
+      .select()
+      .from(mechanics)
+      .where(eq(mechanics.userId, userId))
+      .limit(1);
+
+    if (existing.length > 0) {
+      // Update existing mechanic - preserve ID, update only provided fields
+      const existingMechanic = existing[0];
+      const updateData = {
+        ...mechanic,
+        id: existingMechanic.id, // Preserve the original ID
+        userId, // Keep same user
+        createdAt: existingMechanic.createdAt, // Preserve creation timestamp
+      };
+      
+      const [updated] = await db
+        .update(mechanics)
+        .set(updateData)
+        .where(eq(mechanics.id, existingMechanic.id))
+        .returning();
+      
+      console.log("[upsertMechanic] Updated existing mechanic:", existingMechanic.id);
+      return updated;
+    } else {
+      // Create new mechanic
+      const [newMechanic] = await db.insert(mechanics).values(mechanic).returning();
+      console.log("[upsertMechanic] Created new mechanic:", newMechanic.id);
+      return newMechanic;
+    }
   }
 
   async getMechanicsByUserId(userId: string): Promise<Mechanics[]> {
