@@ -3845,15 +3845,19 @@ You behave EXACTLY like a real professional mechanic.
   // Get single mechanic by ID (optimized fetch) - MUST be AFTER all specific routes
   app.get("/api/mechanics/:id", async (req, res) => {
     try {
+      console.log("[GET /api/mechanics/:id] Fetching mechanic:", req.params.id);
+      
       const mechanic = await storage.getMechanicById(req.params.id);
       if (!mechanic) {
+        console.warn("[GET /api/mechanics/:id] Mechanic not found:", req.params.id);
         return res.status(404).json({ error: "Mechanic not found" });
       }
       
-      // Log returned data for debugging
-      console.log("[GET /api/mechanics/:id] Returning mechanic:", req.params.id, {
+      console.log("[GET /api/mechanics/:id] ✓ Returning mechanic:", req.params.id, {
+        userId: mechanic.userId,
         hasServicesDetail: !!mechanic.servicesDetail,
         servicesDetailCount: mechanic.servicesDetail?.length,
+        servicesDetail: mechanic.servicesDetail,
       });
       
       res.json({ mechanic });
@@ -3866,18 +3870,25 @@ You behave EXACTLY like a real professional mechanic.
   // Create or update mechanic listing (upsert pattern - prevents duplicates)
   app.post("/api/mechanics", isAuthenticated, async (req: any, res) => {
     try {
+      // Log raw request first to debug data flow
+      console.log("[POST /api/mechanics] Raw request body keys:", Object.keys(req.body));
+      console.log("[POST /api/mechanics] Raw servicesDetail type:", typeof req.body.servicesDetail, {
+        value: req.body.servicesDetail,
+      });
+      
       const validated = insertMechanicsSchema.parse(req.body);
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) {
         return res.status(401).json({ error: "User not authenticated" });
       }
       
-      // Log incoming data
-      console.log("[POST /api/mechanics] Upserting mechanic for user:", userId, {
+      // Log incoming data after validation
+      console.log("[POST /api/mechanics] ✓ Schema validated for user:", userId, {
         hasServices: !!validated.services,
         serviceCount: validated.services?.length,
         hasServicesDetail: !!validated.servicesDetail,
         servicesDetailCount: validated.servicesDetail?.length,
+        firstServiceDetail: validated.servicesDetail?.[0],
       });
       
       // Provide defaults for businessName and address if not provided

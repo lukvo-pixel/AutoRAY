@@ -115,7 +115,7 @@ export default function MechanicOnboarding() {
             }}
           />
 
-          {/* Hidden field for form submission */}
+          {/* Hidden field for services array */}
           <FormField
             control={form.control}
             name="services"
@@ -127,6 +127,25 @@ export default function MechanicOnboarding() {
                     {...field}
                     value={services.join(", ") || ""}
                     data-testid="input-services-hidden"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {/* Hidden field for servicesDetail - CRITICAL: ensures services detail is submitted */}
+          <FormField
+            control={form.control}
+            name="servicesDetail"
+            render={({ field }) => (
+              <FormItem className="hidden">
+                <FormLabel>Services Detail</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    value={JSON.stringify(field.value || [])}
+                    data-testid="input-services-detail-hidden"
                   />
                 </FormControl>
                 <FormMessage />

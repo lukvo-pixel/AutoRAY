@@ -1,0 +1,53 @@
+BUG FIX: MECHANIC SERVICES NOT SYNCING TO SHOP VIEW + SHOP DUPLICATING
+
+Fix the Services & Pricing system so that when a mechanic updates their selected services, prices, and hours, the data is correctly saved to the existing mechanic shop record and displayed on the public “View Mechanic Shop” page.
+
+IMPORTANT REQUIREMENTS:
+1. DO NOT create a new shop when updating services.
+   - Updating services should UPDATE the existing shop in the database, not create a duplicate.
+   - Identify why new shops are being generated (likely missing shopId in payload or incorrect create() instead of update()).
+   - Replace ANY create() calls with update() where appropriate.
+
+2. Ensure mechanic services sync correctly:
+   - The mechanic's selected services, minPrice, maxPrice, minHours, maxHours MUST be stored under their shop document.
+   - When customer clicks “View”, fetch the mechanic's shop including the Services Offered.
+   - Render the services in a service list component on the shop page.
+
+3. Fix the API flow:
+   - On Save/Publish in “Set Your Pricing & Services”, send:
+       shopId
+       mechanicId
+       selectedServices[] (each containing serviceId, name, category, minPrice, maxPrice, minHours, maxHours)
+   - Backend must check:
+       if shop exists → update
+       if shop does NOT exist → create (ONE TIME ONLY)
+
+4. Fix the frontend state binding:
+   - After saving services, refresh mechanicShop.services automatically.
+   - The “View Mechanic Shop” page must read shop.services from the API and display them.
+
+5. Add a section to the mechanic shop page:
+   Title: "Services Offered"
+   For each service:
+       - Service name
+       - Price range (min–max)
+       - Hours range (min–max)
+   Display in a clean three-column responsive grid.
+
+6. Verify database model:
+   shop.services should be an ARRAY of service objects.
+
+SUCCESS CHECKLIST:
+- Updating pricing does NOT create new shop cards.
+- Only one shop exists per mechanic.
+- Customer clicking “View” sees all updated services immediately.
+- Services list has no blank spaces and is styled in a clean grid.
+- Saving services updates backend & frontend correctly.
+
+Begin by locating:
+- API route handling service updates
+- Database save/update logic
+- Shop fetch endpoint
+- MechanicShop view page component
+
+Then fix all points above.

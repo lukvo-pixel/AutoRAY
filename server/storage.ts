@@ -567,6 +567,13 @@ export class DatabaseStorage implements IStorage {
       throw new Error("userId is required for upsert");
     }
 
+    console.log("[upsertMechanic] Input data:", {
+      userId,
+      hasServicesDetail: !!mechanic.servicesDetail,
+      servicesDetailLength: mechanic.servicesDetail?.length,
+      firstService: mechanic.servicesDetail?.[0],
+    });
+
     // Check if mechanic already exists for this user
     const existing = await db
       .select()
@@ -575,7 +582,7 @@ export class DatabaseStorage implements IStorage {
       .limit(1);
 
     if (existing.length > 0) {
-      // Update existing mechanic - preserve ID, update only provided fields
+      // Update existing mechanic - preserve ID, update all fields including services
       const existingMechanic = existing[0];
       const updateData = {
         ...mechanic,
@@ -584,18 +591,30 @@ export class DatabaseStorage implements IStorage {
         createdAt: existingMechanic.createdAt, // Preserve creation timestamp
       };
       
+      console.log("[upsertMechanic] Updating existing mechanic:", existingMechanic.id, {
+        prevServicesCount: existingMechanic.servicesDetail?.length,
+        newServicesCount: updateData.servicesDetail?.length,
+      });
+      
       const [updated] = await db
         .update(mechanics)
         .set(updateData)
         .where(eq(mechanics.id, existingMechanic.id))
         .returning();
       
-      console.log("[upsertMechanic] Updated existing mechanic:", existingMechanic.id);
+      console.log("[upsertMechanic] ✓ Update complete:", updated.id, {
+        savedServicesCount: updated.servicesDetail?.length,
+        savedServices: updated.servicesDetail,
+      });
+      
       return updated;
     } else {
-      // Create new mechanic
+      // Create new mechanic (ONLY on first creation)
       const [newMechanic] = await db.insert(mechanics).values(mechanic).returning();
-      console.log("[upsertMechanic] Created new mechanic:", newMechanic.id);
+      console.log("[upsertMechanic] ✓ Created new mechanic:", newMechanic.id, {
+        servicesCount: newMechanic.servicesDetail?.length,
+        services: newMechanic.servicesDetail,
+      });
       return newMechanic;
     }
   }
