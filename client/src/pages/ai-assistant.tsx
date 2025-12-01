@@ -464,50 +464,8 @@ export default function AIAssistant() {
 
   return (
     <div className="h-full flex flex-col overflow-hidden bg-gradient-to-br from-background via-background/95 to-background/90">
-      <div className="min-h-full flex flex-col overflow-hidden">
-        {/* Animated background effects */}
-        <div className="fixed inset-0 pointer-events-none overflow-hidden rounded-lg">
-          <div className="absolute inset-0" style={{
-            backgroundImage: `radial-gradient(circle at 20% 50%, rgba(179, 102, 255, 0.08) 0%, transparent 50%),
-                             radial-gradient(circle at 80% 50%, rgba(0, 212, 255, 0.08) 0%, transparent 50%)`,
-          }} />
-        </div>
-
-        {/* Three-Column Layout */}
-        <div className="relative z-10 h-full flex flex-col">
-        {/* Header */}
-        <div className="flex-shrink-0 border-b border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setIsDrawerOpen(!isDrawerOpen)}
-                className="icon-burger hover:opacity-70 transition-opacity"
-                data-testid="button-open-drawer"
-              >
-                <span />
-                <span />
-                <span />
-              </button>
-              <div className="relative">
-                <div className="absolute inset-0 bg-accent/20 blur-xl rounded-lg" />
-                <div className="ai-avatar">
-                  <EvoAvatar size="sm" />
-                </div>
-              </div>
-              <div>
-                <h1 className="text-xl font-bold bg-gradient-to-r from-accent via-primary to-accent bg-clip-text text-transparent">EvoSync</h1>
-                <p className="text-xs text-muted-foreground">Chat</p>
-              </div>
-            </div>
-            <Badge variant="outline" className="border-accent/30 bg-accent/5">
-              <div className={`h-2 w-2 rounded-full mr-2 ${isAIActive ? 'bg-chart-2 animate-pulse' : 'bg-accent'}`} />
-              {isAIActive ? 'Analyzing...' : 'Online'}
-            </Badge>
-          </div>
-        </div>
-
-        {/* AI Context Drawer */}
-        <div className={`ai-drawer ${isDrawerOpen ? 'open' : ''}`}>
+      {/* AI Context Drawer - Outside overflow containers */}
+      <div className={`ai-drawer ${isDrawerOpen ? 'open' : ''}`}>
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-sm font-semibold">EvoSync Panel</h3>
             <button
@@ -694,13 +652,55 @@ export default function AIAssistant() {
               </Button>
             </div>
           </div>
+      </div>
+
+      {/* Drawer Overlay - Outside overflow containers */}
+      <div 
+        className={`ai-drawer-overlay ${isDrawerOpen ? 'open' : ''}`}
+        onClick={closeDrawer}
+      />
+
+      <div className="min-h-full flex flex-col overflow-hidden">
+        {/* Animated background effects */}
+        <div className="fixed inset-0 pointer-events-none overflow-hidden rounded-lg">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `radial-gradient(circle at 20% 50%, rgba(179, 102, 255, 0.08) 0%, transparent 50%),
+                             radial-gradient(circle at 80% 50%, rgba(0, 212, 255, 0.08) 0%, transparent 50%)`,
+          }} />
         </div>
 
-        {/* Drawer Overlay */}
-        <div 
-          className={`ai-drawer-overlay ${isDrawerOpen ? 'open' : ''}`}
-          onClick={closeDrawer}
-        />
+        {/* Three-Column Layout */}
+        <div className="relative z-10 h-full flex flex-col">
+        {/* Header */}
+        <div className="flex-shrink-0 border-b border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setIsDrawerOpen(!isDrawerOpen)}
+                className="icon-burger hover:opacity-70 transition-opacity"
+                data-testid="button-open-drawer"
+              >
+                <span />
+                <span />
+                <span />
+              </button>
+              <div className="relative">
+                <div className="absolute inset-0 bg-accent/20 blur-xl rounded-lg" />
+                <div className="ai-avatar">
+                  <EvoAvatar size="sm" />
+                </div>
+              </div>
+              <div>
+                <h1 className="text-xl font-bold bg-gradient-to-r from-accent via-primary to-accent bg-clip-text text-transparent">EvoSync</h1>
+                <p className="text-xs text-muted-foreground">Chat</p>
+              </div>
+            </div>
+            <Badge variant="outline" className="border-accent/30 bg-accent/5">
+              <div className={`h-2 w-2 rounded-full mr-2 ${isAIActive ? 'bg-chart-2 animate-pulse' : 'bg-accent'}`} />
+              {isAIActive ? 'Analyzing...' : 'Online'}
+            </Badge>
+          </div>
+        </div>
 
         {/* Main Content - Fullscreen Chat */}
         <div className="flex-1 flex overflow-hidden gap-0">
