@@ -667,6 +667,7 @@ body {
   background: linear-gradient(90deg, #00e6b8, transparent);
   opacity: 0.4;
   z-index: 2;
+  pointer-events: none;
 }
 
 @keyframes scanlines {
@@ -925,6 +926,8 @@ body {
 .hologram-viewer-container {
   position: relative;
   width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
 }
 
 .hologram-play-button {
