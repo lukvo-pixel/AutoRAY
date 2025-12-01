@@ -70,9 +70,14 @@ export default function MechanicMessagesPage() {
     refetchInterval: 5000,
   });
 
+  const selectedConv = conversations?.find(c => c.id === selectedConversation);
+
   const sendMutation = useMutation({
     mutationFn: async (content: string) => {
-      return apiRequest("POST", `/api/chat/conversations/${selectedConversation}/messages`, { content });
+      return apiRequest("POST", `/api/chat/conversations/${selectedConversation}/messages`, { 
+        content,
+        mechanicId: selectedConv?.mechanicId
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations", selectedConversation, "messages"] });
