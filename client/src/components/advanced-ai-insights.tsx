@@ -236,93 +236,76 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
             </div>
           )}
 
-          {/* Issue Cards Grid */}
-          {riskCategories.length > 0 ? (
-            <div className="grid gap-3">
-              {riskCategories.map((risk, idx) => {
-                const RiskIcon = risk.icon;
-                const severityClass = risk.urgency === "Critical" ? "severity-critical" : risk.urgency === "Medium" ? "severity-warning" : "severity-attention";
-                return (
-                  <div key={idx} className="issue-card">
-                    <div className="flex items-start gap-3">
-                      <RiskIcon className={`h-5 w-5 ${getIconColor(risk.color)} flex-shrink-0 mt-0.5`} />
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
-                          <p className="font-semibold text-sm">{risk.title}</p>
-                          <span className={`severity-badge ${severityClass}`}>{risk.urgency}</span>
-                        </div>
-                        <p className="text-xs text-muted-foreground mb-2">{risk.risk}</p>
-                        <div className="text-xs text-muted-foreground space-y-1">
-                          {risk.timeframe && <div>Timeframe: <span className="text-primary">{risk.timeframe}</span></div>}
-                          {risk.localCost && <div>Local: <span className="text-green-400">{risk.localCost}</span></div>}
-                        </div>
-                      </div>
+          {/* System Status Grid - 2 columns */}
+          <div className="grid grid-cols-2 gap-4">
+            {[
+              { name: "Brakes", status: "Good", progress: 85 },
+              { name: "Cooling", status: "Good", progress: 90 },
+              { name: "Electrical", status: riskCategories.some((r: any) => r.urgency === "Critical") ? "Critical" : "Good", progress: riskCategories.some((r: any) => r.urgency === "Critical") ? 40 : 85 },
+              { name: "Engine", status: riskCategories.some((r: any) => r.urgency === "Medium") ? "Warning" : "Good", progress: riskCategories.some((r: any) => r.urgency === "Medium") ? 60 : 88 },
+              { name: "Tires", status: "Good", progress: 92 },
+              { name: "Battery", status: "Good", progress: 87 },
+            ].map((system, idx) => {
+              const statusColor = system.status === "Critical" ? "text-red-400" : system.status === "Warning" ? "text-yellow-400" : "text-green-400";
+              const progressColor = system.status === "Critical" ? "bg-red-500/50" : system.status === "Warning" ? "bg-yellow-500/50" : "bg-green-500/50";
+              return (
+                <div 
+                  key={idx} 
+                  className="backdrop-blur-md border border-white/5 rounded-lg p-3 transition-all duration-300 hover:-translate-y-0.5"
+                  style={{
+                    background: `linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%)`,
+                  }}
+                  data-testid={`system-card-${system.name.toLowerCase()}`}
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold text-muted-foreground/80 uppercase tracking-wider">{system.name}</p>
+                      <span className={`text-xs font-bold ${statusColor}`}>{system.status}</span>
+                    </div>
+                    <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                      <div 
+                        className={`h-full ${progressColor} transition-all duration-500`}
+                        style={{ width: `${system.progress}%` }}
+                      />
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="rounded-xl border border-cyan-500/30 bg-gradient-to-br from-cyan-500/5 to-cyan-400/5 p-6 text-center space-y-2 glass-neon-empty backdrop-blur-lg" style={{boxShadow: '0 0 30px rgba(34, 211, 238, 0.15), inset 0 1px 2px rgba(255,255,255,0.1)'}}>
-              <Activity className="h-8 w-8 text-cyan-400 mx-auto animate-pulse" />
-              <p className="text-sm font-medium text-cyan-300">No Critical Issues</p>
-              <p className="text-xs text-muted-foreground">Your vehicle is operating normally with no urgent maintenance predicted</p>
-            </div>
-          )}
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* Right Column - Smart Analytics */}
-        <div className="flex flex-col w-full space-y-3">
-          <div className="flex items-center gap-2 mb-2">
+        <div className="flex flex-col w-full">
+          <div className="flex items-center gap-2 mb-4">
             <Brain className="h-5 w-5 text-purple-400" />
             <h3 className="text-lg font-semibold">Smart Analytics</h3>
             <Badge variant="outline" className="ml-auto text-xs border-purple-500/30 text-purple-500">
               AI Insights
             </Badge>
           </div>
-          <div className="space-y-3 w-full">
+          <div className="grid grid-cols-2 gap-4 w-full">
             {analyticsData.map((item, idx) => {
               const ItemIcon = item.icon;
-              const getCardGlowColor = (color: string) => {
-                switch(color) {
-                  case 'green': return 'rgba(74, 222, 128, 0.15)';
-                  case 'orange': return 'rgba(251, 146, 60, 0.15)';
-                  case 'red': return 'rgba(239, 68, 68, 0.15)';
-                  case 'blue': return 'rgba(96, 165, 250, 0.15)';
-                  case 'yellow': return 'rgba(250, 204, 21, 0.15)';
-                  default: return 'rgba(147, 112, 219, 0.15)';
-                }
-              };
-              const getCardBorder = (color: string) => {
-                switch(color) {
-                  case 'green': return 'border-green-500/30';
-                  case 'orange': return 'border-orange-500/30';
-                  case 'red': return 'border-red-500/30';
-                  case 'blue': return 'border-blue-500/30';
-                  case 'yellow': return 'border-yellow-500/30';
-                  default: return 'border-purple-500/30';
-                }
-              };
               return (
                 <div 
                   key={idx} 
-                  className={`backdrop-blur-xl border rounded-lg p-3 transition-all duration-300 hover-elevate ${getCardBorder(item.color)}`}
+                  className="backdrop-blur-md border border-white/5 rounded-lg p-3 transition-all duration-300 hover:-translate-y-0.5"
                   style={{
-                    background: `linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)`,
-                    boxShadow: `0 0 20px ${getCardGlowColor(item.color)}, inset 0 1px 2px rgba(255,255,255,0.1)`,
+                    background: `linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%)`,
                   }}
                   data-testid={`analytics-card-${item.title.toLowerCase()}`}
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-start gap-2">
-                      <ItemIcon className={`h-4 w-4 ${getIconColor(item.color)} flex-shrink-0 mt-0.5 animate-pulse`} />
+                      <ItemIcon className={`h-4 w-4 ${getIconColor(item.color)} flex-shrink-0 mt-0.5`} />
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-muted-foreground/80 uppercase tracking-wider">{item.title}</p>
-                        <p className={`text-sm font-bold ${getIconColor(item.color)} neon-text mt-0.5`}>{item.value}</p>
+                        <p className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">{item.title}</p>
+                        <p className={`text-sm font-bold ${getIconColor(item.color)} mt-0.5`}>{item.value}</p>
                       </div>
                     </div>
                   </div>
-                  <p className="text-xs text-muted-foreground/60 mt-2">{item.description}</p>
+                  <p className="text-xs text-muted-foreground/50 mt-2">{item.description}</p>
                 </div>
               );
             })}

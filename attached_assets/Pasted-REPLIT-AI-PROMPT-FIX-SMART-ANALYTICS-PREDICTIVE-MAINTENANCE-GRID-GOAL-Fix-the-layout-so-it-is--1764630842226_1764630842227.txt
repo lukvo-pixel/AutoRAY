@@ -1,0 +1,194 @@
+REPLIT AI PROMPT — FIX SMART ANALYTICS + PREDICTIVE MAINTENANCE GRID
+
+GOAL:
+Fix the layout so it is clean, efficient, and properly spaced:
+
+1. SMART ANALYTICS (RIGHT SIDE)
+
+Keep Smart Analytics on the right side, same column.
+
+Convert the analytics cards into a 2-column grid, meaning:
+
+Two cards per row
+
+Equal size
+
+Same height
+
+Tight spacing between columns
+
+Rounded glassmorphic style
+
+Neon borders still visible
+
+Ensure the grid never becomes 1 per row unless on mobile.
+
+2. PREDICTIVE MAINTENANCE (LEFT SIDE)
+
+Remove the big empty blue box.
+
+Replace it with a 2-column card grid similar to Smart Analytics:
+
+Example cards: Brakes, Cooling, Electrical, Engine, Tires, Battery
+
+Each card should have:
+
+System name
+
+Status (Good / Warning / Critical)
+
+Small progress bar
+
+These should be arranged 2 per row to avoid wasted space.
+
+Keep the “Predictive Maintenance” header at the top.
+
+3. LAYOUT REQUIREMENTS
+
+Predictive Maintenance grid stays on the left half of the screen.
+
+Smart Analytics grid stays on the right half.
+
+Both should be visually balanced side-by-side.
+
+Spacing:
+
+24px gap between columns
+
+20–24px vertical spacing
+
+Both sides should align perfectly horizontally.
+
+4. DO NOT CHANGE
+
+Do NOT move the hologram
+
+Do NOT move the seasons bar
+
+Do NOT change any backend logic
+
+Only update the front-end layout and styling
+
+✔️ RESULTS YOU SHOULD SEE AFTER FIX:
+Smart Analytics
+[ CARD ] [ CARD ]
+[ CARD ] [ CARD ]
+[ CARD ] [ CARD ]
+[ CARD ] [ CARD ]
+
+Predictive Maintenance
+[ BRAKES ]     [ COOLING ]
+[ ELECTRICAL ] [ ENGINE ]
+[ TIRES ]      [ BATTERY ]
+
+
+Clean, balanced, no empty space.
+
+If you want, I can also generate:
+
+🔥 The exact Tailwind/React code for the 2-column grid
+🔥 A design mockup to show Replit AI what the final layout should look like
+🔥 Better card icons / gradients
+
+Just tell me “generate the code layout” or “show me the design mockup”.
+
+You said:
+i dont like the glow on the smart analytics
+ChatGPT said:
+
+Got you — you want:
+
+Smart Analytics cards = clean, minimal, no neon glow.
+
+But still premium, glassmorphic, and fitting the dark cyberpunk theme without the heavy border glow.
+
+Here’s the updated Replit AI prompt that ONLY removes the glow and keeps everything else the same:
+
+⭐️ REPLIT AI PROMPT — REMOVE GLOW FROM SMART ANALYTICS (CLEAN VERSION)
+
+TASK:
+Update ONLY the Smart Analytics cards’ visual style.
+
+🔹 REMOVE THIS COMPLETELY:
+
+Neon outer glow
+
+Strong colored borders
+
+Heavy drop shadows
+
+Overly bright outlines
+
+🔹 REPLACE WITH:
+
+A cleaner, more minimal card style:
+
+Soft glassmorphism background (10–15% opacity)
+
+Very subtle inner border using rgba(255,255,255,0.05)
+
+No neon glow at all
+
+No bright-colored edges
+
+Rounded corners (10–14px)
+
+Gentle blur backdrop
+
+Light gradient from very dark blue → transparent
+
+Icons should use flat color, not glowing versions
+
+Titles and values should be crisp, readable, and minimal
+
+🔹 CARD STRUCTURE MUST STAY THE SAME:
+
+Still 2 per row
+
+Still on the right side
+
+Still equal-sized cards with good spacing
+
+Keep the data exactly the same
+
+Only change the visual style
+
+🔹 TYPOGRAPHY STYLE:
+
+Title: slightly brighter text
+
+Value: bold, but not neon
+
+Description: dim, subtle grey-blue
+
+NO glowing text, NO text shadows
+
+🔹 HOVER EFFECT (subtle):
+
+Tiny lift (translateY(-2px))
+
+Slight brighter background
+
+NO glow, NO border-light
+
+🔹 DO NOT CHANGE ANYTHING ELSE:
+
+Don’t touch Predictive Maintenance
+
+Don’t touch Seasons Bar
+
+Don’t touch layout
+
+No logic changes
+
+Only update styling for Smart Analytics cards
+
+✔️ EXPECTED RESULT
+
+Your Smart Analytics will look:
+
+Clean, premium, modern, and minimal.
+
+No glow.
+No neon edges.
+Just elegant glassmorphism floating on the right side.
