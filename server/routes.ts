@@ -3884,6 +3884,15 @@ You behave EXACTLY like a real professional mechanic.
       // Use upsert to prevent duplicates
       const mechanic = await storage.upsertMechanic(mechanicData);
       
+      // CRITICAL: Link mechanic to user profile via mechanicListingId
+      // This ensures ONE shop per user and prevents duplicates
+      try {
+        await storage.updateUser(userId, { mechanicListingId: mechanic.id });
+        console.log("[POST /api/mechanics] Linked user to mechanic:", userId, "->", mechanic.id);
+      } catch (linkError) {
+        console.error("[POST /api/mechanics] Warning: Failed to link user to mechanic:", linkError);
+      }
+      
       // Log result
       console.log("[POST /api/mechanics] Mechanic upserted:", mechanic.id, {
         hasServicesDetail: !!mechanic.servicesDetail,
@@ -3934,6 +3943,13 @@ You behave EXACTLY like a real professional mechanic.
       if (req.body.negotiationNotes !== undefined) updateData.negotiationNotes = req.body.negotiationNotes;
 
       const updated = await storage.updateMechanic(req.params.id, updateData);
+      
+      // Log services update
+      console.log("[PUT /api/mechanics/:id] Updated mechanic:", req.params.id, {
+        updatedServicesDetail: !!updateData.servicesDetail,
+        servicesDetailCount: updateData.servicesDetail?.length,
+      });
+      
       res.json({ mechanic: updated });
     } catch (error: any) {
       res.status(400).json({ error: error.message });
