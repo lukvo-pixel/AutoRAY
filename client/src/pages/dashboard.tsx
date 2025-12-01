@@ -605,43 +605,80 @@ export default function Dashboard() {
 
         return (
           <div className={`seasonal-strip seasonal-${season} relative`} data-testid="strip-seasonal-maintenance">
-            {/* Hologram Scan Line */}
-            <div className="seasonal-scan-line" style={{ 
-              background: season === "winter" ? "linear-gradient(to bottom, transparent, rgba(59, 201, 255, 0.6), transparent)" :
-                          season === "spring" ? "linear-gradient(to bottom, transparent, rgba(0, 255, 149, 0.6), transparent)" :
-                          season === "summer" ? "linear-gradient(to bottom, transparent, rgba(255, 214, 112, 0.6), transparent)" :
-                          "linear-gradient(to bottom, transparent, rgba(255, 122, 61, 0.6), transparent)"
-            }} />
-
-            {/* Micro Particles */}
-            {[...Array(25)].map((_, i) => {
-              const delay = Math.random() * 10;
-              const driftX = (Math.random() - 0.5) * 80;
-              const particleColor = season === "winter" ? "rgba(59, 201, 255, 0.06)" :
-                                   season === "spring" ? "rgba(0, 255, 149, 0.06)" :
-                                   season === "summer" ? "rgba(255, 214, 112, 0.06)" :
-                                   "rgba(255, 122, 61, 0.06)";
+            {/* Subtle Snowflake Particles */}
+            {[...Array(12)].map((_, i) => {
+              const delay = Math.random() * 8;
+              const driftX = (Math.random() - 0.5) * 60;
+              const duration = 8 + Math.random() * 3;
               return (
                 <div
                   key={i}
-                  className="micro-particle"
+                  className="snowflake-particle"
                   style={{
                     left: `${Math.random() * 100}%`,
-                    backgroundColor: particleColor,
-                    animation: `micro-drift ${6 + Math.random() * 4}s linear infinite`,
+                    animation: `snowflake-gentle-drift ${duration}s linear infinite`,
                     animationDelay: `${delay}s`,
-                    "--drift-x": `${driftX}px`
+                    "--drift-x": `${driftX}px`,
+                    top: `${Math.random() * 30}px`
                   } as React.CSSProperties}
                 />
               );
             })}
 
+            {/* SVG Icon */}
+            <div className="seasonal-icon-wrapper" data-testid={`icon-season-${season}`}>
+              {season === "winter" && (
+                <svg className="seasonal-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <line x1="12" y1="1" x2="12" y2="6" />
+                  <line x1="12" y1="18" x2="12" y2="23" />
+                  <line x1="4.22" y1="4.22" x2="8.29" y2="8.29" />
+                  <line x1="15.71" y1="15.71" x2="19.78" y2="19.78" />
+                  <line x1="1" y1="12" x2="6" y2="12" />
+                  <line x1="18" y1="12" x2="23" y2="12" />
+                  <line x1="4.22" y1="19.78" x2="8.29" y2="15.71" />
+                  <line x1="15.71" y1="8.29" x2="19.78" y2="4.22" />
+                  <circle cx="12" cy="12" r="2" />
+                </svg>
+              )}
+              {season === "spring" && (
+                <svg className="seasonal-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M12 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z" />
+                  <path d="M8 6c-.5 1-2 3-2 5 0 2.5 2 4.5 4 4.5s4-2 4-4.5c0-2-1.5-4-2-5" />
+                  <path d="M6 14c1 .5 3 1 6 1s5-.5 6-1" />
+                  <path d="M8 16c.5 1 2 3 2 5 0 2.5-1 4-3 4s-3-1.5-3-4c0-2 1.5-4 2-5" />
+                  <path d="M16 16c.5 1 2 3 2 5 0 2.5-1 4-3 4s-3-1.5-3-4c0-2 1.5-4 2-5" />
+                </svg>
+              )}
+              {season === "summer" && (
+                <svg className="seasonal-icon-svg" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1">
+                  <circle cx="12" cy="12" r="5" />
+                  <line x1="12" y1="1" x2="12" y2="3" strokeWidth="2" />
+                  <line x1="12" y1="21" x2="12" y2="23" strokeWidth="2" />
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" strokeWidth="2" />
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" strokeWidth="2" />
+                  <line x1="1" y1="12" x2="3" y2="12" strokeWidth="2" />
+                  <line x1="21" y1="12" x2="23" y2="12" strokeWidth="2" />
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" strokeWidth="2" />
+                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" strokeWidth="2" />
+                </svg>
+              )}
+              {season === "fall" && (
+                <svg className="seasonal-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M12 2c-2 3-4 6-4 10 0 4.4 2.7 8 6 8s6-3.6 6-8c0-4-2-7-4-10" />
+                  <path d="M8 14c-.5-1-1-2-1-4 0-1.5.5-3 1-4" />
+                  <path d="M16 14c.5-1 1-2 1-4 0-1.5-.5-3-1-4" />
+                  <path d="M12 16v6" />
+                </svg>
+              )}
+            </div>
+
             {/* Content */}
-            <div className="seasonal-icon" data-testid={`icon-season-${season}`}>{seasonIcon}</div>
             <div className="seasonal-content">
               <div className="seasonal-title" data-testid="text-seasonal-title">{recommendations[season]}</div>
               <div className="seasonal-subtitle" data-testid="text-seasonal-subtitle">{seasonSubtitle}</div>
             </div>
+
+            {/* Button */}
             <Button 
               variant="outline" 
               size="sm"
@@ -649,7 +686,7 @@ export default function Dashboard() {
               onClick={() => document.getElementById("vehicle-system-health")?.scrollIntoView({ behavior: "smooth" })}
               data-testid="button-seasonal-maintenance"
             >
-              {t('dashboard.viewMaintenance')}
+              View Maintenance
             </Button>
           </div>
         );
