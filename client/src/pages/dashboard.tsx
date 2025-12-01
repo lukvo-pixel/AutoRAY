@@ -488,6 +488,13 @@ export default function Dashboard() {
               />
             </div>
           )}
+
+          {/* Next Booking Tile - Compact square tile under Maintenance */}
+          <div className="w-full border-t border-primary/10 pt-2.5">
+            <div className="max-w-xs">
+              <NextBookingTile />
+            </div>
+          </div>
           
           {/* Bottom Row: Vehicle Selector + Description */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 pt-1 border-t border-primary/10">
@@ -781,11 +788,8 @@ export default function Dashboard() {
       )}
       </div>
 
-      {/* Stat Cards Section - includes Next Booking tile */}
+      {/* Stat Cards Section */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-        {/* Next Booking Tile */}
-        <NextBookingTile />
-        
         {/* Stat Cards */}
         {statCards.map((stat, idx) => {
           const Icon = stat.icon;
