@@ -131,63 +131,88 @@ function SeasonalAnimation({ season }: { season: Season }) {
 }
 
 function WinterAnimation() {
+  const snowflakes = [...Array(65)];
+  
+  const Snowflake = ({ type, idx }: { type: 'small' | 'medium' | 'large'; idx: number }) => {
+    const sizeMap = { small: 12, medium: 18, large: 24 };
+    const size = sizeMap[type];
+    
+    const arms = type === 'small' ? 6 : type === 'medium' ? 8 : 6;
+    const paths = [];
+    
+    for (let i = 0; i < arms; i++) {
+      const angle = (i / arms) * Math.PI * 2;
+      const x1 = size / 2;
+      const y1 = size / 2;
+      const x2 = x1 + Math.cos(angle) * (size * 0.4);
+      const y2 = y1 + Math.sin(angle) * (size * 0.4);
+      paths.push(`M${x1},${y1} L${x2},${y2}`);
+    }
+    
+    return (
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+        <g stroke="rgba(200,230,255,0.9)" strokeWidth="0.8" fill="none" strokeLinecap="round">
+          {paths.map((path, i) => <path key={i} d={path} />)}
+        </g>
+        <circle cx={size / 2} cy={size / 2} r="1" fill="rgba(200,230,255,0.9)" />
+      </svg>
+    );
+  };
+
   return (
     <>
-      <div className="seasonal-snow" />
-      <div className="seasonal-fog" />
-      <div className="absolute inset-0 pointer-events-none">
-        {[...Array(35)].map((_, i) => (
-          <div
-            key={`snowflake-${i}`}
-            className="absolute"
-            style={{
-              left: `${(i * 2.86)}%`,
-              top: `${(i * 2) % 100}%`,
-              width: `${3 + (i % 4) * 1.5}px`,
-              height: `${3 + (i % 4) * 1.5}px`,
-              background: 'radial-gradient(circle, rgba(255,255,255,0.7), transparent)',
-              borderRadius: '50%',
-              animation: `snowdrift ${28 + i * 2.5}s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite, windgust ${8 + i % 5}s ease-in-out infinite`,
-              animationDelay: `${i * 0.8}s`,
-              opacity: 0.3 + (i % 3) * 0.15,
-              boxShadow: `0 0 2px rgba(255,255,255,0.2)`
-            }}
-          />
-        ))}
-        {[...Array(25)].map((_, i) => (
-          <div
-            key={`snow-particle-${i}`}
-            className="absolute"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${(i * 3.6) % 100}%`,
-              width: `${1 + i % 3}px`,
-              height: `${1 + i % 3}px`,
-              background: 'rgba(255,255,255,0.6)',
-              borderRadius: '50%',
-              animation: `snowgravity ${20 + i * 2}s linear infinite, windgust ${10 + i % 6}s ease-in-out infinite`,
-              animationDelay: `${i * 0.5}s`,
-              opacity: 0.2 + (i % 2) * 0.1
-            }}
-          />
-        ))}
-        {[...Array(15)].map((_, i) => (
-          <div
-            key={`snow-dust-${i}`}
-            className="absolute"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              width: `${0.5 + i % 2}px`,
-              height: `${0.5 + i % 2}px`,
-              background: 'rgba(255,255,255,0.4)',
-              borderRadius: '50%',
-              animation: `snowgravity ${35 + i * 3}s linear infinite, windgust ${12 + i % 7}s ease-in-out infinite`,
-              animationDelay: `${i * 1.5}s`,
-              opacity: 0.15
-            }}
-          />
-        ))}
+      {/* Back layer - blurred, slower */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {snowflakes.slice(0, 25).map((_, i) => {
+          const drift = (Math.random() - 0.5) * 200;
+          const duration = 8 + Math.random() * 4;
+          const delay = Math.random() * 3;
+          const types: ('small' | 'medium' | 'large')[] = ['small', 'small', 'medium'];
+          const type = types[i % types.length];
+          
+          return (
+            <div
+              key={`back-${i}`}
+              className="absolute snowflake-back"
+              style={{
+                left: `${(i * 4) % 100}%`,
+                "--drift": `${drift}px`,
+                "--opacity": "0.4",
+                animation: `snowfall-back ${duration}s linear infinite`,
+                animationDelay: `${delay}s`,
+              } as React.CSSProperties}
+            >
+              <Snowflake type={type} idx={i} />
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Front layer - sharp, varied speeds */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {snowflakes.slice(25).map((_, i) => {
+          const drift = (Math.random() - 0.5) * 150;
+          const duration = 6 + Math.random() * 6;
+          const delay = Math.random() * 4;
+          const types: ('small' | 'medium' | 'large')[] = ['small', 'medium', 'large'];
+          const type = types[i % types.length];
+          
+          return (
+            <div
+              key={`front-${i}`}
+              className="absolute snowflake-front"
+              style={{
+                left: `${(i * 3.2) % 100}%`,
+                "--drift": `${drift}px`,
+                "--opacity": "0.8",
+                animation: `snowfall-front ${duration}s linear infinite`,
+                animationDelay: `${delay}s`,
+              } as React.CSSProperties}
+            >
+              <Snowflake type={type} idx={i} />
+            </div>
+          );
+        })}
       </div>
     </>
   );

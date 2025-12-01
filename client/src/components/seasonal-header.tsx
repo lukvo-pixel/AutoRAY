@@ -36,6 +36,80 @@ export function SeasonalHeader() {
 
   const config = seasonConfig[season];
 
+  if (season === "winter") {
+    return (
+      <div className="relative mb-4">
+        <style>{`
+          @keyframes ice-drip-down {
+            0% {
+              transform: translateY(-100%);
+              opacity: 0;
+            }
+            10% {
+              opacity: 1;
+            }
+            90% {
+              opacity: 1;
+            }
+            100% {
+              transform: translateY(0);
+              opacity: 0;
+            }
+          }
+        `}</style>
+
+        {/* Frosted Glass Banner */}
+        <div 
+          className="relative mx-auto max-w-md backdrop-blur-md border border-blue-300/20 rounded-2xl p-5 text-center"
+          style={{
+            background: 'linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(200,230,255,0.05) 100%)',
+            boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.2), 0 8px 32px rgba(31, 38, 135, 0.15)',
+          }}
+        >
+          {/* Top Ice Drips */}
+          <div className="absolute -top-3 left-0 right-0 flex justify-center gap-8 pointer-events-none">
+            {[...Array(5)].map((_, i) => (
+              <svg key={`drip-${i}`} width="4" height="12" viewBox="0 0 4 12">
+                <path 
+                  d="M2 0 Q 2 4, 1 8 Q 0.5 10, 2 12" 
+                  stroke="rgba(176, 224, 230, 0.6)" 
+                  strokeWidth="0.5" 
+                  fill="none"
+                  strokeLinecap="round"
+                />
+              </svg>
+            ))}
+          </div>
+
+          {/* Inner Glow */}
+          <div 
+            className="absolute inset-0 rounded-2xl pointer-events-none"
+            style={{
+              background: 'radial-gradient(ellipse 400px 300px at 50% 0%, rgba(135, 206, 250, 0.1), transparent)',
+            }}
+          />
+
+          {/* Text Content */}
+          <div className="relative z-10">
+            <h3 className="text-lg font-bold tracking-widest text-white/90 mb-1">
+              WINTER
+            </h3>
+            <p className="text-xs text-blue-100/70 tracking-wide">
+              Brake System & Battery Check Recommended
+            </p>
+          </div>
+        </div>
+
+        {/* Minimal Info Below Banner */}
+        <div className="relative mt-3 text-center">
+          <p className="text-xs font-medium text-foreground/50 tracking-widest">
+            {config.text}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="relative mb-4">
       <style>{`
