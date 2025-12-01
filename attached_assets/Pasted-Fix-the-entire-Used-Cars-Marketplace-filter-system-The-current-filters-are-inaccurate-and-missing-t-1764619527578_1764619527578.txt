@@ -1,0 +1,68 @@
+Fix the entire Used Cars Marketplace filter system. The current filters are inaccurate and missing the most important fields. Implement the following changes:
+
+1. ADD REQUIRED FILTERS
+   - Car Make (dropdown populated from all car listings in the database)
+   - Car Model (dynamic dropdown populated only after Make is selected)
+   - Price Range (working min/max slider)
+   - Year (multi-select or checkboxes)
+   - Mileage (checkbox or slider)
+   - Body Type (Sedan, Coupe, SUV, Truck, EV, Other)
+   - Location / ZIP code (input field)
+   - Reset Filters button must fully reset all fields.
+
+2. FIX THE QUERY SYSTEM
+   - Ensure backend filtering actually works.
+   - Combine all filter conditions using AND logic.
+   - If a filter is blank (e.g., Make not selected), do NOT exclude results.
+   - Make and Model must filter correctly:
+        Example: If user selects Honda + Civic → only show Honda Civics.
+   - Support partial matches (case-insensitive).
+
+3. FIX THE UI
+   - Make & Model should be at the TOP of the filter section.
+   - Model dropdown must stay disabled until Make is chosen.
+   - Filters must auto-update immediately when changed.
+   - If zero results, show: “No cars found. Adjust your filters.”
+
+4. CARD DISPLAY FIX
+   Each car listing card MUST show:
+   - Year Make Model (e.g., 2018 Honda Civic)
+   - Mileage (e.g., 72,000 miles)
+   - Price
+   - Location
+   - Thumbnail image
+   - “View” button should open the listing page.
+
+5. BACKEND DATA STRUCTURE
+   Each car listing object should include these fields:
+   - id
+   - year
+   - make
+   - model
+   - mileage
+   - price
+   - bodyType
+   - location
+   - sellerId
+   - images
+   - description
+
+   If any fields are missing in the database, add them.
+
+6. ENSURE FILTERS WORK TOGETHER
+   Example:
+     - Make: Toyota
+     - Model: Camry
+     - Price: 0 – 25,000
+     - Mileage: <100k
+     - Year: 2019–2024
+     → Should return ONLY Toyota Camrys that match all criteria.
+
+7. TEST CASES
+   After implementing:
+   - Create 3 sample car listings with different makes & models.
+   - Verify the filters narrow results correctly.
+   - Verify Make → Model dependency works.
+   - Verify resetting filters returns all listings.
+
+This feature needs to function exactly like a real-world car marketplace (CarGurus / AutoTrader). Make sure the UI, UX, backend queries, and database models are consistent and bug-free.
