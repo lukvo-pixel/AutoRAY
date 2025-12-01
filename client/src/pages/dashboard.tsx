@@ -624,15 +624,21 @@ export default function Dashboard() {
               {/* Seasonal particles */}
               {season === "winter" && (
                 <>
-                  {[...Array(100)].map((_, i) => (
-                    <div key={`flake-${i}`} className="snowflake" style={{
-                      left: `${Math.random() * 100}%`,
-                      top: `${Math.random() * 100}%`,
-                      animationDelay: `${Math.random() * 12}s`,
-                      "--duration": `${8 + Math.random() * 6}s`,
-                      "--drift": `${(Math.random() - 0.5) * 60}px`
-                    } as React.CSSProperties} />
-                  ))}
+                  {[...Array(120)].map((_, i) => {
+                    const size = 2 + Math.random() * 5;
+                    return (
+                      <div key={`particle-${i}`} className="particle" style={{
+                        left: `${Math.random() * 100}%`,
+                        top: `${Math.random() * 100}%`,
+                        width: `${size}px`,
+                        height: `${size}px`,
+                        animationDelay: `${Math.random() * 14}s`,
+                        "--duration": `${6 + Math.random() * 10}s`,
+                        "--drift": `${(Math.random() - 0.5) * 80}px`,
+                        "--opacity": `${0.3 + Math.random() * 0.5}`
+                      } as React.CSSProperties} />
+                    );
+                  })}
                 </>
               )}
               {season === "fall" && (
