@@ -5,7 +5,7 @@ import { storage } from "./storage";
 import { db } from "./db";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { insertVehicleSchema, updateVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, type VehicleDocument, chatConversations, vizoConversations, carListings, insertMechanicReviewSchema, mechanicReviews } from "@shared/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and, or, lt, gt, gte, lte, ilike } from "drizzle-orm";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance, runEvoSyncAI } from "./ai-service";
 import { orchestratePredictions, addSSEClient, removeSSEClient } from "./prediction-orchestrator";
@@ -5527,9 +5527,127 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  // Get available car makes
+  app.get("/api/listings/makes", async (req, res) => {
+    try {
+      const allListings = await db.select({ make: carListings.make }).from(carListings).orderBy(carListings.make);
+      const makes = [...new Set(allListings.map(l => l.make))].filter(Boolean).sort();
+      res.json(makes);
+    } catch (error: any) {
+      console.error("Error fetching makes:", error);
+      res.status(500).json({ error: "Failed to fetch makes" });
+    }
+  });
+
+  // Get available car models for a specific make
+  app.get("/api/listings/models/:make", async (req, res) => {
+    try {
+      const { make } = req.params;
+      const allListings = await db.select({ model: carListings.model }).from(carListings).where(ilike(carListings.make, make)).orderBy(carListings.model);
+      const models = [...new Set(allListings.map(l => l.model))].filter(Boolean).sort();
+      res.json(models);
+    } catch (error: any) {
+      console.error("Error fetching models:", error);
+      res.status(500).json({ error: "Failed to fetch models" });
+    }
+  });
+
+  // Get listings with advanced filtering
   app.get("/api/listings", async (req, res) => {
     try {
-      const listings = await db.select().from(carListings).orderBy(desc(carListings.createdAt));
+      const {
+        search,
+        make,
+        model,
+        priceMin,
+        priceMax,
+        yearMin,
+        yearMax,
+        mileageMin,
+        mileageMax,
+        bodyType,
+        location,
+        sortBy = "newest"
+      } = req.query;
+
+      const conditions: any[] = [];
+
+      // Search (general search on make/model/description)
+      if (search) {
+        conditions.push(
+          or(
+            ilike(carListings.make, `%${search}%`),
+            ilike(carListings.model, `%${search}%`),
+            ilike(carListings.description, `%${search}%`)
+          )
+        );
+      }
+
+      // Make filter
+      if (make) {
+        conditions.push(ilike(carListings.make, make));
+      }
+
+      // Model filter
+      if (model) {
+        conditions.push(ilike(carListings.model, model));
+      }
+
+      // Price range
+      if (priceMin !== undefined) {
+        conditions.push(gte(carListings.price, parseInt(priceMin as string, 10)));
+      }
+      if (priceMax !== undefined) {
+        conditions.push(lte(carListings.price, parseInt(priceMax as string, 10)));
+      }
+
+      // Year range
+      if (yearMin !== undefined) {
+        conditions.push(gte(carListings.year, parseInt(yearMin as string, 10)));
+      }
+      if (yearMax !== undefined) {
+        conditions.push(lte(carListings.year, parseInt(yearMax as string, 10)));
+      }
+
+      // Mileage range
+      if (mileageMin !== undefined) {
+        conditions.push(gte(carListings.mileage, parseInt(mileageMin as string, 10)));
+      }
+      if (mileageMax !== undefined) {
+        conditions.push(lte(carListings.mileage, parseInt(mileageMax as string, 10)));
+      }
+
+      // Body type filter
+      if (bodyType) {
+        conditions.push(ilike(carListings.bodyType, bodyType));
+      }
+
+      // Location filter (city or state)
+      if (location) {
+        conditions.push(
+          or(
+            ilike(carListings.city, `%${location}%`),
+            ilike(carListings.state, `%${location}%`)
+          )
+        );
+      }
+
+      let query = db.select().from(carListings);
+      
+      if (conditions.length > 0) {
+        query = query.where(and(...conditions));
+      }
+
+      // Sorting
+      if (sortBy === "price-low") {
+        query = query.orderBy(carListings.price);
+      } else if (sortBy === "price-high") {
+        query = query.orderBy(desc(carListings.price));
+      } else {
+        query = query.orderBy(desc(carListings.createdAt));
+      }
+
+      const listings = await query;
       res.json(listings || []);
     } catch (error: any) {
       console.error("Error fetching listings:", error);
