@@ -472,14 +472,22 @@ export default function AIAssistant() {
   };
 
   return (
-    <div className="evosync-page h-full flex flex-col overflow-hidden bg-background">
+    <div className="h-full flex flex-col overflow-hidden bg-gradient-to-br from-background via-background/95 to-background/90">
       <div className="min-h-full flex flex-col overflow-hidden">
+        {/* Animated background effects */}
+        <div className="fixed inset-0 pointer-events-none overflow-hidden rounded-lg">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `radial-gradient(circle at 20% 50%, rgba(179, 102, 255, 0.08) 0%, transparent 50%),
+                             radial-gradient(circle at 80% 50%, rgba(0, 212, 255, 0.08) 0%, transparent 50%)`,
+          }} />
+        </div>
+
         {/* Three-Column Layout */}
         <div className="relative z-10 h-full flex flex-col">
-        {/* Header - Clean & Simple */}
-        <div className="flex-shrink-0 border-b border-primary/10 bg-background/40 backdrop-blur-sm px-6 py-3">
+        {/* Header */}
+        <div className="flex-shrink-0 border-b border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               <button
                 onClick={() => setIsDrawerOpen(!isDrawerOpen)}
                 className="icon-burger hover:opacity-70 transition-opacity"
@@ -489,11 +497,21 @@ export default function AIAssistant() {
                 <span />
                 <span />
               </button>
-              <h1 className="text-lg font-semibold">EvoSync</h1>
+              <div className="relative">
+                <div className="absolute inset-0 bg-accent/20 blur-xl rounded-lg" />
+                <div className="ai-avatar">
+                  <EvoAvatar size="sm" />
+                </div>
+              </div>
+              <div>
+                <h1 className="text-xl font-bold bg-gradient-to-r from-accent via-primary to-accent bg-clip-text text-transparent">EvoSync</h1>
+                <p className="text-xs text-muted-foreground">Chat</p>
+              </div>
             </div>
-            <div className="text-xs px-3 py-1 rounded-full border border-accent/30 bg-accent/5">
+            <Badge variant="outline" className="border-accent/30 bg-accent/5">
+              <div className={`h-2 w-2 rounded-full mr-2 ${isAIActive ? 'bg-chart-2 animate-pulse' : 'bg-accent'}`} />
               {isAIActive ? 'Analyzing...' : 'Online'}
-            </div>
+            </Badge>
           </div>
         </div>
 
@@ -618,7 +636,7 @@ export default function AIAssistant() {
         {/* Main Content - Fullscreen Chat */}
         <div className="flex-1 flex overflow-hidden gap-0">
           {/* HIDDEN LEFT PANEL - Vehicle Overview (Combined) */}
-          <div className="hidden">
+          <div className="hidden w-80 flex-shrink-0 flex flex-col p-4">
             <Card className="panel flex flex-col overflow-hidden">
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
@@ -775,23 +793,28 @@ export default function AIAssistant() {
           </div>
 
           {/* RIGHT PANEL - Chat */}
-          <div className="flex-1 flex flex-col overflow-hidden bg-background">
+          <div className="flex-1 flex flex-col overflow-hidden bg-background/40 border-l border-primary/10">
             {/* Chat Header */}
-            <div className="hidden"></div>
+            <div className="flex-shrink-0 border-b border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-3">
+              <div className="flex items-center gap-2">
+                <MessageCircle className="h-4 w-4 text-accent" />
+                <h2 className="text-sm font-semibold">EvoSync AI Assistant</h2>
+              </div>
+            </div>
 
             {/* Chat Messages - Scrollable Content */}
-            <ScrollArea className="flex-1 px-0 py-6" data-testid="scroll-chat-messages">
-              <div className="chat-wrapper">
+            <ScrollArea className="flex-1 px-6 py-4" data-testid="scroll-chat-messages">
+              <div className="space-y-4 pr-4 pb-4 chat-container">
                 {loadingHistory ? (
-                  <div className="flex items-center justify-center h-96">
+                  <div className="flex items-center justify-center min-h-96">
                     <div className="text-center">
                       <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-2" />
                       <p className="text-sm text-muted-foreground">Loading context...</p>
                     </div>
                   </div>
                 ) : chatHistory.length === 0 && !isStreaming && !streamingMessage ? (
-                  <div className="chat-empty-state">
-                    <p>Start a conversation with EvoSync</p>
+                  <div className="text-center py-8">
+                    <p className="text-sm text-muted-foreground">Start a conversation with EvoSync</p>
                   </div>
                 ) : (
                   <>
@@ -870,14 +893,14 @@ export default function AIAssistant() {
 
             {/* Smart Prompts (when empty) - Above Input Bar */}
             {chatHistory.length === 0 && !streamingMessage && !isStreaming && (
-              <div className="flex-shrink-0 px-6 py-3 space-y-2">
+              <div className="flex-shrink-0 px-6 py-3 border-t border-primary/10 space-y-2">
                 <p className="text-xs text-muted-foreground font-medium">Try Asking Me About...</p>
-                <div className="grid grid-cols-2 gap-2 max-w-screen-sm mx-auto">
+                <div className="grid grid-cols-2 gap-2">
                   {smartPrompts.map((prompt) => (
                     <button
                       key={prompt.text}
                       onClick={() => handleQuickAction(prompt.text)}
-                      className="text-left px-2 py-1.5 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-all text-xs line-clamp-2 flex items-start gap-2"
+                      className="text-left px-3 py-2 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-all text-xs line-clamp-2 flex items-start gap-2"
                       data-testid={`prompt-suggestion-${prompt.text.substring(0, 8)}`}
                     >
                       <prompt.icon className="h-3 w-3 text-primary flex-shrink-0 mt-0.5" />
@@ -889,8 +912,8 @@ export default function AIAssistant() {
             )}
 
             {/* Chat Input - Fixed at Bottom with High Z-Index */}
-            <div className="flex-shrink-0 relative z-20 bg-background px-6 py-4">
-              <form onSubmit={handleSendMessage} className="flex gap-2 chat-input-container">
+            <div className="flex-shrink-0 relative z-20 border-t border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-4">
+              <form onSubmit={handleSendMessage} className="flex gap-2">
                 <Input
                   value={chatMessage}
                   onChange={(e) => setChatMessage(e.target.value)}
