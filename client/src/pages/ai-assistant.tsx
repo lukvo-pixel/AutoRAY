@@ -509,7 +509,7 @@ export default function AIAssistant() {
         {/* AI Context Drawer */}
         <div className={`ai-drawer ${isDrawerOpen ? 'open' : ''}`}>
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-sm font-semibold">AI Context</h3>
+            <h3 className="text-sm font-semibold">EvoSync Panel</h3>
             <button
               onClick={closeDrawer}
               className="p-1 hover:bg-white/10 rounded transition-colors"
@@ -518,6 +518,30 @@ export default function AIAssistant() {
               <X className="h-4 w-4" />
             </button>
           </div>
+
+          {/* AI Profile Section */}
+          <div className="drawer-section mb-4">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="relative">
+                <div className="absolute inset-0 bg-accent/20 blur-lg rounded-lg" />
+                <div className="ai-avatar">
+                  <EvoAvatar size="sm" />
+                </div>
+              </div>
+              <div className="flex-1">
+                <p className="font-semibold text-sm">EvoSync AI</p>
+                <div className="flex items-center gap-1 mt-0.5">
+                  <div className="h-2 w-2 rounded-full bg-chart-2 animate-pulse" />
+                  <p className="text-xs text-muted-foreground">Online</p>
+                </div>
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Monitoring your vehicle in real-time with predictive analytics and smart diagnostics.
+            </p>
+          </div>
+
+          <Separator className="my-4" />
 
           {/* Vehicle Status Section */}
           <div className="drawer-section cursor-pointer hover:bg-white/8 transition-colors" onClick={handleVehicleCardClick}>
@@ -582,18 +606,72 @@ export default function AIAssistant() {
                   <span className="truncate">{action.label}</span>
                 </button>
               ))}
+              <button
+                onClick={() => { handleQuickAction("Refresh and analyze my vehicle data for any changes."); closeDrawer(); }}
+                className="quick-action w-full px-2 py-1.5 transition-colors text-xs font-medium flex items-center gap-2 text-left"
+                data-testid="button-refresh-vehicle-data"
+              >
+                <Activity className="h-3 w-3 text-primary flex-shrink-0" />
+                <span className="truncate">Refresh Vehicle Data</span>
+              </button>
+              <button
+                onClick={() => { handleQuickAction("Run a full predictive scan on my vehicle systems."); closeDrawer(); }}
+                className="quick-action w-full px-2 py-1.5 transition-colors text-xs font-medium flex items-center gap-2 text-left"
+                data-testid="button-run-predictive-scan"
+              >
+                <Zap className="h-3 w-3 text-primary flex-shrink-0" />
+                <span className="truncate">Run Predictive Scan</span>
+              </button>
+              <button
+                onClick={() => { handleQuickAction("Show me the latest alerts and critical issues."); closeDrawer(); }}
+                className="quick-action w-full px-2 py-1.5 transition-colors text-xs font-medium flex items-center gap-2 text-left"
+                data-testid="button-show-latest-alerts"
+              >
+                <AlertCircle className="h-3 w-3 text-chart-2 flex-shrink-0" />
+                <span className="truncate">Show Latest Alerts</span>
+              </button>
             </div>
           </div>
 
           <Separator className="my-4" />
 
-          {/* Quick Links Section */}
+          {/* Service Links Section */}
           <div className="drawer-section">
             <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1 mb-3">
               <Clock className="h-3 w-3 text-accent" />
-              Quick Links
+              Service & Tools
             </p>
             <div className="space-y-2">
+              <Button 
+                size="sm" 
+                variant="outline" 
+                className="quick-link w-full text-xs h-auto py-1.5" 
+                onClick={() => { setLocation("/maintenance-plan"); closeDrawer(); }}
+                data-testid="button-maintenance-plan-drawer"
+              >
+                <Wrench className="h-3 w-3 mr-1 flex-shrink-0" />
+                <span className="truncate">Maintenance Plan</span>
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline" 
+                className="quick-link w-full text-xs h-auto py-1.5"
+                onClick={() => { setLocation("/maintenance"); closeDrawer(); }}
+                data-testid="button-service-history-drawer"
+              >
+                <CheckSquare className="h-3 w-3 mr-1 flex-shrink-0" />
+                <span className="truncate">Service History</span>
+              </Button>
+              <Button 
+                size="sm" 
+                variant="outline" 
+                className="quick-link w-full text-xs h-auto py-1.5"
+                onClick={() => { setLocation("/explore-parts-finder"); closeDrawer(); }}
+                data-testid="button-parts-finder-drawer"
+              >
+                <ShoppingCart className="h-3 w-3 mr-1 flex-shrink-0" />
+                <span className="truncate">Parts Finder</span>
+              </Button>
               <Button 
                 size="sm" 
                 variant="outline" 
