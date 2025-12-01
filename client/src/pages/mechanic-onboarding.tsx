@@ -44,7 +44,7 @@ export default function MechanicOnboarding() {
         description: "Your mechanic listing has been created!",
       });
       refreshMechanicState();
-      navigate(`/mechanics/${mechanic.id}`);
+      navigate(`/explore/mechanics/${mechanic.id}`);
     },
     onError: (error: any) => {
       toast({
