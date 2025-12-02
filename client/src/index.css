@@ -97,38 +97,43 @@ div[role="presentation"] {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Task 1-2: Booking confirmation receipt-style message */
-.booking-confirmation-message {
-  max-width: 360px;
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.8) 50%, rgba(15, 51, 82, 0.6) 100%) !important;
-  border: 1px solid rgba(74, 107, 255, 0.4) !important;
-  border-radius: 20px;
+/* Task 1-2: Booking confirmation receipt-style message - Cyberpunk themed */
+.booking-receipt {
+  background: rgba(20, 20, 40, 0.55);
+  border: 1px solid rgba(0, 180, 255, 0.7);
+  box-shadow: 0 0 12px rgba(0, 180, 255, 0.4);
   padding: 16px;
-  margin: 12px 0;
-  box-shadow: 0 0 30px rgba(74, 107, 255, 0.2), inset 0 0 20px rgba(74, 107, 255, 0.05);
+  border-radius: 12px;
+  max-width: 420px;
+  color: #d9eaff;
+  font-size: 14px;
+  line-height: 1.6;
   animation: fadeIn 0.4s ease-out;
-  white-space: pre-wrap;
-  word-break: break-word;
-  line-height: 1.7;
-  font-size: 13px;
-  color: rgba(226, 232, 240, 1);
 }
 
-.booking-confirmation-message::before {
-  content: "📅 Booking Receipt • EvoSync";
-  display: block;
-  font-size: 11px;
+.booking-receipt h4 {
+  margin: 0 0 12px 0;
+  color: #66e0ff;
   font-weight: 600;
-  color: rgba(100, 180, 255, 1);
-  margin-bottom: 10px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(74, 107, 255, 0.2);
-  letter-spacing: 0.3px;
+  font-size: 16px;
 }
 
-.booking-confirmation-message strong {
-  color: rgba(100, 180, 255, 1);
+.booking-receipt p {
+  margin: 8px 0;
+  padding: 0;
+}
+
+.booking-receipt strong {
+  color: #66e0ff;
   font-weight: 600;
+}
+
+.booking-receipt .footer {
+  font-size: 12px;
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 180, 255, 0.2);
+  opacity: 0.8;
 }
 
 /* Ensure proper viewport scaling and prevent zoom-in on load */

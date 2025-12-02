@@ -1,0 +1,97 @@
+🔧 TASK: Redesign the Booking Confirmation Message Layout in the Messaging System
+
+Fix and improve the layout of the booking confirmation message that is automatically sent to the user.
+Right now the confirmation appears as one long line of text.
+I want you to:
+
+1. Wrap the confirmation message inside a styled message box
+
+Create a custom message component (React or HTML/CSS within the chat UI) such as:
+
+<div class="booking-receipt">
+   <h4>Booking Confirmed ✔️</h4>
+   <p><strong>Shop:</strong> {shopName}</p>
+   <p><strong>Address:</strong> {shopAddress}</p>
+   <p><strong>Service:</strong> {serviceName}</p>
+   <p><strong>Vehicle:</strong> {vehicleYear} {vehicleMake} {vehicleModel}</p>
+   <p><strong>Date:</strong> {formattedDate}</p>
+   <p><strong>Time:</strong> {formattedTime}</p>
+   <p class="footer">Thank you for booking with EvoSync! The mechanic will contact you if needed.</p>
+</div>
+
+Styling requirements (make it cyberpunk-themed):
+
+Rounded corners
+
+Neon blue / purple border
+
+Slight glowing shadow
+
+Transparent dark backdrop (rgba(0,0,0,0.35))
+
+Clean spacing, padding, and line height
+
+Bold labels
+
+Responsive scaling
+
+Example CSS:
+
+.booking-receipt {
+  background: rgba(20, 20, 40, 0.55);
+  border: 1px solid rgba(0, 180, 255, 0.7);
+  box-shadow: 0 0 12px rgba(0, 180, 255, 0.4);
+  padding: 16px;
+  border-radius: 12px;
+  max-width: 420px;
+  color: #d9eaff;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.booking-receipt h4 {
+  margin-top: 0;
+  color: #66e0ff;
+  font-weight: 600;
+}
+.booking-receipt .footer {
+  font-size: 12px;
+  margin-top: 8px;
+  opacity: 0.7;
+}
+
+
+Use this component wherever the booking confirmation message is generated in the backend or messaging controller.
+
+2. Make sure the confirmation message includes these fields:
+
+Shop name
+
+Shop address
+
+Service booked
+
+Vehicle year/make/model
+
+Date of appointment
+
+Time of appointment
+
+3. MESSAGE READ FIX
+
+When the user opens the message thread:
+
+Mark all messages in that thread as read
+
+Remove the unread badge count in the sidebar immediately
+
+The unread badge should update in real time.
+
+4. Prevent message spam (apply a throttle)
+
+Add a throttle so the system can only send ONE confirmation message per booking.
+If a booking is already confirmed, DO NOT send duplicate messages.
+
+5. DO NOT change normal chat messages — only style the booking confirmation
+
+Make sure normal user messages remain unchanged. Only the automated booking receipt should be reformatted.

@@ -4767,18 +4767,19 @@ Thank you for booking with EvoSync! The mechanic will review and contact you if 
               const shopAddr = mechanic?.address || "Location not specified";
               const serviceName = booking.serviceNeeded || "Service";
               
-              messageContent = `✅ Booking Confirmed
-
-Shop: ${shopName}
-Address: ${shopAddr}
-Service: ${serviceName}
-Vehicle: ${vehicleInfo}
-Date: ${appointmentDate}   Time: ${appointmentTime}
-
-Booking ID: ${bookingId}
-Status: Confirmed
-
-Thank you for booking with EvoSync. The mechanic will review your request and contact you if needed.`;
+              // Structured JSON format for the frontend to render as a component
+              const confirmationData = {
+                type: "booking_receipt",
+                bookingId,
+                shop: shopName,
+                address: shopAddr,
+                service: serviceName,
+                vehicle: vehicleInfo,
+                date: appointmentDate,
+                time: appointmentTime
+              };
+              
+              messageContent = JSON.stringify(confirmationData);
             } else {
               // Define system messages for other statuses
               const systemMessageTemplates: Record<string, string> = {

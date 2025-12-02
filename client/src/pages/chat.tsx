@@ -680,28 +680,32 @@ export default function ChatPage() {
                         const showTimestamp = idx === 0 || (messages[idx-1] && new Date(messages[idx-1].createdAt).getTime() - new Date(msg.createdAt).getTime() > 600000);
                         
                         if (isSystem) {
-                          const isBookingConfirmation = msg.content?.includes('✅') && msg.content?.includes('Booking Confirmed');
+                          let isBookingReceipt = false;
+                          let receiptData: any = null;
+                          
+                          try {
+                            const parsed = JSON.parse(msg.content || '{}');
+                            if (parsed.type === 'booking_receipt') {
+                              isBookingReceipt = true;
+                              receiptData = parsed;
+                            }
+                          } catch (e) {
+                            // Not JSON, treat as normal system message
+                          }
+                          
                           return (
                             <div key={msg.id} data-testid={`message-${msg.id}`}>
-                              <div className={`flex py-3 px-2 ${isBookingConfirmation ? 'justify-center' : 'justify-center'}`}>
-                                {isBookingConfirmation ? (
-                                  <div className="booking-confirmation-message">
-                                    {msg.content?.split('\n').map((line: string, idx: number) => {
-                                      if (line.includes('✅')) {
-                                        return null; // The ::before pseudo-element handles the header
-                                      }
-                                      const labelMatch = line.match(/^([^:]+):/);
-                                      if (labelMatch) {
-                                        const label = labelMatch[1];
-                                        const value = line.substring(label.length + 1).trim();
-                                        return (
-                                          <div key={idx}>
-                                            <strong>{label}:</strong> {value}
-                                          </div>
-                                        );
-                                      }
-                                      return <div key={idx}>{line}</div>;
-                                    }).filter(Boolean)}
+                              <div className="flex py-3 px-2 justify-center">
+                                {isBookingReceipt && receiptData ? (
+                                  <div className="booking-receipt">
+                                    <h4>Booking Confirmed ✔️</h4>
+                                    <p><strong>Shop:</strong> {receiptData.shop}</p>
+                                    <p><strong>Address:</strong> {receiptData.address}</p>
+                                    <p><strong>Service:</strong> {receiptData.service}</p>
+                                    <p><strong>Vehicle:</strong> {receiptData.vehicle}</p>
+                                    <p><strong>Date:</strong> {receiptData.date}</p>
+                                    <p><strong>Time:</strong> {receiptData.time}</p>
+                                    <p className="footer">Thank you for booking with EvoSync! The mechanic will contact you if needed.</p>
                                   </div>
                                 ) : (
                                   <div className="bg-slate-700/30 border border-slate-600/50 rounded-lg px-3 py-2 text-xs text-slate-300 text-center max-w-sm">
