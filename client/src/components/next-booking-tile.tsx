@@ -39,7 +39,7 @@ function NoUpcomingBookingCard() {
     <div className="rounded-xl border border-white/10 bg-[#0F131A]/70 backdrop-blur-xl p-6 flex flex-col items-center justify-center text-center">
       <p className="text-white/80 text-lg font-semibold mb-2">No upcoming appointments</p>
       <p className="text-white/60 text-sm mb-4">Stay on top of your maintenance schedule.</p>
-      <Link href="/mechanics" className="px-4 py-2 rounded-lg bg-[var(--accent)] text-white font-medium shadow-lg hover:opacity-90 transition inline-block" data-testid="button-book-next-appointment">
+      <Link href="/explore/mechanics" className="px-4 py-2 rounded-lg bg-[var(--accent)] text-white font-medium shadow-lg hover:opacity-90 transition inline-block" data-testid="button-book-next-appointment">
         Book Your Next Appointment
       </Link>
     </div>
