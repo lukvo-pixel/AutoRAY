@@ -697,34 +697,19 @@ export default function ChatPage() {
                             <div key={msg.id} data-testid={`message-${msg.id}`}>
                               <div className="flex py-3 px-2 justify-center">
                                 {isBookingReceipt && bookingData ? (
-                                  <div className="booking-receipt">
-                                    <div className="booking-header">Booking Confirmed ✓</div>
-                                    <div className="booking-field">
-                                      <span className="booking-field-label">Shop:</span>
-                                      <span className="booking-field-value">{bookingData.shop || 'N/A'}</span>
-                                    </div>
-                                    <div className="booking-field">
-                                      <span className="booking-field-label">Address:</span>
-                                      <span className="booking-field-value">{bookingData.address || 'N/A'}</span>
-                                    </div>
-                                    <div className="booking-field">
-                                      <span className="booking-field-label">Service:</span>
-                                      <span className="booking-field-value">{bookingData.service || 'N/A'}</span>
-                                    </div>
-                                    <div className="booking-field">
-                                      <span className="booking-field-label">Vehicle:</span>
-                                      <span className="booking-field-value">{bookingData.vehicle || 'N/A'}</span>
-                                    </div>
-                                    <div className="booking-field">
-                                      <span className="booking-field-label">Date:</span>
-                                      <span className="booking-field-value">{bookingData.date || 'N/A'}</span>
-                                    </div>
-                                    <div className="booking-field">
-                                      <span className="booking-field-label">Time:</span>
-                                      <span className="booking-field-value">{bookingData.time || 'N/A'}</span>
-                                    </div>
-                                    <div className="booking-footer">Thank you for booking with EvoSync.</div>
-                                  </div>
+                                  <div className="booking-receipt">{`╔════════════════════════════╗
+║  Booking Confirmed ✓       ║
+║                            ║
+║  Shop: ${(bookingData.shop || 'N/A').padEnd(20).substring(0, 20)} ║
+║  Address: ${(bookingData.address || 'N/A').padEnd(16).substring(0, 16)} ║
+║  Service: ${(bookingData.service || 'N/A').padEnd(16).substring(0, 16)} ║
+║  Vehicle: ${(bookingData.vehicle || 'N/A').padEnd(16).substring(0, 16)} ║
+║  Date: ${(bookingData.date || 'N/A').padEnd(19).substring(0, 19)} ║
+║  Time: ${(bookingData.time || 'N/A').padEnd(20).substring(0, 20)} ║
+║                            ║
+║  Thank you for choosing    ║
+║  EvoSync Auto Services.    ║
+╚════════════════════════════╝`}</div>
                                 ) : (
                                   <div className="bg-slate-700/30 border border-slate-600/50 rounded-lg px-3 py-2 text-xs text-slate-300 text-center max-w-sm">
                                     {msg.content || ''}
