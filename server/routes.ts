@@ -4683,55 +4683,6 @@ You behave EXACTLY like a real professional mechanic.
       await storage.createMessage(conversation.id, userId, JSON.stringify(bookingReceiptData), "booking_receipt", mechanicId, "client");
       console.log("[Booking] Created successfully:", booking.id, "conversation:", conversation?.id, "confirmation message sent");
       
-      
-      // Get mechanic details for notifications
-      const mechanic = await storage.getMechanicById(mechanicId);
-      
-      // ✅ CRITICAL FIX: Create conversation for two-way messaging
-      try {
-        const conversation = await storage.getOrCreateMechanicConversation(mechanicId, userId, booking.id);
-        
-        // ✅ Get vehicle details for the receipt
-        const vehicle = vehicleId ? await storage.getVehicle(vehicleId) : null;
-        
-        // ✅ Format date and time from requestedDate
-        let appointmentDate = "Not specified";
-        let appointmentTime = "Not specified";
-        if (requestedDate) {
-          const dateObj = new Date(requestedDate);
-          appointmentDate = dateObj.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
-          appointmentTime = dateObj.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
-        }
-        
-        // ✅ Create receipt-style message with EXACT format requested (includes vehicle info)
-        const vehicleInfo = vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Vehicle information not available";
-        const receiptMessage = `Your Booking is Confirmed!
-
-Shop: ${mechanic?.businessName || "Your Mechanic"}
-Address: ${mechanic?.address || "Location not specified"}
-Service: ${serviceType}
-Vehicle: ${vehicleInfo}
-Date: ${appointmentDate}
-Time: ${appointmentTime}
-
-Thank you for booking with EvoSync! The mechanic will review and contact you if needed.`;
-
-        // ✅ Send receipt message to conversation (use userId as sender so it appears in customer's inbox)
-        const systemMessage = await storage.createMessage(
-          conversation.id,
-          userId,
-          receiptMessage
-        );
-        
-        console.log(`[Booking→Chat] Created conversation ${conversation.id} with receipt message`);
-        
-        // ✅ Update booking with conversationId for reference
-        booking.conversationId = conversation.id;
-      } catch (chatError) {
-        console.error("[Booking→Chat] Failed to create conversation/message:", chatError);
-        // Don't fail booking if chat creation fails
-      }
-      
       res.json({ success: true, booking });
     } catch (error: any) {
       console.error("[Booking] Database error:", error.message);
