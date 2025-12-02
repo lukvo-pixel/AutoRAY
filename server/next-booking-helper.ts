@@ -52,7 +52,7 @@ export async function getNextBooking(userId: string): Promise<NextBooking | null
       mechanicId: booking.mechanicId,
       mechanicName: booking.mechanicName || "Mechanic",
       vehicleName: booking.vehicleName || "Your Vehicle",
-      status: "confirmed",
+      status: booking.status === "pending" ? "pending" : "confirmed",
     };
   } catch (error) {
     console.error("Error fetching next booking:", error);
