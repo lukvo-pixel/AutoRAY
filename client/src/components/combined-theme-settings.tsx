@@ -60,8 +60,7 @@ export function CombinedThemeSettings() {
       {isOpen && (
         <div
           ref={dropdownRef}
-          className="absolute w-72 bg-[var(--panel-bg)] backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl p-4 z-50 space-y-4 animate-in fade-in slide-in-from-top-2"
-          style={{ right: "20px", top: "60px" }}
+          className={`theme-panel space-y-4 ${isOpen ? "open" : ""}`}
         >
           <div className="text-xs font-semibold text-white/80 uppercase tracking-wider">
             Theme Settings
@@ -83,6 +82,7 @@ export function CombinedThemeSettings() {
                   style={{
                     borderColor: boxTheme === key ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.1)",
                   }}
+                  data-testid={`button-box-theme-${key}`}
                 >
                   {theme.name}
                 </button>
@@ -106,9 +106,10 @@ export function CombinedThemeSettings() {
                       : "border border-white/10 text-white/70 hover:text-white/90"
                   }`}
                   style={{
-                    borderColor: globalTheme === key ? "var(--accent)" : "rgba(255,255,255,0.1)",
-                    backgroundColor: globalTheme === key ? `var(--accent)20` : "rgba(255,255,255,0.03)",
+                    borderColor: globalTheme === key ? "rgba(120,160,255,0.6)" : "rgba(255,255,255,0.1)",
+                    backgroundColor: globalTheme === key ? "rgba(120,160,255,0.15)" : "rgba(255,255,255,0.03)",
                   }}
+                  data-testid={`button-global-theme-${key}`}
                 >
                   {theme.name}
                 </button>

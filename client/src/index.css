@@ -57,6 +57,31 @@ a,
   text-shadow: 0 0 12px var(--accent-glow);
 }
 
+/* Theme Panel - Fixed Futuristic Styling (Never changes with themes) */
+.theme-panel {
+  position: absolute;
+  top: 70px;
+  right: 25px;
+  width: 288px;
+  background: rgba(20, 20, 35, 0.85) !important;
+  border: 1px solid rgba(120, 160, 255, 0.25) !important;
+  backdrop-filter: blur(14px) !important;
+  box-shadow: 0 0 25px rgba(0, 200, 255, 0.25) !important;
+  border-radius: 18px !important;
+  padding: 16px !important;
+  z-index: 50;
+  opacity: 0;
+  transform: translateY(-5px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.theme-panel.open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
 /* Chat Tabs Styling */
 .chat-tabs {
   display: flex;
