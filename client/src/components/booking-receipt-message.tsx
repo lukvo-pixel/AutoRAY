@@ -17,51 +17,50 @@ export function BookingReceiptMessage({
   time,
   timestamp,
 }: BookingReceiptMessageProps) {
+  const msgTime = new Date(timestamp).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+  
   return (
-    <div className="w-full flex justify-center mb-4" data-testid="booking-receipt-message">
-      <div className="bg-gradient-to-r from-slate-700/60 to-slate-800/60 border border-slate-600/40 rounded-xl p-6 max-w-md backdrop-blur-sm shadow-lg">
-        <div className="flex items-center gap-2 mb-4">
-          <span className="text-xl">📄</span>
-          <h3 className="font-bold text-lg text-white">Booking Confirmed</h3>
-        </div>
+    <div className="w-full flex justify-start px-2 py-2" data-testid="booking-receipt-message">
+      <div className="bg-card border-2 border-cyan-500/70 rounded-lg p-4 max-w-sm shadow-md">
+        <h3 className="font-bold text-base text-foreground mb-3">Booking Confirmation</h3>
         
-        <div className="space-y-2.5 text-sm text-slate-200">
-          <div className="flex justify-between items-start">
-            <span className="font-semibold text-slate-300">Shop:</span>
-            <span className="text-right max-w-xs">{shop || "N/A"}</span>
+        <div className="space-y-2 text-sm text-foreground/90 font-medium">
+          <div className="flex flex-col">
+            <span className="font-semibold text-foreground/70">Shop:</span>
+            <span className="text-foreground">{shop || "N/A"}</span>
           </div>
           
-          <div className="flex justify-between items-start">
-            <span className="font-semibold text-slate-300">Address:</span>
-            <span className="text-right max-w-xs">{address || "N/A"}</span>
+          <div className="flex flex-col">
+            <span className="font-semibold text-foreground/70">Address:</span>
+            <span className="text-foreground">{address || "N/A"}</span>
           </div>
           
-          <div className="flex justify-between items-start">
-            <span className="font-semibold text-slate-300">Service:</span>
-            <span className="text-right max-w-xs">{service || "N/A"}</span>
+          <div className="flex flex-col">
+            <span className="font-semibold text-foreground/70">Service:</span>
+            <span className="text-foreground">{service || "N/A"}</span>
           </div>
           
-          <div className="flex justify-between items-start">
-            <span className="font-semibold text-slate-300">Vehicle:</span>
-            <span className="text-right max-w-xs">{vehicle || "N/A"}</span>
+          <div className="flex flex-col">
+            <span className="font-semibold text-foreground/70">Vehicle:</span>
+            <span className="text-foreground">{vehicle || "N/A"}</span>
           </div>
           
-          <div className="flex justify-between items-start">
-            <span className="font-semibold text-slate-300">Date:</span>
-            <span className="text-right max-w-xs">{date || "N/A"}</span>
+          <div className="flex flex-col">
+            <span className="font-semibold text-foreground/70">Date:</span>
+            <span className="text-foreground">{date || "N/A"}</span>
           </div>
           
-          <div className="flex justify-between items-start">
-            <span className="font-semibold text-slate-300">Time:</span>
-            <span className="text-right max-w-xs">{time || "N/A"}</span>
+          <div className="flex flex-col">
+            <span className="font-semibold text-foreground/70">Time:</span>
+            <span className="text-foreground">{time || "N/A"}</span>
           </div>
         </div>
         
-        <div className="mt-4 pt-4 border-t border-slate-600/40 text-xs text-slate-400">
+        <div className="mt-3 pt-3 border-t border-border text-xs text-foreground/60">
           Thank you for booking with EvoSync! The mechanic will reach out if additional information is needed.
         </div>
         
-        <div className="text-xs text-slate-500 mt-3">{new Date(timestamp).toLocaleTimeString()}</div>
+        <div className="text-xs text-foreground/40 mt-2">{msgTime}</div>
       </div>
     </div>
   );

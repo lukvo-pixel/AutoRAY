@@ -4483,19 +4483,22 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(404).json({ error: "Mechanic not found" });
       }
 
-      // Create or get conversation for this booking
-      const conversation = await storage.getOrCreateMechanicConversation(mechanicId, userId);
-      
-      // Create booking in the new unified bookings table with conversationId
-      const booking = await storage.createBooking({
+      // Create booking first
+      let booking = await storage.createBooking({
         userId,
         mechanicId,
         vehicleId,
-        conversationId: conversation?.id || null,
+        conversationId: null,
         serviceNeeded: serviceType,
         additionalDetails: description || "",
         preferredDate: requestedDate ? new Date(requestedDate) : undefined,
       });
+      
+      // Create UNIQUE conversation for this booking
+      const conversation = await storage.getOrCreateMechanicConversation(mechanicId, userId, booking.id);
+      
+      // Update booking with conversationId
+      booking = await storage.updateBooking(booking.id, { conversationId: conversation.id });
 
       // Send SMS notification to mechanic if Pro/Premium tier
       if (mechanic.subscriptionTier !== "free" && mechanic.phone && mechanic.leadNotificationsEnabled) {
@@ -4597,20 +4600,23 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(400).json({ error: "Missing required fields" });
       }
       
-      // Create or get conversation for this booking (one per booking: customerId + mechanicId + bookingId)
-      const conversation = await storage.getOrCreateMechanicConversation(mechanicId, userId);
-      
-      // Create unified booking in the bookings table with conversationId
-      const booking = await storage.createBooking({
+      // NOTE: We'll create the conversation AFTER booking is created so we can pass bookingId
+      let booking = await storage.createBooking({
         userId,
         mechanicId,
         vehicleId,
-        conversationId: conversation?.id || null,
+        conversationId: null, // Will update after conversation is created
         serviceNeeded: serviceType,
         additionalDetails: description || null,
         preferredDate: requestedDate ? new Date(requestedDate) : null,
         status: "pending",
       });
+      
+      // Now create a UNIQUE conversation for this specific booking
+      const conversation = await storage.getOrCreateMechanicConversation(mechanicId, userId, booking.id);
+      
+      // Update booking with conversationId
+      booking = await storage.updateBooking(booking.id, { conversationId: conversation.id });
       
       console.log("[Booking] Created successfully:", booking.id, "conversation:", conversation?.id);
       

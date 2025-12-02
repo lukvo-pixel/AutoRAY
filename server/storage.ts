@@ -774,7 +774,22 @@ export class DatabaseStorage implements IStorage {
       throw new Error("Mechanic not found");
     }
     
-    // Check if conversation already exists between mechanic and customer
+    // For bookings: ALWAYS create a NEW conversation (never reuse)
+    if (bookingId) {
+      const [conversation] = await db
+        .insert(chatConversations)
+        .values({
+          mechanicId: mechanicId,
+          userId: customerId,
+          bookingId: bookingId,
+          lastMessageAt: new Date(),
+          createdAt: new Date(),
+        })
+        .returning();
+      return conversation;
+    }
+    
+    // For general messages: Check if conversation already exists between mechanic and customer
     const existing = await db.select().from(chatConversations).where(
       and(eq(chatConversations.mechanicId, mechanicId), eq(chatConversations.userId, customerId))
     );
@@ -789,7 +804,7 @@ export class DatabaseStorage implements IStorage {
       .values({
         mechanicId: mechanicId,
         userId: customerId,
-        bookingId: bookingId || null,
+        bookingId: null,
         lastMessageAt: new Date(),
         createdAt: new Date(),
       })

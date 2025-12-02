@@ -1,0 +1,141 @@
+Fix the booking → messaging system. The messages are currently grouped into ONE conversation thread and overlapping. I need each booking confirmation to generate a NEW separate message item, not merge into the same “mechanic” thread.
+
+WHAT TO FIX (DO ALL OF THIS):
+1. FIX BOOKING MESSAGE SEPARATION
+
+Right now, every confirmation message is being appended into the same conversation.
+You must update the backend + front-end message creation logic:
+
+Every booking confirmation must generate a new message record in the messages table.
+
+DO NOT group multiple booking messages under the same “conversationId.”
+
+Each booking should create:
+
+A unique message ID
+
+A unique timestamp
+
+A new entry inside conversations so it shows as a separate chat on the left inbox list
+
+Make sure messages NEVER overwrite or stack into each other.
+
+This is the main error. Fix the database write function + the chat rendering map logic.
+
+2. FIX THE MESSAGE UI LAYOUT
+
+Replace the current long skinny bubble with a square card message format:
+
+Card must look like this:
+
+———————————————
+Booking Confirmation  
+Shop: {shopName}  
+Address: {address}  
+Service: {service}  
+Vehicle: {vehicle}  
+Date: {date}  
+Time: {time}  
+
+Thank you for booking with EvoSync!  
+———————————————
+
+
+Design requirements:
+
+Rounded rectangle box (10–14px radius)
+
+White text, clear spacing
+
+Bigger readable font
+
+Remove the old thin blue bubble style
+
+Proper padding
+
+Do not squash text into a single line
+
+3. FIX READ RECEIPTS
+
+When I open a message:
+
+Mark the message as read
+
+Remove the unread badge counter
+
+Update the message preview on the left panel
+
+Ensure unread count never gets stuck at 9+
+
+4. FIX TIMESTAMPS
+
+Timestamps must:
+
+Use the real server time
+
+Apply correct timezone
+
+NEVER reuse or duplicate old timestamps
+
+Show correctly under each message
+
+5. FIX THE OVERLAP BUG
+
+Messages are stacking on top of each other because the renderer is not assigning unique keys.
+
+Fix:
+
+Each message component MUST use message.id as the React key.
+
+Do not reuse or recycle keys.
+
+Ensure messages render independently with vertical spacing.
+
+6. FIX THE LEFT SIDEBAR INBOX
+
+Right now only TWO inbox items appear even if there are 9 messages.
+
+Fix:
+
+Inbox list must show EACH conversation thread separately.
+
+Booking confirmations cannot be grouped under the same mechanic thread.
+
+Make sure each new booking creates a new conversation object in the inbox list.
+
+7. ADD RATE LIMITING ("TRAFFIC LIGHT")
+
+Prevent users from being spammed with repeated booking confirmations:
+
+Add logic:
+
+If a booking confirmation was already sent in the past 30 seconds,
+do NOT send another one.
+
+8. AFTER FIXING — TEST THESE SCENARIOS
+
+Make sure these ALL work:
+
+Book 3 different services → should create 3 separate messages
+
+Each message should appear as its own inbox item
+
+Clicking a message should mark it as read
+
+Layout should be box-style, not bubble
+
+Timestamps must be correct
+
+No overlapping messages
+
+⚠️ IMPORTANT:
+
+Do NOT modify unrelated code. Only update:
+
+booking confirmation message generator
+
+conversation creation logic
+
+message database schema updates (if needed)
+
+message UI rendering components
