@@ -34,8 +34,7 @@ export async function getNextBooking(userId: string): Promise<NextBooking | null
       .where(
         and(
           eq(bookings.userId, userId),
-          inArray(bookings.status, ["pending", "accepted", "in_service"]),
-          isNotNull(bookings.preferredDate)
+          inArray(bookings.status, ["pending", "accepted", "in_service"])
         )
       )
       .orderBy(bookings.preferredDate)

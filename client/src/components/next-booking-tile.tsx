@@ -65,12 +65,12 @@ export function NextBookingTile() {
     );
   }
 
-  // Check if booking date is in the past
+  // Check if booking date is in the past (only if date exists)
   const now = new Date();
-  const bookingDate = nextBooking ? new Date(nextBooking.startDateTime || "") : null;
+  const bookingDate = nextBooking?.startDateTime ? new Date(nextBooking.startDateTime) : null;
   const isPast = bookingDate && bookingDate < now;
 
-  if (!nextBooking || isPast) {
+  if (!nextBooking || (bookingDate && isPast)) {
     return <NoUpcomingBookingCard />;
   }
 
@@ -82,7 +82,9 @@ export function NextBookingTile() {
       <CardContent className="pt-4 pb-4 px-4 space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1">
-            <p className="text-xs text-muted-foreground uppercase tracking-tight">Next Booking</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-tight">
+              {isPending && !bookingDate ? "Booking Request" : "Next Booking"}
+            </p>
           </div>
           <Badge
             variant="outline"
