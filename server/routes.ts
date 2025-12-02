@@ -4061,10 +4061,14 @@ You behave EXACTLY like a real professional mechanic.
       // CRITICAL: Link mechanic to user profile via mechanicListingId
       // This ensures ONE shop per user and prevents duplicates
       try {
-        await storage.updateUser(userId, { mechanicListingId: mechanic.id });
+        await storage.updateUser(userId, { 
+          mechanicListingId: mechanic.id,
+          role: "mechanic"  // Set user role to mechanic when shop is created
+        });
         console.log("[POST /api/mechanics] ✓ User linked to mechanic:", {
           userId,
           mechanicId: mechanic.id,
+          role: "mechanic"
         });
       } catch (linkError) {
         console.error("[POST /api/mechanics] ✗ Failed to link user to mechanic:", linkError);
@@ -4267,6 +4271,16 @@ You behave EXACTLY like a real professional mechanic.
 
       // Delete the mechanic listing
       await storage.deleteMechanic(req.params.id);
+      
+      // Reset user role when mechanic shop is deleted
+      try {
+        await storage.updateUser(mechanicUserId, { 
+          role: null,
+          mechanicListingId: null 
+        });
+      } catch (e) {
+        console.warn("Failed to reset user role after mechanic deletion:", e);
+      }
 
       res.json({ success: true, message: "Shop deleted successfully" });
     } catch (error: any) {
