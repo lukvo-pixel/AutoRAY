@@ -1,0 +1,179 @@
+You are working on my AutoRAY / EvoSync app.
+
+Current critical bug:
+- Messages sent from the mechanic side (Mechanic → Customer) in the **Mechanic > Customer Inbox / Mechanic Messages** area do NOT show up for the user in the **Main > Messages > Mechanic** tab.
+- Booking confirmation messages often don’t send at all, or they are saved as one big JSON blob instead of separate, clean chat messages.
+
+Goal:
+1) Fix the mechanic–customer messaging pipeline so that messages ALWAYS sync between:
+   - Mechanic side: `Mechanic > Customer Inbox / Mechanic Messages`
+   - User side: `Main > Messages > Mechanic`
+2) Fix booking confirmation so that **every booking** creates a proper, readable confirmation message sent to the user as a chat bubble in that mechanic conversation.
+
+----------------------------------------------------------------------
+Step 1 – Understand the data model
+----------------------------------------------------------------------
+1. Search the codebase for the message model/schema. Look for names like:
+   - `Message`, `ChatMessage`, `Conversation`
+   - fields like `senderId`, `receiverId`, `conversationId`, `shopId`, `userId`, `type`, `content`.
+2. Also find the booking model:
+   - `Booking`, `ServiceBooking`, `Appointment`
+   - it should have `id`, `customerId` (or `userId`), `mechanicShopId` (or `shopId`), `service`, `date`, `time`, etc.
+
+Make sure the `Message` type supports AT LEAST:
+- `id`
+- `senderId`
+- `receiverId`
+- `mechanicShopId` (or `shopId` if that’s what we use)
+- `customerId` / `userId`
+- `content` (string)
+- `type` (normal, booking_receipt, system, etc.)
+- `createdAt`
+If any of these are missing or named inconsistently, add/align them across backend and frontend.
+
+Define a clear **conversation key**:
+- A conversation between ONE mechanic shop and ONE user should be uniquely identified by:
+  (`mechanicShopId`, `customerId`)
+Use this pair consistently when querying messages for both sides.
+
+----------------------------------------------------------------------
+Step 2 – Fix message creation (mechanic sending)
+----------------------------------------------------------------------
+1. Find the API route / server handler used when the mechanic sends a message from:
+   - `Mechanic > Customer Inbox` or `Mechanic Messages`.
+   It might be something like:
+   - `POST /api/messages/mechanic`
+   - `POST /api/mechanic/messages`
+   - or a TRPC procedure `messages.sendFromMechanic` etc.
+
+2. In this handler:
+   - Make sure we are creating a `Message` record with:
+     - `senderId` = the **mechanic shop’s account id** (or mechanic user id, whichever you use consistently)
+     - `receiverId` = the **customer userId** from the selected conversation
+     - `mechanicShopId` = the mechanic shop id
+     - `customerId` (or `userId`) = the customer id
+     - `type` = `"normal"`
+     - `content` = the text the mechanic typed
+   - Do **NOT** append JSON or multiple messages into one `content` field. Every send = one row in the `Message` table.
+
+3. On success, return the full `Message` object.
+
+----------------------------------------------------------------------
+Step 3 – Fix fetching messages for both sides
+----------------------------------------------------------------------
+1. Find the code that loads messages on the **user side** in:
+   - `Main > Messages > Mechanic tab`
+   Search for components / hooks like `MechanicMessages`, `useMechanicMessages`, `getMechanicMessages`, or TRPC queries.
+
+2. Make sure this query:
+   - Filters messages by the same conversation key:
+     - `mechanicShopId = selectedMechanicShopId`
+     - `customerId = currentUserId`
+   - Orders by `createdAt ASC`.
+
+3. Do the same for the **mechanic side**:
+   - In the mechanic portal `Customer Inbox / Mechanic Messages`, ensure the query uses:
+     - `mechanicShopId = currentMechanicShopId`
+     - `customerId = selectedCustomerId`
+     - sorted by `createdAt ASC`.
+
+4. Ensure **no concatenation**:
+   - If the code currently parses or concatenates JSON blobs into a single “meta message” (I saw behavior like `{"type":"booking_receipt", ...}` showing up as raw JSON), remove that.
+   - Instead, store the human-readable confirmation text directly in `content`, and store metadata in separate fields if needed.
+
+----------------------------------------------------------------------
+Step 4 – Fix booking confirmation auto-message
+----------------------------------------------------------------------
+1. Search the backend for where bookings are:
+   - Created
+   - Confirmed by the mechanic
+   Example terms to search:
+   - `"Confirm Booking"`, `"Mark Completed"`, `"booking_receipt"`, `"sendBookingReceipt"`, `"Service request sent to mechanic"`.
+
+2. In the code path that runs when a booking is successfully confirmed / accepted:
+   - After the booking status is updated to `confirmed`, call a helper function like `sendBookingConfirmationMessage(booking)`.
+
+3. Implement `sendBookingConfirmationMessage(booking)` on the server:
+
+   - It should:
+     - Look up the mechanic shop (name + address).
+     - Look up the customer user and vehicle.
+     - Build a **clean, readable text** string, e.g.:
+
+       `"Your booking is confirmed! 
+        Shop: ${shop.name}
+        Address: ${shop.address || "Not specified"}
+        Service: ${booking.serviceName}
+        Vehicle: ${vehicleYear} ${vehicleMake} ${vehicleModel}
+        Date: ${formattedDate}
+        Time: ${formattedTime}
+
+        Thank you for booking with EvoSync! The mechanic will review and contact you if needed."`
+
+     - Create a new `Message` row with:
+       - `type = "booking_receipt"`
+       - `senderId = mechanicShopId`
+       - `receiverId = booking.customerId`
+       - `mechanicShopId = mechanicShopId`
+       - `customerId = booking.customerId`
+       - `content = the multi-line confirmation message above`
+       - Correct `createdAt`.
+
+4. Do **not** reuse an existing message row for each new booking. Every booking confirmation must create a **new message row** so messages don’t overlap.
+
+----------------------------------------------------------------------
+Step 5 – Make sure it actually appears in both UIs
+----------------------------------------------------------------------
+1. After creating a message (from mechanic or from booking confirmation), either:
+   - Emit a websocket / pusher event to both:
+     - the mechanic conversation
+     - the user conversation
+   OR
+   - At minimum, refetch the messages list on both sides when the page is revisited.
+
+2. Verify:
+   - As a **user**:
+     - Create and confirm a booking.
+     - Open `Messages > Mechanic`.
+     - You should see one new message bubble with the formatted confirmation text.
+   - As a **mechanic**:
+     - In `Customer Inbox / Mechanic Messages`, open that customer.
+     - You should see the same confirmation message in the thread, plus any replies.
+
+----------------------------------------------------------------------
+Step 6 – Fix unread count & seen status
+----------------------------------------------------------------------
+1. Ensure the `Message` model has an `isRead` or `readAt` field.
+2. When the user opens a conversation:
+   - On the server, mark all messages in that conversation where:
+     - `receiverId = currentUserId`
+     - `isRead = false`
+   - set `isRead = true` / `readAt = now`.
+3. Use this to:
+   - Update the per-conversation unread badge (small number next to the mechanic/client in the list).
+   - Update the global `Messages` count (the `9+` bubble next to Messages in the sidebar).
+   - Once all messages are read, the count should disappear.
+
+----------------------------------------------------------------------
+Step 7 – Message bubble alignment
+----------------------------------------------------------------------
+1. In the React components that render message bubbles (both for user and mechanic views):
+   - For each message:
+     - If `message.senderId === currentUserId` → render on the **right** (outgoing bubble).
+     - Else → render on the **left** (incoming bubble).
+2. Make sure this logic is applied in BOTH:
+   - User Messages page
+   - Mechanic Messages / Customer Inbox
+
+Right now both sides are rendering on the same side for some conversations; fix this by using the correct `senderId` comparison as described.
+
+----------------------------------------------------------------------
+Summary of what to deliver
+----------------------------------------------------------------------
+- Mechanic → Customer messages are saved as separate rows and visible on the user side.
+- Booking confirmation automatically creates a new, clean message per booking.
+- No raw JSON blobs in the chat.
+- Messages align left/right depending on sender.
+- Unread badges and the `9+` badge update correctly when the conversation is opened.
+
+Make all these changes now, and adjust any TypeScript types, Prisma schema, and React components as needed so the app compiles and behaves as described.
