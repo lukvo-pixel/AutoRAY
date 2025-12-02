@@ -1,0 +1,146 @@
+You need to restructure the Theme System into TWO separate theme groups inside ONE dropdown:
+
+1. BOX THEME (affects cards/panels/command center/smart analytics/etc.)
+2. GLOBAL THEME (affects background, navbar, sidebar, accent glow, hologram color, buttons, text colors).
+
+Make ONE combined dropdown with two labeled sections:
+
+-------------------------
+THEME SETTINGS
+  • Box Theme
+      - Frosted Glass
+      - Matte Navy
+      - Carbon Fiber
+      - Rose Quartz
+      - Deep Space
+  • Global Theme
+      - Neon Cyan
+      - Electric Purple
+      - Aqua
+      - Forest Green
+      - Orange
+-------------------------
+
+When a user clicks a box theme, ONLY update box-related CSS variables.  
+When a user clicks a global theme, ONLY update the global variables.
+
+DO NOT mix them together.
+
+-------------------------------------
+CREATE TWO VARIABLE SETS:
+-------------------------------------
+
+BOX THEMES:
+const boxThemes = {
+  frostedGlass: {
+    "--box-bg": "rgba(255,255,255,0.08)",
+    "--box-border": "rgba(255,255,255,0.18)",
+    "--box-shadow": "0 0 20px rgba(255,255,255,0.1)"
+  },
+  matteNavy: {
+    "--box-bg": "#0f1628",
+    "--box-border": "rgba(100,120,160,0.2)",
+    "--box-shadow": "0 0 20px rgba(45,70,120,0.2)"
+  },
+  carbonFiber: {
+    "--box-bg": "#1a1a1a",
+    "--box-border": "rgba(255,255,255,0.05)",
+    "--box-shadow": "0px 0px 12px rgba(0,0,0,0.6)"
+  },
+  roseQuartz: {
+    "--box-bg": "rgba(255,182,193,0.06)",
+    "--box-border": "rgba(255,182,193,0.2)",
+    "--box-shadow": "0 0 20px rgba(255,182,193,0.18)"
+  },
+  deepSpace: {
+    "--box-bg": "rgba(20,10,40,0.5)",
+    "--box-border": "rgba(150,120,255,0.22)",
+    "--box-shadow": "0 0 25px rgba(120,80,255,0.3)"
+  }
+};
+
+GLOBAL THEMES:
+const globalThemes = {
+  neonCyan: {
+    "--accent": "#00ffff",
+    "--accent-glow": "rgba(0,255,255,0.4)",
+    "--bg-primary": "#050b12",
+    "--bg-secondary": "#0b1320",
+    "--text-primary": "#e2faff",
+    "--hologram": "#00ffff"
+  },
+  electricPurple: {
+    "--accent": "#a259ff",
+    "--accent-glow": "rgba(162,89,255,0.4)",
+    "--bg-primary": "#080411",
+    "--bg-secondary": "#130826",
+    "--text-primary": "#f3e8ff",
+    "--hologram": "#a259ff"
+  },
+  aqua: {
+    "--accent": "#2ee6d6",
+    "--accent-glow": "rgba(46,230,214,0.4)",
+    "--bg-primary": "#021210",
+    "--bg-secondary": "#07201b",
+    "--text-primary": "#d7fffa",
+    "--hologram": "#2ee6d6"
+  },
+  forestGreen: {
+    "--accent": "#2ecc71",
+    "--accent-glow": "rgba(46,204,113,0.35)",
+    "--bg-primary": "#041008",
+    "--bg-secondary": "#0a1d12",
+    "--text-primary": "#e6fff0",
+    "--hologram": "#2ecc71"
+  },
+  orange: {
+    "--accent": "#ff9f43",
+    "--accent-glow": "rgba(255,159,67,0.35)",
+    "--bg-primary": "#140d03",
+    "--bg-secondary": "#1a1204",
+    "--text-primary": "#fff4e6",
+    "--hologram": "#ff9f43"
+  }
+};
+
+-------------------------------------
+THEME SWITCHING LOGIC:
+-------------------------------------
+
+Create two functions:
+
+function applyBoxTheme(themeName) {
+  const vars = boxThemes[themeName];
+  Object.keys(vars).forEach(key => {
+    document.documentElement.style.setProperty(key, vars[key]);
+  });
+}
+
+function applyGlobalTheme(themeName) {
+  const vars = globalThemes[themeName];
+  Object.keys(vars).forEach(key => {
+    document.documentElement.style.setProperty(key, vars[key]);
+  });
+}
+
+-------------------------------------
+UI REQUIREMENTS:
+-------------------------------------
+
+1. The dropdown shows two titles: "Box Theme" and "Website Theme".
+2. Clicking a theme instantly updates only its own variable group.
+3. Add a selected/highlight state so users know which theme is active.
+4. Save BOTH themes to localStorage so they persist on reload.
+5. Update all cards to use:
+   background: var(--box-bg);
+   border: 1px solid var(--box-border);
+   box-shadow: var(--box-shadow);
+
+6. Update the entire website to use global variables:
+   background: var(--bg-primary);
+   color: var(--text-primary);
+   accents, buttons, hologram, etc. use var(--accent).
+
+-------------------------------------
+Make sure both theme systems do NOT override each other.
+-------------------------------------

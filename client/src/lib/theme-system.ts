@@ -1,112 +1,138 @@
-// Complete Theme System for AutoRAY
-export interface ThemeDefinition {
-  name: string;
-  accent: string;
-  sidebarBg: string;
-  navbarBg: string;
-  panelBg: string;
-  glow: string;
-  gradientFrom: string;
-  gradientVia: string;
-  gradientTo: string;
-}
+// Dual Theme System: Box Themes + Global Themes
 
-export const THEMES: Record<string, ThemeDefinition> = {
-  neon: {
-    name: "Neon Cyan",
-    accent: "#3BA4FF",
-    sidebarBg: "#071018",
-    navbarBg: "#0A1420",
-    panelBg: "#0D1826",
-    glow: "rgba(59, 164, 255, 0.55)",
-    gradientFrom: "#00B4E5",
-    gradientVia: "#1AD9FF",
-    gradientTo: "#3BA4FF",
+export const BOX_THEMES = {
+  frostedGlass: {
+    name: "Frosted Glass",
+    vars: {
+      "--box-bg": "rgba(255,255,255,0.08)",
+      "--box-border": "rgba(255,255,255,0.18)",
+      "--box-shadow": "0 0 20px rgba(255,255,255,0.1)",
+    },
   },
-  purple: {
-    name: "Electric Purple",
-    accent: "#A45BFF",
-    sidebarBg: "#0F0A18",
-    navbarBg: "#170F25",
-    panelBg: "#1F1533",
-    glow: "rgba(164, 91, 255, 0.55)",
-    gradientFrom: "#9A4DFF",
-    gradientVia: "#B576FF",
-    gradientTo: "#D4A5FF",
+  matteNavy: {
+    name: "Matte Navy",
+    vars: {
+      "--box-bg": "#0f1628",
+      "--box-border": "rgba(100,120,160,0.2)",
+      "--box-shadow": "0 0 20px rgba(45,70,120,0.2)",
+    },
   },
-  pink: {
-    name: "Hot Pink",
-    accent: "#FF5BC2",
-    sidebarBg: "#180612",
-    navbarBg: "#2A0C1E",
-    panelBg: "#38122A",
-    glow: "rgba(255, 91, 194, 0.55)",
-    gradientFrom: "#FF1493",
-    gradientVia: "#FF5BC2",
-    gradientTo: "#FF8FDB",
+  carbonFiber: {
+    name: "Carbon Fiber",
+    vars: {
+      "--box-bg": "#1a1a1a",
+      "--box-border": "rgba(255,255,255,0.05)",
+      "--box-shadow": "0px 0px 12px rgba(0,0,0,0.6)",
+    },
   },
-  aqua: {
-    name: "Aqua",
-    accent: "#4BFFEA",
-    sidebarBg: "#041514",
-    navbarBg: "#0A2624",
-    panelBg: "#0F2F2D",
-    glow: "rgba(75, 255, 234, 0.55)",
-    gradientFrom: "#00FFE0",
-    gradientVia: "#2FFFED",
-    gradientTo: "#5CFFF7",
+  roseQuartz: {
+    name: "Rose Quartz",
+    vars: {
+      "--box-bg": "rgba(255,182,193,0.06)",
+      "--box-border": "rgba(255,182,193,0.2)",
+      "--box-shadow": "0 0 20px rgba(255,182,193,0.18)",
+    },
   },
-  green: {
-    name: "Forest Green",
-    accent: "#00FF9C",
-    sidebarBg: "#04130C",
-    navbarBg: "#062017",
-    panelBg: "#0A2F22",
-    glow: "rgba(0, 255, 156, 0.55)",
-    gradientFrom: "#00FF88",
-    gradientVia: "#00FF9C",
-    gradientTo: "#33FFAA",
-  },
-  orange: {
-    name: "Orange",
-    accent: "#FF6A3D",
-    sidebarBg: "#1A0E08",
-    navbarBg: "#2A160E",
-    panelBg: "#3A1E14",
-    glow: "rgba(255, 106, 61, 0.55)",
-    gradientFrom: "#FF5522",
-    gradientVia: "#FF6A3D",
-    gradientTo: "#FF8855",
+  deepSpace: {
+    name: "Deep Space",
+    vars: {
+      "--box-bg": "rgba(20,10,40,0.5)",
+      "--box-border": "rgba(150,120,255,0.22)",
+      "--box-shadow": "0 0 25px rgba(120,80,255,0.3)",
+    },
   },
 };
 
-export function applyTheme(themeName: string) {
-  const theme = THEMES[themeName];
+export const GLOBAL_THEMES = {
+  neonCyan: {
+    name: "Neon Cyan",
+    vars: {
+      "--accent": "#00ffff",
+      "--accent-glow": "rgba(0,255,255,0.4)",
+      "--bg-primary": "#050b12",
+      "--bg-secondary": "#0b1320",
+      "--text-primary": "#e2faff",
+      "--hologram": "#00ffff",
+    },
+  },
+  electricPurple: {
+    name: "Electric Purple",
+    vars: {
+      "--accent": "#a259ff",
+      "--accent-glow": "rgba(162,89,255,0.4)",
+      "--bg-primary": "#080411",
+      "--bg-secondary": "#130826",
+      "--text-primary": "#f3e8ff",
+      "--hologram": "#a259ff",
+    },
+  },
+  aqua: {
+    name: "Aqua",
+    vars: {
+      "--accent": "#2ee6d6",
+      "--accent-glow": "rgba(46,230,214,0.4)",
+      "--bg-primary": "#021210",
+      "--bg-secondary": "#07201b",
+      "--text-primary": "#d7fffa",
+      "--hologram": "#2ee6d6",
+    },
+  },
+  forestGreen: {
+    name: "Forest Green",
+    vars: {
+      "--accent": "#2ecc71",
+      "--accent-glow": "rgba(46,204,113,0.35)",
+      "--bg-primary": "#041008",
+      "--bg-secondary": "#0a1d12",
+      "--text-primary": "#e6fff0",
+      "--hologram": "#2ecc71",
+    },
+  },
+  orange: {
+    name: "Orange",
+    vars: {
+      "--accent": "#ff9f43",
+      "--accent-glow": "rgba(255,159,67,0.35)",
+      "--bg-primary": "#140d03",
+      "--bg-secondary": "#1a1204",
+      "--text-primary": "#fff4e6",
+      "--hologram": "#ff9f43",
+    },
+  },
+};
+
+export function applyBoxTheme(themeName: string) {
+  const theme = BOX_THEMES[themeName as keyof typeof BOX_THEMES];
   if (!theme) return;
 
-  const root = document.documentElement;
-  root.style.setProperty("--accent", theme.accent);
-  root.style.setProperty("--sidebar-bg", theme.sidebarBg);
-  root.style.setProperty("--navbar-bg", theme.navbarBg);
-  root.style.setProperty("--panel-bg", theme.panelBg);
-  root.style.setProperty("--glow", theme.glow);
-  root.style.setProperty("--gradient-from", theme.gradientFrom);
-  root.style.setProperty("--gradient-via", theme.gradientVia);
-  root.style.setProperty("--gradient-to", theme.gradientTo);
-
-  localStorage.setItem("autoray-theme", themeName);
+  Object.entries(theme.vars).forEach(([key, value]) => {
+    document.documentElement.style.setProperty(key, value);
+  });
+  localStorage.setItem("box-theme", themeName);
 }
 
-export function loadSavedTheme() {
+export function applyGlobalTheme(themeName: string) {
+  const theme = GLOBAL_THEMES[themeName as keyof typeof GLOBAL_THEMES];
+  if (!theme) return;
+
+  Object.entries(theme.vars).forEach(([key, value]) => {
+    document.documentElement.style.setProperty(key, value);
+  });
+  localStorage.setItem("global-theme", themeName);
+}
+
+export function loadSavedThemes() {
   if (typeof window === "undefined") return;
-  const saved = localStorage.getItem("autoray-theme");
-  if (saved && THEMES[saved]) {
-    applyTheme(saved);
-  } else {
-    applyTheme("neon");
-  }
+  const boxTheme = localStorage.getItem("box-theme") || "frostedGlass";
+  const globalTheme = localStorage.getItem("global-theme") || "neonCyan";
+  applyBoxTheme(boxTheme);
+  applyGlobalTheme(globalTheme);
 }
 
-export function getThemeNames() {
-  return Object.keys(THEMES);
+export function getSavedBoxTheme() {
+  return localStorage.getItem("box-theme") || "frostedGlass";
+}
+
+export function getSavedGlobalTheme() {
+  return localStorage.getItem("global-theme") || "neonCyan";
 }

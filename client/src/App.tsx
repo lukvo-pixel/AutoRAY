@@ -10,8 +10,8 @@ import { CombinedThemeDropdown } from "@/components/combined-theme-dropdown";
 import { LanguageSelector } from "@/components/language-selector";
 import { DesignCustomizer } from "@/components/design-customizer";
 import { ColorThemePicker, applyThemeColor } from "@/components/color-theme-picker";
-import { FullThemePicker } from "@/components/full-theme-picker";
-import { loadSavedTheme } from "@/lib/theme-system";
+import { CombinedThemeSettings } from "@/components/combined-theme-settings";
+import { loadSavedThemes } from "@/lib/theme-system";
 import { FloatingChat } from "@/components/floating-chat";
 import { ExploreNav } from "@/components/explore-nav";
 import { CommentsProvider } from "@/contexts/comments-context";
@@ -328,12 +328,9 @@ function AppContent() {
   // SSE listener for real-time prediction updates (continues even when tab changes)
   usePredictionSSE(isAuthenticated);
 
-  // Load saved theme on mount
+  // Load saved themes on mount
   useEffect(() => {
-    const savedColor = localStorage.getItem("theme-color");
-    if (savedColor) {
-      applyThemeColor(savedColor);
-    }
+    loadSavedThemes();
   }, []);
 
   // Apply color mode to document with proper scoping
@@ -377,28 +374,7 @@ function AppContent() {
                   <div className="flex items-center gap-4">
                     <SidebarTrigger data-testid="button-sidebar-toggle" className="navbar-icon" />
                     <ExploreNav />
-                    {/* Simple inline color picker */}
-                    <div className="flex items-center gap-2 bg-white/5 px-3 py-2 rounded-lg border border-white/10">
-                      <span className="text-xs text-white/60">Theme:</span>
-                      {[
-                        { color: "#00E5FF", name: "Cyan" },
-                        { color: "#9A4DFF", name: "Purple" },
-                        { color: "#FF2AA3", name: "Pink" },
-                        { color: "#00E0C5", name: "Teal" },
-                      ].map((preset) => (
-                        <button
-                          key={preset.color}
-                          onClick={() => {
-                            applyThemeColor(preset.color);
-                            localStorage.setItem("theme-color", preset.color);
-                          }}
-                          className="h-4 w-4 rounded-full border border-white/30 hover:border-white transition-all cursor-pointer hover:scale-110"
-                          style={{ backgroundColor: preset.color }}
-                          title={preset.name}
-                        />
-                      ))}
-                    </div>
-                    <FullThemePicker />
+                    <CombinedThemeSettings />
                   </div>
                   <div className="navbar-user ml-auto flex items-center gap-3">
                     <DesignCustomizer />

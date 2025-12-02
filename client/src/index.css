@@ -2,16 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ===== AutoRAY Theme System ===== */
+/* ===== Dual Theme System ===== */
 :root {
-  --accent: #3BA4FF;
-  --sidebar-bg: #071018;
-  --navbar-bg: #0A1420;
-  --panel-bg: #0D1826;
-  --glow: rgba(59, 164, 255, 0.55);
-  --gradient-from: #00B4E5;
-  --gradient-via: #1AD9FF;
-  --gradient-to: #3BA4FF;
+  /* Box Theme Defaults */
+  --box-bg: rgba(255,255,255,0.08);
+  --box-border: rgba(255,255,255,0.18);
+  --box-shadow: 0 0 20px rgba(255,255,255,0.1);
+
+  /* Global Theme Defaults */
+  --accent: #00ffff;
+  --accent-glow: rgba(0,255,255,0.4);
+  --bg-primary: #050b12;
+  --bg-secondary: #0b1320;
+  --text-primary: #e2faff;
+  --hologram: #00ffff;
+
+  /* Legacy compatibility */
+  --sidebar-bg: var(--bg-primary);
+  --navbar-bg: var(--bg-secondary);
+  --panel-bg: var(--box-bg);
+  --glow: var(--accent-glow);
+  --gradient-from: var(--accent);
+  --gradient-via: var(--accent);
+  --gradient-to: var(--accent);
 }
 
 /* Chat Tabs Styling */
