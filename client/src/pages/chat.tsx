@@ -717,14 +717,14 @@ export default function ChatPage() {
                                 <span className="text-xs text-muted-foreground/60">{format(new Date(msg.createdAt), "h:mm a")}</span>
                               </div>
                             )}
-                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-2`}>
+                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-2 py-1`}>
                               <div style={{ maxWidth: '70%', marginLeft: isMe ? '0' : '8px', marginRight: isMe ? '8px' : '0' }}>
                                 <div
-                                  style={{ borderRadius: '18px', padding: msg.type === "image" ? '4px' : '8px 12px', animation: 'fadeIn 0.3s ease-in' }}
-                                  className={`text-xs ${
+                                  style={{ borderRadius: '18px', padding: msg.type === "image" ? '4px' : '12px 16px', animation: 'slideInBooking 0.3s ease-out' }}
+                                  className={`text-xs transition-all ${
                                     isMe
-                                      ? "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-500/20"
-                                      : "bg-slate-700/60 text-slate-100 border border-slate-600/30"
+                                      ? "bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-500 text-white shadow-lg shadow-blue-500/40 hover:shadow-blue-500/60"
+                                      : "mechanic-message-bubble text-slate-100"
                                   }`}
                                 >
                                   {msg.type === "image" && msg.imageUrl ? (
