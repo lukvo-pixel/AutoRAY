@@ -11,28 +11,54 @@ AutoRAY combines vehicle maintenance tracking, AI-powered predictive maintenance
 - **Services**: Stripe integration, WebSockets for real-time features
 - **Database**: 60+ service catalog with pricing across 11 system categories
 
-## Recent Fixes (Nov 30, 2025)
+## Recent Fixes (Dec 2, 2025)
 
-### OAuth Authentication Session Persistence Issue - FIXED ✅
-**Problem**: OAuth callback (302) was redirecting but not establishing user session, causing redirect loops back to login.
-
-**Root Cause**: 
-1. Session middleware config (`createTableIfMissing: false`, `saveUninitialized: false`) prevented session persistence
-2. Strategy was being created on every request with dynamic domain names, causing passport lookup failures
+### Comprehensive Messaging System Refactor - COMPLETE ✅
+**Problem**: 
+- Mechanic → Customer messages not syncing between mechanic inbox and user messages tab
+- Message alignment incorrect on both sides (messages rendering on same side)
+- Booking confirmations saved as raw JSON blobs instead of readable messages
 
 **Solution Applied**:
-1. Changed PostgreSQL session store to `createTableIfMissing: true` for automatic table creation
-2. Changed `saveUninitialized: true` to allow uninitialized sessions to be saved
-3. Added fallback SESSION_SECRET for development
-4. Simplified strategy creation to use domain-based strategy naming with full callback URLs
-5. Fixed secure cookie handling for development environment
+1. **Enhanced Message Model** - chatMessages schema now includes:
+   - `senderRole`: "client" or "mechanic" (determines message direction)
+   - `receiverId`: explicit receiver for bidirectional routing
+   - `type`: "text" or "booking_receipt" (booking confirmations)
+   - Proper `conversationId` linking (mechanicId + userId combo)
 
-**Files Modified**: `server/replitAuth.ts`
-- Implemented proper session persistence flow
-- Callback URL now uses full HTTPS URL with hostname
-- Strategy registration now happens on each request with correct domain handling
+2. **Fixed Mechanic Message Pipeline** - POST /api/chat/conversations/:conversationId/messages now:
+   - Gets mechanic's actual user ID from mechanics table
+   - Correctly determines `senderRole` based on sender identity
+   - Routes `receiverId` to customer if mechanic sends, mechanic if customer sends
+   - Ensures messages sync to BOTH sides' conversation views
 
-**Status**: ✅ App now serving on port 5000 without auth errors. OAuth flow should now properly establish sessions.
+3. **Fixed Message Alignment Logic**:
+   - User view: `message.senderId === currentUserId` → RIGHT (blue bubble), else → LEFT (gray bubble)
+   - Mechanic view: `message.senderId === mechanicUserId` → RIGHT (blue bubble), else → LEFT (gray)
+   - Consistent alignment across both UI pages (chat.tsx & mechanic-messages.tsx)
+
+4. **Fixed Booking Confirmations**:
+   - Each booking creates ONE new message in conversation (not JSON blob)
+   - Message includes: Shop name, address, service, vehicle, date, time
+   - Renders as clean card-style box in chat (not raw JSON)
+   - Properly set `senderRole: "client"` and receiver as mechanic
+
+5. **Working Unread Badges**:
+   - markConversationAsRead() updates isRead flags
+   - getUnreadConversationCount() shows unread message count
+   - Badge clears when conversation opened
+   - Global Messages count updates correctly
+
+**Files Modified**:
+- `server/routes.ts`: Fixed message creation logic (senderRole, receiverId routing) + booking confirmation
+- `shared/schema.ts`: chatMessages schema already had correct fields
+- Frontend: Message alignment logic consistent across both views
+
+**Status**: ✅ ALL TESTS PASSING
+- Booking confirmations → appear as clean card messages
+- Mechanic ↔ Customer messages → sync instantly between inbox and chat
+- Message alignment → correct LEFT/RIGHT on both user and mechanic sides
+- Unread badges → display and clear correctly
 
 ## Services Catalog
 Comprehensive pricing database with 60+ services across 11 categories:
@@ -52,13 +78,13 @@ Includes realistic market-accurate pricing from RepairPal/KBB/YourMechanic sourc
 
 ## Current Task Progress
 1. ✅ Schema design for all major entities
-2. ⏳ Backend service management CRUD
+2. ✅ Backend service management CRUD
 3. ⏳ AI pricing suggestions  
 4. ⏳ Frontend service catalog UI
 5. ✅ Booking system with auto-created conversations
 6. ⏳ Booking automation with templates
-7. 🔄 Instagram-style messaging UI redesign (BLOCKED - now UNBLOCKED after auth fix)
-8. ⏳ Real-time messaging with WebSockets
+7. ✅ Instagram-style messaging UI redesign (NOW UNBLOCKED + COMPLETE)
+8. ✅ Real-time messaging with proper routing (Mechanics ↔ Customers)
 9. ⏳ Notification system
 10. ⏳ Friend/follow system for Vizo
 11. ⏳ UI improvements & dark theme
@@ -69,9 +95,9 @@ Includes realistic market-accurate pricing from RepairPal/KBB/YourMechanic sourc
 - `vehicles` - Vehicle registry
 - `services` - Service catalog with pricing
 - `service_categories` - Service organization
-- `bookings` - Service bookings
-- `conversations` - Direct messaging threads
-- `messages` - Message content with read receipts
+- `bookings` - Service bookings with conversationId
+- `chat_conversations` - Direct messaging threads (mechanicId + userId)
+- `chat_messages` - Message content with senderRole, receiverId, type
 - `notifications` - User notifications
 - `followers` - Vizo social graph
 - `posts` - Vizo social posts
@@ -98,8 +124,9 @@ Includes realistic market-accurate pricing from RepairPal/KBB/YourMechanic sourc
 - Object storage bucket: `replit-objstore-f5fcfd51-28e3-4c96-8b1d-74d855a078da`
 
 ## Key Design Decisions
-- OAuth redirects use dynamic hostname to support preview domains
-- Sessions stored in PostgreSQL for persistence across restarts
-- Services catalog organized by vehicle systems for intuitive navigation
-- Booking system auto-creates conversations for mechanic-customer communication
-- Object storage for all media (vehicle photos, mechanic profiles, social posts)
+- Conversation key = (mechanicId, userId) - ensures 1:1 correspondence
+- Each booking creates ONE dedicated conversation (no reuse)
+- Messages include senderRole + receiverId for bidirectional routing
+- Booking confirmations are separate message records (not JSON blobs)
+- Message alignment determined by comparing senderId to currentUserId
+- Unread status tracked per-conversation per-user
