@@ -1,0 +1,162 @@
+I need you to fix the ENTIRE messaging + booking confirmation system. Follow every instruction carefully:
+
+1. FIX BOOKING CONFIRMATION MESSAGES
+❗ Problem:
+
+When a user books an appointment, the confirmation message does NOT:
+
+Create a new message bubble
+
+Separate messages properly
+
+Format the confirmation message into a clean box
+
+Display correct date/time
+
+Include correct shop name, service, vehicle, and address
+
+Match the style of modern SMS confirmation layouts
+
+✅ REQUIRED FIX:
+
+When a booking is created:
+
+Generate a brand-new message object with a unique message ID and store it in the correct chat thread.
+
+The confirmation message MUST look like this:
+
+📄 Booking Confirmation  
+Shop: {shopName}  
+Address: {shopAddress}  
+Service: {serviceName}  
+Vehicle: {year} {make} {model}  
+Date: {formattedDate}  
+Time: {formattedTime}  
+
+Thank you for booking with EvoSync! Your mechanic will review and reach out if needed.
+
+UI REQUIREMENTS:
+
+Message should appear inside a rectangular bubble (not rounded like chat).
+
+Background: #142340 (or similar dark-blue glassmorphism)
+
+Padding: 16px
+
+Rounded corners: 10px
+
+Text left-aligned
+
+Spacing between lines
+
+No overlapping messages
+
+Each message must appear as its own bubble, one per booking.
+
+DO NOT reuse old message bubbles. Always create a new one.
+
+2. FIX THE MESSAGE THREAD ORGANIZATION
+❗ Problems:
+
+Messages from multiple bookings are stacking incorrectly
+
+Messages overlap
+
+Messages appear inside the SAME bubble
+
+The user inbox shows only 2 threads even though many messages were sent
+
+✅ REQUIRED FIX:
+
+Every mechanic is ONE conversation thread.
+Inside that thread:
+
+Every new booking confirmation is a new message bubble
+
+DO NOT append new messages to existing bubbles
+
+Ensure messages are sorted by timestamp (ascending)
+
+If the mechanic is the same, send all messages into their conversation, but always as separate messages.
+
+3. FIX TIMESTAMPS
+❗ Problem:
+
+Times show wrong values or repeat incorrectly.
+
+✅ REQUIRED FIX:
+
+Every message must store:
+
+createdAt: new Date().toISOString()
+
+
+And display formatted time:
+
+h:mm A or Day, Month Date, Year
+
+4. FIX UNREAD MESSAGE COUNTER ("9+")
+❗ Problem:
+
+Unread message count does NOT decrease when messages are opened.
+
+✅ REQUIRED FIX:
+
+When the user opens a conversation:
+
+Mark all messages in that thread as read: true
+
+Decrease the unread counter accordingly
+
+If messages <= 0 → remove the number badge entirely
+
+Unread count should update in:
+
+Sidebar
+
+Top-left "Messages" menu
+
+Chat thread list
+
+5. UPDATE DATABASE SCHEMA IF NEEDED
+
+Every message should contain:
+
+{
+  id: string,
+  threadId: string,
+  senderId: string,
+  receiverId: string,
+  type: "text" | "booking_receipt",
+  content: string,
+  createdAt: string,
+  read: boolean
+}
+
+6. ENSURE BOOKING TRIGGERS NEW MESSAGE
+
+When booking is successful:
+
+Call the function sendMechanicMessage() (or whatever exists)
+
+Pass in the formatted confirmation text
+
+It MUST push a new message bubble to the mechanic thread
+
+DO NOT reuse previous bubbles or message arrays
+
+7. VISUAL REQUIREMENT — CONFIRMATION BOX STYLE
+
+Implement a dedicated React component:
+
+<BookingConfirmationMessage
+    shopName=""
+    shopAddress=""
+    service=""
+    vehicle=""
+    date=""
+    time=""
+/>
+
+
+This must render the rectangular box design like SMS confirmations.
