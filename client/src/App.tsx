@@ -377,8 +377,29 @@ function AppContent() {
                     <SidebarTrigger data-testid="button-sidebar-toggle" className="navbar-icon" />
                     <ExploreNav />
                   </div>
-                  <div className="navbar-user ml-auto">
-                    <ColorThemePicker />
+                  <div className="navbar-user ml-auto flex items-center gap-3">
+                    {/* Simple inline color picker */}
+                    <div className="flex items-center gap-2 bg-white/5 px-3 py-2 rounded-lg border border-white/10">
+                      <span className="text-xs text-white/60">Theme:</span>
+                      {[
+                        { color: "#00E5FF", name: "Cyan" },
+                        { color: "#9A4DFF", name: "Purple" },
+                        { color: "#FF2AA3", name: "Pink" },
+                        { color: "#00E0C5", name: "Teal" },
+                      ].map((preset) => (
+                        <button
+                          key={preset.color}
+                          onClick={() => {
+                            document.documentElement.style.setProperty("--accent", preset.color);
+                            document.documentElement.style.setProperty("--primary", preset.color);
+                            localStorage.setItem("theme-color", preset.color);
+                          }}
+                          className="h-4 w-4 rounded-full border border-white/30 hover:border-white transition-all cursor-pointer hover:scale-110"
+                          style={{ backgroundColor: preset.color }}
+                          title={preset.name}
+                        />
+                      ))}
+                    </div>
                     <DesignCustomizer />
                     <LanguageSelector />
                     <CombinedThemeDropdown
