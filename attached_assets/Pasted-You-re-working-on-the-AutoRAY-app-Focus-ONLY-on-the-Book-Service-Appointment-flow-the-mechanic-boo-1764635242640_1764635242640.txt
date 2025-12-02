@@ -1,0 +1,96 @@
+You’re working on the AutoRAY app.
+Focus ONLY on the Book Service Appointment flow (the mechanic booking screen with the date + time grid).
+
+Current BUG
+
+Right now, when a user selects a time slot in the booking modal:
+
+The UI glitches/flashes, and
+
+The system immediately submits the booking and shows a “success” message / toast,
+
+Even though the user never pressed a final Submit / Confirm button.
+
+It looks like simply clicking a time cell is triggering the booking API call instead of just selecting that time.
+
+What I WANT instead
+
+Clicking a time slot should NOT submit the booking.
+
+It should ONLY:
+
+Visually mark that time slot as selected (highlighted state).
+
+Update the internal selectedTime (or equivalent) state.
+
+The user should then be able to scroll down and press a clear CTA button to actually submit the appointment, for example:
+
+“Confirm Appointment” / “Book Appointment”
+
+The booking should only be created when the user clicks that submit button, not on time selection.
+
+Required behavior / UX
+
+The Submit / Confirm button is:
+
+Disabled until required fields are filled:
+
+Vehicle selected
+
+Service type selected
+
+Date selected
+
+Time selected
+
+Enabled once everything is selected.
+
+When the user clicks a different time slot:
+
+Only the selected time changes and is highlighted.
+
+No API call is made until the user presses the submit button.
+
+When the user presses the submit button:
+
+Call the existing booking API (reuse current logic).
+
+Show a loading state on the button to prevent double-submits.
+
+On success, show the success message and then close/reset the modal.
+
+On error, show an error message but keep the modal open so the user can adjust.
+
+Implementation hints
+
+Find the component that renders the time grid / time slots inside the booking modal.
+
+Remove any direct booking submission calls (API calls, onSubmit, createBooking etc.) from the time slot click handler.
+
+That handler should only update local state: selectedTime, selectedSlotId, etc.
+
+Ensure the main form submit handler (the Confirm / Book button at the bottom of the modal) is the only place that:
+
+Calls the booking API
+
+Triggers the success toast / success UI
+
+Closes the modal
+
+Acceptance criteria
+
+Clicking a time slot:
+
+No success toast
+
+No API call
+
+Only highlights the selected time
+
+The user can scroll down and must press the Confirm / Book button to actually create the appointment.
+
+No visual glitch when clicking a time.
+
+Booking still works end-to-end once the submit button is pressed.
+
+Please update the booking flow to match this behavior and clean up any old code that still auto-submits on time selection.
