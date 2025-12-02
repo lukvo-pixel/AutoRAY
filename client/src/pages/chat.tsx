@@ -106,6 +106,15 @@ export default function ChatPage() {
   useEffect(() => {
     setActiveConversation(selectedConversation);
     setNotificationActiveTab(activeTab);
+    
+    // Clear unread badge when opening conversation
+    if (selectedConversation) {
+      try {
+        apiRequest(`/api/chat/conversations/${selectedConversation}/mark-read`, "POST", {}).catch(() => {});
+      } catch (e) {
+        // Silently fail if endpoint doesn't exist
+      }
+    }
   }, [selectedConversation, activeTab, setActiveConversation, setNotificationActiveTab]);
 
   // Clear caches and reset state when tab switches
@@ -717,42 +726,33 @@ export default function ChatPage() {
                         }
                         
                         return (
-                          <div key={msg.id} data-testid={`message-${msg.id}`}>
+                          <div key={msg.id} data-testid={`message-${msg.id}`} className="message-bubble">
                             {showTimestamp && (
                               <div className="flex justify-center py-2">
-                                <span className="text-xs text-muted-foreground/60">{format(new Date(msg.createdAt), "h:mm a")}</span>
+                                <span className="message-timestamp">{format(new Date(msg.createdAt), "h:mm a")}</span>
                               </div>
                             )}
-                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-2 py-1`}>
-                              <div style={{ maxWidth: '70%', marginLeft: isMe ? '0' : '8px', marginRight: isMe ? '8px' : '0' }}>
-                                <div
-                                  style={{ borderRadius: '18px', padding: msg.type === "image" ? '4px' : '12px 16px', animation: 'slideInBooking 0.3s ease-out' }}
-                                  className={`text-xs transition-all ${
-                                    isMe
-                                      ? "bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-500 text-white shadow-lg shadow-blue-500/40 hover:shadow-blue-500/60"
-                                      : "mechanic-message-bubble text-slate-100"
-                                  }`}
-                                >
-                                  {msg.type === "image" && msg.imageUrl ? (
-                                    <img src={msg.imageUrl} alt="Message" className="max-w-xs rounded-lg" style={{ maxHeight: '300px', objectFit: 'contain' }} />
-                                  ) : (
-                                    <p className="break-words">{msg.content || ''}</p>
-                                  )}
-                                  {isMe && (
-                                    <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
-                                      {msg.readAt ? (
-                                        <>
-                                          <CheckCheck className="h-2.5 w-2.5" />
-                                          <span className="text-xs opacity-50">Seen at {format(new Date(msg.readAt), 'h:mm a')}</span>
-                                        </>
-                                      ) : msg.deliveredAt ? (
-                                        <Check className="h-2.5 w-2.5" />
-                                      ) : (
-                                        <Clock className="h-2.5 w-2.5" />
-                                      )}
-                                    </div>
-                                  )}
-                                </div>
+                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-2 py-2`}>
+                              <div className={`${isMe ? "user-message" : "ai-message"}`}>
+                                {msg.type === "image" && msg.imageUrl ? (
+                                  <img src={msg.imageUrl} alt="Message" className="max-w-xs rounded-lg" style={{ maxHeight: '300px', objectFit: 'contain' }} />
+                                ) : (
+                                  <p className="break-words">{msg.content || ''}</p>
+                                )}
+                                {isMe && (
+                                  <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
+                                    {msg.readAt ? (
+                                      <>
+                                        <CheckCheck className="h-2.5 w-2.5" />
+                                        <span className="text-xs opacity-50">Seen at {format(new Date(msg.readAt), 'h:mm a')}</span>
+                                      </>
+                                    ) : msg.deliveredAt ? (
+                                      <Check className="h-2.5 w-2.5" />
+                                    ) : (
+                                      <Clock className="h-2.5 w-2.5" />
+                                    )}
+                                  </div>
+                                )}
                               </div>
                             </div>
                           </div>
@@ -834,53 +834,44 @@ export default function ChatPage() {
                         const isMe = msg.senderId === user?.id;
                         const showTimestamp = idx === 0 || (messages[idx-1] && new Date(messages[idx-1].createdAt).getTime() - new Date(msg.createdAt).getTime() > 600000);
                         return (
-                          <div key={msg.id} data-testid={`message-${msg.id}`}>
+                          <div key={msg.id} data-testid={`message-${msg.id}`} className="message-bubble">
                             {showTimestamp && (
                               <div className="flex justify-center py-2">
-                                <span className="text-xs text-muted-foreground/60">{format(new Date(msg.createdAt), "h:mm a")}</span>
+                                <span className="message-timestamp">{format(new Date(msg.createdAt), "h:mm a")}</span>
                               </div>
                             )}
-                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-2`}>
-                              <div style={{ maxWidth: '70%', marginLeft: isMe ? '0' : '8px', marginRight: isMe ? '8px' : '0' }}>
-                                <div
-                                  style={{ borderRadius: '18px', padding: msg.type === "image" ? '4px' : '8px 12px', animation: 'fadeIn 0.3s ease-in' }}
-                                  className={`text-xs ${
-                                    isMe
-                                      ? "bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-500/20"
-                                      : "bg-slate-700/60 text-slate-100 border border-slate-600/30"
-                                  }`}
-                                >
-                                  {msg.type === "image" && msg.imageUrl ? (
-                                    <img src={msg.imageUrl} alt="Message" className="max-w-xs rounded-lg" style={{ maxHeight: '300px', objectFit: 'contain' }} />
-                                  ) : (
-                                    <p className="break-words">{msg.content || ''}</p>
-                                  )}
-                                  {isMe && (
-                                    <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
-                                      {msg.readAt ? (
-                                        <>
-                                          <CheckCheck className="h-2.5 w-2.5" />
-                                          <span className="text-xs opacity-50">Seen at {format(new Date(msg.readAt), 'h:mm a')}</span>
-                                        </>
-                                      ) : msg.deliveredAt ? (
-                                        <Check className="h-2.5 w-2.5" />
-                                      ) : (
-                                        <Clock className="h-2.5 w-2.5" />
-                                      )}
-                                    </div>
-                                  )}
-                                  {!isMe && msg.createdAt && (
-                                    <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
-                                      {msg.readAt ? (
-                                        <CheckCheck className="h-2.5 w-2.5" data-testid={`read-receipt-${msg.id}`} />
-                                      ) : msg.deliveredAt ? (
-                                        <Check className="h-2.5 w-2.5" data-testid={`delivered-receipt-${msg.id}`} />
-                                      ) : (
-                                        <Check className="h-2.5 w-2.5" data-testid={`sent-receipt-${msg.id}`} />
-                                      )}
-                                    </div>
-                                  )}
-                                </div>
+                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-2 py-2`}>
+                              <div className={`${isMe ? "user-message" : "ai-message"}`}>
+                                {msg.type === "image" && msg.imageUrl ? (
+                                  <img src={msg.imageUrl} alt="Message" className="max-w-xs rounded-lg" style={{ maxHeight: '300px', objectFit: 'contain' }} />
+                                ) : (
+                                  <p className="break-words">{msg.content || ''}</p>
+                                )}
+                                {isMe && (
+                                  <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
+                                    {msg.readAt ? (
+                                      <>
+                                        <CheckCheck className="h-2.5 w-2.5" />
+                                        <span className="text-xs opacity-50">Seen at {format(new Date(msg.readAt), 'h:mm a')}</span>
+                                      </>
+                                    ) : msg.deliveredAt ? (
+                                      <Check className="h-2.5 w-2.5" />
+                                    ) : (
+                                      <Clock className="h-2.5 w-2.5" />
+                                    )}
+                                  </div>
+                                )}
+                                {!isMe && msg.createdAt && (
+                                  <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
+                                    {msg.readAt ? (
+                                      <CheckCheck className="h-2.5 w-2.5" data-testid={`read-receipt-${msg.id}`} />
+                                    ) : msg.deliveredAt ? (
+                                      <Check className="h-2.5 w-2.5" data-testid={`delivered-receipt-${msg.id}`} />
+                                    ) : (
+                                      <Check className="h-2.5 w-2.5" data-testid={`sent-receipt-${msg.id}`} />
+                                    )}
+                                  </div>
+                                )}
                               </div>
                             </div>
                           </div>

@@ -16,19 +16,15 @@ export function BookingConfirmationMessageBox({
   time 
 }: BookingConfirmationProps) {
   return (
-    <div className="booking-confirmation-box">
-      <div className="booking-confirmation-title">Your Booking is Confirmed!</div>
-      <div className="booking-confirmation-fields">
-        <div className="booking-confirmation-item">Shop: {shop || 'N/A'}</div>
-        <div className="booking-confirmation-item">Address: {address || 'N/A'}</div>
-        <div className="booking-confirmation-item">Service: {service || 'N/A'}</div>
-        <div className="booking-confirmation-item">Vehicle: {vehicle || 'N/A'}</div>
-        <div className="booking-confirmation-item">Date: {date || 'N/A'}</div>
-        <div className="booking-confirmation-item">Time: {time || 'N/A'}</div>
-      </div>
-      <div className="booking-confirmation-footer">
-        Thank you for booking with EvoSync! The mechanic will review and contact you if needed.
-      </div>
+    <div className="booking-confirm-box">
+      <div className="booking-confirm-title">Booking Confirmed ✓</div>
+      <div className="booking-confirm-row"><strong>Shop:</strong> <span>{shop || 'N/A'}</span></div>
+      <div className="booking-confirm-row"><strong>Address:</strong> <span>{address || 'N/A'}</span></div>
+      <div className="booking-confirm-row"><strong>Service:</strong> <span>{service || 'N/A'}</span></div>
+      <div className="booking-confirm-row"><strong>Vehicle:</strong> <span>{vehicle || 'N/A'}</span></div>
+      <div className="booking-confirm-row"><strong>Date:</strong> <span>{date || 'N/A'}</span></div>
+      <div className="booking-confirm-row"><strong>Time:</strong> <span>{time || 'N/A'}</span></div>
+      <div className="booking-confirm-footer">Thank you for booking with EvoSync!</div>
     </div>
   );
 }
