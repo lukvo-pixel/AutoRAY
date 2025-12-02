@@ -329,7 +329,37 @@ export function AppSidebar() {
           <div className="sidebar-brand">
             <div className="brand-glow"></div>
             <div className="flex items-center gap-3">
-              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-cyan-400 to-cyan-500 shadow-lg shadow-cyan-500/50 flex-shrink-0 animate-[pulse_3s_ease-in-out_infinite]" />
+              {/* Holographic Diamond AI Emblem */}
+              <div className="relative h-12 w-12 flex items-center justify-center flex-shrink-0">
+                {/* Outer holographic diamond */}
+                <div
+                  className="
+                    h-10 w-10 rotate-45 rounded-lg 
+                    bg-gradient-to-br from-cyan-400 via-emerald-300 to-blue-500
+                    opacity-90 shadow-[0_0_25px_rgba(0,255,240,0.4)]
+                    animate-diamondPulse
+                  "
+                />
+
+                {/* Inner AI Core */}
+                <div
+                  className="
+                    absolute h-4 w-4 rounded-full 
+                    bg-[rgba(0,255,240,0.8)]
+                    shadow-[0_0_20px_rgba(0,255,240,0.9)]
+                    animate-coreGlow
+                  "
+                />
+
+                {/* Micro-outline for crisp shape */}
+                <div
+                  className="
+                    absolute h-10 w-10 rotate-45 rounded-lg 
+                    border border-cyan-300/40
+                    pointer-events-none
+                  "
+                />
+              </div>
               <div>
                 <h1 className="brand-title">AutoRAY</h1>
                 <p className="brand-subtitle">Automotive AI</p>

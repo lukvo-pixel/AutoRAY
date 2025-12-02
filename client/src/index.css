@@ -1486,3 +1486,42 @@ body {
   box-shadow: 0 0 25px rgba(0, 200, 255, 0.3);
 }
 
+/* Holographic Diamond AI Emblem Animations */
+@keyframes diamondPulse {
+  0% { 
+    transform: rotate(45deg) scale(1); 
+    opacity: 0.85; 
+  }
+  50% { 
+    transform: rotate(45deg) scale(1.07); 
+    opacity: 1; 
+  }
+  100% { 
+    transform: rotate(45deg) scale(1); 
+    opacity: 0.85; 
+  }
+}
+
+@keyframes coreGlow {
+  0% { 
+    transform: scale(1); 
+    opacity: 0.7; 
+  }
+  50% { 
+    transform: scale(1.15); 
+    opacity: 1; 
+  }
+  100% { 
+    transform: scale(1); 
+    opacity: 0.7; 
+  }
+}
+
+.animate-diamondPulse {
+  animation: diamondPulse 3s ease-in-out infinite;
+}
+
+.animate-coreGlow {
+  animation: coreGlow 2.5s ease-in-out infinite;
+}
+
