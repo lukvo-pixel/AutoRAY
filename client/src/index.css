@@ -65,19 +65,36 @@
   box-shadow: 0 0 10px rgba(122, 75, 255, 0.5);
 }
 
-/* Dialog Overlay - Dark Backdrop */
+/* Task 6: Fix modal transparency - solid backgrounds */
 [role="dialog"] {
   z-index: 9999 !important;
+  background: hsl(var(--card)) !important;
 }
 
 [data-state="open"][role="dialog"] {
   z-index: 9999 !important;
+  background: hsl(var(--card)) !important;
 }
 
 /* Dialog Backdrop Overlay */
 div[role="presentation"] {
   background: rgba(0, 0, 0, 0.6) !important;
   z-index: 9998 !important;
+}
+
+/* Task 4: System message bubble styling */
+.system-message-bubble {
+  background: linear-gradient(135deg, rgba(122, 75, 255, 0.1), rgba(0, 212, 255, 0.05)) !important;
+  border: 1px solid rgba(122, 75, 255, 0.2) !important;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 12px 0;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Ensure proper viewport scaling and prevent zoom-in on load */

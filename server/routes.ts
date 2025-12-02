@@ -3641,6 +3641,24 @@ You behave EXACTLY like a real professional mechanic.
   });
 
   // Get mechanic's chat conversations (for mechanic inbox)
+  // Mark conversation as read (Task 3 - Fix unread counter)
+  app.post("/api/chat/conversations/:conversationId/mark-read", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      const { conversationId } = req.params;
+      
+      if (!userId || !conversationId) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+      
+      await storage.markConversationAsRead(conversationId, userId);
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Error marking conversation as read:", error);
+      res.status(500).json({ error: "Failed to mark as read" });
+    }
+  });
+
   app.get("/api/chat/mechanic/conversations", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
@@ -4744,22 +4762,21 @@ Thank you for booking with EvoSync! The mechanic will review and contact you if 
               
               const vehicleInfo = vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Not available";
               
-              // Build cyberpunk-styled confirmation message with booking ID for tracking
-              messageContent = `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🔧 BOOKING CONFIRMED
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+              // Build professionally formatted confirmation message (Google Calendar style)
+              const shopName = mechanic?.businessName || "Your Mechanic";
+              const shopAddr = mechanic?.address || "Location not specified";
+              const serviceName = booking.serviceNeeded || "Service";
+              
+              messageContent = `📅 **Your Appointment is Confirmed**
 
-Shop: ${mechanic?.businessName || "Your Mechanic"}
-Address: ${mechanic?.address || "Location not specified"}
-Service: ${booking.serviceNeeded}
-Vehicle: ${vehicleInfo}
-Date: ${appointmentDate}
-Time: ${appointmentTime}
+**Shop:** ${shopName}
+**Address:** ${shopAddr}
+**Service:** ${serviceName}
+**Vehicle:** ${vehicleInfo}
+**Date:** ${appointmentDate}
+**Time:** ${appointmentTime}
 
-Reference: ${bookingId}
-
-Thank you for booking with EvoSync AI. Your mechanic will prepare for your visit.
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
+Thank you for booking with EvoSync. Your mechanic will prepare for your visit.`;
             } else {
               // Define system messages for other statuses
               const systemMessageTemplates: Record<string, string> = {
