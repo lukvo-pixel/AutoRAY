@@ -76,12 +76,9 @@ export function CombinedThemeSettings() {
                   onClick={() => handleBoxTheme(key)}
                   className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
                     boxTheme === key
-                      ? "border-2 text-white bg-white/10"
+                      ? "theme-option-selected text-white"
                       : "border border-white/10 text-white/70 hover:text-white/90"
                   }`}
-                  style={{
-                    borderColor: boxTheme === key ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.1)",
-                  }}
                   data-testid={`button-box-theme-${key}`}
                 >
                   {theme.name}
@@ -102,13 +99,9 @@ export function CombinedThemeSettings() {
                   onClick={() => handleGlobalTheme(key)}
                   className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
                     globalTheme === key
-                      ? "border-2 text-white"
+                      ? "theme-option-selected text-white"
                       : "border border-white/10 text-white/70 hover:text-white/90"
                   }`}
-                  style={{
-                    borderColor: globalTheme === key ? "rgba(120,160,255,0.6)" : "rgba(255,255,255,0.1)",
-                    backgroundColor: globalTheme === key ? "rgba(120,160,255,0.15)" : "rgba(255,255,255,0.03)",
-                  }}
                   data-testid={`button-global-theme-${key}`}
                 >
                   {theme.name}

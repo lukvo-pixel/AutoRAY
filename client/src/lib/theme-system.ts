@@ -123,10 +123,21 @@ export function applyGlobalTheme(themeName: string) {
 
 export function loadSavedThemes() {
   if (typeof window === "undefined") return;
-  const boxTheme = localStorage.getItem("box-theme") || "frostedGlass";
-  const globalTheme = localStorage.getItem("global-theme") || "neonCyan";
-  applyBoxTheme(boxTheme);
-  applyGlobalTheme(globalTheme);
+  
+  // Get saved themes or use defaults
+  const savedGlobal = localStorage.getItem("global-theme");
+  const savedBox = localStorage.getItem("box-theme");
+  
+  const defaultGlobal = savedGlobal || "neonCyan";
+  const defaultBox = savedBox || "frostedGlass";
+  
+  // Apply themes
+  applyGlobalTheme(defaultGlobal);
+  applyBoxTheme(defaultBox);
+  
+  // Ensure defaults are saved to localStorage
+  localStorage.setItem("global-theme", defaultGlobal);
+  localStorage.setItem("box-theme", defaultBox);
 }
 
 export function getSavedBoxTheme() {

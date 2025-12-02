@@ -60,8 +60,11 @@ a,
 /* Theme Panel - Fixed Futuristic Styling (Never changes with themes) */
 .theme-panel {
   position: absolute;
-  top: 70px;
-  right: 25px;
+  right: 20px !important;
+  top: 65px !important;
+  left: auto !important;
+  margin: 0 !important;
+  transform: none !important;
   width: 288px;
   background: rgba(20, 20, 35, 0.85) !important;
   border: 1px solid rgba(120, 160, 255, 0.25) !important;
@@ -71,15 +74,19 @@ a,
   padding: 16px !important;
   z-index: 50;
   opacity: 0;
-  transform: translateY(-5px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity 0.2s ease;
   pointer-events: none;
 }
 
 .theme-panel.open {
   opacity: 1;
-  transform: translateY(0);
   pointer-events: auto;
+}
+
+/* Highlight selected theme options */
+.theme-option-selected {
+  border: 1px solid rgba(120, 160, 255, 0.6) !important;
+  background: rgba(120, 160, 255, 0.15) !important;
 }
 
 /* Chat Tabs Styling */
