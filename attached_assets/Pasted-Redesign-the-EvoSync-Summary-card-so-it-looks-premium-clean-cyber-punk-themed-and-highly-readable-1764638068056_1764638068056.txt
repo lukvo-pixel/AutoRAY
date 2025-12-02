@@ -1,0 +1,112 @@
+Redesign the EvoSync Summary card so it looks premium, clean, cyber-punk themed, and highly readable.
+Also fix the “Why?” button so it opens a working modal or drawer with the explanation text.
+
+🔧 1. FIX THE “WHY?” BUTTON (CURRENTLY DOES NOTHING)
+
+Requirements:
+
+Convert Why? into a fully functional button.
+
+When pressed, it should open a modal or right-side sliding drawer (whichever fits best).
+
+The modal must show:
+
+Breakdown of overdue services
+
+Cost range
+
+Risk level
+
+Recommendation explanation
+
+Technical fixes:
+
+Ensure the button actually triggers a state change (e.g., isWhyOpen = true).
+
+Fix broken onClick handler → it likely points to a missing function or wrong variable.
+
+Make sure the modal is mounted inside the component tree so it’s not hidden by layout overflow.
+
+Ensure transparency is removed so text is readable.
+
+🎨 2. REDESIGN THE EVOSYNC SUMMARY CARD (THE CURRENT ONE LOOKS UGLY)
+
+Replace the current layout with one that is cleaner and more premium:
+
+Card Style Requirements:
+
+Glassmorphism with opacity 90–95% (not fully transparent)
+
+Thin neon border (blue or purple #4A6BFF / #8A4DFF)
+
+Rounded corners (lg or xl)
+
+Better spacing + structured sections:
+
+Header: “EvoSync Summary” with a small AI icon
+
+Overdue Services Count
+
+Cost Estimate Range
+
+Risk Level
+
+Recommendation Line
+
+Replace the big blocky bar with minimal clean rows
+
+Example of desired structure:
+-------------------------------------
+🧠 EvoSync Summary   (Why?)
+
+• 11 overdue services  
+• Estimated cost: $1,650 – $4,800  
+• Risk level: High
+
+⚠️ Recommendation:
+Engine Oil + Filter Change within 7 days
+-------------------------------------
+
+Design rules:
+
+Remove harsh gradients — use subtle dark background (#0E1117).
+
+Use glass blur: 12px.
+
+Add small glowing accents, NOT full-card glow.
+
+Improve typography hierarchy:
+
+Header: 18–20px, semibold
+
+Rows: 14–15px
+
+Highlight numbers with accent color
+
+Fix spacing so content isn’t cramped.
+
+🧪 3. FUNCTIONAL FIXES REQUIRED
+
+Ensure data re-renders properly when mileage or maintenance records update.
+
+Summary card should NOT reuse old cached values.
+
+Verify backend call returning summary information is working.
+
+Add proper error handling → if summary fails, show a fallback message.
+
+📌 WRITE ALL UPDATED CODE FOR ME
+
+Rewrite the component for EvoSync Summary
+
+Add or fix the Why Modal Component
+
+Add styles (Tailwind or CSS depending on the project)
+
+Include state handling + onClick logic
+
+Provide the full code blocks replacing the old ones.
+
+🎯 Summary
+
+Your job is to completely redesign the EvoSync Summary card for a clean/premium look AND fix the Why? button so it opens a working modal with explanation details. All code must be rewritten and replace the broken sections.

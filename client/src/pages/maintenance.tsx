@@ -308,6 +308,8 @@ export default function Maintenance() {
 
 function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+  const [showWhyModal, setShowWhyModal] = useState(false);
+  const [whyDetails, setWhyDetails] = useState<any>(null);
 
   const { data: recommendations, isLoading } = useQuery<VehicleRecommendations>({
     queryKey: ["/api/maintenance/recommendations", vehicle.id],
@@ -406,41 +408,135 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
       </CardHeader>
       
       <CardContent className="relative z-10 pt-4 px-6 pb-6">
-        {/* EvoSync AI Summary Bar */}
+        {/* EvoSync AI Summary - Premium Glassmorphic Design */}
         {(() => {
           const overdueCount = recommendations.recommendations.filter(r => r.priority === 'critical').length;
           const criticalCount = recommendations.recommendations.filter(r => r.priority === 'critical').length;
           const costMin = overdueCount > 0 ? overdueCount * 150 : 0;
           const costMax = overdueCount > 0 ? overdueCount * 400 : 0;
-          const riskLevel = criticalCount > 0 ? 'High Risk' : 'Moderate Risk';
+          const riskLevel = criticalCount > 0 ? 'High' : 'Moderate';
           const topRec = recommendations.recommendations.find(r => r.priority === 'critical') || recommendations.recommendations[0];
 
+          const handleWhyClick = () => {
+            setWhyDetails({
+              overdueCount,
+              costMin,
+              costMax,
+              riskLevel,
+              topRec,
+              recommendations: recommendations.recommendations
+            });
+            setShowWhyModal(true);
+          };
+
           return (
-            <div className="mb-5 p-4 rounded-lg border border-primary/30 bg-primary/5 shadow-sm">
-              <div className="flex items-start justify-between gap-4 mb-3">
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-foreground mb-1">
-                    🔮 EvoSync Summary
-                  </p>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {overdueCount} overdue service{overdueCount !== 1 ? 's' : ''} • ${costMin}–${costMax} • {riskLevel}
-                  </p>
-                  {topRec && (
-                    <p className="text-xs text-muted-foreground mt-2">
-                      <span className="font-medium">Recommended:</span> {topRec.task} within 7 days
-                    </p>
-                  )}
-                </div>
-                <div className="flex gap-2 flex-shrink-0">
-                  <Button size="sm" variant="ghost" className="h-8 px-2.5 text-xs" data-testid={`button-why-${vehicle.id}`}>
-                    Why?
-                  </Button>
-                  <Button size="sm" className="h-8 px-2.5 text-xs" data-testid={`button-book-service-${vehicle.id}`}>
-                    Book Service
-                  </Button>
+            <>
+              <div className="mb-6 p-5 rounded-xl border border-blue-500/30 overflow-hidden relative" style={{
+                background: 'linear-gradient(135deg, rgba(74, 107, 255, 0.1), rgba(0, 212, 255, 0.05))',
+                backdropFilter: 'blur(12px)',
+                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05)'
+              }}>
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="text-lg">🧠</span>
+                      <h3 className="text-lg font-semibold text-foreground">EvoSync Summary</h3>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground">•</span>
+                        <span className="text-sm text-foreground">{overdueCount} overdue service{overdueCount !== 1 ? 's' : ''}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground">•</span>
+                        <span className="text-sm text-foreground">Estimated cost: ${costMin.toLocaleString()}–${costMax.toLocaleString()}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground">•</span>
+                        <span className={`text-sm font-semibold ${riskLevel === 'High' ? 'text-red-400' : 'text-yellow-400'}`}>
+                          Risk level: {riskLevel}
+                        </span>
+                      </div>
+                    </div>
+                    {topRec && (
+                      <div className="mt-4 pt-3 border-t border-blue-500/20">
+                        <p className="text-xs text-muted-foreground mb-1">⚠️ Recommendation:</p>
+                        <p className="text-sm font-medium text-foreground">{topRec.task} within 7 days</p>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex gap-2 flex-shrink-0">
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      className="h-9 text-xs border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300"
+                      onClick={handleWhyClick}
+                      data-testid={`button-why-${vehicle.id}`}
+                    >
+                      Why?
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      className="h-9 text-xs" 
+                      data-testid={`button-book-service-${vehicle.id}`}
+                    >
+                      Book Service
+                    </Button>
+                  </div>
                 </div>
               </div>
-            </div>
+
+              {/* Why Modal */}
+              {showWhyModal && whyDetails && (
+                <div className="fixed inset-0 z-50 bg-black/50 flex items-end">
+                  <div className="bg-card w-full max-w-md p-6 rounded-t-2xl border border-blue-500/30 space-y-4 animate-in slide-in-from-bottom max-h-[80vh] overflow-y-auto"
+                    style={{
+                      background: 'linear-gradient(135deg, rgba(74, 107, 255, 0.1), rgba(0, 212, 255, 0.05))',
+                      backdropFilter: 'blur(12px)'
+                    }}
+                  >
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-lg font-semibold">Service Details</h2>
+                      <button onClick={() => setShowWhyModal(false)} className="text-muted-foreground hover:text-foreground">✕</button>
+                    </div>
+                    
+                    <div className="space-y-4 text-sm">
+                      <div>
+                        <p className="text-muted-foreground mb-1">Overdue Services</p>
+                        <p className="text-base font-semibold">{whyDetails.overdueCount}</p>
+                      </div>
+                      
+                      <div>
+                        <p className="text-muted-foreground mb-1">Estimated Cost Range</p>
+                        <p className="text-base font-semibold">${whyDetails.costMin.toLocaleString()}-${whyDetails.costMax.toLocaleString()}</p>
+                      </div>
+                      
+                      <div>
+                        <p className="text-muted-foreground mb-1">Risk Level</p>
+                        <Badge className={whyDetails.riskLevel === 'High' ? 'bg-red-500/20 text-red-400' : 'bg-yellow-500/20 text-yellow-400'}>
+                          {whyDetails.riskLevel}
+                        </Badge>
+                      </div>
+                      
+                      <div>
+                        <p className="text-muted-foreground mb-2">Services Due</p>
+                        <div className="space-y-2">
+                          {whyDetails.recommendations.slice(0, 5).map((rec, i) => (
+                            <div key={i} className="p-2 rounded bg-muted/20 border border-muted/30">
+                              <p className="text-xs font-medium">{rec.task}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      <Button onClick={() => setShowWhyModal(false)} className="w-full">
+                        Close
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
           );
         })()}
 
