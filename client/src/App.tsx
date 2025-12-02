@@ -398,9 +398,9 @@ function AppContent() {
                         />
                       ))}
                     </div>
+                    <FullThemePicker />
                   </div>
                   <div className="navbar-user ml-auto flex items-center gap-3">
-                    <FullThemePicker />
                     <DesignCustomizer />
                     <LanguageSelector />
                     <CombinedThemeDropdown
