@@ -27,6 +27,72 @@ import PrivacyPolicy from "@/pages/privacy-policy";
 import TermsOfService from "@/pages/terms-of-service";
 import "@/i18n/config";
 
+// Premium navbar styles - Hybrid Tesla × Cyberpunk
+const navbarStyles = `
+  .navbar-premium {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    height: 64px;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    z-index: 999;
+    transform: translateZ(0);
+  }
+
+  .navbar-premium::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      rgba(0, 229, 255, 0.45),
+      rgba(108, 77, 255, 0.35)
+    );
+  }
+
+  .navbar-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.92);
+  }
+
+  .navbar-icon {
+    height: 22px;
+    width: 22px;
+    color: #9FEAFF;
+    filter: drop-shadow(0 0 4px rgba(0,220,255,0.25));
+    transition: 0.2s;
+  }
+
+  .navbar-icon:hover {
+    color: #00E5FF;
+  }
+
+  .navbar-user {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .navbar-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.15);
+    box-shadow: 0 0 12px rgba(0,229,255,0.15);
+  }
+`;
+
 // Lazy load heavy components
 const Dashboard = lazy(() => import("@/pages/dashboard"));
 const Vehicles = lazy(() => import("@/pages/vehicles"));
@@ -217,60 +283,65 @@ function AppContent() {
   }
 
   return (
-    <NotificationProvider>
-      <CommentsProvider>
-        <RecommendationProvider>
-          <MechanicProvider>
-            <SidebarProvider style={style as React.CSSProperties}>
-            <div className="flex h-screen w-full">
-              <AppSidebar />
-            <div className="flex flex-col flex-1">
-              <header className="flex items-center justify-between gap-4 px-4 py-3.5 border-b bg-background/70 backdrop-blur-md flex-shrink-0 sticky top-0 z-40 border-white/8">
-                <SidebarTrigger data-testid="button-sidebar-toggle" />
-                <ExploreNav />
-                <div className="flex items-center gap-3 ml-auto">
-                  <LanguageSelector />
-                  <CombinedThemeDropdown
-                    currentUITheme={backgroundTheme}
-                    currentAccentColor={accentColor}
-                    currentColorMode={colorMode}
-                    onUIThemeChange={(theme) => {
-                      setBackgroundTheme(theme);
-                      localStorage.setItem("dashboard-background", theme);
-                    }}
-                    onAccentColorChange={(color) => {
-                      setAccentColor(color);
-                      localStorage.setItem("app-accent-color", color);
-                      // Apply accent color theme
-                      document.documentElement.classList.remove(
-                        "theme-cyberpunk",
-                        "theme-ocean",
-                        "theme-sunset",
-                        "theme-matrix",
-                        "theme-purple"
-                      );
-                      document.documentElement.classList.add(`theme-${color}`);
-                    }}
-                    onColorModeChange={(mode) => {
-                      setColorMode(mode);
-                      localStorage.setItem("color-mode", mode);
-                    }}
-                  />
-                </div>
-              </header>
+    <>
+      <style>{navbarStyles}</style>
+      <NotificationProvider>
+        <CommentsProvider>
+          <RecommendationProvider>
+            <MechanicProvider>
+              <SidebarProvider style={style as React.CSSProperties}>
+              <div className="flex h-screen w-full">
+                <AppSidebar />
+              <div className="flex flex-col flex-1">
+                <header className="navbar-premium flex items-center justify-between gap-4 flex-shrink-0 relative">
+                  <div className="flex items-center gap-3">
+                    <SidebarTrigger data-testid="button-sidebar-toggle" className="navbar-icon" />
+                    <ExploreNav />
+                  </div>
+                  <div className="navbar-user ml-auto">
+                    <LanguageSelector />
+                    <CombinedThemeDropdown
+                      currentUITheme={backgroundTheme}
+                      currentAccentColor={accentColor}
+                      currentColorMode={colorMode}
+                      onUIThemeChange={(theme) => {
+                        setBackgroundTheme(theme);
+                        localStorage.setItem("dashboard-background", theme);
+                      }}
+                      onAccentColorChange={(color) => {
+                        setAccentColor(color);
+                        localStorage.setItem("app-accent-color", color);
+                        // Apply accent color theme
+                        document.documentElement.classList.remove(
+                          "theme-cyberpunk",
+                          "theme-ocean",
+                          "theme-sunset",
+                          "theme-matrix",
+                          "theme-purple"
+                        );
+                        document.documentElement.classList.add(`theme-${color}`);
+                      }}
+                      onColorModeChange={(mode) => {
+                        setColorMode(mode);
+                        localStorage.setItem("color-mode", mode);
+                      }}
+                    />
+                  </div>
+                </header>
               <main className="flex-1 overflow-y-auto">
                 <Router />
               </main>
+              </div>
             </div>
-          </div>
-            <Toaster />
-            <NotificationContainer />
-          </SidebarProvider>
-          <FloatingChat />
-        </MechanicProvider>
-      </RecommendationProvider>
-    </CommentsProvider>
-    </NotificationProvider>
+              <Toaster />
+              <NotificationContainer />
+            </SidebarProvider>
+            <FloatingChat />
+          </MechanicProvider>
+        </RecommendationProvider>
+      </CommentsProvider>
+      </NotificationProvider>
+    </>
   );
 }
 
