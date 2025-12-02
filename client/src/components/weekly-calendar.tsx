@@ -147,6 +147,7 @@ export function WeeklyCalendar({
 
                     return (
                       <button
+                        type="button"
                         key={`${format(day.date, "yyyy-MM-dd")}-${time}`}
                         onClick={() => {
                           if (slotState === "available") {

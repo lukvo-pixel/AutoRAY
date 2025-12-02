@@ -112,6 +112,11 @@ export function BookingModal({
   };
 
   const handleConfirmAppointment = () => {
+    // Guard: Prevent accidental re-submission while already submitting
+    if (createBookingMutation.isPending) {
+      return;
+    }
+
     if (!selectedVehicleId || !selectedMechanicId || !serviceType) {
       toast({
         title: "Missing Information",
@@ -136,6 +141,7 @@ export function BookingModal({
     combined.setHours(hours, minutes, 0, 0);
     const finalDateTime = combined.toISOString();
 
+    // This is the ONLY place the mutation fires - manual submission only
     createBookingMutation.mutate({
       mechanicId: selectedMechanicId,
       vehicleId: selectedVehicleId,
