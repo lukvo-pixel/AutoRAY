@@ -13,35 +13,6 @@ AutoRAY combines vehicle maintenance tracking, AI-powered predictive maintenance
 
 ## Recent Fixes (Dec 2, 2025)
 
-### Role-Based Access Control (RBAC) - IMPLEMENTED ✅
-**Implementation**:
-1. **Frontend RBAC**:
-   - Sidebar conditionally renders mechanic menu section only for `user.role === "mechanic"`
-   - Mechanic Dashboard page includes useEffect role guard that redirects non-mechanics to /not-authorized
-   - NotAuthorized page created to handle unauthorized access attempts
-
-2. **Backend API Route Protection** - Added role validation checks to critical mechanic endpoints:
-   - `/api/mechanics/bookings` - RBAC check: mechanics only
-   - `/api/mechanic/my-listing` - RBAC check: mechanics only
-   - `/api/mechanic/settings` - RBAC check: mechanics only
-   - `/api/mechanic/services` (GET/POST) - RBAC check: mechanics only
-
-3. **Auth Middleware** - Created `server/auth-middleware.ts`:
-   - `requireRole(role)` - Express middleware to validate user role
-   - `validateShopOwnership(db)` - Validate mechanic shop access
-   - Ready for broader application across remaining routes
-
-**Security Improvements**:
-- Prevents customers from accessing mechanic-only features at UI level (sidebar)
-- Prevents unauthorized API access at backend level (403 Forbidden responses)
-- Clear error messages for unauthorized attempts
-
-**Status**: ✅ RBAC foundation in place
-- Sidebar protection working
-- Dashboard redirects non-mechanics
-- 5+ critical API endpoints protected with role checks
-- Auth middleware ready for broader application
-
 ### Comprehensive Messaging System Refactor - COMPLETE ✅
 **Problem**: 
 - Mechanic → Customer messages not syncing between mechanic inbox and user messages tab
@@ -114,12 +85,10 @@ Includes realistic market-accurate pricing from RepairPal/KBB/YourMechanic sourc
 6. ⏳ Booking automation with templates
 7. ✅ Instagram-style messaging UI redesign (NOW UNBLOCKED + COMPLETE)
 8. ✅ Real-time messaging with proper routing (Mechanics ↔ Customers)
-9. ✅ RBAC system foundation - sidebar, dashboard, and key API endpoints protected
-10. ⏳ Complete RBAC rollout to remaining mechanic pages and routes
-11. ⏳ Notification system
-12. ⏳ Friend/follow system for Vizo
-13. ⏳ UI improvements & dark theme
-14. ⏳ End-to-end testing
+9. ⏳ Notification system
+10. ⏳ Friend/follow system for Vizo
+11. ⏳ UI improvements & dark theme
+12. ⏳ End-to-end testing
 
 ## Database Schema
 - `users` - User profiles and authentication

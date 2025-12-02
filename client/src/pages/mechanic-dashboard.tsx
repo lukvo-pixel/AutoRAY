@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
@@ -16,7 +16,6 @@ import { format } from "date-fns";
 import MechanicCreateListing from "@/pages/mechanic-create-listing";
 import { useMechanicContext } from "@/contexts/mechanic-context";
 import { SmartToolsBar } from "@/components/smart-tools-bar";
-import { useAuth } from "@/hooks/useAuth";
 import { 
   LineChart, Line, BarChart, Bar, PieChart as PieChartComponent, Pie, Cell, 
   ResponsiveContainer, Legend, Tooltip, XAxis, YAxis, CartesianGrid
@@ -25,14 +24,6 @@ import type { Mechanics } from "@shared/schema";
 
 export default function MechanicDashboard() {
   const [, navigate] = useLocation();
-  const { user } = useAuth();
-  
-  // RBAC: Redirect non-mechanics
-  useEffect(() => {
-    if (user && user.role !== "mechanic") {
-      navigate("/not-authorized");
-    }
-  }, [user, navigate]);
   const { toast } = useToast();
   const { refreshMechanicState } = useMechanicContext();
   const [showWizard, setShowWizard] = useState(false);
