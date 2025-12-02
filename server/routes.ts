@@ -3802,6 +3802,25 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  // Delete a chat message
+  app.delete("/api/chat/messages/:messageId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      const { messageId } = req.params;
+      const success = await storage.deleteMessage(messageId, userId);
+      if (!success) {
+        return res.status(403).json({ error: "Cannot delete this message" });
+      }
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("[/api/chat/delete] Error:", error);
+      res.status(500).json({ error: "Failed to delete message" });
+    }
+  });
+
   // Mark chat messages as read
   app.post("/api/chat/:conversationId/mark-read", isAuthenticated, async (req: any, res) => {
     try {

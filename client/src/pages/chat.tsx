@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useNotification } from "@/contexts/notification-context";
-import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film, Check, CheckCheck, Plus } from "lucide-react";
+import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film, Check, CheckCheck, Plus, Trash2 } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
 import { MentionAutocomplete } from "@/components/mention-autocomplete";
 import { UserSearchResultCard } from "@/components/user-search-result-card";
@@ -231,6 +231,15 @@ export default function ChatPage() {
       queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"] });
       queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/messages/vizo" : "/messages/mechanics"] });
       setMessageInput("");
+    },
+  });
+
+  const deleteMessageMutation = useMutation({
+    mutationFn: async (messageId: string) => {
+      return fetch(`/api/chat/messages/${messageId}`, { method: "DELETE" }).then(r => r.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"] });
     },
   });
 
@@ -757,7 +766,7 @@ export default function ChatPage() {
                                 <span className="text-xs text-muted-foreground">{format(new Date(msg.createdAt), "h:mm a")}</span>
                               </div>
                             )}
-                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-3 py-1`}>
+                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-3 py-1 group`}>
                               <div
                                 className={`max-w-xs break-words rounded-2xl px-4 py-2 text-sm ${
                                   isMe
@@ -771,6 +780,18 @@ export default function ChatPage() {
                                   <p className="break-words leading-snug">{msg.content || ''}</p>
                                 )}
                               </div>
+                              {isMe && (
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className="h-6 w-6 ml-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                                  onClick={() => deleteMessageMutation.mutate(msg.id)}
+                                  disabled={deleteMessageMutation.isPending}
+                                  data-testid={`button-delete-message-${msg.id}`}
+                                >
+                                  <Trash2 className="h-3.5 w-3.5 text-red-400" />
+                                </Button>
+                              )}
                             </div>
                             {isMe && msg.readAt && (
                               <div className="flex justify-end px-3 py-0.5">
@@ -898,7 +919,7 @@ export default function ChatPage() {
                                 <span className="message-timestamp">{format(new Date(msg.createdAt), "h:mm a")}</span>
                               </div>
                             )}
-                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-2 py-2`}>
+                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-2 py-2 group`}>
                               <div className={`${isMe ? "user-message" : "ai-message"}`}>
                                 {msg.type === "image" && msg.imageUrl ? (
                                   <img src={msg.imageUrl} alt="Message" className="max-w-xs rounded-lg" style={{ maxHeight: '300px', objectFit: 'contain' }} />
@@ -931,6 +952,18 @@ export default function ChatPage() {
                                   </div>
                                 )}
                               </div>
+                              {isMe && (
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className="h-6 w-6 ml-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                                  onClick={() => deleteMessageMutation.mutate(msg.id)}
+                                  disabled={deleteMessageMutation.isPending}
+                                  data-testid={`button-delete-message-${msg.id}`}
+                                >
+                                  <Trash2 className="h-3.5 w-3.5 text-red-400" />
+                                </Button>
+                              )}
                             </div>
                           </div>
                         );

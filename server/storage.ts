@@ -879,6 +879,26 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  // Delete a message (only sender can delete)
+  async deleteMessage(messageId: string, userId: string): Promise<boolean> {
+    try {
+      const { chatMessages } = await import("@shared/schema");
+      // Only allow deletion if user is the sender
+      const message = await db.select().from(chatMessages).where(eq(chatMessages.id, messageId)).limit(1);
+      if (!message || message.length === 0) return false;
+      if (message[0].senderId !== userId) return false;
+      
+      // Soft delete - mark as deleted
+      await db.update(chatMessages)
+        .set({ content: "[Message deleted]", type: "system" })
+        .where(eq(chatMessages.id, messageId));
+      return true;
+    } catch (error) {
+      console.error("Error deleting message:", error);
+      return false;
+    }
+  }
+
   // Check if a booking confirmation message already exists for this booking
   async bookingConfirmationExists(conversationId: string, bookingId: string): Promise<boolean> {
     try {
