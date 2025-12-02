@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ===== AutoRAY Theme System ===== */
+:root {
+  --accent: #3BA4FF;
+  --sidebar-bg: #071018;
+  --navbar-bg: #0A1420;
+  --panel-bg: #0D1826;
+  --glow: rgba(59, 164, 255, 0.55);
+  --gradient-from: #00B4E5;
+  --gradient-via: #1AD9FF;
+  --gradient-to: #3BA4FF;
+}
+
 /* Chat Tabs Styling */
 .chat-tabs {
   display: flex;

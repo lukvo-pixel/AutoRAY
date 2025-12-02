@@ -100,7 +100,7 @@ const sidebarStyles = `
     --text-primary: rgba(255,255,255,0.9);
     --text-secondary: rgba(190,210,230,0.55);
     --text-muted: rgba(150,170,200,0.35);
-    --sidebar-bg: #0B0F14;
+    --sidebar-bg: var(--sidebar-bg, #0B0F14);
     --sidebar-border: rgba(255,255,255,0.06);
     --hover-bg: rgba(0,229,255,0.07);
     --active-bg: linear-gradient(135deg, rgba(0, 229, 255, 0.25), rgba(108, 77, 255, 0.20));

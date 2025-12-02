@@ -10,6 +10,8 @@ import { CombinedThemeDropdown } from "@/components/combined-theme-dropdown";
 import { LanguageSelector } from "@/components/language-selector";
 import { DesignCustomizer } from "@/components/design-customizer";
 import { ColorThemePicker, applyThemeColor } from "@/components/color-theme-picker";
+import { FullThemePicker } from "@/components/full-theme-picker";
+import { loadSavedTheme } from "@/lib/theme-system";
 import { FloatingChat } from "@/components/floating-chat";
 import { ExploreNav } from "@/components/explore-nav";
 import { CommentsProvider } from "@/contexts/comments-context";
@@ -398,6 +400,7 @@ function AppContent() {
                     </div>
                   </div>
                   <div className="navbar-user ml-auto flex items-center gap-3">
+                    <FullThemePicker />
                     <DesignCustomizer />
                     <LanguageSelector />
                     <CombinedThemeDropdown
