@@ -339,15 +339,13 @@ export default function MechanicMessagesPage() {
                     <div className="space-y-4">
                       {messages.map((msg: any) => {
                         const isMe = msg.sender?.id === currentUser?.userId;
-                        let isBookingReceipt = false;
                         let bookingData: any = null;
                         
-                        // Check if this is a booking receipt message by type first
-                        if (msg.type === "booking_receipt") {
+                        // Check if this is a booking receipt message - either by type field or by content structure
+                        if (msg.type === "booking_receipt" || msg.content?.startsWith('{"type":"booking_receipt"')) {
                           try {
                             const parsed = JSON.parse(msg.content);
                             if (parsed.type === "booking_receipt") {
-                              isBookingReceipt = true;
                               bookingData = parsed;
                             }
                           } catch (e) {
@@ -355,7 +353,7 @@ export default function MechanicMessagesPage() {
                           }
                         }
                         
-                        if (isBookingReceipt && bookingData) {
+                        if (bookingData) {
                           return (
                             <div key={msg.id} data-testid={`message-booking-${msg.id}`} className="flex justify-start my-3 px-2">
                               <BookingConfirmationCard
