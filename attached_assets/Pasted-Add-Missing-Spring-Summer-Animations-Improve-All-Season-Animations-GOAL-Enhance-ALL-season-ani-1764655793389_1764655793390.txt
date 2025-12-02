@@ -1,0 +1,158 @@
+Add Missing Spring + Summer Animations & Improve All Season Animations
+
+GOAL:
+Enhance ALL season animations so each season card has a distinct, noticeable, smooth animation.
+Animations must be inside the card only, not leaking outside.
+
+🌸 SPRING Animation (ADD THIS — Currently Missing)
+
+Add a soft, elegant petal animation:
+
+Requirements:
+
+Light pink + soft pastel petals
+
+3 sizes: small, medium, tiny
+
+Slow drifting downward or sideways
+
+Gentle float + fade animation
+
+Randomized rotation
+
+Petals stay inside the card (overflow-hidden)
+
+12–20 petals at any time
+
+Spring should look peaceful and airy, not noisy.
+
+☀️ SUMMER Animation (ADD THIS — Currently Missing)
+
+Add a subtle heat-wave shimmer:
+
+Requirements:
+
+Gentle distortion wave moving upward or horizontally
+
+Very low-opacity white/yellow glow shimmer
+
+NOT bright
+
+Should feel like “heat rising from asphalt”
+
+Add tiny sun-ray glints behind the sun icon
+
+Animation loops slowly (6–8 seconds)
+
+Summer should feel warm, alive, summery but not distracting.
+
+❄️ WINTER Animation (IMPROVE)
+
+Replace the current tiny dots with real snowflakes:
+
+Requirements:
+
+Larger flakes (8–14px)
+
+Multiple shapes (simple 4-point, 6-point flakes)
+
+Layers: foreground + background for depth
+
+Slow drift downward with slight sway
+
+Flakes fade in/out smoothly
+
+Roughly 15–25 flakes
+
+Winter should look like soft snowfall, not “glitter.”
+
+🍂 FALL Animation (IMPROVE)
+
+Current leaf animation is too small and barely noticeable.
+Replace it with higher-quality leaves:
+
+Requirements:
+
+Orange, gold, red-brown leaf sprites
+
+Medium + large leaf shapes
+
+Random rotation (spin + tilt)
+
+Slow falling angles
+
+Depth layering (foreground + background leaves)
+
+10–16 leaves
+
+Fall should feel warm and dynamic like actual falling leaves.
+
+🔧 GLOBAL ANIMATION IMPROVEMENTS
+
+Apply these improvements to ALL seasons:
+
+1. Keep animations INSIDE each card only
+
+Wrap animation layers in a card container with:
+overflow-hidden, border-radius, and correct z-index.
+
+2. Use smooth CSS animations (not choppy JS timers)
+
+Example:
+
+animation: float 8s linear infinite;
+
+3. Ensure animations don’t block text or icons
+
+Lower opacity
+
+Add subtle blur
+
+Position animations behind the text
+(z-index: 0 for animations, z-index: 10 for content)
+
+4. Keep performance optimized
+
+No more than 20 elements per card
+
+Use transform + opacity animations only (GPU-accelerated)
+
+📦 WHAT TO OUTPUT
+
+Please generate:
+
+Updated JSX for the SeasonBar component
+
+New CSS classes or Tailwind animations for:
+
+Spring petals
+
+Summer heat shimmer
+
+Winter snowfall
+
+Fall leaves
+
+Updated animation logic
+
+Components that guarantee:
+
+High visibility
+
+Smooth animation
+
+Premium look
+
+Perfect text readability
+
+📌 FINAL RESULT SHOULD LOOK LIKE:
+
+Winter: elegant snowfall
+
+Spring: floating petals
+
+Summer: shimmering heat waves + light sun rays
+
+Fall: drifting leaves
+
+All animations modern, smooth, neon-infused, and on-brand for EvoSync.
