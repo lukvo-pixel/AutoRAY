@@ -139,17 +139,6 @@ export function SeasonBar() {
               }}
               data-testid={`season-card-${season.id}`}
             >
-              {/* Holographic border glow - subtle */}
-              <div
-                className={`absolute -inset-0.5 rounded-xl pointer-events-none opacity-0 group-hover:opacity-50 transition-opacity ${
-                  isActive ? "opacity-70" : ""
-                }`}
-                style={{
-                  background: `linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(139, 92, 246, 0.1))`,
-                  filter: "blur(8px)"
-                }}
-              />
-
               {/* Gradient background */}
               <div
                 className="absolute inset-0"
