@@ -681,13 +681,13 @@ export default function ChatPage() {
                         
                         if (isSystem) {
                           let isBookingReceipt = false;
-                          let receiptMessage = '';
+                          let bookingData: any = null;
                           
                           try {
                             const parsed = JSON.parse(msg.content || '{}');
-                            if (parsed.type === 'booking_receipt' && parsed.message) {
+                            if (parsed.type === 'booking_receipt') {
                               isBookingReceipt = true;
-                              receiptMessage = parsed.message;
+                              bookingData = parsed;
                             }
                           } catch (e) {
                             // Not JSON, treat as normal system message
@@ -696,13 +696,34 @@ export default function ChatPage() {
                           return (
                             <div key={msg.id} data-testid={`message-${msg.id}`}>
                               <div className="flex py-3 px-2 justify-center">
-                                {isBookingReceipt ? (
+                                {isBookingReceipt && bookingData ? (
                                   <div className="booking-receipt">
-                                    {receiptMessage.split('\n').map((line: string, idx: number) => (
-                                      <div key={idx} className={line.includes(':') ? 'mb-1' : line.trim() ? 'mt-2 text-xs opacity-90' : ''}>
-                                        {line}
-                                      </div>
-                                    ))}
+                                    <div className="booking-header">Booking Confirmed ✓</div>
+                                    <div className="booking-field">
+                                      <span className="booking-field-label">Shop:</span>
+                                      <span className="booking-field-value">{bookingData.shop || 'N/A'}</span>
+                                    </div>
+                                    <div className="booking-field">
+                                      <span className="booking-field-label">Address:</span>
+                                      <span className="booking-field-value">{bookingData.address || 'N/A'}</span>
+                                    </div>
+                                    <div className="booking-field">
+                                      <span className="booking-field-label">Service:</span>
+                                      <span className="booking-field-value">{bookingData.service || 'N/A'}</span>
+                                    </div>
+                                    <div className="booking-field">
+                                      <span className="booking-field-label">Vehicle:</span>
+                                      <span className="booking-field-value">{bookingData.vehicle || 'N/A'}</span>
+                                    </div>
+                                    <div className="booking-field">
+                                      <span className="booking-field-label">Date:</span>
+                                      <span className="booking-field-value">{bookingData.date || 'N/A'}</span>
+                                    </div>
+                                    <div className="booking-field">
+                                      <span className="booking-field-label">Time:</span>
+                                      <span className="booking-field-value">{bookingData.time || 'N/A'}</span>
+                                    </div>
+                                    <div className="booking-footer">Thank you for booking with EvoSync.</div>
                                   </div>
                                 ) : (
                                   <div className="bg-slate-700/30 border border-slate-600/50 rounded-lg px-3 py-2 text-xs text-slate-300 text-center max-w-sm">

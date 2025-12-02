@@ -93,6 +93,10 @@ export default function MechanicMessagesPage() {
   useEffect(() => {
     if (selectedConversation && inputRef.current) {
       inputRef.current.focus();
+      // Mark all messages as read when opening conversation
+      apiRequest("POST", `/api/chat/${selectedConversation}/mark-read`, {}).catch(() => {});
+      // Invalidate conversations to update unread count
+      queryClient.invalidateQueries({ queryKey: ["/api/chat/mechanic/conversations"] });
     }
   }, [selectedConversation]);
 

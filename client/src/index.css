@@ -157,23 +157,52 @@ div[role="presentation"] {
 }
 
 .booking-receipt {
-  background: rgba(0, 20, 40, 0.6);
-  backdrop-filter: blur(10px);
-  border: 2px solid rgba(0, 234, 255, 0.6);
-  box-shadow: 
-    0 0 30px rgba(0, 234, 255, 0.35),
-    0 0 60px rgba(0, 150, 200, 0.15),
-    inset 0 1px 2px rgba(100, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-left: 4px solid #00eaff;
   padding: 16px;
-  border-radius: 12px;
-  max-width: 420px;
-  color: rgba(226, 240, 255, 1);
+  border-radius: 8px;
+  max-width: 350px;
+  color: #ffffff;
   font-size: 13px;
-  line-height: 1.8;
+  line-height: 1.6;
   animation: slideInBooking 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-  white-space: pre-wrap;
   word-break: break-word;
   position: relative;
+}
+
+.booking-receipt .booking-header {
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 12px;
+  color: #ffffff;
+}
+
+.booking-receipt .booking-field {
+  display: flex;
+  margin-bottom: 8px;
+}
+
+.booking-receipt .booking-field-label {
+  font-weight: 600;
+  min-width: 70px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.booking-receipt .booking-field-value {
+  color: rgba(255, 255, 255, 0.85);
+  word-break: break-word;
+  flex: 1;
+}
+
+.booking-receipt .booking-footer {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 12px;
+  font-style: italic;
 }
 
 /* Enhanced message bubbles */
