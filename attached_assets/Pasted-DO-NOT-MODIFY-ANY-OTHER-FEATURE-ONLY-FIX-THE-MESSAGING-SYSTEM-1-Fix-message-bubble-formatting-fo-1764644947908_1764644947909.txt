@@ -1,0 +1,148 @@
+DO NOT MODIFY ANY OTHER FEATURE — ONLY FIX THE MESSAGING SYSTEM
+
+1. Fix message bubble formatting for BOTH users + mechanics
+
+Incoming messages (from mechanic → user) must appear left aligned, white bubble
+
+Outgoing messages (user → mechanic) must appear right aligned, blue bubble
+
+Add proper padding, border-radius, shadow, same style as iMessage
+
+Each message must render in its own separate bubble (no overlapping, no stacking)
+
+Remove the long stretched bubbles — force fixed width with word wrapping
+
+2. Fix booking confirmation message layout
+
+Every booking confirmation message must use this format inside a clean square bubble:
+
+📄 Booking Confirmation  
+Shop: {shopName}  
+Address: {address}  
+Service: {service}  
+Vehicle: {vehicle}  
+Date: {date}  
+Time: {time}
+
+Thank you for booking with EvoSync. Your mechanic will contact you if needed.
+
+
+Add light grey background
+
+Add rounded corners
+
+Add spacing between lines
+
+DO NOT display raw JSON ever again
+
+3. Fix message separation
+
+Every message must be stored as a SEPARATE record in the database, not appended to an old message.
+
+If a user books 5 appointments → there must be 5 separate confirmation messages
+
+Messages must never overwrite or merge
+
+4. Fix timestamps
+
+Each message uses the actual timestamp when it was sent
+
+Display in readable format: 6:05 PM, Dec 1
+
+Stop re-using old timestamps
+
+5. Fix unread notifications
+
+Unread message count must increase when a NEW message arrives
+
+When user opens the conversation → unread count resets → number disappears
+
+Same for mechanic inbox
+
+6. Enable two-way communication (mechanic ↔ user)
+
+Mechanic Inbox must allow:
+
+Searching customers by username
+
+Selecting a customer
+
+Sending a message → message must appear in the user's main Messages tab
+
+User replying → message must appear in mechanic inbox instantly
+
+This requires verifying:
+
+Message model includes: senderId, receiverId, conversationId, timestamp, read status
+
+Mechanic side loads messages where mechanicId = shop.ownerId
+
+Customer side loads messages where userId = currentUser
+
+7. Fix conversation list
+
+Conversation sidebar must:
+
+List each unique user or mechanic exactly ONCE
+
+Show latest message preview
+
+Show unread badge
+
+Clicking a conversation loads the full chat
+
+No more duplicates.
+No more blank conversations.
+
+8. Fix message alignment on user side
+
+Currently BOTH bubbles appear on the right — unacceptable.
+
+Change logic:
+
+if (message.senderId === currentUser.id)
+    render right bubble (blue)
+else 
+    render left bubble (white)
+
+
+Same rule applies to mechanic side but swapped:
+
+if (message.senderId === mechanicOwnerId)
+    render right bubble (blue)
+else 
+    render left bubble (white)
+
+9. Fix mechanic ↔ customer communication link
+
+Make sure the mechanic Customer Inbox uses the SAME conversation API as the user side, not a separate broken one.
+
+10. Do not break existing features
+
+Keep:
+
+Booking system
+
+Mechanic dashboard
+
+Vehicle system
+
+Only update messaging components + message models.
+
+⚡ VERY IMPORTANT
+
+AFTER making all changes, run tests:
+
+User books 3 appointments → user must see 3 separate confirmation messages
+
+Mechanic must see 3 separate chats under the same customer
+
+Mechanic sends message → user sees left bubble
+
+User replies → mechanic sees left bubble
+
+Unread badge clears when conversation is opened
+
+No overlapping
+
+No JSON messages

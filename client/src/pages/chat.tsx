@@ -747,35 +747,32 @@ export default function ChatPage() {
                         }
                         
                         return (
-                          <div key={msg.id} data-testid={`message-${msg.id}`} className="message-bubble">
+                          <div key={msg.id} data-testid={`message-${msg.id}`} className="my-1">
                             {showTimestamp && (
-                              <div className="flex justify-center py-2">
-                                <span className="message-timestamp">{format(new Date(msg.createdAt), "h:mm a")}</span>
+                              <div className="flex justify-center py-2 mb-2">
+                                <span className="text-xs text-muted-foreground">{format(new Date(msg.createdAt), "h:mm a")}</span>
                               </div>
                             )}
-                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-2 py-2`}>
-                              <div className={`${isMe ? "user-message" : "ai-message"}`}>
+                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-3 py-1`}>
+                              <div
+                                className={`max-w-xs break-words rounded-2xl px-4 py-2 text-sm ${
+                                  isMe
+                                    ? "bg-blue-500 text-white"
+                                    : "bg-slate-200 dark:bg-slate-700 text-black dark:text-white"
+                                }`}
+                              >
                                 {msg.type === "image" && msg.imageUrl ? (
                                   <img src={msg.imageUrl} alt="Message" className="max-w-xs rounded-lg" style={{ maxHeight: '300px', objectFit: 'contain' }} />
                                 ) : (
-                                  <p className="break-words">{msg.content || ''}</p>
-                                )}
-                                {isMe && (
-                                  <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
-                                    {msg.readAt ? (
-                                      <>
-                                        <CheckCheck className="h-2.5 w-2.5" />
-                                        <span className="text-xs opacity-50">Seen at {format(new Date(msg.readAt), 'h:mm a')}</span>
-                                      </>
-                                    ) : msg.deliveredAt ? (
-                                      <Check className="h-2.5 w-2.5" />
-                                    ) : (
-                                      <Clock className="h-2.5 w-2.5" />
-                                    )}
-                                  </div>
+                                  <p className="break-words leading-snug">{msg.content || ''}</p>
                                 )}
                               </div>
                             </div>
+                            {isMe && msg.readAt && (
+                              <div className="flex justify-end px-3 py-0.5">
+                                <span className="text-xs text-muted-foreground">Read at {format(new Date(msg.readAt), 'h:mm a')}</span>
+                              </div>
+                            )}
                           </div>
                         );
                       })}
