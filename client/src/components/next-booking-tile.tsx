@@ -34,6 +34,20 @@ function getStatusLabel(status: string) {
   return status.charAt(0).toUpperCase() + status.slice(1).replace("_", " ");
 }
 
+function NoUpcomingBookingCard() {
+  return (
+    <div className="rounded-xl border border-white/10 bg-[#0F131A]/70 backdrop-blur-xl p-6 flex flex-col items-center justify-center text-center">
+      <p className="text-white/80 text-lg font-semibold mb-2">No upcoming appointments</p>
+      <p className="text-white/60 text-sm mb-4">Stay on top of your maintenance schedule.</p>
+      <Button asChild className="px-4 py-2 rounded-lg bg-[var(--accent)] text-black font-medium shadow-lg hover:opacity-90 transition" data-testid="button-book-next-appointment">
+        <Link href="/maintenance/add">
+          Book Your Next Appointment
+        </Link>
+      </Button>
+    </div>
+  );
+}
+
 export function NextBookingTile() {
   const { data: nextBooking, isLoading } = useQuery<NextBooking | null>({
     queryKey: ["/api/bookings/next"],
@@ -51,21 +65,13 @@ export function NextBookingTile() {
     );
   }
 
-  if (!nextBooking) {
-    return (
-      <Card className="border-primary/10 bg-gradient-to-br from-primary/20 via-primary/10 to-primary/5 shadow-sm relative overflow-hidden group hover-elevate transition-all">
-        <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-transparent -z-10" />
-        <CardContent className="pt-4 pb-4 px-4 flex flex-col gap-2 h-full justify-between">
-          <div>
-            <p className="text-xs text-muted-foreground mb-1">Next Booking</p>
-            <p className="text-sm font-semibold text-foreground">No upcoming bookings.</p>
-          </div>
-          <Button asChild variant="outline" size="sm" className="border-primary/20 hover-elevate w-full text-xs" data-testid="button-book-service-tile">
-            <Link href="/mechanics">Book a Service</Link>
-          </Button>
-        </CardContent>
-      </Card>
-    );
+  // Check if booking date is in the past
+  const now = new Date();
+  const bookingDate = nextBooking ? new Date(nextBooking.startDateTime || "") : null;
+  const isPast = bookingDate && bookingDate < now;
+
+  if (!nextBooking || isPast) {
+    return <NoUpcomingBookingCard />;
   }
 
   return (
