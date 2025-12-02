@@ -1,0 +1,97 @@
+TASK: Apply the EvoSync Premium Color System to the Sidebar + AutoRAY Area
+
+The sidebar should look premium, not flat and dead.
+Add subtle neon accents, soft gradients, and glass-like depth.
+
+1. Sidebar Container
+.sidebar {
+  background: #0B0F14; /* rich deep navy */
+  border-right: 1px solid rgba(255,255,255,0.06);
+  backdrop-filter: blur(8px);
+}
+
+2. AutoRAY Top Logo Area (Add gradient + glow)
+.sidebar-header {
+  padding: 20px 24px;
+  background: linear-gradient(
+      135deg,
+      rgba(0, 229, 255, 0.12),
+      rgba(108, 77, 255, 0.12)
+  );
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-header .brand-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #E8F9FF;
+  text-shadow: 0 0 6px rgba(0, 229, 255, 0.3);
+}
+
+3. Sidebar Section Labels (MAIN, MAINTENANCE, VIZO…)
+.sidebar-section {
+  color: rgba(0, 229, 255, 0.7);
+  letter-spacing: 0.8px;
+  font-size: 11px;
+  margin: 26px 0 12px 22px;
+  text-transform: uppercase;
+}
+
+4. Menu Item Styling
+.sidebar-item {
+  padding: 12px 20px;
+  border-radius: 10px;
+  color: rgba(255,255,255,0.75);
+  transition: 0.2s ease;
+}
+
+.sidebar-item:hover {
+  background: rgba(0,229,255,0.07);
+  color: #fff;
+}
+
+5. ACTIVE Menu Item (Bring back color highlight)
+
+This is what you are missing right now.
+
+.sidebar-item.active {
+  background: linear-gradient(
+    135deg,
+    rgba(0, 229, 255, 0.25),
+    rgba(108, 77, 255, 0.20)
+  );
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  color: #FFFFFF;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.20);
+}
+
+6. Dropdown Arrows + Submenu Items
+.sidebar-submenu {
+  background: rgba(255,255,255,0.03);
+  border-left: 2px solid rgba(0,229,255,0.25);
+  margin-left: 12px;
+  padding-left: 10px;
+  border-radius: 8px;
+}
+
+.sidebar-submenu-item:hover {
+  color: #00E5FF;
+}
+
+7. Membership Box at Bottom
+.sidebar-profile {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+}
+
+⭐ After applying this, your sidebar will have:
+✔ Beautiful premium colors
+✔ AutoRAY logo section glowing
+✔ Clean section labels
+✔ Active item highlighted with teal/purple blend
+✔ Hover effects that look like a futuristic OS
+✔ Consistent with your new top-glass navbar
+
+Not a toy. Not flat. A professional automotive AI system.

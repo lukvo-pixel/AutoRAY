@@ -91,7 +91,7 @@ const menuItems = [
   },
 ];
 
-// Premium sidebar style system - Hybrid Tesla × Cyberpunk
+// Premium sidebar style system - EvoSync Color System
 const sidebarStyles = `
   :root {
     --accent: #00E5FF;
@@ -100,23 +100,37 @@ const sidebarStyles = `
     --text-primary: rgba(255,255,255,0.9);
     --text-secondary: rgba(190,210,230,0.55);
     --text-muted: rgba(150,170,200,0.35);
-    --sidebar-bg: linear-gradient(180deg, #0B0F14 0%, #0D121A 100%);
-    --sidebar-border: rgba(0,200,255,0.08);
-    --hover-bg: rgba(0, 200, 255, 0.08);
-    --active-bg: rgba(0, 220, 255, 0.14);
+    --sidebar-bg: #0B0F14;
+    --sidebar-border: rgba(255,255,255,0.06);
+    --hover-bg: rgba(0,229,255,0.07);
+    --active-bg: linear-gradient(135deg, rgba(0, 229, 255, 0.25), rgba(108, 77, 255, 0.20));
   }
 
   .sidebar-premium {
     background: var(--sidebar-bg);
     border-right: 1px solid var(--sidebar-border);
+    backdrop-filter: blur(8px);
     box-shadow: 0 0 40px rgba(0,220,255,0.05);
+  }
+
+  .sidebar-premium > div:first-child {
+    padding: 20px 24px;
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.12), rgba(108, 77, 255, 0.12));
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .sidebar-premium [role="heading"] {
+    font-size: 20px;
+    font-weight: 700;
+    color: #E8F9FF;
+    text-shadow: 0 0 6px rgba(0, 229, 255, 0.3);
   }
 
   .sidebar-section-title {
     font-size: 11px;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-    margin: 14px 0 6px 10px;
+    letter-spacing: 0.8px;
+    color: rgba(0, 229, 255, 0.7);
+    margin: 26px 0 12px 22px;
     text-transform: uppercase;
     font-weight: 600;
     padding: 0 2px;
@@ -126,11 +140,11 @@ const sidebarStyles = `
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 10px 14px;
-    border-radius: 12px;
-    color: var(--text-secondary);
+    padding: 12px 20px;
+    border-radius: 10px;
+    color: rgba(255,255,255,0.75);
     cursor: pointer;
-    transition: all 0.25s ease;
+    transition: all 0.2s ease;
     position: relative;
     font-size: 15px;
     font-weight: 500;
@@ -138,7 +152,7 @@ const sidebarStyles = `
 
   .nav-item-premium:hover {
     background: var(--hover-bg);
-    color: var(--text-primary);
+    color: #fff;
   }
 
   .nav-item-premium svg {
@@ -157,11 +171,10 @@ const sidebarStyles = `
 
   .nav-item-premium.active {
     background: var(--active-bg);
-    border-left: 3px solid var(--accent);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 0 18px rgba(0, 220, 255, 0.20);
-    color: white;
-    padding-left: 11px;
+    border: 1px solid rgba(0, 229, 255, 0.4);
+    color: #FFFFFF;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.20);
+    padding: 12px 20px;
   }
 
   .nav-item-premium.active svg {
@@ -179,15 +192,15 @@ const sidebarStyles = `
     transition: all 0.2s ease;
     background: none;
     border: none;
-    color: var(--text-muted);
+    color: rgba(0, 229, 255, 0.7);
     font-size: 11px;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.8px;
     font-weight: 600;
   }
 
   .section-collapse-btn:hover {
-    color: var(--text-primary);
+    color: #00E5FF;
   }
 
   .section-collapse-chevron {
@@ -197,25 +210,32 @@ const sidebarStyles = `
   }
 
   .dropdown-menu {
-    background: rgba(10,20,35,0.52);
-    border: 1px solid rgba(0,200,255,0.12);
-    backdrop-filter: blur(14px);
-    border-radius: 14px;
-    padding: 12px;
+    background: rgba(255,255,255,0.03);
+    border-left: 2px solid rgba(0,229,255,0.25);
+    margin-left: 12px;
+    padding-left: 10px;
+    border-radius: 8px;
   }
 
   .dropdown-item {
-    padding: 10px 14px;
+    padding: 12px 20px;
     border-radius: 10px;
-    transition: all 0.25s ease;
+    transition: all 0.2s ease;
     font-size: 15px;
     font-weight: 500;
-    color: var(--text-secondary);
+    color: rgba(255,255,255,0.75);
   }
 
   .dropdown-item:hover {
-    background: rgba(0, 200, 255, 0.08);
-    color: var(--text-primary);
+    background: rgba(0,229,255,0.07);
+    color: #00E5FF;
+  }
+
+  .sidebar-profile {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    backdrop-filter: blur(10px);
   }
 `;
 
