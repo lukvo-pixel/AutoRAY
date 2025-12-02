@@ -1,0 +1,84 @@
+⚠️ FIX CRITICAL MESSAGING ISSUES — DO NOT IGNORE ANY PART OF THIS ⚠️
+
+I need you to FIX the mechanic chat system completely. There are 4 bugs:
+
+----------------------------------------------------------------
+1️⃣ MESSAGES ARE OVERWRITING EACH OTHER  
+----------------------------------------------------------------
+Right now, every new incoming message REPLACES the previous message in the chat instead of being added as a new bubble.
+
+✔️ FIX: Every message must be pushed into an array like:
+messages.push({ id, text, timestamp, sender })
+
+NOT: replacing index 0 or reusing the same message object.
+
+✔️ ENSURE: Each booking receipt is appended to the chat history as a NEW message and rendered separately.
+
+----------------------------------------------------------------
+2️⃣ CREATE A NEW CUSTOM "BOOKING RECEIPT" MESSAGE COMPONENT  
+----------------------------------------------------------------
+The booking confirmation must NOT use the default message bubble.
+
+CREATE a brand-new component:
+
+<BookingReceiptMessage
+   shopName=""
+   address=""
+   service=""
+   vehicle=""
+   date=""
+   time=""
+/>
+
+✔️ The message UI MUST look like a boxed card (rounded rectangle) similar to an appointment confirmation SMS.  
+- White text  
+- Light gray or glassmorphic background  
+- Padding  
+- Line breaks for each field  
+- Bold title: “Booking Receipt”  
+- Format like:
+
+-------------------------
+📄 Booking Confirmed  
+Shop: ______  
+Address: ______  
+Service: ______  
+Vehicle: ______  
+Date: ______  
+Time: ______  
+-------------------------
+
+✔️ DO NOT DISPLAY RAW JSON EVER.
+
+----------------------------------------------------------------
+3️⃣ FIX TIMESTAMP ISSUE  
+----------------------------------------------------------------
+Each message must use:
+
+timestamp: new Date().toISOString()
+
+NOT: reused timestamps  
+NOT: message.createdAt from database unless it's correct.
+
+----------------------------------------------------------------
+4️⃣ FIX UNREAD MESSAGE COUNTER  
+----------------------------------------------------------------
+When I click on a conversation:
+
+✔️ Mark ALL messages in that conversation as read  
+✔️ Reset unreadCount = 0  
+✔️ Update UI immediately  
+
+----------------------------------------------------------------
+🧪 TEST CASES YOU MUST PASS  
+----------------------------------------------------------------
+• I send 3 booking requests → I MUST see 3 separate receipt boxes.  
+• None of the receipts should overwrite each other.  
+• Time should show correctly for each one.  
+• Unread counter resets when I open the chat.  
+• Absolutely NO raw JSON should display in chat.
+
+----------------------------------------------------------------
+🏁 DO NOT CHANGE ANY OTHER FEATURES — ONLY FIX THESE.
+----------------------------------------------------------------
+

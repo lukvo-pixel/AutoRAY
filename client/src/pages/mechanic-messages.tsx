@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { MessageCircle, Send, ArrowLeft, User, Clock, Users } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
+import { BookingReceiptMessage } from "@/components/booking-receipt-message";
 
 type MessageTab = "vizo" | "mechanic";
 
@@ -94,11 +95,16 @@ export default function MechanicMessagesPage() {
     if (selectedConversation && inputRef.current) {
       inputRef.current.focus();
       // Mark all messages as read when opening conversation
-      apiRequest("POST", `/api/chat/${selectedConversation}/mark-read`, {}).catch(() => {});
-      // Invalidate conversations to update unread count
-      queryClient.invalidateQueries({ queryKey: ["/api/chat/mechanic/conversations"] });
+      apiRequest("POST", `/api/chat/conversations/${selectedConversation}/mark-read`, {}).catch(() => {});
+      // Immediately invalidate conversations to reset unread count
+      queryClient.setQueryData(["/api/chat/mechanic/conversations", activeTab], (old: any) => {
+        if (!Array.isArray(old)) return old;
+        return old.map((conv: any) => 
+          conv.id === selectedConversation ? { ...conv, unreadCount: 0 } : conv
+        );
+      });
     }
-  }, [selectedConversation]);
+  }, [selectedConversation, activeTab]);
 
   const handleSendMessage = () => {
     if (messageInput.trim() && selectedConversation) {
@@ -281,6 +287,38 @@ export default function MechanicMessagesPage() {
                     <div className="space-y-4">
                       {messages.map((msg) => {
                         const isMe = msg.sender?.id === currentUser?.userId;
+                        let isBookingReceipt = false;
+                        let bookingData: any = null;
+                        
+                        // Check if this is a booking receipt message
+                        if (msg.type === "booking_receipt" || (msg.content && msg.content.startsWith("{"))) {
+                          try {
+                            const parsed = JSON.parse(msg.content);
+                            if (parsed.type === "booking_receipt") {
+                              isBookingReceipt = true;
+                              bookingData = parsed;
+                            }
+                          } catch (e) {
+                            // Not JSON, render as regular message
+                          }
+                        }
+                        
+                        if (isBookingReceipt && bookingData) {
+                          return (
+                            <div key={msg.id} data-testid={`message-${msg.id}`}>
+                              <BookingReceiptMessage
+                                shop={bookingData.shop}
+                                address={bookingData.address}
+                                service={bookingData.service}
+                                vehicle={bookingData.vehicle}
+                                date={bookingData.date}
+                                time={bookingData.time}
+                                timestamp={msg.createdAt}
+                              />
+                            </div>
+                          );
+                        }
+                        
                         return (
                           <div
                             key={msg.id}

@@ -20,6 +20,7 @@ import { FriendRequestModal } from "@/components/friend-request-modal";
 import { FollowCircles } from "@/components/follow-circles";
 import { EmojiPicker } from "@/components/emoji-picker";
 import { BookingConfirmationMessageBox } from "@/components/booking-confirmation-message-box";
+import { BookingReceiptMessage } from "@/components/booking-receipt-message";
 
 type MessageTab = "vizo" | "mechanic";
 
@@ -111,6 +112,22 @@ export default function ChatPage() {
     if (selectedConversation) {
       try {
         apiRequest(`/api/chat/conversations/${selectedConversation}/mark-read`, "POST", {}).catch(() => {});
+        // Immediately update UI state to clear unread count
+        if (activeTab === "mechanic") {
+          queryClient.setQueryData(["/messages/mechanics"], (old: any) => {
+            if (!Array.isArray(old)) return old;
+            return old.map((conv: any) => 
+              conv.id === selectedConversation ? { ...conv, unreadCount: 0 } : conv
+            );
+          });
+        } else {
+          queryClient.setQueryData(["/messages/vizo"], (old: any) => {
+            if (!Array.isArray(old)) return old;
+            return old.map((conv: any) => 
+              conv.conversationId === selectedConversation ? { ...conv, unreadCount: 0 } : conv
+            );
+          });
+        }
       } catch (e) {
         // Silently fail if endpoint doesn't exist
       }
@@ -694,46 +711,35 @@ export default function ChatPage() {
                           let bookingData: any = null;
                           
                           // Check if this is a booking receipt by type or by parsing
-                          if (msg.type === "booking_receipt") {
-                            try {
-                              const parsed = JSON.parse(msg.content || '{}');
-                              if (parsed.type === 'booking_receipt') {
-                                isBookingReceipt = true;
-                                bookingData = parsed;
-                              }
-                            } catch (e) {
-                              // Silently fail
+                          try {
+                            const parsed = JSON.parse(msg.content || '{}');
+                            if (parsed.type === 'booking_receipt') {
+                              isBookingReceipt = true;
+                              bookingData = parsed;
                             }
-                          } else {
-                            try {
-                              const parsed = JSON.parse(msg.content || '{}');
-                              if (parsed.type === 'booking_receipt') {
-                                isBookingReceipt = true;
-                                bookingData = parsed;
-                              }
-                            } catch (e) {
-                              // Not JSON, treat as normal system message
-                            }
+                          } catch (e) {
+                            // Not JSON, treat as normal system message
                           }
                           
                           return (
                             <div key={msg.id} data-testid={`message-${msg.id}`}>
-                              <div className="flex py-3 px-2 justify-center">
-                                {isBookingReceipt && bookingData ? (
-                                  <BookingConfirmationMessageBox
-                                    shop={bookingData.shop}
-                                    address={bookingData.address}
-                                    service={bookingData.service}
-                                    vehicle={bookingData.vehicle}
-                                    date={bookingData.date}
-                                    time={bookingData.time}
-                                  />
-                                ) : (
+                              {isBookingReceipt && bookingData ? (
+                                <BookingReceiptMessage
+                                  shop={bookingData.shop}
+                                  address={bookingData.address}
+                                  service={bookingData.service}
+                                  vehicle={bookingData.vehicle}
+                                  date={bookingData.date}
+                                  time={bookingData.time}
+                                  timestamp={msg.createdAt}
+                                />
+                              ) : (
+                                <div className="flex justify-center py-3 px-2">
                                   <div className="bg-slate-700/30 border border-slate-600/50 rounded-lg px-3 py-2 text-xs text-slate-300 text-center max-w-sm">
                                     {msg.content || ''}
                                   </div>
-                                )}
-                              </div>
+                                </div>
+                              )}
                             </div>
                           );
                         }
