@@ -5182,20 +5182,35 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
   });
 
   // Chat/Messaging API Endpoints
-  // USER VIEW: Get mechanic booking conversations (for the Mechanic tab in chat)
+  // USER VIEW: Get ALL mechanic booking conversations (for the Mechanic tab in chat)
   app.get("/messages/mechanics", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) {
         return res.status(401).json({ error: "Unauthorized" });
       }
-      // Get chat conversations (booking-related messages) for this user
+      
+      // Get ALL chat conversations for this user with full enrichment
       const conversations = await db
         .select()
         .from(chatConversations)
-        .where(eq(chatConversations.userId, userId));
+        .where(eq(chatConversations.userId, userId))
+        .orderBy(desc(chatConversations.lastMessageAt));
       
-      res.json(conversations);
+      // Enrich with mechanic details and unread counts
+      const enriched = await Promise.all(
+        conversations.map(async (conv) => {
+          const mechanic = await storage.getMechanicById(conv.mechanicId);
+          const unreadCount = await storage.getUnreadConversationCount(conv.id, userId);
+          return {
+            ...conv,
+            mechanic,
+            unreadCount: Math.max(0, unreadCount),
+          };
+        })
+      );
+      
+      res.json(enriched);
     } catch (error: any) {
       console.error("[/messages/mechanics] Error:", error);
       res.status(500).json({ error: "Failed to fetch mechanic conversations" });

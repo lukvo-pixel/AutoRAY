@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Card } from "@/components/ui/card";
@@ -7,9 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MessageCircle, Send, ArrowLeft, User, Clock, Users } from "lucide-react";
+import { MessageCircle, Send, ArrowLeft, User, Clock, Users, Search } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
-import { BookingReceiptMessage } from "@/components/booking-receipt-message";
+import { BookingConfirmationCard } from "@/components/booking-confirmation-card";
 
 type MessageTab = "vizo" | "mechanic";
 
@@ -57,6 +57,7 @@ export default function MechanicMessagesPage() {
   const [activeTab, setActiveTab] = useState<MessageTab>("mechanic");
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [messageInput, setMessageInput] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -72,6 +73,19 @@ export default function MechanicMessagesPage() {
   });
 
   const selectedConv = conversations?.find(c => c.id === selectedConversation);
+
+  // Filter conversations based on search query
+  const filteredConversations = useMemo(() => {
+    if (!conversations) return [];
+    if (!searchQuery.trim()) return conversations;
+    
+    const query = searchQuery.toLowerCase();
+    return conversations.filter(conv => 
+      (conv.user?.firstName?.toLowerCase() || '').includes(query) ||
+      (conv.user?.lastName?.toLowerCase() || '').includes(query) ||
+      (conv.user?.email?.toLowerCase() || '').includes(query)
+    );
+  }, [conversations, searchQuery]);
 
   const sendMutation = useMutation({
     mutationFn: async (content: string) => {
@@ -181,17 +195,29 @@ export default function MechanicMessagesPage() {
                 data-testid="input-search-conversations"
               />
             </div>
+            <div className="p-3 border-b border-border/20">
+              <div className="flex gap-2 items-center">
+                <Search className="h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search customers..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="bg-background/50 border-border/30 h-8"
+                  data-testid="input-search-customers"
+                />
+              </div>
+            </div>
             <ScrollArea className="flex-1">
               {loadingConversations ? (
                 <div className="p-4 text-center text-muted-foreground">Loading conversations...</div>
-              ) : !conversations?.length ? (
+              ) : !filteredConversations?.length ? (
                 <div className="p-6 text-center text-muted-foreground">
                   <MessageCircle className="h-10 w-10 mx-auto mb-3 opacity-30" />
-                  <p>No messages yet</p>
-                  <p className="text-sm mt-1">Customer conversations will appear here</p>
+                  <p>{searchQuery ? "No customers found" : "No messages yet"}</p>
+                  <p className="text-sm mt-1">{searchQuery ? "Try adjusting your search" : "Customer conversations will appear here"}</p>
                 </div>
               ) : (
-                conversations.map((conv) => (
+                filteredConversations.map((conv) => (
                   <button
                     key={conv.id}
                     onClick={() => setSelectedConversation(conv.id)}
@@ -287,11 +313,10 @@ export default function MechanicMessagesPage() {
                     <div className="space-y-4">
                       {messages.map((msg: any) => {
                         const isMe = msg.sender?.id === currentUser?.userId;
-                        const msgTime = new Date(msg.createdAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
                         let isBookingReceipt = false;
                         let bookingData: any = null;
                         
-                        // Check if this is a booking receipt message
+                        // Check if this is a booking receipt message by type first
                         if (msg.type === "booking_receipt") {
                           try {
                             const parsed = JSON.parse(msg.content);
@@ -306,15 +331,15 @@ export default function MechanicMessagesPage() {
                         
                         if (isBookingReceipt && bookingData) {
                           return (
-                            <div key={msg.id} data-testid={`message-booking-${msg.id}`} className="flex justify-start">
-                              <BookingReceiptMessage
+                            <div key={msg.id} data-testid={`message-booking-${msg.id}`} className="flex justify-start mb-4">
+                              <BookingConfirmationCard
                                 shop={bookingData.shop}
                                 address={bookingData.address}
                                 service={bookingData.service}
                                 vehicle={bookingData.vehicle}
                                 date={bookingData.date}
                                 time={bookingData.time}
-                                timestamp={msg.createdAt}
+                                createdAt={msg.createdAt}
                               />
                             </div>
                           );
@@ -323,20 +348,20 @@ export default function MechanicMessagesPage() {
                         return (
                           <div
                             key={msg.id}
-                            className={`flex gap-2 ${isMe ? "justify-end" : "justify-start"}`}
+                            className={`flex gap-2 mb-3 ${isMe ? "justify-end" : "justify-start"}`}
                             data-testid={`message-${msg.id}`}
                           >
                             <div className={`max-w-[70%]`}>
                               <div
-                                className={`rounded-2xl px-4 py-2 text-base ${
+                                className={`rounded-2xl px-4 py-2 text-base break-words ${
                                   isMe
                                     ? "bg-white text-black"
                                     : "bg-[#E4E6EB] text-black"
                                 }`}
                               >
-                                <p className="break-words text-base">{msg.content}</p>
+                                <p className="text-base leading-snug">{msg.content}</p>
                               </div>
-                              <div className={`text-xs text-muted-foreground mt-1 ${isMe ? "text-right" : ""}`}>
+                              <div className={`text-xs text-muted-foreground mt-1 px-2 ${isMe ? "text-right" : ""}`}>
                                 {formatMessageDate(new Date(msg.createdAt))}
                               </div>
                             </div>
