@@ -137,9 +137,9 @@ export function AppSidebar() {
   const { user } = useAuth();
   const { t } = useTranslation();
   const [location] = useLocation();
-  const [vizoOpen, setVizoOpen] = useState(false);
-  const [toolsOpen, setToolsOpen] = useState(false);
-  const [mechanicOpen, setMechanicOpen] = useState(false);
+  const [vizoOpen, setVizoOpen] = useState(true);
+  const [toolsOpen, setToolsOpen] = useState(true);
+  const [mechanicOpen, setMechanicOpen] = useState(true);
   const toolsDropdownRef = useRef<HTMLDivElement>(null);
   const mechanicDropdownRef = useRef<HTMLDivElement>(null);
   const [, navigate] = useLocation();
@@ -224,12 +224,12 @@ export function AppSidebar() {
 
         <SidebarContent className="flex-1 overflow-y-auto">
           {/* Main Navigation */}
-          <SidebarGroup className="py-2">
-            <SidebarGroupLabel className="flex items-center gap-2 text-sm py-2 px-1 mb-1">
-              <div className="h-2 w-2 rounded-full bg-cyan-400 shadow-lg shadow-cyan-400/50" />
-              <span className="tracking-widest text-xs font-semibold text-cyan-300/80 uppercase">{t('sidebar.main')}</span>
+          <SidebarGroup className="py-1 space-y-0.5">
+            <SidebarGroupLabel className="flex items-center gap-1.5 text-xs py-1 px-1 mb-0.5">
+              <div className="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-lg shadow-cyan-400/50" />
+              <span className="tracking-widest text-[10px] font-semibold text-cyan-300/70 uppercase">{t('sidebar.main')}</span>
             </SidebarGroupLabel>
-            <div className="section-divider mb-2" />
+            <div className="section-divider mb-1" />
             <SidebarGroupContent>
               <SidebarMenu>
                 {mainItems.map((item) => {
@@ -246,8 +246,8 @@ export function AppSidebar() {
                               : "hover:text-cyan-200"
                           }`}
                         >
-                          <item.icon className="h-5 w-5 hologram-icon" />
-                          <span className="text-sm">{t(item.translationKey)}</span>
+                          <item.icon className="h-4 w-4 hologram-icon" />
+                          <span className="text-xs">{t(item.translationKey)}</span>
                           {item.url === "/chat" && totalUnread > 0 && (
                             <Badge 
                               className="ml-auto h-5 w-5 flex items-center justify-center rounded-full text-xs bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50 font-bold"
@@ -266,16 +266,16 @@ export function AppSidebar() {
           </SidebarGroup>
 
           {/* Maintenance Section */}
-          <SidebarGroup className="py-2">
-            <SidebarGroupLabel className="flex items-center gap-2 text-sm py-2 px-1 mb-1">
-              <div className="h-2 w-2 rounded-full bg-yellow-400 shadow-lg shadow-yellow-400/50" />
-              <span className="tracking-widest text-xs font-semibold text-yellow-300/80 uppercase">{t('sidebar.maintenance')}</span>
-              <Badge variant="outline" className="ml-auto border-purple-500/20 text-purple-500/70 text-[10px] px-1 py-0">
-                <Bot className="h-2.5 w-2.5 mr-0.5" />
+          <SidebarGroup className="py-1 space-y-0.5">
+            <SidebarGroupLabel className="flex items-center gap-1.5 text-xs py-1 px-1 mb-0.5">
+              <div className="h-1.5 w-1.5 rounded-full bg-yellow-400 shadow-lg shadow-yellow-400/50" />
+              <span className="tracking-widest text-[10px] font-semibold text-yellow-300/70 uppercase">{t('sidebar.maintenance')}</span>
+              <Badge variant="outline" className="ml-auto border-purple-500/20 text-purple-500/70 text-[9px] px-1 py-0 h-4">
+                <Bot className="h-2 w-2 mr-0.5" />
                 AI
               </Badge>
             </SidebarGroupLabel>
-            <div className="section-divider mb-2" />
+            <div className="section-divider mb-1" />
             <SidebarGroupContent>
               <SidebarMenu>
                 {maintenanceItems.map((item) => {
@@ -292,8 +292,8 @@ export function AppSidebar() {
                               : "hover:text-yellow-200"
                           }`}
                         >
-                          <item.icon className="h-5 w-5 hologram-icon" />
-                          <span className="text-sm">{t(item.translationKey)}</span>
+                          <item.icon className="h-4 w-4 hologram-icon" />
+                          <span className="text-xs">{t(item.translationKey)}</span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -304,18 +304,18 @@ export function AppSidebar() {
           </SidebarGroup>
 
           {/* Vizo Section - Collapsible */}
-          <SidebarGroup className="py-2">
-            <SidebarGroupLabel className="flex items-center gap-2 text-sm py-2 px-1 mb-1">
-              <div className="h-2 w-2 rounded-full bg-blue-400 shadow-lg shadow-blue-400/50" />
-              <span className="tracking-widest text-xs font-semibold text-blue-300/80 uppercase">Vizo</span>
+          <SidebarGroup className="py-1 space-y-0.5">
+            <SidebarGroupLabel className="flex items-center gap-1.5 text-xs py-1 px-1 mb-0.5">
+              <div className="h-1.5 w-1.5 rounded-full bg-blue-400 shadow-lg shadow-blue-400/50" />
+              <span className="tracking-widest text-[10px] font-semibold text-blue-300/70 uppercase">Vizo</span>
             </SidebarGroupLabel>
-            <div className="section-divider mb-2" />
+            <div className="section-divider mb-1" />
             <SidebarGroupContent>
-              <Collapsible open={vizoOpen} onOpenChange={setVizoOpen} className="mt-1">
+              <Collapsible open={vizoOpen} onOpenChange={setVizoOpen} className="mt-0">
                 <CollapsibleTrigger asChild>
                   <Button
                     variant="ghost"
-                    className="w-full justify-between px-2 py-1.5 h-auto hover-elevate text-blue-300"
+                    className="w-full justify-between px-2 py-0.5 h-auto hover-elevate text-blue-300 text-xs"
                     data-testid="button-vizo-collapse"
                   >
                     <span className="font-semibold tracking-wide text-xs text-blue-300">
@@ -329,10 +329,10 @@ export function AppSidebar() {
                   </Button>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
-                  <div className="pl-3 mt-1 space-y-1">
+                  <div className="pl-2 mt-0.5 space-y-0.5">
                     <Button
                       variant="ghost"
-                      className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-blue-200 hover-elevate transition-all duration-200"
+                      className="w-full justify-start gap-2 px-2 py-0.5 h-auto text-xs text-muted-foreground hover:text-blue-200 hover-elevate transition-all duration-200"
                       asChild
                     >
                       <Link href="/vizo" data-testid="link-vizo-feed">
@@ -343,7 +343,7 @@ export function AppSidebar() {
 
                     <Button
                       variant="ghost"
-                      className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-blue-200 hover-elevate transition-all duration-200"
+                      className="w-full justify-start gap-2 px-2 py-0.5 h-auto text-xs text-muted-foreground hover:text-blue-200 hover-elevate transition-all duration-200"
                       asChild
                     >
                       <Link href="/my-vizo" data-testid="link-my-vizo">
@@ -358,18 +358,18 @@ export function AppSidebar() {
           </SidebarGroup>
 
           {/* Tools Section - Collapsible */}
-          <SidebarGroup className="py-2">
-            <SidebarGroupLabel className="flex items-center gap-2 text-sm py-2 px-1 mb-1">
-              <div className="h-2 w-2 rounded-full bg-purple-400 shadow-lg shadow-purple-400/50" />
-              <span className="tracking-widest text-xs font-semibold text-purple-300/80 uppercase">{t('sidebar.tools')}</span>
+          <SidebarGroup className="py-1 space-y-0.5">
+            <SidebarGroupLabel className="flex items-center gap-1.5 text-xs py-1 px-1 mb-0.5">
+              <div className="h-1.5 w-1.5 rounded-full bg-purple-400 shadow-lg shadow-purple-400/50" />
+              <span className="tracking-widest text-[10px] font-semibold text-purple-300/70 uppercase">{t('sidebar.tools')}</span>
             </SidebarGroupLabel>
-            <div className="section-divider mb-2" />
+            <div className="section-divider mb-1" />
             <SidebarGroupContent>
-              <Collapsible open={toolsOpen} onOpenChange={setToolsOpen} className="mt-1">
+              <Collapsible open={toolsOpen} onOpenChange={setToolsOpen} className="mt-0">
                 <CollapsibleTrigger asChild>
                   <Button
                     variant="ghost"
-                    className="w-full justify-between px-2 py-1.5 h-auto hover-elevate text-purple-300"
+                    className="w-full justify-between px-2 py-0.5 h-auto hover-elevate text-purple-300 text-xs"
                     data-testid="button-tools-collapse"
                   >
                     <span className="font-semibold tracking-wide text-xs text-purple-300">
@@ -385,7 +385,7 @@ export function AppSidebar() {
                 <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
                   <div 
                     ref={toolsDropdownRef}
-                    className="pl-3 mt-1 space-y-1"
+                    className="pl-2 mt-0.5 space-y-0.5"
                   >
                     {toolsItems.map((item) => (
                       <Button
@@ -407,18 +407,18 @@ export function AppSidebar() {
           </SidebarGroup>
 
           {/* Mechanic Section - Collapsible */}
-          <SidebarGroup className="py-2">
-            <SidebarGroupLabel className="flex items-center gap-2 text-sm py-2 px-1 mb-1">
-              <div className="h-2 w-2 rounded-full bg-green-400 shadow-lg shadow-green-400/50" />
-              <span className="tracking-widest text-xs font-semibold text-green-300/80 uppercase">Mechanic</span>
+          <SidebarGroup className="py-1 space-y-0.5">
+            <SidebarGroupLabel className="flex items-center gap-1.5 text-xs py-1 px-1 mb-0.5">
+              <div className="h-1.5 w-1.5 rounded-full bg-green-400 shadow-lg shadow-green-400/50" />
+              <span className="tracking-widest text-[10px] font-semibold text-green-300/70 uppercase">Mechanic</span>
             </SidebarGroupLabel>
-            <div className="section-divider mb-2" />
+            <div className="section-divider mb-1" />
             <SidebarGroupContent>
               <Collapsible open={mechanicOpen} onOpenChange={setMechanicOpen} className="w-full">
                 <CollapsibleTrigger asChild>
                   <Button
                     variant="ghost"
-                    className={`w-full justify-between px-2 py-1.5 h-auto hover-elevate text-green-300 ${!hasShop ? 'opacity-50' : ''}`}
+                    className={`w-full justify-between px-2 py-0.5 h-auto hover-elevate text-green-300 text-xs ${!hasShop ? 'opacity-50' : ''}`}
                     data-testid="button-mechanic-collapse"
                   >
                     <span className="font-semibold tracking-wide text-xs">
@@ -434,12 +434,12 @@ export function AppSidebar() {
                 <CollapsibleContent className="transition-all duration-300 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
                   <div 
                     ref={mechanicDropdownRef}
-                    className="pl-3 mt-1 space-y-1"
+                    className="pl-2 mt-0.5 space-y-0.5"
                   >
                     {/* Dashboard */}
                     <Button
                       variant="ghost"
-                      className="w-full justify-start gap-2 px-2 py-1.5 h-auto text-xs text-muted-foreground hover:text-green-200 hover-elevate transition-all duration-200"
+                      className="w-full justify-start gap-2 px-2 py-0.5 h-auto text-xs text-muted-foreground hover:text-green-200 hover-elevate transition-all duration-200"
                       asChild
                     >
                       <Link href="/mechanic" data-testid="link-mechanic-dashboard">

@@ -1,0 +1,98 @@
+REPLIT AI — FIX SIDEBAR LAYOUT, VISIBILITY, AND SPACING
+
+Problem:
+The sidebar is too spaced out, the Mechanic section is pushed off-screen or hidden behind collapsible sections, and the current spacing makes the UI feel empty and unbalanced.
+
+Fix Requirements:
+
+1. Remove unnecessary vertical spacing and padding
+
+Reduce top & bottom padding of each sidebar item.
+
+Reduce padding inside section headers (MAIN, MAINTENANCE, VIZO, TOOLS, MECHANIC).
+
+Tighten spacing between items so all sections fit on one screen.
+
+2. Make ALL sidebar sections visible by default
+
+Remove auto-collapse behavior unless explicitly clicked.
+
+Mechanic section should ALWAYS show when user.role === "mechanic".
+
+3. Bring all sidebar categories closer together
+
+Decrease vertical gap between groups from 24–32px down to 8–12px.
+
+Ensure no empty “dead space” pushes the Mechanic section down.
+
+4. Adjust sidebar height + overflow correctly
+
+Enable interior scroll ONLY if the content exceeds the screen height.
+
+But ONLY scroll inside the sidebar, not the whole page.
+
+Sidebar should size itself to viewport height (100vh).
+
+5. Improve section header styling (more compact)
+
+Use smaller, cleaner uppercase headers:
+
+MAIN
+MAINTENANCE
+VIZO
+TOOLS
+MECHANIC
+
+
+Smaller font
+
+No thick dividers
+
+Minimal space above/below
+
+6. Reduce icon sizes by 10–15%
+
+Large icons push everything down. Smaller icons will tighten the layout.
+
+7. Ensure the Mechanic section is visible WITHOUT scrolling
+
+If user is a mechanic:
+
+Mechanic
+  • Dashboard
+  • Setup Pricing & Services
+  • Bookings & Appointments
+  • Customer Inbox
+  • Vehicles in Service
+  • Shop Listings
+  • Services Offered
+  • Reviews & Ratings
+  • Shop Settings
+  • EvoSync AI Tools
+
+
+This whole block MUST be visible on screen.
+NO collapsing unless user manually collapses.
+
+8. Make the active item glow, but keep spacing compact
+
+Active item:
+
+Neon glow border
+
+Subtle background
+
+Slight left indicator bar
+
+But do NOT increase item height.
+
+🎯 RESULT EXPECTATION:
+
+After implementing the fixes:
+
+✔ Sidebar fits EVERYTHING on a 13" MacBook screen
+✔ Mechanic section always visible
+✔ No hidden items
+✔ No ugly giant spacing
+✔ More premium, compact cyberpunk styling
+✔ Smooth experience for both customer & mechanic users
