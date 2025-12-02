@@ -830,13 +830,15 @@ export class DatabaseStorage implements IStorage {
   async createMessage(conversationId: string, senderId: string, content: string, type: string = "text"): Promise<any> {
     try {
       const { chatMessages, chatConversations } = await import("@shared/schema");
+      // Allow special types like "booking_receipt" 
+      const messageType = ["text", "image", "system", "booking_receipt"].includes(type) ? type : "text";
       const [message] = await db
         .insert(chatMessages)
         .values({
           conversationId,
           senderId,
           content,
-          type: type as "text" | "image" | "system",
+          type: messageType as any,
           createdAt: new Date(),
         })
         .returning();

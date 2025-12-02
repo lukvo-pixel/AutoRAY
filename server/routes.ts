@@ -4762,8 +4762,20 @@ Thank you for booking with EvoSync! The mechanic will review and contact you if 
               const shopAddr = mechanic?.address || "Location not specified";
               const serviceName = booking.serviceNeeded || "Service";
               
-              // Structured JSON format for the frontend to render as a component
-              const confirmationData = {
+              // Send ONLY the formatted message, not JSON
+              messageContent = `Your Booking is Confirmed!
+
+Shop: ${shopName}
+Address: ${shopAddr}
+Service: ${serviceName}
+Vehicle: ${vehicleInfo}
+Date: ${appointmentDate}
+Time: ${appointmentTime}
+
+Thank you for booking with EvoSync! Your mechanic will reach out if additional information is needed.`;
+              
+              // Store booking receipt metadata as JSON for UI recognition
+              const bookingReceiptData = {
                 type: "booking_receipt",
                 bookingId,
                 shop: shopName,
@@ -4771,21 +4783,14 @@ Thank you for booking with EvoSync! The mechanic will review and contact you if 
                 service: serviceName,
                 vehicle: vehicleInfo,
                 date: appointmentDate,
-                time: appointmentTime,
-                message: `🛠 Booking Confirmed
-
-Shop: ${shopName}
-Mechanic: ${mechanic?.businessName || 'Not specified'}
-Vehicle: ${vehicleInfo}
-Service: ${serviceName}
-Date: ${appointmentDate}
-Time: ${appointmentTime}
-Address: ${shopAddr}
-
-Thank you for booking with EvoSync! Your mechanic will reach out if additional information is needed.`
+                time: appointmentTime
               };
               
-              messageContent = JSON.stringify(confirmationData);
+              // Send formatted message with booking receipt type
+              await storage.createMessage(conversation.id, mechanic.userId, JSON.stringify(bookingReceiptData), "booking_receipt");
+              console.log(`[Booking→Chat] Auto-sent booking confirmation for booking ${bookingId}`);
+              // Skip the normal message sending below
+              messageContent = "";
             } else {
               // Define system messages for other statuses
               const systemMessageTemplates: Record<string, string> = {

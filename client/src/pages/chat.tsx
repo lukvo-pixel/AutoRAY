@@ -689,23 +689,36 @@ export default function ChatPage() {
                         const isSystem = msg.type === "system";
                         const showTimestamp = idx === 0 || (messages[idx-1] && new Date(messages[idx-1].createdAt).getTime() - new Date(msg.createdAt).getTime() > 600000);
                         
-                        if (isSystem) {
+                        if (isSystem || msg.type === "booking_receipt") {
                           let isBookingReceipt = false;
                           let bookingData: any = null;
                           
-                          try {
-                            const parsed = JSON.parse(msg.content || '{}');
-                            if (parsed.type === 'booking_receipt') {
-                              isBookingReceipt = true;
-                              bookingData = parsed;
+                          // Check if this is a booking receipt by type or by parsing
+                          if (msg.type === "booking_receipt") {
+                            try {
+                              const parsed = JSON.parse(msg.content || '{}');
+                              if (parsed.type === 'booking_receipt') {
+                                isBookingReceipt = true;
+                                bookingData = parsed;
+                              }
+                            } catch (e) {
+                              // Silently fail
                             }
-                          } catch (e) {
-                            // Not JSON, treat as normal system message
+                          } else {
+                            try {
+                              const parsed = JSON.parse(msg.content || '{}');
+                              if (parsed.type === 'booking_receipt') {
+                                isBookingReceipt = true;
+                                bookingData = parsed;
+                              }
+                            } catch (e) {
+                              // Not JSON, treat as normal system message
+                            }
                           }
                           
                           return (
                             <div key={msg.id} data-testid={`message-${msg.id}`}>
-                              <div className="flex py-3 px-2 justify-end">
+                              <div className="flex py-3 px-2 justify-center">
                                 {isBookingReceipt && bookingData ? (
                                   <BookingConfirmationMessageBox
                                     shop={bookingData.shop}
