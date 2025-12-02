@@ -639,43 +639,60 @@ export default function ChatPage() {
             ) : activeTab === "mechanic" && (
               <div className="divide-y divide-border/20">
                 {conversations.map((conv) => (
-                  <button
+                  <div
                     key={conv.id}
-                    onClick={() => setMechanicConversationId(conv.id)}
-                    className={`w-full px-4 py-3 text-left transition-colors hover:bg-card/40 ${
+                    className={`w-full px-4 py-3 text-left transition-colors hover:bg-card/40 group ${
                       selectedConversation === conv.id ? "bg-card/60" : ""
                     }`}
                     data-testid={`conversation-item-${conv.id}`}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="relative flex-shrink-0">
-                        <Avatar className="h-12 w-12 border border-border/30">
-                          <AvatarImage src={conv.mechanic?.logoUrl || undefined} />
-                          <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                            <Wrench className="h-5 w-5 text-cyan-400" />
-                          </AvatarFallback>
-                        </Avatar>
-                        {conv.unreadCount > 0 && (
-                          <div className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-blue-500 flex items-center justify-center">
-                            <span className="text-xs font-semibold text-white">
-                              {conv.unreadCount > 9 ? "9+" : conv.unreadCount}
+                    <button
+                      onClick={() => setMechanicConversationId(conv.id)}
+                      className="w-full text-left"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="relative flex-shrink-0">
+                          <Avatar className="h-12 w-12 border border-border/30">
+                            <AvatarImage src={conv.mechanic?.logoUrl || undefined} />
+                            <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                              <Wrench className="h-5 w-5 text-cyan-400" />
+                            </AvatarFallback>
+                          </Avatar>
+                          {conv.unreadCount > 0 && (
+                            <div className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-blue-500 flex items-center justify-center">
+                              <span className="text-xs font-semibold text-white">
+                                {conv.unreadCount > 9 ? "9+" : conv.unreadCount}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2 mb-0.5">
+                            <span className={`text-sm truncate ${conv.unreadCount > 0 ? "font-semibold" : "font-medium"}`}>
+                              {conv.mechanic?.businessName || "Mechanic"}
+                            </span>
+                            <span className="text-xs text-muted-foreground flex-shrink-0">
+                              {formatConversationDate(new Date(conv.lastMessageAt))}
                             </span>
                           </div>
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2 mb-0.5">
-                          <span className={`text-sm truncate ${conv.unreadCount > 0 ? "font-semibold" : "font-medium"}`}>
-                            {conv.mechanic?.businessName || "Mechanic"}
-                          </span>
-                          <span className="text-xs text-muted-foreground flex-shrink-0">
-                            {formatConversationDate(new Date(conv.lastMessageAt))}
-                          </span>
+                          <p className="text-xs text-muted-foreground truncate">Last message preview...</p>
                         </div>
-                        <p className="text-xs text-muted-foreground truncate">Last message preview...</p>
                       </div>
-                    </div>
-                  </button>
+                    </button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deleteConversationMutation.mutate();
+                      }}
+                      disabled={deleteConversationMutation.isPending}
+                      className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-red-400"
+                      data-testid={`button-delete-chat-${conv.id}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
                 ))}
               </div>
             )}

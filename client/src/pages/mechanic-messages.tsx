@@ -228,15 +228,17 @@ export default function MechanicMessagesPage() {
                 </div>
               ) : (
                 filteredConversations.map((conv) => (
-                  <button
+                  <div
                     key={conv.id}
-                    onClick={() => setSelectedConversation(conv.id)}
-                    className={`w-full p-4 text-left hover-elevate transition-colors ${
+                    className={`w-full p-4 text-left hover-elevate transition-colors group flex items-start gap-3 ${
                       selectedConversation === conv.id ? "bg-primary/10 border-l-2 border-primary" : ""
                     }`}
                     data-testid={`conversation-item-${conv.id}`}
                   >
-                    <div className="flex items-start gap-3">
+                    <button
+                      onClick={() => setSelectedConversation(conv.id)}
+                      className="flex-1 flex items-start gap-3 text-left"
+                    >
                       <Avatar className="h-10 w-10 border border-border/30">
                         <AvatarImage src={conv.user?.profileImageUrl || undefined} />
                         <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
@@ -261,8 +263,22 @@ export default function MechanicMessagesPage() {
                           )}
                         </div>
                       </div>
-                    </div>
-                  </button>
+                    </button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedConversation(conv.id);
+                        deleteConversationMutation.mutate();
+                      }}
+                      disabled={deleteConversationMutation.isPending}
+                      className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-red-400 flex-shrink-0"
+                      data-testid={`button-delete-chat-${conv.id}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
                 ))
               )}
             </ScrollArea>
