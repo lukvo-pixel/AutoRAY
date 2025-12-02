@@ -90,6 +90,7 @@ export function BookingModal({
       });
       // Invalidate all relevant queries to refresh the UI
       queryClient.invalidateQueries({ queryKey: ["/api/bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/bookings/next"] });
       queryClient.invalidateQueries({ queryKey: ["/api/mechanics", selectedMechanicId, "availability"] });
       queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
       queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations"] });

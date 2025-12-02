@@ -49,6 +49,8 @@ function NoUpcomingBookingCard() {
 export function NextBookingTile() {
   const { data: nextBooking, isLoading } = useQuery<NextBooking | null>({
     queryKey: ["/api/bookings/next"],
+    staleTime: 0,
+    gcTime: 0,
   });
 
   if (isLoading) {
