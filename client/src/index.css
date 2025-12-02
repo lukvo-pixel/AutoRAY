@@ -59,12 +59,9 @@ a,
 
 /* Theme Panel - Fixed Futuristic Styling (Never changes with themes) */
 .theme-panel {
-  position: absolute;
-  right: 20px !important;
+  position: fixed;
+  right: 25px !important;
   top: 65px !important;
-  left: auto !important;
-  margin: 0 !important;
-  transform: none !important;
   width: 288px;
   background: rgba(20, 20, 35, 0.85) !important;
   border: 1px solid rgba(120, 160, 255, 0.25) !important;

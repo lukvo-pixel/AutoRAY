@@ -122,8 +122,6 @@ export function applyGlobalTheme(themeName: string) {
 }
 
 export function loadSavedThemes() {
-  if (typeof window === "undefined") return;
-  
   // Get saved themes or use defaults
   const savedGlobal = localStorage.getItem("global-theme");
   const savedBox = localStorage.getItem("box-theme");
@@ -131,13 +129,18 @@ export function loadSavedThemes() {
   const defaultGlobal = savedGlobal || "neonCyan";
   const defaultBox = savedBox || "frostedGlass";
   
-  // Apply themes
+  // Apply themes immediately to document
   applyGlobalTheme(defaultGlobal);
   applyBoxTheme(defaultBox);
   
   // Ensure defaults are saved to localStorage
   localStorage.setItem("global-theme", defaultGlobal);
   localStorage.setItem("box-theme", defaultBox);
+}
+
+// Initialize themes immediately on script load (before React renders)
+if (typeof window !== "undefined") {
+  loadSavedThemes();
 }
 
 export function getSavedBoxTheme() {
