@@ -1,0 +1,100 @@
+REPLIT AI FIX PROMPT — Make Chat Messages Look Like iPhone iMessage
+
+TASK:
+Fix the chat UI so the message bubbles are readable, larger, and styled like iPhone iMessage. Right now the text is too small and cramped.
+
+🔧 1. Increase Text Size in All Message Bubbles
+
+Change message text to 16–18px (current is far too small).
+
+Font weight: 500.
+
+Color: pure white (#FFFFFF) for sent messages, and #E4E6EB for received messages.
+
+🔧 2. Increase Bubble Padding
+
+Increase padding for readability:
+
+padding-top: 10px;
+padding-bottom: 10px;
+padding-left: 14px;
+padding-right: 14px;
+border-radius: 18px;
+
+
+Make the bubbles feel like iMessage:
+
+Sent bubble (right): neon blue gradient or solid #3A72FF
+
+Received bubble (left): dark grey / navy #1A1F2A
+
+🔧 3. Widen Messages Slightly
+
+People should NOT feel like the messages are squeezed.
+Set:
+
+max-width: 80%;
+line-height: 1.45;
+
+🔧 4. Fix Bubble Shapes to Match iMessage
+
+Sent messages → border-radius: 18px 18px 4px 18px
+
+Received messages → border-radius: 18px 18px 18px 4px
+
+No sharp corners.
+
+🔧 5. Fix the Timestamp Readability
+
+Increase timestamp size to 12–13px
+
+Color: #8A8F98
+
+Add spacing from the bubble.
+
+🔧 6. Make the Messages Area Brighter (Not So Dark)
+
+Right now the background is too dark → low contrast.
+
+Set the chat background to:
+
+background: linear-gradient(180deg, #0F1117 0%, #0A0C10 100%);
+
+
+Soft, premium, cyber-dark — NOT pitch black.
+
+📌 7. Ensure Mobile Responsiveness
+
+Messages should scale cleanly:
+
+On mobile: max-width 90%
+
+Always keep padding consistent
+
+Never let text wrap too narrow
+
+🧪 8. Apply Changes to Both Message Types:
+
+Mechanic messages
+
+User messages
+
+Automated system messages (booking confirmations)
+
+Everything should follow the same readability rules.
+
+🔥 REPLIT AI — WHAT TO OUTPUT
+
+Rewrite the entire chat message bubble component, including:
+
+Styles (Tailwind or CSS file)
+
+JSX/TSX structure
+
+Message bubble alignment logic
+
+Updated padding, font sizes, and border-radius
+
+Updated container styles
+
+Make it EXACTLY like iPhone iMessage but in EvoSync’s cyber-dark theme.

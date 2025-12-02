@@ -84,12 +84,17 @@ div[role="presentation"] {
 
 /* Task 4: System message bubble styling */
 .system-message-bubble {
-  background: linear-gradient(135deg, rgba(122, 75, 255, 0.1), rgba(0, 212, 255, 0.05)) !important;
-  border: 1px solid rgba(122, 75, 255, 0.2) !important;
-  border-radius: 12px;
+  background: rgba(58, 114, 255, 0.1) !important;
+  border: 1px solid rgba(58, 114, 255, 0.3) !important;
+  border-radius: 18px;
   padding: 16px;
-  margin: 12px 0;
+  margin: 12px auto !important;
+  max-width: 80% !important;
   animation: fadeIn 0.3s ease-in-out;
+  color: #E4E6EB !important;
+  font-size: 16px !important;
+  line-height: 1.45 !important;
+  text-align: center !important;
 }
 
 @keyframes fadeIn {
@@ -629,7 +634,7 @@ body {
   margin-bottom: 12px !important;
 }
 
-/* ==== EVOSYNC AI CHAT BEAUTIFICATION ==== */
+/* ==== EVOSYNC AI CHAT BEAUTIFICATION - iPhone iMessage Style ==== */
 
 .chat-container {
   width: 100% !important;
@@ -640,12 +645,13 @@ body {
   display: flex !important;
   flex-direction: column !important;
   gap: 12px !important;
+  background: linear-gradient(180deg, #0F1117 0%, #0A0C10 100%) !important;
 }
 
 .chat-messages {
   display: flex !important;
   flex-direction: column !important;
-  gap: 12px !important;
+  gap: 16px !important;
   scroll-behavior: smooth !important;
 }
 
@@ -659,17 +665,19 @@ body {
   margin: 0 !important;
   height: calc(100vh - 240px) !important;
   overflow-y: auto !important;
+  background: linear-gradient(180deg, #0F1117 0%, #0A0C10 100%) !important;
 }
 
 .chat-message-wrapper {
   margin-bottom: 12px !important;
   display: flex !important;
   flex-direction: column !important;
+  gap: 8px !important;
 }
 
 .chat-wrapper {
   padding: 20px !important;
-  max-width: 80% !important;
+  max-width: 100% !important;
   margin: 0 auto !important;
 }
 
@@ -782,44 +790,69 @@ body {
 
 .user-message {
   align-self: flex-end !important;
-  max-width: 55% !important;
-  padding: 12px 16px !important;
-  background: #0bd4b7 !important;
-  color: #003b33 !important;
-  font-weight: 600 !important;
+  max-width: 80% !important;
+  padding: 10px 14px !important;
+  background: #3A72FF !important;
+  color: #FFFFFF !important;
+  font-weight: 500 !important;
   border-radius: 18px 18px 4px 18px !important;
-  box-shadow: none !important;
+  box-shadow: 0 2px 8px rgba(58, 114, 255, 0.2) !important;
   animation: fadeIn 0.3s ease-out !important;
   margin-left: auto !important;
   margin-right: 0 !important;
-  font-size: 14px !important;
+  font-size: 17px !important;
+  line-height: 1.45 !important;
+  word-wrap: break-word !important;
 }
 
 .ai-message {
   align-self: flex-start !important;
-  max-width: 55% !important;
-  padding: 14px 16px !important;
-  background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  max-width: 80% !important;
+  padding: 10px 14px !important;
+  background: #1A1F2A !important;
+  border: none !important;
   border-radius: 18px 18px 18px 4px !important;
-  color: #d8fff8 !important;
-  backdrop-filter: blur(12px) !important;
+  color: #E4E6EB !important;
+  backdrop-filter: blur(0px) !important;
   position: relative !important;
   animation: fadeIn 0.3s ease-out !important;
   margin-right: auto !important;
   margin-left: 0 !important;
-  font-size: 14px !important;
-  box-shadow: none !important;
+  font-size: 17px !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+  word-wrap: break-word !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
 }
 
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(8px) scale(0.95);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Timestamp styling for messages */
+.message-timestamp {
+  font-size: 13px !important;
+  color: #8A8F98 !important;
+  margin-top: 6px !important;
+  text-align: center !important;
+  display: block !important;
+}
+
+/* Mobile responsive message styling */
+@media (max-width: 640px) {
+  .user-message {
+    max-width: 90% !important;
+  }
+
+  .ai-message {
+    max-width: 90% !important;
   }
 }
 

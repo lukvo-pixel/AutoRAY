@@ -1,0 +1,116 @@
+Update the message rendering component (ChatMessage.tsx or MessageBubble.tsx) so:
+
+Each message renders as a separate bubble
+
+No more overlapping / stacking
+
+Use:
+
+<div className="message-bubble" key={message.id}>
+
+
+Ensure CSS:
+
+.message-bubble {
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  max-width: 380px;
+  background: rgba(0, 120, 255, 0.25);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,0.1);
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+2. UPDATE CONFIRMATION MESSAGE LAYOUT (GOOGLE CALENDAR STYLE)
+
+Replace raw text with a formatted box structure:
+
+<div className="booking-confirm-box">
+  <div className="title">Booking Confirmed ✔</div>
+  <div className="row"><strong>Shop:</strong> {shop}</div>
+  <div className="row"><strong>Address:</strong> {address}</div>
+  <div className="row"><strong>Service:</strong> {service}</div>
+  <div className="row"><strong>Vehicle:</strong> {vehicle}</div>
+  <div className="row"><strong>Date:</strong> {date}</div>
+  <div className="row"><strong>Time:</strong> {time}</div>
+  <div className="footer">Thank you for booking with EvoSync!</div>
+</div>
+
+
+Add styling:
+
+.booking-confirm-box {
+  background: #ffffff;
+  color: #222;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid #dcdcdc;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  font-size: 14px;
+  width: 340px;
+}
+.booking-confirm-box .title {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.booking-confirm-box .row {
+  margin-bottom: 4px;
+}
+.booking-confirm-box .footer {
+  margin-top: 8px;
+  opacity: 0.7;
+}
+
+
+This must replace the simple text message.
+
+3. FIX UNREAD COUNTER (Remove badge when opened)
+
+When opening a conversation, call:
+
+await api.messages.markAsRead(conversationId);
+
+
+Then update UI state:
+
+setUnreadCount(prev => ({ ...prev, [conversationId]: 0 }));
+
+
+Unread badge should disappear immediately.
+
+4. ENSURE NO AUTO-SENDING OR AUTO-MERGING OF MESSAGES
+
+Messages MUST NOT auto-merge.
+Messages MUST NOT auto-send when selecting time.
+
+Update booking confirmation so it only sends once and never duplicates.
+
+5. DO NOT CHANGE ANY OTHER FEATURES
+
+Only fix:
+
+message UI layout
+
+bubble styling
+
+unread counter
+
+message duplication / overlapping
+
+formatted booking confirmation box
+
+✔ EXPECTED RESULT AFTER FIX
+
+You should see:
+
+✓ Separate message bubbles spaced out
+✓ A clean white confirmation box styled like Google Calendar
+✓ No overlapping messages
+✓ No duplicating messages
+✓ Unread counter clears as soon as chat opens
+
+If you want, I can design three different layout styles (Apple iMessage, Google, or Cyberpunk EvoSync theme).
+
+Just say “give me 3 design styles”.
