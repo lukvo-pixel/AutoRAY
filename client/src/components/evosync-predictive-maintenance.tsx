@@ -35,19 +35,21 @@ export function EvoSyncPredictiveMaintenance({ systemHealth = [] }: EvoSyncPredi
       </CardHeader>
 
       <CardContent className="space-y-3">
-        {/* Overall Health Bar */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-foreground">Overall System Health</span>
-            <span className="text-sm font-bold text-cyan-400">{overallHealth}%</span>
-          </div>
-          
-          {/* Gradient Health Bar */}
-          <div className="w-full bg-cyan-900/20 rounded-full h-3 overflow-hidden border border-cyan-500/20">
-            <div
-              className="h-full bg-gradient-to-r from-cyan-500 via-teal-500 to-cyan-400 transition-all duration-500 rounded-full"
-              style={{ width: `${overallHealth}%` }}
-            />
+        {/* Overall Health Bar - Left Positioned */}
+        <div className="flex items-center gap-3">
+          <div className="space-y-2 flex-1">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-foreground">Overall System Health</span>
+              <span className="text-sm font-bold text-cyan-400">{overallHealth}%</span>
+            </div>
+            
+            {/* Gradient Health Bar */}
+            <div className="w-full bg-cyan-900/20 rounded-full h-3 overflow-hidden border border-cyan-500/20">
+              <div
+                className="h-full bg-gradient-to-r from-cyan-500 via-teal-500 to-cyan-400 transition-all duration-500 rounded-full"
+                style={{ width: `${overallHealth}%` }}
+              />
+            </div>
           </div>
         </div>
 

@@ -245,29 +245,31 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
                 data-testid="predictive-maintenance-summary"
               >
                 <div className="space-y-3">
-                  {/* Status Line with Icon */}
-                  <div className="flex items-center gap-3">
-                    <div className="flex-shrink-0">
-                      <Activity className="h-5 w-5 animate-pulse" style={{
-                        animation: 'heartbeat 1.5s ease-in-out infinite',
-                        color: iconColor,
-                      }} />
-                    </div>
-                    <div className="flex-1">
-                      <p className={`text-sm font-semibold ${hasCritical ? "text-red-400" : hasWarning ? "text-yellow-400" : "text-cyan-400"}`}>
-                        {statusText}
-                      </p>
-                    </div>
-                  </div>
+                  {hasCritical || hasWarning ? (
+                    <>
+                      {/* Status Line with Icon - Only show if there are issues */}
+                      <div className="flex items-center gap-3">
+                        <div className="flex-shrink-0">
+                          <Activity className="h-5 w-5 animate-pulse" style={{
+                            animation: 'heartbeat 1.5s ease-in-out infinite',
+                            color: iconColor,
+                          }} />
+                        </div>
+                        <div className="flex-1">
+                          <p className={`text-sm font-semibold ${hasCritical ? "text-red-400" : hasWarning ? "text-yellow-400" : "text-cyan-400"}`}>
+                            {statusText}
+                          </p>
+                        </div>
+                      </div>
 
-                  {/* Description - Dynamic based on system health */}
-                  <p className="text-xs text-muted-foreground/70">
-                    {riskCategories.length === 0 
-                      ? "Your vehicle is operating normally with no urgent maintenance predicted"
-                      : hasCritical
-                      ? `${criticalCount} critical issue${criticalCount !== 1 ? 's' : ''} require${criticalCount !== 1 ? '' : 's'} immediate attention`
-                      : `${warningCount} warning${warningCount !== 1 ? 's' : ''} detected. Preventive maintenance recommended`}
-                  </p>
+                      {/* Description - Dynamic based on system health */}
+                      <p className="text-xs text-muted-foreground/70">
+                        {hasCritical
+                        ? `${criticalCount} critical issue${criticalCount !== 1 ? 's' : ''} require${criticalCount !== 1 ? '' : 's'} immediate attention`
+                        : `${warningCount} warning${warningCount !== 1 ? 's' : ''} detected. Preventive maintenance recommended`}
+                      </p>
+                    </>
+                  ) : null}
 
                   {/* Top Issue Preview - If any issues exist */}
                   {topIssue && (
