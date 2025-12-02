@@ -15,6 +15,7 @@ import { format, subMonths, startOfMonth } from "date-fns";
 import { CarHologramViewer } from "@/components/car-hologram-viewer";
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 import { useTranslation } from "react-i18next";
+import { SeasonBar } from "@/components/season-bar";
 import { SeasonalWeather } from "@/components/seasonal-weather";
 import { InsightTile } from "@/components/insight-tile";
 import { InsightDetailDrawer } from "@/components/insight-detail-drawer";
@@ -595,115 +596,10 @@ export default function Dashboard() {
         </CardContent>
       </Card>
 
-      {/* Seasonal Maintenance Strip */}
-      {(() => {
-        const month = new Date().getMonth();
-        let season = "winter";
-        
-        if (month >= 2 && month <= 4) {
-          season = "spring";
-        } else if (month >= 5 && month <= 7) {
-          season = "summer";
-        } else if (month >= 8 && month <= 10) {
-          season = "fall";
-        }
-
-        const recommendations: Record<string, string> = {
-          winter: "Brake System & Battery Check Recommended",
-          spring: "AC Filter & Cabin Air Check Recommended",
-          summer: "Coolant & Heat System Check Recommended",
-          fall: "Tire Grip & Brake Pad Inspection Recommended"
-        };
-
-        const seasonTitles: Record<string, string> = {
-          winter: "WINTER",
-          spring: "SPRING",
-          summer: "SUMMER",
-          fall: "FALL"
-        };
-
-        return (
-          <div className={`season-container season-${season}`} data-testid="strip-seasonal-maintenance">
-            {/* Season edge decoration */}
-            <div className="season-edge"></div>
-            
-            {/* Main banner - Frosted Glass */}
-            <div className="season-banner">
-              {/* Snow layer - only for winter */}
-              {season === "winter" && (
-                <div className="snow-layer">
-                  {Array.from({ length: 35 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className="snowflake"
-                      style={{
-                        left: `${Math.random() * 100}%`,
-                        animationDuration: `${150 + Math.random() * 120}s`,
-                        animationDelay: `${Math.random() * 5}s`
-                      }}
-                    />
-                  ))}
-                </div>
-              )}
-
-              {/* Seasonal particles for other seasons */}
-              {season === "fall" && (
-                <>
-                  {[...Array(40)].map((_, i) => (
-                    <div key={`leaf-${i}`} className="falling-leaf" style={{
-                      left: `${Math.random() * 100}%`,
-                      top: `${Math.random() * 100}%`,
-                      animationDelay: `${Math.random() * 10}s`,
-                      "--duration": `${10 + Math.random() * 8}s`,
-                      "--drift": `${(Math.random() - 0.5) * 80}px`
-                    } as React.CSSProperties} />
-                  ))}
-                </>
-              )}
-              {season === "spring" && (
-                <>
-                  {[...Array(50)].map((_, i) => (
-                    <div key={`petal-${i}`} className={`petal ${i % 2 === 0 ? "petal-pink" : "petal-white"}`} style={{
-                      left: `${Math.random() * 100}%`,
-                      top: `${Math.random() * 100}%`,
-                      animationDelay: `${Math.random() * 8}s`,
-                      "--duration": `${8 + Math.random() * 5}s`,
-                      "--drift": `${(Math.random() - 0.5) * 50}px`
-                    } as React.CSSProperties} />
-                  ))}
-                </>
-              )}
-              {season === "summer" && (
-                <>
-                  {[...Array(30)].map((_, i) => (
-                    <div key={`heat-${i}`} className="heat-wave" style={{
-                      left: `${Math.random() * 100}%`,
-                      top: `${Math.random() * 100}%`,
-                      animationDelay: `${Math.random() * 8}s`,
-                      "--duration": `${6 + Math.random() * 4}s`
-                    } as React.CSSProperties} />
-                  ))}
-                </>
-              )}
-              
-              {/* Content - centered */}
-              <div className="season-banner-content">
-                <h2 className="season-title">{seasonTitles[season]}</h2>
-                <p className="season-description">{recommendations[season]}</p>
-              </div>
-
-              {/* Button */}
-              <button 
-                className="season-view-btn"
-                onClick={() => document.getElementById("vehicle-system-health")?.scrollIntoView({ behavior: "smooth" })}
-                data-testid="button-seasonal-maintenance"
-              >
-                View
-              </button>
-            </div>
-          </div>
-        );
-      })()}
+      {/* Season Bar - New Redesigned Component */}
+      <div className="w-full">
+        <SeasonBar />
+      </div>
 
       {/* Advanced AI Insights Panel - BEFORE Vehicle System Health */}
       <div className="w-full">

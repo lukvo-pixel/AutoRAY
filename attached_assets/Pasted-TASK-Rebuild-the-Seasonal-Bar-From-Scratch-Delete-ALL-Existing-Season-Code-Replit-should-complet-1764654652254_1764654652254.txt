@@ -1,0 +1,143 @@
+TASK: Rebuild the Seasonal Bar From Scratch (Delete ALL Existing Season Code)
+
+Replit should completely remove the current seasonal UI and animations.
+Start fresh and build a new Season Bar with the following EXACT requirements:
+
+🎯 SEASON BAR REQUIREMENTS
+1. The Bar Must Contain 4 Seasons (in a single horizontal strip):
+
+Winter
+
+Spring
+
+Summer
+
+Fall
+
+Each season is displayed inside its own card/segment.
+
+🎨 STYLE REQUIREMENTS (Cyberpunk + Clean + Minimal)
+For ALL Seasons:
+
+Dark glassmorphism background (rgba(255,255,255,0.05) with blur)
+
+Thin neon border (blue or teal)
+
+Rounded corners (border-radius: 14px)
+
+Smooth gradient inside each season card
+
+Text centered perfectly (the old one was off-center)
+
+Height: 80–110px (not too tall)
+
+Even spacing, equal width for all 4 seasons
+
+🌨️ SEASON-SPECIFIC THEMING
+❄️ Winter Card
+
+Soft icy gradient (blue → aqua)
+
+Snowflake icon at the top or next to text
+
+Add slow falling snowflakes animation inside the card (ONLY inside the winter card)
+
+Add frosted edges / subtle ice effect
+
+No glitter/dots — real simple snow particles
+
+🌸 Spring Card
+
+Pink/green floral gradient
+
+Soft leaf or flower icon
+
+No animation
+
+☀️ Summer Card
+
+Yellow/orange gradient
+
+Sun icon
+
+No animation
+
+🍂 Fall Card
+
+Orange/brown gradient
+
+Leaf icon
+
+Gentle falling leaves animation (slow, subtle)
+
+Important: keep leaf animation INSIDE the fall card only.
+
+🧠 FUNCTIONAL BEHAVIOR
+Highlight the Current Season
+
+Detect the current date
+
+Add a glowing border around the active season
+
+Example:
+
+If December–February → highlight WINTER
+
+If March–May → highlight SPRING
+
+If June–August → highlight SUMMER
+
+If September–November → highlight FALL
+
+Under the highlighted season, display a short recommendation line, e.g.:
+Winter:
+
+Brake System & Battery Check Recommended
+
+Spring:
+
+Inspect Tires and Fluid Levels
+
+Summer:
+
+Coolant System & AC Efficiency Check
+
+Fall:
+
+Engine Air Filter & Wiper Replacement Suggested
+
+🧼 CLEAN RESET INSTRUCTIONS
+
+Before building:
+
+Delete all old season-related components
+
+Delete old CSS for seasons, snowfall, weird animations, duplicated containers, etc.
+
+Create a new component named:
+SeasonBar.tsx
+
+Import and mount this new component exactly where the old season UI was.
+
+📦 WHAT REPLIT MUST OUTPUT
+
+A BRAND NEW SeasonBar.tsx component
+
+Full JSX, Tailwind/CSS styles
+
+Snow animation (clean + smooth + low particle count)
+
+Leaf animation for Fall
+
+A clean gradient layout with no transparency glitches
+
+Centered text and icons
+
+Auto-detection of current season logic
+
+🧩 FINAL VISUAL LAYOUT
+--------------------------------------------------------------
+|   WINTER     |    SPRING     |     SUMMER     |     FALL    |
+| [snow anim]  |   flowers     |     sun        | [leaves anim]|
+|  Brake Rec   | Tire Check    | Coolant Rec    | Filter Rec   |
+--------------------------------------------------------------
