@@ -4777,17 +4777,17 @@ Thank you for booking with EvoSync! The mechanic will review and contact you if 
                 vehicle: vehicleInfo,
                 date: appointmentDate,
                 time: appointmentTime,
-                message: `📅 Booking Confirmed!
+                message: `🛠 Booking Confirmed
 
 Shop: ${shopName}
-Address: ${shopAddr}
-Service: ${serviceName}
+Mechanic: ${mechanic?.businessName || 'Not specified'}
 Vehicle: ${vehicleInfo}
+Service: ${serviceName}
 Date: ${appointmentDate}
 Time: ${appointmentTime}
+Address: ${shopAddr}
 
-Thank you for booking with EvoSync!
-Your mechanic will reach out if additional information is needed.`
+Thank you for booking with EvoSync! Your mechanic will reach out if additional information is needed.`
               };
               
               messageContent = JSON.stringify(confirmationData);

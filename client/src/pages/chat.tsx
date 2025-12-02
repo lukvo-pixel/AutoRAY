@@ -698,7 +698,11 @@ export default function ChatPage() {
                               <div className="flex py-3 px-2 justify-center">
                                 {isBookingReceipt ? (
                                   <div className="booking-receipt">
-                                    {receiptMessage}
+                                    {receiptMessage.split('\n').map((line: string, idx: number) => (
+                                      <div key={idx} className={line.includes(':') ? 'mb-1' : line.trim() ? 'mt-2 text-xs opacity-90' : ''}>
+                                        {line}
+                                      </div>
+                                    ))}
                                   </div>
                                 ) : (
                                   <div className="bg-slate-700/30 border border-slate-600/50 rounded-lg px-3 py-2 text-xs text-slate-300 text-center max-w-sm">

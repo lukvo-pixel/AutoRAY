@@ -1,0 +1,49 @@
+I need you to update the Messaging UI layout specifically inside the component that renders individual chat messages (usually MessageBubble.jsx, MessageItem.jsx, or similar). DO NOT modify anything else other than the message bubble component.
+
+Here are the required changes:
+
+1. Redesign the message bubble completely:
+   - Wrap the message text inside a rounded rectangle box.
+   - Add a subtle neon cyberpunk border (#00eaff glow or similar).
+   - Add padding (16px), shadow, and a clean message container.
+   - The message bubble should look like an iMessage or booking-confirmation SMS style box.
+
+2. For AUTOMATIC BOOKING CONFIRMATION MESSAGES:
+   Replace the plain text with a formatted box layout:
+
+   Example Format:
+   -------------------------
+   🛠 **Booking Confirmed**
+
+   **Shop:** {shopName}
+   **Mechanic:** {mechanicName}
+   **Vehicle:** {vehicleYear} {vehicleMake} {vehicleModel}
+   **Service:** {serviceName}
+   **Date:** {appointmentDate}
+   **Time:** {appointmentTime}
+   **Address:** {shopAddress}
+
+   Thank you for booking with EvoSync! 
+   -------------------------
+
+   - Make this appear inside a styled box with background `rgba(0, 20, 40, 0.6)` and neon cyan border.
+   - Ensure long text wraps correctly.
+
+3. FIX UNREAD MESSAGE LOGIC:
+   When the user opens a conversation, immediately mark all messages in that conversation as READ and update the unread counter in the sidebar to disappear.
+
+4. ENSURE NO SPAM:
+   - Only ONE booking confirmation message should be sent per accepted booking.
+   - Add a rate limiter: if a confirmation exists for that booking, never send duplicates.
+
+5. DO NOT just modify text. You MUST modify:
+   - The JSX/TSX structure
+   - The message bubble CSS class
+   - The automatic message formatting function
+   - The unread‐message state handler
+
+6. Before making changes:
+   - Locate the correct message component file and show me its path.
+   - Then rewrite the component with the new layout.
+
+Apply all changes and show me the modified full code for the message bubble component and the confirmation message generator.
