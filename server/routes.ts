@@ -3510,6 +3510,10 @@ You behave EXACTLY like a real professional mechanic.
   // Get bookings for current user's mechanic (auto-detected from auth)
   app.get("/api/mechanics/bookings", isAuthenticated, async (req: any, res) => {
     try {
+      // RBAC: Only mechanics can access their bookings
+      if (req.user?.role !== "mechanic") {
+        return res.status(403).json({ error: "Unauthorized: Mechanics Only" });
+      }
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (!userId) {
@@ -4287,6 +4291,10 @@ You behave EXACTLY like a real professional mechanic.
   // Get user's own mechanic listing
   app.get("/api/mechanic/my-listing", isAuthenticated, async (req: any, res) => {
     try {
+      // RBAC: Only mechanics can access their listing
+      if (req.user?.role !== "mechanic") {
+        return res.status(403).json({ error: "Unauthorized: Mechanics Only", hasMechanic: false });
+      }
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) {
         return res.status(401).json({ error: "User not authenticated" });
@@ -5138,6 +5146,10 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
   // Mechanic Business Settings API Endpoints
   app.get("/api/mechanic/settings", isAuthenticated, async (req: any, res) => {
     try {
+      // RBAC: Only mechanics can access settings
+      if (req.user?.role !== "mechanic") {
+        return res.status(403).json({ error: "Unauthorized: Mechanics Only" });
+      }
       const userId = req.user.id;
       const mechanicsList = await storage.getMechanicsByUserId(userId);
       if (!mechanicsList || mechanicsList.length === 0) {
@@ -5578,6 +5590,10 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
   // Service Pricing API
   app.get("/api/mechanic/services", isAuthenticated, async (req: any, res) => {
     try {
+      // RBAC: Only mechanics can access their services
+      if (req.user?.role !== "mechanic") {
+        return res.status(403).json({ error: "Unauthorized: Mechanics Only" });
+      }
       const mechanic = await storage.getMechanicByUserId(req.user.id);
       if (!mechanic) return res.status(404).json({ error: "Mechanic not found" });
       const services = await storage.getServicePricing(mechanic.id);
@@ -5589,6 +5605,10 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
 
   app.post("/api/mechanic/services", isAuthenticated, async (req: any, res) => {
     try {
+      // RBAC: Only mechanics can create services
+      if (req.user?.role !== "mechanic") {
+        return res.status(403).json({ error: "Unauthorized: Mechanics Only" });
+      }
       const mechanic = await storage.getMechanicByUserId(req.user.id);
       if (!mechanic) return res.status(404).json({ error: "Mechanic not found" });
       const service = await storage.createServicePricing({ ...req.body, mechanicId: mechanic.id });
