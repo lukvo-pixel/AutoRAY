@@ -380,20 +380,20 @@ function AppContent() {
                     <div className="flex items-center gap-2 bg-white/5 px-3 py-2 rounded-lg border border-white/10">
                       <span className="text-xs text-white/60">Theme:</span>
                       {[
-                        { color: "#00E5FF", name: "Cyan" },
-                        { color: "#9A4DFF", name: "Purple" },
-                        { color: "#FF2AA3", name: "Pink" },
-                        { color: "#00E0C5", name: "Teal" },
+                        { hex: "#00E5FF", hsl: "190 100% 50%", name: "Cyan" },
+                        { hex: "#9A4DFF", hsl: "270 100% 62%", name: "Purple" },
+                        { hex: "#FF2AA3", hsl: "329 100% 59%", name: "Pink" },
+                        { hex: "#00E0C5", hsl: "170 100% 44%", name: "Teal" },
                       ].map((preset) => (
                         <button
-                          key={preset.color}
+                          key={preset.hex}
                           onClick={() => {
-                            document.documentElement.style.setProperty("--accent", preset.color);
-                            document.documentElement.style.setProperty("--primary", preset.color);
-                            localStorage.setItem("theme-color", preset.color);
+                            document.documentElement.style.setProperty("--accent", preset.hsl);
+                            document.documentElement.style.setProperty("--primary", preset.hsl);
+                            localStorage.setItem("theme-color", preset.hex);
                           }}
                           className="h-4 w-4 rounded-full border border-white/30 hover:border-white transition-all cursor-pointer hover:scale-110"
-                          style={{ backgroundColor: preset.color }}
+                          style={{ backgroundColor: preset.hex }}
                           title={preset.name}
                         />
                       ))}
