@@ -113,7 +113,7 @@ const sidebarStyles = `
   .sidebar-section-title {
     font-size: 11px;
     letter-spacing: 0.06em;
-    color: var(--text-muted);
+    color: rgba(255,255,255,0.45);
     margin: 16px 0 8px 0;
     text-transform: uppercase;
     font-weight: 600;
@@ -126,10 +126,12 @@ const sidebarStyles = `
     gap: 12px;
     padding: 10px 12px;
     border-radius: 8px;
-    color: var(--text-secondary);
+    color: rgba(255,255,255,0.8);
     cursor: pointer;
     transition: all 0.25s ease;
     position: relative;
+    font-size: 15px;
+    font-weight: 500;
   }
 
   .nav-item-premium:hover {
@@ -184,6 +186,30 @@ const sidebarStyles = `
     width: 14px;
     height: 14px;
     transition: transform 0.2s ease;
+  }
+
+  .dropdown-menu {
+    backdrop-filter: blur(18px);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 0 12px rgba(0,229,255,0.06), 0 8px 28px rgba(0,0,0,0.55);
+    border-radius: 14px;
+    padding: 12px;
+  }
+
+  .dropdown-item {
+    padding: 10px 14px;
+    border-radius: 10px;
+    transition: all 0.25s ease;
+    font-size: 15px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+  }
+
+  .dropdown-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(0,229,255,0.35);
+    color: white;
   }
 `;
 
@@ -283,7 +309,7 @@ export function AppSidebar() {
                         }`}
                       >
                         <item.icon className="flex-shrink-0" />
-                        <span className="text-sm font-medium">{t(item.translationKey)}</span>
+                        <span>{t(item.translationKey)}</span>
                         {item.url === "/chat" && totalUnread > 0 && (
                           <Badge 
                             className="ml-auto h-5 w-5 flex items-center justify-center rounded-full text-xs bg-cyan-500 text-white font-bold shadow-lg shadow-cyan-500/40"
@@ -317,7 +343,7 @@ export function AppSidebar() {
                         }`}
                       >
                         <item.icon className="flex-shrink-0" />
-                        <span className="text-sm font-medium">{t(item.translationKey)}</span>
+                        <span>{t(item.translationKey)}</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -339,26 +365,26 @@ export function AppSidebar() {
                   />
                 </button>
               </CollapsibleTrigger>
-              <CollapsibleContent className="mt-2 space-y-1">
+              <CollapsibleContent className="mt-2 space-y-1 dropdown-menu">
                 <Button
                   variant="ghost"
-                  className="nav-item-premium w-full justify-start px-0 h-auto"
+                  className="dropdown-item w-full justify-start px-0 h-auto"
                   asChild
                 >
                   <Link href="/vizo" data-testid="link-vizo-feed">
                     <FiFilm className="w-4.5 h-4.5 flex-shrink-0" />
-                    <span className="text-sm font-medium">Vizo Feed</span>
+                    <span>Vizo Feed</span>
                   </Link>
                 </Button>
 
                 <Button
                   variant="ghost"
-                  className="nav-item-premium w-full justify-start px-0 h-auto"
+                  className="dropdown-item w-full justify-start px-0 h-auto"
                   asChild
                 >
                   <Link href="/my-vizo" data-testid="link-my-vizo">
                     <FiUser className="w-4.5 h-4.5 flex-shrink-0" />
-                    <span className="text-sm font-medium">{t('navigation.myVizo')}</span>
+                    <span>{t('navigation.myVizo')}</span>
                   </Link>
                 </Button>
               </CollapsibleContent>
@@ -378,7 +404,7 @@ export function AppSidebar() {
                   />
                 </button>
               </CollapsibleTrigger>
-              <CollapsibleContent className="mt-2 space-y-1">
+              <CollapsibleContent className="mt-2 space-y-1 dropdown-menu">
                 <div 
                   ref={toolsDropdownRef}
                 >
@@ -386,12 +412,12 @@ export function AppSidebar() {
                     <Button
                       key={item.translationKey}
                       variant="ghost"
-                      className="nav-item-premium w-full justify-start px-0 h-auto"
+                      className="dropdown-item w-full justify-start px-0 h-auto"
                       asChild
                     >
                       <Link href={item.url} data-testid={item.testId}>
                         <item.icon className="w-4.5 h-4.5 flex-shrink-0" />
-                        <span className="text-sm font-medium">{t(item.translationKey)}</span>
+                        <span>{t(item.translationKey)}</span>
                       </Link>
                     </Button>
                   ))}
@@ -413,125 +439,125 @@ export function AppSidebar() {
                   />
                 </button>
               </CollapsibleTrigger>
-              <CollapsibleContent className="mt-2 space-y-1">
+              <CollapsibleContent className="mt-2 space-y-1 dropdown-menu">
                 <div 
                   ref={mechanicDropdownRef}
                 >
                   <Button
                     variant="ghost"
-                    className="nav-item-premium w-full justify-start px-0 h-auto"
+                    className="dropdown-item w-full justify-start px-0 h-auto"
                     asChild
                   >
                     <Link href="/mechanic" data-testid="link-mechanic-dashboard">
                       <BarChart3 className="w-4.5 h-4.5 flex-shrink-0" />
-                      <span className="text-sm font-medium">Dashboard</span>
+                      <span>Dashboard</span>
                     </Link>
                   </Button>
 
                   <Button
                     variant="ghost"
-                    className="nav-item-premium w-full justify-start px-0 h-auto"
+                    className="dropdown-item w-full justify-start px-0 h-auto"
                     asChild
                   >
                     <Link href="/mechanics/new" data-testid="link-mechanic-setup">
                       <Store className="w-4.5 h-4.5 flex-shrink-0" />
-                      <span className="text-sm font-medium">Setup Pricing</span>
+                      <span>Setup Pricing</span>
                     </Link>
                   </Button>
 
                   <Button 
                     variant="ghost" 
-                    className="nav-item-premium w-full justify-start px-0 h-auto"
+                    className="dropdown-item w-full justify-start px-0 h-auto"
                     asChild
                     data-testid="link-mechanic-bookings"
                   >
                     <Link href="/mechanic/bookings">
                       <Calendar className="w-4.5 h-4.5 flex-shrink-0" />
-                      <span className="text-sm font-medium">Bookings</span>
+                      <span>Bookings</span>
                     </Link>
                   </Button>
 
                   <Button 
                     variant="ghost" 
-                    className="nav-item-premium w-full justify-start px-0 h-auto"
+                    className="dropdown-item w-full justify-start px-0 h-auto"
                     asChild
                     data-testid="link-mechanic-messages"
                   >
                     <Link href="/mechanic/messages">
                       <MessageCircle className="w-4.5 h-4.5 flex-shrink-0" />
-                      <span className="text-sm font-medium">Customer Inbox</span>
+                      <span>Customer Inbox</span>
                     </Link>
                   </Button>
 
                   <Button 
                     variant="ghost" 
-                    className="nav-item-premium w-full justify-start px-0 h-auto"
+                    className="dropdown-item w-full justify-start px-0 h-auto"
                     asChild
                     data-testid="link-mechanic-vehicles"
                   >
                     <Link href="/mechanic/vehicles">
                       <Car className="w-4.5 h-4.5 flex-shrink-0" />
-                      <span className="text-sm font-medium">Vehicles</span>
+                      <span>Vehicles</span>
                     </Link>
                   </Button>
 
                   <Button 
                     variant="ghost" 
-                    className="nav-item-premium w-full justify-start px-0 h-auto"
+                    className="dropdown-item w-full justify-start px-0 h-auto"
                     asChild
                     data-testid="link-mechanic-listings"
                   >
                     <Link href="/mechanic/listings">
                       <Store className="w-4.5 h-4.5 flex-shrink-0" />
-                      <span className="text-sm font-medium">Shop Listings</span>
+                      <span>Shop Listings</span>
                     </Link>
                   </Button>
 
                   <Button 
                     variant="ghost" 
-                    className="nav-item-premium w-full justify-start px-0 h-auto"
+                    className="dropdown-item w-full justify-start px-0 h-auto"
                     asChild
                     data-testid="link-mechanic-services"
                   >
                     <Link href="/mechanic/services">
                       <Wrench className="w-4.5 h-4.5 flex-shrink-0" />
-                      <span className="text-sm font-medium">Services</span>
+                      <span>Services</span>
                     </Link>
                   </Button>
 
                   <Button 
                     variant="ghost" 
-                    className="nav-item-premium w-full justify-start px-0 h-auto"
+                    className="dropdown-item w-full justify-start px-0 h-auto"
                     asChild
                     data-testid="link-mechanic-reviews"
                   >
                     <Link href="/mechanic/reviews">
                       <Star className="w-4.5 h-4.5 flex-shrink-0" />
-                      <span className="text-sm font-medium">Reviews</span>
+                      <span>Reviews</span>
                     </Link>
                   </Button>
 
                   <Button 
                     variant="ghost" 
-                    className="nav-item-premium w-full justify-start px-0 h-auto"
+                    className="dropdown-item w-full justify-start px-0 h-auto"
                     asChild
                     data-testid="link-mechanic-settings"
                   >
                     <Link href="/mechanic/settings">
                       <Settings className="w-4.5 h-4.5 flex-shrink-0" />
-                      <span className="text-sm font-medium">Settings</span>
+                      <span>Settings</span>
                     </Link>
                   </Button>
 
                   <Button 
                     variant="ghost" 
-                    className="nav-item-premium w-full justify-start px-0 h-auto"
+                    className="dropdown-item w-full justify-start px-0 h-auto"
                     asChild
                     data-testid="link-mechanic-ai-tools"
                   >
                     <Link href="/mechanic/ai-tools">
                       <Brain className="w-4.5 h-4.5 flex-shrink-0" />
-                      <span className="text-sm font-medium">EvoSync AI</span>
+                      <span>EvoSync AI</span>
                     </Link>
                   </Button>
                 </div>
