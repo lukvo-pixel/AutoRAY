@@ -1,0 +1,95 @@
+REPLIT AI PROMPT — COPY & PASTE INTO REPLIT
+
+Fix two things in the project:
+(1) The EvoSync AI Assistant chat background color
+(2) Add the EvoSync orb image next to “AutoRAY” in the top-left navbar
+
+✅ 1. FIX THE EVOSYNC CHAT PAGE BACKGROUND (WRONG COLOR)
+
+Locate the EvoSync AI Assistant page:
+
+client/src/pages/ai-assistant.tsx
+or
+
+client/src/components/assistant/chat.tsx
+
+Inside the main wrapper <div>, Replit AI should update the background so the chat uses the SAME dark color as the rest of the app.
+
+Replace any incorrect backgrounds like:
+
+bg-[#11141B]
+bg-[#12151e]
+bg-[#0f1118]
+
+
+With the correct global background:
+
+bg-[#0B0E13]
+
+
+Or even better:
+
+bg-[var(--background)]
+
+
+Make sure the entire chat page uses one consistent theme, no lighter patches.
+
+✅ 2. ADD THE EVOSYNC ORB IMAGE NEXT TO “AutoRAY” IN THE TOP-LEFT NAVBAR
+
+Find the component that renders the top-left brand:
+
+client/src/components/app-sidebar.tsx
+or
+
+client/src/components/sidebar-user-card.tsx
+
+Modify the branding section so it shows the EvoSync orb icon before the AutoRAY text.
+
+Add this:
+
+<div className="flex items-center gap-3 px-4 py-3">
+  <img
+    src="/attached_assets/evosync_orb.png"
+    alt="EvoSync AI"
+    className="h-8 w-8 rounded-full shadow-lg shadow-cyan-500/30"
+  />
+  <span className="text-xl font-bold bg-gradient-to-r from-cyan-300 to-blue-400 text-transparent bg-clip-text">
+    AutoRAY
+  </span>
+</div>
+
+
+If the EvoSync orb filename is different, use the correct asset name from attached_assets.
+
+Make sure this appears globally on all pages.
+
+⚠️ IMPORTANT STYLE REQUIREMENTS
+
+The orb icon must match the site’s neon/cyber aesthetic
+
+No stretching or distortion
+
+Use a soft glowing shadow (shadow-cyan-500/30)
+
+Ensure dark mode compatibility
+
+Do not break sidebar responsiveness
+
+🎨 OPTIONAL (DO THIS IF EASY)
+
+Add a very subtle pulsing animation to the orb:
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.9; }
+}
+
+
+And apply it:
+
+className="h-8 w-8 rounded-full shadow-lg shadow-cyan-500/30 animate-[pulse_3s_ease-in-out_infinite]"
+
+✅ FINAL TASK SUMMARY FOR REPLIT
+
+Fix the EvoSync AI chat page to use the correct global dark background AND add the EvoSync AI orb icon next to AutoRAY in the navbar so it becomes the official company AI branding. Maintain all existing styling, responsiveness, and neon theme.

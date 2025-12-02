@@ -672,7 +672,7 @@ export default function AIAssistant() {
         {/* Three-Column Layout */}
         <div className="relative z-10 h-full flex flex-col">
         {/* Header */}
-        <div className="flex-shrink-0 border-b border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-4">
+        <div className="flex-shrink-0 border-b border-primary/10 bg-background backdrop-blur-sm px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <button
@@ -862,9 +862,9 @@ export default function AIAssistant() {
           </div>
 
           {/* RIGHT PANEL - Chat */}
-          <div className="flex-1 flex flex-col overflow-hidden bg-background/40 border-l border-primary/10">
+          <div className="flex-1 flex flex-col overflow-hidden bg-background border-l border-primary/10">
             {/* Chat Header */}
-            <div className="flex-shrink-0 border-b border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-3">
+            <div className="flex-shrink-0 border-b border-primary/10 bg-background backdrop-blur-sm px-6 py-3">
               <div className="flex items-center gap-2">
                 <MessageCircle className="h-4 w-4 text-accent" />
                 <h2 className="text-sm font-semibold">EvoSync AI Assistant</h2>

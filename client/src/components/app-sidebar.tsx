@@ -328,8 +328,13 @@ export function AppSidebar() {
         <SidebarHeader className="p-0">
           <div className="sidebar-brand">
             <div className="brand-glow"></div>
-            <h1 className="brand-title">AutoRAY</h1>
-            <p className="brand-subtitle">Automotive AI</p>
+            <div className="flex items-center gap-3">
+              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-cyan-400 to-cyan-500 shadow-lg shadow-cyan-500/50 flex-shrink-0 animate-[pulse_3s_ease-in-out_infinite]" />
+              <div>
+                <h1 className="brand-title">AutoRAY</h1>
+                <p className="brand-subtitle">Automotive AI</p>
+              </div>
+            </div>
           </div>
         </SidebarHeader>
 
