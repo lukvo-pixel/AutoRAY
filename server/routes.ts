@@ -4473,8 +4473,8 @@ You behave EXACTLY like a real professional mechanic.
       }
 
       // Verify vehicle belongs to user
-      const vehicle = await storage.getVehicle(vehicleId);
-      if (!vehicle || vehicle.userId !== userId) {
+      const serviceVehicle = await storage.getVehicle(vehicleId);
+      if (!serviceVehicle || serviceVehicle.userId !== userId) {
         return res.status(403).json({ error: "Vehicle not found or unauthorized" });
       }
 
@@ -4499,13 +4499,41 @@ You behave EXACTLY like a real professional mechanic.
       
       // Update booking with conversationId
       booking = await storage.updateBooking(booking.id, { conversationId: conversation.id });
+      
+      // Send booking confirmation message immediately to customer
+      const vehicle = booking.vehicleId ? await storage.getVehicle(booking.vehicleId) : null;
+      const appointmentDate = booking.preferredDate
+        ? new Date(booking.preferredDate).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })
+        : "Not specified";
+      const appointmentTime = booking.preferredDate
+        ? new Date(booking.preferredDate).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })
+        : "Not specified";
+      
+      const vehicleInfo = vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Not available";
+      const shopName = mechanic?.businessName || "Your Mechanic";
+      const shopAddr = mechanic?.address || "Location not specified";
+      const serviceName = booking.serviceNeeded || "Service";
+      
+      const bookingReceiptData = {
+        type: "booking_receipt",
+        bookingId: booking.id,
+        shop: shopName,
+        address: shopAddr,
+        service: serviceName,
+        vehicle: vehicleInfo,
+        date: appointmentDate,
+        time: appointmentTime
+      };
+      
+      // Create message with booking_receipt type
+      await storage.createMessage(conversation.id, userId, JSON.stringify(bookingReceiptData), "booking_receipt");
 
       // Send SMS notification to mechanic if Pro/Premium tier
       if (mechanic.subscriptionTier !== "free" && mechanic.phone && mechanic.leadNotificationsEnabled) {
         await notificationService.sendLeadNotification({
           mechanicPhone: mechanic.phone,
           mechanicName: mechanic.businessName,
-          vehicleInfo: `${vehicle.year} ${vehicle.make} ${vehicle.model}`,
+          vehicleInfo: `${serviceVehicle.year} ${serviceVehicle.make} ${serviceVehicle.model}`,
           serviceType: serviceType,
           requestedDate: requestedDate,
         });
@@ -4618,7 +4646,35 @@ You behave EXACTLY like a real professional mechanic.
       // Update booking with conversationId
       booking = await storage.updateBooking(booking.id, { conversationId: conversation.id });
       
-      console.log("[Booking] Created successfully:", booking.id, "conversation:", conversation?.id);
+      // Send booking confirmation message immediately
+      const bookingVehicle = booking.vehicleId ? await storage.getVehicle(booking.vehicleId) : null;
+      const appointmentDate = booking.preferredDate
+        ? new Date(booking.preferredDate).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })
+        : "Not specified";
+      const appointmentTime = booking.preferredDate
+        ? new Date(booking.preferredDate).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })
+        : "Not specified";
+      
+      const vehicleInfo = bookingVehicle ? `${bookingVehicle.year} ${bookingVehicle.make} ${bookingVehicle.model}` : "Not available";
+      const shopName = mechanic?.businessName || "Your Mechanic";
+      const shopAddr = mechanic?.address || "Location not specified";
+      const serviceName = booking.serviceNeeded || "Service";
+      
+      const bookingReceiptData = {
+        type: "booking_receipt",
+        bookingId: booking.id,
+        shop: shopName,
+        address: shopAddr,
+        service: serviceName,
+        vehicle: vehicleInfo,
+        date: appointmentDate,
+        time: appointmentTime
+      };
+      
+      // Create message with booking_receipt type
+      await storage.createMessage(conversation.id, userId, JSON.stringify(bookingReceiptData), "booking_receipt");
+      console.log("[Booking] Created successfully:", booking.id, "conversation:", conversation?.id, "confirmation message sent");
+      
       
       // Get mechanic details for notifications
       const mechanic = await storage.getMechanicById(mechanicId);

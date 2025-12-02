@@ -1369,20 +1369,6 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async getMechanicUnreadCount(mechanicId: string): Promise<number> {
-    try {
-      const conversations = await this.getMechanicConversations(mechanicId);
-      let unreadCount = 0;
-      for (const conv of conversations) {
-        const count = await this.getUnreadConversationCount(conv.id, mechanicId);
-        unreadCount += count;
-      }
-      return unreadCount;
-    } catch (error) {
-      // Fallback for DB errors
-      return 0;
-    }
-  }
 
   // Vehicle knowledge operations
   async getAllUniqueMakesModels(): Promise<any[]> {

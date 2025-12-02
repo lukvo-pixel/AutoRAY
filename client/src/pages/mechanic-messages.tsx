@@ -292,7 +292,7 @@ export default function MechanicMessagesPage() {
                         let bookingData: any = null;
                         
                         // Check if this is a booking receipt message
-                        if (msg.type === "booking_receipt" || (msg.content && msg.content.startsWith("{"))) {
+                        if (msg.type === "booking_receipt") {
                           try {
                             const parsed = JSON.parse(msg.content);
                             if (parsed.type === "booking_receipt") {
@@ -306,7 +306,7 @@ export default function MechanicMessagesPage() {
                         
                         if (isBookingReceipt && bookingData) {
                           return (
-                            <div key={msg.id} data-testid={`message-${msg.id}`}>
+                            <div key={msg.id} data-testid={`message-booking-${msg.id}`} className="flex justify-start">
                               <BookingReceiptMessage
                                 shop={bookingData.shop}
                                 address={bookingData.address}
@@ -323,18 +323,18 @@ export default function MechanicMessagesPage() {
                         return (
                           <div
                             key={msg.id}
-                            className={`flex ${isMe ? "justify-end" : "justify-start"}`}
+                            className={`flex gap-2 ${isMe ? "justify-end" : "justify-start"}`}
                             data-testid={`message-${msg.id}`}
                           >
-                            <div className={`max-w-[70%] ${isMe ? "order-1" : ""}`}>
+                            <div className={`max-w-[70%]`}>
                               <div
-                                className={`rounded-2xl px-4 py-2 ${
+                                className={`rounded-2xl px-4 py-2 text-base ${
                                   isMe
-                                    ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white"
-                                    : "bg-card/80 border border-border/30"
+                                    ? "bg-white text-black"
+                                    : "bg-[#E4E6EB] text-black"
                                 }`}
                               >
-                                <p className="break-words">{msg.content}</p>
+                                <p className="break-words text-base">{msg.content}</p>
                               </div>
                               <div className={`text-xs text-muted-foreground mt-1 ${isMe ? "text-right" : ""}`}>
                                 {formatMessageDate(new Date(msg.createdAt))}
