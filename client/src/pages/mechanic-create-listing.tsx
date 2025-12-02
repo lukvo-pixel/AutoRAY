@@ -19,7 +19,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { insertMechanicsSchema } from "@shared/schema";
 import { AddressAutocomplete } from "@/components/address-autocomplete";
 import {
@@ -231,6 +231,8 @@ export default function MechanicCreateListing({ onCreated }: MechanicCreateListi
         description: "Your shop is now visible to vehicle owners near you!",
       });
       refreshMechanicState();
+      // Invalidate auth user cache to update role in sidebar
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       if (onCreated) {
         onCreated();
       } else {
