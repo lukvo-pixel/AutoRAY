@@ -1,0 +1,149 @@
+Replit AI, you must fix the Booking Confirmation Messaging System.
+Follow ALL instructions exactly and do not skip any steps:
+
+1. FIX THE CONFIRMATION MESSAGE CONTENT
+
+When a mechanic accepts a booking, send ONE structured confirmation message to the user containing ALL booking details:
+
+Make the message look like this (use this formatting exactly):
+
+🧾 Booking Confirmation
+
+Shop: {shopName}
+Service: {serviceName}
+Vehicle: {year} {make} {model}
+Date: {formattedDate}
+Time: {formattedTime}
+Address: {shopAddress}
+
+Thank you for booking with EvoSync! Your mechanic will review and contact you if needed.
+
+
+Do NOT send duplicates. Only send ONE message per accepted booking.
+
+2. FIX THE MESSAGE LAYOUT
+
+The confirmation message bubble must be styled differently from normal chat messages:
+
+Use a rounded rectangle card style
+
+Slight neon border (EvoSync cyberpunk theme)
+
+Dark background with high contrast
+
+Larger text for title (“🧾 Booking Confirmation”)
+
+Clean spacing like Google Calendar invites
+
+Include bold labels (Shop, Service, Date…)
+
+Apply CSS changes inside the message renderer component
+(/components/messages/MessageBubble.tsx or whichever file exists).
+
+3. FIX "MESSAGE NOT MARKED AS READ" BUG
+
+When the user opens a chat, immediately run:
+
+updateMessageStatusToRead(conversationId)
+
+
+This should:
+
+Set isRead = true for ALL messages in that conversation
+
+Remove the blue unread dot
+
+Decrease the unread count in the sidebar
+
+Update UI in real time (use WebSocket or state update)
+
+Implement this in:
+
+openConversation()
+
+useEffect when conversation page loads
+
+4. ADD RATE LIMITING (ANTI-SPAM)
+
+Prevent spam messages when a mechanic repeatedly clicks "Accept."
+
+Add a backend rule:
+
+If a confirmation message has already been sent for this booking ID, do NOT send another.
+
+Implement in booking acceptance handler:
+
+if (confirmationAlreadySent(bookingId)) return;
+sendConfirmationMessage(...);
+markConfirmationSent(bookingId);
+
+
+Store this in DB under the booking record:
+booking.confirmationSent = true
+
+5. FIX THE ISSUE WHERE ACCEPTANCE MESSAGES DO NOT INCLUDE BOOKING DETAILS
+
+Right now it only sends:
+
+"Your booking has been accepted…”
+
+Instead, update the backend route:
+
+POST /api/bookings/{id}/accept
+
+to send a message with full booking details, using the new format in step 1.
+
+Pull the fields from:
+
+booking date
+
+booking time
+
+service name
+
+vehicle
+
+mechanic shop info
+
+Include all of them in the payload sent to the Messages service.
+
+6. ENSURE THE MESSAGE RENDERS CORRECTLY
+
+Inside the chat UI:
+
+Make sure rich-text formatting works (line breaks, bold, emoji)
+
+Increase container width so long lines don’t squish
+
+Add padding + box-shadow for premium feel
+
+Message bubble should not collapse into one small line
+
+EXPECTED BEHAVIOR AFTER FIX
+When mechanic clicks Confirm:
+
+Booking status changes → Confirmed
+
+ONE structured message is sent to the client with:
+
+shop name
+
+service
+
+date
+
+time
+
+vehicle
+
+address
+
+Message bubble styles updated (Google Calendar style)
+
+Notification badge shows “1”
+
+When the user opens the thread → badge disappears immediately
+
+No duplicate messages will ever be sent again
+
+DO NOT MODIFY ANYTHING OUTSIDE THE MESSAGING + BOOKING CONFIRMATION SYSTEM
