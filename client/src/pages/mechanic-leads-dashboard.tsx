@@ -1,14 +1,44 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, Calendar, Loader2, Wrench, User } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import type { Mechanics } from "@shared/schema";
 
 export default function MechanicLeadsDashboard() {
   const [, navigate] = useLocation();
+  const { toast } = useToast();
+
+  // Mutation to accept a booking
+  const acceptBookingMutation = useMutation({
+    mutationFn: async (bookingId: string) => {
+      const response = await apiRequest("PATCH", `/api/bookings/${bookingId}/status`, {
+        status: "accepted",
+      });
+      return await response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Booking Accepted",
+        description: "The booking has been accepted successfully.",
+      });
+      // Invalidate mechanic's bookings list
+      queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
+      // Invalidate customer's dashboard queries so they see the updated booking
+      queryClient.invalidateQueries({ queryKey: ["/api/maintenance/scheduled"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/vehicles"] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to accept booking. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
 
   const { data: mechanic, isLoading: mechanicLoading } = useQuery<Mechanics | null>({
     queryKey: ["current-mechanic"],
@@ -175,8 +205,21 @@ export default function MechanicLeadsDashboard() {
                   >
                     Contact Owner
                   </Button>
-                  <Button size="sm" className="flex-1" data-testid={`button-accept-booking-${booking.id}`}>
-                    Accept Booking
+                  <Button 
+                    size="sm" 
+                    className="flex-1" 
+                    onClick={() => acceptBookingMutation.mutate(booking.id)}
+                    disabled={acceptBookingMutation.isPending}
+                    data-testid={`button-accept-booking-${booking.id}`}
+                  >
+                    {acceptBookingMutation.isPending ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Processing...
+                      </>
+                    ) : (
+                      "Accept Booking"
+                    )}
                   </Button>
                 </div>
               )}
