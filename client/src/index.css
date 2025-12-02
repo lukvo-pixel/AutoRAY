@@ -2,6 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
+/* === Theme System === */
+:root {
+  --bg: #0b1020;
+  --panel: #11182c;
+  --text: #e6eaff;
+  --muted: #2a344e;
+  --accent: #22d3ee;
+}
+
+html[data-theme="aqua"] {
+  --bg: #031f23;
+  --panel: #062e33;
+  --text: #e6fffb;
+  --muted: #11484e;
+  --accent: #0ea5a5;
+}
+
+html[data-theme="electric"] {
+  --bg: #120a1f;
+  --panel: #1a0f2f;
+  --text: #f3e8ff;
+  --muted: #2b1a47;
+  --accent: #7c3aed;
+}
+
+html[data-theme="sunset"] {
+  --bg: #190c06;
+  --panel: #231109;
+  --text: #fff1e6;
+  --muted: #3a2013;
+  --accent: #ea580c;
+}
+
+html[data-theme="forest"] {
+  --bg: #0b130d;
+  --panel: #0f1b12;
+  --text: #ecfdf5;
+  --muted: #1f2b21;
+  --accent: #166534;
+}
+
 /* Chat Tabs Styling */
 .chat-tabs {
   display: flex;

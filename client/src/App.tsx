@@ -9,7 +9,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { CombinedThemeDropdown } from "@/components/combined-theme-dropdown";
 import { LanguageSelector } from "@/components/language-selector";
 import { DesignCustomizer } from "@/components/design-customizer";
-import { ColorThemePicker } from "@/components/color-theme-picker";
+import { ThemeDropdown } from "@/components/ThemeDropdown";
 import { FloatingChat } from "@/components/floating-chat";
 import { ExploreNav } from "@/components/explore-nav";
 import { CommentsProvider } from "@/contexts/comments-context";
@@ -17,6 +17,7 @@ import { RecommendationProvider } from "@/contexts/recommendation-context";
 import { MechanicProvider } from "@/contexts/mechanic-context";
 import { NotificationProvider } from "@/contexts/notification-context";
 import { NotificationContainer } from "@/components/notification-container";
+import { ThemeProvider } from "@/theme/ThemeProvider";
 import { useAuth } from "@/hooks/useAuth";
 import { usePredictionSSE } from "@/hooks/usePredictionSSE";
 import { PageTransition } from "@/components/page-transition";
@@ -123,221 +124,212 @@ const navbarStyles = `
   }
 
   .theme-color[data-theme="magenta"] {
-    background: #FF2BC3;
+    background: #FF00FF;
   }
 
-  .theme-color[data-theme="gold"] {
-    background: #F5C15C;
+  .theme-color[data-theme="lime"] {
+    background: #00FF00;
   }
 
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
+  .navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
 
-  @keyframes slideInFromTop {
-    from {
-      transform: translateY(-8px);
-      opacity: 0;
-    }
-    to {
-      transform: translateY(0);
-      opacity: 1;
-    }
+  .navbar-brand-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 2px solid var(--accent, #00E5FF);
+    object-fit: cover;
   }
 
-  .animate-in {
-    animation: fadeIn 0.2s ease-out;
+  .navbar-brand-text {
+    font-size: 16px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.92);
   }
 
-  .fade-in {
-    animation: fadeIn 0.2s ease-out;
-  }
-
-  .slide-in-from-top-2 {
-    animation: slideInFromTop 0.2s ease-out;
+  .navbar-brand-subtitle {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    margin-left: 4px;
   }
 `;
 
-// Lazy load heavy components
+// Lazy load pages
 const Dashboard = lazy(() => import("@/pages/dashboard"));
-const Vehicles = lazy(() => import("@/pages/vehicles"));
-const VehicleForm = lazy(() => import("@/pages/vehicle-form"));
-const MaintenanceForm = lazy(() => import("@/pages/maintenance-form"));
-const Maintenance = lazy(() => import("@/pages/maintenance"));
-const ServiceHistory = lazy(() => import("@/pages/service-history"));
-const AIAssistant = lazy(() => import("@/pages/ai-assistant"));
-const PartsEncyclopedia = lazy(() => import("@/pages/parts-encyclopedia"));
-const CarHologram = lazy(() => import("@/pages/car-hologram"));
-const Payment = lazy(() => import("@/pages/payment"));
-const Profile = lazy(() => import("@/pages/profile"));
-const Vizo = lazy(() => import("@/pages/vizo"));
-const MyVizo = lazy(() => import("@/pages/my-vizo"));
-const Marketplace = lazy(() => import("@/pages/marketplace"));
-const MechanicsMarketplace = lazy(() => import("@/pages/mechanics-marketplace"));
-const ExplorePartsFinder = lazy(() => import("@/pages/explore-parts-finder"));
-const ExploreCarFinder = lazy(() => import("@/pages/explore-car-finder"));
-const MechanicProfile = lazy(() => import("@/pages/mechanic-profile"));
-const MechanicOnboarding = lazy(() => import("@/pages/mechanic-onboarding"));
-const MechanicCreateListing = lazy(() => import("@/pages/mechanic-create-listing"));
+const Chat = lazy(() => import("@/pages/chat"));
+const MechanicMessages = lazy(() => import("@/pages/mechanic-messages"));
 const MechanicDashboard = lazy(() => import("@/pages/mechanic-dashboard"));
-const MechanicSubscriptionPayment = lazy(() => import("@/pages/mechanic-subscription-payment"));
-const MechanicLeadsDashboard = lazy(() => import("@/pages/mechanic-leads-dashboard"));
-const MechanicShop = lazy(() => import("@/pages/mechanic-shop"));
-const MechanicListings = lazy(() => import("@/pages/mechanic-listings"));
-const MechanicServices = lazy(() => import("@/pages/mechanic-services"));
-const MechanicReviews = lazy(() => import("@/pages/mechanic-reviews"));
-const MechanicSettingsPage = lazy(() => import("@/pages/mechanic-settings"));
-const MechanicBookings = lazy(() => import("@/pages/mechanic-bookings"));
-const MechanicMessagesPage = lazy(() => import("@/pages/mechanic-messages"));
-const MechanicVehicles = lazy(() => import("@/pages/mechanic-vehicles"));
-const MechanicListingsPage = lazy(() => import("@/pages/mechanic-listings-page"));
-const MechanicServicesPage = lazy(() => import("@/pages/mechanic-services-page"));
-const MechanicReviewsPage = lazy(() => import("@/pages/mechanic-reviews-page"));
-const MechanicAITools = lazy(() => import("@/pages/mechanic-ai-tools"));
-const RequestService = lazy(() => import("@/pages/request-service"));
-const AIQuoteGenerator = lazy(() => import("@/pages/ai-tools-quote-generator"));
-const AIRepairCostEstimator = lazy(() => import("@/pages/ai-tools-cost-estimator"));
-const AIPartsFinder = lazy(() => import("@/pages/ai-tools-parts-finder"));
-const AIAutoReply = lazy(() => import("@/pages/ai-tools-auto-reply"));
-const MechanicEditListing = lazy(() => import("@/pages/mechanic-edit-listing"));
-const ChatPage = lazy(() => import("@/pages/chat"));
-const PartsEncyclopediaAsKnowledgeGrid = lazy(() => import("@/pages/parts-encyclopedia"));
-const ManageServicesPricing = lazy(() => import("@/pages/manage-services-pricing"));
-const ListCarForm = lazy(() => import("@/pages/list-car"));
-const MarketplaceUsed = lazy(() => import("@/pages/marketplace-used"));
-const CarSellerDashboard = lazy(() => import("@/pages/car-seller-dashboard"));
-
-// Loading fallback component
-const PageLoader = () => (
-  <div className="flex items-center justify-center h-screen w-full bg-background">
-    <div className="flex flex-col items-center gap-4">
-      <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      <p className="text-sm text-muted-foreground">Loading...</p>
-    </div>
-  </div>
-);
-
-// Wrap components with PageTransition
-const withTransition = (Component: any) => () => (
-  <PageTransition>
-    <Component />
-  </PageTransition>
+const AIAssistant = lazy(() => import("@/pages/ai-assistant"));
+const Vizo = lazy(() => import("@/pages/vizo"));
+const Profile = lazy(() => import("@/pages/profile"));
+const ServiceCatalog = lazy(() =>
+  import("@/pages/service-catalog").then((m) => ({ default: m.default }))
 );
 
 function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
-  const [location] = useLocation();
-
   return (
-    <div key={location}>
-      <AnimatePresence mode="wait">
-        <Suspense fallback={<PageLoader />}>
-          <Switch>
-            {/* Public routes */}
-            <Route path="/parts-encyclopedia" component={withTransition(PartsEncyclopedia)} />
-            <Route path="/vizo-knowledge-grid" component={withTransition(PartsEncyclopediaAsKnowledgeGrid)} />
-            <Route path="/explore/mechanics" component={withTransition(MechanicsMarketplace)} />
-            <Route path="/explore/mechanics/create" component={withTransition(MechanicCreateListing)} />
-            <Route path="/explore/mechanics/:id" component={withTransition(MechanicProfile)} />
-            <Route path="/explore/parts" component={withTransition(ExplorePartsFinder)} />
-            <Route path="/explore/cars" component={withTransition(ExploreCarFinder)} />
-            <Route path="/request-service" component={withTransition(RequestService)} />
-            <Route path="/car-hologram" component={withTransition(CarHologram)} />
-            <Route path="/marketplace" component={withTransition(Marketplace)} />
-            <Route path="/privacy-policy" component={withTransition(PrivacyPolicy)} />
-            <Route path="/terms-of-service" component={withTransition(TermsOfService)} />
-            
-            {isLoading || !isAuthenticated ? (
-              <Route path="/" component={withTransition(Landing)} />
-            ) : (
-              <>
-                <Route path="/" component={withTransition(Dashboard)} />
-                <Route path="/vehicles" component={withTransition(Vehicles)} />
-                <Route path="/vehicles/new" component={withTransition(VehicleForm)} />
-                <Route path="/vehicles/:id/edit" component={withTransition(VehicleForm)} />
-                <Route path="/maintenance" component={withTransition(Maintenance)} />
-                <Route path="/maintenance-plan" component={withTransition(Maintenance)} />
-                <Route path="/maintenance/new" component={withTransition(MaintenanceForm)} />
-                <Route path="/history" component={withTransition(ServiceHistory)} />
-                <Route path="/vizo" component={withTransition(Vizo)} />
-                <Route path="/my-vizo" component={withTransition(MyVizo)} />
-                <Route path="/ai-assistant" component={withTransition(AIAssistant)} />
-                <Route path="/payment" component={withTransition(Payment)} />
-                <Route path="/profile" component={withTransition(Profile)} />
-                <Route path="/chat" component={withTransition(ChatPage)} />
-                <Route path="/messages/vizo" component={withTransition(ChatPage)} />
-                <Route path="/messages/mechanic" component={withTransition(ChatPage)} />
-                
-                {/* Mechanic routes - specific paths BEFORE catch-all */}
-                <Route path="/mechanic" component={withTransition(MechanicDashboard)} />
-                <Route path="/mechanic/bookings" component={withTransition(MechanicBookings)} />
-                <Route path="/mechanic/messages" component={withTransition(MechanicMessagesPage)} />
-                <Route path="/mechanic/vehicles" component={withTransition(MechanicVehicles)} />
-                <Route path="/mechanic/listings" component={withTransition(MechanicListingsPage)} />
-                <Route path="/mechanic/services" component={withTransition(MechanicServicesPage)} />
-                <Route path="/mechanic/services/manage" component={withTransition(ManageServicesPricing)} />
-                <Route path="/mechanic/reviews" component={withTransition(MechanicReviewsPage)} />
-                <Route path="/mechanic/settings" component={withTransition(MechanicSettingsPage)} />
-                <Route path="/mechanic/ai-tools/quote-generator" component={withTransition(AIQuoteGenerator)} />
-                <Route path="/mechanic/ai-tools/cost-estimator" component={withTransition(AIRepairCostEstimator)} />
-                <Route path="/mechanic/ai-tools/parts-finder" component={withTransition(AIPartsFinder)} />
-                <Route path="/mechanic/ai-tools/auto-reply" component={withTransition(AIAutoReply)} />
-                <Route path="/mechanic/ai-tools" component={withTransition(MechanicAITools)} />
-                <Route path="/mechanic/edit/:id" component={withTransition(MechanicEditListing)} />
-                
-                {/* Specific mechanic routes BEFORE catch-all dynamic route */}
-                <Route path="/mechanics/new" component={withTransition(MechanicOnboarding)} />
-                <Route path="/mechanics/dashboard" component={withTransition(MechanicDashboard)} />
-                <Route path="/mechanics/leads" component={withTransition(MechanicLeadsDashboard)} />
-                <Route path="/mechanics/subscription" component={withTransition(MechanicSubscriptionPayment)} />
-                <Route path="/marketplace/list-car" component={withTransition(ListCarForm)} />
-                <Route path="/marketplace/used" component={withTransition(MarketplaceUsed)} />
-                <Route path="/car-finder/seller-dashboard" component={withTransition(CarSellerDashboard)} />
-                
-                {/* Catch-all dynamic profile route */}
-                <Route path="/mechanic/:id" component={withTransition(MechanicProfile)} />
-              </>
-            )}
-            <Route component={withTransition(NotFound)} />
-          </Switch>
-        </Suspense>
-      </AnimatePresence>
-    </div>
+    <AnimatePresence mode="wait">
+      <Switch>
+        <Route path="/" component={Landing} />
+        <Route path="/privacy" component={PrivacyPolicy} />
+        <Route path="/terms" component={TermsOfService} />
+        <Route path="/dashboard">
+          {() => (
+            <Suspense
+              fallback={
+                <div className="flex h-full w-full items-center justify-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+                </div>
+              }
+            >
+              <PageTransition>
+                <Dashboard />
+              </PageTransition>
+            </Suspense>
+          )}
+        </Route>
+        <Route path="/chat/:conversationId">
+          {() => (
+            <Suspense
+              fallback={
+                <div className="flex h-full w-full items-center justify-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+                </div>
+              }
+            >
+              <PageTransition>
+                <Chat />
+              </PageTransition>
+            </Suspense>
+          )}
+        </Route>
+        <Route path="/messages">
+          {() => (
+            <Suspense
+              fallback={
+                <div className="flex h-full w-full items-center justify-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+                </div>
+              }
+            >
+              <PageTransition>
+                <Chat />
+              </PageTransition>
+            </Suspense>
+          )}
+        </Route>
+        <Route path="/mechanic/messages">
+          {() => (
+            <Suspense
+              fallback={
+                <div className="flex h-full w-full items-center justify-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+                </div>
+              }
+            >
+              <PageTransition>
+                <MechanicMessages />
+              </PageTransition>
+            </Suspense>
+          )}
+        </Route>
+        <Route path="/mechanic/dashboard">
+          {() => (
+            <Suspense
+              fallback={
+                <div className="flex h-full w-full items-center justify-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+                </div>
+              }
+            >
+              <PageTransition>
+                <MechanicDashboard />
+              </PageTransition>
+            </Suspense>
+          )}
+        </Route>
+        <Route path="/ai-assistant">
+          {() => (
+            <Suspense
+              fallback={
+                <div className="flex h-full w-full items-center justify-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+                </div>
+              }
+            >
+              <PageTransition>
+                <AIAssistant />
+              </PageTransition>
+            </Suspense>
+          )}
+        </Route>
+        <Route path="/vizo">
+          {() => (
+            <Suspense
+              fallback={
+                <div className="flex h-full w-full items-center justify-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+                </div>
+              }
+            >
+              <PageTransition>
+                <Vizo />
+              </PageTransition>
+            </Suspense>
+          )}
+        </Route>
+        <Route path="/profile">
+          {() => (
+            <Suspense
+              fallback={
+                <div className="flex h-full w-full items-center justify-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+                </div>
+              }
+            >
+              <PageTransition>
+                <Profile />
+              </PageTransition>
+            </Suspense>
+          )}
+        </Route>
+        <Route path="/services">
+          {() => (
+            <Suspense
+              fallback={
+                <div className="flex h-full w-full items-center justify-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+                </div>
+              }
+            >
+              <PageTransition>
+                <ServiceCatalog />
+              </PageTransition>
+            </Suspense>
+          )}
+        </Route>
+        <Route component={NotFound} />
+      </Switch>
+    </AnimatePresence>
   );
 }
 
 function AppContent() {
-  const { isAuthenticated, isLoading } = useAuth();
-  const [backgroundTheme, setBackgroundTheme] = useState<"default" | "neon" | "cyberpunk" | "matrix" | "sunset">(() => {
-    return (localStorage.getItem("dashboard-background") as "default" | "neon" | "cyberpunk" | "matrix" | "sunset") || "default";
-  });
-  const [accentColor, setAccentColor] = useState<"cyberpunk" | "ocean" | "sunset" | "matrix" | "purple">(() => {
-    return (localStorage.getItem("app-accent-color") as "cyberpunk" | "ocean" | "sunset" | "matrix" | "purple") || "cyberpunk";
-  });
-  const [colorMode, setColorMode] = useState<"light" | "dark">(() => {
-    return (localStorage.getItem("color-mode") as "light" | "dark") || "dark";
-  });
-  
+  const [backgroundTheme, setBackgroundTheme] = useState("gradient");
+  const [accentColor, setAccentColor] = useState("cyberpunk");
+  const [colorMode, setColorMode] = useState<"light" | "dark">("dark");
+  const { isLoading, isAuthenticated } = useAuth();
+
   // SSE listener for real-time prediction updates (continues even when tab changes)
   usePredictionSSE(isAuthenticated);
 
-  // Load saved theme on mount
-  useEffect(() => {
-    const savedColor = localStorage.getItem("theme-color");
-    if (savedColor) {
-      document.documentElement.style.setProperty("--accent", savedColor);
-      document.documentElement.style.setProperty("--primary", savedColor);
-    }
-  }, []);
-
   // Apply color mode to document with proper scoping
   useEffect(() => {
-    if (typeof document !== 'undefined') {
+    if (typeof document !== "undefined") {
       if (colorMode === "light") {
         document.documentElement.classList.add("light");
       } else {
@@ -369,79 +361,73 @@ function AppContent() {
           <RecommendationProvider>
             <MechanicProvider>
               <SidebarProvider style={style as React.CSSProperties}>
-              <div className="flex h-screen w-full">
-                <AppSidebar />
-              <div className="flex flex-col flex-1 pt-16">
-                <header className="navbar-premium flex items-center justify-between gap-4 flex-shrink-0 relative">
-                  <div className="flex items-center gap-4">
-                    <SidebarTrigger data-testid="button-sidebar-toggle" className="navbar-icon" />
-                    <ExploreNav />
-                    {/* Simple inline color picker */}
-                    <div className="flex items-center gap-2 bg-white/5 px-3 py-2 rounded-lg border border-white/10">
-                      <span className="text-xs text-white/60">Theme:</span>
-                      {[
-                        { hex: "#00E5FF", hsl: "190 100% 50%", name: "Cyan" },
-                        { hex: "#9A4DFF", hsl: "270 100% 62%", name: "Purple" },
-                        { hex: "#FF2AA3", hsl: "329 100% 59%", name: "Pink" },
-                        { hex: "#00E0C5", hsl: "170 100% 44%", name: "Teal" },
-                      ].map((preset) => (
-                        <button
-                          key={preset.hex}
-                          onClick={() => {
-                            document.documentElement.style.setProperty("--accent", preset.hsl);
-                            document.documentElement.style.setProperty("--primary", preset.hsl);
-                            localStorage.setItem("theme-color", preset.hex);
-                          }}
-                          className="h-4 w-4 rounded-full border border-white/30 hover:border-white transition-all cursor-pointer hover:scale-110"
-                          style={{ backgroundColor: preset.hex }}
-                          title={preset.name}
+                <div className="flex h-screen w-full">
+                  <AppSidebar />
+                  <div className="flex flex-col flex-1 pt-16">
+                    <header className="navbar-premium flex items-center justify-between gap-4 flex-shrink-0 relative">
+                      <div className="flex items-center gap-4">
+                        <SidebarTrigger
+                          data-testid="button-sidebar-toggle"
+                          className="navbar-icon"
                         />
-                      ))}
-                    </div>
+                        <div className="navbar-brand">
+                          <img
+                            src="/assets/evosync.png"
+                            alt="EvoSync"
+                            className="navbar-brand-logo"
+                          />
+                          <div className="flex items-baseline">
+                            <span className="navbar-brand-text">AutoRAY</span>
+                            <span className="navbar-brand-subtitle">EvoSync</span>
+                          </div>
+                        </div>
+                        <ExploreNav />
+                      </div>
+                      <div className="navbar-user ml-auto flex items-center gap-3">
+                        <ThemeDropdown />
+                        <DesignCustomizer />
+                        <LanguageSelector />
+                        <CombinedThemeDropdown
+                          currentUITheme={backgroundTheme}
+                          currentAccentColor={accentColor}
+                          currentColorMode={colorMode}
+                          onUIThemeChange={(theme) => {
+                            setBackgroundTheme(theme);
+                            localStorage.setItem("dashboard-background", theme);
+                          }}
+                          onAccentColorChange={(color) => {
+                            setAccentColor(color);
+                            localStorage.setItem("app-accent-color", color);
+                            document.documentElement.classList.remove(
+                              "theme-cyberpunk",
+                              "theme-ocean",
+                              "theme-sunset",
+                              "theme-matrix",
+                              "theme-purple"
+                            );
+                            document.documentElement.classList.add(
+                              `theme-${color}`
+                            );
+                          }}
+                          onColorModeChange={(mode) => {
+                            setColorMode(mode);
+                            localStorage.setItem("color-mode", mode);
+                          }}
+                        />
+                      </div>
+                    </header>
+                    <main className="flex-1 overflow-y-auto">
+                      <Router />
+                    </main>
                   </div>
-                  <div className="navbar-user ml-auto flex items-center gap-3">
-                    <DesignCustomizer />
-                    <LanguageSelector />
-                    <CombinedThemeDropdown
-                      currentUITheme={backgroundTheme}
-                      currentAccentColor={accentColor}
-                      currentColorMode={colorMode}
-                      onUIThemeChange={(theme) => {
-                        setBackgroundTheme(theme);
-                        localStorage.setItem("dashboard-background", theme);
-                      }}
-                      onAccentColorChange={(color) => {
-                        setAccentColor(color);
-                        localStorage.setItem("app-accent-color", color);
-                        // Apply accent color theme
-                        document.documentElement.classList.remove(
-                          "theme-cyberpunk",
-                          "theme-ocean",
-                          "theme-sunset",
-                          "theme-matrix",
-                          "theme-purple"
-                        );
-                        document.documentElement.classList.add(`theme-${color}`);
-                      }}
-                      onColorModeChange={(mode) => {
-                        setColorMode(mode);
-                        localStorage.setItem("color-mode", mode);
-                      }}
-                    />
-                  </div>
-                </header>
-              <main className="flex-1 overflow-y-auto">
-                <Router />
-              </main>
-              </div>
-            </div>
-              <Toaster />
-              <NotificationContainer />
-            </SidebarProvider>
-            <FloatingChat />
-          </MechanicProvider>
-        </RecommendationProvider>
-      </CommentsProvider>
+                </div>
+                <Toaster />
+                <NotificationContainer />
+              </SidebarProvider>
+              <FloatingChat />
+            </MechanicProvider>
+          </RecommendationProvider>
+        </CommentsProvider>
       </NotificationProvider>
     </>
   );
@@ -451,7 +437,9 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <AppContent />
+        <ThemeProvider>
+          <AppContent />
+        </ThemeProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );
