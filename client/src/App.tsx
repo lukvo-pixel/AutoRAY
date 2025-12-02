@@ -95,38 +95,49 @@ const navbarStyles = `
 
   .theme-picker {
     display: flex;
-    gap: 8px;
-    margin-right: 16px;
+    gap: 10px;
+    margin-right: 20px;
     align-items: center;
   }
 
   .theme-color {
-    width: 18px;
-    height: 18px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     cursor: pointer;
-    border: 2px solid rgba(255,255,255,0.35);
-    transition: all 0.25s ease;
+    border: 2.5px solid rgba(255,255,255,0.4);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.1);
   }
 
   .theme-color:hover {
-    transform: scale(1.15);
+    transform: scale(1.2);
+    box-shadow: 0 0 20px currentColor;
+    filter: drop-shadow(0 0 8px currentColor);
   }
 
-  .theme-color[data-theme="teal"] {
-    background: #00E5FF;
+  .theme-color[data-theme="cyan"] {
+    background: linear-gradient(135deg, #00E5FF, #00C9FF);
   }
 
   .theme-color[data-theme="purple"] {
-    background: #8257FF;
+    background: linear-gradient(135deg, #8257FF, #6A4DFF);
   }
 
-  .theme-color[data-theme="magenta"] {
-    background: #FF2BC3;
+  .theme-color[data-theme="pink"] {
+    background: linear-gradient(135deg, #FF2BC3, #FF10C0);
   }
 
-  .theme-color[data-theme="gold"] {
-    background: #F5C15C;
+  .theme-color[data-theme="emerald"] {
+    background: linear-gradient(135deg, #00D084, #00B870);
+  }
+
+  .theme-color[data-theme="orange"] {
+    background: linear-gradient(135deg, #FF6B35, #FF5722);
+  }
+
+  .theme-color[data-theme="blue"] {
+    background: linear-gradient(135deg, #00B4FF, #0085FF);
   }
 `;
 
@@ -336,30 +347,48 @@ function AppContent() {
                     <ExploreNav />
                   </div>
                   <div className="navbar-user ml-auto">
-                    <div className="theme-picker">
+                    <div className="theme-picker" data-testid="theme-picker">
                       <div 
                         className="theme-color" 
-                        data-theme="teal"
+                        data-theme="cyan"
                         onClick={() => document.documentElement.style.setProperty('--accent', '#00E5FF')}
-                        title="Teal"
+                        title="Cyan"
+                        data-testid="color-cyan"
                       />
                       <div 
                         className="theme-color" 
                         data-theme="purple"
                         onClick={() => document.documentElement.style.setProperty('--accent', '#8257FF')}
                         title="Purple"
+                        data-testid="color-purple"
                       />
                       <div 
                         className="theme-color" 
-                        data-theme="magenta"
+                        data-theme="pink"
                         onClick={() => document.documentElement.style.setProperty('--accent', '#FF2BC3')}
-                        title="Magenta"
+                        title="Pink"
+                        data-testid="color-pink"
                       />
                       <div 
                         className="theme-color" 
-                        data-theme="gold"
-                        onClick={() => document.documentElement.style.setProperty('--accent', '#F5C15C')}
-                        title="Gold"
+                        data-theme="emerald"
+                        onClick={() => document.documentElement.style.setProperty('--accent', '#00D084')}
+                        title="Emerald"
+                        data-testid="color-emerald"
+                      />
+                      <div 
+                        className="theme-color" 
+                        data-theme="orange"
+                        onClick={() => document.documentElement.style.setProperty('--accent', '#FF6B35')}
+                        title="Orange"
+                        data-testid="color-orange"
+                      />
+                      <div 
+                        className="theme-color" 
+                        data-theme="blue"
+                        onClick={() => document.documentElement.style.setProperty('--accent', '#00B4FF')}
+                        title="Blue"
+                        data-testid="color-blue"
                       />
                     </div>
                     <DesignCustomizer />
