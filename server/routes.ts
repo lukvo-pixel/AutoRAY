@@ -3742,7 +3742,7 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(401).json({ error: "Unauthorized" });
       }
       let { conversationId } = req.params;
-      const { content, type = "text", imageUrl, mechanicId } = req.body;
+      const { content, type = "text", imageUrl } = req.body;
       
       if (!content?.trim()) {
         return res.status(400).json({ error: "Message content is required" });
@@ -3763,8 +3763,16 @@ You behave EXACTLY like a real professional mechanic.
         }
       }
       
+      // Get conversation to find mechanic ID (receiver)
+      const conv = await storage.getConversationById(conversationId);
+      const mechanicId = conv?.mechanicId;
+      
+      // Determine sender role - if sending to mechanic, sender is client, otherwise mechanic
+      const senderRole = mechanicId ? (userId !== mechanicId ? "client" : "mechanic") : "client";
+      const receiverId = mechanicId || req.body.receiverId;
+      
       // ✅ Create message - will be visible to BOTH sides
-      const message = await storage.createMessage(conversationId, userId, content.trim());
+      const message = await storage.createMessage(conversationId, userId, content.trim(), "text", receiverId, senderRole);
       
       res.json({ ...message, conversationId });
     } catch (error: any) {
@@ -4526,7 +4534,7 @@ You behave EXACTLY like a real professional mechanic.
       };
       
       // Create message with booking_receipt type
-      await storage.createMessage(conversation.id, userId, JSON.stringify(bookingReceiptData), "booking_receipt");
+      await storage.createMessage(conversation.id, userId, JSON.stringify(bookingReceiptData), "booking_receipt", mechanicId, "client");
 
       // Send SMS notification to mechanic if Pro/Premium tier
       if (mechanic.subscriptionTier !== "free" && mechanic.phone && mechanic.leadNotificationsEnabled) {
@@ -4672,7 +4680,7 @@ You behave EXACTLY like a real professional mechanic.
       };
       
       // Create message with booking_receipt type
-      await storage.createMessage(conversation.id, userId, JSON.stringify(bookingReceiptData), "booking_receipt");
+      await storage.createMessage(conversation.id, userId, JSON.stringify(bookingReceiptData), "booking_receipt", mechanicId, "client");
       console.log("[Booking] Created successfully:", booking.id, "conversation:", conversation?.id, "confirmation message sent");
       
       
