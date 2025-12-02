@@ -9,6 +9,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { CombinedThemeDropdown } from "@/components/combined-theme-dropdown";
 import { LanguageSelector } from "@/components/language-selector";
 import { DesignCustomizer } from "@/components/design-customizer";
+import { ColorThemePicker } from "@/components/color-theme-picker";
 import { FloatingChat } from "@/components/floating-chat";
 import { ExploreNav } from "@/components/explore-nav";
 import { CommentsProvider } from "@/contexts/comments-context";
@@ -129,75 +130,36 @@ const navbarStyles = `
     background: #F5C15C;
   }
 
-  .theme-painter {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-    background: rgba(25, 28, 35, 0.35);
-    padding: 10px 16px;
-    border-radius: 14px;
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255,255,255,0.08);
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
-  .theme-group {
-    display: flex;
-    flex-direction: row;
-    gap: 8px;
-    align-items: center;
+  @keyframes slideInFromTop {
+    from {
+      transform: translateY(-8px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
   }
 
-  .theme-group label {
-    font-size: 12px;
-    color: #cfd7e0;
-    opacity: 0.6;
-    margin-right: 6px;
+  .animate-in {
+    animation: fadeIn 0.2s ease-out;
   }
 
-  .theme-swatch,
-  .border-swatch {
-    width: 20px;
-    height: 20px;
-    border-radius: 6px;
-    cursor: pointer;
-    border: 2px solid rgba(255,255,255,0.3);
-    transition: 0.2s ease;
+  .fade-in {
+    animation: fadeIn 0.2s ease-out;
   }
 
-  .theme-swatch:hover,
-  .border-swatch:hover {
-    transform: scale(1.15);
-    border-color: white;
-  }
-
-  .theme-swatch[data-color="teal"],
-  .border-swatch[data-border="teal"] {
-    background: #00e5ff;
-  }
-
-  .theme-swatch[data-color="purple"],
-  .border-swatch[data-border="purple"] {
-    background: #7b4dff;
-  }
-
-  .theme-swatch[data-color="blue"],
-  .border-swatch[data-border="blue"] {
-    background: #3a9bff;
-  }
-
-  .theme-swatch[data-color="magenta"],
-  .border-swatch[data-border="magenta"] {
-    background: #ff2bc3;
-  }
-
-  .theme-swatch[data-color="green"],
-  .border-swatch[data-border="green"] {
-    background: #3cff9a;
-  }
-
-  .theme-swatch[data-color="gold"],
-  .border-swatch[data-border="gold"] {
-    background: #f5c15c;
+  .slide-in-from-top-2 {
+    animation: slideInFromTop 0.2s ease-out;
   }
 `;
 
@@ -364,45 +326,13 @@ function AppContent() {
   // SSE listener for real-time prediction updates (continues even when tab changes)
   usePredictionSSE(isAuthenticated);
 
-  // Initialize theme painter
+  // Load saved theme on mount
   useEffect(() => {
-    const root = document.documentElement;
-    const themeColors: Record<string, string> = {
-      teal: "#00e5ff",
-      purple: "#7b4dff",
-      blue: "#3a9bff",
-      magenta: "#ff2bc3",
-      green: "#3cff9a",
-      gold: "#f5c15c"
-    };
-
-    // Theme color swatches
-    document.querySelectorAll(".theme-swatch").forEach(swatch => {
-      swatch.addEventListener("click", () => {
-        const color = themeColors[(swatch as HTMLElement).dataset.color || ""];
-        if (color) {
-          root.style.setProperty("--accent", color);
-          localStorage.setItem("theme-accent", color);
-        }
-      });
-    });
-
-    // Border color swatches
-    document.querySelectorAll(".border-swatch").forEach(swatch => {
-      swatch.addEventListener("click", () => {
-        const color = themeColors[(swatch as HTMLElement).dataset.border || ""];
-        if (color) {
-          root.style.setProperty("--border-accent", color);
-          localStorage.setItem("theme-border", color);
-        }
-      });
-    });
-
-    // Load saved theme on mount
-    const savedAccent = localStorage.getItem("theme-accent");
-    const savedBorder = localStorage.getItem("theme-border");
-    if (savedAccent) root.style.setProperty("--accent", savedAccent);
-    if (savedBorder) root.style.setProperty("--border-accent", savedBorder);
+    const savedColor = localStorage.getItem("theme-color");
+    if (savedColor) {
+      document.documentElement.style.setProperty("--accent", savedColor);
+      document.documentElement.style.setProperty("--primary", savedColor);
+    }
   }, []);
 
   // Apply color mode to document with proper scoping
@@ -448,26 +378,7 @@ function AppContent() {
                     <ExploreNav />
                   </div>
                   <div className="navbar-user ml-auto">
-                    <div className="theme-painter">
-                      <div className="theme-group">
-                        <label>Theme</label>
-                        <div className="theme-swatch" data-color="teal" title="Teal" />
-                        <div className="theme-swatch" data-color="purple" title="Purple" />
-                        <div className="theme-swatch" data-color="blue" title="Blue" />
-                        <div className="theme-swatch" data-color="magenta" title="Magenta" />
-                        <div className="theme-swatch" data-color="green" title="Green" />
-                        <div className="theme-swatch" data-color="gold" title="Gold" />
-                      </div>
-                      <div className="theme-group">
-                        <label>Border</label>
-                        <div className="border-swatch" data-border="teal" title="Teal" />
-                        <div className="border-swatch" data-border="purple" title="Purple" />
-                        <div className="border-swatch" data-border="blue" title="Blue" />
-                        <div className="border-swatch" data-border="magenta" title="Magenta" />
-                        <div className="border-swatch" data-border="green" title="Green" />
-                        <div className="border-swatch" data-border="gold" title="Gold" />
-                      </div>
-                    </div>
+                    <ColorThemePicker />
                     <DesignCustomizer />
                     <LanguageSelector />
                     <CombinedThemeDropdown
