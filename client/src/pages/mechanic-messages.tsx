@@ -331,7 +331,7 @@ export default function MechanicMessagesPage() {
                         
                         if (isBookingReceipt && bookingData) {
                           return (
-                            <div key={msg.id} data-testid={`message-booking-${msg.id}`} className="flex justify-start mb-4">
+                            <div key={msg.id} data-testid={`message-booking-${msg.id}`} className="flex justify-start my-3 px-2">
                               <BookingConfirmationCard
                                 shop={bookingData.shop}
                                 address={bookingData.address}

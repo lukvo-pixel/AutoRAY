@@ -1,0 +1,69 @@
+SYSTEM FIX REQUIRED — MESSAGING + BOOKING RECEIPTS
+
+1. FIX BOOKING MESSAGE CREATION
+- Every time a user books an appointment, generate a NEW message entry in the database.
+- DO NOT append new booking receipts to an existing message thread.
+- Each booking must create its own separate message object with its own ID.
+- Ensure messages never merge, overlap, or stack inside the same bubble.
+
+2. FIX MESSAGE BUBBLE LAYOUT
+- Format booking confirmations inside a clean rectangular bubble (not the normal chat bubble).
+- The bubble must expand vertically and display text with proper spacing:
+
+-------------------------
+Booking Confirmation  
+Shop: {shopName}  
+Address: {address}  
+Service: {serviceName}  
+Vehicle: {year} {make} {model}  
+Date: {date}  
+Time: {time}  
+Notes: Thank you for booking with EvoSync!
+-------------------------
+
+- Apply padding, border-radius: 12px, background: rgba(255,255,255,0.12)
+
+3. FIX TIMESTAMPS
+- Use the server timestamp for each new message.
+- Never reuse or copy the timestamp of previous messages.
+- Ensure times display correctly in the UI.
+
+4. FIX MESSAGE SEPARATION
+- Messages must render as individual list items.
+- No messages should ever visually overlap.
+- Each message object in the DB → one message bubble in the UI.
+
+5. FIX INBOX COUNT (UNREAD COUNTER)
+- unreadCount should decrement to 0 after opening a conversation.
+- Remove the “9+” badge once messages are viewed.
+- Mark messages as `read: true` when a conversation is opened.
+
+6. FIX CUSTOMER INBOX (MECHANIC SIDE)
+- Mechanics must be able to see customers who messaged them.
+- Booking confirmation messages must ALSO appear under Customer Inbox for mechanics.
+- Add ability for mechanics to reply → message delivered to the user's inbox.
+
+7. ADD SEARCH BAR FOR CLIENTS
+- Add a search input above customer list: “Search customers…”
+- Mechanics must be able to search by:
+  - username
+  - name
+  - email
+
+8. FIX CONVERSATION ROUTING
+- When a mechanic sends a message, it must go to the correct user conversation.
+- When a user sends a message, it must appear in the mechanic’s Customer Inbox.
+
+9. ENSURE ALL MESSAGE TYPES ARE SUPPORTED
+Types:
+- booking_receipt
+- mechanic_reply
+- user_reply
+Render each with correct layout bubble.
+
+10. DO NOT REMOVE EXISTING MECHANIC DASHBOARD UI
+Only fix:
+- messaging logic
+- message creation
+- unread logic
+- UI formatting for booking receipts

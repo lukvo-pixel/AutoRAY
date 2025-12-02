@@ -23,8 +23,8 @@ export function BookingConfirmationCard({
   const formattedTime = format(messageTime, "EEEE, MMMM d, yyyy – h:mm a");
 
   return (
-    <div className="w-full flex justify-start px-2 py-2" data-testid="booking-confirmation-card">
-      <div className="bg-gradient-to-br from-slate-800 to-slate-900 border border-cyan-500/40 rounded-lg p-5 max-w-md shadow-md space-y-3">
+    <div className="w-full flex justify-start px-0 py-0" data-testid="booking-confirmation-card">
+      <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 border border-cyan-500/50 rounded-xl p-5 max-w-md shadow-lg space-y-3" style={{backgroundColor: 'rgba(15, 23, 42, 0.9)', backdropFilter: 'blur(10px)'}}>
         <div className="flex items-center gap-2">
           <div className="text-xl">📘</div>
           <h3 className="font-bold text-base text-white">Booking Confirmed</h3>
