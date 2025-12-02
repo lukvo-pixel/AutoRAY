@@ -28,7 +28,7 @@ export function FullThemePicker() {
       </Button>
 
       {/* Theme Selector Dropdown */}
-      <div className="absolute left-1/2 -translate-x-1/2 top-12 w-64 bg-[var(--panel-bg)] backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl p-4 z-50 space-y-3">
+      <div className="absolute left-0 top-12 w-64 bg-[var(--panel-bg)] backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl p-4 z-50 space-y-3">
         <div className="text-xs font-semibold text-white/80 uppercase tracking-wider mb-3">
           Theme Palette
         </div>
