@@ -705,6 +705,7 @@ export default function ChatPage() {
                         const isMe = msg.senderId === user?.id;
                         const isSystem = msg.type === "system";
                         const showTimestamp = idx === 0 || (messages[idx-1] && new Date(messages[idx-1].createdAt).getTime() - new Date(msg.createdAt).getTime() > 600000);
+                        const msgTime = new Date(msg.createdAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
                         
                         if (isSystem || msg.type === "booking_receipt") {
                           let isBookingReceipt = false;

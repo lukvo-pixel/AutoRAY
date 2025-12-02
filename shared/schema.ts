@@ -794,6 +794,7 @@ export const bookings = pgTable("bookings", {
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   mechanicId: varchar("mechanic_id").notNull().references(() => mechanics.id, { onDelete: "cascade" }),
   vehicleId: varchar("vehicle_id").references(() => vehicles.id, { onDelete: "set null" }),
+  conversationId: varchar("conversation_id").references(() => chatConversations.id, { onDelete: "set null" }),
   serviceNeeded: varchar("service_needed", { length: 255 }).notNull(),
   additionalDetails: text("additional_details"),
   preferredDate: timestamp("preferred_date"),
@@ -803,6 +804,7 @@ export const bookings = pgTable("bookings", {
 }, (table) => [
   index("idx_bookings_user_id").on(table.userId),
   index("idx_bookings_mechanic_id").on(table.mechanicId),
+  index("idx_bookings_conversation_id").on(table.conversationId),
   index("idx_bookings_preferred_date").on(table.preferredDate),
 ]);
 

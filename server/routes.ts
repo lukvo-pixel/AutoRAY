@@ -4483,11 +4483,15 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(404).json({ error: "Mechanic not found" });
       }
 
-      // Create booking in the new unified bookings table
+      // Create or get conversation for this booking
+      const conversation = await storage.getOrCreateMechanicConversation(mechanicId, userId);
+      
+      // Create booking in the new unified bookings table with conversationId
       const booking = await storage.createBooking({
         userId,
         mechanicId,
         vehicleId,
+        conversationId: conversation?.id || null,
         serviceNeeded: serviceType,
         additionalDetails: description || "",
         preferredDate: requestedDate ? new Date(requestedDate) : undefined,
@@ -4593,18 +4597,22 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(400).json({ error: "Missing required fields" });
       }
       
-      // Create unified booking in the bookings table
+      // Create or get conversation for this booking (one per booking: customerId + mechanicId + bookingId)
+      const conversation = await storage.getOrCreateMechanicConversation(mechanicId, userId);
+      
+      // Create unified booking in the bookings table with conversationId
       const booking = await storage.createBooking({
         userId,
         mechanicId,
         vehicleId,
+        conversationId: conversation?.id || null,
         serviceNeeded: serviceType,
         additionalDetails: description || null,
         preferredDate: requestedDate ? new Date(requestedDate) : null,
         status: "pending",
       });
       
-      console.log("[Booking] Created successfully:", booking.id);
+      console.log("[Booking] Created successfully:", booking.id, "conversation:", conversation?.id);
       
       // Get mechanic details for notifications
       const mechanic = await storage.getMechanicById(mechanicId);
@@ -4726,8 +4734,11 @@ Thank you for booking with EvoSync! The mechanic will review and contact you if 
       // AUTO-MESSAGING: Send automatic system message on booking status change
       if (["accepted", "in_service", "declined", "completed"].includes(status)) {
         try {
-          // Get or create mechanic conversation (between customer and mechanic's user)
-          const conversation = await storage.getOrCreateMechanicConversation(booking.mechanicId, booking.userId, bookingId);
+          // Use the booking's conversationId or create one if missing
+          let conversation = booking.conversationId ? await storage.getConversationById(booking.conversationId) : null;
+          if (!conversation) {
+            conversation = await storage.getOrCreateMechanicConversation(booking.mechanicId, booking.userId);
+          }
           
           if (conversation && conversation.id) {
             // ✅ SPAM PREVENTION: Check if confirmation message already exists for this booking

@@ -285,8 +285,9 @@ export default function MechanicMessagesPage() {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {messages.map((msg) => {
+                      {messages.map((msg: any) => {
                         const isMe = msg.sender?.id === currentUser?.userId;
+                        const msgTime = new Date(msg.createdAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
                         let isBookingReceipt = false;
                         let bookingData: any = null;
                         

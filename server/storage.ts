@@ -822,9 +822,16 @@ export class DatabaseStorage implements IStorage {
     }));
   }
 
+  async getConversationById(conversationId: string): Promise<any> {
+    const { chatConversations } = await import("@shared/schema");
+    const [conversation] = await db.select().from(chatConversations).where(eq(chatConversations.id, conversationId));
+    return conversation || null;
+  }
+
   async getConversationMessages(conversationId: string): Promise<any[]> {
     const { chatMessages } = await import("@shared/schema");
-    return db.select().from(chatMessages).where(eq(chatMessages.conversationId, conversationId));
+    const messages = await db.select().from(chatMessages).where(eq(chatMessages.conversationId, conversationId)).orderBy((t) => t.createdAt);
+    return messages;
   }
 
   async createMessage(conversationId: string, senderId: string, content: string, type: string = "text"): Promise<any> {
