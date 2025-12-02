@@ -103,14 +103,8 @@ export default function ChatPage() {
       } else {
         setVizoConversationId(convId);
       }
-    } else if (mechanicId && activeTab === "mechanic") {
-      // Find conversation with this mechanicId and auto-select it
-      const conversation = conversations?.find((c: any) => c.mechanicId === mechanicId);
-      if (conversation) {
-        setMechanicConversationId(conversation.id);
-      }
     }
-  }, [location, activeTab, conversations]);
+  }, [location, activeTab]);
   
   useEffect(() => {
     setActiveConversation(selectedConversation);
@@ -189,6 +183,20 @@ export default function ChatPage() {
     enabled: activeTab === "mechanic",
     refetchInterval: 5000,
   });
+
+  // Handle mechanic parameter from URL to auto-select conversation
+  useEffect(() => {
+    if (!location || activeTab !== "mechanic" || !mechanicConversations.length) return;
+    const params = new URLSearchParams(location.split("?")[1] || "");
+    const mechanicId = params.get("mechanic");
+    
+    if (mechanicId) {
+      const conversation = mechanicConversations.find((c: any) => c.mechanicId === mechanicId);
+      if (conversation && mechanicConversationId !== conversation.id) {
+        setMechanicConversationId(conversation.id);
+      }
+    }
+  }, [location, activeTab, mechanicConversations, mechanicConversationId]);
 
   // Use the correct conversations array based on active tab
   const conversations = activeTab === "vizo" ? vizoConversations : mechanicConversations;
