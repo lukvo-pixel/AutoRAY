@@ -99,23 +99,53 @@ export function SeasonalHeader() {
 }
 
 function SeasonalAnimationWinter() {
+  const snowflakes = [...Array(8)].map((_, i) => ({
+    id: i,
+    left: (10 + i * 11) % 100,
+    delay: (i * 0.3) % 4,
+    duration: 8 + (i % 3) * 2,
+    opacity: 0.3 + (i % 2) * 0.3
+  }));
+
   return (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-40">
-      {[...Array(6)].map((_, i) => (
-        <Snowflake
-          key={`winter-${i}`}
-          className="absolute text-cyan-400/30 animate-pulse"
-          style={{
-            width: "16px",
-            height: "16px",
-            left: `${10 + i * 15}%`,
-            top: "-20px",
-            animation: `snowfall-back ${200 + Math.random() * 150}s linear infinite`,
-            animationDelay: `${Math.random() * 3}s`,
-          }}
-        />
-      ))}
-    </div>
+    <>
+      <style>{`
+        @keyframes gentle-snowfall {
+          0% {
+            transform: translateY(-30px) translateX(0);
+            opacity: 0;
+          }
+          10% {
+            opacity: 1;
+          }
+          90% {
+            opacity: 1;
+          }
+          100% {
+            transform: translateY(400px) translateX(20px);
+            opacity: 0;
+          }
+        }
+      `}</style>
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {snowflakes.map((flake) => (
+          <Snowflake
+            key={`winter-${flake.id}`}
+            className="absolute text-cyan-300"
+            style={{
+              width: "18px",
+              height: "18px",
+              left: `${flake.left}%`,
+              top: "-30px",
+              animation: `gentle-snowfall ${flake.duration}s linear infinite`,
+              animationDelay: `${flake.delay}s`,
+              opacity: flake.opacity,
+              filter: "drop-shadow(0 0 2px rgba(34, 211, 238, 0.5))"
+            }}
+          />
+        ))}
+      </div>
+    </>
   );
 }
 
