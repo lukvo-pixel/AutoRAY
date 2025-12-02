@@ -72,6 +72,8 @@ export function NextBookingTile() {
     return <NoUpcomingBookingCard />;
   }
 
+  const isPending = nextBooking.status === "pending";
+
   return (
     <Card className="border-primary/10 bg-gradient-to-br from-primary/20 via-primary/10 to-primary/5 shadow-sm relative overflow-hidden group hover-elevate transition-all" data-testid="tile-next-booking">
       <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-transparent -z-10" />
@@ -89,21 +91,32 @@ export function NextBookingTile() {
           </Badge>
         </div>
 
-        {nextBooking.startDateTime && (
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 text-xs">
-              <Calendar className="h-3.5 w-3.5 text-primary/70 flex-shrink-0" />
-              <span className="font-semibold text-foreground">
-                {format(new Date(nextBooking.startDateTime), "MMM dd")}
-              </span>
+        {isPending ? (
+          <div className="space-y-2 py-2">
+            <div className="text-sm text-amber-600 dark:text-amber-300 font-medium">
+              ⏳ Awaiting mechanic confirmation
             </div>
-            <div className="flex items-center gap-1.5 text-xs">
-              <Clock className="h-3.5 w-3.5 text-primary/70 flex-shrink-0" />
-              <span className="text-muted-foreground">
-                {format(new Date(nextBooking.startDateTime), "h:mm a")}
-              </span>
+            <div className="text-xs text-muted-foreground">
+              The mechanic will review your booking and confirm the appointment time
             </div>
           </div>
+        ) : (
+          nextBooking.startDateTime && (
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1.5 text-xs">
+                <Calendar className="h-3.5 w-3.5 text-primary/70 flex-shrink-0" />
+                <span className="font-semibold text-foreground">
+                  {format(new Date(nextBooking.startDateTime), "MMM dd")}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 text-xs">
+                <Clock className="h-3.5 w-3.5 text-primary/70 flex-shrink-0" />
+                <span className="text-muted-foreground">
+                  {format(new Date(nextBooking.startDateTime), "h:mm a")}
+                </span>
+              </div>
+            </div>
+          )
         )}
 
         <div className="pt-1 border-t border-white/5">
