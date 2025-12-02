@@ -27,6 +27,36 @@
   --gradient-to: var(--accent);
 }
 
+/* Apply Global Theme to main elements */
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* Navbar uses secondary background */
+.navbar-premium {
+  background: rgba(var(--bg-secondary) / 0.45) !important;
+}
+
+/* Sidebar uses primary background */
+.sidebar-premium {
+  background: var(--bg-primary) !important;
+}
+
+/* Accent colors for buttons and interactive elements */
+button, 
+a,
+.button-like {
+  color: inherit;
+}
+
+/* Hologram and accent borders */
+.hologram, 
+.accent-glow {
+  color: var(--hologram);
+  text-shadow: 0 0 12px var(--accent-glow);
+}
+
 /* Chat Tabs Styling */
 .chat-tabs {
   display: flex;

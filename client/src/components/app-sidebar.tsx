@@ -107,17 +107,17 @@ const sidebarStyles = `
   }
 
   .sidebar-premium {
-    background: var(--sidebar-bg);
-    border-right: 1px solid var(--sidebar-border);
+    background: var(--bg-primary);
+    border-right: 1px solid rgba(255,255,255,0.06);
     backdrop-filter: blur(8px);
-    box-shadow: 0 0 40px rgba(0,220,255,0.05);
+    box-shadow: 0 0 40px var(--accent-glow);
   }
 
   .sidebar-brand {
     position: relative;
     padding: 32px 24px;
     margin-bottom: 10px;
-    background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(108, 77, 255, 0.18));
+    background: linear-gradient(135deg, var(--accent-glow), rgba(108, 77, 255, 0.18));
     border-bottom: 1px solid rgba(255,255,255,0.06);
     border-radius: 0 0 14px 14px;
     overflow: hidden;
@@ -126,7 +126,7 @@ const sidebarStyles = `
   .sidebar-brand .brand-glow {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 30% 40%, rgba(0, 229, 255, 0.45), rgba(108, 77, 255, 0.25), rgba(0,0,0,0));
+    background: radial-gradient(circle at 30% 40%, var(--accent-glow), rgba(108, 77, 255, 0.25), rgba(0,0,0,0));
     filter: blur(40px);
     z-index: 1;
   }
@@ -136,8 +136,8 @@ const sidebarStyles = `
     z-index: 2;
     font-size: 26px;
     font-weight: 800;
-    color: #EAFBFF;
-    text-shadow: 0 0 12px rgba(0, 229, 255, 0.55);
+    color: var(--text-primary);
+    text-shadow: 0 0 12px var(--accent-glow);
     margin: 0;
   }
 

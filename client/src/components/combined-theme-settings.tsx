@@ -60,7 +60,8 @@ export function CombinedThemeSettings() {
       {isOpen && (
         <div
           ref={dropdownRef}
-          className="absolute right-0 top-12 w-72 bg-[var(--panel-bg)] backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl p-4 z-50 space-y-4 animate-in fade-in slide-in-from-top-2"
+          className="absolute w-72 bg-[var(--panel-bg)] backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl p-4 z-50 space-y-4 animate-in fade-in slide-in-from-top-2"
+          style={{ right: "20px", top: "60px" }}
         >
           <div className="text-xs font-semibold text-white/80 uppercase tracking-wider">
             Theme Settings

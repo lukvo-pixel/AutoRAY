@@ -1,0 +1,80 @@
+You need to FIX the theme system because the new variables are NOT being applied anywhere in the UI.
+
+TASK 1 — APPLY THE THEMES
+Make sure every major component uses the new CSS variables:
+
+GLOBAL THEME variables:
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  accent colors: var(--accent);
+  glow: var(--accent-glow);
+  hologram stroke: var(--hologram);
+
+These must update:
+- Navbar
+- Sidebar
+- Buttons (Talk to EvoSync, AI chat bubble, Find Mechanic, etc.)
+- Icons
+- Hologram wireframe
+- Any accent borders or glows
+
+Replace ALL hard-coded colors in these components with the variables above.
+
+BOX THEME variables:
+  background: var(--box-bg);
+  border-color: var(--box-border);
+  box-shadow: var(--box-shadow);
+
+These must update:
+- Command Center box
+- Smart Analytics cards
+- Predictive Maintenance cards
+- Maintenance plan cards
+- Any container/box/card element
+
+Remove ALL hard-coded values like:
+  background: rgba(...)
+  background-color: #xxxxxx
+  border: 1px solid ...
+  box-shadow: ...
+and replace them with the box variables.
+
+TASK 2 — FIX THE DROPDOWN POSITION
+The theme settings dropdown is too far left.  
+Anchor the dropdown to the right of the theme icon/nav bar.
+
+It should use:
+  position: absolute;
+  right: 20px;
+  top: 60px;
+  transform: none;
+
+Remove ANY center alignment like:
+  left: 50%;
+  transform: translateX(-50%);
+
+TASK 3 — FIX THE THEME SWITCHING LOGIC
+The two functions MUST be called correctly:
+
+  applyGlobalTheme(selectedGlobalTheme);
+  applyBoxTheme(selectedBoxTheme);
+
+Also save both in localStorage:
+  localStorage.setItem("globalTheme", selectedGlobalTheme);
+  localStorage.setItem("boxTheme", selectedBoxTheme);
+
+On page load:
+  load the saved themes and call BOTH apply functions.
+
+TASK 4 — VISUAL FEEDBACK
+Highlight the selected theme option with:
+  border: 1px solid var(--accent);
+  background: rgba(255,255,255,0.08);
+
+TASK 5 — TEST
+After updating all components, verify visually that:
+
+• Changing GLOBAL THEME updates the entire website color tone
+• Changing BOX THEME updates only the cards/boxes
+• Both theme systems work independently
+• Dropdown is aligned RIGHT and clean
