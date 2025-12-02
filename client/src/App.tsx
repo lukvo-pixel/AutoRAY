@@ -6,10 +6,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
-import { CombinedThemeDropdown } from "@/components/combined-theme-dropdown";
 import { LanguageSelector } from "@/components/language-selector";
 import { DesignCustomizer } from "@/components/design-customizer";
-import { ColorThemePicker, applyThemeColor } from "@/components/color-theme-picker";
 import { CombinedThemeSettings } from "@/components/combined-theme-settings";
 import { loadSavedThemes } from "@/lib/theme-system";
 import { FloatingChat } from "@/components/floating-chat";
@@ -379,32 +377,6 @@ function AppContent() {
                   <div className="navbar-user ml-auto flex items-center gap-3">
                     <DesignCustomizer />
                     <LanguageSelector />
-                    <CombinedThemeDropdown
-                      currentUITheme={backgroundTheme}
-                      currentAccentColor={accentColor}
-                      currentColorMode={colorMode}
-                      onUIThemeChange={(theme) => {
-                        setBackgroundTheme(theme);
-                        localStorage.setItem("dashboard-background", theme);
-                      }}
-                      onAccentColorChange={(color) => {
-                        setAccentColor(color);
-                        localStorage.setItem("app-accent-color", color);
-                        // Apply accent color theme
-                        document.documentElement.classList.remove(
-                          "theme-cyberpunk",
-                          "theme-ocean",
-                          "theme-sunset",
-                          "theme-matrix",
-                          "theme-purple"
-                        );
-                        document.documentElement.classList.add(`theme-${color}`);
-                      }}
-                      onColorModeChange={(mode) => {
-                        setColorMode(mode);
-                        localStorage.setItem("color-mode", mode);
-                      }}
-                    />
                   </div>
                 </header>
               <main className="flex-1 overflow-y-auto">
