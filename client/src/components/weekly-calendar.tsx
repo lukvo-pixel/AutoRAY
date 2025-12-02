@@ -205,30 +205,29 @@ export function WeeklyCalendar({
         .header-day {
           padding: 10px 12px;
           border-radius: 14px;
-          background: rgba(255, 255, 255, 0.05);
-          backdrop-filter: blur(10px);
+          background: #11141c;
           text-align: center;
-          border: 1px solid rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(0, 200, 255, 0.18);
           transition: all 0.2s ease;
         }
 
         .header-day:hover {
-          background: rgba(255, 255, 255, 0.08);
-          border: 1px solid rgba(255, 255, 255, 0.12);
+          background: #1a1f2d;
+          border: 1px solid rgba(0, 200, 255, 0.3);
         }
 
         .header-divider {
           height: 2px;
           background: linear-gradient(90deg, #00E6B8, transparent);
-          opacity: 0.4;
+          opacity: 1;
         }
 
         .time-label {
           padding: 6px 10px;
-          color: #888;
+          color: #c0d3ff;
           font-size: 13px;
           text-align: right;
-          opacity: 0.7;
+          opacity: 1;
           font-weight: 500;
         }
 
@@ -249,14 +248,14 @@ export function WeeklyCalendar({
         }
 
         .slot.available {
-          border: 1px solid rgba(0, 230, 184, 0.4);
-          background: rgba(0, 230, 184, 0.07);
-          color: #d9fff8;
+          border: 1px solid rgba(0, 200, 255, 0.25);
+          background: #11141c;
+          color: #cfe9ff;
           cursor: pointer;
         }
 
         .slot.available:hover {
-          background: rgba(0, 230, 184, 0.15);
+          background: #1a1f2d;
           box-shadow: 0 0 12px rgba(0, 230, 184, 0.6);
           transform: translateY(-2px);
           border-color: rgba(0, 230, 184, 0.6);
@@ -272,10 +271,10 @@ export function WeeklyCalendar({
         }
 
         .slot.booked {
-          background: rgba(255, 77, 77, 0.15);
-          border: 1px solid rgba(255, 77, 77, 0.3);
+          background: #11141c;
+          border: 1px solid rgba(255, 77, 77, 0.5);
           color: #ff6b6b;
-          opacity: 0.6;
+          opacity: 1;
           cursor: not-allowed;
         }
 

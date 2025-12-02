@@ -159,53 +159,64 @@ export function BookingModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto booking-modal-solid">
+        <style>{`
+          .booking-modal-solid {
+            background: #0d0f16 !important;
+            border: 1px solid rgba(0, 200, 255, 0.15) !important;
+            box-shadow: 0 0 25px rgba(0, 200, 255, 0.15) !important;
+          }
+          
+          .booking-modal-solid * {
+            opacity: 1 !important;
+          }
+        `}</style>
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Calendar className="h-5 w-5 text-primary" />
+          <DialogTitle className="flex items-center gap-2 text-white">
+            <Calendar className="h-5 w-5 text-cyan-400" />
             Book Service Appointment
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-cyan-200">
             Schedule a service appointment with a certified mechanic.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
           <div className="space-y-2">
-            <Label htmlFor="vehicle" className="flex items-center gap-1">
+            <Label htmlFor="vehicle" className="flex items-center gap-1 text-cyan-200">
               <Car className="h-4 w-4" />
               Select Vehicle
             </Label>
             <Select value={selectedVehicleId} onValueChange={setSelectedVehicleId}>
-              <SelectTrigger data-testid="select-vehicle">
+              <SelectTrigger data-testid="select-vehicle" className="bg-slate-900/80 border-cyan-500/30 text-white">
                 <SelectValue placeholder="Choose your vehicle" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-slate-900/95 border-cyan-500/30">
                 {vehicles.map((vehicle) => (
-                  <SelectItem key={vehicle.id} value={vehicle.id}>
+                  <SelectItem key={vehicle.id} value={vehicle.id} className="text-white">
                     {vehicle.year} {vehicle.make} {vehicle.model}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
             {selectedVehicle && (
-              <div className="text-xs text-muted-foreground">
+              <div className="text-xs text-cyan-300">
                 {selectedVehicle.currentMileage?.toLocaleString() || "N/A"} miles
               </div>
             )}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="mechanic" className="flex items-center gap-1">
+            <Label htmlFor="mechanic" className="flex items-center gap-1 text-cyan-200">
               <Wrench className="h-4 w-4" />
               Select Mechanic
             </Label>
             {prefilledMechanic ? (
-              <div className="p-3 rounded-lg bg-muted/50 border">
+              <div className="p-3 rounded-lg bg-slate-900/80 border border-cyan-500/30">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="font-semibold">{prefilledMechanic.businessName}</div>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <div className="font-semibold text-white">{prefilledMechanic.businessName}</div>
+                    <div className="flex items-center gap-2 text-sm text-cyan-200">
                       {prefilledMechanic.city && (
                         <span className="flex items-center gap-1">
                           <MapPin className="h-3 w-3" />
@@ -218,21 +229,21 @@ export function BookingModal({
                       </span>
                     </div>
                   </div>
-                  <Badge variant="secondary">Selected</Badge>
+                  <Badge variant="secondary" className="bg-cyan-500/20 text-cyan-200 border-cyan-500/30">Selected</Badge>
                 </div>
               </div>
             ) : (
               <Select value={selectedMechanicId} onValueChange={setSelectedMechanicId}>
-                <SelectTrigger data-testid="select-mechanic">
+                <SelectTrigger data-testid="select-mechanic" className="bg-slate-900/80 border-cyan-500/30 text-white">
                   <SelectValue placeholder="Choose a mechanic" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-slate-900/95 border-cyan-500/30">
                   {mechanics.map((mechanic) => (
-                    <SelectItem key={mechanic.id} value={mechanic.id}>
+                    <SelectItem key={mechanic.id} value={mechanic.id} className="text-white">
                       <div className="flex items-center gap-2">
                         <span>{mechanic.businessName}</span>
                         {mechanic.city && (
-                          <span className="text-muted-foreground text-xs">
+                          <span className="text-cyan-300 text-xs">
                             ({mechanic.city})
                           </span>
                         )}
@@ -245,18 +256,18 @@ export function BookingModal({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="service">Service Type</Label>
+            <Label htmlFor="service" className="text-cyan-200">Service Type</Label>
             <Select value={serviceType} onValueChange={setServiceType}>
-              <SelectTrigger data-testid="select-service">
+              <SelectTrigger data-testid="select-service" className="bg-slate-900/80 border-cyan-500/30 text-white">
                 <SelectValue placeholder="Select service needed" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-slate-900/95 border-cyan-500/30">
                 {commonServices.map((service) => (
-                  <SelectItem key={service} value={service}>
+                  <SelectItem key={service} value={service} className="text-white">
                     {service}
                   </SelectItem>
                 ))}
-                <SelectItem value="Other">Other (describe below)</SelectItem>
+                <SelectItem value="Other" className="text-white">Other (describe below)</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -276,29 +287,29 @@ export function BookingModal({
                   onSelectDateTime={handleDateTimeSelect}
                 />
                 {isDateTimeSelected && selectedDate && selectedTime && (
-                  <div className="p-3 rounded-lg bg-accent/10 border border-accent/30 flex items-start gap-2">
+                  <div className="p-3 rounded-lg bg-slate-900/80 border border-cyan-500/30 flex items-start gap-2">
                     <div className="flex-1">
-                      <p className="text-sm font-medium">Selected: {format(selectedDate, "EEE, MMM d, yyyy")} at {selectedTime}</p>
-                      <p className="text-xs text-muted-foreground mt-1">Click "Send Request" to book with the mechanic for confirmation.</p>
+                      <p className="text-sm font-medium text-white">Selected: {format(selectedDate, "EEE, MMM d, yyyy")} at {selectedTime}</p>
+                      <p className="text-xs text-cyan-300 mt-1">Click "Send Request" to book with the mechanic for confirmation.</p>
                     </div>
                   </div>
                 )}
               </>
             ) : (
-              <div className="w-full p-6 bg-slate-900/40 border border-slate-700/40 rounded-md flex items-center justify-center text-center">
-                <p className="text-sm text-muted-foreground">Select a mechanic above to view availability.</p>
+              <div className="w-full p-6 bg-slate-900/80 border border-cyan-500/30 rounded-md flex items-center justify-center text-center">
+                <p className="text-sm text-cyan-200">Select a mechanic above to view availability.</p>
               </div>
             )}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="description">Additional Details (Optional)</Label>
+            <Label htmlFor="description" className="text-cyan-200">Additional Details (Optional)</Label>
             <Textarea
               id="description"
               placeholder="Describe any symptoms, concerns, or specific requests..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="min-h-[80px]"
+              className="min-h-[80px] bg-slate-900/80 border-cyan-500/30 text-white placeholder:text-cyan-300/50"
               data-testid="textarea-description"
             />
           </div>
@@ -309,13 +320,14 @@ export function BookingModal({
             variant="outline"
             onClick={() => onOpenChange(false)}
             data-testid="button-cancel-booking"
+            className="border-cyan-500/30 text-white hover:bg-slate-900/80"
           >
             Cancel
           </Button>
           <Button
             onClick={handleSendRequest}
             disabled={createBookingMutation.isPending || !selectedVehicleId || !selectedMechanicId || !serviceType || !isDateTimeSelected}
-            className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600"
+            className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white"
             data-testid="button-send-request-booking"
           >
             {createBookingMutation.isPending ? (
