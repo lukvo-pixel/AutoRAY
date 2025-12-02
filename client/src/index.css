@@ -97,43 +97,26 @@ div[role="presentation"] {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Task 1-2: Booking confirmation receipt-style message - Cyberpunk themed */
+/* Task 1-2: Booking confirmation receipt-style message - Soft neon blue glass-like */
 .booking-receipt {
-  background: rgba(20, 20, 40, 0.55);
-  border: 1px solid rgba(0, 180, 255, 0.7);
-  box-shadow: 0 0 12px rgba(0, 180, 255, 0.4);
-  padding: 16px;
-  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(100, 200, 255, 0.15), rgba(50, 150, 255, 0.1));
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(100, 180, 255, 0.4);
+  box-shadow: 0 0 20px rgba(100, 200, 255, 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.1);
+  padding: 20px;
+  border-radius: 16px;
   max-width: 420px;
-  color: #d9eaff;
+  color: rgba(219, 234, 255, 1);
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.8;
   animation: fadeIn 0.4s ease-out;
-}
-
-.booking-receipt h4 {
-  margin: 0 0 12px 0;
-  color: #66e0ff;
-  font-weight: 600;
-  font-size: 16px;
-}
-
-.booking-receipt p {
-  margin: 8px 0;
-  padding: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .booking-receipt strong {
-  color: #66e0ff;
+  color: rgba(100, 200, 255, 1);
   font-weight: 600;
-}
-
-.booking-receipt .footer {
-  font-size: 12px;
-  margin-top: 12px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(0, 180, 255, 0.2);
-  opacity: 0.8;
 }
 
 /* Ensure proper viewport scaling and prevent zoom-in on load */

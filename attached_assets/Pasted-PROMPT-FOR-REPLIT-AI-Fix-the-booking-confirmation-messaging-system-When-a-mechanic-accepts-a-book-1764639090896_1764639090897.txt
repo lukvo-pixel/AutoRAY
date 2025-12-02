@@ -1,0 +1,73 @@
+PROMPT FOR REPLIT AI:
+
+Fix the booking confirmation messaging system.
+When a mechanic accepts a booking OR when the user successfully books an appointment, the system must automatically send ONE confirmation message to the user (prevent duplicates).
+
+THE MESSAGE MUST USE THIS NEW FORMATTED LAYOUT (styled like a booking text message):
+
+📅 Booking Confirmed!
+
+Shop: {shopName}
+Address: {shopAddress}
+Service: {serviceType}
+Vehicle: {vehicleYear} {vehicleMake} {vehicleModel}
+Date: {appointmentDateFormatted}
+Time: {appointmentTimeFormatted}
+
+Thank you for booking with EvoSync!  
+Your mechanic will reach out if additional information is needed.
+
+
+Do NOT send plain text like before — it must be formatted inside a styled message bubble with padding, rounded corners, and a light blue glass-like background.
+
+TASKS TO FIX:
+
+Improve the UI layout of the confirmation message:
+
+Put the entire confirmation inside a card-like bubble (rounded corners, subtle glow, readable spacing)
+
+Increase line spacing and improve readability
+
+Make the message width responsive so long confirmations do not stretch across the screen
+
+Add a header icon (📅) and bold the top title “Booking Confirmed!”
+
+Send only ONE auto-confirmation message.
+
+Prevent duplicated messages
+
+Add logic: if a confirmation was already sent for this bookingId, do not send another
+
+Mark messages as READ when the user opens the conversation.
+
+When the user clicks the mechanic in the message list, set unreadCount = 0
+
+Update UI so the blue unread badge disappears instantly
+
+Do NOT break existing routes or schemas. Only improve UI + messaging behavior.
+
+Where to update:
+
+Update the backend where booking acceptance triggers messaging
+
+Update the messages UI (chat bubble component) to support the styled confirmation format
+
+Add a read-receipt trigger on conversation open
+
+IMPORTANT:
+
+Keep EvoSync’s dark cyberpunk theme
+
+Use a soft neon blue gradient for the confirmation bubble
+
+Ensure long messages wrap properly and don’t overflow
+
+After implementing, test the following flows:
+
+User books → receives ONE formatted confirmation message
+
+Mechanic accepts → user receives ONE formatted confirmation
+
+Message unread badge disappears when opening chat
+
+Confirmation message is in the new box layout
