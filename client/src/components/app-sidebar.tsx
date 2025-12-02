@@ -91,30 +91,32 @@ const menuItems = [
   },
 ];
 
-// Premium sidebar style system
+// Premium sidebar style system - Hybrid Tesla × Cyberpunk
 const sidebarStyles = `
   :root {
     --accent: #00E5FF;
-    --text-primary: rgba(255,255,255,0.92);
-    --text-secondary: rgba(255,255,255,0.60);
-    --text-muted: rgba(255,255,255,0.40);
-    --sidebar-bg: rgba(15,23,42,0.45);
-    --sidebar-border: rgba(255,255,255,0.05);
-    --hover-bg: rgba(0,229,255,0.08);
-    --active-bg: rgba(0,229,255,0.12);
+    --accent-soft: #12B8D9;
+    --accent-purple: #6C4DFF;
+    --text-primary: rgba(255,255,255,0.9);
+    --text-secondary: rgba(190,210,230,0.55);
+    --text-muted: rgba(150,170,200,0.35);
+    --sidebar-bg: linear-gradient(180deg, #0B0F14 0%, #0D121A 100%);
+    --sidebar-border: rgba(0,200,255,0.08);
+    --hover-bg: rgba(0, 200, 255, 0.08);
+    --active-bg: rgba(0, 220, 255, 0.14);
   }
 
   .sidebar-premium {
-    backdrop-filter: blur(14px);
     background: var(--sidebar-bg);
     border-right: 1px solid var(--sidebar-border);
+    box-shadow: 0 0 40px rgba(0,220,255,0.05);
   }
 
   .sidebar-section-title {
     font-size: 11px;
     letter-spacing: 0.06em;
-    color: rgba(255,255,255,0.45);
-    margin: 16px 0 8px 0;
+    color: var(--text-muted);
+    margin: 14px 0 6px 10px;
     text-transform: uppercase;
     font-weight: 600;
     padding: 0 2px;
@@ -123,10 +125,10 @@ const sidebarStyles = `
   .nav-item-premium {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    color: rgba(255,255,255,0.8);
+    gap: 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    color: var(--text-secondary);
     cursor: pointer;
     transition: all 0.25s ease;
     position: relative;
@@ -143,22 +145,28 @@ const sidebarStyles = `
     width: 18px;
     height: 18px;
     stroke-width: 1.5;
+    color: #9FEAFF;
+    filter: drop-shadow(0 0 6px rgba(0,220,255,0.35));
     transition: all 0.25s ease;
   }
 
   .nav-item-premium:hover svg {
     color: var(--accent);
+    filter: drop-shadow(0 0 10px rgba(0,220,255,0.50));
   }
 
   .nav-item-premium.active {
     background: var(--active-bg);
-    color: white;
     border-left: 3px solid var(--accent);
-    padding-left: 9px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 18px rgba(0, 220, 255, 0.20);
+    color: white;
+    padding-left: 11px;
   }
 
   .nav-item-premium.active svg {
     color: var(--accent);
+    filter: drop-shadow(0 0 10px rgba(0,220,255,0.60));
   }
 
   .section-collapse-btn {
@@ -189,10 +197,9 @@ const sidebarStyles = `
   }
 
   .dropdown-menu {
-    backdrop-filter: blur(18px);
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: inset 0 0 12px rgba(0,229,255,0.06), 0 8px 28px rgba(0,0,0,0.55);
+    background: rgba(10,20,35,0.52);
+    border: 1px solid rgba(0,200,255,0.12);
+    backdrop-filter: blur(14px);
     border-radius: 14px;
     padding: 12px;
   }
@@ -203,13 +210,12 @@ const sidebarStyles = `
     transition: all 0.25s ease;
     font-size: 15px;
     font-weight: 500;
-    color: rgba(255,255,255,0.9);
+    color: var(--text-secondary);
   }
 
   .dropdown-item:hover {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(0,229,255,0.35);
-    color: white;
+    background: rgba(0, 200, 255, 0.08);
+    color: var(--text-primary);
   }
 `;
 

@@ -1,0 +1,96 @@
+Goal:
+Redesign the sidebar using a clean Hybrid Tesla × Cyberpunk aesthetic.
+Do NOT use bright childish colors. Use matte dark backgrounds + subtle neon accents + soft glow + elegant spacing.
+
+1. Sidebar Background
+
+Use a very subtle vertical shade (not colorful):
+
+background: linear-gradient(180deg, #0B0F14 0%, #0D121A 100%);
+
+
+No strong gradients. Keep it matte.
+
+2. Sidebar Text Colors
+--text-primary: rgba(255,255,255,0.9);
+--text-secondary: rgba(190,210,230,0.55);
+--text-muted: rgba(150,170,200,0.35);
+
+
+Use these consistently.
+
+3. Accent Colors
+--accent: #00E5FF;       /* neon cyan */
+--accent-soft: #12B8D9;  /* softer cyan */
+--accent-purple: #6C4DFF; /* subtle purple */
+
+4. Sidebar Item Styling
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  color: var(--text-secondary);
+  transition: 0.25s ease;
+  backdrop-filter: none;
+}
+.nav-item:hover {
+  background: rgba(0, 200, 255, 0.08);
+  color: var(--text-primary);
+}
+
+5. Active Item Style
+.nav-item.active {
+  background: rgba(0, 220, 255, 0.14);
+  border-left: 3px solid var(--accent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 18px rgba(0, 220, 255, 0.20);
+  color: white;
+}
+
+6. Icons
+.nav-item svg {
+  color: #9FEAFF;
+  filter: drop-shadow(0 0 6px rgba(0,220,255,0.35));
+  transition: 0.25s;
+}
+.nav-item:hover svg {
+  color: var(--accent);
+}
+
+7. Section Headers
+
+Simple, muted, premium:
+
+.sidebar-section-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 14px 0 6px 10px;
+}
+
+8. Dropdowns Should Use Frosteed Glass
+.dropdown-menu {
+  background: rgba(10,20,35,0.52);
+  border: 1px solid rgba(0,200,255,0.12);
+  backdrop-filter: blur(14px);
+  border-radius: 14px;
+}
+
+9. Lift the Sidebar Slightly With Ambient Glow
+.sidebar {
+  box-shadow: 0 0 40px rgba(0,220,255,0.05);
+}
+
+🎉 RESULT
+
+This will give you:
+
+✔ A sidebar that looks alive, premium, futuristic
+✔ A consistent cold neon palette
+✔ Tesla-level cleanliness
+✔ Cyberpunk-level glow (but subtle)
+✔ Apple-like blur elements
+✔ A UI that feels like a real product
