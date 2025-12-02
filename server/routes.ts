@@ -4612,18 +4612,27 @@ You behave EXACTLY like a real professional mechanic.
           appointmentTime = dateObj.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
         }
         
-        // ✅ Create receipt-style message with all booking details
-        const receiptMessage = `Your appointment has been confirmed!
-Here are your booking details:
+        // ✅ Create receipt-style message with all booking details (exact format requested)
+        const receiptMessage = `📄 Booking Confirmation Receipt
 
-• Shop Name: ${mechanic?.businessName || "Your Mechanic"}
-• Address: ${mechanic?.address || "Location not specified"}
-• Service: ${serviceType}
-• Vehicle: ${vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Not specified"}
-• Date: ${appointmentDate}
-• Time: ${appointmentTime}
+Your service appointment has been successfully scheduled.
 
-Thank you for booking with EvoSync — your mechanic will be ready for you!`;
+🔧 Mechanic Shop:
+${mechanic?.businessName || "Your Mechanic"}
+
+📍 Address:
+${mechanic?.address || "Location not specified"}
+
+🗓 Appointment Date & Time:
+${appointmentDate} at ${appointmentTime}
+
+🔧 Service Requested:
+${serviceType}
+
+📌 Booking Reference:
+${booking.id}
+
+Thank you for choosing EvoSync Auto Service!`;
 
         // ✅ Send receipt message to conversation (use userId as sender so it appears in customer's inbox)
         const systemMessage = await storage.createMessage(
