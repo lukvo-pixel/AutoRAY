@@ -88,9 +88,12 @@ export function BookingModal({
         title: "Request Sent!",
         description: "Your booking request has been sent to the mechanic. Once they accept, your calendar slot will be confirmed.",
       });
+      // Invalidate all relevant queries to refresh the UI
       queryClient.invalidateQueries({ queryKey: ["/api/bookings"] });
       queryClient.invalidateQueries({ queryKey: ["/api/mechanics", selectedMechanicId, "availability"] });
       queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/chat/mechanic/conversations"] });
       onOpenChange(false);
     },
     onError: (error: any) => {

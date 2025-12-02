@@ -1,0 +1,88 @@
+Issue:
+When a user books an appointment with a mechanic, no confirmation message is being automatically generated or sent to the user. The booking succeeds in the database, but the messaging system never receives a new message object containing the booking details.
+
+Fix Requirements:
+You must add logic so that after a booking is successfully created, the system automatically sends a message to the user with a full booking receipt.
+This message must appear in the user’s chat inbox exactly like a normal message from the mechanic or system AI.
+
+🔧 WHAT YOU MUST IMPLEMENT
+1. After a booking is created, trigger a sendMessage() call
+
+Call the existing messaging function (whatever our project uses: createMessage(), sendMessage(), etc.).
+It must run after the booking is saved to the database.
+
+2. The automatic message must contain the following:
+
+Title / Header:
+"Your Booking is Confirmed!"
+
+Message Body Must Include:
+
+Mechanic Shop Name
+
+Mechanic Address / City
+
+Service Booked
+
+Date selected
+
+Time selected
+
+Vehicle info (Year, Make, Model)
+
+Price Estimate if available
+
+A friendly confirmation line:
+"Thank you for booking with EvoSync! The mechanic will review and contact you if needed."
+
+3. Fix the root cause
+
+Currently the booking modal closes instantly because some code automatically calls “submit booking” when a time slot is clicked.
+STOP auto-submitting on time click.
+User must select time → scroll → press Submit Request.
+Only after pressing the button should a booking be created AND the confirmation message be sent.
+
+📌 PUT THIS IN CODE (REQUIRED)
+
+Inside the booking creation API (ex: POST /api/bookings/create), after the booking is saved:
+
+// After booking is successfully created
+await createMessage({
+  senderId: mechanicId,          // or "system" if needed
+  receiverId: userId,
+  type: "booking_confirmation",
+  content: `
+Your booking is confirmed! 🎉
+
+📍 *Shop:* ${shop.name}
+📫 *Address:* ${shop.address || shop.city}
+
+🛠 *Service:* ${service.name}
+🚗 *Vehicle:* ${vehicle.year} ${vehicle.make} ${vehicle.model}
+
+📅 *Date:* ${selectedDate}
+⏰ *Time:* ${selectedTime}
+
+Thank you for booking with EvoSync. The mechanic will reach out if any updates are needed.
+`
+});
+
+✨ 4. Ensure the message appears instantly in the user’s inbox
+
+Make sure the frontend inbox automatically refreshes or re-fetches messages after booking.
+
+🚨 Important:
+
+Do NOT attach the message to the mechanic, attach it to the user.
+This message must appear as if the system sent it.
+
+✅ END RESULT EXPECTATION
+
+After booking:
+
+✔ Modal does NOT close automatically
+✔ User scrolls and presses “Submit Request”
+✔ Booking saves
+✔ Message automatically appears in inbox:
+
+“Your Booking is Confirmed!” + all details
