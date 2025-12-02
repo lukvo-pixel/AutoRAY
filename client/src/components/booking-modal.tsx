@@ -107,6 +107,8 @@ export function BookingModal({
     setSelectedDate(date);
     setSelectedTime(time);
     setShowConfirmButton(true);
+    // Ensure no form submission happens
+    document.activeElement instanceof HTMLElement && document.activeElement.blur();
   };
 
   const handleConfirmAppointment = () => {

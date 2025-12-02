@@ -132,7 +132,26 @@ export default function RequestService() {
           <Card className="p-8 bg-gradient-to-br from-background to-background/50 border border-muted backdrop-blur-sm shadow-lg">
             <Form {...form}>
               <form
-                onSubmit={form.handleSubmit((data) => requestServiceMutation.mutate(data))}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  form.handleSubmit((data) => {
+                    if (!selectedDate || !selectedTime) {
+                      toast({
+                        title: "Select Date & Time",
+                        description: "Please click on an available time slot in the calendar.",
+                        variant: "destructive",
+                      });
+                      return;
+                    }
+                    requestServiceMutation.mutate(data);
+                  })(e);
+                }}
+                onKeyDown={(e) => {
+                  // Prevent accidental form submission on Enter key outside the Send Request button
+                  if (e.key === "Enter" && e.target !== document.querySelector("[data-testid='button-submit-request']")) {
+                    e.preventDefault();
+                  }
+                }}
                 className="space-y-6"
               >
                 {/* Section: Mechanic & Vehicle (2-Column) */}
