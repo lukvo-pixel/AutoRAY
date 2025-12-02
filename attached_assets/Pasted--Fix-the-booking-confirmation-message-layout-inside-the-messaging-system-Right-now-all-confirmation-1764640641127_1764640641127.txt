@@ -1,0 +1,87 @@
+“Fix the booking confirmation message layout inside the messaging system.
+Right now all confirmation messages appear as one long text sentence inside the default chat bubble. I want you to redesign ONLY the confirmation message bubble into a structured, formatted INFO BOX.
+
+🔧 What to Change
+
+Detect confirmation messages
+Messages that begin with:
+"Your Booking is Confirmed!"
+should use a special message component, NOT the normal chat bubble.
+
+Create a new React component:
+BookingConfirmationMessageBox.tsx
+And use it instead of the default chat bubble when the message matches.
+
+Visual Layout Requirements
+
+Replace round chat bubble with a square card-style box
+
+Slight neon blue border (2px)
+
+Rounded corners: 10px
+
+Background: dark glassmorphism (rgba(255,255,255,0.06) with blur)
+
+Shadow: soft neon glow #00C6FF
+
+The text inside must be structured vertically:
+
+Your Booking is Confirmed!  
+Shop: {shopName}  
+Address: {address}  
+Service: {serviceName}  
+Vehicle: {vehicleYear} {vehicleModel}  
+Date: {appointmentDate}  
+Time: {appointmentTime}  
+
+Thank you for booking with EvoSync! The mechanic will review and contact you if needed.
+
+
+Typography
+
+Title bold + slightly larger font
+
+Sub-details normal weight
+
+Consistent spacing (8–12px between lines)
+
+Message container alignment
+
+The box must be centered-right, same as normal outgoing messages
+
+The width should auto-adjust to content
+
+The card should not stretch too wide
+
+Modify message renderer
+
+Go to the component that renders individual messages
+(usually: MessageBubble.tsx, ChatMessage.tsx, or MessageItem.tsx)
+
+Add conditional logic:
+
+if (message.text.startsWith("Your Booking is Confirmed!")) {
+   return <BookingConfirmationMessageBox message={message} />
+}
+
+
+Do NOT change how regular messages look
+
+🔄 Also Add When Mechanic Accepts
+
+Update the acceptance message to match the new formatted layout.
+
+📌 Additional Requirement
+
+When the user opens a conversation, mark all messages as read and remove the unread count.
+Fix this inside the message-read logic (often backend /mark-as-read endpoint or local state).
+
+Implement exactly all of these changes, update the UI components, and ensure the final displayed confirmation message is formatted inside a clean info-box like the examples I provided.”
+
+✅ After you paste this, Replit AI will FINALLY:
+
+✔ Create the new message info-box component
+✔ Detect booking confirmation messages
+✔ Display them in clean formatted boxes (NOT one-line bubbles)
+✔ Fix spacing, borders, text formatting
+✔ Fix unread message notification disappearing when opened

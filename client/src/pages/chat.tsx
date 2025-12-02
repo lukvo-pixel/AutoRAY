@@ -19,6 +19,7 @@ import { FriendRequestButton } from "@/components/friend-request-button";
 import { FriendRequestModal } from "@/components/friend-request-modal";
 import { FollowCircles } from "@/components/follow-circles";
 import { EmojiPicker } from "@/components/emoji-picker";
+import { BookingConfirmationMessageBox } from "@/components/booking-confirmation-message-box";
 
 type MessageTab = "vizo" | "mechanic";
 
@@ -695,24 +696,16 @@ export default function ChatPage() {
                           
                           return (
                             <div key={msg.id} data-testid={`message-${msg.id}`}>
-                              <div className="flex py-3 px-2 justify-center">
+                              <div className="flex py-3 px-2 justify-end">
                                 {isBookingReceipt && bookingData ? (
-                                  <div className="booking-receipt">
-                                    <div className="booking-title">📅 Booking Confirmation</div>
-                                    <div className="booking-subtitle">Your appointment is confirmed!</div>
-                                    <div className="booking-fields">
-                                      <div className="booking-item">• Shop: {bookingData.shop || 'N/A'}</div>
-                                      <div className="booking-item">• Address: {bookingData.address || 'N/A'}</div>
-                                      <div className="booking-item">• Service: {bookingData.service || 'N/A'}</div>
-                                      <div className="booking-item">• Vehicle: {bookingData.vehicle || 'N/A'}</div>
-                                      <div className="booking-item">• Date: {bookingData.date || 'N/A'}</div>
-                                      <div className="booking-item">• Time: {bookingData.time || 'N/A'}</div>
-                                    </div>
-                                    <div className="booking-footer-text">
-                                      Thank you for booking with EvoSync!<br />
-                                      Your mechanic will review your appointment and contact you if needed.
-                                    </div>
-                                  </div>
+                                  <BookingConfirmationMessageBox
+                                    shop={bookingData.shop}
+                                    address={bookingData.address}
+                                    service={bookingData.service}
+                                    vehicle={bookingData.vehicle}
+                                    date={bookingData.date}
+                                    time={bookingData.time}
+                                  />
                                 ) : (
                                   <div className="bg-slate-700/30 border border-slate-600/50 rounded-lg px-3 py-2 text-xs text-slate-300 text-center max-w-sm">
                                     {msg.content || ''}
