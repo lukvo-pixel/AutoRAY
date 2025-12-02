@@ -1,0 +1,47 @@
+Fix the messaging system so that client and mechanic messages render on opposite sides, exactly like normal chat apps (iMessage, WhatsApp).
+
+1. Update the message model to always include:
+   - senderId
+   - receiverId
+   - senderRole (“client” or “mechanic”)
+
+2. When saving messages:
+   - If the user is a client sending a mechanic a message, save senderRole = "client"
+   - If the user is a mechanic sending a client a message, save senderRole = "mechanic"
+
+3. Update the chat UI component:
+   - If message.senderRole === "client" → bubble should appear LEFT for mechanic, RIGHT for client.
+   - If message.senderRole === "mechanic" → bubble should appear RIGHT for mechanic, LEFT for client.
+
+4. Do NOT reuse the same bubble component for both sender and receiver.
+   Create two styles:
+      - .bubble-client
+      - .bubble-mechanic
+
+5. Ensure each bubble includes:
+      - message text
+      - timestamp
+      - optional status (seen, delivered)
+
+6. Fix sorting:
+   Messages should appear in chronological order and NOT overlap with previous messages.
+
+7. Fix inbox conversation grouping:
+   - Each client-mechanic pair must have a UNIQUE conversation ID.
+   - Every booking should create a NEW confirmation message but still within the SAME conversation thread between that user and mechanic.
+   - Do not stack confirmation messages into one bubble.
+
+8. Fix unread counts:
+   - When the user opens the conversation, mark all messages where receiverId = currentUser as "read"
+   - Update the unread badge (remove “2 unread”, “9+”) after messages are viewed.
+
+9. Fix mechanic messaging dashboard:
+   - Add search bar to filter clients by username or vehicle.
+   - Mechanics must be able to send a message to any customer through the inbox.
+   - Ensure two-way communication works.
+
+10. Confirmation messages must create NEW MESSAGE OBJECTS:
+   - No overlap or merging.
+   - Format the confirmation messages inside their own chat bubble, using a clean square card layout.
+
+This change MUST modify both backend (message model + save logic) and frontend (chat renderer).
