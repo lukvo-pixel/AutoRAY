@@ -1,0 +1,156 @@
+REPLIT AI PROMPT — ADD PAINTING UTILITY TO NAVBAR + GLOBAL COLOR SYSTEM
+🔧 Task: Add a Theme Painting Utility to the Right Side of the Navbar
+1️⃣ Insert this into the top navbar (right side)
+<div class="theme-painter">
+  <div class="theme-group">
+    <label>Theme</label>
+    <div class="theme-swatch" data-color="teal"></div>
+    <div class="theme-swatch" data-color="purple"></div>
+    <div class="theme-swatch" data-color="blue"></div>
+    <div class="theme-swatch" data-color="magenta"></div>
+    <div class="theme-swatch" data-color="green"></div>
+    <div class="theme-swatch" data-color="gold"></div>
+  </div>
+
+  <div class="theme-group">
+    <label>Border</label>
+    <div class="border-swatch" data-border="teal"></div>
+    <div class="border-swatch" data-border="purple"></div>
+    <div class="border-swatch" data-border="blue"></div>
+    <div class="border-swatch" data-border="magenta"></div>
+    <div class="border-swatch" data-border="green"></div>
+    <div class="border-swatch" data-border="gold"></div>
+  </div>
+</div>
+
+2️⃣ Add CSS Styling for the Theme Painter
+.theme-painter {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  background: rgba(25, 28, 35, 0.35);
+  padding: 10px 16px;
+  border-radius: 14px;
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.theme-group {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+}
+
+.theme-group label {
+  font-size: 12px;
+  color: #cfd7e0;
+  opacity: 0.6;
+  margin-right: 6px;
+}
+
+.theme-swatch,
+.border-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 2px solid rgba(255,255,255,0.3);
+  transition: 0.2s ease;
+}
+
+.theme-swatch:hover,
+.border-swatch:hover {
+  transform: scale(1.15);
+  border-color: white;
+}
+
+/* Preset colors */
+.theme-swatch[data-color="teal"],
+.border-swatch[data-border="teal"] {
+  background: #00e5ff;
+}
+
+.theme-swatch[data-color="purple"],
+.border-swatch[data-border="purple"] {
+  background: #7b4dff;
+}
+
+.theme-swatch[data-color="blue"],
+.border-swatch[data-border="blue"] {
+  background: #3a9bff;
+}
+
+.theme-swatch[data-color="magenta"],
+.border-swatch[data-border="magenta"] {
+  background: #ff2bc3;
+}
+
+.theme-swatch[data-color="green"],
+.border-swatch[data-border="green"] {
+  background: #3cff9a;
+}
+
+.theme-swatch[data-color="gold"],
+.border-swatch[data-border="gold"] {
+  background: #f5c15c;
+}
+
+3️⃣ Define Global CSS Variables to Control Theme + Borders
+
+Add this to your root CSS:
+
+:root {
+  --accent: #00e5ff;
+  --border-accent: #00e5ff;
+}
+
+
+Use these variables anywhere:
+
+border-color: var(--border-accent);
+color: var(--accent);
+background: rgba( var(--accent-rgb), 0.15 );
+
+4️⃣ Add JavaScript to Activate Color Picking
+const root = document.documentElement;
+
+// Theme color presets
+const themeColors = {
+  teal: "#00e5ff",
+  purple: "#7b4dff",
+  blue: "#3a9bff",
+  magenta: "#ff2bc3",
+  green: "#3cff9a",
+  gold: "#f5c15c"
+};
+
+// Accent (Primary)
+document.querySelectorAll(".theme-swatch").forEach(swatch => {
+  swatch.addEventListener("click", () => {
+    const color = themeColors[swatch.dataset.color];
+    root.style.setProperty("--accent", color);
+  });
+});
+
+// Borders
+document.querySelectorAll(".border-swatch").forEach(swatch => {
+  swatch.addEventListener("click", () => {
+    const color = themeColors[swatch.dataset.border];
+    root.style.setProperty("--border-accent", color);
+  });
+});
+
+✅ What This Will Do For Your Website
+🎨 Users can fully repaint your UI in real-time
+
+Accent color (glows, highlights, buttons)
+
+Border color (cards, outlines, sidebar dividers)
+
+Works on your neon/glassmorphic theme
+
+Makes your UI feel premium and customizable like a modern OS
+
+💎 Feels like macOS Vision Pro + Tesla UI + Cyberpunk Hybrid
+⚡ Zero reload — instant theme switching
