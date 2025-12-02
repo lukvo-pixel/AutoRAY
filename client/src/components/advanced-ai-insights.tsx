@@ -72,7 +72,7 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
       icon: Shield, 
       value: smartAnalytics.fraudStatus || "Clean",
       type: "fraudStatus",
-      color: smartAnalytics.fraudStatus === "Clean" ? "emerald" : "orange" 
+      color: smartAnalytics.fraudStatus === "Clean" ? "sky" : "orange" 
     },
     { 
       title: "Resale Value Forecast", 
@@ -104,7 +104,20 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
       case "orange": return "text-orange-300";
       case "red": return "text-red-300";
       case "blue": return "text-blue-300";
+      case "sky": return "text-sky-300";
       default: return "text-cyan-300";
+    }
+  };
+
+  const getIconColor = (color: string) => {
+    switch (color) {
+      case "emerald": return "text-emerald-400";
+      case "amber": return "text-amber-400";
+      case "orange": return "text-orange-400";
+      case "red": return "text-red-400";
+      case "blue": return "text-blue-400";
+      case "sky": return "text-sky-400";
+      default: return "text-cyan-400";
     }
   };
 
@@ -127,33 +140,31 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
           return (
             <div 
               key={idx}
-              className="backdrop-blur-lg border border-white/10 rounded-2xl p-5 transition-all duration-300 hover:translate-y-[-2px] hover:shadow-2xl group"
-              style={{
-                background: "linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(59,130,246,0.05) 100%)"
-              }}
+              className="bg-gradient-to-b from-[#111827]/40 to-[#0d121c]/60 border border-white/10 rounded-2xl backdrop-blur-xl shadow-[0_0_20px_rgba(0,0,0,0.4)] hover:shadow-[0_0_30px_rgba(0,0,0,0.5)] hover:translate-y-[-3px] hover:border-white/20 hover:bg-white/5 transition-all duration-300 p-6"
               data-testid={`analytics-card-${item.title.toLowerCase()}`}
             >
-              <div className="space-y-3">
-                {/* Header with icon and title */}
-                <div className="flex items-start gap-3">
-                  <ItemIcon className={`h-5 w-5 ${getValueColor(item.color)} flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform`} />
-                  <div className="flex-1">
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest">{item.title}</p>
-                  </div>
+              {/* Icon and Title Row */}
+              <div className="flex items-center gap-4 mb-3">
+                <div className={`h-12 w-12 rounded-lg bg-gradient-to-br from-gray-700 to-gray-800 flex items-center justify-center drop-shadow-[0_0_6px_rgba(0,0,0,0.4)]`}>
+                  <ItemIcon className={`h-6 w-6 ${getIconColor(item.color)}`} />
                 </div>
-
-                {/* Value - large and bold */}
-                <div>
-                  <p className={`text-2xl font-bold ${getValueColor(item.color)}`}>
-                    {item.value}
-                  </p>
-                </div>
-
-                {/* Dynamic AI Description - larger, more readable */}
-                <p className="text-sm text-gray-300 leading-relaxed">
-                  {description}
-                </p>
+                <h3 className="text-[18px] font-semibold tracking-wide text-gray-200">
+                  {item.title}
+                </h3>
               </div>
+
+              {/* Divider */}
+              <div className="border-b border-white/5 my-3" />
+
+              {/* Status Value */}
+              <p className={`text-[17px] font-semibold ${getValueColor(item.color)} mb-2`}>
+                {item.value}
+              </p>
+
+              {/* Dynamic AI Description */}
+              <p className="text-[14px] text-gray-400 leading-relaxed">
+                {description}
+              </p>
             </div>
           );
         })}
