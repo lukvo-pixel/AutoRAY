@@ -1,0 +1,114 @@
+REPLIT AI — INSTALL FULL THEME ENGINE
+
+1. Create global CSS variables for themes in globals.css:
+
+:root {
+  --accent: #3BA4FF;
+  --sidebar-bg: #071018;
+  --navbar-bg: #0A1420;
+  --panel-bg: #0D1826;
+  --glow: rgba(59, 164, 255, 0.55);
+  --text-accent: var(--accent);
+}
+
+
+2. Replace ALL hard-coded colors with variables:
+
+Sidebar → bg-[var(--sidebar-bg)]
+
+Navbar → bg-[var(--navbar-bg)]
+
+Panels → bg-[var(--panel-bg)]
+
+Accent text → text-[var(--text-accent)]
+
+Glows → shadow-[0_0_20px_var(--glow)]
+
+Borders → border-[var(--accent)]/20
+
+Search for ANY hex codes (like #0F141C, #0B0E13, #3BA4FF) and replace them with the variables.
+
+3. Update applyTheme() so selecting a theme updates ALL variables:
+
+function applyTheme(themeName) {
+  const themes = {
+    neon: {
+      accent: "#3BA4FF",
+      sidebar: "#071018",
+      navbar: "#0A1420",
+      panel: "#0D1826",
+      glow: "rgba(59,164,255,0.55)"
+    },
+    purple: {
+      accent: "#A45BFF",
+      sidebar: "#0F0A18",
+      navbar: "#170F25",
+      panel: "#1F1533",
+      glow: "rgba(164,91,255,0.55)"
+    },
+    pink: {
+      accent: "#FF5BC2",
+      sidebar: "#180612",
+      navbar: "#2A0C1E",
+      panel: "#38122A",
+      glow: "rgba(255,91,194,0.55)"
+    },
+    aqua: {
+      accent: "#4BFFEA",
+      sidebar: "#041514",
+      navbar: "#0A2624",
+      panel: "#0F2F2D",
+      glow: "rgba(75,255,234,0.55)"
+    },
+    green: {
+      accent: "#00FF9C",
+      sidebar: "#04130C",
+      navbar: "#062017",
+      panel: "#0A2F22",
+      glow: "rgba(0,255,156,0.55)"
+    },
+    orange: {
+      accent: "#FF6A3D",
+      sidebar: "#1A0E08",
+      navbar: "#2A160E",
+      panel: "#3A1E14",
+      glow: "rgba(255,106,61,0.55)"
+    }
+  };
+
+  const t = themes[themeName];
+  const root = document.documentElement;
+
+  root.style.setProperty("--accent", t.accent);
+  root.style.setProperty("--sidebar-bg", t.sidebar);
+  root.style.setProperty("--navbar-bg", t.navbar);
+  root.style.setProperty("--panel-bg", t.panel);
+  root.style.setProperty("--glow", t.glow);
+  root.style.setProperty("--text-accent", t.accent);
+
+  localStorage.setItem("theme", themeName);
+}
+
+
+4. Theme buttons now call:
+
+applyTheme("purple")
+applyTheme("aqua")
+applyTheme("green")
+applyTheme("orange")
+
+
+5. Auto-load last theme on refresh
+
+const saved = localStorage.getItem("theme");
+if (saved) applyTheme(saved);
+
+⭐ After Replit applies this, your whole app will look premium
+
+The UI will finally match your vision:
+
+✨ Complete color transformation
+✨ AutoRAY diamond glows per theme
+✨ Sidebar & navbar adapt instantly
+✨ Buttons, icons, outlines match theme
+✨ True luxury automotive dashboard feel
