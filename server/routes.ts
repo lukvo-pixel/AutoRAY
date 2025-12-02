@@ -4717,27 +4717,54 @@ Thank you for booking with EvoSync! The mechanic will review and contact you if 
           const conversation = await storage.getOrCreateMechanicConversation(booking.mechanicId, booking.userId, bookingId);
           
           if (conversation && conversation.id) {
-            // Define system messages for each status
-            const systemMessageTemplates: Record<string, string> = {
-              accepted: `✓ Your booking has been accepted. The mechanic is preparing for your visit. You can message anytime with questions.`,
-              
-              declined: `Your booking was declined. You may try scheduling another time or contacting the mechanic directly.`,
-              
-              in_service: `Your vehicle is now in service. We'll update you when completed.`,
-              
-              completed: `✓ Service completed! Thank you for choosing AutoRAY. Feel free to reach out for future maintenance needs.`
-            };
+            let messageContent = "";
             
-            const messageContent = systemMessageTemplates[status];
+            // Build detailed message for "accepted" status
+            if (status === "accepted") {
+              // Get full booking details
+              const vehicle = booking.vehicleId ? await storage.getVehicle(booking.vehicleId) : null;
+              
+              // Format date/time from booking
+              let appointmentDate = "Not specified";
+              let appointmentTime = "Not specified";
+              if (booking.preferredDate) {
+                const dateObj = new Date(booking.preferredDate);
+                appointmentDate = dateObj.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+                appointmentTime = dateObj.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+              }
+              
+              const vehicleInfo = vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Vehicle information not available";
+              
+              // Build comprehensive confirmation message
+              messageContent = `Your appointment with ${mechanic?.businessName || "our shop"} has been confirmed!
+
+Service: ${booking.serviceNeeded}
+Vehicle: ${vehicleInfo}
+Date: ${appointmentDate}
+Time: ${appointmentTime}
+Location: ${mechanic?.address || "Location not specified"}
+
+Thank you for booking with us! We look forward to serving you.`;
+            } else {
+              // Define system messages for other statuses
+              const systemMessageTemplates: Record<string, string> = {
+                declined: `Your booking was declined. You may try scheduling another time or contacting the mechanic directly.`,
+                in_service: `Your vehicle is now in service. We'll update you when completed.`,
+                completed: `Service completed! Thank you for choosing EvoSync. Feel free to reach out for future maintenance needs.`
+              };
+              
+              messageContent = systemMessageTemplates[status] || "";
+            }
+            
             if (messageContent) {
               // Send system message from mechanic's user ID
               await storage.createMessage(conversation.id, mechanic.userId, messageContent, "system");
-              console.log(`[Booking→Chat] Auto-sent ${status} system message for booking ${bookingId}`);
+              console.log(`[Booking→Chat] Auto-sent ${status} confirmation message for booking ${bookingId}`);
             }
           }
         } catch (chatError) {
           // Log but don't fail status update if chat notification fails
-          console.error("[Booking→Chat] Failed to send system message:", chatError);
+          console.error("[Booking→Chat] Failed to send confirmation message:", chatError);
         }
       }
       
