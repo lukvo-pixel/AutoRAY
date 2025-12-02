@@ -333,7 +333,8 @@ export function AppSidebar() {
 
         <Separator />
 
-        {/* Mechanic Section - ALWAYS VISIBLE */}
+        {/* Mechanic Section - ONLY FOR MECHANICS */}
+        {user?.role === "mechanic" && (
         <SidebarGroup className="py-1">
           <SidebarGroupContent>
             <Collapsible open={mechanicOpen} onOpenChange={setMechanicOpen} className="w-full">
@@ -490,6 +491,7 @@ export function AppSidebar() {
             </Collapsible>
           </SidebarGroupContent>
         </SidebarGroup>
+        )}
       </SidebarContent>
 
       <SidebarFooter className="flex-shrink-0">
