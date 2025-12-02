@@ -911,7 +911,11 @@ export class DatabaseStorage implements IStorage {
       .select({ count: count() })
       .from(chatMessages)
       .where(
-        and(eq(chatMessages.conversationId, conversationId), not(eq(chatMessages.senderId, userId)))
+        and(
+          eq(chatMessages.conversationId, conversationId), 
+          not(eq(chatMessages.senderId, userId)),
+          eq(chatMessages.isRead, 0)
+        )
       );
     return result?.count || 0;
   }

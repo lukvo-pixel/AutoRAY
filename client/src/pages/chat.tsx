@@ -120,6 +120,8 @@ export default function ChatPage() {
               conv.id === selectedConversation ? { ...conv, unreadCount: 0 } : conv
             );
           });
+          // Refetch unread count to ensure accuracy
+          queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/mechanic"] });
         } else {
           queryClient.setQueryData(["/messages/vizo"], (old: any) => {
             if (!Array.isArray(old)) return old;
@@ -127,6 +129,8 @@ export default function ChatPage() {
               conv.conversationId === selectedConversation ? { ...conv, unreadCount: 0 } : conv
             );
           });
+          // Refetch unread count to ensure accuracy
+          queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/vizo"] });
         }
       } catch (e) {
         // Silently fail if endpoint doesn't exist
