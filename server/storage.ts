@@ -768,28 +768,26 @@ export class DatabaseStorage implements IStorage {
   async getOrCreateMechanicConversation(mechanicId: string, customerId: string, bookingId?: string | null): Promise<any> {
     const { chatConversations, mechanics } = await import("@shared/schema");
     
-    // Get mechanic to find their user ID
+    // Verify mechanic exists
     const mechanic = await db.select().from(mechanics).where(eq(mechanics.id, mechanicId)).limit(1);
     if (!mechanic || mechanic.length === 0) {
       throw new Error("Mechanic not found");
     }
     
-    const mechanicUserId = mechanic[0].userId;
-    
-    // Check if conversation already exists between these two users
+    // Check if conversation already exists between mechanic and customer
     const existing = await db.select().from(chatConversations).where(
-      and(eq(chatConversations.mechanicId, mechanicUserId), eq(chatConversations.userId, customerId))
+      and(eq(chatConversations.mechanicId, mechanicId), eq(chatConversations.userId, customerId))
     );
     
     if (existing.length > 0) {
       return existing[0];
     }
     
-    // Create new conversation
+    // Create new conversation - store actual mechanicId (not userId)
     const [conversation] = await db
       .insert(chatConversations)
       .values({
-        mechanicId: mechanicUserId,
+        mechanicId: mechanicId,
         userId: customerId,
         bookingId: bookingId || null,
         lastMessageAt: new Date(),

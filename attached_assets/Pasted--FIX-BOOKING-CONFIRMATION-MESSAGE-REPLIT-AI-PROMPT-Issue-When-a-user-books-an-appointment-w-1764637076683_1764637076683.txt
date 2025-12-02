@@ -1,0 +1,97 @@
+🔥 FIX BOOKING CONFIRMATION MESSAGE — REPLIT AI PROMPT 🔥
+
+Issue:
+When a user books an appointment with a mechanic, no confirmation message is being created or sent inside the messaging system. I need the system to automatically generate a confirmation receipt message every time a booking is successfully created. This message must appear inside the chat between the USER and the MECHANIC.
+
+Your Tasks (do ALL of these):
+
+1. Locate the booking creation logic
+
+Find the backend function that handles booking creation / service request creation, usually something like:
+
+createBooking
+
+bookAppointment
+
+submitServiceRequest
+
+/api/bookings POST route
+or whichever function runs when the user selects a time slot and presses Submit.
+
+Inside this function:
+
+2. After the booking is saved to the database, trigger a NEW message to the user
+
+Create a message object and insert it into the messages/chat table.
+
+Message must include:
+
+✔ Booking Confirmation
+✔ Mechanic Shop Name
+✔ Shop Address (if available)
+✔ Date & Time of the appointment
+✔ Service selected
+✔ Status: Pending/Confirmed
+
+
+Use formatting like:
+
+Your appointment has been successfully booked!
+
+Shop: My Mechanic Shop  
+Service: Brake Pads Replacement  
+Date: Dec 5, 2025  
+Time: 2:30 PM  
+Location: 123 Auto St, Los Angeles, CA  
+
+Thank you for booking with EvoSync!
+
+3. Automatically send this message to BOTH parties
+
+Sender = SYSTEM (or mechanic)
+
+Receiver = The user who booked the appointment
+
+Message must appear immediately in the chat UI
+
+Do NOT require the user or mechanic to manually send anything
+
+4. Make sure the message triggers ONLY after a successful booking
+
+Do NOT send if booking fails.
+
+5. Fix the time-slot behavior
+
+Right now the time slot auto-submits instantly when clicked.
+Change this behavior:
+
+Clicking a time slot only selects it
+
+User must scroll down and press "Submit Request" manually
+
+No auto-submission on selection
+
+6. If necessary, create a helper function
+
+Example:
+
+sendBookingConfirmationMessage(userId, mechanicId, bookingData)
+
+
+Call this AFTER the booking is saved.
+
+7. Verify the UI updates
+
+Ensure:
+
+The booking confirmation appears in the chat
+
+No auto-closing
+
+No auto-success toast unless user presses Submit
+
+8. Confirm that booking messages show in both "Messages" inbox & mechanic messages section
+
+⚠️ DO NOT ignore the confirmation message requirement — this is the main fix.
+⚠️ DO NOT auto-submit on time click.
+⚠️ Ensure everything works for ANY mechanic shop, not just one.
