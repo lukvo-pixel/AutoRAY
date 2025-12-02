@@ -329,7 +329,7 @@ function AppContent() {
               <SidebarProvider style={style as React.CSSProperties}>
               <div className="flex h-screen w-full">
                 <AppSidebar />
-              <div className="flex flex-col flex-1">
+              <div className="flex flex-col flex-1 pt-16">
                 <header className="navbar-premium flex items-center justify-between gap-4 flex-shrink-0 relative">
                   <div className="flex items-center gap-3">
                     <SidebarTrigger data-testid="button-sidebar-toggle" className="navbar-icon" />

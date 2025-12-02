@@ -267,9 +267,9 @@ export function AppSidebar() {
   const { user } = useAuth();
   const { t } = useTranslation();
   const [location] = useLocation();
-  const [vizoOpen, setVizoOpen] = useState(true);
-  const [toolsOpen, setToolsOpen] = useState(true);
-  const [mechanicOpen, setMechanicOpen] = useState(true);
+  const [vizoOpen, setVizoOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [mechanicOpen, setMechanicOpen] = useState(false);
   const toolsDropdownRef = useRef<HTMLDivElement>(null);
   const mechanicDropdownRef = useRef<HTMLDivElement>(null);
   const [, navigate] = useLocation();
