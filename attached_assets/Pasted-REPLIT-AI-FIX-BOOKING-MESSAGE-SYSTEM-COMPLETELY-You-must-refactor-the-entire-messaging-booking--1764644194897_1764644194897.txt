@@ -1,0 +1,137 @@
+REPLIT AI — FIX BOOKING MESSAGE SYSTEM COMPLETELY
+
+You must refactor the entire messaging + booking-confirmation system.
+The current system is broken: messages overlap, timestamps are wrong, unread badges don’t update, and every booking reuses the same conversation instead of generating a new one.
+
+1. FIX BOOKING CONFIRMATION GENERATION
+When a user books an appointment:
+
+ALWAYS create a new message object (not appended to an existing one)
+
+NEVER reuse message IDs or threads
+
+Insert the message into:
+
+The user’s Messages → Mechanic Messages inbox
+
+The mechanic’s Customer Inbox
+
+The confirmation message MUST be formatted like this (square bubble):
+📘 Booking Confirmed
+
+Shop: {{shopName}}
+Address: {{address}}
+Service: {{service}}
+Vehicle: {{vehicleYear}} {{vehicleModel}}
+Date: {{date}}
+Time: {{time}}
+
+Thank you for booking with EvoSync!
+Your mechanic will reach out if additional information is needed.
+
+Requirements:
+
+Render inside a new styled message bubble: squared edges, padding, separate from other messages
+
+Do NOT display raw JSON under any circumstances
+
+Bubble must NOT overlap or merge with previous bubbles
+
+Each booking = its own message bubble + its own conversation entry
+
+2. FIX MESSAGE SEPARATION & THREADING
+Current bug:
+
+Messages appear in one single thread and overlap visually.
+
+Fix:
+
+Each message bubble must be completely independent
+
+Add vertical spacing between bubbles
+
+Ensure text wraps properly inside the bubble
+
+Prevent stacking duplicates in the same bubble container
+
+3. FIX TIMESTAMPS
+Current bug:
+
+Timestamps show incorrect times.
+
+Fix:
+
+Use new Date() when each message is created
+
+Store UTC → convert to local time in frontend
+
+Display in format:
+Monday, December 1, 2025 – 6:37 PM
+
+4. FIX UNREAD BADGE ("9+" issue)
+Problems:
+
+The unread number does not decrease when message is opened.
+
+The badge shows incorrect values.
+
+Fix:
+
+Add isRead property to messages
+
+When a conversation is opened:
+
+Mark all its messages as isRead: true
+
+Update unread badge count immediately
+
+Hide the badge if unread count = 0
+
+5. FIX MECHANIC ↔ CUSTOMER COMMUNICATION
+Requirements:
+
+Messages sent by mechanic must appear in the user’s chat
+
+Messages sent by user must appear in mechanic customer inbox
+
+Ensure two-way sync using the same conversation ID
+
+6. ADD SEARCH BAR FOR MECHANIC
+
+Place a search bar above the customer list:
+
+Mechanic types a name, email, or vehicle
+
+Filters customer conversations in real time
+
+Helps mechanic quickly find a customer
+
+7. STYLING REQUIREMENTS
+Message bubble must be redesigned:
+
+Square corners (not round)
+
+Light gradient or subtle border
+
+Separated vertically from other messages
+
+Message should expand with content
+
+Use a clean modern booking-confirmation layout
+
+Reference:
+Appointment confirmation SMS templates
+
+8. ENSURE NOTHING BREAKS
+
+The fixes must NOT affect:
+
+User-to-mechanic chat UI
+
+AI assistant chat
+
+Booking & appointment logic
+
+IMPORTANT
+
+If any file contains old logic that merges booking confirmations into the same thread, delete it and rebuild message grouping properly.
