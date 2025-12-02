@@ -851,6 +851,42 @@ export default function ChatPage() {
                       {messages.map((msg: any, idx: number) => {
                         const isMe = msg.senderId === user?.id;
                         const showTimestamp = idx === 0 || (messages[idx-1] && new Date(messages[idx-1].createdAt).getTime() - new Date(msg.createdAt).getTime() > 600000);
+                        
+                        // Check for booking receipt messages
+                        if (msg.type === "booking_receipt") {
+                          let bookingData: any = null;
+                          try {
+                            const parsed = JSON.parse(msg.content || '{}');
+                            if (parsed.type === 'booking_receipt') {
+                              bookingData = parsed;
+                            }
+                          } catch (e) {
+                            // Not JSON, treat as normal message
+                          }
+                          
+                          return (
+                            <div key={msg.id} data-testid={`message-${msg.id}`}>
+                              {bookingData ? (
+                                <BookingReceiptMessage
+                                  shop={bookingData.shop}
+                                  address={bookingData.address}
+                                  service={bookingData.service}
+                                  vehicle={bookingData.vehicle}
+                                  date={bookingData.date}
+                                  time={bookingData.time}
+                                  timestamp={msg.createdAt}
+                                />
+                              ) : (
+                                <div className="flex justify-center py-3 px-2">
+                                  <div className="bg-slate-700/30 border border-slate-600/50 rounded-lg px-3 py-2 text-xs text-slate-300 text-center max-w-sm">
+                                    {msg.content || ''}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        }
+                        
                         return (
                           <div key={msg.id} data-testid={`message-${msg.id}`} className="message-bubble">
                             {showTimestamp && (
