@@ -373,11 +373,9 @@ function AppContent() {
                 <AppSidebar />
               <div className="flex flex-col flex-1 pt-16">
                 <header className="navbar-premium flex items-center justify-between gap-4 flex-shrink-0 relative">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-4">
                     <SidebarTrigger data-testid="button-sidebar-toggle" className="navbar-icon" />
                     <ExploreNav />
-                  </div>
-                  <div className="navbar-user ml-auto flex items-center gap-3">
                     {/* Simple inline color picker */}
                     <div className="flex items-center gap-2 bg-white/5 px-3 py-2 rounded-lg border border-white/10">
                       <span className="text-xs text-white/60">Theme:</span>
@@ -400,6 +398,8 @@ function AppContent() {
                         />
                       ))}
                     </div>
+                  </div>
+                  <div className="navbar-user ml-auto flex items-center gap-3">
                     <DesignCustomizer />
                     <LanguageSelector />
                     <CombinedThemeDropdown
