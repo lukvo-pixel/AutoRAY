@@ -9,7 +9,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { CombinedThemeDropdown } from "@/components/combined-theme-dropdown";
 import { LanguageSelector } from "@/components/language-selector";
 import { DesignCustomizer } from "@/components/design-customizer";
-import { ColorThemePicker } from "@/components/color-theme-picker";
+import { ColorThemePicker, applyThemeColor } from "@/components/color-theme-picker";
 import { FloatingChat } from "@/components/floating-chat";
 import { ExploreNav } from "@/components/explore-nav";
 import { CommentsProvider } from "@/contexts/comments-context";
@@ -330,8 +330,7 @@ function AppContent() {
   useEffect(() => {
     const savedColor = localStorage.getItem("theme-color");
     if (savedColor) {
-      document.documentElement.style.setProperty("--accent", savedColor);
-      document.documentElement.style.setProperty("--primary", savedColor);
+      applyThemeColor(savedColor);
     }
   }, []);
 
@@ -388,8 +387,7 @@ function AppContent() {
                         <button
                           key={preset.color}
                           onClick={() => {
-                            document.documentElement.style.setProperty("--accent", preset.color);
-                            document.documentElement.style.setProperty("--primary", preset.color);
+                            applyThemeColor(preset.color);
                             localStorage.setItem("theme-color", preset.color);
                           }}
                           className="h-4 w-4 rounded-full border border-white/30 hover:border-white transition-all cursor-pointer hover:scale-110"
