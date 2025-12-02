@@ -28,6 +28,7 @@ import { ProactiveMaintenanceCard } from "@/components/proactive-maintenance-car
 import { EvosyncRecommendationPanel } from "@/components/evosync-recommendation-panel";
 import { NextBookingTile } from "@/components/next-booking-tile";
 import { SystemHealthTooltip } from "@/components/system-health-tooltip";
+import { EvoSyncPredictiveMaintenance } from "@/components/evosync-predictive-maintenance";
 
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
@@ -712,6 +713,11 @@ export default function Dashboard() {
           predictions={aiPredictions?.predictions || aiPredictions || comprehensivePredictions}
           analytics={aiAnalytics || vehicleAnalytics}
         />
+      </div>
+
+      {/* EvoSync Predictive Maintenance Summary */}
+      <div className="w-full">
+        <EvoSyncPredictiveMaintenance systemHealth={systemHealth} />
       </div>
 
       {/* Vehicle System Health Grid - Three Column Responsive Layout */}

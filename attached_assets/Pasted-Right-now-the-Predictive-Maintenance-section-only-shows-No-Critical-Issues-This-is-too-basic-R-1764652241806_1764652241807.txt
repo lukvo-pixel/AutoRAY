@@ -1,0 +1,104 @@
+Right now the Predictive Maintenance section only shows:
+
+“No Critical Issues”
+
+This is too basic.
+Rewrite the component so EvoSync generates clear, human-readable AI messages based on issue severity.
+
+🔧 1. Add AI-style messages for each risk level
+If no issues detected:
+
+Show:
+
+Title:
+System Status: Stable
+
+Message:
+Your vehicle is operating within normal parameters. EvoSync did not detect any urgent maintenance needs. Continue regular maintenance intervals.
+
+If minor issues detected (Warning):
+
+Show:
+
+Title:
+Attention Recommended
+
+Message:
+Please check your system health. EvoSync has detected early signs of component wear. These issues are not urgent yet, but addressing them soon can prevent future failures.
+
+Also list flagged components visually:
+
+Brakes (37%)
+
+Tires (12%)
+
+Battery (33%)
+(Whatever your system already detects — reuse existing data.)
+
+If major or critical issues detected:
+
+Show:
+
+Title:
+⚠️ Critical Maintenance Required
+
+Message:
+EvoSync has detected high-risk issues that may impact your vehicle's safety and performance. Immediate service is strongly recommended.
+
+List the critical component(s) in red.
+
+🔧 2. Improve UI of the Predictive Maintenance card
+
+Apply these UI changes:
+
+Add a neon accent left-border based on severity:
+
+Green = Safe
+
+Orange = Warning
+
+Red = Critical
+
+Increase text size for readability
+
+Add subtle glassmorphism
+
+Use a small waveform or pulse icon to match EvoSync branding
+
+Add spacing so message readability improves
+
+🔧 3. The component must automatically decide which message to show
+
+Use existing maintenance health percentages or anomaly detection numbers to determine severity.
+
+Rules:
+
+0 critical issues → Stable message  
+1–3 warnings → Attention Recommended  
+Any critical flags → Critical Maintenance Required  
+
+🔧 4. Rewrite the entire PredictiveMaintenance component
+
+Output the full updated code:
+
+JSX
+
+Condition logic
+
+Styling (Tailwind or CSS)
+
+Dynamic text messages
+
+Status icons
+
+Colored border
+
+🎯 Final Goal
+
+Make Predictive Maintenance feel like a real AI system giving you insights — not a blank empty box.
+
+Messages should sound like:
+
+“EvoSync has detected abnormal patterns in your cooling system.”
+“Please check your vehicle’s system health soon to avoid potential failures.”
+“Good news—your vehicle is running smoothly.”
