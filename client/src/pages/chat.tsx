@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useNotification } from "@/contexts/notification-context";
-import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film, Check, CheckCheck, Plus, Trash2 } from "lucide-react";
+import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film, Check, CheckCheck, Plus, Trash2, TrashIcon } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
 import { MentionAutocomplete } from "@/components/mention-autocomplete";
 import { UserSearchResultCard } from "@/components/user-search-result-card";
@@ -240,6 +240,16 @@ export default function ChatPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"] });
+    },
+  });
+
+  const deleteConversationMutation = useMutation({
+    mutationFn: async () => {
+      return fetch(`/api/chat/conversations/${selectedConversation}`, { method: "DELETE" }).then(r => r.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/messages/vizo" : "/messages/mechanics"] });
+      setSelectedConversation(null);
     },
   });
 
@@ -859,6 +869,17 @@ export default function ChatPage() {
                     </p>
                   </div>
                 </div>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => deleteConversationMutation.mutate()}
+                  disabled={deleteConversationMutation.isPending}
+                  className="h-6 w-6 text-red-400 hover:text-red-300"
+                  data-testid="button-delete-conversation"
+                  title="Delete entire conversation"
+                >
+                  <TrashIcon className="h-4 w-4" />
+                </Button>
               </div>
 
               <ScrollArea className="flex-1 overflow-y-auto" style={{ minHeight: 0 }}>

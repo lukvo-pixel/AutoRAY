@@ -899,6 +899,36 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  // Delete entire conversation (for users and mechanics)
+  async deleteConversation(conversationId: string, userId: string): Promise<boolean> {
+    try {
+      const { chatConversations, chatMessages, mechanics } = await import("@shared/schema");
+      
+      // Get the conversation to verify user is either the customer or the mechanic
+      const conversation = await db.select().from(chatConversations).where(eq(chatConversations.id, conversationId)).limit(1);
+      if (!conversation || conversation.length === 0) return false;
+      
+      const conv = conversation[0];
+      
+      // Check if user is the customer or the mechanic
+      const isMechanic = conv.mechanicId === userId;
+      const isCustomer = conv.userId === userId;
+      
+      if (!isMechanic && !isCustomer) return false;
+      
+      // Delete all messages in this conversation
+      await db.delete(chatMessages).where(eq(chatMessages.conversationId, conversationId));
+      
+      // Delete the conversation
+      await db.delete(chatConversations).where(eq(chatConversations.id, conversationId));
+      
+      return true;
+    } catch (error) {
+      console.error("Error deleting conversation:", error);
+      return false;
+    }
+  }
+
   // Check if a booking confirmation message already exists for this booking
   async bookingConfirmationExists(conversationId: string, bookingId: string): Promise<boolean> {
     try {

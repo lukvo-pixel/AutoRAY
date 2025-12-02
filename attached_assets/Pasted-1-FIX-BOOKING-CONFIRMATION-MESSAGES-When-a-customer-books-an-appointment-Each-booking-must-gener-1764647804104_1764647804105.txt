@@ -1,0 +1,185 @@
+1. FIX BOOKING CONFIRMATION MESSAGES
+
+When a customer books an appointment:
+
+Each booking must generate its own NEW confirmation message thread, not merge with old messages.
+
+The confirmation message must send automatically to the user and also appear in the mechanic inbox.
+
+Format the message into a clean message bubble box, not a long sentence.
+
+Message Format Example (use this layout):
+
+Booking Confirmed ✔️  
+Shop: {shopName}  
+Address: {shopAddress}  
+Service: {serviceName}  
+Vehicle: {year} {make} {model}  
+Date: {formattedDate}  
+Time: {formattedTime}
+
+Thank you for booking with EvoSync! Your mechanic will reach out if needed.
+
+
+This message must appear:
+
+In customer Messages > Mechanic
+
+In mechanic dashboard > Customer Inbox
+
+2. FIX MESSAGE ALIGNMENT FOR SENDER VS. RECEIVER
+
+Right now both sides appear on the same side.
+
+Fix this so:
+
+Customer messages appear RIGHT (blue bubble)
+
+Mechanic messages appear LEFT (white bubble)
+
+This needs to work in BOTH user and mechanic views.
+
+3. FIX MESSAGE THREAD SEPARATION
+
+Messages are currently stacking incorrectly.
+
+Fix this so:
+
+Every message has its own bubble, vertically spaced.
+
+No overlapping messages.
+
+NEW messages appear immediately under the previous one.
+
+4. FIX UNREAD MESSAGE BADGE (the number next to Messages)
+
+Increase the unread count when a new message arrives.
+
+When the user opens the thread, mark messages as read and automatically decrement the unread badge.
+
+If all are read → the badge disappears.
+
+5. ENABLE MECHANIC → CUSTOMER REPLY FUNCTIONALITY
+
+Mechanics MUST be able to send messages that correctly appear in:
+
+Customer → Messages → Mechanic tab
+
+With correct alignment (mechanic on left)
+
+Right now mechanic messages do NOT reach the user.
+Fix the backend route + WebSocket handler so messages deliver both ways.
+
+6. FIX CUSTOMER INBOX SEARCH
+
+In mechanic dashboard → Customer Inbox:
+
+Add a search bar for customers by:
+
+username
+
+name
+
+vehicle
+
+Searching selects the correct message thread.
+
+7. ADD DELETE CHAT FUNCTION
+
+Add a small trash-icon button in both customer and mechanic message views:
+
+Allows user to delete entire chat thread.
+
+Remove it from both sides.
+
+Should not break message history for future bookings (fresh thread must still generate).
+
+8. FIX TIMESTAMPS
+
+The timestamps showing incorrect time — fix them so:
+
+Each message displays actual server-created timestamp
+
+Formatted like:
+
+7:13 PM
+
+or Dec 1, 7:13 PM for older messages
+
+9. UI IMPROVEMENTS FOR BUBBLE STYLE
+
+Change message bubble styling:
+
+Customer bubble (right):
+
+Blue gradient (#3A8DFF to #00CFFF)
+
+Rounded corners (12px radius)
+
+White text
+
+Shadow: 0 4px 12px rgba(0,0,0,0.4)
+
+Mechanic bubble (left):
+
+White/light gray background
+
+Black text
+
+Rounded corners
+
+Booking confirmation bubble:
+
+Square box with soft corners
+
+Clean spacing and readable layout (like SMS templates)
+
+10. FIX BOOKING CONFIRMATION TRIGGER
+
+The confirmation message MUST:
+
+Trigger ONLY after booking is fully saved.
+
+Use the correct booking details.
+
+Send to BOTH mechanic and customer inboxes.
+
+11. ENSURE MULTIPLE BOOKINGS CREATE MULTIPLE THREADS
+
+Each booking = NEW SEPARATE MESSAGE THREAD
+NOT appended to old one.
+
+Thread key should be:
+
+threadId = bookingId
+
+
+not mechanicId.
+
+Files likely affected (inspect them):
+
+/routes/messages.js or /api/messages.ts
+
+/routes/bookings.js or /api/bookings.ts
+
+/components/messages/MessageBubble.tsx
+
+/components/messages/ChatView.tsx
+
+/components/mechanic/CustomerInbox.tsx
+
+WebSocket event handlers
+
+Database message model (ensure message.senderType is stored)
+
+Expected Behavior After Fix
+
+✔️ Booking confirmation sends automatically
+✔️ Mechanic + customer messaging works BOTH ways
+✔️ Messages appear left/right correctly
+✔️ No overlapping messages
+✔️ Unread badge updates correctly
+✔️ Each booking creates its own message thread
+✔️ Delete chat works
+✔️ Search customers works
+✔️ UI bubbles look clean and readable

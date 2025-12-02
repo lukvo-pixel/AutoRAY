@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MessageCircle, Send, ArrowLeft, User, Clock, Users, Search } from "lucide-react";
+import { MessageCircle, Send, ArrowLeft, User, Clock, Users, Search, Trash2 } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
 import { BookingConfirmationCard } from "@/components/booking-confirmation-card";
 
@@ -98,6 +98,16 @@ export default function MechanicMessagesPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations", selectedConversation, "messages"] });
       queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
       setMessageInput("");
+    },
+  });
+
+  const deleteConversationMutation = useMutation({
+    mutationFn: async () => {
+      return fetch(`/api/chat/conversations/${selectedConversation}`, { method: "DELETE" }).then(r => r.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
+      setSelectedConversation(null);
     },
   });
 
