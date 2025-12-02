@@ -4510,13 +4510,8 @@ You behave EXACTLY like a real professional mechanic.
         leadsReceived: updatedLeads,
       } as any);
 
-      // HOOK: Send initial booking confirmation to customer's chat inbox
-      try {
-        await storage.sendBookingCreatedNotification(booking, mechanic);
-        console.log(`[Booking→Chat] Sent initial confirmation to customer for booking ${booking.id}`);
-      } catch (chatError) {
-        console.error("[Booking→Chat] Failed to send initial confirmation:", chatError);
-      }
+      // Initial booking created - confirmation sent when mechanic accepts it
+      console.log(`[Booking] Booking created ${booking.id}, awaiting mechanic acceptance`);
 
       res.status(201).json({ 
         success: true, 
