@@ -35,8 +35,9 @@ export function BookingModal({
   const [description, setDescription] = useState("");
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [selectedTime, setSelectedTime] = useState<string>("");
-  const [isDateTimeSelected, setIsDateTimeSelected] = useState(false);
+  const [showConfirmButton, setShowConfirmButton] = useState(false);
 
+  // Reset form when modal opens/closes
   useEffect(() => {
     if (open) {
       setSelectedVehicleId(prefilledVehicle?.id || "");
@@ -45,7 +46,7 @@ export function BookingModal({
       setDescription("");
       setSelectedDate(undefined);
       setSelectedTime("");
-      setIsDateTimeSelected(false);
+      setShowConfirmButton(false);
     }
   }, [open, prefilledVehicle?.id, prefilledMechanic?.id, prefilledService]);
 
@@ -102,12 +103,13 @@ export function BookingModal({
   });
 
   const handleDateTimeSelect = (date: Date, time: string) => {
+    // Only update the state - do NOT trigger submission
     setSelectedDate(date);
     setSelectedTime(time);
-    setIsDateTimeSelected(true);
+    setShowConfirmButton(true);
   };
 
-  const handleSendRequest = () => {
+  const handleConfirmAppointment = () => {
     if (!selectedVehicleId || !selectedMechanicId || !serviceType) {
       toast({
         title: "Missing Information",
@@ -273,7 +275,7 @@ export function BookingModal({
           </div>
 
           <div className="space-y-2">
-            <Label>Preferred Date & Time</Label>
+            <Label className="text-cyan-200">Preferred Date & Time</Label>
             {selectedMechanicId ? (
               <>
                 <WeeklyCalendar
@@ -286,12 +288,29 @@ export function BookingModal({
                   }
                   onSelectDateTime={handleDateTimeSelect}
                 />
-                {isDateTimeSelected && selectedDate && selectedTime && (
-                  <div className="p-3 rounded-lg bg-slate-900/80 border border-cyan-500/30 flex items-start gap-2">
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-white">Selected: {format(selectedDate, "EEE, MMM d, yyyy")} at {selectedTime}</p>
-                      <p className="text-xs text-cyan-300 mt-1">Click "Send Request" to book with the mechanic for confirmation.</p>
+                {showConfirmButton && selectedDate && selectedTime && (
+                  <div className="space-y-3">
+                    <div className="p-3 rounded-lg bg-slate-900/80 border border-cyan-500/30 flex items-start gap-2">
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-white">✓ Selected: {format(selectedDate, "EEE, MMM d, yyyy")} at {selectedTime}</p>
+                        <p className="text-xs text-cyan-300 mt-1">Ready to confirm your appointment request.</p>
+                      </div>
                     </div>
+                    <Button
+                      onClick={handleConfirmAppointment}
+                      disabled={createBookingMutation.isPending}
+                      className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white font-semibold h-11"
+                      data-testid="button-confirm-appointment"
+                    >
+                      {createBookingMutation.isPending ? (
+                        <>
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          Confirming...
+                        </>
+                      ) : (
+                        "Confirm Appointment"
+                      )}
+                    </Button>
                   </div>
                 )}
               </>
@@ -319,25 +338,11 @@ export function BookingModal({
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
+            disabled={createBookingMutation.isPending}
             data-testid="button-cancel-booking"
             className="border-cyan-500/30 text-white hover:bg-slate-900/80"
           >
             Cancel
-          </Button>
-          <Button
-            onClick={handleSendRequest}
-            disabled={createBookingMutation.isPending || !selectedVehicleId || !selectedMechanicId || !serviceType || !isDateTimeSelected}
-            className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white"
-            data-testid="button-send-request-booking"
-          >
-            {createBookingMutation.isPending ? (
-              <>
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Sending...
-              </>
-            ) : (
-              "Send Request"
-            )}
           </Button>
         </DialogFooter>
       </DialogContent>

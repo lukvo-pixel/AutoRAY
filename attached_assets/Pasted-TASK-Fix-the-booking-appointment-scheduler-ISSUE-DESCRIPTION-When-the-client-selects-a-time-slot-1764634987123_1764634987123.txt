@@ -1,0 +1,141 @@
+TASK: Fix the booking appointment scheduler.
+
+ISSUE DESCRIPTION
+
+When the client selects a time slot on the booking page:
+
+The UI glitches / flickers
+
+It instantly triggers “Success”
+
+It auto-submits the booking without letting the user scroll or press a confirmation button
+
+The time slot UI closes before the user can review
+
+The modal is partially transparent, making it difficult to view the scheduler
+
+WHAT I WANT
+
+Fix the entire booking flow so that it feels clean, stable, and intentional.
+
+✅ REQUIRED FIXES
+1. STOP AUTO-SUBMITTING THE BOOKING
+
+Right now selecting a time triggers the final API call.
+This must not happen.
+
+Change the workflow to:
+
+User selects a service
+
+User selects a date
+
+User selects a time
+
+❗ NOTHING HAPPENS YET
+
+A large “Continue / Confirm Appointment” button appears
+
+User must tap Submit Appointment manually
+
+Only then should the system call the booking creation API
+
+2. FIX THE GLITCHING UI
+
+The calendar/time grid flickers because the state resets (likely due to hydration mismatch or re-render of parent component).
+
+Fix:
+
+DO NOT re-render the entire appointment modal when a time is clicked
+
+Only update the selectedTime state
+
+Prevent unnecessary reset of available slots
+
+Ensure no useEffect() is auto-triggering submit
+
+3. REMOVE TRANSPARENCY + ENABLE SOLID BACKGROUND
+
+The modal is too faint and blends with the background.
+
+Replace the CSS for the booking modal container:
+
+.booking-modal {
+  background-color: rgba(15, 20, 25, 0.92); /* Nearly solid */
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+
+The calendar and time boxes should not be transparent either.
+
+4. FIX TIME SLOT CLICK HANDLER
+
+Right now the time slot is calling “submit” or “onSelectComplete.”
+
+Update the click handler:
+
+const handleSelectTime = (time) => {
+  setSelectedTime(time);
+  // DO NOT auto-submit here
+};
+
+
+And remove any function call like:
+
+submitBooking();
+createAppointment();
+triggerSuccessToast();
+
+
+Those should not run until the final Submit button is clicked.
+
+5. ADD A SEPARATE CONFIRMATION BUTTON
+
+Under the time grid, render:
+
+{selectedTime && (
+  <button
+    className="confirm-button"
+    onClick={handleSubmitBooking}
+  >
+    Confirm Appointment
+  </button>
+)}
+
+
+And ensure it:
+
+Uses the chosen date & time
+
+Calls the booking API once
+
+Displays success only after submit
+
+6. BLOCK ACCIDENTAL DOUBLE SUBMISSIONS
+
+Add a loading state so clicking twice doesn’t produce duplicate bookings.
+
+🎨 OPTIONAL BUT RECOMMENDED
+
+Make the scheduler look cleaner:
+
+Bigger time buttons
+
+Glow effect on hover
+
+Clear blue highlight on selected time
+
+Scrollable list of time slots
+
+✅ DELIVERABLE
+
+Rewrite:
+
+The appointment booking modal component
+
+The time slot selection logic
+
+The submit logic
+
+So the flow is clean and stable with NO auto-submission.
