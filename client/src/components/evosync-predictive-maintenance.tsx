@@ -34,12 +34,7 @@ export function EvoSyncPredictiveMaintenance({ systemHealth = [] }: EvoSyncPredi
         </CardTitle>
       </CardHeader>
 
-      <CardContent className="space-y-4">
-        {/* Status Line */}
-        <p className="text-sm text-muted-foreground">
-          No Critical Issues Found
-        </p>
-
+      <CardContent className="space-y-3">
         {/* Overall Health Bar */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
@@ -57,7 +52,7 @@ export function EvoSyncPredictiveMaintenance({ systemHealth = [] }: EvoSyncPredi
         </div>
 
         {/* EvoSync Branding */}
-        <div className="flex items-center gap-1.5 pt-2 border-t border-white/5">
+        <div className="flex items-center gap-1.5 pt-1 border-t border-white/5">
           <Zap className="h-3 w-3 text-purple-400" />
           <span className="text-xs text-muted-foreground">Powered by EvoSync AI Analysis</span>
         </div>
