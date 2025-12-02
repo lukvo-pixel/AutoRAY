@@ -4767,16 +4767,16 @@ Thank you for booking with EvoSync! The mechanic will review and contact you if 
               const shopAddr = mechanic?.address || "Location not specified";
               const serviceName = booking.serviceNeeded || "Service";
               
-              messageContent = `📅 **Your Appointment is Confirmed**
+              messageContent = `🧾 Booking Confirmation
 
-**Shop:** ${shopName}
-**Address:** ${shopAddr}
-**Service:** ${serviceName}
-**Vehicle:** ${vehicleInfo}
-**Date:** ${appointmentDate}
-**Time:** ${appointmentTime}
+Shop: ${shopName}
+Service: ${serviceName}
+Vehicle: ${vehicleInfo}
+Date: ${appointmentDate}
+Time: ${appointmentTime}
+Address: ${shopAddr}
 
-Thank you for booking with EvoSync. Your mechanic will prepare for your visit.`;
+Thank you for booking with EvoSync! Your mechanic will review and contact you if needed.`;
             } else {
               // Define system messages for other statuses
               const systemMessageTemplates: Record<string, string> = {

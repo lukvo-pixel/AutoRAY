@@ -680,10 +680,11 @@ export default function ChatPage() {
                         const showTimestamp = idx === 0 || (messages[idx-1] && new Date(messages[idx-1].createdAt).getTime() - new Date(msg.createdAt).getTime() > 600000);
                         
                         if (isSystem) {
+                          const isBookingConfirmation = msg.content?.includes('🧾');
                           return (
                             <div key={msg.id} data-testid={`message-${msg.id}`}>
-                              <div className="flex justify-center py-3 px-2">
-                                <div className="bg-slate-700/30 border border-slate-600/50 rounded-lg px-3 py-2 text-xs text-slate-300 text-center max-w-sm">
+                              <div className={`flex py-3 px-2 ${isBookingConfirmation ? 'justify-center' : 'justify-center'}`}>
+                                <div className={isBookingConfirmation ? 'booking-confirmation-message' : 'bg-slate-700/30 border border-slate-600/50 rounded-lg px-3 py-2 text-xs text-slate-300 text-center max-w-sm'}>
                                   {msg.content || ''}
                                 </div>
                               </div>
