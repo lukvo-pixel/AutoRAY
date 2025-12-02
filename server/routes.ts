@@ -4600,14 +4600,39 @@ You behave EXACTLY like a real professional mechanic.
       try {
         const conversation = await storage.getOrCreateMechanicConversation(mechanicId, userId, booking.id);
         
-        // ✅ Add confirmation message to conversation for booking (use userId as sender)
+        // ✅ Get vehicle details for the receipt
+        const vehicle = vehicleId ? await storage.getVehicle(vehicleId) : null;
+        
+        // ✅ Format date and time from requestedDate
+        let appointmentDate = "Not specified";
+        let appointmentTime = "Not specified";
+        if (requestedDate) {
+          const dateObj = new Date(requestedDate);
+          appointmentDate = dateObj.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+          appointmentTime = dateObj.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+        }
+        
+        // ✅ Create receipt-style message with all booking details
+        const receiptMessage = `Your appointment has been confirmed!
+Here are your booking details:
+
+• Shop Name: ${mechanic?.businessName || "Your Mechanic"}
+• Address: ${mechanic?.address || "Location not specified"}
+• Service: ${serviceType}
+• Vehicle: ${vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Not specified"}
+• Date: ${appointmentDate}
+• Time: ${appointmentTime}
+
+Thank you for booking with EvoSync — your mechanic will be ready for you!`;
+
+        // ✅ Send receipt message to conversation (use userId as sender so it appears in customer's inbox)
         const systemMessage = await storage.createMessage(
           conversation.id,
           userId,
-          `Appointment booked for ${serviceType}. Mechanic: ${mechanic?.businessName || "Your Mechanic"}. Please wait for confirmation.`
+          receiptMessage
         );
         
-        console.log(`[Booking→Chat] Created conversation ${conversation.id} with system message`);
+        console.log(`[Booking→Chat] Created conversation ${conversation.id} with receipt message`);
         
         // ✅ Update booking with conversationId for reference
         booking.conversationId = conversation.id;
