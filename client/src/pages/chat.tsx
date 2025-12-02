@@ -697,19 +697,22 @@ export default function ChatPage() {
                             <div key={msg.id} data-testid={`message-${msg.id}`}>
                               <div className="flex py-3 px-2 justify-center">
                                 {isBookingReceipt && bookingData ? (
-                                  <div className="booking-receipt">{`╔════════════════════════════╗
-║  Booking Confirmed ✓       ║
-║                            ║
-║  Shop: ${(bookingData.shop || 'N/A').padEnd(20).substring(0, 20)} ║
-║  Address: ${(bookingData.address || 'N/A').padEnd(16).substring(0, 16)} ║
-║  Service: ${(bookingData.service || 'N/A').padEnd(16).substring(0, 16)} ║
-║  Vehicle: ${(bookingData.vehicle || 'N/A').padEnd(16).substring(0, 16)} ║
-║  Date: ${(bookingData.date || 'N/A').padEnd(19).substring(0, 19)} ║
-║  Time: ${(bookingData.time || 'N/A').padEnd(20).substring(0, 20)} ║
-║                            ║
-║  Thank you for choosing    ║
-║  EvoSync Auto Services.    ║
-╚════════════════════════════╝`}</div>
+                                  <div className="booking-receipt">
+                                    <div className="booking-title">📅 Booking Confirmation</div>
+                                    <div className="booking-subtitle">Your appointment is confirmed!</div>
+                                    <div className="booking-fields">
+                                      <div className="booking-item">• Shop: {bookingData.shop || 'N/A'}</div>
+                                      <div className="booking-item">• Address: {bookingData.address || 'N/A'}</div>
+                                      <div className="booking-item">• Service: {bookingData.service || 'N/A'}</div>
+                                      <div className="booking-item">• Vehicle: {bookingData.vehicle || 'N/A'}</div>
+                                      <div className="booking-item">• Date: {bookingData.date || 'N/A'}</div>
+                                      <div className="booking-item">• Time: {bookingData.time || 'N/A'}</div>
+                                    </div>
+                                    <div className="booking-footer-text">
+                                      Thank you for booking with EvoSync!<br />
+                                      Your mechanic will review your appointment and contact you if needed.
+                                    </div>
+                                  </div>
                                 ) : (
                                   <div className="bg-slate-700/30 border border-slate-600/50 rounded-lg px-3 py-2 text-xs text-slate-300 text-center max-w-sm">
                                     {msg.content || ''}
