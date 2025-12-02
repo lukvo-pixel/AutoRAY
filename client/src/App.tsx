@@ -8,6 +8,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { CombinedThemeDropdown } from "@/components/combined-theme-dropdown";
 import { LanguageSelector } from "@/components/language-selector";
+import { DesignCustomizer } from "@/components/design-customizer";
 import { FloatingChat } from "@/components/floating-chat";
 import { ExploreNav } from "@/components/explore-nav";
 import { CommentsProvider } from "@/contexts/comments-context";
@@ -361,6 +362,7 @@ function AppContent() {
                         title="Gold"
                       />
                     </div>
+                    <DesignCustomizer />
                     <LanguageSelector />
                     <CombinedThemeDropdown
                       currentUITheme={backgroundTheme}
