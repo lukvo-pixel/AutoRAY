@@ -113,17 +113,41 @@ const sidebarStyles = `
     box-shadow: 0 0 40px rgba(0,220,255,0.05);
   }
 
-  .sidebar-premium > div:first-child {
-    padding: 20px 24px;
-    background: linear-gradient(135deg, rgba(0, 229, 255, 0.12), rgba(108, 77, 255, 0.12));
-    border-bottom: 1px solid rgba(255,255,255,0.05);
+  .sidebar-brand {
+    position: relative;
+    padding: 32px 24px;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(108, 77, 255, 0.18));
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    border-radius: 0 0 14px 14px;
+    overflow: hidden;
   }
 
-  .sidebar-premium [role="heading"] {
-    font-size: 20px;
-    font-weight: 700;
-    color: #E8F9FF;
-    text-shadow: 0 0 6px rgba(0, 229, 255, 0.3);
+  .sidebar-brand .brand-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 40%, rgba(0, 229, 255, 0.45), rgba(108, 77, 255, 0.25), rgba(0,0,0,0));
+    filter: blur(40px);
+    z-index: 1;
+  }
+
+  .brand-title {
+    position: relative;
+    z-index: 2;
+    font-size: 26px;
+    font-weight: 800;
+    color: #EAFBFF;
+    text-shadow: 0 0 12px rgba(0, 229, 255, 0.55);
+    margin: 0;
+  }
+
+  .brand-subtitle {
+    position: relative;
+    z-index: 2;
+    margin: 4px 0 0 0;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    color: rgba(220,240,255,0.55);
   }
 
   .sidebar-section-title {
@@ -301,19 +325,11 @@ export function AppSidebar() {
     <>
       <style>{sidebarStyles}</style>
       <Sidebar className="flex flex-col h-screen sidebar-premium">
-        <SidebarHeader>
-          <div className="px-1 py-3 relative overflow-hidden">
-            <div className="flex items-center gap-3">
-              <div className="relative">
-                <Logo size={36} className="text-white" />
-              </div>
-              <div>
-                <h1 className="text-base font-semibold text-white">
-                  AutoRAY
-                </h1>
-                <p className="text-xs text-slate-400">Automotive AI</p>
-              </div>
-            </div>
+        <SidebarHeader className="p-0">
+          <div className="sidebar-brand">
+            <div className="brand-glow"></div>
+            <h1 className="brand-title">AutoRAY</h1>
+            <p className="brand-subtitle">Automotive AI</p>
           </div>
         </SidebarHeader>
 

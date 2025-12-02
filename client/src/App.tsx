@@ -91,6 +91,42 @@ const navbarStyles = `
     border: 2px solid rgba(255,255,255,0.15);
     box-shadow: 0 0 12px rgba(0,229,255,0.15);
   }
+
+  .theme-picker {
+    display: flex;
+    gap: 8px;
+    margin-right: 16px;
+    align-items: center;
+  }
+
+  .theme-color {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.35);
+    transition: all 0.25s ease;
+  }
+
+  .theme-color:hover {
+    transform: scale(1.15);
+  }
+
+  .theme-color[data-theme="teal"] {
+    background: #00E5FF;
+  }
+
+  .theme-color[data-theme="purple"] {
+    background: #8257FF;
+  }
+
+  .theme-color[data-theme="magenta"] {
+    background: #FF2BC3;
+  }
+
+  .theme-color[data-theme="gold"] {
+    background: #F5C15C;
+  }
 `;
 
 // Lazy load heavy components
@@ -299,6 +335,32 @@ function AppContent() {
                     <ExploreNav />
                   </div>
                   <div className="navbar-user ml-auto">
+                    <div className="theme-picker">
+                      <div 
+                        className="theme-color" 
+                        data-theme="teal"
+                        onClick={() => document.documentElement.style.setProperty('--accent', '#00E5FF')}
+                        title="Teal"
+                      />
+                      <div 
+                        className="theme-color" 
+                        data-theme="purple"
+                        onClick={() => document.documentElement.style.setProperty('--accent', '#8257FF')}
+                        title="Purple"
+                      />
+                      <div 
+                        className="theme-color" 
+                        data-theme="magenta"
+                        onClick={() => document.documentElement.style.setProperty('--accent', '#FF2BC3')}
+                        title="Magenta"
+                      />
+                      <div 
+                        className="theme-color" 
+                        data-theme="gold"
+                        onClick={() => document.documentElement.style.setProperty('--accent', '#F5C15C')}
+                        title="Gold"
+                      />
+                    </div>
                     <LanguageSelector />
                     <CombinedThemeDropdown
                       currentUITheme={backgroundTheme}
