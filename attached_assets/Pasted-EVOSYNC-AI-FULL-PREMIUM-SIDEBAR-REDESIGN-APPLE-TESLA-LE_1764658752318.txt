@@ -1,0 +1,178 @@
+EVOSYNC AI — FULL PREMIUM SIDEBAR REDESIGN (APPLE / TESLA LEVEL)
+
+Your new sidebar will follow these principles:
+
+✔ Minimal
+✔ Elegant
+✔ Consistent
+✔ Futuristic
+✔ Zero rainbow colors
+✔ Zero childish elements
+✔ High-end automotive UI
+🎨 1. DESIGN SYSTEM — COLORS, SPACING, TYPOGRAPHY
+Color Variables
+:root {
+  --accent: #00E5FF; /* Neon Cyan */
+  --text-primary: rgba(255,255,255,0.92);
+  --text-secondary: rgba(255,255,255,0.60);
+  --text-muted: rgba(255,255,255,0.40);
+  --sidebar-bg: rgba(15,23,42,0.45);
+  --sidebar-border: rgba(255,255,255,0.05);
+  --hover-bg: rgba(0,229,255,0.10);
+  --active-bg: rgba(0,229,255,0.15);
+}
+
+🧊 2. SIDEBAR BACKGROUND (GLASS PANEL)
+.sidebar {
+  width: 270px;
+  height: 100vh;
+  background: var(--sidebar-bg);
+  backdrop-filter: blur(14px);
+  border-right: 1px solid var(--sidebar-border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 18px;
+}
+
+
+This gives you the clean Apple Vision Pro + Tesla cockpit look.
+
+🧭 3. SECTION HEADERS (No More Yellow/Purple/Random Colors)
+.sidebar-section-title {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 18px 0 6px 10px;
+  text-transform: uppercase;
+}
+
+
+Every section title is now consistent and premium.
+
+🔹 4. NAV ITEMS (Elegant, Clean, Professional)
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.nav-item svg {
+  height: 18px;
+  width: 18px;
+  stroke: var(--text-secondary);
+  transition: 0.25s;
+}
+
+✨ 5. HOVER + ACTIVE STATES (Premium Subtle Glow)
+Hover:
+.nav-item:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.nav-item:hover svg {
+  stroke: var(--accent);
+}
+
+Active:
+.nav-item.active {
+  background: var(--active-bg);
+  border-left: 3px solid var(--accent);
+  color: white;
+}
+
+.nav-item.active svg {
+  stroke: var(--accent);
+}
+
+
+This removes the childish glow and replaces it with a premium automotive neon pulse.
+
+🧩 6. COLLAPSE / EXPAND SECTION BUTTONS
+
+You don’t want “Show Mechanic” / “Show Tools” because that hides critical content.
+Instead, use minimal collapsibles:
+
+.section-collapsible {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-muted);
+  padding: 6px 10px;
+  transition: 0.2s;
+}
+
+.section-collapsible:hover {
+  color: var(--text-primary);
+}
+
+📐 7. SIDEBAR STRUCTURE (HTML / JSX)
+
+Here is the exact structure Replit should follow:
+
+<div className="sidebar">
+
+  <div className="logo-area">
+    <img src="/logo.svg" className="logo"/>
+    <p className="brand">AutoRAY</p>
+  </div>
+
+  <div className="sidebar-section">
+    <p className="sidebar-section-title">Main</p>
+    <div className="nav-item active"><IconDashboard/> Dashboard</div>
+    <div className="nav-item"><IconAssistant/> EvoSync Assistant</div>
+    <div className="nav-item"><IconCar/> My Vehicles</div>
+    <div className="nav-item"><IconMessages/> Messages</div>
+  </div>
+
+  <div className="sidebar-section">
+    <p className="sidebar-section-title">Maintenance</p>
+    <div className="nav-item"><IconClipboard/> Maintenance Plan</div>
+    <div className="nav-item"><IconAdd/> Add Maintenance</div>
+    <div className="nav-item"><IconHistory/> Service History</div>
+  </div>
+
+  <div className="sidebar-section">
+    <p className="sidebar-section-title">Vizo</p>
+    <div className="nav-item"><IconEye/> Vizo Feed</div>
+  </div>
+
+  <div className="sidebar-section">
+    <p className="sidebar-section-title">Tools</p>
+    <div className="nav-item"><IconTool/> AI Tools</div>
+  </div>
+
+  {/* ONLY if user.role === "mechanic" */}
+  <div className="sidebar-section">
+    <p className="sidebar-section-title">Mechanic</p>
+    <div className="nav-item"><IconShop/> Dashboard</div>
+    <div className="nav-item"><IconSettings/> Pricing & Services</div>
+    <div className="nav-item"><IconCalendar/> Bookings & Appointments</div>
+    <div className="nav-item"><IconInbox/> Customer Inbox</div>
+    <div className="nav-item"><IconCar/> Vehicles in Service</div>
+    <div className="nav-item"><IconStars/> Reviews</div>
+    <div className="nav-item"><IconSettings/> Shop Settings</div>
+  </div>
+
+</div>
+
+🪄 8. THE THEME FEEL
+
+This redesign now matches:
+
+✔ Tesla UI
+✔ Apple macOS Ventura / Vision Pro
+✔ Lucid Motors infotainment
+✔ Porsche Taycan digital cockpit
+✔ BMW iDrive
+
+No childish colors.
+No clutter.
+No inconsistent spacing.
+Nothing hidden.
