@@ -1,0 +1,226 @@
+Here’s a new, very explicit AI prompt you can paste into Replit AI. It focuses on:
+
+fixing the layout of the booking confirmation message
+
+making it look more like a Google Calendar–style receipt
+
+only one auto-message per booking (no spam)
+
+auto-marking the conversation as read when opened
+
+🔧 Prompt for Replit AI
+
+TASK SCOPE (DO ONLY THIS):
+Fix the layout and behavior of the automatic booking confirmation message sent to the user when a mechanic accepts a booking. Keep all existing booking logic and UI intact. Only touch the parts of the code that 1) construct the confirmation message, 2) send it into the mechanic chat, and 3) handle read / unread status.
+
+1. FIND THE CURRENT CONFIRMATION MESSAGE
+
+Search the codebase for the plain text string:
+
+"Your booking has been accepted. The mechanic is preparing for your visit."
+
+and for the formatted string that looks like:
+"Your Booking is Confirmed! Shop: ..."
+
+Identify:
+
+the function that runs when the mechanic clicks “Confirm” on a booking (Bookings & Appointments → Confirm button), likely in a backend / API handler such as booking, appointments, or mechanic controllers
+
+the helper that creates a chat message object and pushes it into the Mechanic Messages thread (user ↔ mechanic chat).
+
+We will replace the current text blob with a structured, receipt-style layout.
+
+2. BOOKING RECEIPT DESIGN (MESSAGE CONTENT)
+
+Change the confirmation message content to a multi-line, structured receipt instead of a long sentence. Use a consistent style every time a booking is accepted.
+
+New message text format (include line breaks):
+
+✅ Booking Confirmed
+
+Shop: {shopName}
+Address: {shopAddress}
+Service: {serviceName}
+Vehicle: {vehicleYear} {vehicleMake} {vehicleModel}
+Date: {formattedDate}   Time: {formattedTime}
+
+Booking ID: {bookingId}
+Status: Confirmed
+
+Thank you for booking with EvoSync. The mechanic will review your request and contact you if needed.
+
+
+Requirements:
+
+Use clear labels (Shop:, Address:, Service:, etc.), each on its own line.
+
+formattedDate and formattedTime should be user-friendly, e.g.:
+
+Saturday, December 6, 2025
+
+12:00 PM
+
+Booking ID can be the existing booking id or a short hash.
+
+Keep the final thank-you sentence so it feels like a proper receipt.
+
+If any field is missing (e.g. no address), omit that line entirely instead of showing "undefined".
+
+3. MAKE THE BUBBLE LOOK COOLER (LAYOUT / STYLE)
+
+This message is still a chat bubble, but it should visually look like a special system receipt – similar energy to a Google Calendar RSVP email, but in our cyberpunk AutoRAY theme.
+
+In the mechanic messages UI (where the blue chat bubbles appear on the right):
+
+Add a message type or flag
+
+When creating the message object, set something like:
+
+type: "system_booking_receipt"
+
+
+or add isSystem: true and category: "booking_receipt" so the frontend can style it differently from normal chat messages.
+
+Special styling for booking receipts
+In the chat render component (where messages are mapped), detect this flag:
+
+if (message.type === "system_booking_receipt") {
+  // render special receipt bubble
+} else {
+  // normal message bubble
+}
+
+
+For the receipt bubble:
+
+Use a slightly wider, card-like bubble with:
+
+rounded corners (rounded-xl or rounded-2xl)
+
+subtle border (border border-cyan-500/40)
+
+dark gradient background to match AutoRAY:
+
+from-slate-900/90 via-slate-900/80 to-cyan-900/60
+
+
+Add a tiny header row inside the bubble:
+
+📅 Booking Receipt • AutoRAY
+
+
+styled small and semi-bold.
+
+Below the header, render the multi-line text exactly as in the format from section 2 (preserve line breaks).
+
+Make field labels slightly different from values (e.g., label in text-cyan-300 and value in text-slate-50).
+
+Example JSX structure (pseudo):
+
+<div className="max-w-md ml-auto rounded-2xl border border-cyan-500/40 bg-gradient-to-br from-slate-950/90 via-slate-950/80 to-cyan-950/60 px-4 py-3 shadow-lg">
+  <div className="text-xs font-semibold text-cyan-300 mb-1 flex items-center gap-1">
+    <span>📅 Booking Receipt</span>
+    <span className="text-[10px] text-cyan-200/60">• AutoRAY</span>
+  </div>
+  <div className="text-sm whitespace-pre-line text-slate-50">
+    {message.text}
+  </div>
+</div>
+
+
+Use whitespace-pre-line so line breaks in the message string are respected.
+
+4. PREVENT SPAM / MULTIPLE CONFIRMATION MESSAGES
+
+The app is currently sending multiple “Your booking has been accepted” messages. That must stop.
+
+In the backend handler where you send the booking receipt message:
+
+Before creating/sending a new system_booking_receipt message for a booking, check if one already exists for that bookingId.
+
+If one exists, do not send another. Just return success.
+
+Pseudocode:
+
+const existingReceipt = await messagesRepo.findOne({
+  bookingId,
+  type: "system_booking_receipt",
+});
+
+if (!existingReceipt) {
+  await messagesRepo.create({
+    bookingId,
+    type: "system_booking_receipt",
+    text: formattedReceiptText,
+    senderRole: "system",
+    toUserId: customerId,
+    fromShopId: shopId,
+  });
+}
+
+
+Make sure only the mechanic’s “Confirm” action triggers this receipt. Other updates (start job, mark completed) should not create additional receipts unless explicitly designed.
+
+5. MARK MESSAGES AS READ WHEN OPENED
+
+Right now the messages tab shows a number badge, but opening the conversation doesn’t clear it. Fix that:
+
+In the mechanic messages screen, in the effect / handler that runs when:
+
+user selects a conversation or
+
+the mechanic messages tab becomes active,
+
+call an API / mutation to mark all messages in that thread as read by the current user.
+
+Example:
+
+useEffect(() => {
+  if (!activeThreadId) return;
+  markThreadAsRead(activeThreadId);
+}, [activeThreadId]);
+
+
+Backend: implement markThreadAsRead(threadId, userId) to:
+
+set readAt / isRead = true for all messages in that thread for that user
+
+update whatever counter is used for the sidebar badge.
+
+After the mutation resolves, update the local state / cache so the badge next to “Mechanic” messages goes back to 0 and disappears.
+
+6. TESTING CHECKLIST
+
+Please actually run through these steps and only finish when all of them pass:
+
+As a customer:
+
+Book a service with a mechanic.
+
+As the mechanic:
+
+Go to Bookings & Appointments → Confirm that booking.
+
+As the customer:
+
+Open Mechanic Messages.
+
+Expected:
+
+Exactly one new message appears.
+
+Message bubble uses the new receipt layout:
+
+Header: “📅 Booking Receipt • AutoRAY”
+
+Multi-line receipt with Shop, Address, Service, Vehicle, Date, Time, Booking ID, Status.
+
+The badge count on the messages sidebar goes to 0 when conversation is opened.
+
+Confirm again or refresh:
+
+No additional duplicate receipt messages should appear.
+
+Make sure normal user-typed messages still use the original chat bubble style.
+
+Do not change any unrelated features or styles. Only adjust the booking confirmation message layout, throttling logic, and mark-as-read behavior as described above.

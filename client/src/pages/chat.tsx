@@ -680,13 +680,34 @@ export default function ChatPage() {
                         const showTimestamp = idx === 0 || (messages[idx-1] && new Date(messages[idx-1].createdAt).getTime() - new Date(msg.createdAt).getTime() > 600000);
                         
                         if (isSystem) {
-                          const isBookingConfirmation = msg.content?.includes('🧾');
+                          const isBookingConfirmation = msg.content?.includes('✅') && msg.content?.includes('Booking Confirmed');
                           return (
                             <div key={msg.id} data-testid={`message-${msg.id}`}>
                               <div className={`flex py-3 px-2 ${isBookingConfirmation ? 'justify-center' : 'justify-center'}`}>
-                                <div className={isBookingConfirmation ? 'booking-confirmation-message' : 'bg-slate-700/30 border border-slate-600/50 rounded-lg px-3 py-2 text-xs text-slate-300 text-center max-w-sm'}>
-                                  {msg.content || ''}
-                                </div>
+                                {isBookingConfirmation ? (
+                                  <div className="booking-confirmation-message">
+                                    {msg.content?.split('\n').map((line: string, idx: number) => {
+                                      if (line.includes('✅')) {
+                                        return null; // The ::before pseudo-element handles the header
+                                      }
+                                      const labelMatch = line.match(/^([^:]+):/);
+                                      if (labelMatch) {
+                                        const label = labelMatch[1];
+                                        const value = line.substring(label.length + 1).trim();
+                                        return (
+                                          <div key={idx}>
+                                            <strong>{label}:</strong> {value}
+                                          </div>
+                                        );
+                                      }
+                                      return <div key={idx}>{line}</div>;
+                                    }).filter(Boolean)}
+                                  </div>
+                                ) : (
+                                  <div className="bg-slate-700/30 border border-slate-600/50 rounded-lg px-3 py-2 text-xs text-slate-300 text-center max-w-sm">
+                                    {msg.content || ''}
+                                  </div>
+                                )}
                               </div>
                             </div>
                           );
