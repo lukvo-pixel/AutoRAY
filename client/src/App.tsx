@@ -376,8 +376,8 @@ function AppContent() {
                   <div className="flex items-center gap-4">
                     <SidebarTrigger data-testid="button-sidebar-toggle" className="navbar-icon" />
                     <ExploreNav />
-                    {/* Simple inline color picker */}
-                    <div className="flex items-center gap-2 bg-white/5 px-3 py-2 rounded-lg border border-white/10">
+                    {/* Simple inline color picker - hidden on small screens */}
+                    <div className="hidden lg:flex items-center gap-2 bg-white/5 px-3 py-2 rounded-lg border border-white/10">
                       <span className="text-xs text-white/60">Theme:</span>
                       {[
                         { hex: "#00E5FF", hsl: "190 100% 50%", name: "Cyan" },
