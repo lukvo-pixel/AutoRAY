@@ -65,6 +65,21 @@
   box-shadow: 0 0 10px rgba(122, 75, 255, 0.5);
 }
 
+/* Dialog Overlay - Dark Backdrop */
+[role="dialog"] {
+  z-index: 9999 !important;
+}
+
+[data-state="open"][role="dialog"] {
+  z-index: 9999 !important;
+}
+
+/* Dialog Backdrop Overlay */
+div[role="presentation"] {
+  background: rgba(0, 0, 0, 0.6) !important;
+  z-index: 9998 !important;
+}
+
 /* Ensure proper viewport scaling and prevent zoom-in on load */
 html {
   width: 100%;

@@ -385,9 +385,42 @@ export default function MechanicBookingsPage() {
 
       {/* BOOKING DETAILS MODAL */}
       <Dialog open={showDetailsModal} onOpenChange={setShowDetailsModal}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto booking-details-modal">
+          <style>{`
+            .booking-details-modal {
+              background: rgba(20, 20, 40, 0.95) !important;
+              backdrop-filter: blur(18px) !important;
+              border: 1px solid rgba(0, 255, 255, 0.25) !important;
+              box-shadow: 0 0 25px rgba(0, 255, 255, 0.2), inset 0 0 20px rgba(0, 255, 255, 0.05) !important;
+              color: #fff !important;
+            }
+            
+            .booking-details-modal * {
+              opacity: 1 !important;
+            }
+            
+            .booking-details-modal h4,
+            .booking-details-modal p {
+              color: #fff !important;
+              opacity: 1 !important;
+            }
+            
+            .booking-details-modal .text-muted-foreground {
+              color: rgba(255, 255, 255, 0.7) !important;
+              opacity: 1 !important;
+            }
+            
+            .booking-details-modal button {
+              opacity: 1 !important;
+            }
+            
+            .booking-details-modal .bg-slate-900\\/40 {
+              background: rgba(15, 23, 42, 0.6) !important;
+              opacity: 1 !important;
+            }
+          `}</style>
           <DialogHeader>
-            <DialogTitle>Booking Details</DialogTitle>
+            <DialogTitle className="text-white">Booking Details</DialogTitle>
           </DialogHeader>
 
           {selectedBooking && (
@@ -395,16 +428,16 @@ export default function MechanicBookingsPage() {
               {/* LEFT: Customer & Vehicle Info */}
               <div className="space-y-4 pb-4 border-b border-slate-700/20">
                 <div>
-                  <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">Customer Information</h4>
-                  <div className="space-y-2 p-4 bg-slate-900/40 rounded-lg border border-slate-700/20">
-                    <p className="font-semibold">
+                  <h4 className="text-xs font-semibold text-cyan-400 mb-2 uppercase">Customer Information</h4>
+                  <div className="space-y-2 p-4 bg-slate-900/60 rounded-lg border border-cyan-500/30">
+                    <p className="font-semibold text-white">
                       {selectedBooking.user?.firstName} {selectedBooking.user?.lastName}
                     </p>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-2 text-sm text-cyan-200">
                       <Phone className="h-4 w-4" />
                       {selectedBooking.user?.phoneNumber || "No phone"}
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-2 text-sm text-cyan-200">
                       <Mail className="h-4 w-4" />
                       {selectedBooking.user?.email || "No email"}
                     </div>
@@ -412,24 +445,24 @@ export default function MechanicBookingsPage() {
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">Vehicle Details</h4>
-                  <div className="space-y-2 p-4 bg-slate-900/40 rounded-lg border border-slate-700/20">
-                    <p className="font-semibold">
+                  <h4 className="text-xs font-semibold text-cyan-400 mb-2 uppercase">Vehicle Details</h4>
+                  <div className="space-y-2 p-4 bg-slate-900/60 rounded-lg border border-cyan-500/30">
+                    <p className="font-semibold text-white">
                       {selectedBooking.vehicle?.year} {selectedBooking.vehicle?.make} {selectedBooking.vehicle?.model}
                     </p>
                     {selectedBooking.vehicle?.vin && (
-                      <p className="text-sm text-muted-foreground">VIN: {selectedBooking.vehicle.vin}</p>
+                      <p className="text-sm text-cyan-200">VIN: {selectedBooking.vehicle.vin}</p>
                     )}
                     {selectedBooking.vehicle?.currentMileage && (
-                      <p className="text-sm text-muted-foreground">Mileage: {selectedBooking.vehicle.currentMileage} mi</p>
+                      <p className="text-sm text-cyan-200">Mileage: {selectedBooking.vehicle.currentMileage} mi</p>
                     )}
                   </div>
                 </div>
 
                 {selectedBooking.description && (
                   <div>
-                    <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">Customer Notes</h4>
-                    <p className="p-4 bg-slate-900/40 rounded-lg border border-slate-700/20 text-sm">
+                    <h4 className="text-xs font-semibold text-cyan-400 mb-2 uppercase">Customer Notes</h4>
+                    <p className="p-4 bg-slate-900/60 rounded-lg border border-cyan-500/30 text-sm text-white">
                       {selectedBooking.description}
                     </p>
                   </div>
@@ -439,31 +472,31 @@ export default function MechanicBookingsPage() {
               {/* RIGHT: Service & Status Info */}
               <div className="space-y-4 pb-4 border-b border-slate-700/20">
                 <div>
-                  <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">Service Requested</h4>
-                  <p className="p-4 bg-slate-900/40 rounded-lg border border-slate-700/20 font-semibold">
+                  <h4 className="text-xs font-semibold text-cyan-400 mb-2 uppercase">Service Requested</h4>
+                  <p className="p-4 bg-slate-900/60 rounded-lg border border-cyan-500/30 font-semibold text-white">
                     {selectedBooking.serviceNeeded}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">Appointment Date</h4>
-                    <p className="p-4 bg-slate-900/40 rounded-lg border border-slate-700/20 font-semibold text-sm">
+                    <h4 className="text-xs font-semibold text-cyan-400 mb-2 uppercase">Appointment Date</h4>
+                    <p className="p-4 bg-slate-900/60 rounded-lg border border-cyan-500/30 font-semibold text-sm text-white">
                       {selectedBooking.preferredDate ? format(new Date(selectedBooking.preferredDate), "MMM d, yyyy h:mm a") : "Not scheduled"}
                     </p>
                   </div>
                   <div>
-                    <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">Price Estimate</h4>
-                    <p className="p-4 bg-slate-900/40 rounded-lg border border-slate-700/20 font-semibold text-sm">
+                    <h4 className="text-xs font-semibold text-cyan-400 mb-2 uppercase">Price Estimate</h4>
+                    <p className="p-4 bg-slate-900/60 rounded-lg border border-cyan-500/30 font-semibold text-sm text-white">
                       ${selectedBooking.estimatedPrice || "TBD"}
                     </p>
                   </div>
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">Status</h4>
+                  <h4 className="text-xs font-semibold text-cyan-400 mb-2 uppercase">Status</h4>
                   <Select value={selectedBooking.status} onValueChange={handleStatusChange} disabled={updateStatusMutation.isPending}>
-                    <SelectTrigger className="bg-slate-900/40 border-slate-700/40">
+                    <SelectTrigger className="bg-slate-900/60 border-cyan-500/30 text-white">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -479,19 +512,19 @@ export default function MechanicBookingsPage() {
 
               {/* Mechanic Notes */}
               <div>
-                <h4 className="text-xs font-semibold text-muted-foreground mb-2 uppercase">Mechanic Notes</h4>
+                <h4 className="text-xs font-semibold text-cyan-400 mb-2 uppercase">Mechanic Notes</h4>
                 <Textarea
                   value={mechanicNotes}
                   onChange={(e) => setMechanicNotes(e.target.value)}
                   placeholder="Add internal notes about this booking..."
-                  className="bg-slate-900/40 border-slate-700/40 min-h-24"
+                  className="bg-slate-900/60 border-cyan-500/30 text-white placeholder:text-cyan-300/50 min-h-24"
                 />
               </div>
             </div>
           )}
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowDetailsModal(false)}>
+            <Button variant="outline" onClick={() => setShowDetailsModal(false)} className="text-white">
               Close
             </Button>
           </DialogFooter>
