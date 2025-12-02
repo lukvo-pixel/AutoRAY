@@ -35,6 +35,7 @@ export function BookingModal({
   const [description, setDescription] = useState("");
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [selectedTime, setSelectedTime] = useState<string>("");
+  const [isDateTimeSelected, setIsDateTimeSelected] = useState(false);
 
   useEffect(() => {
     if (open) {
@@ -44,6 +45,7 @@ export function BookingModal({
       setDescription("");
       setSelectedDate(undefined);
       setSelectedTime("");
+      setIsDateTimeSelected(false);
     }
   }, [open, prefilledVehicle?.id, prefilledMechanic?.id, prefilledService]);
 
@@ -82,10 +84,11 @@ export function BookingModal({
     },
     onSuccess: () => {
       toast({
-        title: "Appointment Requested!",
-        description: "Your service appointment request has been sent to the mechanic. They will contact you to confirm.",
+        title: "Request Sent!",
+        description: "Your booking request has been sent to the mechanic. Once they accept, your calendar slot will be confirmed.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/mechanics", selectedMechanicId, "availability"] });
       queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
       onOpenChange(false);
     },
@@ -98,7 +101,13 @@ export function BookingModal({
     },
   });
 
-  const handleSubmit = () => {
+  const handleDateTimeSelect = (date: Date, time: string) => {
+    setSelectedDate(date);
+    setSelectedTime(time);
+    setIsDateTimeSelected(true);
+  };
+
+  const handleSendRequest = () => {
     if (!selectedVehicleId || !selectedMechanicId || !serviceType) {
       toast({
         title: "Missing Information",
@@ -108,16 +117,20 @@ export function BookingModal({
       return;
     }
 
-    // Combine date and time into a single datetime
-    let finalDateTime = null;
-    if (selectedDate && selectedTime) {
-      const [hours, minutes] = selectedTime.split(":").map(Number);
-      const combined = new Date(selectedDate);
-      combined.setHours(hours, minutes, 0, 0);
-      finalDateTime = combined.toISOString();
-    } else if (selectedDate) {
-      finalDateTime = selectedDate.toISOString();
+    if (!selectedDate || !selectedTime) {
+      toast({
+        title: "Select Date & Time",
+        description: "Please click on an available time slot in the calendar.",
+        variant: "destructive",
+      });
+      return;
     }
+
+    // Combine date and time into a single datetime
+    const [hours, minutes] = selectedTime.split(":").map(Number);
+    const combined = new Date(selectedDate);
+    combined.setHours(hours, minutes, 0, 0);
+    const finalDateTime = combined.toISOString();
 
     createBookingMutation.mutate({
       mechanicId: selectedMechanicId,
@@ -251,19 +264,26 @@ export function BookingModal({
           <div className="space-y-2">
             <Label>Preferred Date & Time</Label>
             {selectedMechanicId ? (
-              <WeeklyCalendar
-                mechanicId={selectedMechanicId}
-                bookedTimes={bookedTimes}
-                selectedDateTime={
-                  selectedDate && selectedTime
-                    ? { date: selectedDate, time: selectedTime }
-                    : null
-                }
-                onSelectDateTime={(date, time) => {
-                  setSelectedDate(date);
-                  setSelectedTime(time);
-                }}
-              />
+              <>
+                <WeeklyCalendar
+                  mechanicId={selectedMechanicId}
+                  bookedTimes={bookedTimes}
+                  selectedDateTime={
+                    selectedDate && selectedTime
+                      ? { date: selectedDate, time: selectedTime }
+                      : null
+                  }
+                  onSelectDateTime={handleDateTimeSelect}
+                />
+                {isDateTimeSelected && selectedDate && selectedTime && (
+                  <div className="p-3 rounded-lg bg-accent/10 border border-accent/30 flex items-start gap-2">
+                    <div className="flex-1">
+                      <p className="text-sm font-medium">Selected: {format(selectedDate, "EEE, MMM d, yyyy")} at {selectedTime}</p>
+                      <p className="text-xs text-muted-foreground mt-1">Click "Send Request" to book with the mechanic for confirmation.</p>
+                    </div>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="w-full p-6 bg-slate-900/40 border border-slate-700/40 rounded-md flex items-center justify-center text-center">
                 <p className="text-sm text-muted-foreground">Select a mechanic above to view availability.</p>
@@ -293,18 +313,18 @@ export function BookingModal({
             Cancel
           </Button>
           <Button
-            onClick={handleSubmit}
-            disabled={createBookingMutation.isPending || !selectedVehicleId || !selectedMechanicId || !serviceType || !selectedDate || !selectedTime}
+            onClick={handleSendRequest}
+            disabled={createBookingMutation.isPending || !selectedVehicleId || !selectedMechanicId || !serviceType || !isDateTimeSelected}
             className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600"
-            data-testid="button-submit-booking"
+            data-testid="button-send-request-booking"
           >
             {createBookingMutation.isPending ? (
               <>
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Booking...
+                Sending...
               </>
             ) : (
-              "Request Appointment"
+              "Send Request"
             )}
           </Button>
         </DialogFooter>
