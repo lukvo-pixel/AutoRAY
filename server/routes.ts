@@ -4676,6 +4676,8 @@ You behave EXACTLY like a real professional mechanic.
       booking = await storage.updateBooking(booking.id, { conversationId: conversation.id });
       
       // Send booking confirmation message immediately
+      // Fetch mechanic details first
+      const mechanicDetails = await storage.getMechanicById(mechanicId);
       const bookingVehicle = booking.vehicleId ? await storage.getVehicle(booking.vehicleId) : null;
       const appointmentDate = booking.preferredDate
         ? new Date(booking.preferredDate).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })
@@ -4685,8 +4687,8 @@ You behave EXACTLY like a real professional mechanic.
         : "Not specified";
       
       const vehicleInfo = bookingVehicle ? `${bookingVehicle.year} ${bookingVehicle.make} ${bookingVehicle.model}` : "Not available";
-      const shopName = mechanic?.businessName || "Your Mechanic";
-      const shopAddr = mechanic?.address || "Location not specified";
+      const shopName = mechanicDetails?.businessName || "Your Mechanic";
+      const shopAddr = mechanicDetails?.address || "Location not specified";
       const serviceName = booking.serviceNeeded || "Service";
       
       const bookingReceiptData = {
@@ -4701,7 +4703,7 @@ You behave EXACTLY like a real professional mechanic.
       };
       
       // Get mechanic user ID for receiver
-      const mechanicUserId = mechanic?.userId;
+      const mechanicUserId = mechanicDetails?.userId;
       
       // Create message with booking_receipt type - sent FROM system/mechanic TO customer
       await storage.createMessage(conversation.id, userId, JSON.stringify(bookingReceiptData), "booking_receipt", mechanicUserId, "client");
