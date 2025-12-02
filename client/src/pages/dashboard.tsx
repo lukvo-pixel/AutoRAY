@@ -601,7 +601,12 @@ export default function Dashboard() {
         <SeasonBar />
       </div>
 
-      {/* Advanced AI Insights Panel - BEFORE Vehicle System Health */}
+      {/* EvoSync Predictive Maintenance Summary - Moved Above Analytics */}
+      <div className="w-full">
+        <EvoSyncPredictiveMaintenance systemHealth={systemHealth} />
+      </div>
+
+      {/* Advanced AI Insights Panel - Now Below Predictive Maintenance */}
       <div className="w-full">
         <AdvancedAIInsights 
           vehicle={activeVehicle}
@@ -609,11 +614,6 @@ export default function Dashboard() {
           predictions={aiPredictions?.predictions || aiPredictions || comprehensivePredictions}
           analytics={aiAnalytics || vehicleAnalytics}
         />
-      </div>
-
-      {/* EvoSync Predictive Maintenance Summary */}
-      <div className="w-full">
-        <EvoSyncPredictiveMaintenance systemHealth={systemHealth} />
       </div>
 
       {/* Vehicle System Health Grid - Three Column Responsive Layout */}

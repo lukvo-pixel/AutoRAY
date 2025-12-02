@@ -1,0 +1,124 @@
+REPLIT AI FIX PROMPT — Move Predictive Maintenance Above Smart Analytics + Prettier UI + Better Text
+
+Paste this entire prompt into Replit AI:
+
+TASK 1 — Move Predictive Maintenance Above Smart Analytics
+
+Reorder the layout so the Predictive Maintenance section appears immediately under the season section (or whatever top section exists).
+
+Smart Analytics should come underneath Predictive Maintenance.
+
+Ensure spacing and margins stay consistent with the rest of the dashboard.
+
+TASK 2 — Make Predictive Maintenance Prettier
+
+Redesign the Predictive Maintenance card with these rules:
+
+🔹 Style Requirements
+
+Use the same dark glassmorphism style as your Smart Analytics cards
+
+Slight neon blue accent (subtle, not oversaturated)
+
+Add a thin glowing border only around the outside
+
+Add a small icon next to the title (like a waveform or heartbeat icon)
+
+🔹 Content Layout
+
+Inside the Predictive Maintenance card, show:
+
+Predictive Maintenance
+Overall System Health
+[ Health Bar ]
+Powered by EvoSync AI Analysis
+
+
+If health < 60%, show:
+
+EvoSync recommends reviewing your system for potential maintenance needs.
+
+
+If health ≥ 60%, show:
+
+Your vehicle is operating within normal parameters.
+
+
+Everything should stay clean and minimal.
+
+TASK 3 — Improve Smart Analytics Text (More AI, but simple)
+
+Update each Smart Analytics card to include one extra line of descriptive AI insight under the main line.
+
+Example updates:
+
+SUMMARY
+
+Current: “Vehicle operating condition overview”
+Replace with:
+
+“Your vehicle is performing within expected parameters based on mileage and recent driving behavior.”
+
+EFFICIENCY TRENDS
+
+Add:
+
+“Fuel and system efficiency have shown slight improvements over the last 30 days.”
+
+RECOMMENDED ACTIONS
+
+Add:
+
+“These actions help maintain long-term system stability and reduce future repair costs.”
+
+DRIVING BEHAVIOR
+
+Add:
+
+“AI analysis indicates safe and consistent driving patterns, lowering wear on major components.”
+
+ANOMALIES DETECTED
+
+Add:
+
+“No irregular patterns detected in your vehicle’s telemetry data.”
+
+FRAUD & HISTORY INTEGRITY
+
+Add:
+
+“Your odometer readings and VIN history are consistent across verified databases.”
+
+RECALLS
+
+Add:
+
+“No open recalls were found for this vehicle based on national recall databases.”
+
+INSURANCE IMPACT
+
+Add:
+
+“Higher scores may reduce insurance premiums over time.”
+
+TASK 4 — Maintain Visual Consistency
+
+Do NOT change the theme colors drastically
+
+No overly bright colors
+
+Keep the dark neon cyber aesthetic
+
+Maintain spacing, shadows, and rounding consistent with the rest of the UI
+
+OUTPUT REQUIRED
+
+Return:
+
+Updated JSX/TSX markup
+
+Updated CSS / Tailwind classes
+
+Updated descriptive text
+
+New layout ordering with Predictive Maintenance above Smart Analytics

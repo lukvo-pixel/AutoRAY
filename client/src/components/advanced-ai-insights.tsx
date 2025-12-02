@@ -1,248 +1,81 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { AlertTriangle, TrendingUp, CheckCircle2, Activity, Zap, Shield, DollarSign, Brain, Gauge } from "lucide-react";
-import type { Vehicle } from "@shared/schema";
-import { useQuery } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { Activity, Zap } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-interface AdvancedAIInsightsProps {
-  vehicle?: Vehicle;
-  vehicleId?: string;
-  predictions?: any[];
-  analytics?: any;
+interface SystemHealth {
+  systemName: string;
+  healthScore: number;
+  confidence?: string;
+  topFactors?: string[];
 }
 
-export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analytics }: AdvancedAIInsightsProps) {
-  // Fetch real market value for vehicle
-  const { data: marketValue } = useQuery({
-    queryKey: ["market-value", vehicleId, vehicle?.currentMileage],
-    queryFn: async () => {
-      const res = await apiRequest("GET", `/api/valuation/${vehicleId}`);
-      return res.json();
-    },
-    enabled: !!vehicleId,
-  });
+interface EvoSyncPredictiveMaintenanceProps {
+  systemHealth?: SystemHealth[];
+}
 
-  // Fetch smart analytics for current vehicle
-  const { data: smartAnalytics, isLoading: analyticsLoading } = useQuery({
-    queryKey: ["smart-analytics", vehicleId, vehicle?.currentMileage],
-    queryFn: async () => {
-      const res = await apiRequest("GET", `/api/analytics/${vehicleId}`);
-      return res.json();
-    },
-    enabled: !!vehicleId,
-  });
-  const formatCostRange = (item: any) => {
-    if (item.userCostRange) {
-      return `$${item.userCostRange[0]}${item.userCostRange[1] !== item.userCostRange[0] ? `-$${item.userCostRange[1]}` : ''}`;
+export function EvoSyncPredictiveMaintenance({ systemHealth = [] }: EvoSyncPredictiveMaintenanceProps) {
+  // Calculate overall health percentage
+  const calculateOverallHealth = () => {
+    if (!systemHealth || systemHealth.length === 0) {
+      return 100;
     }
-    if (item.localCostRange) {
-      return `$${item.localCostRange[0]}-$${item.localCostRange[1]}`;
-    }
-    if (item.nationalAverage) {
-      return `$${item.nationalAverage[0]}-$${item.nationalAverage[1]}`;
-    }
-    return '';
+    const scores = systemHealth.map(s => s.healthScore || 50);
+    const avgScore = scores.reduce((a, b) => a + b, 0) / scores.length;
+    return Math.round(avgScore);
   };
 
-  const formatSavings = (item: any) => {
-    if (item.estimatedSavings && item.estimatedSavings > 0) {
-      return `Save $${item.estimatedSavings}`;
+  const overallHealth = calculateOverallHealth();
+  
+  // Determine recommendation text based on health
+  const getRecommendation = () => {
+    if (overallHealth < 60) {
+      return "EvoSync recommends reviewing your system for potential maintenance needs.";
     }
-    return '';
-  };
-
-  const getIconForComponent = (component: string) => {
-    const lower = component.toLowerCase();
-    if (lower.includes('tire')) return AlertTriangle;
-    if (lower.includes('filter')) return Activity;
-    if (lower.includes('oil')) return Zap;
-    if (lower.includes('brake')) return Shield;
-    return Activity;
-  };
-
-  const riskCategories = predictions && predictions.length > 0 
-    ? predictions.slice(0, 3).map((p: any) => ({
-        icon: getIconForComponent(p.component || p.componentName || ''),
-        title: p.component || p.componentName || 'Maintenance',
-        risk: p.failureRisk || `${p.failureRiskPercent || 0}%`,
-        urgency: p.urgency || p.severity || 'Medium',
-        timeframe: p.timeframeMonths ? `${p.timeframeMonths} months` : p.timeframeMiles ? `${Math.round(p.timeframeMiles / 1000)}k miles` : '',
-        cost: formatCostRange(p),
-        dealershipCost: p.dealershipCostRange ? `$${p.dealershipCostRange[0]}-$${p.dealershipCostRange[1]}` : null,
-        localCost: p.localMechanicCostRange ? `$${p.localMechanicCostRange[0]}-$${p.localMechanicCostRange[1]}` : p.localCostRange ? `$${p.localCostRange[0]}-$${p.localCostRange[1]}` : null,
-        nationalAvg: p.nationalAverageCostRange ? `$${p.nationalAverageCostRange[0]}-$${p.nationalAverageCostRange[1]}` : p.nationalAverage ? `$${p.nationalAverage[0]}-$${p.nationalAverage[1]}` : null,
-        userCost: p.userTypicalCost ? `$${p.userTypicalCost}` : p.userCostRange ? `$${p.userCostRange[0]}` : null,
-        savings: p.estimatedSavings ? `Save $${p.estimatedSavings}` : formatSavings(p),
-        color: p.riskLevel === 'critical' ? 'red' : p.riskLevel === 'high' ? 'orange' : p.riskLevel === 'medium' ? 'yellow' : 'green',
-      }))
-    : [];
-
-  const analyticsData = smartAnalytics ? [
-    { 
-      title: "Summary", 
-      icon: Brain, 
-      value: smartAnalytics.summary || "Good", 
-      description: "Vehicle operating condition overview", 
-      color: smartAnalytics.summary === "Excellent" ? "green" : smartAnalytics.summary === "Good" ? "green" : smartAnalytics.summary === "Fair" ? "yellow" : "red" 
-    },
-    { 
-      title: "Driving Behavior", 
-      icon: Gauge, 
-      value: smartAnalytics.drivingBehavior || "Safe", 
-      description: "Estimated driving style based on age & mileage", 
-      color: smartAnalytics.drivingBehavior === "Safe" ? "green" : smartAnalytics.drivingBehavior === "Moderate" ? "yellow" : "orange" 
-    },
-    { 
-      title: "Efficiency Trends", 
-      icon: TrendingUp, 
-      value: smartAnalytics.efficiencyTrend || "+5%", 
-      description: "Change over the last 30 days (simulated)", 
-      color: smartAnalytics.efficiencyTrend?.includes("+") ? "green" : "orange" 
-    },
-    { 
-      title: "Anomalies Detected", 
-      icon: AlertTriangle, 
-      value: Array.isArray(smartAnalytics?.anomaliesDetected)
-        ? `${smartAnalytics.anomaliesDetected.length} detected`
-        : smartAnalytics?.anomaliesDetected ?? "0",
-      description: Array.isArray(smartAnalytics?.anomaliesDetected)
-        ? smartAnalytics.anomaliesDetected
-            .map((a: any) =>
-              typeof a === "string"
-                ? a
-                : a.description || a.type || a.code || "Unknown anomaly"
-            )
-            .join(", ")
-        : "No anomalies detected",
-      color: Array.isArray(smartAnalytics?.anomaliesDetected) && smartAnalytics.anomaliesDetected.length > 0 ? "orange" : "green" 
-    },
-    { 
-      title: "Recommended Actions", 
-      icon: Zap, 
-      value: smartAnalytics.recommendedAction?.split(" ")[0] || "Maintain", 
-      description: smartAnalytics.recommendedAction || "Maintain regular service intervals", 
-      color: "blue" 
-    },
-    { 
-      title: "Fraud & History Integrity", 
-      icon: Shield, 
-      value: smartAnalytics.fraudStatus || "Clean", 
-      description: "Odometer & history check", 
-      color: smartAnalytics.fraudStatus === "Clean" ? "green" : "orange" 
-    },
-    { 
-      title: "Resale Value Forecast", 
-      icon: DollarSign, 
-      value: marketValue ? `$${Math.round(marketValue).toLocaleString()}` : "Estimating...", 
-      description: marketValue 
-        ? `Estimated value based on ${vehicle?.year} ${vehicle?.make} ${vehicle?.model} with ${vehicle?.currentMileage?.toLocaleString() || 0} miles`
-        : "Loading market value...", 
-      color: "orange" 
-    },
-    { 
-      title: "Safety & Recall Alerts", 
-      icon: Shield, 
-      value: `${smartAnalytics.recallsCount || 0} recalls`, 
-      description: "Open recalls found for this vehicle", 
-      color: (smartAnalytics.recallsCount || 0) === 0 ? "green" : "orange" 
-    },
-    { 
-      title: "Driving Risk & Insurance Impact", 
-      icon: Activity, 
-      value: `${smartAnalytics.riskScore || 50}/100`, 
-      description: "Higher score = higher risk / premium", 
-      color: (smartAnalytics.riskScore || 50) > 70 ? "orange" : "green" 
-    },
-  ] : [];
-
-  const getRiskColor = (urgency: string) => {
-    switch (urgency) {
-      case "Critical": return "border-red-500/30 bg-red-500/5";
-      case "Medium": return "border-yellow-500/30 bg-yellow-500/5";
-      default: return "border-green-500/30 bg-green-500/5";
-    }
-  };
-
-  const getUrgencyColor = (urgency: string) => {
-    switch (urgency) {
-      case "Critical": return "text-red-400";
-      case "Medium": return "text-yellow-400";
-      default: return "text-green-400";
-    }
-  };
-
-  const getCardColor = (color: string) => {
-    switch (color) {
-      case "red": return "border-red-500/20 bg-red-500/5";
-      case "yellow": return "border-yellow-500/20 bg-yellow-500/5";
-      case "green": return "border-green-500/20 bg-green-500/5";
-      case "orange": return "border-orange-500/20 bg-orange-500/5";
-      case "blue": return "border-blue-500/20 bg-blue-500/5";
-      default: return "border-primary/20 bg-primary/5";
-    }
-  };
-
-  const getIconColor = (color: string) => {
-    switch (color) {
-      case "red": return "text-red-400";
-      case "yellow": return "text-yellow-400";
-      case "green": return "text-green-400";
-      case "orange": return "text-orange-400";
-      case "blue": return "text-blue-400";
-      default: return "text-primary";
-    }
+    return "Your vehicle is operating within normal parameters.";
   };
 
   return (
-    <div data-testid="section-ai-insights" className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent mb-2">
-          Advanced AI Insights
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {vehicle ? `AI-powered analysis for ${vehicle.year} ${vehicle.make} ${vehicle.model}` : "AI-powered vehicle analysis"}
-        </p>
-      </div>
+    <Card className="bg-gradient-to-br from-cyan-500/8 via-blue-500/5 to-transparent backdrop-blur-md border border-cyan-500/30 shadow-lg shadow-cyan-500/10 overflow-hidden hover-elevate transition-all">
+      <CardHeader className="pb-2">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Activity className="h-5 w-5 text-cyan-400 flex-shrink-0 animate-pulse" />
+          <span className="text-white">Predictive Maintenance</span>
+        </CardTitle>
+      </CardHeader>
 
-      <div className="grid gap-6">
-        {/* Smart Analytics - Full Width */}
-        <div className="flex flex-col w-full">
-          <div className="flex items-center gap-2 mb-4">
-            <Brain className="h-5 w-5 text-purple-400" />
-            <h3 className="text-lg font-semibold">Smart Analytics</h3>
-            <Badge variant="outline" className="ml-auto text-xs border-purple-500/30 text-purple-500">
-              AI Insights
-            </Badge>
+      <CardContent className="space-y-4">
+        {/* Overall Health Bar */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-white/80">Overall System Health</span>
+            <span className={`text-sm font-bold ${
+              overallHealth < 60 ? "text-orange-400" : "text-cyan-400"
+            }`}>{overallHealth}%</span>
           </div>
-          <div className="grid grid-cols-2 gap-4 w-full">
-            {analyticsData.map((item, idx) => {
-              const ItemIcon = item.icon;
-              return (
-                <div 
-                  key={idx} 
-                  className="backdrop-blur-md border border-white/5 rounded-lg p-3 transition-all duration-300 hover:-translate-y-0.5"
-                  style={{
-                    background: `linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%)`,
-                  }}
-                  data-testid={`analytics-card-${item.title.toLowerCase()}`}
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-start gap-2">
-                      <ItemIcon className={`h-4 w-4 ${getIconColor(item.color)} flex-shrink-0 mt-0.5`} />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">{item.title}</p>
-                        <p className={`text-sm font-bold ${getIconColor(item.color)} mt-0.5`}>{item.value}</p>
-                      </div>
-                    </div>
-                  </div>
-                  <p className="text-xs text-muted-foreground/50 mt-2">{item.description}</p>
-                </div>
-              );
-            })}
+          
+          {/* Gradient Health Bar with Glow */}
+          <div className="w-full bg-cyan-900/20 rounded-full h-3 overflow-hidden border border-cyan-500/20 shadow-md shadow-cyan-500/10">
+            <div
+              className={`h-full transition-all duration-500 rounded-full ${
+                overallHealth < 60 
+                  ? "bg-gradient-to-r from-orange-500 via-orange-400 to-orange-300" 
+                  : "bg-gradient-to-r from-cyan-500 via-teal-500 to-cyan-400"
+              }`}
+              style={{ width: `${overallHealth}%` }}
+            />
           </div>
         </div>
-      </div>
-    </div>
+
+        {/* AI Recommendation Text */}
+        <p className="text-xs text-white/70 leading-relaxed">
+          {getRecommendation()}
+        </p>
+
+        {/* EvoSync Branding */}
+        <div className="flex items-center gap-1.5 pt-2 border-t border-cyan-500/10">
+          <Zap className="h-3 w-3 text-purple-400" />
+          <span className="text-xs text-white/60">Powered by EvoSync AI Analysis</span>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
