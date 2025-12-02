@@ -1,0 +1,105 @@
+I need you to update the mechanic/user chat system message layout.
+Right now, booking confirmation messages appear as plain blue text in a normal chat bubble.
+THIS MUST BE UPDATED.
+
+🔧 WHAT TO CHANGE
+1. Locate the chat message component
+
+Search for the file that renders individual chat messages.
+It is usually named one of the following:
+
+ChatMessage.tsx
+
+MessageBubble.tsx
+
+MessageItem.tsx
+
+components/chat/Message.tsx
+
+Or inside: mechanic/messages or messages/components
+
+Once you locate the component, MODIFY the rendering of system-generated booking confirmation messages.
+
+🎨 NEW DESIGN REQUIREMENTS
+
+Change the booking confirmation message into a boxed card layout, similar to booking confirmation SMS examples (Google Calendar / Hotel / Appointment confirmation style).
+
+Replace the current plain sentence with a styled message card:
+
+🔲 NEW MESSAGE STYLE (Replace With This Layout)
+┌──────────────────────────────────────────────┐
+│  ✅ Booking Confirmed                        │
+│                                              │
+│  Shop: {shopName}                            │
+│  Address: {shopAddress}                      │
+│  Service: {serviceName}                      │
+│  Vehicle: {year} {make} {model}              │
+│  Date: {appointmentDate}                     │
+│  Time: {appointmentTime}                     │
+│                                              │
+│  Thank you for booking with EvoSync!         │
+│  Your mechanic will review and contact you   │
+│  if needed.                                  │
+└──────────────────────────────────────────────┘
+
+🎨 STYLING REQUIREMENTS
+
+Apply the EvoSync cyberpunk theme:
+
+Card background: rgba(0, 15, 35, 0.65) (glassmorphic)
+
+Border: 1px solid rgba(0, 255, 255, 0.4)
+
+Border radius: 12px
+
+Text color: #cfeaff
+
+“Booking Confirmed” header: gradient blue/cyan
+
+Add a small calendar or checkmark icon at the top-left
+
+Add padding: 16px
+
+Limit width so the message doesn’t stretch across the entire screen
+
+Animate fade-in when message is sent
+
+💬 DATA REQUIRED IN THE CARD
+
+You must include:
+
+Shop Name
+
+Shop Address
+
+Service Name
+
+Vehicle Year / Make / Model
+
+Date
+
+Time
+
+These values are already available in the booking confirmation payload — use them.
+
+🔔 MESSAGING BEHAVIOR FIX
+1. Mark messages as read
+
+When the user opens a conversation, automatically call whichever endpoint your system uses to set messages as read = true.
+This MUST clear the unread count badge.
+
+2. Throttle confirmations
+
+Prevent duplicate confirmation messages — send only one when the mechanic accepts.
+
+🔧 DO NOT TOUCH ANYTHING ELSE
+
+Only update:
+
+The chat UI layout for confirmation messages
+
+The message-read behavior
+
+The duplicate spam fix
+
+Do NOT modify booking logic, scheduling, backend routes, or database schemas.
