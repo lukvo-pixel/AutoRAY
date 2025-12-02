@@ -1,0 +1,64 @@
+IMPORTANT — FIX ALL MESSAGE SYSTEM ERRORS BELOW:
+
+1. CREATE A SEPARATE CONVERSATION PER BOOKING
+Right now all messages are sent to the same mechanic chat. 
+Modify the backend so that each new booking automatically creates a NEW conversationId.
+
+Rules:
+- conversation should be created using: customerId + mechanicId + bookingId
+- DO NOT re-use existing conversationIds
+- Store conversationId inside the booking record
+- When sending a receipt or mechanic acceptance, always use booking.conversationId
+
+2. FIX MESSAGE RENDERING BUGS
+Messages are overlapping because React is not using unique keys.
+Update the message mapping:
+
+<MessageBubble key={message.id} ... />
+
+Ensure each message has a unique database ID.
+
+3. FIX TIMESTAMP BUGS
+Timestamps should use the actual time the backend sends.
+Do NOT hardcode anything.
+Convert timestamps to local timezone on frontend.
+
+4. SEPARATE CHAT THREADS IN INBOX
+Make the inbox show ONE thread per conversationId.
+
+Inbox rules:
+- Last message preview = most recent message in that conversation
+- If conversation has unread messages, show unread badge count
+
+5. FIX UNREAD MESSAGE COUNTER
+When user opens a conversation:
+- call markMessagesAsRead(conversationId)
+- update database field for each message: read = true
+- unread badge should disappear in inbox
+
+6. FIX BOOKING RECEIPT MESSAGE LAYOUT
+Format the confirmation message as a BOX with cleaner structure.
+
+EXAMPLE FORMAT TO RENDER:
+
+------------------------------------
+   Booking Confirmation
+------------------------------------
+Shop: {shopName}
+Service: {serviceName}
+Vehicle: {year} {make} {model}
+Date: {date}
+Time: {time}
+Address: {address}
+
+Thank you for booking with EvoSync!
+The mechanic will contact you if needed.
+------------------------------------
+
+Use a rounded-rectangle message bubble instead of the long stretched one.
+
+7. DO NOT MERGE MULTIPLE RECEIPTS INTO ONE BUBBLE
+Each message should appear as its OWN bubble.
+
+8. ENSURE CHAT SCROLL DOES NOT JUMP OR STACK MESSAGES
+Each new message should append to bottom properly.
