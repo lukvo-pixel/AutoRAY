@@ -1,0 +1,73 @@
+Fix the booking system so that a confirmation message is ALWAYS generated when a user successfully books an appointment with a mechanic. The confirmation message should automatically send to the user’s inbox/chat with the following details:
+
+Mechanic Shop Name
+
+Shop Address / Location
+
+Selected Service Type
+
+Appointment Date
+
+Appointment Time
+
+Booking ID (if available)
+
+IMPORTANT REQUIREMENTS:
+1. Add server-side logic to send the message
+
+After a booking is created in the backend (POST /api/bookings or whichever handler processes bookings),
+
+Add logic to send a message to the user using the existing messaging system.
+
+The message should only be sent after the booking is successfully saved.
+
+2. Message Format (use EXACT wording):
+Your appointment has been confirmed!
+
+Shop: {shopName}
+Address: {shopAddress}
+Service: {serviceName}
+Date: {appointmentDate}
+Time: {appointmentTime}
+
+Thank you for booking with EvoSync!
+
+3. DO NOT send the message when the user selects a time slot
+
+Only send the confirmation AFTER the user presses the final submit button.
+
+Fix any bug where selecting a time automatically submits the form.
+
+The flow must be:
+
+User selects time → Form stays open → User clicks "Submit Request" → Booking is created → Confirmation message is sent.
+
+4. Fix the auto-submit glitch
+
+Selecting a time should NOT trigger a booking immediately.
+
+Remove any onClick() or state mutation in the time grid that triggers submitBooking().
+
+The time selection should ONLY update the selected time — nothing else.
+
+5. Verify messaging system integration
+
+Check if a sendMessage() or similar utility exists.
+
+If not, create a small helper function to insert a new message into the mechanic messaging collection.
+
+6. Test scenario
+
+Create a test appointment and make sure the user receives:
+
+A new message
+
+Correct info inserted from actual booking data
+
+No duplication
+
+No early auto-submit
+
+🔥 Repeat this to Replit AI if it still misunderstands:
+
+"Do NOT change UI. Fix the LOGIC. Selecting a time should NOT auto-submit. After the booking is saved on the backend, automatically create and send a message with the booking details to the user. Use the exact message format above."
