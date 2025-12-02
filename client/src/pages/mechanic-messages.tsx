@@ -61,8 +61,8 @@ export default function MechanicMessagesPage() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const { data: conversations, isLoading: loadingConversations } = useQuery<Conversation[]>({
-    queryKey: ["/api/chat/mechanic/conversations", activeTab],
-    refetchInterval: 10000,
+    queryKey: ["/messages/mechanics"],
+    refetchInterval: 5000,
   });
 
   const { data: chatData, isLoading: loadingMessages } = useQuery<{ conversation: any; messages: Message[] }>({
@@ -82,7 +82,7 @@ export default function MechanicMessagesPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations", selectedConversation, "messages"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations", activeTab] });
+      queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
       setMessageInput("");
     },
   });
@@ -97,7 +97,7 @@ export default function MechanicMessagesPage() {
       // Mark all messages as read when opening conversation
       apiRequest("POST", `/api/chat/conversations/${selectedConversation}/mark-read`, {}).catch(() => {});
       // Immediately invalidate conversations to reset unread count
-      queryClient.setQueryData(["/api/chat/mechanic/conversations", activeTab], (old: any) => {
+      queryClient.setQueryData(["/messages/mechanics"], (old: any) => {
         if (!Array.isArray(old)) return old;
         return old.map((conv: any) => 
           conv.id === selectedConversation ? { ...conv, unreadCount: 0 } : conv
