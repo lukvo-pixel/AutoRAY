@@ -7,6 +7,7 @@ export interface NextBooking {
   startDateTime: Date | null;
   serviceName: string;
   mechanicName: string;
+  mechanicId?: string;
   vehicleName: string;
   status: "pending" | "confirmed" | "in_progress";
 }
@@ -22,6 +23,7 @@ export async function getNextBooking(userId: string): Promise<NextBooking | null
         id: bookings.id,
         startDateTime: bookings.preferredDate,
         serviceName: bookings.serviceNeeded,
+        mechanicId: bookings.mechanicId,
         mechanicName: mechanics.businessName,
         vehicleName: vehicles.nickname,
         status: bookings.status,
@@ -47,6 +49,7 @@ export async function getNextBooking(userId: string): Promise<NextBooking | null
       id: booking.id,
       startDateTime: booking.startDateTime,
       serviceName: booking.serviceName,
+      mechanicId: booking.mechanicId,
       mechanicName: booking.mechanicName || "Mechanic",
       vehicleName: booking.vehicleName || "Your Vehicle",
       status: "confirmed",

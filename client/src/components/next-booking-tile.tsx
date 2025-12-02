@@ -12,6 +12,7 @@ interface NextBooking {
   startDateTime: Date | null;
   serviceName: string;
   mechanicName: string;
+  mechanicId?: string;
   vehicleName: string;
   status: "pending" | "confirmed" | "in_progress";
 }
@@ -113,7 +114,7 @@ export function NextBookingTile() {
           className="w-full border-primary/20 hover-elevate text-xs"
           data-testid="button-view-appointment"
         >
-          <Link href={`/bookings/${nextBooking.id}`}>
+          <Link href={nextBooking.mechanicId ? `/messages?mechanic=${nextBooking.mechanicId}` : `/messages`}>
             View Appointment
             <ArrowRight className="h-2.5 w-2.5 ml-1" />
           </Link>

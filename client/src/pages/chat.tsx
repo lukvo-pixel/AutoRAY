@@ -90,19 +90,27 @@ export default function ChatPage() {
   const [mechanicConversationId, setMechanicConversationId] = useState<string | null>(null);
   const selectedConversation = activeTab === "vizo" ? vizoConversationId : mechanicConversationId;
   
-  // Extract conversationId from query params
+  // Extract conversationId or mechanicId from query params
   useEffect(() => {
     if (!location) return;
     const params = new URLSearchParams(location.split("?")[1] || "");
     const convId = params.get("conversationId");
+    const mechanicId = params.get("mechanic");
+    
     if (convId) {
       if (activeTab === "mechanic") {
         setMechanicConversationId(convId);
       } else {
         setVizoConversationId(convId);
       }
+    } else if (mechanicId && activeTab === "mechanic") {
+      // Find conversation with this mechanicId and auto-select it
+      const conversation = conversations?.find((c: any) => c.mechanicId === mechanicId);
+      if (conversation) {
+        setMechanicConversationId(conversation.id);
+      }
     }
-  }, [location, activeTab]);
+  }, [location, activeTab, conversations]);
   
   useEffect(() => {
     setActiveConversation(selectedConversation);
