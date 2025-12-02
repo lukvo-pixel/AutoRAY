@@ -1,0 +1,47 @@
+Fix the booking confirmation messaging system. The current confirmation appears, but the formatting looks messy and multiple confirmations are sent. Implement these changes:
+
+1. **Send Only ONE Confirmation Message**
+   - Add rate-limiting / spam-prevention.
+   - Before sending a confirmation, check if a confirmation message for THIS bookingId already exists in the conversation.
+   - If one already exists, do NOT send another.
+
+2. **Improve Message Layout (Cyberpunk Style)**
+   Replace the plain text confirmation with a cleaner, formatted message. The final message should display like a styled block:
+
+   -----------------------------
+   🔧 **Booking Confirmed!**  
+   **Shop:** {shopName}  
+   **Address:** {shopAddress}  
+   **Service:** {serviceName}  
+   **Vehicle:** {year} {make} {model}  
+   **Date:** {appointmentDate}  
+   **Time:** {appointmentTime}
+
+   Thank you for booking with EvoSync AI. Your mechanic will prepare for your visit.
+   -----------------------------
+
+   Requirements:
+   - Use line breaks (\n) so the message renders cleanly.
+   - Bold key labels.
+   - Add the wrench emoji or themed icons.
+   - No long continuous text—break into readable sections.
+
+3. **Where the Logic Must Run**
+   - Trigger ONLY when the mechanic presses "Confirm" on a booking.
+   - The message must be sent to the customer’s inbox (not the mechanic inbox).
+   - Do NOT trigger early when selecting a time.
+   - Do NOT auto-submit the appointment—customers must press the "Send Request" button manually.
+
+4. **Update Back-End Logic**
+   - Confirmation flow:  
+       user → creates booking → mechanic confirms → formatted message sent ONCE.
+   - Ensure the bookingId is passed into the message sender.
+   - Add check:
+       `if (messageExistsForBooking(bookingId)) return;`
+
+5. **Fix Time Selection Bug**
+   - Selecting a time should NOT auto-submit or close the modal.
+   - The modal should stay open until the user presses the final “Submit Request” button.
+   - Remove any automatic "success" triggers connected to the time grid.
+
+Implement these updates so the booking confirmation is clean, modern, cyberpunk-themed, and cannot be spammed with duplicate messages.

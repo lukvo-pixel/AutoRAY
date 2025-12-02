@@ -853,6 +853,24 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  // Check if a booking confirmation message already exists for this booking
+  async bookingConfirmationExists(conversationId: string, bookingId: string): Promise<boolean> {
+    try {
+      const { chatMessages } = await import("@shared/schema");
+      const existing = await db.select({ id: chatMessages.id }).from(chatMessages).where(
+        and(
+          eq(chatMessages.conversationId, conversationId),
+          eq(chatMessages.type, "system"),
+          like(chatMessages.content, `%${bookingId}%`)
+        )
+      ).limit(1);
+      return existing.length > 0;
+    } catch (error) {
+      console.error("Error checking booking confirmation:", error);
+      return false;
+    }
+  }
+
   async markConversationAsRead(conversationId: string, userId: string): Promise<void> {
     const { chatMessages } = await import("@shared/schema");
     await db

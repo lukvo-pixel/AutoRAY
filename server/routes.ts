@@ -4717,9 +4717,18 @@ Thank you for booking with EvoSync! The mechanic will review and contact you if 
           const conversation = await storage.getOrCreateMechanicConversation(booking.mechanicId, booking.userId, bookingId);
           
           if (conversation && conversation.id) {
+            // ✅ SPAM PREVENTION: Check if confirmation message already exists for this booking
+            const confirmationExists = status === "accepted" ? await storage.bookingConfirmationExists(conversation.id, bookingId) : false;
+            
+            if (confirmationExists && status === "accepted") {
+              console.log(`[Booking→Chat] Confirmation already sent for booking ${bookingId}. Skipping duplicate.`);
+              res.json({ success: true, booking: updated });
+              return;
+            }
+            
             let messageContent = "";
             
-            // Build detailed message for "accepted" status
+            // Build detailed message for "accepted" status with cyberpunk formatting
             if (status === "accepted") {
               // Get full booking details
               const vehicle = booking.vehicleId ? await storage.getVehicle(booking.vehicleId) : null;
@@ -4733,18 +4742,24 @@ Thank you for booking with EvoSync! The mechanic will review and contact you if 
                 appointmentTime = dateObj.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
               }
               
-              const vehicleInfo = vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Vehicle information not available";
+              const vehicleInfo = vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Not available";
               
-              // Build comprehensive confirmation message
-              messageContent = `Your appointment with ${mechanic?.businessName || "our shop"} has been confirmed!
+              // Build cyberpunk-styled confirmation message with booking ID for tracking
+              messageContent = `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔧 BOOKING CONFIRMED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+Shop: ${mechanic?.businessName || "Your Mechanic"}
+Address: ${mechanic?.address || "Location not specified"}
 Service: ${booking.serviceNeeded}
 Vehicle: ${vehicleInfo}
 Date: ${appointmentDate}
 Time: ${appointmentTime}
-Location: ${mechanic?.address || "Location not specified"}
 
-Thank you for booking with us! We look forward to serving you.`;
+Reference: ${bookingId}
+
+Thank you for booking with EvoSync AI. Your mechanic will prepare for your visit.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
             } else {
               // Define system messages for other statuses
               const systemMessageTemplates: Record<string, string> = {
