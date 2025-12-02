@@ -3719,6 +3719,8 @@ You behave EXACTLY like a real professional mechanic.
       const formattedMessages = messages.map((msg: any) => ({
         id: msg.id,
         senderId: msg.senderId,
+        receiverId: msg.receiverId,
+        senderRole: msg.senderRole,
         content: msg.content,
         type: msg.type || "text",
         imageUrl: msg.imageUrl,
@@ -3765,11 +3767,30 @@ You behave EXACTLY like a real professional mechanic.
       
       // Get conversation to find mechanic ID (receiver)
       const conv = await storage.getConversationById(conversationId);
-      const mechanicId = conv?.mechanicId;
+      if (!conv) {
+        return res.status(404).json({ error: "Conversation not found" });
+      }
       
-      // Determine sender role - if sending to mechanic, sender is client, otherwise mechanic
-      const senderRole = mechanicId ? (userId !== mechanicId ? "client" : "mechanic") : "client";
-      const receiverId = mechanicId || req.body.receiverId;
+      const mechanicId = conv?.mechanicId;
+      const customerId = conv?.userId;
+      
+      // Get mechanic user ID (mechanics table points to users)
+      const mechanic = await storage.getMechanicById(mechanicId);
+      const mechanicUserId = mechanic?.userId;
+      
+      // Determine sender role and receiver
+      let senderRole = "client";
+      let receiverId = mechanicId;
+      
+      // If sender is the mechanic, senderRole = "mechanic", receiverId = customerId
+      if (userId === mechanicUserId) {
+        senderRole = "mechanic";
+        receiverId = customerId;
+      } else if (userId === customerId) {
+        // If sender is customer, senderRole = "client", receiverId = mechanicUserId
+        senderRole = "client";
+        receiverId = mechanicUserId;
+      }
       
       // ✅ Create message - will be visible to BOTH sides
       const message = await storage.createMessage(conversationId, userId, content.trim(), "text", receiverId, senderRole);
@@ -4679,8 +4700,11 @@ You behave EXACTLY like a real professional mechanic.
         time: appointmentTime
       };
       
-      // Create message with booking_receipt type
-      await storage.createMessage(conversation.id, userId, JSON.stringify(bookingReceiptData), "booking_receipt", mechanicId, "client");
+      // Get mechanic user ID for receiver
+      const mechanicUserId = mechanic?.userId;
+      
+      // Create message with booking_receipt type - sent FROM system/mechanic TO customer
+      await storage.createMessage(conversation.id, userId, JSON.stringify(bookingReceiptData), "booking_receipt", mechanicUserId, "client");
       console.log("[Booking] Created successfully:", booking.id, "conversation:", conversation?.id, "confirmation message sent");
       
       res.json({ success: true, booking });
