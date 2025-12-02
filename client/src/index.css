@@ -182,7 +182,6 @@ div[role="presentation"] {
   font-weight: 700;
   margin-bottom: 10px;
   color: #ffffff;
-  text-align: left;
 }
 
 .booking-confirmation-fields {
@@ -192,22 +191,11 @@ div[role="presentation"] {
   gap: 8px;
 }
 
-.booking-confirmation-field {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.booking-confirmation-label {
-  font-weight: 600;
-  color: rgba(0, 198, 255, 0.9);
-  font-size: 12px;
-}
-
-.booking-confirmation-value {
+.booking-confirmation-item {
   color: rgba(255, 255, 255, 0.9);
-  word-break: break-word;
   font-size: 13px;
+  line-height: 1.5;
+  word-break: break-word;
 }
 
 .booking-confirmation-footer {
