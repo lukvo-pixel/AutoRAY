@@ -463,7 +463,7 @@ export default function AIAssistant() {
   };
 
   return (
-    <div className="h-full flex flex-col overflow-hidden bg-gradient-to-br from-background via-background/95 to-background/90">
+    <div className="h-full flex flex-col overflow-hidden bg-background">
       {/* AI Context Drawer - Outside overflow containers */}
       <div className={`ai-drawer ${isDrawerOpen ? 'open' : ''}`}>
           <div className="flex items-center justify-between mb-6">
