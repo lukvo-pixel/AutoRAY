@@ -1,0 +1,133 @@
+🛠️ REPLIT AI — FIX ALL OF THE FOLLOWING ISSUES IN THE MESSAGING + BOOKING SYSTEM
+1. Fix booking confirmations creating duplicate/overlapping messages
+
+Every time a booking appointment is created, generate ONE brand-new message object.
+
+DO NOT append it to an existing message.
+
+Each booking → its own message in the thread.
+
+Prevent merging, stacking, or overlapping message bubbles.
+
+2. Format booking confirmations into a clean message box
+
+Replace the ugly inline text with a styled message bubble:
+
+[ Booking Confirmation ]
+Shop: {shopName}
+Address: {shopAddress}
+Service: {serviceName}
+Vehicle: {vehicleYear} {vehicleMake} {vehicleModel}
+Date: {formattedDate}
+Time: {formattedTime}
+
+Thank you for booking with EvoSync! Your mechanic will review and contact you if needed.
+
+
+Put it inside a rounded rectangle box, not a long stretched bubble.
+
+Make spacing/padding consistent.
+
+Text should not overflow.
+
+Ensure message width is not full-screen — use a normal chat bubble layout.
+
+3. Fix timestamp issues
+
+Each message should display the actual createdAt timestamp from the database.
+
+Do NOT reuse the timestamp from an older message.
+
+Fix incorrect repeated timestamps.
+
+4. Fix unread message counter (“9+” badge)
+
+When the user opens the message thread, mark all messages in that thread as read immediately.
+
+Then update unread count in sidebar + top "Messages" tab.
+
+When unreadCount = 0, hide the badge completely.
+
+5. Messaging list should show ALL conversations
+
+Right now only 2 chats show even though the user has 9 messages. FIX THIS.
+
+List unique conversation threads, not messages.
+
+The conversation list should group messages by mechanic → NOT by booking.
+Example:
+
+Mechanic Shop 1
+Mechanic Shop 2
+Mechanic Shop 3
+
+
+Each shop = one conversation thread.
+
+6. Make messages separate properly inside a thread
+
+Never overlay messages.
+
+Each message should be its own messageItem in the chat list.
+
+Auto-scroll to newest message.
+
+7. Fix mechanic ↔ customer messaging gateway
+
+Mechanic dashboard → Customer Inbox functionality MUST work:
+
+Mechanics should be able to send messages to the customer.
+
+Customers should receive them inside Messages → Mechanic Messages.
+
+Both should use the same backend messages collection.
+
+Sending should create a new message item instantly.
+
+Threading must match on shopId + userId.
+
+8. Fix JSON messages accidentally appearing in chat
+
+Sometimes a booking receipt JSON (object) renders in the UI.
+STOP THIS:
+
+Ensure only formatted text is sent to content.
+
+Do NOT send JSON as a chat message.
+
+9. Prevent booking auto-submitting
+
+Also fix:
+
+Time picker glitch where selecting a time instantly submits the booking.
+
+User must manually press Submit / Confirm Booking, not auto-submit.
+
+🎨 10. Implement visually improved booking confirmation bubble
+
+Use this style:
+
+Rounded rectangle box
+
+Slight glass effect or soft shadow
+
+Smaller width (not stretched full screen)
+
+Left aligned for mechanic messages, right aligned for system messages
+
+Add a small header like:
+
+📘 Booking Receipt
+
+🚀 SUMMARY OF FIX REQUIREMENTS
+
+✔ Every booking creates a clean, separated message
+✔ Booking confirmation displayed in a styled box
+✔ No overlapping messages
+✔ Correct timestamps
+✔ Mechanics can message customers
+✔ Customers can reply
+✔ Unread badge updates properly
+✔ JSON never appears in chat again
+✔ Time picker no longer auto-submits
+✔ Multi-bookings no longer merge into the same message bubble

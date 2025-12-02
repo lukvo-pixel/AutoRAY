@@ -171,10 +171,11 @@ export default function ChatPage() {
     enabled: activeTab === "vizo",
   });
 
-  // SEPARATE QUERIES: Mechanic conversations (removed polling - use manual refresh)
+  // SEPARATE QUERIES: Mechanic conversations - FETCH ALL with no limit
   const { data: mechanicConversations = [], isLoading: loadingMechanicConversations, refetch: refetchMechanicConversations } = useQuery<any[]>({
     queryKey: ["/messages/mechanics"],
     enabled: activeTab === "mechanic",
+    refetchInterval: 5000,
   });
 
   // Use the correct conversations array based on active tab
