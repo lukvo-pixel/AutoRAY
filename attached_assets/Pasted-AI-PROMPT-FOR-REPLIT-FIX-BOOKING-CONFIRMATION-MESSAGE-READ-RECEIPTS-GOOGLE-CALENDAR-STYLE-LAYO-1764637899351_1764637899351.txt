@@ -1,0 +1,111 @@
+AI PROMPT FOR REPLIT — FIX BOOKING CONFIRMATION MESSAGE + READ RECEIPTS + GOOGLE-CALENDAR STYLE LAYOUT
+
+TASK 1 — Redesign the confirmation message layout
+Transform the mechanic booking confirmation message into a clean, structured, professional layout similar to Google Calendar event emails.
+It must include:
+
+Shop Name
+
+Shop Address
+
+Service Name(s)
+
+Vehicle Info
+
+Date & Time (formatted cleanly)
+
+Confirmation badge
+
+A footer with “Thank you for booking with EvoSync.”
+
+Styling requirements:
+
+NOT plain text.
+
+Use line breaks, bold labels, and a visually balanced message block.
+
+Fit inside the existing chat bubble UI but appear more like a professional receipt.
+
+Example style:
+
+📅 **Your Appointment is Confirmed**
+
+**Shop:** AutoTech Performance  
+**Address:** 1234 Mission St, San Jose, CA  
+**Service:** Brake Pads Replacement  
+**Vehicle:** 2012 Infiniti G37  
+**Date:** Saturday, December 6, 2025  
+**Time:** 1:00 PM  
+
+Thank you for booking with EvoSync. The mechanic will contact you if needed.
+
+
+Make sure the message does NOT repeat multiple times. Only send one confirmation per booking.
+
+TASK 2 — Implement message throttling (anti-spam / traffic control)
+Add logic so that:
+
+The confirmation message is only sent once per booking.
+
+If the mechanic clicks “Confirm” again, no duplicate messages are sent.
+
+Throttle rule: minimum 10 seconds between automated system messages in any chat.
+
+TASK 3 — Fix unread message counter
+When the user clicks on a conversation:
+
+Mark all messages in that thread as read = true in the database.
+
+Immediately remove the unread counter badge from the sidebar.
+
+Ensure the counter updates in real-time without refreshing the page.
+
+TASK 4 — Improve message bubble layout
+Make the system-generated confirmation message stand out using:
+
+A softer gradient bubble
+
+Slight padding
+
+Icon on the left (📅 or ✔️)
+
+More readable spacing
+
+Smooth fade-in animation
+
+Do not change the rest of the chat UI, only the system message bubbles.
+
+TASK 5 — Ensure backend sends the correct data
+Fix the logic in the booking confirmation API to ensure the message is populated with REAL values:
+
+shop.name
+
+shop.address
+
+service.name
+
+vehicle.yearMakeModel
+
+booking.date
+
+booking.time
+
+Make sure no empty fields appear (“undefined” / “null”).
+
+TASK 6 — Fix any transparency issues in the booking modal
+Ensure that the booking modal and time grid backgrounds are solid and not translucent when selecting times.
+
+📌 DO NOT SKIP ANY TASKS.
+TEST FLOW:
+
+User books an appointment
+
+Mechanic accepts
+
+ONE professionally formatted confirmation message appears
+
+User clicks the chat → unread badge disappears
+
+No duplicate auto-messages
+
+UI formatting matches instructions above
