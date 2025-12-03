@@ -157,9 +157,11 @@ export function FloatingChat() {
     },
     onSuccess: async () => {
       setMessage("");
+      // Refetch chat history first, THEN clear streaming message to avoid glitch
       await queryClient.invalidateQueries({ queryKey: ["/api/ai/chat-history"] });
       await queryClient.refetchQueries({ queryKey: ["/api/ai/chat-history"] });
-      setStreamingMessage("");
+      // Small delay to ensure UI updates
+      setTimeout(() => setStreamingMessage(""), 50);
     },
     onError: () => {
       setIsStreaming(false);
@@ -356,14 +358,14 @@ export function FloatingChat() {
             </div>
           ))}
 
-          {isStreaming && streamingMessage && (
+          {streamingMessage && (
             <div className="flex justify-start items-end gap-2">
               <div className="flex-shrink-0">
                 <EvoAvatar size="xs" />
               </div>
               <div className="max-w-[75%] rounded-2xl px-3 py-2 bg-accent/10 border border-accent/20 text-foreground rounded-bl-sm">
                 <MarkdownMessage content={streamingMessage} />
-                <span className="inline-block w-1 h-4 ml-0.5 bg-accent animate-pulse" />
+                {isStreaming && <span className="inline-block w-1 h-4 ml-0.5 bg-accent animate-pulse" />}
               </div>
             </div>
           )}
