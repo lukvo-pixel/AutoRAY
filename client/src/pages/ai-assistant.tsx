@@ -290,18 +290,31 @@ export default function AIAssistant() {
       return { success: true, actions: suggestedActions };
     },
     onSuccess: async () => {
-      // Refetch chat history to include new user and assistant messages
+      // Get the streamed AI response before clearing it
+      const aiResponse = streamingMessage;
+      
+      // Add the assistant message to displayMessages directly so it persists
+      if (aiResponse) {
+        const assistantMsg: ChatMessage = {
+          id: `assistant-${Date.now()}`,
+          role: 'assistant',
+          content: aiResponse,
+          createdAt: new Date().toISOString(),
+        };
+        setDisplayMessages(prev => [...prev, assistantMsg]);
+      }
+      
+      // Clear the streaming state
+      setStreamingMessage("");
+      setStreamingActions([]);
+      
+      // Refetch chat history to sync with backend persistence
       await queryClient.refetchQueries({ queryKey: ["/api/ai/chat-history"] });
       
-      // Give React time to process the state update from the useEffect that watches chatHistory
-      // Then clear the streaming message (which shows the AI response during streaming)
-      // and show the persisted message from chat history instead
+      // Scroll to bottom
       setTimeout(() => {
-        setStreamingMessage("");
-        setStreamingActions([]);
-        // Scroll to bottom after messages update
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-      }, 100);
+      }, 50);
       
       // Invalidate related queries
       queryClient.invalidateQueries({ 
