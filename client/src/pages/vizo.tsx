@@ -149,6 +149,9 @@ export default function Vizo() {
   // Fetch user vizos
   const { data: userVizos = [], isLoading, refetch } = useQuery<UserVizo[]>({
     queryKey: ["/api/vizos"],
+    staleTime: 0,
+    gcTime: 0,
+    refetchInterval: 5000,
   });
 
   // Fetch user's vehicles for Vizo upload modal
