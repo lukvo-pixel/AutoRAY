@@ -503,8 +503,10 @@ export default function AIAssistant() {
 
   // Handler for quick action buttons - same flow as handleSendMessage
   const handleQuickAction = (prompt: string) => {
+    console.log('[EvoSync Debug] handleQuickAction CALLED with prompt:', prompt);
     if (!prompt.trim()) return;
     
+    console.log('[EvoSync Debug] Creating user message...');
     // Optimistically add user message to display immediately
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
@@ -519,7 +521,9 @@ export default function AIAssistant() {
     });
     
     // Send mutation
+    console.log('[EvoSync Debug] About to call chatMutation.mutate...');
     chatMutation.mutate({ message: prompt, files: [] });
+    console.log('[EvoSync Debug] chatMutation.mutate called!');
     
     // Clear input
     setChatMessage("");
