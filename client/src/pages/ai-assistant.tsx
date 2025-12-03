@@ -293,15 +293,17 @@ export default function AIAssistant() {
       // Refetch chat history to include new user and assistant messages
       await queryClient.refetchQueries({ queryKey: ["/api/ai/chat-history"] });
       
-      // After a short delay to ensure React has processed the state update,
-      // clear the streaming message and scroll
+      // Give React time to process the state update from the useEffect that watches chatHistory
+      // Then clear the streaming message (which shows the AI response during streaming)
+      // and show the persisted message from chat history instead
       setTimeout(() => {
         setStreamingMessage("");
         setStreamingActions([]);
         // Scroll to bottom after messages update
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-      }, 50);
+      }, 100);
       
+      // Invalidate related queries
       queryClient.invalidateQueries({ 
         predicate: (query) => 
           query.queryKey[0] === "/api/ai/predictions-cache" ||
