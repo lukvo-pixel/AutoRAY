@@ -1,0 +1,107 @@
+“The Cancel Appointment feature is NOT working.
+The system returns the error:
+❌ ‘Failed to cancel appointment’
+This means the backend cancellation logic is broken.
+Fix ONLY the cancel appointment backend and frontend functions so cancellation works reliably.
+Do NOT change UI or styling.
+Fix these issues directly:
+
+1. CREATE OR FIX THE BACKEND CANCEL ENDPOINT
+
+The backend must have a working route:
+
+DELETE /api/appointments/:id/cancel
+
+
+The handler must:
+
+const appointment = await Appointment.findById(req.params.id);
+if (!appointment) return res.status(404).json({ error: "Appointment not found" });
+
+appointment.status = "canceled";
+appointment.canceledAt = new Date();
+await appointment.save();
+
+return res.json({ success: true });
+
+
+No other logic. Only update the status.
+Do NOT block cancellation.
+
+2. FIX THE FRONTEND CANCEL FUNCTION
+
+The frontend must call this EXACT route:
+
+await axios.delete(`/api/appointments/${appointmentId}/cancel`);
+
+
+Ensure:
+
+appointmentId is the correct ID
+
+The function returns success
+
+The UI updates local state:
+
+Remove appointment from Upcoming
+
+Mark appointment card as “Canceled”
+
+Do NOT reload the entire page.
+
+3. FIX THE ID PASSING ISSUE
+
+Right now the cancel function is failing because the appointment ID is:
+
+undefined
+
+null
+
+or pulled from the wrong object
+
+Fix it so that the cancel button passes the exact appointment._id from the booking card:
+
+onClick={() => cancelAppointment(appointment._id)}
+
+4. SEND AUTOMATIC MESSAGE TO MECHANIC
+
+After cancellation succeeds:
+
+Send a system message:
+
+The customer has canceled their appointment scheduled for [date] at [time].
+
+
+Message must be tagged:
+
+{
+  "channel": "mechanic",
+  "type": "system",
+  "action": "appointment_canceled"
+}
+
+
+This message MUST appear only in the mechanic inbox.
+
+5. RETURN SUCCESS
+
+The backend MUST respond:
+
+{ "success": true }
+
+
+If ANYTHING else is returned, cancellation will fail.
+
+FINAL GOAL
+
+Canceling an appointment should:
+
+Update the DB
+
+Update the UI
+
+Notify the mechanic
+
+Never again show “Failed to cancel appointment”
+
+Fix ONLY the logic that prevents cancellation from working.”**
