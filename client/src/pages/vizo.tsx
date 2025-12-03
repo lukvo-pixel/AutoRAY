@@ -1231,6 +1231,30 @@ export default function Vizo() {
     }
   }, []);
 
+  // Handle scroll to update active vizo and trigger autoplay
+  useEffect(() => {
+    const container = vizosContainerRef.current;
+    if (!container || userVizos.length === 0) return;
+
+    const handleScroll = () => {
+      const scrollTop = container.scrollTop;
+      const viewportHeight = window.innerHeight;
+      const newIndex = Math.round(scrollTop / viewportHeight);
+      
+      // Clamp to valid range
+      const validIndex = Math.max(0, Math.min(newIndex, userVizos.length - 1));
+      
+      // Only update if index changed
+      if (validIndex !== currentIndex) {
+        console.log('[Vizo] Scroll detected - updating index to:', validIndex);
+        setCurrentIndex(validIndex);
+      }
+    };
+
+    container.addEventListener('scroll', handleScroll, { passive: true });
+    return () => container.removeEventListener('scroll', handleScroll);
+  }, [userVizos.length, currentIndex]);
+
   useEffect(() => {
     if (vizosContainerRef.current && userVizos.length > 0) {
       const container = vizosContainerRef.current;
