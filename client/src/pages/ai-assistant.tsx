@@ -287,13 +287,12 @@ export default function AIAssistant() {
       }
       
       setIsStreaming(false);
-      return { success: true, actions: suggestedActions };
+      return { success: true, actions: suggestedActions, message: fullMessage };
     },
-    onSuccess: async () => {
-      // Get the streamed AI response before clearing it
-      const aiResponse = streamingMessage;
+    onSuccess: async (data: any) => {
+      // Add the assistant message from the returned data (not from state closure)
+      const aiResponse = data?.message || '';
       
-      // Add the assistant message to displayMessages directly so it persists
       if (aiResponse) {
         const assistantMsg: ChatMessage = {
           id: `assistant-${Date.now()}`,
