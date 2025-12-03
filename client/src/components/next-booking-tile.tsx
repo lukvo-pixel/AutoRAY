@@ -63,7 +63,7 @@ function NoUpcomingBookingCard() {
 
 export function NextBookingTile() {
   const [showCancelDialog, setShowCancelDialog] = useState(false);
-  const { addToast } = useToast();
+  const { toast } = useToast();
 
   const { data: nextBooking, isLoading } = useQuery<NextBooking | null>({
     queryKey: ["/api/bookings/next"],
@@ -78,23 +78,22 @@ export function NextBookingTile() {
     mutationFn: async (bookingId: string) => {
       return apiRequest("POST", `/api/bookings/${bookingId}/cancel`, {});
     },
-    onSuccess: () => {
-      addToast({
+    onSuccess: async () => {
+      toast({
         title: "Appointment Canceled",
         description: "The mechanic has been notified of your cancellation.",
-        type: "default",
       });
       setShowCancelDialog(false);
-      queryClient.invalidateQueries({ queryKey: ["/api/bookings/next"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/user/bookings"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/chat/"] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/bookings/next"] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/user/bookings"] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/chat/"] });
     },
     onError: () => {
-      addToast({
+      toast({
         title: "Failed to cancel appointment",
         description: "Please try again",
-        type: "error",
+        variant: "destructive",
       });
     },
   });
@@ -213,7 +212,11 @@ export function NextBookingTile() {
           )}
         </div>
 
-        <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
+        <AlertDialog open={showCancelDialog} onOpenChange={(open) => {
+          if (!cancelMutation.isPending) {
+            setShowCancelDialog(open);
+          }
+        }}>
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Cancel Appointment?</AlertDialogTitle>
@@ -222,15 +225,20 @@ export function NextBookingTile() {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="flex gap-3">
-              <AlertDialogCancel data-testid="button-cancel-dialog-reject">Go Back</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={() => nextBooking && cancelMutation.mutate(nextBooking.id)}
+              <AlertDialogCancel disabled={cancelMutation.isPending} data-testid="button-cancel-dialog-reject">Go Back</AlertDialogCancel>
+              <Button
+                variant="destructive"
+                onClick={async (e) => {
+                  e.preventDefault();
+                  if (nextBooking) {
+                    cancelMutation.mutate(nextBooking.id);
+                  }
+                }}
                 disabled={cancelMutation.isPending}
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 data-testid="button-cancel-dialog-confirm"
               >
                 {cancelMutation.isPending ? "Canceling..." : "Confirm Cancel"}
-              </AlertDialogAction>
+              </Button>
             </div>
           </AlertDialogContent>
         </AlertDialog>
