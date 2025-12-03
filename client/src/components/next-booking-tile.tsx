@@ -76,9 +76,13 @@ export function NextBookingTile() {
 
   const cancelMutation = useMutation({
     mutationFn: async (bookingId: string) => {
-      return apiRequest("POST", `/api/bookings/${bookingId}/cancel`, {});
+      console.log("Cancel mutation triggered for booking:", bookingId);
+      const result = await apiRequest("POST", `/api/bookings/${bookingId}/cancel`, {});
+      console.log("Cancel response:", result);
+      return result;
     },
     onSuccess: async () => {
+      console.log("Cancel success");
       toast({
         title: "Appointment Canceled",
         description: "The mechanic has been notified of your cancellation.",
@@ -89,7 +93,8 @@ export function NextBookingTile() {
       await queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
       await queryClient.invalidateQueries({ queryKey: ["/api/chat/"] });
     },
-    onError: () => {
+    onError: (error) => {
+      console.error("Cancel error:", error);
       toast({
         title: "Failed to cancel appointment",
         description: "Please try again",
@@ -232,8 +237,12 @@ export function NextBookingTile() {
               <Button
                 variant="destructive"
                 onClick={() => {
+                  console.log("Cancel button clicked");
                   if (nextBooking) {
+                    console.log("Calling cancel mutation with booking:", nextBooking.id);
                     cancelMutation.mutate(nextBooking.id);
+                  } else {
+                    console.log("No nextBooking available");
                   }
                 }}
                 disabled={cancelMutation.isPending}
