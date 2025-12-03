@@ -9,12 +9,14 @@ import { Link } from "wouter";
 import { format } from "date-fns";
 import { getQueryFn, apiRequest, queryClient } from "@/lib/queryClient";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 
 interface NextBooking {
@@ -221,41 +223,29 @@ export function NextBookingTile() {
           )}
         </div>
 
-        <Dialog open={showCancelDialog} onOpenChange={(open) => {
-          if (!isCanceling) {
-            setShowCancelDialog(open);
-          }
-        }}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Cancel Appointment?</DialogTitle>
-              <DialogDescription>
+        <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Cancel Appointment?</AlertDialogTitle>
+              <AlertDialogDescription>
                 Are you sure you want to cancel this appointment? The mechanic will be notified and your appointment will be removed from your schedule.
-              </DialogDescription>
-            </DialogHeader>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
             <div className="flex gap-3 justify-end">
-              <Button
-                variant="outline"
-                onClick={() => setShowCancelDialog(false)}
-                disabled={isCanceling}
-                data-testid="button-cancel-dialog-reject"
-              >
+              <AlertDialogCancel disabled={isCanceling} data-testid="button-cancel-dialog-reject">
                 Go Back
-              </Button>
-              <Button
-                variant="destructive"
-                onClick={() => {
-                  console.log("Confirm cancel button clicked");
-                  handleCancelConfirm();
-                }}
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={handleCancelConfirm}
                 disabled={isCanceling}
                 data-testid="button-cancel-dialog-confirm"
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
                 {isCanceling ? "Canceling..." : "Confirm Cancel"}
-              </Button>
+              </AlertDialogAction>
             </div>
-          </DialogContent>
-        </Dialog>
+          </AlertDialogContent>
+        </AlertDialog>
       </CardContent>
     </Card>
   );
