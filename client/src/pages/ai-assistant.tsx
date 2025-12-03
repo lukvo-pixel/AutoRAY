@@ -283,7 +283,7 @@ export default function AIAssistant() {
                 setStreamingMessage(fullMessage);
                 setStreamingActions(suggestedActions);
                 setIsStreaming(false);
-                return { success: true, actions: suggestedActions };
+                return { success: true, actions: suggestedActions, message: fullMessage };
               }
               
               if (data.error) {
@@ -304,7 +304,7 @@ export default function AIAssistant() {
       return { success: true, actions: suggestedActions, message: fullMessage };
     },
     onSuccess: async (data: any) => {
-      // Add the assistant message from the returned data (not from state closure)
+      // Get the AI response message from the returned data
       const aiResponse = data?.message || '';
       
       if (aiResponse) {
@@ -314,31 +314,25 @@ export default function AIAssistant() {
           content: aiResponse,
           createdAt: new Date().toISOString(),
         };
-        setDisplayMessages(prev => [...prev, assistantMsg]);
+        // Add assistant message to display
+        setDisplayMessages(prev => {
+          // Prevent duplicates by checking if last message has same content
+          const lastMsg = prev[prev.length - 1];
+          if (lastMsg?.role === 'assistant' && lastMsg?.content === aiResponse) {
+            return prev;
+          }
+          return [...prev, assistantMsg];
+        });
       }
       
       // Clear the streaming state
       setStreamingMessage("");
       setStreamingActions([]);
       
-      // Refetch chat history to sync with backend persistence
-      await queryClient.refetchQueries({ queryKey: ["/api/ai/chat-history"] });
-      
       // Scroll to bottom
       setTimeout(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
       }, 50);
-      
-      // Invalidate related queries
-      queryClient.invalidateQueries({ 
-        predicate: (query) => 
-          query.queryKey[0] === "/api/ai/predictions-cache" ||
-          query.queryKey[0] === "/api/ai/analytics-cache" ||
-          query.queryKey[0] === "/api/predictions" ||
-          query.queryKey[0] === "/api/system-health" ||
-          query.queryKey[0] === "/api/forecasts" ||
-          query.queryKey[0] === "/api/analytics"
-      });
     },
     onError: (error: Error) => {
       setIsStreaming(false);
