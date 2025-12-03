@@ -78,6 +78,9 @@ export default function ExplorePartsFinder() {
   const [nearbyOnly, setNearbyOnly] = useState(false);
   const [userLocation, setUserLocation] = useState<{ city: string; state: string; zip: string } | null>(null);
   const [isEditingLocation, setIsEditingLocation] = useState(false);
+  const [editCity, setEditCity] = useState("");
+  const [editState, setEditState] = useState("");
+  const [editZip, setEditZip] = useState("");
 
   // Fetch user data for location
   const { data: userData } = useQuery({
@@ -95,8 +98,18 @@ export default function ExplorePartsFinder() {
     if (userData?.preferredLocationName && userData?.preferredZipCode) {
       const [city, state] = userData.preferredLocationName.split(", ");
       setUserLocation({ city, state, zip: userData.preferredZipCode });
+      setEditCity(city);
+      setEditState(state);
+      setEditZip(userData.preferredZipCode);
     }
   }, [userData]);
+
+  const handleSetLocation = () => {
+    if (editCity || editState || editZip) {
+      setUserLocation({ city: editCity, state: editState, zip: editZip });
+      setIsEditingLocation(false);
+    }
+  };
 
   // Rotate placeholder text
   useEffect(() => {
@@ -228,26 +241,79 @@ export default function ExplorePartsFinder() {
         </motion.div>
       )}
 
-      {/* Location Indicator */}
-      {userLocation && (
-        <motion.div className="flex items-center justify-between gap-3 px-4 py-2 bg-primary/10 border border-primary/20 rounded-lg" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-          <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-primary" />
-            <span className="text-sm text-muted-foreground">
-              Using your location: <span className="font-semibold text-foreground">{userLocation.city}, {userLocation.state} {userLocation.zip}</span>
-            </span>
-          </div>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setIsEditingLocation(!isEditingLocation)}
-            className="h-8 px-2"
-            data-testid="button-edit-location"
-          >
-            <ChevronDown className="h-4 w-4" />
-          </Button>
-        </motion.div>
-      )}
+      {/* Location Section */}
+      <motion.div className="space-y-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+        {!userLocation || isEditingLocation ? (
+          <Card className="p-4 bg-background/50 border-primary/20">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 mb-3">
+                <MapPin className="h-4 w-4 text-primary" />
+                <label className="text-sm font-semibold text-foreground">Search Location</label>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="text-xs text-muted-foreground mb-1 block">City</label>
+                  <Input
+                    placeholder="San Jose"
+                    value={editCity}
+                    onChange={(e) => setEditCity(e.target.value)}
+                    className="text-sm"
+                    data-testid="input-location-city"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-muted-foreground mb-1 block">State</label>
+                  <Input
+                    placeholder="CA"
+                    value={editState}
+                    onChange={(e) => setEditState(e.target.value)}
+                    maxLength={2}
+                    className="text-sm"
+                    data-testid="input-location-state"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-muted-foreground mb-1 block">ZIP</label>
+                  <Input
+                    placeholder="95112"
+                    value={editZip}
+                    onChange={(e) => setEditZip(e.target.value)}
+                    className="text-sm"
+                    data-testid="input-location-zip"
+                  />
+                </div>
+              </div>
+              <Button
+                onClick={handleSetLocation}
+                disabled={!editCity && !editState && !editZip}
+                size="sm"
+                className="w-full"
+                data-testid="button-set-location"
+              >
+                Set Location
+              </Button>
+            </div>
+          </Card>
+        ) : (
+          <motion.div className="flex items-center justify-between gap-3 px-4 py-3 bg-green-500/10 border border-green-500/20 rounded-lg" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <div className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-green-400" />
+              <span className="text-sm text-muted-foreground">
+                Using your location: <span className="font-semibold text-foreground">{userLocation.city}, {userLocation.state} {userLocation.zip}</span>
+              </span>
+            </div>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setIsEditingLocation(true)}
+              className="h-8 px-2"
+              data-testid="button-edit-location"
+            >
+              Change
+            </Button>
+          </motion.div>
+        )}
+      </motion.div>
 
       {/* Search Form */}
       <motion.form onSubmit={handleSearch} className="space-y-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}>
