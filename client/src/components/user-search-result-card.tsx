@@ -51,19 +51,33 @@ export function UserSearchResultCard({ user, onFollow, onMessage }: UserSearchRe
           )}
         </div>
 
-        <Button
-          size="sm"
-          variant={isFollowing ? "secondary" : "default"}
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsFollowing(!isFollowing);
-            onFollow?.(user.id);
-          }}
-          className="flex-shrink-0 text-xs"
-          data-testid={`button-follow-card-${user.id}`}
-        >
-          {isFollowing ? "Following" : "Follow"}
-        </Button>
+        <div className="flex gap-2 flex-shrink-0">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={(e) => {
+              e.stopPropagation();
+              onMessage?.(user.id);
+            }}
+            className="text-xs text-cyan-400 hover:text-cyan-300 hover:bg-cyan-500/10"
+            data-testid={`button-message-card-${user.id}`}
+          >
+            <MessageCircle className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            size="sm"
+            variant={isFollowing ? "secondary" : "default"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsFollowing(!isFollowing);
+              onFollow?.(user.id);
+            }}
+            className="flex-shrink-0 text-xs"
+            data-testid={`button-follow-card-${user.id}`}
+          >
+            {isFollowing ? "Following" : "Follow"}
+          </Button>
+        </div>
       </div>
 
       <ProfileHoverCard

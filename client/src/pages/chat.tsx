@@ -607,6 +607,17 @@ export default function ChatPage() {
                         key={user.id}
                         user={user}
                         onFollow={() => followMutation.mutate(user.id)}
+                        onMessage={async (userId) => {
+                          try {
+                            const response = await apiRequest("POST", `/api/vizo/conversation/${userId}`, {}) as any;
+                            if (response?.conversationId) {
+                              setVizoConversationId(response.conversationId);
+                              queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
+                            }
+                          } catch (error) {
+                            addNotification({ title: "Failed to open conversation", description: "", type: "error" });
+                          }
+                        }}
                       />
                     ))}
                   </div>
@@ -622,6 +633,17 @@ export default function ChatPage() {
                         key={user.id}
                         user={user}
                         onFollow={() => followMutation.mutate(user.id)}
+                        onMessage={async (userId) => {
+                          try {
+                            const response = await apiRequest("POST", `/api/vizo/conversation/${userId}`, {}) as any;
+                            if (response?.conversationId) {
+                              setVizoConversationId(response.conversationId);
+                              queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
+                            }
+                          } catch (error) {
+                            addNotification({ title: "Failed to open conversation", description: "", type: "error" });
+                          }
+                        }}
                       />
                     ))}
                   </div>
