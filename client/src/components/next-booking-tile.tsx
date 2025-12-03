@@ -212,11 +212,7 @@ export function NextBookingTile() {
           )}
         </div>
 
-        <AlertDialog open={showCancelDialog} onOpenChange={(open) => {
-          if (!cancelMutation.isPending) {
-            setShowCancelDialog(open);
-          }
-        }}>
+        <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Cancel Appointment?</AlertDialogTitle>
@@ -224,12 +220,18 @@ export function NextBookingTile() {
                 Are you sure you want to cancel this appointment? The mechanic will be notified and your appointment will be removed from your schedule.
               </AlertDialogDescription>
             </AlertDialogHeader>
-            <div className="flex gap-3">
-              <AlertDialogCancel disabled={cancelMutation.isPending} data-testid="button-cancel-dialog-reject">Go Back</AlertDialogCancel>
+            <div className="flex gap-3 justify-end">
+              <Button
+                variant="outline"
+                onClick={() => setShowCancelDialog(false)}
+                disabled={cancelMutation.isPending}
+                data-testid="button-cancel-dialog-reject"
+              >
+                Go Back
+              </Button>
               <Button
                 variant="destructive"
-                onClick={async (e) => {
-                  e.preventDefault();
+                onClick={() => {
                   if (nextBooking) {
                     cancelMutation.mutate(nextBooking.id);
                   }
