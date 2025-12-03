@@ -131,13 +131,28 @@ export async function parseSessionFromRequest(req: import('http').IncomingMessag
   if (!sidMatch) return null;
   
   try {
-    // URL decode and parse the session ID
+    // URL decode the cookie value
     const encodedSid = decodeURIComponent(sidMatch[1]);
-    // The cookie value is signed: s:<sessionId>.<signature>
-    const sidParts = encodedSid.match(/^s:([^.]+)\./);
-    if (!sidParts) return null;
     
-    const sessionId = sidParts[1];
+    // The cookie value is signed: s:<sessionId>.<signature>
+    // We must verify the signature using the same secret as express-session
+    const signature = await import('cookie-signature');
+    const sessionSecret = process.env.SESSION_SECRET || "replit-autoray-session-secret-dev";
+    
+    // Cookie format is s:<signedValue> where signedValue = sessionId.signature
+    // The 's:' prefix indicates it's signed
+    if (!encodedSid.startsWith('s:')) {
+      console.warn('[Session Parser] Cookie not signed');
+      return null;
+    }
+    
+    const signedValue = encodedSid.slice(2); // Remove 's:' prefix
+    const sessionId = signature.unsign(signedValue, sessionSecret);
+    
+    if (sessionId === false) {
+      console.warn('[Session Parser] Invalid cookie signature');
+      return null;
+    }
     
     // Look up session in database
     const { db } = await import('./db');

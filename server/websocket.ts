@@ -41,24 +41,31 @@ class MessageWebSocketServer {
       }
 
       // Authenticate: verify that the requested userId matches the session
-      let authenticatedUserId: string | null = null;
-      
+      // When session parser is configured, we REQUIRE a valid session - no fallback
       if (this.sessionParser) {
+        let authenticatedUserId: string | null = null;
+        
         try {
           authenticatedUserId = await this.sessionParser(req);
         } catch (e) {
           console.error('[WebSocket] Session parse error:', e);
         }
+
+        // STRICT: Reject if session cannot be validated or doesn't match
+        if (!authenticatedUserId) {
+          console.warn(`[WebSocket] Connection rejected: No valid session for requested user ${requestedUserId}`);
+          ws.close(1008, 'Session required');
+          return;
+        }
+
+        if (authenticatedUserId !== requestedUserId) {
+          console.warn(`[WebSocket] Auth mismatch rejected: requested=${requestedUserId}, session=${authenticatedUserId}`);
+          ws.close(1008, 'Authentication failed');
+          return;
+        }
       }
 
-      // If session parser is configured, validate that requested userId matches session
-      if (this.sessionParser && authenticatedUserId !== requestedUserId) {
-        console.warn(`[WebSocket] Auth mismatch: requested=${requestedUserId}, session=${authenticatedUserId}`);
-        ws.close(1008, 'Authentication failed');
-        return;
-      }
-
-      const userId = authenticatedUserId || requestedUserId;
+      const userId = requestedUserId;
       const client: ConnectedClient = { ws, userId, isAlive: true };
       
       if (!this.clients.has(userId)) {
