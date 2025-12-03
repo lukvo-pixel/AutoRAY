@@ -1,0 +1,95 @@
+“Update the appointment system to support appointment cancellation by the user.
+
+1. Add a ‘Cancel Appointment’ Button
+
+On the appointment card in the Command Center, display an additional button labeled ‘Cancel Appointment’ next to ‘View Appointment’.
+
+Style it with a red or danger variant.
+
+Only show the button for appointments that are:
+
+Pending
+
+Confirmed
+(Do NOT show for completed or already canceled appointments.)
+
+2. Cancel Appointment Behavior
+
+When the user clicks Cancel Appointment:
+
+Show a confirmation modal:
+
+Title: ‘Cancel Appointment?’
+
+Message: ‘Are you sure you want to cancel this appointment? The mechanic will be notified.’
+
+Buttons: Confirm / Go Back
+
+If confirmed:
+
+Update the backend record:
+
+appointment.status = "canceled"
+
+appointment.canceledAt = timestamp
+
+3. Update UI After Cancellation
+
+On cancellation:
+
+Replace the appointment card status with:
+
+Status: Canceled (in red)
+
+Remove ‘View Appointment’ button.
+
+Remove or hide the appointment from the “Next Booking” section.
+
+Keep the appointment visible in “Booking History” or “Past Appointments.”
+
+4. Automatically Notify the Mechanic
+
+When an appointment is canceled:
+
+Send an automatic system message to the mechanic with:
+
+Your customer has canceled their appointment scheduled for [date] at [time].
+Service: [serviceName]
+Vehicle: [vehicle]
+Please update your schedule accordingly.
+
+
+Tag the message as:
+
+channel: "mechanic"
+
+type: "system"
+
+systemAction: "appointment_canceled"
+
+5. Notify the User
+
+Optionally send a confirmation message to the user:
+
+Your appointment has been canceled. The mechanic has been notified.
+
+
+Tag it as:
+
+channel: "vizo"
+
+type: "system"
+
+6. Ensure Proper Routing
+
+System cancellation messages must:
+
+Appear ONLY in the mechanic message thread
+
+NOT appear in the Vizo chat
+
+Update the mechanic dashboard booking status in real time
+
+Final Goal
+
+A fully functional, user-friendly appointment cancellation system that updates UI, changes appointment status, and sends an automated cancellation message to the mechanic immediately after the user cancels.”
