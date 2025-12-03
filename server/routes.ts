@@ -5565,9 +5565,11 @@ Please update your schedule accordingly.`;
             const convs = await storage.getFriendConversations(userId);
             const conv = convs.find(c => c.user1Id === person.id || c.user2Id === person.id);
             let lastMsg = '';
+            let unreadCount = 0;
             if (conv) {
               const messages = await storage.getFriendMessages(conv.id, 1);
               lastMsg = messages.length > 0 ? messages[0]?.content : '';
+              unreadCount = await storage.getUnreadConversationCount(conv.id, userId);
             }
             return {
               id: person.id,
@@ -5580,6 +5582,7 @@ Please update your schedule accordingly.`;
               lastMessageAt: conv?.lastMessageAt,
               conversationId: conv?.id || '',
               isFollowing: true,
+              unreadCount: Math.max(0, unreadCount),
             };
           } catch (err) {
             return null;
