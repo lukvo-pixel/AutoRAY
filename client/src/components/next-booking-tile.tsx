@@ -84,10 +84,9 @@ export function NextBookingTile() {
         title: "Appointment canceled successfully.",
       });
       
-      // Invalidate cache FIRST, then refetch with fresh data
-      await queryClient.invalidateQueries({ queryKey: ["/api/bookings/next"] });
+      // Immediately set query data to null (appointment is canceled, so no next booking)
+      queryClient.setQueryData(["/api/bookings/next"], null);
       await queryClient.invalidateQueries({ queryKey: ["/api/user/bookings"] });
-      await refetch();
     } catch (error: any) {
       console.error("[Cancel] Error:", error);
       toast({
