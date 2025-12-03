@@ -3778,11 +3778,11 @@ You behave EXACTLY like a real professional mechanic.
       }
       
       // User must be either the customer OR the mechanic in this conversation
-      const mechanic = await storage.getMechanicById(conversation.mechanicId);
+      const mechanic = conversation.mechanicId ? await storage.getMechanicById(conversation.mechanicId) : null;
       const mechanicUserId = mechanic?.userId;
       
       const isCustomer = conversation.userId === userId;
-      const isMechanic = mechanicUserId === userId;
+      const isMechanic = mechanicUserId && mechanicUserId === userId;
       
       if (!isCustomer && !isMechanic) {
         return res.status(403).json({ error: "Unauthorized - not part of this conversation" });
@@ -3857,7 +3857,7 @@ You behave EXACTLY like a real professional mechanic.
       
       // ✅ AUTHORIZATION CHECK: User must be either customer or mechanic in this conversation
       const isCustomer = userId === customerId;
-      const isMechanic = userId === mechanicUserId;
+      const isMechanic = mechanicUserId && userId === mechanicUserId;
       
       if (!isCustomer && !isMechanic) {
         return res.status(403).json({ error: "Unauthorized - cannot send message in this conversation" });
@@ -3921,11 +3921,11 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(404).json({ error: "Conversation not found" });
       }
       
-      const mechanic = await storage.getMechanicById(conversation.mechanicId);
+      const mechanic = conversation.mechanicId ? await storage.getMechanicById(conversation.mechanicId) : null;
       const mechanicUserId = mechanic?.userId;
       
       const isCustomer = conversation.userId === userId;
-      const isMechanic = mechanicUserId === userId;
+      const isMechanic = mechanicUserId && mechanicUserId === userId;
       
       if (!isCustomer && !isMechanic) {
         return res.status(403).json({ error: "Cannot delete conversation - not authorized" });
