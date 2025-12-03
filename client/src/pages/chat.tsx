@@ -178,11 +178,24 @@ export default function ChatPage() {
   });
 
   // SEPARATE QUERIES: Mechanic conversations - FETCH ALL with no limit
-  const { data: mechanicConversations = [], isLoading: loadingMechanicConversations, refetch: refetchMechanicConversations } = useQuery<any[]>({
+  const { data: rawMechanicConversations = [], isLoading: loadingMechanicConversations, refetch: refetchMechanicConversations } = useQuery<any[]>({
     queryKey: ["/messages/mechanics"],
     enabled: activeTab === "mechanic",
     refetchInterval: 5000,
   });
+
+  // DEDUPLICATION: Frontend deduplication to ensure only ONE conversation per mechanicId
+  // (in case backend has stale duplicates, this is a defensive measure)
+  const mechanicConversations = useMemo(() => {
+    const dedupMap = new Map<string, any>();
+    rawMechanicConversations.forEach((conv) => {
+      const key = conv.mechanicId;
+      if (!dedupMap.has(key)) {
+        dedupMap.set(key, conv);
+      }
+    });
+    return Array.from(dedupMap.values());
+  }, [rawMechanicConversations]);
 
   // Handle mechanic parameter from URL to auto-select conversation
   useEffect(() => {

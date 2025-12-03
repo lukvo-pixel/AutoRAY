@@ -5326,6 +5326,7 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
 
   // Chat/Messaging API Endpoints
   // USER VIEW: Get ALL mechanic booking conversations (for the Mechanic tab in chat)
+  // DEDUPLICATION: Keep only ONE conversation per mechanicId (newest one)
   app.get("/messages/mechanics", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
@@ -5340,9 +5341,19 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
         .where(eq(chatConversations.userId, userId))
         .orderBy(desc(chatConversations.lastMessageAt));
       
+      // DEDUPLICATION: Group by mechanicId and keep only the newest conversation per mechanic
+      const dedupedMap = new Map<string, any>();
+      conversations.forEach((conv) => {
+        const key = conv.mechanicId;
+        if (!dedupedMap.has(key)) {
+          dedupedMap.set(key, conv);
+        }
+      });
+      const dedupedConversations = Array.from(dedupedMap.values());
+      
       // Enrich with mechanic details and unread counts
       const enriched = await Promise.all(
-        conversations.map(async (conv) => {
+        dedupedConversations.map(async (conv) => {
           const mechanic = await storage.getMechanicById(conv.mechanicId);
           const unreadCount = await storage.getUnreadConversationCount(conv.id, userId);
           return {
@@ -6120,6 +6131,69 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
     } catch (error: any) {
       console.error("Error updating seller profile:", error);
       res.status(500).json({ error: "Failed to update seller profile" });
+    }
+  });
+
+  // CLEANUP ENDPOINT: Deduplicate existing conversations (ONE per mechanic-user pair)
+  // Keep the NEWEST conversation for each mechanic-user pair, delete older duplicates
+  app.post("/api/conversations/deduplicate", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      // Get all conversations for this user
+      const allConvs = await db
+        .select()
+        .from(chatConversations)
+        .where(eq(chatConversations.userId, userId));
+
+      // Group by mechanicId and find duplicates
+      const mechanicGroups = new Map<string, any[]>();
+      allConvs.forEach((conv) => {
+        const key = conv.mechanicId;
+        if (!mechanicGroups.has(key)) {
+          mechanicGroups.set(key, []);
+        }
+        mechanicGroups.get(key)!.push(conv);
+      });
+
+      let deletedCount = 0;
+      // For each group with duplicates, keep the newest and delete older ones
+      for (const [mechanicId, convs] of mechanicGroups) {
+        if (convs.length > 1) {
+          // Sort by lastMessageAt descending (newest first)
+          const sorted = convs.sort(
+            (a, b) =>
+              new Date(b.lastMessageAt || 0).getTime() -
+              new Date(a.lastMessageAt || 0).getTime()
+          );
+
+          // Keep the first (newest), delete the rest
+          const toDelete = sorted.slice(1);
+          for (const conv of toDelete) {
+            await db
+              .delete(chatConversations)
+              .where(eq(chatConversations.id, conv.id));
+            deletedCount++;
+            console.log(
+              `[Dedup] Deleted duplicate conversation ${conv.id} for mechanic ${mechanicId}`
+            );
+          }
+        }
+      }
+
+      res.json({
+        success: true,
+        message: `Deduplication complete. Deleted ${deletedCount} duplicate conversations.`,
+        deletedCount,
+      });
+    } catch (error: any) {
+      console.error("[/api/conversations/deduplicate] Error:", error);
+      res
+        .status(500)
+        .json({ error: "Failed to deduplicate conversations" });
     }
   });
 
