@@ -63,13 +63,13 @@ export default function MechanicMessagesPage() {
 
   const { data: conversations, isLoading: loadingConversations } = useQuery<Conversation[]>({
     queryKey: ["/api/chat/mechanic/conversations"],
-    refetchInterval: 5000,
+    refetchInterval: 2000, // Real-time updates every 2 seconds
   });
 
   const { data: chatData, isLoading: loadingMessages } = useQuery<{ conversation: any; messages: Message[] }>({
     queryKey: ["/api/chat/conversations", selectedConversation, "messages"],
     enabled: !!selectedConversation,
-    refetchInterval: 5000,
+    refetchInterval: 2000, // Real-time updates every 2 seconds
   });
 
   const selectedConv = conversations?.find(c => c.id === selectedConversation);
@@ -229,8 +229,12 @@ export default function MechanicMessagesPage() {
                 filteredConversations.map((conv) => (
                   <div
                     key={conv.id}
-                    className={`w-full p-4 text-left hover-elevate transition-colors group flex items-start gap-3 ${
-                      selectedConversation === conv.id ? "bg-primary/10 border-l-2 border-primary" : ""
+                    className={`w-full p-4 text-left hover-elevate transition-all duration-300 group flex items-start gap-3 ${
+                      selectedConversation === conv.id 
+                        ? "bg-primary/10 border-l-2 border-primary" 
+                        : conv.unreadCount > 0
+                        ? "bg-cyan-500/5 border-l-2 border-cyan-500/50"
+                        : ""
                     }`}
                     data-testid={`conversation-item-${conv.id}`}
                   >
@@ -238,15 +242,20 @@ export default function MechanicMessagesPage() {
                       onClick={() => setSelectedConversation(conv.id)}
                       className="flex-1 flex items-start gap-3 text-left"
                     >
-                      <Avatar className="h-10 w-10 border border-border/30">
-                        <AvatarImage src={conv.user?.profileImageUrl || undefined} />
-                        <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                          <User className="h-5 w-5 text-cyan-400" />
-                        </AvatarFallback>
-                      </Avatar>
+                      <div className="relative">
+                        <Avatar className="h-10 w-10 border border-border/30">
+                          <AvatarImage src={conv.user?.profileImageUrl || undefined} />
+                          <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                            <User className="h-5 w-5 text-cyan-400" />
+                          </AvatarFallback>
+                        </Avatar>
+                        {conv.unreadCount > 0 && (
+                          <div className="absolute -top-1 -right-1 w-3 h-3 bg-cyan-500 rounded-full animate-pulse" data-testid={`unread-dot-${conv.id}`} />
+                        )}
+                      </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-medium truncate">
+                          <span className={`truncate transition-all duration-300 ${conv.unreadCount > 0 ? "font-bold text-white" : "font-medium"}`}>
                             {conv.user?.firstName || "Customer"} {conv.user?.lastName || ""}
                           </span>
                           <span className="text-xs text-muted-foreground flex-shrink-0">
@@ -254,9 +263,11 @@ export default function MechanicMessagesPage() {
                           </span>
                         </div>
                         <div className="flex items-center justify-between mt-1">
-                          <span className="text-sm text-muted-foreground truncate">Click to view messages</span>
+                          <span className={`text-sm transition-all duration-300 ${conv.unreadCount > 0 ? "text-cyan-400 font-medium" : "text-muted-foreground"} truncate`}>
+                            {conv.unreadCount > 0 ? `${conv.unreadCount} new message${conv.unreadCount > 1 ? "s" : ""}` : "Click to view messages"}
+                          </span>
                           {conv.unreadCount > 0 && (
-                            <Badge className="bg-cyan-500 text-white h-5 min-w-5 flex items-center justify-center text-xs">
+                            <Badge className="bg-cyan-500 text-white h-5 min-w-5 flex items-center justify-center text-xs animate-pulse">
                               {conv.unreadCount}
                             </Badge>
                           )}
