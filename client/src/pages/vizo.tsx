@@ -1174,6 +1174,29 @@ export default function Vizo() {
 
   // Old cleanup useEffect removed - now handled by activateClip function
 
+  // Cleanup all audio and video when exiting Vizo page
+  useEffect(() => {
+    return () => {
+      // Stop all audio playback
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+        audioRef.current = null;
+      }
+      if (vizoAudioRef.current) {
+        vizoAudioRef.current.pause();
+        vizoAudioRef.current.currentTime = 0;
+        vizoAudioRef.current = null;
+      }
+      // Stop all videos
+      videoRefs.current.forEach(video => {
+        video.pause();
+        video.currentTime = 0;
+      });
+      videoRefs.current.clear();
+    };
+  }, []);
+
   // Handle video click to toggle play/pause
   const handleVideoClick = useCallback((vizoId: string) => {
     const videoElement = videoRefs.current.get(vizoId);
