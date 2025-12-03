@@ -193,7 +193,7 @@ export function NextBookingTile() {
               <ArrowRight className="h-2.5 w-2.5 ml-1" />
             </Link>
           </Button>
-          {(nextBooking.status === "pending" || nextBooking.status === "confirmed") && (
+          {(nextBooking.status === "pending" || nextBooking.status === "confirmed") ? (
             <Button
               variant="destructive"
               size="sm"
@@ -205,6 +205,10 @@ export function NextBookingTile() {
               <Trash2 className="h-3 w-3 mr-1" />
               {isCanceling ? "Canceling..." : "Cancel Appointment"}
             </Button>
+          ) : (
+            <div className="text-xs text-muted-foreground text-center py-2 px-2 bg-white/5 rounded-md border border-white/10">
+              Cancellation not available for {getStatusLabel(nextBooking.status).toLowerCase()} appointments
+            </div>
           )}
         </div>
 
