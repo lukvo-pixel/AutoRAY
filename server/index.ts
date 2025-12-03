@@ -4,6 +4,7 @@ import { setupVite, serveStatic, log } from "./vite";
 import { runMigrations } from 'stripe-replit-sync';
 import { getStripeSync } from './stripeClient';
 import { WebhookHandlers } from './webhookHandlers';
+import { messageWss } from './websocket';
 
 const app = express();
 
@@ -141,6 +142,9 @@ app.use((req, res, next) => {
   await initStripe();
 
   const server = await registerRoutes(app);
+
+  // Initialize WebSocket server for real-time messaging
+  messageWss.initialize(server);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;

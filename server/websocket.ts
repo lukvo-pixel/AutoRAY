@@ -1,0 +1,172 @@
+import { WebSocketServer, WebSocket } from 'ws';
+import { Server } from 'http';
+
+interface ConnectedClient {
+  ws: WebSocket;
+  userId: string;
+  isAlive: boolean;
+}
+
+interface MessageEvent {
+  type: 'new_message' | 'message_read' | 'conversation_update';
+  payload: any;
+}
+
+class MessageWebSocketServer {
+  private wss: WebSocketServer | null = null;
+  private clients: Map<string, ConnectedClient[]> = new Map();
+  private pingInterval: NodeJS.Timeout | null = null;
+
+  initialize(server: Server) {
+    this.wss = new WebSocketServer({ 
+      server, 
+      path: '/ws/messages' 
+    });
+
+    this.wss.on('connection', (ws, req) => {
+      const url = new URL(req.url || '', `http://${req.headers.host}`);
+      const userId = url.searchParams.get('userId');
+
+      if (!userId) {
+        ws.close(1008, 'userId required');
+        return;
+      }
+
+      const client: ConnectedClient = { ws, userId, isAlive: true };
+      
+      if (!this.clients.has(userId)) {
+        this.clients.set(userId, []);
+      }
+      this.clients.get(userId)!.push(client);
+
+      console.log(`[WebSocket] Client connected: ${userId} (Total: ${this.getTotalClients()})`);
+
+      ws.on('pong', () => {
+        client.isAlive = true;
+      });
+
+      ws.on('message', (data) => {
+        try {
+          const message = JSON.parse(data.toString());
+          this.handleClientMessage(userId, message);
+        } catch (e) {
+          console.error('[WebSocket] Invalid message format:', e);
+        }
+      });
+
+      ws.on('close', () => {
+        this.removeClient(userId, ws);
+        console.log(`[WebSocket] Client disconnected: ${userId} (Total: ${this.getTotalClients()})`);
+      });
+
+      ws.on('error', (error) => {
+        console.error(`[WebSocket] Error for ${userId}:`, error.message);
+        this.removeClient(userId, ws);
+      });
+
+      ws.send(JSON.stringify({ type: 'connected', userId }));
+    });
+
+    this.pingInterval = setInterval(() => {
+      this.clients.forEach((clients, userId) => {
+        clients.forEach((client, index) => {
+          if (!client.isAlive) {
+            client.ws.terminate();
+            clients.splice(index, 1);
+            return;
+          }
+          client.isAlive = false;
+          client.ws.ping();
+        });
+      });
+    }, 30000);
+
+    console.log('[WebSocket] Server initialized on /ws/messages');
+  }
+
+  private handleClientMessage(userId: string, message: any) {
+    if (message.type === 'mark_read') {
+      console.log(`[WebSocket] ${userId} marked conversation ${message.conversationId} as read`);
+    }
+  }
+
+  private removeClient(userId: string, ws: WebSocket) {
+    const userClients = this.clients.get(userId);
+    if (userClients) {
+      const index = userClients.findIndex(c => c.ws === ws);
+      if (index !== -1) {
+        userClients.splice(index, 1);
+      }
+      if (userClients.length === 0) {
+        this.clients.delete(userId);
+      }
+    }
+  }
+
+  private getTotalClients(): number {
+    let total = 0;
+    this.clients.forEach(clients => total += clients.length);
+    return total;
+  }
+
+  broadcastToUser(userId: string, event: MessageEvent) {
+    const userClients = this.clients.get(userId);
+    if (!userClients || userClients.length === 0) {
+      return false;
+    }
+
+    const message = JSON.stringify(event);
+    let sent = false;
+    
+    userClients.forEach(client => {
+      if (client.ws.readyState === WebSocket.OPEN) {
+        client.ws.send(message);
+        sent = true;
+      }
+    });
+
+    return sent;
+  }
+
+  notifyNewMessage(receiverId: string, message: any, senderInfo: any) {
+    const event: MessageEvent = {
+      type: 'new_message',
+      payload: {
+        message,
+        sender: senderInfo,
+        timestamp: new Date().toISOString()
+      }
+    };
+
+    const delivered = this.broadcastToUser(receiverId, event);
+    console.log(`[WebSocket] New message notification to ${receiverId}: ${delivered ? 'delivered' : 'offline'}`);
+    return delivered;
+  }
+
+  notifyConversationUpdate(userId: string, conversationId: string, updateType: 'new_message' | 'read' | 'unread_cleared') {
+    const event: MessageEvent = {
+      type: 'conversation_update',
+      payload: {
+        conversationId,
+        updateType,
+        timestamp: new Date().toISOString()
+      }
+    };
+
+    this.broadcastToUser(userId, event);
+  }
+
+  isUserOnline(userId: string): boolean {
+    const clients = this.clients.get(userId);
+    return !!clients && clients.length > 0 && clients.some(c => c.ws.readyState === WebSocket.OPEN);
+  }
+
+  shutdown() {
+    if (this.pingInterval) {
+      clearInterval(this.pingInterval);
+    }
+    this.wss?.close();
+  }
+}
+
+export const messageWss = new MessageWebSocketServer();

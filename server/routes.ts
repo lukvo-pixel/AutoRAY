@@ -24,6 +24,7 @@ import {
   getComprehensiveBusinessIntelligence,
 } from "./mechanic-dashboard-stats";
 import { getNextBooking } from "./next-booking-helper";
+import { messageWss } from "./websocket";
 import { getLaborCostStats } from "./labor-cost-helper";
 import Stripe from "stripe";
 import multer from "multer";
@@ -3889,6 +3890,27 @@ You behave EXACTLY like a real professional mechanic.
       // ✅ Create message - will be visible to BOTH sides
       const message = await storage.createMessage(conversationId, userId, content.trim(), "text", receiverId, senderRole);
       
+      // ✅ Broadcast real-time notification to receiver via WebSocket
+      const sender = await storage.getUser(userId);
+      const actualReceiverId = isMechanic ? customerId : mechanicUserId;
+      if (actualReceiverId) {
+        messageWss.notifyNewMessage(actualReceiverId, {
+          id: message.id,
+          conversationId,
+          content: content.trim(),
+          senderId: userId,
+          senderRole,
+          type: "text",
+          createdAt: message.createdAt,
+          channel: "mechanic"
+        }, {
+          id: userId,
+          firstName: sender?.firstName || "User",
+          lastName: sender?.lastName || "",
+          profileImage: sender?.profileImage
+        });
+      }
+      
       res.json({ ...message, conversationId });
     } catch (error: any) {
       console.error("[/api/chat/send] Error:", error);
@@ -5697,6 +5719,30 @@ Please update your schedule accordingly.`;
       }
       
       const message = await storage.sendFriendMessage(conversationId, userId, content, type, imageUrl);
+      
+      // ✅ Broadcast real-time notification to the other user via WebSocket
+      const conversation = await storage.getFriendConversation(conversationId);
+      if (conversation) {
+        const receiverId = conversation.user1Id === userId ? conversation.user2Id : conversation.user1Id;
+        const sender = await storage.getUser(userId);
+        
+        messageWss.notifyNewMessage(receiverId, {
+          id: message.id,
+          conversationId,
+          content,
+          senderId: userId,
+          type,
+          imageUrl,
+          createdAt: message.createdAt,
+          channel: "vizo"
+        }, {
+          id: userId,
+          firstName: sender?.firstName || "User",
+          lastName: sender?.lastName || "",
+          profileImage: sender?.profileImage
+        });
+      }
+      
       res.json(message);
     } catch (error) {
       console.error("[/api/vizo/messages POST] Error:", error);
