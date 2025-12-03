@@ -1,12 +1,11 @@
 import { useState, useRef, useEffect } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
 import { MessageCircle, X, Send, Loader2, Minimize2, ThumbsUp, ThumbsDown, ChevronDown } from "lucide-react";
 import { EvoAvatar } from "@/components/evo-avatar";
-import { queryClient } from "@/lib/queryClient";
 import { useCommentsContext } from "@/contexts/comments-context";
 import { useRecommendationContext } from "@/contexts/recommendation-context";
 import ReactMarkdown from "react-markdown";
@@ -70,19 +69,27 @@ export function FloatingChat() {
   const [streamingMessage, setStreamingMessage] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [expandedMessage, setExpandedMessage] = useState<string | null>(null);
-  const [localMessages, setLocalMessages] = useState<ChatMessage[]>([]);
+  const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
+  const [historyLoaded, setHistoryLoaded] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const { data: serverHistory = [] } = useQuery<ChatMessage[]>({
-    queryKey: ["/api/ai/chat-history"],
-    enabled: isOpen,
-    staleTime: Infinity, // Don't auto-refetch
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-  });
-  
-  // Combine server history with local messages
-  const chatHistory = [...serverHistory, ...localMessages];
+  // Load initial history only once when chat opens
+  useEffect(() => {
+    if (isOpen && !historyLoaded) {
+      fetch('/api/ai/chat-history', { credentials: 'include' })
+        .then(res => res.json())
+        .then(data => {
+          if (Array.isArray(data)) {
+            setChatHistory(data.map((msg: any, i: number) => ({
+              ...msg,
+              id: msg.id || `history-${i}`,
+            })));
+          }
+          setHistoryLoaded(true);
+        })
+        .catch(() => setHistoryLoaded(true));
+    }
+  }, [isOpen, historyLoaded]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -107,14 +114,14 @@ export function FloatingChat() {
       const formData = new FormData();
       formData.append('message', msg);
       
-      // Add user message to local state immediately
+      // Add user message to chat history immediately
       const userMsg: ChatMessage = {
         id: `user-${Date.now()}`,
         role: "user",
         content: msg,
         createdAt: new Date().toISOString(),
       };
-      setLocalMessages(prev => [...prev, userMsg]);
+      setChatHistory(prev => [...prev, userMsg]);
       
       setIsStreaming(true);
       setStreamingMessage("");
@@ -154,14 +161,14 @@ export function FloatingChat() {
               }
               
               if (data.done) {
-                // Add assistant message to local state and clear streaming
+                // Add assistant message to chat history and clear streaming
                 const assistantMsg: ChatMessage = {
                   id: `assistant-${Date.now()}`,
                   role: "assistant",
                   content: fullMessage,
                   createdAt: new Date().toISOString(),
                 };
-                setLocalMessages(prev => [...prev, assistantMsg]);
+                setChatHistory(prev => [...prev, assistantMsg]);
                 setStreamingMessage("");
                 setIsStreaming(false);
                 return { success: true };
@@ -183,7 +190,7 @@ export function FloatingChat() {
           content: fullMessage,
           createdAt: new Date().toISOString(),
         };
-        setLocalMessages(prev => [...prev, assistantMsg]);
+        setChatHistory(prev => [...prev, assistantMsg]);
         setStreamingMessage("");
       }
       setIsStreaming(false);
