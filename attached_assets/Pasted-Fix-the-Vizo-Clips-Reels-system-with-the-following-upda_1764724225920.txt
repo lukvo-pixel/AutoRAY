@@ -1,0 +1,97 @@
+Fix the Vizo Clips (Reels) system with the following updates:
+
+========================
+1. SOUND BUTTON BEHAVIOR
+========================
+
+• When the user presses the sound button (mute/unmute), the button should fade out 
+  and disappear after 1 second.
+
+• The sound icon should ONLY reappear when the user hovers over the bottom-right 
+  corner of the reel.
+
+• Apply this behavior consistently for EVERY reel, not just the first one.
+
+• The root issue is that the current code binds audio state to only the first 
+  video element. Update the code so that:
+    - Each reel has its own audio element reference.
+    - Audio toggle works on whichever reel is currently active/on-screen.
+    - Global mute state should be stored in React state so it persists across all reels.
+
+Example:
+   const [isMuted, setIsMuted] = useState(true);
+   videoRef.current.muted = isMuted;
+
+Ensure this is applied dynamically for every reel rendered by the map() function.
+
+
+====================================
+2. SOUND TOGGLE ONLY WORKS ON FIRST REEL
+====================================
+
+• The sound button's onClick handler currently controls only the first video.
+• Fix by assigning refs to each video created in the list, for example:
+   const videoRefs = useRef([]);
+
+• When the user interacts with a specific reel, target THAT reel’s video element:
+   videoRefs.current[index].muted = !isMuted;
+
+• Ensure all reels respect global mute state so scrolling does NOT reset sound.
+
+
+=========================================
+3. AUTO-SCROLL REEL AFTER SECOND REPEAT
+=========================================
+
+• Each reel should loop twice.
+• After the second loop finishes, automatically scroll to the next reel.
+
+Implementation details:
+• Track play count per reel:
+    const playCountRef = useRef({});
+
+• On "ended" event:
+    - Increment the counter for that reel.
+    - If play count == 2 → trigger auto-scroll to next reel.
+
+• Auto-scroll should smoothly transition to the next reel using scrollIntoView(),
+  or the existing vertical snap container.
+
+
+============================================
+4. FIX “UNKNOWN USER” — CONNECT TO REAL PROFILE
+============================================
+
+• The reel currently shows "Unknown User" because it's not pulling user profile 
+  data from the main system.
+
+• Ensure each reel card uses the correct user object from the database:
+    reel.userId → fetch system profile
+    reel.username → user.profile.username
+    reel.image → user.profile.imageUrl
+
+• When opening a profile modal from a reel:
+    - Load actual username, profile picture, VizoName, and any linked accounts.
+    - Remove hardcoded fallback values ("Unknown", @unknown) unless truly no data exists.
+
+• Update the API call to return populated user info:
+    include: { user: true }
+
+• The profile modal should now match the profile screen shown under "Tools → Profile."
+
+
+===========================
+Make sure all changes follow:
+===========================
+
+• Smooth animations (fade-out for sound button)  
+• Works for infinite scrolling reel feed  
+• Clean and consistent React state management  
+• Mobile responsiveness maintained  
+• No console errors (videoRef undefined, null events, etc.)
+
+After implementing, test:
+• Sound toggle on every reel  
+• Autoscroll after two loops  
+• Profile modal pulls correct user data  
+• Hover shows sound button only when intended
