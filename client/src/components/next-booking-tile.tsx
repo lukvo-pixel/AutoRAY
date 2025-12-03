@@ -70,11 +70,20 @@ export function NextBookingTile() {
     
     setIsCanceling(true);
     try {
-      console.log("[Cancel] Sending cancel request for booking:", nextBooking.id);
-      const response = await apiRequest("POST", `/api/bookings/${nextBooking.id}/cancel`, {});
-      console.log("[Cancel] Response received, parsing JSON...");
+      console.log("DEBUG — nextBooking object:", nextBooking);
+      console.log("DEBUG — nextBooking.id value:", nextBooking.id);
+      console.log("DEBUG — typeof nextBooking.id:", typeof nextBooking.id);
+      
+      const bookingId = nextBooking.id;
+      console.log("DEBUG — bookingId assigned:", bookingId);
+      
+      const url = `/api/bookings/${bookingId}/cancel`;
+      console.log("DEBUG — calling URL:", url);
+      
+      const response = await apiRequest("POST", url, {});
+      console.log("DEBUG — response received:", response);
       const data = await response.json();
-      console.log("[Cancel] Response data:", data);
+      console.log("DEBUG — response data:", data);
       
       toast({
         title: "Appointment Canceled",
