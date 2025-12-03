@@ -746,26 +746,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Mechanic conversation/messages operations
-  async createMechanicConversation(mechanicId: string, userId: string, bookingId?: string | null): Promise<any> {
-    const { chatConversations } = await import("@shared/schema");
-    const [conversation] = await db
-      .insert(chatConversations)
-      .values({
-        mechanicId,
-        userId,
-        bookingId: bookingId || null,
-        lastMessageAt: new Date(),
-        createdAt: new Date(),
-      })
-      .returning();
-    return {
-      ...conversation,
-      participants: [
-        { id: userId, role: "user" },
-        { id: mechanicId, role: "mechanic" }
-      ]
-    };
-  }
+  // REMOVED: createMechanicConversation - use getOrCreateMechanicConversation instead to prevent duplicates
 
   async getOrCreateMechanicConversation(mechanicId: string, customerId: string, bookingId?: string | null): Promise<any> {
     const { chatConversations, mechanics } = await import("@shared/schema");
