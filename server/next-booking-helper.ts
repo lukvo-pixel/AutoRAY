@@ -20,6 +20,7 @@ export interface NextBooking {
  * Filters for future bookings with relevant statuses
  */
 export async function getNextBooking(userId: string): Promise<NextBooking | null> {
+  // Filter out canceled bookings - only show pending and confirmed appointments
   try {
     const result = await db
       .select({
