@@ -66,7 +66,17 @@ export function NextBookingTile() {
   });
 
   const handleCancelClick = async () => {
-    if (!nextBooking || !confirm("Cancel this appointment? The mechanic will be notified.")) return;
+    alert("DEBUG: Cancel button clicked! nextBooking.id = " + (nextBooking?.id || "undefined"));
+    
+    if (!nextBooking) {
+      alert("DEBUG: nextBooking is null/undefined!");
+      return;
+    }
+    
+    if (!confirm("Cancel this appointment? The mechanic will be notified.")) {
+      alert("DEBUG: User declined confirmation");
+      return;
+    }
     
     setIsCanceling(true);
     try {
