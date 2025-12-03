@@ -81,7 +81,7 @@ export function CombinedThemeSettings() {
                   }`}
                   data-testid={`button-box-theme-${key}`}
                 >
-                  {theme.name}
+                  {theme.name} {key === "matteNavy" && "(default)"}
                 </button>
               ))}
             </div>
@@ -104,7 +104,7 @@ export function CombinedThemeSettings() {
                   }`}
                   data-testid={`button-global-theme-${key}`}
                 >
-                  {theme.name}
+                  {theme.name} {key === "electricPurple" && "(default)"}
                 </button>
               ))}
             </div>

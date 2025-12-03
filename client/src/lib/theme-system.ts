@@ -128,8 +128,8 @@ export function loadSavedThemes() {
   const savedGlobal = localStorage.getItem("global-theme");
   const savedBox = localStorage.getItem("box-theme");
   
-  const defaultGlobal = savedGlobal || "neonCyan";
-  const defaultBox = savedBox || "frostedGlass";
+  const defaultGlobal = savedGlobal || "electricPurple";
+  const defaultBox = savedBox || "matteNavy";
   
   // Apply themes
   applyGlobalTheme(defaultGlobal);
@@ -141,9 +141,9 @@ export function loadSavedThemes() {
 }
 
 export function getSavedBoxTheme() {
-  return localStorage.getItem("box-theme") || "frostedGlass";
+  return localStorage.getItem("box-theme") || "matteNavy";
 }
 
 export function getSavedGlobalTheme() {
-  return localStorage.getItem("global-theme") || "neonCyan";
+  return localStorage.getItem("global-theme") || "electricPurple";
 }

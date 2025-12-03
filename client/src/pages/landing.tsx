@@ -162,10 +162,10 @@ export default function Landing() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
-              className="text-5xl md:text-7xl font-bold tracking-tight leading-tight drop-shadow-[0_0_30px_rgba(0,212,255,0.5)]"
+              className="text-5xl md:text-7xl font-bold tracking-tight leading-tight drop-shadow-[0_0_30px_rgba(162,89,255,0.5)]"
             >
               <span className="text-foreground">The Future of </span>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-primary to-cyan-500 drop-shadow-[0_0_30px_rgba(0,212,255,0.8)] animate-pulse">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-primary to-purple-500 drop-shadow-[0_0_30px_rgba(162,89,255,0.8)] animate-pulse">
                 Vehicle Maintenance
               </span>
             </motion.h1>
