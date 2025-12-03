@@ -5207,15 +5207,6 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
             isRead: false,
           };
 
-          const currentNotifications = mechanic.notifications || [];
-          const updatedNotifications = [notification, ...currentNotifications];
-
-          // Update mechanic's notifications
-          await storage.updateMechanic(mechanic.id, {
-            notifications: updatedNotifications,
-          });
-          console.log(`[Booking→Cancel] Created notification for mechanic ${mechanic.id}`);
-
           // 3. Broadcast real-time notification via WebSocket
           const message = {
             type: "notification",
