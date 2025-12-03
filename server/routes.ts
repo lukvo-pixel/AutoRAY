@@ -5096,14 +5096,18 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { bookingId } = req.params;
 
+      console.log(`[Cancel Booking] User ${userId} attempting to cancel booking ${bookingId}`);
+
       // Get the booking
       const booking = await storage.getBookingById(bookingId);
+      console.log(`[Cancel Booking] Fetched booking:`, booking);
       if (!booking) {
         return res.status(404).json({ error: "Booking not found" });
       }
 
       // Verify user owns this booking
       if (booking.userId !== userId) {
+        console.log(`[Cancel Booking] Authorization failed: booking.userId=${booking.userId}, userId=${userId}`);
         return res.status(403).json({ error: "Unauthorized" });
       }
 
@@ -5113,10 +5117,12 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       }
 
       // Update booking to canceled
+      console.log(`[Cancel Booking] Updating booking to canceled status`);
       const updated = await storage.updateBooking(bookingId, { 
         status: "canceled", 
         canceledAt: new Date() 
       });
+      console.log(`[Cancel Booking] Updated booking:`, updated);
 
       // Update calendar event to cancelled
       try {

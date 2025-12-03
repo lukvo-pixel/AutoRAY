@@ -8,15 +8,6 @@ import { Calendar, Clock, ArrowRight, Trash2 } from "lucide-react";
 import { Link } from "wouter";
 import { format } from "date-fns";
 import { getQueryFn, apiRequest, queryClient } from "@/lib/queryClient";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 
 interface NextBooking {
@@ -224,29 +215,22 @@ export function NextBookingTile() {
           )}
         </div>
 
-        <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Cancel Appointment?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Are you sure you want to cancel this appointment? The mechanic will be notified and your appointment will be removed from your schedule.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <div className="flex gap-3 justify-end">
-              <AlertDialogCancel disabled={isCanceling} data-testid="button-cancel-dialog-reject">
-                Go Back
-              </AlertDialogCancel>
-              <AlertDialogAction
-                onClick={handleCancelConfirm}
-                disabled={isCanceling}
-                data-testid="button-cancel-dialog-confirm"
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              >
-                {isCanceling ? "Canceling..." : "Confirm Cancel"}
-              </AlertDialogAction>
+        {showCancelDialog && (
+          <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" onClick={() => !isCanceling && setShowCancelDialog(false)}>
+            <div className="bg-background border border-border rounded-lg p-6 max-w-sm shadow-lg" onClick={(e) => e.stopPropagation()}>
+              <h2 className="text-lg font-semibold mb-2">Cancel Appointment?</h2>
+              <p className="text-sm text-muted-foreground mb-6">Are you sure? The mechanic will be notified.</p>
+              <div className="flex gap-3 justify-end">
+                <Button variant="outline" onClick={() => setShowCancelDialog(false)} disabled={isCanceling} data-testid="button-cancel-dialog-reject">
+                  Keep It
+                </Button>
+                <Button variant="destructive" onClick={handleCancelConfirm} disabled={isCanceling} data-testid="button-cancel-dialog-confirm">
+                  {isCanceling ? "Canceling..." : "Cancel Appointment"}
+                </Button>
+              </div>
             </div>
-          </AlertDialogContent>
-        </AlertDialog>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
