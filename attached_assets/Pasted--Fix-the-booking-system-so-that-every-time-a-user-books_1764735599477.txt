@@ -1,0 +1,86 @@
+**“Fix the booking system so that every time a user books an appointment, the appointment is automatically added to the user's calendar with a status of Pending.
+When a mechanic confirms the booking in the mechanic dashboard, update the same calendar entry for the user to Confirmed in real-time.
+
+Rules:
+
+Create a unified booking object stored in the database under both the user and mechanic.
+
+The booking must always include: bookingId, userId, mechanicId, vehicle, date, time, service, status (Pending or Confirmed).
+
+When a booking is created, immediately write a calendar event linked to bookingId under the user’s account.
+
+When the mechanic presses Confirm, update the same booking object and push the updated status to the user's calendar automatically.
+
+Do not create a duplicate entry — only update the existing event tied to the bookingId.
+
+Ensure the dashboard, calendar, mechanic inbox, and user inbox all read from the same booking object so the system always stays in sync.”**
+
+✅ HOW TO FIX THE ISSUE (Technical Breakdown)
+⭐ 1. Your main problem right now:
+
+Your calendar is not listening to booking status changes.
+And the booking you generate in the messages area is not tied to a calendar event.
+
+⭐ 2. You must create ONE shared booking object
+
+Example:
+
+{
+  "bookingId": "abc123",
+  "userId": "u001",
+  "mechanicId": "m003",
+  "vehicle": "2012 Infiniti G37",
+  "service": "Brake Inspection",
+  "date": "2025-12-05",
+  "time": "11:00 PM",
+  "status": "Pending"
+}
+
+⭐ 3. When user books → create calendar event
+
+Your front-end calendar must automatically push:
+
+event.status = "Pending";
+event.color = "yellow";
+
+⭐ 4. When mechanic confirms → update the SAME booking
+
+Mechanic dashboard:
+
+updateBooking(bookingId, { status: "Confirmed" });
+
+
+Calendar event updates:
+
+event.status = "Confirmed";
+event.color = "green";
+
+⭐ 5. No duplication
+
+Most apps accidentally create a new booking object on mechanic approval.
+Yours is doing this — which is why the user calendar never updates.
+
+✅ What you will see after this fix:
+📌 Before mechanic confirms:
+
+Calendar:
+
+11:00 PM – Pending Appointment
+
+Yellow badge
+
+Messages:
+
+“Your appointment is pending approval.”
+
+📌 After mechanic confirms:
+
+Calendar:
+
+11:00 PM – Confirmed Appointment
+
+Green badge
+
+Messages:
+
+“Your mechanic has confirmed your appointment.”
