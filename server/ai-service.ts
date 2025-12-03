@@ -498,7 +498,7 @@ export async function chatWithAIStream(
       };
     }
     
-    // Define tools the AI can call (new tools API format)
+    // Define tools the AI can call (new tools API format) - chatWithAIStream
     const tools: OpenAI.Chat.ChatCompletionTool[] = [
       {
         type: "function",
@@ -944,13 +944,16 @@ EXAMPLES:
 
 Use the tools when helpful, keep answers short, talk like a human.`;
 
-    // Build conversation history  
+    // Build conversation history - use recentHistory if provided (full conversation from frontend),
+    // otherwise fall back to chatHistory from database (last 10 messages)
+    const historyToUse = recentHistory && recentHistory.length > 0 ? recentHistory : chatHistory;
+    
     const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
       {
         role: "system",
         content: systemPromptContent
       },
-      ...chatHistory.map(msg => ({
+      ...historyToUse.map(msg => ({
         role: msg.role as "user" | "assistant",
         content: msg.content,
       })),
@@ -1967,13 +1970,16 @@ EXAMPLES:
 
 Use the tools when helpful, keep answers short, talk like a human.`;
 
-    // Build conversation history  
+    // Build conversation history - use recentHistory if provided (full conversation from frontend),
+    // otherwise fall back to chatHistory from database (last 10 messages)
+    const historyToUse = recentHistory && recentHistory.length > 0 ? recentHistory : chatHistory;
+    
     const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
       {
         role: "system",
         content: systemPromptContent
       },
-      ...chatHistory.map(msg => ({
+      ...historyToUse.map(msg => ({
         role: msg.role as "user" | "assistant",
         content: msg.content,
       })),

@@ -11,7 +11,32 @@ AutoRAY combines vehicle maintenance tracking, AI-powered predictive maintenance
 - **Services**: Stripe integration, WebSockets for real-time features
 - **Database**: 60+ service catalog with pricing across 11 system categories
 
-## Recent Fixes (Dec 2, 2025)
+## Recent Fixes (Dec 3, 2025)
+
+### EvoSync Chat Full Conversation History - COMPLETE ✅
+**Problem**: 
+- Backend was only using last 10 messages from database instead of full conversation history
+- Frontend was sending all messages but backend ignored them
+- Chat context was limited and AI couldn't remember full conversation
+
+**Solution Applied**:
+- Modified `chatWithAIStream()` and `chatWithAI()` in server/ai-service.ts
+- Added logic to USE `recentHistory` parameter when provided (full conversation from frontend)
+- Falls back to database history if recentHistory not provided
+- Now builds OpenAI messages array with FULL conversation history instead of last 10 only
+
+**Files Modified**:
+- `server/ai-service.ts`: Both streaming and non-streaming functions now use `historyToUse = recentHistory && recentHistory.length > 0 ? recentHistory : chatHistory;`
+
+**Verification**:
+- ✅ Frontend (ai-assistant.tsx) sends full recentHistory array with ALL displayMessages
+- ✅ Routes.ts receives and parses recentHistory (lines 1579-1585, 1607)
+- ✅ Backend now uses full history instead of ignoring it
+- ✅ Chat context now spans entire conversation, not just last 10 messages
+
+---
+
+## Previous Fixes (Dec 2, 2025)
 
 ### Comprehensive Messaging System Refactor - COMPLETE ✅
 **Problem**: 
