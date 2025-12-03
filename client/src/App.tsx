@@ -19,6 +19,7 @@ import { NotificationProvider } from "@/contexts/notification-context";
 import { NotificationContainer } from "@/components/notification-container";
 import { useAuth } from "@/hooks/useAuth";
 import { usePredictionSSE } from "@/hooks/usePredictionSSE";
+import { useGlobalMessageListener } from "@/hooks/useGlobalMessageListener";
 import { PageTransition } from "@/components/page-transition";
 import { AnimatePresence } from "framer-motion";
 import { lazy, Suspense } from "react";
@@ -222,6 +223,12 @@ const PageLoader = () => (
   </div>
 );
 
+// Wrapper component for global message listener (must be inside NotificationProvider)
+function GlobalMessageListenerWrapper() {
+  useGlobalMessageListener();
+  return null;
+}
+
 // Wrap components with PageTransition
 const withTransition = (Component: any) => () => (
   <PageTransition>
@@ -362,6 +369,7 @@ function AppContent() {
     <>
       <style>{navbarStyles}</style>
       <NotificationProvider>
+        <GlobalMessageListenerWrapper />
         <CommentsProvider>
           <RecommendationProvider>
             <MechanicProvider>
