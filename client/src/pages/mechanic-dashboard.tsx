@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { 
   Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageCircle, Wrench, X, MapPin, Star, 
   BarChart3, MessageSquare, Clock, DollarSign, TrendingUp, Eye, Sparkles, 
-  Award, Bot
+  Award, Bot, Bell
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -29,6 +29,7 @@ export default function MechanicDashboard() {
   const [showWizard, setShowWizard] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [selectedJobForDetails, setSelectedJobForDetails] = useState<any | null>(null);
+  const [cancellationNotifications, setCancellationNotifications] = useState<any[]>([]);
   const queryClient = useQueryClient();
 
   // Fetch mechanic listing
@@ -87,6 +88,47 @@ export default function MechanicDashboard() {
     await refetch();
     setShowWizard(false);
   };
+
+  // WebSocket listener for cancellation notifications
+  useEffect(() => {
+    const ws = new WebSocket(
+      `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/api/ws`
+    );
+
+    ws.onmessage = (event) => {
+      try {
+        const message = JSON.parse(event.data);
+        
+        if (message.type === "notification" && message.notificationType === "appointmentCanceled") {
+          const notification = message.notification;
+          
+          // Add notification to state
+          setCancellationNotifications((prev) => [notification, ...prev]);
+          
+          // Refetch bookings to update UI
+          queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
+          
+          // Show toast
+          toast({
+            title: "Appointment Canceled",
+            description: `${message.notification.serviceName} appointment on ${message.notification.appointmentDate} has been canceled.`,
+          });
+        }
+      } catch (error) {
+        console.error("[Dashboard] Failed to parse WebSocket message:", error);
+      }
+    };
+
+    ws.onerror = () => {
+      console.error("[Dashboard] WebSocket connection error");
+    };
+
+    return () => {
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.close();
+      }
+    };
+  }, [queryClient, toast]);
 
   const deleteMutation = useMutation({
     mutationFn: async () => {
@@ -225,10 +267,10 @@ export default function MechanicDashboard() {
     );
   }
 
-  // Calculate REAL data from bookings
+  // Calculate REAL data from bookings (exclude canceled)
   const jobsToday = bookings.filter((b: any) => b.status === "in_service").length;
   const upcomingBookings = bookings.filter((b: any) => 
-    b.status === "pending" || b.status === "accepted"
+    (b.status === "pending" || b.status === "accepted") && b.status !== "canceled"
   ).length;
   
   // Calculate repeat customer percentage from REAL data
@@ -256,9 +298,9 @@ export default function MechanicDashboard() {
     return sum;
   }, 0);
 
-  // Get next upcoming booking
+  // Get next upcoming booking (exclude canceled)
   const nextBooking = bookings
-    .filter((b: any) => b.status !== "completed" && b.status !== "cancelled")
+    .filter((b: any) => b.status !== "completed" && b.status !== "cancelled" && b.status !== "canceled")
     .sort((a: any, b: any) => new Date(a.preferredDate || 0).getTime() - new Date(b.preferredDate || 0).getTime())
     [0] || null;
 
@@ -311,6 +353,26 @@ export default function MechanicDashboard() {
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-8">
+      {/* CANCELLATION NOTIFICATIONS */}
+      {cancellationNotifications.length > 0 && (
+        <div className="space-y-3">
+          {cancellationNotifications.slice(0, 3).map((notif: any) => (
+            <Card
+              key={notif.id}
+              className="p-4 bg-gradient-to-r from-red-500/10 to-red-500/5 border-red-500/30 flex items-start gap-3"
+            >
+              <Bell className="h-5 w-5 text-red-400 flex-shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-red-400">Appointment Canceled</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {notif.serviceName} appointment on {notif.appointmentDate} has been canceled by the customer.
+                </p>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
       {/* SHOP HEADER */}
       <div className="flex items-start justify-between gap-4">
         <div>
