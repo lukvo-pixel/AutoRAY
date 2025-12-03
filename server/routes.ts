@@ -4860,8 +4860,14 @@ You behave EXACTLY like a real professional mechanic.
       
       // Create message with booking_receipt type - sent FROM system/mechanic TO customer
       if (conversation && conversation.id) {
-        await storage.createMessage(conversation.id, userId, JSON.stringify(bookingReceiptData), "booking_receipt", mechanicUserId, "client");
-        console.log("[Booking] Created successfully:", booking.id, "conversation:", conversation.id, "confirmation message sent");
+        // ✅ DUPLICATE CHECK: Prevent sending the same booking receipt twice
+        const bookingReceiptExists = await storage.bookingConfirmationExists(conversation.id, booking.id);
+        if (!bookingReceiptExists) {
+          await storage.createMessage(conversation.id, userId, JSON.stringify(bookingReceiptData), "booking_receipt", mechanicUserId, "client");
+          console.log("[Booking] Created successfully:", booking.id, "conversation:", conversation.id, "confirmation message sent");
+        } else {
+          console.log("[Booking] Booking receipt already sent for booking", booking.id, "- skipping duplicate");
+        }
       } else {
         console.error("[Booking] Conversation creation failed");
         return res.status(500).json({ error: "Failed to create conversation" });
@@ -4947,10 +4953,10 @@ You behave EXACTLY like a real professional mechanic.
           
           if (conversation && conversation.id) {
             // ✅ SPAM PREVENTION: Check if confirmation message already exists for this booking
-            const confirmationExists = status === "accepted" ? await storage.bookingConfirmationExists(conversation.id, bookingId) : false;
+            const confirmationExists = await storage.bookingConfirmationExists(conversation.id, bookingId);
             
-            if (confirmationExists && status === "accepted") {
-              console.log(`[Booking→Chat] Confirmation already sent for booking ${bookingId}. Skipping duplicate.`);
+            if (confirmationExists) {
+              console.log(`[Booking→Chat] Message already sent for booking ${bookingId}. Skipping duplicate.`);
               res.json({ success: true, booking: updated });
               return;
             }

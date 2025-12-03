@@ -1,0 +1,93 @@
+AI PROMPT:
+
+Fix the issue where multiple booking confirmation messages are being generated inside the same conversation. I only want ONE booking confirmation message created per booking, no matter how many times the booking endpoint or listeners are triggered.
+
+Requirements:
+1. Add Duplicate-Prevention Logic
+
+Before creating any system message (booking confirmed, appointment accepted, etc.), check if an identical system message already exists:
+
+const exists = await prisma.message.findFirst({
+  where: {
+    conversationId,
+    type: "SYSTEM",
+    metaType: "BOOKING_CONFIRMED",
+    bookingId: booking.id
+  }
+});
+
+if (exists) {
+  return; // STOP duplicates
+}
+
+2. Create System Message Only if NOT Already Sent
+await prisma.message.create({
+  data: {
+    conversationId,
+    senderId: systemBotId,
+    type: "SYSTEM",
+    metaType: "BOOKING_CONFIRMED",
+    text: bookingMessage,
+    bookingId: booking.id
+  }
+});
+
+3. Add These Fields to the Message Model
+
+Add fields to uniquely identify system messages:
+
+type: "SYSTEM" | "USER" | "MECHANIC"
+metaType: "BOOKING_CONFIRMED" | "APPOINTMENT_ACCEPTED" | "SERVICE_UPDATE"
+bookingId?: string
+
+4. Update All Booking Logic
+
+Every endpoint or function that sends a booking confirmation must:
+
+Check for an existing system message first
+
+Only send one message per booking
+
+Never create duplicates even if the function is triggered twice
+
+Apply this to:
+
+Booking creation
+
+Mechanic acceptance
+
+Appointment updates
+
+System notification handlers
+
+5. Remove Hidden Double-Triggers
+
+Audit and fix any duplicate triggers, such as:
+
+Webhooks
+
+Listeners
+
+useEffect double execution
+
+Cron jobs
+
+Realtime listeners
+
+Functions calling each other twice
+
+Ensure ONLY ONE function is responsible for sending booking system messages.
+
+6. Output Needed
+
+Provide:
+
+Updated message model
+
+Updated booking-creation API route
+
+Updated message-creation logic
+
+Middleware or helper that prevents duplicates globally
+
+Cleanup script that merges duplicate system messages if needed
