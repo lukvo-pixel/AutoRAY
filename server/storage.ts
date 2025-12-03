@@ -879,9 +879,17 @@ export class DatabaseStorage implements IStorage {
       
       const conv = conversation[0];
       
-      // Check if user is the customer or the mechanic
-      const isMechanic = conv.mechanicId === userId;
+      // Check if user is the customer
       const isCustomer = conv.userId === userId;
+      
+      // Check if user is the mechanic (need to look up mechanic's user ID)
+      let isMechanic = false;
+      if (conv.mechanicId) {
+        const mechanicRecord = await db.select().from(mechanics).where(eq(mechanics.id, conv.mechanicId)).limit(1);
+        if (mechanicRecord && mechanicRecord.length > 0) {
+          isMechanic = mechanicRecord[0].userId === userId;
+        }
+      }
       
       if (!isMechanic && !isCustomer) return false;
       
