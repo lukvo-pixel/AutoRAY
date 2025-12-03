@@ -169,18 +169,19 @@ export default function ExploreCarFinder() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-6 grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <div className="max-w-7xl mx-auto px-6 py-6 grid grid-cols-1 lg:grid-cols-5 gap-6 min-h-[calc(100vh-200px)]">
         {/* FILTER PANEL - LEFT */}
         <div className="lg:col-span-1">
-          <div className="sticky top-28 space-y-6 p-6 rounded-xl backdrop-blur-xl bg-black/30 border border-cyan-500/30 shadow-lg shadow-cyan-500/10 hover:shadow-cyan-500/20 transition-all">
-            <div className="space-y-2">
+          <div className="sticky top-28 h-[calc(100vh-220px)] overflow-y-auto rounded-xl backdrop-blur-xl bg-black/30 border border-cyan-500/30 shadow-lg shadow-cyan-500/10 hover:shadow-cyan-500/20 transition-all scrollbar-thin scrollbar-thumb-cyan-500/30 scrollbar-track-transparent hover:scrollbar-thumb-cyan-500/50">
+            <div className="space-y-7 p-6">
+            <div className="space-y-2 pb-2">
               <h3 className="text-lg font-bold text-cyan-400">Filters</h3>
               <div className="w-12 h-0.5 bg-gradient-to-r from-cyan-500 to-purple-500"></div>
             </div>
 
             {/* Make */}
-            <div>
-              <label className="block text-xs font-bold text-cyan-400/80 mb-2 uppercase tracking-wider">Make</label>
+            <div className="border-b border-cyan-500/10 pb-6">
+              <label className="block text-xs font-bold text-cyan-400/80 mb-3 uppercase tracking-wider">Make</label>
               <select
                 value={selectedMake}
                 onChange={(e) => {
@@ -198,8 +199,8 @@ export default function ExploreCarFinder() {
             </div>
 
             {/* Model */}
-            <div>
-              <label className="block text-xs font-bold text-cyan-400/80 mb-2 uppercase tracking-wider">Model</label>
+            <div className="border-b border-cyan-500/10 pb-6">
+              <label className="block text-xs font-bold text-cyan-400/80 mb-3 uppercase tracking-wider">Model</label>
               <select
                 value={selectedModel}
                 onChange={(e) => setSelectedModel(e.target.value)}
@@ -215,8 +216,8 @@ export default function ExploreCarFinder() {
             </div>
 
             {/* Price */}
-            <div>
-              <label className="block text-xs font-bold text-cyan-400/80 mb-2 uppercase tracking-wider">Price</label>
+            <div className="border-b border-cyan-500/10 pb-6">
+              <label className="block text-xs font-bold text-cyan-400/80 mb-3 uppercase tracking-wider">Price</label>
               <div className="space-y-3">
                 <div className="flex gap-2">
                   <input
@@ -243,8 +244,8 @@ export default function ExploreCarFinder() {
             </div>
 
             {/* Year */}
-            <div>
-              <label className="block text-xs font-bold text-cyan-400/80 mb-2 uppercase tracking-wider">Year</label>
+            <div className="border-b border-cyan-500/10 pb-6">
+              <label className="block text-xs font-bold text-cyan-400/80 mb-3 uppercase tracking-wider">Year</label>
               <div className="space-y-2">
                 {["2015–2018", "2019–2021", "2022+"].map(year => (
                   <button
@@ -264,8 +265,8 @@ export default function ExploreCarFinder() {
             </div>
 
             {/* Body Type */}
-            <div>
-              <label className="block text-xs font-bold text-cyan-400/80 mb-2 uppercase tracking-wider">Body Type</label>
+            <div className="border-b border-cyan-500/10 pb-6">
+              <label className="block text-xs font-bold text-cyan-400/80 mb-3 uppercase tracking-wider">Body Type</label>
               <div className="space-y-2">
                 {bodyTypes.map(type => (
                   <button
@@ -285,8 +286,8 @@ export default function ExploreCarFinder() {
             </div>
 
             {/* Mileage */}
-            <div>
-              <label className="block text-xs font-bold text-cyan-400/80 mb-2 uppercase tracking-wider">Mileage</label>
+            <div className="border-b border-cyan-500/10 pb-6">
+              <label className="block text-xs font-bold text-cyan-400/80 mb-3 uppercase tracking-wider">Mileage</label>
               <div className="space-y-2">
                 {["<50k", "50–100k", "100k+"].map(m => (
                   <button
@@ -307,8 +308,8 @@ export default function ExploreCarFinder() {
 
             {/* Fuel Type */}
             {fuelTypes.length > 0 && (
-              <div>
-                <label className="block text-xs font-bold text-cyan-400/80 mb-2 uppercase tracking-wider">Fuel Type</label>
+              <div className="border-b border-cyan-500/10 pb-6">
+                <label className="block text-xs font-bold text-cyan-400/80 mb-3 uppercase tracking-wider">Fuel Type</label>
                 <div className="space-y-2">
                   {fuelTypes.map(fuel => (
                     <button
@@ -330,8 +331,8 @@ export default function ExploreCarFinder() {
 
             {/* Transmission */}
             {transmissions.length > 0 && (
-              <div>
-                <label className="block text-xs font-bold text-cyan-400/80 mb-2 uppercase tracking-wider">Transmission</label>
+              <div className="border-b border-cyan-500/10 pb-6">
+                <label className="block text-xs font-bold text-cyan-400/80 mb-3 uppercase tracking-wider">Transmission</label>
                 <div className="space-y-2">
                   {transmissions.map(trans => (
                     <button
@@ -352,8 +353,8 @@ export default function ExploreCarFinder() {
             )}
 
             {/* Location */}
-            <div>
-              <label className="block text-xs font-bold text-cyan-400/80 mb-2 uppercase tracking-wider">Location</label>
+            <div className="border-b border-cyan-500/10 pb-6">
+              <label className="block text-xs font-bold text-cyan-400/80 mb-3 uppercase tracking-wider">Location</label>
               <input
                 type="text"
                 placeholder="City, State..."
@@ -372,11 +373,12 @@ export default function ExploreCarFinder() {
             >
               Reset Filters
             </button>
+            </div>
           </div>
         </div>
 
         {/* LISTINGS GRID - RIGHT */}
-        <div className="lg:col-span-4 space-y-4">
+        <div className="lg:col-span-4 space-y-4 overflow-y-auto pr-2">
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
@@ -403,7 +405,7 @@ export default function ExploreCarFinder() {
               <p className="text-slate-400">Loading vehicles...</p>
             </div>
           ) : filteredCars.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {filteredCars.map(car => (
                 <Card
                   key={car.id}
