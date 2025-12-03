@@ -70,12 +70,19 @@ export function FloatingChat() {
   const [streamingMessage, setStreamingMessage] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [expandedMessage, setExpandedMessage] = useState<string | null>(null);
+  const [localMessages, setLocalMessages] = useState<ChatMessage[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const { data: chatHistory = [] } = useQuery<ChatMessage[]>({
+  const { data: serverHistory = [] } = useQuery<ChatMessage[]>({
     queryKey: ["/api/ai/chat-history"],
     enabled: isOpen,
+    staleTime: Infinity, // Don't auto-refetch
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
   });
+  
+  // Combine server history with local messages
+  const chatHistory = [...serverHistory, ...localMessages];
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -157,7 +164,7 @@ export function FloatingChat() {
     },
     onSuccess: (data) => {
       setMessage("");
-      // Manually add messages to cache - don't refetch to avoid race condition
+      // Add messages to local state - this is completely reliable
       const newMessages: ChatMessage[] = [
         {
           id: `user-${Date.now()}`,
@@ -166,20 +173,17 @@ export function FloatingChat() {
           createdAt: new Date().toISOString(),
         },
         {
-          id: `assistant-${Date.now()}`,
+          id: `assistant-${Date.now() + 1}`,
           role: "assistant",
           content: data.fullMessage,
           createdAt: new Date().toISOString(),
         },
       ];
       
-      // Update cache immediately - this is synchronous
-      queryClient.setQueryData(["/api/ai/chat-history"], (old: ChatMessage[] = []) => [
-        ...old,
-        ...newMessages,
-      ]);
+      // Update local state immediately
+      setLocalMessages(prev => [...prev, ...newMessages]);
       
-      // Clear streaming message after cache is updated
+      // Clear streaming message
       setStreamingMessage("");
     },
     onError: () => {
