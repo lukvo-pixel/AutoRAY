@@ -285,7 +285,7 @@ export default function ExplorePartsFinder() {
               </div>
               <Button
                 onClick={handleSetLocation}
-                disabled={!editCity && !editState && !editZip}
+                disabled={!editCity.trim() || !editState.trim() || !editZip.trim()}
                 size="sm"
                 className="w-full"
                 data-testid="button-set-location"
