@@ -9,14 +9,12 @@ import { Link } from "wouter";
 import { format } from "date-fns";
 import { getQueryFn, apiRequest, queryClient } from "@/lib/queryClient";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 
 interface NextBooking {
@@ -217,14 +215,14 @@ export function NextBookingTile() {
           )}
         </div>
 
-        <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Cancel Appointment?</AlertDialogTitle>
-              <AlertDialogDescription>
+        <Dialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Cancel Appointment?</DialogTitle>
+              <DialogDescription>
                 Are you sure you want to cancel this appointment? The mechanic will be notified and your appointment will be removed from your schedule.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
+              </DialogDescription>
+            </DialogHeader>
             <div className="flex gap-3 justify-end">
               <Button
                 variant="outline"
@@ -251,8 +249,8 @@ export function NextBookingTile() {
                 {cancelMutation.isPending ? "Canceling..." : "Confirm Cancel"}
               </Button>
             </div>
-          </AlertDialogContent>
-        </AlertDialog>
+          </DialogContent>
+        </Dialog>
       </CardContent>
     </Card>
   );
