@@ -677,28 +677,26 @@ export default function ChatPage() {
                       data-testid={`friend-message-${friend.id}`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="relative flex-shrink-0">
-                          <Avatar className="h-10 w-10">
-                            <AvatarImage src={friend.profileImage || undefined} />
-                            <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                              {(friend.firstName?.[0] || '?')}
-                            </AvatarFallback>
-                          </Avatar>
-                          {friend.unreadCount > 0 && (
-                            <div className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-blue-500 flex items-center justify-center">
-                              <span className="text-xs font-semibold text-white">
-                                {friend.unreadCount > 9 ? "9+" : friend.unreadCount}
-                              </span>
-                            </div>
-                          )}
-                        </div>
+                        <Avatar className="h-10 w-10 flex-shrink-0">
+                          <AvatarImage src={friend.profileImage || undefined} />
+                          <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                            {(friend.firstName?.[0] || '?')}
+                          </AvatarFallback>
+                        </Avatar>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2 mb-0.5">
-                            <span className={`text-sm truncate ${friend.unreadCount > 0 ? "font-semibold" : "font-medium"}`}>
-                              {friend.firstName} {friend.lastName}
-                            </span>
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className={`text-sm truncate ${friend.unreadCount > 0 ? "font-semibold" : "font-medium"}`}>
+                                {friend.firstName} {friend.lastName}
+                              </span>
+                              {friend.unreadCount > 0 && (
+                                <Badge className="bg-blue-500 text-white text-xs font-semibold flex-shrink-0">
+                                  {friend.unreadCount > 9 ? "9+" : friend.unreadCount}
+                                </Badge>
+                              )}
+                            </div>
                             {friend.isVerified && (
-                              <Badge className="text-xs">✓</Badge>
+                              <Badge className="text-xs flex-shrink-0">✓</Badge>
                             )}
                           </div>
                           <p className="text-xs text-muted-foreground truncate">
@@ -731,26 +729,24 @@ export default function ChatPage() {
                       className="w-full text-left"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="relative flex-shrink-0">
-                          <Avatar className="h-12 w-12 border border-border/30">
-                            <AvatarImage src={conv.mechanic?.logoUrl || undefined} />
-                            <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                              <Wrench className="h-5 w-5 text-cyan-400" />
-                            </AvatarFallback>
-                          </Avatar>
-                          {conv.unreadCount > 0 && (
-                            <div className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-blue-500 flex items-center justify-center">
-                              <span className="text-xs font-semibold text-white">
-                                {conv.unreadCount > 9 ? "9+" : conv.unreadCount}
-                              </span>
-                            </div>
-                          )}
-                        </div>
+                        <Avatar className="h-12 w-12 border border-border/30 flex-shrink-0">
+                          <AvatarImage src={conv.mechanic?.logoUrl || undefined} />
+                          <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                            <Wrench className="h-5 w-5 text-cyan-400" />
+                          </AvatarFallback>
+                        </Avatar>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2 mb-0.5">
-                            <span className={`text-sm truncate ${conv.unreadCount > 0 ? "font-semibold" : "font-medium"}`}>
-                              {conv.mechanic?.businessName || "Mechanic"}
-                            </span>
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className={`text-sm truncate ${conv.unreadCount > 0 ? "font-semibold" : "font-medium"}`}>
+                                {conv.mechanic?.businessName || "Mechanic"}
+                              </span>
+                              {conv.unreadCount > 0 && (
+                                <Badge className="bg-blue-500 text-white text-xs font-semibold flex-shrink-0">
+                                  {conv.unreadCount > 9 ? "9+" : conv.unreadCount}
+                                </Badge>
+                              )}
+                            </div>
                             <span className="text-xs text-muted-foreground flex-shrink-0">
                               {formatConversationDate(new Date(conv.lastMessageAt))}
                             </span>
