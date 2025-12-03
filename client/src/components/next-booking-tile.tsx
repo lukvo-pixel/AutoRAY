@@ -17,7 +17,7 @@ interface NextBooking {
   mechanicName: string;
   mechanicId?: string;
   vehicleName: string;
-  status: "pending" | "confirmed" | "in_progress";
+  status: "pending" | "requested" | "confirmed" | "in_progress";
   mechanicAddress?: string;
   shopName?: string;
   scheduledTime?: Date | null;
@@ -26,6 +26,8 @@ interface NextBooking {
 function getStatusColor(status: string) {
   switch (status) {
     case "pending":
+      return "bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/30";
+    case "requested":
       return "bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/30";
     case "confirmed":
       return "bg-green-500/20 text-green-700 dark:text-green-300 border-green-500/30";
@@ -193,7 +195,7 @@ export function NextBookingTile() {
               <ArrowRight className="h-2.5 w-2.5 ml-1" />
             </Link>
           </Button>
-          {(nextBooking.status === "pending" || nextBooking.status === "confirmed") ? (
+          {(nextBooking.status === "pending" || nextBooking.status === "requested" || nextBooking.status === "confirmed") ? (
             <Button
               variant="destructive"
               size="sm"

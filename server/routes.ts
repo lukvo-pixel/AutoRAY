@@ -5130,8 +5130,8 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
         return res.status(403).json({ error: "Unauthorized" });
       }
 
-      // Can only cancel pending or confirmed bookings
-      if (!["pending", "confirmed"].includes(booking.status)) {
+      // Can only cancel pending, requested, or confirmed bookings
+      if (!["pending", "requested", "confirmed"].includes(booking.status)) {
         return res.status(400).json({ error: "Cannot cancel this booking - invalid status" });
       }
 
