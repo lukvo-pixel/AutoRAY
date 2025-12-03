@@ -1,5 +1,6 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import { Server } from 'http';
+import type { IncomingMessage } from 'http';
 
 interface ConnectedClient {
   ws: WebSocket;
@@ -12,10 +13,17 @@ interface MessageEvent {
   payload: any;
 }
 
+type SessionParser = (req: IncomingMessage) => Promise<string | null>;
+
 class MessageWebSocketServer {
   private wss: WebSocketServer | null = null;
   private clients: Map<string, ConnectedClient[]> = new Map();
   private pingInterval: NodeJS.Timeout | null = null;
+  private sessionParser: SessionParser | null = null;
+
+  setSessionParser(parser: SessionParser) {
+    this.sessionParser = parser;
+  }
 
   initialize(server: Server) {
     this.wss = new WebSocketServer({ 
@@ -23,15 +31,34 @@ class MessageWebSocketServer {
       path: '/ws/messages' 
     });
 
-    this.wss.on('connection', (ws, req) => {
+    this.wss.on('connection', async (ws, req) => {
       const url = new URL(req.url || '', `http://${req.headers.host}`);
-      const userId = url.searchParams.get('userId');
+      const requestedUserId = url.searchParams.get('userId');
 
-      if (!userId) {
+      if (!requestedUserId) {
         ws.close(1008, 'userId required');
         return;
       }
 
+      // Authenticate: verify that the requested userId matches the session
+      let authenticatedUserId: string | null = null;
+      
+      if (this.sessionParser) {
+        try {
+          authenticatedUserId = await this.sessionParser(req);
+        } catch (e) {
+          console.error('[WebSocket] Session parse error:', e);
+        }
+      }
+
+      // If session parser is configured, validate that requested userId matches session
+      if (this.sessionParser && authenticatedUserId !== requestedUserId) {
+        console.warn(`[WebSocket] Auth mismatch: requested=${requestedUserId}, session=${authenticatedUserId}`);
+        ws.close(1008, 'Authentication failed');
+        return;
+      }
+
+      const userId = authenticatedUserId || requestedUserId;
       const client: ConnectedClient = { ws, userId, isAlive: true };
       
       if (!this.clients.has(userId)) {

@@ -5,6 +5,7 @@ import { runMigrations } from 'stripe-replit-sync';
 import { getStripeSync } from './stripeClient';
 import { WebhookHandlers } from './webhookHandlers';
 import { messageWss } from './websocket';
+import { parseSessionFromRequest } from './replitAuth';
 
 const app = express();
 
@@ -143,7 +144,8 @@ app.use((req, res, next) => {
 
   const server = await registerRoutes(app);
 
-  // Initialize WebSocket server for real-time messaging
+  // Initialize WebSocket server for real-time messaging with session authentication
+  messageWss.setSessionParser(parseSessionFromRequest);
   messageWss.initialize(server);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

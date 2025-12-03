@@ -121,6 +121,46 @@ export async function setupAuth(app: Express) {
   });
 }
 
+// Parse session from WebSocket upgrade request for authentication
+export async function parseSessionFromRequest(req: import('http').IncomingMessage): Promise<string | null> {
+  const cookies = req.headers.cookie;
+  if (!cookies) return null;
+  
+  // Parse connect.sid cookie
+  const sidMatch = cookies.match(/connect\.sid=([^;]+)/);
+  if (!sidMatch) return null;
+  
+  try {
+    // URL decode and parse the session ID
+    const encodedSid = decodeURIComponent(sidMatch[1]);
+    // The cookie value is signed: s:<sessionId>.<signature>
+    const sidParts = encodedSid.match(/^s:([^.]+)\./);
+    if (!sidParts) return null;
+    
+    const sessionId = sidParts[1];
+    
+    // Look up session in database
+    const { db } = await import('./db');
+    const { sql } = await import('drizzle-orm');
+    
+    const result = await db.execute(
+      sql`SELECT sess FROM sessions WHERE sid = ${sessionId} AND expire > NOW()`
+    );
+    
+    if (result.rows && result.rows.length > 0) {
+      const sess = result.rows[0].sess as any;
+      const passport = sess?.passport;
+      if (passport?.user?.claims?.sub) {
+        return passport.user.claims.sub;
+      }
+    }
+  } catch (e) {
+    console.error('[Session Parser] Error:', e);
+  }
+  
+  return null;
+}
+
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
 
