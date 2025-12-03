@@ -106,10 +106,18 @@ export default function AIAssistant() {
   });
 
   // Persist chat history to localStorage and sync display messages
+  // IMPORTANT: Backend returns messages without id/createdAt, so we normalize them here
   useEffect(() => {
     if (chatHistory.length > 0) {
-      localStorage.setItem("evosync_chat_history", JSON.stringify(chatHistory));
-      setDisplayMessages(chatHistory);
+      // Normalize messages with fallback IDs and timestamps for backend messages
+      const timestamp = Date.now();
+      const normalizedMessages = chatHistory.map((msg, idx) => ({
+        ...msg,
+        id: msg.id || `hist-${idx}-${timestamp}`,
+        createdAt: msg.createdAt || new Date(timestamp - (chatHistory.length - idx) * 1000).toISOString(),
+      }));
+      localStorage.setItem("evosync_chat_history", JSON.stringify(normalizedMessages));
+      setDisplayMessages(normalizedMessages);
     }
   }, [chatHistory]);
 
@@ -967,15 +975,16 @@ export default function AIAssistant() {
                         return null;
                       }
                       
-                      // Deduplicate messages by ID to prevent duplicates
+                      // Deduplicate messages by ID (with fallback key for safety)
                       const seen = new Set<string>();
-                      const deduplicated = displayMessages.filter(msg => {
-                        if (seen.has(msg.id)) return false;
-                        seen.add(msg.id);
+                      const deduplicated = displayMessages.filter((msg, idx) => {
+                        const key = msg.id || `fallback-${idx}-${msg.role}`;
+                        if (seen.has(key)) return false;
+                        seen.add(key);
                         return true;
                       });
-                      return deduplicated.map((msg) => (
-                      <div key={msg.id} className="chat-message-wrapper">
+                      return deduplicated.map((msg, idx) => (
+                      <div key={msg.id || `msg-${idx}`} className="chat-message-wrapper">
                         <div className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                           <div className={msg.role === 'user' ? 'user-message' : 'ai-message'}>
                             <MarkdownMessage content={msg.content} />
