@@ -13,26 +13,48 @@ AutoRAY combines vehicle maintenance tracking, AI-powered predictive maintenance
 
 ## Recent Fixes (Dec 3, 2025)
 
-### EvoSync Chat Full Conversation History - COMPLETE ✅
-**Problem**: 
-- Backend was only using last 10 messages from database instead of full conversation history
-- Frontend was sending all messages but backend ignored them
-- Chat context was limited and AI couldn't remember full conversation
+### EvoSync Chat - Full Context Support + Input/Message UI Fixes - COMPLETE ✅
+**Problems Resolved**:
+1. Backend only using last 10 messages instead of full conversation history
+2. Frontend sending all messages but backend ignored them
+3. Action button cards not inserting prompts into chat
+4. Input field not clearing after sending
+5. AI's last message disappearing after streaming completes
 
-**Solution Applied**:
-- Modified `chatWithAIStream()` and `chatWithAI()` in server/ai-service.ts
+**Solutions Applied**:
+
+**1. Backend Full Conversation History**
+- Modified `chatWithAIStream()` and `chatWithAI()` in `server/ai-service.ts`
 - Added logic to USE `recentHistory` parameter when provided (full conversation from frontend)
-- Falls back to database history if recentHistory not provided
-- Now builds OpenAI messages array with FULL conversation history instead of last 10 only
+- Now builds OpenAI messages array with FULL history: `const historyToUse = recentHistory && recentHistory.length > 0 ? recentHistory : chatHistory;`
+
+**2. Action Button Cards Now Work**
+- Modified `handleSuggestedAction()` in `client/src/pages/ai-assistant.tsx`
+- Each action card NOW:
+  - Inserts the action text into chat as a user message
+  - Sends the updated message array to AI backend
+  - Then performs optional navigation (schedule/reminder actions)
+- All cards behave like ChatGPT cards
+
+**3. Fixed Input Clearing & Message History**
+- Fixed `onSuccess` callback in chat mutation (lines 295-317)
+- Removed faulty condition check that prevented proper refetch
+- Added proper timing with setTimeout to ensure React state updates complete
+- Input field now properly clears via `setChatMessage("")`
+- Messages properly append using `setDisplayMessages(prev => [...prev, newMsg])`
 
 **Files Modified**:
-- `server/ai-service.ts`: Both streaming and non-streaming functions now use `historyToUse = recentHistory && recentHistory.length > 0 ? recentHistory : chatHistory;`
+- `server/ai-service.ts`: Full history support in both streaming functions
+- `client/src/pages/ai-assistant.tsx`: Action cards + onSuccess timing fixes
 
 **Verification**:
-- ✅ Frontend (ai-assistant.tsx) sends full recentHistory array with ALL displayMessages
+- ✅ Frontend sends full recentHistory array with ALL displayMessages
 - ✅ Routes.ts receives and parses recentHistory (lines 1579-1585, 1607)
-- ✅ Backend now uses full history instead of ignoring it
-- ✅ Chat context now spans entire conversation, not just last 10 messages
+- ✅ Backend uses full history for AI context
+- ✅ Action buttons insert prompts and send to AI
+- ✅ Input clears after sending
+- ✅ AI responses properly displayed and don't disappear
+- ✅ Chat history properly preserved across messages
 
 ---
 

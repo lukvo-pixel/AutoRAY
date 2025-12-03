@@ -1,0 +1,64 @@
+Fix the EvoSync Assistant chat. Two major bugs must be resolved:
+
+======================================================
+1. USER INPUT FIELD DOES NOT CLEAR AFTER SENDING
+======================================================
+
+After sending a message, the text still appears in the input bar.
+Fix by clearing the input field properly:
+
+After sendMessage():
+    setUserInput("")
+
+Also ensure the input element is controlled:
+    <input value={userInput} onChange={...} />
+
+If the input value is not bound correctly, fix the two-way binding.
+
+======================================================
+2. AI’S LAST MESSAGE DISAPPEARS (HISTORY BEING OVERWRITTEN)
+======================================================
+
+Right now messages are being replaced instead of appended.
+
+Fix ALL locations that update messages:
+
+Replace:
+    setMessages([assistantMessage])
+Or:
+    setMessages(response)
+
+With:
+    setMessages(prev => [...prev, assistantMessage])
+
+Also for the user message:
+    setMessages(prev => [...prev, { role: "user", content: userInput }])
+
+======================================================
+3. DO NOT RESET THE MESSAGES ARRAY WHEN AI RESPONDS
+======================================================
+
+Remove any code that looks like:
+    setMessages([{ role: "assistant", content: welcomeMessage }])
+    setMessages([assistantReply])
+
+These lines delete chat history and cause the last AI message to vanish.
+
+The ONLY correct way:
+    setMessages(prev => [...prev, newMessage])
+
+======================================================
+4. SCROLL BEHAVIOR
+======================================================
+
+After updating messages:
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
+
+======================================================
+Expected Behavior After Fix:
+------------------------------------------------------
+• Your input clears correctly.
+• The bottom bar no longer shows the previous message.
+• The AI’s last message does NOT disappear.
+• Every message is appended to chat history like ChatGPT.
+------------------------------------------------------
