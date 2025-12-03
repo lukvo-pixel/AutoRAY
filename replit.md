@@ -13,12 +13,13 @@ AutoRAY combines vehicle maintenance tracking, AI-powered predictive maintenance
 
 ## Recent Fixes (Dec 3, 2025)
 
-### Messaging System - Channel Separation + Send Functionality Fix - COMPLETE ✅
+### Messaging System - Channel Separation + Send Functionality + Channel Routing - COMPLETE ✅
 **Problems Resolved**:
 1. Message send was failing due to incorrect apiRequest parameter order
 2. Frontend didn't have proper error handling for send failures
 3. Input field wasn't clearing reliably after sending messages
 4. Async/await timing issues in mutation callbacks
+5. **NEW**: Booking confirmations appearing in Vizo chat (channel cross-contamination)
 
 **Solutions Applied**:
 
@@ -27,35 +28,44 @@ AutoRAY combines vehicle maintenance tracking, AI-powered predictive maintenance
 - Changed to: `apiRequest(method, url, data)` (CORRECT)
 - Applied fix to all message send calls in `client/src/pages/chat.tsx`
 
-**2. Channel Separation Architecture (Already Correct)**
-- **Vizo Messages**: Stored in separate `vizoMessages` table, endpoint `/api/vizo/messages/:conversationId`
-- **Mechanic Messages**: Stored in separate `chatMessages` table, endpoint `/api/chat/conversations/:conversationId/messages`
-- Frontend routing already correct - uses different tabs and endpoints
-- **No cross-channel leakage**: Messages only appear in correct chat tabs
+**2. Added Explicit Channel Field to Message Schemas**
+- **vizoMessages table**: Added `channel` field (default: "vizo") - ONLY stores Vizo/AI messages
+- **chatMessages table**: Added `channel` field (default: "mechanic") - ONLY stores mechanic/booking messages
+- Added database indices on channel field for efficient filtering
+- Booking confirmations get `channel: "mechanic"` (NOT vizo)
 
-**3. Enhanced Error Handling & Async/Await**
+**3. Frontend Channel Filtering**
+- Vizo tab: Filters to show ONLY `channel === "vizo"` AND excludes `type: "system"` or `type: "booking_receipt"`
+- Mechanic tab: Filters to show ONLY `channel === "mechanic"`
+- Prevents cross-channel message leakage at display layer
+
+**4. Backend Channel Inclusion**
+- Both GET endpoints (`/api/vizo/messages` and `/api/chat/conversations/:id/messages`) now return `channel` field
+- Ensures frontend has channel info for filtering
+- Defaults prevent invalid messages (vizo messages default to "vizo", mechanic to "mechanic")
+
+**5. Enhanced Error Handling & Async/Await**
 - Added `onError` handler with toast notifications
 - Fixed `onSuccess` callback with proper async/await
 - Input field now reliably clears after successful send
 - Cache invalidation happens after state updates complete
 
-**4. Proper Message Type Tagging**
-- Vizo AI replies: `type: "vizo"` (via vizoMessages table)
-- Mechanic replies: `type: "mechanic"` (via chatMessages table)
-- System booking alerts: `type: "system"` (in chatMessages table)
-- Automatic routing prevents message type mixing
-
 **Files Modified**:
-- `client/src/pages/chat.tsx`: Fixed apiRequest calls (lines 254-273, 377-382)
-  - sendMutation: Fixed parameter order, added error handling, proper async/await
-  - handleImageUpload: Fixed apiRequest parameter order
+- `shared/schema.ts`: Added channel field to both vizoMessages (line 494) and chatMessages (line 902)
+- `server/routes.ts`: 
+  - Line 5580: Include channel in Vizo message response
+  - Line 3814: Include channel in Mechanic message response
+- `client/src/pages/chat.tsx`:
+  - Lines 234-262: Added channel-based filtering for both tabs
+  - Lines 254-273: Fixed apiRequest calls with error handling
+  - Lines 377-382: Fixed image upload apiRequest calls
 
-**Result**: ✅ Message sending fully functional
-- Messages send successfully to correct channels
-- Input field clears after sending
-- Error messages display if send fails
-- Vizo and Mechanic messages stay completely isolated
-- Booking confirmations only appear in mechanic inbox, not in Vizo
+**Result**: ✅ Complete channel isolation achieved
+- Vizo shows ONLY AI conversation messages (channel="vizo")
+- Mechanic inbox shows ONLY mechanic conversation + booking confirmations (channel="mechanic")
+- Booking confirmations never leak into Vizo chat
+- System messages properly isolated to mechanic channel
+- Both filtering layers (backend defaults + frontend filter) prevent cross-contamination
 
 ---
 

@@ -236,13 +236,23 @@ export default function ChatPage() {
       if (activeTab === "vizo") {
         const res = await fetch(`/api/vizo/messages/${selectedConversation}`);
         if (!res.ok) return { messages: [] };
-        const messages = await res.json();
-        return { messages: Array.isArray(messages) ? messages.sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()) : [] };
+        let messages = await res.json();
+        // Filter: ONLY show Vizo messages (channel="vizo"), exclude system/booking messages
+        messages = Array.isArray(messages) 
+          ? messages.filter((m: any) => m.channel === "vizo" && m.type !== "system" && m.type !== "booking_receipt")
+              .sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+          : [];
+        return { messages };
       } else {
         const res = await fetch(`/api/chat/conversations/${selectedConversation}/messages`);
         if (!res.ok) return { messages: [] };
         const data = await res.json();
-        return { messages: Array.isArray(data.messages) ? data.messages.sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()) : [] };
+        // Mechanic messages: channel="mechanic" only
+        const messages = Array.isArray(data.messages) 
+          ? data.messages.filter((m: any) => m.channel === "mechanic")
+              .sort((a: any, b: any) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+          : [];
+        return { messages };
       }
     },
     enabled: !!selectedConversation,
