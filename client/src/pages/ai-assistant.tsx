@@ -198,6 +198,7 @@ export default function AIAssistant() {
   // Chat mutation with enhanced context
   const chatMutation = useMutation({
     mutationFn: async ({ message, files }: { message: string; files: File[] }) => {
+      console.log('[EvoSync Debug] Chat mutation triggered with message:', message);
       const formData = new FormData();
       formData.append('message', message);
       
@@ -228,14 +229,18 @@ export default function AIAssistant() {
       setStreamingMessage("");
       setStreamingActions([]);
       
+      console.log('[EvoSync Debug] Sending fetch to /api/ai/chat-stream');
       const response = await fetch('/api/ai/chat-stream', {
         method: 'POST',
         credentials: 'include',
         body: formData,
       });
       
+      console.log('[EvoSync Debug] Response received:', response.status, response.statusText);
       if (!response.ok) {
-        throw new Error('Failed to send message');
+        const errorText = await response.text();
+        console.error('[EvoSync Debug] Response error:', errorText);
+        throw new Error(`Failed to send message: ${response.status} ${errorText}`);
       }
       
       const reader = response.body?.getReader();
