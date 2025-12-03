@@ -359,14 +359,16 @@ export default function MechanicDashboard() {
           {cancellationNotifications.slice(0, 3).map((notif: any) => (
             <Card
               key={notif.id}
-              className="p-4 bg-gradient-to-r from-red-500/10 to-red-500/5 border-red-500/30 flex items-start gap-3"
+              className="p-4 bg-gradient-to-r from-red-500/10 to-red-500/5 border-red-500/30"
             >
-              <Bell className="h-5 w-5 text-red-400 flex-shrink-0 mt-0.5" />
-              <div className="flex-1 min-w-0">
-                <p className="font-semibold text-red-400">Appointment Canceled</p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {notif.serviceName} appointment on {notif.appointmentDate} has been canceled by the customer.
-                </p>
+              <div className="flex items-start gap-3">
+                <Bell className="h-5 w-5 text-red-400 flex-shrink-0 mt-0.5" />
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-red-400">Appointment Canceled</p>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    <span className="font-medium">{notif.customerName}</span> canceled their appointment for <span className="font-medium text-cyan-400">{notif.serviceName}</span> scheduled for <span className="font-medium">{notif.appointmentDate}</span>.
+                  </p>
+                </div>
               </div>
             </Card>
           ))}

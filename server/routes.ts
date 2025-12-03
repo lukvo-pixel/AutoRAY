@@ -5192,11 +5192,15 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
           }
 
           // 2. Create notification for mechanic dashboard
+          const customer = await storage.getUser(booking.userId);
+          const customerName = customer ? `${customer.firstName || ""} ${customer.lastName || ""}`.trim() : "Customer";
+          
           const notification = {
             id: `notif-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
             notificationType: "appointmentCanceled",
             bookingId: bookingId,
             customerId: booking.userId,
+            customerName: customerName,
             serviceName: serviceName,
             appointmentDate: appointmentDate,
             timestamp: new Date().toISOString(),
@@ -5264,8 +5268,15 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       // Get all upcoming calendar events for this user
       const calendarEvents = await storage.getUpcomingBookingEvents(userId);
       
+      // Get all bookings to check which ones are canceled
+      const allBookings = await storage.getBookingsByUserId(userId);
+      const canceledBookingIds = new Set(allBookings.filter((b: any) => b.status === "canceled").map((b: any) => b.id));
+      
+      // Filter out canceled bookings from calendar
+      const activeCalendarEvents = calendarEvents.filter((event: any) => !canceledBookingIds.has(event.bookingId));
+      
       // Transform calendar events to frontend format
-      const transformed = calendarEvents.map((event: any) => ({
+      const transformed = activeCalendarEvents.map((event: any) => ({
         id: event.id,
         bookingId: event.bookingId,
         date: event.scheduledStartTime ? new Date(event.scheduledStartTime).toISOString().split('T')[0] : null,
