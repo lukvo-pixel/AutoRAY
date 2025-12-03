@@ -4998,7 +4998,7 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       }
       
       // Get all bookings for this user with mechanic and vehicle data
-      const bookings = await storage.getBookingsByUser(userId);
+      const bookings = await storage.getBookingsByUserId(userId);
       res.json(bookings);
     } catch (error: any) {
       console.error("Error fetching user bookings:", error);
