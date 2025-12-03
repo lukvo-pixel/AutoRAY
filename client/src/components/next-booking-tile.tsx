@@ -53,9 +53,7 @@ function NoUpcomingBookingCard() {
 }
 
 export function NextBookingTile() {
-  const [showCancelDialog, setShowCancelDialog] = useState(false);
   const [isCanceling, setIsCanceling] = useState(false);
-  const [cancelBookingId, setCancelBookingId] = useState<string | null>(null);
   const { toast } = useToast();
 
   const { data: nextBooking, isLoading, refetch } = useQuery<NextBooking | null>({
@@ -67,29 +65,28 @@ export function NextBookingTile() {
     refetchIntervalInBackground: false,
   });
 
-  const handleCancelConfirm = async () => {
-    if (!cancelBookingId) return;
+  const handleCancelClick = async () => {
+    if (!nextBooking || !confirm("Cancel this appointment? The mechanic will be notified.")) return;
+    
     setIsCanceling(true);
     try {
-      console.log("Sending cancel request for booking:", cancelBookingId);
-      const response = await apiRequest("POST", `/api/bookings/${cancelBookingId}/cancel`, {});
+      console.log("[Cancel] Sending cancel request for booking:", nextBooking.id);
+      const response = await apiRequest("POST", `/api/bookings/${nextBooking.id}/cancel`, {});
+      console.log("[Cancel] Response received, parsing JSON...");
       const data = await response.json();
-      console.log("Cancel response:", data);
+      console.log("[Cancel] Response data:", data);
       
       toast({
         title: "Appointment Canceled",
         description: "The mechanic has been notified of your cancellation.",
       });
-      setShowCancelDialog(false);
-      setCancelBookingId(null);
       
       // Refetch bookings to update UI
       await refetch();
       await queryClient.invalidateQueries({ queryKey: ["/api/user/bookings"] });
       await queryClient.invalidateQueries({ queryKey: ["/api/bookings/next"] });
-      await queryClient.invalidateQueries({ queryKey: ["/api/chat/"] });
     } catch (error: any) {
-      console.error("Cancel error:", error);
+      console.error("[Cancel] Error:", error);
       toast({
         title: "Failed to cancel appointment",
         description: error?.data?.error || error?.message || "Please try again",
@@ -204,11 +201,7 @@ export function NextBookingTile() {
               variant="destructive"
               size="sm"
               className="w-full text-xs"
-              onClick={() => {
-                console.log("Cancel button clicked for booking:", nextBooking.id);
-                setCancelBookingId(nextBooking.id);
-                setShowCancelDialog(true);
-              }}
+              onClick={handleCancelClick}
               disabled={isCanceling}
               data-testid="button-cancel-appointment"
             >
@@ -218,22 +211,6 @@ export function NextBookingTile() {
           )}
         </div>
 
-        {showCancelDialog && (
-          <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" onClick={() => !isCanceling && (setShowCancelDialog(false), setCancelBookingId(null))}>
-            <div className="bg-background border border-border rounded-lg p-6 max-w-sm shadow-lg" onClick={(e) => e.stopPropagation()}>
-              <h2 className="text-lg font-semibold mb-2">Cancel Appointment?</h2>
-              <p className="text-sm text-muted-foreground mb-6">Are you sure? The mechanic will be notified.</p>
-              <div className="flex gap-3 justify-end">
-                <Button variant="outline" onClick={() => { setShowCancelDialog(false); setCancelBookingId(null); }} disabled={isCanceling} data-testid="button-cancel-dialog-reject">
-                  Keep It
-                </Button>
-                <Button variant="destructive" onClick={handleCancelConfirm} disabled={isCanceling} data-testid="button-cancel-dialog-confirm">
-                  {isCanceling ? "Canceling..." : "Cancel Appointment"}
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
       </CardContent>
     </Card>
   );
