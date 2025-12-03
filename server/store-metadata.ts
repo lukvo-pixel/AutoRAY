@@ -8,6 +8,7 @@ export interface StoreInfo {
   pickup: boolean;
   condition: "New" | "Used" | "OEM" | "Aftermarket" | "Mixed";
   getDeepLink: (query: string, partNumber?: string) => string;
+  getProductUrl: (query: string, year?: number, make?: string, model?: string) => string;
   reliabilityTier: "A" | "B" | "C";
   pickupEtaHours?: number;
   warrantyType?: "none" | "30-day" | "90-day" | "1-year" | "lifetime";
@@ -27,6 +28,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: true,
     condition: "New",
     getDeepLink: (query) => `https://www.autozone.com/search?q=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.autozone.com/search?q=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "A",
     pickupEtaHours: 2,
     warrantyType: "90-day",
@@ -42,6 +47,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: true,
     condition: "New",
     getDeepLink: (query) => `https://www.oreillyauto.com/search?q=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.oreillyauto.com/search?q=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "A",
     pickupEtaHours: 2,
     warrantyType: "90-day",
@@ -217,6 +226,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: true,
     condition: "Mixed",
     getDeepLink: (query) => `https://offerup.com/search/?q=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://offerup.com/search/?q=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "C",
     pickupEtaHours: 1,
     sellerRating: 3.2,
@@ -232,6 +245,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: true,
     condition: "Mixed",
     getDeepLink: (query) => `https://www.facebook.com/marketplace/search/?query=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.facebook.com/marketplace/search/?query=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "C",
     pickupEtaHours: 1,
     sellerRating: 2.8,
