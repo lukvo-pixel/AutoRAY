@@ -1062,18 +1062,19 @@ export default function AIAssistant() {
 
             {/* Smart Prompts (when empty) - Above Input Bar */}
             {chatHistory.length === 0 && !streamingMessage && !isStreaming && (
-              <div className="flex-shrink-0 px-6 py-3 border-t border-primary/10 space-y-2">
-                <p className="text-xs text-muted-foreground font-medium">Try Asking Me About...</p>
-                <div className="grid grid-cols-2 gap-2">
+              <div className="flex-shrink-0 px-6 py-4 border-t border-primary/10 space-y-3">
+                <p className="text-sm font-semibold text-muted-foreground">Try Asking Me About...</p>
+                <div className="flex gap-3 overflow-x-auto pb-2 -mx-2 px-2 scroll-smooth">
                   {smartPrompts.map((prompt) => (
                     <button
                       key={prompt.text}
                       onClick={() => handleQuickAction(prompt.text)}
-                      className="text-left px-3 py-2 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-all text-xs line-clamp-2 flex items-start gap-2"
+                      className="flex-shrink-0 text-left px-4 py-2.5 rounded-lg border border-accent/40 bg-gradient-to-r from-accent/10 to-primary/10 hover:from-accent/20 hover:to-primary/20 transition-all text-base font-medium line-clamp-2 flex items-center gap-2 whitespace-nowrap backdrop-blur-sm hover:border-accent/70 hover:shadow-lg hover:shadow-accent/30"
                       data-testid={`prompt-suggestion-${prompt.text.substring(0, 8)}`}
                     >
-                      <prompt.icon className="h-3 w-3 text-primary flex-shrink-0 mt-0.5" />
-                      {prompt.text}
+                      <prompt.icon className="h-4 w-4 text-accent flex-shrink-0" />
+                      <span className="hidden sm:inline">{prompt.text}</span>
+                      <span className="sm:hidden text-xs">{prompt.text.substring(0, 16)}</span>
                     </button>
                   ))}
                 </div>
