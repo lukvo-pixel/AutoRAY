@@ -800,7 +800,8 @@ export const bookings = pgTable("bookings", {
   serviceNeeded: varchar("service_needed", { length: 255 }).notNull(),
   additionalDetails: text("additional_details"),
   preferredDate: timestamp("preferred_date"),
-  status: varchar("status", { length: 20 }).default("pending").notNull(),
+  status: varchar("status", { length: 20 }).default("pending").notNull(), // pending, confirmed, completed, canceled
+  canceledAt: timestamp("canceled_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
@@ -808,6 +809,7 @@ export const bookings = pgTable("bookings", {
   index("idx_bookings_mechanic_id").on(table.mechanicId),
   index("idx_bookings_conversation_id").on(table.conversationId),
   index("idx_bookings_preferred_date").on(table.preferredDate),
+  index("idx_bookings_status").on(table.status),
 ]);
 
 export const insertBookingSchema = createInsertSchema(bookings).omit({

@@ -1,12 +1,23 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Calendar, Clock, ArrowRight } from "lucide-react";
+import { Calendar, Clock, ArrowRight, Trash2 } from "lucide-react";
 import { Link } from "wouter";
 import { format } from "date-fns";
-import { getQueryFn } from "@/lib/queryClient";
+import { getQueryFn, apiRequest, queryClient } from "@/lib/queryClient";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
 
 interface NextBooking {
   id: string;
@@ -51,6 +62,9 @@ function NoUpcomingBookingCard() {
 }
 
 export function NextBookingTile() {
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
+  const { addToast } = useToast();
+
   const { data: nextBooking, isLoading } = useQuery<NextBooking | null>({
     queryKey: ["/api/bookings/next"],
     queryFn: getQueryFn({ on401: "returnNull" }),
@@ -58,6 +72,31 @@ export function NextBookingTile() {
     gcTime: 0,
     refetchInterval: 5000, // Poll every 5 seconds for booking status updates
     refetchIntervalInBackground: false, // Only when tab is active
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: async (bookingId: string) => {
+      return apiRequest("POST", `/api/bookings/${bookingId}/cancel`, {});
+    },
+    onSuccess: () => {
+      addToast({
+        title: "Appointment Canceled",
+        description: "The mechanic has been notified of your cancellation.",
+        type: "default",
+      });
+      setShowCancelDialog(false);
+      queryClient.invalidateQueries({ queryKey: ["/api/bookings/next"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/user/bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/chat/"] });
+    },
+    onError: () => {
+      addToast({
+        title: "Failed to cancel appointment",
+        description: "Please try again",
+        type: "error",
+      });
+    },
   });
 
   if (isLoading) {
@@ -146,18 +185,55 @@ export function NextBookingTile() {
           <p className="text-xs font-medium text-foreground truncate">{nextBooking.mechanicName}</p>
         </div>
 
-        <Button
-          asChild
-          variant="outline"
-          size="sm"
-          className="w-full border-primary/20 hover-elevate text-xs"
-          data-testid="button-view-appointment"
-        >
-          <Link href={nextBooking.mechanicId ? `/messages/mechanic?mechanic=${nextBooking.mechanicId}` : `/messages/mechanic`}>
-            View Appointment
-            <ArrowRight className="h-2.5 w-2.5 ml-1" />
-          </Link>
-        </Button>
+        <div className="space-y-2 pt-1">
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="w-full border-primary/20 hover-elevate text-xs"
+            data-testid="button-view-appointment"
+          >
+            <Link href={nextBooking.mechanicId ? `/messages/mechanic?mechanic=${nextBooking.mechanicId}` : `/messages/mechanic`}>
+              View Appointment
+              <ArrowRight className="h-2.5 w-2.5 ml-1" />
+            </Link>
+          </Button>
+          {(nextBooking.status === "pending" || nextBooking.status === "confirmed") && (
+            <Button
+              variant="destructive"
+              size="sm"
+              className="w-full text-xs"
+              onClick={() => setShowCancelDialog(true)}
+              disabled={cancelMutation.isPending}
+              data-testid="button-cancel-appointment"
+            >
+              <Trash2 className="h-3 w-3 mr-1" />
+              Cancel Appointment
+            </Button>
+          )}
+        </div>
+
+        <AlertDialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Cancel Appointment?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to cancel this appointment? The mechanic will be notified and your appointment will be removed from your schedule.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="flex gap-3">
+              <AlertDialogCancel data-testid="button-cancel-dialog-reject">Go Back</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => nextBooking && cancelMutation.mutate(nextBooking.id)}
+                disabled={cancelMutation.isPending}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                data-testid="button-cancel-dialog-confirm"
+              >
+                {cancelMutation.isPending ? "Canceling..." : "Confirm Cancel"}
+              </AlertDialogAction>
+            </div>
+          </AlertDialogContent>
+        </AlertDialog>
       </CardContent>
     </Card>
   );

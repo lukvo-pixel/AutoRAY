@@ -5089,6 +5089,91 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
     }
   });
 
+  // Cancel booking by user
+  app.post("/api/bookings/:bookingId/cancel", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      const { bookingId } = req.params;
+
+      // Get the booking
+      const booking = await storage.getBookingById(bookingId);
+      if (!booking) {
+        return res.status(404).json({ error: "Booking not found" });
+      }
+
+      // Verify user owns this booking
+      if (booking.userId !== userId) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+
+      // Can only cancel pending or confirmed bookings
+      if (!["pending", "confirmed"].includes(booking.status)) {
+        return res.status(400).json({ error: "Cannot cancel this booking - invalid status" });
+      }
+
+      // Update booking to canceled
+      const updated = await storage.updateBooking(bookingId, { 
+        status: "canceled", 
+        canceledAt: new Date() 
+      });
+
+      // Update calendar event to cancelled
+      try {
+        const calendarEvent = await storage.getScheduledMaintenanceEventByBookingId(bookingId);
+        if (calendarEvent) {
+          await storage.updateScheduledMaintenanceEvent(calendarEvent.id, {
+            status: "cancelled"
+          });
+        }
+      } catch (error) {
+        console.error("[Booking→Calendar] Failed to cancel calendar event:", error);
+      }
+
+      // Send automatic cancellation message to mechanic
+      try {
+        let conversation = booking.conversationId ? await storage.getConversationById(booking.conversationId) : null;
+        if (!conversation) {
+          conversation = await storage.getOrCreateMechanicConversation(booking.mechanicId, booking.userId);
+        }
+
+        if (conversation && conversation.id) {
+          const mechanic = await storage.getMechanicById(booking.mechanicId);
+          const vehicle = booking.vehicleId ? await storage.getVehicle(booking.vehicleId) : null;
+
+          let appointmentDate = "Not specified";
+          let appointmentTime = "Not specified";
+          if (booking.preferredDate) {
+            const dateObj = new Date(booking.preferredDate);
+            appointmentDate = dateObj.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+            appointmentTime = dateObj.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+          }
+
+          const vehicleInfo = vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Not available";
+          const serviceName = booking.serviceNeeded || "Service";
+
+          const messageContent = `Appointment Canceled
+
+Your customer has canceled their appointment scheduled for ${appointmentDate} at ${appointmentTime}.
+Service: ${serviceName}
+Vehicle: ${vehicleInfo}
+
+Please update your schedule accordingly.`;
+
+          await storage.createMessage(conversation.id, userId, messageContent, "system", mechanic.userId, "client");
+          console.log(`[Booking→Chat] Auto-sent cancellation notice for booking ${bookingId}`);
+        }
+      } catch (chatError) {
+        console.error("[Booking→Chat] Failed to send cancellation message:", chatError);
+      }
+
+      res.json({ success: true, booking: updated });
+    } catch (error: any) {
+      console.error("Error canceling booking:", error);
+      res.status(500).json({ error: "Failed to cancel booking" });
+    }
+  });
+
   // Get bookings for current customer (user) - shows their booked appointments
   app.get("/api/user/bookings", isAuthenticated, async (req: any, res) => {
     try {
