@@ -61,45 +61,48 @@ function NoUpcomingBookingCard() {
 
 export function NextBookingTile() {
   const [showCancelDialog, setShowCancelDialog] = useState(false);
+  const [isCanceling, setIsCanceling] = useState(false);
   const { toast } = useToast();
 
-  const { data: nextBooking, isLoading } = useQuery<NextBooking | null>({
+  const { data: nextBooking, isLoading, refetch } = useQuery<NextBooking | null>({
     queryKey: ["/api/bookings/next"],
     queryFn: getQueryFn({ on401: "returnNull" }),
     staleTime: 0,
     gcTime: 0,
-    refetchInterval: 5000, // Poll every 5 seconds for booking status updates
-    refetchIntervalInBackground: false, // Only when tab is active
+    refetchInterval: 5000,
+    refetchIntervalInBackground: false,
   });
 
-  const cancelMutation = useMutation({
-    mutationFn: async (bookingId: string) => {
-      console.log("Cancel mutation triggered for booking:", bookingId);
-      const result = await apiRequest("POST", `/api/bookings/${bookingId}/cancel`, {});
-      console.log("Cancel response:", result);
-      return result;
-    },
-    onSuccess: async () => {
-      console.log("Cancel success");
+  const handleCancelConfirm = async () => {
+    if (!nextBooking) return;
+    setIsCanceling(true);
+    try {
+      console.log("Sending cancel request for booking:", nextBooking.id);
+      const response = await apiRequest("POST", `/api/bookings/${nextBooking.id}/cancel`, {});
+      console.log("Cancel response:", response);
+      
       toast({
         title: "Appointment Canceled",
         description: "The mechanic has been notified of your cancellation.",
       });
       setShowCancelDialog(false);
-      await queryClient.invalidateQueries({ queryKey: ["/api/bookings/next"] });
+      
+      // Refetch bookings to update UI
+      await refetch();
       await queryClient.invalidateQueries({ queryKey: ["/api/user/bookings"] });
-      await queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/bookings/next"] });
       await queryClient.invalidateQueries({ queryKey: ["/api/chat/"] });
-    },
-    onError: (error) => {
+    } catch (error: any) {
       console.error("Cancel error:", error);
       toast({
         title: "Failed to cancel appointment",
-        description: "Please try again",
+        description: error?.message || "Please try again",
         variant: "destructive",
       });
-    },
-  });
+    } finally {
+      setIsCanceling(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -205,17 +208,24 @@ export function NextBookingTile() {
               variant="destructive"
               size="sm"
               className="w-full text-xs"
-              onClick={() => setShowCancelDialog(true)}
-              disabled={cancelMutation.isPending}
+              onClick={() => {
+                console.log("Cancel button clicked");
+                setShowCancelDialog(true);
+              }}
+              disabled={isCanceling}
               data-testid="button-cancel-appointment"
             >
               <Trash2 className="h-3 w-3 mr-1" />
-              Cancel Appointment
+              {isCanceling ? "Canceling..." : "Cancel Appointment"}
             </Button>
           )}
         </div>
 
-        <Dialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
+        <Dialog open={showCancelDialog} onOpenChange={(open) => {
+          if (!isCanceling) {
+            setShowCancelDialog(open);
+          }
+        }}>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Cancel Appointment?</DialogTitle>
@@ -227,7 +237,7 @@ export function NextBookingTile() {
               <Button
                 variant="outline"
                 onClick={() => setShowCancelDialog(false)}
-                disabled={cancelMutation.isPending}
+                disabled={isCanceling}
                 data-testid="button-cancel-dialog-reject"
               >
                 Go Back
@@ -235,18 +245,13 @@ export function NextBookingTile() {
               <Button
                 variant="destructive"
                 onClick={() => {
-                  console.log("Cancel button clicked");
-                  if (nextBooking) {
-                    console.log("Calling cancel mutation with booking:", nextBooking.id);
-                    cancelMutation.mutate(nextBooking.id);
-                  } else {
-                    console.log("No nextBooking available");
-                  }
+                  console.log("Confirm cancel button clicked");
+                  handleCancelConfirm();
                 }}
-                disabled={cancelMutation.isPending}
+                disabled={isCanceling}
                 data-testid="button-cancel-dialog-confirm"
               >
-                {cancelMutation.isPending ? "Canceling..." : "Confirm Cancel"}
+                {isCanceling ? "Canceling..." : "Confirm Cancel"}
               </Button>
             </div>
           </DialogContent>
