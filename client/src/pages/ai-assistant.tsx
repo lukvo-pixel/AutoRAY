@@ -348,6 +348,19 @@ export default function AIAssistant() {
   };
 
   const handleSuggestedAction = (action: string) => {
+    // Map action IDs to their chat prompts
+    const actionPrompts: Record<string, string> = {
+      "create_reminder": "Create a reminder for my next maintenance",
+      "schedule_service": "Schedule a service appointment",
+      "estimate_cost": "What's the estimated cost for this repair?",
+      "order_parts": "Help me find the right parts",
+      "log_maintenance": "Log a maintenance record",
+      "view_history": "Show my maintenance history",
+    };
+
+    // Get the prompt text for this action
+    const promptText = actionPrompts[action] || action;
+
     // LEVEL 5: Post action click to backend for preference learning
     // Fallback userId resolution: auth context → localStorage → send anyway with backend auth
     let userId: string | null = null;
@@ -396,26 +409,37 @@ export default function AIAssistant() {
       );
     });
 
-    switch (action) {
-      case "create_reminder":
-        setShowReminderModal(true);
-        break;
-      case "schedule_service":
-        setLocation("/maintenance/new");
-        break;
-      case "estimate_cost":
-        setChatMessage("What's the estimated cost for this repair?");
-        setTimeout(() => chatMutation.mutate({ message: "What's the estimated cost for this repair?", files: [] }), 100);
-        break;
-      case "order_parts":
-        setLocation("/parts-finder");
-        break;
-      case "log_maintenance":
-        setLocation("/maintenance/new");
-        break;
-      default:
-        break;
-    }
+    // Step 1: Insert user message into chat (ALL action cards do this)
+    const userMsg: ChatMessage = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      content: promptText,
+      createdAt: new Date().toISOString(),
+    };
+    setDisplayMessages(prev => [...prev, userMsg]);
+
+    // Step 2: Send updated message array to AI backend
+    chatMutation.mutate({ message: promptText, files: [] });
+
+    // Step 3: Optional navigation for specific actions (after chat is sent)
+    setTimeout(() => {
+      switch (action) {
+        case "create_reminder":
+          setShowReminderModal(true);
+          break;
+        case "schedule_service":
+          setLocation("/maintenance/new");
+          break;
+        case "order_parts":
+          setLocation("/parts-finder");
+          break;
+        case "log_maintenance":
+          setLocation("/maintenance/new");
+          break;
+        default:
+          break;
+      }
+    }, 200);
   };
 
   const smartPrompts = [

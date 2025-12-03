@@ -1,0 +1,81 @@
+Fix the EvoSync AI backend so that responses use full conversation context.
+
+=============================================
+1. FIX BACKEND NOT RECEIVING MESSAGE HISTORY
+=============================================
+
+Right now the backend only sends the latest user message to OpenAI.
+
+Update the API route (e.g., /api/evosync/chat) so that it forwards the entire 
+conversation history sent from the frontend:
+
+Before (incorrect):
+messages: [{ role: "user", content: userInput }]
+
+Fix to:
+messages: req.body.messages
+
+This ensures that every AI response considers all previous messages.
+
+=============================================
+2. ADD SYSTEM CONTEXT WITH VEHICLE DATA
+=============================================
+
+Before sending to OpenAI, prepend a system message that includes the user's:
+• Car year, make, model
+• Mileage
+• Known maintenance history
+• Known preferences
+
+Example:
+
+const systemMessage = {
+  role: "system",
+  content: `You are EvoSync AI. Always answer using the user's car info:
+  Car: ${user.car.year} ${user.car.make} ${user.car.model}
+  Mileage: ${user.car.mileage}
+  Use past conversation context to remain consistent.`
+};
+
+Then send:
+messages: [systemMessage, ...req.body.messages]
+
+=============================================
+3. FIX CHAT ACTION BUTTONS ("CARDS")
+=============================================
+
+When a user clicks a suggestion card such as:
+• "Analyze fuel efficiency trends"
+• "Estimate repair cost"
+• "Recommend maintenance"
+
+Do NOT treat them as UI elements only.
+
+Each card must:
+• Insert a user message into the chat:
+    setMessages(prev => [...prev, { role: "user", content: cardText }])
+• Then send the updated message array to the AI backend.
+
+Right now clicking the card does nothing.
+
+=============================================
+4. AI RESPONSES MUST APPEND CORRECTLY
+=============================================
+
+After receiving AI response:
+setMessages(prev => [...prev, { role: "assistant", content: aiText }]);
+
+=============================================
+5. VERIFY THAT NO LOGIC RESETS MESSAGES
+=============================================
+
+Remove any auto-greeting logic that overwrites message history.
+
+=============================================
+Expected behavior:
+------------------
+• AI remembers ALL prior messages.
+• AI responds contextually.
+• Suggestion cards send prompts to the chat.
+• Switching topics still uses previous context.
+• Chat works exactly like ChatGPT but automotive-focused.
