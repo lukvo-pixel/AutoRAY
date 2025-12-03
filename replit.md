@@ -13,6 +13,31 @@ AutoRAY combines vehicle maintenance tracking, AI-powered predictive maintenance
 
 ## Recent Fixes (Dec 3, 2025)
 
+### Mechanic Messaging Endpoint Fix - COMPLETE ✅
+**Problem**: 
+- Mechanic inbox page was using the wrong endpoint (`/messages/mechanics` which is the USER view)
+- This caused mechanic's inbox to show their own conversations as a user instead of customer conversations
+
+**Solution Applied**:
+1. **Fixed Frontend Endpoint** - `mechanic-messages.tsx` now uses:
+   - `/api/chat/mechanic/conversations` for mechanic's inbox (shows customer info)
+   - All cache invalidations updated to use correct queryKey
+
+2. **Enhanced Backend Route** - `/api/chat/mechanic/conversations` now:
+   - Enriches conversations with customer user details (firstName, lastName, email, profileImage)
+   - Includes unread count for each conversation
+   - Validates mechanic ownership via `getMechanicsByUserId(userId)`
+
+**Endpoint Separation**:
+- **User view**: `/messages/mechanics` → shows mechanics the user has conversations with
+- **Mechanic view**: `/api/chat/mechanic/conversations` → shows customers who messaged the mechanic
+
+**Files Modified**:
+- `client/src/pages/mechanic-messages.tsx`: Changed from `/messages/mechanics` to `/api/chat/mechanic/conversations`
+- `server/routes.ts`: Enhanced mechanic conversations route with user enrichment
+
+---
+
 ### EvoSync Chat - Full Context Support + Input/Message UI Fixes - COMPLETE ✅
 **Problems Resolved**:
 1. Backend only using last 10 messages instead of full conversation history
