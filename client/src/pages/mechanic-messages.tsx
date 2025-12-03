@@ -82,8 +82,7 @@ export default function MechanicMessagesPage() {
     const query = searchQuery.toLowerCase();
     return conversations.filter(conv => 
       (conv.user?.firstName?.toLowerCase() || '').includes(query) ||
-      (conv.user?.lastName?.toLowerCase() || '').includes(query) ||
-      (conv.user?.email?.toLowerCase() || '').includes(query)
+      (conv.user?.lastName?.toLowerCase() || '').includes(query)
     );
   }, [conversations, searchQuery]);
 
