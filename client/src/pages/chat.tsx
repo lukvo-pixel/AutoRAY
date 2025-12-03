@@ -265,7 +265,11 @@ export default function ChatPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/messages/vizo" : "/messages/mechanics"] });
-      setSelectedConversation(null);
+      if (activeTab === "mechanic") {
+        setMechanicConversationId(null);
+      } else {
+        setVizoConversationId(null);
+      }
     },
   });
 
