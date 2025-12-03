@@ -2862,9 +2862,17 @@ You behave EXACTLY like a real professional mechanic.
       );
 
       // Map frontend fields to database schema
+      // Generate thumbnail URL by appending ?w=480&h=720&fit=cover&auto=format to optimize preview loading
+      const generateThumbnailUrl = (url: string) => {
+        if (!url) return undefined;
+        // Add CDN-friendly query params for thumbnail generation (works with most cloud storage)
+        return `${url}?w=480&h=720&fit=cover&auto=format&q=50`;
+      };
+      
       const vizoDataWithDefaults = {
         mediaUrl: mediaPath,
         mediaType: req.body.mediaType || "video",
+        thumbnailUrl: req.body.mediaType === "video" ? generateThumbnailUrl(mediaPath) : mediaPath,
         title: req.body.title || "Untitled Clip",
         description: req.body.description || "",
         tags: req.body.tags || [],

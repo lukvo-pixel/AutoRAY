@@ -1489,6 +1489,7 @@ export default function Vizo() {
                               }
                             }
                           }}
+                          poster={vizo.thumbnailUrl || undefined}
                           src={vizo.mediaUrl}
                           className="relative w-full h-full cursor-pointer"
                           style={{ 
@@ -1497,7 +1498,7 @@ export default function Vizo() {
                           muted={volumeLevels.get(vizo.id) === 0 || false}
                           loop
                           playsInline
-                          preload={index === currentIndex ? "auto" : "metadata"}
+                          preload={index === currentIndex ? "auto" : "none"}
                           autoPlay={index === currentIndex}
                           onClick={() => handleVideoClick(vizo.id)}
                           onEnded={() => {
