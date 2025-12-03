@@ -348,7 +348,11 @@ export default function AIAssistant() {
       content: chatMessage,
       createdAt: new Date().toISOString(),
     };
-    setDisplayMessages(prev => [...prev, userMsg]);
+    setDisplayMessages(prev => {
+      // Type guard: ensure prev is always an array
+      if (!Array.isArray(prev)) return [userMsg];
+      return [...prev, userMsg];
+    });
     
     // Send mutation
     chatMutation.mutate({ 
@@ -483,12 +487,28 @@ export default function AIAssistant() {
 
   const isAIActive = chatMutation.isPending;
 
-  // Handler for quick action buttons
+  // Handler for quick action buttons - same flow as handleSendMessage
   const handleQuickAction = (prompt: string) => {
-    setChatMessage(prompt);
-    setTimeout(() => {
-      chatMutation.mutate({ message: prompt, files: [] });
-    }, 100);
+    if (!prompt.trim()) return;
+    
+    // Optimistically add user message to display immediately
+    const userMsg: ChatMessage = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      content: prompt,
+      createdAt: new Date().toISOString(),
+    };
+    setDisplayMessages(prev => {
+      // Type guard: ensure prev is always an array
+      if (!Array.isArray(prev)) return [userMsg];
+      return [...prev, userMsg];
+    });
+    
+    // Send mutation
+    chatMutation.mutate({ message: prompt, files: [] });
+    
+    // Clear input
+    setChatMessage("");
   };
 
   // Handler for vehicle card click
@@ -942,6 +962,11 @@ export default function AIAssistant() {
                 ) : (
                   <>
                     {(() => {
+                      // Type guard: ensure displayMessages is an array
+                      if (!Array.isArray(displayMessages)) {
+                        return null;
+                      }
+                      
                       // Deduplicate messages by ID to prevent duplicates
                       const seen = new Set<string>();
                       const deduplicated = displayMessages.filter(msg => {

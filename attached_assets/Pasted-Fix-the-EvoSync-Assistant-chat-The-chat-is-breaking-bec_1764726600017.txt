@@ -1,0 +1,75 @@
+Fix the EvoSync Assistant chat. The chat is breaking because the `messages` 
+state is being overwritten with a string or non-array value.
+
+===========================================
+1. VALIDATE messages STATE TYPE
+===========================================
+
+Wrap every update to messages with type checks:
+
+Before updating:
+    if (!Array.isArray(prevMessages)) return prevMessages;
+
+Ensure messages is ALWAYS an array:
+    const [messages, setMessages] = useState([]);
+
+Never allow:
+    setMessages("some string");
+
+===========================================
+2. FIX CHAT CARD CLICK HANDLER
+===========================================
+
+When clicking a suggestion card (like “Analyze my fuel efficiency trends”), 
+the handler is incorrectly doing:
+
+    setMessages(cardText)
+
+This destroys the entire chat state.
+
+Fix the click handler to:
+    setMessages(prev => [...prev, { role: "user", content: cardText }])
+
+Then send cardText to the AI API.
+
+===========================================
+3. FIX INPUT FIELD SYNC
+===========================================
+
+Ensure the input field value is controlled ONLY by:
+    userInput state
+
+Do NOT bind card text into the input field unless user clicked “insert into input”.
+
+If the input shows old text after sending, add:
+    setUserInput("");
+
+===========================================
+4. PREVENT FULL CHAT RESET ON ERROR
+===========================================
+
+Wrap message rendering with:
+
+    {Array.isArray(messages) && 
+        messages.map((msg, index) => (...))
+    }
+
+This stops the UI from crashing if messages ever becomes invalid.
+
+===========================================
+5. RESTORE CHAT HISTORY APPEND LOGIC
+===========================================
+
+Correct message append:
+    setMessages(prev => [...prev, newMessage])
+
+Do NOT replace messages directly unless resetting the chat intentionally.
+
+===========================================
+Expected Behavior:
+------------------
+• Chat no longer wipes itself.
+• Clicking a card inserts a message properly.
+• Input field stops freezing.
+• AI responses stay visible.
+• Chat behaves consistently like ChatGPT.
