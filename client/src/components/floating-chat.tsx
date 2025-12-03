@@ -155,9 +155,9 @@ export function FloatingChat() {
       setIsStreaming(false);
       return { fullMessage, msg };
     },
-    onSuccess: async (data) => {
+    onSuccess: (data) => {
       setMessage("");
-      // Manually add messages to cache to avoid race condition
+      // Manually add messages to cache - don't refetch to avoid race condition
       const newMessages: ChatMessage[] = [
         {
           id: `user-${Date.now()}`,
@@ -173,14 +173,11 @@ export function FloatingChat() {
         },
       ];
       
-      // Update cache immediately
+      // Update cache immediately - this is synchronous
       queryClient.setQueryData(["/api/ai/chat-history"], (old: ChatMessage[] = []) => [
         ...old,
         ...newMessages,
       ]);
-      
-      // Also refetch to sync with backend
-      await queryClient.refetchQueries({ queryKey: ["/api/ai/chat-history"] });
       
       // Clear streaming message after cache is updated
       setStreamingMessage("");
