@@ -1415,7 +1415,9 @@ export default function Vizo() {
           margin: 0,
           padding: 0,
           border: 'none',
-          touchAction: 'auto'
+          touchAction: 'auto',
+          display: 'flex',
+          flexDirection: 'column'
         }}
       >
         {userVizos.length === 0 ? (
