@@ -5093,48 +5093,31 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
   app.post("/api/bookings/:bookingId/cancel", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
-      console.log("DEBUG — backend received userId:", userId);
-      
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       
       const { bookingId } = req.params;
-      console.log("DEBUG — backend received bookingId from params:", bookingId);
-      console.log("DEBUG — typeof bookingId:", typeof bookingId);
-      console.log("DEBUG — req.params:", req.params);
 
       // Get the booking
-      console.log("DEBUG — calling storage.getBookingById with:", bookingId);
       const booking = await storage.getBookingById(bookingId);
-      console.log("DEBUG — DB lookup result:", booking);
-      
       if (!booking) {
-        console.log("DEBUG — booking not found for ID:", bookingId);
         return res.status(404).json({ error: "Booking not found" });
       }
 
-      console.log("DEBUG — booking found, userId from booking:", booking.userId);
-      console.log("DEBUG — comparing booking.userId (${booking.userId}) with userId (${userId})");
-
       // Verify user owns this booking
       if (booking.userId !== userId) {
-        console.log("DEBUG — Authorization failed");
         return res.status(403).json({ error: "Unauthorized" });
       }
 
-      console.log("DEBUG — booking status:", booking.status);
       // Can only cancel pending or confirmed bookings
       if (!["pending", "confirmed"].includes(booking.status)) {
-        console.log("DEBUG — Cannot cancel: invalid status");
         return res.status(400).json({ error: "Cannot cancel this booking - invalid status" });
       }
 
       // Update booking to canceled
-      console.log("DEBUG — updating booking status to canceled");
       const updated = await storage.updateBooking(bookingId, { 
         status: "canceled", 
         canceledAt: new Date() 
       });
-      console.log("DEBUG — updated booking result:", updated);
 
       // Update calendar event to cancelled
       try {

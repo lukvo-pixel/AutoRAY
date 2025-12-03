@@ -66,34 +66,12 @@ export function NextBookingTile() {
   });
 
   const handleCancelClick = async () => {
-    alert("DEBUG: Cancel button clicked! nextBooking.id = " + (nextBooking?.id || "undefined"));
-    
-    if (!nextBooking) {
-      alert("DEBUG: nextBooking is null/undefined!");
-      return;
-    }
-    
-    if (!confirm("Cancel this appointment? The mechanic will be notified.")) {
-      alert("DEBUG: User declined confirmation");
-      return;
-    }
+    if (!nextBooking || !confirm("Cancel this appointment? The mechanic will be notified.")) return;
     
     setIsCanceling(true);
     try {
-      console.log("DEBUG — nextBooking object:", nextBooking);
-      console.log("DEBUG — nextBooking.id value:", nextBooking.id);
-      console.log("DEBUG — typeof nextBooking.id:", typeof nextBooking.id);
-      
-      const bookingId = nextBooking.id;
-      console.log("DEBUG — bookingId assigned:", bookingId);
-      
-      const url = `/api/bookings/${bookingId}/cancel`;
-      console.log("DEBUG — calling URL:", url);
-      
-      const response = await apiRequest("POST", url, {});
-      console.log("DEBUG — response received:", response);
+      const response = await apiRequest("POST", `/api/bookings/${nextBooking.id}/cancel`, {});
       const data = await response.json();
-      console.log("DEBUG — response data:", data);
       
       toast({
         title: "Appointment Canceled",
