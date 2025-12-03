@@ -5241,7 +5241,7 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
     }
   });
 
-  // Get bookings for current customer (user) - shows their booked appointments
+  // Get bookings for current customer (user) - shows their booked appointments (excludes canceled)
   app.get("/api/user/bookings", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
@@ -5250,9 +5250,10 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
         return res.status(401).json({ error: "Unauthorized" });
       }
       
-      // Get all bookings for this user with mechanic and vehicle data
-      const bookings = await storage.getBookingsByUserId(userId);
-      res.json(bookings);
+      // Get all bookings for this user with mechanic and vehicle data, exclude canceled
+      const allBookings = await storage.getBookingsByUserId(userId);
+      const activeBookings = allBookings.filter((b: any) => b.status !== "canceled");
+      res.json(activeBookings);
     } catch (error: any) {
       console.error("Error fetching user bookings:", error);
       res.status(500).json({ error: "Failed to fetch bookings" });

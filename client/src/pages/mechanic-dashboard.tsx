@@ -272,6 +272,7 @@ export default function MechanicDashboard() {
   const upcomingBookings = bookings.filter((b: any) => 
     (b.status === "pending" || b.status === "accepted") && b.status !== "canceled"
   ).length;
+  const canceledBookings = bookings.filter((b: any) => b.status === "canceled").length;
   
   // Calculate repeat customer percentage from REAL data
   const uniqueCustomerIds = new Set(bookings.map((b: any) => b.userId));
@@ -415,7 +416,7 @@ export default function MechanicDashboard() {
       </div>
 
       {/* KPI TILES - ALL REAL DATA */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
         <Card className="p-4 bg-gradient-to-br from-amber-500/10 to-amber-500/5 border-amber-500/20">
           <div className="text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Jobs Today</div>
           <div className="text-3xl font-bold">{jobsToday}</div>
@@ -426,6 +427,12 @@ export default function MechanicDashboard() {
           <div className="text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Upcoming</div>
           <div className="text-3xl font-bold">{upcomingBookings}</div>
           <p className="text-xs text-muted-foreground mt-2">Pending or confirmed</p>
+        </Card>
+
+        <Card className="p-4 bg-gradient-to-br from-red-500/10 to-red-500/5 border-red-500/20">
+          <div className="text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Canceled</div>
+          <div className="text-3xl font-bold">{canceledBookings}</div>
+          <p className="text-xs text-muted-foreground mt-2">Customer cancellations</p>
         </Card>
 
         <Card className="p-4 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5 border-cyan-500/20">
@@ -528,6 +535,47 @@ export default function MechanicDashboard() {
         <Card className="p-8 text-center bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
           <p className="text-muted-foreground">No upcoming appointments.</p>
         </Card>
+      )}
+
+      {/* CANCELED APPOINTMENTS SECTION */}
+      {canceledBookings > 0 && (
+        <div>
+          <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
+            <AlertCircle className="h-5 w-5 text-red-400" />
+            Canceled Appointments ({canceledBookings})
+          </h2>
+          <div className="grid grid-cols-1 gap-4">
+            {bookings
+              .filter((b: any) => b.status === "canceled")
+              .map((booking: any) => (
+                <Card key={booking.id} className="p-4 bg-gradient-to-br from-red-500/10 to-red-500/5 border-red-500/30">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <h3 className="font-semibold text-red-400">{booking.user?.firstName} {booking.user?.lastName}</h3>
+                      </div>
+                      <div className="grid grid-cols-3 gap-4 text-sm">
+                        <div>
+                          <span className="text-muted-foreground">Vehicle:</span>
+                          <p className="font-medium text-xs">{booking.vehicle?.year} {booking.vehicle?.make} {booking.vehicle?.model}</p>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Service:</span>
+                          <p className="font-medium text-red-400 text-xs">{booking.serviceNeeded}</p>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Was Scheduled:</span>
+                          <p className="font-medium text-xs">
+                            {booking.preferredDate ? format(new Date(booking.preferredDate), "MMM d, h:mm a") : "TBD"}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+          </div>
+        </div>
       )}
 
       {/* SERVICE PERFORMANCE OVERVIEW - ALL REAL DATA */}
