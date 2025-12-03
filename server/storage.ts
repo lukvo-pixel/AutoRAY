@@ -948,8 +948,7 @@ export class DatabaseStorage implements IStorage {
       const existing = await db.select({ id: chatMessages.id }).from(chatMessages).where(
         and(
           eq(chatMessages.conversationId, conversationId),
-          eq(chatMessages.type, "system"),
-          like(chatMessages.content, `%${bookingId}%`)
+          eq(chatMessages.type, "system")
         )
       ).limit(1);
       return existing.length > 0;
