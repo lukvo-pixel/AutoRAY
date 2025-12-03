@@ -34,7 +34,7 @@ interface SuggestedAction {
 
 function MarkdownMessage({ content }: { content: string }) {
   return (
-    <div className="text-sm leading-relaxed space-y-2">
+    <div className="text-base leading-relaxed space-y-2" style={{ fontSize: '16px', lineHeight: '1.6' }}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
@@ -54,6 +54,7 @@ export default function AIAssistant() {
   const [streamingActions, setStreamingActions] = useState<SuggestedAction[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [showReminderModal, setShowReminderModal] = useState(false);
+  const [displayMessages, setDisplayMessages] = useState<ChatMessage[]>([]);
   const [activeVehicleId] = useState<string | null>(() => {
     return localStorage.getItem("dashboard-activeVehicleId");
   });
@@ -104,10 +105,11 @@ export default function AIAssistant() {
     queryKey: ["/api/ai/chat-history"],
   });
 
-  // Persist chat history to localStorage
+  // Persist chat history to localStorage and sync display messages
   useEffect(() => {
     if (chatHistory.length > 0) {
       localStorage.setItem("evosync_chat_history", JSON.stringify(chatHistory));
+      setDisplayMessages(chatHistory);
     }
   }, [chatHistory]);
 
@@ -200,13 +202,13 @@ export default function AIAssistant() {
         formData.append('context', JSON.stringify(context));
       }
 
-      // Include recent chat history for memory
+      // Include FULL chat history for memory
       if (chatHistory.length > 0) {
-        const recentMessages = chatHistory.slice(-5).map(m => ({
+        const fullHistory = chatHistory.map(m => ({
           role: m.role,
           content: m.content,
         }));
-        formData.append('recentHistory', JSON.stringify(recentMessages));
+        formData.append('recentHistory', JSON.stringify(fullHistory));
       }
       
       files.forEach(file => {
@@ -288,15 +290,17 @@ export default function AIAssistant() {
       return { success: true, actions: suggestedActions };
     },
     onSuccess: async () => {
-      setChatMessage("");
-      
-      // Wait for chat history to refetch before clearing streaming message
+      // Wait for chat history to refetch
       const result = await queryClient.refetchQueries({ queryKey: ["/api/ai/chat-history"] });
       
-      // Only clear streaming message after chat history has been updated (defensive check for array)
+      // Clear streaming message after chat history has been updated
       if (Array.isArray(result) && result.some(q => q.isSuccess)) {
         setStreamingMessage("");
         setStreamingActions([]);
+        // Scroll to bottom after messages update
+        setTimeout(() => {
+          messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+        }, 100);
       }
       
       queryClient.invalidateQueries({ 
@@ -324,10 +328,23 @@ export default function AIAssistant() {
     e.preventDefault();
     if (!chatMessage.trim()) return;
     
+    // Optimistically add user message to display immediately
+    const userMsg: ChatMessage = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      content: chatMessage,
+      createdAt: new Date().toISOString(),
+    };
+    setDisplayMessages(prev => [...prev, userMsg]);
+    
+    // Send mutation
     chatMutation.mutate({ 
       message: chatMessage, 
       files: [] 
     });
+    
+    // Clear input immediately
+    setChatMessage("");
   };
 
   const handleSuggestedAction = (action: string) => {
@@ -881,7 +898,7 @@ export default function AIAssistant() {
                       <p className="text-sm text-muted-foreground">Loading context...</p>
                     </div>
                   </div>
-                ) : chatHistory.length === 0 && !isStreaming && !streamingMessage ? (
+                ) : displayMessages.length === 0 && !isStreaming && !streamingMessage ? (
                   <div className="text-center py-8">
                     <p className="text-sm text-muted-foreground">Start a conversation with EvoSync</p>
                   </div>
@@ -890,7 +907,7 @@ export default function AIAssistant() {
                     {(() => {
                       // Deduplicate messages by ID to prevent duplicates
                       const seen = new Set<string>();
-                      const deduplicated = chatHistory.filter(msg => {
+                      const deduplicated = displayMessages.filter(msg => {
                         if (seen.has(msg.id)) return false;
                         seen.add(msg.id);
                         return true;
@@ -900,9 +917,11 @@ export default function AIAssistant() {
                         <div className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                           <div className={msg.role === 'user' ? 'user-message' : 'ai-message'}>
                             <MarkdownMessage content={msg.content} />
-                            <p className="text-xs opacity-70 mt-1">
-                              {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                            </p>
+                            {msg.createdAt && !isNaN(new Date(msg.createdAt).getTime()) && (
+                              <p className="text-xs opacity-70 mt-1">
+                                {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              </p>
+                            )}
                           </div>
                         </div>
                         {msg.suggestedActions && msg.suggestedActions.length > 0 && (
@@ -990,20 +1009,38 @@ export default function AIAssistant() {
             )}
 
             {/* Chat Input - Fixed at Bottom with High Z-Index */}
-            <div className="flex-shrink-0 relative z-20 border-t border-primary/10 bg-background/50 backdrop-blur-sm px-6 py-4">
+            <div className="flex-shrink-0 relative z-20 border-t border-white/8 bg-background px-6 py-4">
               <form onSubmit={handleSendMessage} className="flex gap-2">
-                <Input
+                <input
                   value={chatMessage}
                   onChange={(e) => setChatMessage(e.target.value)}
                   placeholder="Ask about maintenance, costs, or vehicle health..."
                   disabled={isAIActive}
-                  className="flex-1 bg-gradient-to-r from-background/50 to-background/30 border-primary/20 focus:border-primary/60 rounded-full focus:ring-primary/20 transition-all duration-200"
+                  style={{
+                    background: 'rgba(255,255,255,0.05)',
+                    backdropFilter: 'blur(12px)',
+                    border: '1px solid rgba(255,255,255,0.08)',
+                    borderRadius: '12px',
+                    fontSize: '17px',
+                    padding: '16px',
+                    color: 'inherit',
+                    width: '100%',
+                  }}
+                  onFocus={(e) => {
+                    e.currentTarget.style.borderColor = 'rgba(0, 200, 255, 0.7)';
+                    e.currentTarget.style.boxShadow = '0 0 12px rgba(0,200,255,0.4)';
+                  }}
+                  onBlur={(e) => {
+                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
+                    e.currentTarget.style.boxShadow = 'none';
+                  }}
+                  className="flex-1 transition-all duration-200"
                   data-testid="input-chat-message"
                 />
                 <Button
                   type="submit"
                   disabled={isAIActive || !chatMessage.trim()}
-                  className="px-4 bg-gradient-to-r from-accent to-primary hover:opacity-90 transition-opacity rounded-full"
+                  className="px-4 bg-gradient-to-r from-accent to-primary hover:opacity-90 transition-all duration-200 hover:scale-105 active:scale-95 rounded-lg shadow-lg hover:shadow-[0_0_20px_rgba(0,200,255,0.5)]"
                   data-testid="button-send-message"
                 >
                   {isAIActive ? (

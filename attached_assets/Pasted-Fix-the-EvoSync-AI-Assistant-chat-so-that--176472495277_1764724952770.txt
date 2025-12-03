@@ -1,0 +1,75 @@
+Fix the EvoSync AI Assistant chat so that:
+
+===========================================================
+1. USER MESSAGES MUST APPEAR IN THE CHAT WINDOW
+===========================================================
+
+Currently the user’s text does not show up as a user bubble.
+Fix by updating the sendMessage function to:
+
+• Immediately append the user's message to the messages state:
+    setMessages(prev => [...prev, { role: "user", content: userInput }]);
+
+• Then send the message to the backend AI API.
+
+• Do NOT wait for the AI’s response before showing the user bubble.
+
+===========================================================
+2. DO NOT RESET THE AI WELCOME MESSAGE ON EVERY INPUT
+===========================================================
+
+Right now the first welcome message appears again after sending a message.
+This happens because the chat state resets on every re-render.
+
+Fix:
+• Remove any useEffect that triggers a "welcome" message when messages change.
+• Only run the welcome message ONCE on component mount:
+    useEffect(() => {
+        if (messages.length === 0) {
+            setMessages([{ role: "assistant", content: WELCOME_MESSAGE }]);
+        }
+    }, []);
+
+===========================================================
+3. PRESERVE MESSAGE HISTORY LIKE CHATGPT
+===========================================================
+
+Add message history into the API request:
+
+When sending to the backend, include ALL messages:
+    const response = await API.post("/api/evosync", {
+        messages: messages.map(m => ({ role: m.role, content: m.content }))
+    });
+
+This keeps conversation context intact so the AI does not forget previous messages.
+
+===========================================================
+4. APPEND AI RESPONSE PROPERLY
+===========================================================
+
+After receiving the AI response:
+    setMessages(prev => [...prev, { role: "assistant", content: aiText }]);
+
+===========================================================
+5. FIX INPUT CLEAR BEHAVIOR
+===========================================================
+
+After sending:
+    setUserInput("");
+
+===========================================================
+6. ENSURE CHAT SCROLLS TO BOTTOM AFTER EACH MESSAGE
+===========================================================
+
+After messages update:
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+
+===========================================================
+Expected Result:
+-----------------------------------------------------------
+• User message shows immediately in the chat
+• AI response appears under it
+• Chat remembers ALL previous messages
+• AI no longer resets to the default greeting
+• Chat works exactly like ChatGPT
+-----------------------------------------------------------

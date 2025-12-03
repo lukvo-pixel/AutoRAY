@@ -926,39 +926,43 @@ body {
 
 .user-message {
   align-self: flex-end !important;
-  max-width: 80% !important;
-  padding: 10px 14px !important;
+  max-width: 750px !important;
+  width: fit-content !important;
+  padding: 14px 18px !important;
   background: #3A72FF !important;
   color: #FFFFFF !important;
   font-weight: 500 !important;
-  border-radius: 18px 18px 4px 18px !important;
+  border-radius: 14px !important;
   box-shadow: 0 2px 8px rgba(58, 114, 255, 0.2) !important;
   animation: fadeIn 0.3s ease-out !important;
   margin-left: auto !important;
   margin-right: 0 !important;
+  margin-bottom: 16px !important;
   font-size: 17px !important;
-  line-height: 1.45 !important;
+  line-height: 1.6 !important;
   word-wrap: break-word !important;
 }
 
 .ai-message {
   align-self: flex-start !important;
-  max-width: 80% !important;
-  padding: 10px 14px !important;
-  background: #1A1F2A !important;
-  border: none !important;
-  border-radius: 18px 18px 18px 4px !important;
+  max-width: 750px !important;
+  width: fit-content !important;
+  padding: 14px 18px !important;
+  background: rgba(26, 31, 42, 0.8) !important;
+  border: 1px solid rgba(0, 229, 255, 0.2) !important;
+  border-radius: 14px !important;
   color: #E4E6EB !important;
-  backdrop-filter: blur(0px) !important;
+  backdrop-filter: blur(10px) !important;
   position: relative !important;
   animation: fadeIn 0.3s ease-out !important;
   margin-right: auto !important;
   margin-left: 0 !important;
-  font-size: 17px !important;
-  font-weight: 500 !important;
-  line-height: 1.45 !important;
+  margin-bottom: 16px !important;
+  font-size: 18px !important;
+  font-weight: 400 !important;
+  line-height: 1.6 !important;
   word-wrap: break-word !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+  box-shadow: 0 4px 12px rgba(0, 229, 255, 0.1) !important;
 }
 
 @keyframes fadeIn {

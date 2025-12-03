@@ -1,0 +1,72 @@
+Fix the EvoSync AI Assistant chat UI. There are three problems:
+
+====================================================
+1. FONT SIZE TOO SMALL IN CHAT MESSAGES
+====================================================
+• Increase AI message font-size to 18px (or 17–18px depending on theme).
+• Increase user message font-size to 16–17px.
+• Set line-height to 1.5–1.6 for readability.
+• Ensure the message bubble scales properly on large screens.
+
+Find the chat message components (AI bubble + user bubble) and apply:
+    font-size: 18px;
+    line-height: 1.6;
+
+====================================================
+2. FIX MESSAGE BUBBLE WIDTH + LAYOUT
+====================================================
+• The AI bubble is squished and too thin. It should look like a modern chat UI.
+
+Update container rules:
+
+For the AI bubble:
+    max-width: 750px;
+    width: fit-content;
+    padding: 14px 18px;
+    border-radius: 14px;
+
+Center or left-align it with proper spacing.
+
+For the overall chat area:
+    Ensure vertical spacing between messages (margin-bottom: 16px).
+
+====================================================
+3. FIX CHAT INPUT STYLING (BOTTOM BAR)
+====================================================
+• The current input bar has a yellow/orange outline.
+  This does NOT match the theme and looks incorrect.
+
+Replace with:
+    background: rgba(255,255,255,0.05);   // glass effect
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    font-size: 17px;
+    padding: 16px;
+
+On focus:
+    border-color: rgba(0, 200, 255, 0.7);  // neon blue glow
+    box-shadow: 0 0 12px rgba(0,200,255,0.4);
+
+The send button should:
+    - glow softly
+    - scale slightly on hover
+    - match EvoSync neon theme
+
+====================================================
+4. FIX SCROLL / MESSAGE RESET BUG
+====================================================
+• Sometimes the chat resets after a message is sent.
+• Ensure messages append to state correctly.
+• Ensure scroll-to-bottom works on every update.
+
+====================================================
+5. CLEAN UP RIGHT SIDE ACTION CARD
+====================================================
+• The “Estimate repair cost for a bad O₂ sensor” card shows “Invalid Date.”
+  Replace that with real timestamps or remove the date field if unknown.
+
+====================================================
+Goal:
+Transform the EvoSync chat UI into a clean, readable, glassmorphic assistant 
+with proper message sizing, spacing, and input styling.
