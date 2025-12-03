@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback, useState } from "react";
 import { queryClient } from "@/lib/queryClient";
 import { useNotification } from "@/contexts/notification-context";
+import { useBannerNotification } from "@/contexts/notification-banner-context";
 
 interface MessageEvent {
   type: 'connected' | 'new_message' | 'conversation_update' | 'message_read';
@@ -20,6 +21,7 @@ export function useMessageWebSocket({ userId, activeConversationId, activeTab }:
   const reconnectAttemptsRef = useRef(0);
   const [isConnected, setIsConnected] = useState(false);
   const { addNotification } = useNotification();
+  const { addBannerNotification } = useBannerNotification();
 
   const handleIncomingMessage = useCallback((event: MessageEvent) => {
     if (event.type === 'new_message' && event.payload) {
@@ -35,6 +37,16 @@ export function useMessageWebSocket({ userId, activeConversationId, activeTab }:
             : ["/api/chat/conversations", message.conversationId, "messages"]
         });
       } else {
+        // Show Mac-style banner notification
+        addBannerNotification({
+          senderId: sender?.id || '',
+          senderName: sender?.firstName || 'Someone',
+          senderAvatar: sender?.profileImageUrl || null,
+          messagePreview: message.content?.substring(0, 100) || 'New message',
+          conversationId: message.conversationId,
+          channel: channel as "vizo" | "mechanic"
+        });
+        
         addNotification({
           title: `New message from ${sender?.firstName || 'Someone'}`,
           description: message.content?.substring(0, 50) + (message.content?.length > 50 ? '...' : ''),
@@ -62,7 +74,7 @@ export function useMessageWebSocket({ userId, activeConversationId, activeTab }:
         queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
       }
     }
-  }, [activeConversationId, activeTab, addNotification]);
+  }, [activeConversationId, activeTab, addNotification, addBannerNotification]);
 
   const connect = useCallback(() => {
     if (!userId) return;
