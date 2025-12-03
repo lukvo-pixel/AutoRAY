@@ -5157,47 +5157,78 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       // Return success immediately - message sending is background operation
       res.json({ success: true, booking: updated });
 
-      // Send automatic cancellation message to mechanic (fire-and-forget)
+      // Send automatic cancellation message and notification to mechanic (fire-and-forget)
       setImmediate(async () => {
         try {
+          const mechanic = await storage.getMechanicById(booking.mechanicId);
+          if (!mechanic) {
+            console.warn(`[Booking→Cancel] Mechanic not found for booking ${bookingId}`);
+            return;
+          }
+
           let conversation = booking.conversationId ? await storage.getConversationById(booking.conversationId) : null;
           if (!conversation) {
             conversation = await storage.getOrCreateMechanicConversation(booking.mechanicId, booking.userId);
           }
 
-          if (conversation && conversation.id) {
-            const mechanic = await storage.getMechanicById(booking.mechanicId);
-            if (!mechanic) {
-              console.warn(`[Booking→Chat] Mechanic not found for booking ${bookingId}`);
-              return;
-            }
+          const vehicle = booking.vehicleId ? await storage.getVehicle(booking.vehicleId) : null;
 
-            const vehicle = booking.vehicleId ? await storage.getVehicle(booking.vehicleId) : null;
-
-            let appointmentDate = "Not specified";
-            let appointmentTime = "Not specified";
-            if (booking.preferredDate) {
-              const dateObj = new Date(booking.preferredDate);
-              appointmentDate = dateObj.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
-              appointmentTime = dateObj.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
-            }
-
-            const vehicleInfo = vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Not available";
-            const serviceName = booking.serviceNeeded || "Service";
-
-            const messageContent = `Appointment Canceled
-
-Your customer has canceled their appointment scheduled for ${appointmentDate} at ${appointmentTime}.
-Service: ${serviceName}
-Vehicle: ${vehicleInfo}
-
-Please update your schedule accordingly.`;
-
-            await storage.createMessage(conversation.id, userId, messageContent, "system", mechanic.userId, "client");
-            console.log(`[Booking→Chat] Auto-sent cancellation notice for booking ${bookingId}`);
+          let appointmentDate = "Not specified";
+          let appointmentTime = "Not specified";
+          if (booking.preferredDate) {
+            const dateObj = new Date(booking.preferredDate);
+            appointmentDate = dateObj.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+            appointmentTime = dateObj.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
           }
-        } catch (chatError) {
-          console.error("[Booking→Chat] Failed to send cancellation message:", chatError);
+
+          const vehicleInfo = vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Not available";
+          const serviceName = booking.serviceNeeded || "Service";
+
+          // 1. Send system message to mechanic's inbox
+          if (conversation && conversation.id) {
+            const messageContent = `Your customer has canceled their appointment scheduled for ${appointmentDate} for the service: ${serviceName}. This appointment has been removed from your schedule.`;
+            await storage.createMessage(conversation.id, userId, messageContent, "system", mechanic.userId, "client");
+            console.log(`[Booking→Cancel] Auto-sent cancellation message for booking ${bookingId}`);
+          }
+
+          // 2. Create notification for mechanic dashboard
+          const notification = {
+            id: `notif-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+            notificationType: "appointmentCanceled",
+            bookingId: bookingId,
+            customerId: booking.userId,
+            serviceName: serviceName,
+            appointmentDate: appointmentDate,
+            timestamp: new Date().toISOString(),
+            isRead: false,
+          };
+
+          const currentNotifications = mechanic.notifications || [];
+          const updatedNotifications = [notification, ...currentNotifications];
+
+          // Update mechanic's notifications
+          await storage.updateMechanic(mechanic.id, {
+            notifications: updatedNotifications,
+          });
+          console.log(`[Booking→Cancel] Created notification for mechanic ${mechanic.id}`);
+
+          // 3. Broadcast real-time notification via WebSocket
+          const message = {
+            type: "notification",
+            notificationType: "appointmentCanceled",
+            mechanic: {
+              id: mechanic.id,
+              userId: mechanic.userId,
+            },
+            notification: notification,
+            timestamp: new Date().toISOString(),
+          };
+
+          // Broadcast to mechanic's WebSocket connections
+          broadcastToUser(mechanic.userId, message);
+          console.log(`[Booking→Cancel] Broadcasted cancellation notification to mechanic ${mechanic.userId}`);
+        } catch (error: any) {
+          console.error("[Booking→Cancel] Failed to send cancellation notification:", error);
         }
       });
     } catch (error: any) {
