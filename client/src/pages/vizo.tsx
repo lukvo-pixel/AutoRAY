@@ -1498,7 +1498,7 @@ export default function Vizo() {
                         muted={volumeLevels.get(vizo.id) === 0 || false}
                         loop
                         playsInline
-                        preload={Math.abs(index - currentIndex) <= 1 ? "auto" : "metadata"}
+                        preload={Math.abs(index - currentIndex) <= 2 ? "auto" : "metadata"}
                         autoPlay={index === currentIndex}
                         onClick={() => handleVideoClick(vizo.id)}
                         onEnded={() => {
@@ -1523,7 +1523,7 @@ export default function Vizo() {
                         style={{ 
                           objectFit: 'cover'
                         }}
-                        loading={Math.abs(index - currentIndex) <= 1 ? "eager" : "lazy"}
+                        loading={Math.abs(index - currentIndex) <= 2 ? "eager" : "lazy"}
                         data-testid={`image-vizo-${vizo.id}`}
                       />
                     )}
