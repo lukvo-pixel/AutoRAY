@@ -658,10 +658,10 @@ export default function Vizo() {
     mutationFn: async ({ vizoId, text, parentCommentId }: { vizoId: string; text: string; parentCommentId?: string }) => {
       const response = await apiRequest("POST", `/api/vizos/${vizoId}/comments`, { text, parentCommentId });
       const data = await response.json();
-      return data;
+      return { ...data, vizoId };
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/vizos", currentVizo?.id, "comments"] });
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/vizos", data.vizoId, "comments"] });
       setCommentText("");
       setReplyingToCommentId(null);
       toast({
