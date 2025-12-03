@@ -251,15 +251,21 @@ export default function ChatPage() {
   const sendMutation = useMutation({
     mutationFn: async (content: string) => {
       if (activeTab === "vizo") {
-        return apiRequest(`/api/vizo/messages/${selectedConversation}`, "POST", { content });
+        const res = await apiRequest("POST", `/api/vizo/messages/${selectedConversation}`, { content });
+        return res.json();
       } else {
-        return apiRequest(`/api/chat/conversations/${selectedConversation}/messages`, "POST", { content });
+        const res = await apiRequest("POST", `/api/chat/conversations/${selectedConversation}/messages`, { content });
+        return res.json();
       }
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"] });
-      queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/messages/vizo" : "/messages/mechanics"] });
+    onSuccess: async () => {
       setMessageInput("");
+      await queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"] });
+      await queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/messages/vizo" : "/messages/mechanics"] });
+    },
+    onError: (error: any) => {
+      const errorMsg = error?.data?.error || error?.message || "Failed to send message";
+      addNotification({ title: "Send failed", description: errorMsg, type: "error" });
     },
   });
 
@@ -368,12 +374,12 @@ export default function ChatPage() {
         : { content: "[Image]", type: "image", imageUrl };
       
       if (activeTab === "vizo") {
-        await apiRequest(`/api/vizo/messages/${selectedConversation}`, "POST", messagePayload);
+        await apiRequest("POST", `/api/vizo/messages/${selectedConversation}`, messagePayload);
       } else {
-        await apiRequest(`/api/chat/conversations/${selectedConversation}/messages`, "POST", messagePayload);
+        await apiRequest("POST", `/api/chat/conversations/${selectedConversation}/messages`, messagePayload);
       }
       
-      queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"] });
+      await queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"] });
     } catch (error) {
       addNotification({ title: "Image upload failed", description: "", type: "error" });
     }
