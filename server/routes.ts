@@ -3712,7 +3712,27 @@ You behave EXACTLY like a real professional mechanic.
         return res.json([]);
       }
       const conversations = await storage.getMechanicConversations(mechanic.id);
-      res.json(conversations);
+      
+      // Enrich with user details and unread counts for mechanic's inbox view
+      const enriched = await Promise.all(
+        conversations.map(async (conv) => {
+          const user = await storage.getUser(conv.userId);
+          const unreadCount = await storage.getUnreadConversationCount(conv.id, userId);
+          return {
+            ...conv,
+            user: user ? {
+              id: user.id,
+              firstName: user.firstName,
+              lastName: user.lastName,
+              profileImageUrl: user.profileImage,
+              email: user.email,
+            } : null,
+            unreadCount: Math.max(0, unreadCount),
+          };
+        })
+      );
+      
+      res.json(enriched);
     } catch (error: any) {
       console.error("[/api/chat/mechanic/conversations] Error:", error);
       res.status(500).json({ error: "Failed to fetch conversations" });

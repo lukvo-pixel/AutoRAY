@@ -62,7 +62,7 @@ export default function MechanicMessagesPage() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const { data: conversations, isLoading: loadingConversations } = useQuery<Conversation[]>({
-    queryKey: ["/messages/mechanics"],
+    queryKey: ["/api/chat/mechanic/conversations"],
     refetchInterval: 5000,
   });
 
@@ -96,7 +96,7 @@ export default function MechanicMessagesPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations", selectedConversation, "messages"] });
-      queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/chat/mechanic/conversations"] });
       setMessageInput("");
     },
   });
@@ -106,7 +106,7 @@ export default function MechanicMessagesPage() {
       return fetch(`/api/chat/conversations/${selectedConversation}`, { method: "DELETE" }).then(r => r.json());
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/chat/mechanic/conversations"] });
       setSelectedConversation(null);
     },
   });
@@ -121,7 +121,7 @@ export default function MechanicMessagesPage() {
       // Mark all messages as read when opening conversation
       apiRequest("POST", `/api/chat/conversations/${selectedConversation}/mark-read`, {}).catch(() => {});
       // Immediately invalidate conversations to reset unread count
-      queryClient.setQueryData(["/messages/mechanics"], (old: any) => {
+      queryClient.setQueryData(["/api/chat/mechanic/conversations"], (old: any) => {
         if (!Array.isArray(old)) return old;
         return old.map((conv: any) => 
           conv.id === selectedConversation ? { ...conv, unreadCount: 0 } : conv
