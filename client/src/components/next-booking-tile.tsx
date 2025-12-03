@@ -56,6 +56,8 @@ export function NextBookingTile() {
     queryFn: getQueryFn({ on401: "returnNull" }),
     staleTime: 0,
     gcTime: 0,
+    refetchInterval: 5000, // Poll every 5 seconds for booking status updates
+    refetchIntervalInBackground: false, // Only when tab is active
   });
 
   if (isLoading) {
@@ -114,26 +116,26 @@ export function NextBookingTile() {
             <div className="text-sm text-green-600 dark:text-green-300 font-medium">
               Mechanic has accepted your request
             </div>
-            {nextBooking.scheduledTime && (
+            {(nextBooking.scheduledTime || nextBooking.startDateTime) && (
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1.5 text-xs">
                   <Calendar className="h-3.5 w-3.5 text-primary/70 flex-shrink-0" />
                   <span className="font-semibold text-foreground">
-                    {format(new Date(nextBooking.scheduledTime), "MMM dd, yyyy")}
+                    {format(new Date(nextBooking.scheduledTime || nextBooking.startDateTime!), "MMM dd, yyyy")}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 text-xs">
                   <Clock className="h-3.5 w-3.5 text-primary/70 flex-shrink-0" />
                   <span className="text-muted-foreground">
-                    {format(new Date(nextBooking.scheduledTime), "h:mm a")}
+                    {format(new Date(nextBooking.scheduledTime || nextBooking.startDateTime!), "h:mm a")}
                   </span>
                 </div>
               </div>
             )}
-            {nextBooking.mechanicAddress && (
+            {(nextBooking.shopName || nextBooking.mechanicName) && (
               <div className="text-xs text-muted-foreground">
-                <div className="font-medium text-foreground">{nextBooking.shopName}</div>
-                <div>{nextBooking.mechanicAddress}</div>
+                <div className="font-medium text-foreground">{nextBooking.shopName || nextBooking.mechanicName}</div>
+                {nextBooking.mechanicAddress && <div>{nextBooking.mechanicAddress}</div>}
               </div>
             )}
           </div>

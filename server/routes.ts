@@ -5022,7 +5022,7 @@ You behave EXACTLY like a real professional mechanic.
                 appointmentTime = dateObj.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
               }
               
-              const vehicleInfo = bookingVehicleInfo ? `${bookingVehicleInfo.year} ${bookingVehicleInfo.make} ${bookingVehicleInfo.model}` : "Not available";
+              const vehicleInfo = vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Not available";
               
               // Build professionally formatted confirmation message (Google Calendar style)
               const shopName = mechanic?.businessName || "Your Mechanic";
