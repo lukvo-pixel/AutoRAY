@@ -24,6 +24,8 @@ import { Logo } from "@/components/logo";
 import { useTranslation } from "react-i18next";
 import { useMechanicContext } from "@/contexts/mechanic-context";
 import { SidebarUserCard } from "@/components/sidebar-user-card";
+import { useMessageWebSocket } from "@/hooks/useMessageWebSocket";
+import { useNotification } from "@/contexts/notification-context";
 
 const menuItems = [
   {
@@ -275,16 +277,22 @@ export function AppSidebar() {
   const [, navigate] = useLocation();
   
   const { hasShop, isLoading } = useMechanicContext();
+  const { activeConversation, activeTab } = useNotification();
 
-  // Fetch unread message counts
+  // Connect WebSocket for real-time messages
+  useMessageWebSocket({
+    userId: user?.id || null,
+    activeConversationId: activeConversation,
+    activeTab: activeTab,
+  });
+
+  // Fetch unread message counts - WebSocket invalidates cache for real-time updates
   const { data: vizoUnread = 0 } = useQuery<number>({
     queryKey: ["/api/chat/unread/vizo"],
-    refetchInterval: 5000,
   });
 
   const { data: mechanicUnread = 0 } = useQuery<number>({
     queryKey: ["/api/chat/unread/mechanic"],
-    refetchInterval: 5000,
   });
 
   const totalUnread = vizoUnread + mechanicUnread;

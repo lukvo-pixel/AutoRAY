@@ -39,6 +39,18 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     
     setNotifications((prev) => [...prev, fullNotification]);
     
+    // Send browser notification for messages
+    if ("Notification" in window && Notification.permission === "granted") {
+      if (notification.title.includes("message")) {
+        new Notification(notification.title, {
+          body: notification.description,
+          icon: "/logo.png",
+          tag: "message-notification",
+          requireInteraction: false,
+        });
+      }
+    }
+    
     if (notification.duration !== 0) {
       setTimeout(() => {
         removeNotification(id);
