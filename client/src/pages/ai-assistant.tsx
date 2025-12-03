@@ -105,10 +105,11 @@ export default function AIAssistant() {
     queryKey: ["/api/ai/chat-history"],
   });
 
-  // Persist chat history to localStorage and sync display messages
-  // IMPORTANT: Backend returns messages without id/createdAt, so we normalize them here
+  // Initialize chat history from backend on mount
+  // IMPORTANT: Backend returns messages without id/createdAt, so we normalize them
   useEffect(() => {
-    if (chatHistory.length > 0) {
+    // Only initialize if displayMessages is empty (on first load)
+    if (displayMessages.length === 0 && chatHistory.length > 0) {
       // Normalize messages with fallback IDs and timestamps for backend messages
       const timestamp = Date.now();
       const normalizedMessages = chatHistory.map((msg, idx) => ({
@@ -119,7 +120,7 @@ export default function AIAssistant() {
       localStorage.setItem("evosync_chat_history", JSON.stringify(normalizedMessages));
       setDisplayMessages(normalizedMessages);
     }
-  }, [chatHistory]);
+  }, [chatHistory, displayMessages.length]);
 
   const { data: predictions = [] } = useQuery<any[]>({
     queryKey: ["/api/predictions", activeVehicle?.id],
