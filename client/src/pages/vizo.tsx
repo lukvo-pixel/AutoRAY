@@ -224,15 +224,15 @@ export default function Vizo() {
     };
   }, []);
 
-  // Initialize all reels with sound ON by default (only on first load)
+  // Initialize all reels muted by default (for autoplay to work in browsers)
   const initializedRef = useRef(false);
   useEffect(() => {
     if (userVizos.length > 0 && !initializedRef.current) {
       const initialState = new Map<string, { mediaType: 'video' | 'photo'; muted: boolean }>();
       const initialVolumes = new Map<string, number>();
       userVizos.forEach(vizo => {
-        initialState.set(vizo.id, { mediaType: vizo.mediaType as 'video' | 'photo', muted: false });
-        initialVolumes.set(vizo.id, 0.3); // Start all with low volume (sound ON)
+        initialState.set(vizo.id, { mediaType: vizo.mediaType as 'video' | 'photo', muted: true });
+        initialVolumes.set(vizo.id, 0); // Start all MUTED (required for autoplay)
       });
       setReelMuteState(initialState);
       setVolumeLevels(initialVolumes);
@@ -244,7 +244,7 @@ export default function Vizo() {
         const newState = new Map(prev);
         userVizos.forEach(vizo => {
           if (!prev.has(vizo.id)) {
-            newState.set(vizo.id, { mediaType: vizo.mediaType as 'video' | 'photo', muted: false });
+            newState.set(vizo.id, { mediaType: vizo.mediaType as 'video' | 'photo', muted: true });
           }
         });
         return newState;
@@ -253,7 +253,7 @@ export default function Vizo() {
         const newVolumes = new Map(prev);
         userVizos.forEach(vizo => {
           if (!prev.has(vizo.id)) {
-            newVolumes.set(vizo.id, 0.3); // New reels start with sound ON
+            newVolumes.set(vizo.id, 0); // New reels start MUTED (required for autoplay)
           }
         });
         return newVolumes;
