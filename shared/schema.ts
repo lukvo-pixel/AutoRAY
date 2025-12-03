@@ -872,6 +872,8 @@ export const chatConversations = pgTable("chat_conversations", {
   lastMessageAt: timestamp("last_message_at").defaultNow(),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
+  // UNIQUE CONSTRAINT: ONE conversation per user-mechanic pair (prevents duplicates)
+  uniqueIndex("idx_chat_conversations_user_mechanic_unique").on(table.userId, table.mechanicId),
   index("idx_chat_conversations_mechanic_id").on(table.mechanicId),
   index("idx_chat_conversations_user_id").on(table.userId),
   index("idx_chat_conversations_last_message").on(table.lastMessageAt),

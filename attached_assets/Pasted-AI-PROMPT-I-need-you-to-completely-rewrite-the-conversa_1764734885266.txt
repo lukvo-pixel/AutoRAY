@@ -1,0 +1,94 @@
+AI PROMPT:
+
+I need you to completely rewrite the conversation creation logic so that only ONE single conversation can ever exist between a user and a mechanic. The current system keeps creating new conversation records, which causes duplicate threads in the inbox.
+
+Hard Requirements:
+1. Enforce Unique Conversations
+
+Before creating a new conversation, perform this check:
+
+const existing = await prisma.conversation.findFirst({
+  where: {
+    userId: customerId,
+    mechanicId: mechanicId
+  }
+});
+
+if (existing) {
+  // DO NOT create a new conversation
+  return existing;
+}
+
+2. Make Conversation Creation Idempotent
+
+A booking, update, or system event must NEVER create another conversation.
+
+Rewrite ALL endpoints and functions that create conversations so they use:
+
+const convo = await getOrCreateConversation(userId, mechanicId);
+
+
+Where:
+
+async function getOrCreateConversation(userId, mechanicId) {
+  const existing = await prisma.conversation.findFirst({
+    where: { userId, mechanicId }
+  });
+
+  if (existing) return existing;
+
+  return prisma.conversation.create({
+    data: { userId, mechanicId }
+  });
+}
+
+3. Update Booking Flow
+
+Any booking confirmation or status update must:
+
+NOT create a new conversation
+
+ONLY append a message into the existing conversation
+
+Replace all direct conversation.create() calls.
+
+4. Fix Conversation Query for Mechanic Inbox
+
+When loading conversations for the mechanic inbox, group them by userId + mechanicId so duplicates never appear in the UI, even if old ones exist in the database:
+
+const uniqueConversations = _.uniqBy(conversations, c => c.userId + "-" + c.mechanicId);
+
+5. Add a Unique Index in Database (Important!)
+
+Add this constraint to your Conversation model:
+
+@@unique([userId, mechanicId])
+
+
+This guarantees the database will reject duplicates forever.
+
+6. Add a Database Cleanup Script
+
+To merge old conversations:
+
+Find all convo duplicates with the same userId & mechanicId
+
+Move their messages into the newest conversation
+
+Delete the old conversation rows
+
+7. Output Needed
+
+Return:
+
+Updated conversation schema
+
+Updated conversation creation logic
+
+Updated booking logic
+
+Updated mechanic inbox query
+
+Database migration for unique constraint
+
+Cleanup migration to merge duplicates
