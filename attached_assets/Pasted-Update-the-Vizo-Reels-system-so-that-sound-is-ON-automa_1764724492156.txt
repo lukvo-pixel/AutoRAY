@@ -1,0 +1,62 @@
+Update the Vizo Reels system so that sound is ON automatically when the user opens 
+the Vizo Reels page.
+
+Required changes:
+
+====================================================
+1. SOUND SHOULD PLAY AUTOMATICALLY ON PAGE LOAD
+====================================================
+• Set global audio state:
+    const [isMuted, setIsMuted] = useState(false) 
+  so the default is NOT muted.
+
+• When the component mounts, automatically unmute and play the first reel:
+    useEffect(() => {
+        if (videoRefs.current[0]) {
+            videoRefs.current[0].muted = false;
+            videoRefs.current[0].play();
+        }
+    }, []);
+
+====================================================
+2. APPLY SOUND TO ALL REELS (NOT JUST FIRST ONE)
+====================================================
+• Create an array of refs for all video elements:
+    const videoRefs = useRef([]);
+
+• Whenever the active reel changes (scroll event), ensure the new reel:
+    - is unmuted if global isMuted == false
+    - starts playing automatically
+
+• Remove any logic that forces videos to be muted by default.
+
+====================================================
+3. SOUND BUTTON BEHAVIOR
+====================================================
+• The sound icon should remain hidden by default.
+• It should appear only on hover.
+• When user presses mute/unmute, update global state:
+    setIsMuted(!isMuted)
+
+• Apply mute state to ALL reels:
+    videoRefs.current.forEach(video => {
+        if (video) video.muted = isMuted;
+    });
+
+====================================================
+4. PRESERVE SOUND STATE WHILE SCROLLING
+====================================================
+• If user unmutes, sound must stay on for every reel they scroll to.
+• If user mutes, ALL reels should stay muted.
+
+====================================================
+5. FIX ANY ISSUES WITH iOS / Chrome autoplay restrictions
+====================================================
+• Add `playsInline`, `autoPlay`, and ensure muted = false works AFTER user gesture.
+  If needed, add a subtle invisible "tap to start" for mobile.
+
+This should produce:
+• Auto sound on first reel load
+• Smooth transitions with sound still on
+• No more “only first reel has audio” bug
+• Professional TikTok-style behavior

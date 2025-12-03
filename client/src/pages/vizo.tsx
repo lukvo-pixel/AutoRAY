@@ -114,12 +114,12 @@ export default function Vizo() {
   const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
   const activePhotoIdRef = useRef<string | null>(null); // Track which photo's audio is playing
   const activeVizoIdRef = useRef<string | null>(null); // Track currently active vizo for retry validation
-  const audioUnlocked = useRef(false); // Track if user has unlocked audio with first interaction
-  const audioUnlockAttempted = useRef(false); // Track if we've tried to set up unlock listeners
+  const audioUnlocked = useRef(true); // Audio unlocked by default for auto-play
+  const audioUnlockAttempted = useRef(true); // Skip unlock listeners - audio plays immediately
   const pendingActivationListeners = useRef<Map<string, () => void>>(new Map()); // Track loadeddata listeners
   const currentIndexRef = useRef(0); // Track current index for unlock handler
   const viewedVizosRef = useRef<Set<string>>(new Set()); // Track which vizos have been counted as viewed
-  const globalVolumePreference = useRef<number>(0); // Track global audio preference: 0 = muted, 0.3 = low, 1.0 = high
+  const globalVolumePreference = useRef<number>(0.3); // Track global audio preference: 0 = muted, 0.3 = low, 1.0 = high (DEFAULT: LOW VOLUME)
   const vizosContainerRef = useRef<HTMLDivElement>(null);
   const backgroundCanvasRef = useRef<HTMLCanvasElement>(null);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
@@ -184,48 +184,18 @@ export default function Vizo() {
     currentIndexRef.current = currentIndex;
   }, [currentIndex]);
 
-  // AUTOPLAY UNLOCK: Single tap, click, or scroll unlocks autoplay and audio
-  // Videos autoplay muted immediately, then audio is enabled after first interaction
+  // Auto-play first reel with sound on page load
   useEffect(() => {
-    const unlockAudio = () => {
-      if (!audioUnlocked.current) {
-        console.log('[Vizo] Audio unlocked via user interaction');
-        audioUnlocked.current = true;
-        audioUnlockAttempted.current = true;
-        
-        // Immediately trigger playback of current video
-        console.log('[Vizo] Triggering playback after unlock for index:', currentIndexRef.current);
-        // Note: activateClip will be defined by the time this runs due to hoisting
-        setCurrentIndex(prev => {
-          activateClip(prev);
-          return prev;
-        });
-        
-        // Show toast to inform user that audio is now enabled
-        toast({
-          title: "Audio Enabled",
-          description: "Tap the volume button to hear audio on videos",
-          duration: 3000,
-        });
-      }
-    };
-    
-    // Only set up listeners if we haven't unlocked audio yet
-    if (audioUnlockAttempted.current) return;
-    
-    // Listen for click or scroll (no touchstart/touchend to avoid hold-down behavior)
-    // Using pointerup for better cross-device support (works on touch and mouse)
-    const events = ['pointerup', 'click', 'scroll'];
-    events.forEach(event => {
-      document.addEventListener(event, unlockAudio, { once: true, passive: true });
-    });
-    
-    return () => {
-      events.forEach(event => {
-        document.removeEventListener(event, unlockAudio);
+    if (userVizos.length > 0 && initializedRef.current) {
+      console.log('[Vizo] Auto-playing first reel with sound');
+      activateClip(0);
+      toast({
+        title: "Sound On",
+        description: "Tap the volume button to adjust",
+        duration: 2000,
       });
-    };
-  }, [toast]);
+    }
+  }, [userVizos.length]);
 
   // Handle mobile keyboard visibility with visualViewport API
   useEffect(() => {
@@ -251,18 +221,19 @@ export default function Vizo() {
     };
   }, []);
 
-  // Initialize all reels as muted by default (only on first load)
+  // Initialize all reels with sound ON by default (only on first load)
   const initializedRef = useRef(false);
   useEffect(() => {
     if (userVizos.length > 0 && !initializedRef.current) {
       const initialState = new Map<string, { mediaType: 'video' | 'photo'; muted: boolean }>();
       const initialVolumes = new Map<string, number>();
       userVizos.forEach(vizo => {
-        initialState.set(vizo.id, { mediaType: vizo.mediaType as 'video' | 'photo', muted: true });
-        initialVolumes.set(vizo.id, 0); // Start all muted
+        initialState.set(vizo.id, { mediaType: vizo.mediaType as 'video' | 'photo', muted: false });
+        initialVolumes.set(vizo.id, 0.3); // Start all with low volume (sound ON)
       });
       setReelMuteState(initialState);
       setVolumeLevels(initialVolumes);
+      setShowVolumeButtonByVizoId(new Set()); // Hide sound button by default
       initializedRef.current = true;
     } else if (userVizos.length > 0 && initializedRef.current) {
       // Add mute state for any new reels that appear after initial load
@@ -270,7 +241,7 @@ export default function Vizo() {
         const newState = new Map(prev);
         userVizos.forEach(vizo => {
           if (!prev.has(vizo.id)) {
-            newState.set(vizo.id, { mediaType: vizo.mediaType as 'video' | 'photo', muted: true });
+            newState.set(vizo.id, { mediaType: vizo.mediaType as 'video' | 'photo', muted: false });
           }
         });
         return newState;
@@ -279,7 +250,7 @@ export default function Vizo() {
         const newVolumes = new Map(prev);
         userVizos.forEach(vizo => {
           if (!prev.has(vizo.id)) {
-            newVolumes.set(vizo.id, 0);
+            newVolumes.set(vizo.id, 0.3); // New reels start with sound ON
           }
         });
         return newVolumes;
@@ -1495,10 +1466,11 @@ export default function Vizo() {
                         style={{ 
                           objectFit: 'cover'
                         }}
-                        muted
+                        muted={volumeLevels.get(vizo.id) === 0 || false}
                         loop
                         playsInline
                         preload="auto"
+                        autoPlay
                         onClick={() => handleVideoClick(vizo.id)}
                         onEnded={() => {
                           // FIX 3: Track play count and auto-scroll after 2 loops
