@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Zap, Loader2, ExternalLink, Star, Truck, MapPin, AlertTriangle, Wrench, Shield, HelpCircle } from "lucide-react";
+import { Search, Zap, Loader2, ExternalLink, Star, Truck, MapPin, AlertTriangle, Wrench, Shield, HelpCircle, ChevronDown } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -22,6 +22,7 @@ interface Result {
   warranty?: string;
   warrantyType?: string;
   url: string;
+  productUrl?: string;
   isLocal: boolean;
   pickup: boolean;
   reliabilityTier: "A" | "B" | "C";
@@ -34,6 +35,9 @@ interface Result {
   avgPrice90d: number;
   belowAverage: boolean;
   condition: string;
+  fitmentBadge?: string;
+  distance?: number;
+  locationBadge?: string;
 }
 
 interface SearchResponse {
@@ -72,6 +76,27 @@ export default function ExplorePartsFinder() {
   const [showStockOnly, setShowStockOnly] = useState(false);
   const [currentPlaceholder, setCurrentPlaceholder] = useState(0);
   const [nearbyOnly, setNearbyOnly] = useState(false);
+  const [userLocation, setUserLocation] = useState<{ city: string; state: string; zip: string } | null>(null);
+  const [isEditingLocation, setIsEditingLocation] = useState(false);
+
+  // Fetch user data for location
+  const { data: userData } = useQuery({
+    queryKey: ["/api/auth/me"],
+    queryFn: async () => {
+      const res = await fetch("/api/auth/me");
+      if (!res.ok) throw new Error("Failed to fetch user data");
+      return res.json();
+    },
+    staleTime: 1000 * 60 * 5, // 5 minutes
+  });
+
+  // Set user location from profile
+  useEffect(() => {
+    if (userData?.preferredLocationName && userData?.preferredZipCode) {
+      const [city, state] = userData.preferredLocationName.split(", ");
+      setUserLocation({ city, state, zip: userData.preferredZipCode });
+    }
+  }, [userData]);
 
   // Rotate placeholder text
   useEffect(() => {
@@ -82,9 +107,16 @@ export default function ExplorePartsFinder() {
   }, []);
 
   const { data: response, isLoading, error } = useQuery({
-    queryKey: ["/api/parts/search", searchQuery],
+    queryKey: ["/api/parts/search", searchQuery, userLocation],
     queryFn: async () => {
-      const res = await fetch(`/api/parts/search?query=${encodeURIComponent(searchQuery)}`);
+      const params = new URLSearchParams();
+      params.append("query", searchQuery);
+      if (userLocation) {
+        params.append("zip", userLocation.zip);
+        params.append("city", userLocation.city);
+        params.append("state", userLocation.state);
+      }
+      const res = await fetch(`/api/parts/search?${params.toString()}`);
       if (!res.ok) throw new Error("Failed to search parts");
       return res.json() as Promise<SearchResponse>;
     },
@@ -193,6 +225,27 @@ export default function ExplorePartsFinder() {
               </motion.div>
             ))}
           </div>
+        </motion.div>
+      )}
+
+      {/* Location Indicator */}
+      {userLocation && (
+        <motion.div className="flex items-center justify-between gap-3 px-4 py-2 bg-primary/10 border border-primary/20 rounded-lg" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <div className="flex items-center gap-2">
+            <MapPin className="h-4 w-4 text-primary" />
+            <span className="text-sm text-muted-foreground">
+              Using your location: <span className="font-semibold text-foreground">{userLocation.city}, {userLocation.state} {userLocation.zip}</span>
+            </span>
+          </div>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setIsEditingLocation(!isEditingLocation)}
+            className="h-8 px-2"
+            data-testid="button-edit-location"
+          >
+            <ChevronDown className="h-4 w-4" />
+          </Button>
         </motion.div>
       )}
 
@@ -577,12 +630,19 @@ export default function ExplorePartsFinder() {
                       </div>
                     )}
 
-                    {/* Fitment Badge */}
-                    {result.fitmentBadge && (
-                      <Badge className="w-full text-center justify-center bg-cyan-600/80 text-white text-xs">
-                        {result.fitmentBadge}
-                      </Badge>
-                    )}
+                    {/* Fitment & Location Badges */}
+                    <div className="flex flex-wrap gap-2">
+                      {result.fitmentBadge && (
+                        <Badge className="bg-cyan-600/80 text-white text-xs">
+                          {result.fitmentBadge}
+                        </Badge>
+                      )}
+                      {result.locationBadge && (
+                        <Badge className="bg-green-600/80 text-white text-xs">
+                          {result.locationBadge}
+                        </Badge>
+                      )}
+                    </div>
 
                     {/* Button */}
                     <Button

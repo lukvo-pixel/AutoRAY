@@ -2242,6 +2242,9 @@ You behave EXACTLY like a real professional mechanic.
       const { storeMetadata } = await import("./store-metadata.js");
       
       const query = (req.query.query as string || "").toLowerCase().trim();
+      const zip = (req.query.zip as string || "").trim();
+      const city = (req.query.city as string || "").trim();
+      const state = (req.query.state as string || "").trim();
       
       if (!query) {
         return res.status(400).json({ error: "query parameter required" });
@@ -2325,14 +2328,29 @@ You behave EXACTLY like a real professional mechanic.
           // Continue without vehicle data
         }
         
-        // Generate product URL with vehicle data if available
-        const productUrl = meta.getProductUrl ? meta.getProductUrl(query, userVehicle?.year, userVehicle?.make, userVehicle?.model) : url;
+        // Generate product URL with vehicle + location data if available
+        let productUrl = url;
+        if (meta.getProductUrl) {
+          productUrl = meta.getProductUrl(query, userVehicle?.year, userVehicle?.make, userVehicle?.model);
+          // Append location for marketplace/local stores
+          if ((config.key === "offerup" || config.key === "facebook") && zip) {
+            productUrl += `&location=${encodeURIComponent(city || "")}&zip=${zip}`;
+          }
+        }
         
         // Fitment badge: determine if this part is suitable for user's vehicle
         let fitmentBadge = "";
         if (userVehicle) {
           const isUniversal = query.match(/universal|all|any/i) !== null;
           fitmentBadge = isUniversal ? "Universal Fit" : "Top Pick";
+        }
+        
+        // Location badge for nearby stores
+        let locationBadge = "";
+        if ((config.key === "offerup" || config.key === "facebook") && city && state) {
+          locationBadge = `In ${city}, ${state}`;
+        } else if (config.deliveryDays <= 1) {
+          locationBadge = "Fast Local";
         }
         
         return {
@@ -2352,6 +2370,7 @@ You behave EXACTLY like a real professional mechanic.
           url,
           productUrl,
           fitmentBadge,
+          locationBadge,
           isLocal: config.key === "offerup" || config.key === "facebook",
           reliabilityTier: meta.reliabilityTier,
           inStock: config.inStock,
@@ -2391,10 +2410,11 @@ You behave EXACTLY like a real professional mechanic.
         const warrantyBoost = r.warrantyType === "lifetime" ? 1.15 : r.warrantyType === "1-year" ? 1.1 : 1;
         const qualityRating = (r.rating / 5) * 100 * warrantyBoost;
         
-        // Delivery Rating (0-100) 
+        // Delivery Rating (0-100) - boost for local stores with location
         const deliveryBase = ((maxDeliveryDays - r.deliveryDays) / maxDeliveryDays) * 100;
         const pickupBoost = r.pickup && r.pickupEtaHours && r.pickupEtaHours <= 4 ? 20 : 0;
-        const deliveryRating = Math.min(100, deliveryBase + pickupBoost);
+        const localBoost = zip && r.isLocal ? 25 : 0; // Significant boost for local stores when searching by location
+        const deliveryRating = Math.min(100, deliveryBase + pickupBoost + localBoost);
         
         // Reliability Rating - base on tier
         let reliabilityScore = reliabilityScores[r.reliabilityTier as "A" | "B" | "C"];
