@@ -1,0 +1,157 @@
+1. Appointment Schema Needs a Status Field
+
+If you don’t already have it, add:
+
+status: "PENDING" | "ACCEPTED" | "DECLINED" | "COMPLETED"
+
+
+Default should be "PENDING".
+
+2. When appointment is created → mark as PENDING
+await prisma.appointment.create({
+  data: {
+    userId,
+    mechanicId,
+    date,
+    time,
+    service,
+    status: "PENDING"
+  }
+});
+
+3. When mechanic accepts appointment → update status
+await prisma.appointment.update({
+  where: { id: appointmentId },
+  data: { status: "ACCEPTED" }
+});
+
+4. Calendar view must query all appointment dates
+
+Your calendar needs:
+
+const appointments = await prisma.appointment.findMany({
+  where: {
+    userId: currentUser.id
+  }
+});
+
+
+And then map them onto your calendar component.
+
+5. Calendar Event Colors (optional but recommended)
+Status	Color
+Pending	Yellow
+Accepted	Green
+Declined	Red
+Completed	Blue
+6. Messaging should update based on appointment status
+
+When an appointment is created:
+
+User sees message:
+
+Your appointment request is pending. The mechanic will review it shortly.
+
+
+When mechanic accepts:
+
+Your appointment has been accepted. You're all set for your scheduled time.
+
+🚀 THE AI PROMPT YOU NEED
+
+Copy and paste this into your code AI assistant (Replit, VSCode, Cursor, etc.)
+
+AI PROMPT — FIX APPOINTMENT CALENDAR + STATUS SYSTEM
+
+I need you to fix the appointment system with the following requirements:
+
+1. Appointment Status
+
+Add a status field to the appointment model:
+
+"status": "PENDING" | "ACCEPTED" | "DECLINED" | "COMPLETED"
+
+
+Default should be "PENDING".
+
+2. Creation Logic
+
+When a user books an appointment, save:
+
+status: "PENDING"
+
+3. Mechanic Actions
+
+When a mechanic accepts an appointment:
+
+Update the appointment record to status: "ACCEPTED"
+
+Push a message into the existing conversation:
+
+"Your appointment has been accepted."
+
+
+When a mechanic declines:
+
+Update status to "DECLINED"
+
+Send a message:
+
+"Your appointment request was declined."
+
+4. Calendar Sync
+
+Update the calendar UI so it loads all appointments for the user or mechanic by querying:
+
+findMany({ where: { userId: currentUser.id } })
+
+
+Each appointment on the calendar must include:
+
+Date & time
+
+Service
+
+Mechanic
+
+Status badge (Pending / Accepted / Declined / Completed)
+
+5. Visual Indicators
+
+Set colors:
+
+Yellow = Pending
+
+Green = Accepted
+
+Red = Declined
+
+Blue = Completed
+
+6. Live Updates
+
+When appointment status changes, update:
+
+Messaging view
+
+Calendar
+
+Mechanic dashboard
+
+User dashboard
+
+7. Output
+
+Return updated:
+
+Database schema
+
+Appointment creation API
+
+Appointment update API
+
+Calendar query logic
+
+Calendar UI component
+
+Messaging update logic
