@@ -81,7 +81,8 @@ export function NextBookingTile() {
     try {
       console.log("Sending cancel request for booking:", nextBooking.id);
       const response = await apiRequest("POST", `/api/bookings/${nextBooking.id}/cancel`, {});
-      console.log("Cancel response:", response);
+      const data = await response.json();
+      console.log("Cancel response:", data);
       
       toast({
         title: "Appointment Canceled",
@@ -98,7 +99,7 @@ export function NextBookingTile() {
       console.error("Cancel error:", error);
       toast({
         title: "Failed to cancel appointment",
-        description: error?.message || "Please try again",
+        description: error?.data?.error || error?.message || "Please try again",
         variant: "destructive",
       });
     } finally {
