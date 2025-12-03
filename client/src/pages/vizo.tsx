@@ -109,6 +109,7 @@ export default function Vizo() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [playOverlayVizoId, setPlayOverlayVizoId] = useState<string | null>(null);
   const [videoPlayStates, setVideoPlayStates] = useState<Map<string, boolean>>(new Map());
+  const [showVolumeButttonByVizoId, setShowVolumeButtonByVizoId] = useState<Set<string>>(new Set());
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
   const activePhotoIdRef = useRef<string | null>(null); // Track which photo's audio is playing
@@ -122,6 +123,7 @@ export default function Vizo() {
   const vizosContainerRef = useRef<HTMLDivElement>(null);
   const backgroundCanvasRef = useRef<HTMLCanvasElement>(null);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
+  const playCountRef = useRef<Map<string, number>>(new Map()); // Track play count per reel
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -289,12 +291,8 @@ export default function Vizo() {
   const toggleMute = (vizoId: string, mediaType: 'video' | 'photo') => {
     console.log('[Vizo] toggleMute called for:', vizoId, 'mediaType:', mediaType);
     
-    // Allow volume toggle for the currently visible video OR if refs aren't set up yet
-    const currentVizo = userVizosRef.current[currentIndex];
-    if (currentVizo && currentVizo.id !== vizoId) {
-      console.log('[Vizo] Ignoring volume toggle for offscreen video:', vizoId, 'current:', currentVizo.id);
-      return;
-    }
+    // FIX 2: Remove active-only check - allow toggle on ANY reel
+    // The sound button click should work on the current reel being viewed
     
     const currentVolume = volumeLevels.get(vizoId) ?? 0;
     let newVolume: number;
@@ -329,6 +327,16 @@ export default function Vizo() {
       return newState;
     });
 
+    // Fade out the volume button after click, will reappear on hover
+    setShowVolumeButtonByVizoId(prev => {
+      const newSet = new Set(prev);
+      newSet.delete(vizoId); // Hide button
+      return newSet;
+    });
+    setTimeout(() => {
+      setShowVolumeButtonByVizoId(prev => new Set(prev).add(vizoId)); // Show on next interaction
+    }, 1000);
+    
     // Since we already validated this is the active vizo, immediately apply volume
     if (mediaType === 'video') {
       const videoElement = videoRefs.current.get(vizoId);
@@ -1492,6 +1500,18 @@ export default function Vizo() {
                         playsInline
                         preload="auto"
                         onClick={() => handleVideoClick(vizo.id)}
+                        onEnded={() => {
+                          // FIX 3: Track play count and auto-scroll after 2 loops
+                          const currentCount = playCountRef.current.get(vizo.id) || 0;
+                          const newCount = currentCount + 1;
+                          playCountRef.current.set(vizo.id, newCount);
+                          
+                          if (newCount >= 2 && currentIndex < userVizos.length - 1) {
+                            // Auto-scroll to next reel
+                            setCurrentIndex(currentIndex + 1);
+                            playCountRef.current.delete(vizo.id); // Reset count
+                          }
+                        }}
                         data-testid={`video-vizo-${vizo.id}`}
                       />
                     ) : (
@@ -1523,9 +1543,15 @@ export default function Vizo() {
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
+                        setShowVolumeButtonByVizoId(prev => new Set(prev).add(vizo.id)); // Show immediately on click
                         toggleMute(vizo.id, vizo.mediaType as 'video' | 'photo');
                       }}
-                      className="group absolute bottom-6 right-6 flex items-center justify-center backdrop-blur-md bg-black/20 hover:bg-black/40 border border-white/10 hover:border-cyan-400/50 rounded-full transition-all duration-300 ease-out hover:shadow-[0_0_30px_rgba(0,229,255,0.6)] active:scale-95"
+                      onMouseEnter={() => {
+                        setShowVolumeButtonByVizoId(prev => new Set(prev).add(vizo.id)); // Show on hover
+                      }}
+                      className={`group absolute bottom-6 right-6 flex items-center justify-center backdrop-blur-md bg-black/20 hover:bg-black/40 border border-white/10 hover:border-cyan-400/50 rounded-full transition-all duration-300 ease-out hover:shadow-[0_0_30px_rgba(0,229,255,0.6)] active:scale-95 ${
+                        !showVolumeButttonByVizoId.has(vizo.id) ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                      }`}
                       style={{
                         zIndex: 50,
                         width: '48px',
