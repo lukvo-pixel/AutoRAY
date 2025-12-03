@@ -62,6 +62,7 @@ function NoUpcomingBookingCard() {
 
 export function NextBookingTile() {
   const [isCanceling, setIsCanceling] = useState(false);
+  const [isCanceled, setIsCanceled] = useState(false);
   const { toast } = useToast();
 
   const { data: nextBooking, isLoading } = useQuery<NextBooking | null>({
@@ -82,7 +83,10 @@ export function NextBookingTile() {
         title: "Appointment canceled successfully.",
       });
       
-      // Immediately set query data to null (appointment is canceled, so no next booking)
+      // IMMEDIATELY mark as canceled to hide the card right away
+      setIsCanceled(true);
+      
+      // Then update query cache
       queryClient.setQueryData(["/api/bookings/next"], null);
       await queryClient.invalidateQueries({ queryKey: ["/api/user/bookings"] });
     } catch (error: any) {
@@ -107,6 +111,11 @@ export function NextBookingTile() {
         </CardContent>
       </Card>
     );
+  }
+
+  // If canceled, hide immediately
+  if (isCanceled) {
+    return <NoUpcomingBookingCard />;
   }
 
   // Check if booking date is in the past (only if date exists)
