@@ -140,7 +140,7 @@ export function FloatingChat() {
               if (data.done) {
                 setStreamingMessage(fullMessage);
                 setIsStreaming(false);
-                return { success: true };
+                return { fullMessage, msg };
               }
               
               if (data.error) throw new Error(data.error);
@@ -153,15 +153,37 @@ export function FloatingChat() {
       
       if (fullMessage) setStreamingMessage(fullMessage);
       setIsStreaming(false);
-      return { success: true };
+      return { fullMessage, msg };
     },
-    onSuccess: async () => {
+    onSuccess: async (data) => {
       setMessage("");
-      // Refetch chat history first, THEN clear streaming message to avoid glitch
-      await queryClient.invalidateQueries({ queryKey: ["/api/ai/chat-history"] });
+      // Manually add messages to cache to avoid race condition
+      const newMessages: ChatMessage[] = [
+        {
+          id: `user-${Date.now()}`,
+          role: "user",
+          content: data.msg,
+          createdAt: new Date().toISOString(),
+        },
+        {
+          id: `assistant-${Date.now()}`,
+          role: "assistant",
+          content: data.fullMessage,
+          createdAt: new Date().toISOString(),
+        },
+      ];
+      
+      // Update cache immediately
+      queryClient.setQueryData(["/api/ai/chat-history"], (old: ChatMessage[] = []) => [
+        ...old,
+        ...newMessages,
+      ]);
+      
+      // Also refetch to sync with backend
       await queryClient.refetchQueries({ queryKey: ["/api/ai/chat-history"] });
-      // Small delay to ensure UI updates
-      setTimeout(() => setStreamingMessage(""), 50);
+      
+      // Clear streaming message after cache is updated
+      setStreamingMessage("");
     },
     onError: () => {
       setIsStreaming(false);
