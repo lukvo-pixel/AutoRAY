@@ -4671,6 +4671,21 @@ You behave EXACTLY like a real professional mechanic.
         preferredDate: requestedDate ? new Date(requestedDate) : undefined,
       });
       
+      // ✅ AUTOMATICALLY CREATE CALENDAR EVENT with "Pending" status
+      const vehicle = serviceVehicle;
+      await storage.createScheduledMaintenanceEvent({
+        bookingId: booking.id,
+        userId,
+        vehicleId,
+        mechanicId,
+        serviceTitle: serviceType,
+        mechanicShopName: mechanic?.businessName || "Mechanic",
+        shopAddress: mechanic?.address || "Location not specified",
+        notes: description || "",
+        scheduledStartTime: requestedDate ? new Date(requestedDate) : new Date(),
+        status: "tentative", // Pending status = tentative in calendar
+      });
+      
       // Create UNIQUE conversation for this booking
       const conversation = await storage.getOrCreateMechanicConversation(mechanicId, userId, booking.id);
       
@@ -4678,7 +4693,7 @@ You behave EXACTLY like a real professional mechanic.
       booking = await storage.updateBooking(booking.id, { conversationId: conversation.id });
       
       // Send booking confirmation message immediately to customer
-      const vehicle = booking.vehicleId ? await storage.getVehicle(booking.vehicleId) : null;
+      const bookingVehicleInfo = booking.vehicleId ? await storage.getVehicle(booking.vehicleId) : null;
       const appointmentDate = booking.preferredDate
         ? new Date(booking.preferredDate).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })
         : "Not specified";
@@ -4686,7 +4701,7 @@ You behave EXACTLY like a real professional mechanic.
         ? new Date(booking.preferredDate).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })
         : "Not specified";
       
-      const vehicleInfo = vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Not available";
+      const vehicleInfo = bookingVehicleInfo ? `${bookingVehicleInfo.year} ${bookingVehicleInfo.make} ${bookingVehicleInfo.model}` : "Not available";
       const shopName = mechanic?.businessName || "Your Mechanic";
       const shopAddr = mechanic?.address || "Location not specified";
       const serviceName = booking.serviceNeeded || "Service";
@@ -4724,7 +4739,7 @@ You behave EXACTLY like a real professional mechanic.
 
       // Initial booking created - confirmation sent when mechanic accepts it
       console.log(`[Booking] Booking created ${booking.id}, awaiting mechanic acceptance`);
-
+      
       res.status(201).json({ 
         success: true, 
         message: "Service request sent to mechanic",
@@ -4815,6 +4830,22 @@ You behave EXACTLY like a real professional mechanic.
         additionalDetails: description || null,
         preferredDate: requestedDate ? new Date(requestedDate) : null,
         status: "pending",
+      });
+      
+      // ✅ AUTOMATICALLY CREATE CALENDAR EVENT with "Pending" status
+      const vehicle2 = await storage.getVehicle(vehicleId);
+      const mechanic2 = await storage.getMechanicById(mechanicId);
+      await storage.createScheduledMaintenanceEvent({
+        bookingId: booking.id,
+        userId,
+        vehicleId,
+        mechanicId,
+        serviceTitle: serviceType,
+        mechanicShopName: mechanic2?.businessName || "Mechanic",
+        shopAddress: mechanic2?.address || "Location not specified",
+        notes: description || "",
+        scheduledStartTime: requestedDate ? new Date(requestedDate) : new Date(),
+        status: "tentative",
       });
       
       // Now create a UNIQUE conversation for this specific booking
@@ -4942,6 +4973,20 @@ You behave EXACTLY like a real professional mechanic.
       
       const updated = await storage.updateBooking(bookingId, { status });
       
+      // ✅ UPDATE CALENDAR EVENT when booking status changes to "accepted" (confirmed)
+      if (status === "accepted") {
+        try {
+          const calendarEvent = await storage.getScheduledMaintenanceEventByBookingId(bookingId);
+          if (calendarEvent) {
+            await storage.updateScheduledMaintenanceEvent(calendarEvent.id, {
+              status: "confirmed" // Confirmed status when mechanic accepts
+            });
+          }
+        } catch (error) {
+          console.error("[Booking→Calendar] Failed to update calendar event:", error);
+        }
+      }
+      
       // AUTO-MESSAGING: Send automatic system message on booking status change
       if (["accepted", "in_service", "declined", "completed"].includes(status)) {
         try {
@@ -4977,7 +5022,7 @@ You behave EXACTLY like a real professional mechanic.
                 appointmentTime = dateObj.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
               }
               
-              const vehicleInfo = vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : "Not available";
+              const vehicleInfo = bookingVehicleInfo ? `${bookingVehicleInfo.year} ${bookingVehicleInfo.make} ${bookingVehicleInfo.model}` : "Not available";
               
               // Build professionally formatted confirmation message (Google Calendar style)
               const shopName = mechanic?.businessName || "Your Mechanic";

@@ -176,6 +176,12 @@ export interface IStorage {
   updateBooking(id: string, data: Partial<any>): Promise<any>;
   deleteBooking(id: string): Promise<void>;
 
+  // Calendar operations (scheduled maintenance events)
+  createScheduledMaintenanceEvent(event: any): Promise<any>;
+  getScheduledMaintenanceEventByBookingId(bookingId: string): Promise<any>;
+  updateScheduledMaintenanceEvent(id: string, data: Partial<any>): Promise<any>;
+  getUpcomingBookingEvents(userId: string): Promise<any[]>;
+
   // Mechanic conversation/messages operations
   createMechanicConversation(mechanicId: string, userId: string, bookingId?: string | null): Promise<any>;
   getMechanicConversations(mechanicId: string): Promise<any[]>;
@@ -743,6 +749,35 @@ export class DatabaseStorage implements IStorage {
 
   async deleteBooking(id: string): Promise<void> {
     await db.delete(bookings).where(eq(bookings.id, id));
+  }
+
+  // Calendar operations (scheduled maintenance events)
+  async createScheduledMaintenanceEvent(event: any): Promise<any> {
+    const { scheduledMaintenanceEvents } = await import("@shared/schema");
+    const [newEvent] = await db.insert(scheduledMaintenanceEvents).values(event).returning();
+    return newEvent;
+  }
+
+  async getScheduledMaintenanceEventByBookingId(bookingId: string): Promise<any> {
+    const { scheduledMaintenanceEvents } = await import("@shared/schema");
+    const [event] = await db.select().from(scheduledMaintenanceEvents).where(eq(scheduledMaintenanceEvents.bookingId, bookingId));
+    return event || null;
+  }
+
+  async updateScheduledMaintenanceEvent(id: string, data: Partial<any>): Promise<any> {
+    const { scheduledMaintenanceEvents } = await import("@shared/schema");
+    const [updated] = await db.update(scheduledMaintenanceEvents).set(data).where(eq(scheduledMaintenanceEvents.id, id)).returning();
+    return updated;
+  }
+
+  async getUpcomingBookingEvents(userId: string): Promise<any[]> {
+    const { scheduledMaintenanceEvents } = await import("@shared/schema");
+    return db.select().from(scheduledMaintenanceEvents)
+      .where(and(
+        eq(scheduledMaintenanceEvents.userId, userId),
+        gte(scheduledMaintenanceEvents.scheduledStartTime, new Date())
+      ))
+      .orderBy(scheduledMaintenanceEvents.scheduledStartTime);
   }
 
   // Mechanic conversation/messages operations
