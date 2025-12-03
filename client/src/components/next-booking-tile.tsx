@@ -17,7 +17,7 @@ interface NextBooking {
   mechanicName: string;
   mechanicId?: string;
   vehicleName: string;
-  status: "pending" | "requested" | "confirmed" | "in_progress";
+  status: "pending" | "requested" | "confirmed" | "in_progress" | "cancel_requested" | "completed" | "canceled" | "rejected";
   mechanicAddress?: string;
   shopName?: string;
   scheduledTime?: Date | null;
@@ -33,6 +33,14 @@ function getStatusColor(status: string) {
       return "bg-green-500/20 text-green-700 dark:text-green-300 border-green-500/30";
     case "in_progress":
       return "bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30";
+    case "cancel_requested":
+      return "bg-orange-500/20 text-orange-700 dark:text-orange-300 border-orange-500/30";
+    case "completed":
+      return "bg-slate-500/20 text-slate-700 dark:text-slate-300 border-slate-500/30";
+    case "canceled":
+      return "bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/30";
+    case "rejected":
+      return "bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/30";
     default:
       return "bg-gray-500/20 text-gray-700 dark:text-gray-300 border-gray-500/30";
   }
@@ -68,16 +76,25 @@ export function NextBookingTile() {
   });
 
   const handleCancelClick = async () => {
-    if (!nextBooking || !confirm("Cancel this appointment? The mechanic will be notified.")) return;
+    if (!nextBooking) return;
+
+    const confirmMessage = nextBooking.status === "pending" 
+      ? "Cancel this appointment? The mechanic will be notified."
+      : "Request cancellation of this confirmed appointment? The mechanic must approve it.";
+
+    if (!confirm(confirmMessage)) return;
     
     setIsCanceling(true);
     try {
       const response = await apiRequest("POST", `/api/bookings/${nextBooking.id}/cancel`, {});
       const data = await response.json();
       
+      const isPending = nextBooking.status === "pending";
       toast({
-        title: "Appointment Canceled",
-        description: "The mechanic has been notified of your cancellation.",
+        title: isPending ? "Appointment Canceled" : "Cancellation Requested",
+        description: isPending 
+          ? "The mechanic has been notified of your cancellation."
+          : "Your cancellation request has been sent to the mechanic for approval.",
       });
       
       // Refetch bookings to update UI
@@ -87,7 +104,7 @@ export function NextBookingTile() {
     } catch (error: any) {
       console.error("[Cancel] Error:", error);
       toast({
-        title: "Failed to cancel appointment",
+        title: "Failed to process request",
         description: error?.data?.error || error?.message || "Please try again",
         variant: "destructive",
       });
@@ -195,7 +212,8 @@ export function NextBookingTile() {
               <ArrowRight className="h-2.5 w-2.5 ml-1" />
             </Link>
           </Button>
-          {(nextBooking.status === "pending" || nextBooking.status === "requested" || nextBooking.status === "confirmed") ? (
+
+          {nextBooking.status === "pending" && (
             <Button
               variant="destructive"
               size="sm"
@@ -207,9 +225,33 @@ export function NextBookingTile() {
               <Trash2 className="h-3 w-3 mr-1" />
               {isCanceling ? "Canceling..." : "Cancel Appointment"}
             </Button>
-          ) : (
+          )}
+
+          {(nextBooking.status === "confirmed" || nextBooking.status === "in_progress") && (
+            <Button
+              variant="destructive"
+              size="sm"
+              className="w-full text-xs"
+              onClick={handleCancelClick}
+              disabled={isCanceling}
+              data-testid="button-request-cancellation"
+            >
+              <Trash2 className="h-3 w-3 mr-1" />
+              {isCanceling ? "Requesting..." : "Request Cancellation"}
+            </Button>
+          )}
+
+          {nextBooking.status === "cancel_requested" && (
+            <div className="text-xs text-orange-600 dark:text-orange-300 text-center py-2 px-2 bg-orange-500/10 rounded-md border border-orange-500/30">
+              Cancellation pending mechanic approval
+            </div>
+          )}
+
+          {["completed", "canceled", "rejected"].includes(nextBooking.status) && (
             <div className="text-xs text-muted-foreground text-center py-2 px-2 bg-white/5 rounded-md border border-white/10">
-              Cancellation not available for {getStatusLabel(nextBooking.status).toLowerCase()} appointments
+              {nextBooking.status === "completed" && "This appointment has been completed"}
+              {nextBooking.status === "canceled" && "This appointment has been canceled"}
+              {nextBooking.status === "rejected" && "This appointment was rejected"}
             </div>
           )}
         </div>

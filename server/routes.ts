@@ -5130,15 +5130,28 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
         return res.status(403).json({ error: "Unauthorized" });
       }
 
-      // Can only cancel pending, requested, or confirmed bookings
-      if (!["pending", "requested", "confirmed"].includes(booking.status)) {
-        return res.status(400).json({ error: "Cannot cancel this booking - invalid status" });
+      // Handle cancellation based on current status
+      let newStatus = "canceled";
+      let errorMessage = null;
+
+      if (booking.status === "pending") {
+        // Pending → Direct cancel
+        newStatus = "canceled";
+      } else if (booking.status === "confirmed" || booking.status === "in_progress") {
+        // Confirmed/In Progress → Request cancellation
+        newStatus = "cancel_requested";
+      } else if (booking.status === "cancel_requested") {
+        // Already requested - prevent duplicate
+        return res.status(400).json({ error: "Cancellation request already pending mechanic approval" });
+      } else if (["completed", "canceled", "rejected"].includes(booking.status)) {
+        // Cannot cancel these statuses
+        return res.status(400).json({ error: `Cannot cancel ${booking.status} appointments` });
       }
 
-      // Update booking to canceled
+      // Update booking with appropriate status
       const updated = await storage.updateBooking(bookingId, { 
-        status: "canceled", 
-        canceledAt: new Date() 
+        status: newStatus, 
+        canceledAt: newStatus === "canceled" ? new Date() : undefined
       });
 
       // Update calendar event to cancelled
