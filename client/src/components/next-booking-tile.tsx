@@ -15,6 +15,9 @@ interface NextBooking {
   mechanicId?: string;
   vehicleName: string;
   status: "pending" | "confirmed" | "in_progress";
+  mechanicAddress?: string;
+  shopName?: string;
+  scheduledTime?: Date | null;
 }
 
 function getStatusColor(status: string) {
@@ -98,29 +101,40 @@ export function NextBookingTile() {
         {isPending ? (
           <div className="space-y-2 py-2">
             <div className="text-sm text-amber-600 dark:text-amber-300 font-medium">
-              ⏳ Awaiting mechanic confirmation
+              Pending mechanic confirmation
             </div>
             <div className="text-xs text-muted-foreground">
               The mechanic will review your booking and confirm the appointment time
             </div>
           </div>
         ) : (
-          nextBooking.startDateTime && (
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 text-xs">
-                <Calendar className="h-3.5 w-3.5 text-primary/70 flex-shrink-0" />
-                <span className="font-semibold text-foreground">
-                  {format(new Date(nextBooking.startDateTime), "MMM dd")}
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs">
-                <Clock className="h-3.5 w-3.5 text-primary/70 flex-shrink-0" />
-                <span className="text-muted-foreground">
-                  {format(new Date(nextBooking.startDateTime), "h:mm a")}
-                </span>
-              </div>
+          <div className="space-y-2">
+            <div className="text-sm text-green-600 dark:text-green-300 font-medium">
+              Mechanic has accepted your request
             </div>
-          )
+            {nextBooking.scheduledTime && (
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1.5 text-xs">
+                  <Calendar className="h-3.5 w-3.5 text-primary/70 flex-shrink-0" />
+                  <span className="font-semibold text-foreground">
+                    {format(new Date(nextBooking.scheduledTime), "MMM dd, yyyy")}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 text-xs">
+                  <Clock className="h-3.5 w-3.5 text-primary/70 flex-shrink-0" />
+                  <span className="text-muted-foreground">
+                    {format(new Date(nextBooking.scheduledTime), "h:mm a")}
+                  </span>
+                </div>
+              </div>
+            )}
+            {nextBooking.mechanicAddress && (
+              <div className="text-xs text-muted-foreground">
+                <div className="font-medium text-foreground">{nextBooking.shopName}</div>
+                <div>{nextBooking.mechanicAddress}</div>
+              </div>
+            )}
+          </div>
         )}
 
         <div className="pt-1 border-t border-white/5">

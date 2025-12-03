@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { bookings, mechanics, vehicles } from "@shared/schema";
+import { bookings, mechanics, vehicles, scheduledMaintenanceEvents } from "@shared/schema";
 import { eq, gt, and, inArray, isNotNull } from "drizzle-orm";
 
 export interface NextBooking {
@@ -10,6 +10,9 @@ export interface NextBooking {
   mechanicId?: string;
   vehicleName: string;
   status: "pending" | "confirmed" | "in_progress";
+  mechanicAddress?: string;
+  shopName?: string;
+  scheduledTime?: Date | null;
 }
 
 /**
@@ -25,12 +28,15 @@ export async function getNextBooking(userId: string): Promise<NextBooking | null
         serviceName: bookings.serviceNeeded,
         mechanicId: bookings.mechanicId,
         mechanicName: mechanics.businessName,
+        mechanicAddress: mechanics.address,
         vehicleName: vehicles.nickname,
         status: bookings.status,
+        scheduledTime: scheduledMaintenanceEvents.scheduledStartTime,
       })
       .from(bookings)
       .leftJoin(mechanics, eq(bookings.mechanicId, mechanics.id))
       .leftJoin(vehicles, eq(bookings.vehicleId, vehicles.id))
+      .leftJoin(scheduledMaintenanceEvents, eq(scheduledMaintenanceEvents.bookingId, bookings.id))
       .where(
         and(
           eq(bookings.userId, userId),
@@ -51,7 +57,10 @@ export async function getNextBooking(userId: string): Promise<NextBooking | null
       serviceName: booking.serviceName,
       mechanicId: booking.mechanicId,
       mechanicName: booking.mechanicName || "Mechanic",
+      mechanicAddress: booking.mechanicAddress || "",
+      shopName: booking.mechanicName || "Service Center",
       vehicleName: booking.vehicleName || "Your Vehicle",
+      scheduledTime: booking.scheduledTime,
       status: booking.status === "pending" ? "pending" : "confirmed",
     };
   } catch (error) {
