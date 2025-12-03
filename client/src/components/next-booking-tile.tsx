@@ -55,6 +55,7 @@ function NoUpcomingBookingCard() {
 export function NextBookingTile() {
   const [showCancelDialog, setShowCancelDialog] = useState(false);
   const [isCanceling, setIsCanceling] = useState(false);
+  const [cancelBookingId, setCancelBookingId] = useState<string | null>(null);
   const { toast } = useToast();
 
   const { data: nextBooking, isLoading, refetch } = useQuery<NextBooking | null>({
@@ -67,11 +68,11 @@ export function NextBookingTile() {
   });
 
   const handleCancelConfirm = async () => {
-    if (!nextBooking) return;
+    if (!cancelBookingId) return;
     setIsCanceling(true);
     try {
-      console.log("Sending cancel request for booking:", nextBooking.id);
-      const response = await apiRequest("POST", `/api/bookings/${nextBooking.id}/cancel`, {});
+      console.log("Sending cancel request for booking:", cancelBookingId);
+      const response = await apiRequest("POST", `/api/bookings/${cancelBookingId}/cancel`, {});
       const data = await response.json();
       console.log("Cancel response:", data);
       
@@ -80,6 +81,7 @@ export function NextBookingTile() {
         description: "The mechanic has been notified of your cancellation.",
       });
       setShowCancelDialog(false);
+      setCancelBookingId(null);
       
       // Refetch bookings to update UI
       await refetch();
@@ -203,7 +205,8 @@ export function NextBookingTile() {
               size="sm"
               className="w-full text-xs"
               onClick={() => {
-                console.log("Cancel button clicked");
+                console.log("Cancel button clicked for booking:", nextBooking.id);
+                setCancelBookingId(nextBooking.id);
                 setShowCancelDialog(true);
               }}
               disabled={isCanceling}
@@ -216,12 +219,12 @@ export function NextBookingTile() {
         </div>
 
         {showCancelDialog && (
-          <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" onClick={() => !isCanceling && setShowCancelDialog(false)}>
+          <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" onClick={() => !isCanceling && (setShowCancelDialog(false), setCancelBookingId(null))}>
             <div className="bg-background border border-border rounded-lg p-6 max-w-sm shadow-lg" onClick={(e) => e.stopPropagation()}>
               <h2 className="text-lg font-semibold mb-2">Cancel Appointment?</h2>
               <p className="text-sm text-muted-foreground mb-6">Are you sure? The mechanic will be notified.</p>
               <div className="flex gap-3 justify-end">
-                <Button variant="outline" onClick={() => setShowCancelDialog(false)} disabled={isCanceling} data-testid="button-cancel-dialog-reject">
+                <Button variant="outline" onClick={() => { setShowCancelDialog(false); setCancelBookingId(null); }} disabled={isCanceling} data-testid="button-cancel-dialog-reject">
                   Keep It
                 </Button>
                 <Button variant="destructive" onClick={handleCancelConfirm} disabled={isCanceling} data-testid="button-cancel-dialog-confirm">
