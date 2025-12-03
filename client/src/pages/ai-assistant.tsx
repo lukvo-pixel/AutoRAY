@@ -202,9 +202,9 @@ export default function AIAssistant() {
         formData.append('context', JSON.stringify(context));
       }
 
-      // Include FULL chat history for memory
-      if (chatHistory.length > 0) {
-        const fullHistory = chatHistory.map(m => ({
+      // Include FULL chat history from displayMessages (includes the new user message)
+      if (displayMessages.length > 0) {
+        const fullHistory = displayMessages.map(m => ({
           role: m.role,
           content: m.content,
         }));

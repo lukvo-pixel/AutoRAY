@@ -1,0 +1,80 @@
+Fix the EvoSync AI Assistant chat so that the AI correctly remembers the 
+conversation and responds based on the user's latest input.
+
+===========================================
+1. FIX USER MESSAGE NOT SENT CORRECTLY
+===========================================
+
+Before calling the backend API, append the user message to the messages state:
+
+setMessages(prev => [...prev, { role: "user", content: userInput }]);
+
+Then call the AI API using the ENTIRE message history:
+
+await axios.post("/api/evosync/chat", {
+    messages: [
+        ...messages,
+        { role: "user", content: userInput }
+    ]
+});
+
+Do NOT reset “messages” before sending.
+
+===========================================
+2. STOP RESETTING THE CHAT AFTER EVERY MESSAGE
+===========================================
+
+Remove ANY code like:
+setMessages([{ role: "assistant", content: WELCOME_MESSAGE }]);
+
+This should run ONLY once on first load:
+useEffect(() => {
+    if (messages.length === 0) {
+        setMessages([{ role: "assistant", content: WELCOME_MESSAGE }]);
+    }
+}, []);
+
+===========================================
+3. FIX AI ALWAYS SENDING THE SAME GREETING
+===========================================
+
+This happens when:
+• No messages history is sent to backend
+• Or backend receives an empty array
+• Or backend catches an error and returns fallback greeting
+
+Ensure the backend forwards ALL messages to OpenAI:
+
+const completion = await openai.chat.completions.create({
+    model: "gpt-4.1-mini",
+    messages: req.body.messages
+});
+
+Return only the AI’s message, not the fallback greeting.
+
+===========================================
+4. DISPLAY USER MESSAGE INSTANTLY
+===========================================
+
+After sending:
+setUserInput("");
+
+Scroll chat:
+messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+
+===========================================
+5. ASSISTANT RESPONSE APPEND
+===========================================
+
+After backend replies:
+setMessages(prev => [...prev, { role: "assistant", content: aiText }]);
+
+===========================================
+RESULT:
+-------------------------------------------
+• The chat works EXACTLY like ChatGPT
+• Your message appears IMMEDIATELY
+• AI responds using full context
+• AI greeting does NOT repeat
+• Conversation flows naturally
+-------------------------------------------
