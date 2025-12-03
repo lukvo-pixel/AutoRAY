@@ -56,9 +56,11 @@ export default function Dashboard() {
     queryKey: ["/api/maintenance/upcoming"],
   });
 
-  // Fetch scheduled mechanic appointments (booking-backed events)
-  const { data: scheduledAppointments, isLoading: scheduledLoading } = useQuery<any[]>({
-    queryKey: ["/api/maintenance/scheduled", { upcoming: "true" }],
+  // Fetch calendar events (pending and confirmed appointments)
+  const { data: calendarEvents, isLoading: calendarLoading } = useQuery<any[]>({
+    queryKey: ["/api/user/bookings/calendar"],
+    staleTime: 0,
+    gcTime: 0,
   });
 
   // Get active vehicle or use first vehicle as default

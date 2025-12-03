@@ -5106,6 +5106,37 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
     }
   });
 
+  // Get calendar events for current user - shows pending and confirmed appointments
+  app.get("/api/user/bookings/calendar", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      
+      // Get all upcoming calendar events for this user
+      const calendarEvents = await storage.getUpcomingBookingEvents(userId);
+      
+      // Transform calendar events to frontend format
+      const transformed = calendarEvents.map((event: any) => ({
+        id: event.id,
+        bookingId: event.bookingId,
+        date: event.scheduledStartTime ? new Date(event.scheduledStartTime).toISOString().split('T')[0] : null,
+        time: event.scheduledStartTime ? new Date(event.scheduledStartTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }) : null,
+        service: event.serviceTitle,
+        mechanic: event.mechanicShopName,
+        status: event.status === 'tentative' ? 'Pending' : 'Confirmed',
+        statusValue: event.status,
+        startDateTime: event.scheduledStartTime,
+        notes: event.notes,
+        vehicleId: event.vehicleId,
+      }));
+      
+      res.json(transformed);
+    } catch (error: any) {
+      console.error("Error fetching calendar events:", error);
+      res.status(500).json({ error: "Failed to fetch calendar events" });
+    }
+  });
+
   // LEVEL 8.5: OEM Predictive Maintenance Schedule
   app.post("/api/ai/oem-schedule", isAuthenticated, async (req: any, res) => {
     try {

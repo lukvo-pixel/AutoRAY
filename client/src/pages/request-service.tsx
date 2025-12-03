@@ -108,6 +108,7 @@ export default function RequestService() {
       // Invalidate ALL booking-related caches so both user and mechanic dashboards update
       queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] }); // Mechanic sees new booking
       queryClient.invalidateQueries({ queryKey: ["/api/user/bookings"] }); // User dashboard calendar updates
+      queryClient.invalidateQueries({ queryKey: ["/api/user/bookings/calendar"] }); // Calendar events
       queryClient.invalidateQueries({ queryKey: ["/api/bookings/next"] }); // Next booking display
       queryClient.invalidateQueries({ queryKey: ["/api/chat/"] }); // Messaging updates
       navigate("/");
