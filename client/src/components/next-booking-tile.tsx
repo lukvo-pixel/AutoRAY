@@ -64,13 +64,11 @@ export function NextBookingTile() {
   const [isCanceling, setIsCanceling] = useState(false);
   const { toast } = useToast();
 
-  const { data: nextBooking, isLoading, refetch } = useQuery<NextBooking | null>({
+  const { data: nextBooking, isLoading } = useQuery<NextBooking | null>({
     queryKey: ["/api/bookings/next"],
     queryFn: getQueryFn({ on401: "returnNull" }),
     staleTime: 0,
     gcTime: 0,
-    refetchInterval: 5000,
-    refetchIntervalInBackground: false,
   });
 
   const handleCancelClick = async () => {
