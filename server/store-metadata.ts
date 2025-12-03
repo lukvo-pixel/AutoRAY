@@ -66,6 +66,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: true,
     condition: "New",
     getDeepLink: (query) => `https://shop.advanceautoparts.com/web/SearchResults?searchTerm=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://shop.advanceautoparts.com/web/SearchResults?searchTerm=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "B",
     pickupEtaHours: 3,
     warrantyType: "30-day",
@@ -80,6 +84,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: true,
     condition: "New",
     getDeepLink: (query) => `https://www.napaonline.com/en/search?q=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.napaonline.com/en/search?q=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "A",
     pickupEtaHours: 4,
     warrantyType: "lifetime",
@@ -95,6 +103,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.walmart.com/search?q=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.walmart.com/search?q=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "B",
     warrantyType: "30-day",
   },
@@ -108,6 +120,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.amazon.com/s?k=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.amazon.com/s?k=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "B",
     warrantyType: "1-year",
   },
@@ -121,6 +137,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.rockauto.com/en/search?q=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.rockauto.com/en/search?q=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "C",
     warrantyType: "1-year",
   },
@@ -134,6 +154,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.carparts.com/search?q=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.carparts.com/search?q=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "C",
     warrantyType: "1-year",
   },
@@ -147,6 +171,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.1aauto.com/shop?q=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.1aauto.com/shop?q=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "B",
     warrantyType: "lifetime",
   },
@@ -160,6 +188,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "Mixed",
     getDeepLink: (query) => `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "C",
     sellerRating: 3.5,
     sellerReviewCount: 25,
@@ -174,6 +206,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.partsgeek.com/search?q=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.partsgeek.com/search?q=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "C",
     warrantyType: "1-year",
   },
@@ -187,6 +223,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.tirerack.com/content/tirerack/desktop/en/search/search-results.html?searchTerm=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.tirerack.com/content/tirerack/desktop/en/search/search-results.html?searchTerm=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "A",
     warrantyType: "1-year",
   },
@@ -200,6 +240,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.fcpeuro.com/search?q=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.fcpeuro.com/search?q=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "B",
     warrantyType: "lifetime",
   },
@@ -213,6 +257,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "Used",
     getDeepLink: (query) => `https://www.lkqonline.com/search?keywords=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.lkqonline.com/search?keywords=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "B",
     warrantyType: "30-day",
   },
@@ -264,6 +312,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.carid.com/search/?query=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.carid.com/search/?query=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "B",
     warrantyType: "1-year",
   },
@@ -277,6 +329,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.autoanything.com/search?q=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.autoanything.com/search?q=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "C",
     warrantyType: "1-year",
   },
@@ -290,6 +346,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.jcwhitney.com/search?q=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.jcwhitney.com/search?q=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "C",
     warrantyType: "1-year",
   },
@@ -303,6 +363,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: false,
     condition: "New",
     getDeepLink: (query) => `https://www.summitracing.com/search?q=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.summitracing.com/search?q=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "B",
     warrantyType: "1-year",
   },
@@ -316,6 +380,10 @@ export const storeMetadata: Record<string, StoreInfo> = {
     pickup: true,
     condition: "New",
     getDeepLink: (query) => `https://www.pepboys.com/search?q=${encodeURIComponent(query)}`,
+    getProductUrl: (query, year, make, model) => {
+      const vehicleStr = year && make && model ? `+${year}+${make}+${model}` : "";
+      return `https://www.pepboys.com/search?q=${encodeURIComponent(query)}${vehicleStr}`;
+    },
     reliabilityTier: "B",
     pickupEtaHours: 3,
     warrantyType: "90-day",

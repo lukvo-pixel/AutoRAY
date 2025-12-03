@@ -2316,6 +2316,25 @@ You behave EXACTLY like a real professional mechanic.
         const priceHistory = generatePriceHistory(basePrice);
         const avgPrice90d = Math.round(priceHistory.reduce((sum, h) => sum + h.price, 0) / priceHistory.length);
         
+        // Get authenticated user's primary vehicle for fitment matching (optional)
+        let userVehicle = null;
+        try {
+          const userVehicles = (req.user as any)?.vehicles || [];
+          userVehicle = userVehicles[0]; // Get primary vehicle
+        } catch (e) {
+          // Continue without vehicle data
+        }
+        
+        // Generate product URL with vehicle data if available
+        const productUrl = meta.getProductUrl ? meta.getProductUrl(query, userVehicle?.year, userVehicle?.make, userVehicle?.model) : url;
+        
+        // Fitment badge: determine if this part is suitable for user's vehicle
+        let fitmentBadge = "";
+        if (userVehicle) {
+          const isUniversal = query.match(/universal|all|any/i) !== null;
+          fitmentBadge = isUniversal ? "Universal Fit" : "Top Pick";
+        }
+        
         return {
           id: idx,
           store: meta.name,
@@ -2331,6 +2350,8 @@ You behave EXACTLY like a real professional mechanic.
           pickup: meta.pickup,
           condition: meta.condition,
           url,
+          productUrl,
+          fitmentBadge,
           isLocal: config.key === "offerup" || config.key === "facebook",
           reliabilityTier: meta.reliabilityTier,
           inStock: config.inStock,

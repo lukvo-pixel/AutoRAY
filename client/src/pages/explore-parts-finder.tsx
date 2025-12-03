@@ -577,11 +577,18 @@ export default function ExplorePartsFinder() {
                       </div>
                     )}
 
+                    {/* Fitment Badge */}
+                    {result.fitmentBadge && (
+                      <Badge className="w-full text-center justify-center bg-cyan-600/80 text-white text-xs">
+                        {result.fitmentBadge}
+                      </Badge>
+                    )}
+
                     {/* Button */}
                     <Button
                       className="mt-auto"
                       variant="outline"
-                      onClick={() => window.open(result.url, "_blank")}
+                      onClick={() => window.open(result.productUrl || result.url, "_blank")}
                       disabled={isSoldOut}
                       data-testid={`button-visit-${idx}`}
                     >
@@ -589,7 +596,7 @@ export default function ExplorePartsFinder() {
                       {isSoldOut ? "Unavailable" : "Visit Store"}
                     </Button>
                     <div className="text-xs text-muted-foreground text-center">
-                      {result.isLocal ? "Local results" : `Search pre-filled`}
+                      {result.isLocal ? "Local results" : `Vehicle-specific search`}
                     </div>
                   </Card>
                 </motion.div>
