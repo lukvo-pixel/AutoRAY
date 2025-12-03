@@ -677,15 +677,24 @@ export default function ChatPage() {
                       data-testid={`friend-message-${friend.id}`}
                     >
                       <div className="flex items-center gap-3">
-                        <Avatar className="h-10 w-10 flex-shrink-0">
-                          <AvatarImage src={friend.profileImage || undefined} />
-                          <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                            {(friend.firstName?.[0] || '?')}
-                          </AvatarFallback>
-                        </Avatar>
+                        <div className="relative flex-shrink-0">
+                          <Avatar className="h-10 w-10">
+                            <AvatarImage src={friend.profileImage || undefined} />
+                            <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                              {(friend.firstName?.[0] || '?')}
+                            </AvatarFallback>
+                          </Avatar>
+                          {friend.unreadCount > 0 && (
+                            <div className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-blue-500 flex items-center justify-center">
+                              <span className="text-xs font-semibold text-white">
+                                {friend.unreadCount > 9 ? "9+" : friend.unreadCount}
+                              </span>
+                            </div>
+                          )}
+                        </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2 mb-0.5">
-                            <span className="text-sm font-medium truncate">
+                            <span className={`text-sm truncate ${friend.unreadCount > 0 ? "font-semibold" : "font-medium"}`}>
                               {friend.firstName} {friend.lastName}
                             </span>
                             {friend.isVerified && (
