@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Calendar, Clock, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 import { format } from "date-fns";
+import { getQueryFn } from "@/lib/queryClient";
 
 interface NextBooking {
   id: string;
@@ -52,6 +53,7 @@ function NoUpcomingBookingCard() {
 export function NextBookingTile() {
   const { data: nextBooking, isLoading } = useQuery<NextBooking | null>({
     queryKey: ["/api/bookings/next"],
+    queryFn: getQueryFn({ on401: "returnNull" }),
     staleTime: 0,
     gcTime: 0,
   });

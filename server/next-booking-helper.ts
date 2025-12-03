@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { bookings, mechanics, vehicles, scheduledMaintenanceEvents } from "@shared/schema";
-import { eq, gt, and, inArray, isNotNull } from "drizzle-orm";
+import { eq, gte, and, or, inArray, isNull } from "drizzle-orm";
 
 export interface NextBooking {
   id: string;
@@ -40,7 +40,11 @@ export async function getNextBooking(userId: string): Promise<NextBooking | null
       .where(
         and(
           eq(bookings.userId, userId),
-          inArray(bookings.status, ["pending", "accepted", "in_service"])
+          inArray(bookings.status, ["pending", "accepted", "in_service"]),
+          or(
+            gte(bookings.preferredDate, new Date()),
+            isNull(bookings.preferredDate)
+          )
         )
       )
       .orderBy(bookings.preferredDate)
