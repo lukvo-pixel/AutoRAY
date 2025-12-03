@@ -828,11 +828,7 @@ export default function ChatPage() {
                             )}
                             <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-3 py-1 group`}>
                               <div
-                                className={`max-w-xs break-words rounded-2xl px-4 py-2 text-sm ${
-                                  isMe
-                                    ? "bg-blue-500 text-white"
-                                    : "bg-slate-200 dark:bg-slate-700 text-black dark:text-white"
-                                }`}
+                                className={`max-w-xs break-words rounded-2xl px-4 py-2 text-sm message-card-gradient text-white`}
                               >
                                 {msg.type === "image" && msg.imageUrl ? (
                                   <img src={msg.imageUrl} alt="Message" className="max-w-xs rounded-lg" style={{ maxHeight: '300px', objectFit: 'contain' }} />
