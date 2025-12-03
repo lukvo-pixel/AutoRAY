@@ -67,10 +67,12 @@ export default function MechanicBookingsPage() {
     },
     onSuccess: () => {
       toast({ title: "Success!", description: "Booking status updated" });
-      // Invalidate all relevant caches to refresh UI immediately
-      queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/chat/mechanic/conversations"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations"] });
+      // Invalidate ALL relevant caches so both mechanic and user dashboards update
+      queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] }); // Mechanic bookings list
+      queryClient.invalidateQueries({ queryKey: ["/api/user/bookings"] }); // User's booking calendar
+      queryClient.invalidateQueries({ queryKey: ["/api/bookings/next"] }); // Next booking display
+      queryClient.invalidateQueries({ queryKey: ["/api/chat/mechanic/conversations"] }); // Messaging
+      queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations"] }); // Messaging
       setUpdatingStatus(null);
       if (selectedBooking) {
         setSelectedBooking(null);

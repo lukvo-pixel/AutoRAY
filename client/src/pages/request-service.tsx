@@ -105,8 +105,11 @@ export default function RequestService() {
         title: "Success!",
         description: "Service request sent to mechanic",
       });
-      // Invalidate bookings cache so mechanic sees the new booking
-      queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
+      // Invalidate ALL booking-related caches so both user and mechanic dashboards update
+      queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] }); // Mechanic sees new booking
+      queryClient.invalidateQueries({ queryKey: ["/api/user/bookings"] }); // User dashboard calendar updates
+      queryClient.invalidateQueries({ queryKey: ["/api/bookings/next"] }); // Next booking display
+      queryClient.invalidateQueries({ queryKey: ["/api/chat/"] }); // Messaging updates
       navigate("/");
     },
     onError: (error: any) => {

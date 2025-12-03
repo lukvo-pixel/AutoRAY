@@ -13,6 +13,29 @@ AutoRAY combines vehicle maintenance tracking, AI-powered predictive maintenance
 
 ## Recent Fixes (Dec 3, 2025)
 
+### Dashboard Calendar Update on Booking - COMPLETE ✅
+**Problem**:
+- When user created a new booking appointment, the dashboard calendar wouldn't update with the new appointment
+- Status changes in mechanic bookings also didn't trigger user calendar refresh
+
+**Solution Applied**:
+1. **Enhanced Cache Invalidation** - request-service.tsx now invalidates:
+   - `/api/mechanics/bookings` (mechanic sees new booking)
+   - `/api/user/bookings` (user dashboard calendar updates)
+   - `/api/bookings/next` (next booking display refreshes)
+   - `/api/chat/` (messaging syncs)
+
+2. **Mechanic Booking Status Updates** - mechanic-bookings.tsx now invalidates:
+   - Same query keys so when mechanic accepts/completes booking, user's calendar updates instantly
+
+**Files Modified**:
+- `client/src/pages/request-service.tsx`: Added comprehensive cache invalidation on booking creation
+- `client/src/pages/mechanic-bookings.tsx`: Enhanced invalidation on booking status update
+
+**Result**: Calendar now syncs perfectly - user sees new appointments immediately after booking, mechanic status changes update user's dashboard
+
+---
+
 ### Booking System Null Check Fix - COMPLETE ✅
 **Problem**: 
 - POST /api/bookings didn't validate mechanic existence before accessing userId
