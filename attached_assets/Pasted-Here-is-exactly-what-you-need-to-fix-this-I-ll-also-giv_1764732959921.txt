@@ -1,0 +1,106 @@
+Here is exactly what you need to fix this.
+I’ll also give you the AI prompt that you can paste into your code assistant to implement the fix.
+
+✅ WHY YOUR VIDEOS ARE LOADING SLOW
+
+Based on your UI, you likely have:
+
+Cloudflare / Supabase / Firebase storage videos
+
+Videos loading in full resolution (HD/4K) before being shown
+
+Videos loading synchronously instead of streaming
+
+Missing preload, lazy loading, or thumbnail optimization
+
+This always causes slow load times.
+
+✅ HOW TO FIX IT (TECH SOLUTION)
+
+To make video loading MUCH faster, you need:
+
+1️⃣ Use low-resolution preview thumbnails
+
+Load a tiny version (blurred) first → then swap to HD when ready.
+
+2️⃣ Don’t preload entire videos
+
+Use:
+
+<video preload="none">
+
+3️⃣ Enable video streaming
+
+Instead of downloading the whole file first, use:
+
+.m3u8 (HLS streaming)
+
+or .mpd (DASH streaming)
+
+4️⃣ Compress videos automatically
+
+Use:
+
+Cloudflare Stream
+
+Mux Video
+
+Supabase Transformations
+
+Firebase Media Optimization
+
+5️⃣ Lazy Load all videos
+
+Only load when they come into view.
+
+✅ COPY THIS AI PROMPT
+
+Paste into your AI coding assistant (Replit / VSCode / Cursor / Claude / ChatGPT Code Mode):
+
+AI PROMPT:
+
+Fix my video-loading performance. Videos in the messaging and mechanic view load too slowly. Make the videos load instantly or near-instantly.
+
+Requirements:
+
+Add streaming support so videos play without downloading the entire file
+Convert video URLs automatically to HLS .m3u8 format or equivalent.
+
+Add low-resolution preview thumbnails
+
+Generate a 240p or 360p blurred preview
+
+Show this preview immediately
+
+Swap to the full-quality video once it loads.
+
+Disable preloading
+Replace all video tags with:
+
+<video preload="none" playsinline muted>
+
+
+Enable lazy loading
+Only load videos when they appear in the viewport.
+
+Compress all uploaded videos
+Target size: under 5–10 MB per clip
+Use ffmpeg or a cloud provider to optimize video bitrate.
+
+Optimize backend delivery
+
+Add caching headers
+
+Serve videos via CDN
+
+Set video URLs to streaming-compatible
+
+Return the fully updated code for:
+
+Video upload handler
+
+Video player component
+
+CDN/streaming configuration
+
+Optimized frontend video loader component
