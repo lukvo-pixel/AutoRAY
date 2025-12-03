@@ -13,6 +13,23 @@ AutoRAY combines vehicle maintenance tracking, AI-powered predictive maintenance
 
 ## Recent Fixes (Dec 3, 2025)
 
+### Booking System Null Check Fix - COMPLETE ✅
+**Problem**: 
+- POST /api/bookings didn't validate mechanic existence before accessing userId
+- Could create undefined receiverId in booking receipt messages
+- Silent failures if mechanic was deleted but bookingwas still requested
+
+**Solution Applied**:
+- Added null check for `mechanicDetails` after retrieval
+- Returns 400 error if mechanic not found (prevent bad data)
+- Added validation for conversation.id before creating message
+- Returns 500 error if conversation creation failed
+
+**Files Modified**:
+- `server/routes.ts`: Added null checks in POST /api/bookings endpoint (lines 4783-4821)
+
+---
+
 ### Mechanic Messaging Endpoint Fix - COMPLETE ✅
 **Problem**: 
 - Mechanic inbox page was using the wrong endpoint (`/messages/mechanics` which is the USER view)
