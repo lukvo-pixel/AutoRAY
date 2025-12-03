@@ -52,6 +52,7 @@ export default function MechanicBookingsPage() {
     },
     staleTime: 0,
     gcTime: 0,
+    refetchInterval: 3000,
   });
 
   const bookings = useMemo(() => {
