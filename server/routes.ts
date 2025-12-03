@@ -3771,7 +3771,23 @@ You behave EXACTLY like a real professional mechanic.
       }
       const { conversationId } = req.params;
       
-      // Verify user has access to this conversation
+      // ✅ AUTHORIZATION CHECK: Verify user owns this conversation
+      const conversation = await storage.getConversationById(conversationId);
+      if (!conversation) {
+        return res.status(404).json({ error: "Conversation not found" });
+      }
+      
+      // User must be either the customer OR the mechanic in this conversation
+      const mechanic = await storage.getMechanicById(conversation.mechanicId);
+      const mechanicUserId = mechanic?.userId;
+      
+      const isCustomer = conversation.userId === userId;
+      const isMechanic = mechanicUserId === userId;
+      
+      if (!isCustomer && !isMechanic) {
+        return res.status(403).json({ error: "Unauthorized - not part of this conversation" });
+      }
+      
       const messages = await storage.getConversationMessages(conversationId) || [];
       
       // Mark conversation as read
@@ -3839,15 +3855,23 @@ You behave EXACTLY like a real professional mechanic.
       const mechanic = await storage.getMechanicById(mechanicId);
       const mechanicUserId = mechanic?.userId;
       
+      // ✅ AUTHORIZATION CHECK: User must be either customer or mechanic in this conversation
+      const isCustomer = userId === customerId;
+      const isMechanic = userId === mechanicUserId;
+      
+      if (!isCustomer && !isMechanic) {
+        return res.status(403).json({ error: "Unauthorized - cannot send message in this conversation" });
+      }
+      
       // Determine sender role and receiver
       let senderRole = "client";
       let receiverId = mechanicId;
       
       // If sender is the mechanic, senderRole = "mechanic", receiverId = customerId
-      if (userId === mechanicUserId) {
+      if (isMechanic) {
         senderRole = "mechanic";
         receiverId = customerId;
-      } else if (userId === customerId) {
+      } else if (isCustomer) {
         // If sender is customer, senderRole = "client", receiverId = mechanicUserId
         senderRole = "client";
         receiverId = mechanicUserId;
@@ -3890,6 +3914,23 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(401).json({ error: "Unauthorized" });
       }
       const { conversationId } = req.params;
+      
+      // ✅ AUTHORIZATION CHECK: Verify user owns this conversation
+      const conversation = await storage.getConversationById(conversationId);
+      if (!conversation) {
+        return res.status(404).json({ error: "Conversation not found" });
+      }
+      
+      const mechanic = await storage.getMechanicById(conversation.mechanicId);
+      const mechanicUserId = mechanic?.userId;
+      
+      const isCustomer = conversation.userId === userId;
+      const isMechanic = mechanicUserId === userId;
+      
+      if (!isCustomer && !isMechanic) {
+        return res.status(403).json({ error: "Cannot delete conversation - not authorized" });
+      }
+      
       const success = await storage.deleteConversation(conversationId, userId);
       if (!success) {
         return res.status(403).json({ error: "Cannot delete this conversation" });
