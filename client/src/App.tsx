@@ -266,6 +266,7 @@ function Router() {
                 <Route path="/history" component={withTransition(ServiceHistory)} />
                 <Route path="/vizo" component={withTransition(Vizo)} />
                 <Route path="/my-vizo" component={withTransition(MyVizo)} />
+                <Route path="/ai" component={withTransition(AIAssistant)} />
                 <Route path="/ai-assistant" component={withTransition(AIAssistant)} />
                 <Route path="/payment" component={withTransition(Payment)} />
                 <Route path="/profile" component={withTransition(Profile)} />
