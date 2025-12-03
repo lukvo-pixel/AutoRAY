@@ -107,6 +107,15 @@ export function FloatingChat() {
       const formData = new FormData();
       formData.append('message', msg);
       
+      // Add user message to local state immediately
+      const userMsg: ChatMessage = {
+        id: `user-${Date.now()}`,
+        role: "user",
+        content: msg,
+        createdAt: new Date().toISOString(),
+      };
+      setLocalMessages(prev => [...prev, userMsg]);
+      
       setIsStreaming(true);
       setStreamingMessage("");
       
@@ -145,9 +154,17 @@ export function FloatingChat() {
               }
               
               if (data.done) {
-                setStreamingMessage(fullMessage);
+                // Add assistant message to local state and clear streaming
+                const assistantMsg: ChatMessage = {
+                  id: `assistant-${Date.now()}`,
+                  role: "assistant",
+                  content: fullMessage,
+                  createdAt: new Date().toISOString(),
+                };
+                setLocalMessages(prev => [...prev, assistantMsg]);
+                setStreamingMessage("");
                 setIsStreaming(false);
-                return { fullMessage, msg };
+                return { success: true };
               }
               
               if (data.error) throw new Error(data.error);
@@ -158,33 +175,22 @@ export function FloatingChat() {
         }
       }
       
-      if (fullMessage) setStreamingMessage(fullMessage);
-      setIsStreaming(false);
-      return { fullMessage, msg };
-    },
-    onSuccess: (data) => {
-      setMessage("");
-      // Add messages to local state - this is completely reliable
-      const newMessages: ChatMessage[] = [
-        {
-          id: `user-${Date.now()}`,
-          role: "user",
-          content: data.msg,
-          createdAt: new Date().toISOString(),
-        },
-        {
-          id: `assistant-${Date.now() + 1}`,
+      // Handle case where stream ends without data.done
+      if (fullMessage) {
+        const assistantMsg: ChatMessage = {
+          id: `assistant-${Date.now()}`,
           role: "assistant",
-          content: data.fullMessage,
+          content: fullMessage,
           createdAt: new Date().toISOString(),
-        },
-      ];
-      
-      // Update local state immediately
-      setLocalMessages(prev => [...prev, ...newMessages]);
-      
-      // Clear streaming message
-      setStreamingMessage("");
+        };
+        setLocalMessages(prev => [...prev, assistantMsg]);
+        setStreamingMessage("");
+      }
+      setIsStreaming(false);
+      return { success: true };
+    },
+    onSuccess: () => {
+      setMessage("");
     },
     onError: () => {
       setIsStreaming(false);
