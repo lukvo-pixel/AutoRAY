@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useNotification } from "@/contexts/notification-context";
-import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film, Check, CheckCheck, Plus, Trash2, TrashIcon } from "lucide-react";
+import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film, Check, CheckCheck, Plus, Trash2, TrashIcon, Wifi, WifiOff } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
 import { MentionAutocomplete } from "@/components/mention-autocomplete";
 import { UserSearchResultCard } from "@/components/user-search-result-card";
@@ -21,6 +21,7 @@ import { FollowCircles } from "@/components/follow-circles";
 import { EmojiPicker } from "@/components/emoji-picker";
 import { BookingConfirmationMessageBox } from "@/components/booking-confirmation-message-box";
 import { BookingReceiptMessage } from "@/components/booking-receipt-message";
+import { useMessageWebSocket } from "@/hooks/useMessageWebSocket";
 
 type MessageTab = "vizo" | "mechanic";
 
@@ -169,6 +170,13 @@ export default function ChatPage() {
 
   const { data: user } = useQuery<{ id: string }>({
     queryKey: ["/api/auth/user"],
+  });
+
+  // Initialize WebSocket for real-time message updates
+  const { isConnected: wsConnected, sendMarkRead } = useMessageWebSocket({
+    userId: user?.id ?? null,
+    activeConversationId: selectedConversation,
+    activeTab
   });
 
   // SEPARATE QUERIES: Vizo conversations (removed polling - use manual refresh)
