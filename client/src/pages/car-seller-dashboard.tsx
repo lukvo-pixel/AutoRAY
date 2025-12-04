@@ -30,6 +30,7 @@ export default function CarSellerDashboard() {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [editingProfile, setEditingProfile] = useState(false);
+  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [profileForm, setProfileForm] = useState({
     sellerName: "",
     sellerBio: "",
@@ -99,7 +100,7 @@ export default function CarSellerDashboard() {
 
   if (!authLoading && !isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6 flex items-center justify-center">
+      <div className="min-h-screen bg-black p-6 flex items-center justify-center">
         <div className="glass-card p-12 max-w-md text-center space-y-4 animate-fade-in">
           <AlertCircle className="h-16 w-16 mx-auto text-red-500" />
           <h2 className="text-2xl font-bold text-white">Access Denied</h2>
@@ -114,14 +115,14 @@ export default function CarSellerDashboard() {
 
   if (authLoading || isLoading || !sellerProfile) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6 flex items-center justify-center">
+      <div className="min-h-screen bg-black p-6 flex items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-cyan-400" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-black p-4 sm:p-8">
+    <div className="min-h-screen bg-black">
       <style>{`
         .glass-card {
           background: rgba(255, 255, 255, 0.08);
@@ -129,6 +130,7 @@ export default function CarSellerDashboard() {
           border: 1px solid rgba(58, 190, 254, 0.2);
           box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
           position: relative;
+          border-radius: 8px;
         }
         .glass-card::before {
           content: '';
@@ -142,35 +144,32 @@ export default function CarSellerDashboard() {
           border-color: rgba(58, 190, 254, 0.4);
           box-shadow: 0 8px 32px rgba(58, 190, 254, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.1);
         }
-        .glow-border {
+        .profile-dropdown {
+          position: absolute;
+          top: 100%;
+          right: 0;
+          margin-top: 8px;
+          background: rgba(15, 23, 42, 0.95);
           border: 1px solid rgba(58, 190, 254, 0.3);
-          box-shadow: 0 0 20px rgba(58, 190, 254, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+          border-radius: 8px;
+          backdrop-filter: blur(16px);
+          padding: 16px;
+          min-width: 300px;
+          z-index: 50;
+          animation: slideDown 0.2s ease-out;
         }
-        .animate-fade-in {
-          animation: fadeIn 0.6s ease-out;
-        }
-        .animate-slide-up {
-          animation: slideUp 0.7s ease-out;
-        }
-        .animate-scale-in {
-          animation: scaleIn 0.5s ease-out;
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        @keyframes slideUp {
-          from { opacity: 0; transform: translateY(20px); }
+        @keyframes slideDown {
+          from { opacity: 0; transform: translateY(-8px); }
           to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes scaleIn {
-          from { opacity: 0; transform: scale(0.95); }
-          to { opacity: 1; transform: scale(1); }
         }
         .stat-card {
           background: rgba(58, 190, 254, 0.08);
           border: 1px solid rgba(58, 190, 254, 0.25);
-          box-shadow: 0 0 15px rgba(58, 190, 254, 0.1);
+          border-radius: 8px;
+          padding: 24px;
+          text-align: center;
+          space: 16px;
+          transition-all: 0.3s;
         }
         .stat-card:hover {
           background: rgba(58, 190, 254, 0.12);
@@ -179,184 +178,105 @@ export default function CarSellerDashboard() {
         }
       `}</style>
 
-      <div className="max-w-7xl mx-auto space-y-8">
-        {/* Back Button */}
-        <button
-          onClick={() => navigate("/explore/cars")}
-          className="inline-flex items-center gap-2 px-3 py-1.5 text-sm border border-cyan-500/30 hover:border-cyan-500/60 text-cyan-400 rounded hover:bg-cyan-500/10 transition-all mb-4"
-          data-testid="button-back-car-finder"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Car Finder
-        </button>
+      {/* Header with Back Button and Profile Icon */}
+      <div className="border-b border-cyan-500/20 bg-black/50 backdrop-blur-lg">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+          <button
+            onClick={() => navigate("/explore/cars")}
+            className="inline-flex items-center gap-2 px-3 py-1.5 text-sm border border-cyan-500/30 hover:border-cyan-500/60 text-cyan-400 rounded hover:bg-cyan-500/10 transition-all"
+            data-testid="button-back-car-finder"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Car Finder
+          </button>
 
-        {/* Header Section */}
-        <div className="space-y-2 animate-fade-in">
-          <p className="text-sm text-slate-400">Home → Cars Marketplace → Seller Dashboard</p>
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
-            Seller Dashboard
-          </h1>
-          <p className="text-slate-400">Manage your vehicle listings and seller profile</p>
-        </div>
-
-        {/* Seller Header Card */}
-        <div className="glass-card p-6 sm:p-8 animate-slide-up" style={{ animationDelay: "0.1s" }}>
-          <div className="flex flex-col items-center text-center space-y-6">
-            {/* Profile Photo */}
-            <div className="relative">
-              <Avatar className="h-24 w-24 border-2 border-cyan-400/50 ring-2 ring-cyan-400/20">
+          {/* Profile Icon Button - Top Right */}
+          <div className="relative">
+            <button
+              onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
+              className="relative inline-flex items-center justify-center h-10 w-10 rounded-full border border-cyan-500/50 hover:border-cyan-500/80 bg-gradient-to-br from-cyan-500/20 to-blue-500/20 hover:from-cyan-500/30 hover:to-blue-500/30 transition-all"
+              data-testid="button-profile-dropdown"
+            >
+              <Avatar className="h-9 w-9 border border-cyan-400/50">
                 <AvatarImage src={userProfile?.profileImage} />
-                <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-blue-500 text-white font-bold text-lg">
+                <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-blue-500 text-white font-bold text-xs">
                   {userProfile?.firstName?.charAt(0)}{userProfile?.lastName?.charAt(0)}
                 </AvatarFallback>
               </Avatar>
-              <div className="absolute -bottom-1 -right-1 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full p-1 ring-2 ring-slate-900">
-                <Star className="h-4 w-4 text-white fill-white" />
-              </div>
-            </div>
+            </button>
 
-            {/* Seller Info */}
-            <div className="space-y-3">
-              <h2 className="text-2xl font-bold text-white">{sellerProfile.sellerName}</h2>
-              <Badge className="bg-cyan-500/20 text-cyan-300 border-cyan-500/40">
-                ✓ Verified Seller
-              </Badge>
-            </div>
-
-            {/* Contact & Info */}
-            {!editingProfile && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full pt-3 border-t border-cyan-500/10">
-                <div className="space-y-1">
-                  <p className="text-xs text-slate-400 uppercase tracking-wide">Phone</p>
-                  <div className="flex items-center justify-center gap-2 text-slate-300">
+            {/* Profile Dropdown */}
+            {profileDropdownOpen && (
+              <div className="profile-dropdown space-y-4">
+                <div className="space-y-2 pb-3 border-b border-cyan-500/10">
+                  <h3 className="text-white font-bold">{sellerProfile.sellerName}</h3>
+                  <p className="text-xs text-slate-400">{userProfile?.email}</p>
+                </div>
+                <div className="space-y-2 text-sm">
+                  <div className="flex items-center gap-2">
                     <Phone className="h-4 w-4 text-cyan-400" />
-                    <span className="text-sm">{sellerProfile.sellerPhone || "Not provided"}</span>
+                    <span className="text-slate-300">{sellerProfile.sellerPhone || "Not provided"}</span>
                   </div>
                 </div>
-                <div className="space-y-1">
-                  <p className="text-xs text-slate-400 uppercase tracking-wide">Email</p>
-                  <div className="flex items-center justify-center gap-2 text-slate-300">
-                    <Mail className="h-4 w-4 text-cyan-400" />
-                    <span className="text-sm truncate text-xs">{userProfile?.email}</span>
-                  </div>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-xs text-slate-400 uppercase tracking-wide">Member Since</p>
-                  <p className="text-sm font-semibold text-cyan-400">
-                    {userProfile?.createdAt ? new Date(userProfile.createdAt).toLocaleDateString() : "Recent"}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Bio Section */}
-            {!editingProfile && sellerProfile.sellerBio && (
-              <div className="w-full pt-3 border-t border-cyan-500/10">
-                <p className="text-xs text-slate-400 uppercase tracking-wide mb-2">Bio</p>
-                <p className="text-slate-300 leading-relaxed">{sellerProfile.sellerBio}</p>
-              </div>
-            )}
-
-            {/* Edit Mode */}
-            {editingProfile && (
-              <div className="w-full space-y-4 pt-3 border-t border-cyan-500/10">
-                <Input
-                  placeholder="Seller Name"
-                  value={profileForm.sellerName}
-                  onChange={(e) => setProfileForm({ ...profileForm, sellerName: e.target.value })}
-                  className="bg-slate-900/50 border-slate-600 text-white placeholder:text-slate-500 h-10"
-                  data-testid="input-seller-name"
-                />
-                <Input
-                  placeholder="Phone Number (Optional)"
-                  value={profileForm.sellerPhone}
-                  onChange={(e) => setProfileForm({ ...profileForm, sellerPhone: e.target.value })}
-                  className="bg-slate-900/50 border-slate-600 text-white placeholder:text-slate-500 h-10"
-                  data-testid="input-seller-phone"
-                />
-                <Textarea
-                  placeholder="Seller Bio (Optional)"
-                  value={profileForm.sellerBio}
-                  onChange={(e) => setProfileForm({ ...profileForm, sellerBio: e.target.value })}
-                  className="bg-slate-900/50 border-slate-600 text-white placeholder:text-slate-500 min-h-24 resize-none"
-                  data-testid="textarea-seller-bio"
-                />
-                <p className="text-xs text-slate-400">Email cannot be changed. Update your main profile to change email.</p>
-              </div>
-            )}
-
-            {/* Buttons */}
-            <div className="flex gap-3 pt-4 w-full">
-              {!editingProfile ? (
                 <Button
                   size="sm"
                   variant="outline"
-                  className="flex-1 border-cyan-500/50 hover:bg-cyan-500/10 text-cyan-300"
-                  onClick={handleEditClick}
+                  className="w-full border-cyan-500/50 hover:bg-cyan-500/10 text-cyan-300"
+                  onClick={() => {
+                    handleEditClick();
+                    setProfileDropdownOpen(false);
+                  }}
                   data-testid="button-edit-profile"
                 >
                   <Edit className="h-4 w-4 mr-2" />
                   Edit Profile
                 </Button>
-              ) : (
-                <>
-                  <Button
-                    size="sm"
-                    className="flex-1 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600"
-                    onClick={handleSaveProfile}
-                    disabled={updateSellerProfileMutation.isPending}
-                    data-testid="button-save-profile"
-                  >
-                    {updateSellerProfileMutation.isPending ? "Saving..." : "Save"}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="flex-1 border-slate-600 hover:border-cyan-500/50"
-                    onClick={() => setEditingProfile(false)}
-                    disabled={updateSellerProfileMutation.isPending}
-                    data-testid="button-cancel-profile"
-                  >
-                    Cancel
-                  </Button>
-                </>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
+      </div>
 
-        {/* Statistics Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 animate-slide-up" style={{ animationDelay: "0.2s" }}>
-          <div className="stat-card backdrop-blur-lg rounded-lg p-6 text-center space-y-2 transition-all duration-300 cursor-pointer">
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        {/* Page Title */}
+        <div className="space-y-2">
+          <h1 className="text-3xl sm:text-4xl font-bold text-white">Your Listings</h1>
+          <p className="text-sm text-slate-400">Manage your vehicle inventory</p>
+        </div>
+
+        {/* Statistics Row - Larger & Centered */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="stat-card">
             <p className="text-xs text-slate-400 uppercase tracking-wider">Active Listings</p>
-            <p className="text-3xl font-bold text-cyan-400">{listings.length}</p>
-            <p className="text-xs text-slate-500">Cars for sale</p>
+            <p className="text-4xl font-bold text-cyan-400 mt-2">{listings.length}</p>
+            <p className="text-xs text-slate-500 mt-1">Cars listed</p>
           </div>
-          <div className="stat-card backdrop-blur-lg rounded-lg p-6 text-center space-y-2 transition-all duration-300 cursor-pointer">
+          <div className="stat-card">
             <p className="text-xs text-slate-400 uppercase tracking-wider">Total Views</p>
-            <p className="text-3xl font-bold text-cyan-400">0</p>
-            <p className="text-xs text-slate-500">This month</p>
+            <p className="text-4xl font-bold text-cyan-400 mt-2">0</p>
+            <p className="text-xs text-slate-500 mt-1">This month</p>
           </div>
-          <div className="stat-card backdrop-blur-lg rounded-lg p-6 text-center space-y-2 transition-all duration-300 cursor-pointer">
+          <div className="stat-card">
             <p className="text-xs text-slate-400 uppercase tracking-wider">Inquiries</p>
-            <p className="text-3xl font-bold text-cyan-400">0</p>
-            <p className="text-xs text-slate-500">Total</p>
+            <p className="text-4xl font-bold text-cyan-400 mt-2">0</p>
+            <p className="text-xs text-slate-500 mt-1">Total</p>
           </div>
-          <div className="stat-card backdrop-blur-lg rounded-lg p-6 text-center space-y-2 transition-all duration-300 cursor-pointer">
+          <div className="stat-card">
             <p className="text-xs text-slate-400 uppercase tracking-wider">Rating</p>
-            <p className="text-3xl font-bold text-cyan-400">5.0</p>
-            <p className="text-xs text-slate-500">Seller rating</p>
+            <p className="text-4xl font-bold text-cyan-400 mt-2">5.0</p>
+            <p className="text-xs text-slate-500 mt-1">Seller rating</p>
           </div>
         </div>
 
         {/* Active Listings Section */}
-        <div className="glass-card p-6 sm:p-8 animate-slide-up" style={{ animationDelay: "0.3s" }}>
+        <div className="glass-card p-6 sm:p-8">
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <h2 className="text-2xl font-bold text-white">Your Active Listings</h2>
+              <h2 className="text-2xl font-bold text-white">Active Listings</h2>
               <Button
                 onClick={() => navigate("/marketplace/list-car")}
-                className="w-full sm:w-auto bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white"
+                className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white"
                 data-testid="button-list-car"
               >
                 <Plus className="h-4 w-4 mr-2" />
@@ -500,6 +420,56 @@ export default function CarSellerDashboard() {
               data-testid="button-confirm-delete"
             >
               {deleteMutation.isPending ? "Deleting..." : "Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Profile Modal */}
+      <Dialog open={editingProfile} onOpenChange={() => setEditingProfile(false)}>
+        <DialogContent className="bg-slate-800/90 border-cyan-500/30 backdrop-blur-md max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-white">Edit Profile</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <Input
+              placeholder="Seller Name"
+              value={profileForm.sellerName}
+              onChange={(e) => setProfileForm({ ...profileForm, sellerName: e.target.value })}
+              className="bg-slate-900/50 border-slate-600 text-white placeholder:text-slate-500"
+              data-testid="input-seller-name"
+            />
+            <Input
+              placeholder="Phone Number (Optional)"
+              value={profileForm.sellerPhone}
+              onChange={(e) => setProfileForm({ ...profileForm, sellerPhone: e.target.value })}
+              className="bg-slate-900/50 border-slate-600 text-white placeholder:text-slate-500"
+              data-testid="input-seller-phone"
+            />
+            <Textarea
+              placeholder="Seller Bio (Optional)"
+              value={profileForm.sellerBio}
+              onChange={(e) => setProfileForm({ ...profileForm, sellerBio: e.target.value })}
+              className="bg-slate-900/50 border-slate-600 text-white placeholder:text-slate-500 resize-none"
+              data-testid="textarea-seller-bio"
+            />
+            <p className="text-xs text-slate-400">Email cannot be changed.</p>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setEditingProfile(false)}
+              disabled={updateSellerProfileMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600"
+              onClick={handleSaveProfile}
+              disabled={updateSellerProfileMutation.isPending}
+              data-testid="button-save-profile"
+            >
+              {updateSellerProfileMutation.isPending ? "Saving..." : "Save"}
             </Button>
           </DialogFooter>
         </DialogContent>
