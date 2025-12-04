@@ -17,11 +17,11 @@ type BookingStatus = "pending" | "accepted" | "in_service" | "completed" | "canc
 type FilterType = "all" | "pending" | "confirmed" | "in_service" | "completed" | "cancelled";
 
 const STATUS_COLORS: Record<BookingStatus, { bg: string; text: string; badge: string }> = {
-  pending: { bg: "bg-yellow-500/10", text: "text-yellow-400", badge: "border-yellow-500/30 bg-yellow-500/20" },
-  accepted: { bg: "bg-blue-500/10", text: "text-blue-400", badge: "border-blue-500/30 bg-blue-500/20" },
-  in_service: { bg: "bg-purple-500/10", text: "text-purple-400", badge: "border-purple-500/30 bg-purple-500/20" },
-  completed: { bg: "bg-green-500/10", text: "text-green-400", badge: "border-green-500/30 bg-green-500/20" },
-  cancelled: { bg: "bg-red-500/20", text: "text-white", badge: "border-red-500 bg-red-500" },
+  pending: { bg: "bg-yellow-500/10", text: "text-yellow-400", badge: "border-yellow-500/30 bg-yellow-500/20 text-yellow-400" },
+  accepted: { bg: "bg-blue-500/10", text: "text-blue-400", badge: "border-blue-500/30 bg-blue-500/20 text-blue-400" },
+  in_service: { bg: "bg-purple-500/10", text: "text-purple-400", badge: "border-purple-500/30 bg-purple-500/20 text-purple-400" },
+  completed: { bg: "bg-green-500/10", text: "text-green-400", badge: "border-green-500/30 bg-green-500/20 text-green-400" },
+  cancelled: { bg: "bg-red-500/30", text: "text-white", badge: "border-red-500/50 bg-red-500 text-white" },
 };
 
 const STATUS_LABELS: Record<BookingStatus, string> = {
@@ -268,7 +268,14 @@ export default function MechanicBookingsPage() {
               >
                 {/* TOP: Status Badge */}
                 <div className="mb-4">
-                  <Badge className={`inline-flex px-3 py-1.5 rounded-full font-bold text-sm border ${STATUS_COLORS[booking.status as BookingStatus].badge}`}>
+                  <Badge 
+                    className={`inline-flex px-3 py-1.5 rounded-full font-bold text-sm border ${STATUS_COLORS[booking.status as BookingStatus].badge}`}
+                    style={booking.status === "cancelled" ? { 
+                      backgroundColor: "#EF4444", 
+                      borderColor: "#EF4444",
+                      color: "white"
+                    } : undefined}
+                  >
                     {STATUS_LABELS[booking.status as BookingStatus] || booking.status}
                   </Badge>
                 </div>
