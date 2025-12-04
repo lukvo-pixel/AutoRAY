@@ -695,6 +695,123 @@ export default function Dashboard() {
       )}
       </div>
 
+      {/* Performance Insights Card */}
+      {activeVehicle && (
+        <Card className="border-primary/10 bg-gradient-to-br from-cyan-500/10 via-primary/5 to-transparent shadow-sm relative overflow-hidden hover-elevate">
+          <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-transparent -z-10" />
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-2">
+              <Gauge className="h-5 w-5 text-cyan-400" />
+              <CardTitle className="text-lg">Performance Insights</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {/* Performance Metrics Grid */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="space-y-1 p-3 bg-white/5 rounded-lg border border-white/10">
+                <p className="text-xs text-muted-foreground">Horsepower</p>
+                <p className="text-xl font-bold text-cyan-400">
+                  {activeVehicle.horsepower ? `${activeVehicle.horsepower} hp` : "N/A"}
+                </p>
+              </div>
+              <div className="space-y-1 p-3 bg-white/5 rounded-lg border border-white/10">
+                <p className="text-xs text-muted-foreground">Torque</p>
+                <p className="text-xl font-bold text-cyan-400">
+                  {activeVehicle.torque ? `${activeVehicle.torque} lb-ft` : "N/A"}
+                </p>
+              </div>
+              <div className="space-y-1 p-3 bg-white/5 rounded-lg border border-white/10">
+                <p className="text-xs text-muted-foreground">Power-to-Weight</p>
+                <p className="text-xl font-bold text-cyan-400">
+                  {activeVehicle.horsepower && activeVehicle.weight 
+                    ? `${(activeVehicle.horsepower / (activeVehicle.weight || 1000)).toFixed(2)} hp/lb`
+                    : "N/A"
+                  }
+                </p>
+              </div>
+              <div className="space-y-1 p-3 bg-white/5 rounded-lg border border-white/10">
+                <p className="text-xs text-muted-foreground">Est. 0–60 mph</p>
+                <p className="text-xl font-bold text-cyan-400">
+                  {activeVehicle.horsepower && activeVehicle.torque && activeVehicle.weight
+                    ? `${(6.3 + (8000 / activeVehicle.horsepower) + (activeVehicle.weight / 1000 / 50)).toFixed(1)}s`
+                    : "N/A"
+                  }
+                </p>
+              </div>
+            </div>
+
+            {/* Performance Rating Bar */}
+            <div className="space-y-2">
+              <p className="text-sm font-semibold text-foreground">Performance Rating</p>
+              <div className="flex gap-1.5">
+                {(() => {
+                  const ratio = activeVehicle.horsepower && activeVehicle.weight 
+                    ? activeVehicle.horsepower / (activeVehicle.weight || 1000)
+                    : 0;
+                  
+                  let ratingLabel = "Poor";
+                  let ratingColor = "text-red-500";
+                  let filledBars = 1;
+                  
+                  if (ratio >= 0.08) {
+                    ratingLabel = "Excellent";
+                    ratingColor = "text-green-500";
+                    filledBars = 4;
+                  } else if (ratio >= 0.06) {
+                    ratingLabel = "Good";
+                    ratingColor = "text-blue-500";
+                    filledBars = 3;
+                  } else if (ratio >= 0.04) {
+                    ratingLabel = "Average";
+                    ratingColor = "text-yellow-500";
+                    filledBars = 2;
+                  }
+                  
+                  return (
+                    <div className="flex items-center gap-2 w-full">
+                      <div className="flex gap-1">
+                        {[1, 2, 3, 4].map((i) => (
+                          <div
+                            key={i}
+                            className={`h-2 w-6 rounded-full transition-all ${
+                              i <= filledBars
+                                ? ratingColor.replace("text-", "bg-")
+                                : "bg-white/10"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className={`text-sm font-semibold ${ratingColor}`}>
+                        {ratingLabel}
+                      </span>
+                    </div>
+                  );
+                })()}
+              </div>
+            </div>
+
+            {/* Performance Summary */}
+            <p className="text-sm text-muted-foreground italic">
+              {(() => {
+                const ratio = activeVehicle.horsepower && activeVehicle.weight 
+                  ? activeVehicle.horsepower / (activeVehicle.weight || 1000)
+                  : 0;
+                
+                if (ratio >= 0.08) {
+                  return "This vehicle delivers exceptional acceleration with impressive power reserves.";
+                } else if (ratio >= 0.06) {
+                  return "Your vehicle accelerates quickly and has strong mid-range torque.";
+                } else if (ratio >= 0.04) {
+                  return "Solid acceleration with balanced performance characteristics.";
+                } else {
+                  return "Moderate acceleration performance typical for this vehicle class.";
+                }
+              })()}
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Stat Cards Section */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Stat Cards */}
