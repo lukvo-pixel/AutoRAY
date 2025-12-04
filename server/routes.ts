@@ -4070,7 +4070,7 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(404).json({ error: "Mechanic not found" });
       }
 
-      // Get bookings for the week
+      // Get bookings for the week (exclude canceled)
       const allBookings = await storage.getBookingsByMechanic(id);
       
       // Parse week start date
@@ -4078,12 +4078,13 @@ You behave EXACTLY like a real professional mechanic.
       const weekStartDate = new Date(week);
       weekStartDate.setDate(weekStartDate.getDate() - weekStartDate.getDay() + 1); // Start on Monday
       
-      // Filter bookings for this week
+      // Filter bookings for this week (exclude canceled and deleted)
       const weekEnd = new Date(weekStartDate);
       weekEnd.setDate(weekEnd.getDate() + 7);
       
       const bookedTimes = allBookings
         .filter(b => {
+          if (b.status === "canceled" || b.status === "deleted") return false;
           const bookingDate = new Date(b.preferredDate);
           return bookingDate >= weekStartDate && bookingDate < weekEnd;
         })
@@ -5273,13 +5274,10 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
-      if (!userId) {
-        return res.status(401).json({ error: "Unauthorized" });
-      }
       
       // Get all bookings for this user with mechanic and vehicle data, exclude canceled
       const allBookings = await storage.getBookingsByUserId(userId);
-      const activeBookings = allBookings.filter((b: any) => b.status !== "canceled");
+      const activeBookings = allBookings.filter((b: any) => b.status !== "canceled" && b.status !== "deleted");
       res.json(activeBookings);
     } catch (error: any) {
       console.error("Error fetching user bookings:", error);

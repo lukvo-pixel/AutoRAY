@@ -1558,12 +1558,25 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  // Get bookings for a mechanic
+  // Get bookings for a mechanic (returns ALL including canceled for filtering in dashboard)
   async getBookingsByMechanic(mechanicId: string): Promise<any[]> {
     try {
       return await db.select().from(bookings).where(eq(bookings.mechanicId, mechanicId));
     } catch (error) {
       console.error("Failed to get bookings for mechanic:", error);
+      return [];
+    }
+  }
+
+  // Get active bookings for a mechanic (excludes canceled)
+  async getActiveMechanicBookings(mechanicId: string): Promise<any[]> {
+    try {
+      const { ne } = await import("drizzle-orm");
+      return await db.select().from(bookings).where(
+        and(eq(bookings.mechanicId, mechanicId), ne(bookings.status, "canceled"))
+      );
+    } catch (error) {
+      console.error("Failed to get active bookings for mechanic:", error);
       return [];
     }
   }
