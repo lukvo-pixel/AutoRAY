@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Calendar, Search, Plus, RefreshCw, MessageCircle, Eye, CheckCircle2, X, MapPin, Wrench, Clock, Phone, Mail, AlertCircle, ChevronDown } from "lucide-react";
+import { Calendar, Search, Plus, RefreshCw, MessageCircle, Eye, CheckCircle2, X, MapPin, Wrench, Clock, Phone, Mail, AlertCircle } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
@@ -16,12 +16,12 @@ import { format } from "date-fns";
 type BookingStatus = "pending" | "accepted" | "in_service" | "completed" | "cancelled";
 type FilterType = "all" | "pending" | "confirmed" | "in_service" | "completed" | "cancelled";
 
-const STATUS_COLORS: Record<BookingStatus, { bg: string; text: string; badge: string }> = {
-  pending: { bg: "bg-yellow-500/10", text: "text-yellow-400", badge: "border-yellow-500/30 bg-yellow-500/20" },
-  accepted: { bg: "bg-blue-500/10", text: "text-blue-400", badge: "border-blue-500/30 bg-blue-500/20" },
-  in_service: { bg: "bg-purple-500/10", text: "text-purple-400", badge: "border-purple-500/30 bg-purple-500/20" },
-  completed: { bg: "bg-green-500/10", text: "text-green-400", badge: "border-green-500/30 bg-green-500/20" },
-  cancelled: { bg: "bg-red-500/20", text: "text-white", badge: "border-red-500 bg-red-500" },
+const STATUS_COLORS: Record<BookingStatus, string> = {
+  pending: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
+  accepted: "bg-blue-500/20 text-blue-400 border-blue-500/30",
+  in_service: "bg-purple-500/20 text-purple-400 border-purple-500/30",
+  completed: "bg-green-500/20 text-green-400 border-green-500/30",
+  cancelled: "bg-red-500/20 text-red-400 border-red-500/30",
 };
 
 const STATUS_LABELS: Record<BookingStatus, string> = {
@@ -257,136 +257,131 @@ export default function MechanicBookingsPage() {
             </div>
           </div>
         ) : (
-          <div className="grid gap-6" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(380px, 1fr))" }}>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredBookings.map((booking: any) => (
               <Card
                 key={booking.id}
-                className={`p-6 rounded-lg border transition-all flex flex-col h-full ${
-                  STATUS_COLORS[booking.status as BookingStatus].bg
-                } border-slate-700/40 hover-elevate`}
+                className="p-5 bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40 hover-elevate transition-all flex flex-col"
                 data-testid={`card-booking-${booking.id}`}
               >
-                {/* TOP: Status Badge */}
-                <div className="mb-4">
-                  <Badge className={`inline-flex px-3 py-1.5 rounded-full font-bold text-sm border ${STATUS_COLORS[booking.status as BookingStatus].badge}`}>
-                    {STATUS_LABELS[booking.status as BookingStatus] || booking.status}
-                  </Badge>
-                </div>
-
-                {/* Customer Section */}
-                <div className="flex items-center gap-3 mb-5">
-                  <div className="h-12 w-12 rounded-full bg-gradient-to-br from-cyan-500/30 to-blue-500/30 flex items-center justify-center flex-shrink-0">
-                    <span className="text-sm font-bold text-cyan-400">
-                      {booking.user?.firstName?.[0]}{booking.user?.lastName?.[0]}
-                    </span>
+                {/* LEFT SIDE */}
+                <div className="flex-1 mb-4 pb-4 border-b border-slate-700/20">
+                  {/* Customer */}
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="h-10 w-10 rounded-full bg-gradient-to-br from-cyan-500/20 to-blue-500/20 flex items-center justify-center flex-shrink-0">
+                      <span className="text-xs font-bold text-cyan-400">
+                        {booking.user?.firstName?.[0]}{booking.user?.lastName?.[0]}
+                      </span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-sm truncate">
+                        {booking.user?.firstName} {booking.user?.lastName}
+                      </p>
+                      <p className="text-xs text-muted-foreground">{booking.id.slice(0, 8)}</p>
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-base text-white truncate">
-                      {booking.user?.firstName} {booking.user?.lastName}
-                    </p>
-                    <p className="text-xs text-muted-foreground">{booking.id.slice(0, 8)}</p>
-                  </div>
-                </div>
 
-                {/* Details Section */}
-                <div className="space-y-3 flex-1 mb-5 pb-5 border-b border-slate-700/20">
                   {/* Vehicle */}
-                  <div className="flex items-start gap-3">
-                    <Wrench className="h-5 w-5 text-cyan-400 flex-shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-2 mb-2 text-sm">
+                    <Wrench className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-muted-foreground uppercase">Vehicle</p>
-                      <p className="text-sm font-medium text-white truncate">
+                      <p className="text-xs text-muted-foreground">Vehicle</p>
+                      <p className="font-medium truncate">
                         {booking.vehicle?.year} {booking.vehicle?.make} {booking.vehicle?.model}
                       </p>
                     </div>
                   </div>
 
                   {/* Service */}
-                  <div className="flex items-start gap-3">
-                    <Clock className="h-5 w-5 text-cyan-400 flex-shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-2 mb-2 text-sm">
+                    <Clock className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-muted-foreground uppercase">Service</p>
-                      <p className="text-sm font-medium text-white truncate">{booking.serviceNeeded}</p>
+                      <p className="text-xs text-muted-foreground">Service</p>
+                      <p className="font-medium truncate">{booking.serviceNeeded}</p>
                     </div>
                   </div>
 
                   {/* Date & Time */}
-                  <div className="flex items-start gap-3">
-                    <Calendar className="h-5 w-5 text-cyan-400 flex-shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-2 text-sm">
+                    <Calendar className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-muted-foreground uppercase">Appointment</p>
-                      <p className="text-sm font-medium text-white">
+                      <p className="text-xs text-muted-foreground">Appointment</p>
+                      <p className="font-medium text-xs">
                         {booking.preferredDate ? format(new Date(booking.preferredDate), "MMM d, h:mm a") : "Not scheduled"}
                       </p>
                     </div>
                   </div>
-
-                  {/* Request Timestamp (for pending bookings) */}
-                  {booking.status === "pending" && booking.createdAt && (
-                    <div className="flex items-start gap-3 pt-2 mt-2 border-t border-slate-700/20">
-                      <Clock className="h-5 w-5 text-yellow-400 flex-shrink-0 mt-0.5" />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-semibold text-muted-foreground uppercase">Requested At</p>
-                        <p className="text-sm font-medium text-yellow-400">
-                          {format(new Date(booking.createdAt), "MMM d, yyyy • h:mm a")}
-                        </p>
-                      </div>
-                    </div>
-                  )}
                 </div>
 
-                {/* Action Section */}
+                {/* RIGHT SIDE */}
                 <div className="space-y-3">
-                  {/* Message & View Buttons */}
-                  <div className="flex gap-2">
+                  {/* Status Badge */}
+                  <Badge className={`${STATUS_COLORS[booking.status as BookingStatus]} border w-full justify-center`}>
+                    {STATUS_LABELS[booking.status as BookingStatus] || booking.status}
+                  </Badge>
+
+                  {/* Action Buttons */}
+                  <div className="space-y-2">
                     <Button
                       size="sm"
                       variant="outline"
-                      className="flex-1 text-xs h-9 gap-1"
+                      className="w-full text-xs h-8 gap-1"
                       onClick={() => openDetails(booking)}
                       data-testid={`button-view-details-${booking.id}`}
                     >
-                      <Eye className="h-3.5 w-3.5" />
-                      Details
+                      <Eye className="h-3 w-3" />
+                      View Details
                     </Button>
                     <Button
                       size="sm"
                       variant="outline"
-                      className="flex-1 text-xs h-9 gap-1"
+                      className="w-full text-xs h-8 gap-1"
                       onClick={() => {
                         navigate(`/messages/mechanic?conversation=${booking.userId}`);
                       }}
                       data-testid={`button-message-${booking.id}`}
                     >
-                      <MessageCircle className="h-3.5 w-3.5" />
-                      Message
+                      <MessageCircle className="h-3 w-3" />
+                      Message Customer
                     </Button>
-                  </div>
 
-                  {/* Status Dropdown */}
-                  <div className="relative">
-                    <Select
-                      value={booking.status}
-                      onValueChange={(newStatus) => handleQuickStatusUpdate(booking, newStatus)}
-                      disabled={updatingStatus === booking.id}
-                    >
-                      <SelectTrigger 
-                        className="w-full h-10 text-sm font-semibold bg-slate-900/60 border-cyan-500/40 hover:border-cyan-500/60 transition-colors"
-                        data-testid={`dropdown-status-${booking.id}`}
+                    {/* Quick Status Buttons */}
+                    {booking.status === "pending" && (
+                      <Button
+                        size="sm"
+                        className="w-full text-xs h-8 bg-green-600/80 hover:bg-green-700/80 gap-1"
+                        onClick={() => handleQuickStatusUpdate(booking, "accepted")}
+                        disabled={updatingStatus === "accepted"}
+                        data-testid={`button-confirm-${booking.id}`}
                       >
-                        <div className="flex items-center gap-2">
-                          <span>Actions</span>
-                          <ChevronDown className="h-4 w-4" />
-                        </div>
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="pending">Pending</SelectItem>
-                        <SelectItem value="accepted">Confirm Booking</SelectItem>
-                        <SelectItem value="in_service">Start Job</SelectItem>
-                        <SelectItem value="completed">Mark Completed</SelectItem>
-                        <SelectItem value="cancelled">Decline Request</SelectItem>
-                      </SelectContent>
-                    </Select>
+                        <CheckCircle2 className="h-3 w-3" />
+                        Confirm
+                      </Button>
+                    )}
+                    {booking.status === "accepted" && (
+                      <Button
+                        size="sm"
+                        className="w-full text-xs h-8 bg-purple-600/80 hover:bg-purple-700/80 gap-1"
+                        onClick={() => handleQuickStatusUpdate(booking, "in_service")}
+                        disabled={updatingStatus === "in_service"}
+                        data-testid={`button-start-${booking.id}`}
+                      >
+                        <Clock className="h-3 w-3" />
+                        Start Job
+                      </Button>
+                    )}
+                    {(booking.status === "accepted" || booking.status === "in_service") && (
+                      <Button
+                        size="sm"
+                        className="w-full text-xs h-8 bg-blue-600/80 hover:bg-blue-700/80 gap-1"
+                        onClick={() => handleQuickStatusUpdate(booking, "completed")}
+                        disabled={updatingStatus === "completed"}
+                        data-testid={`button-complete-${booking.id}`}
+                      >
+                        <CheckCircle2 className="h-3 w-3" />
+                        Mark Completed
+                      </Button>
+                    )}
                   </div>
                 </div>
               </Card>
