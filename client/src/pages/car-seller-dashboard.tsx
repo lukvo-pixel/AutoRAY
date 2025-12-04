@@ -121,7 +121,7 @@ export default function CarSellerDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-4 sm:p-8">
+    <div className="min-h-screen bg-black p-4 sm:p-8">
       <style>{`
         .glass-card {
           background: rgba(255, 255, 255, 0.08);
@@ -180,10 +180,21 @@ export default function CarSellerDashboard() {
       `}</style>
 
       <div className="max-w-7xl mx-auto space-y-8">
+        {/* Back Button */}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => navigate("/explore/cars")}
+          className="border-cyan-500/30 hover:border-cyan-500/60 text-cyan-400 mb-4"
+          data-testid="button-back-car-finder"
+        >
+          ← Back to Car Finder
+        </Button>
+
         {/* Header Section */}
         <div className="space-y-2 animate-fade-in">
           <p className="text-sm text-slate-400">Home → Cars Marketplace → Seller Dashboard</p>
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">
+          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
             Seller Dashboard
           </h1>
           <p className="text-slate-400">Manage your vehicle listings and seller profile</p>
@@ -206,16 +217,16 @@ export default function CarSellerDashboard() {
             </div>
 
             {/* Seller Info */}
-            <div className="space-y-2">
-              <h2 className="text-3xl font-bold text-white">{sellerProfile.sellerName}</h2>
-              <Badge className="bg-gradient-to-r from-cyan-500/30 to-blue-500/30 text-cyan-300 border-cyan-500/50 hover:bg-cyan-500/40">
-                Verified Seller
+            <div className="space-y-3">
+              <h2 className="text-2xl font-bold text-white">{sellerProfile.sellerName}</h2>
+              <Badge className="bg-cyan-500/20 text-cyan-300 border-cyan-500/40">
+                ✓ Verified Seller
               </Badge>
             </div>
 
             {/* Contact & Info */}
             {!editingProfile && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full pt-4 border-t border-white/10">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full pt-3 border-t border-cyan-500/10">
                 <div className="space-y-1">
                   <p className="text-xs text-slate-400 uppercase tracking-wide">Phone</p>
                   <div className="flex items-center justify-center gap-2 text-slate-300">
@@ -241,7 +252,7 @@ export default function CarSellerDashboard() {
 
             {/* Bio Section */}
             {!editingProfile && sellerProfile.sellerBio && (
-              <div className="w-full pt-4 border-t border-white/10">
+              <div className="w-full pt-3 border-t border-cyan-500/10">
                 <p className="text-xs text-slate-400 uppercase tracking-wide mb-2">Bio</p>
                 <p className="text-slate-300 leading-relaxed">{sellerProfile.sellerBio}</p>
               </div>
@@ -249,7 +260,7 @@ export default function CarSellerDashboard() {
 
             {/* Edit Mode */}
             {editingProfile && (
-              <div className="w-full space-y-4 pt-4 border-t border-white/10">
+              <div className="w-full space-y-4 pt-3 border-t border-cyan-500/10">
                 <Input
                   placeholder="Seller Name"
                   value={profileForm.sellerName}
