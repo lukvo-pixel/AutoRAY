@@ -16,9 +16,18 @@ import { enrichVehicleData } from "./vehicle-detection";
 import { calculateItemPricing } from "./pricing-intelligence-service";
 
 // Initialize OpenAI client with user's API key
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
+console.log('[EvoSync Init] Initializing OpenAI client...', {
+  hasApiKey: !!process.env.OPENAI_API_KEY,
+  apiKeyPrefix: process.env.OPENAI_API_KEY ? process.env.OPENAI_API_KEY.substring(0, 10) + '...' : 'MISSING'
 });
+
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY || '',
+});
+
+if (!process.env.OPENAI_API_KEY) {
+  console.error('[EvoSync ERROR] OPENAI_API_KEY environment variable is not set! EvoSync features will not work.');
+}
 
 // Type for EvoSync AI responses with confidence metadata
 export type EvoSyncAiResponse = {
@@ -977,29 +986,43 @@ Use the tools when helpful, keep answers short, talk like a human.`;
     
     // Make API call - streaming doesn't support function calls well,
     // so we use non-streaming for now to ensure function calls work
-    let response = await pRetry(
-      async () => {
-        return await openai.chat.completions.create({
-          model: selectedModel,
-          messages,
-          tools,
-          tool_choice: "auto",
-          max_completion_tokens: 8192,
-          stream: false, // Disable streaming to handle function calls properly
-        });
-      },
-      {
-        retries: 7,
-        minTimeout: 2000,
-        maxTimeout: 128000,
-        factor: 2,
-        onFailedAttempt: (error) => {
-          if (!isRateLimitError(error)) {
-            throw new AbortError(error);
-          }
+    let response;
+    try {
+      console.log('[EvoSync] Calling OpenAI API with model:', selectedModel);
+      response = await pRetry(
+        async () => {
+          return await openai.chat.completions.create({
+            model: selectedModel,
+            messages,
+            tools,
+            tool_choice: "auto",
+            max_completion_tokens: 8192,
+            stream: false, // Disable streaming to handle function calls properly
+          });
         },
-      }
-    );
+        {
+          retries: 7,
+          minTimeout: 2000,
+          maxTimeout: 128000,
+          factor: 2,
+          onFailedAttempt: (error) => {
+            console.error('[EvoSync] OpenAI API error (retrying):', error.message);
+            if (!isRateLimitError(error)) {
+              throw new AbortError(error);
+            }
+          },
+        }
+      );
+      console.log('[EvoSync] OpenAI API call successful');
+    } catch (apiError: any) {
+      console.error('[EvoSync] CRITICAL ERROR in OpenAI API call:', {
+        message: apiError.message,
+        status: apiError.status,
+        type: apiError.type,
+        error: apiError.error?.message || apiError.error
+      });
+      throw new Error(`OpenAI API Error: ${apiError.message || 'Unknown error'}`);
+    }
 
     let assistantMessage = response.choices[0]?.message;
 
@@ -1491,8 +1514,14 @@ Use the tools when helpful, keep answers short, talk like a human.`;
       usingAdvancedModel,
       suggestedActions, // Return suggested actions to frontend
     };
-  } catch (error) {
-    console.error("Error in chatWithAIStream:", error);
+  } catch (error: any) {
+    console.error("[EvoSync FATAL ERROR] chatWithAIStream failed:", {
+      message: error.message,
+      status: error.status,
+      code: error.code,
+      type: error.type,
+      fullError: error.toString()
+    });
     throw error;
   }
 }
