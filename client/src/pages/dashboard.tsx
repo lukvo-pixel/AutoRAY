@@ -640,18 +640,18 @@ export default function Dashboard() {
               
               let statusLabel = "Routine";
               let barColor = "bg-yellow-500";
-              let badgeBg = "bg-yellow-500/20 text-yellow-700 border-yellow-500/30";
+              let badgeBg = "bg-[#FACC15] text-[#111827] border-0 font-semibold";
               let glowColor = "shadow-sm shadow-yellow-500/15";
               
               if (healthPercent >= 80) {
                 statusLabel = "Good";
                 barColor = "bg-green-500";
-                badgeBg = "bg-green-500/20 text-green-700 border-green-500/30";
+                badgeBg = "bg-[#10B981] text-white border-0 font-semibold";
                 glowColor = "shadow-sm shadow-green-500/15";
               } else if (healthPercent < 60) {
                 statusLabel = "Warning";
                 barColor = "bg-orange-500";
-                badgeBg = "bg-orange-500/20 text-orange-700 border-orange-500/30";
+                badgeBg = "bg-[#EF4444] text-white border-0 font-semibold";
                 glowColor = "shadow-sm shadow-orange-500/15";
               }
               

@@ -26,21 +26,21 @@ interface NextBooking {
 function getStatusColor(status: string) {
   switch (status) {
     case "pending":
-      return "bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/30";
+      return "bg-[#FACC15] text-[#111827]";
     case "requested":
-      return "bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/30";
+      return "bg-[#FACC15] text-[#111827]";
     case "confirmed":
-      return "bg-green-500/20 text-green-700 dark:text-green-300 border-green-500/30";
+      return "bg-[#3B82F6] text-white";
     case "in_progress":
-      return "bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30";
+      return "bg-[#8B5CF6] text-white";
     case "completed":
-      return "bg-slate-500/20 text-slate-700 dark:text-slate-300 border-slate-500/30";
+      return "bg-[#10B981] text-white";
     case "canceled":
-      return "bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/30";
+      return "bg-[#EF4444] text-white font-semibold";
     case "rejected":
-      return "bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/30";
+      return "bg-[#EF4444] text-white font-semibold";
     default:
-      return "bg-gray-500/20 text-gray-700 dark:text-gray-300 border-gray-500/30";
+      return "bg-slate-500 text-white";
   }
 }
 
@@ -146,8 +146,7 @@ export function NextBookingTile() {
             </p>
           </div>
           <Badge
-            variant="outline"
-            className={`text-xs font-medium border ${getStatusColor(nextBooking.status)}`}
+            className={`text-xs font-semibold rounded-full border-0 inline-flex px-3 py-1.5 ${getStatusColor(nextBooking.status)}`}
             data-testid={`booking-status-badge-${nextBooking.status}`}
           >
             {getStatusLabel(nextBooking.status)}

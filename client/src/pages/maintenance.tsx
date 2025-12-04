@@ -134,10 +134,10 @@ export default function Maintenance() {
             <div className="space-y-3">
               {scheduledAppointments.map((appointment, idx) => {
                 const statusColors: Record<string, string> = {
-                  tentative: "bg-yellow-500/20 text-yellow-700 border-yellow-500/50",
-                  confirmed: "bg-green-500/20 text-green-700 border-green-500/50",
-                  completed: "bg-blue-500/20 text-blue-700 border-blue-500/50",
-                  cancelled: "bg-muted/20 text-muted-foreground border-muted/50",
+                  tentative: "bg-[#FACC15] text-[#111827] border-0 font-semibold",
+                  confirmed: "bg-[#3B82F6] text-white border-0 font-semibold",
+                  completed: "bg-[#10B981] text-white border-0 font-semibold",
+                  cancelled: "bg-[#EF4444] text-white border-0 font-semibold",
                 };
                 const statusLabels: Record<string, string> = {
                   tentative: "Pending Confirmation",
