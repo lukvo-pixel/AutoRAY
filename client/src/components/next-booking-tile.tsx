@@ -17,7 +17,7 @@ interface NextBooking {
   mechanicName: string;
   mechanicId?: string;
   vehicleName: string;
-  status: "pending" | "requested" | "confirmed" | "in_progress" | "completed" | "canceled" | "rejected";
+  status: "pending" | "accepted" | "requested" | "confirmed" | "in_progress" | "in_service" | "completed" | "canceled" | "rejected";
   mechanicAddress?: string;
   shopName?: string;
   scheduledTime?: Date | null;
@@ -77,16 +77,17 @@ export function NextBookingTile() {
     
     setIsCanceling(true);
     try {
-      // IMMEDIATELY mark as canceled BEFORE API call
-      setIsCanceled(true);
-      
-      // Cancel the booking on backend
+      // Cancel the booking on backend (status changes to "canceled" immediately)
       await apiRequest("POST", `/api/bookings/${nextBooking.id}/cancel`, {});
       
-      // Set query data to null - appointment is now canceled and won't be returned by /api/bookings/next
+      // IMMEDIATELY mark as canceled in UI
+      setIsCanceled(true);
+      
+      // Set query data to null - appointment is now canceled
       queryClient.setQueryData(["/api/bookings/next"], null);
       
-      // Invalidate other booking lists
+      // Invalidate ALL booking-related queries to sync with DB
+      await queryClient.invalidateQueries({ queryKey: ["/api/bookings/next"] });
       await queryClient.invalidateQueries({ queryKey: ["/api/user/bookings"] });
       await queryClient.invalidateQueries({ queryKey: ["/api/user/bookings/calendar"] });
       

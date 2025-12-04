@@ -9,7 +9,7 @@ export interface NextBooking {
   mechanicName: string;
   mechanicId?: string;
   vehicleName: string;
-  status: "pending" | "confirmed" | "in_progress";
+  status: "pending" | "accepted" | "in_service" | "confirmed" | "in_progress" | "canceled";
   mechanicAddress?: string;
   shopName?: string;
   scheduledTime?: Date | null;
@@ -42,10 +42,8 @@ export async function getNextBooking(userId: string): Promise<NextBooking | null
         and(
           eq(bookings.userId, userId),
           inArray(bookings.status, ["pending", "accepted", "in_service"]),
-          or(
-            gte(bookings.preferredDate, new Date()),
-            isNull(bookings.preferredDate)
-          )
+          // Explicitly exclude canceled appointments
+          gte(bookings.preferredDate, new Date())
         )
       )
       .orderBy(bookings.preferredDate)
