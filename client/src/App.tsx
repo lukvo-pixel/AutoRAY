@@ -315,9 +315,7 @@ function Router() {
 }
 
 function AppContent() {
-  console.log("[APP_CONTENT] Starting AppContent render");
   const { isAuthenticated, isLoading } = useAuth();
-  console.log("[APP_CONTENT] Auth state:", { isAuthenticated, isLoading });
   const [backgroundTheme, setBackgroundTheme] = useState<"default" | "neon" | "cyberpunk" | "matrix" | "sunset">(() => {
     return (localStorage.getItem("dashboard-background") as "default" | "neon" | "cyberpunk" | "matrix" | "sunset") || "default";
   });
@@ -354,12 +352,8 @@ function AppContent() {
   };
 
   if (isLoading || !isAuthenticated) {
-    console.log("[APP_CONTENT] Rendering unauthenticated view");
     return (
       <>
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', padding: '20px', background: 'red', color: 'white', zIndex: 99999, fontSize: '24px' }}>
-          DEBUG: App is loading (Auth: {isAuthenticated ? 'Yes' : 'No'}, Loading: {isLoading ? 'Yes' : 'No'})
-        </div>
         <Toaster />
         <Router />
       </>
@@ -409,7 +403,6 @@ function AppContent() {
 }
 
 function App() {
-  console.log("[APP] Rendering main App component");
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>

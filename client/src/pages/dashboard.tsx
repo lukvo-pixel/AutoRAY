@@ -33,46 +33,51 @@ import { EvoSyncPredictiveMaintenance } from "@/components/evosync-predictive-ma
 
 // Performance Insights Component
 function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
-  // Baseline specs for 2012 Infiniti G37
-  const baselineSpecs = {
-    horsepower: 328,
-    torque: 269,
-    engine: "3.7L V6",
-    powerToWeightRatio: 0.0871,
-    zero60Time: 5.3,
-  };
-
-  const [specsData, setSpecsData] = useState<any>(baselineSpecs);
+  const [specs, setSpecs] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!vehicleId) return;
+    if (!vehicleId) {
+      setLoading(false);
+      return;
+    }
     
+    setLoading(true);
     fetch(`/api/vehicle-specs/${vehicleId}`, { credentials: 'include' })
       .then(res => res.json())
       .then(data => {
-        if (data?.horsepower) {
-          setSpecsData(data);
-        }
+        console.log("[Performance] Got specs:", data);
+        setSpecs(data);
+        setLoading(false);
       })
-      .catch(() => {
-        // Keep baseline specs on error
+      .catch(err => {
+        console.error("[Performance] Fetch error:", err);
+        setLoading(false);
       });
   }, [vehicleId]);
 
-  const specs = specsData || {};
+  if (loading) {
+    return (
+      <Card className="border-primary/10 bg-gradient-to-br from-cyan-500/10 via-primary/5 to-transparent">
+        <CardContent className="pt-4">
+          <Skeleton className="h-32" />
+        </CardContent>
+      </Card>
+    );
+  }
 
   const hp = specs?.horsepower;
   const torque = specs?.torque;
   const engine = specs?.engine;
-  const ratio = typeof specs?.powerToWeightRatio === 'number' ? specs.powerToWeightRatio : 0;
+  const ratio = specs?.powerToWeightRatio || 0;
   const z60 = specs?.zero60Time;
 
   let rating = "Poor", color = "text-red-500", bars = 1;
   if (ratio > 0.12 || (z60 && z60 < 4)) { 
     rating = "Excellent"; color = "text-green-500"; bars = 4; 
-  } else if (ratio > 0 && ratio >= 0.09 || (z60 && z60 >= 4 && z60 <= 5.9)) { 
+  } else if (ratio >= 0.09 || (z60 && z60 >= 4 && z60 <= 5.9)) { 
     rating = "Good"; color = "text-blue-500"; bars = 3; 
-  } else if (ratio > 0 && ratio >= 0.06 || (z60 && z60 >= 6 && z60 <= 7.9)) { 
+  } else if (ratio >= 0.06 || (z60 && z60 >= 6 && z60 <= 7.9)) { 
     rating = "Fair"; color = "text-yellow-500"; bars = 2; 
   }
 
@@ -103,7 +108,7 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
           </div>
           <div className="space-y-1 p-3 bg-white/5 rounded-lg border border-white/10">
             <p className="text-xs text-muted-foreground">Power-to-Weight</p>
-            <p className="text-xl font-bold text-cyan-400">{ratio > 0 ? `${ratio.toFixed(4)} hp/lb` : "N/A"}</p>
+            <p className="text-xl font-bold text-cyan-400">{ratio ? `${ratio.toFixed(4)} hp/lb` : "N/A"}</p>
           </div>
           <div className="space-y-1 p-3 bg-white/5 rounded-lg border border-white/10">
             <p className="text-xs text-muted-foreground">0–60 mph</p>
@@ -127,9 +132,6 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
 export default function Dashboard() {
-  // DIAGNOSTIC: Test if dashboard renders at all
-  console.log("[DASHBOARD] Component starting to render");
-  
   const { t } = useTranslation();
   const [, navigate] = useLocation();
   const [backgroundTheme, setBackgroundTheme] = useState<BackgroundTheme>(() => {
@@ -140,13 +142,9 @@ export default function Dashboard() {
   });
   const [hologramModelPath, setHologramModelPath] = useState<string | null>(null);
   const [selectedInsight, setSelectedInsight] = useState<any>(null);
-  const [showProactiveCard, setShowProactiveCard] = useState(true);
-  const { data: vehiclesData, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
+  const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
   });
-
-  // SAFEGUARD: Ensure vehicles is always an array
-  const vehicles = Array.isArray(vehiclesData) ? vehiclesData : [];
 
   const { data: recentMaintenance, isLoading: maintenanceLoading } = useQuery<MaintenanceRecord[]>({
     queryKey: ["/api/maintenance/recent"],
@@ -168,21 +166,8 @@ export default function Dashboard() {
 
   // Get active vehicle or use first vehicle as default
   const activeVehicle = activeVehicleId 
-    ? vehicles.find(v => v?.id === activeVehicleId) || vehicles[0]
-    : vehicles[0];
-
-  // FIX: Reset activeVehicleId if the selected vehicle was deleted
-  useEffect(() => {
-    if (activeVehicleId && activeVehicle === undefined && vehicles.length > 0) {
-      // Vehicle was deleted - reset to first vehicle
-      setActiveVehicleId(vehicles[0]?.id || null);
-      localStorage.setItem("dashboard-activeVehicleId", vehicles[0]?.id || "");
-    } else if (vehicles.length === 0) {
-      // No vehicles left - clear selection
-      setActiveVehicleId(null);
-      localStorage.removeItem("dashboard-activeVehicleId");
-    }
-  }, [vehicles]);
+    ? vehicles?.find(v => v.id === activeVehicleId) || vehicles?.[0]
+    : vehicles?.[0];
 
   // Persist activeVehicleId when it changes and invalidate old cache
   useEffect(() => {
@@ -196,9 +181,8 @@ export default function Dashboard() {
   }, [activeVehicle?.id]);
 
   // Get vehicle-specific maintenance intervals based on make/model/year
-  const getVehicleSpecificIntervals = (vehicle?: Vehicle): Record<string, number> => {
-    if (!vehicle) return {};
-    const key = `${vehicle?.year || ""}-${vehicle?.make || ""}-${vehicle?.model || ""}`.toLowerCase();
+  const getVehicleSpecificIntervals = (vehicle: Vehicle): Record<string, number> => {
+    const key = `${vehicle.year}-${vehicle.make}-${vehicle.model}`.toLowerCase();
     
     // OEM-accurate intervals for specific vehicles
     const vehicleIntervals: Record<string, Record<string, number>> = {
@@ -232,9 +216,8 @@ export default function Dashboard() {
   };
 
   // Calculate mileage-based alerts with correct OEM intervals
-  const calculateMileageAlerts = (vehicle?: Vehicle) => {
-    if (!vehicle) return { "Overdue": [], "Due Soon": [], "Routine": [] };
-    const currentMileage = vehicle?.currentMileage || 0;
+  const calculateMileageAlerts = (vehicle: Vehicle) => {
+    const currentMileage = vehicle.currentMileage || 0;
     const intervals = getVehicleSpecificIntervals(vehicle);
     const alerts: Record<string, any[]> = { "Overdue": [], "Due Soon": [], "Routine": [] };
     
@@ -317,7 +300,7 @@ export default function Dashboard() {
     if (!activeVehicle?.id) return;
     
     // Check if analytics are missing
-    const hasSystemHealth = Array.isArray(systemHealth) && systemHealth.length > 0;
+    const hasSystemHealth = systemHealth && !!systemHealth.id;
     const hasSmartAnalytics = vehicleAnalytics && Object.keys(vehicleAnalytics).length > 0;
     const hasForecasts = forecasts && forecasts.length > 0;
     
@@ -381,7 +364,7 @@ export default function Dashboard() {
     : t('dashboard.noUpcomingServices');
 
   const stats = {
-    totalVehicles: (vehicles || []).length,
+    totalVehicles: vehicles?.length || 0,
     servicesThisMonth: 0,
     nextServiceDue: null,
     totalMileage: activeVehicle?.currentMileage || 0,
@@ -449,13 +432,13 @@ export default function Dashboard() {
       icon: TrendingUp, 
       color: "purple-500",
       gradient: "from-purple-500/20 via-purple-500/10 to-purple-500/5",
-      description: activeVehicle ? `${activeVehicle?.year || ""} ${activeVehicle?.make || ""} ${activeVehicle?.model || ""}` : t('dashboard.acrossAllVehicles'),
+      description: activeVehicle ? `${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}` : t('dashboard.acrossAllVehicles'),
       accentColor: "bg-purple-500"
     },
   ];
 
   // If no vehicles exist, show add vehicle prompt
-  if (!vehiclesLoading && vehicles.length === 0) {
+  if (!vehiclesLoading && (!vehicles || vehicles.length === 0)) {
     return (
       <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500 flex items-center justify-center`}>
         <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
@@ -490,7 +473,7 @@ export default function Dashboard() {
   }
 
   // If no active vehicle selected, show selection prompt
-  if (!activeVehicle && vehicles.length > 0) {
+  if (!activeVehicle && vehicles && vehicles.length > 0) {
     return (
       <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500 flex items-center justify-center`}>
         <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
@@ -519,10 +502,10 @@ export default function Dashboard() {
                 <SelectValue placeholder="Choose a vehicle..." />
               </SelectTrigger>
               <SelectContent>
-                {(vehicles || []).map((vehicle) => (
-                  <SelectItem key={vehicle?.id || ""} value={vehicle?.id || ""}>
-                    {vehicle?.year || ""} {vehicle?.make || ""} {vehicle?.model || ""}
-                    {vehicle?.nickname && ` - ${vehicle.nickname}`}
+                {vehicles.map((vehicle) => (
+                  <SelectItem key={vehicle.id} value={vehicle.id}>
+                    {vehicle.year} {vehicle.make} {vehicle.model}
+                    {vehicle.nickname && ` - ${vehicle.nickname}`}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -537,6 +520,8 @@ export default function Dashboard() {
   }
 
   // Main dashboard return with all content
+  const [showProactiveCard, setShowProactiveCard] = useState(true);
+
   return (
     <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500`} style={{
       background: "linear-gradient(145deg, #0A0F18 0%, #111826 60%, #0F0F19 100%)",
@@ -618,7 +603,7 @@ export default function Dashboard() {
           
           {/* Bottom Row: Vehicle Selector + Description */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 pt-1 border-t border-primary/10">
-            {vehicles.length > 0 && (
+            {vehicles && vehicles.length > 0 && (
               <div className="flex items-center gap-1.5 flex-1 min-w-0">
                 <Select 
                   value={activeVehicle?.id || ""} 
@@ -631,10 +616,10 @@ export default function Dashboard() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {(vehicles || []).map((vehicle) => (
-                      <SelectItem key={vehicle?.id || ""} value={vehicle?.id || ""} data-testid={`vehicle-option-${vehicle?.id}`}>
-                        {vehicle?.year || ""} {vehicle?.make || ""} {vehicle?.model || ""}
-                        {vehicle?.nickname && ` - ${vehicle.nickname}`}
+                    {vehicles.map((vehicle) => (
+                      <SelectItem key={vehicle.id} value={vehicle.id} data-testid={`vehicle-option-${vehicle.id}`}>
+                        {vehicle.year} {vehicle.make} {vehicle.model}
+                        {vehicle.nickname && ` - ${vehicle.nickname}`}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -680,12 +665,13 @@ export default function Dashboard() {
         </CardHeader>
         <CardContent className="relative z-10 pt-2">
           <div className="hologram-grid" />
-          <div className="hologram-viewer-container group" style={{ height: "auto", minHeight: "200px", maxHeight: "400px" }}>
+          <div className="hologram-viewer-container group">
             <CarHologramViewer 
               className="w-full h-full"
               autoRotate={true}
               initialDistance={0.65}
               modelPath={hologramModelPath || undefined}
+              style={{ height: "auto", minHeight: "200px", maxHeight: "400px" }}
             />
             {/* Circular Play/Pause Button on Hover */}
             <button 
