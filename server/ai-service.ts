@@ -21,13 +21,22 @@ console.log('[EvoSync Init] Initializing OpenAI client...', {
   apiKeyPrefix: process.env.OPENAI_API_KEY ? process.env.OPENAI_API_KEY.substring(0, 10) + '...' : 'MISSING'
 });
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY || '',
+const apiKey = process.env.OPENAI_API_KEY;
+
+console.log('[EvoSync Init] OpenAI API Key status:', {
+  hasKey: !!apiKey,
+  keyLength: apiKey?.length || 0,
+  keyPrefix: apiKey ? apiKey.substring(0, 20) + '...' : 'MISSING',
+  env: process.env.NODE_ENV,
 });
 
-if (!process.env.OPENAI_API_KEY) {
-  console.error('[EvoSync ERROR] OPENAI_API_KEY environment variable is not set! EvoSync features will not work.');
+if (!apiKey) {
+  console.error('[EvoSync CRITICAL] OPENAI_API_KEY is NOT set in environment! AI features will not work.');
 }
+
+const openai = new OpenAI({
+  apiKey: apiKey || 'placeholder-key-not-set',
+});
 
 // Type for EvoSync AI responses with confidence metadata
 export type EvoSyncAiResponse = {

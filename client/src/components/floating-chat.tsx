@@ -159,10 +159,21 @@ export function FloatingChat() {
         setIsStreaming(false);
         
         return { success: true };
-      } catch (error) {
+      } catch (error: any) {
         console.error('[EvoSync Chat] Error:', error);
-        setIsStreaming(false);
+        
+        const errorMessage = error.message || 'Failed to get AI response';
+        const errorMsg: ChatMessage = {
+          id: `error-${Date.now()}`,
+          role: "assistant",
+          content: `Sorry, I encountered an error: ${errorMessage}. Please try again or check if the AI service is configured.`,
+          createdAt: new Date().toISOString(),
+        };
+        
+        setChatHistory(prev => [...prev, errorMsg]);
         setStreamingMessage("");
+        setIsStreaming(false);
+        
         throw error;
       }
     },
