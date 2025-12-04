@@ -181,17 +181,14 @@ export default function CarSellerDashboard() {
 
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Back Button */}
-        <Link href="/explore/cars">
-          <Button
-            variant="outline"
-            size="sm"
-            className="border-cyan-500/30 hover:border-cyan-500/60 text-cyan-400 mb-4"
-            data-testid="button-back-car-finder"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Car Finder
-          </Button>
-        </Link>
+        <button
+          onClick={() => navigate("/explore/cars")}
+          className="inline-flex items-center gap-2 px-3 py-1.5 text-sm border border-cyan-500/30 hover:border-cyan-500/60 text-cyan-400 rounded hover:bg-cyan-500/10 transition-all mb-4"
+          data-testid="button-back-car-finder"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Car Finder
+        </button>
 
         {/* Header Section */}
         <div className="space-y-2 animate-fade-in">
