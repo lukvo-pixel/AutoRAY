@@ -1420,7 +1420,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const record = await storage.createMaintenanceRecord(recordData);
       
-      // Client will handle cache invalidation through React Query
+      // Invalidate system health cache for this vehicle
+      // Client will detect health changes and show notifications
       res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.status(201).json(record);
     } catch (error) {

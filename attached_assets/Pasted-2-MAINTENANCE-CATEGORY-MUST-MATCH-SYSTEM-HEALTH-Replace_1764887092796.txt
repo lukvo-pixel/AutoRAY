@@ -1,0 +1,117 @@
+2. MAINTENANCE CATEGORY MUST MATCH SYSTEM HEALTH
+
+Replace the current categories with these exact categories, because these are the system-health sections:
+
+Brakes
+
+Engine
+
+Steering
+
+Transmission
+
+Cooling
+
+Exhaust
+
+Suspension
+
+Electrical
+
+Fuel
+
+Tires
+
+Battery
+
+Air Filters
+
+The Maintenance Category dropdown must use ONLY these values.
+
+3. MAINTENANCE ITEM MUST BECOME A CONTROLLED DROPDOWN
+
+Right now it is a text field. That is incorrect.
+
+When the user selects a Maintenance Category,
+the Maintenance Item dropdown should populate with the correct sub-items.
+
+Example mappings:
+
+Brakes → "Brake Pads", "Rotors", "Brake Fluid"
+Engine → "Oil Change", "Spark Plugs", "Timing Belt", "General Engine Service"
+Tires → "Tire Rotation", "Tire Replacement", "Wheel Alignment"
+Battery → "Battery Replacement", "Battery Test"
+Air Filters → "Cabin Filter", "Engine Air Filter"
+Transmission → "Transmission Flush", "Transmission Service"
+Cooling → "Coolant Flush", "Radiator Service", "Water Pump"
+Electrical → "Electrical Diagnostic", "Alternator", "Starter"
+Exhaust → "Muffler Replacement", "Exhaust Inspection"
+Suspension → "Shocks", "Struts", "Suspension Diagnostic"
+Fuel → "Fuel Pump", "Fuel Filter", "Fuel System Cleaning"
+
+
+Populate the dropdown dynamically based on the category.
+
+4. SYSTEM HEALTH MUST UPDATE WHEN MAINTENANCE IS ADDED
+
+When a user submits maintenance:
+
+Identify the category → update corresponding system-health percentage.
+
+Use a simple rule until AI logic is added:
+
+If maintenance is logged for that category, increase its system-health value by 10–25% (but max 100%).
+
+Update the health bar immediately in the Dashboard.
+
+5. ADD A DASHBOARD NOTIFICATION WHEN SYSTEM HEALTH UPDATES
+
+When maintenance affects system health:
+
+Show a dashboard notification such as:
+
+“System Health Updated — Your Engine status has improved.”
+
+Notification requirements:
+
+Should appear in the Dashboard notification center
+
+Should fade out after 5–7 seconds
+
+Should stack if multiple categories are updated
+
+6. CLEAN UP THE MAINTENANCE UI BEHAVIOR
+
+Maintenance Category must be required
+
+Maintenance Item must be required
+
+Service Type should auto-generate suggested values
+
+Cost and notes are optional
+
+Save button must not submit unless all required fields are valid
+
+7. ENSURE ALL SYSTEMS ARE CONNECTED
+
+Maintenance updates Service History
+
+Service History updates System Health
+
+System Health updates Dashboard
+
+Dashboard triggers notifications
+
+Everything must be synchronized.
+
+**DO NOT TOUCH ANYTHING ELSE.
+
+Only fix exactly what is written.**
+
+Send ONLY the updated component files and backend logic needed for:
+
+Maintenance form
+
+System health updater
+
+Dashboard notifications

@@ -1000,19 +1000,18 @@ export type InsertVizoMessage = z.infer<typeof insertVizoMessageSchema>;
 
 // Maintenance Categories
 export const MAINTENANCE_CATEGORIES = [
-  "Oil Change",
-  "Filter Replacement",
-  "Tire Maintenance",
   "Brakes",
-  "Battery",
-  "Transmission",
   "Engine",
+  "Steering",
+  "Transmission",
+  "Cooling",
+  "Exhaust",
   "Suspension",
   "Electrical",
-  "Cooling System",
-  "Fuel System",
-  "Exhaust System",
-  "Other",
+  "Fuel",
+  "Tires",
+  "Battery",
+  "Air Filters",
 ];
 
 // Service Pricing table for mechanic shops

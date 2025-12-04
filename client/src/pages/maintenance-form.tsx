@@ -24,6 +24,22 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
+// Category to maintenance items mapping (system health aligned)
+const CATEGORY_ITEMS_MAP: Record<string, string[]> = {
+  "Brakes": ["Brake Pads", "Rotors", "Brake Fluid"],
+  "Engine": ["Oil Change", "Spark Plugs", "Timing Belt", "General Engine Service"],
+  "Tires": ["Tire Rotation", "Tire Replacement", "Wheel Alignment"],
+  "Battery": ["Battery Replacement", "Battery Test"],
+  "Air Filters": ["Cabin Filter", "Engine Air Filter"],
+  "Transmission": ["Transmission Flush", "Transmission Service"],
+  "Cooling": ["Coolant Flush", "Radiator Service", "Water Pump"],
+  "Electrical": ["Electrical Diagnostic", "Alternator", "Starter"],
+  "Exhaust": ["Muffler Replacement", "Exhaust Inspection"],
+  "Suspension": ["Shocks", "Struts", "Suspension Diagnostic"],
+  "Fuel": ["Fuel Pump", "Fuel Filter", "Fuel System Cleaning"],
+  "Steering": ["Steering Inspection", "Steering Fluid", "Steering Rack Service"],
+};
+
 const SERVICE_TYPES = [
   "Oil Change",
   "Tire Rotation", 
@@ -311,13 +327,8 @@ export default function MaintenanceForm() {
 
   // Get all maintenance items from selected category
   const availableItems: Array<{ name: string; intervalMiles: number | null; intervalMonths: number | null }> = [];
-  if (selectedCategory) {
-    for (const [categoryKey, category] of Object.entries(MAINTENANCE_CATEGORIES)) {
-      if (category.name === selectedCategory) {
-        availableItems.push(...category.items);
-        break;
-      }
-    }
+  if (selectedCategory && CATEGORY_ITEMS_MAP[selectedCategory]) {
+    availableItems.push(...CATEGORY_ITEMS_MAP[selectedCategory].map(name => ({ name, intervalMiles: null, intervalMonths: null })));
   }
   
   // Helper function to format interval
@@ -555,7 +566,7 @@ export default function MaintenanceForm() {
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent className="max-h-[300px] z-50" side="bottom" sideOffset={4}>
-                                  {MAINTENANCE_CATEGORIES.map((category) => (
+                                  {MAINTENANCE_CATEGORIES && MAINTENANCE_CATEGORIES.map((category) => (
                                     <SelectItem key={category} value={category}>
                                       {category}
                                     </SelectItem>
