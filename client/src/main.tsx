@@ -4,9 +4,20 @@ import "./index.css";
 import "@uppy/core/css/style.min.css";
 import "@uppy/dashboard/css/style.min.css";
 
+console.log("[MAIN] Starting React application");
+
 // Set default zoom to 75% on initial page load
 if (document.body.style.zoom === '') {
   document.body.style.zoom = '75%';
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+const rootElement = document.getElementById("root");
+console.log("[MAIN] Root element:", rootElement);
+
+if (rootElement) {
+  console.log("[MAIN] Creating React root and rendering App");
+  createRoot(rootElement).render(<App />);
+  console.log("[MAIN] Render called");
+} else {
+  console.error("[MAIN] Root element not found!");
+}

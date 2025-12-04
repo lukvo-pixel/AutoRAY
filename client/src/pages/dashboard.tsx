@@ -127,6 +127,9 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
 export default function Dashboard() {
+  // DIAGNOSTIC: Test if dashboard renders at all
+  console.log("[DASHBOARD] Component starting to render");
+  
   const { t } = useTranslation();
   const [, navigate] = useLocation();
   const [backgroundTheme, setBackgroundTheme] = useState<BackgroundTheme>(() => {
