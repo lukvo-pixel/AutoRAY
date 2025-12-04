@@ -126,9 +126,11 @@ export default function MaintenanceForm() {
       await queryClient.invalidateQueries({ queryKey: ["/api/maintenance"], refetchType: 'all' });
       await queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recent"], refetchType: 'all' });
       await queryClient.invalidateQueries({ queryKey: ["/api/maintenance/upcoming"], refetchType: 'all' });
+      // Invalidate system health to trigger dashboard refetch + notification
+      await queryClient.invalidateQueries({ queryKey: ["/api/system-health"], refetchType: 'all' });
       toast({
         title: "Maintenance added!",
-        description: "Your service record has been saved successfully",
+        description: "Your service record has been saved successfully. System health updated!",
       });
     },
     onError: (error: Error) => {

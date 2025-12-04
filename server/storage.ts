@@ -256,6 +256,8 @@ export interface IStorage {
   // Vehicle knowledge operations
   getAllUniqueMakesModels(): Promise<any[]>;
   getSystemHealthScores(vehicleId: string): Promise<SystemHealthScore | undefined>;
+  getAllSystemHealthScores(vehicleId: string): Promise<SystemHealthScore[]>;
+  updateSystemHealthAfterMaintenance(userId: string, vehicleId: string, category: string): Promise<number>;
 
   // Seller profile operations
   getSellerProfile(userId: string): Promise<SellerProfile | undefined>;
@@ -1490,6 +1492,74 @@ export class DatabaseStorage implements IStorage {
       return score;
     } catch (error) {
       return undefined;
+    }
+  }
+
+  async getAllSystemHealthScores(vehicleId: string): Promise<SystemHealthScore[]> {
+    try {
+      return await db
+        .select()
+        .from(systemHealthScores)
+        .where(eq(systemHealthScores.vehicleId, vehicleId));
+    } catch (error) {
+      return [];
+    }
+  }
+
+  async updateSystemHealthAfterMaintenance(userId: string, vehicleId: string, category: string): Promise<number> {
+    const HEALTH_BOOSTS: Record<string, number> = {
+      "Brakes": 20,
+      "Tires": 20,
+      "Cooling": 25,
+      "Electrical": 15,
+      "Engine": 20,
+      "Battery": 30,
+      "Transmission": 20,
+      "Fuel": 20,
+      "Suspension": 20,
+      "Air Filters": 15,
+      "Exhaust": 15,
+      "Steering": 15,
+    };
+
+    const boost = HEALTH_BOOSTS[category] || 10;
+
+    try {
+      const [existing] = await db
+        .select()
+        .from(systemHealthScores)
+        .where(and(
+          eq(systemHealthScores.vehicleId, vehicleId),
+          eq(systemHealthScores.systemName, category)
+        ));
+
+      const currentHealth = existing?.healthScore || 50;
+      const newHealth = Math.min(100, currentHealth + boost);
+
+      if (existing) {
+        await db
+          .update(systemHealthScores)
+          .set({ 
+            healthScore: newHealth,
+            lastAssessedAt: new Date(),
+            updatedAt: new Date()
+          })
+          .where(eq(systemHealthScores.id, existing.id));
+      } else {
+        await db.insert(systemHealthScores).values({
+          userId,
+          vehicleId,
+          systemName: category,
+          healthScore: newHealth,
+          baseline: 50,
+          lastAssessedAt: new Date(),
+        });
+      }
+
+      return newHealth;
+    } catch (error) {
+      console.error("Error updating system health after maintenance:", error);
+      return 0;
     }
   }
 

@@ -1420,7 +1420,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const record = await storage.createMaintenanceRecord(recordData);
       
-      // Invalidate system health cache for this vehicle
+      // Update system health for the maintenance category
+      const newHealth = await storage.updateSystemHealthAfterMaintenance(
+        userId, 
+        recordData.vehicleId, 
+        recordData.category
+      );
+      console.log(`[System Health] Updated ${recordData.category} health to ${newHealth}%`);
+      
       // Client will detect health changes and show notifications
       res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.status(201).json(record);
@@ -2133,11 +2140,28 @@ You behave EXACTLY like a real professional mechanic.
 
       // DYNAMIC: Calculate real system health based on mileage + vehicle age + maintenance history
       const healthScores = calculateSystemHealthScores(vehicle, maintenanceRecords);
-      const systemHealth = Object.entries(healthScores).map(([systemName, data]) => ({
-        systemName,
-        healthScore: Math.round(data.healthScore),
-        confidence: data.confidence as "high" | "medium" | "low"
-      }));
+      
+      // Fetch stored health scores from database (boosted by maintenance)
+      const storedHealthScores = await storage.getAllSystemHealthScores(vehicleId);
+      const storedHealthMap: Record<string, number> = {};
+      storedHealthScores.forEach(score => {
+        if (score.systemName && score.healthScore !== null) {
+          storedHealthMap[score.systemName] = score.healthScore;
+        }
+      });
+      
+      // Merge calculated and stored values - use MAX of both (stored boost takes precedence if higher)
+      const systemHealth = Object.entries(healthScores).map(([systemName, data]) => {
+        const storedScore = storedHealthMap[systemName];
+        const calculatedScore = Math.round(data.healthScore);
+        // Use stored score if it exists and is higher, otherwise use calculated
+        const finalScore = storedScore !== undefined ? Math.max(storedScore, calculatedScore) : calculatedScore;
+        return {
+          systemName,
+          healthScore: Math.min(100, finalScore),
+          confidence: data.confidence as "high" | "medium" | "low"
+        };
+      });
       
       // Set no-cache headers to ensure fresh data
       res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
