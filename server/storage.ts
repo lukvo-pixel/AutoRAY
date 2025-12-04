@@ -1558,10 +1558,53 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  // Get bookings for a mechanic
+  // Get bookings for a mechanic with all related data (user, vehicle, mechanic)
   async getBookingsByMechanic(mechanicId: string): Promise<any[]> {
     try {
-      return await db.select().from(bookings).where(eq(bookings.mechanicId, mechanicId));
+      const { users, vehicles, mechanics } = await import("@shared/schema");
+      const result = await db
+        .select({
+          id: bookings.id,
+          userId: bookings.userId,
+          mechanicId: bookings.mechanicId,
+          vehicleId: bookings.vehicleId,
+          conversationId: bookings.conversationId,
+          serviceNeeded: bookings.serviceNeeded,
+          additionalDetails: bookings.additionalDetails,
+          preferredDate: bookings.preferredDate,
+          status: bookings.status,
+          canceledAt: bookings.canceledAt,
+          createdAt: bookings.createdAt,
+          updatedAt: bookings.updatedAt,
+          user: {
+            id: users.id,
+            firstName: users.firstName,
+            lastName: users.lastName,
+            email: users.email,
+            phoneNumber: users.phoneNumber,
+          },
+          vehicle: {
+            id: vehicles.id,
+            year: vehicles.year,
+            make: vehicles.make,
+            model: vehicles.model,
+            vin: vehicles.vin,
+            currentMileage: vehicles.currentMileage,
+          },
+          mechanic: {
+            id: mechanics.id,
+            businessName: mechanics.businessName,
+            address: mechanics.address,
+          },
+        })
+        .from(bookings)
+        .leftJoin(users, eq(bookings.userId, users.id))
+        .leftJoin(vehicles, eq(bookings.vehicleId, vehicles.id))
+        .leftJoin(mechanics, eq(bookings.mechanicId, mechanics.id))
+        .where(eq(bookings.mechanicId, mechanicId))
+        .orderBy(bookings.preferredDate);
+      
+      return result;
     } catch (error) {
       console.error("Failed to get bookings for mechanic:", error);
       return [];
