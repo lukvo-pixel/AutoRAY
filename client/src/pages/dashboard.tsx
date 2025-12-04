@@ -137,6 +137,7 @@ export default function Dashboard() {
   });
   const [hologramModelPath, setHologramModelPath] = useState<string | null>(null);
   const [selectedInsight, setSelectedInsight] = useState<any>(null);
+  const [showProactiveCard, setShowProactiveCard] = useState(true);
   const { data: vehiclesData, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
   });
@@ -533,8 +534,6 @@ export default function Dashboard() {
   }
 
   // Main dashboard return with all content
-  const [showProactiveCard, setShowProactiveCard] = useState(true);
-
   return (
     <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500`} style={{
       background: "linear-gradient(145deg, #0A0F18 0%, #111826 60%, #0F0F19 100%)",
