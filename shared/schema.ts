@@ -101,15 +101,6 @@ export const vehicles = pgTable("vehicles", {
   climate: varchar("climate", { length: 100 }), // Optional: climate/weather conditions (e.g., "hot/humid", "cold/snowy")
   vehicleConditionNotes: text("vehicle_condition_notes"), // Optional: user notes about vehicle condition
   lastServiceType: varchar("last_service_type", { length: 50 }), // Track last service type for AI context
-  performanceSpecs: jsonb("performance_specs").$type<{
-    horsepower?: number;
-    torque?: number;
-    curbWeight?: number;
-    zero60Time?: number;
-    engine?: string;
-    source?: string;
-    fetchedAt?: string;
-  }>(), // Store fetched performance specs
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

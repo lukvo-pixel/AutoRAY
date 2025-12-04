@@ -951,29 +951,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Import helper functions
       const { fetchFromCarQuery, getBaselineSpecs, estimatePowerToWeightRatio, estimate0to60Time } = require('./carquery-helper');
       
-      let specs = vehicle.performanceSpecs;
+      console.log(`[Performance API] Fetching specs from CarQuery for ${vehicle.year} ${vehicle.make} ${vehicle.model}`);
+      const apiSpecs = await fetchFromCarQuery(vehicle.year, vehicle.make, vehicle.model);
       
-      // If specs not in DB, try to fetch from API
-      if (!specs || !specs.horsepower) {
-        console.log(`[Performance API] Fetching specs from CarQuery for ${vehicle.year} ${vehicle.make} ${vehicle.model}`);
-        const apiSpecs = await fetchFromCarQuery(vehicle.year, vehicle.make, vehicle.model);
-        
-        if (apiSpecs && apiSpecs.horsepower) {
-          specs = apiSpecs;
-          // Save to database for future requests
-          try {
-            await storage.updateVehicle(vehicleId, { performanceSpecs: specs });
-            console.log(`[Performance API] Specs saved to database`);
-          } catch (dbError) {
-            console.warn(`[Performance API] Failed to save specs to database:`, dbError);
-          }
-        } else {
-          // Fall back to baseline specs
-          console.log(`[Performance API] API failed, using baseline specs`);
-          const baseline = getBaselineSpecs(vehicle.year, vehicle.make, vehicle.model);
-          if (baseline) {
-            specs = baseline;
-          }
+      let specs = null;
+      
+      if (apiSpecs && apiSpecs.horsepower) {
+        specs = apiSpecs;
+        console.log(`[Performance API] Successfully fetched from API`);
+      } else {
+        // Fall back to baseline specs
+        console.log(`[Performance API] API failed, using baseline specs`);
+        const baseline = getBaselineSpecs(vehicle.year, vehicle.make, vehicle.model);
+        if (baseline) {
+          specs = baseline;
         }
       }
 
