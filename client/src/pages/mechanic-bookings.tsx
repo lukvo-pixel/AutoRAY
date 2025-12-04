@@ -368,7 +368,7 @@ export default function MechanicBookingsPage() {
                     <Select
                       value={booking.status}
                       onValueChange={(newStatus) => handleQuickStatusUpdate(booking, newStatus)}
-                      disabled={updateStatusMutation.isPending}
+                      disabled={updatingStatus === booking.id}
                     >
                       <SelectTrigger 
                         className="w-full h-10 text-sm font-semibold bg-slate-900/60 border-cyan-500/40 hover:border-cyan-500/60 transition-colors"
