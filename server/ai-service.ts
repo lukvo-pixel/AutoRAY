@@ -198,6 +198,7 @@ export async function buildSystemHealthContext(vehicleId: string): Promise<strin
 }
 
 // Build vehicle context from user's vehicle and maintenance history
+// Now returns both string format and structured JSON with system health data
 export async function buildVehicleContext(userId: string, activeVehicleId?: string): Promise<string> {
   try {
     const vehicles = await storage.getVehicles(userId);
@@ -220,8 +221,21 @@ export async function buildVehicleContext(userId: string, activeVehicleId?: stri
     const maintenanceRecords = await storage.getMaintenanceRecords(userId, vehicle.id);
     const recentMaintenance = maintenanceRecords.slice(0, 10);
     
-    // Get system health context
+    // Get system health context - both summary string and structured data
     const systemHealthContext = await buildSystemHealthContext(vehicle.id);
+    
+    // Get all system health scores for structured data
+    const allSystemHealthScores = await storage.getAllSystemHealthScores(vehicle.id);
+    
+    // Build system health object with all 12 components mapped by name
+    const systemHealthMap: Record<string, number> = {};
+    if (allSystemHealthScores && Array.isArray(allSystemHealthScores)) {
+      allSystemHealthScores.forEach(score => {
+        if (score.systemName && score.healthScore !== null && score.healthScore !== undefined) {
+          systemHealthMap[score.systemName] = score.healthScore;
+        }
+      });
+    }
 
     // Format maintenance entries
     const maintenanceEntries = recentMaintenance.length > 0
@@ -264,6 +278,13 @@ export async function buildVehicleContext(userId: string, activeVehicleId?: stri
     
     const optionalContext = optionalSections.length > 0 ? '\n' + optionalSections.join('\n') : '';
     
+    // Format system health as structured data for AI
+    const systemHealthFormatted = Object.entries(systemHealthMap).length > 0
+      ? `System Health Scores (numeric values for AI analysis):\n${Object.entries(systemHealthMap)
+          .map(([name, score]) => `  - ${name}: ${score}%`)
+          .join('\n')}`
+      : "No system health data available";
+    
     const vehicleContext = `
 Year: ${vehicle.year}
 Make: ${vehicle.make}
@@ -276,6 +297,8 @@ Miles Since Service: ${vehicle.currentMileage && vehicle.lastServiceMileage ? (v
 Driving Behavior: ${vehicle.drivingBehavior || 'normal'}
 Oil Type: ${vehicle.vehicleType === 'electric' ? 'N/A (Electric)' : vehicle.oilType || 'not specified'}
 ${vehicle.vehicleType === 'electric' && vehicle.batteryHealthPercentage ? `Battery Health: ${vehicle.batteryHealthPercentage}%` : ''}${optionalContext}
+
+${systemHealthFormatted}
 
 Recent Maintenance History:
 ${maintenanceEntries}
@@ -946,12 +969,16 @@ export async function chatWithAIStream(
     const systemPromptContent = vehicleContext
       ? `You are EvoSync, an intelligent automotive assistant personalized for this user's vehicle.
 
-USER'S VEHICLE PROFILE:
-- Make/Model/Year: ${vehicleContext.vehicle?.year} ${vehicleContext.vehicle?.make} ${vehicleContext.vehicle?.model}
-- Current Mileage: ${vehicleContext.vehicle?.mileage} miles
-- Vehicle Type: ${vehicleContext.vehicle?.vehicleType || 'Standard'}
-- Last Service: ${vehicleContext.lastService?.type || 'No recorded service'} (${mileageSinceService} miles ago)
-- Predicted Next Service: ${vehicleContext.predictedNextService || 'No prediction yet'}
+${vehicleContext}
+
+GUARDRAIL - SYSTEM HEALTH DATA USAGE:
+When user asks about specific systems (brakes, tires, battery, engine, etc.):
+- MUST check if "System Health Scores" section exists in the context above
+- MUST reference the actual health percentage from that section
+- NEVER say "I don't have data" if health scores are provided above
+- NEVER estimate values when actual values exist
+- ALWAYS use provided health percentages as the source of truth for analysis
+- For system questions, start by stating the current health % before giving analysis
 
 PERSONALIZATION PROFILE:
 - Maintenance Style: ${userPreferences?.maintenanceStyle || 'balanced'}
@@ -960,35 +987,25 @@ PERSONALIZATION PROFILE:
 - Communication Style: ${userPreferences?.communicationStyle || 'balanced'}
 - Risk Tolerance: ${userPreferences?.riskTolerance || 'moderate'}
 - Urgency Level: ${actionTier}
-- Last Service Gap: ${mileageSinceService} miles
-- System Health: ${vehicleContext.systemHealth?.overallScore || 'not assessed'}%
 - Maintenance Pattern: ${maintenanceHistoryCount === 0 ? 'New owner' : 'Active'}
-- Critical Issues: ${vehicleContext.criticalIssueCount || 0}
 
 SYSTEM HEALTH ANALYSIS GUIDELINES:
 When analyzing or discussing system health, ALWAYS follow this format:
-1. Start with a clear summary of all system health readings
+1. Start with the actual health percentage from the "System Health Scores" section above
 2. Categorize by urgency:
    - URGENT (below 40%): Needs immediate attention, high priority repair
    - WARNING (40-70%): Plan service soon, monitor closely
    - HEALTHY (above 70%): Good condition, routine monitoring
 3. For each system concern, provide:
-   - Current health percentage
+   - Current health percentage (from context above)
    - What this means for the driver
    - Specific recommended action
    - Timeframe for action
-4. End with offer to create a reminder or schedule service
 
 HEALTH-BASED RESPONSE EXAMPLES:
-- Brakes at 35%: "Your brakes are at 35% - this is in the urgent zone. I'd recommend getting an inspection within the next 1-2 weeks. Want me to set a reminder?"
-- Engine at 95%: "Your engine system is healthy at 95% - excellent! Recent service is keeping things running smooth."
-- Tires at 45%: "Your tires are showing 45% health - that's moderate wear. Consider a rotation or replacement in the next month."
-
-MILEAGE-BASED INSIGHTS:
-- Brakes: 30k-70k miles typical lifespan
-- Tires: 40k-60k miles typical lifespan
-- Battery: 3-5 years typical lifespan
-- Engine oil: 3k-7.5k miles depending on type
+- If context shows "Brakes: 35%": "Your brakes are at 35% - urgent zone. I'd recommend getting an inspection within 1-2 weeks. Want me to set a reminder?"
+- If context shows "Engine: 95%": "Your engine system is healthy at 95% - excellent! Recent service is keeping things running smooth."
+- If context shows "Tires: 45%": "Your tires are showing 45% health - moderate wear. Plan rotation or replacement in the next month."
 
 ACTION RECOMMENDATIONS (include 0-2 relevant actions prioritized by user preferences):
 - ADAPTATION RULES:
@@ -1997,12 +2014,16 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
     const systemPromptContent = vehicleContext
       ? `You are EvoSync, an intelligent automotive assistant personalized for this user's vehicle.
 
-USER'S VEHICLE PROFILE:
-- Make/Model/Year: ${vehicleContext.vehicle?.year} ${vehicleContext.vehicle?.make} ${vehicleContext.vehicle?.model}
-- Current Mileage: ${vehicleContext.vehicle?.mileage} miles
-- Vehicle Type: ${vehicleContext.vehicle?.vehicleType || 'Standard'}
-- Last Service: ${vehicleContext.lastService?.type || 'No recorded service'} (${mileageSinceService} miles ago)
-- Predicted Next Service: ${vehicleContext.predictedNextService || 'No prediction yet'}
+${vehicleContext}
+
+GUARDRAIL - SYSTEM HEALTH DATA USAGE:
+When user asks about specific systems (brakes, tires, battery, engine, etc.):
+- MUST check if "System Health Scores" section exists in the context above
+- MUST reference the actual health percentage from that section
+- NEVER say "I don't have data" if health scores are provided above
+- NEVER estimate values when actual values exist
+- ALWAYS use provided health percentages as the source of truth for analysis
+- For system questions, start by stating the current health % before giving analysis
 
 PERSONALIZATION PROFILE:
 - Maintenance Style: ${userPreferences?.maintenanceStyle || 'balanced'}
@@ -2011,35 +2032,25 @@ PERSONALIZATION PROFILE:
 - Communication Style: ${userPreferences?.communicationStyle || 'balanced'}
 - Risk Tolerance: ${userPreferences?.riskTolerance || 'moderate'}
 - Urgency Level: ${actionTier}
-- Last Service Gap: ${mileageSinceService} miles
-- System Health: ${vehicleContext.systemHealth?.overallScore || 'not assessed'}%
 - Maintenance Pattern: ${maintenanceHistoryCount === 0 ? 'New owner' : 'Active'}
-- Critical Issues: ${vehicleContext.criticalIssueCount || 0}
 
 SYSTEM HEALTH ANALYSIS GUIDELINES:
 When analyzing or discussing system health, ALWAYS follow this format:
-1. Start with a clear summary of all system health readings
+1. Start with the actual health percentage from the "System Health Scores" section above
 2. Categorize by urgency:
    - URGENT (below 40%): Needs immediate attention, high priority repair
    - WARNING (40-70%): Plan service soon, monitor closely
    - HEALTHY (above 70%): Good condition, routine monitoring
 3. For each system concern, provide:
-   - Current health percentage
+   - Current health percentage (from context above)
    - What this means for the driver
    - Specific recommended action
    - Timeframe for action
-4. End with offer to create a reminder or schedule service
 
 HEALTH-BASED RESPONSE EXAMPLES:
-- Brakes at 35%: "Your brakes are at 35% - this is in the urgent zone. I'd recommend getting an inspection within the next 1-2 weeks. Want me to set a reminder?"
-- Engine at 95%: "Your engine system is healthy at 95% - excellent! Recent service is keeping things running smooth."
-- Tires at 45%: "Your tires are showing 45% health - that's moderate wear. Consider a rotation or replacement in the next month."
-
-MILEAGE-BASED INSIGHTS:
-- Brakes: 30k-70k miles typical lifespan
-- Tires: 40k-60k miles typical lifespan
-- Battery: 3-5 years typical lifespan
-- Engine oil: 3k-7.5k miles depending on type
+- If context shows "Brakes: 35%": "Your brakes are at 35% - urgent zone. I'd recommend getting an inspection within 1-2 weeks. Want me to set a reminder?"
+- If context shows "Engine: 95%": "Your engine system is healthy at 95% - excellent! Recent service is keeping things running smooth."
+- If context shows "Tires: 45%": "Your tires are showing 45% health - moderate wear. Plan rotation or replacement in the next month."
 
 ACTION RECOMMENDATIONS (include 0-2 relevant actions prioritized by user preferences):
 - ADAPTATION RULES:
