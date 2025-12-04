@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/status-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertTriangle, Calendar, Car, CheckCircle2, Clock, Gauge, Plus, Wrench, MapPin, Star, Phone, ExternalLink, ChevronDown } from "lucide-react";
@@ -38,7 +39,7 @@ export default function Maintenance() {
 
   // Fetch scheduled mechanic appointments (booking-backed events)
   const { data: scheduledAppointments, isLoading: scheduledLoading } = useQuery<any[]>({
-    queryKey: ["/api/maintenance/scheduled", { upcoming: "true" }],
+    queryKey: ["/api/maintenance/scheduled"],
   });
 
   if (vehiclesLoading || upcomingLoading || scheduledLoading) {
