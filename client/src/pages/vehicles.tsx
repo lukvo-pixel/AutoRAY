@@ -15,7 +15,6 @@ import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { format } from "date-fns";
 import { CarHologramViewer } from "@/components/car-hologram-viewer";
-import { ErrorBoundary } from "@/components/error-boundary";
 
 // Helper function to get hologram model path based on vehicle
 function getVehicleModelPath(vehicle: Vehicle): string {
@@ -319,18 +318,12 @@ export default function Vehicles() {
                   {/* 3D Hologram Preview */}
                   <Link href={`/car-hologram?car=${encodeURIComponent(`${vehicle.year} ${vehicle.make} ${vehicle.model}`)}`}>
                     <div className="hologram-container h-48 relative cursor-pointer group" data-testid={`hologram-preview-${vehicle.id}`}>
-                      <ErrorBoundary fallback={
-                        <div className="flex items-center justify-center h-full bg-gradient-to-br from-slate-900 to-slate-800 rounded-lg">
-                          <Car className="h-12 w-12 text-primary/30" />
-                        </div>
-                      }>
-                        <CarHologramViewer 
-                          modelPath={getVehicleModelPath(vehicle)}
-                          autoRotate={true}
-                          initialDistance={1.0}
-                          className="w-full h-full hologram-car"
-                        />
-                      </ErrorBoundary>
+                      <CarHologramViewer 
+                        modelPath={getVehicleModelPath(vehicle)}
+                        autoRotate={true}
+                        initialDistance={1.0}
+                        className="w-full h-full hologram-car"
+                      />
                       <div className="hologram-grid" />
                       <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-sm px-2 py-1 rounded-md flex items-center gap-1.5 text-xs text-primary border border-primary/30">
                         <Layers className="h-3 w-3" />
@@ -411,10 +404,8 @@ export default function Vehicles() {
                   {/* Action Buttons */}
                   <div className="border-t pt-4 flex gap-2">
                     <Button
-                      onClick={() => {
-                        setSelectedVehicle(vehicle);
-                        setMileageDialogOpen(true);
-                      }}
+                      onClick={() => setSelectedVehicle(vehicle)}
+                      onOpenChange={() => setMileageDialogOpen(!mileageDialogOpen)}
                       variant="outline"
                       size="sm"
                       className="flex-1"
