@@ -77,19 +77,25 @@ export function NextBookingTile() {
     
     setIsCanceling(true);
     try {
+      // IMMEDIATELY mark as canceled BEFORE API call
+      setIsCanceled(true);
+      
+      // Cancel the booking on backend
       await apiRequest("POST", `/api/bookings/${nextBooking.id}/cancel`, {});
+      
+      // Set query data to null - appointment is now canceled and won't be returned by /api/bookings/next
+      queryClient.setQueryData(["/api/bookings/next"], null);
+      
+      // Invalidate other booking lists
+      await queryClient.invalidateQueries({ queryKey: ["/api/user/bookings"] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/user/bookings/calendar"] });
       
       toast({
         title: "Appointment canceled successfully.",
       });
-      
-      // IMMEDIATELY mark as canceled to hide the card right away
-      setIsCanceled(true);
-      
-      // Then update query cache
-      queryClient.setQueryData(["/api/bookings/next"], null);
-      await queryClient.invalidateQueries({ queryKey: ["/api/user/bookings"] });
     } catch (error: any) {
+      // If cancel fails, reset the state
+      setIsCanceled(false);
       console.error("[Cancel] Error:", error);
       toast({
         title: "Failed to cancel appointment",
