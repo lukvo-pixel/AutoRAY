@@ -5252,7 +5252,8 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       }
       
       // Verify user is the mechanic for this booking
-      const mechanic = await storage.getMechanicByUserId(userId);
+      const mechanics = await storage.getMechanicsByUserId(userId);
+      const mechanic = mechanics?.[0];
       if (!mechanic || booking.mechanicId !== mechanic.id) {
         return res.status(403).json({ error: "Unauthorized" });
       }

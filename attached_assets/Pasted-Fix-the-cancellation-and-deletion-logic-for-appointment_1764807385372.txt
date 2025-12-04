@@ -1,0 +1,45 @@
+Fix the cancellation and deletion logic for appointments. The following issues must be corrected:
+
+1. When a customer presses “Cancel Appointment,” the appointment must be fully canceled in the database:
+   - Update the appointment status to "canceled"
+   - Remove it from the customer's upcoming appointments
+   - Remove it from the customer's dashboard UI immediately
+   - Ensure it does NOT reappear after page refresh
+
+2. When an appointment is canceled by the customer:
+   - Add the appointment to the mechanic's "Canceled Appointments" list
+   - Send an inbox message to the mechanic that includes:
+     • Client name
+     • Vehicle
+     • Service canceled
+     • Original date/time
+
+3. Mechanics MUST be able to delete canceled appointments permanently:
+   - The delete button should fully remove the appointment from the database
+   - It must disappear instantly from the mechanic UI
+   - It must NOT return after refreshing the page
+   - Make sure the backend delete route works and updates the DB correctly
+
+4. Fix any caching or state errors causing canceled appointments to reappear.
+   - Ensure frontend state resets correctly
+   - Ensure API returns updated appointment lists, not cached versions
+   - Ensure appointment queries filter out canceled ones correctly for users
+
+5. Fix the bug where the canceled appointment briefly disappears and then reappears.
+   Behavior required:
+     • Once canceled, it should update immediately.
+     • It should not reload old data.
+     • It should not revert back to “Pending” or “Confirmed.”
+
+6. The customer dashboard should show:
+   - No appointment card at all if they have no upcoming bookings.
+
+7. The mechanic dashboard should show:
+   - Canceled appointments list with correct entries
+   - Ability to delete them permanently without errors
+
+Apply all these fixes across:
+   • frontend state (React/Vue/Next/etc.)
+   • backend routes (cancel, delete, get appointments)
+   • database updates (MongoDB/Firebase/Postgres)
+   • UI refresh/render logic
