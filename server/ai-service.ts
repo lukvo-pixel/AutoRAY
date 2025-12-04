@@ -15,11 +15,9 @@ import {
 import { enrichVehicleData } from "./vehicle-detection";
 import { calculateItemPricing } from "./pricing-intelligence-service";
 
-// Initialize OpenAI client using Replit AI Integrations
-// This uses Replit's AI Integrations service, which provides OpenAI-compatible API access without requiring your own OpenAI API key
+// Initialize OpenAI client with user's API key
 const openai = new OpenAI({
-  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY
+  apiKey: process.env.OPENAI_API_KEY
 });
 
 // Type for EvoSync AI responses with confidence metadata
