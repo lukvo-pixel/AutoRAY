@@ -500,45 +500,6 @@ export default function Dashboard() {
     localStorage.setItem("dashboard-background", theme);
   }
 
-  const statCards = [
-    { 
-      title: t('dashboard.totalVehicles'), 
-      value: stats.totalVehicles, 
-      icon: Car, 
-      color: "primary",
-      gradient: "from-primary/20 via-primary/10 to-primary/5",
-      description: t('dashboard.registeredVehicles'),
-      accentColor: "bg-primary"
-    },
-    { 
-      title: t('dashboard.servicesThisMonth'), 
-      value: stats.servicesThisMonth, 
-      icon: Wrench, 
-      color: "accent",
-      gradient: "from-accent/20 via-accent/10 to-accent/5",
-      description: t('dashboard.completedServices'),
-      accentColor: "bg-accent"
-    },
-    { 
-      title: t('dashboard.nextServiceDue'), 
-      value: nextServiceText, 
-      icon: Calendar, 
-      color: nextServiceDueForActiveVehicle?.dueStatus === 'overdue' ? "destructive" : nextServiceDueForActiveVehicle?.dueStatus === 'due_soon' ? "yellow-500" : "chart-2",
-      gradient: nextServiceDueForActiveVehicle?.dueStatus === 'overdue' ? "from-destructive/20 via-destructive/10 to-destructive/5" : nextServiceDueForActiveVehicle?.dueStatus === 'due_soon' ? "from-yellow-500/20 via-yellow-500/10 to-yellow-500/5" : "from-chart-2/20 via-chart-2/10 to-chart-2/5",
-      description: nextServiceDescription,
-      accentColor: nextServiceDueForActiveVehicle?.dueStatus === 'overdue' ? "bg-destructive" : nextServiceDueForActiveVehicle?.dueStatus === 'due_soon' ? "bg-yellow-500" : "bg-chart-2"
-    },
-    { 
-      title: t('dashboard.totalMileage'), 
-      value: stats.totalMileage.toLocaleString(), 
-      icon: TrendingUp, 
-      color: "purple-500",
-      gradient: "from-purple-500/20 via-purple-500/10 to-purple-500/5",
-      description: activeVehicle ? `${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}` : t('dashboard.acrossAllVehicles'),
-      accentColor: "bg-purple-500"
-    },
-  ];
-
 
   // Main dashboard return with all content
   const [showProactiveCard, setShowProactiveCard] = useState(true);
@@ -820,7 +781,44 @@ export default function Dashboard() {
       {/* Stat Cards Section */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
         {/* Stat Cards */}
-        {statCards.map((stat, idx) => {
+        {[
+          { 
+            title: t('dashboard.totalVehicles'), 
+            value: stats.totalVehicles, 
+            icon: Car, 
+            color: "primary",
+            gradient: "from-primary/20 via-primary/10 to-primary/5",
+            description: t('dashboard.registeredVehicles'),
+            accentColor: "bg-primary"
+          },
+          { 
+            title: t('dashboard.servicesThisMonth'), 
+            value: stats.servicesThisMonth, 
+            icon: Wrench, 
+            color: "accent",
+            gradient: "from-accent/20 via-accent/10 to-accent/5",
+            description: t('dashboard.completedServices'),
+            accentColor: "bg-accent"
+          },
+          { 
+            title: t('dashboard.nextServiceDue'), 
+            value: nextServiceText, 
+            icon: Calendar, 
+            color: nextServiceDueForActiveVehicle?.dueStatus === 'overdue' ? "destructive" : nextServiceDueForActiveVehicle?.dueStatus === 'due_soon' ? "yellow-500" : "chart-2",
+            gradient: nextServiceDueForActiveVehicle?.dueStatus === 'overdue' ? "from-destructive/20 via-destructive/10 to-destructive/5" : nextServiceDueForActiveVehicle?.dueStatus === 'due_soon' ? "from-yellow-500/20 via-yellow-500/10 to-yellow-500/5" : "from-chart-2/20 via-chart-2/10 to-chart-2/5",
+            description: nextServiceDescription,
+            accentColor: nextServiceDueForActiveVehicle?.dueStatus === 'overdue' ? "bg-destructive" : nextServiceDueForActiveVehicle?.dueStatus === 'due_soon' ? "bg-yellow-500" : "bg-chart-2"
+          },
+          { 
+            title: t('dashboard.totalMileage'), 
+            value: stats.totalMileage.toLocaleString(), 
+            icon: TrendingUp, 
+            color: "purple-500",
+            gradient: "from-purple-500/20 via-purple-500/10 to-purple-500/5",
+            description: activeVehicle ? `${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}` : t('dashboard.acrossAllVehicles'),
+            accentColor: "bg-purple-500"
+          },
+        ].map((stat, idx) => {
           const Icon = stat.icon;
           return (
             <Card key={idx} className={`border-primary/10 bg-gradient-to-br ${stat.gradient} shadow-sm relative overflow-hidden group hover-elevate`} data-testid={`card-stat-${idx}`}>
