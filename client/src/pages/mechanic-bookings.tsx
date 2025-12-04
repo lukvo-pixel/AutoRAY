@@ -150,7 +150,7 @@ export default function MechanicBookingsPage() {
   };
 
   const handleQuickStatusUpdate = (booking: any, status: string) => {
-    setUpdatingStatus(status);
+    setUpdatingStatus(booking.id);
     updateStatusMutation.mutate({ bookingId: booking.id, status });
   };
 
@@ -368,7 +368,7 @@ export default function MechanicBookingsPage() {
                     <Select
                       value={booking.status}
                       onValueChange={(newStatus) => handleQuickStatusUpdate(booking, newStatus)}
-                      disabled={updatingStatus === booking.id}
+                      disabled={updatingStatus === booking.id || updateStatusMutation.isPending}
                     >
                       <SelectTrigger 
                         className="w-full h-10 text-sm font-semibold bg-slate-900/60 border-cyan-500/40 hover:border-cyan-500/60 transition-colors"
