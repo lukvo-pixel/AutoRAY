@@ -57,10 +57,13 @@ export default function Dashboard() {
   });
 
   // Fetch calendar events (pending and confirmed appointments)
+  // NO CACHING: Canceled appointments must disappear immediately
   const { data: calendarEvents, isLoading: calendarLoading } = useQuery<any[]>({
     queryKey: ["/api/user/bookings/calendar"],
     staleTime: 0,
     gcTime: 0,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   });
 
   // Get active vehicle or use first vehicle as default

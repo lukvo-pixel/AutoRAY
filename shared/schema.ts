@@ -802,6 +802,7 @@ export const bookings = pgTable("bookings", {
   preferredDate: timestamp("preferred_date"),
   status: varchar("status", { length: 20 }).default("pending").notNull(), // pending, confirmed, completed, canceled
   canceledAt: timestamp("canceled_at"),
+  canceledBy: varchar("canceled_by", { length: 20 }), // "customer" or "mechanic"
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [

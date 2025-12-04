@@ -70,6 +70,8 @@ export function NextBookingTile() {
     queryFn: getQueryFn({ on401: "returnNull" }),
     staleTime: 0,
     gcTime: 0,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   });
 
   const handleCancelClick = async () => {
@@ -77,25 +79,25 @@ export function NextBookingTile() {
     
     setIsCanceling(true);
     try {
-      // Cancel the booking on backend (status changes to "canceled" immediately)
-      await apiRequest("POST", `/api/bookings/${nextBooking.id}/cancel`, {});
+      // 1. Cancel on backend (DB status becomes "canceled" immediately)
+      const cancelResponse = await apiRequest("POST", `/api/bookings/${nextBooking.id}/cancel`, {});
+      if (!cancelResponse.ok) throw new Error("Cancel failed");
       
-      // IMMEDIATELY mark as canceled in UI
+      // 2. IMMEDIATELY mark as canceled in UI (before any cache updates)
       setIsCanceled(true);
       
-      // Set query data to null - appointment is now canceled
+      // 3. CLEAR all cached appointment data - force fresh DB fetch only
       queryClient.setQueryData(["/api/bookings/next"], null);
       
-      // Invalidate ALL booking-related queries to sync with DB
-      await queryClient.invalidateQueries({ queryKey: ["/api/bookings/next"] });
-      await queryClient.invalidateQueries({ queryKey: ["/api/user/bookings"] });
-      await queryClient.invalidateQueries({ queryKey: ["/api/user/bookings/calendar"] });
+      // 4. Invalidate ALL booking queries - NO CACHING, refetch from DB
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["/api/bookings/next"], exact: true }),
+        queryClient.invalidateQueries({ queryKey: ["/api/user/bookings"], exact: true }),
+        queryClient.invalidateQueries({ queryKey: ["/api/user/bookings/calendar"], exact: true }),
+      ]);
       
-      toast({
-        title: "Appointment canceled successfully.",
-      });
+      toast({ title: "Appointment canceled successfully." });
     } catch (error: any) {
-      // If cancel fails, reset the state
       setIsCanceled(false);
       console.error("[Cancel] Error:", error);
       toast({

@@ -5136,10 +5136,11 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
         return res.status(400).json({ error: `Cannot cancel ${booking.status} appointments` });
       }
 
-      // All cancellable statuses (pending, confirmed, in_progress) → Direct cancel
+      // All cancellable statuses (pending, confirmed, in_progress) → Direct cancel with full audit trail
       const updated = await storage.updateBooking(bookingId, { 
         status: "canceled", 
-        canceledAt: new Date()
+        canceledAt: new Date(),
+        canceledBy: "customer"
       });
 
       // Update calendar event to canceled
