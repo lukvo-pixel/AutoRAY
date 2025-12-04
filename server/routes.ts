@@ -1419,6 +1419,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const record = await storage.createMaintenanceRecord(recordData);
+      
+      // Invalidate cache so dashboard fetches fresh health scores
+      queryClient.invalidateQueries({ queryKey: ["/api/system-health", recordData.vehicleId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/maintenance"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recent"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/maintenance/upcoming"] });
+      
       res.status(201).json(record);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -2120,18 +2127,23 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(403).json({ message: "Unauthorized" });
       }
 
+      // Fetch recent maintenance records to calculate health impact
+      const maintenanceRecords = await storage.getMaintenanceRecords(userId, vehicleId);
+
       // Trigger prediction generation to ensure fresh L4 risk-based predictions + AI engines
       orchestratePredictions(userId, vehicleId)
         .catch(error => console.error("Background prediction update failed:", error));
 
-      // DYNAMIC: Calculate real system health based on mileage + vehicle age (not static values)
-      const healthScores = calculateSystemHealthScores(vehicle);
+      // DYNAMIC: Calculate real system health based on mileage + vehicle age + maintenance history
+      const healthScores = calculateSystemHealthScores(vehicle, maintenanceRecords);
       const systemHealth = Object.entries(healthScores).map(([systemName, data]) => ({
         systemName,
         healthScore: Math.round(data.healthScore),
         confidence: data.confidence as "high" | "medium" | "low"
       }));
       
+      // Set no-cache headers to ensure fresh data
+      res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.json(systemHealth);
     } catch (error) {
       console.error("Error fetching system health:", error);

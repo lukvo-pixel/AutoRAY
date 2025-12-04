@@ -273,10 +273,23 @@ export default function Dashboard() {
     enabled: !!activeVehicle?.id,
   });
 
-  const { data: systemHealth, isLoading: systemHealthLoading } = useQuery<any[]>({
+  // Fetch health scores with fresh data - invalidated on maintenance create
+  const { data: systemHealth, isLoading: systemHealthLoading, refetch: refetchHealth } = useQuery<any[]>({
     queryKey: ["/api/system-health", activeVehicle?.id],
     enabled: !!activeVehicle?.id,
+    staleTime: 0, // Always refetch on mount
+    gcTime: 0, // Don't cache
   });
+
+  // Listen for maintenance cache invalidation to refetch health
+  useEffect(() => {
+    const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
+      if (event?.query?.queryKey?.[0] === "/api/maintenance" && activeVehicle?.id) {
+        refetchHealth();
+      }
+    });
+    return () => unsubscribe();
+  }, [activeVehicle?.id, refetchHealth]);
 
   const { data: forecasts, isLoading: forecastsLoading } = useQuery<any[]>({
     queryKey: ["/api/forecasts", activeVehicle?.id],
