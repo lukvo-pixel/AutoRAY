@@ -33,23 +33,39 @@ import { EvoSyncPredictiveMaintenance } from "@/components/evosync-predictive-ma
 
 // Performance Insights Component
 function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
-  const [specsData, setSpecsData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [specsData, setSpecsData] = useState<any>(() => ({
+    horsepower: null,
+    torque: null,
+    engine: null,
+    powerToWeightRatio: null,
+    zero60Time: null,
+  }));
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!vehicleId) return;
     
-    console.log("[Performance Debug] Fetching specs for vehicle:", vehicleId);
+    setLoading(true);
+    const url = `/api/vehicle-specs/${vehicleId}`;
     
-    fetch(`/api/vehicle-specs/${vehicleId}`, { credentials: 'include' })
-      .then(res => res.json())
+    fetch(url, { credentials: 'include' })
+      .then(async res => {
+        if (!res.ok) {
+          console.error("[DEBUG] HTTP error:", res.status);
+          setSpecsData({});
+          return null;
+        }
+        return res.json();
+      })
       .then(data => {
-        console.log("[Performance Debug] Received specs:", data);
-        setSpecsData(data);
+        if (data) {
+          console.log("[DEBUG] Got specs:", data);
+          setSpecsData(data);
+        }
         setLoading(false);
       })
       .catch(err => {
-        console.error("[Performance Debug] Error fetching specs:", err);
+        console.error("[DEBUG] Fetch error:", err);
         setLoading(false);
       });
   }, [vehicleId]);
