@@ -1,0 +1,77 @@
+TASK: Update the Seller Dashboard UI to match the exact styling, layout, and theme of the Car Finder page.
+
+🔹 Layout & Styling Requirements
+
+Apply the same background color, gradients, and card colors used in the Car Finder layout
+→ Dark black/ink background, glass/translucent cards.
+
+Reduce unused spacings inside profile area.
+
+Make all cards smaller and visually aligned.
+
+Keep only:
+
+Profile photo + Verified badge
+
+Name + Membership date
+
+Phone + Email + Bio
+
+Stats row (Active Listings, Total Views, Inquiries, Rating)
+
+Active Listings section with List Car button
+
+Move the profile card slightly up and center it like the Car Finder data card.
+
+Remove glowing oversaturated borders — keep clean thin outlines like Car Finder page.
+
+🔹 Navigation Fix
+
+Add a “← Back to Car Finder” button protected by correct routing
+
+Button must navigate to:
+
+/mechanic-car-finder  (or the main Car Finder route you're using)
+
+
+Ensure the button does NOT refresh incorrectly or break state
+
+Place the button above the title, left-aligned, matching style of filter buttons in Car Finder.
+
+Style must use same button component & theme as:
++ List Car button (Car Finder)
+
+🔹 Functional Rules
+
+Button must instantly navigate without flashing the same page again.
+
+No full page reload — client-side route change only
+
+Make sure this button is visible in mobile and desktop
+
+Remove duplicate routing states or broken onclick actions.
+
+Ensure the page does not override this route in useEffect or after DB calls.
+
+🔹 Final Look
+
+Use Car Finder as the reference style:
+
+Black UI background
+
+Clear card borders
+
+Modern compact cards
+
+Blue accent fonts and icons (like Car Finder page)
+
+Goal screenshot reference → replicate the exact theme of the screenshot showing 0 Vehicles page.
+
+When complete, test workflow:
+1️⃣ Go to Car Finder
+2️⃣ Enter Seller Dashboard
+3️⃣ Press Back button
+→ MUST correctly return to Car Finder main page
+
+Only respond with updated UI components, routing fixes, and CSS changes.
+Do NOT add any features. Focus only on layout & button behavior.
