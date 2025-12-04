@@ -1426,10 +1426,10 @@ Use the tools when helpful, keep answers short, talk like a human.`;
           break;
 
         case "get_system_health":
-          const systemHealth = await storage.getSystemHealthScores(functionArgs.vehicleId);
+          const systemHealth = await storage.getAllSystemHealthScores(functionArgs.vehicleId);
           functionResult = {
             success: true,
-            systems: systemHealth.map(s => ({
+            systems: (systemHealth || []).map(s => ({
               system: s.systemCategory,
               healthScore: s.healthScore,
               status: s.healthScore >= 90 ? "Excellent" : s.healthScore >= 75 ? "Good" : s.healthScore >= 50 ? "Fair" : "Poor",
@@ -1437,9 +1437,9 @@ Use the tools when helpful, keep answers short, talk like a human.`;
               concerns: s.concerns,
               recommendation: s.recommendation,
             })),
-            totalSystems: systemHealth.length,
-            message: systemHealth.length > 0
-              ? `Analyzed ${systemHealth.length} vehicle systems. View detailed health scores on [Predictive Maintenance](/predictive-maintenance).`
+            totalSystems: systemHealth?.length || 0,
+            message: (systemHealth?.length || 0) > 0
+              ? `Analyzed ${systemHealth?.length || 0} vehicle systems. View detailed health scores on [Predictive Maintenance](/predictive-maintenance).`
               : "No system health data available yet. Generate predictions to see system health analysis.",
           };
           break;
@@ -2468,10 +2468,10 @@ Use the tools when helpful, keep answers short, talk like a human.`;
           break;
 
         case "get_system_health":
-          const systemHealth = await storage.getSystemHealthScores(functionArgs.vehicleId);
+          const systemHealth = await storage.getAllSystemHealthScores(functionArgs.vehicleId);
           functionResult = {
             success: true,
-            systems: systemHealth.map(s => ({
+            systems: (systemHealth || []).map(s => ({
               system: s.systemCategory,
               healthScore: s.healthScore,
               status: s.healthScore >= 90 ? "Excellent" : s.healthScore >= 75 ? "Good" : s.healthScore >= 50 ? "Fair" : "Poor",
@@ -2479,9 +2479,9 @@ Use the tools when helpful, keep answers short, talk like a human.`;
               concerns: s.concerns,
               recommendation: s.recommendation,
             })),
-            totalSystems: systemHealth.length,
-            message: systemHealth.length > 0
-              ? `Analyzed ${systemHealth.length} vehicle systems. View detailed health scores on [Predictive Maintenance](/predictive-maintenance).`
+            totalSystems: systemHealth?.length || 0,
+            message: (systemHealth?.length || 0) > 0
+              ? `Analyzed ${systemHealth?.length || 0} vehicle systems. View detailed health scores on [Predictive Maintenance](/predictive-maintenance).`
               : "No system health data available yet. Generate predictions to see system health analysis.",
           };
           break;
