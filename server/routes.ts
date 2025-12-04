@@ -1420,12 +1420,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const record = await storage.createMaintenanceRecord(recordData);
       
-      // Invalidate cache so dashboard fetches fresh health scores
-      queryClient.invalidateQueries({ queryKey: ["/api/system-health", recordData.vehicleId] });
-      queryClient.invalidateQueries({ queryKey: ["/api/maintenance"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recent"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/maintenance/upcoming"] });
-      
+      // Client will handle cache invalidation through React Query
+      res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.status(201).json(record);
     } catch (error) {
       if (error instanceof z.ZodError) {
