@@ -38,10 +38,18 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
     enabled: !!vehicleId,
   });
 
-  if (isLoading) return <Card className="border-primary/10 bg-gradient-to-br from-cyan-500/10 via-primary/5 to-transparent"><CardContent className="pt-4"><Skeleton className="h-32" /></CardContent></Card>;
+  if (isLoading) {
+    console.log("[Performance Debug] Fetching vehicle specs...");
+    return <Card className="border-primary/10 bg-gradient-to-br from-cyan-500/10 via-primary/5 to-transparent"><CardContent className="pt-4"><Skeleton className="h-32" /></CardContent></Card>;
+  }
+
+  if (specs) {
+    console.log("[Performance Debug] Specs received:", specs);
+  }
 
   const hp = specs?.horsepower;
   const torque = specs?.torque;
+  const engine = specs?.engine;
   const ratio = specs?.powerToWeightRatio || 0;
   const z60 = specs?.zero60Time;
 
@@ -67,7 +75,7 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
           <Gauge className="h-5 w-5 text-cyan-400" />
           <CardTitle className="text-lg">Performance Insights</CardTitle>
         </div>
-        {specs?.engine && <p className="text-xs text-cyan-300 mt-2">{specs.engine}</p>}
+        {engine && <p className="text-xs text-cyan-300 mt-2">{engine}</p>}
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
