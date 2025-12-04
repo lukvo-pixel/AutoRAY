@@ -5,7 +5,8 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain, TrendingDown } from "lucide-react";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { Link, useLocation } from "wouter";
 import { SYSTEM_MAP } from "@/data/systemMap";
@@ -139,6 +140,7 @@ type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 export default function Dashboard() {
   const { t } = useTranslation();
   const [, navigate] = useLocation();
+  const { toast } = useToast();
   const [backgroundTheme, setBackgroundTheme] = useState<BackgroundTheme>(() => {
     return (localStorage.getItem("dashboard-background") as BackgroundTheme) || "default";
   });
@@ -148,6 +150,8 @@ export default function Dashboard() {
   const [hologramModelPath, setHologramModelPath] = useState<string | null>(null);
   const [selectedInsight, setSelectedInsight] = useState<any>(null);
   const [showProactiveCard, setShowProactiveCard] = useState(true);
+  const [previousHealth, setPreviousHealth] = useState<Record<string, number> | null>(null);
+  const notificationShownRef = useRef<Set<string>>(new Set());
   const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
   });
@@ -290,6 +294,84 @@ export default function Dashboard() {
     });
     return () => unsubscribe();
   }, [activeVehicle?.id, refetchHealth]);
+
+  // Detect health score changes and show notification
+  useEffect(() => {
+    if (!systemHealth || !Array.isArray(systemHealth) || systemHealth.length === 0) return;
+
+    // Create current health snapshot
+    const currentHealth: Record<string, number> = {};
+    systemHealth.forEach((system: any) => {
+      currentHealth[system.systemName] = system.healthScore || 0;
+    });
+
+    if (!previousHealth) {
+      // First load - just save the health snapshot
+      setPreviousHealth(currentHealth);
+      return;
+    }
+
+    // Find changes and build notification message
+    const changes: Array<{ system: string; oldScore: number; newScore: number; change: number }> = [];
+
+    Object.keys(currentHealth).forEach((systemName) => {
+      const newScore = currentHealth[systemName];
+      const oldScore = previousHealth[systemName] || 0;
+      const change = newScore - oldScore;
+
+      // Only notify if change is > 1 point (to avoid noise)
+      if (Math.abs(change) > 1) {
+        changes.push({ system: systemName, oldScore: Math.round(oldScore), newScore: Math.round(newScore), change });
+      }
+    });
+
+    // Show notifications for significant changes
+    if (changes.length > 0) {
+      const notifKey = `${activeVehicle?.id}-${Date.now()}`;
+      
+      // Prevent duplicate notifications
+      if (!notificationShownRef.current.has(notifKey)) {
+        notificationShownRef.current.add(notifKey);
+
+        // Group improvements and declines
+        const improvements = changes.filter(c => c.change > 0);
+        const declines = changes.filter(c => c.change < 0);
+
+        if (improvements.length > 0) {
+          const improveMsg = improvements
+            .map(c => `${c.system} increased from ${c.oldScore}% → ${c.newScore}%`)
+            .join(", ");
+
+          toast({
+            title: "System Health Improved!",
+            description: improveMsg,
+            duration: 4000,
+          });
+        }
+
+        if (declines.length > 0) {
+          const declMsg = declines
+            .map(c => `${c.system} decreased from ${c.oldScore}% → ${c.newScore}%`)
+            .join(", ");
+
+          toast({
+            title: "System Health Changed",
+            description: declMsg,
+            variant: "default",
+            duration: 4000,
+          });
+        }
+
+        // Clean up ref after notification window
+        setTimeout(() => {
+          notificationShownRef.current.delete(notifKey);
+        }, 5000);
+      }
+    }
+
+    // Update previous health for next comparison
+    setPreviousHealth(currentHealth);
+  }, [systemHealth, activeVehicle?.id, toast, previousHealth]);
 
   const { data: forecasts, isLoading: forecastsLoading } = useQuery<any[]>({
     queryKey: ["/api/forecasts", activeVehicle?.id],
