@@ -59,20 +59,20 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
       });
   }, [vehicleId]);
 
-  const specs = specsData;
+  const specs = specsData || {};
 
   const hp = specs?.horsepower;
   const torque = specs?.torque;
   const engine = specs?.engine;
-  const ratio = specs?.powerToWeightRatio || 0;
+  const ratio = typeof specs?.powerToWeightRatio === 'number' ? specs.powerToWeightRatio : 0;
   const z60 = specs?.zero60Time;
 
   let rating = "Poor", color = "text-red-500", bars = 1;
   if (ratio > 0.12 || (z60 && z60 < 4)) { 
     rating = "Excellent"; color = "text-green-500"; bars = 4; 
-  } else if (ratio >= 0.09 || (z60 && z60 >= 4 && z60 <= 5.9)) { 
+  } else if (ratio > 0 && ratio >= 0.09 || (z60 && z60 >= 4 && z60 <= 5.9)) { 
     rating = "Good"; color = "text-blue-500"; bars = 3; 
-  } else if (ratio >= 0.06 || (z60 && z60 >= 6 && z60 <= 7.9)) { 
+  } else if (ratio > 0 && ratio >= 0.06 || (z60 && z60 >= 6 && z60 <= 7.9)) { 
     rating = "Fair"; color = "text-yellow-500"; bars = 2; 
   }
 
@@ -103,7 +103,7 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
           </div>
           <div className="space-y-1 p-3 bg-white/5 rounded-lg border border-white/10">
             <p className="text-xs text-muted-foreground">Power-to-Weight</p>
-            <p className="text-xl font-bold text-cyan-400">{ratio ? `${ratio.toFixed(4)} hp/lb` : "N/A"}</p>
+            <p className="text-xl font-bold text-cyan-400">{ratio > 0 ? `${ratio.toFixed(4)} hp/lb` : "N/A"}</p>
           </div>
           <div className="space-y-1 p-3 bg-white/5 rounded-lg border border-white/10">
             <p className="text-xs text-muted-foreground">0–60 mph</p>
