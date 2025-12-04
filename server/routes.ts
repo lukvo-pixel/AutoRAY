@@ -930,12 +930,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Vehicle Performance Specs endpoint
+  // Vehicle Performance Specs endpoint - with external API integration
   app.get("/api/vehicle-specs/:vehicleId", isAuthenticated, async (req: any, res) => {
     try {
       const { vehicleId } = req.params;
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      console.log(`[Performance API] Vehicle ID: ${vehicleId}`);
 
       const vehicle = await storage.getVehicle(vehicleId);
       if (!vehicle) {
@@ -946,12 +948,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Forbidden" });
       }
 
-      // Import lookup function
-      const { lookupVehicleSpecs, estimate0to60Time } = require('./vehicle-fallback-data');
+      // Import helper functions
+      const { fetchFromCarQuery, getBaselineSpecs, estimatePowerToWeightRatio, estimate0to60Time } = require('./carquery-helper');
       
-      const specs = lookupVehicleSpecs(vehicle.year, vehicle.make, vehicle.model);
+      let specs = vehicle.performanceSpecs;
       
-      if (!specs) {
+      // If specs not in DB, try to fetch from API
+      if (!specs || !specs.horsepower) {
+        console.log(`[Performance API] Fetching specs from CarQuery for ${vehicle.year} ${vehicle.make} ${vehicle.model}`);
+        const apiSpecs = await fetchFromCarQuery(vehicle.year, vehicle.make, vehicle.model);
+        
+        if (apiSpecs && apiSpecs.horsepower) {
+          specs = apiSpecs;
+          // Save to database for future requests
+          try {
+            await storage.updateVehicle(vehicleId, { performanceSpecs: specs });
+            console.log(`[Performance API] Specs saved to database`);
+          } catch (dbError) {
+            console.warn(`[Performance API] Failed to save specs to database:`, dbError);
+          }
+        } else {
+          // Fall back to baseline specs
+          console.log(`[Performance API] API failed, using baseline specs`);
+          const baseline = getBaselineSpecs(vehicle.year, vehicle.make, vehicle.model);
+          if (baseline) {
+            specs = baseline;
+          }
+        }
+      }
+
+      if (!specs || !specs.horsepower) {
         return res.json({ 
           horsepower: null, 
           torque: null, 
@@ -963,20 +989,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // If 0-60 time not in database, estimate it
-      const zero60 = specs.zero60Time || estimate0to60Time(specs.horsepower, specs.torque, specs.curbWeight);
-      const ratio = specs.horsepower / specs.curbWeight;
+      console.log(`[Performance API] Applying Specs to UI`);
+      
+      // Calculate derived values
+      const ratio = estimatePowerToWeightRatio(specs.horsepower, specs.curbWeight || 3500);
+      const zero60 = specs.zero60Time || estimate0to60Time(specs.horsepower, specs.torque || 0, specs.curbWeight || 3500);
       
       res.json({
         horsepower: specs.horsepower,
         torque: specs.torque,
         curbWeight: specs.curbWeight,
-        zero60Time: parseFloat(zero60.toFixed(1)),
+        zero60Time: zero60,
         engine: specs.engine,
-        powerToWeightRatio: parseFloat(ratio.toFixed(4))
+        powerToWeightRatio: ratio,
+        source: specs.source
       });
     } catch (error) {
-      console.error("Error fetching vehicle specs:", error);
+      console.error("[Performance API] Error fetching vehicle specs:", error);
       res.status(500).json({ message: "Failed to fetch vehicle specs" });
     }
   });
