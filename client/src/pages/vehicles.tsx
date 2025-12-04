@@ -411,8 +411,10 @@ export default function Vehicles() {
                   {/* Action Buttons */}
                   <div className="border-t pt-4 flex gap-2">
                     <Button
-                      onClick={() => setSelectedVehicle(vehicle)}
-                      onOpenChange={() => setMileageDialogOpen(!mileageDialogOpen)}
+                      onClick={() => {
+                        setSelectedVehicle(vehicle);
+                        setMileageDialogOpen(true);
+                      }}
                       variant="outline"
                       size="sm"
                       className="flex-1"
