@@ -1,0 +1,121 @@
+WHAT I WANT: FULL SYSTEM HEALTH UPDATE LOGIC
+1. When a maintenance item is added, update the corresponding system health.
+
+Each system (Brakes, Cooling, Tires, Electrical, Engine, etc.) should increase its “health percentage” when a repair is logged.
+
+Example logic:
+
+Category	Increase Health By
+Brakes	+20%
+Tires	+20%
+Cooling	+25%
+Electrical	+15%
+Engine	+20%
+Battery	+30%
+Transmission	+20%
+Fuel System	+20%
+Suspension	+20%
+Air Filters	+15%
+
+Health should be capped at 100%.
+
+✅ 2. Add a backend function that updates system health
+
+Create a function like:
+
+// server/systemHealth/updateSystemHealth.ts
+export async function updateSystemHealth(userId, vehicleId, category) {
+  const boostMap = {
+    "Brakes": 20,
+    "Tire Maintenance": 20,
+    "Cooling System": 25,
+    "Electrical": 15,
+    "Engine": 20,
+    "Battery": 30,
+    "Transmission": 20,
+    "Fuel System": 20,
+    "Suspension": 20,
+    "Air Filters": 15,
+  };
+
+  const boost = boostMap[category] || 0;
+
+  const existing = await db.systemHealth.findFirst({
+    where: { userId, vehicleId, category }
+  });
+
+  const newHealth = Math.min(100, (existing?.health || 0) + boost);
+
+  await db.systemHealth.upsert({
+    where: { userId_vehicleId_category: { userId, vehicleId, category }},
+    update: { health: newHealth },
+    create: { userId, vehicleId, category, health: newHealth }
+  });
+
+  return newHealth;
+}
+
+✅ 3. CALL THIS FUNCTION when maintenance is saved
+
+Modify the maintenance endpoint:
+
+// When user submits maintenance
+const record = await db.maintenance.create({ data: { ... }});
+
+// After saving:
+await updateSystemHealth(userId, vehicleId, category);
+
+✅ 4. Dashboard must PULL updated health values
+const healthData = await db.systemHealth.findMany({
+  where: { userId, vehicleId }
+});
+
+
+Then render:
+
+<HealthCard
+  system="Brakes"
+  percentage={healthData.Brakes || 0}
+/>
+
+✅ 5. Add a notification when system health updates
+
+After updating health, send a dashboard notification:
+
+System Updated: Your brakes health increased after recent maintenance.
+
+
+Backend:
+
+await db.notifications.create({
+  data: {
+    userId,
+    message: `Your ${category} health was updated due to recent maintenance.`,
+    type: "system_health",
+    read: false,
+  }
+});
+
+
+Dashboard should show:
+
+🔧 Maintenance Applied — Brakes health updated.
+
+✅ 6. Fix Maintenance Category Dropdown
+
+Maintenance category should always match the System Health systems:
+
+✔ Brakes
+✔ Cooling
+✔ Electrical
+✔ Engine
+✔ Suspension
+✔ Transmission
+✔ Air Filters
+✔ Tires
+✔ Fuel
+✔ Battery
+
+Maintenance items should become a dropdown, NOT a text box.
+
+⭐ **This is the whole feature. Implement everything above.
