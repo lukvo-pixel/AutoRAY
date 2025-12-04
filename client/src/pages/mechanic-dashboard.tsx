@@ -679,8 +679,6 @@ export default function MechanicDashboard() {
           </Card>
         </div>
       </div>
-      </div>
-    </div>
 
       {/* Job Details Modal */}
       <Dialog open={!!selectedJobForDetails} onOpenChange={() => setSelectedJobForDetails(null)}>
