@@ -48,11 +48,12 @@ export async function fetchFromCarQuery(year: number, make: string, model: strin
 // Baseline specs for fallback
 export const BASELINE_SPECS: Record<string, any> = {
   "2012-infiniti-g37": {
-    horsepower: 330,
-    torque: 270,
+    horsepower: 328,
+    torque: 269,
     engine: "3.7L V6",
     curbWeight: 3760,
-    zero60Time: 5.4,
+    zero60Time: 5.3,
+    powerToWeightRatio: 0.0871,
     source: "baseline"
   }
 };
