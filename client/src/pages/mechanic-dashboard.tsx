@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { 
   Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageCircle, Wrench, X, MapPin, Star, 
   BarChart3, MessageSquare, Clock, DollarSign, TrendingUp, Eye, Sparkles, 
-  Award, Bot, Bell
+  Award, Bot, Bell, Trash2
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
