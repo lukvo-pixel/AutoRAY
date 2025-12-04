@@ -313,7 +313,7 @@ export default function Dashboard() {
     if (!activeVehicle?.id) return;
     
     // Check if analytics are missing
-    const hasSystemHealth = systemHealth && !!systemHealth.id;
+    const hasSystemHealth = Array.isArray(systemHealth) && systemHealth.length > 0;
     const hasSmartAnalytics = vehicleAnalytics && Object.keys(vehicleAnalytics).length > 0;
     const hasForecasts = forecasts && forecasts.length > 0;
     
@@ -678,13 +678,12 @@ export default function Dashboard() {
         </CardHeader>
         <CardContent className="relative z-10 pt-2">
           <div className="hologram-grid" />
-          <div className="hologram-viewer-container group">
+          <div className="hologram-viewer-container group" style={{ height: "auto", minHeight: "200px", maxHeight: "400px" }}>
             <CarHologramViewer 
               className="w-full h-full"
               autoRotate={true}
               initialDistance={0.65}
               modelPath={hologramModelPath || undefined}
-              style={{ height: "auto", minHeight: "200px", maxHeight: "400px" }}
             />
             {/* Circular Play/Pause Button on Hover */}
             <button 
