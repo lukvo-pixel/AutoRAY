@@ -26,6 +26,7 @@ import {
 import { getNextBooking } from "./next-booking-helper";
 import { messageWss } from "./websocket";
 import { getLaborCostStats } from "./labor-cost-helper";
+import { fetchFromCarQuery, getBaselineSpecs, estimatePowerToWeightRatio, estimate0to60Time } from "./carquery-helper";
 import Stripe from "stripe";
 import multer from "multer";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
@@ -948,9 +949,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Forbidden" });
       }
 
-      // Import helper functions
-      const { fetchFromCarQuery, getBaselineSpecs, estimatePowerToWeightRatio, estimate0to60Time } = require('./carquery-helper');
-      
       console.log(`[Performance API] Fetching specs from CarQuery for ${vehicle.year} ${vehicle.make} ${vehicle.model}`);
       const apiSpecs = await fetchFromCarQuery(vehicle.year, vehicle.make, vehicle.model);
       
