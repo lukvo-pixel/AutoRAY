@@ -178,7 +178,7 @@ export default function MechanicDashboard() {
   if (!mechanic) {
     return (
       <>
-        <div className="relative min-h-screen overflow-hidden" style={{ background: 'linear-gradient(135deg, #0A0F1F 0%, #1a1a3a 100%)' }}>
+        <div className="relative min-h-screen overflow-hidden" style={{ background: 'linear-gradient(135deg, #050b12 0%, #0b1320 100%)' }}>
           {/* Subtle hologram background lines */}
           <div className="absolute inset-0 opacity-5 pointer-events-none">
             <svg className="w-full h-full" preserveAspectRatio="none">
@@ -255,8 +255,8 @@ export default function MechanicDashboard() {
                     data-testid="button-create-first-listing"
                     className="w-full h-14 text-base font-semibold relative overflow-hidden group"
                     style={{
-                      background: 'linear-gradient(90deg, #4D7CFF 0%, #8A2BE2 100%)',
-                      boxShadow: '0 0 20px rgba(77, 124, 255, 0.5), 0 0 40px rgba(138, 43, 226, 0.3)'
+                      background: 'linear-gradient(90deg, #00d4ff 0%, #00ffff 100%)',
+                      boxShadow: '0 0 20px rgba(0, 212, 255, 0.5), 0 0 40px rgba(0, 255, 255, 0.3)'
                     }}
                   >
                     <span className="relative z-10">✨ Create My Shop</span>
@@ -432,13 +432,13 @@ export default function MechanicDashboard() {
 
       {/* KPI TILES - ALL REAL DATA */}
       <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-        <Card className="p-4 bg-gradient-to-br from-amber-500/10 to-amber-500/5 border-amber-500/20">
+        <Card className="p-4 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5 border-cyan-500/20">
           <div className="text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Jobs Today</div>
           <div className="text-3xl font-bold">{jobsToday}</div>
           <p className="text-xs text-muted-foreground mt-2">Currently working</p>
         </Card>
 
-        <Card className="p-4 bg-gradient-to-br from-blue-500/10 to-blue-500/5 border-blue-500/20">
+        <Card className="p-4 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5 border-cyan-500/20">
           <div className="text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Upcoming</div>
           <div className="text-3xl font-bold">{upcomingBookings}</div>
           <p className="text-xs text-muted-foreground mt-2">Pending or confirmed</p>
@@ -456,13 +456,13 @@ export default function MechanicDashboard() {
           <p className="text-xs text-muted-foreground mt-2">Need response</p>
         </Card>
 
-        <Card className="p-4 bg-gradient-to-br from-purple-500/10 to-purple-500/5 border-purple-500/20">
+        <Card className="p-4 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5 border-cyan-500/20">
           <div className="text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Repeat %</div>
           <div className="text-3xl font-bold">{repeatPercent}%</div>
           <p className="text-xs text-muted-foreground mt-2">Customer loyalty</p>
         </Card>
 
-        <Card className="p-4 bg-gradient-to-br from-orange-500/10 to-orange-500/5 border-orange-500/20">
+        <Card className="p-4 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5 border-cyan-500/20">
           <div className="text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Labor Cost</div>
           <div className="text-3xl font-bold">${(laborCostStats?.estimatedLaborThisMonth || 0) / 100}</div>
           <p className="text-xs text-muted-foreground mt-2">This month</p>
