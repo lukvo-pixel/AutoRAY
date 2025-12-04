@@ -933,6 +933,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Vehicle Performance Specs endpoint - with external API integration
   app.get("/api/vehicle-specs/:vehicleId", isAuthenticated, async (req: any, res) => {
+    // Prevent caching to ensure fresh data
+    res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+    
     try {
       const { vehicleId } = req.params;
       const userId = req.user?.claims?.sub || req.user?.id;

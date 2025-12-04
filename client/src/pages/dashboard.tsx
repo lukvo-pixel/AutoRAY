@@ -43,7 +43,12 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
     }
     
     setLoading(true);
-    fetch(`/api/vehicle-specs/${vehicleId}`, { credentials: 'include' })
+    // Add cache-busting timestamp to ensure fresh data
+    const timestamp = Date.now();
+    fetch(`/api/vehicle-specs/${vehicleId}?_t=${timestamp}`, { 
+      credentials: 'include',
+      cache: 'no-store'
+    })
       .then(res => res.json())
       .then(data => {
         console.log("[Performance] Got specs:", data);
