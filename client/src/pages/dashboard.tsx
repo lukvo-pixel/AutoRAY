@@ -33,14 +33,10 @@ import { EvoSyncPredictiveMaintenance } from "@/components/evosync-predictive-ma
 
 // Performance Insights Component
 function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
-  console.log("[Performance Debug] PerformanceInsightsCard rendered with vehicleId:", vehicleId);
-  
-  const { data: specs, isLoading, error } = useQuery<any>({
+  const { data: specs, isLoading } = useQuery<any>({
     queryKey: ["/api/vehicle-specs", vehicleId],
     enabled: !!vehicleId,
   });
-
-  console.log("[Performance Debug] Query state - isLoading:", isLoading, "specs:", specs, "error:", error);
 
   if (isLoading) {
     console.log("[Performance Debug] Fetching vehicle specs...");
