@@ -111,9 +111,6 @@ export function FloatingChat() {
 
   const chatMutation = useMutation({
     mutationFn: async (msg: string) => {
-      const formData = new FormData();
-      formData.append('message', msg);
-      
       // Add user message to chat history immediately
       const userMsg: ChatMessage = {
         id: `user-${Date.now()}`,
@@ -126,59 +123,100 @@ export function FloatingChat() {
       setIsStreaming(true);
       setStreamingMessage("");
       
-      const response = await fetch('/api/ai/chat-stream', {
-        method: 'POST',
-        credentials: 'include',
-        body: formData,
-      });
-      
-      if (!response.ok) throw new Error('Failed to send message');
-      
-      const reader = response.body?.getReader();
-      const decoder = new TextDecoder();
-      
-      if (!reader) throw new Error('No response stream');
-      
-      let fullMessage = '';
-      let buffer = '';
-      
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
+      // Try simple JSON endpoint first (more reliable)
+      try {
+        const formData = new FormData();
+        formData.append('message', msg);
+        const response = await fetch('/api/ai/chat', {
+          method: 'POST',
+          credentials: 'include',
+          body: formData,
+        });
         
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() || '';
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         
-        for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            try {
-              const data = JSON.parse(line.slice(6));
-              
-              if (data.content) {
-                fullMessage += data.content;
-                setStreamingMessage(fullMessage);
+        const data = await response.json();
+        
+        if (data.success && data.message) {
+          const assistantMsg: ChatMessage = {
+            id: `assistant-${Date.now()}`,
+            role: "assistant",
+            content: data.message,
+            createdAt: new Date().toISOString(),
+          };
+          setChatHistory(prev => [...prev, assistantMsg]);
+          setStreamingMessage("");
+          setIsStreaming(false);
+          return { success: true };
+        } else {
+          throw new Error(data.error || 'No response from AI');
+        }
+      } catch (jsonError) {
+        console.warn('[Chat] JSON endpoint failed, trying streaming:', jsonError);
+        
+        // Fallback to streaming if JSON endpoint fails
+        const formData = new FormData();
+        formData.append('message', msg);
+        
+        try {
+          const response = await fetch('/api/ai/chat-stream', {
+            method: 'POST',
+            credentials: 'include',
+            body: formData,
+          });
+          
+          if (!response.ok) throw new Error('Failed to send message');
+          
+          const reader = response.body?.getReader();
+          const decoder = new TextDecoder();
+          
+          if (!reader) throw new Error('No response stream');
+          
+          let fullMessage = '';
+          let buffer = '';
+          
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+            
+            for (const line of lines) {
+              if (line.startsWith('data: ')) {
+                try {
+                  const data = JSON.parse(line.slice(6));
+                  
+                  if (data.content) {
+                    fullMessage += data.content;
+                    setStreamingMessage(fullMessage);
+                  }
+                  
+                  if (data.done) {
+                    // Add assistant message to chat history and clear streaming
+                    const assistantMsg: ChatMessage = {
+                      id: `assistant-${Date.now()}`,
+                      role: "assistant",
+                      content: fullMessage,
+                      createdAt: new Date().toISOString(),
+                    };
+                    setChatHistory(prev => [...prev, assistantMsg]);
+                    setStreamingMessage("");
+                    setIsStreaming(false);
+                    return { success: true };
+                  }
+
+                  if (data.error) throw new Error(data.error);
+                } catch (parseError) {
+                  // SSE parse error silently ignored
+                }
               }
-              
-              if (data.done) {
-                // Add assistant message to chat history and clear streaming
-                const assistantMsg: ChatMessage = {
-                  id: `assistant-${Date.now()}`,
-                  role: "assistant",
-                  content: fullMessage,
-                  createdAt: new Date().toISOString(),
-                };
-                setChatHistory(prev => [...prev, assistantMsg]);
-                setStreamingMessage("");
-                setIsStreaming(false);
-                return { success: true };
-              }
-              
-              if (data.error) throw new Error(data.error);
-            } catch (parseError) {
-              // SSE parse error silently ignored
             }
           }
+        } catch (streamError) {
+          console.error('[Chat] Stream error:', streamError);
+          throw streamError;
         }
       }
       
