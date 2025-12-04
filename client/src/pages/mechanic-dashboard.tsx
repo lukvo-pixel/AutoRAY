@@ -285,7 +285,7 @@ export default function MechanicDashboard() {
   // Calculate REAL data from bookings (exclude canceled)
   const jobsToday = bookings.filter((b: any) => b.status === "in_service").length;
   const upcomingBookings = bookings.filter((b: any) => 
-    (b.status === "pending" || b.status === "accepted") && b.status !== "canceled"
+    (b.status === "pending" || b.status === "accepted")
   ).length;
   const canceledBookings = bookings.filter((b: any) => b.status === "canceled").length;
   
@@ -316,7 +316,7 @@ export default function MechanicDashboard() {
 
   // Get next upcoming booking (exclude canceled)
   const nextBooking = bookings
-    .filter((b: any) => b.status !== "completed" && b.status !== "cancelled" && b.status !== "canceled")
+    .filter((b: any) => b.status !== "completed" && b.status !== "canceled")
     .sort((a: any, b: any) => new Date(a.preferredDate || 0).getTime() - new Date(b.preferredDate || 0).getTime())
     [0] || null;
 
