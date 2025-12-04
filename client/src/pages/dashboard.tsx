@@ -21,7 +21,7 @@ import { SeasonalWeather } from "@/components/seasonal-weather";
 import { InsightTile } from "@/components/insight-tile";
 import { InsightDetailDrawer } from "@/components/insight-detail-drawer";
 import { PredictiveMaintenanceCard } from "@/components/predictive-maintenance-card";
-import { ShieldAlert, TrendingDown, AlertTriangle as AlertIcon } from "lucide-react";
+import { ShieldAlert, AlertTriangle as AlertIcon } from "lucide-react";
 import AIInsights from "@/components/AIInsights";
 import { AdvancedAIInsights } from "@/components/advanced-ai-insights";
 import { SeasonalHeader } from "@/components/seasonal-header";
