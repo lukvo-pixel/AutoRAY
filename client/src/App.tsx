@@ -29,7 +29,6 @@ import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import PrivacyPolicy from "@/pages/privacy-policy";
 import TermsOfService from "@/pages/terms-of-service";
-import { ErrorBoundary } from "@/components/error-boundary";
 import "@/i18n/config";
 
 // Premium navbar styles - Hybrid Tesla × Cyberpunk
@@ -318,25 +317,13 @@ function Router() {
 function AppContent() {
   const { isAuthenticated, isLoading } = useAuth();
   const [backgroundTheme, setBackgroundTheme] = useState<"default" | "neon" | "cyberpunk" | "matrix" | "sunset">(() => {
-    try {
-      return (localStorage.getItem("dashboard-background") as "default" | "neon" | "cyberpunk" | "matrix" | "sunset") || "default";
-    } catch {
-      return "default";
-    }
+    return (localStorage.getItem("dashboard-background") as "default" | "neon" | "cyberpunk" | "matrix" | "sunset") || "default";
   });
   const [accentColor, setAccentColor] = useState<"cyberpunk" | "ocean" | "sunset" | "matrix" | "purple">(() => {
-    try {
-      return (localStorage.getItem("app-accent-color") as "cyberpunk" | "ocean" | "sunset" | "matrix" | "purple") || "cyberpunk";
-    } catch {
-      return "cyberpunk";
-    }
+    return (localStorage.getItem("app-accent-color") as "cyberpunk" | "ocean" | "sunset" | "matrix" | "purple") || "cyberpunk";
   });
   const [colorMode, setColorMode] = useState<"light" | "dark">(() => {
-    try {
-      return (localStorage.getItem("color-mode") as "light" | "dark") || "dark";
-    } catch {
-      return "dark";
-    }
+    return (localStorage.getItem("color-mode") as "light" | "dark") || "dark";
   });
   
   // SSE listener for real-time prediction updates (continues even when tab changes)
@@ -417,13 +404,11 @@ function AppContent() {
 
 function App() {
   return (
-    <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <AppContent />
-        </TooltipProvider>
-      </QueryClientProvider>
-    </ErrorBoundary>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <AppContent />
+      </TooltipProvider>
+    </QueryClientProvider>
   );
 }
 
