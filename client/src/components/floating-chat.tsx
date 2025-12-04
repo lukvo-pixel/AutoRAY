@@ -111,6 +111,9 @@ export function FloatingChat() {
 
   const chatMutation = useMutation({
     mutationFn: async (msg: string) => {
+      const formData = new FormData();
+      formData.append('message', msg);
+      
       // Add user message to chat history immediately
       const userMsg: ChatMessage = {
         id: `user-${Date.now()}`,
@@ -123,65 +126,80 @@ export function FloatingChat() {
       setIsStreaming(true);
       setStreamingMessage("");
       
-      try {
-        const formData = new FormData();
-        formData.append('message', msg);
+      const response = await fetch('/api/ai/chat-stream', {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      });
+      
+      if (!response.ok) throw new Error('Failed to send message');
+      
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      
+      if (!reader) throw new Error('No response stream');
+      
+      let fullMessage = '';
+      let buffer = '';
+      
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
         
-        const response = await fetch('/api/ai/chat', {
-          method: 'POST',
-          credentials: 'include',
-          body: formData,
-        });
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
         
-        if (!response.ok) {
-          const errorText = await response.text();
-          throw new Error(`HTTP ${response.status}: ${errorText}`);
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              
+              if (data.content) {
+                fullMessage += data.content;
+                setStreamingMessage(fullMessage);
+              }
+              
+              if (data.done) {
+                // Add assistant message to chat history and clear streaming
+                const assistantMsg: ChatMessage = {
+                  id: `assistant-${Date.now()}`,
+                  role: "assistant",
+                  content: fullMessage,
+                  createdAt: new Date().toISOString(),
+                };
+                setChatHistory(prev => [...prev, assistantMsg]);
+                setStreamingMessage("");
+                setIsStreaming(false);
+                return { success: true };
+              }
+              
+              if (data.error) throw new Error(data.error);
+            } catch (parseError) {
+              // SSE parse error silently ignored
+            }
+          }
         }
-        
-        const data = await response.json();
-        
-        // Handle the response - chatWithAI returns { success, message }
-        const aiResponse = data.message || data.response || data.content || '';
-        
-        if (!aiResponse) {
-          throw new Error('No response from AI service');
-        }
-        
+      }
+      
+      // Handle case where stream ends without data.done
+      if (fullMessage) {
         const assistantMsg: ChatMessage = {
           id: `assistant-${Date.now()}`,
           role: "assistant",
-          content: aiResponse,
+          content: fullMessage,
           createdAt: new Date().toISOString(),
         };
-        
         setChatHistory(prev => [...prev, assistantMsg]);
         setStreamingMessage("");
-        setIsStreaming(false);
-        
-        return { success: true };
-      } catch (error: any) {
-        console.error('[EvoSync Chat] Error:', error);
-        
-        const errorMessage = error.message || 'Failed to get AI response';
-        const errorMsg: ChatMessage = {
-          id: `error-${Date.now()}`,
-          role: "assistant",
-          content: `Sorry, I encountered an error: ${errorMessage}. Please try again or check if the AI service is configured.`,
-          createdAt: new Date().toISOString(),
-        };
-        
-        setChatHistory(prev => [...prev, errorMsg]);
-        setStreamingMessage("");
-        setIsStreaming(false);
-        
-        throw error;
       }
+      setIsStreaming(false);
+      return { success: true };
     },
     onSuccess: () => {
       setMessage("");
     },
-    onError: (error) => {
-      console.error('[EvoSync Chat] Mutation error:', error);
+    onError: () => {
       setIsStreaming(false);
       setStreamingMessage("");
     },

@@ -15,27 +15,11 @@ import {
 import { enrichVehicleData } from "./vehicle-detection";
 import { calculateItemPricing } from "./pricing-intelligence-service";
 
-// Initialize OpenAI client with user's API key
-console.log('[EvoSync Init] Initializing OpenAI client...', {
-  hasApiKey: !!process.env.OPENAI_API_KEY,
-  apiKeyPrefix: process.env.OPENAI_API_KEY ? process.env.OPENAI_API_KEY.substring(0, 10) + '...' : 'MISSING'
-});
-
-const apiKey = process.env.OPENAI_API_KEY;
-
-console.log('[EvoSync Init] OpenAI API Key status:', {
-  hasKey: !!apiKey,
-  keyLength: apiKey?.length || 0,
-  keyPrefix: apiKey ? apiKey.substring(0, 20) + '...' : 'MISSING',
-  env: process.env.NODE_ENV,
-});
-
-if (!apiKey) {
-  console.error('[EvoSync CRITICAL] OPENAI_API_KEY is NOT set in environment! AI features will not work.');
-}
-
+// Initialize OpenAI client using Replit AI Integrations
+// This uses Replit's AI Integrations service, which provides OpenAI-compatible API access without requiring your own OpenAI API key
 const openai = new OpenAI({
-  apiKey: apiKey || 'placeholder-key-not-set',
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY
 });
 
 // Type for EvoSync AI responses with confidence metadata
@@ -995,43 +979,29 @@ Use the tools when helpful, keep answers short, talk like a human.`;
     
     // Make API call - streaming doesn't support function calls well,
     // so we use non-streaming for now to ensure function calls work
-    let response;
-    try {
-      console.log('[EvoSync] Calling OpenAI API with model:', selectedModel);
-      response = await pRetry(
-        async () => {
-          return await openai.chat.completions.create({
-            model: selectedModel,
-            messages,
-            tools,
-            tool_choice: "auto",
-            max_completion_tokens: 8192,
-            stream: false, // Disable streaming to handle function calls properly
-          });
+    let response = await pRetry(
+      async () => {
+        return await openai.chat.completions.create({
+          model: selectedModel,
+          messages,
+          tools,
+          tool_choice: "auto",
+          max_completion_tokens: 8192,
+          stream: false, // Disable streaming to handle function calls properly
+        });
+      },
+      {
+        retries: 7,
+        minTimeout: 2000,
+        maxTimeout: 128000,
+        factor: 2,
+        onFailedAttempt: (error) => {
+          if (!isRateLimitError(error)) {
+            throw new AbortError(error);
+          }
         },
-        {
-          retries: 7,
-          minTimeout: 2000,
-          maxTimeout: 128000,
-          factor: 2,
-          onFailedAttempt: (error) => {
-            console.error('[EvoSync] OpenAI API error (retrying):', error.message);
-            if (!isRateLimitError(error)) {
-              throw new AbortError(error);
-            }
-          },
-        }
-      );
-      console.log('[EvoSync] OpenAI API call successful');
-    } catch (apiError: any) {
-      console.error('[EvoSync] CRITICAL ERROR in OpenAI API call:', {
-        message: apiError.message,
-        status: apiError.status,
-        type: apiError.type,
-        error: apiError.error?.message || apiError.error
-      });
-      throw new Error(`OpenAI API Error: ${apiError.message || 'Unknown error'}`);
-    }
+      }
+    );
 
     let assistantMessage = response.choices[0]?.message;
 
@@ -1523,14 +1493,8 @@ Use the tools when helpful, keep answers short, talk like a human.`;
       usingAdvancedModel,
       suggestedActions, // Return suggested actions to frontend
     };
-  } catch (error: any) {
-    console.error("[EvoSync FATAL ERROR] chatWithAIStream failed:", {
-      message: error.message,
-      status: error.status,
-      code: error.code,
-      type: error.type,
-      fullError: error.toString()
-    });
+  } catch (error) {
+    console.error("Error in chatWithAIStream:", error);
     throw error;
   }
 }

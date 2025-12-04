@@ -1605,15 +1605,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Streaming AI chat endpoint with Server-Sent Events
   app.post("/api/ai/chat-stream", isAuthenticated, upload.array('images', 5), async (req: any, res) => {
     try {
-      console.log('[EvoSync DEBUG] chat-stream endpoint hit!');
       const userId = req.user?.claims?.sub || req.user?.id;
-      if (!userId) {
-        console.error('[EvoSync] Unauthorized user');
-        return res.status(401).json({ error: "Unauthorized" });
-      }
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { message, activeVehicleId, context, recentHistory } = req.body;
 
-      console.log('🎙️ [EvoSync] Chat stream endpoint called:', { userId: userId.substring(0, 8), message: message?.substring(0, 50), hasContext: !!context, hasHistory: !!recentHistory, allKeys: Object.keys(req.body) });
+      console.log('🎙️ [EvoSync] Chat stream endpoint called:', { userId, message: message?.substring(0, 50), hasContext: !!context, hasHistory: !!recentHistory });
 
       if (!message || typeof message !== "string") {
         console.error('❌ [EvoSync] Message validation failed:', { message, type: typeof message });
@@ -1722,21 +1718,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       const { message, activeVehicleId } = req.body;
 
-      console.log('[EvoSync Chat API] Request received:', {
-        userId: userId.substring(0, 8),
-        messageLength: message?.length,
-        hasKey: !!process.env.OPENAI_API_KEY,
-      });
-
-      if (!process.env.OPENAI_API_KEY) {
-        console.error('[EvoSync Chat API] CRITICAL: OpenAI API key is missing!');
-        return res.status(500).json({
-          success: false,
-          error: "AI service not configured. Please add OPENAI_API_KEY to Replit Secrets.",
-          message: "AI service not configured. Please add OPENAI_API_KEY to Replit Secrets.",
-        });
-      }
-
       if (!message || typeof message !== "string") {
         return res.status(400).json({ message: "Message is required" });
       }
@@ -1747,34 +1728,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         mimeType: file.mimetype,
       }));
 
-      try {
-        const result = await chatWithAI(userId, message, imageFiles, activeVehicleId);
-        console.log('[EvoSync Chat API] Response generated:', {
-          success: result.success,
-          hasMessage: !!result.message,
-          messageLength: result.message?.length,
-        });
-        res.json(result);
-      } catch (aiError: any) {
-        console.error('[EvoSync Chat API] Error from chatWithAI:', {
-          message: aiError.message,
-          status: aiError.status,
-          code: aiError.code,
-          type: aiError.type,
-        });
-        throw aiError;
-      }
-    } catch (error: any) {
-      console.error("[EvoSync Chat API] Endpoint error:", {
-        message: error.message,
-        status: error.status,
-        code: error.code,
-      });
-      res.status(500).json({
-        success: false,
-        error: error.message || "Failed to process chat message",
-        message: error.message || "Failed to process chat message",
-      });
+      const result = await chatWithAI(userId, message, imageFiles, activeVehicleId);
+      res.json(result);
+    } catch (error) {
+      console.error("Error in AI chat:", error);
+      res.status(500).json({ message: "Failed to process chat message" });
     }
   });
 

@@ -81,14 +81,8 @@ export function useMessageWebSocket({ userId, activeConversationId, activeTab }:
     
     if (wsRef.current?.readyState === WebSocket.OPEN) return;
     
-    const WS_BASE_URL =
-      window.location.hostname === "localhost"
-        ? "ws://localhost:5000"
-        : `wss://${window.location.hostname}`;
-    
-    const wsUrl = `${WS_BASE_URL}/ws/messages?userId=${userId}`;
-    
-    console.log('[WebSocket] Connecting to:', wsUrl);
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}/ws/messages?userId=${userId}`;
     
     try {
       const ws = new WebSocket(wsUrl);
