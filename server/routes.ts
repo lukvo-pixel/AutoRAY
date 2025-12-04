@@ -1605,11 +1605,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Streaming AI chat endpoint with Server-Sent Events
   app.post("/api/ai/chat-stream", isAuthenticated, upload.array('images', 5), async (req: any, res) => {
     try {
+      console.log('[EvoSync DEBUG] chat-stream endpoint hit!');
       const userId = req.user?.claims?.sub || req.user?.id;
-      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      if (!userId) {
+        console.error('[EvoSync] Unauthorized user');
+        return res.status(401).json({ error: "Unauthorized" });
+      }
       const { message, activeVehicleId, context, recentHistory } = req.body;
 
-      console.log('🎙️ [EvoSync] Chat stream endpoint called:', { userId, message: message?.substring(0, 50), hasContext: !!context, hasHistory: !!recentHistory });
+      console.log('🎙️ [EvoSync] Chat stream endpoint called:', { userId: userId.substring(0, 8), message: message?.substring(0, 50), hasContext: !!context, hasHistory: !!recentHistory, allKeys: Object.keys(req.body) });
 
       if (!message || typeof message !== "string") {
         console.error('❌ [EvoSync] Message validation failed:', { message, type: typeof message });
