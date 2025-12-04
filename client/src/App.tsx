@@ -29,6 +29,7 @@ import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import PrivacyPolicy from "@/pages/privacy-policy";
 import TermsOfService from "@/pages/terms-of-service";
+import { ErrorBoundary } from "@/components/error-boundary";
 import "@/i18n/config";
 
 // Premium navbar styles - Hybrid Tesla × Cyberpunk
@@ -404,11 +405,13 @@ function AppContent() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <AppContent />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <AppContent />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 
