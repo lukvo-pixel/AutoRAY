@@ -8,6 +8,7 @@ import {
   getSlotState,
   DEFAULT_BUSINESS_HOURS,
   addWeekdays,
+  getFirstUpcomingWeekday,
 } from "@/lib/availability-utils";
 
 interface WeeklyCalendarProps {
@@ -23,7 +24,7 @@ export function WeeklyCalendar({
   selectedDateTime,
   onSelectDateTime,
 }: WeeklyCalendarProps) {
-  const [weekStart, setWeekStart] = useState<Date>(getWeekStart());
+  const [weekStart, setWeekStart] = useState<Date>(getFirstUpcomingWeekday());
 
   // Convert booked times to date-keyed format
   const bookedTimesByDate = useMemo(() => {
@@ -59,6 +60,15 @@ export function WeeklyCalendar({
     setWeekStart((prev) => addWeekdays(prev, 7));
   };
 
+  // Check if Previous button should be disabled
+  const canGoPrevious = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const previousWeekStart = addWeekdays(weekStart, -7);
+    previousWeekStart.setHours(0, 0, 0, 0);
+    return previousWeekStart >= today;
+  }, [weekStart]);
+
   const isSlotSelected = (date: Date, time: string) => {
     if (!selectedDateTime) return false;
     return (
@@ -75,6 +85,7 @@ export function WeeklyCalendar({
           variant="outline"
           size="sm"
           onClick={handlePreviousWeek}
+          disabled={!canGoPrevious}
           className="gap-1"
           data-testid="button-prev-week"
         >

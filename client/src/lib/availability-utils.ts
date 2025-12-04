@@ -87,7 +87,30 @@ function isTimeSlotPast(date: Date, time: string): boolean {
   return false;
 }
 
-// Generate availability for a week (7 weekdays only, skip weekends)
+// Get the first upcoming weekday >= today (or today if today is a weekday)
+export function getFirstUpcomingWeekday(fromDate: Date = new Date()): Date {
+  const today = startOfDay(new Date());
+  let currentDate = startOfDay(fromDate);
+
+  // If fromDate is before today, start from today
+  if (isBefore(currentDate, today)) {
+    currentDate = new Date(today);
+  }
+
+  // Skip forward to the next weekday if currentDate is a weekend
+  const dayOfWeek = currentDate.getDay();
+  if (dayOfWeek === 0) {
+    // Sunday -> Monday
+    currentDate = addDays(currentDate, 1);
+  } else if (dayOfWeek === 6) {
+    // Saturday -> Monday
+    currentDate = addDays(currentDate, 2);
+  }
+
+  return currentDate;
+}
+
+// Generate availability for a week (7 weekdays only, skip weekends, never show past days)
 export function generateWeeklyAvailability(
   weekStart: Date,
   businessHours: BusinessHours,
@@ -96,7 +119,8 @@ export function generateWeeklyAvailability(
   const availability: AvailabilityDay[] = [];
   const today = startOfDay(new Date());
 
-  let currentDate = weekStart;
+  // Start from the first upcoming weekday, skipping any past dates
+  let currentDate = getFirstUpcomingWeekday(weekStart);
   let weekdayCount = 0;
 
   while (weekdayCount < 7) {
@@ -122,7 +146,7 @@ export function generateWeeklyAvailability(
         slots,
         bookedTimes,
         isToday,
-        isPast,
+        isPast: false, // Never mark as past since we skip past dates
       });
 
       weekdayCount++;
