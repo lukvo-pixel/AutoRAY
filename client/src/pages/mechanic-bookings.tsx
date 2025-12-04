@@ -2,8 +2,8 @@ import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/status-badge";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -317,9 +317,7 @@ export default function MechanicBookingsPage() {
                 <div className="space-y-3">
                   {/* Status Badge */}
                   <div className="flex justify-center">
-                    <Badge className={`${STATUS_COLORS[booking.status as BookingStatus]} inline-flex px-3 py-1.5 rounded-full text-xs font-semibold border-0`}>
-                      {STATUS_LABELS[booking.status as BookingStatus] || booking.status}
-                    </Badge>
+                    <StatusBadge status={booking.status} label={STATUS_LABELS[booking.status as BookingStatus]} />
                   </div>
 
                   {/* Action Buttons */}

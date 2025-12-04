@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StatusBadge } from "@/components/status-badge";
 import { Calendar, Clock, ArrowRight, Trash2 } from "lucide-react";
 import { Link } from "wouter";
 import { format } from "date-fns";
@@ -145,12 +145,10 @@ export function NextBookingTile() {
               {isPending && !bookingDate ? "Booking Request" : "Next Booking"}
             </p>
           </div>
-          <Badge
-            className={`text-xs font-semibold rounded-full border-0 inline-flex px-3 py-1.5 ${getStatusColor(nextBooking.status)}`}
-            data-testid={`booking-status-badge-${nextBooking.status}`}
-          >
-            {getStatusLabel(nextBooking.status)}
-          </Badge>
+          <StatusBadge
+            status={nextBooking.status}
+            label={getStatusLabel(nextBooking.status)}
+          />
         </div>
 
         {isPending ? (

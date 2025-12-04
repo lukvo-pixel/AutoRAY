@@ -10,7 +10,7 @@ import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { Link, useLocation } from "wouter";
 import { SYSTEM_MAP } from "@/data/systemMap";
 import type { Vehicle, MaintenanceRecord } from "@shared/schema";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/status-badge";
 import { format, subMonths, startOfMonth } from "date-fns";
 import { CarHologramViewer } from "@/components/car-hologram-viewer";
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
@@ -671,7 +671,7 @@ export default function Dashboard() {
                   <div className={`border border-white/5 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-[20px] p-6 space-y-4 hover-elevate transition-all ${glowColor}`} data-testid={`card-system-health-${name}`}>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-foreground">{name}</span>
-                      <Badge variant="outline" className={`text-xs font-medium ${badgeBg}`}>{statusLabel}</Badge>
+                      <StatusBadge status={statusLabel.toLowerCase()} label={statusLabel} />
                     </div>
                     <div className="w-full bg-white/5 rounded-full h-2.5 overflow-hidden border border-white/5">
                       <div 

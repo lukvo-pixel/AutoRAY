@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/status-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertTriangle, Calendar, Car, CheckCircle2, Clock, Gauge, Plus, Wrench, MapPin, Star, Phone, ExternalLink, ChevronDown } from "lucide-react";
 import { Link } from "wouter";
@@ -210,9 +210,7 @@ export default function Maintenance() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3 ml-4">
-                      <Badge className={statusColors[appointment.status] || statusColors.tentative}>
-                        {statusLabels[appointment.status] || "Pending"}
-                      </Badge>
+                      <StatusBadge status={appointment.status} label={statusLabels[appointment.status]} />
                       {appointment.bookingId && (
                         <Button asChild variant="outline" size="sm">
                           <Link href={`/bookings/${appointment.bookingId}`} data-testid={`button-view-booking-${appointment.bookingId}`}>
@@ -800,9 +798,7 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
                   
                   {/* Badge and Toggle */}
                   <div className="flex items-center gap-3 flex-shrink-0">
-                    <Badge className={`${config.badgeBg} border ${config.badgeBorder} ${config.badgeText} text-xs font-bold uppercase px-3 py-1`}>
-                      {config.label}
-                    </Badge>
+                    <StatusBadge status={rec.priority} label={config.label} />
                     <ChevronDown className={`h-5 w-5 ${config.color} transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
                   </div>
                 </button>

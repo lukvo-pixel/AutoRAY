@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/status-badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { 
   Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageCircle, Wrench, X, MapPin, Star, 
@@ -477,9 +477,7 @@ export default function MechanicDashboard() {
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-3">
                 <h3 className="font-semibold">{nextBooking.user?.firstName} {nextBooking.user?.lastName}</h3>
-                <Badge className={getStatusColor(nextBooking.status)} variant="outline">
-                  {getStatusLabel(nextBooking.status)}
-                </Badge>
+                <StatusBadge status={nextBooking.status} label={getStatusLabel(nextBooking.status)} />
               </div>
               <div className="grid grid-cols-3 gap-4 text-sm">
                 <div>
@@ -717,9 +715,7 @@ export default function MechanicDashboard() {
                   </div>
                   <div>
                     <span className="text-muted-foreground">Status:</span>
-                    <Badge className={getStatusColor(selectedJobForDetails.status)} variant="outline">
-                      {getStatusLabel(selectedJobForDetails.status)}
-                    </Badge>
+                    <StatusBadge status={selectedJobForDetails.status} label={getStatusLabel(selectedJobForDetails.status)} />
                   </div>
                   <div className="col-span-2">
                     <span className="text-muted-foreground">Appointment:</span>

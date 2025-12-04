@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/status-badge";
 
 interface ActiveJob {
   id: string;
@@ -46,9 +46,7 @@ export function MechanicActiveJobs({ jobs = [] }: ActiveJobsProps) {
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <Badge className={statusColors[job.status]}>
-                  {job.status.replace("-", " ")}
-                </Badge>
+                <StatusBadge status={job.status} label={job.status.replace("-", " ")} />
                 <div className="text-right">
                   <div className="text-xs text-muted-foreground">Est. Complete</div>
                   <div className="text-sm font-semibold">{job.estimatedCompletion}</div>
