@@ -121,17 +121,27 @@ export default function MaintenanceForm() {
     mutationFn: async (data: InsertMaintenanceRecord) => {
       return await apiRequest("POST", "/api/maintenance", data);
     },
-    onSuccess: async () => {
+    onSuccess: async (response: any) => {
       setShowSuccessOverlay(true);
       await queryClient.invalidateQueries({ queryKey: ["/api/maintenance"], refetchType: 'all' });
       await queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recent"], refetchType: 'all' });
       await queryClient.invalidateQueries({ queryKey: ["/api/maintenance/upcoming"], refetchType: 'all' });
       // Invalidate system health to trigger dashboard refetch + notification
       await queryClient.invalidateQueries({ queryKey: ["/api/system-health"], refetchType: 'all' });
-      toast({
-        title: "Maintenance added!",
-        description: "Your service record has been saved successfully. System health updated!",
-      });
+      
+      // Show enhanced notification with health update info
+      const healthUpdate = response?.healthUpdate;
+      if (healthUpdate && healthUpdate.change > 0) {
+        toast({
+          title: "System Health Updated!",
+          description: `${healthUpdate.category} health improved: ${healthUpdate.previousHealth}% → ${healthUpdate.newHealth}% (+${healthUpdate.change}%)`,
+        });
+      } else {
+        toast({
+          title: "Maintenance added!",
+          description: "Your service record has been saved successfully.",
+        });
+      }
     },
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) {

@@ -1421,16 +1421,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const record = await storage.createMaintenanceRecord(recordData);
       
       // Update system health for the maintenance category
-      const newHealth = await storage.updateSystemHealthAfterMaintenance(
+      const healthUpdate = await storage.updateSystemHealthAfterMaintenance(
         userId, 
         recordData.vehicleId, 
-        recordData.category
+        recordData.category,
+        recordData.partName || undefined
       );
-      console.log(`[System Health] Updated ${recordData.category} health to ${newHealth}%`);
+      console.log(`[System Health] Updated ${healthUpdate.category}: ${healthUpdate.previousHealth}% → ${healthUpdate.newHealth}%`);
       
-      // Client will detect health changes and show notifications
+      // Return record with health update info for client notification
       res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
-      res.status(201).json(record);
+      res.status(201).json({
+        ...record,
+        healthUpdate: {
+          category: healthUpdate.category,
+          previousHealth: healthUpdate.previousHealth,
+          newHealth: healthUpdate.newHealth,
+          change: healthUpdate.newHealth - healthUpdate.previousHealth
+        }
+      });
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid maintenance record data", errors: error.errors });

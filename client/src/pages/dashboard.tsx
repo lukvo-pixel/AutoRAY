@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain, TrendingDown } from "lucide-react";
+import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain, TrendingDown, X } from "lucide-react";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { Link, useLocation } from "wouter";
 import { SYSTEM_MAP } from "@/data/systemMap";
@@ -151,6 +151,8 @@ export default function Dashboard() {
   const [selectedInsight, setSelectedInsight] = useState<any>(null);
   const [showProactiveCard, setShowProactiveCard] = useState(true);
   const [previousHealth, setPreviousHealth] = useState<Record<string, number> | null>(null);
+  const [highlightedSystems, setHighlightedSystems] = useState<Set<string>>(new Set());
+  const [aiHealthAlert, setAiHealthAlert] = useState<{ system: string; score: number } | null>(null);
   const notificationShownRef = useRef<Set<string>>(new Set());
   const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
@@ -337,6 +339,15 @@ export default function Dashboard() {
         const improvements = changes.filter(c => c.change > 0);
         const declines = changes.filter(c => c.change < 0);
 
+        // Highlight updated systems with animation
+        const changedSystems = new Set(changes.map(c => c.system));
+        setHighlightedSystems(changedSystems);
+        
+        // Remove highlight after 3 seconds
+        setTimeout(() => {
+          setHighlightedSystems(new Set());
+        }, 3000);
+
         if (improvements.length > 0) {
           const improveMsg = improvements
             .map(c => `${c.system} increased from ${c.oldScore}% → ${c.newScore}%`)
@@ -360,6 +371,13 @@ export default function Dashboard() {
             variant: "default",
             duration: 4000,
           });
+          
+          // Trigger AI alert for components dropping below 50%
+          const criticalDeclines = declines.filter(c => c.newScore < 50);
+          if (criticalDeclines.length > 0) {
+            const mostCritical = criticalDeclines.sort((a, b) => a.newScore - b.newScore)[0];
+            setAiHealthAlert({ system: mostCritical.system, score: mostCritical.newScore });
+          }
         }
 
         // Clean up ref after notification window
@@ -368,10 +386,18 @@ export default function Dashboard() {
         }, 5000);
       }
     }
+    
+    // Check for systems below 50% that need AI attention
+    Object.entries(currentHealth).forEach(([system, score]) => {
+      if (score < 50 && !aiHealthAlert) {
+        // Only trigger if we don't already have an alert
+        setAiHealthAlert({ system, score });
+      }
+    });
 
     // Update previous health for next comparison
     setPreviousHealth(currentHealth);
-  }, [systemHealth, activeVehicle?.id, toast, previousHealth]);
+  }, [systemHealth, activeVehicle?.id, toast, previousHealth, aiHealthAlert]);
 
   const { data: forecasts, isLoading: forecastsLoading } = useQuery<any[]>({
     queryKey: ["/api/forecasts", activeVehicle?.id],
@@ -655,6 +681,46 @@ export default function Dashboard() {
             </div>
           </div>
 
+          {/* AI Health Alert - Auto-triggered when system drops below 50% */}
+          {aiHealthAlert && (
+            <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-red-500/20 via-orange-500/15 to-transparent border border-red-500/30 animate-pulse">
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-red-500/20">
+                    <AlertTriangle className="h-5 w-5 text-red-400" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-red-400">System Health Alert</p>
+                    <p className="text-xs text-muted-foreground">
+                      Your {aiHealthAlert.system} health dropped to {aiHealthAlert.score}%. Want help figuring out next steps?
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button 
+                    asChild 
+                    size="sm" 
+                    className="bg-gradient-to-r from-red-500 to-orange-500 hover-elevate"
+                    data-testid="button-ai-health-alert"
+                  >
+                    <Link href={`/ai-assistant?alert=${encodeURIComponent(`My ${aiHealthAlert.system} health is at ${aiHealthAlert.score}%. What should I do?`)}`}>
+                      <Sparkles className="h-3 w-3 mr-1" />
+                      Ask EvoSync
+                    </Link>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setAiHealthAlert(null)}
+                    data-testid="button-dismiss-health-alert"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* LEVEL 8.5: EvoSync Recommendations Card - Inline */}
           {proactiveInsights && !proactiveLoading && showProactiveCard && (proactiveInsights.upcoming?.length || proactiveInsights.overdue?.length || proactiveInsights.predicted?.length) > 0 && (
             <div className="w-full border-t border-primary/10 pt-2.5">
@@ -836,6 +902,12 @@ export default function Dashboard() {
                 ? topFactors[0] 
                 : system?.description || "System monitoring active";
               
+              // Check if this system was recently updated (highlight animation)
+              const isHighlighted = highlightedSystems.has(name);
+              const highlightClass = isHighlighted 
+                ? "ring-2 ring-cyan-400 ring-opacity-75 animate-pulse shadow-lg shadow-cyan-400/30" 
+                : "";
+              
               return (
                 <SystemHealthTooltip
                   key={name}
@@ -844,7 +916,7 @@ export default function Dashboard() {
                   confidence={confidence}
                   topFactors={topFactors}
                 >
-                  <div className={`border border-white/5 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-[20px] p-6 space-y-4 hover-elevate transition-all ${glowColor}`} data-testid={`card-system-health-${name}`}>
+                  <div className={`border border-white/5 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-[20px] p-6 space-y-4 hover-elevate transition-all ${glowColor} ${highlightClass}`} data-testid={`card-system-health-${name}`}>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-foreground">{name}</span>
                       <StatusBadge status={statusLabel.toLowerCase()} label={statusLabel} />

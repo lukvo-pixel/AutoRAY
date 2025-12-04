@@ -1,0 +1,135 @@
+“I want EvoSync AI to be fully connected to the System Health data.
+Right now the AI only looks at service history, but it needs to read and analyze the current health percentages from the Dashboard (Brakes, Engine, Cooling, Suspension, etc.).
+Please integrate the following logic:
+
+1. Create a system_health table if it doesn’t exist
+
+Each vehicle must have a real-time record with fields:
+
+vehicle_id
+brakes
+engine
+cooling
+electrical
+exhaust
+fuel
+steering
+suspension
+tires
+transmission
+battery
+air_filters
+updated_at
+
+
+Populate it with existing values and update automatically whenever the System Health UI changes.
+
+2. When the user logs maintenance → update the correct health categories
+
+Example:
+
+If user logs Brake Replacement, set:
+
+brakes = 100
+
+
+If user logs Oil Change:
+
+engine = min(engine + 10, 100)
+
+
+If user logs Tire Replacement:
+
+tires = 100
+
+
+Every maintenance category must map to a system health component.
+
+3. Add a notification event: “System Health Updated”
+
+After maintenance is saved:
+
+Recalculate health
+
+Send a notification shown on Dashboard:
+
+Your system health has been updated based on recent maintenance.
+
+
+Highlight updated components for 3 seconds (glow animation)
+
+4. Modify the EvoSync AI backend so the AI reads system health
+
+When AI is asked any question, the server must pull:
+
+system_health for that vehicle
+
+last maintenance for each category
+
+current mileage
+
+typical lifespan values (brakes 30–70k miles, tires 40–60k, battery 3–5 years, etc.)
+
+5. EvoSync AI should generate responses using formulas
+
+Examples:
+
+Brakes
+if brakes < 40:
+   AI warns high priority repair
+if 40–70:
+   AI gives medium warning
+if > 70:
+   AI clarifies healthy status
+
+Mileage-Based Insight
+if mileage_since_last_service > expected_interval:
+    recommend service
+
+Cross-Analysis Example
+
+If tires = 40% and user lives in rainy area →
+AI says:
+“You are approaching low tread health and weather increases risk; consider replacing within 4–6 weeks.”
+
+6. AI Response Template
+
+EvoSync AI should always reply with:
+
+Summary of the system health reading
+
+What’s most urgent
+
+What is safe for now
+
+What to plan for next
+
+Offer to create a reminder
+
+Example output:
+
+Here’s what I found:
+
+• Brakes: 41% — borderline low. You should inspect soon.
+• Engine: 100% — excellent after your recent service.
+• Cooling: 96% — healthy.
+• Transmission: 51% — moderate wear.
+
+Recommendation:
+Prioritize brake inspection within 2–4 weeks. Transmission monitoring recommended.
+
+Would you like me to add a reminder?
+
+7. AI Must Trigger From Dashboard Changes
+
+When a health value decreases or changes drastically (ex: <50%), EvoSync AI must trigger:
+
+"System health alert for [component]"
+
+
+And the AI sidebar should show a new message automatically:
+“Your [component] health dropped to 48%. Want help figuring out next steps?”
+
+✔️ END OF PROMPT
+
+Tell Replit exactly this.

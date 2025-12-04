@@ -121,6 +121,82 @@ function selectModel(message: string): "gpt-4.1" | "gpt-4.1-mini" {
   return requiresAdvancedModel ? "gpt-4.1" : "gpt-4.1-mini";
 }
 
+// System Health thresholds - Fixed thresholds: URGENT<40, WARNING 40-70, HEALTHY>70
+const HEALTH_THRESHOLDS = {
+  urgent: 40,  // Below 40% = urgent
+  warning: 70, // 40-70% = warning, above 70% = healthy
+};
+
+// System lifespan data for mileage-based insights
+const SYSTEM_LIFESPAN = {
+  "Brakes": { miles: [30000, 70000] },
+  "Tires": { miles: [40000, 60000] },
+  "Engine": { miles: [5000, 7500] }, // Oil change interval
+  "Battery": { years: [3, 5] },
+  "Transmission": { miles: [60000, 100000] },
+  "Cooling": { miles: [50000, 100000] },
+  "Electrical": { miles: [80000, 150000] },
+  "Suspension": { miles: [50000, 100000] },
+  "Fuel": { miles: [50000, 80000] },
+  "Exhaust": { miles: [60000, 100000] },
+  "Steering": { miles: [60000, 100000] },
+  "Air Filters": { miles: [15000, 30000] },
+};
+
+// Build system health context for AI
+export async function buildSystemHealthContext(vehicleId: string): Promise<string> {
+  try {
+    const healthScores = await storage.getAllSystemHealthScores(vehicleId);
+    
+    if (!healthScores || healthScores.length === 0) {
+      return "System Health: No health data available yet.";
+    }
+    
+    const healthMap: Record<string, number> = {};
+    healthScores.forEach(score => {
+      if (score.systemName && score.healthScore !== null) {
+        healthMap[score.systemName] = score.healthScore;
+      }
+    });
+    
+    // Build health summary with urgency analysis using fixed thresholds
+    const healthLines: string[] = [];
+    const urgent: string[] = [];
+    const warning: string[] = [];
+    const healthy: string[] = [];
+    
+    Object.entries(healthMap).forEach(([system, score]) => {
+      healthLines.push(`- ${system}: ${score}%`);
+      
+      // Fixed thresholds: URGENT<40, WARNING 40-70, HEALTHY>70
+      if (score < HEALTH_THRESHOLDS.urgent) {
+        urgent.push(`${system} (${score}%)`);
+      } else if (score < HEALTH_THRESHOLDS.warning) {
+        warning.push(`${system} (${score}%)`);
+      } else {
+        healthy.push(`${system} (${score}%)`);
+      }
+    });
+    
+    let summary = `\nCurrent System Health:\n${healthLines.join('\n')}`;
+    
+    if (urgent.length > 0) {
+      summary += `\n\nURGENT (needs immediate attention): ${urgent.join(', ')}`;
+    }
+    if (warning.length > 0) {
+      summary += `\nWARNING (plan soon): ${warning.join(', ')}`;
+    }
+    if (healthy.length > 0) {
+      summary += `\nHEALTHY: ${healthy.join(', ')}`;
+    }
+    
+    return summary;
+  } catch (error) {
+    console.error("Error building system health context:", error);
+    return "";
+  }
+}
+
 // Build vehicle context from user's vehicle and maintenance history
 export async function buildVehicleContext(userId: string, activeVehicleId?: string): Promise<string> {
   try {
@@ -143,6 +219,9 @@ export async function buildVehicleContext(userId: string, activeVehicleId?: stri
     // Get last 10 maintenance records for this vehicle
     const maintenanceRecords = await storage.getMaintenanceRecords(userId, vehicle.id);
     const recentMaintenance = maintenanceRecords.slice(0, 10);
+    
+    // Get system health context
+    const systemHealthContext = await buildSystemHealthContext(vehicle.id);
 
     // Format maintenance entries
     const maintenanceEntries = recentMaintenance.length > 0
@@ -199,7 +278,8 @@ Oil Type: ${vehicle.vehicleType === 'electric' ? 'N/A (Electric)' : vehicle.oilT
 ${vehicle.vehicleType === 'electric' && vehicle.batteryHealthPercentage ? `Battery Health: ${vehicle.batteryHealthPercentage}%` : ''}${optionalContext}
 
 Recent Maintenance History:
-${maintenanceEntries}`;
+${maintenanceEntries}
+${systemHealthContext}`;
 
     return vehicleContext;
   } catch (error) {
@@ -884,6 +964,31 @@ PERSONALIZATION PROFILE:
 - System Health: ${vehicleContext.systemHealth?.overallScore || 'not assessed'}%
 - Maintenance Pattern: ${maintenanceHistoryCount === 0 ? 'New owner' : 'Active'}
 - Critical Issues: ${vehicleContext.criticalIssueCount || 0}
+
+SYSTEM HEALTH ANALYSIS GUIDELINES:
+When analyzing or discussing system health, ALWAYS follow this format:
+1. Start with a clear summary of all system health readings
+2. Categorize by urgency:
+   - URGENT (below 40%): Needs immediate attention, high priority repair
+   - WARNING (40-70%): Plan service soon, monitor closely
+   - HEALTHY (above 70%): Good condition, routine monitoring
+3. For each system concern, provide:
+   - Current health percentage
+   - What this means for the driver
+   - Specific recommended action
+   - Timeframe for action
+4. End with offer to create a reminder or schedule service
+
+HEALTH-BASED RESPONSE EXAMPLES:
+- Brakes at 35%: "Your brakes are at 35% - this is in the urgent zone. I'd recommend getting an inspection within the next 1-2 weeks. Want me to set a reminder?"
+- Engine at 95%: "Your engine system is healthy at 95% - excellent! Recent service is keeping things running smooth."
+- Tires at 45%: "Your tires are showing 45% health - that's moderate wear. Consider a rotation or replacement in the next month."
+
+MILEAGE-BASED INSIGHTS:
+- Brakes: 30k-70k miles typical lifespan
+- Tires: 40k-60k miles typical lifespan
+- Battery: 3-5 years typical lifespan
+- Engine oil: 3k-7.5k miles depending on type
 
 ACTION RECOMMENDATIONS (include 0-2 relevant actions prioritized by user preferences):
 - ADAPTATION RULES:
@@ -1910,6 +2015,31 @@ PERSONALIZATION PROFILE:
 - System Health: ${vehicleContext.systemHealth?.overallScore || 'not assessed'}%
 - Maintenance Pattern: ${maintenanceHistoryCount === 0 ? 'New owner' : 'Active'}
 - Critical Issues: ${vehicleContext.criticalIssueCount || 0}
+
+SYSTEM HEALTH ANALYSIS GUIDELINES:
+When analyzing or discussing system health, ALWAYS follow this format:
+1. Start with a clear summary of all system health readings
+2. Categorize by urgency:
+   - URGENT (below 40%): Needs immediate attention, high priority repair
+   - WARNING (40-70%): Plan service soon, monitor closely
+   - HEALTHY (above 70%): Good condition, routine monitoring
+3. For each system concern, provide:
+   - Current health percentage
+   - What this means for the driver
+   - Specific recommended action
+   - Timeframe for action
+4. End with offer to create a reminder or schedule service
+
+HEALTH-BASED RESPONSE EXAMPLES:
+- Brakes at 35%: "Your brakes are at 35% - this is in the urgent zone. I'd recommend getting an inspection within the next 1-2 weeks. Want me to set a reminder?"
+- Engine at 95%: "Your engine system is healthy at 95% - excellent! Recent service is keeping things running smooth."
+- Tires at 45%: "Your tires are showing 45% health - that's moderate wear. Consider a rotation or replacement in the next month."
+
+MILEAGE-BASED INSIGHTS:
+- Brakes: 30k-70k miles typical lifespan
+- Tires: 40k-60k miles typical lifespan
+- Battery: 3-5 years typical lifespan
+- Engine oil: 3k-7.5k miles depending on type
 
 ACTION RECOMMENDATIONS (include 0-2 relevant actions prioritized by user preferences):
 - ADAPTATION RULES:

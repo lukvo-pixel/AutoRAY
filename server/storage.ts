@@ -257,7 +257,7 @@ export interface IStorage {
   getAllUniqueMakesModels(): Promise<any[]>;
   getSystemHealthScores(vehicleId: string): Promise<SystemHealthScore | undefined>;
   getAllSystemHealthScores(vehicleId: string): Promise<SystemHealthScore[]>;
-  updateSystemHealthAfterMaintenance(userId: string, vehicleId: string, category: string): Promise<number>;
+  updateSystemHealthAfterMaintenance(userId: string, vehicleId: string, category: string, partName?: string): Promise<{ newHealth: number; previousHealth: number; category: string }>;
 
   // Seller profile operations
   getSellerProfile(userId: string): Promise<SellerProfile | undefined>;
@@ -1506,23 +1506,37 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async updateSystemHealthAfterMaintenance(userId: string, vehicleId: string, category: string): Promise<number> {
+  async updateSystemHealthAfterMaintenance(userId: string, vehicleId: string, category: string, partName?: string): Promise<{ newHealth: number; previousHealth: number; category: string }> {
+    // Full replacement items set health to 100%
+    const FULL_REPLACEMENT_ITEMS = [
+      "Brake Pads", "Rotors", "Tire Replacement", "Battery Replacement",
+      "Timing Belt", "Alternator", "Starter", "Muffler Replacement",
+      "Shocks", "Struts", "Fuel Pump", "Steering Rack Service",
+      "Water Pump", "Radiator Service", "Cabin Filter", "Engine Air Filter"
+    ];
+    
+    // Standard boosts for general maintenance
     const HEALTH_BOOSTS: Record<string, number> = {
-      "Brakes": 20,
-      "Tires": 20,
-      "Cooling": 25,
-      "Electrical": 15,
-      "Engine": 20,
-      "Battery": 30,
-      "Transmission": 20,
-      "Fuel": 20,
-      "Suspension": 20,
-      "Air Filters": 15,
-      "Exhaust": 15,
-      "Steering": 15,
+      "Brakes": 25,
+      "Tires": 25,
+      "Cooling": 30,
+      "Electrical": 20,
+      "Engine": 25,
+      "Battery": 35,
+      "Transmission": 25,
+      "Fuel": 25,
+      "Suspension": 25,
+      "Air Filters": 20,
+      "Exhaust": 20,
+      "Steering": 20,
     };
 
-    const boost = HEALTH_BOOSTS[category] || 10;
+    // Check if this is a full replacement
+    const isFullReplacement = partName && FULL_REPLACEMENT_ITEMS.some(
+      item => partName.toLowerCase().includes(item.toLowerCase())
+    );
+    
+    const boost = isFullReplacement ? 100 : (HEALTH_BOOSTS[category] || 15);
 
     try {
       const [existing] = await db
@@ -1533,8 +1547,8 @@ export class DatabaseStorage implements IStorage {
           eq(systemHealthScores.systemName, category)
         ));
 
-      const currentHealth = existing?.healthScore || 50;
-      const newHealth = Math.min(100, currentHealth + boost);
+      const previousHealth = existing?.healthScore || 50;
+      const newHealth = isFullReplacement ? 100 : Math.min(100, previousHealth + boost);
 
       if (existing) {
         await db
@@ -1556,10 +1570,10 @@ export class DatabaseStorage implements IStorage {
         });
       }
 
-      return newHealth;
+      return { newHealth, previousHealth, category };
     } catch (error) {
       console.error("Error updating system health after maintenance:", error);
-      return 0;
+      return { newHealth: 0, previousHealth: 0, category };
     }
   }
 
