@@ -41,7 +41,7 @@ export default function MechanicDashboard() {
   const mechanic = myListingData?.mechanic ? (myListingData.mechanic as Mechanics) : undefined;
 
   // Fetch REAL bookings
-  const { data: bookingsData = [] } = useQuery({
+  const { data: bookingsData = [], refetch: refetchBookings } = useQuery({
     queryKey: ["/api/mechanics/bookings"],
     queryFn: async () => {
       try {
@@ -165,8 +165,8 @@ export default function MechanicDashboard() {
       const response = await apiRequest("DELETE", `/api/bookings/${bookingId}`);
       return await response.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
+    onSuccess: async () => {
+      await refetchBookings();
       toast({ title: "Canceled appointment deleted", description: "The appointment has been removed from your records." });
     },
     onError: (error: any) => {
