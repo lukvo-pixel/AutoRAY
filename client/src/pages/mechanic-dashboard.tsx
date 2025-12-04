@@ -813,6 +813,7 @@ export default function MechanicDashboard() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </div>
     </div>
   );
 }
