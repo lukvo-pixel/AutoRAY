@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { 
   Check, Loader2, AlertCircle, Zap, Calculator, Search, MessageCircle, Wrench, X, MapPin, Star, 
   BarChart3, MessageSquare, Clock, DollarSign, TrendingUp, Eye, Sparkles, 
-  Award, Bot, Bell, Trash2
+  Award, Bot, Bell, Trash2, ArrowLeft
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -368,111 +368,122 @@ export default function MechanicDashboard() {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-8">
-      {/* CANCELLATION NOTIFICATIONS */}
-      {cancellationNotifications.length > 0 && (
-        <div className="space-y-3">
-          {cancellationNotifications.slice(0, 3).map((notif: any) => (
-            <Card
-              key={notif.id}
-              className="p-4 bg-gradient-to-r from-red-500/10 to-red-500/5 border-red-500/30"
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #0A0F18 0%, #0F0F19 100%)' }}>
+      <div className="p-6 max-w-7xl mx-auto space-y-8">
+        {/* HEADER WITH BACK BUTTON */}
+        <div className="flex items-start justify-between gap-4 mb-6">
+          <div className="flex-1">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={() => navigate('/explore/cars')}
+              className="mb-4 border-primary/20"
+              data-testid="button-back-marketplace"
             >
-              <div className="flex items-start gap-3">
-                <Bell className="h-5 w-5 text-red-400 flex-shrink-0 mt-0.5" />
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-red-400">Appointment Canceled</p>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    <span className="font-medium">{notif.customerName}</span> canceled their appointment for <span className="font-medium text-cyan-400">{notif.serviceName}</span> scheduled for <span className="font-medium">{notif.appointmentDate}</span>.
-                  </p>
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Marketplace
+            </Button>
+            <div className="flex items-center gap-3 mb-2">
+              <h1 className="text-3xl font-bold bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent">{mechanic.businessName}</h1>
+              {mechanic.isVerified && (
+                <Badge className="bg-green-500/20 text-green-400 border-green-500/30">✓ Verified</Badge>
+              )}
+            </div>
+            <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
+              {(mechanic.city || mechanic.state) && (
+                <div className="flex items-center gap-1">
+                  <MapPin className="h-4 w-4" />
+                  {mechanic.city && mechanic.state ? `${mechanic.city}, ${mechanic.state}` : mechanic.city || mechanic.state}
                 </div>
-              </div>
-            </Card>
-          ))}
-        </div>
-      )}
-
-      {/* SHOP HEADER */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-2">
-            <h1 className="text-3xl font-bold">{mechanic.businessName}</h1>
-            {mechanic.isVerified && (
-              <Badge className="bg-green-500/20 text-green-400 border-green-500/30">✓ Verified</Badge>
-            )}
+              )}
+              {mechanic.rating && (
+                <div className="flex items-center gap-1">
+                  <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                  {parseFloat(mechanic.rating || "4.8").toFixed(1)} rating
+                </div>
+              )}
+            </div>
           </div>
-          <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
-            {(mechanic.city || mechanic.state) && (
-              <div className="flex items-center gap-1">
-                <MapPin className="h-4 w-4" />
-                {mechanic.city && mechanic.state ? `${mechanic.city}, ${mechanic.state}` : mechanic.city || mechanic.state}
-              </div>
-            )}
-            {mechanic.rating && (
-              <div className="flex items-center gap-1">
-                <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                {parseFloat(mechanic.rating || "4.8").toFixed(1)} rating
-              </div>
-            )}
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={() => navigate(`/mechanic/${mechanic.id}`)} data-testid="button-view-profile" className="border-primary/20">
+              View Profile
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => navigate(`/mechanic/edit/${mechanic.id}`)} data-testid="button-edit-listing" className="border-primary/20">
+              Edit Shop
+            </Button>
           </div>
         </div>
-        <div className="flex gap-2">
-          <Button size="sm" variant="outline" onClick={() => navigate(`/mechanic/${mechanic.id}`)} data-testid="button-view-profile">
-            View Profile
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => navigate(`/mechanic/edit/${mechanic.id}`)} data-testid="button-edit-listing">
-            Edit Shop
-          </Button>
+
+        {/* CANCELLATION NOTIFICATIONS */}
+        {cancellationNotifications.length > 0 && (
+          <div className="space-y-3">
+            {cancellationNotifications.slice(0, 3).map((notif: any) => (
+              <Card
+                key={notif.id}
+                className="p-4 border-primary/10 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-2xl hover-elevate transition-all"
+              >
+                <div className="flex items-start gap-3">
+                  <Bell className="h-5 w-5 text-red-400 flex-shrink-0 mt-0.5" />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-red-400">Appointment Canceled</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      <span className="font-medium">{notif.customerName}</span> canceled their appointment for <span className="font-medium text-primary">{notif.serviceName}</span> scheduled for <span className="font-medium">{notif.appointmentDate}</span>.
+                    </p>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {/* SMART TOOLS BAR - EVOSYNX AI THEME */}
+        <div className="mt-6">
+          <SmartToolsBar />
         </div>
-      </div>
 
-      {/* SMART TOOLS BAR - EVOSYNX AI THEME */}
-      <div className="mt-6">
-        <SmartToolsBar />
-      </div>
+        {/* KPI TILES - HORIZONTAL CARDS LIKE CAR FINDER */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <Card className="p-6 border-primary/10 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-2xl hover-elevate transition-all flex flex-col items-center text-center">
+            <div className="text-4xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">{jobsToday}</div>
+            <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wide mt-2">Jobs Today</p>
+            <p className="text-xs text-muted-foreground mt-1">Currently working</p>
+          </Card>
 
-      {/* KPI TILES - ALL REAL DATA */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-        <Card className="p-4 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5 border-cyan-500/20">
-          <div className="text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Jobs Today</div>
-          <div className="text-3xl font-bold">{jobsToday}</div>
-          <p className="text-xs text-muted-foreground mt-2">Currently working</p>
-        </Card>
+          <Card className="p-6 border-primary/10 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-2xl hover-elevate transition-all flex flex-col items-center text-center">
+            <div className="text-4xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">{upcomingBookings}</div>
+            <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wide mt-2">Upcoming</p>
+            <p className="text-xs text-muted-foreground mt-1">Pending or confirmed</p>
+          </Card>
 
-        <Card className="p-4 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5 border-cyan-500/20">
-          <div className="text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Upcoming</div>
-          <div className="text-3xl font-bold">{upcomingBookings}</div>
-          <p className="text-xs text-muted-foreground mt-2">Pending or confirmed</p>
-        </Card>
+          <Card className="p-6 border-red-500/20 bg-gradient-to-br from-red-500/5 to-red-500/[0.01] backdrop-blur-xl rounded-2xl hover-elevate transition-all flex flex-col items-center text-center">
+            <div className="text-4xl font-bold text-red-400">{canceledBookings}</div>
+            <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wide mt-2">Canceled</p>
+            <p className="text-xs text-muted-foreground mt-1">Customer cancellations</p>
+          </Card>
 
-        <Card className="p-4 bg-gradient-to-br from-red-500/10 to-red-500/5 border-red-500/20">
-          <div className="text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Canceled</div>
-          <div className="text-3xl font-bold">{canceledBookings}</div>
-          <p className="text-xs text-muted-foreground mt-2">Customer cancellations</p>
-        </Card>
+          <Card className="p-6 border-primary/10 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-2xl hover-elevate transition-all flex flex-col items-center text-center">
+            <div className="text-4xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">0</div>
+            <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wide mt-2">Messages</p>
+            <p className="text-xs text-muted-foreground mt-1">Need response</p>
+          </Card>
 
-        <Card className="p-4 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5 border-cyan-500/20">
-          <div className="text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Messages</div>
-          <div className="text-3xl font-bold">0</div>
-          <p className="text-xs text-muted-foreground mt-2">Need response</p>
-        </Card>
+          <Card className="p-6 border-primary/10 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-2xl hover-elevate transition-all flex flex-col items-center text-center">
+            <div className="text-4xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">{repeatPercent}%</div>
+            <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wide mt-2">Repeat %</p>
+            <p className="text-xs text-muted-foreground mt-1">Customer loyalty</p>
+          </Card>
 
-        <Card className="p-4 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5 border-cyan-500/20">
-          <div className="text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Repeat %</div>
-          <div className="text-3xl font-bold">{repeatPercent}%</div>
-          <p className="text-xs text-muted-foreground mt-2">Customer loyalty</p>
-        </Card>
-
-        <Card className="p-4 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5 border-cyan-500/20">
-          <div className="text-xs text-muted-foreground font-semibold mb-2 uppercase tracking-wide">Labor Cost</div>
-          <div className="text-3xl font-bold">${(laborCostStats?.estimatedLaborThisMonth || 0) / 100}</div>
-          <p className="text-xs text-muted-foreground mt-2">This month</p>
-        </Card>
-      </div>
+          <Card className="p-6 border-primary/10 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-2xl hover-elevate transition-all flex flex-col items-center text-center">
+            <div className="text-4xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">${(laborCostStats?.estimatedLaborThisMonth || 0) / 100}</div>
+            <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wide mt-2">Labor Cost</p>
+            <p className="text-xs text-muted-foreground mt-1">This month</p>
+          </Card>
+        </div>
 
       {/* NEXT APPOINTMENT */}
       {nextBooking ? (
-        <Card className="p-6 bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
-          <h2 className="text-lg font-bold mb-4">Next Appointment</h2>
+        <Card className="p-6 border-primary/10 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-2xl hover-elevate transition-all">
+          <h2 className="text-lg font-bold mb-4 bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent">Next Appointment</h2>
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-3">
@@ -545,7 +556,7 @@ export default function MechanicDashboard() {
           </div>
         </Card>
       ) : (
-        <Card className="p-8 text-center bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
+        <Card className="p-8 text-center border-primary/10 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-2xl">
           <p className="text-muted-foreground">No upcoming appointments.</p>
         </Card>
       )}
@@ -553,7 +564,7 @@ export default function MechanicDashboard() {
       {/* CANCELED APPOINTMENTS SECTION */}
       {canceledBookings > 0 && (
         <div>
-          <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
+          <h2 className="text-lg font-bold mb-4 flex items-center gap-2 bg-gradient-to-r from-red-400 to-red-500 bg-clip-text text-transparent">
             <AlertCircle className="h-5 w-5 text-red-400" />
             Canceled Appointments ({canceledBookings})
           </h2>
@@ -561,7 +572,7 @@ export default function MechanicDashboard() {
             {bookings
               .filter((b: any) => b.status === "canceled")
               .map((booking: any) => (
-                <Card key={booking.id} className="p-4 bg-gradient-to-br from-red-500/10 to-red-500/5 border-red-500/30">
+                <Card key={booking.id} className="p-4 border-red-500/20 bg-gradient-to-br from-red-500/5 to-red-500/[0.01] backdrop-blur-xl rounded-2xl hover-elevate transition-all">
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
@@ -604,15 +615,15 @@ export default function MechanicDashboard() {
 
       {/* SERVICE PERFORMANCE OVERVIEW - ALL REAL DATA */}
       <div>
-        <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-          <TrendingUp className="h-5 w-5 text-cyan-400" />
+        <h2 className="text-xl font-bold mb-4 flex items-center gap-2 bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
+          <TrendingUp className="h-5 w-5 text-primary" />
           Service Performance Overview
         </h2>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Labor Cost Chart */}
-          <Card className="p-6 bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
+          <Card className="p-6 border-primary/10 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-2xl hover-elevate transition-all">
             <div className="mb-4">
-              <h3 className="text-sm font-semibold">Labor Cost (Last 6 Months)</h3>
+              <h3 className="text-sm font-semibold bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent">Labor Cost (Last 6 Months)</h3>
               <p className="text-xs text-muted-foreground mt-1">Auto-updates based on completed jobs</p>
             </div>
             {laborCostData.some((d: any) => d.laborCost > 0) ? (
@@ -631,8 +642,8 @@ export default function MechanicDashboard() {
           </Card>
 
           {/* Services Chart - REAL DATA */}
-          <Card className="p-6 bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
-            <h3 className="text-sm font-semibold mb-4">Most Requested Services</h3>
+          <Card className="p-6 border-primary/10 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-2xl hover-elevate transition-all">
+            <h3 className="text-sm font-semibold mb-4 bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent">Most Requested Services</h3>
             {servicesData.length > 0 ? (
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={servicesData}>
@@ -649,8 +660,8 @@ export default function MechanicDashboard() {
           </Card>
 
           {/* Traffic Chart */}
-          <Card className="p-6 bg-gradient-to-br from-slate-900/40 to-slate-800/20 border-slate-700/40">
-            <h3 className="text-sm font-semibold mb-4">Customer Traffic Sources</h3>
+          <Card className="p-6 border-primary/10 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-2xl hover-elevate transition-all">
+            <h3 className="text-sm font-semibold mb-4 bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent">Customer Traffic Sources</h3>
             {trafficData.length > 0 ? (
               <ResponsiveContainer width="100%" height={250}>
                 <PieChartComponent>
@@ -668,7 +679,8 @@ export default function MechanicDashboard() {
           </Card>
         </div>
       </div>
-
+      </div>
+    </div>
 
       {/* Job Details Modal */}
       <Dialog open={!!selectedJobForDetails} onOpenChange={() => setSelectedJobForDetails(null)}>
