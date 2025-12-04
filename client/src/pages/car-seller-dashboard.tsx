@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { Loader2, Plus, Trash2, Edit, Eye, AlertCircle, Phone, Mail, MapPin, Star } from "lucide-react";
+import { Loader2, Plus, Trash2, Edit, Eye, AlertCircle, Phone, Mail, MapPin, Star, ArrowLeft } from "lucide-react";
 import { SocialShare } from "@/components/social-share";
 import type { CarListing } from "@shared/schema";
 
@@ -181,15 +181,17 @@ export default function CarSellerDashboard() {
 
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Back Button */}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => navigate("/explore/cars")}
-          className="border-cyan-500/30 hover:border-cyan-500/60 text-cyan-400 mb-4"
-          data-testid="button-back-car-finder"
-        >
-          ← Back to Car Finder
-        </Button>
+        <Link href="/explore/cars">
+          <Button
+            variant="outline"
+            size="sm"
+            className="border-cyan-500/30 hover:border-cyan-500/60 text-cyan-400 mb-4"
+            data-testid="button-back-car-finder"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Car Finder
+          </Button>
+        </Link>
 
         {/* Header Section */}
         <div className="space-y-2 animate-fade-in">
