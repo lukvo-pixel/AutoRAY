@@ -5247,7 +5247,9 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       }
       
       // Verify this is a cancelled booking before allowing deletion
-      if (booking.status !== "cancelled") {
+      // Handle both old "canceled" and new "cancelled" spellings
+      const normalizedStatus = (booking.status || "").toLowerCase().trim();
+      if (normalizedStatus !== "cancelled" && normalizedStatus !== "canceled") {
         return res.status(400).json({ error: "Can only delete cancelled bookings" });
       }
       
