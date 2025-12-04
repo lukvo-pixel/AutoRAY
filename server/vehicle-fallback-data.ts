@@ -396,3 +396,70 @@ export function estimateNextServices(
     })
     .filter((service): service is EstimatedService => service !== null);
 }
+
+// Vehicle Performance Specs Database
+export interface VehiclePerformanceSpecs {
+  horsepower: number;
+  torque: number;
+  curbWeight: number;
+  zero60Time?: number;
+}
+
+// Comprehensive vehicle specs database by year/make/model
+export const VEHICLE_SPECS_DATABASE: Record<string, VehiclePerformanceSpecs> = {
+  // Infiniti G37 (2012)
+  "2012-infiniti-g37": { horsepower: 328, torque: 269, curbWeight: 3760, zero60Time: 5.3 },
+  
+  // Toyota Models
+  "2020-toyota-camry": { horsepower: 203, torque: 184, curbWeight: 3520 },
+  "2021-toyota-camry-v6": { horsepower: 301, torque: 267, curbWeight: 3675, zero60Time: 5.8 },
+  "2019-toyota-corolla": { horsepower: 168, torque: 152, curbWeight: 3060 },
+  "2022-toyota-rav4": { horsepower: 203, torque: 184, curbWeight: 3685 },
+  
+  // Honda Models
+  "2021-honda-civic": { horsepower: 174, torque: 162, curbWeight: 3100 },
+  "2020-honda-accord": { horsepower: 192, torque: 192, curbWeight: 3530 },
+  "2021-honda-cr-v": { horsepower: 190, torque: 179, curbWeight: 3570 },
+  
+  // Ford Models
+  "2021-ford-f-150": { horsepower: 290, torque: 265, curbWeight: 4365 },
+  "2022-ford-mustang": { horsepower: 290, torque: 320, curbWeight: 3705, zero60Time: 6.1 },
+  
+  // BMW Models
+  "2019-bmw-3-series": { horsepower: 248, torque: 258, curbWeight: 3520, zero60Time: 6.1 },
+  "2020-bmw-5-series": { horsepower: 335, torque: 369, curbWeight: 4050, zero60Time: 5.0 },
+  
+  // Tesla Models
+  "2022-tesla-model-3": { horsepower: 358, torque: 420, curbWeight: 3517, zero60Time: 5.1 },
+  "2022-tesla-model-y": { horsepower: 358, torque: 420, curbWeight: 4416, zero60Time: 6.1 },
+  "2021-tesla-model-s": { horsepower: 495, torque: 660, curbWeight: 4895, zero60Time: 3.1 },
+};
+
+// Lookup vehicle specs by year/make/model
+export function lookupVehicleSpecs(year: number, make: string, model: string): VehiclePerformanceSpecs | null {
+  const key = `${year}-${make}-${model}`.toLowerCase();
+  
+  // Exact match
+  if (VEHICLE_SPECS_DATABASE[key]) {
+    return VEHICLE_SPECS_DATABASE[key];
+  }
+  
+  // Partial match (without year for older vehicles)
+  const partialKey = `${make}-${model}`.toLowerCase();
+  for (const [dbKey, specs] of Object.entries(VEHICLE_SPECS_DATABASE)) {
+    if (dbKey.includes(partialKey)) {
+      return specs;
+    }
+  }
+  
+  return null;
+}
+
+// Estimate 0-60 time from power-to-weight ratio
+export function estimate0to60Time(horsepower: number, torque: number, curbWeight: number): number {
+  const ratio = horsepower / (curbWeight || 1000);
+  // Formula: base + (hp adjustment) + (weight adjustment)
+  const estimated = 9.5 - (ratio * 1200);
+  // Clamp to realistic range
+  return Math.max(2.5, Math.min(12.0, estimated));
+}
