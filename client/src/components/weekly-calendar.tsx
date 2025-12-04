@@ -7,6 +7,7 @@ import {
   getWeekStart,
   getSlotState,
   DEFAULT_BUSINESS_HOURS,
+  addWeekdays,
 } from "@/lib/availability-utils";
 
 interface WeeklyCalendarProps {
@@ -51,11 +52,11 @@ export function WeeklyCalendar({
   }, [weeklyAvailability]);
 
   const handlePreviousWeek = () => {
-    setWeekStart((prev) => addDays(prev, -7));
+    setWeekStart((prev) => addWeekdays(prev, -7));
   };
 
   const handleNextWeek = () => {
-    setWeekStart((prev) => addDays(prev, 7));
+    setWeekStart((prev) => addWeekdays(prev, 7));
   };
 
   const isSlotSelected = (date: Date, time: string) => {
@@ -82,7 +83,11 @@ export function WeeklyCalendar({
         </Button>
 
         <div className="text-sm font-semibold text-center">
-          {format(weekStart, "MMM d")} - {format(addDays(weekStart, 6), "MMM d, yyyy")}
+          {weeklyAvailability.length > 0 && (
+            <>
+              {format(weeklyAvailability[0].date, "MMM d")} - {format(weeklyAvailability[weeklyAvailability.length - 1].date, "MMM d, yyyy")}
+            </>
+          )}
         </div>
 
         <Button

@@ -87,7 +87,7 @@ function isTimeSlotPast(date: Date, time: string): boolean {
   return false;
 }
 
-// Generate availability for a week
+// Generate availability for a week (7 weekdays only, skip weekends)
 export function generateWeeklyAvailability(
   weekStart: Date,
   businessHours: BusinessHours,
@@ -96,31 +96,61 @@ export function generateWeeklyAvailability(
   const availability: AvailabilityDay[] = [];
   const today = startOfDay(new Date());
 
-  for (let i = 0; i < 7; i++) {
-    const date = addDays(weekStart, i);
-    const dayName = getDayName(date);
-    const hours = businessHours[dayName];
+  let currentDate = weekStart;
+  let weekdayCount = 0;
 
-    let slots: TimeSlot[] = [];
-    if (hours) {
-      slots = generateTimeSlots(hours.open, hours.close);
+  while (weekdayCount < 7) {
+    const dayOfWeek = currentDate.getDay(); // 0 = Sunday, 6 = Saturday
+    
+    // Skip weekends (Saturday = 6, Sunday = 0)
+    if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+      const dayName = getDayName(currentDate);
+      const hours = businessHours[dayName];
+
+      let slots: TimeSlot[] = [];
+      if (hours) {
+        slots = generateTimeSlots(hours.open, hours.close);
+      }
+
+      const bookedTimes = bookedTimesByDate[format(currentDate, "yyyy-MM-dd")] || [];
+      const isToday = isSameDay(currentDate, today);
+      const isPast = isBefore(currentDate, today);
+
+      availability.push({
+        date: new Date(currentDate),
+        dayName: format(currentDate, "EEE"), // Mon, Tue, etc.
+        slots,
+        bookedTimes,
+        isToday,
+        isPast,
+      });
+
+      weekdayCount++;
     }
 
-    const bookedTimes = bookedTimesByDate[format(date, "yyyy-MM-dd")] || [];
-    const isToday = isSameDay(date, today);
-    const isPast = isBefore(date, today);
-
-    availability.push({
-      date,
-      dayName: format(date, "EEE"), // Mon, Tue, etc.
-      slots,
-      bookedTimes,
-      isToday,
-      isPast,
-    });
+    currentDate = addDays(currentDate, 1);
   }
 
   return availability;
+}
+
+// Shift a date by N weekdays (skip weekends)
+export function addWeekdays(date: Date, weekdays: number): Date {
+  let currentDate = new Date(date);
+  let direction = weekdays > 0 ? 1 : -1;
+  let remaining = Math.abs(weekdays);
+
+  while (remaining > 0) {
+    currentDate = addDays(currentDate, direction);
+    const dayOfWeek = currentDate.getDay();
+    
+    // Count only weekdays (not Saturday or Sunday)
+    if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+      remaining--;
+    }
+  }
+
+  return currentDate;
 }
 
 // Get week start date (Monday)
