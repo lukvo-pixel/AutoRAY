@@ -170,12 +170,17 @@ export default function MechanicBookingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div style={{ minHeight: "100vh", backgroundColor: "#0a1929", color: "#ffffff", padding: "24px" }}>
+      <div style={{ maxWidth: "1280px", margin: "0 auto" }}>
+        {/* DEBUG: Remove after testing */}
+        <div style={{ backgroundColor: "#ff0000", color: "#ffffff", padding: "12px", marginBottom: "24px", borderRadius: "8px", fontSize: "18px", fontWeight: "bold" }}>
+          DEBUG: Page is rendering - {filteredBookings.length} bookings found
+        </div>
+        
         {/* PAGE HEADER */}
-        <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
           <div>
-            <h1 className="text-3xl font-bold flex items-center gap-3 text-white">
+            <h1 style={{ fontSize: "1.875rem", fontWeight: "bold", display: "flex", alignItems: "center", gap: "12px", color: "#ffffff" }}>
               <Calendar className="h-8 w-8 text-cyan-400" />
               Bookings & Appointments
             </h1>
