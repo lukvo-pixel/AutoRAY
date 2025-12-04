@@ -127,6 +127,7 @@ export default function Vehicles() {
       // Ensure active vehicle is set to the updated vehicle
       localStorage.setItem("dashboard-activeVehicleId", variables.vehicleId);
       queryClient.invalidateQueries({ queryKey: ["/api/vehicles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/vehicle-specs", variables.vehicleId] });
       queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recommendations", variables.vehicleId] });
       queryClient.invalidateQueries({ queryKey: ["/api/maintenance/upcoming"] });
       toast({
@@ -159,14 +160,13 @@ export default function Vehicles() {
   });
 
   const deleteDocumentMutation = useMutation({
-    mutationFn: async ({ vehicleId, docId }: { vehicleId: string; docId: string }) => {
-      return await apiRequest("DELETE", `/api/vehicles/${vehicleId}/documents/${docId}`);
+    mutationFn: async (docId: string) => {
+      return await apiRequest("DELETE", `/api/vehicles/documents/${docId}`);
     },
-    onSuccess: (_data, variables) => {
-      setVehicleDocuments(prev => ({
-        ...prev,
-        [variables.vehicleId]: prev[variables.vehicleId]?.filter(doc => doc.id !== variables.docId) || [],
-      }));
+    onSuccess: () => {
+      if (selectedVehicle) {
+        fetchDocumentsForVehicle(selectedVehicle.id);
+      }
       toast({
         title: "Success",
         description: "Document deleted successfully",
@@ -282,176 +282,177 @@ export default function Vehicles() {
         </div>
       ) : vehicles && vehicles.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {vehicles.map((vehicle) => (
-            <Card key={vehicle.id} className="glass hover-elevate" data-testid={`card-vehicle-${vehicle.id}`}>
-              <CardHeader className="pb-4">
-                <div className="flex items-start justify-between gap-2 mb-3">
-                  <div className="flex-1 min-w-0">
-                    <CardTitle className="text-xl truncate">
-                      {vehicle.nickname || `${vehicle.make} ${vehicle.model}`}
-                    </CardTitle>
-                    {vehicle.nickname && (
-                      <CardDescription className="text-sm truncate mt-1">
-                        {vehicle.year} {vehicle.make} {vehicle.model}
-                      </CardDescription>
-                    )}
-                  </div>
-                  <Badge variant={vehicle.vehicleType === "electric" ? "default" : "secondary"}>
-                    {vehicle.vehicleType === "electric" ? (
-                      <Zap className="h-3 w-3 mr-1" />
-                    ) : (
-                      <Fuel className="h-3 w-3 mr-1" />
-                    )}
-                    {vehicle.vehicleType.toUpperCase()}
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {/* 3D Hologram Preview */}
-                <Link href={`/car-hologram?car=${encodeURIComponent(`${vehicle.year} ${vehicle.make} ${vehicle.model}`)}`}>
-                  <div className="hologram-container h-48 relative cursor-pointer group" data-testid={`hologram-preview-${vehicle.id}`}>
-                    <CarHologramViewer 
-                      modelPath={getVehicleModelPath(vehicle)}
-                      autoRotate={true}
-                      initialDistance={1.0}
-                      className="w-full h-full hologram-car"
-                    />
-                    <div className="hologram-grid" />
-                    <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-sm px-2 py-1 rounded-md flex items-center gap-1.5 text-xs text-primary border border-primary/30">
-                      <Layers className="h-3 w-3" />
-                      <span>View 3D</span>
-                    </div>
-                  </div>
-                </Link>
-                
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <p className="text-muted-foreground mb-1">Year</p>
-                    <p className="font-medium font-mono">{vehicle.year}</p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground mb-1">Mileage</p>
-                    <p className="font-medium font-mono">
-                      {vehicle.currentMileage.toLocaleString()}
-                    </p>
-                  </div>
-                  {vehicle.color && (
-                    <div>
-                      <p className="text-muted-foreground mb-1">Color</p>
-                      <p className="font-medium">{vehicle.color}</p>
-                    </div>
-                  )}
-                  {vehicle.licensePlate && (
-                    <div>
-                      <p className="text-muted-foreground mb-1">License Plate</p>
-                      <p className="font-medium font-mono">{vehicle.licensePlate}</p>
-                    </div>
-                  )}
-                </div>
-                
-                {/* Documents Section */}
-                {(vehicleDocuments[vehicle.id]?.length ?? 0) > 0 && (
-                  <div className="border-t pt-4 space-y-2">
-                    <button
-                      onClick={() => toggleDocumentsExpanded(vehicle.id)}
-                      className="flex items-center justify-between w-full text-sm font-medium hover:text-primary transition-colors"
-                      data-testid={`button-toggle-docs-${vehicle.id}`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <FileText className="h-4 w-4 text-primary opacity-70" />
-                        <span>Documents ({vehicleDocuments[vehicle.id]?.length || 0})</span>
-                      </div>
-                      {expandedDocuments.has(vehicle.id) ? (
-                        <ChevronUp className="h-4 w-4" />
-                      ) : (
-                        <ChevronDown className="h-4 w-4" />
+          {vehicles.map((vehicle) => {
+            const { data: specs } = useQuery<any>({
+              queryKey: ["/api/vehicle-specs", vehicle.id],
+            });
+
+            return (
+              <Card key={vehicle.id} className="glass hover-elevate" data-testid={`card-vehicle-${vehicle.id}`}>
+                <CardHeader className="pb-4">
+                  <div className="flex items-start justify-between gap-2 mb-3">
+                    <div className="flex-1 min-w-0">
+                      <CardTitle className="text-xl truncate">
+                        {vehicle.nickname || `${vehicle.make} ${vehicle.model}`}
+                      </CardTitle>
+                      {vehicle.nickname && (
+                        <CardDescription className="text-sm truncate mt-1">
+                          {vehicle.year} {vehicle.make} {vehicle.model}
+                        </CardDescription>
                       )}
-                    </button>
-                    {expandedDocuments.has(vehicle.id) && (
-                      <div className="space-y-2 mt-2">
-                        {vehicleDocuments[vehicle.id]?.map((doc) => (
-                          <div
-                            key={doc.id}
-                            className="flex items-center justify-between gap-2 bg-muted/50 p-2 rounded text-xs border border-muted"
-                            data-testid={`item-document-${doc.id}`}
-                          >
-                            <div className="flex items-center gap-2 min-w-0">
-                              {['jpg', 'jpeg', 'png', 'heic'].includes(doc.fileType?.toLowerCase()) ? (
-                                <Image className="h-3.5 w-3.5 text-primary flex-shrink-0" />
-                              ) : (
-                                <FileText className="h-3.5 w-3.5 text-primary flex-shrink-0" />
-                              )}
-                              <div className="min-w-0">
-                                <p className="truncate">{doc.fileName}</p>
-                                <p className="text-muted-foreground text-xs">
-                                  {(doc.fileSize / 1024 / 1024).toFixed(2)} MB
-                                </p>
-                              </div>
-                            </div>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => deleteDocumentMutation.mutate({ vehicleId: vehicle.id, docId: doc.id })}
-                              disabled={deleteDocumentMutation.isPending}
-                              data-testid={`button-delete-doc-${doc.id}`}
-                              className="flex-shrink-0 h-6 w-6 p-0"
-                            >
-                              <X className="h-3 w-3" />
-                            </Button>
-                          </div>
-                        ))}
+                      {specs?.engine && (
+                        <p className="text-xs text-muted-foreground mt-1">{specs.engine}</p>
+                      )}
+                    </div>
+                    <Badge variant={vehicle.vehicleType === "electric" ? "default" : "secondary"}>
+                      {vehicle.vehicleType === "electric" ? (
+                        <Zap className="h-3 w-3 mr-1" />
+                      ) : (
+                        <Fuel className="h-3 w-3 mr-1" />
+                      )}
+                      {vehicle.vehicleType.toUpperCase()}
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {/* 3D Hologram Preview */}
+                  <Link href={`/car-hologram?car=${encodeURIComponent(`${vehicle.year} ${vehicle.make} ${vehicle.model}`)}`}>
+                    <div className="hologram-container h-48 relative cursor-pointer group" data-testid={`hologram-preview-${vehicle.id}`}>
+                      <CarHologramViewer 
+                        modelPath={getVehicleModelPath(vehicle)}
+                        autoRotate={true}
+                        initialDistance={1.0}
+                        className="w-full h-full hologram-car"
+                      />
+                      <div className="hologram-grid" />
+                      <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-sm px-2 py-1 rounded-md flex items-center gap-1.5 text-xs text-primary border border-primary/30">
+                        <Layers className="h-3 w-3" />
+                        <span>View 3D</span>
+                      </div>
+                    </div>
+                  </Link>
+                  
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <p className="text-muted-foreground mb-1">Year</p>
+                      <p className="font-medium font-mono">{vehicle.year}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground mb-1">Mileage</p>
+                      <p className="font-medium font-mono">
+                        {vehicle.currentMileage.toLocaleString()}
+                      </p>
+                    </div>
+                    {vehicle.color && (
+                      <div>
+                        <p className="text-muted-foreground mb-1">Color</p>
+                        <p className="font-medium">{vehicle.color}</p>
+                      </div>
+                    )}
+                    {vehicle.licensePlate && (
+                      <div>
+                        <p className="text-muted-foreground mb-1">License Plate</p>
+                        <p className="font-medium font-mono">{vehicle.licensePlate}</p>
                       </div>
                     )}
                   </div>
-                )}
-                
-                <div className="flex gap-2 pt-2 flex-wrap">
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="flex-1 min-w-[100px]"
-                    onClick={() => {
-                      setSelectedVehicle(vehicle);
-                      setNewMileage(vehicle.currentMileage.toString());
-                      setMileageDialogOpen(true);
-                    }}
-                    data-testid={`button-update-mileage-${vehicle.id}`}
-                  >
-                    <Gauge className="h-3 w-3 mr-2" />
-                    Update Mileage
-                  </Button>
-                  <Button asChild variant="outline" size="sm" className="flex-1 min-w-[80px]" data-testid={`button-edit-${vehicle.id}`}>
-                    <Link href={`/vehicles/${vehicle.id}/edit`}>
-                      <Edit className="h-3 w-3 mr-2" />
-                      Edit
-                    </Link>
-                  </Button>
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => {
-                      setVehicleToDelete(vehicle);
-                      setDeleteDialogOpen(true);
-                    }}
-                    data-testid={`button-delete-${vehicle.id}`}
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                  
+                  {/* Documents Section */}
+                  {(vehicleDocuments[vehicle.id]?.length ?? 0) > 0 && (
+                    <div className="border-t pt-4 space-y-2">
+                      <button
+                        onClick={() => toggleDocumentsExpanded(vehicle.id)}
+                        className="flex items-center justify-between w-full text-sm font-medium hover:text-primary transition-colors"
+                        data-testid={`button-toggle-docs-${vehicle.id}`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <FileText className="h-4 w-4 text-primary opacity-70" />
+                          <span>Documents ({vehicleDocuments[vehicle.id]?.length || 0})</span>
+                        </div>
+                        {expandedDocuments.has(vehicle.id) ? (
+                          <ChevronUp className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4" />
+                        )}
+                      </button>
+                      {expandedDocuments.has(vehicle.id) && (
+                        <div className="space-y-2 mt-2">
+                          {vehicleDocuments[vehicle.id]?.map((doc) => (
+                            <div
+                              key={doc.id}
+                              className="flex items-center justify-between gap-2 p-2 bg-white/5 rounded-md border border-white/10"
+                            >
+                              <div className="flex items-center gap-2 min-w-0 flex-1">
+                                <Image className="h-4 w-4 flex-shrink-0 text-primary/70" />
+                                <span className="text-xs truncate">{doc.fileName}</span>
+                              </div>
+                              <button
+                                onClick={() => deleteDocumentMutation.mutate(doc.id)}
+                                disabled={deleteDocumentMutation.isPending}
+                                className="text-red-500 hover:text-red-600 disabled:opacity-50"
+                                data-testid={`button-delete-doc-${doc.id}`}
+                              >
+                                <X className="h-4 w-4" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Action Buttons */}
+                  <div className="border-t pt-4 flex gap-2">
+                    <Button
+                      onClick={() => setSelectedVehicle(vehicle)}
+                      onOpenChange={() => setMileageDialogOpen(!mileageDialogOpen)}
+                      variant="outline"
+                      size="sm"
+                      className="flex-1"
+                      data-testid={`button-update-mileage-${vehicle.id}`}
+                    >
+                      <Gauge className="h-3 w-3 mr-1" />
+                      Update Mileage
+                    </Button>
+                    <Button
+                      asChild
+                      variant="outline"
+                      size="sm"
+                      className="flex-1"
+                      data-testid={`button-edit-vehicle-${vehicle.id}`}
+                    >
+                      <Link href={`/vehicles/edit/${vehicle.id}`}>
+                        <Edit className="h-3 w-3 mr-1" />
+                        Edit
+                      </Link>
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        setVehicleToDelete(vehicle);
+                        setDeleteDialogOpen(true);
+                      }}
+                      variant="destructive"
+                      size="sm"
+                      data-testid={`button-delete-vehicle-${vehicle.id}`}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       ) : (
-        <Card>
-          <CardContent className="text-center py-16">
-            <Car className="h-20 w-20 text-muted-foreground mx-auto mb-6" />
-            <h2 className="text-2xl font-semibold mb-3">No vehicles yet</h2>
-            <p className="text-muted-foreground mb-8 max-w-md mx-auto">
-              Start tracking your vehicle maintenance by adding your first vehicle.
-              Whether it's gas or electric, we've got you covered.
-            </p>
-            <Button asChild size="lg" data-testid="button-add-first-vehicle">
+        <Card className="glass">
+          <CardHeader>
+            <CardTitle>No Vehicles</CardTitle>
+            <CardDescription>
+              You haven't added any vehicles yet. Add one to get started!
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild>
               <Link href="/vehicles/new">
                 <Plus className="h-4 w-4 mr-2" />
                 Add Your First Vehicle
@@ -461,130 +462,75 @@ export default function Vehicles() {
         </Card>
       )}
 
-      {/* Mileage Update Dialog */}
-      <Dialog open={mileageDialogOpen} onOpenChange={(open) => {
-        setMileageDialogOpen(open);
-        if (!open) {
-          // Clear state when dialog closes
-          setNewMileage("");
-          setSelectedVehicle(null);
-          setMileageHistory([]);
-        }
-      }}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" data-testid="dialog-update-mileage">
+      {/* Mileage Dialog */}
+      <Dialog open={mileageDialogOpen} onOpenChange={setMileageDialogOpen}>
+        <DialogContent>
           <DialogHeader>
-            <DialogTitle>Update Vehicle Mileage</DialogTitle>
+            <DialogTitle>Update Mileage</DialogTitle>
             <DialogDescription>
-              Update the current mileage for {selectedVehicle?.nickname || `${selectedVehicle?.year} ${selectedVehicle?.make} ${selectedVehicle?.model}`}
+              Enter the new mileage for {selectedVehicle?.nickname || `${selectedVehicle?.year} ${selectedVehicle?.make}`}
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-6 py-4">
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="current-mileage">Current Mileage</Label>
-                <Input
-                  id="current-mileage"
-                  value={selectedVehicle?.currentMileage.toLocaleString() || ""}
-                  disabled
-                  className="font-mono"
-                />
-              </div>
-              <div>
-                <Label htmlFor="new-mileage">New Mileage</Label>
-                <Input
-                  id="new-mileage"
-                  type="number"
-                  placeholder="Enter new mileage"
-                  value={newMileage}
-                  onChange={(e) => setNewMileage(e.target.value)}
-                  data-testid="input-new-mileage"
-                  className="font-mono"
-                />
-              </div>
-            </div>
-
-            {/* Mileage History */}
-            {loadingHistory ? (
-              <div className="border-t pt-4">
-                <h4 className="text-sm font-medium mb-3">Recent Mileage History</h4>
-                <p className="text-sm text-muted-foreground">Loading history...</p>
-              </div>
-            ) : mileageHistory.length > 0 ? (
-              <div className="border-t pt-4" data-testid="section-mileage-history">
-                <h4 className="text-sm font-medium mb-3">Recent Mileage History</h4>
-                <div className="space-y-2 max-h-[200px] overflow-y-auto">
-                  {mileageHistory.map((log, index) => (
-                    <div
-                      key={log.id}
-                      data-testid={`mileage-log-${index}`}
-                      className="flex justify-between items-center text-sm p-2 rounded bg-muted/50"
-                    >
-                      <span className="font-mono font-medium" data-testid={`mileage-value-${index}`}>
-                        {log.mileage.toLocaleString()} miles
-                      </span>
-                      <span className="text-muted-foreground" data-testid={`mileage-date-${index}`}>
-                        {log.recordedAt ? format(new Date(log.recordedAt), "MMM d, yyyy 'at' h:mm a") : "Unknown date"}
-                      </span>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="mileage">New Mileage (miles)</Label>
+              <Input
+                id="mileage"
+                type="number"
+                placeholder="Enter new mileage"
+                value={newMileage}
+                onChange={(e) => setNewMileage(e.target.value)}
+                data-testid="input-new-mileage"
+              />
+              {loadingHistory && <p className="text-xs text-muted-foreground mt-2">Loading history...</p>}
+              {mileageHistory.length > 0 && (
+                <div className="mt-4 space-y-2">
+                  <p className="text-sm font-medium">Recent updates:</p>
+                  {mileageHistory.map((log, idx) => (
+                    <div key={idx} className="text-xs text-muted-foreground">
+                      {format(new Date(log.date), "MMM d, yyyy")} - {log.mileage.toLocaleString()} miles
                     </div>
                   ))}
                 </div>
-              </div>
-            ) : null}
-          </div>
-          <div className="flex gap-3 justify-end">
-            <Button 
-              variant="outline" 
-              onClick={() => {
-                setMileageDialogOpen(false);
-                setNewMileage("");
-                setSelectedVehicle(null);
-              }}
-              data-testid="button-cancel-mileage"
-            >
-              Cancel
-            </Button>
-            <Button 
-              onClick={handleUpdateMileage}
-              disabled={updateMileageMutation.isPending}
-              data-testid="button-save-mileage"
-            >
-              {updateMileageMutation.isPending ? "Updating..." : "Update Mileage"}
-            </Button>
+              )}
+            </div>
+            <div className="flex gap-2 justify-end">
+              <Button variant="outline" onClick={() => setMileageDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                onClick={handleUpdateMileage}
+                disabled={updateMileageMutation.isPending || !newMileage}
+                data-testid="button-confirm-mileage"
+              >
+                {updateMileageMutation.isPending ? "Updating..." : "Update"}
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <DialogContent data-testid="dialog-delete-vehicle">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>Delete Vehicle</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete {vehicleToDelete?.nickname || `${vehicleToDelete?.year} ${vehicleToDelete?.make} ${vehicleToDelete?.model}`}? This will also delete all associated maintenance records and cannot be undone.
+              Are you sure you want to delete {vehicleToDelete?.nickname || `${vehicleToDelete?.year} ${vehicleToDelete?.make} ${vehicleToDelete?.model}`}?
+              This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
-          <div className="flex gap-3 justify-end pt-4">
-            <Button 
-              variant="outline" 
-              onClick={() => {
-                setDeleteDialogOpen(false);
-                setVehicleToDelete(null);
-              }}
-              data-testid="button-cancel-delete"
-            >
+          <div className="flex gap-2 justify-end">
+            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>
               Cancel
             </Button>
-            <Button 
-              variant="destructive"
-              onClick={() => {
-                if (vehicleToDelete) {
-                  deleteMutation.mutate(vehicleToDelete.id);
-                }
-              }}
+            <Button
+              onClick={() => vehicleToDelete && deleteMutation.mutate(vehicleToDelete.id)}
               disabled={deleteMutation.isPending}
+              variant="destructive"
               data-testid="button-confirm-delete"
             >
-              {deleteMutation.isPending ? "Deleting..." : "Delete Vehicle"}
+              {deleteMutation.isPending ? "Deleting..." : "Delete"}
             </Button>
           </div>
         </DialogContent>

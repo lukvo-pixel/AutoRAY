@@ -957,19 +957,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
           torque: null, 
           curbWeight: null, 
           zero60Time: null,
+          engine: null,
+          powerToWeightRatio: null,
           error: "Data not available for this vehicle" 
         });
       }
 
       // If 0-60 time not in database, estimate it
       const zero60 = specs.zero60Time || estimate0to60Time(specs.horsepower, specs.torque, specs.curbWeight);
+      const ratio = specs.horsepower / specs.curbWeight;
       
       res.json({
         horsepower: specs.horsepower,
         torque: specs.torque,
         curbWeight: specs.curbWeight,
         zero60Time: parseFloat(zero60.toFixed(1)),
-        powerToWeightRatio: parseFloat((specs.horsepower / specs.curbWeight).toFixed(3))
+        engine: specs.engine,
+        powerToWeightRatio: parseFloat(ratio.toFixed(4))
       });
     } catch (error) {
       console.error("Error fetching vehicle specs:", error);

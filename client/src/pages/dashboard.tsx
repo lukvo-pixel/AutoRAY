@@ -46,14 +46,18 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
   const z60 = specs?.zero60Time;
 
   let rating = "Poor", color = "text-red-500", bars = 1;
-  if (ratio > 0.12 || z60 < 4) { rating = "Elite"; color = "text-green-500"; bars = 4; }
-  else if (ratio >= 0.09 || (z60 >= 4 && z60 <= 5.9)) { rating = "Sporty"; color = "text-blue-500"; bars = 3; }
-  else if (ratio >= 0.06 || (z60 >= 6 && z60 <= 7.9)) { rating = "Average"; color = "text-yellow-500"; bars = 2; }
+  if (ratio > 0.12 || (z60 && z60 < 4)) { 
+    rating = "Excellent"; color = "text-green-500"; bars = 4; 
+  } else if (ratio >= 0.09 || (z60 && z60 >= 4 && z60 <= 5.9)) { 
+    rating = "Good"; color = "text-blue-500"; bars = 3; 
+  } else if (ratio >= 0.06 || (z60 && z60 >= 6 && z60 <= 7.9)) { 
+    rating = "Fair"; color = "text-yellow-500"; bars = 2; 
+  }
 
   let summary = "Performance limited — focused on comfort & efficiency.";
-  if (rating === "Elite") summary = "Strong acceleration — power suitable for spirited driving.";
-  else if (rating === "Sporty") summary = "Good mid-range torque for city and highway cruising.";
-  else if (rating === "Average") summary = "Balanced performance with everyday reliability.";
+  if (rating === "Excellent") summary = "Strong acceleration — power suitable for spirited driving.";
+  else if (rating === "Good") summary = "Good mid-range torque for city and highway cruising.";
+  else if (rating === "Fair") summary = "Balanced performance with everyday reliability.";
 
   return (
     <Card className="border-primary/10 bg-gradient-to-br from-cyan-500/10 via-primary/5 to-transparent shadow-sm relative overflow-hidden hover-elevate">
@@ -63,6 +67,7 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
           <Gauge className="h-5 w-5 text-cyan-400" />
           <CardTitle className="text-lg">Performance Insights</CardTitle>
         </div>
+        {specs?.engine && <p className="text-xs text-cyan-300 mt-2">{specs.engine}</p>}
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -76,7 +81,7 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
           </div>
           <div className="space-y-1 p-3 bg-white/5 rounded-lg border border-white/10">
             <p className="text-xs text-muted-foreground">Power-to-Weight</p>
-            <p className="text-xl font-bold text-cyan-400">{ratio ? `${ratio.toFixed(3)} hp/lb` : "N/A"}</p>
+            <p className="text-xl font-bold text-cyan-400">{ratio ? `${ratio.toFixed(4)} hp/lb` : "N/A"}</p>
           </div>
           <div className="space-y-1 p-3 bg-white/5 rounded-lg border border-white/10">
             <p className="text-xs text-muted-foreground">0–60 mph</p>

@@ -403,36 +403,86 @@ export interface VehiclePerformanceSpecs {
   torque: number;
   curbWeight: number;
   zero60Time?: number;
+  engine: string;
 }
 
 // Comprehensive vehicle specs database by year/make/model
 export const VEHICLE_SPECS_DATABASE: Record<string, VehiclePerformanceSpecs> = {
-  // Infiniti G37 (2012)
-  "2012-infiniti-g37": { horsepower: 328, torque: 269, curbWeight: 3760, zero60Time: 5.3 },
+  // Infiniti Models
+  "2012-infiniti-g37": { horsepower: 328, torque: 269, curbWeight: 3760, zero60Time: 5.3, engine: "3.7L V6" },
+  "2013-infiniti-g37": { horsepower: 328, torque: 269, curbWeight: 3760, zero60Time: 5.3, engine: "3.7L V6" },
   
   // Toyota Models
-  "2020-toyota-camry": { horsepower: 203, torque: 184, curbWeight: 3520 },
-  "2021-toyota-camry-v6": { horsepower: 301, torque: 267, curbWeight: 3675, zero60Time: 5.8 },
-  "2019-toyota-corolla": { horsepower: 168, torque: 152, curbWeight: 3060 },
-  "2022-toyota-rav4": { horsepower: 203, torque: 184, curbWeight: 3685 },
+  "2020-toyota-camry": { horsepower: 203, torque: 184, curbWeight: 3520, engine: "2.5L 4-Cyl" },
+  "2021-toyota-camry": { horsepower: 203, torque: 184, curbWeight: 3520, engine: "2.5L 4-Cyl" },
+  "2022-toyota-camry": { horsepower: 203, torque: 184, curbWeight: 3540, engine: "2.5L 4-Cyl" },
+  "2021-toyota-camry-v6": { horsepower: 301, torque: 267, curbWeight: 3675, zero60Time: 5.8, engine: "3.5L V6" },
+  "2019-toyota-corolla": { horsepower: 168, torque: 152, curbWeight: 3060, engine: "1.8L 4-Cyl" },
+  "2020-toyota-corolla": { horsepower: 169, torque: 153, curbWeight: 3050, engine: "1.8L 4-Cyl" },
+  "2022-toyota-rav4": { horsepower: 203, torque: 184, curbWeight: 3685, engine: "2.5L 4-Cyl" },
+  "2021-toyota-rav4": { horsepower: 203, torque: 184, curbWeight: 3680, engine: "2.5L 4-Cyl" },
+  "2020-toyota-rav4": { horsepower: 203, torque: 184, curbWeight: 3680, engine: "2.5L 4-Cyl" },
+  "2019-toyota-rav4": { horsepower: 203, torque: 184, curbWeight: 3670, engine: "2.5L 4-Cyl" },
+  "2022-toyota-corolla": { horsepower: 169, torque: 153, curbWeight: 3055, engine: "1.8L 4-Cyl" },
   
   // Honda Models
-  "2021-honda-civic": { horsepower: 174, torque: 162, curbWeight: 3100 },
-  "2020-honda-accord": { horsepower: 192, torque: 192, curbWeight: 3530 },
-  "2021-honda-cr-v": { horsepower: 190, torque: 179, curbWeight: 3570 },
+  "2021-honda-civic": { horsepower: 174, torque: 162, curbWeight: 3100, engine: "1.5L Turbo" },
+  "2022-honda-civic": { horsepower: 180, torque: 177, curbWeight: 3100, engine: "1.5L Turbo" },
+  "2020-honda-civic": { horsepower: 174, torque: 162, curbWeight: 3100, engine: "1.5L Turbo" },
+  "2020-honda-accord": { horsepower: 192, torque: 192, curbWeight: 3530, engine: "1.5L Turbo" },
+  "2021-honda-accord": { horsepower: 192, torque: 192, curbWeight: 3530, engine: "1.5L Turbo" },
+  "2022-honda-accord": { horsepower: 192, torque: 192, curbWeight: 3540, engine: "1.5L Turbo" },
+  "2021-honda-cr-v": { horsepower: 190, torque: 179, curbWeight: 3570, engine: "1.5L Turbo" },
+  "2022-honda-cr-v": { horsepower: 190, torque: 179, curbWeight: 3580, engine: "1.5L Turbo" },
+  "2020-honda-cr-v": { horsepower: 190, torque: 179, curbWeight: 3560, engine: "1.5L Turbo" },
   
   // Ford Models
-  "2021-ford-f-150": { horsepower: 290, torque: 265, curbWeight: 4365 },
-  "2022-ford-mustang": { horsepower: 290, torque: 320, curbWeight: 3705, zero60Time: 6.1 },
+  "2021-ford-f-150": { horsepower: 290, torque: 265, curbWeight: 4365, engine: "3.5L EcoBoost V6" },
+  "2022-ford-f-150": { horsepower: 290, torque: 265, curbWeight: 4375, engine: "3.5L EcoBoost V6" },
+  "2020-ford-f-150": { horsepower: 290, torque: 265, curbWeight: 4360, engine: "3.5L EcoBoost V6" },
+  "2022-ford-mustang": { horsepower: 290, torque: 320, curbWeight: 3705, zero60Time: 5.2, engine: "5.0L V8" },
+  "2021-ford-mustang": { horsepower: 290, torque: 320, curbWeight: 3700, zero60Time: 5.2, engine: "5.0L V8" },
+  "2020-ford-mustang": { horsepower: 290, torque: 320, curbWeight: 3695, zero60Time: 5.2, engine: "5.0L V8" },
   
   // BMW Models
-  "2019-bmw-3-series": { horsepower: 248, torque: 258, curbWeight: 3520, zero60Time: 6.1 },
-  "2020-bmw-5-series": { horsepower: 335, torque: 369, curbWeight: 4050, zero60Time: 5.0 },
+  "2019-bmw-3-series": { horsepower: 248, torque: 258, curbWeight: 3520, zero60Time: 6.1, engine: "2.0L Turbo I4" },
+  "2020-bmw-3-series": { horsepower: 248, torque: 258, curbWeight: 3530, zero60Time: 6.0, engine: "2.0L Turbo I4" },
+  "2021-bmw-3-series": { horsepower: 248, torque: 258, curbWeight: 3540, zero60Time: 6.0, engine: "2.0L Turbo I4" },
+  "2020-bmw-5-series": { horsepower: 335, torque: 369, curbWeight: 4050, zero60Time: 5.0, engine: "3.0L Turbo I6" },
+  "2021-bmw-5-series": { horsepower: 335, torque: 369, curbWeight: 4060, zero60Time: 4.9, engine: "3.0L Turbo I6" },
   
   // Tesla Models
-  "2022-tesla-model-3": { horsepower: 358, torque: 420, curbWeight: 3517, zero60Time: 5.1 },
-  "2022-tesla-model-y": { horsepower: 358, torque: 420, curbWeight: 4416, zero60Time: 6.1 },
-  "2021-tesla-model-s": { horsepower: 495, torque: 660, curbWeight: 4895, zero60Time: 3.1 },
+  "2022-tesla-model-3": { horsepower: 358, torque: 420, curbWeight: 3517, zero60Time: 5.1, engine: "Electric" },
+  "2021-tesla-model-3": { horsepower: 358, torque: 420, curbWeight: 3515, zero60Time: 5.1, engine: "Electric" },
+  "2020-tesla-model-3": { horsepower: 358, torque: 420, curbWeight: 3510, zero60Time: 5.2, engine: "Electric" },
+  "2022-tesla-model-y": { horsepower: 358, torque: 420, curbWeight: 4416, zero60Time: 6.1, engine: "Electric" },
+  "2021-tesla-model-y": { horsepower: 358, torque: 420, curbWeight: 4410, zero60Time: 6.1, engine: "Electric" },
+  "2021-tesla-model-s": { horsepower: 495, torque: 660, curbWeight: 4895, zero60Time: 3.1, engine: "Dual Motor" },
+  
+  // Chevrolet Models
+  "2020-chevrolet-malibu": { horsepower: 160, torque: 156, curbWeight: 3410, engine: "1.5L Turbo" },
+  "2021-chevrolet-malibu": { horsepower: 160, torque: 156, curbWeight: 3415, engine: "1.5L Turbo" },
+  "2022-chevrolet-silverado": { horsepower: 420, torque: 460, curbWeight: 4720, zero60Time: 4.9, engine: "6.2L V8" },
+  
+  // Nissan Models
+  "2020-nissan-altima": { horsepower: 182, torque: 178, curbWeight: 3400, engine: "2.5L 4-Cyl" },
+  "2021-nissan-altima": { horsepower: 182, torque: 178, curbWeight: 3410, engine: "2.5L 4-Cyl" },
+  "2022-nissan-altima": { horsepower: 188, torque: 180, curbWeight: 3420, engine: "2.5L 4-Cyl" },
+  
+  // Hyundai Models
+  "2020-hyundai-elantra": { horsepower: 147, torque: 132, curbWeight: 2940, engine: "2.0L 4-Cyl" },
+  "2021-hyundai-elantra": { horsepower: 147, torque: 132, curbWeight: 2950, engine: "2.0L 4-Cyl" },
+  "2022-hyundai-elantra": { horsepower: 147, torque: 132, curbWeight: 2960, engine: "2.0L 4-Cyl" },
+  
+  // Mazda Models
+  "2020-mazda-3": { horsepower: 186, torque: 186, curbWeight: 3080, engine: "2.5L 4-Cyl" },
+  "2021-mazda-3": { horsepower: 186, torque: 186, curbWeight: 3090, engine: "2.5L 4-Cyl" },
+  "2022-mazda-3": { horsepower: 186, torque: 186, curbWeight: 3100, engine: "2.5L 4-Cyl" },
+  
+  // Dodge Models
+  "2020-dodge-charger": { horsepower: 370, torque: 395, curbWeight: 3960, zero60Time: 5.3, engine: "5.7L V8" },
+  "2021-dodge-charger": { horsepower: 370, torque: 395, curbWeight: 3970, zero60Time: 5.3, engine: "5.7L V8" },
+  "2022-dodge-charger": { horsepower: 370, torque: 395, curbWeight: 3980, zero60Time: 5.3, engine: "5.7L V8" },
 };
 
 // Lookup vehicle specs by year/make/model
@@ -444,7 +494,19 @@ export function lookupVehicleSpecs(year: number, make: string, model: string): V
     return VEHICLE_SPECS_DATABASE[key];
   }
   
-  // Partial match (without year for older vehicles)
+  // Try closest year match (within 3 years)
+  for (let yearOffset = 1; yearOffset <= 3; yearOffset++) {
+    const yearMatch = `${year - yearOffset}-${make}-${model}`.toLowerCase();
+    if (VEHICLE_SPECS_DATABASE[yearMatch]) {
+      return VEHICLE_SPECS_DATABASE[yearMatch];
+    }
+    const yearMatchFuture = `${year + yearOffset}-${make}-${model}`.toLowerCase();
+    if (VEHICLE_SPECS_DATABASE[yearMatchFuture]) {
+      return VEHICLE_SPECS_DATABASE[yearMatchFuture];
+    }
+  }
+  
+  // Partial match (make-model without year)
   const partialKey = `${make}-${model}`.toLowerCase();
   for (const [dbKey, specs] of Object.entries(VEHICLE_SPECS_DATABASE)) {
     if (dbKey.includes(partialKey)) {
