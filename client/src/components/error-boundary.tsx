@@ -21,7 +21,9 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: any) {
-    console.error("Error boundary caught:", error, errorInfo);
+    console.error("Error boundary caught:", error);
+    console.error("Error info:", errorInfo);
+    console.error("Stack:", error.stack);
   }
 
   render() {
@@ -33,6 +35,9 @@ export class ErrorBoundary extends Component<Props, State> {
             <h2 className="text-xl font-semibold">Something went wrong</h2>
             <p className="text-sm text-muted-foreground">
               {this.state.error?.message || "An unexpected error occurred"}
+            </p>
+            <p className="text-xs text-muted-foreground mt-2 max-w-sm break-words">
+              {this.state.error?.stack?.split('\n')[0] || ""}
             </p>
             <button
               onClick={() => {

@@ -318,13 +318,25 @@ function Router() {
 function AppContent() {
   const { isAuthenticated, isLoading } = useAuth();
   const [backgroundTheme, setBackgroundTheme] = useState<"default" | "neon" | "cyberpunk" | "matrix" | "sunset">(() => {
-    return (localStorage.getItem("dashboard-background") as "default" | "neon" | "cyberpunk" | "matrix" | "sunset") || "default";
+    try {
+      return (localStorage.getItem("dashboard-background") as "default" | "neon" | "cyberpunk" | "matrix" | "sunset") || "default";
+    } catch {
+      return "default";
+    }
   });
   const [accentColor, setAccentColor] = useState<"cyberpunk" | "ocean" | "sunset" | "matrix" | "purple">(() => {
-    return (localStorage.getItem("app-accent-color") as "cyberpunk" | "ocean" | "sunset" | "matrix" | "purple") || "cyberpunk";
+    try {
+      return (localStorage.getItem("app-accent-color") as "cyberpunk" | "ocean" | "sunset" | "matrix" | "purple") || "cyberpunk";
+    } catch {
+      return "cyberpunk";
+    }
   });
   const [colorMode, setColorMode] = useState<"light" | "dark">(() => {
-    return (localStorage.getItem("color-mode") as "light" | "dark") || "dark";
+    try {
+      return (localStorage.getItem("color-mode") as "light" | "dark") || "dark";
+    } catch {
+      return "dark";
+    }
   });
   
   // SSE listener for real-time prediction updates (continues even when tab changes)

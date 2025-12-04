@@ -140,10 +140,18 @@ export default function Dashboard() {
   const { t } = useTranslation();
   const [, navigate] = useLocation();
   const [backgroundTheme, setBackgroundTheme] = useState<BackgroundTheme>(() => {
-    return (localStorage.getItem("dashboard-background") as BackgroundTheme) || "default";
+    try {
+      return (localStorage.getItem("dashboard-background") as BackgroundTheme) || "default";
+    } catch {
+      return "default";
+    }
   });
   const [activeVehicleId, setActiveVehicleId] = useState<string | null>(() => {
-    return localStorage.getItem("dashboard-activeVehicleId");
+    try {
+      return localStorage.getItem("dashboard-activeVehicleId");
+    } catch {
+      return null;
+    }
   });
   const [hologramModelPath, setHologramModelPath] = useState<string | null>(null);
   const [selectedInsight, setSelectedInsight] = useState<any>(null);
