@@ -410,6 +410,19 @@ export default function Dashboard() {
     );
   }
 
+  // If vehicles still loading, show loading state
+  if (vehiclesLoading) {
+    return (
+      <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${`relative overflow-hidden bg-gradient-to-br from-[#0A0F18] via-[#111826] to-[#0F0F19]`} transition-colors duration-500 flex items-center justify-center`}>
+        <div className="space-y-4">
+          <Skeleton className="h-32 w-80" />
+          <Skeleton className="h-32 w-80" />
+          <Skeleton className="h-32 w-80" />
+        </div>
+      </div>
+    );
+  }
+
   // If no active vehicle selected, show selection prompt
   if (!activeVehicle && vehicles && vehicles.length > 0) {
     return (
