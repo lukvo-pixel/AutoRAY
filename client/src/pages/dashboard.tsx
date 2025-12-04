@@ -375,6 +375,88 @@ export default function Dashboard() {
     totalMileage: activeVehicle?.currentMileage || 0,
   };
 
+  // If no vehicles exist, show add vehicle prompt
+  if (!vehiclesLoading && (!vehicles || vehicles.length === 0)) {
+    return (
+      <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${`relative overflow-hidden bg-gradient-to-br from-[#0A0F18] via-[#111826] to-[#0F0F19]`} transition-colors duration-500 flex items-center justify-center`}>
+        <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
+          <CardHeader className="text-center">
+            <div className="flex justify-center mb-4">
+              <div className="relative">
+                <Car className="h-16 w-16 text-primary" />
+                <div className="absolute -bottom-2 -right-2 h-5 w-5 bg-purple-500 rounded-full" />
+              </div>
+            </div>
+            <CardTitle className="text-2xl bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
+              {t('dashboard.noVehiclesYet')}
+            </CardTitle>
+            <CardDescription className="mt-2">
+              {t('dashboard.startBuildingFleet')}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="text-center space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Add your first vehicle to start tracking maintenance and get AI-powered insights with EvoSync.
+            </p>
+            <Button asChild size="lg" className="w-full bg-gradient-to-r from-primary to-purple-500 hover-elevate shadow-lg shadow-primary/20">
+              <Link href="/vehicles/new">
+                <Plus className="h-4 w-4 mr-2" />
+                {t('dashboard.addFirstVehicle')}
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // If no active vehicle selected, show selection prompt
+  if (!activeVehicle && vehicles && vehicles.length > 0) {
+    return (
+      <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${`relative overflow-hidden bg-gradient-to-br from-[#0A0F18] via-[#111826] to-[#0F0F19]`} transition-colors duration-500 flex items-center justify-center`}>
+        <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
+          <CardHeader className="text-center">
+            <div className="flex justify-center mb-4">
+              <div className="relative">
+                <Car className="h-16 w-16 text-primary" />
+                <div className="absolute inset-0 animate-pulse bg-primary/20 rounded-full blur-xl -z-10" />
+              </div>
+            </div>
+            <CardTitle className="text-2xl bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
+              Select Your Vehicle
+            </CardTitle>
+            <CardDescription className="mt-2">
+              Choose a vehicle to view your dashboard and AI insights
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Select 
+              onValueChange={(vehicleId) => {
+                setActiveVehicleId(vehicleId);
+                localStorage.setItem("dashboard-activeVehicleId", vehicleId);
+              }}
+            >
+              <SelectTrigger className="h-10 text-base" data-testid="select-vehicle-prompt">
+                <SelectValue placeholder="Choose a vehicle..." />
+              </SelectTrigger>
+              <SelectContent>
+                {vehicles.map((vehicle) => (
+                  <SelectItem key={vehicle.id} value={vehicle.id}>
+                    {vehicle.year} {vehicle.make} {vehicle.model}
+                    {vehicle.nickname && ` - ${vehicle.nickname}`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground text-center">
+              Or <Link href="/vehicles/new" className="text-primary hover:underline">add a new vehicle</Link>
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   function getBackgroundClasses(theme: BackgroundTheme): string {
     // Dark cyberpunk base for all themes
     const baseStyle = "relative overflow-hidden";
@@ -442,87 +524,6 @@ export default function Dashboard() {
     },
   ];
 
-  // If no vehicles exist, show add vehicle prompt
-  if (!vehiclesLoading && (!vehicles || vehicles.length === 0)) {
-    return (
-      <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500 flex items-center justify-center`}>
-        <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
-          <CardHeader className="text-center">
-            <div className="flex justify-center mb-4">
-              <div className="relative">
-                <Car className="h-16 w-16 text-primary" />
-                <div className="absolute -bottom-2 -right-2 h-5 w-5 bg-purple-500 rounded-full" />
-              </div>
-            </div>
-            <CardTitle className="text-2xl bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
-              {t('dashboard.noVehiclesYet')}
-            </CardTitle>
-            <CardDescription className="mt-2">
-              {t('dashboard.startBuildingFleet')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-center space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Add your first vehicle to start tracking maintenance and get AI-powered insights with EvoSync.
-            </p>
-            <Button asChild size="lg" className="w-full bg-gradient-to-r from-primary to-purple-500 hover-elevate shadow-lg shadow-primary/20">
-              <Link href="/vehicles/new">
-                <Plus className="h-4 w-4 mr-2" />
-                {t('dashboard.addFirstVehicle')}
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  // If no active vehicle selected, show selection prompt
-  if (!activeVehicle && vehicles && vehicles.length > 0) {
-    return (
-      <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500 flex items-center justify-center`}>
-        <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
-          <CardHeader className="text-center">
-            <div className="flex justify-center mb-4">
-              <div className="relative">
-                <Car className="h-16 w-16 text-primary" />
-                <div className="absolute inset-0 animate-pulse bg-primary/20 rounded-full blur-xl -z-10" />
-              </div>
-            </div>
-            <CardTitle className="text-2xl bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent">
-              Select Your Vehicle
-            </CardTitle>
-            <CardDescription className="mt-2">
-              Choose a vehicle to view your dashboard and AI insights
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Select 
-              onValueChange={(vehicleId) => {
-                setActiveVehicleId(vehicleId);
-                localStorage.setItem("dashboard-activeVehicleId", vehicleId);
-              }}
-            >
-              <SelectTrigger className="h-10 text-base" data-testid="select-vehicle-prompt">
-                <SelectValue placeholder="Choose a vehicle..." />
-              </SelectTrigger>
-              <SelectContent>
-                {vehicles.map((vehicle) => (
-                  <SelectItem key={vehicle.id} value={vehicle.id}>
-                    {vehicle.year} {vehicle.make} {vehicle.model}
-                    {vehicle.nickname && ` - ${vehicle.nickname}`}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground text-center">
-              Or <Link href="/vehicles/new" className="text-primary hover:underline">add a new vehicle</Link>
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
 
   // Main dashboard return with all content
   const [showProactiveCard, setShowProactiveCard] = useState(true);
