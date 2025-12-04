@@ -182,7 +182,10 @@ export default function CarSellerDashboard() {
       <div className="border-b border-cyan-500/20 bg-black/50 backdrop-blur-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <button
-            onClick={() => navigate("/explore/cars")}
+            onClick={() => {
+              setProfileDropdownOpen(false);
+              navigate(["/explore/cars"]);
+            }}
             className="inline-flex items-center gap-2 px-3 py-1.5 text-sm border border-cyan-500/30 hover:border-cyan-500/60 text-cyan-400 rounded hover:bg-cyan-500/10 transition-all"
             data-testid="button-back-car-finder"
           >
