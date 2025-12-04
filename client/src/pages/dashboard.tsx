@@ -375,8 +375,21 @@ export default function Dashboard() {
     totalMileage: activeVehicle?.currentMileage || 0,
   };
 
-  // If no vehicles exist, show add vehicle prompt
-  if (!vehiclesLoading && (!vehicles || vehicles.length === 0)) {
+  // GUARD 1: If loading, show loading state
+  if (vehiclesLoading) {
+    return (
+      <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${`relative overflow-hidden bg-gradient-to-br from-[#0A0F18] via-[#111826] to-[#0F0F19]`} transition-colors duration-500 flex items-center justify-center`}>
+        <div className="space-y-4">
+          <Skeleton className="h-32 w-80" />
+          <Skeleton className="h-32 w-80" />
+          <Skeleton className="h-32 w-80" />
+        </div>
+      </div>
+    );
+  }
+
+  // GUARD 2: If no vehicles exist, show add vehicle prompt
+  if (!vehicles || vehicles.length === 0) {
     return (
       <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${`relative overflow-hidden bg-gradient-to-br from-[#0A0F18] via-[#111826] to-[#0F0F19]`} transition-colors duration-500 flex items-center justify-center`}>
         <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
@@ -410,21 +423,8 @@ export default function Dashboard() {
     );
   }
 
-  // If vehicles still loading, show loading state
-  if (vehiclesLoading) {
-    return (
-      <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${`relative overflow-hidden bg-gradient-to-br from-[#0A0F18] via-[#111826] to-[#0F0F19]`} transition-colors duration-500 flex items-center justify-center`}>
-        <div className="space-y-4">
-          <Skeleton className="h-32 w-80" />
-          <Skeleton className="h-32 w-80" />
-          <Skeleton className="h-32 w-80" />
-        </div>
-      </div>
-    );
-  }
-
-  // If no active vehicle selected, show selection prompt
-  if (!activeVehicle && vehicles && vehicles.length > 0) {
+  // GUARD 3: If no active vehicle selected, show selection prompt
+  if (!activeVehicle) {
     return (
       <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${`relative overflow-hidden bg-gradient-to-br from-[#0A0F18] via-[#111826] to-[#0F0F19]`} transition-colors duration-500 flex items-center justify-center`}>
         <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
@@ -469,6 +469,8 @@ export default function Dashboard() {
       </div>
     );
   }
+
+  // NOW SAFE: activeVehicle is guaranteed to exist and vehicles has items
 
   function getBackgroundClasses(theme: BackgroundTheme): string {
     // Dark cyberpunk base for all themes
