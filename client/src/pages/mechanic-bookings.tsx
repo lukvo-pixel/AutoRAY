@@ -150,7 +150,7 @@ export default function MechanicBookingsPage() {
   };
 
   const handleQuickStatusUpdate = (booking: any, status: string) => {
-    setUpdatingStatus(booking.id);
+    setUpdatingStatus(status);
     updateStatusMutation.mutate({ bookingId: booking.id, status });
   };
 
@@ -170,17 +170,12 @@ export default function MechanicBookingsPage() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#0a1929", color: "#ffffff", padding: "24px" }}>
-      <div style={{ maxWidth: "1280px", margin: "0 auto" }}>
-        {/* DEBUG: Remove after testing */}
-        <div style={{ backgroundColor: "#ff0000", color: "#ffffff", padding: "12px", marginBottom: "24px", borderRadius: "8px", fontSize: "18px", fontWeight: "bold" }}>
-          DEBUG: Page is rendering - {filteredBookings.length} bookings found
-        </div>
-        
+    <div className="min-h-screen bg-background p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* PAGE HEADER */}
-        <div className="flex items-center justify-between gap-4 flex-wrap mb-6">
+        <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <h1 style={{ fontSize: "1.875rem", fontWeight: "bold", display: "flex", alignItems: "center", gap: "12px", color: "#ffffff" }}>
+            <h1 className="text-3xl font-bold flex items-center gap-3">
               <Calendar className="h-8 w-8 text-cyan-400" />
               Bookings & Appointments
             </h1>
@@ -199,24 +194,24 @@ export default function MechanicBookingsPage() {
 
         {/* SEARCH BAR */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search by customer name, vehicle, service, or booking ID..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-slate-900 border-slate-700 text-white placeholder:text-slate-500"
+            className="pl-10 bg-slate-900/40 border-slate-700/40"
           />
         </div>
 
         {/* FILTER BAR */}
-        <div className="flex items-center gap-2 flex-wrap pb-4 border-b border-slate-700">
+        <div className="flex items-center gap-2 flex-wrap pb-4 border-b border-slate-700/20">
           {(["all", "pending", "confirmed", "in_service", "completed", "cancelled"] as FilterType[]).map((status) => (
             <Button
               key={status}
               size="sm"
               variant={filterStatus === status ? "default" : "outline"}
               onClick={() => setFilterStatus(status)}
-              className={filterStatus === status ? "bg-cyan-500/80 hover:bg-cyan-600/80 border-cyan-500" : "text-white border-slate-600 hover:border-slate-500"}
+              className={filterStatus === status ? "bg-cyan-500/80 hover:bg-cyan-600/80 border-cyan-500" : ""}
               data-testid={`filter-${status}`}
             >
               {status === "all" ? "All" : STATUS_LABELS[status as BookingStatus] || status}
@@ -227,15 +222,15 @@ export default function MechanicBookingsPage() {
               type="date"
               value={dateRange.from}
               onChange={(e) => setDateRange({ ...dateRange, from: e.target.value })}
-              className="h-9 bg-slate-900 border-slate-700 text-white text-xs w-32"
+              className="h-9 bg-slate-900/40 border-slate-700/40 text-xs w-32"
               placeholder="From"
             />
-            <span className="text-slate-400 text-xs">to</span>
+            <span className="text-muted-foreground text-xs">to</span>
             <Input
               type="date"
               value={dateRange.to}
               onChange={(e) => setDateRange({ ...dateRange, to: e.target.value })}
-              className="h-9 bg-slate-900 border-slate-700 text-white text-xs w-32"
+              className="h-9 bg-slate-900/40 border-slate-700/40 text-xs w-32"
               placeholder="To"
             />
             {(dateRange.from || dateRange.to) && (
@@ -249,9 +244,9 @@ export default function MechanicBookingsPage() {
         {/* BOOKINGS GRID OR EMPTY STATE */}
         {filteredBookings.length === 0 ? (
           <div className="text-center py-12">
-            <AlertCircle className="h-12 w-12 text-slate-400 mx-auto mb-4 opacity-70" />
-            <h3 className="text-lg font-semibold mb-2 text-white">No Bookings Yet</h3>
-            <p className="text-slate-300 mb-6">
+            <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-50" />
+            <h3 className="text-lg font-semibold mb-2">No Bookings Yet</h3>
+            <p className="text-muted-foreground mb-6">
               Your customers will see your shop in the marketplace and can book services here.
             </p>
             <div className="flex justify-center gap-3">
@@ -373,7 +368,7 @@ export default function MechanicBookingsPage() {
                     <Select
                       value={booking.status}
                       onValueChange={(newStatus) => handleQuickStatusUpdate(booking, newStatus)}
-                      disabled={updatingStatus === booking.id || updateStatusMutation.isPending}
+                      disabled={updateStatusMutation.isPending}
                     >
                       <SelectTrigger 
                         className="w-full h-10 text-sm font-semibold bg-slate-900/60 border-cyan-500/40 hover:border-cyan-500/60 transition-colors"
