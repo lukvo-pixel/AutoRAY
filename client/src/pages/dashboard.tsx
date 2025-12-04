@@ -33,33 +33,38 @@ import { EvoSyncPredictiveMaintenance } from "@/components/evosync-predictive-ma
 
 // Performance Insights Component
 function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
-  // Baseline specs for 2012 Infiniti G37
-  const baselineSpecs = {
-    horsepower: 328,
-    torque: 269,
-    engine: "3.7L V6",
-    powerToWeightRatio: 0.0871,
-    zero60Time: 5.3,
-  };
-
-  const [specsData, setSpecsData] = useState<any>(baselineSpecs);
+  const [specs, setSpecs] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!vehicleId) return;
+    if (!vehicleId) {
+      setLoading(false);
+      return;
+    }
     
+    setLoading(true);
     fetch(`/api/vehicle-specs/${vehicleId}`, { credentials: 'include' })
       .then(res => res.json())
       .then(data => {
-        if (data?.horsepower) {
-          setSpecsData(data);
-        }
+        console.log("[Performance] Got specs:", data);
+        setSpecs(data);
+        setLoading(false);
       })
-      .catch(() => {
-        // Keep baseline specs on error
+      .catch(err => {
+        console.error("[Performance] Fetch error:", err);
+        setLoading(false);
       });
   }, [vehicleId]);
 
-  const specs = specsData;
+  if (loading) {
+    return (
+      <Card className="border-primary/10 bg-gradient-to-br from-cyan-500/10 via-primary/5 to-transparent">
+        <CardContent className="pt-4">
+          <Skeleton className="h-32" />
+        </CardContent>
+      </Card>
+    );
+  }
 
   const hp = specs?.horsepower;
   const torque = specs?.torque;
