@@ -137,9 +137,12 @@ export default function Dashboard() {
   });
   const [hologramModelPath, setHologramModelPath] = useState<string | null>(null);
   const [selectedInsight, setSelectedInsight] = useState<any>(null);
-  const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
+  const { data: vehiclesData, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
   });
+
+  // SAFEGUARD: Ensure vehicles is always an array
+  const vehicles = Array.isArray(vehiclesData) ? vehiclesData : [];
 
   const { data: recentMaintenance, isLoading: maintenanceLoading } = useQuery<MaintenanceRecord[]>({
     queryKey: ["/api/maintenance/recent"],
@@ -161,8 +164,21 @@ export default function Dashboard() {
 
   // Get active vehicle or use first vehicle as default
   const activeVehicle = activeVehicleId 
-    ? vehicles?.find(v => v.id === activeVehicleId) || vehicles?.[0]
-    : vehicles?.[0];
+    ? vehicles.find(v => v?.id === activeVehicleId) || vehicles[0]
+    : vehicles[0];
+
+  // FIX: Reset activeVehicleId if the selected vehicle was deleted
+  useEffect(() => {
+    if (activeVehicleId && activeVehicle === undefined && vehicles.length > 0) {
+      // Vehicle was deleted - reset to first vehicle
+      setActiveVehicleId(vehicles[0]?.id || null);
+      localStorage.setItem("dashboard-activeVehicleId", vehicles[0]?.id || "");
+    } else if (vehicles.length === 0) {
+      // No vehicles left - clear selection
+      setActiveVehicleId(null);
+      localStorage.removeItem("dashboard-activeVehicleId");
+    }
+  }, [vehicles]);
 
   // Persist activeVehicleId when it changes and invalidate old cache
   useEffect(() => {
@@ -176,8 +192,9 @@ export default function Dashboard() {
   }, [activeVehicle?.id]);
 
   // Get vehicle-specific maintenance intervals based on make/model/year
-  const getVehicleSpecificIntervals = (vehicle: Vehicle): Record<string, number> => {
-    const key = `${vehicle.year}-${vehicle.make}-${vehicle.model}`.toLowerCase();
+  const getVehicleSpecificIntervals = (vehicle?: Vehicle): Record<string, number> => {
+    if (!vehicle) return {};
+    const key = `${vehicle?.year || ""}-${vehicle?.make || ""}-${vehicle?.model || ""}`.toLowerCase();
     
     // OEM-accurate intervals for specific vehicles
     const vehicleIntervals: Record<string, Record<string, number>> = {
@@ -211,8 +228,9 @@ export default function Dashboard() {
   };
 
   // Calculate mileage-based alerts with correct OEM intervals
-  const calculateMileageAlerts = (vehicle: Vehicle) => {
-    const currentMileage = vehicle.currentMileage || 0;
+  const calculateMileageAlerts = (vehicle?: Vehicle) => {
+    if (!vehicle) return { "Overdue": [], "Due Soon": [], "Routine": [] };
+    const currentMileage = vehicle?.currentMileage || 0;
     const intervals = getVehicleSpecificIntervals(vehicle);
     const alerts: Record<string, any[]> = { "Overdue": [], "Due Soon": [], "Routine": [] };
     
@@ -359,7 +377,7 @@ export default function Dashboard() {
     : t('dashboard.noUpcomingServices');
 
   const stats = {
-    totalVehicles: vehicles?.length || 0,
+    totalVehicles: (vehicles || []).length,
     servicesThisMonth: 0,
     nextServiceDue: null,
     totalMileage: activeVehicle?.currentMileage || 0,
@@ -427,13 +445,13 @@ export default function Dashboard() {
       icon: TrendingUp, 
       color: "purple-500",
       gradient: "from-purple-500/20 via-purple-500/10 to-purple-500/5",
-      description: activeVehicle ? `${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}` : t('dashboard.acrossAllVehicles'),
+      description: activeVehicle ? `${activeVehicle?.year || ""} ${activeVehicle?.make || ""} ${activeVehicle?.model || ""}` : t('dashboard.acrossAllVehicles'),
       accentColor: "bg-purple-500"
     },
   ];
 
   // If no vehicles exist, show add vehicle prompt
-  if (!vehiclesLoading && (!vehicles || vehicles.length === 0)) {
+  if (!vehiclesLoading && vehicles.length === 0) {
     return (
       <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500 flex items-center justify-center`}>
         <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
@@ -468,7 +486,7 @@ export default function Dashboard() {
   }
 
   // If no active vehicle selected, show selection prompt
-  if (!activeVehicle && vehicles && vehicles.length > 0) {
+  if (!activeVehicle && vehicles.length > 0) {
     return (
       <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500 flex items-center justify-center`}>
         <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
@@ -497,10 +515,10 @@ export default function Dashboard() {
                 <SelectValue placeholder="Choose a vehicle..." />
               </SelectTrigger>
               <SelectContent>
-                {vehicles.map((vehicle) => (
-                  <SelectItem key={vehicle.id} value={vehicle.id}>
-                    {vehicle.year} {vehicle.make} {vehicle.model}
-                    {vehicle.nickname && ` - ${vehicle.nickname}`}
+                {(vehicles || []).map((vehicle) => (
+                  <SelectItem key={vehicle?.id || ""} value={vehicle?.id || ""}>
+                    {vehicle?.year || ""} {vehicle?.make || ""} {vehicle?.model || ""}
+                    {vehicle?.nickname && ` - ${vehicle.nickname}`}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -598,7 +616,7 @@ export default function Dashboard() {
           
           {/* Bottom Row: Vehicle Selector + Description */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 pt-1 border-t border-primary/10">
-            {vehicles && vehicles.length > 0 && (
+            {vehicles.length > 0 && (
               <div className="flex items-center gap-1.5 flex-1 min-w-0">
                 <Select 
                   value={activeVehicle?.id || ""} 
@@ -611,10 +629,10 @@ export default function Dashboard() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {vehicles.map((vehicle) => (
-                      <SelectItem key={vehicle.id} value={vehicle.id} data-testid={`vehicle-option-${vehicle.id}`}>
-                        {vehicle.year} {vehicle.make} {vehicle.model}
-                        {vehicle.nickname && ` - ${vehicle.nickname}`}
+                    {(vehicles || []).map((vehicle) => (
+                      <SelectItem key={vehicle?.id || ""} value={vehicle?.id || ""} data-testid={`vehicle-option-${vehicle?.id}`}>
+                        {vehicle?.year || ""} {vehicle?.make || ""} {vehicle?.model || ""}
+                        {vehicle?.nickname && ` - ${vehicle.nickname}`}
                       </SelectItem>
                     ))}
                   </SelectContent>
