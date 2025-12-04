@@ -5232,6 +5232,39 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
     }
   });
 
+  // Delete a booking (mechanic only - for removing canceled appointments from records)
+  app.delete("/api/bookings/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const mechanicId = req.user?.claims?.sub || req.user?.id;
+      if (!mechanicId) return res.status(401).json({ error: "Unauthorized" });
+      
+      const { id: bookingId } = req.params;
+      
+      // Get the booking to verify mechanic owns it
+      const booking = await storage.getBookingById(bookingId);
+      if (!booking) {
+        return res.status(404).json({ error: "Booking not found" });
+      }
+      
+      // Verify mechanic owns this booking
+      if (booking.mechanicId !== mechanicId) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
+      // Only allow deleting canceled bookings
+      if (booking.status !== "canceled") {
+        return res.status(400).json({ error: "Can only delete canceled bookings" });
+      }
+      
+      // Delete the booking
+      await storage.deleteBooking(bookingId);
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Error deleting booking:", error);
+      res.status(500).json({ error: "Failed to delete booking" });
+    }
+  });
+
   // Get bookings for current customer (user) - shows their booked appointments (excludes canceled)
   app.get("/api/user/bookings", isAuthenticated, async (req: any, res) => {
     try {
