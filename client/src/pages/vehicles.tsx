@@ -33,6 +33,190 @@ function getVehicleModelPath(vehicle: Vehicle): string {
   return "/models/sedan_generic.glb";
 }
 
+// Separate component for vehicle card to properly use hooks
+function VehicleCard({ 
+  vehicle, 
+  vehicleDocuments,
+  expandedDocuments,
+  toggleDocumentsExpanded,
+  deleteDocumentMutation,
+  setSelectedVehicle,
+  setMileageDialogOpen,
+  setVehicleToDelete,
+  setDeleteDialogOpen,
+}: {
+  vehicle: Vehicle;
+  vehicleDocuments: Record<string, VehicleDocument[]>;
+  expandedDocuments: Set<string>;
+  toggleDocumentsExpanded: (id: string) => void;
+  deleteDocumentMutation: any;
+  setSelectedVehicle: (v: Vehicle) => void;
+  setMileageDialogOpen: (v: boolean) => void;
+  setVehicleToDelete: (v: Vehicle) => void;
+  setDeleteDialogOpen: (v: boolean) => void;
+}) {
+  const { data: specs } = useQuery<any>({
+    queryKey: ["/api/vehicle-specs", vehicle.id],
+  });
+
+  return (
+    <Card className="glass hover-elevate" data-testid={`card-vehicle-${vehicle.id}`}>
+      <CardHeader className="pb-4">
+        <div className="flex items-start justify-between gap-2 mb-3">
+          <div className="flex-1 min-w-0">
+            <CardTitle className="text-xl truncate">
+              {vehicle.nickname || `${vehicle.make} ${vehicle.model}`}
+            </CardTitle>
+            {vehicle.nickname && (
+              <CardDescription className="text-sm truncate mt-1">
+                {vehicle.year} {vehicle.make} {vehicle.model}
+              </CardDescription>
+            )}
+            {specs?.engine && (
+              <p className="text-xs text-muted-foreground mt-1">{specs.engine}</p>
+            )}
+          </div>
+          <Badge variant={vehicle.vehicleType === "electric" ? "default" : "secondary"}>
+            {vehicle.vehicleType === "electric" ? (
+              <Zap className="h-3 w-3 mr-1" />
+            ) : (
+              <Fuel className="h-3 w-3 mr-1" />
+            )}
+            {vehicle.vehicleType.toUpperCase()}
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* 3D Hologram Preview */}
+        <Link href={`/car-hologram?car=${encodeURIComponent(`${vehicle.year} ${vehicle.make} ${vehicle.model}`)}`}>
+          <div className="hologram-container h-48 relative cursor-pointer group" data-testid={`hologram-preview-${vehicle.id}`}>
+            <CarHologramViewer 
+              modelPath={getVehicleModelPath(vehicle)}
+              autoRotate={true}
+              initialDistance={1.0}
+              className="w-full h-full hologram-car"
+            />
+            <div className="hologram-grid" />
+            <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-sm px-2 py-1 rounded-md flex items-center gap-1.5 text-xs text-primary border border-primary/30">
+              <Layers className="h-3 w-3" />
+              <span>View 3D</span>
+            </div>
+          </div>
+        </Link>
+        
+        <div className="grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <p className="text-muted-foreground mb-1">Year</p>
+            <p className="font-medium font-mono">{vehicle.year}</p>
+          </div>
+          <div>
+            <p className="text-muted-foreground mb-1">Mileage</p>
+            <p className="font-medium font-mono">
+              {vehicle.currentMileage.toLocaleString()}
+            </p>
+          </div>
+          {vehicle.color && (
+            <div>
+              <p className="text-muted-foreground mb-1">Color</p>
+              <p className="font-medium">{vehicle.color}</p>
+            </div>
+          )}
+          {vehicle.licensePlate && (
+            <div>
+              <p className="text-muted-foreground mb-1">License Plate</p>
+              <p className="font-medium font-mono">{vehicle.licensePlate}</p>
+            </div>
+          )}
+        </div>
+        
+        {/* Documents Section */}
+        {(vehicleDocuments[vehicle.id]?.length ?? 0) > 0 && (
+          <div className="border-t pt-4 space-y-2">
+            <button
+              onClick={() => toggleDocumentsExpanded(vehicle.id)}
+              className="flex items-center justify-between w-full text-sm font-medium hover:text-primary transition-colors"
+              data-testid={`button-toggle-docs-${vehicle.id}`}
+            >
+              <div className="flex items-center gap-2">
+                <FileText className="h-4 w-4 text-primary opacity-70" />
+                <span>Documents ({vehicleDocuments[vehicle.id]?.length || 0})</span>
+              </div>
+              {expandedDocuments.has(vehicle.id) ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
+            </button>
+            {expandedDocuments.has(vehicle.id) && (
+              <div className="space-y-2 mt-2">
+                {vehicleDocuments[vehicle.id]?.map((doc) => (
+                  <div
+                    key={doc.id}
+                    className="flex items-center justify-between gap-2 p-2 bg-white/5 rounded-md border border-white/10"
+                  >
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                      <Image className="h-4 w-4 flex-shrink-0 text-primary/70" />
+                      <span className="text-xs truncate">{doc.fileName}</span>
+                    </div>
+                    <button
+                      onClick={() => deleteDocumentMutation.mutate(doc.id)}
+                      disabled={deleteDocumentMutation.isPending}
+                      className="text-red-500 hover:text-red-600 disabled:opacity-50"
+                      data-testid={`button-delete-doc-${doc.id}`}
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Action Buttons */}
+        <div className="border-t pt-4 flex gap-2">
+          <Button
+            onClick={() => {
+              setSelectedVehicle(vehicle);
+              setMileageDialogOpen(true);
+            }}
+            variant="outline"
+            size="sm"
+            className="flex-1"
+            data-testid={`button-update-mileage-${vehicle.id}`}
+          >
+            <Gauge className="h-3 w-3 mr-1" />
+            Update Mileage
+          </Button>
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="flex-1"
+            data-testid={`button-edit-vehicle-${vehicle.id}`}
+          >
+            <Link href={`/vehicles/${vehicle.id}/edit`}>
+              <Edit className="h-3 w-3 mr-1" />
+              Edit
+            </Link>
+          </Button>
+          <Button
+            onClick={() => {
+              setVehicleToDelete(vehicle);
+              setDeleteDialogOpen(true);
+            }}
+            variant="destructive"
+            size="sm"
+            data-testid={`button-delete-vehicle-${vehicle.id}`}
+          >
+            <Trash2 className="h-3 w-3" />
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function Vehicles() {
   const { data: vehicles, isLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
@@ -282,166 +466,20 @@ export default function Vehicles() {
         </div>
       ) : vehicles && vehicles.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {vehicles.map((vehicle) => {
-            const { data: specs } = useQuery<any>({
-              queryKey: ["/api/vehicle-specs", vehicle.id],
-            });
-
-            return (
-              <Card key={vehicle.id} className="glass hover-elevate" data-testid={`card-vehicle-${vehicle.id}`}>
-                <CardHeader className="pb-4">
-                  <div className="flex items-start justify-between gap-2 mb-3">
-                    <div className="flex-1 min-w-0">
-                      <CardTitle className="text-xl truncate">
-                        {vehicle.nickname || `${vehicle.make} ${vehicle.model}`}
-                      </CardTitle>
-                      {vehicle.nickname && (
-                        <CardDescription className="text-sm truncate mt-1">
-                          {vehicle.year} {vehicle.make} {vehicle.model}
-                        </CardDescription>
-                      )}
-                      {specs?.engine && (
-                        <p className="text-xs text-muted-foreground mt-1">{specs.engine}</p>
-                      )}
-                    </div>
-                    <Badge variant={vehicle.vehicleType === "electric" ? "default" : "secondary"}>
-                      {vehicle.vehicleType === "electric" ? (
-                        <Zap className="h-3 w-3 mr-1" />
-                      ) : (
-                        <Fuel className="h-3 w-3 mr-1" />
-                      )}
-                      {vehicle.vehicleType.toUpperCase()}
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {/* 3D Hologram Preview */}
-                  <Link href={`/car-hologram?car=${encodeURIComponent(`${vehicle.year} ${vehicle.make} ${vehicle.model}`)}`}>
-                    <div className="hologram-container h-48 relative cursor-pointer group" data-testid={`hologram-preview-${vehicle.id}`}>
-                      <CarHologramViewer 
-                        modelPath={getVehicleModelPath(vehicle)}
-                        autoRotate={true}
-                        initialDistance={1.0}
-                        className="w-full h-full hologram-car"
-                      />
-                      <div className="hologram-grid" />
-                      <div className="absolute top-2 right-2 bg-black/60 backdrop-blur-sm px-2 py-1 rounded-md flex items-center gap-1.5 text-xs text-primary border border-primary/30">
-                        <Layers className="h-3 w-3" />
-                        <span>View 3D</span>
-                      </div>
-                    </div>
-                  </Link>
-                  
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <p className="text-muted-foreground mb-1">Year</p>
-                      <p className="font-medium font-mono">{vehicle.year}</p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground mb-1">Mileage</p>
-                      <p className="font-medium font-mono">
-                        {vehicle.currentMileage.toLocaleString()}
-                      </p>
-                    </div>
-                    {vehicle.color && (
-                      <div>
-                        <p className="text-muted-foreground mb-1">Color</p>
-                        <p className="font-medium">{vehicle.color}</p>
-                      </div>
-                    )}
-                    {vehicle.licensePlate && (
-                      <div>
-                        <p className="text-muted-foreground mb-1">License Plate</p>
-                        <p className="font-medium font-mono">{vehicle.licensePlate}</p>
-                      </div>
-                    )}
-                  </div>
-                  
-                  {/* Documents Section */}
-                  {(vehicleDocuments[vehicle.id]?.length ?? 0) > 0 && (
-                    <div className="border-t pt-4 space-y-2">
-                      <button
-                        onClick={() => toggleDocumentsExpanded(vehicle.id)}
-                        className="flex items-center justify-between w-full text-sm font-medium hover:text-primary transition-colors"
-                        data-testid={`button-toggle-docs-${vehicle.id}`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <FileText className="h-4 w-4 text-primary opacity-70" />
-                          <span>Documents ({vehicleDocuments[vehicle.id]?.length || 0})</span>
-                        </div>
-                        {expandedDocuments.has(vehicle.id) ? (
-                          <ChevronUp className="h-4 w-4" />
-                        ) : (
-                          <ChevronDown className="h-4 w-4" />
-                        )}
-                      </button>
-                      {expandedDocuments.has(vehicle.id) && (
-                        <div className="space-y-2 mt-2">
-                          {vehicleDocuments[vehicle.id]?.map((doc) => (
-                            <div
-                              key={doc.id}
-                              className="flex items-center justify-between gap-2 p-2 bg-white/5 rounded-md border border-white/10"
-                            >
-                              <div className="flex items-center gap-2 min-w-0 flex-1">
-                                <Image className="h-4 w-4 flex-shrink-0 text-primary/70" />
-                                <span className="text-xs truncate">{doc.fileName}</span>
-                              </div>
-                              <button
-                                onClick={() => deleteDocumentMutation.mutate(doc.id)}
-                                disabled={deleteDocumentMutation.isPending}
-                                className="text-red-500 hover:text-red-600 disabled:opacity-50"
-                                data-testid={`button-delete-doc-${doc.id}`}
-                              >
-                                <X className="h-4 w-4" />
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Action Buttons */}
-                  <div className="border-t pt-4 flex gap-2">
-                    <Button
-                      onClick={() => setSelectedVehicle(vehicle)}
-                      onOpenChange={() => setMileageDialogOpen(!mileageDialogOpen)}
-                      variant="outline"
-                      size="sm"
-                      className="flex-1"
-                      data-testid={`button-update-mileage-${vehicle.id}`}
-                    >
-                      <Gauge className="h-3 w-3 mr-1" />
-                      Update Mileage
-                    </Button>
-                    <Button
-                      asChild
-                      variant="outline"
-                      size="sm"
-                      className="flex-1"
-                      data-testid={`button-edit-vehicle-${vehicle.id}`}
-                    >
-                      <Link href={`/vehicles/edit/${vehicle.id}`}>
-                        <Edit className="h-3 w-3 mr-1" />
-                        Edit
-                      </Link>
-                    </Button>
-                    <Button
-                      onClick={() => {
-                        setVehicleToDelete(vehicle);
-                        setDeleteDialogOpen(true);
-                      }}
-                      variant="destructive"
-                      size="sm"
-                      data-testid={`button-delete-vehicle-${vehicle.id}`}
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+          {vehicles.map((vehicle) => (
+            <VehicleCard
+              key={vehicle.id}
+              vehicle={vehicle}
+              vehicleDocuments={vehicleDocuments}
+              expandedDocuments={expandedDocuments}
+              toggleDocumentsExpanded={toggleDocumentsExpanded}
+              deleteDocumentMutation={deleteDocumentMutation}
+              setSelectedVehicle={setSelectedVehicle}
+              setMileageDialogOpen={setMileageDialogOpen}
+              setVehicleToDelete={setVehicleToDelete}
+              setDeleteDialogOpen={setDeleteDialogOpen}
+            />
+          ))}
         </div>
       ) : (
         <Card className="glass">
