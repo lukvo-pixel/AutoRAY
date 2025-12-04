@@ -160,6 +160,21 @@ export default function MechanicDashboard() {
     },
   });
 
+  const deleteCanceledBookingMutation = useMutation({
+    mutationFn: async (bookingId: string) => {
+      const response = await apiRequest("DELETE", `/api/bookings/${bookingId}`);
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/mechanics/bookings"] });
+      toast({ title: "Canceled appointment deleted", description: "The appointment has been removed from your records." });
+    },
+    onError: (error: any) => {
+      const msg = error?.message || "Failed to delete appointment";
+      toast({ title: "Error", description: msg, variant: "destructive" });
+    },
+  });
+
   if (!mechanic) {
     return (
       <>
@@ -571,6 +586,17 @@ export default function MechanicDashboard() {
                         </div>
                       </div>
                     </div>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      className="text-xs h-8 gap-1 flex-shrink-0"
+                      onClick={() => deleteCanceledBookingMutation.mutate(booking.id)}
+                      disabled={deleteCanceledBookingMutation.isPending}
+                      data-testid={`button-delete-canceled-${booking.id}`}
+                    >
+                      {deleteCanceledBookingMutation.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
+                      Delete
+                    </Button>
                   </div>
                 </Card>
               ))}
