@@ -56,7 +56,12 @@ export default function MechanicBookingsPage() {
   });
 
   const bookings = useMemo(() => {
-    if (Array.isArray(bookingsData)) return bookingsData;
+    if (Array.isArray(bookingsData)) {
+      return bookingsData.map((b: any) => ({
+        ...b,
+        status: (b.status || "").toLowerCase().trim()
+      }));
+    }
     return [];
   }, [bookingsData]);
 
@@ -311,6 +316,25 @@ export default function MechanicBookingsPage() {
                       </p>
                     </div>
                   </div>
+
+                  {/* Requested On - only for pending and confirmed */}
+                  {(booking.status === "pending" || booking.status === "accepted") && booking.createdAt && (
+                    <div className="flex items-start gap-2 text-sm">
+                      <Clock className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs text-muted-foreground">Requested on</p>
+                        <p className="font-medium text-xs">
+                          {new Date(booking.createdAt).toLocaleString("en-US", {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                            hour: "numeric",
+                            minute: "2-digit"
+                          })}
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* RIGHT SIDE */}

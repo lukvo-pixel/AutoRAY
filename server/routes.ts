@@ -5131,14 +5131,14 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       }
 
       // Handle cancellation based on current status
-      if (["completed", "canceled", "rejected"].includes(booking.status)) {
+      if (["completed", "cancelled", "rejected"].includes(booking.status)) {
         // Cannot cancel these statuses
         return res.status(400).json({ error: `Cannot cancel ${booking.status} appointments` });
       }
 
       // All cancellable statuses (pending, confirmed, in_progress) → Direct cancel
       const updated = await storage.updateBooking(bookingId, { 
-        status: "canceled", 
+        status: "cancelled", 
         canceledAt: new Date()
       });
 
@@ -5246,9 +5246,9 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
         return res.status(404).json({ error: "Booking not found" });
       }
       
-      // Verify this is a canceled booking before allowing deletion
-      if (booking.status !== "canceled") {
-        return res.status(400).json({ error: "Can only delete canceled bookings" });
+      // Verify this is a cancelled booking before allowing deletion
+      if (booking.status !== "cancelled") {
+        return res.status(400).json({ error: "Can only delete cancelled bookings" });
       }
       
       // Verify user is the mechanic for this booking
@@ -5276,9 +5276,9 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
         return res.status(401).json({ error: "Unauthorized" });
       }
       
-      // Get all bookings for this user with mechanic and vehicle data, exclude canceled
+      // Get all bookings for this user with mechanic and vehicle data, exclude cancelled
       const allBookings = await storage.getBookingsByUserId(userId);
-      const activeBookings = allBookings.filter((b: any) => b.status !== "canceled");
+      const activeBookings = allBookings.filter((b: any) => b.status !== "cancelled");
       res.json(activeBookings);
     } catch (error: any) {
       console.error("Error fetching user bookings:", error);
@@ -5295,11 +5295,11 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       // Get all upcoming calendar events for this user
       const calendarEvents = await storage.getUpcomingBookingEvents(userId);
       
-      // Get all bookings to check which ones are canceled
+      // Get all bookings to check which ones are cancelled
       const allBookings = await storage.getBookingsByUserId(userId);
-      const canceledBookingIds = new Set(allBookings.filter((b: any) => b.status === "canceled").map((b: any) => b.id));
+      const canceledBookingIds = new Set(allBookings.filter((b: any) => b.status === "cancelled").map((b: any) => b.id));
       
-      // Filter out canceled bookings from calendar
+      // Filter out cancelled bookings from calendar
       const activeCalendarEvents = calendarEvents.filter((event: any) => !canceledBookingIds.has(event.bookingId));
       
       // Transform calendar events to frontend format
