@@ -65,7 +65,7 @@ export function NextBookingTile() {
   const [isCanceled, setIsCanceled] = useState(false);
   const { toast } = useToast();
 
-  const { data: nextBooking, isLoading } = useQuery<NextBooking | null>({
+  const { data: nextBooking, isLoading, refetch } = useQuery<NextBooking | null>({
     queryKey: ["/api/bookings/next"],
     queryFn: getQueryFn({ on401: "returnNull" }),
     staleTime: 0,
@@ -79,26 +79,23 @@ export function NextBookingTile() {
     
     setIsCanceling(true);
     try {
-      // 1. Cancel on backend (DB status becomes "canceled" immediately)
+      // 1. Cancel on backend - DB status becomes "canceled" immediately
       const cancelResponse = await apiRequest("POST", `/api/bookings/${nextBooking.id}/cancel`, {});
       if (!cancelResponse.ok) throw new Error("Cancel failed");
       
-      // 2. IMMEDIATELY mark as canceled in UI (before any cache updates)
+      // 2. CLEAR cache and force fresh fetch from DB
+      queryClient.setQueryData(["/api/bookings/next"], null);
+      queryClient.setQueryData(["/api/user/bookings"], null);
+      queryClient.setQueryData(["/api/user/bookings/calendar"], null);
+      
+      // 3. Mark as canceled in UI immediately
       setIsCanceled(true);
       
-      // 3. CLEAR all cached appointment data - force fresh DB fetch only
-      queryClient.setQueryData(["/api/bookings/next"], null);
-      
-      // 4. Invalidate ALL booking queries - NO CACHING, refetch from DB
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["/api/bookings/next"], exact: true }),
-        queryClient.invalidateQueries({ queryKey: ["/api/user/bookings"], exact: true }),
-        queryClient.invalidateQueries({ queryKey: ["/api/user/bookings/calendar"], exact: true }),
-      ]);
+      // 4. Refetch to ensure DB state is current (canceled booking will be filtered out)
+      await Promise.all([refetch()]);
       
       toast({ title: "Appointment canceled successfully." });
     } catch (error: any) {
-      setIsCanceled(false);
       console.error("[Cancel] Error:", error);
       toast({
         title: "Failed to cancel appointment",
