@@ -64,18 +64,18 @@ export function NotificationContainer() {
           onMouseEnter={() => handleMouseEnter(notification.id)}
           onMouseLeave={() => handleMouseLeave(notification.id)}
           style={{
-            background: "rgba(255, 255, 255, 0.06)",
-            border: "1px solid rgba(255, 255, 255, 0.18)",
+            background: "rgba(15, 23, 42, 0.65)",
+            border: "1px solid rgba(0, 229, 255, 0.15)",
             borderRadius: "14px",
             padding: "13px 16px",
-            backdropFilter: "blur(12px)",
-            WebkitBackdropFilter: "blur(12px)",
+            backdropFilter: "blur(14px)",
+            WebkitBackdropFilter: "blur(14px)",
             animation: "toastSlideIn 0.3s cubic-bezier(0.32, 0.72, 0.3, 1)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
             gap: "12px",
-            boxShadow: "0 4px 30px rgba(0, 0, 0, 0.4)",
+            boxShadow: "0 8px 32px rgba(0, 229, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
             opacity: hoveredId === notification.id ? 1 : 0.92,
             transition: "all 0.25s ease-out",
           }}
