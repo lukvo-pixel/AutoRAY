@@ -1,5 +1,66 @@
 // Comprehensive vehicle specifications database for Performance Insights
 export const vehicleSpecsSeed = [
+  // Acura - Common sedans/luxury
+  { make: "Acura", model: "ILX", year: 2019, trim: "Base", engine: "2.4L I4", horsepower: 201, torque: 180, weight_lbs: 3095, zero_to_sixty: 6.8, top_speed: 130, drive_type: "FWD", aspiration: "Naturally Aspirated" },
+  { make: "Acura", model: "ILX", year: 2020, trim: "Base", engine: "2.4L I4", horsepower: 201, torque: 180, weight_lbs: 3095, zero_to_sixty: 6.8, top_speed: 130, drive_type: "FWD", aspiration: "Naturally Aspirated" },
+  { make: "Acura", model: "ILX", year: 2021, trim: "Base", engine: "2.4L I4", horsepower: 201, torque: 180, weight_lbs: 3095, zero_to_sixty: 6.8, top_speed: 130, drive_type: "FWD", aspiration: "Naturally Aspirated" },
+  { make: "Acura", model: "ILX", year: 2022, trim: "Base", engine: "2.4L I4", horsepower: 201, torque: 180, weight_lbs: 3095, zero_to_sixty: 6.8, top_speed: 130, drive_type: "FWD", aspiration: "Naturally Aspirated" },
+  { make: "Acura", model: "ILX", year: 2023, trim: "Base", engine: "2.4L I4", horsepower: 201, torque: 180, weight_lbs: 3095, zero_to_sixty: 6.8, top_speed: 130, drive_type: "FWD", aspiration: "Naturally Aspirated" },
+  { make: "Acura", model: "ILX", year: 2024, trim: "Base", engine: "2.4L I4", horsepower: 201, torque: 180, weight_lbs: 3095, zero_to_sixty: 6.8, top_speed: 130, drive_type: "FWD", aspiration: "Naturally Aspirated" },
+  { make: "Acura", model: "ILX", year: 2025, trim: "Base", engine: "2.4L I4", horsepower: 201, torque: 180, weight_lbs: 3095, zero_to_sixty: 6.8, top_speed: 130, drive_type: "FWD", aspiration: "Naturally Aspirated" },
+  { make: "Acura", model: "TLX", year: 2021, trim: "Base", engine: "2.0L I4 Turbo", horsepower: 272, torque: 280, weight_lbs: 3640, zero_to_sixty: 5.8, top_speed: 143, drive_type: "FWD", aspiration: "Turbocharged" },
+  { make: "Acura", model: "TLX", year: 2024, trim: "Type S", engine: "3.0L V6 Turbo", horsepower: 355, torque: 354, weight_lbs: 4240, zero_to_sixty: 4.5, top_speed: 155, drive_type: "AWD", aspiration: "Turbocharged" },
+  { make: "Acura", model: "Integra", year: 2023, trim: "A-Spec", engine: "1.5L I4 Turbo", horsepower: 200, torque: 192, weight_lbs: 3073, zero_to_sixty: 6.2, top_speed: 140, drive_type: "FWD", aspiration: "Turbocharged" },
+  { make: "Acura", model: "Integra", year: 2024, trim: "Type S", engine: "2.0L I4 Turbo", horsepower: 320, torque: 310, weight_lbs: 3200, zero_to_sixty: 4.8, top_speed: 160, drive_type: "FWD", aspiration: "Turbocharged" },
+
+  // Honda - Common models
+  { make: "Honda", model: "Accord", year: 2023, trim: "Sport", engine: "1.5L I4 Turbo", horsepower: 192, torque: 192, weight_lbs: 3240, zero_to_sixty: 6.5, top_speed: 137, drive_type: "FWD", aspiration: "Turbocharged" },
+  { make: "Honda", model: "Accord", year: 2024, trim: "Sport", engine: "1.5L I4 Turbo", horsepower: 192, torque: 192, weight_lbs: 3240, zero_to_sixty: 6.5, top_speed: 137, drive_type: "FWD", aspiration: "Turbocharged" },
+  { make: "Honda", model: "Civic", year: 2023, trim: "Sport", engine: "2.0L I4", horsepower: 158, torque: 138, weight_lbs: 2957, zero_to_sixty: 7.5, top_speed: 127, drive_type: "FWD", aspiration: "Naturally Aspirated" },
+  { make: "Honda", model: "Civic", year: 2024, trim: "Sport", engine: "2.0L I4", horsepower: 158, torque: 138, weight_lbs: 2957, zero_to_sixty: 7.5, top_speed: 127, drive_type: "FWD", aspiration: "Naturally Aspirated" },
+  { make: "Honda", model: "Civic Si", year: 2023, trim: "Si", engine: "1.5L I4 Turbo", horsepower: 200, torque: 192, weight_lbs: 3016, zero_to_sixty: 6.5, top_speed: 137, drive_type: "FWD", aspiration: "Turbocharged" },
+  { make: "Honda", model: "CR-V", year: 2024, trim: "Sport", engine: "1.5L I4 Turbo", horsepower: 190, torque: 179, weight_lbs: 3455, zero_to_sixty: 7.8, top_speed: 125, drive_type: "AWD", aspiration: "Turbocharged" },
+
+  // Toyota - Common models  
+  { make: "Toyota", model: "Camry", year: 2023, trim: "SE", engine: "2.5L I4", horsepower: 203, torque: 184, weight_lbs: 3310, zero_to_sixty: 7.2, top_speed: 130, drive_type: "FWD", aspiration: "Naturally Aspirated" },
+  { make: "Toyota", model: "Camry", year: 2024, trim: "XSE", engine: "2.5L I4", horsepower: 203, torque: 184, weight_lbs: 3310, zero_to_sixty: 7.2, top_speed: 130, drive_type: "FWD", aspiration: "Naturally Aspirated" },
+  { make: "Toyota", model: "Corolla", year: 2023, trim: "SE", engine: "2.0L I4", horsepower: 169, torque: 151, weight_lbs: 3060, zero_to_sixty: 7.5, top_speed: 127, drive_type: "FWD", aspiration: "Naturally Aspirated" },
+  { make: "Toyota", model: "Corolla", year: 2024, trim: "SE", engine: "2.0L I4", horsepower: 169, torque: 151, weight_lbs: 3060, zero_to_sixty: 7.5, top_speed: 127, drive_type: "FWD", aspiration: "Naturally Aspirated" },
+  { make: "Toyota", model: "GR86", year: 2023, trim: "Base", engine: "2.4L H4", horsepower: 228, torque: 184, weight_lbs: 2811, zero_to_sixty: 5.4, top_speed: 140, drive_type: "RWD", aspiration: "Naturally Aspirated" },
+  { make: "Toyota", model: "RAV4", year: 2024, trim: "XLE", engine: "2.5L I4", horsepower: 203, torque: 184, weight_lbs: 3615, zero_to_sixty: 8.2, top_speed: 120, drive_type: "AWD", aspiration: "Naturally Aspirated" },
+
+  // BMW
+  { make: "BMW", model: "M3", year: 2021, trim: "Competition", engine: "3.0L I6 Turbo", horsepower: 503, torque: 479, weight_lbs: 3840, zero_to_sixty: 3.4, top_speed: 180, drive_type: "RWD", aspiration: "Turbocharged" },
+  { make: "BMW", model: "M4", year: 2021, trim: "Competition", engine: "3.0L I6 Turbo", horsepower: 503, torque: 479, weight_lbs: 3840, zero_to_sixty: 3.4, top_speed: 180, drive_type: "RWD", aspiration: "Turbocharged" },
+  { make: "BMW", model: "330i", year: 2023, trim: "Base", engine: "2.0L I4 Turbo", horsepower: 255, torque: 295, weight_lbs: 3582, zero_to_sixty: 5.6, top_speed: 155, drive_type: "RWD", aspiration: "Turbocharged" },
+  { make: "BMW", model: "M5", year: 2023, trim: "Competition", engine: "4.4L V8 Turbo", horsepower: 617, torque: 553, weight_lbs: 4370, zero_to_sixty: 3.0, top_speed: 190, drive_type: "AWD", aspiration: "Turbocharged" },
+
+  // Mercedes-Benz
+  { make: "Mercedes-Benz", model: "C63 AMG", year: 2022, trim: "S", engine: "4.0L V8 Turbo", horsepower: 503, torque: 516, weight_lbs: 4080, zero_to_sixty: 3.8, top_speed: 180, drive_type: "RWD", aspiration: "Turbocharged" },
+  { make: "Mercedes-Benz", model: "C300", year: 2023, trim: "Base", engine: "2.0L I4 Turbo", horsepower: 255, torque: 295, weight_lbs: 3660, zero_to_sixty: 5.9, top_speed: 155, drive_type: "RWD", aspiration: "Turbocharged" },
+  { make: "Mercedes-Benz", model: "AMG GT", year: 2023, trim: "S", engine: "4.0L V8 Turbo", horsepower: 523, torque: 494, weight_lbs: 3825, zero_to_sixty: 3.5, top_speed: 194, drive_type: "RWD", aspiration: "Turbocharged" },
+
+  // Audi
+  { make: "Audi", model: "RS6 Avant", year: 2023, trim: "Performance", engine: "4.0L V8 Turbo", horsepower: 621, torque: 627, weight_lbs: 4900, zero_to_sixty: 3.3, top_speed: 190, drive_type: "AWD", aspiration: "Turbocharged" },
+  { make: "Audi", model: "S4", year: 2023, trim: "Prestige", engine: "3.0L V6 Turbo", horsepower: 349, torque: 369, weight_lbs: 3950, zero_to_sixty: 4.4, top_speed: 155, drive_type: "AWD", aspiration: "Turbocharged" },
+  { make: "Audi", model: "A4", year: 2024, trim: "Premium", engine: "2.0L I4 Turbo", horsepower: 201, torque: 236, weight_lbs: 3627, zero_to_sixty: 7.1, top_speed: 130, drive_type: "FWD", aspiration: "Turbocharged" },
+  { make: "Audi", model: "R8", year: 2023, trim: "V10", engine: "5.2L V10", horsepower: 562, torque: 406, weight_lbs: 3582, zero_to_sixty: 3.0, top_speed: 200, drive_type: "AWD", aspiration: "Naturally Aspirated" },
+
+  // Mazda
+  { make: "Mazda", model: "MX-5 Miata", year: 2023, trim: "Club", engine: "2.0L I4", horsepower: 181, torque: 151, weight_lbs: 2345, zero_to_sixty: 5.8, top_speed: 135, drive_type: "RWD", aspiration: "Naturally Aspirated" },
+  { make: "Mazda", model: "3", year: 2024, trim: "Turbo", engine: "2.5L I4 Turbo", horsepower: 250, torque: 320, weight_lbs: 3254, zero_to_sixty: 5.8, top_speed: 145, drive_type: "AWD", aspiration: "Turbocharged" },
+
+  // Volkswagen
+  { make: "Volkswagen", model: "Golf R", year: 2023, trim: "R", engine: "2.0L I4 Turbo", horsepower: 315, torque: 295, weight_lbs: 3417, zero_to_sixty: 4.4, top_speed: 168, drive_type: "AWD", aspiration: "Turbocharged" },
+  { make: "Volkswagen", model: "GTI", year: 2024, trim: "Autobahn", engine: "2.0L I4 Turbo", horsepower: 241, torque: 273, weight_lbs: 3260, zero_to_sixty: 5.1, top_speed: 155, drive_type: "FWD", aspiration: "Turbocharged" },
+  { make: "Volkswagen", model: "Jetta GLI", year: 2023, trim: "Autobahn", engine: "2.0L I4 Turbo", horsepower: 228, torque: 258, weight_lbs: 3150, zero_to_sixty: 5.6, top_speed: 155, drive_type: "FWD", aspiration: "Turbocharged" },
+
+  // Hyundai/Kia
+  { make: "Hyundai", model: "Elantra N", year: 2023, trim: "N", engine: "2.0L I4 Turbo", horsepower: 276, torque: 289, weight_lbs: 3197, zero_to_sixty: 4.8, top_speed: 155, drive_type: "FWD", aspiration: "Turbocharged" },
+  { make: "Hyundai", model: "Veloster N", year: 2022, trim: "N", engine: "2.0L I4 Turbo", horsepower: 276, torque: 289, weight_lbs: 3172, zero_to_sixty: 4.8, top_speed: 155, drive_type: "FWD", aspiration: "Turbocharged" },
+  { make: "Kia", model: "Stinger GT", year: 2023, trim: "GT", engine: "3.3L V6 Turbo", horsepower: 368, torque: 376, weight_lbs: 3965, zero_to_sixty: 4.6, top_speed: 167, drive_type: "AWD", aspiration: "Turbocharged" },
+  { make: "Kia", model: "EV6 GT", year: 2023, trim: "GT", engine: "Dual Motor EV", horsepower: 576, torque: 545, weight_lbs: 4850, zero_to_sixty: 3.4, top_speed: 161, drive_type: "AWD", aspiration: "Electric" },
+
   // Lexus
   { make: "Lexus", model: "LC500", year: 2018, trim: "Base", engine: "5.0L V8", horsepower: 471, torque: 398, weight_lbs: 4645, zero_to_sixty: 4.7, top_speed: 168, drive_type: "RWD", aspiration: "Naturally Aspirated" },
   { make: "Lexus", model: "LC500", year: 2019, trim: "Base", engine: "5.0L V8", horsepower: 471, torque: 398, weight_lbs: 4645, zero_to_sixty: 4.7, top_speed: 168, drive_type: "RWD", aspiration: "Naturally Aspirated" },

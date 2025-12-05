@@ -1,0 +1,146 @@
+You are updating the VizoTech Knowledge Grid inside AutoRAY. Your task is to fully rebuild and update the entire “Modifications” tab.
+
+1. Locate the file that controls the Modifications tab inside VizoTech Knowledge Grid. This is usually in the knowledge-grid, parts-finder, or modifications folder. IMPORTANT: Update the live data source, not a placeholder file.
+
+2. Replace all existing modification data with the new full dataset below. Each modification item must include:
+   - Name of the mod
+   - Description of what the mod does
+   - Why enthusiasts install it
+   - Performance impact (HP gain, torque gain, handling impact, sound impact, weight change)
+   - Category labels
+   - A clean UI card for each category
+   - Sub-mod lists under each card
+
+3. Ensure the Modifications tab appears alongside:
+   - Parts Categories
+   - Performance
+   - EV Tech
+   - Maintenance
+   - Modifications (this one should be ACTIVE)
+   The tab should be the same size, style, and layout as the others.
+
+4. Add a “Back to Modifications Hub” tab on the detail pages for navigation.
+
+5. Fully populate the Modifications screen with the following data:
+
+======================
+FULL MODIFICATIONS DATABASE
+======================
+
+ENGINE PERFORMANCE MODS
+Description: Increases horsepower, torque, throttle response, and engine breathing.
+Why Enthusiasts Do It: Makes the car accelerate harder, feel faster, and sound more aggressive.
+Performance Impact: +5 to +150 HP depending on mod.
+
+Sub-mods:
+- Cold Air Intake: Improves airflow for better throttle response.
+- Performance Exhaust: Reduces back pressure, increases HP and sound.
+- Turbocharger Kit: Major power gains from forced induction.
+- Supercharger Kit: Linear power increase, instant torque.
+- ECU Tune: Reprograms engine behavior for more power.
+
+DRIVETRAIN MODS
+Description: Improves power delivery, shifting, and acceleration.
+Why Enthusiasts Do It: Makes the car feel snappier and quicker.
+Performance Impact: Faster shifting, better traction.
+
+Sub-mods:
+- Short-Throw Shifter: Reduces shift distance for faster gear changes.
+- Upgraded Clutch: Handles more power without slipping.
+- Limited Slip Differential (LSD): Improves traction during acceleration.
+- Lightweight Flywheel: Reduces rotating mass for quicker revs.
+
+WHEELS & TIRES MODS
+Description: Boosts grip, handling, and appearance.
+Why Enthusiasts Do It: Better cornering, improved launching, nicer stance.
+Performance Impact: Huge handling improvement.
+
+Sub-mods:
+- Performance Tires: Best upgrade for traction.
+- Lightweight Wheels: Reduces unsprung weight for better handling.
+- Wheel Spacers: Improves stance and stability.
+
+BRAKING MODS
+Description: Increases stopping power and reduces brake fade.
+Why Enthusiasts Do It: Needed when increasing HP.
+Performance Impact: Better safety and track performance.
+
+Sub-mods:
+- Big Brake Kit
+- Drilled & Slotted Rotors
+- Performance Pads
+- Stainless Brake Lines
+
+SUSPENSION MODS
+Description: Improves cornering, stability, ride height, and stiffness.
+Why Enthusiasts Do It: Makes the car feel planted and responsive.
+Performance Impact: Higher cornering Gs, less body roll.
+
+Sub-mods:
+- Lowering Springs
+- Coilovers
+- Air Suspension
+- Sway Bars
+- Camber Kits
+
+AERODYNAMICS & EXTERIOR MODS
+Description: Enhances high-speed stability and gives the car a more aggressive look.
+Why Enthusiasts Do It: Reduces drag, adds downforce, increases style.
+Performance Impact: Better stability, sometimes slight HP loss due to drag.
+
+Sub-mods:
+- Front Splitter
+- Rear Diffuser
+- Side Skirts
+- Spoilers & Wings
+- Widebody Kits
+
+INTERIOR & DIGITAL MODS
+Description: Improves the driving experience and adds racing feel.
+Why Enthusiasts Do It: Better style, comfort, and control.
+Performance Impact: Mostly cosmetic, slight weight changes.
+
+Sub-mods:
+- Racing Seats
+- Gauge Clusters
+- Digital Dash
+- Steering Wheel Upgrades
+
+SPECIALTY & EXTREME MODS
+Description: High-level modifications for hardcore enthusiasts.
+Why Enthusiasts Do It: Maximum performance, uniqueness, or racing.
+Performance Impact: Massive depending on mod.
+
+Sub-mods:
+- Engine Swaps (LS, K-Series, 2JZ, RB26, etc.)
+- Nitrous (NOS)
+- Methanol Injection
+- Fully Built Engines
+- Track Roll Cage
+
+SHOW CAR & COSMETIC MODS
+Description: For appearance and identity.
+Why Enthusiasts Do It: To make their car unique or show-quality.
+Performance Impact: Typically none, sometimes weight increase.
+
+Sub-mods:
+- Wraps
+- LED Lights
+- Underglow
+- Wheel Coloring
+- Custom Audio Systems
+
+======================
+END OF MOD DATABASE
+======================
+
+6. Ensure the UI displays these mods in organized cards with:
+   - Title
+   - Description
+   - Bullet list of sub-mods
+   - A “Learn More” button (optional)
+   - Neon/glass styling consistent with the new theme
+
+7. Confirm the Modifications tab loads all new content properly and looks identical in layout to the other tabs.
+
+Apply all updates now.
