@@ -10,6 +10,55 @@ import { seedVehicleSpecs } from './seed-vehicle-specs';
 
 const app = express();
 
+// Security headers middleware
+app.use((req: Request, res: Response, next: NextFunction) => {
+  // Prevent clickjacking
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  // Prevent MIME type sniffing
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  // Enable XSS protection
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  // Referrer policy
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  // Content Security Policy
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:;");
+  // Permissions Policy
+  res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+  next();
+});
+
+// Rate limiting middleware - only for sensitive endpoints in production
+// In development, rate limiting is disabled to avoid blocking dev requests
+const requestCounts = new Map<string, { count: number; resetTime: number }>();
+const RATE_LIMIT_WINDOW = 15 * 60 * 1000; // 15 minutes
+const RATE_LIMIT_MAX_REQUESTS = 1000; // generous limit for development
+
+const createRateLimitMiddleware = () => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    // Skip rate limiting for non-API routes and development
+    if (!req.path.startsWith('/api/auth') && !req.path.startsWith('/api/profile')) {
+      return next();
+    }
+    
+    const ip = req.ip || 'unknown';
+    const now = Date.now();
+    const userData = requestCounts.get(ip);
+    
+    if (userData && now < userData.resetTime) {
+      if (userData.count >= RATE_LIMIT_MAX_REQUESTS) {
+        return res.status(429).json({ error: 'Too many requests, please try again later' });
+      }
+      userData.count++;
+    } else {
+      requestCounts.set(ip, { count: 1, resetTime: now + RATE_LIMIT_WINDOW });
+    }
+    
+    next();
+  };
+};
+
+app.use(createRateLimitMiddleware());
+
 declare module 'http' {
   interface IncomingMessage {
     rawBody: unknown

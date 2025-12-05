@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,6 +14,7 @@ import { ChevronRight, Lock, Eye, Bell, Shield, Smartphone, AlertTriangle, Zap, 
 export default function Settings() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const [showPasswordDialog, setShowPasswordDialog] = useState(false);
   const [saveLoginInfo, setSaveLoginInfo] = useState(true);
   const [privateAccount, setPrivateAccount] = useState(false);
@@ -60,7 +62,11 @@ export default function Settings() {
             </h2>
 
             {/* Account Information */}
-            <Card className="bg-slate-800/50 border-slate-700/50 mb-3" data-testid="card-account-info">
+            <Card 
+              className="bg-slate-800/50 border-slate-700/50 mb-3 cursor-pointer hover-elevate" 
+              data-testid="button-account-info"
+              onClick={() => navigate("/profile")}
+            >
               <CardContent className="flex items-center justify-between p-4">
                 <div className="flex items-center gap-3">
                   <Users className="w-5 h-5 text-cyan-400" />
