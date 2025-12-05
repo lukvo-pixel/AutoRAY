@@ -97,7 +97,7 @@ export default function ModificationsCategory() {
                 data-testid={`button-view-mod-${mod.id}`}
               >
                 <HelpCircle className="h-4 w-4" />
-                Learn More
+                Full Details
               </Button>
             </CardContent>
           </Card>

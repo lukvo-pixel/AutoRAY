@@ -216,6 +216,7 @@ const MarketplaceUsed = lazy(() => import("@/pages/marketplace-used"));
 const CarSellerDashboard = lazy(() => import("@/pages/car-seller-dashboard"));
 const ModificationsHub = lazy(() => import("@/pages/modifications-hub"));
 const ModificationsCategory = lazy(() => import("@/pages/modifications-category"));
+const ModificationDetail = lazy(() => import("@/pages/modification-detail"));
 const KnowledgeGrid = lazy(() => import("@/pages/knowledge-grid"));
 const ModificationHub = lazy(() => import("@/pages/modification-hub"));
 
@@ -307,6 +308,7 @@ function Router() {
                 <Route path="/marketplace/used" component={withTransition(MarketplaceUsed)} />
                 <Route path="/car-finder/seller-dashboard" component={withTransition(CarSellerDashboard)} />
                 <Route path="/modifications" component={withTransition(ModificationsHub)} />
+                <Route path="/modifications/:category/:modId" component={withTransition(ModificationDetail)} />
                 <Route path="/modifications/:category" component={withTransition(ModificationsCategory)} />
                 <Route path="/knowledge-grid" component={withTransition(KnowledgeGrid)} />
                 <Route path="/knowledge-grid/modifications" component={withTransition(ModificationHub)} />

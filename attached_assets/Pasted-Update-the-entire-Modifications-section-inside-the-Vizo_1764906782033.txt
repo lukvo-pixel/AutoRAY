@@ -1,0 +1,84 @@
+Update the entire Modifications section inside the VizoTech Knowledge Grid so that each modification category and each mod item includes a full definition, explanation, and performance impact.
+
+Make sure ALL of the following modification categories exist and are populated:
+
+1. Engine Performance Mods
+2. Drivetrain Mods
+3. Wheels & Tires Mods
+4. Brake Mods
+5. Suspension Mods
+6. Aerodynamics & Exterior Mods
+7. Interior & Digital Mods
+8. Specialty / Extreme Mods
+
+For each category, update the UI cards and the detail pages with the following definitions and descriptions. Each item must include:
+
+- What the modification is
+- What it does mechanically
+- Why car enthusiasts perform it
+- What performance aspect it improves (horsepower, torque, handling, braking, sound, etc.)
+- Any typical gains or benefits
+
+Here is the full dataset you must upload into the Modifications Hub:
+
+ENGINE PERFORMANCE MODS:
+- Cold Air Intake: A system that pulls cooler, denser air into the engine. Increases horsepower slightly, improves throttle response, and makes intake sound louder.
+- Performance Exhaust: Freer-flowing exhaust that reduces backpressure. Adds horsepower, improves efficiency, and makes the exhaust louder and deeper.
+- Turbocharger: A forced-induction device powered by exhaust gases that compresses air. Provides major horsepower gains (30–150+ HP). Improves torque dramatically.
+- Supercharger: A belt-driven compressor that forces air into the engine instantly. No turbo lag. Provides immediate power increase, excellent mid-range torque.
+- ECU Tune: Software update that changes engine fuel maps, timing, and boost settings. Provides 10–40 HP on stock engines, much more on turbo engines.
+
+DRIVETRAIN MODS:
+- Short-Throw Shifter: Reduces shift distance for quicker gear changes and sportier feel.
+- Upgraded Clutch: Stronger clutch that prevents slipping at higher power levels. Required for turbo/supercharged builds.
+- Lightweight Flywheel: Lighter engine flywheel for faster revving and quicker acceleration response.
+- Limited-Slip Differential (LSD): Improves traction by distributing power to both wheels. Greatly improves cornering and acceleration stability.
+
+WHEELS & TIRES MODS:
+- Performance Tires: Soft-compound tires with improved grip. Best upgrade for handling improvement.
+- Lightweight Wheels: Reduce rotational mass, improving acceleration, handling, and steering feedback.
+- Wheel Spacers: Push wheels outward for better stance and minor stability improvements.
+
+BRAKE MODS:
+- Big Brake Kit: Larger rotors and multi-piston calipers for stronger stopping power and fade resistance.
+- Performance Brake Pads: Higher heat tolerance for more consistent braking.
+- Drilled/Slotted Rotors: Improve cooling and reduce brake fade.
+
+SUSPENSION MODS:
+- Lowering Springs: Reduce ride height for lower center of gravity and better handling.
+- Coilovers: Fully adjustable suspension system for track-level handling and tuning.
+- Air Suspension: Allows adjustable ride height. Great for show cars.
+- Sway Bars: Reduce body roll and improve cornering.
+- Camber Kits: Allow camber adjustment for grip or aggressive stance.
+
+AERODYNAMICS & EXTERIOR MODS:
+- Front Splitter: Increases front downforce for stability.
+- Rear Diffuser: Smooths airflow under the car, reduces drag and lift.
+- Side Skirts: Reduce air turbulence below the car.
+- Rear Wing/Spoiler: Adds downforce to rear wheels for improved high-speed grip.
+- Widebody Kit: Allows wider tires for better grip and more aggressive aesthetics.
+
+INTERIOR & DIGITAL MODS:
+- Racing Seats: Reduce weight and provide better support during cornering.
+- Digital Dash: Displays performance metrics like boost, temps, and timing.
+- Upgraded Steering Wheel: Enhances control and responsiveness.
+
+SPECIALTY / EXTREME MODS:
+- Engine Swap: Replacing the factory engine with a more powerful one (e.g., LS, 2JZ, K-series). Provides huge horsepower potential.
+- Nitrous Oxide: Injects nitrous to increase oxygen for combustion. Provides a major temporary horsepower boost.
+- Methanol Injection: Cools intake air and prevents detonation, allowing more boost safely.
+- Built Engine Internals: Forged pistons, rods, and crank allow engines to handle very high horsepower.
+- Roll Cage: Adds structural rigidity and safety for track cars.
+
+Implementation Requirements:
+- Each modification must appear as a clickable item with a "Learn More" page.
+- The modification detail page must contain the new description text above.
+- Ensure the modifications tab layout matches the size and style of the other Knowledge Grid tabs.
+- Do NOT delete the Modifications tab again.
+- Make sure the mod grid loads 100% fully every time (no missing items).
+- Use the same neon/glass UI theme as the rest of the site.
+
+After updates, verify:
+- The Modifications Hub displays all categories.
+- Each category opens with all mods and definitions.
+- All description text is readable on both dark and light themes.
