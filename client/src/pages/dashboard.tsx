@@ -44,7 +44,6 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
     }
     
     setLoading(true);
-    // Add cache-busting timestamp to ensure fresh data
     const timestamp = Date.now();
     fetch(`/api/vehicle-specs/${vehicleId}?_t=${timestamp}`, { 
       credentials: 'include',
@@ -64,8 +63,8 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
 
   if (loading) {
     return (
-      <Card className="border-primary/10 bg-gradient-to-br from-cyan-500/10 via-primary/5 to-transparent">
-        <CardContent className="pt-4">
+      <Card style={{ background: 'var(--box-bg)', borderColor: 'var(--box-border)', boxShadow: 'var(--box-shadow)' }} className="border">
+        <CardContent className="pt-6">
           <Skeleton className="h-32" />
         </CardContent>
       </Card>
@@ -74,62 +73,116 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
 
   const hp = specs?.horsepower;
   const torque = specs?.torque;
+  const weight = specs?.curbWeight || 3500;
   const engine = specs?.engine;
-  const ratio = specs?.powerToWeightRatio || 0;
   const z60 = specs?.zero60Time;
+  const ratio = specs?.powerToWeightRatio || 0;
 
-  let rating = "Poor", color = "text-red-500", bars = 1;
-  if (ratio > 0.12 || (z60 && z60 < 4)) { 
-    rating = "Excellent"; color = "text-green-500"; bars = 4; 
-  } else if (ratio >= 0.09 || (z60 && z60 >= 4 && z60 <= 5.9)) { 
-    rating = "Good"; color = "text-blue-500"; bars = 3; 
-  } else if (ratio >= 0.06 || (z60 && z60 >= 6 && z60 <= 7.9)) { 
-    rating = "Fair"; color = "text-yellow-500"; bars = 2; 
+  // Rating scale based on power-to-weight ratio
+  let rating = "Poor";
+  let ratingColor = "text-red-500";
+  
+  if (ratio > 0.13) {
+    rating = "Track Level";
+    ratingColor = "text-amber-500";
+  } else if (ratio >= 0.10) {
+    rating = "High Performance";
+    ratingColor = "text-cyan-500";
+  } else if (ratio >= 0.08) {
+    rating = "Strong";
+    ratingColor = "text-green-500";
+  } else if (ratio >= 0.05) {
+    rating = "Moderate";
+    ratingColor = "text-yellow-500";
   }
 
-  let summary = "Performance limited — focused on comfort & efficiency.";
-  if (rating === "Excellent") summary = "Strong acceleration — power suitable for spirited driving.";
-  else if (rating === "Good") summary = "Good mid-range torque for city and highway cruising.";
-  else if (rating === "Fair") summary = "Balanced performance with everyday reliability.";
+  let summary = "Performance limited — focused on comfort and efficiency.";
+  if (rating === "Track Level") summary = "Exceptional performance — capable of spirited track driving.";
+  else if (rating === "High Performance") summary = "Strong acceleration and responsive handling.";
+  else if (rating === "Strong") summary = "Good acceleration for everyday and weekend driving.";
+  else if (rating === "Moderate") summary = "Balanced performance with everyday reliability.";
+
+  // Determine if data is incomplete
+  const dataIncomplete = !hp || !torque || !weight;
 
   return (
-    <Card className="border-primary/10 bg-gradient-to-br from-cyan-500/10 via-primary/5 to-transparent shadow-sm relative overflow-hidden hover-elevate">
-      <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-transparent -z-10" />
-      <CardHeader className="pb-3">
+    <Card style={{ background: 'var(--box-bg)', borderColor: 'var(--box-border)', boxShadow: 'var(--box-shadow)' }} className="border relative overflow-hidden hover-elevate">
+      <CardHeader className="pb-4 border-b border-white/10">
         <div className="flex items-center gap-2">
           <Gauge className="h-5 w-5 text-cyan-400" />
           <CardTitle className="text-lg">Performance Insights</CardTitle>
         </div>
-        {engine && <p className="text-xs text-cyan-300 mt-2">{engine}</p>}
+        {engine && <p className="text-xs text-cyan-300/80 mt-2">{engine}</p>}
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-5 pt-5">
+        {/* 4-Column Metrics Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div className="space-y-1 p-3 bg-white/5 rounded-lg border border-white/10">
-            <p className="text-xs text-muted-foreground">Horsepower</p>
-            <p className="text-xl font-bold text-cyan-400">{hp ? `${hp} hp` : "N/A"}</p>
+          {/* Horsepower */}
+          <div className="space-y-1.5 p-3 rounded-lg" style={{ background: 'rgba(0, 255, 255, 0.05)', borderColor: 'rgba(0, 255, 255, 0.2)' }} className="border">
+            <p className="text-xs text-muted-foreground/80">Horsepower</p>
+            <p className="text-2xl font-bold text-cyan-400" data-testid="text-horsepower">
+              {hp ? `${hp}` : "N/A"}
+            </p>
+            <p className="text-xs text-muted-foreground/60">hp</p>
           </div>
-          <div className="space-y-1 p-3 bg-white/5 rounded-lg border border-white/10">
-            <p className="text-xs text-muted-foreground">Torque</p>
-            <p className="text-xl font-bold text-cyan-400">{torque ? `${torque} lb-ft` : "N/A"}</p>
+
+          {/* Torque */}
+          <div className="space-y-1.5 p-3 rounded-lg" style={{ background: 'rgba(0, 255, 255, 0.05)', borderColor: 'rgba(0, 255, 255, 0.2)' }} className="border">
+            <p className="text-xs text-muted-foreground/80">Torque</p>
+            <p className="text-2xl font-bold text-cyan-400" data-testid="text-torque">
+              {torque ? `${torque}` : "N/A"}
+            </p>
+            <p className="text-xs text-muted-foreground/60">lb-ft</p>
           </div>
-          <div className="space-y-1 p-3 bg-white/5 rounded-lg border border-white/10">
-            <p className="text-xs text-muted-foreground">Power-to-Weight</p>
-            <p className="text-xl font-bold text-cyan-400">{ratio ? `${ratio.toFixed(4)} hp/lb` : "N/A"}</p>
+
+          {/* Power-to-Weight */}
+          <div className="space-y-1.5 p-3 rounded-lg" style={{ background: 'rgba(0, 255, 255, 0.05)', borderColor: 'rgba(0, 255, 255, 0.2)' }} className="border">
+            <p className="text-xs text-muted-foreground/80">Power-to-Weight</p>
+            <p className="text-2xl font-bold text-cyan-400" data-testid="text-power-to-weight">
+              {ratio ? `${ratio.toFixed(4)}` : "N/A"}
+            </p>
+            <p className="text-xs text-muted-foreground/60">hp/lb</p>
           </div>
-          <div className="space-y-1 p-3 bg-white/5 rounded-lg border border-white/10">
-            <p className="text-xs text-muted-foreground">0–60 mph</p>
-            <p className="text-xl font-bold text-cyan-400">{z60 ? `${z60}s` : "N/A"}</p>
+
+          {/* 0-60 Time */}
+          <div className="space-y-1.5 p-3 rounded-lg" style={{ background: 'rgba(0, 255, 255, 0.05)', borderColor: 'rgba(0, 255, 255, 0.2)' }} className="border">
+            <p className="text-xs text-muted-foreground/80">0–60 mph</p>
+            <p className="text-2xl font-bold text-cyan-400" data-testid="text-zero-to-sixty">
+              {z60 ? `${z60}` : "N/A"}
+            </p>
+            <p className="text-xs text-muted-foreground/60">seconds</p>
           </div>
         </div>
-        <div className="space-y-2">
+
+        {/* Performance Rating Section */}
+        <div className="space-y-3 pt-2 border-t border-white/10">
           <p className="text-sm font-semibold text-foreground">Performance Rating</p>
-          <div className="flex items-center gap-2">
-            <div className="flex gap-1">{[1,2,3,4].map(i => <div key={i} className={`h-2 w-6 rounded-full ${i <= bars ? color.replace("text-", "bg-") : "bg-white/10"}`} />)}</div>
-            <span className={`text-sm font-semibold ${color}`}>{rating}</span>
+          <div className="flex items-center gap-3">
+            <div className="flex-1">
+              {/* Visual Rating Meter */}
+              <div className="flex gap-1.5 h-2">
+                <div className={`flex-1 rounded-full ${ratio > 0.13 ? 'bg-amber-500' : ratio > 0.10 ? 'bg-cyan-500' : 'bg-white/20'}`} />
+                <div className={`flex-1 rounded-full ${ratio > 0.10 ? 'bg-cyan-500' : ratio > 0.08 ? 'bg-green-500' : 'bg-white/20'}`} />
+                <div className={`flex-1 rounded-full ${ratio > 0.08 ? 'bg-green-500' : ratio > 0.05 ? 'bg-yellow-500' : 'bg-white/20'}`} />
+                <div className={`flex-1 rounded-full ${ratio > 0.05 ? 'bg-yellow-500' : 'bg-red-500'}`} />
+              </div>
+            </div>
+            <span className={`text-sm font-semibold whitespace-nowrap ${ratingColor}`} data-testid="text-performance-rating">
+              {rating}
+            </span>
           </div>
         </div>
-        <p className="text-sm text-muted-foreground italic">{summary}</p>
-        {specs?.error && <p className="text-xs text-yellow-500">Missing engine data. Update vehicle info.</p>}
+
+        {/* Summary and Warnings */}
+        <p className="text-sm text-muted-foreground/80 italic">{summary}</p>
+        {dataIncomplete && (
+          <div className="flex items-start gap-2 p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
+            <AlertCircle className="h-4 w-4 text-yellow-500 mt-0.5 flex-shrink-0" />
+            <p className="text-xs text-yellow-500/90">
+              Vehicle data incomplete. Update engine specs to improve accuracy.
+            </p>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
