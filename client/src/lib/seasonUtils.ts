@@ -1,3 +1,5 @@
+import { differenceInDays } from "date-fns";
+
 export type Season = "winter" | "spring" | "summer" | "fall";
 
 export interface SeasonalInfo {
@@ -5,6 +7,7 @@ export interface SeasonalInfo {
   month: number;
   monthName: string;
   seasonTip: string;
+  daysRemaining: number;
 }
 
 export function getSeasonFromDate(date: Date = new Date()): Season {
@@ -19,6 +22,35 @@ export function getSeasonFromDate(date: Date = new Date()): Season {
   } else {
     return "winter";
   }
+}
+
+export function getDaysRemaining(date: Date = new Date()): number {
+  const year = date.getFullYear();
+  const currentSeason = getSeasonFromDate(date);
+  
+  const seasonBoundaries = {
+    winter: new Date(year, 2, 19),
+    spring: new Date(year, 5, 20),
+    summer: new Date(year, 8, 22),
+    fall: new Date(year, 11, 20)
+  };
+  
+  let nextSeasonDate = seasonBoundaries[currentSeason];
+  if (nextSeasonDate <= date) {
+    const nextSeason = {
+      winter: "spring" as const,
+      spring: "summer" as const,
+      summer: "fall" as const,
+      fall: "winter" as const
+    }[currentSeason];
+    
+    nextSeasonDate = seasonBoundaries[nextSeason];
+    if (nextSeasonDate <= date) {
+      nextSeasonDate = new Date(year + 1, seasonBoundaries[nextSeason].getMonth(), seasonBoundaries[nextSeason].getDate());
+    }
+  }
+  
+  return Math.max(0, differenceInDays(nextSeasonDate, date));
 }
 
 export function getSeasonalInfo(date: Date = new Date()): SeasonalInfo {
@@ -41,7 +73,8 @@ export function getSeasonalInfo(date: Date = new Date()): SeasonalInfo {
     season,
     month,
     monthName,
-    seasonTip: seasonalTips[season]
+    seasonTip: seasonalTips[season],
+    daysRemaining: getDaysRemaining(date)
   };
 }
 

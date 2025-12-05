@@ -1,0 +1,112 @@
+// SEASON CARDS — ADD DAYS REMAINING + SLOWER/PRETTIER ANIMATIONS
+
+// 1. Add a helper to compute days remaining:
+import { differenceInDays } from "date-fns";
+
+// Define official season boundaries:
+const seasons = {
+  winter: new Date(new Date().getFullYear(), 2, 19),  // Mar 19
+  spring: new Date(new Date().getFullYear(), 5, 20),  // Jun 20
+  summer: new Date(new Date().getFullYear(), 8, 22),  // Sep 22
+  fall:   new Date(new Date().getFullYear(), 11, 20), // Dec 20
+};
+
+// For each card, compute:
+const today = new Date();
+function daysUntil(date) {
+  return differenceInDays(date, today);
+}
+
+// Example label:
+const winterLabel = `${daysUntil(seasons.winter)} days left`;
+
+
+// 2. PRETTIER CARD STYLE (apply to each season card container)
+
+<div className="
+  relative w-full h-40 rounded-xl p-5
+  bg-gradient-to-br from-white/5 to-white/2
+  border border-white/20
+  shadow-[0_0_25px_rgba(0,0,0,0.25)]
+  backdrop-blur-xl
+">
+
+  {/* ICON */}
+  <div className="text-3xl opacity-90">{winterIcon}</div>
+
+  {/* TITLE + DAYS */}
+  <h3 className="text-white text-xl font-semibold mt-3">Winter</h3>
+  <p className="text-white/70 text-sm -mt-1">{winterLabel}</p>
+
+  {/* SUBTITLE */}
+  <p className="text-white/50 text-xs mt-1">Brake System & Battery Check</p>
+
+  {/* ANIMATIONS */}
+  <SnowAnimation slow />
+</div>
+
+
+// 3. ANIMATION FIXES — SLOWER + SMOOTHER
+
+/* WINTER SNOW */
+function SnowAnimation() {
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      {[...Array(25)].map((_, i) => (
+        <div
+          key={i}
+          className="absolute w-2 h-2 bg-white/70 rounded-full animate-snow"
+          style={{
+            left: `${Math.random() * 100}%`,
+            animationDelay: `${Math.random() * 4}s`,
+            animationDuration: `${6 + Math.random() * 3}s`, // MUCH SLOWER
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+// CSS:
+@keyframes snow {
+  from { transform: translateY(-10%); opacity: 1; }
+  to   { transform: translateY(120%); opacity: 0.3; }
+}
+.animate-snow { animation-name: snow; animation-timing-function: linear; animation-iteration-count: infinite; }
+
+
+/* FALL LEAVES — slower + prettier rotation */
+
+@keyframes leaf {
+  0% { transform: translateY(-10%) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(120%) rotate(180deg); opacity: 0.6; }
+}
+
+.animate-leaf {
+  animation: leaf 7s linear infinite;
+}
+
+
+/* SPRING PETALS — gentle floating */
+
+@keyframes petal {
+  0% { transform: translateY(-10%) translateX(0); opacity: 0.8; }
+  100% { transform: translateY(120%) translateX(20px); opacity: 0.3; }
+}
+
+.animate-petal {
+  animation: petal 8s ease-in-out infinite;
+}
+
+
+/* SUMMER HEAT WAVE */
+
+@keyframes shimmer {
+  0% { opacity: 0.1; }
+  50% { opacity: 0.3; }
+  100% { opacity: 0.1; }
+}
+
+.animate-shimmer {
+  animation: shimmer 4s ease-in-out infinite;
+}
