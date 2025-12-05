@@ -1,0 +1,64 @@
+Redesign the entire mechanic dashboard UI to look cleaner, more modern, and more premium. 
+DO NOT change any mechanic functionality or remove required logic. 
+This is strictly a visual/layout improvement.
+
+1. Remove the blue bar at the top that includes:
+   - Find Mechanics
+   - Parts Finder
+   - Car Finder
+   These should NOT appear on the mechanic dashboard. They are user-facing features, not mechanic tools.
+
+2. Redesign the overall mechanic dashboard layout to look more professional and futuristic.
+   Apply these changes:
+
+   • Create a cleaner hero/header section at the top with:
+       - Mechanic shop name
+       - Shop rating
+       - “View Profile” and “Edit Shop” buttons aligned neatly on the right
+       - A subtle glowing border or gradient bar behind the title for a premium look
+
+   • Replace the current stat cards layout (Jobs Today, Upcoming, Canceled, Messages, Repeat %, Labor Cost)
+     with a modern grid of glassmorphism cards.
+       - Soft neon edges (matching AutoRAY theme)
+       - Balanced spacing and consistent card sizes
+       - Add icons for each stat to improve visual clarity
+
+   • Add a section titled:
+       “Today’s Workflow”
+       This section will include:
+         - A cleaner list container for upcoming jobs
+         - A placeholder message if no appointments exist
+
+   • Redesign the “Service Performance Overview” section:
+       - Turn the current boxes into horizontal glass cards
+       - Make charts or placeholders cleaner and evenly spaced
+
+   • Improve spacing between sections:
+       - Increase padding around containers
+       - Use uniform margins and card corner radiuses
+       - Ensure the mechanic dashboard is visually consistent with the main AutoRAY dashboard
+
+   • Add a subtle background animation or gradient wash similar to the main dashboard, 
+     but toned-down to maintain a professional mechanic workspace feel.
+
+3. Ensure the left sidebar remains functional but visually refined:
+       - Smooth hover effects
+       - Clean separation between categories
+       - Keep only:
+            Dashboard
+            Setup Pricing
+            Bookings
+            Customer Inbox
+            Vehicles
+            Reviews
+            Settings
+
+4. DO NOT remove or modify any backend logic.
+   DO NOT alter the customer-facing EvoSync Assistant.
+
+5. After redesigning, the mechanic dashboard should feel like a professional 
+   analytics and workflow control center — visually appealing, clean, high-tech, 
+   and easy to navigate.
+
+Apply all changes consistently across all mechanic pages (Bookings, Inbox, Vehicles, etc.)
+so the UI is cohesive.
