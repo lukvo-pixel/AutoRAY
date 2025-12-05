@@ -170,13 +170,13 @@ export default function PartsEncyclopedia() {
     setSelectedCategory(null);
     setSelectedMetric(null);
     
-    // Check for tab query parameter
-    const params = new URLSearchParams(location.split('?')[1] || '');
+    // Check for tab query parameter using window.location.search
+    const params = new URLSearchParams(window.location.search);
     const tabParam = params.get('tab');
     if (tabParam === 'performance' || tabParam === 'ev-tech' || tabParam === 'maintenance' || tabParam === 'categories') {
       setView(tabParam as "categories" | "performance" | "ev-tech" | "maintenance");
     }
-  }, [location]);
+  }, []);
 
   // Group parts by category
   const partsByCategory = useMemo(() => {
