@@ -1,0 +1,222 @@
+Enhance the Car Modification Hub by adding clear descriptions to every modification explaining:
+1. WHY enthusiasts modify this part
+2. WHAT the modification does mechanically or technically
+3. HOW it improves the car (performance, handling, sound, reliability, styling, etc.)
+
+Add this information to:
+- Each category card
+- Each individual modification entry in the “+ more” lists
+- Each detail page (if the route already exists or is created)
+
+Use the following descriptions:
+
+ENGINE PERFORMANCE MODS:
+Cold Air Intake:
+- Why: Enthusiasts install CAIs to increase airflow and engine sound.
+- What it does: Pulls in cooler, denser outside air.
+- Enhancement: Slight horsepower increase, sharper throttle response.
+
+Performance Exhaust:
+- Why: Better sound, better flow.
+- What it does: Reduces exhaust restriction and backpressure.
+- Enhancement: Louder, deeper tone; 3–10 hp gain.
+
+Turbocharger Kits:
+- Why: Dramatic horsepower increase.
+- What it does: Compresses intake air using exhaust-driven turbine.
+- Enhancement: +40–150+ hp depending on setup.
+
+Supercharger Kits:
+- Why: Instant power with no turbo lag.
+- What it does: Uses belt-driven compressor to force more air into engine.
+- Enhancement: Strong low-end torque and linear power gains.
+
+ECU Tune (Stage 1–3):
+- Why: Unlocks engine performance without hardware changes.
+- What it does: Optimizes fuel maps, boost, timing, and throttle response.
+- Enhancement: +10–40 hp for NA, +40–80+ hp for turbo cars.
+
+Intercooler Upgrade:
+- Why: Keeps boosted engines cool.
+- What it does: Cools compressed air from turbo/supercharger.
+- Enhancement: More consistent performance, prevents heat soak.
+
+Fuel Injector / Fuel Pump Upgrade:
+- Why: Needed for high-boost or E85 builds.
+- What it does: Increases fuel delivery capacity.
+- Enhancement: Supports larger turbo power safely.
+
+----------------------------------------------------
+
+DRIVETRAIN MODS:
+Short-Throw Shifter:
+- Why: Faster, sportier shifting.
+- What it does: Reduces shift distance.
+- Enhancement: Quicker gear changes and more driver engagement.
+
+Upgraded Clutch:
+- Why: Stock clutches slip with added horsepower.
+- What it does: Allows engine to transfer more torque to wheels.
+- Enhancement: Handles power reliably during hard acceleration.
+
+Lightweight Flywheel:
+- Why: Faster engine response.
+- What it does: Reduces rotational inertia.
+- Enhancement: Quicker revs and more lively throttle feel.
+
+Limited Slip Differential (LSD):
+- Why: Better traction in corners and launches.
+- What it does: Distributes power to both wheels instead of one.
+- Enhancement: Improved grip and performance driving stability.
+
+Carbon Driveshaft:
+- Why: Reduce rotational mass and increase durability.
+- What it does: Replaces heavy steel shaft with carbon fiber.
+- Enhancement: Faster acceleration and smoother drivetrain operation.
+
+----------------------------------------------------
+
+WHEELS & TIRES:
+Performance Tires:
+- Why: Best upgrade for grip.
+- What it does: Uses softer rubber compound and better tread.
+- Enhancement: Faster cornering, shorter braking distance.
+
+Forged Wheels:
+- Why: Stronger and lighter.
+- What it does: Reduces unsprung weight.
+- Enhancement: Better ride quality and sharper handling.
+
+Wheel Spacers:
+- Why: Widens stance.
+- What it does: Moves wheel outward.
+- Enhancement: Improved appearance and cornering stability.
+
+Staggered Setup:
+- Why: Wider rear tires for better grip.
+- What it does: Increases traction and reduces wheelspin.
+- Enhancement: Better performance on RWD cars.
+
+----------------------------------------------------
+
+BRAKING MODS:
+Big Brake Kit:
+- Why: Stock brakes fade at high speeds.
+- What it does: Larger rotors and multi-piston calipers.
+- Enhancement: Shorter stopping distance and heat resistance.
+
+Performance Brake Pads:
+- Why: Better bite and durability.
+- What it does: Uses high-friction material.
+- Enhancement: More stopping power and confidence.
+
+Drilled / Slotted Rotors:
+- Why: Prevent overheating.
+- What it does: Improves cooling and gas venting.
+- Enhancement: More consistent braking under stress.
+
+----------------------------------------------------
+
+SUSPENSION MODS:
+Lowering Springs:
+- Why: Lower stance and better handling.
+- What it does: Reduces ride height.
+- Enhancement: Less body roll, sharper turns.
+
+Coilovers:
+- Why: Best balance of stance and performance.
+- What it does: Adjustable ride height and damping.
+- Enhancement: Track-ready handling and tuning flexibility.
+
+Air Suspension:
+- Why: Show car stance with daily comfort.
+- What it does: Pneumatic bags replace coils.
+- Enhancement: Adjustable height on the fly.
+
+Camber Kits:
+- Why: Align wheels for stance or grip.
+- What it does: Adjusts camber angle.
+- Enhancement: Improved cornering or aggressive stance.
+
+Sway Bars:
+- Why: Reduce body roll.
+- What it does: Links left and right suspension.
+- Enhancement: Flat, stable cornering.
+
+----------------------------------------------------
+
+AERODYNAMICS MODS:
+Front Splitter:
+- Why: More front-end grip.
+- What it does: Increases downforce.
+- Enhancement: Stability at speed.
+
+Rear Diffuser:
+- Why: Reduce drag and turbulence.
+- What it does: Manages airflow under car.
+- Enhancement: High-speed stability.
+
+Side Skirts:
+- Why: Improve aero efficiency.
+- What it does: Prevents air from going under the car.
+- Enhancement: Better handling and reduced lift.
+
+Ducktail / Lip Spoiler:
+- Why: OEM+ stylish performance look.
+- What it does: Increases mild downforce.
+- Enhancement: Subtle stability and appearance.
+
+GT Wing:
+- Why: Maximum downforce.
+- What it does: Creates pressure pushing rear wheels down.
+- Enhancement: Track grip and cornering.
+
+----------------------------------------------------
+
+INTERIOR & DIGITAL MODS:
+Racing Seats:
+- Why: Holds driver in place.
+- What it does: Rigid bucket design.
+- Enhancement: Better control during aggressive driving.
+
+Roll Cage:
+- Why: Safety and rigidity.
+- What it does: Reinforces chassis.
+- Enhancement: Track safety and better handling.
+
+Digital Gauges:
+- Why: Monitor boost, AFR, oil temp.
+- What it does: Displays critical engine data.
+- Enhancement: Protects engine during performance driving.
+
+Steering Wheel Upgrade:
+- Why: Better control and style.
+- What it does: Improves grip and reduces weight.
+- Enhancement: Sportier driving feel.
+
+----------------------------------------------------
+
+SPECIALTY MODS:
+Engine Swaps:
+- Why: Massive power potential.
+- What it does: Replaces entire engine.
+- Enhancement: Extreme performance and reliability upgrades.
+
+E85 Conversion:
+- Why: More power with cooler combustion.
+- What it does: Runs engine on ethanol fuel.
+- Enhancement: 10–40 hp more with tune.
+
+Weight Reduction:
+- Why: Better acceleration and cornering.
+- What it does: Removes unnecessary mass.
+- Enhancement: Faster everything.
+
+Built Engine Internals:
+- Why: Handle huge boost.
+- What it does: Stronger pistons, rods, crank.
+- Enhancement: Supports 400–1000+ hp builds safely.
+
+----------------------------------------------------
+
+Now apply ALL these descriptions inside the UI wherever appropriate, matching the current card layout and styling.
