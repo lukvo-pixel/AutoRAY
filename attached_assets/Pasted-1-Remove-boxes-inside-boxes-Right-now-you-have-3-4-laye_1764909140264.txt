@@ -1,0 +1,135 @@
+1. Remove boxes inside boxes
+
+Right now you have 3–4 layers of containers.
+The main system-health section is one layer, but everything under it suddenly becomes 3 layers deep.
+
+Fix:
+Use one main container with a soft neon border + subtle glow.
+
+⭐ 2. Replace the square stat cards with glassmorphic gradient cards
+
+Make them match the System Health cards:
+
+Current (bad)
+
+Plain square
+
+Weak contrast
+
+White text on dark blue
+
+New (matching theme)
+
+Use the same card style as System Health:
+
+background: rgba(15, 20, 35, 0.45);
+backdrop-filter: blur(12px);
+border-radius: 14px;
+border: 1px solid rgba(40, 255, 240, 0.15);
+box-shadow: 0 0 12px rgba(0, 255, 255, 0.05);
+
+⭐ 3. Switch from HORIZONTAL layout → GRID layout
+
+Right now everything stretches across the screen and looks messy.
+
+New layout:
+Section 1 — Performance Insights
+[ Horsepower ]   [ Torque ]   [ Power-to-Weight ]   [ 0–60mph ]
+
+Section 2 — Performance Rating Bar
+
+Full width, but cleaner and thinner.
+
+Section 3 — Stats Row
+
+Make them 3 cards side-by-side:
+
+[ Total Vehicles ]   [ Services This Month ]   [ Next Service Due ]
+
+
+Then below:
+
+[ Total Mileage ]
+
+
+Spacing: 28px between cards, 40px above/below sections.
+
+⭐ 4. Remove unnecessary text / clutter
+
+Things to delete or shrink:
+
+“Balanced performance with everyday reliability.” → too long
+
+“Learn About Race Car Performance” → shrink
+
+Borders around subsections → remove
+
+Reduce padding inside cards → too large
+
+⭐ 5. Add subtle neon accents to match the top half
+
+Right now the bottom has zero glow.
+
+Add:
+
+A faint neon line under titles
+
+Hover glow on cards
+
+Same font size as System Health titles
+
+Same spacing conventions
+
+⭐ 6. Add section titles that match the dashboard theme
+
+Example:
+
+⚡ Performance Insights
+📊 Vehicle Stats
+🔧 Upcoming Maintenance
+
+Use the same iconography style as the dashboard (Lucide thin-line glowing icons).
+
+🔥 IN SHORT — THE LOOK YOU WANT
+
+Here is what the final dashboard flow should visually feel like:
+
+SYSTEM HEALTH
+
+(clean, glowing, two-column grid)
+
+⬇️ 30px spacing
+
+PERFORMANCE INSIGHTS
+
+Glass cards
+
+4 cards in a row
+
+Clean numbers
+
+Modern layout
+
+⬇️ 26px spacing
+
+RATING BAR
+
+⬇️ 26px spacing
+
+VEHICLE STATS
+
+3 glowing cards
+
+Center aligned
+
+Minimal text
+
+⬇️ 26px spacing
+
+NEXT SERVICE / MILEAGE
+
+1 big full-width card
+
+Neon glow
+
+Clean typography
