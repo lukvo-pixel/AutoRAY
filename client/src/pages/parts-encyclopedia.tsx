@@ -153,6 +153,7 @@ const systemCategories = {
 };
 
 export default function PartsEncyclopedia() {
+  const [location] = useLocation();
   const [, navigate] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedPart, setSelectedPart] = useState<PartInfo | null>(null);
@@ -163,12 +164,19 @@ export default function PartsEncyclopedia() {
   const [sortBy, setSortBy] = useState<string>("name");
   const [view, setView] = useState<"categories" | "performance" | "ev-tech" | "maintenance">("categories");
 
-  // Reset view when component mounts
+  // Reset view when component mounts and handle tab query parameter
   useEffect(() => {
     setSelectedPart(null);
     setSelectedCategory(null);
     setSelectedMetric(null);
-  }, []);
+    
+    // Check for tab query parameter
+    const params = new URLSearchParams(location.split('?')[1] || '');
+    const tabParam = params.get('tab');
+    if (tabParam === 'performance' || tabParam === 'ev-tech' || tabParam === 'maintenance' || tabParam === 'categories') {
+      setView(tabParam as "categories" | "performance" | "ev-tech" | "maintenance");
+    }
+  }, [location]);
 
   // Group parts by category
   const partsByCategory = useMemo(() => {
