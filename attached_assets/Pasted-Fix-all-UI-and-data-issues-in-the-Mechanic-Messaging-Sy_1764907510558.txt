@@ -1,0 +1,121 @@
+Fix all UI and data issues in the Mechanic Messaging System. Apply the following requirements carefully:
+
+========================================
+1. FIX HARD-CODED DATA IN BOOKING CARDS
+========================================
+• Replace any placeholder shop name (e.g., "My Mechanic Shop") with dynamic mechanic profile data.
+• Display the actual mechanic shop name, address, phone number, and hours.
+• Fix the “Service” field: replace service codes like “FUR” or “LAUL” with the actual service name from the database (e.g., “Full Synthetic Oil Change”, “Brake Pad Replacement”, etc.).
+• Ensure vehicle info is correctly pulled from the booking (year, make, model).
+
+========================================
+2. FIX MESSAGE BUBBLE STYLING TO MATCH THE DARK NEON THEME
+========================================
+Replace the iMessage-style bright blue bubbles with EvoSync glassmorphism:
+
+• Outgoing messages:
+   - Glassy dark background (rgba(20,20,35,0.35))
+   - Neon border glow matching the global theme
+   - Rounded 18px border radius
+   - Proper padding and spacing
+
+• Incoming messages:
+   - Slightly lighter glass background
+   - Subtle aqua or violet glow depending on active global theme
+
+• Remove ALL old blue bubble styling completely.
+
+========================================
+3. FIX TIMESTAMP FORMATTING (BE CONSISTENT)
+========================================
+Replace all timestamps with:
+   → "MMM DD, YYYY • h:mm A"
+
+Example:
+   → "Dec 3, 2025 • 7:37 PM"
+
+Ensure all system messages, mechanic messages, and customer messages use the SAME formatting.
+
+========================================
+4. FIX THE MESSAGE INPUT BAR ALIGNMENT
+========================================
+• Remove the orange highlight overlay.
+• Ensure the text box has:
+   - Full width responsiveness
+   - Glassmorphism background
+   - Icon aligned properly at the right
+   - No cropping of text or icons
+• Border radius must match bubble radius (16–18px)
+
+========================================
+5. FIX BOOKING CONFIRMATION CARD LAYOUT
+========================================
+Change the booking confirmation card to behave like a message bubble:
+
+• It should NOT appear as a large centered panel.
+• It should be left-aligned or right-aligned depending on sender.
+• Use the same message bubble styling as above.
+• Reduce width to 420px max.
+• Use consistent spacing, padding, and line height.
+• Add a small neon title bar: “Booking Confirmed”.
+
+========================================
+6. FIX MECHANIC USER LIST (MECHANIC SHOULD NOT SEE THEMSELVES)
+========================================
+• Filter out the logged-in mechanic from the customer list.
+• Only display customers who have messaged the mechanic OR have active bookings.
+
+========================================
+7. FIX THE NAVIGATION TABS ABOVE THE CHAT
+========================================
+The tabs:
+
+• “Vizo Messages”
+• “Mechanic Messages”
+
+Must follow the same theme style as the top navigation:
+
+• Glass background
+• Soft neon glow
+• Centered text
+• Matching border radius
+• Correct horizontal width (not stretched edge-to-edge)
+
+========================================
+8. ENSURE THE ENTIRE CHAT UI MATCHES THE NEON/GLASS THEME
+========================================
+General rules:
+
+• No flat colors  
+• No mismatched elements  
+• All components must use shadow-glow, glass panel backgrounds, and subtle blur effects  
+• Spacing must be consistent between user and mechanic dashboards  
+• All hover states should use neon glow effects  
+
+========================================
+9. RESPONSIVE FIXES
+========================================
+• Ensure chat layout does not overflow or misalign on laptop-sized screens.
+• Ensure booking cards, message bubbles, and input bar stay within the container.
+
+========================================
+10. TESTING REQUIREMENTS
+========================================
+After changes, verify:
+• The mechanic receives correct booking data.
+• Service names show properly.
+• Mechanic does NOT appear in their own chat list.
+• Message bubbles use new theme.
+• Input bar is aligned.
+• Booking confirmation appears as bubble, not card.
+• Timestamps are correct and consistent.
+
+========================================
+
+Apply all changes across:
+• MechanicMessagePanel
+• ChatMessageBubble components
+• BookingMessage component
+• MessageInput component
+• MechanicInbox layout
+• Any shared chat UI components
