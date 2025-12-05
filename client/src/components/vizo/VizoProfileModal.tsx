@@ -1,9 +1,27 @@
+import { useState } from "react";
 import { useLocation } from "wouter";
 
 export default function VizoProfileModal({ user, onClose }) {
   const [location, navigate] = useLocation();
+  const [isFollowing, setIsFollowing] = useState(false);
 
   if (!user) return null;
+
+  async function handleFollow() {
+    if (!user?.id) return;
+
+    try {
+      await fetch(`/api/follow`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetUserId: user.id }),
+      });
+
+      setIsFollowing(true);
+    } catch (error) {
+      console.error("Error following user:", error);
+    }
+  }
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
@@ -57,19 +75,35 @@ export default function VizoProfileModal({ user, onClose }) {
           </div>
 
           {/* FOLLOW BUTTON */}
-          <button
-            onClick={() => navigate("/messages")}
-            className="
-              mt-5 px-6 py-2 rounded-full
-              bg-blue-500/20 text-blue-300
-              border border-blue-500/40
-              backdrop-blur-md
-              hover:bg-blue-500/40 hover:text-white
-              transition font-medium
-            "
-          >
-            Follow
-          </button>
+          {!isFollowing ? (
+            <button
+              onClick={handleFollow}
+              className="
+                mt-5 px-6 py-2 rounded-full
+                bg-blue-500/20 text-blue-300
+                border border-blue-500/40
+                backdrop-blur-md
+                hover:bg-blue-500/40 hover:text-white
+                transition font-medium
+              "
+            >
+              Follow
+            </button>
+          ) : (
+            <button
+              disabled
+              className="
+                mt-5 px-6 py-2 rounded-full
+                bg-green-500/20 text-green-300
+                border border-green-500/40
+                backdrop-blur-md
+                cursor-default
+                transition font-medium
+              "
+            >
+              Following ✓
+            </button>
+          )}
         </div>
       </div>
     </div>
