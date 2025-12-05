@@ -1444,16 +1444,16 @@ export default function Vizo() {
                 >
                   {/* Main Glass Card Frame - Premium Glassmorphic */}
                   <div className="relative w-full h-full rounded-3xl overflow-hidden border border-white/15 bg-[rgba(15,20,35,0.45)] backdrop-blur-[12px] shadow-[0_0_30px_rgba(0,212,255,0.2),0_25px_50px_rgba(0,0,0,0.7)]">
-                      {/* Top-Center Glossy Mode Switcher Button - Neon Glow Pill */}
-                    <button
-                      className="absolute top-4 left-1/2 -translate-x-1/2 z-20 px-6 h-[42px] rounded-full bg-gradient-to-b from-[#1a1a1a] to-[#0d0d0d] shadow-[0_0_20px_rgba(0,212,255,0.4),0_8px_16px_rgba(0,0,0,0.6)] border border-white/15 flex items-center justify-center backdrop-blur-lg cursor-pointer transition-all hover:scale-105 active:scale-98 text-sm font-bold text-white/90 gap-2 hover:shadow-[0_0_30px_rgba(0,212,255,0.6)]"
-                      onClick={() => navigate('/vizo/live')}
-                      data-testid="button-vizo-mode-switch"
-                    >
-                      <span className="text-cyan-300">Vizo</span>
-                      <span className="text-white/40">|</span>
-                      <span className="text-white/70">Live</span>
-                    </button>
+                      {/* Top-Center Clear Glass Button - Apple Vision Pro Style */}
+                    <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30">
+                      <button
+                        onClick={() => navigate('/vizo/live')}
+                        className="px-6 py-2 rounded-full backdrop-blur-md bg-white/5 border border-white/20 text-white text-sm shadow-[0_0_20px_rgba(0,200,255,0.35)] hover:bg-white/10 hover:border-white/30 hover:shadow-[0_0_25px_rgba(0,200,255,0.5)] transition-all"
+                        data-testid="button-vizo-mode-switch"
+                      >
+                        Vizo | Live
+                      </button>
+                    </div>
 
                     {/* Media - Full Bleed with object-fit: cover (TikTok-style) */}
                     {vizo.mediaType === "video" ? (
@@ -1563,25 +1563,37 @@ export default function Vizo() {
                     </button>
                   </div>
 
-                  {/* Profile Avatar - Small floating circle bottom-left */}
-                  <button
-                    onClick={() => {
-                      setSelectedProfile({
-                        name: vizo.userName,
-                        image: vizo.userProfileImage,
-                        userId: vizo.userId
-                      });
-                      setShowProfileDialog(true);
-                    }}
-                    className="absolute bottom-5 left-5 z-20 flex-shrink-0 transition-transform hover:scale-110 active:scale-95"
-                    data-testid={`button-profile-${vizo.id}`}
-                  >
-                    <img
-                      src={vizo.userProfileImage || `https://api.dicebear.com/7.x/avataaars/svg?seed=${vizo.userId}`}
-                      alt={vizo.userName}
-                      className="w-11 h-11 rounded-full object-cover border border-white/20 shadow-lg"
-                    />
-                  </button>
+                  {/* Profile + Username + Caption - Clean TikTok style bottom-left */}
+                  <div className="absolute bottom-6 left-5 z-20 flex flex-col gap-1 max-w-[70%]">
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => {
+                          setSelectedProfile({
+                            name: vizo.userName,
+                            image: vizo.userProfileImage,
+                            userId: vizo.userId
+                          });
+                          setShowProfileDialog(true);
+                        }}
+                        className="flex-shrink-0 transition-transform hover:scale-110 active:scale-95"
+                        data-testid={`button-profile-${vizo.id}`}
+                      >
+                        <img
+                          src={vizo.userProfileImage || `https://api.dicebear.com/7.x/avataaars/svg?seed=${vizo.userId}`}
+                          alt={vizo.userName}
+                          className="w-10 h-10 rounded-full object-cover border border-white/20 shadow-lg"
+                        />
+                      </button>
+                      <p className="text-white font-semibold text-sm" data-testid={`username-${vizo.id}`}>
+                        {vizo.userName}
+                      </p>
+                    </div>
+                    {vizo.description && (
+                      <p className="text-white/90 text-sm leading-tight" data-testid={`caption-${vizo.id}`}>
+                        {vizo.description}
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
 
