@@ -64,21 +64,20 @@ export function NotificationContainer() {
           onMouseEnter={() => handleMouseEnter(notification.id)}
           onMouseLeave={() => handleMouseLeave(notification.id)}
           style={{
-            background: "rgba(15, 23, 42, 0.8)",
-            border: "1px solid rgba(0, 229, 255, 0.25)",
+            background: "rgba(255, 255, 255, 0.06)",
+            border: "1px solid rgba(255, 255, 255, 0.18)",
             borderRadius: "14px",
             padding: "13px 16px",
-            backdropFilter: "blur(16px)",
-            WebkitBackdropFilter: "blur(16px)",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
             animation: "toastSlideIn 0.3s cubic-bezier(0.32, 0.72, 0.3, 1)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
             gap: "12px",
-            boxShadow:
-              "0 8px 24px rgba(0, 229, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+            boxShadow: "0 4px 30px rgba(0, 0, 0, 0.4)",
             opacity: hoveredId === notification.id ? 1 : 0.92,
-            transition: "all 0.2s ease",
+            transition: "all 0.25s ease-out",
           }}
           className="text-sm text-slate-100"
           data-testid={`toast-notification-${notification.id}`}
@@ -89,7 +88,7 @@ export function NotificationContainer() {
                 style={{
                   fontWeight: 600,
                   marginBottom: "4px",
-                  color: "rgba(255, 255, 255, 0.95)",
+                  color: "#ffffff",
                   fontSize: "0.95rem",
                 }}
               >
@@ -97,7 +96,7 @@ export function NotificationContainer() {
               </p>
             )}
             {notification.description && (
-              <p style={{ fontSize: "0.85rem", opacity: 0.8, color: "rgba(255, 255, 255, 0.75)" }}>
+              <p style={{ fontSize: "0.85rem", color: "rgba(255, 255, 255, 0.75)" }}>
                 {notification.description}
               </p>
             )}
@@ -113,7 +112,7 @@ export function NotificationContainer() {
             style={{
               background: "none",
               border: "none",
-              color: "rgba(255, 255, 255, 0.4)",
+              color: "rgba(255, 255, 255, 0.5)",
               cursor: "pointer",
               padding: "4px",
               display: "flex",
@@ -121,14 +120,14 @@ export function NotificationContainer() {
               justifyContent: "center",
               minWidth: "24px",
               minHeight: "24px",
-              transition: "color 0.2s ease",
+              transition: "color 0.25s ease-out",
               flexShrink: 0,
             }}
             onMouseEnter={(e) => {
-              (e.currentTarget as HTMLElement).style.color = "rgba(0, 229, 255, 0.8)";
+              (e.currentTarget as HTMLElement).style.color = "rgba(255, 255, 255, 0.9)";
             }}
             onMouseLeave={(e) => {
-              (e.currentTarget as HTMLElement).style.color = "rgba(255, 255, 255, 0.4)";
+              (e.currentTarget as HTMLElement).style.color = "rgba(255, 255, 255, 0.5)";
             }}
             data-testid="button-close-toast"
           >
