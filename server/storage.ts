@@ -568,6 +568,9 @@ export class DatabaseStorage implements IStorage {
       ...row.user_vizos,
       userName: row.users?.username || '',
       userProfileImage: row.users?.profileImage || null,
+      userWorkEmail: row.users?.workEmail || undefined,
+      userInstagram: row.users?.instagram || undefined,
+      userTwitter: row.users?.twitter || undefined,
     })) as UserVizoWithAggregates[];
   }
 
@@ -584,6 +587,9 @@ export class DatabaseStorage implements IStorage {
       ...result.user_vizos,
       userName: result.users?.username || '',
       userProfileImage: result.users?.profileImage || null,
+      userWorkEmail: result.users?.workEmail || undefined,
+      userInstagram: result.users?.instagram || undefined,
+      userTwitter: result.users?.twitter || undefined,
     } as UserVizoWithAggregates;
   }
 
