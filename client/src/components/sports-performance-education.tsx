@@ -223,7 +223,7 @@ export function SportsPerformanceEducation({ onAnalyzeClick, vehicleData }: Prop
 
       {/* Analysis Modal */}
       <Dialog open={showAnalysisModal} onOpenChange={setShowAnalysisModal}>
-        <DialogContent className="max-w-md" style={{ background: 'var(--box-bg)', borderColor: 'var(--box-border)' }} className="border">
+        <DialogContent className="max-w-md border" style={{ background: 'var(--box-bg)', borderColor: 'var(--box-border)' }}>
           <DialogHeader>
             <DialogTitle className="text-white">Your Sports Car Analysis</DialogTitle>
           </DialogHeader>
