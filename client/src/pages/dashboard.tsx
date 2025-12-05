@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { NotificationBell } from "@/components/notification-bell";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -774,7 +775,8 @@ export default function Dashboard() {
             </div>
             
             {/* Action Buttons - Compact Row */}
-            <div className="flex flex-row gap-1.5 flex-wrap justify-end">
+            <div className="flex flex-row gap-1.5 flex-wrap justify-end items-center">
+              <NotificationBell />
               <Button asChild size="sm" className="bg-gradient-to-r from-purple-500 to-primary hover-elevate shadow-sm">
                 <Link href="/ai-assistant" className="whitespace-nowrap">
                   <Sparkles className="h-3 w-3 mr-1" />

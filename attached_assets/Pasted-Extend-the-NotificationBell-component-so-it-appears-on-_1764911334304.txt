@@ -1,0 +1,51 @@
+Extend the NotificationBell component so it appears on the regular USER dashboard as well as the Mechanic dashboard.
+
+Requirements:
+
+1. Placement (User Dashboard):
+   - Add the notification bell to the top-right corner of the user dashboard header.
+   - Place it to the right of the “Talk to EvoSync” and “3D Hologram” and “Maintenance” buttons.
+   - The bell must align visually with the rest of the dashboard buttons.
+
+2. Reuse the Same Component:
+   - Do NOT create a new bell component. Reuse the existing <NotificationBell />.
+   - Import it into the User Dashboard page.
+
+3. Behavior:
+   - The bell should show notifications relevant to the user:
+       • System Health Alerts
+       • Maintenance reminders
+       • Appointment confirmations
+       • Appointment cancellations
+       • Messages from mechanics
+       • EvoSync AI alerts or recommendations
+   - The unread badge should activate whenever new events trigger.
+   - Clicking the bell should open the same glass dropdown menu as the mechanic version.
+
+4. Styling:
+   - Keep the macOS-style bell icon.
+   - Maintain neon glow on hover.
+   - Apply the same dropdown animation (fade + slide).
+   - Match the user dashboard theme (glass + dark gradient).
+
+5. Live Logic:
+   - Connect the bell to the user's event stream:
+        • bookings
+        • cancellations
+        • AI alerts
+        • scheduled maintenance reminders
+        • new mechanic messages
+   - When any of these events fire, add a notification object to the dropdown and show the unread badge.
+
+6. Do NOT:
+   - Do not remove or modify the EvoSync Assistant.
+   - Do not break the dashboard toolbar.
+   - Do not add the bell anywhere else except:
+        • User Dashboard (top-right)
+        • Mechanic Dashboard (top-right)
+
+7. Code Implementation:
+   - Ensure the bell is positioned using absolute or flex alignment depending on the dashboard header layout.
+   - Maintain responsive behavior for mobile/tablet layouts.
+
+After implementing, ensure the NotificationBell appears and functions the same way on both dashboards.
