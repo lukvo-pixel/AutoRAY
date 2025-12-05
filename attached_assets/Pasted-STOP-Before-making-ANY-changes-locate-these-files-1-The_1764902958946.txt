@@ -1,0 +1,98 @@
+STOP. Before making ANY changes, locate these files:
+
+1. The main Knowledge Grid page component.
+   This file is usually named something like:
+   - KnowledgeGrid.jsx
+   - KnowledgeGrid.tsx
+   - VizoKnowledgeGrid.jsx
+   - KnowledgeGridPage.tsx
+   or similar.
+
+2. The file that renders the category tiles inside the Knowledge Grid.
+   Identify where the existing category cards (Maintenance, EV Tech, Performance, Parts) are defined.
+
+3. The routing file that registers Knowledge Grid subpages.
+   This may be in:
+   - routes.ts
+   - App.jsx
+   - AppRouter.tsx
+   - index.jsx
+
+AFTER YOU FIND THESE FILES, confirm their names to me inside the editor output.  
+Do not skip this.
+
+-------------------------------------------------------------------
+NOW APPLY THE FOLLOWING CHANGES STEP-BY-STEP:
+-------------------------------------------------------------------
+
+A) ADD A NEW CATEGORY TILE to the main Knowledge Grid homepage.
+
+Insert this object alongside the other category cards:
+
+{
+  title: "Car Modification Hub",
+  subtitle: "Learn performance, tuning, sound, styling, and racing mods.",
+  icon: <Wrench className="w-8 h-8 text-accent" />,
+  route: "/knowledge-grid/modifications"
+}
+
+Make sure it appears visually as a card exactly like the other categories.
+
+-------------------------------------------------------------------
+
+B) CREATE A NEW ROUTE:
+Add a new route in the router file:
+
+<Route 
+  path="/knowledge-grid/modifications" 
+  element={<ModificationHub />} 
+/>
+
+-------------------------------------------------------------------
+
+C) CREATE THE COMPONENT:
+Create a new component file:
+
+src/components/knowledge-grid/ModificationHub.jsx
+
+Content for now:
+
+import React from "react";
+
+export default function ModificationHub() {
+  return (
+    <div className="mod-page">
+      <h1>Car Modification Hub</h1>
+      <p>Explore engine mods, suspension upgrades, aero, drivetrain, and more.</p>
+    </div>
+  );
+}
+
+Make sure this component loads when navigating to the new route.
+
+-------------------------------------------------------------------
+
+D) CONFIRM IT RENDERS:
+Before adding all 100+ modification cards, FIRST confirm:
+
+1. The new category card appears in the Knowledge Grid.
+2. Clicking it loads the new ModificationHub page.
+
+If NOT, fix that BEFORE continuing.
+
+-------------------------------------------------------------------
+
+E) AFTER CONFIRMATION, I will give you the full content to insert into ModificationHub.jsx and create all subpages.
+
+Do NOT attempt to generate the full hub until the basic route + page is confirmed working.
+
+-------------------------------------------------------------------
+
+YOUR NEXT ACTION:
+Reply inside the editor with:
+- The file path for KnowledgeGrid component
+- The file path for Knowledge Grid category list
+- The file path for router definition
+- Confirmation that the new category appears
+
+Then proceed to implement the basic route and page.
