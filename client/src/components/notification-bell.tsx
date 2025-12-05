@@ -200,7 +200,7 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
         <>
           {/* Backdrop */}
           <div
-            className="fixed inset-0 z-40"
+            className="fixed inset-0 z-40 bg-black/40"
             onClick={() => setIsOpen(false)}
             data-testid="notification-panel-backdrop"
           />
@@ -208,11 +208,15 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
           {/* Slide-in Panel - Frosted Glass MacOS Style */}
           <div
             ref={panelRef}
-            className="fixed right-0 top-0 h-screen z-50 flex flex-col"
+            className="fixed top-0 right-0 h-screen z-50 flex flex-col overflow-hidden"
             style={{
               width: "400px",
-              animation: "slideInFromRight 0.3s ease-out",
-              backdropFilter: "blur(30px)",
+              animation: "slideInFromRight 0.3s cubic-bezier(0.32, 0.72, 0.3, 1)",
+              background: "rgba(15, 23, 42, 0.7)",
+              backdropFilter: "blur(20px)",
+              WebkitBackdropFilter: "blur(20px)",
+              borderLeft: "1px solid rgba(0, 229, 255, 0.15)",
+              boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.1), -20px 25px 50px rgba(0, 0, 0, 0.4), -8px 8px 30px rgba(0, 229, 255, 0.1)",
             }}
             data-testid="notification-panel"
             onTouchStart={(e) => {
@@ -227,23 +231,17 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
               document.addEventListener("touchend", handleTouchEnd);
             }}
           >
-            {/* Card Container */}
+            {/* Panel Content */}
             <div
-              className="flex flex-col h-full rounded-l-2xl border-l border-t border-b overflow-hidden"
-              style={{
-                background: "rgba(15, 23, 42, 0.65)",
-                backdropFilter: "blur(20px)",
-                WebkitBackdropFilter: "blur(20px)",
-                borderColor: "rgba(0, 229, 255, 0.15)",
-                boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.1), -20px 25px 50px rgba(0, 0, 0, 0.4), -8px 8px 30px rgba(0, 229, 255, 0.1)",
-              }}
+              className="flex flex-col h-full"
+              style={{}}
             >
               {/* Header */}
               <div
-                className="px-6 py-4 border-b flex items-center justify-between flex-shrink-0 bg-gradient-to-r"
+                className="px-6 py-4 border-b flex items-center justify-between flex-shrink-0"
                 style={{
                   borderColor: "rgba(0, 229, 255, 0.1)",
-                  background: "rgba(0, 229, 255, 0.03)",
+                  background: "rgba(0, 229, 255, 0.02)",
                 }}
               >
                 <div>
