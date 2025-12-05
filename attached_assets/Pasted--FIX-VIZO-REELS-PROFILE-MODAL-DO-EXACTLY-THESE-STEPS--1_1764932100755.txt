@@ -1,0 +1,71 @@
+// FIX VIZO REELS PROFILE MODAL — DO EXACTLY THESE STEPS
+
+// ---------------------------------------------------------
+// 1. OPEN THE FILE:
+//    src/components/vizo/VizoProfileModal.tsx
+// (or whichever file renders the profile popup on Vizo Reels)
+// ---------------------------------------------------------
+
+// ---------------------------------------------------------
+// 2. REMOVE THE AI BUTTON FROM THIS MODAL
+// ---------------------------------------------------------
+Delete ANY JSX that contains words like:
+// "AI", "Assistant", "Chat", "AutoRAY", "Ask AI", "EvoSync AI"
+// REMOVE that button completely.
+
+// ---------------------------------------------------------
+// 3. ADD SOCIAL + WORK EMAIL FIELDS UNDER THE USERNAME
+// ---------------------------------------------------------
+Right under the username, insert this EXACT block:
+
+<div className="flex flex-col items-center gap-1 mt-3 text-center">
+
+  {user.workEmail && (
+    <p className="text-white/80 text-sm">
+      Work Email: <span className="text-blue-400">{user.workEmail}</span>
+    </p>
+  )}
+
+  {user.instagram && (
+    <p className="text-white/80 text-sm">
+      Instagram: <span className="text-blue-400">@{user.instagram}</span>
+    </p>
+  )}
+
+  {user.twitter && (
+    <p className="text-white/80 text-sm">
+      Twitter/X: <span className="text-blue-400">@{user.twitter}</span>
+    </p>
+  )}
+
+</div>
+
+// ---------------------------------------------------------
+// 4. ADD A FOLLOW BUTTON (LINKS TO VIZO MESSAGES)
+// ---------------------------------------------------------
+Below the social fields, insert:
+
+<button
+  onClick={() => navigate('/messages')}
+  className="
+    mt-4 px-5 py-2 rounded-full
+    bg-blue-500/20 text-blue-300
+    border border-blue-500/30
+    backdrop-blur-md
+    hover:bg-blue-500/30 hover:text-white
+    transition font-medium
+  "
+>
+  Follow
+</button>
+
+// ---------------------------------------------------------
+// 5. DO NOT REMOVE:
+// profile picture, username, Vizo name
+// ---------------------------------------------------------
+
+// ---------------------------------------------------------
+// 6. DO NOT TOUCH:
+// Vizo Feed, Vizo Reels layout, main profile page, other modals.
+// ONLY edit the Vizo Profile Modal.
+// ---------------------------------------------------------
