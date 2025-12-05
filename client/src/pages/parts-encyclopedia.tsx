@@ -698,7 +698,7 @@ export default function PartsEncyclopedia() {
       ) : (
         /* Tabs View */
         <Tabs value={view} onValueChange={(v) => setView(v as any)} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 bg-card/50 backdrop-blur-xl border border-border/50">
+          <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 bg-card/50 backdrop-blur-xl border border-border/50">
             <TabsTrigger value="categories" className="gap-2" data-testid="tab-categories">
               <Layers className="h-4 w-4" />
               <span className="hidden sm:inline">Parts Categories</span>
