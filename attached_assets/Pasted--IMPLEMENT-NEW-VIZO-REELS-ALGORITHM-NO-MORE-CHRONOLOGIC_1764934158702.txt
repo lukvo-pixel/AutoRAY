@@ -1,0 +1,77 @@
+// IMPLEMENT NEW VIZO REELS ALGORITHM (NO MORE CHRONOLOGICAL ORDER)
+//
+// Replace the current reel ordering with a scoring-based ranking system.
+// The backend API that returns reels MUST be updated to calculate a score 
+// for each reel and sort by that score instead of createdAt.
+
+/* -----------------------------------------------
+   STEP 1 — Update the reels query (backend)
+------------------------------------------------ */
+
+1. OPEN the backend file that fetches reels (example: getReels.ts, reelsService.ts, etc.).
+
+2. MODIFY the query so it returns the following fields for each reel:
+   - likes
+   - comments
+   - shares
+   - viewsCompletionRate (percentage how often viewers finish the video)
+   - rewatches (how many repeated views)
+   - tags or categories
+   - location metadata (city/state)
+   - createdAt timestamp
+   - user interest match score (if available)
+
+3. FOR EACH REEL, compute these scores:
+
+   const globalHotScore =
+     (reel.viewsCompletionRate * 4) +
+     (reel.likes * 2) +
+     (reel.comments * 3) +
+     (reel.shares * 5) +
+     (reel.rewatches * 4);
+
+   const personalInterestScore =
+     (reel.matchesUserInterests ? reel.matchesUserInterests * 3 : 0) +
+     (reel.matchesUserCarPreferences ? reel.matchesUserCarPreferences * 4 : 0);
+
+   const hoursSincePost = (Date.now() - reel.createdAt) / 3600000;
+   const recencyScore = 1 / Math.log(hoursSincePost + 2);
+
+   const distanceScore = reel.isNearUser ? 5 : (reel.isSameState ? 3 : 0);
+
+4. COMBINE THEM:
+
+   reel.finalScore =
+     (globalHotScore * 0.45) +
+     (personalInterestScore * 0.35) +
+     (recencyScore * 0.15) +
+     (distanceScore * 0.05);
+
+5. SORT reels DESCENDING:
+   reels.sort((a, b) => b.finalScore - a.finalScore);
+
+
+/* -----------------------------------------------
+   STEP 2 — Update the frontend feed to use the sorted results
+------------------------------------------------ */
+
+1. In the frontend file that loads reels (VizoFeed, VizoReels, etc.):
+   - Remove any sorting based on createdAt
+   - Use the reels in the order returned by the backend (already sorted by finalScore)
+
+/* -----------------------------------------------
+   STEP 3 — Remove strict chronological ordering
+------------------------------------------------ */
+
+Delete or comment out ANY code that does:
+   reels.sort((a, b) => b.createdAt - a.createdAt);
+
+/* -----------------------------------------------
+   RESULT
+------------------------------------------------ */
+// Vizo Reels will now behave like TikTok / Instagram Reels:
+// - High completion & engagement videos rise
+// - Personalized videos show first
+// - Local car videos get boosted
+// - New uploads get temporary boosts
+// - Feed will no longer show purely by post date

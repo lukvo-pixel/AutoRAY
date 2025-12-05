@@ -117,6 +117,7 @@ export default function Vizo() {
   const [videoPlayStates, setVideoPlayStates] = useState<Map<string, boolean>>(new Map());
   const [showVolumeButttonByVizoId, setShowVolumeButtonByVizoId] = useState<Set<string>>(new Set());
   const [aiAssistOpen, setAiAssistOpen] = useState(false);
+  const [followedReelIds, setFollowedReelIds] = useState<Set<string>>(new Set());
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
   const activePhotoIdRef = useRef<string | null>(null); // Track which photo's audio is playing
@@ -1617,18 +1618,36 @@ export default function Vizo() {
                           {vizo.userName}
                         </p>
                         {user && vizo.userId !== user.id && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => {
-                              sendFriendRequestMutation.mutate(vizo.userId);
-                            }}
-                            disabled={sendFriendRequestMutation.isPending}
-                            className="h-6 px-3 text-xs font-bold border border-white/70 rounded-full text-white hover:bg-white/20 transition-all active:scale-95"
-                            data-testid={`button-follow-reel-${vizo.id}`}
-                          >
-                            {sendFriendRequestMutation.isPending ? 'Sending...' : 'Follow'}
-                          </Button>
+                          <>
+                            {!followedReelIds.has(vizo.id) ? (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => {
+                                  sendFriendRequestMutation.mutate(vizo.userId, {
+                                    onSuccess: () => {
+                                      setFollowedReelIds(prev => new Set(prev).add(vizo.id));
+                                    }
+                                  });
+                                }}
+                                disabled={sendFriendRequestMutation.isPending}
+                                className="h-6 px-3 text-xs font-bold border border-white/70 rounded-full text-white hover:bg-white/20 transition-all active:scale-95"
+                                data-testid={`button-follow-reel-${vizo.id}`}
+                              >
+                                {sendFriendRequestMutation.isPending ? 'Sending...' : 'Follow'}
+                              </Button>
+                            ) : (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                disabled
+                                className="h-6 px-3 text-xs font-bold border border-green-500/40 rounded-full bg-green-500/20 text-green-300 cursor-default"
+                                data-testid={`button-follow-reel-${vizo.id}`}
+                              >
+                                Following
+                              </Button>
+                            )}
+                          </>
                         )}
                       </div>
                     </div>
