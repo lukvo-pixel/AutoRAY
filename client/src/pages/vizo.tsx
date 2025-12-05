@@ -1381,7 +1381,7 @@ export default function Vizo() {
         </div>
 
         {/* Glassmorphic Pill Tabs */}
-        <div className="flex gap-2 rounded-full px-2 py-2 backdrop-blur-2xl bg-gradient-to-r from-cyan-400/20 via-purple-500/20 to-cyan-400/20 border border-white/15 shadow-[0_0_30px_rgba(0,212,255,0.3),0_0_60px_rgba(179,102,255,0.2)]">
+        <div className="flex gap-2 rounded-full px-2 py-2 backdrop-blur-2xl bg-gradient-to-r from-cyan-400/20 via-purple-500/20 to-cyan-400/20 border border-white/15">
           {(['reels', 'performance'] as const).map((tab) => (
             <button
               key={tab}
