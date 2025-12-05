@@ -92,6 +92,7 @@ export default function Vizo() {
   const [replyingToCommentId, setReplyingToCommentId] = useState<string | null>(null);
   const [userLikes, setUserLikes] = useState<Set<string>>(new Set());
   const [userCommentLikes, setUserCommentLikes] = useState<Set<string>>(new Set());
+  const [vizoMode, setVizoMode] = useState<"vizo" | "live">("vizo");
   const [showManualCopyDialog, setShowManualCopyDialog] = useState(false);
   const [manualCopyUrl, setManualCopyUrl] = useState("");
   const [showProfileDialog, setShowProfileDialog] = useState(false);
@@ -1443,12 +1444,16 @@ export default function Vizo() {
                 >
                   {/* Main Glass Card Frame - Clean Full Bleed */}
                   <div className="relative w-full h-full rounded-3xl overflow-hidden border border-white/10 bg-[rgba(18,18,24,0.3)] backdrop-blur-3xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
-                    {/* Top-Center Glossy Button */}
-                    <div
-                      className="absolute top-3 left-1/2 -translate-x-1/2 z-20 h-[34px] w-[34px] rounded-full bg-gradient-to-b from-[#1a1a1a] to-[#0d0d0d] shadow-[0_4px_12px_rgba(0,0,0,0.5)] border border-white/10 flex items-center justify-center backdrop-blur-md cursor-pointer transition hover:scale-105"
-                      onClick={() => console.log('Vizo Top Button')}
-                      data-testid="button-vizo-top"
-                    />
+                      {/* Top-Center Glossy Mode Switcher Button */}
+                    <button
+                      className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 h-[34px] rounded-full bg-gradient-to-b from-[#1a1a1a] to-[#0d0d0d] shadow-[0_4px_12px_rgba(0,0,0,0.5)] border border-white/10 flex items-center justify-center backdrop-blur-md cursor-pointer transition hover:scale-105 text-xs font-semibold text-white/80 gap-1"
+                      onClick={() => setVizoMode(vizoMode === "vizo" ? "live" : "vizo")}
+                      data-testid="button-vizo-mode-switch"
+                    >
+                      <span className={vizoMode === "vizo" ? "text-white" : "text-white/50"}>Vizo</span>
+                      <span className="text-white/40">|</span>
+                      <span className={vizoMode === "live" ? "text-white" : "text-white/50"}>Live</span>
+                    </button>
 
                     {/* Media - Full Bleed with object-fit: cover (TikTok-style) */}
                     {vizo.mediaType === "video" ? (
