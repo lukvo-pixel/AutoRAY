@@ -140,7 +140,7 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
           return (
             <div 
               key={idx}
-              className="bg-gradient-to-b from-[#111827]/40 to-[#0d121c]/60 border border-white/10 rounded-2xl backdrop-blur-xl shadow-[0_0_20px_rgba(0,0,0,0.4)] hover:shadow-[0_0_30px_rgba(0,0,0,0.5)] hover:translate-y-[-3px] hover:border-white/20 hover:bg-white/5 transition-all duration-300 p-6"
+              className="bg-gradient-to-b from-[#111827]/40 to-[#0d121c]/60 border border-white/10 rounded-2xl backdrop-blur-xl shadow-[0_0_20px_rgba(0,0,0,0.4)] hover:shadow-[0_0_30px_rgba(0,0,0,0.5)] hover:translate-y-[-3px] hover:border-white/20 hover:bg-white/5 transition-all duration-1000 p-6"
               data-testid={`analytics-card-${item.title.toLowerCase()}`}
             >
               {/* Icon and Title Row */}

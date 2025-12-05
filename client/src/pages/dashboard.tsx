@@ -553,7 +553,7 @@ export default function Dashboard() {
   // GUARD 1: If loading, show loading state
   if (vehiclesLoading) {
     return (
-      <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${`relative overflow-hidden bg-gradient-to-br from-[#0A0F18] via-[#111826] to-[#0F0F19]`} transition-colors duration-500 flex items-center justify-center`}>
+      <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${`relative overflow-hidden bg-gradient-to-br from-[#0A0F18] via-[#111826] to-[#0F0F19]`} transition-colors duration-1000 flex items-center justify-center`}>
         <div className="space-y-4">
           <Skeleton className="h-32 w-80" />
           <Skeleton className="h-32 w-80" />
@@ -566,7 +566,7 @@ export default function Dashboard() {
   // GUARD 2: If no vehicles exist, show add vehicle prompt
   if (!vehicles || vehicles.length === 0) {
     return (
-      <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${`relative overflow-hidden bg-gradient-to-br from-[#0A0F18] via-[#111826] to-[#0F0F19]`} transition-colors duration-500 flex items-center justify-center`}>
+      <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${`relative overflow-hidden bg-gradient-to-br from-[#0A0F18] via-[#111826] to-[#0F0F19]`} transition-colors duration-1000 flex items-center justify-center`}>
         <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
@@ -601,7 +601,7 @@ export default function Dashboard() {
   // GUARD 3: If no active vehicle selected, show selection prompt
   if (!activeVehicle) {
     return (
-      <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${`relative overflow-hidden bg-gradient-to-br from-[#0A0F18] via-[#111826] to-[#0F0F19]`} transition-colors duration-500 flex items-center justify-center`}>
+      <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${`relative overflow-hidden bg-gradient-to-br from-[#0A0F18] via-[#111826] to-[#0F0F19]`} transition-colors duration-1000 flex items-center justify-center`}>
         <Card className="border-purple-500/20 bg-gradient-to-br from-purple-500/5 via-primary/5 to-transparent backdrop-blur-sm max-w-lg">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
@@ -677,7 +677,7 @@ export default function Dashboard() {
 
   // Main dashboard return with all content
   return (
-    <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-500`} style={{
+    <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-1000`} style={{
       background: "linear-gradient(145deg, #0A0F18 0%, #111826 60%, #0F0F19 100%)",
       backdropFilter: "blur(20px)",
     }}>
@@ -976,7 +976,7 @@ export default function Dashboard() {
                     </div>
                     <div className="w-full bg-white/5 rounded-full h-2.5 overflow-hidden border border-white/5">
                       <div 
-                        className={`h-full ${barColor} transition-all duration-500`}
+                        className={`h-full ${barColor} transition-all duration-1000`}
                         style={{ width: `${healthPercent}%` }}
                       />
                     </div>
