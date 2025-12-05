@@ -1364,24 +1364,6 @@ export default function Vizo() {
         style={{ zIndex: 0 }}
       />
 
-      {/* Top Navigation */}
-      <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-4">
-        <div className="flex items-center gap-4">
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={() => setUploadModalOpen(true)}
-            className="h-10 w-10 text-white backdrop-blur-xl bg-white/5 hover:bg-white/10 border border-white/10"
-            data-testid="button-create-vizo"
-          >
-            <Plus className="h-6 w-6" />
-          </Button>
-        </div>
-
-
-        <div className="w-10" />
-      </div>
-
       {/* Content Container - Vizo Feed */}
       <div
         ref={vizosContainerRef}
@@ -1430,19 +1412,22 @@ export default function Vizo() {
                 display: 'flex'
               }}
             >
-              {/* TikTok-Style Vertical Reel Container - Responsive size for all devices */}
+              {/* Instagram-Style Reel Container - Centered with right action bar */}
               <div 
-                className="relative flex items-center justify-center w-full h-full px-4"
+                className="relative flex items-center justify-center w-full h-full"
+                style={{ gap: '32px' }}
               >
+                {/* Reel Frame */}
                 <div 
-                  className="relative w-full max-w-[600px]"
+                  className="relative flex-shrink-0"
                   style={{
+                    width: '430px',
                     aspectRatio: '9/16',
                     maxHeight: '95vh'
                   }}
                 >
-                  {/* Main Glass Card Frame - Clean Full Bleed */}
-                  <div className="relative w-full h-full rounded-3xl overflow-hidden border border-white/10 bg-[rgba(18,18,24,0.3)] backdrop-blur-3xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
+                  {/* Video Frame - Rounded Rectangle */}
+                  <div className="relative w-full h-full rounded-3xl overflow-hidden bg-black shadow-xl">
                     {/* Media - Full Bleed with object-fit: cover (TikTok-style) */}
                     {vizo.mediaType === "video" ? (
                       <video
@@ -1518,17 +1503,17 @@ export default function Vizo() {
                       </div>
                     )}
                     
-                    {/* Modern Transparent Volume Button - Bottom-Right Corner */}
+                    {/* Volume Button - Bottom-Right Corner of Video */}
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        setShowVolumeButtonByVizoId(prev => new Set(prev).add(vizo.id)); // Show immediately on click
+                        setShowVolumeButtonByVizoId(prev => new Set(prev).add(vizo.id));
                         toggleMute(vizo.id, vizo.mediaType as 'video' | 'photo');
                       }}
                       onMouseEnter={() => {
-                        setShowVolumeButtonByVizoId(prev => new Set(prev).add(vizo.id)); // Show on hover
+                        setShowVolumeButtonByVizoId(prev => new Set(prev).add(vizo.id));
                       }}
-                      className={`group absolute bottom-6 right-6 flex items-center justify-center backdrop-blur-md bg-black/20 hover:bg-black/40 border border-white/10 hover:border-cyan-400/50 rounded-full transition-all duration-300 ease-out hover:shadow-[0_0_30px_rgba(0,229,255,0.6)] active:scale-95 ${
+                      className={`group absolute bottom-6 right-6 flex items-center justify-center bg-black/40 hover:bg-black/60 rounded-full transition-all duration-200 active:scale-95 ${
                         !showVolumeButttonByVizoId.has(vizo.id) ? 'opacity-0 pointer-events-none' : 'opacity-100'
                       }`}
                       style={{
@@ -1541,11 +1526,11 @@ export default function Vizo() {
                       {(() => {
                         const volume = volumeLevels.get(vizo.id) ?? 0;
                         if (volume === 0) {
-                          return <VolumeX className="h-5 w-5 text-white/80 group-hover:text-white transition-colors drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]" />;
+                          return <VolumeX className="h-5 w-5 text-white" />;
                         } else if (volume === 0.3) {
-                          return <Volume1 className="h-5 w-5 text-cyan-400/90 group-hover:text-cyan-400 transition-colors drop-shadow-[0_0_12px_rgba(0,229,255,0.8)]" />;
+                          return <Volume1 className="h-5 w-5 text-white" />;
                         } else {
-                          return <Volume2 className="h-5 w-5 text-cyan-400 group-hover:text-cyan-300 transition-colors drop-shadow-[0_0_16px_rgba(0,229,255,1)]" />;
+                          return <Volume2 className="h-5 w-5 text-white" />;
                         }
                       })()}
                     </button>
@@ -1632,105 +1617,95 @@ export default function Vizo() {
                 </div>
               </div>
 
-              {/* Right Action Bar - Enhanced Glassmorphic */}
-              <div className="absolute right-6 bottom-32 flex flex-col items-center gap-4 z-40 p-3 rounded-full bg-white/5 backdrop-blur-xl border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.5)]">
-                {/* Like */}
-                <div className="flex flex-col items-center gap-1.5">
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => likeMutation.mutate(vizo.id)}
-                    className={`rounded-full backdrop-blur-xl border transition-all duration-300 ease-out ${
-                      userLikes.has(vizo.id) 
-                        ? 'bg-red-500/25 border-red-400/50 ring-4 ring-red-400/30 shadow-[0_0_35px_rgba(239,68,68,0.5)]' 
-                        : 'bg-white/8 border-white/15 hover:bg-white/15 hover:ring-2 hover:ring-white/20'
-                    }`}
-                    data-testid={`button-like-${vizo.id}`}
-                  >
-                    <Heart
-                      className={`h-6 w-6 transition-all duration-300 ${
-                        userLikes.has(vizo.id) ? "fill-red-400 text-red-400 drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]" : "text-white"
-                      }`}
-                    />
-                  </Button>
-                  <span className="text-white text-xs font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" data-testid={`text-likes-${vizo.id}`}>
-                    {formatCount(vizo.likeCount)}
-                  </span>
-                </div>
+                {/* Right Action Bar - Instagram Style */}
+                <div className="flex flex-col items-center justify-center gap-6 flex-shrink-0">
+                  {/* Like */}
+                  <div className="flex flex-col items-center gap-1">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => likeMutation.mutate(vizo.id)}
+                      className="h-10 w-10 rounded-full hover:bg-white/10 transition-all duration-200 active:scale-90"
+                      data-testid={`button-like-${vizo.id}`}
+                    >
+                      <Heart
+                        className={`h-6 w-6 transition-all duration-300 ${
+                          userLikes.has(vizo.id) ? "fill-red-500 text-red-500" : "text-white"
+                        }`}
+                      />
+                    </Button>
+                    <span className="text-white text-xs font-semibold" data-testid={`text-likes-${vizo.id}`}>
+                      {formatCount(vizo.likeCount)}
+                    </span>
+                  </div>
 
-                {/* Comment */}
-                <div className="flex flex-col items-center gap-1.5">
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => {
-                      console.log('[Vizo] Opening comments panel for vizo:', vizo.id);
-                      setCommentsDrawerOpen(true);
-                    }}
-                    className="rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-cyan-400/20 hover:border-cyan-400/40 hover:ring-2 hover:ring-cyan-400/30 hover:shadow-[0_0_25px_rgba(0,229,255,0.4)] transition-all duration-300 ease-out"
-                    data-testid={`button-comment-${vizo.id}`}
-                  >
-                    <MessageCircle className="h-6 w-6 text-white" />
-                  </Button>
-                  <span className="text-white text-xs font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" data-testid={`text-comments-${vizo.id}`}>
-                    {vizo.commentCount || 0}
-                  </span>
-                </div>
+                  {/* Comment */}
+                  <div className="flex flex-col items-center gap-1">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => {
+                        console.log('[Vizo] Opening comments panel for vizo:', vizo.id);
+                        setCommentsDrawerOpen(true);
+                      }}
+                      className="h-10 w-10 rounded-full hover:bg-white/10 transition-all duration-200 active:scale-90"
+                      data-testid={`button-comment-${vizo.id}`}
+                    >
+                      <MessageCircle className="h-6 w-6 text-white" />
+                    </Button>
+                    <span className="text-white text-xs font-semibold" data-testid={`text-comments-${vizo.id}`}>
+                      {vizo.commentCount || 0}
+                    </span>
+                  </div>
 
-                {/* Share */}
-                <div className="flex flex-col items-center gap-1.5">
+                  {/* Share */}
                   <Button
                     size="icon"
                     variant="ghost"
                     onClick={handleShare}
-                    className="rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-purple-400/20 hover:border-purple-400/40 hover:ring-2 hover:ring-purple-400/30 hover:shadow-[0_0_25px_rgba(179,102,255,0.4)] transition-all duration-300 ease-out"
+                    className="h-10 w-10 rounded-full hover:bg-white/10 transition-all duration-200 active:scale-90"
                     data-testid={`button-share-${vizo.id}`}
                   >
                     <Send className="h-6 w-6 text-white" />
                   </Button>
-                </div>
 
-                {/* Save Reel */}
-                <VizoSaveButton vizoId={vizo.id} />
+                  {/* Save Reel */}
+                  <VizoSaveButton vizoId={vizo.id} />
 
-                {/* AI Assist */}
-                <div className="flex flex-col items-center gap-1.5">
+                  {/* AI Assist */}
                   <Button
                     size="icon"
                     variant="ghost"
                     onClick={() => setAiAssistOpen(true)}
-                    className="rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-cyan-400/20 hover:border-cyan-400/40 hover:ring-2 hover:ring-cyan-400/30 hover:shadow-[0_0_25px_rgba(0,229,255,0.4)] transition-all duration-300 ease-out"
+                    className="h-10 w-10 rounded-full hover:bg-white/10 transition-all duration-200 active:scale-90"
                     data-testid={`button-ai-assist-${vizo.id}`}
                     title="Ask AI about this reel"
                   >
-                    <Brain className="h-6 w-6 text-cyan-400" />
+                    <Brain className="h-6 w-6 text-white" />
                   </Button>
-                  <span className="text-white text-xs font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">AI</span>
-                </div>
 
-                {/* Upload Button */}
-                <div className="flex flex-col items-center gap-1.5">
+                  {/* Upload Button */}
                   <Button
                     size="icon"
                     variant="ghost"
                     onClick={() => setUploadModalOpen(true)}
-                    className="rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-cyan-400/20 hover:border-cyan-400/50 hover:ring-2 hover:ring-cyan-400/40 hover:shadow-[0_0_30px_rgba(0,229,255,0.6)] transition-all duration-300 ease-out active:scale-90 active:shadow-[0_0_40px_rgba(0,229,255,0.8)]"
+                    className="h-10 w-10 rounded-full hover:bg-white/10 transition-all duration-200 active:scale-90"
                     data-testid="button-upload-vizo"
                     title="Upload new Vizo"
                   >
-                    <Plus className="h-6 w-6 text-cyan-400 transition-colors" />
+                    <Plus className="h-6 w-6 text-white" />
+                  </Button>
+
+                  {/* Menu */}
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="h-10 w-10 rounded-full hover:bg-white/10 transition-all duration-200 active:scale-90"
+                    data-testid={`button-menu-${vizo.id}`}
+                  >
+                    <MoreHorizontal className="h-6 w-6 text-white" />
                   </Button>
                 </div>
-
-                {/* Menu */}
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-white/15 hover:ring-2 hover:ring-white/20 transition-all duration-300 ease-out"
-                  data-testid={`button-menu-${vizo.id}`}
-                >
-                  <MoreHorizontal className="h-6 w-6 text-white" />
-                </Button>
               </div>
 
             </div>
