@@ -1,0 +1,70 @@
+// FIX VIZO REELS UI — MAKE EVERYTHING GLASS, BIGGER, CLEAN, AND ADD REAL NAVIGATION
+// Apply these updates to the Vizo Reel screen:
+
+1. UPDATE THE ENTIRE VIZO REEL LAYOUT:
+   - The reel container should be centered and have a full glassmorphism panel.
+   - Add: 
+      backdrop-filter: blur(20px);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px;
+      box-shadow: 0 0 30px rgba(0, 200, 255, 0.2);
+   - Make it fill **80–90%** of the width on desktop but keep vertical orientation.
+   - Remove unnecessary black empty space.
+
+2. MAKE THE TOP “Vizo | Live” BUTTON BEAUTIFUL AND BIGGER:
+   - It should look like an iPhone-style pill button.
+   - Full glass style (same as above).
+   - Add a soft neon cyan glow.
+   - Text: “Vizo | Live”
+   - Size: height ~42px, rounded-full, padding-left/right 22px.
+   - Position: place it at the top-center of the reel section, slightly overlapping subtly.
+
+3. BUTTON INTERACTION + NAVIGATION:
+   - When the user taps “Vizo | Live”, navigate to:
+     /vizo/live
+   - Create placeholder route if missing.
+   - Add hover animation:
+       scale: 1.05;
+       backdrop-filter blur increase;
+   - On click, ensure smooth transition (fade or slide).
+
+4. REEL AUTO-PLAY:
+   - When user enters Vizo Reels page:
+     • The video starts automatically.
+     • Sound should play by default.
+     • Sound button only appears on hover.
+   - Remove any weird glowy object above the video.
+
+5. ROUND TOP BUTTON IS TOO SMALL — FIX IT:
+   - Replace the tiny circle with:
+        A glass pill: “Vizo | Live”
+        Or a round button with text inside:
+          border-radius: 50%;
+          backdrop-filter blur;
+          neon glow.
+   - Must not appear as an empty white circle.
+
+6. ALIGN CONTENT:
+   - Ensure center alignment of the reel.
+   - Make sure inner elements aren’t tiny or off-screen.
+   - Space the right-side vertical action buttons evenly and add glass style to them too.
+
+7. GLASSIFY EVERYTHING:
+   - Action buttons on the right should be circular glass buttons.
+   - User profile + caption area should get a soft glass card.
+   - Entire layout must follow the same neon + blur aesthetic (EvoSync brand).
+
+8. FIX LIVE BUTTON NOT DOING ANYTHING:
+   - Ensure the button component includes onClick={() => navigate('/vizo/live')}
+   - If using wouter:
+        import { useLocation } from "wouter";
+        const [location, navigate] = useLocation();
+
+9. MAKE THE VIDEO COLUMN MATCH APPLE-LEVEL CLEANLINESS:
+   - No clutter, no random space.
+   - Balanced margins.
+   - Everything slightly rounded.
+   - Remove any elements overlapping the video unless they're intentional UI.
+
+Make all changes consistently across components and ensure no old styles override these new glassmorphism styles.
