@@ -219,12 +219,27 @@ export default function Dashboard() {
   const [highlightedSystems, setHighlightedSystems] = useState<Set<string>>(new Set());
   const [aiHealthAlert, setAiHealthAlert] = useState<{ system: string; score: number } | null>(null);
   const notificationShownRef = useRef<Set<string>>(new Set());
+  const [lastMessageTime, setLastMessageTime] = useState<number>(Date.now());
+  const [lastServiceTime, setLastServiceTime] = useState<number>(Date.now());
+
   const { data: vehicles, isLoading: vehiclesLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
   });
 
   const { data: recentMaintenance, isLoading: maintenanceLoading } = useQuery<MaintenanceRecord[]>({
     queryKey: ["/api/maintenance/recent"],
+  });
+
+  // Fetch mechanic conversations to detect new messages
+  const { data: mechanicConversations = [] } = useQuery<any[]>({
+    queryKey: ["/messages/mechanics"],
+    refetchInterval: 5000,
+  });
+
+  // Fetch service requests to detect new services
+  const { data: serviceRequests = [] } = useQuery<any[]>({
+    queryKey: ["/api/service-requests"],
+    refetchInterval: 5000,
   });
 
   const { data: upcomingMaintenance, isLoading: upcomingLoading } = useQuery<any[]>({
@@ -463,6 +478,56 @@ export default function Dashboard() {
     // Update previous health for next comparison
     setPreviousHealth(currentHealth);
   }, [systemHealth, activeVehicle?.id, toast, previousHealth, aiHealthAlert]);
+
+  // Notify on new messages
+  useEffect(() => {
+    if (!mechanicConversations || mechanicConversations.length === 0) return;
+
+    const hasNewMessages = mechanicConversations.some((conv: any) => 
+      new Date(conv.lastMessageAt).getTime() > lastMessageTime
+    );
+
+    if (hasNewMessages) {
+      const newMsgs = mechanicConversations.filter((conv: any) =>
+        new Date(conv.lastMessageAt).getTime() > lastMessageTime
+      );
+
+      newMsgs.forEach((conv: any) => {
+        toast({
+          title: "New Message",
+          description: `Message from ${conv.mechanic?.businessName || "Mechanic"}`,
+          duration: 4000,
+        });
+      });
+
+      setLastMessageTime(Date.now());
+    }
+  }, [mechanicConversations, lastMessageTime, toast]);
+
+  // Notify on new service requests
+  useEffect(() => {
+    if (!serviceRequests || serviceRequests.length === 0) return;
+
+    const hasNewServices = serviceRequests.some((req: any) =>
+      new Date(req.createdAt).getTime() > lastServiceTime
+    );
+
+    if (hasNewServices) {
+      const newServices = serviceRequests.filter((req: any) =>
+        new Date(req.createdAt).getTime() > lastServiceTime
+      );
+
+      newServices.forEach((req: any) => {
+        toast({
+          title: "New Service Request",
+          description: req.serviceName || "A new service has been requested",
+          duration: 4000,
+        });
+      });
+
+      setLastServiceTime(Date.now());
+    }
+  }, [serviceRequests, lastServiceTime, toast]);
 
   const { data: forecasts, isLoading: forecastsLoading } = useQuery<any[]>({
     queryKey: ["/api/forecasts", activeVehicle?.id],
