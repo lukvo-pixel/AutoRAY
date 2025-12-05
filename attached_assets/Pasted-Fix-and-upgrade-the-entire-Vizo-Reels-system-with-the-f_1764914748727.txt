@@ -1,0 +1,50 @@
+Fix and upgrade the entire Vizo Reels system with the following requirements:
+
+1. REMOVE THE GLOW EFFECT ABOVE THE VIDEO
+- Locate and remove any glowing orb, gradient, neon effect, or animated overlay above the reel player container.
+- The top of the Vizo Reels page should be clean with no glow.
+- Ensure no CSS or JS is injecting this effect.
+
+2. ENABLE INSTANT VIDEO AUTOPLAY
+- When the user opens the Vizo Feed page, the first reel should autoplay immediately.
+- If autoplay is blocked, default the reel to muted autoplay.
+- Ensure autoplay works seamlessly on desktop and mobile.
+- Remove any requirement for the user to tap before playback.
+
+3. ADD A NEW “AI ASSIST” BUTTON UNDER THE PLUS BUTTON
+- In the vertical right-side action bar with Like / Comment / Share / Plus:
+  Insert a new button under the "+" button.
+  Use an icon that suggests intelligence (example: a small robot head).
+- When clicked, open a modal that allows users to ask AI questions about the reel:
+  Examples:
+    - “What car is this?”
+    - “Give me details about this model.”
+    - “Show me similar cars.”
+    - “Suggest tags.”
+    - “Enhance my reel description.”
+- Connect it to the EvoSync intelligence backend.
+
+4. ADD A “SAVE REEL” FEATURE
+- Add a bookmark icon to the action bar.
+- Tapping it saves the reel to the user’s Saved Reels collection.
+- If the reel is already saved, tapping again should unsave it.
+- Persist saved reels to the database under the user’s account.
+
+5. ADD “SAVED REELS” TO THE SIDEBAR
+Under Vizo Feed and My Vizo Clips, add a new menu item:
+  “Saved Reels”
+- Clicking opens a page displaying all saved reels in a scrollable feed.
+- If empty, show a blank state:
+  “You haven’t saved any reels yet.”
+
+6. ENSURE THE VIZO UI DOES NOT BREAK
+- No black screens.
+- No crashing when switching reels.
+- No layout shifting.
+- Ensure transitions between reels remain smooth.
+
+7. APPLY CONSISTENT THEME STYLING
+- Match the existing dashboard’s cyber-dark aesthetic.
+- Make sure the new UI elements match the theme and spacing.
+
+Update all components necessary: reel player UI, CSS, routes, state management, saving logic, modal logic, sidebar structure, and autoplay logic. Test functionality after changes.
