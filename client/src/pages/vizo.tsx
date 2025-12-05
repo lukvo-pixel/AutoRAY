@@ -751,6 +751,27 @@ export default function Vizo() {
   
   const isFollowing = followData?.isFollowing ?? false;
 
+  // Send friend request mutation
+  const sendFriendRequestMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      const response = await apiRequest("POST", `/api/vizo/send-friend-request`, { targetUserId: userId });
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Friend request sent!",
+        description: "Your friend request has been sent via Vizo messages",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to send friend request",
+        description: "Please try again later",
+        variant: "destructive"
+      });
+    },
+  });
+
   // Follow/unfollow mutation
   const followMutation = useMutation({
     mutationFn: async (userId: string) => {
@@ -1600,20 +1621,13 @@ export default function Vizo() {
                             size="sm"
                             variant="ghost"
                             onClick={() => {
-                              if (followedUserIds.has(vizo.userId)) {
-                                unfollowMutation.mutate(vizo.userId);
-                              } else {
-                                followMutation.mutate(vizo.userId);
-                              }
+                              sendFriendRequestMutation.mutate(vizo.userId);
                             }}
-                            className={`h-6 px-3 text-xs font-bold border rounded-full transition-all active:scale-95 ${
-                              followedUserIds.has(vizo.userId)
-                                ? 'bg-white/20 border-white/50 text-white hover:bg-white/30'
-                                : 'border-white/70 text-white hover:bg-white/20'
-                            }`}
+                            disabled={sendFriendRequestMutation.isPending}
+                            className="h-6 px-3 text-xs font-bold border border-white/70 rounded-full text-white hover:bg-white/20 transition-all active:scale-95"
                             data-testid={`button-follow-reel-${vizo.id}`}
                           >
-                            {followedUserIds.has(vizo.userId) ? 'Following' : 'Follow'}
+                            {sendFriendRequestMutation.isPending ? 'Sending...' : 'Follow'}
                           </Button>
                         )}
                       </div>

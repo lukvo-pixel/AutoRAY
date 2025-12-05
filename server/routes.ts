@@ -6035,6 +6035,50 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
     }
   });
 
+  // Send friend request message in Vizo messages
+  app.post("/api/vizo/send-friend-request", isAuthenticated, async (req: any, res) => {
+    try {
+      const { targetUserId } = req.body;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      if (!targetUserId) return res.status(400).json({ error: "Target user ID required" });
+      if (userId === targetUserId) return res.status(400).json({ error: "Cannot send request to yourself" });
+      
+      // Get or create conversation
+      const conversation = await storage.getOrCreateVizoConversation(userId, targetUserId);
+      
+      // Send friend request message
+      const sender = await storage.getUser(userId);
+      const friendRequestMessage = `Hey! I'd like to connect with you!`;
+      
+      const message = await storage.sendFriendMessage(conversation.id, userId, friendRequestMessage, "text", null);
+      
+      // Notify the other user via WebSocket
+      const receiverId = conversation.user1Id === userId ? conversation.user2Id : conversation.user1Id;
+      messageWss.notifyNewMessage(receiverId, {
+        id: message.id,
+        conversationId: conversation.id,
+        content: friendRequestMessage,
+        senderId: userId,
+        type: "text",
+        imageUrl: null,
+        createdAt: message.createdAt,
+        channel: "vizo"
+      }, {
+        id: userId,
+        firstName: sender?.firstName || "User",
+        lastName: sender?.lastName || "",
+        profileImage: sender?.profileImage
+      });
+      
+      res.json({ success: true, conversationId: conversation.id, message });
+    } catch (error) {
+      console.error("[/api/vizo/send-friend-request] Error:", error);
+      res.status(500).json({ error: "Failed to send friend request" });
+    }
+  });
+
   // Follow on Vizo - uses UserFollow table for persistence
   app.post("/api/vizo/follow", isAuthenticated, async (req: any, res) => {
     try {
