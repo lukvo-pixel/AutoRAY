@@ -386,11 +386,11 @@ function AppContent() {
                     <SidebarTrigger data-testid="button-sidebar-toggle" className="navbar-icon" />
                     <ExploreNav />
                     <CombinedThemeSettings />
+                    <SettingsDropdown />
                   </div>
                   <div className="navbar-user ml-auto flex items-center gap-3">
                     <DesignCustomizer />
                     <LanguageSelector />
-                    <SettingsDropdown />
                   </div>
                 </header>
               <main className="flex-1 overflow-y-auto">
