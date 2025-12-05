@@ -293,38 +293,56 @@ div[role="presentation"] {
     opacity: 1;
   }
   100% {
-    transform: translateY(300px) translateX(15px);
+    transform: translateY(500px) translateX(20px);
     opacity: 0;
   }
 }
 
-@keyframes snowfall-back {
-  0% {
-    transform: translateY(0) translateX(0);
-    opacity: 0.4;
-  }
-  100% {
-    transform: translateY(400px) translateX(20px);
-    opacity: 0;
-  }
+@keyframes rainwind {
+  0% { transform: translateY(-20px) translateX(0); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.6; }
+  100% { transform: translateY(600px) translateX(50px); opacity: 0; }
 }
 
-@keyframes snowfall-front {
-  0% {
-    transform: translateY(0) translateX(0);
-    opacity: 0.8;
-  }
-  100% {
-    transform: translateY(400px) translateX(30px);
-    opacity: 0;
-  }
+@keyframes rainmist {
+  0% { transform: translateY(-30px) scale(0.8); opacity: 0; }
+  10% { opacity: 0.4; }
+  90% { opacity: 0.4; }
+  100% { transform: translateY(800px) scale(1.2); opacity: 0; }
 }
 
-@keyframes wind-drift {
+@keyframes sunsoft {
+  0% { opacity: 0.1; transform: scale(0.9); }
+  50% { opacity: 0.4; transform: scale(1.1); }
+  100% { opacity: 0.1; transform: scale(0.9); }
+}
+
+@keyframes sunpulse {
+  0% { opacity: 0.2; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.2); }
+  100% { opacity: 0.2; transform: scale(1); }
+}
+
+@keyframes leafspin {
+  0% { transform: translateY(-30px) rotateZ(0deg); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.6; }
+  100% { transform: translateY(700px) rotateZ(720deg); opacity: 0; }
+}
+
+@keyframes leafdust {
+  0% { transform: translateY(-40px) scale(1); opacity: 0; }
+  10% { opacity: 0.4; }
+  90% { opacity: 0.4; }
+  100% { transform: translateY(850px) scale(0.5); opacity: 0; }
+}
+
+@keyframes windgust {
   0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(10px); }
-  50% { transform: translateX(-5px); }
-  75% { transform: translateX(8px); }
+  25% { transform: translateX(8px); }
+  50% { transform: translateX(-6px); }
+  75% { transform: translateX(5px); }
 }
 
 /* Gradient message card - booking confirmation */
@@ -1379,7 +1397,7 @@ body {
   }
 }
 
-/* Snowflake animations */
+/* Snowflake animations - SLOW */
 @keyframes snowfall-back {
   0% {
     transform: translateY(-20px) translateX(var(--drift)) rotateZ(0deg);
@@ -1388,11 +1406,14 @@ body {
   10% {
     opacity: var(--opacity, 0.4);
   }
+  50% {
+    opacity: var(--opacity, 0.4);
+  }
   90% {
     opacity: var(--opacity, 0.4);
   }
   100% {
-    transform: translateY(100vh) translateX(calc(var(--drift) * 1.5)) rotateZ(360deg);
+    transform: translateY(500px) translateX(calc(var(--drift) * 0.8)) rotateZ(360deg);
     opacity: 0;
   }
 }
@@ -1405,11 +1426,14 @@ body {
   5% {
     opacity: var(--opacity, 0.8);
   }
+  50% {
+    opacity: var(--opacity, 0.8);
+  }
   95% {
     opacity: var(--opacity, 0.8);
   }
   100% {
-    transform: translateY(100vh) translateX(calc(var(--drift) * 1.2)) rotateZ(360deg);
+    transform: translateY(500px) translateX(calc(var(--drift) * 0.6)) rotateZ(360deg);
     opacity: 0;
   }
 }
@@ -1521,14 +1545,17 @@ body {
   0%, 100% { 
     transform: translateX(0px); 
   }
-  25% { 
-    transform: translateX(var(--wind-amount, 20px)); 
+  15% { 
+    transform: translateX(var(--wind-amount, 15px)); 
   }
-  50% { 
-    transform: translateX(var(--wind-amount-2, -15px)); 
+  35% { 
+    transform: translateX(var(--wind-amount-2, -10px)); 
+  }
+  55% { 
+    transform: translateX(var(--wind-amount, 12px)); 
   }
   75% { 
-    transform: translateX(var(--wind-amount-3, 25px)); 
+    transform: translateX(var(--wind-amount-3, -8px)); 
   }
 }
 
