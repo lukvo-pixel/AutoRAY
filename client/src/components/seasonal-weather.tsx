@@ -68,19 +68,8 @@ export function SeasonalWeather() {
                   {monthName}
                 </Badge>
               </CardTitle>
-              <CardDescription className="text-xs mt-1 flex items-center gap-2">
-                <span>Atmospheric conditions adapted for the season</span>
-                <span 
-                  className="px-2 py-1 rounded-md text-xs font-medium"
-                  style={{
-                    backgroundColor: colors.secondary,
-                    borderColor: colors.accent,
-                    border: `1px solid ${colors.accent}`
-                  }}
-                  data-testid="days-remaining-label"
-                >
-                  {seasonalInfo.daysRemaining} days left
-                </span>
+              <CardDescription className="text-xs mt-1">
+                Atmospheric conditions adapted for the season
               </CardDescription>
             </div>
           </div>
