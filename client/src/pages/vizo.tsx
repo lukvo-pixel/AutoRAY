@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
-import { Heart, MessageCircle, Send, MoreHorizontal, Volume2, VolumeX, Volume1, Plus, Music, Upload, X, Search, Play, Pause, ExternalLink, ChevronDown, Smile, Gift, ChevronRight } from "lucide-react";
+import { Heart, MessageCircle, Send, MoreHorizontal, Volume2, VolumeX, Volume1, Plus, Music, Upload, X, Search, Play, Pause, ExternalLink, ChevronDown, Smile, Gift, ChevronRight, Brain } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,6 +15,7 @@ import { VizoUploadModal } from "@/components/vizo-upload-modal";
 import { BuildViewerModal } from "@/components/build-viewer-modal";
 import { VizoClipInfo } from "@/components/vizo-clip-info";
 import { VizoSaveButton } from "@/components/vizo-save-button";
+import { VizoAIAssistModal } from "@/components/vizo-ai-assist-modal";
 import { useLocation } from "wouter";
 import type { UserVizo as BaseUserVizo, ClipMod, Vehicle } from "@shared/schema";
 
@@ -112,6 +113,7 @@ export default function Vizo() {
   const [playOverlayVizoId, setPlayOverlayVizoId] = useState<string | null>(null);
   const [videoPlayStates, setVideoPlayStates] = useState<Map<string, boolean>>(new Map());
   const [showVolumeButttonByVizoId, setShowVolumeButtonByVizoId] = useState<Set<string>>(new Set());
+  const [aiAssistOpen, setAiAssistOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
   const activePhotoIdRef = useRef<string | null>(null); // Track which photo's audio is playing
@@ -1459,9 +1461,6 @@ export default function Vizo() {
                     maxHeight: '95vh'
                   }}
                 >
-                  {/* Gradient Outline Glow */}
-                  <div className="absolute inset-[-2px] rounded-3xl bg-gradient-to-b from-cyan-400/40 via-transparent to-purple-500/40 blur-sm" />
-                  
                   {/* Main Glass Card Frame - Clean Full Bleed */}
                   <div className="relative w-full h-full rounded-3xl overflow-hidden border border-white/10 bg-[rgba(18,18,24,0.3)] backdrop-blur-3xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
                     {/* Media - Full Bleed with object-fit: cover (TikTok-style) */}
@@ -1713,6 +1712,21 @@ export default function Vizo() {
 
                 {/* Save Reel */}
                 <VizoSaveButton vizoId={vizo.id} />
+
+                {/* AI Assist */}
+                <div className="flex flex-col items-center gap-1.5">
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    onClick={() => setAiAssistOpen(true)}
+                    className="rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-cyan-400/20 hover:border-cyan-400/40 hover:ring-2 hover:ring-cyan-400/30 hover:shadow-[0_0_25px_rgba(0,229,255,0.4)] transition-all duration-300 ease-out"
+                    data-testid={`button-ai-assist-${vizo.id}`}
+                    title="Ask AI about this reel"
+                  >
+                    <Brain className="h-6 w-6 text-cyan-400" />
+                  </Button>
+                  <span className="text-white text-xs font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">AI</span>
+                </div>
 
                 {/* Upload Button */}
                 <div className="flex flex-col items-center gap-1.5">
@@ -2499,6 +2513,16 @@ export default function Vizo() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* AI Assist Modal */}
+      {currentVizo && (
+        <VizoAIAssistModal
+          isOpen={aiAssistOpen}
+          onClose={() => setAiAssistOpen(false)}
+          vizoTitle={currentVizo.title}
+          vizoDescription={currentVizo.description}
+        />
+      )}
     </div>
   );
 }
