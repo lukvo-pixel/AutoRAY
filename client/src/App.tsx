@@ -390,10 +390,11 @@ function AppContent() {
                 <SidebarProvider style={style as React.CSSProperties}>
               <div className="flex h-screen w-full">
                 <AppSidebar />
-              <div className="flex flex-col flex-1 pt-16">
+              <div className="flex flex-col flex-1">
                 <nav className="w-full px-8 py-4 flex items-center justify-between backdrop-blur-2xl bg-white/5 border-b border-white/10 shadow-[0_0_25px_rgba(0,0,0,0.25)] sticky top-0 z-50">
                   {/* LEFT GROUP — AUTOMOTIVE TOOLS */}
                   <div className="flex items-center gap-6">
+                    <SidebarTrigger data-testid="button-sidebar-toggle" className="text-white/60 hover:text-white" />
                     <button className="nav-pill" data-testid="button-find-mechanics" onClick={() => navigate("/explore/mechanics")}>Find Mechanics</button>
                     <button className="nav-pill" data-testid="button-parts-finder" onClick={() => navigate("/explore/parts")}>Parts Finder</button>
                     <button className="nav-pill" data-testid="button-car-finder" onClick={() => navigate("/explore/cars")}>Car Finder</button>
