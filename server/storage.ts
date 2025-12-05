@@ -29,6 +29,7 @@ import {
   vehicleSpecs,
   notifications,
   savedReels,
+  vehicleBrowsingHistory,
   PREDEFINED_SERVICES,
   SERVICE_CATEGORIES,
   PREDEFINED_SERVICE_ITEMS,
@@ -91,6 +92,8 @@ import {
   type InsertNotification,
   type SavedReel,
   type InsertSavedReel,
+  type VehicleBrowsingHistory,
+  type InsertVehicleBrowsingHistory,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count, gte, not, asc } from "drizzle-orm";
@@ -295,6 +298,10 @@ export interface IStorage {
   unsaveReel(userId: string, vizoId: string): Promise<void>;
   getSavedReels(userId: string, limit?: number): Promise<SavedReel[]>;
   isReelSaved(userId: string, vizoId: string): Promise<boolean>;
+
+  // Vehicle Browsing History operations
+  trackVehicleView(userId: string, vehicleId: string): Promise<VehicleBrowsingHistory>;
+  getRecommendedVehicles(userId: string, limit?: number): Promise<Vehicle[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1894,6 +1901,68 @@ export class DatabaseStorage implements IStorage {
       .where(and(eq(savedReels.userId, userId), eq(savedReels.vizoId, vizoId)))
       .limit(1);
     return !!result;
+  }
+
+  // Vehicle Browsing History operations
+  async trackVehicleView(userId: string, vehicleId: string): Promise<VehicleBrowsingHistory> {
+    const existing = await db.select().from(vehicleBrowsingHistory)
+      .where(and(eq(vehicleBrowsingHistory.userId, userId), eq(vehicleBrowsingHistory.vehicleId, vehicleId)))
+      .limit(1);
+    
+    if (existing.length > 0) {
+      const [updated] = await db.update(vehicleBrowsingHistory)
+        .set({ 
+          viewCount: existing[0].viewCount + 1,
+          lastViewedAt: new Date()
+        })
+        .where(and(eq(vehicleBrowsingHistory.userId, userId), eq(vehicleBrowsingHistory.vehicleId, vehicleId)))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db.insert(vehicleBrowsingHistory)
+        .values({ userId, vehicleId, lastViewedAt: new Date() })
+        .returning();
+      return created;
+    }
+  }
+
+  async getRecommendedVehicles(userId: string, limit: number = 5): Promise<Vehicle[]> {
+    // Get user's browsing history
+    const history = await db.select().from(vehicleBrowsingHistory)
+      .where(eq(vehicleBrowsingHistory.userId, userId))
+      .orderBy(desc(vehicleBrowsingHistory.lastViewedAt))
+      .limit(10);
+    
+    if (history.length === 0) return [];
+    
+    // Get details of viewed vehicles
+    const viewedVehicleIds = history.map(h => h.vehicleId);
+    const viewedVehicles = await db.select().from(vehicles)
+      .where(sql`${vehicles.id} IN (${sql.join(viewedVehicleIds)})`);
+    
+    if (viewedVehicles.length === 0) return [];
+    
+    // Extract common attributes from browsed vehicles
+    const makes = Array.from(new Set(viewedVehicles.map(v => v.make)));
+    const types = Array.from(new Set(viewedVehicles.map(v => v.vehicleType)));
+    const avgYear = Math.round(viewedVehicles.reduce((sum, v) => sum + v.year, 0) / viewedVehicles.length);
+    
+    // Get recommendations matching similar vehicles (but excluding already viewed)
+    const recommendations = await db.select().from(vehicles)
+      .where(
+        and(
+          not(sql`${vehicles.id} IN (${sql.join(viewedVehicleIds)})`),
+          or(
+            sql`${vehicles.make} IN (${sql.join(makes)})`,
+            sql`${vehicles.vehicleType} IN (${sql.join(types)})`,
+            sql`${vehicles.year} BETWEEN ${avgYear - 5} AND ${avgYear + 5}`
+          )
+        )
+      )
+      .orderBy(desc(vehicles.createdAt))
+      .limit(limit);
+    
+    return recommendations;
   }
 }
 

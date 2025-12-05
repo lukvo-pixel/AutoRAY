@@ -221,6 +221,10 @@ export default function Vehicles() {
   const { data: vehicles, isLoading } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
   });
+  const { data: recommendations, isLoading: recommendationsLoading } = useQuery<Vehicle[]>({
+    queryKey: ["/api/vehicles/recommendations"],
+    enabled: !!vehicles && vehicles.length > 0,
+  });
   const { toast } = useToast();
   const [mileageDialogOpen, setMileageDialogOpen] = useState(false);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
@@ -465,7 +469,61 @@ export default function Vehicles() {
           ))}
         </div>
       ) : vehicles && vehicles.length > 0 ? (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <>
+          {/* Recommendations Section */}
+          {recommendations && recommendations.length > 0 && (
+            <div className="space-y-4 mb-8">
+              <div>
+                <h2 className="text-2xl font-semibold mb-2">Recommended for You</h2>
+                <p className="text-muted-foreground">Vehicles similar to ones you've viewed</p>
+              </div>
+              {recommendationsLoading ? (
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {[1, 2, 3].map((i) => (
+                    <Card key={i}>
+                      <CardHeader>
+                        <Skeleton className="h-6 w-3/4 mb-2" />
+                        <Skeleton className="h-4 w-1/2" />
+                      </CardHeader>
+                      <CardContent>
+                        <Skeleton className="h-20 w-full" />
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {recommendations.map((vehicle) => (
+                    <Card key={vehicle.id} className="glass hover-elevate opacity-75" data-testid={`card-recommended-${vehicle.id}`}>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-lg truncate">
+                          {vehicle.nickname || `${vehicle.make} ${vehicle.model}`}
+                        </CardTitle>
+                        <CardDescription className="text-xs truncate">
+                          {vehicle.year} • {vehicle.vehicleType.toUpperCase()}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-2">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">Year</span>
+                          <span className="font-medium">{vehicle.year}</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">Mileage</span>
+                          <span className="font-medium">{vehicle.currentMileage.toLocaleString()}</span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* User Vehicles Section */}
+          <div>
+            <h2 className="text-2xl font-semibold mb-4">My Vehicles</h2>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {vehicles.map((vehicle) => (
             <VehicleCard
               key={vehicle.id}
@@ -480,7 +538,9 @@ export default function Vehicles() {
               setDeleteDialogOpen={setDeleteDialogOpen}
             />
           ))}
-        </div>
+            </div>
+          </div>
+        </>
       ) : (
         <Card className="glass">
           <CardHeader>

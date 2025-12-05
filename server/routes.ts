@@ -1127,6 +1127,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Vehicle Browsing History & Recommendations
+  app.post("/api/vehicles/:vehicleId/track-view", isAuthenticated, async (req: any, res) => {
+    try {
+      const { vehicleId } = req.params;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      await storage.trackVehicleView(userId, vehicleId);
+      res.status(200).json({ success: true });
+    } catch (error) {
+      console.error("Error tracking vehicle view:", error);
+      res.status(500).json({ message: "Failed to track view" });
+    }
+  });
+
+  app.get("/api/vehicles/recommendations", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const limit = parseInt(req.query.limit as string) || 5;
+      const recommendations = await storage.getRecommendedVehicles(userId, limit);
+      res.json(recommendations);
+    } catch (error) {
+      console.error("Error fetching recommendations:", error);
+      res.status(500).json({ message: "Failed to fetch recommendations" });
+    }
+  });
+
   // Global default maintenance intervals (realistic industry + mechanic consensus)
   // Used as fallback when OEM-specific data is unavailable
   const GLOBAL_DEFAULT_INTERVALS: Record<string, { miles: number; months: number }> = {

@@ -1319,3 +1319,27 @@ export const insertSavedReelSchema = createInsertSchema(savedReels).omit({
 
 export type InsertSavedReel = z.infer<typeof insertSavedReelSchema>;
 export type SavedReel = typeof savedReels.$inferSelect;
+
+// Vehicle Browsing History table - track which vehicles users view
+export const vehicleBrowsingHistory = pgTable("vehicle_browsing_history", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+  viewCount: integer("view_count").default(1).notNull(),
+  lastViewedAt: timestamp("last_viewed_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_browsing_history_user_id").on(table.userId),
+  index("idx_browsing_history_vehicle_id").on(table.vehicleId),
+  index("idx_browsing_history_last_viewed").on(table.lastViewedAt),
+  { unique: true, columns: [table.userId, table.vehicleId] },
+]);
+
+export const insertVehicleBrowsingHistorySchema = createInsertSchema(vehicleBrowsingHistory).omit({
+  id: true,
+  viewCount: true,
+  createdAt: true,
+});
+
+export type InsertVehicleBrowsingHistory = z.infer<typeof insertVehicleBrowsingHistorySchema>;
+export type VehicleBrowsingHistory = typeof vehicleBrowsingHistory.$inferSelect;
