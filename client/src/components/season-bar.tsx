@@ -1,4 +1,33 @@
 import { Cloud, Leaf, Sun, Snowflake } from "lucide-react";
+import { differenceInDays } from "date-fns";
+
+function getDaysRemaining(currentMonth: number): number {
+  const now = new Date();
+  const year = now.getFullYear();
+  
+  const seasonBoundaries = {
+    0: new Date(year, 2, 19),      // Mar 19
+    1: new Date(year, 5, 20),      // Jun 20
+    2: new Date(year, 8, 22),      // Sep 22
+    3: new Date(year, 11, 20),     // Dec 20
+  };
+  
+  let seasonIndex = 3; // winter
+  if (currentMonth >= 2 && currentMonth <= 4) seasonIndex = 0; // spring
+  else if (currentMonth >= 5 && currentMonth <= 7) seasonIndex = 1; // summer
+  else if (currentMonth >= 8 && currentMonth <= 10) seasonIndex = 2; // fall
+  
+  let nextSeasonDate = seasonBoundaries[seasonIndex as keyof typeof seasonBoundaries];
+  if (nextSeasonDate <= now) {
+    seasonIndex = (seasonIndex + 1) % 4;
+    nextSeasonDate = seasonBoundaries[seasonIndex as keyof typeof seasonBoundaries];
+    if (nextSeasonDate <= now) {
+      nextSeasonDate = new Date(year + 1, nextSeasonDate.getMonth(), nextSeasonDate.getDate());
+    }
+  }
+  
+  return Math.max(0, differenceInDays(nextSeasonDate, now));
+}
 
 export function SeasonBar() {
   const month = new Date().getMonth();
@@ -159,7 +188,7 @@ export function SeasonBar() {
                   {[...Array(20)].map((_, i) => {
                     const size = 6 + Math.random() * 8; // 6-14px
                     const delay = Math.random() * 2;
-                    const duration = 6 + Math.random() * 3; // 6-9s
+                    const duration = 7.5; // Fixed 7.5s
                     const txAmount = (Math.random() - 0.5) * 40; // Random horizontal drift
                     const isLarge = i % 3 === 0;
                     const shapeType = i % 3; // 0: 4-point, 1: 6-point, 2: dot
@@ -206,7 +235,7 @@ export function SeasonBar() {
                   {[...Array(18)].map((_, i) => {
                     const size = 3 + (i % 3) * 2; // 3px, 5px, 7px
                     const delay = Math.random() * 2.5;
-                    const duration = 7 + Math.random() * 3; // 7-10s
+                    const duration = 8; // Fixed 8s
                     const txAmount = (Math.random() - 0.5) * 50;
                     const colors = [
                       "rgba(236, 72, 153, 0.6)", // pink
@@ -281,7 +310,7 @@ export function SeasonBar() {
                   {[...Array(14)].map((_, i) => {
                     const size = 8 + (i % 2) * 8; // 8px or 16px
                     const delay = Math.random() * 2;
-                    const duration = 7 + Math.random() * 3; // 7-10s
+                    const duration = 7; // Fixed 7s
                     const rotation = Math.random() * 720;
                     const tilt = 30 + Math.random() * 30; // 30-60deg
                     const leafTypes = ["🍂", "🍁"];
@@ -334,6 +363,11 @@ export function SeasonBar() {
                   className="text-xs text-gray-200/85 mt-2 leading-relaxed"
                 >
                   {season.recommendation}
+                </p>
+
+                {/* Days Remaining */}
+                <p className="text-xs text-cyan-300/70 mt-2 font-medium">
+                  {getDaysRemaining(new Date().getMonth())} days left
                 </p>
               </div>
 

@@ -16,8 +16,6 @@ import { format, subMonths, startOfMonth } from "date-fns";
 import { CarHologramViewer } from "@/components/car-hologram-viewer";
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 import { useTranslation } from "react-i18next";
-import { SeasonBar } from "@/components/season-bar";
-import { SeasonalWeather } from "@/components/seasonal-weather";
 import { InsightTile } from "@/components/insight-tile";
 import { InsightDetailDrawer } from "@/components/insight-detail-drawer";
 import { PredictiveMaintenanceCard } from "@/components/predictive-maintenance-card";
@@ -959,16 +957,6 @@ export default function Dashboard() {
           </div>
         </CardContent>
       </Card>
-
-      {/* Season Bar - New Redesigned Component */}
-      <div className="w-full">
-        <SeasonBar />
-      </div>
-
-      {/* Seasonal Weather Card - Shows current season with days remaining */}
-      <div className="w-full">
-        <SeasonalWeather />
-      </div>
 
       {/* EvoSync Predictive Maintenance Summary - Moved Above Analytics */}
       <div className="w-full">
