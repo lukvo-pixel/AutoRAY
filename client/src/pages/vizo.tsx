@@ -17,8 +17,9 @@ import { VizoClipInfo } from "@/components/vizo-clip-info";
 import { VizoSaveButton } from "@/components/vizo-save-button";
 import { VizoAIAssistModal } from "@/components/vizo-ai-assist-modal";
 import VizoProfileModal from "@/components/vizo/VizoProfileModal";
+import { CarSalePanelWithData } from "@/components/car-sale-panel-with-data";
 import { useLocation } from "wouter";
-import type { UserVizo as BaseUserVizo, ClipMod, Vehicle } from "@shared/schema";
+import type { UserVizo as BaseUserVizo, ClipMod, Vehicle, CarListing } from "@shared/schema";
 
 // Extend UserVizo with aggregated fields from backend LEFT JOINs
 type UserVizo = BaseUserVizo & { 
@@ -119,6 +120,7 @@ export default function Vizo() {
   const [aiAssistOpen, setAiAssistOpen] = useState(false);
   const [followedReelIds, setFollowedReelIds] = useState<Set<string>>(new Set());
   const [showVehicleInfoByVizoId, setShowVehicleInfoByVizoId] = useState<Set<string>>(new Set());
+  const [carListingsByVizo, setCarListingsByVizo] = useState<Map<string, CarListing | null>>(new Map());
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
   const activePhotoIdRef = useRef<string | null>(null); // Track which photo's audio is playing
@@ -1591,58 +1593,25 @@ export default function Vizo() {
                       })()}
                     </button>
 
-                    {/* LEFT-SIDE VEHICLE INFO TAB */}
-                    {vizo.vehicleId && (
-                      <div
-                        className="absolute left-0 top-1/2 -translate-y-1/2 bg-white/10 backdrop-blur-xl border border-white/20 px-3 py-2 rounded-r-xl cursor-pointer shadow-[0_0_18px_rgba(0,200,255,0.35)] hover:bg-white/20 transition z-40"
-                        onClick={() => setShowVehicleInfoByVizoId(prev => new Set(prev).add(vizo.id))}
-                        data-testid={`button-vehicle-info-tab-${vizo.id}`}
-                      >
-                        <span className="text-white text-sm font-medium">Vehicle Info</span>
-                      </div>
-                    )}
-
-                    {/* SLIDING DRAWER PANEL */}
-                    {showVehicleInfoByVizoId.has(vizo.id) && vizo.vehicleId && (
-                      <div
-                        className="absolute left-0 top-0 h-full w-80 bg-black/40 backdrop-blur-2xl border-r border-white/20 p-4 flex flex-col gap-4 animate-slideIn z-50 overflow-y-auto"
-                        data-testid={`vehicle-info-drawer-${vizo.id}`}
-                      >
-                        <button
-                          onClick={() => setShowVehicleInfoByVizoId(prev => {
+                    {/* CAR SALE TAB AND PANEL */}
+                    <CarSalePanelWithData
+                      vizoId={vizo.id}
+                      userId={vizo.userId}
+                      isOpen={showVehicleInfoByVizoId.has(vizo.id)}
+                      onOpenChange={(open) => {
+                        if (open) {
+                          setShowVehicleInfoByVizoId(prev => new Set(prev).add(vizo.id));
+                        } else {
+                          setShowVehicleInfoByVizoId(prev => {
                             const newSet = new Set(prev);
                             newSet.delete(vizo.id);
                             return newSet;
-                          })}
-                          className="self-end text-white/60 hover:text-white transition"
-                          data-testid={`button-close-vehicle-info-${vizo.id}`}
-                        >
-                          <X className="h-6 w-6" />
-                        </button>
-
-                        <h2 className="text-white text-lg font-semibold">Vehicle Details</h2>
-
-                        <div className="text-white/80 text-sm space-y-1">
-                          {vizo.vehicleId && (
-                            <>
-                              <p><strong>ID:</strong> {vizo.vehicleId}</p>
-                              <p className="text-white/60 text-xs mt-2">
-                                View detailed specs and photos in Car Finder
-                              </p>
-                            </>
-                          )}
-                        </div>
-
-                        {/* LINK TO CAR FINDER */}
-                        <button
-                          onClick={() => navigate(`/car-finder/${vizo.vehicleId}`)}
-                          className="mt-auto bg-blue-500/30 text-white px-3 py-2 rounded-lg border border-blue-400/40 hover:bg-blue-500/50 transition w-full font-medium"
-                          data-testid={`button-view-listing-${vizo.id}`}
-                        >
-                          View Full Listing →
-                        </button>
-                      </div>
-                    )}
+                          });
+                        }
+                      }}
+                      carListingsByVizo={carListingsByVizo}
+                      setCarListingsByVizo={setCarListingsByVizo}
+                    />
                   </div>
 
                   {/* Profile + Username + Caption + Follow Button - Clean TikTok style bottom-left */}

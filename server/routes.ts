@@ -6555,6 +6555,22 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
     }
   });
 
+  // Get cars by owner ID (for Vizo reel car info)
+  app.get("/api/cars", async (req, res) => {
+    try {
+      const { ownerId } = req.query;
+      if (!ownerId) {
+        return res.status(400).json({ error: "ownerId is required" });
+      }
+
+      const listings = await db.select().from(carListings).where(eq(carListings.userId, ownerId as string)).orderBy(desc(carListings.createdAt));
+      res.json(listings || []);
+    } catch (error: any) {
+      console.error("Error fetching cars by owner:", error);
+      res.status(500).json({ error: "Failed to fetch cars" });
+    }
+  });
+
   // Get single listing
   app.get("/api/listings/:id", async (req, res) => {
     try {
