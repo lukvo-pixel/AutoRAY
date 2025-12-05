@@ -64,13 +64,10 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <div className="flex items-center gap-3">
-          <Skeleton className="h-6 w-6 rounded-full" />
-          <Skeleton className="h-6 w-48" />
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}
+      <div className="space-y-7">
+        <Skeleton className="h-6 w-48" />
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-7">
+          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 rounded-[14px]" />)}
         </div>
       </div>
     );
@@ -119,88 +116,74 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
   ];
 
   return (
-    <div className="space-y-8">
-      {/* Section Header */}
-      <div className="flex items-center gap-3">
-        <div className="p-2 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-500/10 border border-cyan-500/20">
-          <Gauge className="h-5 w-5 text-cyan-400" />
-        </div>
-        <div>
-          <h2 className="text-lg font-semibold text-white">Performance Insights</h2>
-          {engine && <p className="text-xs text-cyan-400/70 mt-0.5">{engine}</p>}
-        </div>
+    <div className="space-y-7">
+      {/* Section Title */}
+      <div className="flex items-center gap-2.5">
+        <Gauge className="h-5 w-5 text-cyan-400" />
+        <h2 className="text-base font-semibold text-white tracking-tight">Performance Insights</h2>
       </div>
 
-      {/* 4-Card Stats Grid - Glassmorphism */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+      {/* 4-Card Stats Grid - Exact Glassmorphism Match */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-7">
         {statsData.map((stat) => (
           <div
             key={stat.label}
-            className="relative p-5 rounded-2xl backdrop-blur-xl border border-white/10 transition-all duration-300 hover:border-cyan-500/30 hover:shadow-[0_0_30px_rgba(0,255,255,0.1)] group"
+            className="transition-all duration-300 hover:border-cyan-400/35 hover:shadow-[0_0_20px_rgba(0,255,255,0.08)]"
             style={{
-              background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)',
+              background: 'rgba(15, 20, 35, 0.45)',
+              backdropFilter: 'blur(12px)',
+              borderRadius: '14px',
+              border: '1px solid rgba(40, 255, 240, 0.15)',
+              boxShadow: '0 0 12px rgba(0, 255, 255, 0.05)',
+              padding: '20px'
             }}
           >
-            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-cyan-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-            <div className="relative space-y-3">
-              <p className="text-xs font-medium text-white/50 uppercase tracking-wider">{stat.label}</p>
+            <div className="space-y-3">
+              <p className="text-[10px] font-medium text-cyan-400/60 uppercase tracking-widest">{stat.label}</p>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-3xl font-bold text-white" data-testid={stat.testId}>
+                <span className="text-2xl font-bold text-white" data-testid={stat.testId}>
                   {stat.value}
                 </span>
-                <span className="text-sm text-white/40">{stat.unit}</span>
+                <span className="text-xs text-white/40">{stat.unit}</span>
               </div>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Centered Performance Rating Bar */}
-      <div className="flex flex-col items-center space-y-4 py-4">
-        <p className="text-xs font-medium text-white/50 uppercase tracking-wider">Performance Rating</p>
-        
-        {/* Gradient Progress Bar */}
-        <div className="w-full max-w-md">
-          <div className="relative h-3 rounded-full bg-white/5 border border-white/10 overflow-hidden">
-            <div 
-              className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r ${ratingGradient} transition-all duration-700 ease-out`}
-              style={{ width: `${ratingPercent}%` }}
-            />
-            <div 
-              className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r ${ratingGradient} blur-sm opacity-50 transition-all duration-700 ease-out`}
-              style={{ width: `${ratingPercent}%` }}
-            />
-          </div>
+      {/* Performance Rating Bar - Centered, Clean, Thin */}
+      <div className="flex flex-col items-center gap-3 py-2">
+        <div className="w-full max-w-xs h-1.5 rounded-full bg-white/5 border border-white/10 overflow-hidden">
+          <div 
+            className={`h-full bg-gradient-to-r ${ratingGradient} transition-all duration-700 ease-out`}
+            style={{ width: `${ratingPercent}%` }}
+          />
         </div>
-
-        {/* Rating Label */}
-        <span className={`text-base font-semibold ${ratingColor}`} data-testid="text-performance-rating">
+        <span className={`text-sm font-semibold ${ratingColor}`} data-testid="text-performance-rating">
           {rating}
         </span>
       </div>
 
-      {/* CTA Button - Neon Blue Glow */}
+      {/* Compact CTA Button */}
       <button
         onClick={() => navigate('/vizo-knowledge-grid?tab=performance')}
-        className="w-full py-4 px-6 rounded-xl font-semibold text-white text-sm transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+        className="w-full py-3 px-5 rounded-xl font-medium text-white text-xs transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
         style={{
           background: 'linear-gradient(135deg, rgba(0,180,255,0.15) 0%, rgba(0,120,255,0.1) 100%)',
-          border: '1px solid rgba(0,200,255,0.3)',
-          boxShadow: '0 0 20px rgba(0,200,255,0.15), inset 0 1px 0 rgba(255,255,255,0.1)',
+          border: '1px solid rgba(0,200,255,0.25)',
+          boxShadow: '0 0 16px rgba(0,200,255,0.12)',
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.boxShadow = '0 0 40px rgba(0,200,255,0.3), inset 0 1px 0 rgba(255,255,255,0.1)';
-          e.currentTarget.style.borderColor = 'rgba(0,220,255,0.5)';
+          e.currentTarget.style.boxShadow = '0 0 28px rgba(0,200,255,0.25)';
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.boxShadow = '0 0 20px rgba(0,200,255,0.15), inset 0 1px 0 rgba(255,255,255,0.1)';
-          e.currentTarget.style.borderColor = 'rgba(0,200,255,0.3)';
+          e.currentTarget.style.boxShadow = '0 0 16px rgba(0,200,255,0.12)';
         }}
         data-testid="button-learn-race-car-performance"
       >
         <span className="flex items-center justify-center gap-2">
-          Learn About Race Car Performance
-          <ArrowRight className="h-4 w-4" />
+          Learn More
+          <ArrowRight className="h-3.5 w-3.5" />
         </span>
       </button>
     </div>
@@ -1080,88 +1063,108 @@ export default function Dashboard() {
       {/* Performance Insights Card - Real Data Fetching */}
       {activeVehicle && <PerformanceInsightsCard key={activeVehicle.id} vehicleId={activeVehicle.id} />}
 
-      {/* Quick Stats Row - Compact Glassmorphism Design */}
-      <div className="space-y-5 mt-6">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-gradient-to-br from-purple-500/15 to-pink-500/5 border border-purple-500/15">
-            <BarChart3 className="h-4 w-4 text-purple-400" />
-          </div>
-          <h2 className="text-base font-medium text-white/90">Quick Stats</h2>
+      {/* Vehicle Stats Section - 3 Cards Top Row, 1 Card Bottom */}
+      <div className="space-y-7">
+        {/* Section Title */}
+        <div className="flex items-center gap-2.5">
+          <BarChart3 className="h-5 w-5 text-emerald-400" />
+          <h2 className="text-base font-semibold text-white tracking-tight">Vehicle Stats</h2>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Top Row - 3 Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
           {/* Total Vehicles */}
           <div
-            className="relative p-4 rounded-xl backdrop-blur-md border border-cyan-500/10 transition-all duration-300 hover:border-cyan-400/25 hover:shadow-[0_0_12px_rgba(0,255,255,0.05)]"
+            className="transition-all duration-300 hover:border-cyan-400/35 hover:shadow-[0_0_20px_rgba(0,255,255,0.08)]"
             style={{
-              background: 'rgba(0,30,40,0.4)',
+              background: 'rgba(15, 20, 35, 0.45)',
+              backdropFilter: 'blur(12px)',
+              borderRadius: '14px',
+              border: '1px solid rgba(40, 255, 240, 0.15)',
+              boxShadow: '0 0 12px rgba(0, 255, 255, 0.05)',
+              padding: '20px'
             }}
             data-testid="card-stat-0"
           >
-            <div className="space-y-2">
+            <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-[10px] font-medium text-cyan-400/60 uppercase tracking-widest">Vehicles</p>
-                <Car className="h-3.5 w-3.5 text-cyan-400/30" />
+                <p className="text-[10px] font-medium text-cyan-400/60 uppercase tracking-widest">Total Vehicles</p>
+                <Car className="h-4 w-4 text-cyan-400/40" />
               </div>
-              <p className="text-xl font-bold text-white">{stats.totalVehicles}</p>
-              <p className="text-[10px] text-white/25">Registered</p>
+              <p className="text-2xl font-bold text-white">{stats.totalVehicles}</p>
+              <p className="text-xs text-white/40">Registered</p>
             </div>
           </div>
 
           {/* Services This Month */}
           <div
-            className="relative p-4 rounded-xl backdrop-blur-md border border-emerald-500/10 transition-all duration-300 hover:border-emerald-400/25 hover:shadow-[0_0_12px_rgba(16,185,129,0.05)]"
+            className="transition-all duration-300 hover:border-emerald-400/35 hover:shadow-[0_0_20px_rgba(16,185,129,0.08)]"
             style={{
-              background: 'rgba(0,30,40,0.4)',
+              background: 'rgba(15, 20, 35, 0.45)',
+              backdropFilter: 'blur(12px)',
+              borderRadius: '14px',
+              border: '1px solid rgba(40, 255, 240, 0.15)',
+              boxShadow: '0 0 12px rgba(0, 255, 255, 0.05)',
+              padding: '20px'
             }}
             data-testid="card-stat-1"
           >
-            <div className="space-y-2">
+            <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-[10px] font-medium text-emerald-400/60 uppercase tracking-widest">Services</p>
-                <Wrench className="h-3.5 w-3.5 text-emerald-400/30" />
+                <p className="text-[10px] font-medium text-emerald-400/60 uppercase tracking-widest">Services This Month</p>
+                <Wrench className="h-4 w-4 text-emerald-400/40" />
               </div>
-              <p className="text-xl font-bold text-white">{stats.servicesThisMonth}</p>
-              <p className="text-[10px] text-white/25">This Month</p>
+              <p className="text-2xl font-bold text-white">{stats.servicesThisMonth}</p>
+              <p className="text-xs text-white/40">Completed</p>
             </div>
           </div>
 
           {/* Next Service Due */}
           <div
-            className="relative p-4 rounded-xl backdrop-blur-md border border-amber-500/10 transition-all duration-300 hover:border-amber-400/25 hover:shadow-[0_0_12px_rgba(245,158,11,0.05)]"
+            className="transition-all duration-300 hover:border-amber-400/35 hover:shadow-[0_0_20px_rgba(245,158,11,0.08)]"
             style={{
-              background: 'rgba(0,30,40,0.4)',
+              background: 'rgba(15, 20, 35, 0.45)',
+              backdropFilter: 'blur(12px)',
+              borderRadius: '14px',
+              border: '1px solid rgba(40, 255, 240, 0.15)',
+              boxShadow: '0 0 12px rgba(0, 255, 255, 0.05)',
+              padding: '20px'
             }}
             data-testid="card-stat-2"
           >
-            <div className="space-y-2">
+            <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <p className="text-[10px] font-medium text-amber-400/60 uppercase tracking-widest">Next Due</p>
-                <Calendar className="h-3.5 w-3.5 text-amber-400/30" />
+                <p className="text-[10px] font-medium text-amber-400/60 uppercase tracking-widest">Next Service</p>
+                <Calendar className="h-4 w-4 text-amber-400/40" />
               </div>
-              <p className="text-base font-bold text-white truncate">{nextServiceText}</p>
-              <p className="text-[10px] text-white/25 truncate">{nextServiceDescription}</p>
+              <p className="text-lg font-bold text-white truncate">{nextServiceText}</p>
+              <p className="text-xs text-white/40 truncate">{nextServiceDescription}</p>
             </div>
           </div>
+        </div>
 
-          {/* Total Mileage */}
-          <div
-            className="relative p-4 rounded-xl backdrop-blur-md border border-purple-500/10 transition-all duration-300 hover:border-purple-400/25 hover:shadow-[0_0_12px_rgba(168,85,247,0.05)]"
-            style={{
-              background: 'rgba(0,30,40,0.4)',
-            }}
-            data-testid="card-stat-3"
-          >
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <p className="text-[10px] font-medium text-purple-400/60 uppercase tracking-widest">Mileage</p>
-                <TrendingUp className="h-3.5 w-3.5 text-purple-400/30" />
-              </div>
-              <p className="text-xl font-bold text-white">{stats.totalMileage.toLocaleString()}</p>
-              <p className="text-[10px] text-white/25">
-                {activeVehicle ? `${activeVehicle.year} ${activeVehicle.make}` : 'All Vehicles'}
-              </p>
+        {/* Bottom Row - Full Width Total Mileage */}
+        <div
+          className="transition-all duration-300 hover:border-purple-400/35 hover:shadow-[0_0_20px_rgba(168,85,247,0.08)]"
+          style={{
+            background: 'rgba(15, 20, 35, 0.45)',
+            backdropFilter: 'blur(12px)',
+            borderRadius: '14px',
+            border: '1px solid rgba(40, 255, 240, 0.15)',
+            boxShadow: '0 0 12px rgba(0, 255, 255, 0.05)',
+            padding: '20px'
+          }}
+          data-testid="card-stat-3"
+        >
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-[10px] font-medium text-purple-400/60 uppercase tracking-widest">Total Mileage</p>
+              <TrendingUp className="h-4 w-4 text-purple-400/40" />
             </div>
+            <p className="text-2xl font-bold text-white">{stats.totalMileage.toLocaleString()} mi</p>
+            <p className="text-xs text-white/40">
+              {activeVehicle ? `${activeVehicle.year} ${activeVehicle.make}` : 'All Vehicles'}
+            </p>
           </div>
         </div>
       </div>
