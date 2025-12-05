@@ -32,7 +32,7 @@ import { NextBookingTile } from "@/components/next-booking-tile";
 import { SystemHealthTooltip } from "@/components/system-health-tooltip";
 import { EvoSyncPredictiveMaintenance } from "@/components/evosync-predictive-maintenance";
 
-// Performance Insights Component
+// Performance Insights Component - Premium Glassmorphism Design
 function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
   const [specs, setSpecs] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -64,11 +64,15 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
 
   if (loading) {
     return (
-      <Card style={{ background: 'var(--box-bg)', borderColor: 'var(--box-border)', boxShadow: 'var(--box-shadow)' }} className="border">
-        <CardContent className="pt-6">
-          <Skeleton className="h-32" />
-        </CardContent>
-      </Card>
+      <div className="space-y-6">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-6 w-6 rounded-full" />
+          <Skeleton className="h-6 w-48" />
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}
+        </div>
+      </div>
     );
   }
 
@@ -81,122 +85,125 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
 
   // Rating scale based on power-to-weight ratio
   let rating = "Poor";
-  let ratingColor = "text-red-500";
+  let ratingColor = "text-red-400";
+  let ratingGradient = "from-red-500 to-red-600";
+  let ratingPercent = 15;
   
   if (ratio > 0.13) {
     rating = "Track Level";
-    ratingColor = "text-amber-500";
+    ratingColor = "text-amber-400";
+    ratingGradient = "from-amber-400 via-orange-500 to-red-500";
+    ratingPercent = 100;
   } else if (ratio >= 0.10) {
     rating = "High Performance";
-    ratingColor = "text-cyan-500";
+    ratingColor = "text-cyan-400";
+    ratingGradient = "from-cyan-400 to-blue-500";
+    ratingPercent = 85;
   } else if (ratio >= 0.08) {
     rating = "Strong";
-    ratingColor = "text-green-500";
+    ratingColor = "text-emerald-400";
+    ratingGradient = "from-emerald-400 to-green-500";
+    ratingPercent = 70;
   } else if (ratio >= 0.05) {
     rating = "Moderate";
-    ratingColor = "text-yellow-500";
+    ratingColor = "text-yellow-400";
+    ratingGradient = "from-yellow-400 to-amber-500";
+    ratingPercent = 50;
   }
 
-  let summary = "Performance limited — focused on comfort and efficiency.";
-  if (rating === "Track Level") summary = "Exceptional performance — capable of spirited track driving.";
-  else if (rating === "High Performance") summary = "Strong acceleration and responsive handling.";
-  else if (rating === "Strong") summary = "Good acceleration for everyday and weekend driving.";
-  else if (rating === "Moderate") summary = "Balanced performance with everyday reliability.";
-
-  // Determine if data is incomplete
-  const dataIncomplete = !hp || !torque || !weight;
+  const statsData = [
+    { label: "Horsepower", value: hp ? `${hp}` : "—", unit: "hp", testId: "text-horsepower" },
+    { label: "Torque", value: torque ? `${torque}` : "—", unit: "lb-ft", testId: "text-torque" },
+    { label: "Power/Weight", value: ratio ? `${ratio.toFixed(3)}` : "—", unit: "hp/lb", testId: "text-power-to-weight" },
+    { label: "0–60 mph", value: z60 ? `${z60}` : "—", unit: "sec", testId: "text-zero-to-sixty" },
+  ];
 
   return (
-    <Card style={{ background: 'var(--box-bg)', borderColor: 'var(--box-border)', boxShadow: 'var(--box-shadow)' }} className="border relative overflow-hidden hover-elevate">
-      <CardHeader className="pb-4 border-b border-white/10">
-        <div className="flex items-center gap-2">
+    <div className="space-y-8">
+      {/* Section Header */}
+      <div className="flex items-center gap-3">
+        <div className="p-2 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-500/10 border border-cyan-500/20">
           <Gauge className="h-5 w-5 text-cyan-400" />
-          <CardTitle className="text-lg">Performance Insights</CardTitle>
         </div>
-        {engine && <p className="text-xs text-cyan-300/80 mt-2">{engine}</p>}
-      </CardHeader>
-      <CardContent className="space-y-5 pt-5">
-        {/* 4-Column Metrics Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          {/* Horsepower */}
-          <div className="space-y-1.5 p-3 rounded-lg" style={{ background: 'rgba(0, 255, 255, 0.05)', borderColor: 'rgba(0, 255, 255, 0.2)' }} className="border">
-            <p className="text-xs text-muted-foreground/80">Horsepower</p>
-            <p className="text-2xl font-bold text-cyan-400" data-testid="text-horsepower">
-              {hp ? `${hp}` : "N/A"}
-            </p>
-            <p className="text-xs text-muted-foreground/60">hp</p>
-          </div>
-
-          {/* Torque */}
-          <div className="space-y-1.5 p-3 rounded-lg" style={{ background: 'rgba(0, 255, 255, 0.05)', borderColor: 'rgba(0, 255, 255, 0.2)' }} className="border">
-            <p className="text-xs text-muted-foreground/80">Torque</p>
-            <p className="text-2xl font-bold text-cyan-400" data-testid="text-torque">
-              {torque ? `${torque}` : "N/A"}
-            </p>
-            <p className="text-xs text-muted-foreground/60">lb-ft</p>
-          </div>
-
-          {/* Power-to-Weight */}
-          <div className="space-y-1.5 p-3 rounded-lg" style={{ background: 'rgba(0, 255, 255, 0.05)', borderColor: 'rgba(0, 255, 255, 0.2)' }} className="border">
-            <p className="text-xs text-muted-foreground/80">Power-to-Weight</p>
-            <p className="text-2xl font-bold text-cyan-400" data-testid="text-power-to-weight">
-              {ratio ? `${ratio.toFixed(4)}` : "N/A"}
-            </p>
-            <p className="text-xs text-muted-foreground/60">hp/lb</p>
-          </div>
-
-          {/* 0-60 Time */}
-          <div className="space-y-1.5 p-3 rounded-lg" style={{ background: 'rgba(0, 255, 255, 0.05)', borderColor: 'rgba(0, 255, 255, 0.2)' }} className="border">
-            <p className="text-xs text-muted-foreground/80">0–60 mph</p>
-            <p className="text-2xl font-bold text-cyan-400" data-testid="text-zero-to-sixty">
-              {z60 ? `${z60}` : "N/A"}
-            </p>
-            <p className="text-xs text-muted-foreground/60">seconds</p>
-          </div>
+        <div>
+          <h2 className="text-lg font-semibold text-white">Performance Insights</h2>
+          {engine && <p className="text-xs text-cyan-400/70 mt-0.5">{engine}</p>}
         </div>
+      </div>
 
-        {/* Performance Rating Section */}
-        <div className="space-y-3 pt-2 border-t border-white/10">
-          <p className="text-sm font-semibold text-foreground">Performance Rating</p>
-          <div className="flex items-center gap-3">
-            <div className="flex-1">
-              {/* Visual Rating Meter */}
-              <div className="flex gap-1.5 h-2">
-                <div className={`flex-1 rounded-full ${ratio > 0.13 ? 'bg-amber-500' : ratio > 0.10 ? 'bg-cyan-500' : 'bg-white/20'}`} />
-                <div className={`flex-1 rounded-full ${ratio > 0.10 ? 'bg-cyan-500' : ratio > 0.08 ? 'bg-green-500' : 'bg-white/20'}`} />
-                <div className={`flex-1 rounded-full ${ratio > 0.08 ? 'bg-green-500' : ratio > 0.05 ? 'bg-yellow-500' : 'bg-white/20'}`} />
-                <div className={`flex-1 rounded-full ${ratio > 0.05 ? 'bg-yellow-500' : 'bg-red-500'}`} />
+      {/* 4-Card Stats Grid - Glassmorphism */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+        {statsData.map((stat) => (
+          <div
+            key={stat.label}
+            className="relative p-5 rounded-2xl backdrop-blur-xl border border-white/10 transition-all duration-300 hover:border-cyan-500/30 hover:shadow-[0_0_30px_rgba(0,255,255,0.1)] group"
+            style={{
+              background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)',
+            }}
+          >
+            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-cyan-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className="relative space-y-3">
+              <p className="text-xs font-medium text-white/50 uppercase tracking-wider">{stat.label}</p>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-3xl font-bold text-white" data-testid={stat.testId}>
+                  {stat.value}
+                </span>
+                <span className="text-sm text-white/40">{stat.unit}</span>
               </div>
             </div>
-            <span className={`text-sm font-semibold whitespace-nowrap ${ratingColor}`} data-testid="text-performance-rating">
-              {rating}
-            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* Centered Performance Rating Bar */}
+      <div className="flex flex-col items-center space-y-4 py-4">
+        <p className="text-xs font-medium text-white/50 uppercase tracking-wider">Performance Rating</p>
+        
+        {/* Gradient Progress Bar */}
+        <div className="w-full max-w-md">
+          <div className="relative h-3 rounded-full bg-white/5 border border-white/10 overflow-hidden">
+            <div 
+              className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r ${ratingGradient} transition-all duration-700 ease-out`}
+              style={{ width: `${ratingPercent}%` }}
+            />
+            <div 
+              className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r ${ratingGradient} blur-sm opacity-50 transition-all duration-700 ease-out`}
+              style={{ width: `${ratingPercent}%` }}
+            />
           </div>
         </div>
 
-        {/* Summary and Warnings */}
-        <p className="text-sm text-muted-foreground/80 italic">{summary}</p>
+        {/* Rating Label */}
+        <span className={`text-base font-semibold ${ratingColor}`} data-testid="text-performance-rating">
+          {rating}
+        </span>
+      </div>
 
-        {/* Learn About Race Car Performance Tab */}
-        <div 
-          className="learn-performance-tab" 
-          onClick={() => navigate('/vizo-knowledge-grid?tab=performance')}
-          data-testid="button-learn-race-car-performance"
-        >
-          <span>Learn About Race Car Performance</span>
-          <span className="arrow">→</span>
-        </div>
-
-        {dataIncomplete && (
-          <div className="flex items-start gap-2 p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
-            <AlertCircle className="h-4 w-4 text-yellow-500 mt-0.5 flex-shrink-0" />
-            <p className="text-xs text-yellow-500/90">
-              Vehicle data incomplete. Update engine specs to improve accuracy.
-            </p>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+      {/* CTA Button - Neon Blue Glow */}
+      <button
+        onClick={() => navigate('/vizo-knowledge-grid?tab=performance')}
+        className="w-full py-4 px-6 rounded-xl font-semibold text-white text-sm transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+        style={{
+          background: 'linear-gradient(135deg, rgba(0,180,255,0.15) 0%, rgba(0,120,255,0.1) 100%)',
+          border: '1px solid rgba(0,200,255,0.3)',
+          boxShadow: '0 0 20px rgba(0,200,255,0.15), inset 0 1px 0 rgba(255,255,255,0.1)',
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.boxShadow = '0 0 40px rgba(0,200,255,0.3), inset 0 1px 0 rgba(255,255,255,0.1)';
+          e.currentTarget.style.borderColor = 'rgba(0,220,255,0.5)';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.boxShadow = '0 0 20px rgba(0,200,255,0.15), inset 0 1px 0 rgba(255,255,255,0.1)';
+          e.currentTarget.style.borderColor = 'rgba(0,200,255,0.3)';
+        }}
+        data-testid="button-learn-race-car-performance"
+      >
+        <span className="flex items-center justify-center gap-2">
+          Learn About Race Car Performance
+          <ArrowRight className="h-4 w-4" />
+        </span>
+      </button>
+    </div>
   );
 }
 
@@ -1073,85 +1080,90 @@ export default function Dashboard() {
       {/* Performance Insights Card - Real Data Fetching */}
       {activeVehicle && <PerformanceInsightsCard key={activeVehicle.id} vehicleId={activeVehicle.id} />}
 
-      {/* Learn About Race Car Performance Button */}
-      <Link href="/vizo" data-testid="button-learn-performance">
-        <div
-          className="w-full h-[45px] flex items-center justify-between px-[18px] rounded-[12px] cursor-pointer transition-all duration-300"
-          style={{
-            background: 'var(--box-bg)',
-            border: '1px solid var(--box-border)',
-            boxShadow: 'var(--box-shadow)'
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.boxShadow = '0 0 12px var(--accent-glow)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.boxShadow = 'var(--box-shadow)';
-          }}
-        >
-          <span className="text-sm font-semibold text-white">Learn About Race Car Performance</span>
-          <ChevronRight className="h-4 w-4 text-white/70" />
+      {/* Quick Stats Row - Compact Glassmorphism Design */}
+      <div className="space-y-5 mt-6">
+        <div className="flex items-center gap-2">
+          <div className="p-1.5 rounded-lg bg-gradient-to-br from-purple-500/15 to-pink-500/5 border border-purple-500/15">
+            <BarChart3 className="h-4 w-4 text-purple-400" />
+          </div>
+          <h2 className="text-base font-medium text-white/90">Quick Stats</h2>
         </div>
-      </Link>
 
-      {/* Stat Cards Section */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-        {/* Stat Cards */}
-        {[
-          { 
-            title: t('dashboard.totalVehicles'), 
-            value: stats.totalVehicles, 
-            icon: Car, 
-            color: "primary",
-            gradient: "from-primary/20 via-primary/10 to-primary/5",
-            description: t('dashboard.registeredVehicles'),
-            accentColor: "bg-primary"
-          },
-          { 
-            title: t('dashboard.servicesThisMonth'), 
-            value: stats.servicesThisMonth, 
-            icon: Wrench, 
-            color: "accent",
-            gradient: "from-accent/20 via-accent/10 to-accent/5",
-            description: t('dashboard.completedServices'),
-            accentColor: "bg-accent"
-          },
-          { 
-            title: t('dashboard.nextServiceDue'), 
-            value: nextServiceText, 
-            icon: Calendar, 
-            color: nextServiceDueForActiveVehicle?.dueStatus === 'overdue' ? "destructive" : nextServiceDueForActiveVehicle?.dueStatus === 'due_soon' ? "yellow-500" : "chart-2",
-            gradient: nextServiceDueForActiveVehicle?.dueStatus === 'overdue' ? "from-destructive/20 via-destructive/10 to-destructive/5" : nextServiceDueForActiveVehicle?.dueStatus === 'due_soon' ? "from-yellow-500/20 via-yellow-500/10 to-yellow-500/5" : "from-chart-2/20 via-chart-2/10 to-chart-2/5",
-            description: nextServiceDescription,
-            accentColor: nextServiceDueForActiveVehicle?.dueStatus === 'overdue' ? "bg-destructive" : nextServiceDueForActiveVehicle?.dueStatus === 'due_soon' ? "bg-yellow-500" : "bg-chart-2"
-          },
-          { 
-            title: t('dashboard.totalMileage'), 
-            value: stats.totalMileage.toLocaleString(), 
-            icon: TrendingUp, 
-            color: "purple-500",
-            gradient: "from-purple-500/20 via-purple-500/10 to-purple-500/5",
-            description: activeVehicle ? `${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}` : t('dashboard.acrossAllVehicles'),
-            accentColor: "bg-purple-500"
-          },
-        ].map((stat, idx) => {
-          const Icon = stat.icon;
-          return (
-            <Card key={idx} className={`border-primary/10 bg-gradient-to-br ${stat.gradient} shadow-sm relative overflow-hidden group hover-elevate`} data-testid={`card-stat-${idx}`}>
-              <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-transparent -z-10" />
-              <CardContent className="pt-4 pb-4 px-4">
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <Icon className="h-4 w-4 text-primary flex-shrink-0" />
-                  <p className="text-xs text-muted-foreground text-right">{stat.description}</p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-2xl font-bold text-foreground">{stat.value}</p>
-                  <p className="text-xs text-muted-foreground">{stat.title}</p>
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Total Vehicles */}
+          <div
+            className="relative p-4 rounded-xl backdrop-blur-md border border-cyan-500/10 transition-all duration-300 hover:border-cyan-400/25 hover:shadow-[0_0_12px_rgba(0,255,255,0.05)]"
+            style={{
+              background: 'rgba(0,30,40,0.4)',
+            }}
+            data-testid="card-stat-0"
+          >
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-medium text-cyan-400/60 uppercase tracking-widest">Vehicles</p>
+                <Car className="h-3.5 w-3.5 text-cyan-400/30" />
+              </div>
+              <p className="text-xl font-bold text-white">{stats.totalVehicles}</p>
+              <p className="text-[10px] text-white/25">Registered</p>
+            </div>
+          </div>
+
+          {/* Services This Month */}
+          <div
+            className="relative p-4 rounded-xl backdrop-blur-md border border-emerald-500/10 transition-all duration-300 hover:border-emerald-400/25 hover:shadow-[0_0_12px_rgba(16,185,129,0.05)]"
+            style={{
+              background: 'rgba(0,30,40,0.4)',
+            }}
+            data-testid="card-stat-1"
+          >
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-medium text-emerald-400/60 uppercase tracking-widest">Services</p>
+                <Wrench className="h-3.5 w-3.5 text-emerald-400/30" />
+              </div>
+              <p className="text-xl font-bold text-white">{stats.servicesThisMonth}</p>
+              <p className="text-[10px] text-white/25">This Month</p>
+            </div>
+          </div>
+
+          {/* Next Service Due */}
+          <div
+            className="relative p-4 rounded-xl backdrop-blur-md border border-amber-500/10 transition-all duration-300 hover:border-amber-400/25 hover:shadow-[0_0_12px_rgba(245,158,11,0.05)]"
+            style={{
+              background: 'rgba(0,30,40,0.4)',
+            }}
+            data-testid="card-stat-2"
+          >
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-medium text-amber-400/60 uppercase tracking-widest">Next Due</p>
+                <Calendar className="h-3.5 w-3.5 text-amber-400/30" />
+              </div>
+              <p className="text-base font-bold text-white truncate">{nextServiceText}</p>
+              <p className="text-[10px] text-white/25 truncate">{nextServiceDescription}</p>
+            </div>
+          </div>
+
+          {/* Total Mileage */}
+          <div
+            className="relative p-4 rounded-xl backdrop-blur-md border border-purple-500/10 transition-all duration-300 hover:border-purple-400/25 hover:shadow-[0_0_12px_rgba(168,85,247,0.05)]"
+            style={{
+              background: 'rgba(0,30,40,0.4)',
+            }}
+            data-testid="card-stat-3"
+          >
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-medium text-purple-400/60 uppercase tracking-widest">Mileage</p>
+                <TrendingUp className="h-3.5 w-3.5 text-purple-400/30" />
+              </div>
+              <p className="text-xl font-bold text-white">{stats.totalMileage.toLocaleString()}</p>
+              <p className="text-[10px] text-white/25">
+                {activeVehicle ? `${activeVehicle.year} ${activeVehicle.make}` : 'All Vehicles'}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
     </div>
