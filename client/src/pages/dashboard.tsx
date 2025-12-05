@@ -180,7 +180,7 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
         {/* Learn About Race Car Performance Tab */}
         <div 
           className="learn-performance-tab" 
-          onClick={() => navigate('/vizo')}
+          onClick={() => navigate('/vizo-knowledge-grid')}
           data-testid="button-learn-race-car-performance"
         >
           <span>Learn About Race Car Performance</span>
