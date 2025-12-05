@@ -10,6 +10,7 @@ import { LanguageSelector } from "@/components/language-selector";
 import { DesignCustomizer } from "@/components/design-customizer";
 import { CombinedThemeSettings } from "@/components/combined-theme-settings";
 import { SettingsDropdown } from "@/components/settings-dropdown";
+import { NotificationBell } from "@/components/notification-bell";
 import { loadSavedThemes } from "@/lib/theme-system";
 import { FloatingChat } from "@/components/floating-chat";
 import { ExploreNav } from "@/components/explore-nav";
@@ -388,6 +389,7 @@ function AppContent() {
                     <SidebarTrigger data-testid="button-sidebar-toggle" className="navbar-icon" />
                     <ExploreNav />
                     <CombinedThemeSettings />
+                    <NotificationBell />
                     <SettingsDropdown />
                   </div>
                   <div className="navbar-user ml-auto flex items-center gap-3">
