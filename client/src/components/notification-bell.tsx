@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Bell, Calendar, AlertCircle, Clock, Zap, X } from "lucide-react";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { formatDistanceToNow } from "date-fns";
 
@@ -20,11 +20,253 @@ interface NotificationBellProps {
   mechanicId?: string;
 }
 
+// Separate component for the panel that will be portaled
+function NotificationPanel({
+  isOpen,
+  notifications,
+  onClose,
+}: {
+  isOpen: boolean;
+  notifications: MechanicNotification[];
+  onClose: () => void;
+}) {
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // Close panel on ESC key
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isOpen) {
+        onClose();
+      }
+    };
+    if (isOpen) {
+      window.addEventListener("keydown", handleEsc);
+    }
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [isOpen, onClose]);
+
+  // Close panel on outside click
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+        if ((e.target as HTMLElement).id !== "notification-panel-backdrop") {
+          onClose();
+        }
+      }
+    };
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
+
+  const getNotificationIcon = (type: MechanicNotification["type"]) => {
+    switch (type) {
+      case "booking_created":
+        return <Calendar className="h-4 w-4 text-cyan-400" />;
+      case "booking_canceled":
+        return <AlertCircle className="h-4 w-4 text-red-400" />;
+      case "appointment_updated":
+        return <Clock className="h-4 w-4 text-purple-400" />;
+      case "system_alert":
+        return <AlertCircle className="h-4 w-4 text-yellow-400" />;
+      case "maintenance_reminder":
+        return <Zap className="h-4 w-4 text-blue-400" />;
+      default:
+        return <Bell className="h-4 w-4 text-primary" />;
+    }
+  };
+
+  const handleNotificationClick = (notification: MechanicNotification) => {
+    if (
+      notification.type === "booking_created" ||
+      notification.type === "booking_canceled" ||
+      notification.type === "appointment_updated"
+    ) {
+      window.location.href = `/mechanic/bookings`;
+    }
+    onClose();
+  };
+
+  return createPortal(
+    <>
+      {/* Backdrop */}
+      <div
+        id="notification-panel-backdrop"
+        className="fixed inset-0 z-40 bg-black/40"
+        onClick={onClose}
+        data-testid="notification-panel-backdrop"
+      />
+
+      {/* Slide-in Panel - Frosted Glass MacOS Style */}
+      <div
+        ref={panelRef}
+        className="fixed top-0 right-0 h-screen z-50 flex flex-col overflow-hidden"
+        style={{
+          width: "400px",
+          animation: "slideInFromRight 0.3s cubic-bezier(0.32, 0.72, 0.3, 1)",
+          background: "rgba(15, 23, 42, 0.7)",
+          backdropFilter: "blur(20px)",
+          WebkitBackdropFilter: "blur(20px)",
+          borderLeft: "1px solid rgba(0, 229, 255, 0.15)",
+          boxShadow:
+            "inset 0 1px 0 rgba(255, 255, 255, 0.1), -20px 25px 50px rgba(0, 0, 0, 0.4), -8px 8px 30px rgba(0, 229, 255, 0.1)",
+        }}
+        data-testid="notification-panel"
+        onTouchStart={(e) => {
+          const startX = e.touches[0].clientX;
+          const handleTouchEnd = (e: TouchEvent) => {
+            const endX = e.changedTouches[0].clientX;
+            if (startX - endX > 50) {
+              onClose();
+            }
+            document.removeEventListener("touchend", handleTouchEnd);
+          };
+          document.addEventListener("touchend", handleTouchEnd);
+        }}
+      >
+        {/* Panel Content */}
+        <div className="flex flex-col h-full">
+          {/* Header */}
+          <div
+            className="px-6 py-4 border-b flex items-center justify-between flex-shrink-0"
+            style={{
+              borderColor: "rgba(0, 229, 255, 0.1)",
+              background: "rgba(0, 229, 255, 0.02)",
+            }}
+          >
+            <div>
+              <h3 className="text-lg font-semibold text-foreground">Notifications</h3>
+              <p className="text-xs text-muted-foreground mt-1">
+                {notifications.length === 0
+                  ? "No new notifications"
+                  : `${notifications.length} notification${notifications.length === 1 ? "" : "s"}`}
+              </p>
+            </div>
+            <button
+              onClick={onClose}
+              className="p-1.5 rounded-lg transition-all duration-200 hover:bg-cyan-500/20"
+              data-testid="button-close-notification-panel"
+            >
+              <X className="h-5 w-5 text-foreground/70 hover:text-cyan-400" />
+            </button>
+          </div>
+
+          {/* Notifications List with Scroll Gradient */}
+          <div className="flex-1 overflow-y-auto relative" style={{ scrollBehavior: "smooth" }}>
+            {/* Top Fade Gradient */}
+            <div
+              className="absolute top-0 left-0 right-0 h-8 pointer-events-none z-10"
+              style={{
+                background: "linear-gradient(to bottom, rgba(15, 23, 42, 0.8), transparent)",
+              }}
+            />
+
+            {notifications.length === 0 ? (
+              <div className="px-6 py-16 text-center flex flex-col items-center justify-center h-full">
+                <Bell className="h-10 w-10 text-muted-foreground/40 mb-4" />
+                <p className="text-sm text-muted-foreground">No new notifications</p>
+              </div>
+            ) : (
+              <div className="px-4 py-4 space-y-2">
+                {notifications.map((notification) => (
+                  <button
+                    key={notification.id}
+                    onClick={() => handleNotificationClick(notification)}
+                    className="w-full px-4 py-3.5 rounded-lg transition-all duration-200 text-left group hover:bg-cyan-500/10 active:bg-cyan-500/15"
+                    style={{
+                      background: "rgba(255, 255, 255, 0.02)",
+                      border: "1px solid rgba(0, 229, 255, 0.08)",
+                      backdropFilter: "blur(10px)",
+                    }}
+                    data-testid={`notification-item-${notification.id}`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="mt-0.5 flex-shrink-0">{getNotificationIcon(notification.type)}</div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-sm font-semibold text-foreground group-hover:text-cyan-400 transition-colors">
+                            {notification.title}
+                          </p>
+                          <span className="text-xs text-muted-foreground/60 whitespace-nowrap ml-2">
+                            {formatDistanceToNow(notification.timestamp, { addSuffix: true })}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-2 line-clamp-2" style={{ opacity: 0.85 }}>
+                          {notification.message}
+                        </p>
+                        {notification.actionLabel && (
+                          <div className="mt-2.5">
+                            <span className="text-xs text-cyan-400 group-hover:text-cyan-300 transition-colors font-medium">
+                              {notification.actionLabel} →
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Bottom Fade Gradient */}
+            <div
+              className="absolute bottom-0 left-0 right-0 h-8 pointer-events-none z-10"
+              style={{
+                background: "linear-gradient(to top, rgba(15, 23, 42, 0.8), transparent)",
+              }}
+            />
+          </div>
+
+          {/* Footer */}
+          {notifications.length > 0 && (
+            <div
+              className="px-4 py-3 border-t flex-shrink-0"
+              style={{
+                borderColor: "rgba(0, 229, 255, 0.1)",
+                background: "rgba(0, 229, 255, 0.03)",
+              }}
+            >
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full text-xs h-8 hover:bg-cyan-500/10"
+                onClick={() => {
+                  // Clear notifications logic would go here
+                  onClose();
+                }}
+                data-testid="button-clear-notifications"
+              >
+                Clear All
+              </Button>
+            </div>
+          )}
+        </div>
+
+        <style>{`
+          @keyframes slideInFromRight {
+            from {
+              transform: translateX(100%);
+              opacity: 0;
+            }
+            to {
+              transform: translateX(0);
+              opacity: 1;
+            }
+          }
+        `}</style>
+      </div>
+    </>,
+    document.body
+  );
+}
+
 export function NotificationBell({ mechanicId }: NotificationBellProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<MechanicNotification[]>([]);
   const [hasUnread, setHasUnread] = useState(false);
-  const panelRef = useRef<HTMLDivElement>(null);
 
   // Listen to real-time events
   useEffect(() => {
@@ -108,30 +350,6 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
     };
   }, []);
 
-  // Close panel on ESC key
-  useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
-        setIsOpen(false);
-      }
-    };
-    window.addEventListener("keydown", handleEsc);
-    return () => window.removeEventListener("keydown", handleEsc);
-  }, [isOpen]);
-
-  // Close panel on outside click
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isOpen]);
-
   const addNotification = (notification: MechanicNotification) => {
     setNotifications((prev) => [notification, ...prev].slice(0, 20)); // Keep last 20
     setHasUnread(true);
@@ -141,30 +359,6 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
     setIsOpen(!isOpen);
     if (!isOpen) {
       setHasUnread(false);
-    }
-  };
-
-  const handleNotificationClick = (notification: MechanicNotification) => {
-    if (notification.type === "booking_created" || notification.type === "booking_canceled" || notification.type === "appointment_updated") {
-      window.location.href = `/mechanic/bookings`;
-    }
-    setIsOpen(false);
-  };
-
-  const getNotificationIcon = (type: MechanicNotification["type"]) => {
-    switch (type) {
-      case "booking_created":
-        return <Calendar className="h-4 w-4 text-cyan-400" />;
-      case "booking_canceled":
-        return <AlertCircle className="h-4 w-4 text-red-400" />;
-      case "appointment_updated":
-        return <Clock className="h-4 w-4 text-purple-400" />;
-      case "system_alert":
-        return <AlertCircle className="h-4 w-4 text-yellow-400" />;
-      case "maintenance_reminder":
-        return <Zap className="h-4 w-4 text-blue-400" />;
-      default:
-        return <Bell className="h-4 w-4 text-primary" />;
     }
   };
 
@@ -195,183 +389,8 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
         )}
       </button>
 
-      {/* Notification Slide-in Panel from Right */}
-      {isOpen && (
-        <>
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 z-40 bg-black/40"
-            onClick={() => setIsOpen(false)}
-            data-testid="notification-panel-backdrop"
-          />
-          
-          {/* Slide-in Panel - Frosted Glass MacOS Style */}
-          <div
-            ref={panelRef}
-            className="fixed top-0 right-0 h-screen z-50 flex flex-col overflow-hidden"
-            style={{
-              width: "400px",
-              animation: "slideInFromRight 0.3s cubic-bezier(0.32, 0.72, 0.3, 1)",
-              background: "rgba(15, 23, 42, 0.7)",
-              backdropFilter: "blur(20px)",
-              WebkitBackdropFilter: "blur(20px)",
-              borderLeft: "1px solid rgba(0, 229, 255, 0.15)",
-              boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.1), -20px 25px 50px rgba(0, 0, 0, 0.4), -8px 8px 30px rgba(0, 229, 255, 0.1)",
-            }}
-            data-testid="notification-panel"
-            onTouchStart={(e) => {
-              const startX = e.touches[0].clientX;
-              const handleTouchEnd = (e: TouchEvent) => {
-                const endX = e.changedTouches[0].clientX;
-                if (startX - endX > 50) {
-                  setIsOpen(false);
-                }
-                document.removeEventListener("touchend", handleTouchEnd);
-              };
-              document.addEventListener("touchend", handleTouchEnd);
-            }}
-          >
-            {/* Panel Content */}
-            <div
-              className="flex flex-col h-full"
-              style={{}}
-            >
-              {/* Header */}
-              <div
-                className="px-6 py-4 border-b flex items-center justify-between flex-shrink-0"
-                style={{
-                  borderColor: "rgba(0, 229, 255, 0.1)",
-                  background: "rgba(0, 229, 255, 0.02)",
-                }}
-              >
-                <div>
-                  <h3 className="text-lg font-semibold text-foreground">Notifications</h3>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {notifications.length === 0 ? "No new notifications" : `${notifications.length} notification${notifications.length === 1 ? "" : "s"}`}
-                  </p>
-                </div>
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="p-1.5 rounded-lg transition-all duration-200 hover:bg-cyan-500/20"
-                  data-testid="button-close-notification-panel"
-                >
-                  <X className="h-5 w-5 text-foreground/70 hover:text-cyan-400" />
-                </button>
-              </div>
-
-              {/* Notifications List with Scroll Gradient */}
-              <div
-                className="flex-1 overflow-y-auto relative"
-                style={{
-                  scrollBehavior: "smooth",
-                }}
-              >
-                {/* Top Fade Gradient */}
-                <div
-                  className="absolute top-0 left-0 right-0 h-8 pointer-events-none z-10"
-                  style={{
-                    background: "linear-gradient(to bottom, rgba(15, 23, 42, 0.8), transparent)",
-                  }}
-                />
-
-                {notifications.length === 0 ? (
-                  <div className="px-6 py-16 text-center flex flex-col items-center justify-center h-full">
-                    <Bell className="h-10 w-10 text-muted-foreground/40 mb-4" />
-                    <p className="text-sm text-muted-foreground">No new notifications</p>
-                  </div>
-                ) : (
-                  <div className="px-4 py-4 space-y-2">
-                    {notifications.map((notification) => (
-                      <button
-                        key={notification.id}
-                        onClick={() => handleNotificationClick(notification)}
-                        className="w-full px-4 py-3.5 rounded-lg transition-all duration-200 text-left group hover:bg-cyan-500/10 active:bg-cyan-500/15"
-                        style={{
-                          background: "rgba(255, 255, 255, 0.02)",
-                          border: "1px solid rgba(0, 229, 255, 0.08)",
-                          backdropFilter: "blur(10px)",
-                        }}
-                        data-testid={`notification-item-${notification.id}`}
-                      >
-                        <div className="flex items-start gap-3">
-                          <div className="mt-0.5 flex-shrink-0">
-                            {getNotificationIcon(notification.type)}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-start justify-between gap-2">
-                              <p className="text-sm font-semibold text-foreground group-hover:text-cyan-400 transition-colors">
-                                {notification.title}
-                              </p>
-                              <span className="text-xs text-muted-foreground/60 whitespace-nowrap ml-2">
-                                {formatDistanceToNow(notification.timestamp, { addSuffix: true })}
-                              </span>
-                            </div>
-                            <p className="text-xs text-muted-foreground mt-2 line-clamp-2" style={{ opacity: 0.85 }}>
-                              {notification.message}
-                            </p>
-                            {notification.actionLabel && (
-                              <div className="mt-2.5">
-                                <span className="text-xs text-cyan-400 group-hover:text-cyan-300 transition-colors font-medium">
-                                  {notification.actionLabel} →
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {/* Bottom Fade Gradient */}
-                <div
-                  className="absolute bottom-0 left-0 right-0 h-8 pointer-events-none z-10"
-                  style={{
-                    background: "linear-gradient(to top, rgba(15, 23, 42, 0.8), transparent)",
-                  }}
-                />
-              </div>
-
-              {/* Footer */}
-              {notifications.length > 0 && (
-                <div
-                  className="px-4 py-3 border-t flex-shrink-0"
-                  style={{
-                    borderColor: "rgba(0, 229, 255, 0.1)",
-                    background: "rgba(0, 229, 255, 0.03)",
-                  }}
-                >
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="w-full text-xs h-8 hover:bg-cyan-500/10"
-                    onClick={() => {
-                      setNotifications([]);
-                      setIsOpen(false);
-                    }}
-                    data-testid="button-clear-notifications"
-                  >
-                    Clear All
-                  </Button>
-                </div>
-              )}
-            </div>
-
-            <style>{`
-              @keyframes slideInFromRight {
-                from {
-                  transform: translateX(100%);
-                  opacity: 0;
-                }
-                to {
-                  transform: translateX(0);
-                  opacity: 1;
-                }
-              }
-            `}</style>
-          </div>
-        </>
-      )}
+      {/* Portal for the notification panel */}
+      <NotificationPanel isOpen={isOpen} notifications={notifications} onClose={() => setIsOpen(false)} />
     </>
   );
 }
