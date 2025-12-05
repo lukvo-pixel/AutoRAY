@@ -1,0 +1,94 @@
+// ADD LEFT-SIDE VEHICLE INFO TAB ON VIZO REELS
+// When the user taps the tab, a glass drawer slides out showing the car listing.
+// Drawer includes: year, make, model, price, mileage, condition, photos, link to Car Finder.
+
+// 1. In the VizoReel component, ADD STATE:
+
+const [showVehicleInfo, setShowVehicleInfo] = useState(false);
+
+// 2. ADD THE LEFT-SIDE TAB:
+
+<div
+  className="
+    absolute left-0 top-1/2 -translate-y-1/2
+    bg-white/10 backdrop-blur-xl
+    border border-white/20
+    px-3 py-2
+    rounded-r-xl cursor-pointer
+    shadow-[0_0_18px_rgba(0,200,255,0.35)]
+    hover:bg-white/20 transition
+    z-40
+  "
+  onClick={() => setShowVehicleInfo(true)}
+>
+  <span className="text-white text-sm font-medium">
+    Vehicle Info
+  </span>
+</div>
+
+// 3. ADD THE SLIDING DRAWER PANEL:
+
+{showVehicleInfo && (
+  <div
+    className="
+      absolute left-0 top-0 h-full w-80
+      bg-black/40 backdrop-blur-2xl
+      border-r border-white/20
+      p-4 flex flex-col gap-4
+      animate-slideIn
+      z-50
+    "
+  >
+    <button
+      onClick={() => setShowVehicleInfo(false)}
+      className="self-end text-white/60 hover:text-white"
+    >
+      ✕
+    </button>
+
+    <h2 className="text-white text-lg font-semibold">Vehicle Details</h2>
+
+    <div className="text-white/80 text-sm space-y-1">
+      <p><strong>Year:</strong> {reel.vehicle?.year}</p>
+      <p><strong>Make:</strong> {reel.vehicle?.make}</p>
+      <p><strong>Model:</strong> {reel.vehicle?.model}</p>
+      <p><strong>Condition:</strong> {reel.vehicle?.condition}</p>
+      <p><strong>Mileage:</strong> {reel.vehicle?.mileage}</p>
+      <p><strong>Price:</strong> ${reel.vehicle?.price}</p>
+    </div>
+
+    {/* PHOTO STRIP */}
+    <div className="flex overflow-x-auto gap-2 mt-3">
+      {reel.vehicle?.photos?.map((photo, i) => (
+        <img
+          key={i}
+          src={photo}
+          className="w-24 h-16 rounded-lg object-cover border border-white/20"
+        />
+      ))}
+    </div>
+
+    {/* LINK TO CAR FINDER */}
+    <button
+      onClick={() => navigate(`/car-finder/${reel.vehicle?.id}`)}
+      className="
+        mt-auto bg-blue-500/30 text-white
+        px-3 py-2 rounded-lg border border-blue-400/40
+        hover:bg-blue-500/50 transition
+      "
+    >
+      View Full Listing →
+    </button>
+  </div>
+)}
+
+// 4. ADD THE SLIDE-IN ANIMATION TO GLOBAL CSS:
+
+@keyframes slideIn {
+  from { transform: translateX(-100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.animate-slideIn {
+  animation: slideIn 0.3s ease-out forwards;
+}
