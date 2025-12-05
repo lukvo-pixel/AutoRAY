@@ -1,0 +1,140 @@
+UPDATE THE ENTIRE VIZO REEL UI TO A GLASSMORPHIC THEME.
+
+Apply these changes globally to the Vizo Reel page (VizoFeed, ReelPage, or VideoPlayer components).
+
+===========================
+✓ 1. VIDEO CONTAINER STYLE
+===========================
+Wrap the video inside a glass panel:
+
+<div className="
+  mx-auto
+  w-[380px] sm:w-[420px]
+  rounded-[28px]
+  bg-white/5
+  backdrop-blur-xl
+  border border-white/10
+  shadow-[0_8px_25px_rgba(0,0,0,0.35)]
+  overflow-hidden
+">
+
+The video must fill this container with rounded corners.
+
+===============================
+✓ 2. BACKGROUND OF THE PAGE
+===============================
+Replace the plain black background with:
+
+- smooth gradient → `bg-gradient-to-b from-[#050505] to-[#0b0b0b]`
+- radial glow behind the reel:
+  Add:
+  <div className="absolute top-1/3 left-1/2 -translate-x-1/2 
+    w-[600px] h-[600px] rounded-full
+    bg-cyan-500/10 blur-3xl">
+  </div>
+
+===============================
+✓ 3. ACTION BUTTON SIDEBAR
+===============================
+Update the sidebar (heart, comment, share, save, AI button, + button, etc.) to a glass vertical pill:
+
+<div className="
+  fixed right-8 top-1/2 -translate-y-1/2
+  flex flex-col gap-4
+  bg-white/5 backdrop-blur-xl
+  border border-white/10
+  shadow-[0_8px_25px_rgba(0,0,0,0.45)]
+  rounded-3xl px-3 py-5
+">
+
+Icons inside each circle:
+
+<div className="
+  w-12 h-12 rounded-full
+  bg-white/10 backdrop-blur-xl
+  border border-white/10
+  flex items-center justify-center
+  hover:bg-white/20
+  transition
+">
+
+============================
+✓ 4. TOP “Vizo | Live” PILL
+============================
+Use a premium glass dynamic island design:
+
+<div
+  className="
+    absolute top-5 left-1/2 -translate-x-1/2
+    px-5 h-[38px]
+    rounded-full
+    bg-white/10 backdrop-blur-2xl
+    border border-white/10
+    shadow-[0_0_20px_rgba(0,200,255,0.25)]
+    flex items-center justify-center
+    text-white/90 text-sm font-medium tracking-wide
+    cursor-pointer select-none
+    transition-transform hover:scale-[1.04]
+  "
+>
+  Vizo&nbsp;|&nbsp;Live
+</div>
+
+===============================
+✓ 5. PROFILE + CAPTION SECTION
+===============================
+Make the caption area glass too:
+
+<div className="
+  absolute bottom-5 left-5
+  px-4 py-3
+  rounded-2xl
+  bg-white/10 backdrop-blur-xl
+  border border-white/10
+  shadow-[0_4px_12px_rgba(0,0,0,0.35)]
+  max-w-[70%]
+">
+
+===============================
+✓ 6. SAVED REELS + MY CLIPS
+===============================
+Ensure these pages ALSO follow glass look:
+
+Card layout:
+
+<div className="
+  bg-white/5 backdrop-blur-xl
+  border border-white/10
+  rounded-3xl
+  shadow-[0_6px_20px_rgba(0,0,0,0.45)]
+  p-4
+">
+
+===============================
+✓ 7. REMOVE ALL OLD DARK BLOCKS
+===============================
+Delete:
+- pure black backgrounds (#000)
+- solid rectangles
+- old borders
+- old circles without glass.
+
+Replace all with:
+- `bg-white/5`
+- `bg-white/10`
+- `backdrop-blur-xl`
+- soft borders border-white/10
+
+===============================
+✓ 8. RETURN UPDATED COMPONENTS
+===============================
+Return the FULL updated Vizo Reel UI components:
+- ReelPage
+- ReelVideoPlayer
+- ActionSidebar
+- CaptionOverlay
+- SavedReelsPage
+- MyVizoClipsPage
+- Any modified CSS or Tailwind classes.
+
+Make sure everything matches modern glassmorphism + neon cyan accent aesthetic.

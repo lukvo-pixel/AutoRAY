@@ -25,8 +25,11 @@ export default function SavedReels() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-black pt-20 pb-12 px-6">
-      <div className="max-w-6xl mx-auto">
+    <div className="min-h-screen w-full bg-gradient-to-b from-[#050505] to-[#0b0b0b] pt-20 pb-12 px-6">
+      {/* Radial Glow Background */}
+      <div className="fixed top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-cyan-500/10 blur-3xl pointer-events-none" />
+
+      <div className="max-w-6xl mx-auto relative z-10">
         {/* Header */}
         <div className="mb-12">
           <div className="flex items-center gap-3 mb-2">
@@ -54,7 +57,7 @@ export default function SavedReels() {
             {savedReels.map((saved) => (
               <Card
                 key={saved.id}
-                className="overflow-hidden bg-white/5 backdrop-blur-xl border border-white/10 hover:border-cyan-400/50 hover:shadow-[0_0_30px_rgba(34,211,238,0.3)] transition-all duration-300 cursor-pointer group"
+                className="overflow-hidden bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl shadow-[0_6px_20px_rgba(0,0,0,0.45)] hover:border-cyan-400/50 hover:shadow-[0_0_30px_rgba(34,211,238,0.3)] transition-all duration-300 cursor-pointer group"
                 onClick={() => window.location.href = `/vizo?id=${saved.vizoId}`}
                 data-testid={`saved-reel-${saved.vizoId}`}
               >
