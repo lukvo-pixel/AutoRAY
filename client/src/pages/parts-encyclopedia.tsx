@@ -28,6 +28,66 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { partsDatabase, type PartInfo, performanceMetrics, type PerformanceMetric } from "@/data/parts";
 
+// Modification Categories Data
+const modificationCategories = [
+  {
+    id: "engine-performance",
+    title: "Engine Performance Mods",
+    description: "Boost horsepower and torque with turbo, supercharger, and ECU tuning",
+    icon: Flame,
+    items: ["Cold Air Intake", "Performance Exhaust", "Turbocharger Kits", "Supercharger Kits", "ECU Tune (Stage 1–3)", "Intercooler Upgrades", "Fuel Injector / Pump Upgrades"]
+  },
+  {
+    id: "drivetrain",
+    title: "Drivetrain Mods",
+    description: "Improve handling and power delivery through drivetrain upgrades",
+    icon: Navigation,
+    items: ["Short-Throw Shifter", "Upgraded Clutch", "Lightweight Flywheel", "Limited Slip Differential", "Carbon Driveshaft"]
+  },
+  {
+    id: "wheels-tires",
+    title: "Wheels & Tires Mods",
+    description: "Enhance grip and appearance with performance wheels and tires",
+    icon: CircuitBoard,
+    items: ["Performance Tires", "Forged Wheels", "Wheel Spacers", "Staggered Wheel Setup"]
+  },
+  {
+    id: "brakes",
+    title: "Brake Mods",
+    description: "Upgrade stopping power and braking performance",
+    icon: Zap,
+    items: ["Big Brake Kit", "Performance Brake Pads", "Drilled / Slotted Rotors", "Stainless Brake Lines"]
+  },
+  {
+    id: "suspension",
+    title: "Suspension Mods",
+    description: "Lower ride height and improve handling dynamics",
+    icon: Navigation,
+    items: ["Lowering Springs", "Coilovers", "Air Suspension", "Camber Kits", "Sway Bars"]
+  },
+  {
+    id: "aerodynamics",
+    title: "Aerodynamics Mods",
+    description: "Add downforce and aggressive styling with aero parts",
+    icon: Wind,
+    items: ["Front Splitter", "Rear Diffuser", "Side Skirts", "Ducktail / Lip Spoiler", "GT Wing", "Widebody Kit"]
+  },
+  {
+    id: "interior-driver",
+    title: "Interior / Driver Mods",
+    description: "Enhance driving experience and interior styling",
+    icon: Armchair,
+    items: ["Racing Seats", "Roll Cage", "Digital Gauges", "Steering Wheel Upgrade"]
+  },
+  {
+    id: "specialty",
+    title: "Specialty Mods",
+    description: "Advanced modifications for serious enthusiasts",
+    icon: Rocket,
+    items: ["Engine Swaps (LS, K-series, 2JZ)", "E85 Ethanol Conversion", "Weight Reduction Packages", "Built Engine Internals"]
+  }
+];
+
 // System category configuration with icons and descriptions - 18 major automotive systems
 const systemCategories = {
   "Engine System": {
@@ -1119,14 +1179,48 @@ export default function PartsEncyclopedia() {
           </TabsContent>
 
           <TabsContent value="modifications" className="mt-6 space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {modificationCategories.map((category, idx) => (
+                <Card
+                  key={idx}
+                  className="cursor-pointer transition-all duration-300 backdrop-blur-md bg-card/50 border-border/50 rounded-2xl hover-elevate active-elevate-2 group"
+                  onClick={() => navigate(`/modifications?category=${category.id}`)}
+                  data-testid={`card-modification-${category.id}`}
+                >
+                  <CardHeader>
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <category.icon className="h-8 w-8 text-primary group-hover:text-accent transition-colors" />
+                      <ChevronRight className="h-4 w-4 text-primary/50 group-hover:text-primary transition-colors" />
+                    </div>
+                    <CardTitle className="text-base font-semibold">{category.title}</CardTitle>
+                    <CardDescription className="text-xs line-clamp-2">
+                      {category.description}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <ul className="space-y-1">
+                      {category.items.slice(0, 3).map((item, i) => (
+                        <li key={i} className="text-xs text-foreground/60 flex items-center gap-1">
+                          <span className="w-1 h-1 rounded-full bg-primary/40"></span>
+                          {item}
+                        </li>
+                      ))}
+                      {category.items.length > 3 && (
+                        <li className="text-xs text-primary/60 font-medium pt-1">+{category.items.length - 3} more</li>
+                      )}
+                    </ul>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
             <Button 
               onClick={() => navigate('/modifications')}
-              className="w-full"
+              variant="outline"
+              className="w-full mt-4"
               data-testid="button-view-modifications-hub"
             >
-              View Full Modifications Hub
+              View Full Modifications Hub with Calculator
             </Button>
-            <p className="text-center text-muted-foreground text-sm">Navigate to the full Modifications Hub to explore 30+ performance parts, calculate HP gains, compare turbos vs superchargers, and learn about engine upgrades, aerodynamics, suspension mods, and more.</p>
           </TabsContent>
         </Tabs>
       )}
