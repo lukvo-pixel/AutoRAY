@@ -1,0 +1,48 @@
+Update our notification system UI and functionality with the following requirements:
+
+1. **Toast Notifications (top-right popups):**
+   - Automatically disappear after 4 seconds.
+   - When hovered, pause the auto-dismiss timer.
+   - Smooth fade-out animation when disappearing.
+   - Must NOT appear inside the main notification bell dropdown.
+
+2. **Notification Bell Dropdown Panel (macOS-style):**
+   - Implement a slide-in panel from the right side of the screen when the bell icon is clicked.
+   - The panel should be dismissible by:
+        • clicking outside the panel  
+        • pressing ESC  
+        • swiping left (touch devices)  
+   - The design should match a MacBook-style notification sidebar:
+        • frosted glass background  
+        • blurred backdrop  
+        • individual notification cards  
+        • small icons per category (system, maintenance, booking, etc.)
+
+3. **FILTER OUT CHAT MESSAGES:**
+   - Do NOT include user chat messages in the notifications panel.
+   - Only include:
+        • system health alerts  
+        • maintenance recommendations  
+        • booking confirmations & cancellations  
+        • mechanic updates  
+        • EvoSync AI service alerts  
+   - Ensure chat messages ONLY show in the Messages page, not in notifications.
+
+4. **Global Event Handling:**
+   - Integrate real-time notifications using the existing websocket or listener code.
+   - When a notification event is broadcast:
+        • show the toast popup  
+        • save the notification to the dropdown  
+        • DO NOT show messages from chat  
+
+5. **UI Placement:**
+   - Keep the bell icon next to the settings icon in the top navbar.
+   - Ensure the blue highlight appears only when there are unread notifications.
+
+6. **Clean & Modern UI Style:**
+   - MacOS-style rounded corners
+   - Blur: `backdrop-blur-md`
+   - Glass look: `bg-white/10` or `bg-slate-900/40` depending on theme
+   - Smooth slide animation from the right
+
+Please update ONLY the notification system files or components and ensure functionality works for both mechanic and normal user dashboards.
