@@ -1755,6 +1755,13 @@ export default function Vizo() {
           ))
         )}
       </div>
+      ) : (
+      <div className="absolute inset-0 w-full h-full overflow-y-auto scrollbar-hide pt-20 pb-6" style={{ zIndex: 10 }}>
+        <div className="max-w-4xl mx-auto px-4">
+          <SportsPerformanceEducation />
+        </div>
+      </div>
+      )}
 
       {/* Comments Panel Backdrop - Click Outside to Close */}
       {commentsDrawerOpen && (
