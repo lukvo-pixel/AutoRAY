@@ -14,6 +14,7 @@ import { useCommentsContext } from "@/contexts/comments-context";
 import { VizoUploadModal } from "@/components/vizo-upload-modal";
 import { BuildViewerModal } from "@/components/build-viewer-modal";
 import { VizoClipInfo } from "@/components/vizo-clip-info";
+import { VizoSaveButton } from "@/components/vizo-save-button";
 import { useLocation } from "wouter";
 import type { UserVizo as BaseUserVizo, ClipMod, Vehicle } from "@shared/schema";
 
@@ -1266,19 +1267,6 @@ export default function Vizo() {
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       
-      // Add ambient glow circles
-      for (let i = 0; i < 3; i++) {
-        const x = (Math.sin(frame + i * 2) * 0.3 + 0.5) * canvas.width;
-        const y = (Math.cos(frame * 0.7 + i * 2) * 0.3 + 0.5) * canvas.height;
-        const radius = 300 + Math.sin(frame * 2 + i) * 100;
-        
-        const glowGradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
-        glowGradient.addColorStop(0, `hsla(${180 + i * 40}, 80%, 50%, 0.08)`);
-        glowGradient.addColorStop(1, 'hsla(0, 0%, 0%, 0)');
-        
-        ctx.fillStyle = glowGradient;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
       
       animationId = requestAnimationFrame(animate);
     };
@@ -1725,6 +1713,9 @@ export default function Vizo() {
                     <Send className="h-6 w-6 text-white" />
                   </Button>
                 </div>
+
+                {/* Save Reel */}
+                <VizoSaveButton vizoId={vizo.id} />
 
                 {/* Upload Button */}
                 <div className="flex flex-col items-center gap-1.5">
