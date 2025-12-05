@@ -16,6 +16,7 @@ import { BuildViewerModal } from "@/components/build-viewer-modal";
 import { VizoClipInfo } from "@/components/vizo-clip-info";
 import { VizoSaveButton } from "@/components/vizo-save-button";
 import { VizoAIAssistModal } from "@/components/vizo-ai-assist-modal";
+import VizoProfileModal from "@/components/vizo/VizoProfileModal";
 import { useLocation } from "wouter";
 import type { UserVizo as BaseUserVizo, ClipMod, Vehicle } from "@shared/schema";
 
@@ -2391,93 +2392,20 @@ export default function Vizo() {
         </DialogContent>
       </Dialog>
 
-      {/* Profile Dialog */}
-      <Dialog open={showProfileDialog} onOpenChange={setShowProfileDialog}>
-        <DialogContent className="max-w-md bg-[#1a1a1a] border-white/10">
-          <DialogHeader>
-            <DialogTitle className="text-white">Vizo Clips Profile</DialogTitle>
-          </DialogHeader>
-
-          {selectedProfile && (
-            <div className="space-y-6">
-              <div className="flex flex-col items-center gap-4">
-                <Avatar className="h-24 w-24 border-4 border-primary" data-testid="dialog-profile-avatar">
-                  <AvatarImage src={selectedProfile.image || `https://api.dicebear.com/7.x/avataaars/svg?seed=${selectedProfile.userId}`} />
-                  <AvatarFallback className="text-2xl">{(selectedProfile.name || '?').substring(0, 2).toUpperCase()}</AvatarFallback>
-                </Avatar>
-                
-                <div className="text-center space-y-2">
-                  <h3 className="text-2xl font-bold text-white" data-testid="dialog-profile-name">
-                    {selectedProfile.name || 'Unknown User'}
-                  </h3>
-                  <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 border border-primary/30 rounded-full">
-                    <span className="text-primary font-semibold text-sm" data-testid="dialog-vizo-name">
-                      Vizo Name: @{(selectedProfile.name || 'unknown').toLowerCase().replace(/\s+/g, '_')}
-                    </span>
-                  </div>
-                  
-                  {/* Social Fields */}
-                  {(selectedProfile.workEmail || selectedProfile.instagram || selectedProfile.twitter) && (
-                    <div className="flex flex-col gap-1 mt-3 text-center">
-                      {selectedProfile.workEmail && (
-                        <p className="text-white/80 text-sm" data-testid="profile-work-email">
-                          Work Email: <span className="text-blue-400">{selectedProfile.workEmail}</span>
-                        </p>
-                      )}
-                      {selectedProfile.instagram && (
-                        <p className="text-white/80 text-sm" data-testid="profile-instagram">
-                          Instagram: <span className="text-blue-400">@{selectedProfile.instagram}</span>
-                        </p>
-                      )}
-                      {selectedProfile.twitter && (
-                        <p className="text-white/80 text-sm" data-testid="profile-twitter">
-                          Twitter/X: <span className="text-blue-400">@{selectedProfile.twitter}</span>
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                {selectedProfile.userId !== user?.id && (
-                  <Button
-                    className={isFollowing ? "flex-1 bg-white/10 text-white hover:bg-white/20" : "flex-1 bg-primary text-black hover:bg-primary/80"}
-                    onClick={() => {
-                      if (isFollowing) {
-                        unfollowMutation.mutate(selectedProfile.userId);
-                      } else {
-                        followMutation.mutate(selectedProfile.userId);
-                      }
-                    }}
-                    disabled={followMutation.isPending || unfollowMutation.isPending}
-                    data-testid="button-follow-profile"
-                  >
-                    {followMutation.isPending || unfollowMutation.isPending ? "Loading..." : isFollowing ? "Following" : "Follow"}
-                  </Button>
-                )}
-                {selectedProfile.userId !== user?.id && (
-                  <Button
-                    onClick={() => navigate('/messages')}
-                    className="flex-1 px-5 py-2 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 backdrop-blur-md hover:bg-blue-500/30 hover:text-white transition font-medium"
-                    data-testid="button-message-profile"
-                  >
-                    Send Message
-                  </Button>
-                )}
-                <Button
-                  variant="outline"
-                  className="flex-1 border-white/10 text-white hover:bg-white/5"
-                  onClick={() => setShowProfileDialog(false)}
-                  data-testid="button-close-profile"
-                >
-                  Close
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      {/* Profile Modal */}
+      {showProfileDialog && selectedProfile && (
+        <VizoProfileModal
+          user={{
+            profileImage: selectedProfile.image,
+            fullName: selectedProfile.name,
+            vizoUsername: (selectedProfile.name || 'unknown').toLowerCase().replace(/\s+/g, '_'),
+            workEmail: selectedProfile.workEmail,
+            instagram: selectedProfile.instagram,
+            twitter: selectedProfile.twitter,
+          }}
+          onClose={() => setShowProfileDialog(false)}
+        />
+      )}
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
