@@ -70,7 +70,7 @@ const REACTION_EMOJIS = ["😂", "🔥", "❤️", "👍", "😮", "😍", "🎉
 
 export default function Vizo() {
   const { commentsDrawerOpen, setCommentsDrawerOpen } = useCommentsContext();
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   const systemRefsRef = useRef<Map<string, HTMLElement>>(new Map());
   const [currentIndex, setCurrentIndex] = useState(0);
   const [reelMuteState, setReelMuteState] = useState<Map<string, { mediaType: 'video' | 'photo'; muted: boolean }>>(new Map());
@@ -1442,17 +1442,17 @@ export default function Vizo() {
                     maxHeight: '95vh'
                   }}
                 >
-                  {/* Main Glass Card Frame - Clean Full Bleed */}
-                  <div className="relative w-full h-full rounded-3xl overflow-hidden border border-white/10 bg-[rgba(18,18,24,0.3)] backdrop-blur-3xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
-                      {/* Top-Center Glossy Mode Switcher Button */}
+                  {/* Main Glass Card Frame - Premium Glassmorphic */}
+                  <div className="relative w-full h-full rounded-3xl overflow-hidden border border-white/15 bg-[rgba(15,20,35,0.45)] backdrop-blur-[12px] shadow-[0_0_30px_rgba(0,212,255,0.2),0_25px_50px_rgba(0,0,0,0.7)]">
+                      {/* Top-Center Glossy Mode Switcher Button - Neon Glow Pill */}
                     <button
-                      className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 h-[34px] rounded-full bg-gradient-to-b from-[#1a1a1a] to-[#0d0d0d] shadow-[0_4px_12px_rgba(0,0,0,0.5)] border border-white/10 flex items-center justify-center backdrop-blur-md cursor-pointer transition hover:scale-105 text-xs font-semibold text-white/80 gap-1"
-                      onClick={() => setVizoMode(vizoMode === "vizo" ? "live" : "vizo")}
+                      className="absolute top-4 left-1/2 -translate-x-1/2 z-20 px-6 h-[42px] rounded-full bg-gradient-to-b from-[#1a1a1a] to-[#0d0d0d] shadow-[0_0_20px_rgba(0,212,255,0.4),0_8px_16px_rgba(0,0,0,0.6)] border border-white/15 flex items-center justify-center backdrop-blur-lg cursor-pointer transition-all hover:scale-105 active:scale-98 text-sm font-bold text-white/90 gap-2 hover:shadow-[0_0_30px_rgba(0,212,255,0.6)]"
+                      onClick={() => navigate('/vizo/live')}
                       data-testid="button-vizo-mode-switch"
                     >
-                      <span className={vizoMode === "vizo" ? "text-white" : "text-white/50"}>Vizo</span>
+                      <span className="text-cyan-300">Vizo</span>
                       <span className="text-white/40">|</span>
-                      <span className={vizoMode === "live" ? "text-white" : "text-white/50"}>Live</span>
+                      <span className="text-white/70">Live</span>
                     </button>
 
                     {/* Media - Full Bleed with object-fit: cover (TikTok-style) */}
@@ -1484,7 +1484,7 @@ export default function Vizo() {
                         style={{ 
                           objectFit: 'cover'
                         }}
-                        muted={volumeLevels.get(vizo.id) === 0 || false}
+                        muted={volumeLevels.get(vizo.id) === 0}
                         loop
                         playsInline
                         preload="auto"
@@ -1563,8 +1563,8 @@ export default function Vizo() {
                     </button>
                   </div>
 
-                  {/* Bottom Info - TikTok Style (No Rectangle) */}
-                  <div className="absolute bottom-6 left-4 right-20 z-30 space-y-2">
+                  {/* Bottom Info - Glass Card Style */}
+                  <div className="absolute bottom-6 left-4 right-20 z-30 space-y-2 p-3 rounded-2xl bg-[rgba(15,20,35,0.6)] backdrop-blur-md border border-white/10">
                     <div className="flex items-center gap-3">
                       <button
                         onClick={() => {
