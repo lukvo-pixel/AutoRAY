@@ -1566,8 +1566,8 @@ export default function Vizo() {
                     </button>
                   </div>
 
-                  {/* Profile + Username + Caption - Clean TikTok style bottom-left */}
-                  <div className="absolute bottom-6 left-5 z-20 flex flex-col gap-1 max-w-[70%]">
+                  {/* Profile + Username + Caption + Follow Button - Clean TikTok style bottom-left */}
+                  <div className="absolute bottom-6 left-5 z-20 flex flex-col gap-2 max-w-[70%]">
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => {
@@ -1590,9 +1590,32 @@ export default function Vizo() {
                           className="w-10 h-10 rounded-full object-cover border border-white/20 shadow-lg"
                         />
                       </button>
-                      <p className="text-white font-semibold text-sm" data-testid={`username-${vizo.id}`}>
-                        {vizo.userName}
-                      </p>
+                      <div className="flex flex-col gap-1">
+                        <p className="text-white font-semibold text-sm" data-testid={`username-${vizo.id}`}>
+                          {vizo.userName}
+                        </p>
+                        {user && vizo.userId !== user.id && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => {
+                              if (followedUserIds.has(vizo.userId)) {
+                                unfollowMutation.mutate(vizo.userId);
+                              } else {
+                                followMutation.mutate(vizo.userId);
+                              }
+                            }}
+                            className={`h-6 px-3 text-xs font-bold border rounded-full transition-all active:scale-95 ${
+                              followedUserIds.has(vizo.userId)
+                                ? 'bg-white/20 border-white/50 text-white hover:bg-white/30'
+                                : 'border-white/70 text-white hover:bg-white/20'
+                            }`}
+                            data-testid={`button-follow-reel-${vizo.id}`}
+                          >
+                            {followedUserIds.has(vizo.userId) ? 'Following' : 'Follow'}
+                          </Button>
+                        )}
+                      </div>
                     </div>
                     {vizo.description && (
                       <p className="text-white/90 text-sm leading-tight" data-testid={`caption-${vizo.id}`}>
