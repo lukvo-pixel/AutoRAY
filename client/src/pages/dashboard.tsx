@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain, TrendingDown, X } from "lucide-react";
+import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain, TrendingDown, X, ChevronRight } from "lucide-react";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { Link, useLocation } from "wouter";
 import { SYSTEM_MAP } from "@/data/systemMap";
@@ -995,6 +995,27 @@ export default function Dashboard() {
 
       {/* Performance Insights Card - Real Data Fetching */}
       {activeVehicle && <PerformanceInsightsCard key={activeVehicle.id} vehicleId={activeVehicle.id} />}
+
+      {/* Learn About Race Car Performance Button */}
+      <Link href="/vizo" data-testid="button-learn-performance">
+        <div
+          className="w-full h-[45px] flex items-center justify-between px-[18px] rounded-[12px] cursor-pointer transition-all duration-300"
+          style={{
+            background: 'var(--box-bg)',
+            border: '1px solid var(--box-border)',
+            boxShadow: 'var(--box-shadow)'
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.boxShadow = '0 0 12px var(--accent-glow)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.boxShadow = 'var(--box-shadow)';
+          }}
+        >
+          <span className="text-sm font-semibold text-white">Learn About Race Car Performance</span>
+          <ChevronRight className="h-4 w-4 text-white/70" />
+        </div>
+      </Link>
 
       {/* Stat Cards Section */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
