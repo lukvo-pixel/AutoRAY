@@ -1,0 +1,54 @@
+Add a live notification bell to the top-right corner of the mechanic dashboard UI. 
+This bell should look and behave like macOS notification icons.
+
+Requirements:
+
+1. Placement:
+   - Place the notification bell on the top-right corner of the Mechanic Dashboard header.
+   - Align it to the right of the “View Profile” and “Edit Shop” buttons.
+   - It should always remain visible and fixed within the mechanic section only.
+
+2. Style:
+   - Use a macOS-style bell icon (thin, glowing, clean).
+   - Add a small glowing dot or badge for unread notifications.
+   - Add hover effects: soft glow, slight scale-up.
+   - Use EvoSync’s neon-glass theme to match the dashboard.
+
+3. Functionality:
+   - Clicking the bell opens a dropdown menu with live notifications.
+   - Notifications include:
+       • New booking created
+       • Booking canceled
+       • Customer message received
+       • Appointment updated
+   - Each notification row should have:
+       • Icon
+       • Title
+       • Small timestamp
+       • Message preview
+       • Optional click action (“Open Booking”, “Open Messages”, etc.)
+
+4. Live Behavior:
+   - Connect the bell to the mechanic’s real-time events.
+   - When a booking or message updates, immediately trigger:
+         showUnreadBadge = true
+         push notification to dropdown list
+   - Badge disappears when the mechanic opens the notification dropdown.
+
+5. Dropdown Design:
+   - Glassmorphism card
+   - Smooth drop animation (fade + slide)
+   - Max height with internal scrolling if there are many notifications
+   - Empty-state message: “No new notifications”
+
+6. DO NOT break the dashboard layout.
+   - Keep all current data working.
+   - Do not modify backend booking logic.
+   - Only add the NotificationBell component + its state management.
+
+7. Code Structure:
+   - Create a reusable component: <NotificationBell />
+   - Import it into the Mechanic Dashboard page
+   - Ensure it listens to mechanic-specific events only.
+
+Implement all required frontend and state logic to make the notification bell fully functional and live.
