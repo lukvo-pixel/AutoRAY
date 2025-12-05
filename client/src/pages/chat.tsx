@@ -63,9 +63,7 @@ interface Message {
 }
 
 function formatMessageDate(date: Date) {
-  if (isToday(date)) return format(date, "h:mm a");
-  if (isYesterday(date)) return "Yesterday " + format(date, "h:mm a");
-  return format(date, "MMM d, h:mm a");
+  return format(date, "MMM dd, yyyy • h:mm a");
 }
 
 function formatConversationDate(date: Date) {

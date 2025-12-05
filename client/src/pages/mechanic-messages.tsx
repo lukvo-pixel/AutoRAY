@@ -42,9 +42,7 @@ interface Message {
 }
 
 function formatMessageDate(date: Date) {
-  if (isToday(date)) return format(date, "h:mm a");
-  if (isYesterday(date)) return "Yesterday " + format(date, "h:mm a");
-  return format(date, "MMM d, h:mm a");
+  return format(date, "MMM dd, yyyy • h:mm a");
 }
 
 function formatConversationDate(date: Date) {
@@ -165,14 +163,14 @@ export default function MechanicMessagesPage() {
           </div>
 
           {/* Tab Buttons */}
-          <div className="flex gap-2 px-4 pt-4">
+          <div className="flex gap-3 px-4 pt-4">
             <Button
               onClick={() => { setActiveTab("vizo"); setSelectedConversation(null); }}
               disabled
-              className={`rounded-full transition-all opacity-50 cursor-not-allowed ${
+              className={`rounded-lg transition-all opacity-50 cursor-not-allowed backdrop-blur-sm border ${
                 activeTab === "vizo"
-                  ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50"
-                  : "bg-card/50 border border-border/30"
+                  ? "bg-cyan-500/20 border-cyan-500/50 text-cyan-100 shadow-lg shadow-cyan-500/20"
+                  : "bg-white/5 border-white/10"
               }`}
               data-testid="tab-vizo-messages"
               title="Vizo Messages are for social feed interactions - use the main Messages page for those"
@@ -182,10 +180,10 @@ export default function MechanicMessagesPage() {
             </Button>
             <Button
               onClick={() => { setActiveTab("mechanic"); setSelectedConversation(null); }}
-              className={`rounded-full transition-all flex-1 ${
+              className={`rounded-lg transition-all backdrop-blur-sm border ${
                 activeTab === "mechanic"
-                  ? "bg-gradient-to-r from-cyan-500 to-blue-500 text-white shadow-lg shadow-cyan-500/50"
-                  : "bg-card/50 hover-elevate border border-border/30"
+                  ? "bg-cyan-500/20 border-cyan-500/50 text-cyan-100 shadow-lg shadow-cyan-500/20"
+                  : "bg-white/5 border-white/10 hover-elevate"
               }`}
               data-testid="tab-mechanic-messages"
             >
@@ -382,21 +380,21 @@ export default function MechanicMessagesPage() {
                         return (
                           <div
                             key={msg.id}
-                            className={`flex gap-2 mb-2 ${isMe ? "justify-end" : "justify-start"}`}
+                            className={`flex gap-2 mb-4 ${isMe ? "justify-end" : "justify-start"}`}
                             data-testid={`message-${msg.id}`}
                           >
                             <div className={`max-w-xs`}>
                               <div
-                                className={`rounded-2xl px-4 py-2 text-sm break-words ${
+                                className={`rounded-2xl px-4 py-2 text-sm break-words backdrop-blur-sm border ${
                                   isMe
-                                    ? "bg-blue-500 text-white"
-                                    : "bg-slate-200 dark:bg-slate-700 text-black dark:text-white"
+                                    ? "bg-cyan-500/15 border-cyan-500/40 text-cyan-100 shadow-lg shadow-cyan-500/20"
+                                    : "bg-white/10 border-white/20 text-white/90 shadow-lg shadow-white/10"
                                 }`}
                               >
                                 <p className="leading-snug">{msg.content}</p>
                               </div>
-                              <div className={`text-xs text-muted-foreground mt-0.5 px-2 ${isMe ? "text-right" : ""}`}>
-                                {format(new Date(msg.createdAt), "p")}
+                              <div className={`text-xs text-white/50 mt-1 px-2 ${isMe ? "text-right" : ""}`}>
+                                {formatMessageDate(new Date(msg.createdAt))}
                               </div>
                             </div>
                           </div>
@@ -407,7 +405,7 @@ export default function MechanicMessagesPage() {
                   )}
                 </ScrollArea>
 
-                <div className="p-4 border-t border-border/30 bg-card/30">
+                <div className="p-4 border-t border-white/10 bg-white/5 backdrop-blur-sm">
                   <div className="flex gap-3">
                     <Input
                       ref={inputRef}
@@ -415,14 +413,14 @@ export default function MechanicMessagesPage() {
                       onChange={(e) => setMessageInput(e.target.value)}
                       onKeyDown={handleKeyDown}
                       placeholder="Type a message..."
-                      className="flex-1 bg-background/50"
+                      className="flex-1 bg-white/10 border-white/20 rounded-xl text-white placeholder:text-white/50 backdrop-blur-sm"
                       disabled={sendMutation.isPending}
                       data-testid="input-message"
                     />
                     <Button
                       onClick={handleSendMessage}
                       disabled={!messageInput.trim() || sendMutation.isPending}
-                      className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600"
+                      className="bg-cyan-500/30 hover:bg-cyan-500/40 border border-cyan-500/50 text-cyan-100 rounded-xl shadow-lg shadow-cyan-500/20"
                       data-testid="button-send-message"
                     >
                       <Send className="h-4 w-4" />
