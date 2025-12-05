@@ -3164,13 +3164,17 @@ You behave EXACTLY like a real professional mechanic.
       const likedVizos = await storage.getUserLikedVizos(userId);
       const isLiked = likedVizos.includes(vizoId);
       
+      let likeCount: number;
       if (isLiked) {
-        await storage.unlikeVizo(vizoId, userId);
-        res.json({ liked: false });
+        // Unlike: remove the like and get updated count
+        likeCount = await storage.unlikeVizo(vizoId, userId);
       } else {
-        await storage.likeVizo(vizoId, userId);
-        res.json({ liked: true });
+        // Like: add the like and get updated count
+        likeCount = await storage.likeVizo(vizoId, userId);
       }
+      
+      // Return the updated like count (frontend needs this)
+      res.json({ liked: !isLiked, likeCount });
     } catch (error) {
       console.error("Error toggling like:", error);
       res.status(500).json({ message: "Failed to toggle like" });

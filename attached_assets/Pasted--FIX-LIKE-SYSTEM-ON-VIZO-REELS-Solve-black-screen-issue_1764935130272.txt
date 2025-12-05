@@ -1,0 +1,112 @@
+// FIX LIKE SYSTEM ON VIZO REELS
+// Solve black screen issue, prevent multiple likes, and ensure likes start at 0.
+
+/* ---------------------------------------------------
+   STEP 1 — FIX THE BLACK SCREEN ISSUE
+--------------------------------------------------- */
+
+1. OPEN the VizoReel component or whichever handles the like button.
+
+2. FIND the like handler. It usually looks like:
+   async function handleLike() { ... }
+
+3. REPLACE IT with this stable, non-breaking version:
+
+async function handleLike() {
+  try {
+    const res = await fetch(`/api/like`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reelId: reel.id }),
+    });
+
+    const data = await res.json();
+
+    // IMPORTANT: Only update THIS reel's like count.
+    // DO NOT modify the full reels array.
+    setLocalLikes(data.likes);  
+    setHasLiked(true);
+
+  } catch (err) {
+    console.error("Error liking reel:", err);
+  }
+}
+
+4. ENSURE the like button DOES NOT call navigate() or anything that re-renders the screen.
+
+
+/* ---------------------------------------------------
+   STEP 2 — ADD LOCAL LIKE STATE TO PREVENT FULL SCREEN REFRESH
+--------------------------------------------------- */
+
+At the top of the reel component:
+
+const [localLikes, setLocalLikes] = useState(reel.likes || 0);
+const [hasLiked, setHasLiked] = useState(reel.userHasLiked || false);
+
+
+/* ---------------------------------------------------
+   STEP 3 — UPDATE THE LIKE BUTTON
+--------------------------------------------------- */
+
+Replace the like button JSX with:
+
+<button
+  disabled={hasLiked}
+  onClick={handleLike}
+  className="
+    flex flex-col items-center text-white/80 hover:text-white disabled:opacity-50
+  "
+>
+  <HeartIcon className={hasLiked ? "text-red-500" : ""} />
+  <span className="text-xs mt-1">{localLikes}</span>
+</button>
+
+
+/* ---------------------------------------------------
+   STEP 4 — BACKEND: PREVENT MULTIPLE LIKES PER USER
+--------------------------------------------------- */
+
+1. OPEN the /api/like endpoint.
+
+2. ENSURE there is a unique constraint:
+
+  model ReelLike {
+    id        String @id @default(uuid())
+    userId    String
+    reelId    String
+
+    @@unique([userId, reelId])
+  }
+
+3. IN THE LIKE API, ADD:
+
+// check if user already liked
+const existing = await prisma.reelLike.findFirst({
+  where: { userId, reelId }
+});
+
+if (existing) {
+  return json({ likes: currentLikesCount });
+}
+
+4. If not existing → create like:
+
+await prisma.reelLike.create({
+  data: { userId, reelId }
+});
+
+5. UPDATE the reel like count:
+
+const count = await prisma.reelLike.count({ where: { reelId } });
+
+return json({ likes: count });
+
+
+/* ---------------------------------------------------
+   RESULT
+--------------------------------------------------- */
+// - Likes default to 0
+// - One like per account enforced by database + API
+// - No more black screen (state updates are local only)
+// - UI updates instantly without rerendering the full feed

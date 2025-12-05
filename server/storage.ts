@@ -642,16 +642,28 @@ export class DatabaseStorage implements IStorage {
     await db.delete(userVizos).where(eq(userVizos.id, vizoId));
   }
 
-  async likeVizo(vizoId: string, userId: string): Promise<void> {
+  async likeVizo(vizoId: string, userId: string): Promise<number> {
     try {
       await db.insert(vizoLikes).values({ vizoId, userId });
     } catch (e) {
-      // Ignore duplicate likes
+      // Ignore duplicate likes - user already liked this vizo
     }
+    // Return the total like count for this vizo
+    return this.getVizoLikeCount(vizoId);
   }
 
-  async unlikeVizo(vizoId: string, userId: string): Promise<void> {
+  async unlikeVizo(vizoId: string, userId: string): Promise<number> {
     await db.delete(vizoLikes).where(and(eq(vizoLikes.vizoId, vizoId), eq(vizoLikes.userId, userId)));
+    // Return the total like count for this vizo
+    return this.getVizoLikeCount(vizoId);
+  }
+
+  async getVizoLikeCount(vizoId: string): Promise<number> {
+    const result = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(vizoLikes)
+      .where(eq(vizoLikes.vizoId, vizoId));
+    return result[0]?.count || 0;
   }
 
   async getUserLikedVizos(userId: string): Promise<string[]> {
