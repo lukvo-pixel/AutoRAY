@@ -11,7 +11,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { Loader2, Plus, Trash2, Edit, Eye, AlertCircle, Phone, Mail, MapPin, Star, ArrowLeft } from "lucide-react";
+import { Loader2, Plus, Trash2, Edit, Eye, AlertCircle, Phone, Mail, MapPin, Star, ArrowLeft, MessageSquare, Upload } from "lucide-react";
 import { SocialShare } from "@/components/social-share";
 import type { CarListing } from "@shared/schema";
 
@@ -121,65 +121,102 @@ export default function CarSellerDashboard() {
     );
   }
 
+  const activeListing = listings.filter(l => l.status === 'active').length;
+  const pendingReviews = listings.filter(l => l.status === 'pending').length;
+
   return (
     <div className="min-h-screen bg-black">
       <style>{`
         .glass-card {
-          background: rgba(255, 255, 255, 0.08);
-          backdrop-filter: blur(16px);
-          border: 1px solid rgba(58, 190, 254, 0.2);
-          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+          background: rgba(15, 20, 35, 0.45);
+          backdrop-filter: blur(22px);
+          -webkit-backdrop-filter: blur(22px);
+          border: 1px solid rgba(40, 255, 240, 0.15);
+          box-shadow: 0 0 20px rgba(0, 255, 255, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.05);
           position: relative;
-          border-radius: 8px;
+          border-radius: 20px;
         }
         .glass-card::before {
           content: '';
           position: absolute;
           inset: 0;
-          background: radial-gradient(circle at 30% 30%, rgba(58, 190, 254, 0.1), transparent 40%);
+          background: radial-gradient(circle at 30% 30%, rgba(40, 255, 240, 0.08), transparent 50%);
           border-radius: inherit;
           pointer-events: none;
         }
         .glass-card:hover {
-          border-color: rgba(58, 190, 254, 0.4);
-          box-shadow: 0 8px 32px rgba(58, 190, 254, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.1);
-        }
-        .profile-dropdown {
-          position: absolute;
-          top: 100%;
-          right: 0;
-          margin-top: 8px;
-          background: rgba(15, 23, 42, 0.95);
-          border: 1px solid rgba(58, 190, 254, 0.3);
-          border-radius: 8px;
-          backdrop-filter: blur(16px);
-          padding: 16px;
-          min-width: 300px;
-          z-index: 50;
-          animation: slideDown 0.2s ease-out;
-        }
-        @keyframes slideDown {
-          from { opacity: 0; transform: translateY(-8px); }
-          to { opacity: 1; transform: translateY(0); }
+          border-color: rgba(40, 255, 240, 0.3);
+          box-shadow: 0 0 30px rgba(0, 255, 255, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+          transform: scale(1.02);
+          transition: all 0.3s ease;
         }
         .stat-card {
-          background: rgba(58, 190, 254, 0.08);
-          border: 1px solid rgba(58, 190, 254, 0.25);
-          border-radius: 8px;
+          background: rgba(15, 20, 35, 0.45);
+          backdrop-filter: blur(22px);
+          border: 1px solid rgba(40, 255, 240, 0.15);
+          border-radius: 18px;
           padding: 24px;
           text-align: center;
-          space: 16px;
-          transition-all: 0.3s;
+          transition: all 0.3s ease;
+          box-shadow: 0 0 12px rgba(0, 255, 255, 0.05);
         }
         .stat-card:hover {
-          background: rgba(58, 190, 254, 0.12);
-          border-color: rgba(58, 190, 254, 0.4);
-          box-shadow: 0 0 25px rgba(58, 190, 254, 0.2);
+          background: rgba(15, 20, 35, 0.55);
+          border-color: rgba(40, 255, 240, 0.3);
+          box-shadow: 0 0 20px rgba(0, 255, 255, 0.15);
+          transform: translateY(-2px);
+        }
+        .profile-card {
+          background: rgba(15, 20, 35, 0.5);
+          backdrop-filter: blur(22px);
+          border: 1px solid rgba(40, 255, 240, 0.2);
+          border-radius: 24px;
+          padding: 32px;
+          box-shadow: 0 0 20px rgba(0, 255, 255, 0.08);
+        }
+        .action-button {
+          background: rgba(15, 20, 35, 0.45);
+          backdrop-filter: blur(16px);
+          border: 1px solid rgba(40, 255, 240, 0.2);
+          border-radius: 14px;
+          padding: 12px 20px;
+          color: #fff;
+          transition: all 0.3s ease;
+        }
+        .action-button:hover {
+          background: rgba(15, 20, 35, 0.6);
+          border-color: rgba(40, 255, 240, 0.4);
+          box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+          transform: scale(1.05);
+        }
+        .listing-card {
+          background: rgba(15, 20, 35, 0.45);
+          backdrop-filter: blur(18px);
+          border: 1px solid rgba(40, 255, 240, 0.12);
+          border-radius: 18px;
+          overflow: hidden;
+          transition: all 0.3s ease;
+          box-shadow: 0 0 15px rgba(0, 255, 255, 0.05);
+        }
+        .listing-card:hover {
+          border-color: rgba(40, 255, 240, 0.25);
+          box-shadow: 0 0 25px rgba(0, 255, 255, 0.15);
+          transform: scale(1.02) translateY(-4px);
+        }
+        .car-placeholder {
+          width: 120px;
+          height: 80px;
+          background: linear-gradient(135deg, rgba(40, 255, 240, 0.15), rgba(120, 200, 255, 0.1));
+          border-radius: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          opacity: 0.6;
         }
       `}</style>
 
-      {/* Header with Back Button and Profile Icon */}
-      <div className="border-b border-cyan-500/20 bg-black/50 backdrop-blur-lg">
+      {/* Header with Back Button */}
+      <div className="border-b border-cyan-500/20 bg-black/30 backdrop-blur-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <button
             onClick={() => {
@@ -210,7 +247,7 @@ export default function CarSellerDashboard() {
 
             {/* Profile Dropdown */}
             {profileDropdownOpen && (
-              <div className="profile-dropdown space-y-4">
+              <div className="absolute top-full right-0 mt-2 bg-slate-900/95 border border-cyan-500/30 border-radius-md backdrop-blur-xl p-4 min-w-80 z-50 rounded-lg space-y-4 shadow-2xl">
                 <div className="space-y-2 pb-3 border-b border-cyan-500/10">
                   <h3 className="text-white font-bold">{sellerProfile.sellerName}</h3>
                   <p className="text-xs text-slate-400">{userProfile?.email}</p>
@@ -241,168 +278,213 @@ export default function CarSellerDashboard() {
       </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-        {/* Page Title */}
-        <div className="space-y-2">
-          <h1 className="text-3xl sm:text-4xl font-bold text-white">Your Listings</h1>
-          <p className="text-sm text-slate-400">Manage your vehicle inventory</p>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+        {/* TOP SELLER PROFILE CARD */}
+        <div className="profile-card relative overflow-hidden group">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-6">
+              <Avatar className="h-24 w-24 border-2 border-cyan-400/50 ring-2 ring-cyan-400/20">
+                <AvatarImage src={userProfile?.profileImage} />
+                <AvatarFallback className="bg-gradient-to-br from-cyan-500 to-blue-500 text-white font-bold text-lg">
+                  {userProfile?.firstName?.charAt(0)}{userProfile?.lastName?.charAt(0)}
+                </AvatarFallback>
+              </Avatar>
+              <div className="space-y-3">
+                <div>
+                  <h2 className="text-2xl font-bold text-white">{sellerProfile.sellerName}</h2>
+                  <p className="text-sm text-slate-400">{userProfile?.email}</p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-1">
+                    <Star className="h-4 w-4 text-yellow-400 fill-yellow-400" />
+                    <span className="text-sm font-semibold text-white">5.0 Rating</span>
+                  </div>
+                  <span className="text-sm text-slate-400">•</span>
+                  <span className="text-sm text-cyan-400">{listings.length} Active Listings</span>
+                </div>
+              </div>
+            </div>
+            <Button
+              onClick={() => handleEditClick()}
+              className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 gap-2"
+              data-testid="button-edit-profile-card"
+            >
+              <Edit className="h-4 w-4" />
+              Edit Profile
+            </Button>
+          </div>
         </div>
 
-        {/* Statistics Row - Larger & Centered */}
+        {/* STATS BAR - 4 cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="stat-card">
-            <p className="text-xs text-slate-400 uppercase tracking-wider">Active Listings</p>
-            <p className="text-4xl font-bold text-cyan-400 mt-2">{listings.length}</p>
-            <p className="text-xs text-slate-500 mt-1">Cars listed</p>
+            <p className="text-xs text-slate-400 uppercase tracking-wider mb-2">Active Listings</p>
+            <p className="text-4xl font-bold text-cyan-400">{activeListing}</p>
+            <p className="text-xs text-slate-500 mt-2">Currently active</p>
           </div>
           <div className="stat-card">
-            <p className="text-xs text-slate-400 uppercase tracking-wider">Total Views</p>
-            <p className="text-4xl font-bold text-cyan-400 mt-2">0</p>
-            <p className="text-xs text-slate-500 mt-1">This month</p>
+            <p className="text-xs text-slate-400 uppercase tracking-wider mb-2">Pending Reviews</p>
+            <p className="text-4xl font-bold text-blue-400">{pendingReviews}</p>
+            <p className="text-xs text-slate-500 mt-2">Awaiting approval</p>
           </div>
           <div className="stat-card">
-            <p className="text-xs text-slate-400 uppercase tracking-wider">Inquiries</p>
-            <p className="text-4xl font-bold text-cyan-400 mt-2">0</p>
-            <p className="text-xs text-slate-500 mt-1">Total</p>
+            <p className="text-xs text-slate-400 uppercase tracking-wider mb-2">Messages</p>
+            <p className="text-4xl font-bold text-purple-400">0</p>
+            <p className="text-xs text-slate-500 mt-2">New inquiries</p>
           </div>
           <div className="stat-card">
-            <p className="text-xs text-slate-400 uppercase tracking-wider">Rating</p>
-            <p className="text-4xl font-bold text-cyan-400 mt-2">5.0</p>
-            <p className="text-xs text-slate-500 mt-1">Seller rating</p>
+            <p className="text-xs text-slate-400 uppercase tracking-wider mb-2">Monthly Views</p>
+            <p className="text-4xl font-bold text-emerald-400">0</p>
+            <p className="text-xs text-slate-500 mt-2">This month</p>
           </div>
         </div>
 
-        {/* Active Listings Section */}
-        <div className="glass-card p-6 sm:p-8">
-          <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <h2 className="text-2xl font-bold text-white">Active Listings</h2>
-              <Button
-                onClick={() => navigate("/marketplace/list-car")}
-                className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white"
-                data-testid="button-list-car"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                List Your Car
-              </Button>
-            </div>
+        {/* QUICK ACTION BAR */}
+        <div className="flex flex-col sm:flex-row gap-3">
+          <button
+            onClick={() => navigate("/marketplace/list-car")}
+            className="action-button flex-1 flex items-center justify-center gap-2 font-medium text-white hover:text-cyan-300"
+            data-testid="button-list-new-car"
+          >
+            <Plus className="h-4 w-4" />
+            List New Car
+          </button>
+          <button
+            className="action-button flex-1 flex items-center justify-center gap-2 font-medium text-white hover:text-cyan-300"
+            data-testid="button-import-vin"
+          >
+            <Upload className="h-4 w-4" />
+            Import from VIN
+          </button>
+          <button
+            className="action-button flex-1 flex items-center justify-center gap-2 font-medium text-white hover:text-cyan-300"
+            data-testid="button-marketplace-messages"
+          >
+            <MessageSquare className="h-4 w-4" />
+            Marketplace Messages
+          </button>
+        </div>
 
-            {/* Empty State */}
-            {listings.length === 0 ? (
-              <div className="py-16 text-center space-y-6">
-                <div className="flex justify-center">
-                  <AlertCircle className="h-16 w-16 text-slate-600" />
+        {/* LISTINGS GRID */}
+        {listings.length === 0 ? (
+          /* EMPTY STATE */
+          <div className="glass-card p-12 sm:p-20 flex flex-col items-center justify-center min-h-96 space-y-8">
+            <div className="space-y-4 text-center">
+              <div className="flex justify-center">
+                <div className="car-placeholder">
+                  <svg width="80" height="50" viewBox="0 0 120 80" className="opacity-40">
+                    <rect x="20" y="30" width="80" height="35" rx="4" fill="none" stroke="rgba(40, 255, 240, 0.3)" strokeWidth="2" />
+                    <ellipse cx="40" cy="65" rx="12" ry="14" fill="none" stroke="rgba(40, 255, 240, 0.3)" strokeWidth="2" />
+                    <ellipse cx="80" cy="65" rx="12" ry="14" fill="none" stroke="rgba(40, 255, 240, 0.3)" strokeWidth="2" />
+                    <rect x="45" y="20" width="30" height="15" rx="2" fill="none" stroke="rgba(40, 255, 240, 0.2)" strokeWidth="1.5" />
+                  </svg>
                 </div>
-                <div className="space-y-2">
-                  <p className="text-lg text-slate-400 font-medium">You have no cars listed yet.</p>
-                  <p className="text-sm text-slate-500">Click "List Your Car" to get started and reach thousands of buyers.</p>
-                </div>
-                <Button
-                  onClick={() => navigate("/marketplace/list-car")}
-                  className="mx-auto bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600"
-                  data-testid="button-list-car-empty"
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  List Your Car Now
-                </Button>
               </div>
-            ) : (
-              /* Listings Grid */
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {listings.map((listing, idx) => (
-                  <div
-                    key={listing.id}
-                    className="glass-card overflow-hidden group hover:scale-105 transition-all duration-300 animate-scale-in"
-                    style={{ animationDelay: `${0.4 + idx * 0.05}s` }}
-                    data-testid={`card-listing-${listing.id}`}
-                  >
-                    {/* Image Container */}
-                    <div className="relative h-48 bg-gradient-to-br from-slate-800 to-slate-900 overflow-hidden">
-                      {listing.photos && listing.photos.length > 0 ? (
-                        <img
-                          src={listing.photos[0]}
-                          alt={`${listing.year} ${listing.make}`}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center">
-                          <p className="text-slate-500">No image</p>
-                        </div>
-                      )}
-                      <Badge className="absolute top-3 right-3 bg-gradient-to-r from-cyan-500 to-blue-500 border-none shadow-lg">
-                        Active
-                      </Badge>
+              <div className="space-y-2">
+                <h3 className="text-xl font-bold text-white">Start selling with AutoRAY Marketplace</h3>
+                <p className="text-sm text-slate-400">List your first vehicle and connect with thousands of buyers</p>
+              </div>
+            </div>
+            <Button
+              onClick={() => navigate("/marketplace/list-car")}
+              className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 gap-2"
+              data-testid="button-list-first-car"
+            >
+              <Plus className="h-4 w-4" />
+              List Your First Car
+            </Button>
+          </div>
+        ) : (
+          /* CAR GRID - 3 COLUMNS */
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {listings.map((listing, idx) => (
+              <div
+                key={listing.id}
+                className="listing-card overflow-hidden group"
+                data-testid={`card-listing-${listing.id}`}
+              >
+                {/* Image Container */}
+                <div className="relative h-48 bg-gradient-to-br from-slate-800 to-slate-900 overflow-hidden">
+                  {listing.photos && listing.photos.length > 0 ? (
+                    <img
+                      src={listing.photos[0]}
+                      alt={`${listing.year} ${listing.make}`}
+                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-slate-700">
+                      <p className="text-slate-500 text-sm">No image</p>
                     </div>
+                  )}
+                  <Badge className="absolute top-3 right-3 bg-gradient-to-r from-cyan-500 to-blue-500 border-none shadow-lg">
+                    {listing.status === 'active' ? 'Active' : listing.status === 'pending' ? 'Pending' : 'Sold'}
+                  </Badge>
+                </div>
 
-                    {/* Content */}
-                    <div className="p-4 space-y-3">
-                      <div>
-                        <h4 className="font-bold text-white group-hover:text-cyan-300 transition-colors">
-                          {listing.year} {listing.make} {listing.model}
-                        </h4>
-                        <p className="text-xs text-slate-400">{listing.condition}</p>
-                      </div>
+                {/* Content */}
+                <div className="p-4 sm:p-5 space-y-4">
+                  <div>
+                    <h4 className="font-bold text-white group-hover:text-cyan-300 transition-colors text-lg">
+                      {listing.year} {listing.make} {listing.model}
+                    </h4>
+                    <p className="text-sm text-cyan-400 font-semibold mt-1">${(listing.price / 100).toLocaleString()}</p>
+                  </div>
 
-                      <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div>
-                          <p className="text-slate-500">Mileage</p>
-                          <p className="text-white font-semibold">{listing.mileage?.toLocaleString()} mi</p>
-                        </div>
-                        <div>
-                          <p className="text-slate-500">Price</p>
-                          <p className="text-cyan-400 font-bold">${(listing.price / 100).toLocaleString()}</p>
-                        </div>
-                      </div>
-
-                      {listing.description && (
-                        <p className="text-xs text-slate-400 line-clamp-2">{listing.description}</p>
-                      )}
-
-                      {/* Action Buttons */}
-                      <div className="flex gap-2 pt-2">
-                        <SocialShare
-                          title={`${listing.year} ${listing.make} ${listing.model}`}
-                          description={`${listing.mileage?.toLocaleString()} miles • $${(listing.price / 100).toLocaleString()}`}
-                          url={`${typeof window !== "undefined" ? window.location.origin : ""}/marketplace/listing/${listing.id}`}
-                          itemType="car"
-                          itemId={listing.id}
-                        />
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="flex-1 text-xs border-slate-600 hover:border-cyan-400/50 h-8"
-                          onClick={() => navigate(`/marketplace/listing/${listing.id}`)}
-                          data-testid={`button-view-${listing.id}`}
-                        >
-                          <Eye className="h-3 w-3 mr-1" />
-                          View
-                        </Button>
-                        <Button
-                          size="sm"
-                          className="flex-1 text-xs bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/30 text-cyan-300 h-8"
-                          onClick={() => navigate(`/marketplace/edit-listing/${listing.id}`)}
-                          data-testid={`button-edit-${listing.id}`}
-                        >
-                          <Edit className="h-3 w-3 mr-1" />
-                          Edit
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          className="flex-1 text-xs h-8"
-                          onClick={() => setDeleteConfirm(listing.id)}
-                          data-testid={`button-delete-${listing.id}`}
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
+                  <div className="grid grid-cols-3 gap-3 text-xs border-t border-b border-cyan-500/10 py-3">
+                    <div>
+                      <p className="text-slate-500 text-xs">Views</p>
+                      <p className="text-white font-semibold text-sm">0</p>
+                    </div>
+                    <div>
+                      <p className="text-slate-500 text-xs">Inquiries</p>
+                      <p className="text-white font-semibold text-sm">0</p>
+                    </div>
+                    <div>
+                      <p className="text-slate-500 text-xs">Mileage</p>
+                      <p className="text-white font-semibold text-sm">{(listing.mileage || 0).toLocaleString().slice(0, 5)}</p>
                     </div>
                   </div>
-                ))}
+
+                  {listing.description && (
+                    <p className="text-xs text-slate-400 line-clamp-2">{listing.description}</p>
+                  )}
+
+                  {/* Action Buttons */}
+                  <div className="flex gap-2 pt-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="flex-1 text-xs border-slate-600 hover:border-cyan-400/50 h-9"
+                      onClick={() => navigate(`/marketplace/listing/${listing.id}`)}
+                      data-testid={`button-view-${listing.id}`}
+                    >
+                      <Eye className="h-3 w-3 mr-1" />
+                      View
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="flex-1 text-xs bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/30 text-cyan-300 h-9"
+                      onClick={() => navigate(`/marketplace/edit-listing/${listing.id}`)}
+                      data-testid={`button-edit-${listing.id}`}
+                    >
+                      <Edit className="h-3 w-3 mr-1" />
+                      Edit
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      className="flex-1 text-xs h-9"
+                      onClick={() => setDeleteConfirm(listing.id)}
+                      data-testid={`button-delete-${listing.id}`}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  </div>
+                </div>
               </div>
-            )}
+            ))}
           </div>
-        </div>
+        )}
       </div>
 
       {/* Delete Confirmation Dialog */}
