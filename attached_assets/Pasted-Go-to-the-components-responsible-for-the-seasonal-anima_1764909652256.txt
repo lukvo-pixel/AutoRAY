@@ -1,0 +1,64 @@
+Go to the components responsible for the seasonal animations on the Dashboard:
+- Winter box (snowfall animation)
+- Spring box (rain/particle animation)
+- Summer box (sun ray/shine animation)
+- Fall box (leaf animation)
+
+These files are usually named something like:
+SeasonWinter.tsx / SeasonWinter.css
+SeasonSpring.tsx / SeasonSpring.css
+SeasonSummer.tsx / SeasonSummer.css
+SeasonFall.tsx / SeasonFall.css
+or contained inside a Seasons/ folder.
+Search the project for these components.
+
+Now apply these SPECIFIC changes:
+
+====================
+WINTER – SNOWFALL
+====================
+Find the snowflake animation keyframes and update:
+- animation-duration: change any value between 0.5s–3s to **6s–10s**
+- animation-delay: increase by **+200ms**
+- reduce snowflake spawn rate by increasing interval from 50–100ms to **300–450ms**
+- reduce vertical fall speed by lowering translateY values or animation progress speed
+
+====================
+SPRING – DROPLETS
+====================
+Find the raindrop animation and update:
+- animation-duration: make it **4s–7s**
+- particle spawn interval: set to **250–350ms**
+- reduce vertical speed in keyframes by 40%
+- add easing: animation-timing-function: ease-in-out
+
+====================
+SUMMER – SUN RAYS / SHIMMER
+====================
+Find the shimmer/stripe animation and update:
+- animation-duration: **6s–9s**
+- reduce opacity pulsation speed by 60%
+- slow any transform keyframe values by 50%
+
+====================
+FALL – LEAVES
+====================
+Find the leaf particle animation:
+- animation-duration: **8s–14s**
+- reduce fall speed by lowering translateY increments
+- add slower horizontal drift: reduce translateX speed by 50%
+- increase spawn interval to **300–500ms**
+
+====================
+IMPORTANT
+====================
+DO NOT delete animations. DO NOT change any layout or styling.
+Only adjust the animation-duration, spawn interval, and transform speed.
+
+Make all seasonal animations slower, smoother, and calmer.
+
+After making changes, test that:
+- Snow falls slowly
+- Droplets drift gently
+- Summer shimmer occurs at a slow pace
+- Leaves float down slowly with gentle sway
