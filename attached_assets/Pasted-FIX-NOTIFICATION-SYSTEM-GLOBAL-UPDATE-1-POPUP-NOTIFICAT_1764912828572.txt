@@ -1,0 +1,55 @@
+FIX NOTIFICATION SYSTEM (GLOBAL UPDATE)
+
+1. POPUP NOTIFICATION (TOAST)
+---------------------------------
+• Update the current chat/message toast UI to match our glassmorphism theme.
+• The popup should have:
+  - Semi-transparent blurred glass background (same style as dashboards)
+  - Subtle neon border glow
+  - Rounded corners (slightly more than current)
+  - Slight fade-in + slide-down animation
+  - Auto-dismiss after 4–5 seconds
+
+• The popup must NOT block anything. It should appear below the navbar, top-right.
+
+2. SYNC POPUP → NOTIFICATION SIDEBAR
+----------------------------------------
+• Every time a new message or system alert triggers a popup:
+  - The notification MUST also be added to the Notification Bell’s sidebar list.
+  - Ensure chat messages, booking confirmations, cancellations, and system alerts all become notification objects.
+
+• Create a shared function: pushNotification({ type, title, message, timestamp })
+  - This function should:
+    a) Trigger the toast popup
+    b) Insert the notification into the sidebar (local state OR DB, depending on current setup)
+    c) Increment the bell count badge (if you are using a badge)
+
+• Prevent duplication: the same message should not appear twice in the sidebar.
+
+3. NOTIFICATION SIDEBAR FIX
+-------------------------------
+• The sidebar currently hides behind the page on smaller screens or wide windows.
+• Fix anchor/positioning:
+  - Sidebar must slide from the RIGHT edge above the app, not behind it.
+  - Width: 350–380px.
+  - Height: full view height.
+  - Scrollable content inside.
+  - Maintain blurred glass background consistent with theme.
+
+• Add smooth slide-out animation similar to macOS Notification Center.
+
+4. MAIN RULES
+----------------
+• Popup notifications must always match the theme:
+  - Glass background (rgba + backdrop-blur)
+  - Consistent neon accent on border
+  - White text
+• The popup and sidebar notifications must NEVER fall out of sync.
+• Messages MUST show up inside the bell sidebar — currently they don’t. FIX THIS.
+
+5. DO NOT change dashboard layout, navbar spacing, or existing components.
+Only update:
+  - Toast popup component
+  - Notification bell logic
+  - Sidebar container and animation
+  - Notification syncing logic
