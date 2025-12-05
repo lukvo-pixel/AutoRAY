@@ -26,7 +26,7 @@ import { usePredictionSSE } from "@/hooks/usePredictionSSE";
 import { PageTransition } from "@/components/page-transition";
 import { AnimatePresence } from "framer-motion";
 import { lazy, Suspense } from "react";
-import { Loader2 } from "lucide-react";
+import { Loader2, Bell, Settings as SettingsIcon } from "lucide-react";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import PrivacyPolicy from "@/pages/privacy-policy";
@@ -334,6 +334,7 @@ function Router() {
 
 function AppContent() {
   const { isAuthenticated, isLoading } = useAuth();
+  const [, navigate] = useLocation();
   const [backgroundTheme, setBackgroundTheme] = useState<"default" | "neon" | "cyberpunk" | "matrix" | "sunset">(() => {
     return (localStorage.getItem("dashboard-background") as "default" | "neon" | "cyberpunk" | "matrix" | "sunset") || "default";
   });
@@ -390,19 +391,42 @@ function AppContent() {
               <div className="flex h-screen w-full">
                 <AppSidebar />
               <div className="flex flex-col flex-1 pt-16">
-                <header className="navbar-premium flex items-center justify-between gap-4 flex-shrink-0 relative">
+                <nav className="w-full px-6 py-3 flex items-center justify-between backdrop-blur-xl bg-white/5 border-b border-white/10">
+                  {/* LEFT GROUP — AUTOMOTIVE TOOLS */}
                   <div className="flex items-center gap-4">
-                    <SidebarTrigger data-testid="button-sidebar-toggle" className="navbar-icon" />
-                    <ExploreNav />
+                    <button className="nav-pill" data-testid="button-find-mechanics" onClick={() => navigate("/explore/mechanics")}>Find Mechanics</button>
+                    <button className="nav-pill" data-testid="button-parts-finder" onClick={() => navigate("/explore/parts")}>Parts Finder</button>
+                    <button className="nav-pill" data-testid="button-car-finder" onClick={() => navigate("/explore/cars")}>Car Finder</button>
+                  </div>
+
+                  {/* CENTER DIVIDER */}
+                  <div className="w-px h-6 bg-white/20 rounded-full"></div>
+
+                  {/* RIGHT GROUP — VIZO + USER CONTROLS */}
+                  <div className="flex items-center gap-4">
+                    {/* VIZO PILL */}
+                    <button
+                      onClick={() => navigate("/vizo")}
+                      className="px-5 py-2 rounded-full backdrop-blur-lg bg-white/5 border border-white/20 text-white text-sm shadow-[0_0_20px_rgba(0,200,255,0.35)] hover:bg-white/10 hover:border-white/40 transition"
+                      data-testid="button-vizo"
+                    >
+                      Vizo
+                    </button>
+
+                    {/* THEME CHANGER BUTTON */}
                     <CombinedThemeSettings />
-                    <NotificationBell />
-                    <SettingsDropdown />
+
+                    {/* NOTIFICATIONS */}
+                    <button className="icon-btn" data-testid="button-notifications">
+                      <Bell className="w-5 h-5" />
+                    </button>
+
+                    {/* SETTINGS */}
+                    <button className="icon-btn" data-testid="button-settings" onClick={() => navigate("/settings")}>
+                      <SettingsIcon className="w-5 h-5" />
+                    </button>
                   </div>
-                  <div className="navbar-user ml-auto flex items-center gap-3">
-                    <DesignCustomizer />
-                    <LanguageSelector />
-                  </div>
-                </header>
+                </nav>
               <main className="flex-1 overflow-y-auto">
                 <Router />
               </main>
