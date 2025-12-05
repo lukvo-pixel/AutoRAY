@@ -168,8 +168,8 @@ function WinterAnimation() {
           const windAmount1 = (Math.random() - 0.5) * 100;
           const windAmount2 = (Math.random() - 0.5) * 120;
           const windAmount3 = (Math.random() - 0.5) * 80;
-          const fallDuration = 200 + Math.random() * 150;
-          const windDuration = 8 + Math.random() * 6;
+          const fallDuration = 6.5 + Math.random() * 2.5;
+          const windDuration = 9 + Math.random() * 3;
           const delay = Math.random() * 3;
           const types: ('small' | 'medium' | 'large')[] = ['small', 'small', 'medium'];
           const type = types[i % types.length];
@@ -202,8 +202,8 @@ function WinterAnimation() {
           const windAmount1 = (Math.random() - 0.5) * 140;
           const windAmount2 = (Math.random() - 0.5) * 160;
           const windAmount3 = (Math.random() - 0.5) * 110;
-          const fallDuration = 150 + Math.random() * 120;
-          const windDuration = 6 + Math.random() * 8;
+          const fallDuration = 7 + Math.random() * 2;
+          const windDuration = 10 + Math.random() * 4;
           const delay = Math.random() * 4;
           const types: ('small' | 'medium' | 'large')[] = ['small', 'medium', 'large'];
           const type = types[i % types.length];
@@ -247,10 +247,10 @@ function RainAnimation() {
               top: `${(i * 1.7) % 100}%`,
               width: '0.8px',
               height: `${3 + (i % 6)}px`,
-              background: 'linear-gradient(135deg, rgba(135, 206, 250, 0.7), rgba(100, 180, 220, 0.4))',
-              animation: `rainwind ${2.3 + (i % 6) * 0.3}s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite, windgust ${6 + i % 4}s ease-in-out infinite`,
-              animationDelay: `${i * 0.04}s`,
-              opacity: 0.35 + (i % 5) * 0.1,
+              background: 'linear-gradient(135deg, rgba(135, 206, 250, 0.55), rgba(100, 180, 220, 0.3))',
+              animation: `rainwind ${4.5 + (i % 6) * 0.5}s ease-in-out infinite, windgust ${8 + i % 4}s ease-in-out infinite`,
+              animationDelay: `${i * 0.06}s`,
+              opacity: 0.3 + (i % 5) * 0.08,
               boxShadow: `none`
             }}
           />
@@ -264,11 +264,11 @@ function RainAnimation() {
               top: `${(i * 3.6) % 100}%`,
               width: `${5 + i % 5}px`,
               height: `${5 + i % 5}px`,
-              background: 'radial-gradient(circle, rgba(135, 206, 250, 0.12), transparent)',
+              background: 'radial-gradient(circle, rgba(135, 206, 250, 0.1), transparent)',
               borderRadius: '50%',
-              animation: `rainmist ${4.2 + i * 0.5}s ease-in-out infinite, windgust ${9 + i % 5}s ease-in-out infinite`,
-              animationDelay: `${i * 0.15}s`,
-              opacity: 0.15 + (i % 3) * 0.08
+              animation: `rainmist ${5.5 + i * 0.7}s ease-in-out infinite, windgust ${11 + i % 5}s ease-in-out infinite`,
+              animationDelay: `${i * 0.2}s`,
+              opacity: 0.12 + (i % 3) * 0.06
             }}
           />
         ))}
@@ -281,11 +281,11 @@ function RainAnimation() {
               top: `${Math.random() * 100}%`,
               width: `${8 + i % 6}px`,
               height: `${8 + i % 6}px`,
-              background: 'radial-gradient(circle, rgba(135, 206, 250, 0.08), transparent)',
+              background: 'radial-gradient(circle, rgba(135, 206, 250, 0.06), transparent)',
               borderRadius: '50%',
-              animation: `rainmist ${5.5 + i * 0.6}s ease-in-out infinite, windgust ${11 + i % 6}s ease-in-out infinite`,
-              animationDelay: `${i * 0.25}s`,
-              opacity: 0.1 + (i % 2) * 0.05
+              animation: `rainmist ${6.5 + i * 0.8}s ease-in-out infinite, windgust ${13 + i % 6}s ease-in-out infinite`,
+              animationDelay: `${i * 0.3}s`,
+              opacity: 0.08 + (i % 2) * 0.04
             }}
           />
         ))}
@@ -309,11 +309,11 @@ function SummerAnimation() {
               top: `${2 + i * 3}%`,
               width: `${20 + i * 10}px`,
               height: `${20 + i * 10}px`,
-              background: `radial-gradient(circle, rgba(255, ${230 - i * 12}, 30, ${0.16 - i * 0.01}), transparent)`,
-              animation: `sunsoft ${9 + i * 1.3}s ease-in-out infinite, windgust ${14 + i % 5}s ease-in-out infinite`,
-              animationDelay: `${i * 0.5}s`,
+              background: `radial-gradient(circle, rgba(255, ${230 - i * 12}, 30, ${0.12 - i * 0.008}), transparent)`,
+              animation: `sunsoft ${5.5 + i * 0.8}s ease-in-out infinite, windgust ${16 + i % 5}s ease-in-out infinite`,
+              animationDelay: `${i * 0.6}s`,
               filter: 'blur(18px)',
-              opacity: 0.45
+              opacity: 0.3
             }}
           />
         ))}
@@ -326,13 +326,13 @@ function SummerAnimation() {
               top: `${Math.random() * 30}%`,
               width: `${2 + i % 3}px`,
               height: `${2 + i % 3}px`,
-              background: `radial-gradient(circle, rgba(255, ${215 + i % 3 * 3}, 40, 0.5), transparent)`,
+              background: `radial-gradient(circle, rgba(255, ${215 + i % 3 * 3}, 40, 0.4), transparent)`,
               borderRadius: '50%',
-              animation: `sunpulse ${7.5 + i * 0.7}s ease-in-out infinite, windgust ${11 + i % 6}s ease-in-out infinite`,
-              animationDelay: `${i * 0.2}s`,
-              boxShadow: `0 0 3px rgba(255, 140, 50, 0.3)`,
+              animation: `sunpulse ${6 + i * 0.5}s ease-in-out infinite, windgust ${13 + i % 6}s ease-in-out infinite`,
+              animationDelay: `${i * 0.25}s`,
+              boxShadow: `0 0 3px rgba(255, 140, 50, 0.2)`,
               filter: 'blur(2px)',
-              opacity: 0.6
+              opacity: 0.4
             }}
           />
         ))}
@@ -345,13 +345,13 @@ function SummerAnimation() {
               top: `${Math.random() * 35}%`,
               width: `${12 + i % 4 * 4}px`,
               height: `${12 + i % 4 * 4}px`,
-              background: `radial-gradient(circle, rgba(255, ${220 - i}, 50, ${0.08 - i * 0.003}), transparent)`,
+              background: `radial-gradient(circle, rgba(255, ${220 - i}, 50, ${0.06 - i * 0.002}), transparent)`,
               borderRadius: '50%',
-              animation: `sunpulse ${12 + i * 1}s ease-in-out infinite, windgust ${15 + i % 7}s ease-in-out infinite`,
-              animationDelay: `${i * 0.4}s`,
-              boxShadow: `0 0 6px rgba(255, 180, 80, 0.2)`,
+              animation: `sunpulse ${8 + i * 0.6}s ease-in-out infinite, windgust ${17 + i % 7}s ease-in-out infinite`,
+              animationDelay: `${i * 0.5}s`,
+              boxShadow: `0 0 6px rgba(255, 180, 80, 0.15)`,
               filter: 'blur(8px)',
-              opacity: 0.3
+              opacity: 0.2
             }}
           />
         ))}
@@ -361,8 +361,8 @@ function SummerAnimation() {
 }
 
 function FallAnimation() {
-  const leafColors = ['rgba(160, 82, 45, 0.75)', 'rgba(185, 104, 50, 0.75)', 'rgba(139, 69, 19, 0.75)', 'rgba(120, 63, 30, 0.75)', 'rgba(165, 88, 42, 0.75)', 'rgba(178, 95, 40, 0.75)'];
-  const smallColors = ['rgba(150, 75, 40, 0.6)', 'rgba(175, 95, 45, 0.6)', 'rgba(130, 65, 20, 0.6)'];
+  const leafColors = ['rgba(160, 82, 45, 0.6)', 'rgba(185, 104, 50, 0.6)', 'rgba(139, 69, 19, 0.6)', 'rgba(120, 63, 30, 0.6)', 'rgba(165, 88, 42, 0.6)', 'rgba(178, 95, 40, 0.6)'];
+  const smallColors = ['rgba(150, 75, 40, 0.45)', 'rgba(175, 95, 45, 0.45)', 'rgba(130, 65, 20, 0.45)'];
   
   return (
     <>
@@ -380,11 +380,11 @@ function FallAnimation() {
               height: `${8 + (i % 5) * 4}px`,
               background: leafColors[i % leafColors.length],
               borderRadius: `50% 0% 50% 0%`,
-              animation: `leafspin ${18 + i * 1.8}s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite, windgust ${7 + i % 5}s ease-in-out infinite`,
-              animationDelay: `${i * 1.2}s`,
-              opacity: 0.5 + (i % 4) * 0.12,
-              boxShadow: `0 2px 4px rgba(0,0,0,0.5)`,
-              filter: 'drop-shadow(1px 1px 2px rgba(0,0,0,0.4))'
+              animation: `leafspin ${8.5 + i * 1}s ease-in-out infinite, windgust ${9 + i % 5}s ease-in-out infinite`,
+              animationDelay: `${i * 0.8}s`,
+              opacity: 0.4 + (i % 4) * 0.1,
+              boxShadow: `0 2px 3px rgba(0,0,0,0.3)`,
+              filter: 'drop-shadow(1px 1px 1px rgba(0,0,0,0.3))'
             }}
           />
         ))}
@@ -399,9 +399,9 @@ function FallAnimation() {
               height: `${5 + i % 4 * 2}px`,
               background: smallColors[i % smallColors.length],
               borderRadius: '40%',
-              animation: `leafdust ${14 + i * 1.8}s ease-in-out infinite, windgust ${10 + i % 6}s ease-in-out infinite`,
-              animationDelay: `${i * 0.7}s`,
-              opacity: 0.25 + (i % 3) * 0.15
+              animation: `leafdust ${9 + i * 1.2}s ease-in-out infinite, windgust ${12 + i % 6}s ease-in-out infinite`,
+              animationDelay: `${i * 0.5}s`,
+              opacity: 0.2 + (i % 3) * 0.12
             }}
           />
         ))}
@@ -416,9 +416,9 @@ function FallAnimation() {
               height: `${2 + i % 3}px`,
               background: smallColors[(i + 1) % smallColors.length],
               borderRadius: '50%',
-              animation: `leafdust ${20 + i * 2.2}s ease-in-out infinite, windgust ${12 + i % 7}s ease-in-out infinite`,
-              animationDelay: `${i * 1}s`,
-              opacity: 0.15 + (i % 2) * 0.1
+              animation: `leafdust ${11 + i * 1.4}s ease-in-out infinite, windgust ${14 + i % 7}s ease-in-out infinite`,
+              animationDelay: `${i * 0.7}s`,
+              opacity: 0.12 + (i % 2) * 0.08
             }}
           />
         ))}

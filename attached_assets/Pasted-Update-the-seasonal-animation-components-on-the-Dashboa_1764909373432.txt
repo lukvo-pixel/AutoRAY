@@ -1,0 +1,66 @@
+Update the seasonal animation components on the Dashboard to slow down all animations so they feel smooth, calm, and natural. Apply these changes:
+
+=====================================
+1. WINTER (SNOWFALL) ANIMATION
+=====================================
+• Slow down snowfall speed by increasing animation-duration to 6–9 seconds (depending on particle size).
+• Reduce the particle spawn rate by 40%.
+• Add slight horizontal drift (CSS transform) but slow the oscillation.
+• Ensure snowflakes fade out slowly instead of instantly.
+
+Target CSS/JS settings:
+- animation-duration: 6s to 9s
+- animation-timing-function: linear
+- spawn interval: 250–350ms
+
+=====================================
+2. SPRING (RAIN / FLUID DROPS)
+=====================================
+• Reduce raindrop speed by 50%.
+• Increase transparency so droplets look softer.
+• Add gentle easing so the motion feels natural rather than linear.
+• Slow particle generation frequency.
+
+Target settings:
+- animation-duration: 4s to 7s
+- easing: ease-in-out
+- spawn interval: 200–300ms
+
+=====================================
+3. SUMMER (SUN RAYS / STRIPES)
+=====================================
+• Slow down the ray animation by doubling the animation-duration.
+• Make the pulsing glow slower and smoother.
+• Reduce brightness so the effect isn’t distracting.
+
+Target:
+- animation-duration: 5s to 8s
+- opacity oscillation slowed by 60%
+
+=====================================
+4. FALL (LEAVES DRIFTING)
+=====================================
+• Leaves should fall MUCH slower.
+• Add floaty horizontal movement with gentle sway.
+• Reduce spawn rate so it’s not overwhelming.
+
+Target:
+- animation-duration: 7s to 12s
+- spawn interval: 300–450ms
+- Add ease-in-out + rotate drift
+
+=====================================
+5. GENERAL IMPROVEMENTS
+=====================================
+• Make sure all animations use GPU-optimized transforms.
+• Ensure no animation loops appear jittery.
+• All seasonal boxes must retain the neon/glass UI theme.
+• DO NOT remove any existing assets—only adjust timing, easing, and particle frequency.
+
+=====================================
+
+After the update, verify:
+• Snow falls slowly and softly.
+• Spring droplets drift naturally.
+• Summer rays pulse slowly.
+• Fall leaves float down calmly
