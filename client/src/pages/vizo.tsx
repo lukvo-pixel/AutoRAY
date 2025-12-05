@@ -1468,15 +1468,32 @@ export default function Vizo() {
                 className="relative flex flex-col items-center justify-start w-full h-full px-4 pt-9"
               >
                 <div 
-                  className="relative"
-                  style={{
-                    width: 'clamp(360px, 40vw, 520px)',
-                    height: 'clamp(640px, 82vh, 860px)',
-                    marginTop: '35px'
-                  }}
+                  className="relative w-fit mx-auto"
+                  style={{ marginTop: '60px' }}
                 >
+                  {/* Floating Car Info Tab - Left Side */}
+                  <div
+                    className="absolute left-[-52px] top-1/2 -translate-y-1/2 w-[42px] h-[140px] rounded-r-2xl bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center shadow-[0_0_20px_rgba(0,255,255,0.3)] cursor-pointer hover:bg-white/15 transition-all"
+                    onClick={() => {
+                      setShowVehicleInfoByVizoId(prev => {
+                        if (prev.has(vizo.id)) {
+                          const newSet = new Set(prev);
+                          newSet.delete(vizo.id);
+                          return newSet;
+                        } else {
+                          return new Set(prev).add(vizo.id);
+                        }
+                      });
+                    }}
+                    data-testid="button-car-info-tab"
+                  >
+                    <span className="rotate-90 text-white/80 text-sm tracking-wide">
+                      Car Info
+                    </span>
+                  </div>
+
                   {/* Main Glass Card Frame - Premium Glassmorphic */}
-                  <div className="relative w-full h-full rounded-3xl overflow-hidden border border-white/15 bg-[rgba(15,20,35,0.45)] backdrop-blur-[12px] shadow-[0_0_30px_rgba(0,212,255,0.2),0_25px_50px_rgba(0,0,0,0.7)]">
+                  <div className="relative w-[420px] h-[78vh] mx-auto rounded-3xl overflow-hidden shadow-[0_0_40px_rgba(0,255,255,0.25)] backdrop-blur-xl border border-white/15 bg-[rgba(15,20,35,0.45)]">
                       {/* Top-Center Clear Glass Button - Apple Vision Pro Style */}
                     <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30">
                       <button
@@ -1595,39 +1612,6 @@ export default function Vizo() {
                       })()}
                     </button>
 
-                    {/* CAR SALE TAB AND PANEL */}
-                    <CarSaleTab
-                      onClick={() => {
-                        setShowVehicleInfoByVizoId(prev => {
-                          if (prev.has(vizo.id)) {
-                            const newSet = new Set(prev);
-                            newSet.delete(vizo.id);
-                            return newSet;
-                          } else {
-                            return new Set(prev).add(vizo.id);
-                          }
-                        });
-                      }}
-                    />
-                    
-                    <CarSalePanelWithData
-                      vizoId={vizo.id}
-                      userId={vizo.userId}
-                      isOpen={showVehicleInfoByVizoId.has(vizo.id)}
-                      onOpenChange={(open) => {
-                        if (open) {
-                          setShowVehicleInfoByVizoId(prev => new Set(prev).add(vizo.id));
-                        } else {
-                          setShowVehicleInfoByVizoId(prev => {
-                            const newSet = new Set(prev);
-                            newSet.delete(vizo.id);
-                            return newSet;
-                          });
-                        }
-                      }}
-                      carListingsByVizo={carListingsByVizo}
-                      setCarListingsByVizo={setCarListingsByVizo}
-                    />
                   </div>
 
                   {/* Profile + Username + Caption + Follow Button - Clean TikTok style bottom-left */}
@@ -1699,6 +1683,30 @@ export default function Vizo() {
                     )}
                   </div>
                 </div>
+
+                {/* Slide-out Car Info Panel */}
+                {showVehicleInfoByVizoId.has(vizo.id) && (
+                  <div className="absolute left-[-300px] top-0 w-[280px] h-full rounded-xl bg-black/40 backdrop-blur-2xl border border-white/10 shadow-xl p-4 animate-in slide-in-from-left-80 duration-300">
+                    <CarSalePanelWithData
+                      vizoId={vizo.id}
+                      userId={vizo.userId}
+                      isOpen={showVehicleInfoByVizoId.has(vizo.id)}
+                      onOpenChange={(open) => {
+                        if (open) {
+                          setShowVehicleInfoByVizoId(prev => new Set(prev).add(vizo.id));
+                        } else {
+                          setShowVehicleInfoByVizoId(prev => {
+                            const newSet = new Set(prev);
+                            newSet.delete(vizo.id);
+                            return newSet;
+                          });
+                        }
+                      }}
+                      carListingsByVizo={carListingsByVizo}
+                      setCarListingsByVizo={setCarListingsByVizo}
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Right Action Bar - Enhanced Glassmorphic */}
