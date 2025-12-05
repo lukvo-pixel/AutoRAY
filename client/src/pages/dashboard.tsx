@@ -965,6 +965,11 @@ export default function Dashboard() {
         <SeasonBar />
       </div>
 
+      {/* Seasonal Weather Card - Shows current season with days remaining */}
+      <div className="w-full">
+        <SeasonalWeather />
+      </div>
+
       {/* EvoSync Predictive Maintenance Summary - Moved Above Analytics */}
       <div className="w-full">
         <EvoSyncPredictiveMaintenance systemHealth={systemHealth} />
