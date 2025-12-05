@@ -1,0 +1,58 @@
+You did NOT add the Vizo Reel left-side tab. Build this EXACT feature now:
+
+FEATURE SUMMARY:
+When a user is watching a Vizo Reel (the page that shows the vertical video with the like/comment/save buttons on the right), there must be a NEW small "car info" tab located on the LEFT side of the video frame, vertically centered.
+
+WHEN PRESSED:
+A smooth glassmorphism slide-out panel should appear from the left side of the reel. It must NOT cover the video — instead, it overlays slightly on the left but the video remains fully visible.
+
+DATA TO SHOW (if this reel is linked to a car listing):
+- Car Images (small horizontal carousel)
+- Year, Make, Model
+- Trim
+- Mileage
+- Condition
+- Price
+- Description
+- Button: "View Full Listing" → links to /car-finder/:id (or whatever route the app uses)
+
+IF NOT FOR SALE:
+Display:
+“⚠ This vehicle is not listed for sale”
+
+STYLE REQUIREMENTS:
+- The tab should look like a small rounded glass button:
+  - width: 42px
+  - height: 42px
+  - backdrop blur: 14px
+  - background: rgba(255,255,255,0.10)
+  - border: 1px solid rgba(255,255,255,0.15)
+  - icon: a car icon (lucide-react Car)
+- When hovered: glow cyan / blue
+- Slide-out panel:
+  - width: 340px
+  - height: 100%
+  - background: rgba(10,12,20,0.55)
+  - backdrop-filter: blur(20px)
+  - border-right: 1px solid rgba(255,255,255,0.12)
+  - animate from transform: translateX(-100%) → 0
+
+BACKEND REQUIREMENT:
+Every reel includes the userId.
+Fetch user's vehicles for sale via:
+GET /api/cars?ownerId=<userId>
+
+If no listing is found: show "Vehicle not listed for sale".
+
+IF MULTIPLE LISTINGS:
+Show the FIRST one (or later, the user can assign reels to cars).
+
+COMPONENT INSTRUCTIONS:
+1. Add <CarSaleTab /> inside the Vizo Reel page, positioned absolute left-center.
+2. Add <CarSalePanel /> which slides out.
+3. Ensure state works:
+   const [open, setOpen] = useState(false)
+
+4. Ensure the panel is responsive and does NOT break the reel layout.
+
+IMPLEMENT THIS EXACTLY. DO NOT CHANGE THE DESIGN OR CREATE ALTERNATE VERSIONS. THIS FEATURE WAS NOT ADDED — ADD IT NOW.
