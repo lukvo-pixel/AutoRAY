@@ -6,6 +6,7 @@ import { getStripeSync } from './stripeClient';
 import { WebhookHandlers } from './webhookHandlers';
 import { messageWss } from './websocket';
 import { parseSessionFromRequest } from './replitAuth';
+import { seedVehicleSpecs } from './seed-vehicle-specs';
 
 const app = express();
 
@@ -141,6 +142,13 @@ app.use((req, res, next) => {
 (async () => {
   // Initialize Stripe before registering routes
   await initStripe();
+
+  // Seed vehicle specs database
+  try {
+    await seedVehicleSpecs();
+  } catch (error) {
+    console.error("Failed to seed vehicle specs:", error);
+  }
 
   const server = await registerRoutes(app);
 

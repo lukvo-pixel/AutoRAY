@@ -26,6 +26,7 @@ import {
   sellerProfiles,
   servicePricing,
   dismissedMaintenance,
+  vehicleSpecs,
   PREDEFINED_SERVICES,
   SERVICE_CATEGORIES,
   PREDEFINED_SERVICE_ITEMS,
@@ -82,6 +83,8 @@ import {
   type InsertSellerProfile,
   type DismissedMaintenance,
   type InsertDismissedMaintenance,
+  type VehicleSpecs,
+  type InsertVehicleSpecs,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count, gte, not, asc } from "drizzle-orm";
@@ -126,6 +129,7 @@ export interface IStorage {
   updateVehicle(id: string, data: Partial<Vehicle>): Promise<Vehicle | undefined>;
   deleteVehicle(id: string): Promise<void>;
   updateVehicleMileage(vehicleId: string, mileage: number): Promise<Vehicle | undefined>;
+  getVehicleSpecsByMakeModelYear(make: string, model: string, year: number): Promise<VehicleSpecs | undefined>;
 
   // Maintenance operations
   getMaintenanceRecords(userId: string, vehicleId?: string): Promise<MaintenanceRecord[]>;
@@ -460,6 +464,15 @@ export class DatabaseStorage implements IStorage {
       .where(eq(vehicles.id, vehicleId))
       .returning();
     return updated;
+  }
+
+  async getVehicleSpecsByMakeModelYear(make: string, model: string, year: number): Promise<VehicleSpecs | undefined> {
+    const [spec] = await db
+      .select()
+      .from(vehicleSpecs)
+      .where(and(eq(vehicleSpecs.make, make), eq(vehicleSpecs.model, model), eq(vehicleSpecs.year, year)))
+      .limit(1);
+    return spec;
   }
 
   // Maintenance operations

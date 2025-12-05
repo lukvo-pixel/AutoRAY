@@ -954,21 +954,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Forbidden" });
       }
 
-      console.log(`[Performance API] Fetching specs from CarQuery for ${vehicle.year} ${vehicle.make} ${vehicle.model}`);
-      const apiSpecs = await fetchFromCarQuery(vehicle.year, vehicle.make, vehicle.model);
+      console.log(`[Performance API] Fetching specs for ${vehicle.year} ${vehicle.make} ${vehicle.model}`);
       
-      let specs = null;
+      // First, try to get specs from database
+      let specs = await storage.getVehicleSpecsByMakeModelYear(vehicle.make, vehicle.model, vehicle.year);
       
-      if (apiSpecs && apiSpecs.horsepower) {
-        specs = apiSpecs;
-        console.log(`[Performance API] Successfully fetched from API`);
-      } else {
-        // Fall back to baseline specs
-        console.log(`[Performance API] API failed, using baseline specs`);
-        const baseline = getBaselineSpecs(vehicle.year, vehicle.make, vehicle.model);
-        if (baseline) {
-          specs = baseline;
+      if (!specs) {
+        console.log(`[Performance API] No specs in DB, trying CarQuery API`);
+        const apiSpecs = await fetchFromCarQuery(vehicle.year, vehicle.make, vehicle.model);
+        
+        if (apiSpecs && apiSpecs.horsepower) {
+          specs = apiSpecs;
+          console.log(`[Performance API] Successfully fetched from API`);
+        } else {
+          // Fall back to baseline specs
+          console.log(`[Performance API] API failed, using baseline specs`);
+          const baseline = getBaselineSpecs(vehicle.year, vehicle.make, vehicle.model);
+          if (baseline) {
+            specs = baseline;
+          }
         }
+      } else {
+        console.log(`[Performance API] Found specs in database`);
       }
 
       if (!specs || !specs.horsepower) {

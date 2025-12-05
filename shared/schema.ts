@@ -1245,3 +1245,33 @@ export const insertDismissedMaintenanceSchema = createInsertSchema(dismissedMain
 
 export type InsertDismissedMaintenance = z.infer<typeof insertDismissedMaintenanceSchema>;
 export type DismissedMaintenance = typeof dismissedMaintenance.$inferSelect;
+
+// Vehicle Specifications table - comprehensive database for all vehicle models
+export const vehicleSpecs = pgTable("vehicle_specs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  make: varchar("make", { length: 100 }).notNull(),
+  model: varchar("model", { length: 100 }).notNull(),
+  year: integer("year").notNull(),
+  trim: varchar("trim", { length: 100 }),
+  engine: varchar("engine", { length: 100 }).notNull(),
+  horsepower: integer("horsepower").notNull(),
+  torque: integer("torque").notNull(),
+  weight_lbs: integer("weight_lbs").notNull(),
+  zero_to_sixty: integer("zero_to_sixty").notNull(), // stored as milliseconds / 100 (e.g., 47 = 4.7 seconds)
+  top_speed: integer("top_speed").notNull(),
+  drive_type: varchar("drive_type", { length: 20 }).notNull(),
+  aspiration: varchar("aspiration", { length: 50 }).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_vehicle_specs_make_model_year").on(table.make, table.model, table.year),
+]);
+
+export const insertVehicleSpecsSchema = createInsertSchema(vehicleSpecs).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertVehicleSpecs = z.infer<typeof insertVehicleSpecsSchema>;
+export type VehicleSpecs = typeof vehicleSpecs.$inferSelect;
