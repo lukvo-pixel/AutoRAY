@@ -162,7 +162,7 @@ export default function PartsEncyclopedia() {
   const [vehicleFilter, setVehicleFilter] = useState<string>("all");
   const [difficultyFilter, setDifficultyFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("name");
-  const [view, setView] = useState<"categories" | "performance" | "ev-tech" | "maintenance">("categories");
+  const [view, setView] = useState<"categories" | "performance" | "ev-tech" | "maintenance" | "modifications">("categories");
 
   // Reset view when component mounts and handle tab query parameter
   useEffect(() => {
@@ -173,8 +173,8 @@ export default function PartsEncyclopedia() {
     // Check for tab query parameter using window.location.search
     const params = new URLSearchParams(window.location.search);
     const tabParam = params.get('tab');
-    if (tabParam === 'performance' || tabParam === 'ev-tech' || tabParam === 'maintenance' || tabParam === 'categories') {
-      setView(tabParam as "categories" | "performance" | "ev-tech" | "maintenance");
+    if (tabParam === 'performance' || tabParam === 'ev-tech' || tabParam === 'maintenance' || tabParam === 'modifications' || tabParam === 'categories') {
+      setView(tabParam as "categories" | "performance" | "ev-tech" | "maintenance" | "modifications");
     }
   }, []);
 
@@ -698,7 +698,7 @@ export default function PartsEncyclopedia() {
       ) : (
         /* Tabs View */
         <Tabs value={view} onValueChange={(v) => setView(v as any)} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 bg-card/50 backdrop-blur-xl border border-border/50">
+          <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 bg-card/50 backdrop-blur-xl border border-border/50">
             <TabsTrigger value="categories" className="gap-2" data-testid="tab-categories">
               <Layers className="h-4 w-4" />
               <span className="hidden sm:inline">Parts Categories</span>
@@ -718,6 +718,11 @@ export default function PartsEncyclopedia() {
               <Calendar className="h-4 w-4" />
               <span className="hidden sm:inline">Maintenance</span>
               <span className="sm:hidden">Maint</span>
+            </TabsTrigger>
+            <TabsTrigger value="modifications" className="gap-2" data-testid="tab-modifications">
+              <Wrench className="h-4 w-4" />
+              <span className="hidden sm:inline">Modifications</span>
+              <span className="sm:hidden">Mods</span>
             </TabsTrigger>
           </TabsList>
 
@@ -1111,6 +1116,17 @@ export default function PartsEncyclopedia() {
               <p>• Hybrid vehicles benefit from regenerative braking, extending brake component life significantly</p>
             </CardContent>
           </Card>
+          </TabsContent>
+
+          <TabsContent value="modifications" className="mt-6 space-y-6">
+            <Button 
+              onClick={() => navigate('/modifications')}
+              className="w-full"
+              data-testid="button-view-modifications-hub"
+            >
+              View Full Modifications Hub
+            </Button>
+            <p className="text-center text-muted-foreground text-sm">Navigate to the full Modifications Hub to explore 30+ performance parts, calculate HP gains, compare turbos vs superchargers, and learn about engine upgrades, aerodynamics, suspension mods, and more.</p>
           </TabsContent>
         </Tabs>
       )}
