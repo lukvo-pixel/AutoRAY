@@ -1615,7 +1615,6 @@ export default function Vizo() {
                     )}
                   </div>
                 </div>
-              </div>
 
                 {/* Right Action Bar - Instagram Style */}
                 <div className="flex flex-col items-center justify-center gap-6 flex-shrink-0">
@@ -1707,7 +1706,6 @@ export default function Vizo() {
                   </Button>
                 </div>
               </div>
-
             </div>
           ))
         )}
