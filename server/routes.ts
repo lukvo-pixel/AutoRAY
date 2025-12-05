@@ -6737,6 +6737,75 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
     }
   });
 
+  // SAVED REELS API ROUTES
+  // Save a reel
+  app.post("/api/reels/save", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const { vizoId } = req.body;
+      if (!vizoId) return res.status(400).json({ error: "vizoId required" });
+
+      const savedReel = await storage.saveReel(userId, vizoId);
+      res.json(savedReel);
+    } catch (error: any) {
+      console.error("Error saving reel:", error);
+      if (error.message?.includes("duplicate")) {
+        return res.status(409).json({ error: "Reel already saved" });
+      }
+      res.status(500).json({ error: "Failed to save reel" });
+    }
+  });
+
+  // Unsave a reel
+  app.delete("/api/reels/save/:vizoId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const { vizoId } = req.params;
+      if (!vizoId) return res.status(400).json({ error: "vizoId required" });
+
+      await storage.unsaveReel(userId, vizoId);
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Error unsaving reel:", error);
+      res.status(500).json({ error: "Failed to unsave reel" });
+    }
+  });
+
+  // Get saved reels for user
+  app.get("/api/reels/saved", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const savedReels = await storage.getSavedReels(userId, 50);
+      res.json(savedReels);
+    } catch (error: any) {
+      console.error("Error fetching saved reels:", error);
+      res.status(500).json({ error: "Failed to fetch saved reels" });
+    }
+  });
+
+  // Check if reel is saved
+  app.get("/api/reels/save/:vizoId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const { vizoId } = req.params;
+      if (!vizoId) return res.status(400).json({ error: "vizoId required" });
+
+      const isSaved = await storage.isReelSaved(userId, vizoId);
+      res.json({ saved: isSaved });
+    } catch (error: any) {
+      console.error("Error checking reel save status:", error);
+      res.status(500).json({ error: "Failed to check save status" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

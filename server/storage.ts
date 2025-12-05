@@ -28,6 +28,7 @@ import {
   dismissedMaintenance,
   vehicleSpecs,
   notifications,
+  savedReels,
   PREDEFINED_SERVICES,
   SERVICE_CATEGORIES,
   PREDEFINED_SERVICE_ITEMS,
@@ -88,6 +89,8 @@ import {
   type InsertVehicleSpecs,
   type Notification,
   type InsertNotification,
+  type SavedReel,
+  type InsertSavedReel,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count, gte, not, asc } from "drizzle-orm";
@@ -286,6 +289,12 @@ export interface IStorage {
   markNotificationAsRead(notificationId: string): Promise<void>;
   clearAllNotifications(userId: string): Promise<void>;
   deleteNotification(notificationId: string): Promise<void>;
+
+  // Saved Reels operations
+  saveReel(userId: string, vizoId: string): Promise<SavedReel>;
+  unsaveReel(userId: string, vizoId: string): Promise<void>;
+  getSavedReels(userId: string, limit?: number): Promise<SavedReel[]>;
+  isReelSaved(userId: string, vizoId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1824,6 +1833,30 @@ export class DatabaseStorage implements IStorage {
 
   async deleteNotification(notificationId: string): Promise<void> {
     await db.delete(notifications).where(eq(notifications.id, notificationId));
+  }
+
+  // Saved Reels operations
+  async saveReel(userId: string, vizoId: string): Promise<SavedReel> {
+    const [result] = await db.insert(savedReels).values({ userId, vizoId }).returning();
+    return result;
+  }
+
+  async unsaveReel(userId: string, vizoId: string): Promise<void> {
+    await db.delete(savedReels).where(and(eq(savedReels.userId, userId), eq(savedReels.vizoId, vizoId)));
+  }
+
+  async getSavedReels(userId: string, limit: number = 50): Promise<SavedReel[]> {
+    return db.select().from(savedReels)
+      .where(eq(savedReels.userId, userId))
+      .orderBy(desc(savedReels.savedAt))
+      .limit(limit);
+  }
+
+  async isReelSaved(userId: string, vizoId: string): Promise<boolean> {
+    const [result] = await db.select().from(savedReels)
+      .where(and(eq(savedReels.userId, userId), eq(savedReels.vizoId, vizoId)))
+      .limit(1);
+    return !!result;
   }
 }
 

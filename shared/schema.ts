@@ -1299,3 +1299,23 @@ export const insertNotificationSchema = createInsertSchema(notifications).omit({
 
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type Notification = typeof notifications.$inferSelect;
+
+// Saved Reels table - users can bookmark/save favorite Vizo reels
+export const savedReels = pgTable("saved_reels", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  vizoId: varchar("vizo_id").notNull().references(() => userVizos.id, { onDelete: "cascade" }),
+  savedAt: timestamp("saved_at").defaultNow(),
+}, (table) => [
+  index("idx_saved_reels_user_id").on(table.userId),
+  index("idx_saved_reels_vizo_id").on(table.vizoId),
+  { unique: true, columns: [table.userId, table.vizoId] }, // Prevent duplicate saves
+]);
+
+export const insertSavedReelSchema = createInsertSchema(savedReels).omit({
+  id: true,
+  savedAt: true,
+});
+
+export type InsertSavedReel = z.infer<typeof insertSavedReelSchema>;
+export type SavedReel = typeof savedReels.$inferSelect;
