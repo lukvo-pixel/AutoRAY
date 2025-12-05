@@ -96,7 +96,7 @@ export default function Vizo() {
   const [showManualCopyDialog, setShowManualCopyDialog] = useState(false);
   const [manualCopyUrl, setManualCopyUrl] = useState("");
   const [showProfileDialog, setShowProfileDialog] = useState(false);
-  const [selectedProfile, setSelectedProfile] = useState<{ name: string; image: string | null; userId: string } | null>(null);
+  const [selectedProfile, setSelectedProfile] = useState<{ name: string; image: string | null; userId: string; workEmail?: string; instagram?: string; twitter?: string } | null>(null);
   const [keyboardOffset, setKeyboardOffset] = useState(0);
   
   // Video enhancement state
@@ -2386,10 +2386,31 @@ export default function Vizo() {
                       Vizo Name: @{(selectedProfile.name || 'unknown').toLowerCase().replace(/\s+/g, '_')}
                     </span>
                   </div>
+                  
+                  {/* Social Fields */}
+                  {(selectedProfile.workEmail || selectedProfile.instagram || selectedProfile.twitter) && (
+                    <div className="flex flex-col gap-1 mt-3 text-center">
+                      {selectedProfile.workEmail && (
+                        <p className="text-white/80 text-sm" data-testid="profile-work-email">
+                          Work Email: <span className="text-blue-400">{selectedProfile.workEmail}</span>
+                        </p>
+                      )}
+                      {selectedProfile.instagram && (
+                        <p className="text-white/80 text-sm" data-testid="profile-instagram">
+                          Instagram: <span className="text-blue-400">@{selectedProfile.instagram}</span>
+                        </p>
+                      )}
+                      {selectedProfile.twitter && (
+                        <p className="text-white/80 text-sm" data-testid="profile-twitter">
+                          Twitter/X: <span className="text-blue-400">@{selectedProfile.twitter}</span>
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex flex-col gap-2">
                 {selectedProfile.userId !== user?.id && (
                   <Button
                     className={isFollowing ? "flex-1 bg-white/10 text-white hover:bg-white/20" : "flex-1 bg-primary text-black hover:bg-primary/80"}
@@ -2404,6 +2425,15 @@ export default function Vizo() {
                     data-testid="button-follow-profile"
                   >
                     {followMutation.isPending || unfollowMutation.isPending ? "Loading..." : isFollowing ? "Following" : "Follow"}
+                  </Button>
+                )}
+                {selectedProfile.userId !== user?.id && (
+                  <Button
+                    onClick={() => navigate('/messages')}
+                    className="flex-1 px-5 py-2 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 backdrop-blur-md hover:bg-blue-500/30 hover:text-white transition font-medium"
+                    data-testid="button-message-profile"
+                  >
+                    Send Message
                   </Button>
                 )}
                 <Button

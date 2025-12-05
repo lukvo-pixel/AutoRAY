@@ -1,0 +1,66 @@
+// UPDATE VIZO REELS PROFILE MODAL
+// Remove AI button, add social fields (work email, instagram, twitter),
+// and add a Follow button that links to Vizo Messages.
+
+1. Locate the Vizo Clips Profile Modal component (the popup shown when tapping profile on reels).
+
+2. REMOVE the AI-related button or actions inside this modal:
+   - Delete any JSX referencing "AI", "AutoRAY", "Chat", "Assistant", etc.
+
+3. UNDER the username, add the following fields (ONLY if data exists):
+   <div className="flex flex-col gap-1 mt-3 text-center">
+
+     {user.workEmail && (
+       <p className="text-white/80 text-sm">
+         Work Email: <span className="text-blue-400">{user.workEmail}</span>
+       </p>
+     )}
+
+     {user.instagram && (
+       <p className="text-white/80 text-sm">
+         Instagram: <span className="text-blue-400">@{user.instagram}</span>
+       </p>
+     )}
+
+     {user.twitter && (
+       <p className="text-white/80 text-sm">
+         Twitter/X: <span className="text-blue-400">@{user.twitter}</span>
+       </p>
+     )}
+
+   </div>
+
+4. ADD a FOLLOW button under these fields:
+   <button
+     onClick={() => navigate('/messages')}   // Link to Vizo Messages
+     className="
+       mt-4 px-5 py-2 rounded-full
+       bg-blue-500/20 text-blue-300
+       border border-blue-500/30
+       backdrop-blur-md
+       hover:bg-blue-500/30 hover:text-white
+       transition font-medium
+     "
+   >
+     Follow
+   </button>
+
+   - This will navigate the user to Vizo Messages so they can start a conversation.
+
+5. KEEP the profile picture, name, and Vizo handle EXACTLY as they are.
+   DO NOT remove or restyle other parts of the modal unless they reference the AI.
+
+6. Ensure modal uses:
+   className="flex flex-col items-center"
+   so all fields remain centered and clean.
+
+7. Confirm the profile modal displays:
+   - Profile image
+   - Username
+   - Vizo username
+   - Work Email (optional)
+   - Instagram (optional)
+   - Twitter/X (optional)
+   - Follow button → opens /messages
+
+Apply all changes inside the Vizo Profile modal ONLY.
