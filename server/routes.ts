@@ -992,15 +992,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log(`[Performance API] Applying Specs to UI`);
       
+      // Map database fields to API response format
+      const weight = (specs as any).weight_lbs || (specs as any).curbWeight || 3500;
+      const zeroTo60Raw = (specs as any).zero_to_sixty || (specs as any).zero60Time;
+      const zero60 = typeof zeroTo60Raw === 'number' && zeroTo60Raw > 10 
+        ? zeroTo60Raw / 10  // Convert from integer storage (e.g., 47 -> 4.7)
+        : zeroTo60Raw;
+      
       // Calculate derived values
-      const ratio = estimatePowerToWeightRatio(specs.horsepower, specs.curbWeight || 3500);
-      const zero60 = specs.zero60Time || estimate0to60Time(specs.horsepower, specs.torque || 0, specs.curbWeight || 3500);
+      const ratio = estimatePowerToWeightRatio(specs.horsepower, weight);
+      const finalZero60 = zero60 || estimate0to60Time(specs.horsepower, specs.torque || 0, weight);
       
       res.json({
         horsepower: specs.horsepower,
         torque: specs.torque,
-        curbWeight: specs.curbWeight,
-        zero60Time: zero60,
+        curbWeight: weight,
+        zero60Time: finalZero60,
         engine: specs.engine,
         powerToWeightRatio: ratio,
         source: specs.source
