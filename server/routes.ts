@@ -4,7 +4,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { db } from "./db";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertVehicleSchema, updateVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, type VehicleDocument, chatConversations, vizoConversations, carListings, insertMechanicReviewSchema, mechanicReviews } from "@shared/schema";
+import { insertVehicleSchema, updateVehicleSchema, insertMaintenanceRecordSchema, insertMaintenanceTemplateSchema, updateProfileSchema, insertUserVizoSchema, insertMechanicsSchema, updateMechanicsSubscriptionSchema, MAINTENANCE_CATEGORIES, insertVehicleDocumentSchema, type VehicleDocument, chatConversations, vizoConversations, carListings, insertMechanicReviewSchema, mechanicReviews, insertNotificationSchema } from "@shared/schema";
 import { eq, desc, and, or, lt, gt, gte, lte, ilike } from "drizzle-orm";
 import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance, runEvoSyncAI } from "./ai-service";
@@ -6676,6 +6676,64 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       res
         .status(500)
         .json({ error: "Failed to deduplicate conversations" });
+    }
+  });
+
+  // NOTIFICATION API ROUTES
+  // Get user's notifications
+  app.get("/api/notifications", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      
+      const notifications = await storage.getNotifications(userId, 50);
+      res.json(notifications);
+    } catch (error: any) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ error: "Failed to fetch notifications" });
+    }
+  });
+
+  // Create notification
+  app.post("/api/notifications", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const parsed = insertNotificationSchema.parse(req.body);
+      const notification = await storage.createNotification({
+        ...parsed,
+        userId
+      });
+      res.json(notification);
+    } catch (error: any) {
+      console.error("Error creating notification:", error);
+      res.status(500).json({ error: "Failed to create notification" });
+    }
+  });
+
+  // Delete specific notification
+  app.delete("/api/notifications/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      await storage.deleteNotification(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Error deleting notification:", error);
+      res.status(500).json({ error: "Failed to delete notification" });
+    }
+  });
+
+  // Clear all notifications for user
+  app.delete("/api/notifications", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      await storage.clearAllNotifications(userId);
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Error clearing notifications:", error);
+      res.status(500).json({ error: "Failed to clear notifications" });
     }
   });
 

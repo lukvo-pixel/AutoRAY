@@ -1275,3 +1275,27 @@ export const insertVehicleSpecsSchema = createInsertSchema(vehicleSpecs).omit({
 
 export type InsertVehicleSpecs = z.infer<typeof insertVehicleSpecsSchema>;
 export type VehicleSpecs = typeof vehicleSpecs.$inferSelect;
+
+// Notifications table - persistent notification storage
+export const notifications = pgTable("notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  senderId: varchar("sender_id").references(() => users.id, { onDelete: "set null" }),
+  title: varchar("title", { length: 255 }).notNull(),
+  message: text("message").notNull(),
+  type: varchar("type", { length: 50 }).default("info"), // 'info', 'error', 'success', 'message'
+  read: boolean("read").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_notifications_user_id").on(table.userId),
+  index("idx_notifications_read").on(table.read),
+  index("idx_notifications_created_at").on(table.createdAt),
+]);
+
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type Notification = typeof notifications.$inferSelect;

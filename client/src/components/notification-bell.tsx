@@ -275,7 +275,37 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<MechanicNotification[]>([]);
   const [hasUnread, setHasUnread] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const { notifications: contextNotifications } = useNotification();
+
+  // Load notifications from database on mount
+  useEffect(() => {
+    const loadNotifications = async () => {
+      try {
+        setIsLoading(true);
+        const response = await fetch('/api/notifications');
+        if (response.ok) {
+          const dbNotifications = await response.json();
+          const sidebarNotifs = dbNotifications.map((n: any) => ({
+            id: n.id,
+            type: n.type || 'message',
+            title: n.title,
+            message: n.message,
+            timestamp: new Date(n.createdAt),
+          }));
+          setNotifications(sidebarNotifs);
+          if (sidebarNotifs.length > 0) {
+            setHasUnread(true);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load notifications:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadNotifications();
+  }, []);
 
   // Listen to real-time events
   useEffect(() => {
@@ -395,6 +425,18 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
     }
   };
 
+  const handleClearAll = async () => {
+    try {
+      const response = await fetch('/api/notifications', { method: 'DELETE' });
+      if (response.ok) {
+        setNotifications([]);
+        setHasUnread(false);
+      }
+    } catch (err) {
+      console.error('Failed to clear notifications:', err);
+    }
+  };
+
   return (
     <>
       {/* Notification Bell Button */}
@@ -422,8 +464,62 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
         )}
       </button>
 
-      {/* Portal for the notification panel */}
-      <NotificationPanel isOpen={isOpen} notifications={notifications} onClose={() => setIsOpen(false)} />
+      {/* Portal for the notification panel with ClearAll button */}
+      {isOpen && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 9998 }} onClick={() => setIsOpen(false)} id="notification-panel-backdrop" />
+      )}
+      {createPortal(
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            right: 0,
+            width: '420px',
+            height: '100vh',
+            background: 'rgba(15, 23, 42, 0.95)',
+            backdropFilter: 'blur(16px)',
+            borderLeft: '1px solid rgba(0, 229, 255, 0.2)',
+            zIndex: 9999,
+            transform: isOpen ? 'translateX(0)' : 'translateX(100%)',
+            transition: 'transform 0.3s ease-out',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          {/* Header with Clear button */}
+          <div style={{ padding: '16px', borderBottom: '1px solid rgba(0, 229, 255, 0.15)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h2 style={{ color: '#ffffff', margin: 0, fontSize: '18px', fontWeight: 600 }}>Notifications</h2>
+            {notifications.length > 0 && (
+              <button onClick={handleClearAll} style={{ background: 'rgba(0, 229, 255, 0.2)', border: '1px solid rgba(0, 229, 255, 0.3)', color: '#ffffff', padding: '6px 12px', borderRadius: '8px', cursor: 'pointer', fontSize: '12px', fontWeight: 500 }} data-testid="button-clear-notifications">
+                Clear All
+              </button>
+            )}
+          </div>
+
+          {/* Notifications list */}
+          <div style={{ flex: 1, overflowY: 'auto', padding: '12px' }}>
+            {isLoading ? (
+              <p style={{ color: 'rgba(255, 255, 255, 0.6)', textAlign: 'center', paddingTop: '24px' }}>Loading...</p>
+            ) : notifications.length === 0 ? (
+              <p style={{ color: 'rgba(255, 255, 255, 0.6)', textAlign: 'center', paddingTop: '24px' }}>No notifications</p>
+            ) : (
+              notifications.map((notif) => (
+                <div key={notif.id} style={{ padding: '12px', marginBottom: '8px', background: 'rgba(0, 229, 255, 0.08)', border: '1px solid rgba(0, 229, 255, 0.15)', borderRadius: '12px', cursor: 'pointer', transition: 'all 0.2s ease' }} onClick={() => {}}>
+                  <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                    {getNotificationIcon(notif.type)}
+                    <div style={{ flex: 1 }}>
+                      <p style={{ color: '#ffffff', margin: '0 0 4px 0', fontWeight: 600, fontSize: '14px' }}>{notif.title}</p>
+                      <p style={{ color: 'rgba(255, 255, 255, 0.7)', margin: 0, fontSize: '13px' }}>{notif.message}</p>
+                      <p style={{ color: 'rgba(255, 255, 255, 0.5)', margin: '4px 0 0 0', fontSize: '12px' }}>{formatDistanceToNow(notif.timestamp, { addSuffix: true })}</p>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>,
+        document.body
+      )}
     </>
   );
 }

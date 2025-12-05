@@ -23,7 +23,7 @@ export function useMessageWebSocket({ userId, activeConversationId, activeTab }:
   const { addNotification } = useNotification();
   const { addBannerNotification } = useBannerNotification();
 
-  const handleIncomingMessage = useCallback((event: MessageEvent) => {
+  const handleIncomingMessage = useCallback(async (event: MessageEvent) => {
     if (event.type === 'new_message' && event.payload) {
       const { message, sender } = event.payload;
       const channel = message.channel || 'vizo';
@@ -47,12 +47,31 @@ export function useMessageWebSocket({ userId, activeConversationId, activeTab }:
           channel: channel as "vizo" | "mechanic"
         });
         
-        addNotification({
+        const notificationId = addNotification({
           title: `New message from ${sender?.firstName || 'Someone'}`,
           description: message.content?.substring(0, 50) + (message.content?.length > 50 ? '...' : ''),
           type: 'info',
           duration: 4000
         });
+        
+        // Persist notification to database
+        if (notificationId) {
+          try {
+            await fetch('/api/notifications', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                title: `New message from ${sender?.firstName || 'Someone'}`,
+                message: message.content?.substring(0, 100) || 'New message',
+                type: 'message',
+                senderId: sender?.id,
+                read: false
+              })
+            });
+          } catch (err) {
+            console.error('Failed to persist notification:', err);
+          }
+        }
       }
       
       if (channel === 'vizo') {

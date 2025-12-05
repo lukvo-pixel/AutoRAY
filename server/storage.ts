@@ -27,6 +27,7 @@ import {
   servicePricing,
   dismissedMaintenance,
   vehicleSpecs,
+  notifications,
   PREDEFINED_SERVICES,
   SERVICE_CATEGORIES,
   PREDEFINED_SERVICE_ITEMS,
@@ -85,6 +86,8 @@ import {
   type InsertDismissedMaintenance,
   type VehicleSpecs,
   type InsertVehicleSpecs,
+  type Notification,
+  type InsertNotification,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count, gte, not, asc } from "drizzle-orm";
@@ -276,6 +279,13 @@ export interface IStorage {
   getDismissedItems(vehicleId: string): Promise<DismissedMaintenance[]>;
   clearDismissedItem(dismissedId: string): Promise<void>;
   clearDismissedItemByMatch(vehicleId: string, category: string, partName?: string): Promise<void>;
+
+  // Notification operations
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  getNotifications(userId: string, limit?: number): Promise<Notification[]>;
+  markNotificationAsRead(notificationId: string): Promise<void>;
+  clearAllNotifications(userId: string): Promise<void>;
+  deleteNotification(notificationId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1787,6 +1797,33 @@ export class DatabaseStorage implements IStorage {
       ? and(eq(dismissedMaintenance.vehicleId, vehicleId), eq(dismissedMaintenance.category, category), eq(dismissedMaintenance.partName, partName))
       : and(eq(dismissedMaintenance.vehicleId, vehicleId), eq(dismissedMaintenance.category, category));
     await db.delete(dismissedMaintenance).where(query);
+  }
+
+  // Notification operations
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const [result] = await db.insert(notifications).values(notification).returning();
+    return result;
+  }
+
+  async getNotifications(userId: string, limit: number = 50): Promise<Notification[]> {
+    return db.select().from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt))
+      .limit(limit);
+  }
+
+  async markNotificationAsRead(notificationId: string): Promise<void> {
+    await db.update(notifications)
+      .set({ read: true })
+      .where(eq(notifications.id, notificationId));
+  }
+
+  async clearAllNotifications(userId: string): Promise<void> {
+    await db.delete(notifications).where(eq(notifications.userId, userId));
+  }
+
+  async deleteNotification(notificationId: string): Promise<void> {
+    await db.delete(notifications).where(eq(notifications.id, notificationId));
   }
 }
 
