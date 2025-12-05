@@ -24,6 +24,9 @@ type UserVizo = BaseUserVizo & {
   commentCount: number;
   userName: string;
   userProfileImage: string | null;
+  userWorkEmail?: string | null;
+  userInstagram?: string | null;
+  userTwitter?: string | null;
 };
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -1571,7 +1574,10 @@ export default function Vizo() {
                           setSelectedProfile({
                             name: vizo.userName,
                             image: vizo.userProfileImage,
-                            userId: vizo.userId
+                            userId: vizo.userId,
+                            workEmail: vizo.userWorkEmail,
+                            instagram: vizo.userInstagram,
+                            twitter: vizo.userTwitter
                           });
                           setShowProfileDialog(true);
                         }}
