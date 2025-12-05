@@ -590,30 +590,6 @@ export function AppSidebar() {
                     variant="ghost" 
                     className="dropdown-item w-full justify-start px-0 h-auto"
                     asChild
-                    data-testid="link-mechanic-listings"
-                  >
-                    <Link href="/mechanic/listings">
-                      <Store className="w-4.5 h-4.5 flex-shrink-0" />
-                      <span>Shop Listings</span>
-                    </Link>
-                  </Button>
-
-                  <Button 
-                    variant="ghost" 
-                    className="dropdown-item w-full justify-start px-0 h-auto"
-                    asChild
-                    data-testid="link-mechanic-services"
-                  >
-                    <Link href="/mechanic/services">
-                      <Wrench className="w-4.5 h-4.5 flex-shrink-0" />
-                      <span>Services</span>
-                    </Link>
-                  </Button>
-
-                  <Button 
-                    variant="ghost" 
-                    className="dropdown-item w-full justify-start px-0 h-auto"
-                    asChild
                     data-testid="link-mechanic-reviews"
                   >
                     <Link href="/mechanic/reviews">
@@ -631,18 +607,6 @@ export function AppSidebar() {
                     <Link href="/mechanic/settings">
                       <Settings className="w-4.5 h-4.5 flex-shrink-0" />
                       <span>Settings</span>
-                    </Link>
-                  </Button>
-
-                  <Button 
-                    variant="ghost" 
-                    className="dropdown-item w-full justify-start px-0 h-auto"
-                    asChild
-                    data-testid="link-mechanic-ai-tools"
-                  >
-                    <Link href="/mechanic/ai-tools">
-                      <Brain className="w-4.5 h-4.5 flex-shrink-0" />
-                      <span>EvoSync AI</span>
                     </Link>
                   </Button>
                 </div>
