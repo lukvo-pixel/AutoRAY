@@ -1356,10 +1356,7 @@ export default function Vizo() {
   }
 
   return (
-    <div className="fixed inset-0 w-full h-full bg-gradient-to-b from-[#050505] to-[#0b0b0b]">
-      {/* Radial Glow Background */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-cyan-500/10 blur-3xl pointer-events-none" />
-
+    <div className="fixed inset-0 w-full h-full bg-black">
       {/* Animated Background Canvas */}
       <canvas 
         ref={backgroundCanvasRef}
@@ -1433,19 +1430,19 @@ export default function Vizo() {
                 display: 'flex'
               }}
             >
-              {/* TikTok-Style Vertical Reel Container - Glassmorphic Glass Pill */}
+              {/* TikTok-Style Vertical Reel Container - Responsive size for all devices */}
               <div 
                 className="relative flex items-center justify-center w-full h-full px-4"
               >
                 <div 
-                  className="relative mx-auto w-[380px] sm:w-[420px] rounded-[28px] bg-white/5 backdrop-blur-xl border border-white/10 shadow-[0_8px_25px_rgba(0,0,0,0.35)] overflow-hidden"
+                  className="relative w-full max-w-[600px]"
                   style={{
                     aspectRatio: '9/16',
                     maxHeight: '95vh'
                   }}
                 >
                   {/* Main Glass Card Frame - Clean Full Bleed */}
-                  <div className="relative w-full h-full overflow-hidden">
+                  <div className="relative w-full h-full rounded-3xl overflow-hidden border border-white/10 bg-[rgba(18,18,24,0.3)] backdrop-blur-3xl shadow-[0_20px_60px_rgba(0,0,0,0.6)]">
                     {/* Top-Center Glossy Button */}
                     <div
                       className="absolute top-3 left-1/2 -translate-x-1/2 z-20 h-[34px] w-[34px] rounded-full bg-gradient-to-b from-[#1a1a1a] to-[#0d0d0d] shadow-[0_4px_12px_rgba(0,0,0,0.5)] border border-white/10 flex items-center justify-center backdrop-blur-md cursor-pointer transition hover:scale-105"
