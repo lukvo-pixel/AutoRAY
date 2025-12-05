@@ -391,9 +391,9 @@ function AppContent() {
               <div className="flex h-screen w-full">
                 <AppSidebar />
               <div className="flex flex-col flex-1 pt-16">
-                <nav className="w-full px-6 py-3 flex items-center justify-between backdrop-blur-xl bg-white/5 border-b border-white/10">
+                <nav className="w-full px-8 py-4 flex items-center justify-between backdrop-blur-2xl bg-white/5 border-b border-white/10 shadow-[0_0_25px_rgba(0,0,0,0.25)] sticky top-0 z-50">
                   {/* LEFT GROUP — AUTOMOTIVE TOOLS */}
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-6">
                     <button className="nav-pill" data-testid="button-find-mechanics" onClick={() => navigate("/explore/mechanics")}>Find Mechanics</button>
                     <button className="nav-pill" data-testid="button-parts-finder" onClick={() => navigate("/explore/parts")}>Parts Finder</button>
                     <button className="nav-pill" data-testid="button-car-finder" onClick={() => navigate("/explore/cars")}>Car Finder</button>
@@ -403,11 +403,11 @@ function AppContent() {
                   <div className="w-px h-6 bg-white/20 rounded-full"></div>
 
                   {/* RIGHT GROUP — VIZO + USER CONTROLS */}
-                  <div className="flex items-center gap-4">
-                    {/* VIZO PILL */}
+                  <div className="flex items-center gap-6">
+                    {/* VIZO BUTTON — PREMIUM & GLOWING */}
                     <button
                       onClick={() => navigate("/vizo")}
-                      className="px-5 py-2 rounded-full backdrop-blur-lg bg-white/5 border border-white/20 text-white text-sm shadow-[0_0_20px_rgba(0,200,255,0.35)] hover:bg-white/10 hover:border-white/40 transition"
+                      className="px-7 py-2.5 rounded-full text-white text-sm font-medium backdrop-blur-xl bg-white/10 border border-white/20 shadow-[0_0_18px_rgba(0,200,255,0.45)] hover:shadow-[0_0_25px_rgba(0,200,255,0.75)] hover:bg-white/20 transition-all"
                       data-testid="button-vizo"
                     >
                       Vizo
