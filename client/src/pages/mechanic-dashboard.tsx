@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/status-badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { 
@@ -15,7 +16,6 @@ import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import MechanicCreateListing from "@/pages/mechanic-create-listing";
 import { useMechanicContext } from "@/contexts/mechanic-context";
-import { SmartToolsBar } from "@/components/smart-tools-bar";
 import { 
   LineChart, Line, BarChart, Bar, PieChart as PieChartComponent, Pie, Cell, 
   ResponsiveContainer, Legend, Tooltip, XAxis, YAxis, CartesianGrid
@@ -436,11 +436,6 @@ export default function MechanicDashboard() {
           </div>
         )}
 
-        {/* SMART TOOLS BAR - EVOSYNX AI THEME */}
-        <div className="mt-6">
-          <SmartToolsBar />
-        </div>
-
         {/* KPI TILES - HORIZONTAL CARDS LIKE CAR FINDER */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <Card className="p-6 border-primary/10 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-2xl hover-elevate transition-all flex flex-col items-center text-center">
@@ -480,10 +475,17 @@ export default function MechanicDashboard() {
           </Card>
         </div>
 
-      {/* NEXT APPOINTMENT */}
-      {nextBooking ? (
-        <Card className="p-6 border-primary/10 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-2xl hover-elevate transition-all">
-          <h2 className="text-lg font-bold mb-4 bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent">Next Appointment</h2>
+      {/* TODAY'S WORKFLOW SECTION */}
+      <div>
+        <h2 className="text-lg font-bold mb-4 flex items-center gap-2 bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent">
+          <Clock className="h-5 w-5 text-primary" />
+          Today's Workflow
+        </h2>
+        
+        {/* NEXT APPOINTMENT */}
+        {nextBooking ? (
+          <Card className="p-6 border-primary/10 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-2xl hover-elevate transition-all">
+            <h2 className="text-lg font-bold mb-4 bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent">Next Appointment</h2>
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-3">
@@ -554,12 +556,13 @@ export default function MechanicDashboard() {
               )}
             </div>
           </div>
-        </Card>
-      ) : (
-        <Card className="p-8 text-center border-primary/10 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-2xl">
-          <p className="text-muted-foreground">No upcoming appointments.</p>
-        </Card>
-      )}
+          </Card>
+        ) : (
+          <Card className="p-8 text-center border-primary/10 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-2xl">
+            <p className="text-muted-foreground">No upcoming appointments.</p>
+          </Card>
+        )}
+      </div>
 
       {/* CANCELED APPOINTMENTS SECTION */}
       {canceledBookings > 0 && (
