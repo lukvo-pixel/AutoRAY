@@ -78,20 +78,30 @@ export function VizoSaveButton({ vizoId }: VizoSaveButtonProps) {
   };
 
   return (
-    <Button
-      size="icon"
-      variant="ghost"
-      onClick={handleClick}
-      disabled={saveMutation.isPending || unsaveMutation.isPending}
-      className="h-10 w-10 rounded-full hover:bg-white/10 transition-all duration-200 active:scale-90"
-      data-testid="button-save-reel"
-      title={isSaved ? "Unsave reel" : "Save reel"}
-    >
-      <Bookmark
-        className={`h-6 w-6 transition-all duration-300 ${
-          isSaved ? "fill-white text-white" : "text-white"
+    <div className="flex flex-col items-center gap-1.5">
+      <Button
+        size="icon"
+        variant="ghost"
+        onClick={handleClick}
+        disabled={saveMutation.isPending || unsaveMutation.isPending}
+        className={`rounded-full backdrop-blur-xl border transition-all duration-300 ease-out ${
+          isSaved
+            ? "bg-cyan-500/25 border-cyan-400/50 ring-4 ring-cyan-400/30 shadow-[0_0_35px_rgba(34,211,238,0.5)]"
+            : "bg-white/8 border-white/15 hover:bg-white/15 hover:ring-2 hover:ring-white/20"
         }`}
-      />
-    </Button>
+        data-testid="button-save-reel"
+      >
+        <Bookmark
+          className={`h-6 w-6 transition-all duration-300 ${
+            isSaved
+              ? "fill-cyan-400 text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.8)]"
+              : "text-white"
+          }`}
+        />
+      </Button>
+      <span className="text-white text-xs font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+        {isSaved ? "Saved" : "Save"}
+      </span>
+    </div>
   );
 }
