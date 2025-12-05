@@ -31,6 +31,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Slider } from "@/components/ui/slider";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/hooks/useAuth";
+import { SportsPerformanceEducation } from "@/components/sports-performance-education";
 
 const POPULAR_TRACKS = [
   { id: "none", track: "No Music", artist: "" },
@@ -90,7 +91,7 @@ export default function Vizo() {
   const [replyingToCommentId, setReplyingToCommentId] = useState<string | null>(null);
   const [userLikes, setUserLikes] = useState<Set<string>>(new Set());
   const [userCommentLikes, setUserCommentLikes] = useState<Set<string>>(new Set());
-  const [activeTab, setActiveTab] = useState<"reels" | "friends">("reels");
+  const [activeTab, setActiveTab] = useState<"reels" | "friends" | "performance">("reels");
   const [showManualCopyDialog, setShowManualCopyDialog] = useState(false);
   const [manualCopyUrl, setManualCopyUrl] = useState("");
   const [showProfileDialog, setShowProfileDialog] = useState(false);
@@ -1392,17 +1393,29 @@ export default function Vizo() {
           </Button>
         </div>
 
-        {/* Glassmorphic Pill Tab */}
-        <div className="rounded-full px-6 py-2 backdrop-blur-2xl bg-gradient-to-r from-cyan-400/20 via-purple-500/20 to-cyan-400/20 border border-white/15 shadow-[0_0_30px_rgba(0,212,255,0.3),0_0_60px_rgba(179,102,255,0.2)]">
-          <span className="text-white font-bold text-lg tracking-wide bg-gradient-to-r from-cyan-300 via-white to-purple-300 bg-clip-text text-transparent" data-testid="tab-vizo-feed">
-            Vizo Feed
-          </span>
+        {/* Glassmorphic Pill Tabs */}
+        <div className="flex gap-2 rounded-full px-2 py-2 backdrop-blur-2xl bg-gradient-to-r from-cyan-400/20 via-purple-500/20 to-cyan-400/20 border border-white/15 shadow-[0_0_30px_rgba(0,212,255,0.3),0_0_60px_rgba(179,102,255,0.2)]">
+          {(['reels', 'performance'] as const).map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`px-4 py-1 rounded-full font-semibold text-sm transition-all ${
+                activeTab === tab
+                  ? 'bg-gradient-to-r from-cyan-300 to-purple-300 text-black'
+                  : 'text-white/60 hover:text-white/80'
+              }`}
+              data-testid={`tab-${tab}`}
+            >
+              {tab === 'reels' ? 'Feed' : 'Performance'}
+            </button>
+          ))}
         </div>
 
         <div className="w-10" />
       </div>
 
-      {/* Vizos Container - TikTok Style Scrolling with Native CSS Snap */}
+      {/* Content Container - Show Feed or Performance Education */}
+      {activeTab === 'reels' ? (
       <div
         ref={vizosContainerRef}
         className="absolute inset-0 w-full overflow-y-scroll scrollbar-hide"
