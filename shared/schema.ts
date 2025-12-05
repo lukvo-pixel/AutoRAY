@@ -1222,3 +1222,26 @@ export const insertSellerProfileSchema = createInsertSchema(sellerProfiles).omit
 
 export type InsertSellerProfile = z.infer<typeof insertSellerProfileSchema>;
 export type SellerProfile = typeof sellerProfiles.$inferSelect;
+
+// Dismissed Maintenance Items - Track dismissed overdue warnings
+export const dismissedMaintenance = pgTable("dismissed_maintenance", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+  category: varchar("category", { length: 50 }).notNull(),
+  partName: varchar("part_name", { length: 200 }),
+  dismissedAt: timestamp("dismissed_at").defaultNow(),
+  dismissedMileage: integer("dismissed_mileage"), // Mileage when dismissed
+  nextServiceThreshold: integer("next_service_threshold"), // Re-trigger when this mileage is passed
+}, (table) => [
+  index("idx_dismissed_maintenance_vehicle").on(table.vehicleId),
+  index("idx_dismissed_maintenance_user").on(table.userId),
+]);
+
+export const insertDismissedMaintenanceSchema = createInsertSchema(dismissedMaintenance).omit({
+  id: true,
+  dismissedAt: true,
+});
+
+export type InsertDismissedMaintenance = z.infer<typeof insertDismissedMaintenanceSchema>;
+export type DismissedMaintenance = typeof dismissedMaintenance.$inferSelect;

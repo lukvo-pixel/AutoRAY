@@ -1502,6 +1502,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Dismiss maintenance warning
+  app.post("/api/maintenance/dismiss", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      
+      const { vehicleId, category, partName, mileage } = req.body;
+      if (!vehicleId || !category) return res.status(400).json({ error: "Missing required fields" });
+
+      const dismissed = await storage.dismissMaintenanceItem({
+        userId,
+        vehicleId,
+        category,
+        partName: partName || null,
+        dismissedMileage: mileage || 0,
+        nextServiceThreshold: (mileage || 0) + 5000,
+      });
+      res.json(dismissed);
+    } catch (error) {
+      console.error("Error dismissing maintenance:", error);
+      res.status(500).json({ message: "Failed to dismiss maintenance" });
+    }
+  });
+
+  // Get dismissed items
+  app.get("/api/maintenance/dismissed/:vehicleId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      
+      const { vehicleId } = req.params;
+      const dismissed = await storage.getDismissedItems(vehicleId);
+      res.json(dismissed);
+    } catch (error) {
+      console.error("Error fetching dismissed items:", error);
+      res.status(500).json({ message: "Failed to fetch dismissed items" });
+    }
+  });
+
+  // Clear dismissed item when service is logged
+  app.post("/api/maintenance/clear-dismissed", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      
+      const { vehicleId, category, partName } = req.body;
+      if (!vehicleId || !category) return res.status(400).json({ error: "Missing required fields" });
+
+      await storage.clearDismissedItemByMatch(vehicleId, category, partName);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error clearing dismissed item:", error);
+      res.status(500).json({ message: "Failed to clear dismissed item" });
+    }
+  });
+
   // Maintenance template routes
   app.get("/api/templates", isAuthenticated, async (req: any, res) => {
     try {

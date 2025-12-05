@@ -25,6 +25,7 @@ import {
   userFollows,
   sellerProfiles,
   servicePricing,
+  dismissedMaintenance,
   PREDEFINED_SERVICES,
   SERVICE_CATEGORIES,
   PREDEFINED_SERVICE_ITEMS,
@@ -79,6 +80,8 @@ import {
   type VizoConversation,
   type SellerProfile,
   type InsertSellerProfile,
+  type DismissedMaintenance,
+  type InsertDismissedMaintenance,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count, gte, not, asc } from "drizzle-orm";
@@ -263,6 +266,12 @@ export interface IStorage {
   getSellerProfile(userId: string): Promise<SellerProfile | undefined>;
   createSellerProfile(profile: InsertSellerProfile): Promise<SellerProfile>;
   updateSellerProfile(userId: string, data: Partial<SellerProfile>): Promise<SellerProfile | undefined>;
+
+  // Dismissed maintenance operations
+  dismissMaintenanceItem(data: InsertDismissedMaintenance): Promise<DismissedMaintenance>;
+  getDismissedItems(vehicleId: string): Promise<DismissedMaintenance[]>;
+  clearDismissedItem(dismissedId: string): Promise<void>;
+  clearDismissedItemByMatch(vehicleId: string, category: string, partName?: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1744,6 +1753,27 @@ export class DatabaseStorage implements IStorage {
       .where(eq(sellerProfiles.userId, userId))
       .returning();
     return result;
+  }
+
+  // Dismissed maintenance operations
+  async dismissMaintenanceItem(data: InsertDismissedMaintenance): Promise<DismissedMaintenance> {
+    const [result] = await db.insert(dismissedMaintenance).values(data).returning();
+    return result;
+  }
+
+  async getDismissedItems(vehicleId: string): Promise<DismissedMaintenance[]> {
+    return await db.select().from(dismissedMaintenance).where(eq(dismissedMaintenance.vehicleId, vehicleId));
+  }
+
+  async clearDismissedItem(dismissedId: string): Promise<void> {
+    await db.delete(dismissedMaintenance).where(eq(dismissedMaintenance.id, dismissedId));
+  }
+
+  async clearDismissedItemByMatch(vehicleId: string, category: string, partName?: string): Promise<void> {
+    const query = partName
+      ? and(eq(dismissedMaintenance.vehicleId, vehicleId), eq(dismissedMaintenance.category, category), eq(dismissedMaintenance.partName, partName))
+      : and(eq(dismissedMaintenance.vehicleId, vehicleId), eq(dismissedMaintenance.category, category));
+    await db.delete(dismissedMaintenance).where(query);
   }
 }
 
