@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -13,6 +14,7 @@ interface SettingsState {
 export function SettingsDropdown() {
   const [isOpen, setIsOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(typeof window !== "undefined" && window.innerWidth >= 1024);
+  const [, navigate] = useLocation();
   const [settings, setSettings] = useState<SettingsState>({
     saveLoginInfo: true,
     privateAccount: false,
@@ -33,7 +35,8 @@ export function SettingsDropdown() {
   };
 
   const handleSettingClick = (label: string) => {
-    console.log(`Clicked: ${label}`);
+    setIsOpen(false);
+    navigate("/settings");
   };
 
   const SettingsContent = () => (

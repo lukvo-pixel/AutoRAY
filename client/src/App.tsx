@@ -222,6 +222,7 @@ const KnowledgeGrid = lazy(() => import("@/pages/knowledge-grid"));
 const ModificationHub = lazy(() => import("@/pages/modification-hub"));
 const SavedReels = lazy(() => import("@/pages/saved-reels"));
 const VizoLive = lazy(() => import("@/pages/vizo/live"));
+const Settings = lazy(() => import("@/pages/settings"));
 
 // Loading fallback component
 const PageLoader = () => (
@@ -286,6 +287,7 @@ function Router() {
                 <Route path="/chat" component={withTransition(ChatPage)} />
                 <Route path="/messages/vizo" component={withTransition(ChatPage)} />
                 <Route path="/messages/mechanic" component={withTransition(ChatPage)} />
+                <Route path="/settings" component={withTransition(Settings)} />
                 
                 {/* Mechanic routes - specific paths BEFORE catch-all */}
                 <Route path="/mechanic" component={withTransition(MechanicDashboard)} />
