@@ -215,6 +215,7 @@ const MarketplaceUsed = lazy(() => import("@/pages/marketplace-used"));
 const CarSellerDashboard = lazy(() => import("@/pages/car-seller-dashboard"));
 const ModificationsHub = lazy(() => import("@/pages/modifications-hub"));
 const ModificationsCategory = lazy(() => import("@/pages/modifications-category"));
+const KnowledgeGrid = lazy(() => import("@/pages/knowledge-grid"));
 
 // Loading fallback component
 const PageLoader = () => (
@@ -305,6 +306,7 @@ function Router() {
                 <Route path="/car-finder/seller-dashboard" component={withTransition(CarSellerDashboard)} />
                 <Route path="/modifications" component={withTransition(ModificationsHub)} />
                 <Route path="/modifications/:category" component={withTransition(ModificationsCategory)} />
+                <Route path="/knowledge-grid" component={withTransition(KnowledgeGrid)} />
                 
                 {/* Catch-all dynamic profile route */}
                 <Route path="/mechanic/:id" component={withTransition(MechanicProfile)} />
