@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, BookOpen, Calendar, Film, Users, ChevronDown, ChevronRight, Brain, Zap, Store, MessageCircle, BarChart3, DollarSign, Star, Gauge } from "lucide-react";
+import { Car, LayoutDashboard, Wrench, History, Settings, LogOut, Sparkles, Search, Box, Bot, ShoppingCart, CreditCard, User, Globe, Video, BookOpen, Calendar, Film, Users, ChevronDown, ChevronRight, Brain, Zap, Store, MessageCircle, BarChart3, DollarSign, Star, Gauge, Bookmark } from "lucide-react";
 import { FiFilm, FiUser, FiUsers } from "react-icons/fi";
 import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -470,6 +470,17 @@ export function AppSidebar() {
                   <Link href="/my-vizo" data-testid="link-my-vizo">
                     <FiUser className="w-4.5 h-4.5 flex-shrink-0" />
                     <span>{t('navigation.myVizo')}</span>
+                  </Link>
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  className="dropdown-item w-full justify-start px-0 h-auto"
+                  asChild
+                >
+                  <Link href="/saved-reels" data-testid="link-saved-reels">
+                    <Bookmark className="w-4.5 h-4.5 flex-shrink-0" />
+                    <span>Saved Reels</span>
                   </Link>
                 </Button>
               </CollapsibleContent>
