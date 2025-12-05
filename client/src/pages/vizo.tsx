@@ -634,9 +634,10 @@ export default function Vizo() {
         } : v);
       });
 
-      return { previousVizos, previousLikes };
+      return { previousVizos, previousLikes, vizoId };
     },
     onSuccess: (data, vizoId) => {
+      // Just update the like count in place - don't re-fetch to avoid re-ordering issues
       queryClient.setQueryData<UserVizo[]>(["/api/vizos"], (old) => {
         if (!old) return old;
         return old.map(v => v.id === vizoId ? {
@@ -646,7 +647,7 @@ export default function Vizo() {
       });
       queryClient.invalidateQueries({ queryKey: ["/api/vizos/likes"] });
     },
-    onError: (error, vizoId, context) => {
+    onError: (error, vizoId, context: any) => {
       if (context?.previousVizos) {
         queryClient.setQueryData(["/api/vizos"], context.previousVizos);
       }
