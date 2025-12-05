@@ -36,6 +36,7 @@ import { EvoSyncPredictiveMaintenance } from "@/components/evosync-predictive-ma
 function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
   const [specs, setSpecs] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [, navigate] = useLocation();
 
   useEffect(() => {
     if (!vehicleId) {
@@ -175,6 +176,17 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
 
         {/* Summary and Warnings */}
         <p className="text-sm text-muted-foreground/80 italic">{summary}</p>
+
+        {/* Learn About Race Car Performance Tab */}
+        <div 
+          className="learn-performance-tab" 
+          onClick={() => navigate('/vizo')}
+          data-testid="button-learn-race-car-performance"
+        >
+          <span>Learn About Race Car Performance</span>
+          <span className="arrow">→</span>
+        </div>
+
         {dataIncomplete && (
           <div className="flex items-start gap-2 p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
             <AlertCircle className="h-4 w-4 text-yellow-500 mt-0.5 flex-shrink-0" />
