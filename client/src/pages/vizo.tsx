@@ -1417,9 +1417,10 @@ export default function Vizo() {
       {/* Content Container - Vizo Feed */}
       <div
         ref={vizosContainerRef}
-        className="absolute inset-0 w-full overflow-y-scroll scrollbar-hide"
+        className="absolute left-0 right-0 bottom-0 w-full overflow-y-scroll scrollbar-hide"
         style={{ 
-          height: '100vh',
+          top: '64px',
+          height: 'calc(100vh - 64px)',
           scrollBehavior: 'auto',
           scrollSnapType: 'y mandatory',
           scrollPaddingTop: 0,
