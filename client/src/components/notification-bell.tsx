@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { Bell, Calendar, AlertCircle, Clock, Zap, X } from "lucide-react";
+import { Bell, Calendar, AlertCircle, Clock, Zap, X, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDistanceToNow } from "date-fns";
+import { useNotification } from "@/contexts/notification-context";
 
 export interface MechanicNotification {
   id: string;
-  type: "booking_created" | "booking_canceled" | "appointment_updated" | "system_alert" | "maintenance_reminder";
+  type: "booking_created" | "booking_canceled" | "appointment_updated" | "system_alert" | "maintenance_reminder" | "message";
   title: string;
   message: string;
   timestamp: Date;
@@ -41,8 +42,13 @@ function NotificationPanel({
     };
     if (isOpen) {
       window.addEventListener("keydown", handleEsc);
+      // Prevent page scroll when panel is open
+      document.body.style.overflow = "hidden";
     }
-    return () => window.removeEventListener("keydown", handleEsc);
+    return () => {
+      window.removeEventListener("keydown", handleEsc);
+      document.body.style.overflow = "unset";
+    };
   }, [isOpen, onClose]);
 
   // Close panel on outside click
@@ -74,6 +80,8 @@ function NotificationPanel({
         return <AlertCircle className="h-4 w-4 text-yellow-400" />;
       case "maintenance_reminder":
         return <Zap className="h-4 w-4 text-blue-400" />;
+      case "message":
+        return <MessageSquare className="h-4 w-4 text-blue-400" />;
       default:
         return <Bell className="h-4 w-4 text-primary" />;
     }
@@ -267,6 +275,7 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<MechanicNotification[]>([]);
   const [hasUnread, setHasUnread] = useState(false);
+  const { notifications: contextNotifications } = useNotification();
 
   // Listen to real-time events
   useEffect(() => {
@@ -349,6 +358,25 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
       }
     };
   }, []);
+
+  // Convert context notifications to sidebar notifications to keep them synced
+  useEffect(() => {
+    contextNotifications.forEach((contextNotif) => {
+      // Prevent duplicates
+      const isDuplicate = notifications.some((n) => n.id === contextNotif.id);
+      if (!isDuplicate) {
+        const sidebarNotif: MechanicNotification = {
+          id: contextNotif.id,
+          type: "message",
+          title: contextNotif.title,
+          message: contextNotif.description,
+          timestamp: new Date(),
+        };
+        setNotifications((prev) => [sidebarNotif, ...prev].slice(0, 30));
+        setHasUnread(true);
+      }
+    });
+  }, [contextNotifications, notifications]);
 
   const addNotification = (notification: MechanicNotification) => {
     setNotifications((prev) => [notification, ...prev].slice(0, 20)); // Keep last 20

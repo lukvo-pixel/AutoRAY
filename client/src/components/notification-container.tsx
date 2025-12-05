@@ -1,10 +1,48 @@
 import { useNotification } from "@/contexts/notification-context";
 import { X } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 
 export function NotificationContainer() {
   const { notifications, removeNotification } = useNotification();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const timerRef = useRef<Record<string, NodeJS.Timeout>>({});
+
+  // Auto-dismiss with hover pause
+  useEffect(() => {
+    notifications.forEach((notification) => {
+      if (!timerRef.current[notification.id]) {
+        timerRef.current[notification.id] = setTimeout(
+          () => {
+            removeNotification(notification.id);
+            delete timerRef.current[notification.id];
+          },
+          notification.duration || 4500
+        );
+      }
+    });
+
+    return () => {
+      Object.values(timerRef.current).forEach(clearTimeout);
+    };
+  }, [notifications, removeNotification]);
+
+  const handleMouseEnter = (id: string) => {
+    setHoveredId(id);
+    if (timerRef.current[id]) {
+      clearTimeout(timerRef.current[id]);
+    }
+  };
+
+  const handleMouseLeave = (id: string) => {
+    setHoveredId(null);
+    timerRef.current[id] = setTimeout(
+      () => {
+        removeNotification(id);
+        delete timerRef.current[id];
+      },
+      2000
+    );
+  };
 
   return (
     <div
@@ -23,43 +61,59 @@ export function NotificationContainer() {
       {notifications.map((notification) => (
         <div
           key={notification.id}
-          onMouseEnter={() => setHoveredId(notification.id)}
-          onMouseLeave={() => setHoveredId(null)}
+          onMouseEnter={() => handleMouseEnter(notification.id)}
+          onMouseLeave={() => handleMouseLeave(notification.id)}
           style={{
-            background: "rgba(15, 25, 45, 0.85)",
-            border: "1px solid rgba(0, 229, 255, 0.2)",
-            borderRadius: "12px",
-            padding: "12px 16px",
-            backdropFilter: "blur(12px)",
-            animation: "toastSlideIn 0.3s ease-out",
+            background: "rgba(15, 23, 42, 0.8)",
+            border: "1px solid rgba(0, 229, 255, 0.25)",
+            borderRadius: "14px",
+            padding: "13px 16px",
+            backdropFilter: "blur(16px)",
+            WebkitBackdropFilter: "blur(16px)",
+            animation: "toastSlideIn 0.3s cubic-bezier(0.32, 0.72, 0.3, 1)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
             gap: "12px",
-            boxShadow: "0 8px 24px rgba(0, 229, 255, 0.15)",
-            opacity: hoveredId === notification.id ? 1 : 0.95,
+            boxShadow:
+              "0 8px 24px rgba(0, 229, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+            opacity: hoveredId === notification.id ? 1 : 0.92,
             transition: "all 0.2s ease",
           }}
           className="text-sm text-slate-100"
+          data-testid={`toast-notification-${notification.id}`}
         >
           <div>
             {notification.title && (
-              <p style={{ fontWeight: 600, marginBottom: "4px", color: "rgba(255, 255, 255, 0.95)" }}>
+              <p
+                style={{
+                  fontWeight: 600,
+                  marginBottom: "4px",
+                  color: "rgba(255, 255, 255, 0.95)",
+                  fontSize: "0.95rem",
+                }}
+              >
                 {notification.title}
               </p>
             )}
             {notification.description && (
-              <p style={{ fontSize: "0.875rem", opacity: 0.85, color: "rgba(255, 255, 255, 0.75)" }}>
+              <p style={{ fontSize: "0.85rem", opacity: 0.8, color: "rgba(255, 255, 255, 0.75)" }}>
                 {notification.description}
               </p>
             )}
           </div>
           <button
-            onClick={() => removeNotification(notification.id)}
+            onClick={() => {
+              if (timerRef.current[notification.id]) {
+                clearTimeout(timerRef.current[notification.id]);
+              }
+              removeNotification(notification.id);
+              delete timerRef.current[notification.id];
+            }}
             style={{
               background: "none",
               border: "none",
-              color: "rgba(255, 255, 255, 0.5)",
+              color: "rgba(255, 255, 255, 0.4)",
               cursor: "pointer",
               padding: "4px",
               display: "flex",
@@ -68,12 +122,13 @@ export function NotificationContainer() {
               minWidth: "24px",
               minHeight: "24px",
               transition: "color 0.2s ease",
+              flexShrink: 0,
             }}
             onMouseEnter={(e) => {
-              (e.currentTarget as HTMLElement).style.color = "rgba(255, 255, 255, 0.8)";
+              (e.currentTarget as HTMLElement).style.color = "rgba(0, 229, 255, 0.8)";
             }}
             onMouseLeave={(e) => {
-              (e.currentTarget as HTMLElement).style.color = "rgba(255, 255, 255, 0.5)";
+              (e.currentTarget as HTMLElement).style.color = "rgba(255, 255, 255, 0.4)";
             }}
             data-testid="button-close-toast"
           >
@@ -85,22 +140,11 @@ export function NotificationContainer() {
         @keyframes toastSlideIn {
           from {
             opacity: 0;
-            transform: translateX(400px);
+            transform: translateX(400px) translateY(-10px);
           }
           to {
             opacity: 1;
-            transform: translateX(0);
-          }
-        }
-
-        @keyframes toastFadeOut {
-          from {
-            opacity: 1;
-            transform: translateX(0);
-          }
-          to {
-            opacity: 0;
-            transform: translateX(400px);
+            transform: translateX(0) translateY(0);
           }
         }
       `}</style>
