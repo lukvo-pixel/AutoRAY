@@ -81,7 +81,7 @@ export function CombinedThemeSettings() {
                   }`}
                   data-testid={`button-box-theme-${key}`}
                 >
-                  {theme.name} {key === "matteNavy" && "(default)"}
+                  {theme.name} {key === "frostedGlass" && "(default)"}
                 </button>
               ))}
             </div>

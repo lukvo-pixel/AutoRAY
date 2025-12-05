@@ -129,7 +129,7 @@ export function loadSavedThemes() {
   const savedBox = localStorage.getItem("box-theme");
   
   const defaultGlobal = savedGlobal || "electricPurple";
-  const defaultBox = savedBox || "matteNavy";
+  const defaultBox = savedBox || "frostedGlass";
   
   // Apply themes
   applyGlobalTheme(defaultGlobal);
@@ -141,7 +141,7 @@ export function loadSavedThemes() {
 }
 
 export function getSavedBoxTheme() {
-  return localStorage.getItem("box-theme") || "matteNavy";
+  return localStorage.getItem("box-theme") || "frostedGlass";
 }
 
 export function getSavedGlobalTheme() {
