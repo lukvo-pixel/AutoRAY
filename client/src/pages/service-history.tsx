@@ -251,7 +251,7 @@ export default function ServiceHistory() {
       {/* Analytics Summary */}
       {maintenanceRecords && maintenanceRecords.length > 0 && (
         <div className="grid gap-4 md:grid-cols-4">
-          <Card>
+          <Card className="service-history-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 gap-2">
               <CardTitle className="text-sm font-medium">Total Records</CardTitle>
               <History className="h-4 w-4 text-muted-foreground" />
@@ -261,7 +261,7 @@ export default function ServiceHistory() {
             </CardContent>
           </Card>
           
-          <Card>
+          <Card className="service-history-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 gap-2">
               <CardTitle className="text-sm font-medium">Total Spent</CardTitle>
               <DollarSign className="h-4 w-4 text-muted-foreground" />
@@ -271,7 +271,7 @@ export default function ServiceHistory() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="service-history-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 gap-2">
               <CardTitle className="text-sm font-medium">Avg. Cost</CardTitle>
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
@@ -281,7 +281,7 @@ export default function ServiceHistory() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="service-history-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 gap-2">
               <CardTitle className="text-sm font-medium">Common Service</CardTitle>
               <Wrench className="h-4 w-4 text-muted-foreground" />
@@ -295,7 +295,7 @@ export default function ServiceHistory() {
 
       {/* Search Bar */}
       {maintenanceRecords && maintenanceRecords.length > 0 && (
-        <Card>
+        <Card className="service-history-card">
           <CardContent className="pt-6">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -313,7 +313,7 @@ export default function ServiceHistory() {
 
       {/* Filters */}
       {maintenanceRecords && maintenanceRecords.length > 0 && (
-        <Card>
+        <Card className="service-history-card">
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
               <Filter className="h-4 w-4" />
@@ -360,7 +360,7 @@ export default function ServiceHistory() {
       )}
 
       {/* Table View (Desktop) */}
-      <Card className="hidden md:block">
+      <Card className="service-history-card hidden md:block">
         <CardHeader>
           <CardTitle>Maintenance Records</CardTitle>
           <CardDescription>
@@ -477,7 +477,7 @@ export default function ServiceHistory() {
         {recordsLoading ? (
           <>
             {[1, 2, 3].map((i) => (
-              <Card key={i}>
+              <Card key={i} className="service-history-card">
                 <CardContent className="p-4">
                   <Skeleton className="h-24 w-full" />
                 </CardContent>
@@ -486,7 +486,7 @@ export default function ServiceHistory() {
           </>
         ) : processedRecords && processedRecords.length > 0 ? (
           processedRecords.map((record) => (
-            <Card key={record.id} data-testid={`card-maintenance-${record.id}`}>
+            <Card key={record.id} className="service-history-card" data-testid={`card-maintenance-${record.id}`}>
               <CardContent className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
@@ -537,7 +537,7 @@ export default function ServiceHistory() {
             </Card>
           ))
         ) : (
-          <Card>
+          <Card className="service-history-card">
             <CardContent className="text-center py-12">
               <Wrench className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
               <h3 className="text-lg font-medium mb-2">No records found</h3>
