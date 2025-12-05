@@ -28,12 +28,12 @@ export default function ModificationsCategory() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => navigate("/modifications")}
+          onClick={() => navigate("/knowledge-grid/modifications")}
           className="gap-2"
-          data-testid="button-back-to-hub"
+          data-testid="button-back-to-modifications"
         >
           <ChevronLeft className="h-4 w-4" />
-          Back to Hub
+          ← Back to Modifications
         </Button>
 
         <div className="space-y-2">
