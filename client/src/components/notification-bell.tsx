@@ -205,47 +205,94 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
             data-testid="notification-panel-backdrop"
           />
           
-          {/* Slide-in Panel */}
+          {/* Slide-in Panel - Frosted Glass MacOS Style */}
           <div
             ref={panelRef}
-            className="fixed right-0 top-0 h-screen w-96 z-50 animate-in slide-in-from-right-96 duration-300"
-            data-testid="notification-panel"
+            className="fixed right-0 top-0 h-screen z-50 flex flex-col"
             style={{
+              width: "400px",
               animation: "slideInFromRight 0.3s ease-out",
+              backdropFilter: "blur(30px)",
+            }}
+            data-testid="notification-panel"
+            onTouchStart={(e) => {
+              const startX = e.touches[0].clientX;
+              const handleTouchEnd = (e: TouchEvent) => {
+                const endX = e.changedTouches[0].clientX;
+                if (startX - endX > 50) {
+                  setIsOpen(false);
+                }
+                document.removeEventListener("touchend", handleTouchEnd);
+              };
+              document.addEventListener("touchend", handleTouchEnd);
             }}
           >
-            <Card className="h-full border-cyan-500/20 bg-gradient-to-br from-[rgba(15,25,45,0.95)] to-[rgba(15,25,45,0.85)] backdrop-blur-2xl shadow-2xl overflow-hidden rounded-none flex flex-col">
+            {/* Card Container */}
+            <div
+              className="flex flex-col h-full rounded-l-2xl border-l border-t border-b overflow-hidden"
+              style={{
+                background: "rgba(15, 23, 42, 0.65)",
+                backdropFilter: "blur(20px)",
+                WebkitBackdropFilter: "blur(20px)",
+                borderColor: "rgba(0, 229, 255, 0.15)",
+                boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.1), -20px 25px 50px rgba(0, 0, 0, 0.4), -8px 8px 30px rgba(0, 229, 255, 0.1)",
+              }}
+            >
               {/* Header */}
-              <div className="px-6 py-4 border-b border-cyan-500/10 bg-gradient-to-r from-cyan-500/5 to-purple-500/5 flex items-center justify-between flex-shrink-0">
+              <div
+                className="px-6 py-4 border-b flex items-center justify-between flex-shrink-0 bg-gradient-to-r"
+                style={{
+                  borderColor: "rgba(0, 229, 255, 0.1)",
+                  background: "rgba(0, 229, 255, 0.03)",
+                }}
+              >
                 <div>
-                  <h3 className="text-base font-semibold text-foreground">Notifications</h3>
+                  <h3 className="text-lg font-semibold text-foreground">Notifications</h3>
                   <p className="text-xs text-muted-foreground mt-1">
                     {notifications.length === 0 ? "No new notifications" : `${notifications.length} notification${notifications.length === 1 ? "" : "s"}`}
                   </p>
                 </div>
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="p-1.5 hover:bg-cyan-500/10 rounded-lg transition-colors"
+                  className="p-1.5 rounded-lg transition-all duration-200 hover:bg-cyan-500/20"
                   data-testid="button-close-notification-panel"
                 >
-                  <X className="h-5 w-5 text-foreground/70 hover:text-foreground" />
+                  <X className="h-5 w-5 text-foreground/70 hover:text-cyan-400" />
                 </button>
               </div>
 
-              {/* Notifications List */}
-              <div className="flex-1 overflow-y-auto">
+              {/* Notifications List with Scroll Gradient */}
+              <div
+                className="flex-1 overflow-y-auto relative"
+                style={{
+                  scrollBehavior: "smooth",
+                }}
+              >
+                {/* Top Fade Gradient */}
+                <div
+                  className="absolute top-0 left-0 right-0 h-8 pointer-events-none z-10"
+                  style={{
+                    background: "linear-gradient(to bottom, rgba(15, 23, 42, 0.8), transparent)",
+                  }}
+                />
+
                 {notifications.length === 0 ? (
-                  <div className="px-6 py-12 text-center">
-                    <Bell className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" />
+                  <div className="px-6 py-16 text-center flex flex-col items-center justify-center h-full">
+                    <Bell className="h-10 w-10 text-muted-foreground/40 mb-4" />
                     <p className="text-sm text-muted-foreground">No new notifications</p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-cyan-500/10">
+                  <div className="px-4 py-4 space-y-2">
                     {notifications.map((notification) => (
                       <button
                         key={notification.id}
                         onClick={() => handleNotificationClick(notification)}
-                        className="w-full px-6 py-4 hover:bg-cyan-500/5 transition-colors duration-150 text-left group border-l-2 border-l-transparent hover:border-l-cyan-400"
+                        className="w-full px-4 py-3.5 rounded-lg transition-all duration-200 text-left group hover:bg-cyan-500/10 active:bg-cyan-500/15"
+                        style={{
+                          background: "rgba(255, 255, 255, 0.02)",
+                          border: "1px solid rgba(0, 229, 255, 0.08)",
+                          backdropFilter: "blur(10px)",
+                        }}
                         data-testid={`notification-item-${notification.id}`}
                       >
                         <div className="flex items-start gap-3">
@@ -253,37 +300,53 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
                             {getNotificationIcon(notification.type)}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-foreground group-hover:text-cyan-400 transition-colors">
-                              {notification.title}
-                            </p>
-                            <p className="text-xs text-muted-foreground mt-1.5 line-clamp-2">
-                              {notification.message}
-                            </p>
-                            <div className="flex items-center justify-between mt-2.5">
-                              <span className="text-xs text-muted-foreground/70">
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="text-sm font-semibold text-foreground group-hover:text-cyan-400 transition-colors">
+                                {notification.title}
+                              </p>
+                              <span className="text-xs text-muted-foreground/60 whitespace-nowrap ml-2">
                                 {formatDistanceToNow(notification.timestamp, { addSuffix: true })}
                               </span>
-                              {notification.actionLabel && (
+                            </div>
+                            <p className="text-xs text-muted-foreground mt-2 line-clamp-2" style={{ opacity: 0.85 }}>
+                              {notification.message}
+                            </p>
+                            {notification.actionLabel && (
+                              <div className="mt-2.5">
                                 <span className="text-xs text-cyan-400 group-hover:text-cyan-300 transition-colors font-medium">
                                   {notification.actionLabel} →
                                 </span>
-                              )}
-                            </div>
+                              </div>
+                            )}
                           </div>
                         </div>
                       </button>
                     ))}
                   </div>
                 )}
+
+                {/* Bottom Fade Gradient */}
+                <div
+                  className="absolute bottom-0 left-0 right-0 h-8 pointer-events-none z-10"
+                  style={{
+                    background: "linear-gradient(to top, rgba(15, 23, 42, 0.8), transparent)",
+                  }}
+                />
               </div>
 
               {/* Footer */}
               {notifications.length > 0 && (
-                <div className="px-6 py-3 border-t border-cyan-500/10 bg-cyan-500/5 flex-shrink-0">
+                <div
+                  className="px-4 py-3 border-t flex-shrink-0"
+                  style={{
+                    borderColor: "rgba(0, 229, 255, 0.1)",
+                    background: "rgba(0, 229, 255, 0.03)",
+                  }}
+                >
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="w-full text-xs h-8"
+                    className="w-full text-xs h-8 hover:bg-cyan-500/10"
                     onClick={() => {
                       setNotifications([]);
                       setIsOpen(false);
@@ -294,7 +357,7 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
                   </Button>
                 </div>
               )}
-            </Card>
+            </div>
 
             <style>{`
               @keyframes slideInFromRight {
