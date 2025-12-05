@@ -562,18 +562,45 @@ export class DatabaseStorage implements IStorage {
     if (userId) {
       query = query.where(eq(userVizos.userId, userId));
     }
-    const results = await query.orderBy(desc(userVizos.createdAt)).limit(limit).offset(offset);
     
-    return results.map(row => ({
-      ...row.user_vizos,
-      userName: row.users?.firstName && row.users?.lastName 
-        ? `${row.users.firstName} ${row.users.lastName}` 
-        : row.users?.username || 'User',
-      userProfileImage: row.users?.profileImage || null,
-      userWorkEmail: row.users?.workEmail || undefined,
-      userInstagram: row.users?.instagram || undefined,
-      userTwitter: row.users?.twitter || undefined,
-    })) as UserVizoWithAggregates[];
+    // Fetch all results (no limit initially for scoring)
+    const results = await query;
+    
+    // Map and calculate scores
+    const vizosWithScores = results.map(row => {
+      const vizo = row.user_vizos;
+      const likes = vizo.likeCount || 0;
+      const views = vizo.viewCount || 0;
+      const createdAt = vizo.createdAt?.getTime() || Date.now();
+      
+      // Engagement score
+      const engagementScore = (likes * 2) + (views * 0.1);
+      
+      // Recency score: boost newer content
+      const hoursSincePost = (Date.now() - createdAt) / 3600000;
+      const recencyScore = Math.max(0, 24 - Math.min(hoursSincePost, 24)) / 24 * 10;
+      
+      // Final score combines engagement and recency
+      const finalScore = (engagementScore * 0.7) + (recencyScore * 0.3);
+      
+      return {
+        ...vizo,
+        userName: row.users?.firstName && row.users?.lastName 
+          ? `${row.users.firstName} ${row.users.lastName}` 
+          : row.users?.username || 'User',
+        userProfileImage: row.users?.profileImage || null,
+        userWorkEmail: row.users?.workEmail || undefined,
+        userInstagram: row.users?.instagram || undefined,
+        userTwitter: row.users?.twitter || undefined,
+        finalScore,
+      };
+    }) as (UserVizoWithAggregates & { finalScore: number })[];
+    
+    // Sort by score descending
+    vizosWithScores.sort((a, b) => b.finalScore - a.finalScore);
+    
+    // Apply pagination after sorting
+    return vizosWithScores.slice(offset, offset + limit);
   }
 
   async getVizo(vizoId: string): Promise<UserVizoWithAggregates | undefined> {
@@ -600,7 +627,7 @@ export class DatabaseStorage implements IStorage {
   async updateVizoViews(vizoId: string): Promise<void> {
     await db
       .update(userVizos)
-      .set({ views: sql`${userVizos.views} + 1` })
+      .set({ viewCount: sql`${userVizos.viewCount} + 1` })
       .where(eq(userVizos.id, vizoId));
   }
 
