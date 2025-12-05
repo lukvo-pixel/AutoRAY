@@ -1464,13 +1464,14 @@ export default function Vizo() {
             >
               {/* TikTok-Style Vertical Reel Container - Responsive size for all devices */}
               <div 
-                className="relative flex items-center justify-center w-full h-full px-4"
+                className="relative flex flex-col items-center justify-start w-full h-full px-4 pt-9"
               >
                 <div 
-                  className="relative w-full max-w-[600px]"
+                  className="relative"
                   style={{
-                    aspectRatio: '9/16',
-                    maxHeight: '95vh'
+                    width: 'clamp(360px, 40vw, 520px)',
+                    height: 'clamp(640px, 82vh, 860px)',
+                    marginTop: '35px'
                   }}
                 >
                   {/* Main Glass Card Frame - Premium Glassmorphic */}
