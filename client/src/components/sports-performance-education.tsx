@@ -149,7 +149,7 @@ export function SportsPerformanceEducation({ onAnalyzeClick, vehicleData }: Prop
                 borderColor: 'var(--box-border)',
                 boxShadow: 'var(--box-shadow)'
               }}
-              className="border hover-elevate transition-all"
+              className="border hover-elevate transition-all duration-1000"
             >
               <CardHeader className="pb-3">
                 <div className="flex items-center gap-2">
@@ -178,14 +178,14 @@ export function SportsPerformanceEducation({ onAnalyzeClick, vehicleData }: Prop
                 borderColor: 'var(--box-border)',
                 boxShadow: 'var(--box-shadow)'
               }}
-              className="border cursor-pointer hover-elevate transition-all"
+              className="border cursor-pointer hover-elevate transition-all duration-1000"
               onClick={() => setExpandedCategory(expandedCategory === item.category ? null : item.category)}
             >
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base text-white">{item.category}</CardTitle>
                   <ChevronDown
-                    className={`h-4 w-4 text-cyan-400 transition-transform ${
+                    className={`h-4 w-4 text-cyan-400 transition-transform duration-1000 ${
                       expandedCategory === item.category ? 'rotate-180' : ''
                     }`}
                   />
