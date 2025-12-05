@@ -361,22 +361,27 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
 
   // Convert context notifications to sidebar notifications to keep them synced
   useEffect(() => {
-    contextNotifications.forEach((contextNotif) => {
-      // Prevent duplicates
-      const isDuplicate = notifications.some((n) => n.id === contextNotif.id);
-      if (!isDuplicate) {
-        const sidebarNotif: MechanicNotification = {
+    const newNotifications = contextNotifications.filter(
+      (contextNotif) => !notifications.some((n) => n.id === contextNotif.id)
+    );
+
+    if (newNotifications.length > 0) {
+      setNotifications((prev) => {
+        const sidebarNotifs = newNotifications.map((contextNotif) => ({
           id: contextNotif.id,
-          type: "message",
+          type: "message" as const,
           title: contextNotif.title,
           message: contextNotif.description,
           timestamp: new Date(),
-        };
-        setNotifications((prev) => [sidebarNotif, ...prev].slice(0, 30));
-        setHasUnread(true);
-      }
-    });
-  }, [contextNotifications, notifications]);
+        }));
+        return [
+          ...sidebarNotifs,
+          ...prev
+        ].slice(0, 30);
+      });
+      setHasUnread(true);
+    }
+  }, [contextNotifications]);
 
   const addNotification = (notification: MechanicNotification) => {
     setNotifications((prev) => [notification, ...prev].slice(0, 20)); // Keep last 20
