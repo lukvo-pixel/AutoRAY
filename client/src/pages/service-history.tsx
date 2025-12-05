@@ -435,7 +435,7 @@ export default function ServiceHistory() {
                       <Badge variant="outline">{record.category}</Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge>{record.serviceType}</Badge>
+                      <Badge variant="outline">{record.serviceType}</Badge>
                     </TableCell>
                     <TableCell className="font-mono">
                       {record.mileage.toLocaleString()}
@@ -496,7 +496,7 @@ export default function ServiceHistory() {
                     </p>
                   </div>
                   <div className="flex gap-2">
-                    <Badge>{record.serviceType}</Badge>
+                    <Badge variant="outline">{record.serviceType}</Badge>
                     <Button
                       variant="ghost"
                       size="icon"
