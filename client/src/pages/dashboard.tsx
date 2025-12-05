@@ -994,7 +994,7 @@ export default function Dashboard() {
       </div>
 
       {/* Performance Insights Card - Real Data Fetching */}
-      {activeVehicle && <PerformanceInsightsCard vehicleId={activeVehicle.id} />}
+      {activeVehicle && <PerformanceInsightsCard key={activeVehicle.id} vehicleId={activeVehicle.id} />}
 
       {/* Stat Cards Section */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
