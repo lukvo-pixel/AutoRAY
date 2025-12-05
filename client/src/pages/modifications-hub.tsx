@@ -4,10 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { modCategories, modifications, calculateHPGain } from "@/data/modifications";
 import { useLocation } from "wouter";
 import { useState } from "react";
-import { Zap, Gauge, Circle, Square, Activity, Wind, Monitor, Cpu, Plus, X, TrendingUp } from "lucide-react";
+import { Zap, Gauge, Circle, Square, Activity, Wind, Monitor, Cpu, Plus, X, TrendingUp, Palette } from "lucide-react";
 
 const iconMap: Record<string, any> = {
-  Zap, Gauge, Circle, Square, Activity, Wind, Monitor, Cpu
+  Zap, Gauge, Circle, Square, Activity, Wind, Monitor, Cpu, Palette
 };
 
 export default function ModificationsHub() {

@@ -3,7 +3,7 @@
 export interface Modification {
   id: string;
   name: string;
-  category: "engine" | "drivetrain" | "wheels" | "brakes" | "suspension" | "aero" | "interior" | "specialty";
+  category: "engine" | "drivetrain" | "wheels" | "brakes" | "suspension" | "aero" | "interior" | "specialty" | "cosmetic";
   difficulty: "Easy" | "Medium" | "Hard";
   performanceGain?: string;
   description: string;
@@ -70,6 +70,14 @@ export const modifications: Modification[] = [
   { id: "e85-conversion", name: "E85 Ethanol Conversion", category: "specialty", difficulty: "Medium", description: "WHY: More power with cooler combustion. WHAT: Runs engine on ethanol fuel (E85). HOW: 10-40 hp more with proper tune and cooler running temps.", whenToInstall: "With tune on turbo/supercharged car", pros: ["Increased power (10-40 hp)", "Cost-effective", "Cleaner combustion"], cons: ["Requires fuel system upgrade", "Lower fuel economy", "May not be available locally"], costRange: { min: 400, max: 1200 }, hpGain: { min: 10, max: 40 } },
   { id: "weight-reduction", name: "Weight Reduction Packages", category: "specialty", difficulty: "Medium", description: "WHY: Better acceleration and cornering. WHAT: Removes unnecessary mass throughout vehicle. HOW: Faster everything with improved power-to-weight ratio.", whenToInstall: "Performance optimization", pros: ["Better power-to-weight", "Improved handling", "Better acceleration"], cons: ["Reduced practicality", "May damage interior", "Warranty concerns"], costRange: { min: 300, max: 2000 } },
   { id: "built-internals", name: "Built Engine Internals (forged pistons, rods)", category: "specialty", difficulty: "Hard", description: "WHY: Handle huge boost without failure. WHAT: Stronger pistons, rods, crank for extreme stress. HOW: Supports 400-1000+ hp builds safely without internal failures.", whenToInstall: "1000+ HP builds", pros: ["Support extreme power", "Reliability at high boost", "Custom options"], cons: ["Extremely expensive", "Requires full rebuild", "Installation expertise needed"], costRange: { min: 3000, max: 10000 } },
+  
+  // SHOW CAR & COSMETIC MODS
+  { id: "vehicle-wrap", name: "Vehicle Wrap / Paint Wrap", category: "cosmetic", difficulty: "Medium", description: "WHY: Unique appearance and protection without permanent paint. WHAT: Vinyl covering applied over factory paint. HOW: Complete color/design change with protection and easy removal.", whenToInstall: "Show car builds", pros: ["Endless color options", "Reversible", "Protects factory paint", "Unique designs"], cons: ["Requires professional install", "Can fade over time", "Expensive"], costRange: { min: 1500, max: 5000 } },
+  { id: "led-lighting", name: "LED Light Upgrades", category: "cosmetic", difficulty: "Medium", description: "WHY: Modern look and improved visibility. WHAT: Replaces stock lights with LED units. HOW: Cooler color temperature, better visibility, and modern appearance.", whenToInstall: "Show car or tech upgrade", pros: ["Modern appearance", "Better visibility", "Cooler color temps", "Customizable"], cons: ["Expensive", "May void warranty", "Complex install"], costRange: { min: 800, max: 3000 } },
+  { id: "underglow", name: "Underglow / Neon Lighting", category: "cosmetic", difficulty: "Hard", description: "WHY: Maximum visual impact and aggressive look. WHAT: Neon or LED lights mounted under chassis. HOW: Creates dramatic glow effect for show cars and events.", whenToInstall: "Show builds only", pros: ["Dramatic appearance", "Highly customizable", "Night visibility"], cons: ["Illegal in many areas", "Expensive", "Battery drain"], costRange: { min: 500, max: 2000 } },
+  { id: "wheel-color", name: "Wheel Painting / Powder Coat", category: "cosmetic", difficulty: "Easy", description: "WHY: Custom wheel appearance to match build theme. WHAT: Professional coating applied to wheels. HOW: Matte, gloss, or custom colors for unique look.", whenToInstall: "Show builds", pros: ["Custom appearance", "Durable finish", "Affordable relative to wheels"], cons: ["Requires wheel removal", "Paint can chip"], costRange: { min: 300, max: 1200 } },
+  { id: "custom-audio", name: "Custom Audio Systems", category: "cosmetic", difficulty: "Hard", description: "WHY: Premium sound and visual interior upgrade. WHAT: High-end speakers, subwoofers, amplifiers. HOW: Professional sound quality with custom install and lighting.", whenToInstall: "Comfort build", pros: ["Premium sound quality", "Interior customization", "Resale appeal"], cons: ["Expensive", "Complex wiring", "Power draw"], costRange: { min: 1500, max: 6000 } },
+  { id: "carbon-fiber", name: "Carbon Fiber Accents", category: "cosmetic", difficulty: "Medium", description: "WHY: Lightweight performance look. WHAT: Carbon fiber trim pieces and accents. HOW: Dashboard trim, door handles, and exterior trim for aggressive appearance.", whenToInstall: "Performance or show builds", pros: ["Lightweight", "Aggressive appearance", "Performance aesthetic"], cons: ["Expensive", "Fragile", "May not match all interiors"], costRange: { min: 800, max: 3500 } },
 ];
 
 export const modCategories = [
@@ -81,6 +89,7 @@ export const modCategories = [
   { id: "aero", name: "Aerodynamics & Exterior", icon: "Wind", description: "Downforce, drag reduction, and aggressive styling" },
   { id: "interior", name: "Interior & Digital Mods", icon: "Monitor", description: "Comfort, safety, and tech upgrades" },
   { id: "specialty", name: "Specialty Mods", icon: "Cpu", description: "Engine swaps, weight reduction, and extreme builds" },
+  { id: "cosmetic", name: "Show Car & Cosmetic Mods", icon: "Palette", description: "Appearance, wraps, lighting, and show car upgrades" },
 ];
 
 export const comparisons = [
