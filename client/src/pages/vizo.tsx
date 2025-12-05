@@ -1702,21 +1702,6 @@ export default function Vizo() {
                 {/* Save Reel */}
                 <VizoSaveButton vizoId={vizo.id} />
 
-                {/* AI Assist */}
-                <div className="flex flex-col items-center gap-1.5">
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => setAiAssistOpen(true)}
-                    className="rounded-full backdrop-blur-xl bg-white/8 border border-white/15 hover:bg-cyan-400/20 hover:border-cyan-400/40 hover:ring-2 hover:ring-cyan-400/30 hover:shadow-[0_0_25px_rgba(0,229,255,0.4)] transition-all duration-300 ease-out"
-                    data-testid={`button-ai-assist-${vizo.id}`}
-                    title="Ask AI about this reel"
-                  >
-                    <Brain className="h-6 w-6 text-cyan-400" />
-                  </Button>
-                  <span className="text-white text-xs font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">AI</span>
-                </div>
-
                 {/* Upload Button */}
                 <div className="flex flex-col items-center gap-1.5">
                   <Button
@@ -2411,11 +2396,12 @@ export default function Vizo() {
         <VizoProfileModal
           user={{
             profileImage: selectedProfile.image,
-            fullName: selectedProfile.name,
+            fullName: selectedProfile.name || 'User',
             vizoUsername: (selectedProfile.name || 'unknown').toLowerCase().replace(/\s+/g, '_'),
             workEmail: selectedProfile.workEmail,
             instagram: selectedProfile.instagram,
             twitter: selectedProfile.twitter,
+            id: selectedProfile.userId,
           }}
           onClose={() => setShowProfileDialog(false)}
         />

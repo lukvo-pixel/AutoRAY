@@ -566,7 +566,9 @@ export class DatabaseStorage implements IStorage {
     
     return results.map(row => ({
       ...row.user_vizos,
-      userName: row.users?.username || '',
+      userName: row.users?.firstName && row.users?.lastName 
+        ? `${row.users.firstName} ${row.users.lastName}` 
+        : row.users?.username || 'User',
       userProfileImage: row.users?.profileImage || null,
       userWorkEmail: row.users?.workEmail || undefined,
       userInstagram: row.users?.instagram || undefined,
@@ -585,7 +587,9 @@ export class DatabaseStorage implements IStorage {
     
     return {
       ...result.user_vizos,
-      userName: result.users?.username || '',
+      userName: result.users?.firstName && result.users?.lastName 
+        ? `${result.users.firstName} ${result.users.lastName}` 
+        : result.users?.username || 'User',
       userProfileImage: result.users?.profileImage || null,
       userWorkEmail: result.users?.workEmail || undefined,
       userInstagram: result.users?.instagram || undefined,
