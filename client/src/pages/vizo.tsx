@@ -18,6 +18,7 @@ import { VizoSaveButton } from "@/components/vizo-save-button";
 import { VizoAIAssistModal } from "@/components/vizo-ai-assist-modal";
 import VizoProfileModal from "@/components/vizo/VizoProfileModal";
 import { CarSalePanelWithData } from "@/components/car-sale-panel-with-data";
+import { CarSaleTab } from "@/components/car-sale-tab";
 import { useLocation } from "wouter";
 import type { UserVizo as BaseUserVizo, ClipMod, Vehicle, CarListing } from "@shared/schema";
 
@@ -1595,6 +1596,20 @@ export default function Vizo() {
                     </button>
 
                     {/* CAR SALE TAB AND PANEL */}
+                    <CarSaleTab
+                      onClick={() => {
+                        setShowVehicleInfoByVizoId(prev => {
+                          if (prev.has(vizo.id)) {
+                            const newSet = new Set(prev);
+                            newSet.delete(vizo.id);
+                            return newSet;
+                          } else {
+                            return new Set(prev).add(vizo.id);
+                          }
+                        });
+                      }}
+                    />
+                    
                     <CarSalePanelWithData
                       vizoId={vizo.id}
                       userId={vizo.userId}
