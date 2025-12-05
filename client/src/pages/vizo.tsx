@@ -1363,9 +1363,6 @@ export default function Vizo() {
         className="absolute inset-0 w-full h-full pointer-events-none"
         style={{ zIndex: 0 }}
       />
-      
-      {/* Vignette Overlay */}
-      <div className="absolute inset-0 bg-gradient-radial from-transparent via-transparent to-black/40 pointer-events-none" style={{ zIndex: 1 }} />
 
       {/* Top Navigation */}
       <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-4">
