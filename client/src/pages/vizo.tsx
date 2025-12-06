@@ -1471,7 +1471,7 @@ export default function Vizo() {
                   className="relative w-full max-w-[600px]"
                   style={{
                     aspectRatio: '9/16',
-                    maxHeight: '95vh'
+                    maxHeight: '97vh'
                   }}
                 >
                   {/* Main Glass Card Frame - Premium Glassmorphic */}
