@@ -221,6 +221,11 @@ export default function Dashboard() {
     queryKey: ["/api/maintenance/recent"],
   });
 
+  // Fetch ALL maintenance records to check if vehicle has any maintenance history
+  const { data: allMaintenance = [] } = useQuery<MaintenanceRecord[]>({
+    queryKey: ["/api/maintenance"],
+  });
+
   // Fetch mechanic conversations to detect new messages
   const { data: mechanicConversations = [] } = useQuery<any[]>({
     queryKey: ["/messages/mechanics"],
@@ -251,6 +256,18 @@ export default function Dashboard() {
   const activeVehicle = activeVehicleId 
     ? vehicles?.find(v => v.id === activeVehicleId) || vehicles?.[0]
     : vehicles?.[0];
+
+  // Calculate if vehicle is high-risk due to missing maintenance history
+  const vehicleMaintenanceRecords = allMaintenance.filter(
+    (m: MaintenanceRecord) => m.vehicleId === activeVehicle?.id
+  );
+  const currentYear = new Date().getFullYear();
+  const vehicleAge = activeVehicle?.year ? currentYear - activeVehicle.year : 0;
+  const isMaintenanceMissingRisk = 
+    activeVehicle && 
+    (activeVehicle.currentMileage || 0) > 80000 && 
+    vehicleAge >= 8 && 
+    vehicleMaintenanceRecords.length === 0;
 
   // Persist activeVehicleId when it changes and invalidate old cache
   useEffect(() => {
@@ -802,6 +819,49 @@ export default function Dashboard() {
             </div>
           </div>
 
+          {/* CRITICAL: Missing Maintenance History Alert for High-Mileage/Old Vehicles */}
+          {isMaintenanceMissingRisk && (
+            <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-red-600/30 via-orange-500/20 to-red-500/15 border border-red-500/50" data-testid="alert-missing-maintenance">
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-red-500/30 animate-pulse">
+                    <ShieldAlert className="h-6 w-6 text-red-400" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-red-400">Critical: No Maintenance History Detected</p>
+                    <p className="text-xs text-muted-foreground">
+                      Your {activeVehicle?.year} {activeVehicle?.make} {activeVehicle?.model} has {(activeVehicle?.currentMileage || 0).toLocaleString()} miles and is {vehicleAge} years old, but has no maintenance records. EvoSync cannot accurately predict component health without service history.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button 
+                    asChild 
+                    size="sm" 
+                    className="neon-critical-glow bg-gradient-to-r from-red-500 to-orange-500 hover-elevate"
+                    data-testid="button-add-maintenance-critical"
+                  >
+                    <Link href="/maintenance/new">
+                      <Plus className="h-3 w-3 mr-1" />
+                      Add Maintenance
+                    </Link>
+                  </Button>
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="border-red-500/30"
+                    data-testid="button-import-maintenance"
+                  >
+                    <Link href="/import-maintenance">
+                      Import Records
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* AI Health Alert - Auto-triggered when system drops below 50% */}
           {aiHealthAlert && (
             <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-red-500/20 via-orange-500/15 to-transparent border border-red-500/30 animate-pulse">
@@ -1009,12 +1069,21 @@ export default function Dashboard() {
               const confidence = system?.confidence ?? "medium";
               const topFactors = system?.topFactors ? (Array.isArray(system.topFactors) ? system.topFactors : [system.topFactors]) : [];
               
+              // Check if we should show "No Data Available" state
+              const showNoData = isMaintenanceMissingRisk || 
+                (healthPercent === 0 && vehicleMaintenanceRecords.length === 0) ||
+                (!system && vehicleMaintenanceRecords.length === 0);
+              
               let statusLabel = "Routine";
               let barColor = "bg-yellow-500";
               let badgeBg = "bg-[#FACC15] text-[#111827] border-0 font-semibold";
               let glowColor = "shadow-sm shadow-yellow-500/15";
               
-              if (healthPercent >= 80) {
+              if (showNoData) {
+                statusLabel = "No Data";
+                barColor = "bg-gray-500";
+                glowColor = "shadow-sm shadow-gray-500/15";
+              } else if (healthPercent >= 80) {
                 statusLabel = "Good";
                 barColor = "bg-green-500";
                 badgeBg = "bg-[#10B981] text-white border-0 font-semibold";
@@ -1026,10 +1095,12 @@ export default function Dashboard() {
                 glowColor = "shadow-sm shadow-orange-500/15";
               }
               
-              // System description from backend (data-driven, not random)
-              const systemDescription = topFactors && topFactors.length > 0 
-                ? topFactors[0] 
-                : system?.description || "System monitoring active";
+              // System description - show warning when no maintenance data
+              const systemDescription = showNoData
+                ? "Add maintenance history to calculate this component's health."
+                : (topFactors && topFactors.length > 0 
+                    ? topFactors[0] 
+                    : system?.description || "System monitoring active");
               
               // Check if this system was recently updated (highlight animation)
               const isHighlighted = highlightedSystems.has(name);
@@ -1041,24 +1112,28 @@ export default function Dashboard() {
                 <SystemHealthTooltip
                   key={name}
                   systemName={name}
-                  healthPercent={Math.round(healthPercent)}
-                  confidence={confidence}
-                  topFactors={topFactors}
+                  healthPercent={showNoData ? 0 : Math.round(healthPercent)}
+                  confidence={showNoData ? "low" : confidence}
+                  topFactors={showNoData ? ["No maintenance history available"] : topFactors}
                 >
-                  <div className={`border border-white/5 bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-[20px] p-6 space-y-4 hover-elevate transition-all ${glowColor} ${highlightClass}`} data-testid={`card-system-health-${name}`}>
+                  <div className={`border ${showNoData ? 'border-orange-500/20' : 'border-white/5'} bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-[20px] p-6 space-y-4 hover-elevate transition-all ${glowColor} ${highlightClass}`} data-testid={`card-system-health-${name}`}>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-foreground">{name}</span>
-                      <StatusBadge status={statusLabel.toLowerCase()} label={statusLabel} />
+                      {showNoData ? (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-gray-500/20 text-gray-400 border border-gray-500/30">No Data</span>
+                      ) : (
+                        <StatusBadge status={statusLabel.toLowerCase()} label={statusLabel} />
+                      )}
                     </div>
                     <div className="w-full bg-white/5 rounded-full h-2.5 overflow-hidden border border-white/5">
                       <div 
                         className={`h-full ${barColor} transition-all duration-1000`}
-                        style={{ width: `${healthPercent}%` }}
+                        style={{ width: showNoData ? '0%' : `${healthPercent}%` }}
                       />
                     </div>
                     <div className="flex items-center justify-between">
-                      <p className="text-xs text-muted-foreground">{systemDescription}</p>
-                      <p className="text-sm font-bold text-foreground">{Math.round(healthPercent)}%</p>
+                      <p className={`text-xs ${showNoData ? 'text-orange-400/80' : 'text-muted-foreground'}`}>{systemDescription}</p>
+                      <p className="text-sm font-bold text-foreground">{showNoData ? '—' : `${Math.round(healthPercent)}%`}</p>
                     </div>
                   </div>
                 </SystemHealthTooltip>

@@ -55,6 +55,25 @@
   animation: neon-pulse 3s ease-in-out infinite;
 }
 
+/* ===== Critical Red Neon Glow for Missing Maintenance ===== */
+@keyframes critical-red-pulse {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.4), 0 0 16px rgba(239, 68, 68, 0.2), 0 0 24px rgba(249, 115, 22, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(239, 68, 68, 0.7), 0 0 32px rgba(239, 68, 68, 0.4), 0 0 48px rgba(249, 115, 22, 0.3);
+  }
+}
+
+.neon-critical-glow {
+  animation: critical-red-pulse 2s ease-in-out infinite;
+  border: 1px solid rgba(239, 68, 68, 0.5) !important;
+}
+
+.neon-critical-glow:hover {
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.8), 0 0 48px rgba(249, 115, 22, 0.5) !important;
+}
+
 .glass-blur {
   backdrop-filter: blur(40px);
 }
