@@ -5,6 +5,25 @@ import { Button } from "@/components/ui/button";
 import { formatDistanceToNow } from "date-fns";
 import { useNotification } from "@/contexts/notification-context";
 
+function getNotificationIcon(type: string) {
+  switch (type) {
+    case "booking_created":
+      return <Calendar className="h-4 w-4 text-cyan-400" />;
+    case "booking_canceled":
+      return <AlertCircle className="h-4 w-4 text-red-400" />;
+    case "appointment_updated":
+      return <Clock className="h-4 w-4 text-purple-400" />;
+    case "system_alert":
+      return <AlertCircle className="h-4 w-4 text-yellow-400" />;
+    case "maintenance_reminder":
+      return <Zap className="h-4 w-4 text-blue-400" />;
+    case "message":
+      return <MessageSquare className="h-4 w-4 text-blue-400" />;
+    default:
+      return <Bell className="h-4 w-4 text-primary" />;
+  }
+}
+
 export interface MechanicNotification {
   id: string;
   type: "booking_created" | "booking_canceled" | "appointment_updated" | "system_alert" | "maintenance_reminder" | "message";
@@ -277,6 +296,10 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
   const [hasUnread, setHasUnread] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { notifications: contextNotifications } = useNotification();
+  
+  // Refs for click-outside detection
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const bellButtonRef = useRef<HTMLButtonElement>(null);
 
   // Load notifications from database on mount
   useEffect(() => {
@@ -413,6 +436,40 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
     }
   }, [contextNotifications]);
 
+  // Handle outside click and ESC key
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      
+      // If drawer is open and click is not inside drawer and not on bell button, close it
+      if (
+        isOpen &&
+        drawerRef.current &&
+        bellButtonRef.current &&
+        !drawerRef.current.contains(target) &&
+        !bellButtonRef.current.contains(target)
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleEscKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && isOpen) {
+        setIsOpen(false);
+      }
+    };
+
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener("keydown", handleEscKey);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscKey);
+    };
+  }, [isOpen]);
+
   const addNotification = (notification: MechanicNotification) => {
     setNotifications((prev) => [notification, ...prev].slice(0, 20)); // Keep last 20
     setHasUnread(true);
@@ -437,10 +494,15 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
     }
   };
 
+  const handleClosePanel = () => {
+    setIsOpen(false);
+  };
+
   return (
     <>
       {/* Notification Bell Button */}
       <button
+        ref={bellButtonRef}
         onClick={handleOpenPanel}
         className="relative p-2 rounded-lg transition-all duration-300 hover:bg-cyan-500/10 hover:scale-110 active:scale-95"
         style={{
@@ -464,12 +526,26 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
         )}
       </button>
 
-      {/* Portal for the notification panel with ClearAll button */}
+      {/* Backdrop with click-outside detection */}
       {isOpen && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 9998 }} onClick={() => setIsOpen(false)} id="notification-panel-backdrop" />
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 9998,
+            backgroundColor: 'transparent',
+          }}
+          data-testid="notification-panel-backdrop"
+        />
       )}
+
+      {/* Notification Drawer Panel */}
       {createPortal(
         <div
+          ref={drawerRef}
           style={{
             position: 'fixed',
             top: 0,
@@ -484,16 +560,29 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
             transition: 'transform 0.3s ease-out',
             display: 'flex',
             flexDirection: 'column',
+            pointerEvents: isOpen ? 'auto' : 'none',
           }}
+          data-testid="notification-panel"
         >
-          {/* Header with Clear button */}
+          {/* Header with Close button */}
           <div style={{ padding: '16px', borderBottom: '1px solid rgba(0, 229, 255, 0.15)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h2 style={{ color: '#ffffff', margin: 0, fontSize: '18px', fontWeight: 600 }}>Notifications</h2>
-            {notifications.length > 0 && (
-              <button onClick={handleClearAll} style={{ background: 'rgba(0, 229, 255, 0.2)', border: '1px solid rgba(0, 229, 255, 0.3)', color: '#ffffff', padding: '6px 12px', borderRadius: '8px', cursor: 'pointer', fontSize: '12px', fontWeight: 500 }} data-testid="button-clear-notifications">
-                Clear All
-              </button>
-            )}
+            <button
+              onClick={handleClosePanel}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: '#ffffff',
+                cursor: 'pointer',
+                padding: '4px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+              data-testid="button-close-notification-panel"
+            >
+              <X className="h-5 w-5" />
+            </button>
           </div>
 
           {/* Notifications list */}
@@ -504,9 +593,9 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
               <p style={{ color: 'rgba(255, 255, 255, 0.6)', textAlign: 'center', paddingTop: '24px' }}>No notifications</p>
             ) : (
               notifications.map((notif) => (
-                <div key={notif.id} style={{ padding: '12px', marginBottom: '8px', background: 'rgba(0, 229, 255, 0.08)', border: '1px solid rgba(0, 229, 255, 0.15)', borderRadius: '12px', cursor: 'pointer', transition: 'all 0.2s ease' }} onClick={() => {}}>
+                <div key={notif.id} style={{ padding: '12px', marginBottom: '8px', background: 'rgba(0, 229, 255, 0.08)', border: '1px solid rgba(0, 229, 255, 0.15)', borderRadius: '12px', cursor: 'pointer', transition: 'all 0.2s ease' }} data-testid={`notification-item-${notif.id}`}>
                   <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                    {getNotificationIcon(notif.type)}
+                    <div style={{ marginTop: '2px' }}>{getNotificationIcon(notif.type)}</div>
                     <div style={{ flex: 1 }}>
                       <p style={{ color: '#ffffff', margin: '0 0 4px 0', fontWeight: 600, fontSize: '14px' }}>{notif.title}</p>
                       <p style={{ color: 'rgba(255, 255, 255, 0.7)', margin: 0, fontSize: '13px' }}>{notif.message}</p>
@@ -517,6 +606,35 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
               ))
             )}
           </div>
+
+          {/* Footer with Clear All button */}
+          {notifications.length > 0 && (
+            <div style={{ padding: '12px', borderTop: '1px solid rgba(0, 229, 255, 0.15)', display: 'flex', justifyContent: 'flex-end' }}>
+              <button
+                onClick={handleClearAll}
+                style={{
+                  background: 'rgba(0, 229, 255, 0.2)',
+                  border: '1px solid rgba(0, 229, 255, 0.3)',
+                  color: '#ffffff',
+                  padding: '6px 12px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  transition: 'all 0.2s ease',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'rgba(0, 229, 255, 0.3)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'rgba(0, 229, 255, 0.2)';
+                }}
+                data-testid="button-clear-notifications"
+              >
+                Clear All
+              </button>
+            </div>
+          )}
         </div>,
         document.body
       )}
