@@ -1,0 +1,116 @@
+You MUST update the EXISTING bell notification drawer.  
+Do NOT create a new page.  
+Do NOT create a new route.  
+Modify the CURRENT drawer that opens when the user clicks the bell icon.
+
+-----------------------------------------------------
+STEP 1 — FIND THE NOTIFICATION DRAWER COMPONENT
+-----------------------------------------------------
+Search the codebase for the component that renders the right-side notification panel.  
+It will contain code similar to:
+
+- A sidebar sliding from the right
+- A title “Notifications”
+- A container that currently shows “No notifications”
+
+This is the ONLY component you must modify.
+
+-----------------------------------------------------
+STEP 2 — ADD TWO SECTIONS INSIDE THE DRAWER
+-----------------------------------------------------
+Inside the scrollable content area of the drawer, insert these two sections:
+
+1. Follow Requests  
+2. General Notifications
+
+They MUST appear INSIDE the existing drawer layout.
+
+-----------------------------------------------------
+STEP 3 — INSERT THIS JSX EXACTLY
+-----------------------------------------------------
+
+Replace the drawer’s inner content with this structure:
+
+<div className="space-y-6 p-4">
+
+  {/* FOLLOW REQUESTS */}
+  <div>
+    <h3 className="text-lg font-semibold text-white mb-3">Follow Requests</h3>
+
+    {followRequests?.length === 0 ? (
+      <p className="text-gray-400 text-sm">No follow requests</p>
+    ) : (
+      <ul className="space-y-3">
+        {followRequests.map(req => (
+          <li key={req.id} className="flex items-center justify-between p-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/20">
+            <div className="flex items-center space-x-3">
+              <img src={req.sender.avatar} className="w-10 h-10 rounded-full" />
+              <div>
+                <p className="text-white font-medium">{req.sender.username}</p>
+                <p className="text-gray-400 text-xs">requested to follow you</p>
+              </div>
+            </div>
+            <div className="flex space-x-2">
+              <button onClick={() => handleAcceptRequest(req.id)} className="px-3 py-1 rounded-lg bg-blue-500 text-white text-sm">Confirm</button>
+              <button onClick={() => handleDeclineRequest(req.id)} className="px-3 py-1 rounded-lg bg-gray-600 text-white text-sm">Delete</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+
+  {/* NORMAL NOTIFICATIONS */}
+  <div>
+    <h3 className="text-lg font-semibold text-white mb-3">Notifications</h3>
+
+    {notifications?.length === 0 ? (
+      <p className="text-gray-400 text-sm">No notifications</p>
+    ) : (
+      <ul className="space-y-3">
+        {notifications.map(n => (
+          <li key={n.id} className="p-3 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 text-white">
+            {n.message}
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+
+</div>
+
+-----------------------------------------------------
+STEP 4 — BACKEND + FRONTEND DATA BINDING
+-----------------------------------------------------
+
+Make sure the drawer receives these props or state:
+
+- followRequests (array of pending requests)
+- notifications (array of system notifications)
+
+Fetch followRequests via:
+
+GET /api/followRequests?receiverId=currentUserId&status=pending
+
+-----------------------------------------------------
+STEP 5 — BUTTON LOGIC
+-----------------------------------------------------
+Implement these two functions in the drawer:
+
+async function handleAcceptRequest(id) {
+  // update DB to accepted
+  // add users to each other's followers/following
+  // remove request from list
+}
+
+async function handleDeclineRequest(id) {
+  // delete or mark declined
+  // remove request from list
+}
+
+-----------------------------------------------------
+STEP 6 — DO NOT MAKE A NEW FILE
+-----------------------------------------------------
+All changes MUST be inside the existing notification drawer component that opens when the bell is clicked.
+
+Make sure the Follow Requests section appears ABOVE Notifications every time the drawer opens.
