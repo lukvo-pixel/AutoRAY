@@ -190,14 +190,14 @@ export default function ExploreCarFinder() {
         {/* Main Content */}
         <div className="flex gap-8 px-8 pb-8 h-[calc(100vh-220px)]">
           {/* LEFT - Filters Panel */}
-          <div className="w-[480px] flex-shrink-0" style={{
+          <div className="w-[480px] flex-shrink-0 overflow-y-auto" style={{
             background: "rgba(255, 255, 255, 0.04)",
             backdropFilter: "blur(24px)",
             border: "1px solid rgba(255, 255, 255, 0.08)",
             borderRadius: "20px",
             padding: "28px",
             boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)"
-          }} className="overflow-y-auto">
+          }}>
             <div className="space-y-7">
               {/* Header */}
               <div className="flex items-center justify-between">
@@ -390,74 +390,6 @@ export default function ExploreCarFinder() {
                 </div>
               )}
 
-              {/* Divider */}
-              <div style={{ height: "1px", background: "rgba(255, 255, 255, 0.06)" }} />
-
-              {/* Price Range */}
-              <div className="space-y-3">
-                <h3 className="text-sm font-light flex items-center gap-2" style={{ color: "rgba(255, 255, 255, 0.92)" }}>
-                  <DollarSign className="h-4 w-4" style={{ color: "rgba(255, 255, 255, 0.55)" }} />
-                  Price Range
-                </h3>
-                <div className="flex gap-2 items-center">
-                  <input
-                    type="number"
-                    min="0"
-                    value={priceRange[0]}
-                    onChange={(e) => setPriceRange([Math.min(Number(e.target.value), priceRange[1]), priceRange[1]])}
-                    className="flex-1 px-3 py-2 rounded-lg text-xs font-light focus:outline-none"
-                    style={{
-                      background: "rgba(255, 255, 255, 0.06)",
-                      border: "1px solid rgba(255, 255, 255, 0.1)",
-                      color: "rgba(255, 255, 255, 0.92)"
-                    }}
-                    placeholder="Min"
-                    data-testid="input-price-min"
-                  />
-                  <span style={{ color: "rgba(255, 255, 255, 0.55)" }}>–</span>
-                  <input
-                    type="number"
-                    max="500000"
-                    value={priceRange[1]}
-                    onChange={(e) => setPriceRange([priceRange[0], Math.max(Number(e.target.value), priceRange[0])])}
-                    className="flex-1 px-3 py-2 rounded-lg text-xs font-light focus:outline-none"
-                    style={{
-                      background: "rgba(255, 255, 255, 0.06)",
-                      border: "1px solid rgba(255, 255, 255, 0.1)",
-                      color: "rgba(255, 255, 255, 0.92)"
-                    }}
-                    placeholder="Max"
-                    data-testid="input-price-max"
-                  />
-                </div>
-                <p className="text-xs font-light" style={{ color: "rgba(255, 255, 255, 0.55)" }}>
-                  ${priceRange[0].toLocaleString()} – ${priceRange[1].toLocaleString()}
-                </p>
-              </div>
-
-              {/* Divider */}
-              <div style={{ height: "1px", background: "rgba(255, 255, 255, 0.06)" }} />
-
-              {/* Location */}
-              <div className="space-y-3">
-                <h3 className="text-sm font-light flex items-center gap-2" style={{ color: "rgba(255, 255, 255, 0.92)" }}>
-                  <MapPinIcon className="h-4 w-4" style={{ color: "rgba(255, 255, 255, 0.55)" }} />
-                  Location
-                </h3>
-                <input
-                  type="text"
-                  placeholder="City, State..."
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-lg text-sm font-light focus:outline-none"
-                  style={{
-                    background: "rgba(255, 255, 255, 0.06)",
-                    border: "1px solid rgba(255, 255, 255, 0.1)",
-                    color: "rgba(255, 255, 255, 0.92)"
-                  }}
-                  data-testid="input-location"
-                />
-              </div>
             </div>
           </div>
 
@@ -470,6 +402,66 @@ export default function ExploreCarFinder() {
             padding: "28px",
             boxShadow: "0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05)"
           }}>
+            {/* Top Filter Bar - Location & Price Range */}
+            <div className="mb-6 p-4 rounded-xl flex flex-col md:flex-row gap-4 md:gap-6 items-stretch md:items-center" style={{
+              background: "rgba(255, 255, 255, 0.06)",
+              backdropFilter: "blur(22px) saturate(150%)",
+              border: "1px solid rgba(255, 255, 255, 0.12)",
+              boxShadow: "0 4px 16px rgba(0, 0, 0, 0.2)"
+            }} data-testid="div-top-filter-bar">
+              {/* Location Field */}
+              <div className="flex-1 flex items-center gap-2">
+                <MapPinIcon className="h-4 w-4 flex-shrink-0" style={{ color: "rgba(255, 255, 255, 0.55)" }} />
+                <input
+                  type="text"
+                  placeholder="City, State..."
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  className="flex-1 px-3 py-2 rounded-lg text-sm font-light focus:outline-none bg-transparent"
+                  style={{
+                    border: "none",
+                    color: "rgba(255, 255, 255, 0.92)"
+                  }}
+                  data-testid="input-location-top-bar"
+                />
+              </div>
+
+              {/* Divider */}
+              <div className="hidden md:block w-px bg-white/10" style={{ height: "20px" }} />
+
+              {/* Price Range Fields */}
+              <div className="flex-1 flex items-center gap-2">
+                <DollarSign className="h-4 w-4 flex-shrink-0" style={{ color: "rgba(255, 255, 255, 0.55)" }} />
+                <input
+                  type="number"
+                  min="0"
+                  value={priceRange[0]}
+                  onChange={(e) => setPriceRange([Math.min(Number(e.target.value), priceRange[1]), priceRange[1]])}
+                  className="flex-1 px-2 py-2 rounded text-xs font-light focus:outline-none bg-white/5"
+                  style={{
+                    border: "1px solid rgba(255, 255, 255, 0.08)",
+                    color: "rgba(255, 255, 255, 0.92)"
+                  }}
+                  placeholder="Min"
+                  data-testid="input-price-min-top-bar"
+                />
+                <span style={{ color: "rgba(255, 255, 255, 0.4)", fontSize: "14px" }}>–</span>
+                <input
+                  type="number"
+                  max="500000"
+                  value={priceRange[1]}
+                  onChange={(e) => setPriceRange([priceRange[0], Math.max(Number(e.target.value), priceRange[0])])}
+                  className="flex-1 px-2 py-2 rounded text-xs font-light focus:outline-none bg-white/5"
+                  style={{
+                    border: "1px solid rgba(255, 255, 255, 0.08)",
+                    color: "rgba(255, 255, 255, 0.92)"
+                  }}
+                  placeholder="Max"
+                  data-testid="input-price-max-top-bar"
+                />
+              </div>
+            </div>
+
             {/* Header */}
             <div className="flex items-center justify-between mb-8">
               <div>
