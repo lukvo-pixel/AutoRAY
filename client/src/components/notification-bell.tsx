@@ -300,21 +300,13 @@ interface FollowRequest {
   lastName?: string;
   profileImage: string | null;
   createdAt: string;
-}
-
-interface Following {
-  id: string;
-  firstName?: string;
-  lastName?: string;
-  profileImage: string | null;
-  createdAt?: string;
+  status?: string;
 }
 
 export function NotificationBell({ mechanicId }: NotificationBellProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<MechanicNotification[]>([]);
   const [followRequests, setFollowRequests] = useState<FollowRequest[]>([]);
-  const [followings, setFollowings] = useState<Following[]>([]);
   const [hasUnread, setHasUnread] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [requestsLoading, setRequestsLoading] = useState(false);
@@ -331,10 +323,9 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
     const loadData = async () => {
       try {
         setIsLoading(true);
-        const [notifResponse, followResponse, followersResponse] = await Promise.all([
+        const [notifResponse, followResponse] = await Promise.all([
           fetch('/api/notifications'),
-          fetch('/api/friends/requests'),
-          fetch('/api/follows/followers')
+          fetch('/api/friends/requests')
         ]);
         
         if (notifResponse.ok) {
@@ -354,16 +345,9 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
         
         if (followResponse.ok) {
           const requests = await followResponse.json();
-          setFollowRequests(requests);
-          if (requests.length > 0) {
-            setHasUnread(true);
-          }
-        }
-
-        if (followersResponse.ok) {
-          const followers = await followersResponse.json();
-          setFollowings(followers);
-          if (followers.length > 0) {
+          const pendingOnly = requests.filter((r: any) => r.status === 'pending');
+          setFollowRequests(pendingOnly);
+          if (pendingOnly.length > 0) {
             setHasUnread(true);
           }
         }
@@ -546,11 +530,26 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
 
   const handleAcceptRequest = async (senderId: string) => {
     try {
+      const request = followRequests.find(r => r.id === senderId);
+      if (!request) return;
+
       await apiRequest("POST", `/api/friends/requests/${senderId}/accept`, {});
+      
       setFollowRequests(prev => prev.filter(r => r.id !== senderId));
+      
+      const username = `${request.firstName || ''} ${request.lastName || ''}`.trim() || 'User';
+      const newNotification: MechanicNotification = {
+        id: `accepted-${senderId}-${Date.now()}`,
+        type: 'message',
+        title: `Accepted Follow Request`,
+        message: `You accepted ${username}'s follow request`,
+        timestamp: new Date(),
+      };
+      setNotifications(prev => [newNotification, ...prev].slice(0, 20));
+      
       toast({
         title: "Request accepted!",
-        description: "You are now friends",
+        description: `You are now following ${username}`,
       });
       queryClient.invalidateQueries({ queryKey: ['/api/friends/requests'] });
     } catch (err) {
@@ -749,36 +748,12 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
                   </div>
                 )}
 
-                {/* Followings Section */}
-                {followings.length > 0 && (
-                  <div style={{ marginBottom: '16px' }}>
-                    <p style={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', margin: '0 0 8px 0', paddingLeft: '4px' }}>New Followings</p>
-                    {followings.map((following) => (
-                      <div key={following.id} style={{ padding: '12px', marginBottom: '8px', background: 'rgba(0, 229, 255, 0.08)', border: '1px solid rgba(0, 229, 255, 0.15)', borderRadius: '12px', transition: 'all 0.2s ease' }} data-testid={`following-item-${following.id}`}>
-                        <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                          <Avatar style={{ width: '40px', height: '40px', flexShrink: 0 }}>
-                            <AvatarImage src={following.profileImage || undefined} />
-                            <AvatarFallback>{(following.firstName || 'U').charAt(0)}</AvatarFallback>
-                          </Avatar>
-                          <div style={{ flex: 1 }}>
-                            <p style={{ color: '#ffffff', margin: '0 0 2px 0', fontWeight: 600, fontSize: '14px' }}>{`${following.firstName || ''} ${following.lastName || ''}`.trim() || 'User'}</p>
-                            <p style={{ color: 'rgba(255, 255, 255, 0.6)', margin: 0, fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}><UserPlus size={12} /> started following you</p>
-                            {following.createdAt && (
-                              <p style={{ color: 'rgba(255, 255, 255, 0.4)', margin: '4px 0 0 0', fontSize: '11px' }}>{formatDistanceToNow(new Date(following.createdAt), { addSuffix: true })}</p>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
                 {/* General Notifications Section */}
-                {(followRequests.length > 0 || followings.length > 0 || notifications.length > 0) && (
+                {(followRequests.length > 0 || notifications.length > 0) && (
                   <p style={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', margin: '0 0 8px 0', paddingLeft: '4px' }}>General Notifications</p>
                 )}
 
-                {notifications.length === 0 && followRequests.length === 0 && followings.length === 0 ? (
+                {notifications.length === 0 && followRequests.length === 0 ? (
                   <p style={{ color: 'rgba(255, 255, 255, 0.6)', textAlign: 'center', paddingTop: '24px' }}>No notifications</p>
                 ) : (
                   notifications.map((notif) => (

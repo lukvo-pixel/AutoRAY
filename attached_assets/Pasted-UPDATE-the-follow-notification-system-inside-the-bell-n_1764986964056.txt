@@ -1,0 +1,112 @@
+UPDATE the follow notification system inside the bell notification drawer so it behaves exactly like Instagram.
+
+Right now it shows “New Followings”, but this is incorrect.  
+We need FOLLOW REQUESTS with Confirm/Delete buttons, and AFTER confirmation the item should move to general notifications.
+
+-----------------------------------------
+1. CHANGE LABEL
+-----------------------------------------
+Rename the section from:
+"New Followings"
+to:
+"Follow Requests"
+
+This section should ONLY appear when status = "pending" for friendRequests.
+
+-----------------------------------------
+2. REQUEST UI (INSTAGRAM STYLE)
+-----------------------------------------
+
+Each pending request MUST show:
+
+• Avatar  
+• Username  
+• “requested to follow you”  
+• Timestamp (“13 days ago”)  
+• Confirm button  
+• Delete button  
+
+Example row:
+
+[avatar]  Username  
+requested to follow you · 3m ago  
+[Confirm] [Delete]
+
+-----------------------------------------
+3. AFTER CONFIRM (IMPORTANT LOGIC)
+-----------------------------------------
+
+When user presses Confirm:
+
+- Update friendRequest.status = "accepted"
+- Add both users to each other's followers/following lists
+- Remove the request from Follow Requests section
+- ADD a new item to General Notifications:
+    “You accepted [username]'s follow request”
+- DO NOT keep it in Follow Requests anymore
+
+-----------------------------------------
+4. AFTER DELETE
+-----------------------------------------
+
+When Delete is pressed:
+
+- Update status = "declined" OR delete request
+- Remove from Follow Requests
+- (OPTIONAL) Add notification:
+    “You declined a follow request from [username]”
+
+-----------------------------------------
+5. GENERAL NOTIFICATIONS
+-----------------------------------------
+
+After accepting a follow request, the notification drawer should show the event under "General Notifications" just like Instagram:
+
+General Notifications
+-----------------------------------------
+[username]
+You accepted their follow request · 1m ago
+-----------------------------------------
+
+This confirms the action and keeps the section clean.
+
+-----------------------------------------
+6. CORRECT THE LOGIC FOR FOLLOWING VS FOLLOW REQUESTS
+-----------------------------------------
+
+Currently your drawer shows “started following you” for friend requests.  
+This is incorrect.
+
+Fix:
+
+- ONLY show “started following you” when:
+    request.status = "accepted"
+    AND the other user is actually following
+- ONLY show “requested to follow you” when:
+    request.status = "pending"
+
+-----------------------------------------
+7. UI CLEANUP
+-----------------------------------------
+
+- Use the same glass styling as before
+- Rows must be clickable and visually consistent
+- Move accepted requests IMMEDIATELY to General Notifications
+
+-----------------------------------------
+8. SUMMARY OF BEHAVIOR
+-----------------------------------------
+
+IF request is pending:
+  → show in Follow Requests with Confirm/Delete
+
+IF user clicks Confirm:
+  → move to General Notifications with “You accepted…”
+
+IF request is declined:
+  → remove completely (or optionally show a decline message)
+
+IF user already follows:
+  → do NOT show in Follow Requests
+
+Make this system behave exactly like Instagram's follow request flow inside your existing drawer component.
