@@ -59,6 +59,51 @@
   backdrop-filter: blur(40px);
 }
 
+/* ===== Floating Glass Video ===== */
+@keyframes float-video {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.floating-video {
+  width: 420px;
+  max-width: 90%;
+  position: relative;
+  animation: float-video 4s ease-in-out infinite;
+  transition: all 0.3s ease;
+}
+
+.floating-video:hover {
+  transform: scale(1.02);
+}
+
+.floating-video video {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55),
+              inset 0 0 40px rgba(255, 255, 255, 0.03),
+              0 0 40px rgba(10, 165, 255, 0.2);
+}
+
+/* Responsive video sizes */
+@media (max-width: 768px) {
+  .floating-video {
+    width: 90%;
+    max-width: 100%;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .floating-video {
+    width: 65%;
+  }
+}
+
 /* ===== Notification Banner Animations ===== */
 @keyframes slideInRight {
   from {

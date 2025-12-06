@@ -5,7 +5,6 @@ import { Car, Wrench, History, BarChart3, CheckCircle2, Zap, Sparkles, Brain, Sh
 import heroImage from "@assets/generated_images/Futuristic_automotive_AI_hero_22ca773e.png";
 import vehicleImage from "@assets/generated_images/Vehicle_holographic_diagnostic_view_9cc3e82b.png";
 import carStockImage from "@assets/stock_images/modern_luxury_car_se_a65009cf.jpg";
-import carEyesGif from "@assets/9aaf222eb95daf713c85604407af0462_1763260169809.gif";
 import { motion, useScroll, useTransform, useInView } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
 
@@ -247,12 +246,15 @@ export default function Landing() {
                     }}
                   />
                   
-                  {/* GIF Content */}
-                  <div className="relative z-5">
-                    <img 
-                      src={carEyesGif} 
-                      alt="EvoSync AI" 
-                      className="w-full max-w-[560px] h-auto object-contain"
+                  {/* Floating Glass Video */}
+                  <div className="floating-video relative z-5">
+                    <video
+                      src="/Car_Donuts_in_Gentle_Rain.mp4"
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      className="w-full h-auto object-contain rounded-2xl"
                     />
                   </div>
                 </div>
