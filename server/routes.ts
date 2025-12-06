@@ -3378,8 +3378,22 @@ You behave EXACTLY like a real professional mechanic.
 
       const senderUsername = sender.username || sender.firstName || "User";
       
+      // CREATE NOTIFICATION IN DATABASE for new follow request
+      try {
+        await storage.createNotification({
+          userId: receiverId,
+          senderId,
+          title: "Follow Request",
+          message: `${senderUsername} sent you a follow request`,
+          type: "followRequest",
+        });
+        console.log("[Create Request] Notification created for", receiverId);
+      } catch (notifErr) {
+        console.error("[Create Request] Failed to create notification:", notifErr);
+      }
+      
       // Emit real-time socket event to receiver
-      messageWss.notifyFollowRequest(receiverId, {
+      const socketDelivered = messageWss.notifyFollowRequest(receiverId, {
         id: friendRequest.id,
         senderId,
         receiverId,
@@ -3388,7 +3402,7 @@ You behave EXACTLY like a real professional mechanic.
         createdAt: friendRequest.createdAt?.toISOString(),
       });
 
-      console.log("Follow request created:", { senderId, receiverId, senderUsername, requestId: friendRequest.id });
+      console.log("Follow request created:", { senderId, receiverId, senderUsername, requestId: friendRequest.id, socketDelivered });
       
       res.json({ 
         success: true, 
@@ -3574,6 +3588,21 @@ You behave EXACTLY like a real professional mechanic.
 
       // Delete friend request from database
       await storage.rejectFriendRequest(requesterId, userId);
+
+      // Create notification for requester that request was declined
+      try {
+        const currentUsername = currentUser.username || currentUser.firstName || "User";
+        await storage.createNotification({
+          userId: requesterId,
+          senderId: userId,
+          title: "Follow Declined",
+          message: `${currentUsername} declined your follow request`,
+          type: "followDeclined",
+        });
+        console.log("[Decline] Notification created for", requesterId);
+      } catch (notifErr) {
+        console.error("[Decline] Failed to create notification:", notifErr);
+      }
 
       res.json({ success: true });
     } catch (error) {
@@ -6924,7 +6953,9 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       
+      console.log("[Notifications] Fetching for user:", userId);
       const notifications = await storage.getNotifications(userId, 50);
+      console.log("[Notifications] Found:", notifications.length, "notifications");
       res.json(notifications);
     } catch (error: any) {
       console.error("Error fetching notifications:", error);
