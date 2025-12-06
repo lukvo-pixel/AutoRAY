@@ -371,8 +371,14 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
 
   // Listen to real-time events
   useEffect(() => {
+    const userId = localStorage.getItem('userId');
+    if (!userId) {
+      console.warn('[NotificationBell] No userId available for WebSocket');
+      return;
+    }
+
     const ws = new WebSocket(
-      `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/ws/messages?userId=${localStorage.getItem('userId') || ''}`
+      `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/ws/messages?userId=${userId}`
     );
 
     ws.onmessage = (event) => {
@@ -390,15 +396,18 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
             const newRequest: FollowRequest = {
               id: payload.senderId,
               firstName: payload.senderUsername,
-              profileImage: null,
+              lastName: payload.senderLastName || '',
+              profileImage: payload.profileImage || null,
               createdAt: payload.createdAt,
               status: 'pending',
             };
             setFollowRequests(prev => [newRequest, ...prev]);
             setHasUnread(true);
+            setIsOpen(true); // Open notification panel automatically
             toast({
-              title: "New Follow Request",
+              title: "New Follow Request!",
               description: `${payload.senderUsername} sent you a follow request`,
+              duration: 5000,
             });
             return;
           }
