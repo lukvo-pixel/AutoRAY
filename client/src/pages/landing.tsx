@@ -248,12 +248,9 @@ export default function Landing() {
                   
                   {/* Floating Glass Video */}
                   <div className="floating-video relative z-5">
-                    <video
-                      src="/Car_Donuts_in_Gentle_Rain.mp4"
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
+                    <img
+                      src="/car-donuts.gif"
+                      alt="Car Donuts in Gentle Rain"
                       className="w-full h-auto object-contain rounded-2xl"
                     />
                   </div>
