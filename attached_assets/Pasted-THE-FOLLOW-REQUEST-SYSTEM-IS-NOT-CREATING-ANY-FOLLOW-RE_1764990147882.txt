@@ -1,0 +1,101 @@
+THE FOLLOW REQUEST SYSTEM IS NOT CREATING ANY FOLLOW REQUESTS IN THE DATABASE.  
+THAT IS WHY THE NOTIFICATION DRAWER ALWAYS SHOWS “No follow requests yet.”
+
+YOU MUST FIX THE BACKEND LOGIC FOR FOLLOW REQUEST CREATION.
+
+---------------------------------------------------
+STEP 1 — WHEN A USER PRESSES “FOLLOW”
+---------------------------------------------------
+
+On follow action, you MUST create a friendRequest record:
+
+POST /api/followRequest
+
+Body:
+{
+  senderId: currentUserId,
+  receiverId: profileOwnerId
+}
+
+Backend logic MUST:
+
+1. Check if a request already exists between these two users
+   - If status = pending → return existing request
+   - If status = accepted → return “already friends/following”
+
+2. If NO record exists:
+   Create a new record:
+   {
+     id: uuid(),
+     senderId,
+     receiverId,
+     status: "pending",
+     createdAt: now()
+   }
+
+3. Save the record in the friendRequests table.
+
+---------------------------------------------------
+STEP 2 — RETURN THE CREATED REQUEST
+---------------------------------------------------
+
+Return this object so the frontend can update:
+
+{
+  id,
+  senderId,
+  receiverId,
+  status: "pending",
+  sender: { username, avatar }
+}
+
+---------------------------------------------------
+STEP 3 — NOTIFY THE RECEIVER (REALTIME)
+---------------------------------------------------
+
+After saving:
+
+io.to(receiverId).emit("followRequest:new", {
+  id,
+  senderId,
+  receiverId,
+  sender: { username, avatar },
+  status: "pending"
+});
+
+---------------------------------------------------
+STEP 4 — FIX THE FETCH ENDPOINT
+---------------------------------------------------
+
+GET /api/friendRequests?receiverId=<id>&status=pending
+
+This MUST return ALL friendRequests where:
+receiverId = <id>
+AND status = "pending"
+
+Ensure it expands sender details:
+JOIN or populate sender.username + sender.avatar
+
+---------------------------------------------------
+STEP 5 — FRONTEND MUST UPDATE STATE
+---------------------------------------------------
+
+In the notification drawer:
+
+- followRequests MUST be updated when socket event fires
+- followRequests MUST be updated when fetched from API
+
+---------------------------------------------------
+STEP 6 — VERIFY CREATION
+---------------------------------------------------
+
+Manually test:
+
+User A follows User B → NEW entry must appear in database:
+friendRequests table:
+id | senderId | receiverId | status | createdAt
+
+If no entry appears → backend follow route is broken.
+
+THIS IS THE ROOT PROBLEM.
+Fix this route so the follow request is actually CREATED.
