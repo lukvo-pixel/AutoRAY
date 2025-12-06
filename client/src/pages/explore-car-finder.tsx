@@ -247,8 +247,8 @@ export default function ExploreCarFinder() {
 
       {/* Main Content */}
       <div className="flex h-[calc(100vh-176px)] relative z-0">
-        {/* LEFT PANEL - Filter */}
-        <div className="w-96 overflow-y-auto p-6 relative" style={{
+        {/* LEFT PANEL - Filter (35% width) */}
+        <div className="w-[520px] overflow-y-auto p-6 relative" style={{
           borderRight: "1px solid rgba(0, 200, 255, 0.1)"
         }}>
           {/* Gradient glow behind filter panel */}
@@ -646,19 +646,47 @@ export default function ExploreCarFinder() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-32 rounded-xl" style={{
-                background: "rgba(15, 25, 50, 0.4)",
-                border: "1px solid rgba(0, 200, 255, 0.15)",
-                backdropFilter: "blur(22px)",
-                boxShadow: "0 0 25px rgba(0, 200, 255, 0.1)"
-              }}>
-                <div className="inline-block mb-4 p-4 rounded-full" style={{
-                  background: "rgba(0, 200, 255, 0.1)"
+              <div className="flex items-center justify-center h-full">
+                <div className="text-center max-w-md" style={{
+                  background: "linear-gradient(135deg, rgba(15, 25, 50, 0.5) 0%, rgba(30, 20, 60, 0.5) 100%)",
+                  border: "1px solid rgba(0, 200, 255, 0.2)",
+                  backdropFilter: "blur(25px)",
+                  borderRadius: "24px",
+                  padding: "48px 32px",
+                  boxShadow: "0 0 40px rgba(0, 200, 255, 0.15), inset 0 0 20px rgba(0, 200, 255, 0.05)"
                 }}>
-                  <AlertCircle className="h-8 w-8 text-cyan-400/50" strokeWidth={1.5} />
+                  <div className="inline-flex items-center justify-center mb-6" style={{
+                    width: "80px",
+                    height: "80px",
+                    borderRadius: "50%",
+                    background: "linear-gradient(135deg, rgba(0, 200, 255, 0.2) 0%, rgba(150, 100, 255, 0.15) 100%)",
+                    border: "1px solid rgba(0, 200, 255, 0.3)",
+                    boxShadow: "0 0 20px rgba(0, 200, 255, 0.2)"
+                  }}>
+                    <Car className="h-10 w-10 text-cyan-400/70" strokeWidth={1.5} />
+                  </div>
+                  <h3 className="text-2xl font-light mb-2" style={{ color: "#E0E7FF" }}>No vehicles found</h3>
+                  <p className="text-blue-200/70 font-light mb-4">We couldn't find any vehicles matching your current filters.</p>
+                  <div className="space-y-2 text-sm text-blue-200/60 font-light">
+                    <p>Try adjusting:</p>
+                    <ul className="space-y-1 text-left">
+                      <li>• Price range or budget</li>
+                      <li>• Year, mileage, or body type</li>
+                      <li>• Location or fuel type</li>
+                    </ul>
+                  </div>
+                  <button
+                    onClick={resetFilters}
+                    className="mt-6 px-6 py-2.5 rounded-lg font-light text-sm transition-all"
+                    style={{
+                      background: "rgba(0, 200, 255, 0.15)",
+                      border: "1px solid rgba(0, 200, 255, 0.4)",
+                      color: "#00E5FF"
+                    }}
+                  >
+                    Clear All Filters
+                  </button>
                 </div>
-                <p className="text-blue-100/80 text-lg font-light">No vehicles match your filters</p>
-                <p className="text-blue-200/50 text-sm mt-2 font-light">Try adjusting your search criteria</p>
               </div>
             )}
           </div>
