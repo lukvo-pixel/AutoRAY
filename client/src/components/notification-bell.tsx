@@ -324,8 +324,8 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
       try {
         setIsLoading(true);
         const [notifResponse, followResponse] = await Promise.all([
-          fetch('/api/notifications'),
-          fetch('/api/friends/requests')
+          fetch('/api/notifications', { credentials: 'include' }),
+          fetch('/api/friends/requests', { credentials: 'include' })
         ]);
         
         if (notifResponse.ok) {
