@@ -26,7 +26,7 @@ import { usePredictionSSE } from "@/hooks/usePredictionSSE";
 import { PageTransition } from "@/components/page-transition";
 import { AnimatePresence } from "framer-motion";
 import { lazy, Suspense } from "react";
-import { Loader2, Bell, Settings as SettingsIcon } from "lucide-react";
+import { Loader2, Settings as SettingsIcon } from "lucide-react";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import PrivacyPolicy from "@/pages/privacy-policy";
@@ -418,9 +418,7 @@ function AppContent() {
                     <CombinedThemeSettings />
 
                     {/* NOTIFICATIONS */}
-                    <button className="icon-btn" data-testid="button-notifications">
-                      <Bell className="w-5 h-5" />
-                    </button>
+                    <NotificationBell />
 
                     {/* SETTINGS */}
                     <button className="icon-btn" data-testid="button-settings" onClick={() => navigate("/settings")}>
