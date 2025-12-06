@@ -323,10 +323,18 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
     const loadData = async () => {
       try {
         setIsLoading(true);
-        const [notifResponse, followResponse] = await Promise.all([
+        const [notifResponse, followResponse, profileResponse] = await Promise.all([
           fetch('/api/notifications', { credentials: 'include' }),
-          fetch('/api/friends/requests', { credentials: 'include' })
+          fetch('/api/friends/requests', { credentials: 'include' }),
+          fetch('/api/profile', { credentials: 'include' })
         ]);
+        
+        if (profileResponse.ok) {
+          const user = await profileResponse.json();
+          if (user?.id) {
+            localStorage.setItem('userId', user.id);
+          }
+        }
         
         if (notifResponse.ok) {
           const dbNotifications = await notifResponse.json();
@@ -371,131 +379,146 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
 
   // Listen to real-time events
   useEffect(() => {
-    const userId = localStorage.getItem('userId');
-    if (!userId) {
-      console.warn('[NotificationBell] No userId available for WebSocket');
-      return;
-    }
-
-    const ws = new WebSocket(
-      `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/ws/messages?userId=${userId}`
-    );
-
-    ws.onmessage = (event) => {
-      try {
-        const message = JSON.parse(event.data);
-        console.log("[NotificationBell] WebSocket message:", message);
-
-        // Handle follow requests from the new notification system
-        if (message.type === 'new_notification') {
-          const payload = message.payload;
-          
-          // Handle follow request events
-          if (payload.type === 'followRequest:new') {
-            console.log("[NotificationBell] New follow request:", payload);
-            const newRequest: FollowRequest = {
-              id: payload.senderId,
-              firstName: payload.senderUsername,
-              lastName: payload.senderLastName || '',
-              profileImage: payload.profileImage || null,
-              createdAt: payload.createdAt,
-              status: 'pending',
-            };
-            setFollowRequests(prev => [newRequest, ...prev]);
-            setHasUnread(true);
-            setIsOpen(true); // Open notification panel automatically
-            toast({
-              title: "New Follow Request!",
-              description: `${payload.senderUsername} sent you a follow request`,
-              duration: 5000,
-            });
-            return;
-          }
-          
-          // Handle other notification types
-          if (payload.type === 'follow' || payload.type === 'follow_accepted') {
-            addNotification({
-              id: `follow-${payload.fromUserId}-${Date.now()}`,
-              type: "message",
-              title: payload.type === 'follow' ? "New Follower" : "Follow Accepted",
-              message: payload.message,
-              timestamp: new Date(),
-            });
-            setHasUnread(true);
-            return;
-          }
+    // Retry logic to wait for userId to be set in localStorage
+    let retries = 0;
+    const maxRetries = 10;
+    
+    const setupWebSocket = () => {
+      const userId = localStorage.getItem('userId');
+      if (!userId) {
+        retries++;
+        if (retries < maxRetries) {
+          console.log(`[NotificationBell] Waiting for userId... (attempt ${retries}/${maxRetries})`);
+          setTimeout(setupWebSocket, 200);
+        } else {
+          console.warn('[NotificationBell] Failed to get userId after retries');
         }
+        return;
+      }
 
-        // Filter for mechanic-specific notifications (exclude chat messages)
-        if (message.type === "notification") {
-          const notificationType = message.notificationType;
+      const ws = new WebSocket(
+        `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/ws/messages?userId=${userId}`
+      );
 
-          // FILTER: Only include system, maintenance, booking, and appointment events
-          // Exclude "customerMessage" type which is chat
-          if (notificationType === "appointmentCreated") {
-            addNotification({
-              id: `booking-${message.notification.bookingId}-${Date.now()}`,
-              type: "booking_created",
-              title: "New Booking Created",
-              message: `${message.notification.customerName} booked ${message.notification.serviceName}`,
-              timestamp: new Date(),
-              bookingId: message.notification.bookingId,
-              actionLabel: "Open Booking",
-            });
-          } else if (notificationType === "appointmentCanceled") {
-            addNotification({
-              id: `cancel-${message.notification.bookingId}-${Date.now()}`,
-              type: "booking_canceled",
-              title: "Appointment Canceled",
-              message: `${message.notification.customerName}'s ${message.notification.serviceName} appointment was canceled`,
-              timestamp: new Date(),
-              bookingId: message.notification.bookingId,
-              actionLabel: "View Details",
-            });
-          } else if (notificationType === "appointmentUpdated") {
-            addNotification({
-              id: `update-${message.notification.bookingId}-${Date.now()}`,
-              type: "appointment_updated",
-              title: "Appointment Updated",
-              message: `${message.notification.serviceName} appointment details have changed`,
-              timestamp: new Date(),
-              bookingId: message.notification.bookingId,
-              actionLabel: "View Booking",
-            });
-          } else if (notificationType === "systemAlert") {
-            addNotification({
-              id: `alert-${Date.now()}`,
-              type: "system_alert",
-              title: "System Alert",
-              message: message.notification.message || "System update required",
-              timestamp: new Date(),
-            });
-          } else if (notificationType === "maintenanceReminder") {
-            addNotification({
-              id: `maint-${Date.now()}`,
-              type: "maintenance_reminder",
-              title: "Maintenance Reminder",
-              message: message.notification.message || "Schedule maintenance",
-              timestamp: new Date(),
-            });
+      ws.onmessage = (event) => {
+        try {
+          const message = JSON.parse(event.data);
+          console.log("[NotificationBell] WebSocket message:", message);
+
+          // Handle follow requests from the new notification system
+          if (message.type === 'new_notification') {
+            const payload = message.payload;
+            
+            // Handle follow request events
+            if (payload.type === 'followRequest:new') {
+              console.log("[NotificationBell] New follow request:", payload);
+              const newRequest: FollowRequest = {
+                id: payload.senderId,
+                firstName: payload.senderUsername,
+                lastName: payload.senderLastName || '',
+                profileImage: payload.profileImage || null,
+                createdAt: payload.createdAt,
+                status: 'pending',
+              };
+              setFollowRequests(prev => [newRequest, ...prev]);
+              setHasUnread(true);
+              setIsOpen(true); // Open notification panel automatically
+              toast({
+                title: "New Follow Request!",
+                description: `${payload.senderUsername} sent you a follow request`,
+                duration: 5000,
+              });
+              return;
+            }
+            
+            // Handle other notification types
+            if (payload.type === 'follow' || payload.type === 'follow_accepted') {
+              addNotification({
+                id: `follow-${payload.fromUserId}-${Date.now()}`,
+                type: "message",
+                title: payload.type === 'follow' ? "New Follower" : "Follow Accepted",
+                message: payload.message,
+                timestamp: new Date(),
+              });
+              setHasUnread(true);
+              return;
+            }
           }
-          // NOTE: "customerMessage" notifications are intentionally NOT included
-          // Chat messages should only appear in the Messages page, not the notification bell
+
+          // Filter for mechanic-specific notifications (exclude chat messages)
+          if (message.type === "notification") {
+            const notificationType = message.notificationType;
+
+            // FILTER: Only include system, maintenance, booking, and appointment events
+            // Exclude "customerMessage" type which is chat
+            if (notificationType === "appointmentCreated") {
+              addNotification({
+                id: `booking-${message.notification.bookingId}-${Date.now()}`,
+                type: "booking_created",
+                title: "New Booking Created",
+                message: `${message.notification.customerName} booked ${message.notification.serviceName}`,
+                timestamp: new Date(),
+                bookingId: message.notification.bookingId,
+                actionLabel: "Open Booking",
+              });
+            } else if (notificationType === "appointmentCanceled") {
+              addNotification({
+                id: `cancel-${message.notification.bookingId}-${Date.now()}`,
+                type: "booking_canceled",
+                title: "Appointment Canceled",
+                message: `${message.notification.customerName}'s ${message.notification.serviceName} appointment was canceled`,
+                timestamp: new Date(),
+                bookingId: message.notification.bookingId,
+                actionLabel: "View Details",
+              });
+            } else if (notificationType === "appointmentUpdated") {
+              addNotification({
+                id: `update-${message.notification.bookingId}-${Date.now()}`,
+                type: "appointment_updated",
+                title: "Appointment Updated",
+                message: `${message.notification.serviceName} appointment details have changed`,
+                timestamp: new Date(),
+                bookingId: message.notification.bookingId,
+                actionLabel: "View Booking",
+              });
+            } else if (notificationType === "systemAlert") {
+              addNotification({
+                id: `alert-${Date.now()}`,
+                type: "system_alert",
+                title: "System Alert",
+                message: message.notification.message || "System update required",
+                timestamp: new Date(),
+              });
+            } else if (notificationType === "maintenanceReminder") {
+              addNotification({
+                id: `maint-${Date.now()}`,
+                type: "maintenance_reminder",
+                title: "Maintenance Reminder",
+                message: message.notification.message || "Schedule maintenance",
+                timestamp: new Date(),
+              });
+            }
+            // NOTE: "customerMessage" notifications are intentionally NOT included
+            // Chat messages should only appear in the Messages page, not the notification bell
+          }
+        } catch (error) {
+          console.error("[NotificationBell] Failed to parse WebSocket message:", error);
         }
-      } catch (error) {
-        console.error("[NotificationBell] Failed to parse WebSocket message:", error);
-      }
-    };
+      };
 
-    ws.onerror = () => {
-      console.error("[NotificationBell] WebSocket connection error");
-    };
+      ws.onerror = () => {
+        console.error("[NotificationBell] WebSocket connection error");
+      };
 
-    return () => {
-      if (ws.readyState === WebSocket.OPEN) {
-        ws.close();
-      }
+      return () => {
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.close();
+        }
+      };
     };
+    
+    // Call setupWebSocket to start the connection with retry logic
+    setupWebSocket();
   }, []);
 
   // Convert context notifications to sidebar notifications to keep them synced

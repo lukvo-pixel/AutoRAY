@@ -355,13 +355,6 @@ function AppContent() {
     loadSavedThemes();
   }, []);
 
-  // Store userId in localStorage when user authenticates
-  useEffect(() => {
-    if (user?.id) {
-      localStorage.setItem('userId', user.id);
-    }
-  }, [user?.id]);
-
   // Apply color mode to document with proper scoping
   useEffect(() => {
     if (typeof document !== 'undefined') {
