@@ -103,7 +103,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
           addBannerRef.current({
             senderId: sender?.id || '',
             senderName: sender?.firstName || 'Someone',
-            senderAvatar: sender?.profileImageUrl || null,
+            senderAvatar: sender?.profileImage || sender?.profileImageUrl || null,
             messagePreview: message.content?.substring(0, 100) || 'New message',
             conversationId: message.conversationId,
             channel: channel as "vizo" | "mechanic"

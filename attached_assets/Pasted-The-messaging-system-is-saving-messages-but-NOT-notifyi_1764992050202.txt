@@ -1,0 +1,117 @@
+The messaging system is saving messages but NOT notifying the receiver in real time.
+The receiver only sees the message after opening the inbox manually.
+
+You MUST fix real-time message delivery.
+
+-------------------------------------------------------
+1. BACKEND — EMIT SOCKET EVENT WHEN A MESSAGE IS SENT
+-------------------------------------------------------
+
+In the message POST route (or wherever messages are saved), after message creation:
+
+io.to(receiverId).emit("message:new", {
+  id: message.id,
+  text: message.text,
+  senderId: message.senderId,
+  receiverId: message.receiverId,
+  createdAt: message.createdAt,
+  sender: { username, avatar }
+});
+
+Make sure users join rooms using their userId:
+socket.join(currentUserId)
+
+If join() does not exist, add it in the socket auth/connection handler.
+
+-------------------------------------------------------
+2. FRONTEND — LISTEN FOR INCOMING MESSAGE EVENTS
+-------------------------------------------------------
+
+In the global socket listener (navbar, layout, notification provider, or app root):
+
+socket.on("message:new", (msg) => {
+  // Update message preview list
+  setMessageThreads(prev => updateThreadPreview(prev, msg));
+
+  // Add unread counter
+  setUnread(prev => prev + 1);
+
+  // Add notification payload
+  setNotifications(prev => [
+    {
+      id: msg.id,
+      type: "message",
+      message: msg.sender.username + " sent you a message",
+      preview: msg.text,
+      createdAt: msg.createdAt,
+      sender: msg.sender
+    },
+    ...prev
+  ]);
+
+  // SHOW POP-UP
+  showPopupNotification(msg);
+
+  // SHOW BELL INDICATOR
+  setBellActive(true);
+});
+
+-------------------------------------------------------
+3. FRONTEND — POPUP NOTIFICATION
+-------------------------------------------------------
+
+Create a popup component like:
+
+<MessagePopup
+  avatar={msg.sender.avatar}
+  username={msg.sender.username}
+  text={msg.text}
+  createdAt={msg.createdAt}
+/>
+
+It must appear immediately and fade away after a few seconds.
+
+-------------------------------------------------------
+4. ADD UNREAD BADGES
+-------------------------------------------------------
+
+When message is received:
+
+- The Messages nav item should show a badge: “1”
+- The chat thread list should highlight the sender
+- The bell icon should glow until opened
+
+Implement:
+setUnreadCount(unreadCount + 1)
+
+-------------------------------------------------------
+5. NOTIFICATION DRAWER — ADD MESSAGE NOTIFICATIONS
+-------------------------------------------------------
+
+Message notifications should appear under GENERAL NOTIFICATIONS:
+
+GENERAL NOTIFICATIONS
+-------------------------
+[Avatar] Laust Vo sent you a message
+Preview: "Heyyy what's up?"
+2 seconds ago
+-------------------------
+
+-------------------------------------------------------
+6. VERY IMPORTANT — TEST WITH TWO ACCOUNTS
+-------------------------------------------------------
+
+User A sends User B a message.
+
+EXPECTED BEHAVIOR:
+
+✔ A receives “Message sent” normally  
+✔ B INSTANTLY gets:  
+   - a popup notification  
+   - a new item in the bell drawer  
+   - an unread badge on Messages  
+   - a new preview in the chat list  
+
+Right now NONE of this is happening because you are NOT emitting socket events and NOT listening for them.
+
+YOU MUST FIX THIS ENTIRE CHAIN.
