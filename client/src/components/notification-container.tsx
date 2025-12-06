@@ -7,6 +7,9 @@ export function NotificationContainer() {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const timerRef = useRef<Record<string, NodeJS.Timeout>>({});
 
+  console.log('[NotificationContainer] Rendered. Current notifications count:', notifications.length);
+  console.log('[NotificationContainer] Notifications:', notifications);
+
   // Auto-dismiss with hover pause
   useEffect(() => {
     notifications.forEach((notification) => {
