@@ -1,0 +1,67 @@
+UPDATE THE BELL NOTIFICATION DRAWER.
+
+Right now the notification drawer only shows "No notifications".  
+You must add TWO new categories INSIDE this bell sidebar:
+
+1. REGULAR NOTIFICATIONS  
+2. FOLLOW REQUEST NOTIFICATIONS (Instagram style)
+
+The bell notification drawer should have the following structure:
+
+------------------------------------------------
+Notifications
+------------------------------------------------
+New Follow Requests
+  - Show a list of users who requested to follow me.
+  - Each row must include:
+       • avatar
+       • username
+       • “requested to follow you”
+       • time (e.g., 3m ago)
+       • Confirm button (accept)
+       • Delete button (decline)
+------------------------------------------------
+General Notifications
+  - System alerts
+  - Message notifications
+  - Booking notifications
+  - Everything you currently show
+------------------------------------------------
+
+FUNCTIONAL REQUIREMENTS:
+
+1. Fetch pending follow requests where:
+   receiverId = currentUserId AND status = "pending"
+   Show these at the TOP of the bell drawer.
+
+2. On Confirm:
+   - Mark request as "accepted"
+   - Add both users to each other's followers/following list
+   - Remove the request from the drawer live
+   - Emit socket event back to sender
+
+3. On Delete:
+   - Mark request as "declined" OR delete row
+   - Remove from UI instantly
+
+4. Use the glass UI of the app:
+   - Transparent rows
+   - Minimal divider lines
+   - White / neon text
+
+5. KEEP using the existing bell drawer layout.
+   DO NOT create a new page.
+   DO NOT redirect. 
+   Everything happens INSIDE the bell popup panel.
+
+6. Group items:
+   - New section called “Follow Requests”
+   - Under it: “Notifications” for regular alerts
+
+7. The notification drawer should scroll if the list is long.
+
+This is REQUIRED functionality:
+When someone follows me → I get a follow request notification INSIDE the bell drawer, with Confirm/Delete.
+When I accept → They become my follower and request disappears.
+
+Add this now to the existing notification UI inside the bell button.

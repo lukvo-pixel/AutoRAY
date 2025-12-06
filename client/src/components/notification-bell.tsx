@@ -1,9 +1,13 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { Bell, Calendar, AlertCircle, Clock, Zap, X, MessageSquare } from "lucide-react";
+import { Bell, Calendar, AlertCircle, Clock, Zap, X, MessageSquare, Check, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
 import { useNotification } from "@/contexts/notification-context";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { useQueryClient } from "@tanstack/react-query";
 
 function getNotificationIcon(type: string) {
   switch (type) {
@@ -290,25 +294,41 @@ function NotificationPanel({
   );
 }
 
+interface FollowRequest {
+  id: string;
+  firstName?: string;
+  lastName?: string;
+  profileImage: string | null;
+  createdAt: string;
+}
+
 export function NotificationBell({ mechanicId }: NotificationBellProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState<MechanicNotification[]>([]);
+  const [followRequests, setFollowRequests] = useState<FollowRequest[]>([]);
   const [hasUnread, setHasUnread] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [requestsLoading, setRequestsLoading] = useState(false);
   const { notifications: contextNotifications } = useNotification();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   
   // Refs for click-outside detection
   const drawerRef = useRef<HTMLDivElement>(null);
   const bellButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Load notifications from database on mount
+  // Load notifications and follow requests on mount
   useEffect(() => {
-    const loadNotifications = async () => {
+    const loadData = async () => {
       try {
         setIsLoading(true);
-        const response = await fetch('/api/notifications');
-        if (response.ok) {
-          const dbNotifications = await response.json();
+        const [notifResponse, followResponse] = await Promise.all([
+          fetch('/api/notifications'),
+          fetch('/api/friends/requests')
+        ]);
+        
+        if (notifResponse.ok) {
+          const dbNotifications = await notifResponse.json();
           const sidebarNotifs = dbNotifications.map((n: any) => ({
             id: n.id,
             type: n.type || 'message',
@@ -321,13 +341,21 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
             setHasUnread(true);
           }
         }
+        
+        if (followResponse.ok) {
+          const requests = await followResponse.json();
+          setFollowRequests(requests);
+          if (requests.length > 0) {
+            setHasUnread(true);
+          }
+        }
       } catch (err) {
-        console.error('Failed to load notifications:', err);
+        console.error('Failed to load data:', err);
       } finally {
         setIsLoading(false);
       }
     };
-    loadNotifications();
+    loadData();
   }, []);
 
   // Listen to real-time events
@@ -498,6 +526,42 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
     setIsOpen(false);
   };
 
+  const handleAcceptRequest = async (senderId: string) => {
+    try {
+      await apiRequest("POST", `/api/friends/requests/${senderId}/accept`, {});
+      setFollowRequests(prev => prev.filter(r => r.id !== senderId));
+      toast({
+        title: "Request accepted!",
+        description: "You are now friends",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/friends/requests'] });
+    } catch (err) {
+      console.error('Failed to accept request:', err);
+      toast({
+        title: "Error",
+        description: "Failed to accept request",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDeclineRequest = async (senderId: string) => {
+    try {
+      await apiRequest("POST", `/api/friends/requests/${senderId}/decline`, {});
+      setFollowRequests(prev => prev.filter(r => r.id !== senderId));
+      toast({
+        title: "Request declined",
+      });
+    } catch (err) {
+      console.error('Failed to decline request:', err);
+      toast({
+        title: "Error",
+        description: "Failed to decline request",
+        variant: "destructive",
+      });
+    }
+  };
+
   return (
     <>
       {/* Notification Bell Button */}
@@ -589,21 +653,106 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
           <div style={{ flex: 1, overflowY: 'auto', padding: '12px' }}>
             {isLoading ? (
               <p style={{ color: 'rgba(255, 255, 255, 0.6)', textAlign: 'center', paddingTop: '24px' }}>Loading...</p>
-            ) : notifications.length === 0 ? (
-              <p style={{ color: 'rgba(255, 255, 255, 0.6)', textAlign: 'center', paddingTop: '24px' }}>No notifications</p>
             ) : (
-              notifications.map((notif) => (
-                <div key={notif.id} style={{ padding: '12px', marginBottom: '8px', background: 'rgba(0, 229, 255, 0.08)', border: '1px solid rgba(0, 229, 255, 0.15)', borderRadius: '12px', cursor: 'pointer', transition: 'all 0.2s ease' }} data-testid={`notification-item-${notif.id}`}>
-                  <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                    <div style={{ marginTop: '2px' }}>{getNotificationIcon(notif.type)}</div>
-                    <div style={{ flex: 1 }}>
-                      <p style={{ color: '#ffffff', margin: '0 0 4px 0', fontWeight: 600, fontSize: '14px' }}>{notif.title}</p>
-                      <p style={{ color: 'rgba(255, 255, 255, 0.7)', margin: 0, fontSize: '13px' }}>{notif.message}</p>
-                      <p style={{ color: 'rgba(255, 255, 255, 0.5)', margin: '4px 0 0 0', fontSize: '12px' }}>{formatDistanceToNow(notif.timestamp, { addSuffix: true })}</p>
-                    </div>
+              <>
+                {/* Follow Requests Section */}
+                {followRequests.length > 0 && (
+                  <div style={{ marginBottom: '16px' }}>
+                    <p style={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', margin: '0 0 8px 0', paddingLeft: '4px' }}>Follow Requests</p>
+                    {followRequests.map((req) => (
+                      <div key={req.id} style={{ padding: '12px', marginBottom: '8px', background: 'rgba(0, 229, 255, 0.08)', border: '1px solid rgba(0, 229, 255, 0.15)', borderRadius: '12px', transition: 'all 0.2s ease' }} data-testid={`follow-request-${req.id}`}>
+                        <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', marginBottom: '8px' }}>
+                          <Avatar style={{ width: '40px', height: '40px', flexShrink: 0 }}>
+                            <AvatarImage src={req.profileImage || undefined} />
+                            <AvatarFallback>{(req.firstName || 'U').charAt(0)}</AvatarFallback>
+                          </Avatar>
+                          <div style={{ flex: 1 }}>
+                            <p style={{ color: '#ffffff', margin: '0 0 2px 0', fontWeight: 600, fontSize: '14px' }}>{`${req.firstName || ''} ${req.lastName || ''}`.trim() || 'User'}</p>
+                            <p style={{ color: 'rgba(255, 255, 255, 0.6)', margin: 0, fontSize: '12px' }}>requested to follow you</p>
+                            <p style={{ color: 'rgba(255, 255, 255, 0.4)', margin: '4px 0 0 0', fontSize: '11px' }}>{formatDistanceToNow(new Date(req.createdAt), { addSuffix: true })}</p>
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <button
+                            onClick={() => handleAcceptRequest(req.id)}
+                            style={{
+                              flex: 1,
+                              padding: '6px 12px',
+                              background: 'rgba(0, 229, 255, 0.2)',
+                              border: '1px solid rgba(0, 229, 255, 0.3)',
+                              color: '#ffffff',
+                              borderRadius: '6px',
+                              cursor: 'pointer',
+                              fontSize: '12px',
+                              fontWeight: 500,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: '4px',
+                              transition: 'all 0.2s ease'
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.background = 'rgba(0, 229, 255, 0.3)';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.background = 'rgba(0, 229, 255, 0.2)';
+                            }}
+                            data-testid={`button-accept-request-${req.id}`}
+                          >
+                            <Check size={14} /> Confirm
+                          </button>
+                          <button
+                            onClick={() => handleDeclineRequest(req.id)}
+                            style={{
+                              padding: '6px 12px',
+                              background: 'transparent',
+                              border: '1px solid rgba(255, 255, 255, 0.2)',
+                              color: 'rgba(255, 255, 255, 0.6)',
+                              borderRadius: '6px',
+                              cursor: 'pointer',
+                              fontSize: '12px',
+                              transition: 'all 0.2s ease'
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.color = 'rgba(239, 68, 68, 1)';
+                              e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.color = 'rgba(255, 255, 255, 0.6)';
+                              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+                            }}
+                            data-testid={`button-decline-request-${req.id}`}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                </div>
-              ))
+                )}
+
+                {/* General Notifications Section */}
+                {(followRequests.length > 0 || notifications.length > 0) && (
+                  <p style={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', margin: '0 0 8px 0', paddingLeft: '4px' }}>General Notifications</p>
+                )}
+
+                {notifications.length === 0 && followRequests.length === 0 ? (
+                  <p style={{ color: 'rgba(255, 255, 255, 0.6)', textAlign: 'center', paddingTop: '24px' }}>No notifications</p>
+                ) : (
+                  notifications.map((notif) => (
+                    <div key={notif.id} style={{ padding: '12px', marginBottom: '8px', background: 'rgba(0, 229, 255, 0.08)', border: '1px solid rgba(0, 229, 255, 0.15)', borderRadius: '12px', cursor: 'pointer', transition: 'all 0.2s ease' }} data-testid={`notification-item-${notif.id}`}>
+                      <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
+                        <div style={{ marginTop: '2px' }}>{getNotificationIcon(notif.type)}</div>
+                        <div style={{ flex: 1 }}>
+                          <p style={{ color: '#ffffff', margin: '0 0 4px 0', fontWeight: 600, fontSize: '14px' }}>{notif.title}</p>
+                          <p style={{ color: 'rgba(255, 255, 255, 0.7)', margin: 0, fontSize: '13px' }}>{notif.message}</p>
+                          <p style={{ color: 'rgba(255, 255, 255, 0.5)', margin: '4px 0 0 0', fontSize: '12px' }}>{formatDistanceToNow(notif.timestamp, { addSuffix: true })}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </>
             )}
           </div>
 
