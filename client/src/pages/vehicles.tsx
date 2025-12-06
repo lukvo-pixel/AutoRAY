@@ -585,7 +585,7 @@ export default function Vehicles() {
 
       {/* Mileage Dialog */}
       <Dialog open={mileageDialogOpen} onOpenChange={(open) => !updateMileageMutation.isPending && setMileageDialogOpen(open)}>
-        <DialogContent className="relative">
+        <DialogContent>
           {/* Loading Overlay */}
           {updateMileageMutation.isPending && (
             <div className="absolute inset-0 bg-background/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center rounded-lg">
