@@ -2,9 +2,7 @@ import { useState, useMemo } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Car, Plus, MapPin, Gauge, AlertCircle, Store, Zap, Cog, PaletteIcon, DollarSign, MapPinIcon, RotateCcw } from "lucide-react";
+import { Car, Plus, MapPin, Gauge, Store, Zap, Cog, PaletteIcon, DollarSign, MapPinIcon, RotateCcw } from "lucide-react";
 import { lazy } from "react";
 
 const CarSellerDashboard = lazy(() => import("@/pages/car-seller-dashboard"));
@@ -143,563 +141,477 @@ export default function ExploreCarFinder() {
     return <CarSellerDashboard />;
   }
 
-  const FilterButton = ({ isSelected, onClick, children }: { isSelected: boolean; onClick: () => void; children: React.ReactNode }) => (
-    <button
-      onClick={onClick}
-      className="px-4 py-2.5 rounded-full text-sm font-light transition-all duration-200 hover:scale-105"
-      style={{
-        background: isSelected ? "rgba(0, 200, 255, 0.25)" : "rgba(100, 180, 255, 0.1)",
-        border: isSelected ? "1px solid rgba(0, 200, 255, 0.6)" : "1px solid rgba(100, 180, 255, 0.3)",
-        color: isSelected ? "#00E5FF" : "rgba(150, 200, 255, 0.8)",
-        boxShadow: isSelected ? "0 0 15px rgba(0, 200, 255, 0.3)" : "none"
-      }}
-    >
-      {children}
-    </button>
-  );
-
   return (
-    <div className="min-h-screen relative overflow-hidden" style={{
-      background: "linear-gradient(135deg, #0a1128 0%, #1a0f3c 50%, #0f1a35 100%)",
+    <div className="min-h-screen" style={{
+      background: "linear-gradient(180deg, #0E0E0F 0%, #0A0A0B 50%, #050506 100%)",
       backgroundAttachment: "fixed"
     }}>
-      {/* Animated Gradient Orbs */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div style={{
-          position: "absolute",
-          width: "400px",
-          height: "400px",
-          background: "radial-gradient(circle, rgba(0, 200, 255, 0.12) 0%, transparent 70%)",
-          borderRadius: "50%",
-          top: "-100px",
-          left: "-100px",
-          animation: "float 8s ease-in-out infinite"
-        }} />
-        <div style={{
-          position: "absolute",
-          width: "350px",
-          height: "350px",
-          background: "radial-gradient(circle, rgba(150, 100, 255, 0.1) 0%, transparent 70%)",
-          borderRadius: "50%",
-          bottom: "50px",
-          right: "100px",
-          animation: "float 10s ease-in-out infinite"
-        }} />
-        <div style={{
-          position: "absolute",
-          width: "300px",
-          height: "300px",
-          background: "radial-gradient(circle, rgba(100, 200, 255, 0.08) 0%, transparent 70%)",
-          borderRadius: "50%",
-          top: "40%",
-          right: "-50px",
-          animation: "float 12s ease-in-out infinite"
-        }} />
-      </div>
+      {/* Soft radial highlight at top */}
+      <div style={{
+        position: "fixed",
+        top: 0,
+        left: "50%",
+        transform: "translateX(-50%)",
+        width: "600px",
+        height: "400px",
+        background: "radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, transparent 70%)",
+        pointerEvents: "none",
+        zIndex: 0
+      }} />
 
-      {/* Header */}
-      <div className="sticky top-0 z-40" style={{
-        background: "linear-gradient(90deg, rgba(10, 17, 40, 0.8) 0%, rgba(26, 15, 60, 0.8) 100%)",
-        backdropFilter: "blur(25px)",
-        borderBottom: "1px solid rgba(0, 200, 255, 0.15)"
-      }}>
-        <div className="max-w-full px-8 py-6">
-          <h1 className="text-4xl font-light mb-1" style={{
-            letterSpacing: "0.02em",
-            background: "linear-gradient(90deg, #00E5FF 0%, #00B8E6 100%)",
-            backgroundClip: "text",
-            WebkitBackgroundClip: "text",
-            color: "transparent",
-            textShadow: "0 0 30px rgba(0, 200, 255, 0.3)"
-          }}>
+      <div className="relative z-10">
+        {/* Header Section */}
+        <div className="px-8 pt-8 pb-4">
+          <h1 className="text-5xl font-light mb-6" style={{ color: "rgba(255, 255, 255, 0.92)" }}>
             Car Finder
           </h1>
-          <p className="text-sm text-blue-200/60 font-light">Discover and compare vehicles</p>
+
+          {/* Clean Tabs Under Title */}
+          <div className="flex gap-8">
+            {["used", "new", ...(isAuthenticated ? ["seller"] : [])].map(tab => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab as MarketplaceTab)}
+                className="py-3 font-light text-sm transition-all relative"
+                style={{
+                  color: activeTab === tab ? "rgba(255, 255, 255, 0.92)" : "rgba(255, 255, 255, 0.55)",
+                  borderBottom: activeTab === tab ? "1.5px solid #0A84FF" : "1.5px solid transparent"
+                }}
+                data-testid={`button-${tab}-tab`}
+              >
+                {tab === "used" && "Used Cars"}
+                {tab === "new" && "New Cars"}
+                {tab === "seller" && <><Store className="inline h-4 w-4 mr-2" />Seller</>}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
 
-      {/* Tab Navigation */}
-      <div style={{
-        background: "rgba(10, 17, 40, 0.4)",
-        backdropFilter: "blur(20px)",
-        borderBottom: "1px solid rgba(0, 200, 255, 0.1)"
-      }} className="sticky top-[88px] z-40">
-        <div className="max-w-full px-8 flex gap-12">
-          {["used", "new", ...(isAuthenticated ? ["seller"] : [])].map(tab => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab as MarketplaceTab)}
-              className="py-4 font-light text-sm transition-all relative"
-              style={{
-                color: activeTab === tab ? "#00E5FF" : "rgba(150, 200, 255, 0.6)",
-                borderBottom: activeTab === tab ? "2px solid #00E5FF" : "2px solid transparent",
-                boxShadow: activeTab === tab ? "0 -10px 20px rgba(0, 200, 255, 0.2)" : "none"
-              }}
-              data-testid={`button-${tab}-tab`}
-            >
-              {tab === "used" && "Used Cars"}
-              {tab === "new" && "New Cars"}
-              {tab === "seller" && <><Store className="inline h-4 w-4 mr-2" />Seller</>}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="flex h-[calc(100vh-176px)] relative z-0">
-        {/* LEFT PANEL - Filter (35% width) */}
-        <div className="w-[520px] overflow-y-auto p-6 relative" style={{
-          borderRight: "1px solid rgba(0, 200, 255, 0.1)"
-        }}>
-          {/* Gradient glow behind filter panel */}
-          <div style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: "300px",
-            background: "linear-gradient(180deg, rgba(0, 200, 255, 0.1) 0%, transparent 100%)",
-            pointerEvents: "none"
-          }} />
-
-          {/* Filter Container */}
-          <div style={{
-            background: "rgba(15, 25, 50, 0.5)",
+        {/* Main Content */}
+        <div className="flex gap-8 px-8 pb-8 h-[calc(100vh-220px)]">
+          {/* LEFT - Filters Panel */}
+          <div className="w-[480px] flex-shrink-0" style={{
+            background: "rgba(255, 255, 255, 0.04)",
             backdropFilter: "blur(24px)",
-            border: "1px solid rgba(0, 200, 255, 0.2)",
+            border: "1px solid rgba(255, 255, 255, 0.08)",
             borderRadius: "20px",
-            padding: "24px",
-            boxShadow: "0 0 30px rgba(0, 200, 255, 0.1), inset 0 0 20px rgba(0, 200, 255, 0.05)",
-            position: "relative",
-            zIndex: 10
-          }} className="space-y-6">
-            {/* Header */}
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-light" style={{ color: "#00E5FF" }}>Filters</h2>
-                <p className="text-xs text-blue-200/50 font-light mt-0.5">{activeFilterCount} active</p>
+            padding: "28px",
+            boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)"
+          }} className="overflow-y-auto">
+            <div className="space-y-7">
+              {/* Header */}
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-light" style={{ color: "rgba(255, 255, 255, 0.92)" }}>Filters</h2>
+                {activeFilterCount > 0 && (
+                  <button
+                    onClick={resetFilters}
+                    className="p-2 rounded-lg transition-all"
+                    style={{
+                      background: "rgba(255, 255, 255, 0.06)",
+                      color: "rgba(255, 255, 255, 0.55)",
+                      border: "1px solid rgba(255, 255, 255, 0.1)"
+                    }}
+                    data-testid="button-reset-filters"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                  </button>
+                )}
               </div>
-              {activeFilterCount > 0 && (
-                <button
-                  onClick={resetFilters}
-                  className="p-2 rounded-lg transition-all hover:scale-110"
-                  style={{
-                    background: "rgba(0, 200, 255, 0.1)",
-                    border: "1px solid rgba(0, 200, 255, 0.3)",
-                    color: "rgba(0, 200, 255, 0.8)"
-                  }}
-                  data-testid="button-reset-filters"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                </button>
-              )}
-            </div>
 
-            {/* Make & Model */}
-            <div className="space-y-3">
-              <h3 className="text-sm font-light text-blue-200 flex items-center gap-2">
-                <Car className="h-4 w-4 text-cyan-400" />
-                Make & Model
-              </h3>
-              <div className="space-y-2">
-                <select
-                  value={selectedMake}
-                  onChange={(e) => {
-                    setSelectedMake(e.target.value);
-                    setSelectedModel("");
-                  }}
-                  className="w-full px-3.5 py-2.5 rounded-lg text-sm font-light focus:outline-none transition-all"
-                  style={{
-                    background: "rgba(50, 100, 150, 0.2)",
-                    border: "1px solid rgba(0, 200, 255, 0.3)",
-                    color: "#E0E7FF"
-                  }}
-                  data-testid="select-filter-make"
-                >
-                  <option value="">All Makes</option>
-                  {makes.map(make => (
-                    <option key={make} value={make}>{make}</option>
-                  ))}
-                </select>
-                <select
-                  value={selectedModel}
-                  onChange={(e) => setSelectedModel(e.target.value)}
-                  disabled={!selectedMake}
-                  className="w-full px-3.5 py-2.5 rounded-lg text-sm font-light focus:outline-none transition-all disabled:opacity-50"
-                  style={{
-                    background: "rgba(50, 100, 150, 0.2)",
-                    border: "1px solid rgba(0, 200, 255, 0.3)",
-                    color: "#E0E7FF"
-                  }}
-                  data-testid="select-filter-model"
-                >
-                  <option value="">All Models</option>
-                  {availableModels.map(model => (
-                    <option key={model} value={model}>{model}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Divider */}
-            <div style={{ height: "1px", background: "rgba(0, 200, 255, 0.1)" }} />
-
-            {/* Year & Mileage */}
-            <div className="space-y-4">
+              {/* Make & Model */}
               <div className="space-y-3">
-                <h3 className="text-sm font-light text-blue-200">Year</h3>
+                <h3 className="text-sm font-light" style={{ color: "rgba(255, 255, 255, 0.92)" }}>Make & Model</h3>
+                <div className="space-y-2.5">
+                  <select
+                    value={selectedMake}
+                    onChange={(e) => {
+                      setSelectedMake(e.target.value);
+                      setSelectedModel("");
+                    }}
+                    className="w-full px-3.5 py-2.5 rounded-lg text-sm font-light focus:outline-none"
+                    style={{
+                      background: "rgba(255, 255, 255, 0.06)",
+                      border: "1px solid rgba(255, 255, 255, 0.1)",
+                      color: "rgba(255, 255, 255, 0.92)"
+                    }}
+                    data-testid="select-filter-make"
+                  >
+                    <option value="">All Makes</option>
+                    {makes.map(make => (
+                      <option key={make} value={make}>{make}</option>
+                    ))}
+                  </select>
+                  <select
+                    value={selectedModel}
+                    onChange={(e) => setSelectedModel(e.target.value)}
+                    disabled={!selectedMake}
+                    className="w-full px-3.5 py-2.5 rounded-lg text-sm font-light focus:outline-none disabled:opacity-50"
+                    style={{
+                      background: "rgba(255, 255, 255, 0.06)",
+                      border: "1px solid rgba(255, 255, 255, 0.1)",
+                      color: "rgba(255, 255, 255, 0.92)"
+                    }}
+                    data-testid="select-filter-model"
+                  >
+                    <option value="">All Models</option>
+                    {availableModels.map(model => (
+                      <option key={model} value={model}>{model}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Divider */}
+              <div style={{ height: "1px", background: "rgba(255, 255, 255, 0.06)" }} />
+
+              {/* Year */}
+              <div className="space-y-3">
+                <h3 className="text-sm font-light" style={{ color: "rgba(255, 255, 255, 0.92)" }}>Year</h3>
                 <div className="flex flex-wrap gap-2">
                   {["2015–2018", "2019–2021", "2022+"].map(year => (
-                    <FilterButton
+                    <button
                       key={year}
-                      isSelected={selectedYears.includes(year)}
                       onClick={() => toggleFilter(year, selectedYears, setSelectedYears)}
+                      className="px-3.5 py-1.5 rounded-lg text-xs font-light transition-all"
+                      style={{
+                        background: selectedYears.includes(year) ? "rgba(10, 132, 255, 0.12)" : "rgba(255, 255, 255, 0.06)",
+                        border: selectedYears.includes(year) ? "1px solid rgba(10, 132, 255, 0.3)" : "1px solid rgba(255, 255, 255, 0.1)",
+                        color: selectedYears.includes(year) ? "#0A84FF" : "rgba(255, 255, 255, 0.7)"
+                      }}
+                      data-testid={`button-filter-year-${year}`}
                     >
                       {year}
-                    </FilterButton>
+                    </button>
                   ))}
                 </div>
               </div>
 
+              {/* Mileage */}
               <div className="space-y-3">
-                <h3 className="text-sm font-light text-blue-200 flex items-center gap-2">
-                  <Gauge className="h-4 w-4 text-cyan-400" />
-                  Mileage
-                </h3>
+                <h3 className="text-sm font-light" style={{ color: "rgba(255, 255, 255, 0.92)" }}>Mileage</h3>
                 <div className="flex flex-wrap gap-2">
                   {["<50k", "50–100k", "100k+"].map(m => (
-                    <FilterButton
+                    <button
                       key={m}
-                      isSelected={selectedMileage.includes(m)}
                       onClick={() => toggleFilter(m, selectedMileage, setSelectedMileage)}
+                      className="px-3.5 py-1.5 rounded-lg text-xs font-light transition-all"
+                      style={{
+                        background: selectedMileage.includes(m) ? "rgba(10, 132, 255, 0.12)" : "rgba(255, 255, 255, 0.06)",
+                        border: selectedMileage.includes(m) ? "1px solid rgba(10, 132, 255, 0.3)" : "1px solid rgba(255, 255, 255, 0.1)",
+                        color: selectedMileage.includes(m) ? "#0A84FF" : "rgba(255, 255, 255, 0.7)"
+                      }}
+                      data-testid={`button-filter-mileage-${m}`}
                     >
                       {m}
-                    </FilterButton>
+                    </button>
                   ))}
                 </div>
               </div>
-            </div>
 
-            {/* Divider */}
-            <div style={{ height: "1px", background: "rgba(0, 200, 255, 0.1)" }} />
+              {/* Divider */}
+              <div style={{ height: "1px", background: "rgba(255, 255, 255, 0.06)" }} />
 
-            {/* Vehicle Specs */}
-            <div className="space-y-4">
+              {/* Body Type */}
               <div className="space-y-3">
-                <h3 className="text-sm font-light text-blue-200 flex items-center gap-2">
-                  <PaletteIcon className="h-4 w-4 text-cyan-400" />
+                <h3 className="text-sm font-light flex items-center gap-2" style={{ color: "rgba(255, 255, 255, 0.92)" }}>
+                  <PaletteIcon className="h-4 w-4" style={{ color: "rgba(255, 255, 255, 0.55)" }} />
                   Body Type
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {bodyTypes.map(type => (
-                    <FilterButton
+                    <button
                       key={type}
-                      isSelected={selectedBodyTypes.includes(type)}
                       onClick={() => toggleFilter(type, selectedBodyTypes, setSelectedBodyTypes)}
+                      className="px-3.5 py-1.5 rounded-lg text-xs font-light transition-all"
+                      style={{
+                        background: selectedBodyTypes.includes(type) ? "rgba(10, 132, 255, 0.12)" : "rgba(255, 255, 255, 0.06)",
+                        border: selectedBodyTypes.includes(type) ? "1px solid rgba(10, 132, 255, 0.3)" : "1px solid rgba(255, 255, 255, 0.1)",
+                        color: selectedBodyTypes.includes(type) ? "#0A84FF" : "rgba(255, 255, 255, 0.7)"
+                      }}
+                      data-testid={`button-filter-type-${type}`}
                     >
                       {type}
-                    </FilterButton>
+                    </button>
                   ))}
                 </div>
               </div>
 
+              {/* Fuel Type */}
               {fuelTypes.length > 0 && (
                 <div className="space-y-3">
-                  <h3 className="text-sm font-light text-blue-200 flex items-center gap-2">
-                    <Zap className="h-4 w-4 text-cyan-400" />
+                  <h3 className="text-sm font-light flex items-center gap-2" style={{ color: "rgba(255, 255, 255, 0.92)" }}>
+                    <Zap className="h-4 w-4" style={{ color: "rgba(255, 255, 255, 0.55)" }} />
                     Fuel Type
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     {fuelTypes.map(fuel => (
-                      <FilterButton
+                      <button
                         key={fuel}
-                        isSelected={selectedFuelTypes.includes(fuel)}
                         onClick={() => toggleFilter(fuel, selectedFuelTypes, setSelectedFuelTypes)}
+                        className="px-3.5 py-1.5 rounded-lg text-xs font-light transition-all"
+                        style={{
+                          background: selectedFuelTypes.includes(fuel) ? "rgba(10, 132, 255, 0.12)" : "rgba(255, 255, 255, 0.06)",
+                          border: selectedFuelTypes.includes(fuel) ? "1px solid rgba(10, 132, 255, 0.3)" : "1px solid rgba(255, 255, 255, 0.1)",
+                          color: selectedFuelTypes.includes(fuel) ? "#0A84FF" : "rgba(255, 255, 255, 0.7)"
+                        }}
+                        data-testid={`button-filter-fuel-${fuel}`}
                       >
                         {fuel}
-                      </FilterButton>
+                      </button>
                     ))}
                   </div>
                 </div>
               )}
 
+              {/* Transmission */}
               {transmissions.length > 0 && (
                 <div className="space-y-3">
-                  <h3 className="text-sm font-light text-blue-200 flex items-center gap-2">
-                    <Cog className="h-4 w-4 text-cyan-400" />
+                  <h3 className="text-sm font-light flex items-center gap-2" style={{ color: "rgba(255, 255, 255, 0.92)" }}>
+                    <Cog className="h-4 w-4" style={{ color: "rgba(255, 255, 255, 0.55)" }} />
                     Transmission
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     {transmissions.map(trans => (
-                      <FilterButton
+                      <button
                         key={trans}
-                        isSelected={selectedTransmissions.includes(trans)}
                         onClick={() => toggleFilter(trans, selectedTransmissions, setSelectedTransmissions)}
+                        className="px-3.5 py-1.5 rounded-lg text-xs font-light transition-all"
+                        style={{
+                          background: selectedTransmissions.includes(trans) ? "rgba(10, 132, 255, 0.12)" : "rgba(255, 255, 255, 0.06)",
+                          border: selectedTransmissions.includes(trans) ? "1px solid rgba(10, 132, 255, 0.3)" : "1px solid rgba(255, 255, 255, 0.1)",
+                          color: selectedTransmissions.includes(trans) ? "#0A84FF" : "rgba(255, 255, 255, 0.7)"
+                        }}
+                        data-testid={`button-filter-transmission-${trans}`}
                       >
                         {trans}
-                      </FilterButton>
+                      </button>
                     ))}
                   </div>
                 </div>
               )}
-            </div>
 
-            {/* Divider */}
-            <div style={{ height: "1px", background: "rgba(0, 200, 255, 0.1)" }} />
+              {/* Divider */}
+              <div style={{ height: "1px", background: "rgba(255, 255, 255, 0.06)" }} />
 
-            {/* Price Range */}
-            <div className="space-y-4">
-              <h3 className="text-sm font-light text-blue-200 flex items-center gap-2">
-                <DollarSign className="h-4 w-4 text-cyan-400" />
-                Price Range
-              </h3>
+              {/* Price Range */}
               <div className="space-y-3">
+                <h3 className="text-sm font-light flex items-center gap-2" style={{ color: "rgba(255, 255, 255, 0.92)" }}>
+                  <DollarSign className="h-4 w-4" style={{ color: "rgba(255, 255, 255, 0.55)" }} />
+                  Price Range
+                </h3>
                 <div className="flex gap-2 items-center">
                   <input
                     type="number"
                     min="0"
                     value={priceRange[0]}
                     onChange={(e) => setPriceRange([Math.min(Number(e.target.value), priceRange[1]), priceRange[1]])}
-                    className="flex-1 px-3 py-2.5 rounded-lg text-xs font-light focus:outline-none"
+                    className="flex-1 px-3 py-2 rounded-lg text-xs font-light focus:outline-none"
                     style={{
-                      background: "rgba(50, 100, 150, 0.2)",
-                      border: "1px solid rgba(0, 200, 255, 0.3)",
-                      color: "#E0E7FF"
+                      background: "rgba(255, 255, 255, 0.06)",
+                      border: "1px solid rgba(255, 255, 255, 0.1)",
+                      color: "rgba(255, 255, 255, 0.92)"
                     }}
                     placeholder="Min"
                     data-testid="input-price-min"
                   />
-                  <span className="text-cyan-400/60 text-xs font-light">–</span>
+                  <span style={{ color: "rgba(255, 255, 255, 0.55)" }}>–</span>
                   <input
                     type="number"
                     max="500000"
                     value={priceRange[1]}
                     onChange={(e) => setPriceRange([priceRange[0], Math.max(Number(e.target.value), priceRange[0])])}
-                    className="flex-1 px-3 py-2.5 rounded-lg text-xs font-light focus:outline-none"
+                    className="flex-1 px-3 py-2 rounded-lg text-xs font-light focus:outline-none"
                     style={{
-                      background: "rgba(50, 100, 150, 0.2)",
-                      border: "1px solid rgba(0, 200, 255, 0.3)",
-                      color: "#E0E7FF"
+                      background: "rgba(255, 255, 255, 0.06)",
+                      border: "1px solid rgba(255, 255, 255, 0.1)",
+                      color: "rgba(255, 255, 255, 0.92)"
                     }}
                     placeholder="Max"
                     data-testid="input-price-max"
                   />
                 </div>
-                <div className="px-3 py-2 rounded-lg" style={{ background: "rgba(0, 200, 255, 0.05)" }}>
-                  <p className="text-xs text-cyan-300/70 font-light text-center">${priceRange[0].toLocaleString()} – ${priceRange[1].toLocaleString()}</p>
-                </div>
+                <p className="text-xs font-light" style={{ color: "rgba(255, 255, 255, 0.55)" }}>
+                  ${priceRange[0].toLocaleString()} – ${priceRange[1].toLocaleString()}
+                </p>
+              </div>
+
+              {/* Divider */}
+              <div style={{ height: "1px", background: "rgba(255, 255, 255, 0.06)" }} />
+
+              {/* Location */}
+              <div className="space-y-3">
+                <h3 className="text-sm font-light flex items-center gap-2" style={{ color: "rgba(255, 255, 255, 0.92)" }}>
+                  <MapPinIcon className="h-4 w-4" style={{ color: "rgba(255, 255, 255, 0.55)" }} />
+                  Location
+                </h3>
+                <input
+                  type="text"
+                  placeholder="City, State..."
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-lg text-sm font-light focus:outline-none"
+                  style={{
+                    background: "rgba(255, 255, 255, 0.06)",
+                    border: "1px solid rgba(255, 255, 255, 0.1)",
+                    color: "rgba(255, 255, 255, 0.92)"
+                  }}
+                  data-testid="input-location"
+                />
               </div>
             </div>
-
-            {/* Divider */}
-            <div style={{ height: "1px", background: "rgba(0, 200, 255, 0.1)" }} />
-
-            {/* Location */}
-            <div className="space-y-3">
-              <h3 className="text-sm font-light text-blue-200 flex items-center gap-2">
-                <MapPinIcon className="h-4 w-4 text-cyan-400" />
-                Location
-              </h3>
-              <input
-                type="text"
-                placeholder="City, State..."
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg text-sm font-light focus:outline-none transition-all"
-                style={{
-                  background: "rgba(50, 100, 150, 0.2)",
-                  border: "1px solid rgba(0, 200, 255, 0.3)",
-                  color: "#E0E7FF"
-                }}
-                data-testid="input-location"
-              />
-            </div>
           </div>
-        </div>
 
-        {/* RIGHT PANEL - Results */}
-        <div className="flex-1 overflow-y-auto p-8 relative">
-          {/* Spotlight effect */}
-          <div style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: "500px",
-            height: "500px",
-            background: "radial-gradient(circle, rgba(0, 200, 255, 0.15) 0%, transparent 70%)",
-            filter: "blur(60px)",
-            pointerEvents: "none"
-          }} />
-
-          <div className="space-y-8 relative z-10">
+          {/* RIGHT - Results */}
+          <div className="flex-1 flex flex-col" style={{
+            background: "rgba(255, 255, 255, 0.04)",
+            backdropFilter: "blur(22px)",
+            border: "1px solid rgba(255, 255, 255, 0.08)",
+            borderRadius: "20px",
+            padding: "28px",
+            boxShadow: "0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05)"
+          }}>
             {/* Header */}
-            <div className="flex items-center justify-between gap-8">
+            <div className="flex items-center justify-between mb-8">
               <div>
-                <h2 className="text-4xl font-light" style={{ color: "#E0E7FF" }}>
+                <h2 className="text-4xl font-light" style={{ color: "rgba(255, 255, 255, 0.92)" }}>
                   {filteredCars.length}
                 </h2>
-                <p className="text-sm text-blue-200/60 font-light mt-2">
-                  {filteredCars.length === 1 ? "Vehicle" : "Vehicles"} {activeTab === "used" ? "Available" : "Found"}
+                <p className="text-sm font-light mt-1" style={{ color: "rgba(255, 255, 255, 0.55)" }}>
+                  {filteredCars.length === 1 ? "Vehicle" : "Vehicles"} {activeTab === "used" ? "available" : "found"}
                 </p>
               </div>
               <button
                 onClick={() => navigate("/marketplace/list-car")}
-                className="px-6 py-3 font-light text-sm rounded-full transition-all flex items-center gap-2 hover:scale-105"
+                className="px-6 py-2.5 rounded-lg font-light text-sm transition-all flex items-center gap-2"
                 style={{
-                  background: "rgba(0, 200, 255, 0.15)",
-                  border: "1px solid rgba(0, 200, 255, 0.4)",
-                  color: "#00E5FF",
-                  boxShadow: "0 0 20px rgba(0, 200, 255, 0.2)"
+                  background: "rgba(10, 132, 255, 0.1)",
+                  border: "1px solid rgba(10, 132, 255, 0.3)",
+                  color: "#0A84FF"
                 }}
                 data-testid="button-list-car"
               >
                 <Plus className="h-4 w-4" />
-                {activeTab === "used" ? "List Car" : "Contact"}
+                List Car
               </button>
             </div>
 
-            {/* Results */}
-            {listingsLoading ? (
-              <div className="text-center py-20">
-                <p className="text-blue-200/60 font-light">Loading vehicles...</p>
-              </div>
-            ) : filteredCars.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {filteredCars.map((car: CarListing) => (
-                  <div
-                    key={car.id}
-                    onClick={() => navigate(`/car/${car.id}`)}
-                    className="cursor-pointer group rounded-xl overflow-hidden flex flex-col h-full transition-all hover:scale-105"
-                    style={{
-                      background: "linear-gradient(135deg, rgba(15, 25, 50, 0.6) 0%, rgba(30, 20, 60, 0.6) 100%)",
-                      border: "1px solid rgba(0, 200, 255, 0.2)",
-                      backdropFilter: "blur(22px)",
-                      boxShadow: "0 0 25px rgba(0, 200, 255, 0.1), inset 0 0 15px rgba(0, 200, 255, 0.05)"
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = "rgba(0, 200, 255, 0.5)";
-                      e.currentTarget.style.boxShadow = "0 0 40px rgba(0, 200, 255, 0.25), inset 0 0 20px rgba(0, 200, 255, 0.1)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = "rgba(0, 200, 255, 0.2)";
-                      e.currentTarget.style.boxShadow = "0 0 25px rgba(0, 200, 255, 0.1), inset 0 0 15px rgba(0, 200, 255, 0.05)";
-                    }}
-                    data-testid={`card-car-${car.id}`}
-                  >
-                    <div className="w-full h-48 bg-gradient-to-br from-cyan-500/10 to-purple-500/10 flex items-center justify-center overflow-hidden relative flex-shrink-0">
-                      {car.photos?.[0] ? (
-                        <img src={car.photos[0]} alt={`${car.year} ${car.make} ${car.model}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                      ) : (
-                        <Car className="h-24 w-24 text-cyan-500/20" />
-                      )}
-                    </div>
-
-                    <div className="p-5 space-y-4 flex-1 flex flex-col justify-between">
-                      <div>
-                        <h3 className="font-light group-hover:text-cyan-300 transition-colors line-clamp-2 text-base" style={{ color: "#E0E7FF" }}>
-                          {car.year} {car.make} {car.model}
-                        </h3>
-                        {car.trim && <p className="text-xs text-blue-200/40 mt-1 font-light">{car.trim}</p>}
-                      </div>
-
-                      <div className="space-y-2 text-xs font-light" style={{ color: "rgba(150, 200, 255, 0.7)" }}>
-                        <div className="flex items-center gap-2">
-                          <Gauge className="h-3 w-3 text-cyan-400/60 flex-shrink-0" />
-                          <span>{car.mileage.toLocaleString()} miles</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <MapPin className="h-3 w-3 text-cyan-400/60 flex-shrink-0" />
-                          <span className="truncate">{car.city}, {car.state}</span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap gap-2 pt-2">
-                        <span className="px-3 py-1 text-xs bg-cyan-500/20 text-cyan-300 rounded-full border border-cyan-500/40 font-light">
-                          {car.condition}
-                        </span>
-                        {car.fuelType && (
-                          <span className="px-3 py-1 text-xs bg-blue-500/20 text-blue-300 rounded-full border border-blue-500/40 font-light">
-                            {car.fuelType}
-                          </span>
-                        )}
-                        {car.bodyType && (
-                          <span className="px-3 py-1 text-xs bg-purple-500/20 text-purple-300 rounded-full border border-purple-500/40 font-light">
-                            {car.bodyType}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="pt-4" style={{
-                        borderTop: "1px solid rgba(0, 200, 255, 0.1)"
-                      }}>
-                        <div className="text-2xl font-light" style={{
-                          background: "linear-gradient(90deg, #00E5FF 0%, #00B8E6 100%)",
-                          backgroundClip: "text",
-                          WebkitBackgroundClip: "text",
-                          color: "transparent"
-                        }}>
-                          ${(car.price / 100).toLocaleString()}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="flex items-center justify-center h-full">
-                <div className="text-center max-w-md" style={{
-                  background: "linear-gradient(135deg, rgba(15, 25, 50, 0.5) 0%, rgba(30, 20, 60, 0.5) 100%)",
-                  border: "1px solid rgba(0, 200, 255, 0.2)",
-                  backdropFilter: "blur(25px)",
-                  borderRadius: "24px",
-                  padding: "48px 32px",
-                  boxShadow: "0 0 40px rgba(0, 200, 255, 0.15), inset 0 0 20px rgba(0, 200, 255, 0.05)"
-                }}>
-                  <div className="inline-flex items-center justify-center mb-6" style={{
-                    width: "80px",
-                    height: "80px",
-                    borderRadius: "50%",
-                    background: "linear-gradient(135deg, rgba(0, 200, 255, 0.2) 0%, rgba(150, 100, 255, 0.15) 100%)",
-                    border: "1px solid rgba(0, 200, 255, 0.3)",
-                    boxShadow: "0 0 20px rgba(0, 200, 255, 0.2)"
-                  }}>
-                    <Car className="h-10 w-10 text-cyan-400/70" strokeWidth={1.5} />
-                  </div>
-                  <h3 className="text-2xl font-light mb-2" style={{ color: "#E0E7FF" }}>No vehicles found</h3>
-                  <p className="text-blue-200/70 font-light mb-4">We couldn't find any vehicles matching your current filters.</p>
-                  <div className="space-y-2 text-sm text-blue-200/60 font-light">
-                    <p>Try adjusting:</p>
-                    <ul className="space-y-1 text-left">
-                      <li>• Price range or budget</li>
-                      <li>• Year, mileage, or body type</li>
-                      <li>• Location or fuel type</li>
-                    </ul>
-                  </div>
-                  <button
-                    onClick={resetFilters}
-                    className="mt-6 px-6 py-2.5 rounded-lg font-light text-sm transition-all"
-                    style={{
-                      background: "rgba(0, 200, 255, 0.15)",
-                      border: "1px solid rgba(0, 200, 255, 0.4)",
-                      color: "#00E5FF"
-                    }}
-                  >
-                    Clear All Filters
-                  </button>
+            {/* Results Grid */}
+            <div className="flex-1 overflow-y-auto">
+              {listingsLoading ? (
+                <div className="flex items-center justify-center h-full">
+                  <p className="font-light" style={{ color: "rgba(255, 255, 255, 0.55)" }}>Loading vehicles...</p>
                 </div>
-              </div>
-            )}
+              ) : filteredCars.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pr-2">
+                  {filteredCars.map((car: CarListing) => (
+                    <button
+                      key={car.id}
+                      onClick={() => navigate(`/car/${car.id}`)}
+                      className="text-left rounded-lg overflow-hidden transition-all"
+                      style={{
+                        background: "rgba(255, 255, 255, 0.04)",
+                        border: "1px solid rgba(255, 255, 255, 0.08)",
+                        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.2)"
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = "rgba(255, 255, 255, 0.06)";
+                        e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.12)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = "rgba(255, 255, 255, 0.04)";
+                        e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.08)";
+                      }}
+                      data-testid={`card-car-${car.id}`}
+                    >
+                      <div className="w-full h-40 bg-gradient-to-br from-white/5 to-white/2 flex items-center justify-center overflow-hidden">
+                        {car.photos?.[0] ? (
+                          <img src={car.photos[0]} alt={`${car.year} ${car.make} ${car.model}`} className="w-full h-full object-cover" />
+                        ) : (
+                          <Car className="h-16 w-16" style={{ color: "rgba(255, 255, 255, 0.1)" }} />
+                        )}
+                      </div>
+
+                      <div className="p-4 space-y-3">
+                        <div>
+                          <h3 className="font-light" style={{ color: "rgba(255, 255, 255, 0.92)" }}>
+                            {car.year} {car.make} {car.model}
+                          </h3>
+                          {car.trim && <p className="text-xs font-light mt-0.5" style={{ color: "rgba(255, 255, 255, 0.55)" }}>{car.trim}</p>}
+                        </div>
+
+                        <div className="space-y-1 text-xs font-light" style={{ color: "rgba(255, 255, 255, 0.55)" }}>
+                          <div className="flex items-center gap-2">
+                            <Gauge className="h-3 w-3 flex-shrink-0" />
+                            <span>{car.mileage.toLocaleString()} miles</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <MapPin className="h-3 w-3 flex-shrink-0" />
+                            <span className="truncate">{car.city}, {car.state}</span>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1.5 pt-2">
+                          <span className="px-2.5 py-1 text-xs rounded-md font-light" style={{
+                            background: "rgba(10, 132, 255, 0.1)",
+                            border: "1px solid rgba(10, 132, 255, 0.2)",
+                            color: "rgba(10, 132, 255, 0.8)"
+                          }}>
+                            {car.condition}
+                          </span>
+                          {car.fuelType && (
+                            <span className="px-2.5 py-1 text-xs rounded-md font-light" style={{
+                              background: "rgba(255, 255, 255, 0.05)",
+                              border: "1px solid rgba(255, 255, 255, 0.1)",
+                              color: "rgba(255, 255, 255, 0.7)"
+                            }}>
+                              {car.fuelType}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="pt-2" style={{ borderTop: "1px solid rgba(255, 255, 255, 0.06)" }}>
+                          <p className="font-light text-lg" style={{ color: "rgba(255, 255, 255, 0.92)" }}>
+                            ${(car.price / 100).toLocaleString()}
+                          </p>
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex items-center justify-center h-full">
+                  <div className="text-center max-w-sm">
+                    <div className="inline-flex items-center justify-center mb-4" style={{
+                      width: "64px",
+                      height: "64px",
+                      borderRadius: "50%",
+                      background: "rgba(255, 255, 255, 0.06)",
+                      border: "1px solid rgba(255, 255, 255, 0.1)"
+                    }}>
+                      <Car className="h-8 w-8" style={{ color: "rgba(255, 255, 255, 0.3)" }} />
+                    </div>
+                    <h3 className="text-lg font-light mb-2" style={{ color: "rgba(255, 255, 255, 0.92)" }}>No vehicles found</h3>
+                    <p className="text-sm font-light mb-4" style={{ color: "rgba(255, 255, 255, 0.55)" }}>
+                      Try adjusting your filters to find what you're looking for.
+                    </p>
+                    <button
+                      onClick={resetFilters}
+                      className="px-4 py-2 rounded-lg font-light text-sm transition-all"
+                      style={{
+                        background: "rgba(10, 132, 255, 0.1)",
+                        border: "1px solid rgba(10, 132, 255, 0.3)",
+                        color: "#0A84FF"
+                      }}
+                    >
+                      Clear Filters
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
-
-      <style>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0px) translateX(0px); }
-          33% { transform: translateY(-20px) translateX(10px); }
-          66% { transform: translateY(10px) translateX(-10px); }
-        }
-      `}</style>
     </div>
   );
 }
