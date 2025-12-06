@@ -42,7 +42,7 @@ export default function VehicleForm() {
     defaultValues: {
       make: vehicle?.make || "",
       model: vehicle?.model || "",
-      year: vehicle?.year || new Date().getFullYear(),
+      year: vehicle?.year || undefined,
       vehicleType: (vehicle?.vehicleType as "gas" | "diesel" | "electric" | "hybrid") || "gas",
       currentMileage: vehicle?.currentMileage !== undefined ? vehicle.currentMileage : undefined,
       lastServiceMileage: vehicle?.lastServiceMileage ?? undefined,
@@ -725,21 +725,34 @@ export default function VehicleForm() {
                   name="year"
                   render={({ field }) => {
                     const isInvalid = touchedFields.has("year") && form.formState.errors.year;
+                    const currentYear = new Date().getFullYear();
+                    const yearOptions = Array.from({ length: currentYear - 1980 + 1 }, (_, i) => currentYear - i);
+                    
                     return (
                     <FormItem data-field="year">
                       <FormLabel className={form.formState.errors.year ? "text-red-500 font-semibold" : ""}>Year * {form.formState.errors.year && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          placeholder="2024"
-                          data-testid="input-year"
-                          className={isInvalid ? "validation-invalid" : ""}
-                          aria-invalid={!!isInvalid}
-                          {...field}
-                          onBlur={() => handleFieldBlur("year")}
-                          onChange={(e) => field.onChange(parseInt(e.target.value))}
-                        />
-                      </FormControl>
+                      <Select
+                        onValueChange={(value) => field.onChange(parseInt(value))}
+                        value={field.value ? String(field.value) : ""}
+                      >
+                        <FormControl>
+                          <SelectTrigger 
+                            data-testid="select-year"
+                            className={isInvalid ? "validation-invalid" : ""}
+                            onBlur={() => handleFieldBlur("year")}
+                            aria-invalid={!!isInvalid}
+                          >
+                            <SelectValue placeholder="Select Year or e.g., 2018" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {yearOptions.map((year) => (
+                            <SelectItem key={year} value={String(year)}>
+                              {year}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       {isInvalid && (
                         <div className="validation-error-message">
                           <AlertCircle className="h-4 w-4 validation-invalid-icon" />
