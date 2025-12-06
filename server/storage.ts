@@ -2000,8 +2000,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getFriendRequestsByReceiver(receiverId: string): Promise<FriendRequest[]> {
-    return db.select().from(friendRequests)
+    console.log("[DEBUG] getFriendRequestsByReceiver called with receiverId:", receiverId);
+    const results = await db.select().from(friendRequests)
       .where(and(eq(friendRequests.receiverId, receiverId), eq(friendRequests.status, "pending")));
+    console.log("[DEBUG] getFriendRequestsByReceiver results:", results);
+    return results;
   }
 
   async getFriendRequestStatus(senderId: string, receiverId: string): Promise<FriendRequest | undefined> {

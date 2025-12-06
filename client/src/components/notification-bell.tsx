@@ -414,18 +414,19 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
               console.log("[NotificationBell] New follow request:", payload);
               const newRequest: FollowRequest = {
                 id: payload.senderId,
-                firstName: payload.senderUsername,
-                lastName: payload.senderLastName || '',
-                profileImage: payload.profileImage || null,
+                firstName: payload.sender?.firstName || payload.senderUsername || '',
+                lastName: payload.sender?.lastName || '',
+                profileImage: payload.sender?.profileImage || payload.profileImage || null,
                 createdAt: payload.createdAt,
                 status: 'pending',
               };
               setFollowRequests(prev => [newRequest, ...prev]);
               setHasUnread(true);
               setIsOpen(true); // Open notification panel automatically
+              const senderName = `${payload.sender?.firstName || payload.senderUsername || 'User'} ${payload.sender?.lastName || ''}`.trim();
               toast({
                 title: "New Follow Request!",
-                description: `${payload.senderUsername} sent you a follow request`,
+                description: `${senderName} sent you a follow request`,
                 duration: 5000,
               });
               return;
