@@ -1,0 +1,111 @@
+The follow request notification system is NOT working because the backend is NOT creating any follow request records and NOT sending a socket event.
+
+You must fix the entire follow-request pipeline.
+
+-----------------------------------------------
+STEP 1 — FIX FOLLOW REQUEST CREATION ENDPOINT
+-----------------------------------------------
+
+Create or repair this API route:
+
+POST /api/follow/request
+
+Body structure:
+{
+  senderId,
+  receiverId
+}
+
+Backend logic:
+1. Check if a pending request already exists.
+2. If not, INSERT a new record into friendRequests:
+
+friendRequests.insert({
+  id: uuid(),
+  senderId: senderId,
+  receiverId: receiverId,
+  status: "pending",
+  createdAt: new Date()
+});
+
+RETURN this request INCLUDING sender details:
+{
+  id,
+  senderId,
+  receiverId,
+  status,
+  createdAt,
+  sender: {
+    username,
+    avatar
+  }
+}
+
+-----------------------------------------------
+STEP 2 — SEND SOCKET NOTIFICATION TO RECEIVER
+-----------------------------------------------
+
+After creating the follow request, emit:
+
+io.to(receiverId).emit("followRequest:new", {
+  id,
+  senderId,
+  receiverId,
+  status: "pending",
+  createdAt,
+  sender: { username, avatar }
+});
+
+-----------------------------------------------
+STEP 3 — FIX FOLLOW REQUEST FETCH ENDPOINT
+-----------------------------------------------
+
+GET /api/friendRequests?receiverId=<id>&status=pending
+
+This MUST return all pending follow requests for the user with sender details.
+
+-----------------------------------------------
+STEP 4 — FRONTEND SOCKET LISTENER
+-----------------------------------------------
+
+Listen for follow requests globally:
+
+socket.on("followRequest:new", (req) => {
+  setFollowRequests(prev => [req, ...prev]);
+  setNotifications(prev => [
+    {
+      id: req.id,
+      type: "follow_request",
+      message: `${req.sender.username} requested to follow you`,
+      createdAt: req.createdAt,
+      sender: req.sender
+    },
+    ...prev
+  ]);
+  setBellActive(true);
+});
+
+-----------------------------------------------
+STEP 5 — SHOW FOLLOW REQUESTS IN NOTIFICATION DRAWER
+-----------------------------------------------
+
+Inside the drawer:
+- If followRequests.length > 0, show them under FOLLOW REQUESTS.
+- Each request should display:
+  - sender avatar
+  - sender username
+  - “wants to follow you”
+  - Confirm / Delete buttons
+
+-----------------------------------------------
+IMPORTANT
+-----------------------------------------------
+
+Right now the follow button ONLY shows a popup but DOES NOT:
+- create a friend request in DB
+- send a socket event
+- update notification data
+
+THAT is why notifications are empty.
+
+Implement this FULL PIPELINE so follow requests appear instantly, just like message notifications.

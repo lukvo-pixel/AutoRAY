@@ -1,7 +1,22 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 
-export default function VizoProfileModal({ user, onClose }) {
+interface VizoUser {
+  id: string;
+  fullName?: string;
+  vizoUsername?: string;
+  profileImage?: string | null;
+  workEmail?: string;
+  instagram?: string;
+  twitter?: string;
+}
+
+interface VizoProfileModalProps {
+  user: VizoUser | null;
+  onClose: () => void;
+}
+
+export default function VizoProfileModal({ user, onClose }: VizoProfileModalProps) {
   const [location, navigate] = useLocation();
   const [isFollowing, setIsFollowing] = useState(false);
   const [hasPendingRequest, setHasPendingRequest] = useState(false);
@@ -11,6 +26,7 @@ export default function VizoProfileModal({ user, onClose }) {
 
   useEffect(() => {
     async function checkFollowStatus() {
+      if (!user) return;
       try {
         const response = await fetch(`/api/follows/is-following/${user.id}`);
         if (response.ok) {
@@ -30,16 +46,17 @@ export default function VizoProfileModal({ user, onClose }) {
 
     setIsLoading(true);
     try {
-      const response = await fetch(`/api/follows/${user.id}`, {
+      const response = await fetch(`/api/friends/requests`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ receiverId: user.id }),
       });
 
       if (response.ok) {
         setHasPendingRequest(true);
       }
     } catch (error) {
-      console.error("Error following user:", error);
+      console.error("Error sending follow request:", error);
     } finally {
       setIsLoading(false);
     }
