@@ -222,6 +222,7 @@ const KnowledgeGrid = lazy(() => import("@/pages/knowledge-grid"));
 const ModificationHub = lazy(() => import("@/pages/modification-hub"));
 const SavedReels = lazy(() => import("@/pages/saved-reels"));
 const VizoLive = lazy(() => import("@/pages/vizo/live"));
+const VizoFollowRequests = lazy(() => import("@/pages/vizo/requests"));
 const Settings = lazy(() => import("@/pages/settings"));
 
 // Loading fallback component
@@ -278,6 +279,7 @@ function Router() {
                 <Route path="/history" component={withTransition(ServiceHistory)} />
                 <Route path="/vizo" component={withTransition(Vizo)} />
                 <Route path="/vizo/live" component={withTransition(VizoLive)} />
+                <Route path="/vizo/requests" component={withTransition(VizoFollowRequests)} />
                 <Route path="/my-vizo" component={withTransition(MyVizo)} />
                 <Route path="/saved-reels" component={withTransition(SavedReels)} />
                 <Route path="/ai" component={withTransition(AIAssistant)} />

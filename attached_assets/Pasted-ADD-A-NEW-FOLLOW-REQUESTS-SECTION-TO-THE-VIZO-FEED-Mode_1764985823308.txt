@@ -1,0 +1,70 @@
+ADD A NEW “FOLLOW REQUESTS” SECTION TO THE VIZO FEED.
+
+Model the design and functionality exactly like Instagram’s Follow Request screen.  
+This must appear under a new tab called **“Requests”** in the Vizo social section, placed under or near “Following / Followers”.
+
+FUNCTIONALITY REQUIREMENTS:
+
+1. Create a new Vizo page or tab:
+   Route: /vizo/requests
+   Component: VizoFollowRequests.tsx (or similar)
+
+2. UI Layout:
+   - A vertical list of incoming follow requests.
+   - Each request row must include:
+       • User avatar
+       • Username
+       • “requested to follow you” text
+       • Timestamp (“4m ago”, etc.)
+       • Two buttons: **Confirm** (accept) and **Delete** (decline)
+   - Separate NEW requests from TODAY requests.
+   - Clean, minimal Instagram-style layout.
+
+3. Backend Requirements:
+   - Add (or fix) a `friendRequests` table:
+       id
+       senderId
+       receiverId
+       status: "pending" | "accepted" | "declined"
+       createdAt
+   - When User A follows User B:
+       → Create a friendRequest entry where senderId=A, receiverId=B, status="pending".
+
+4. Display Requests:
+   - On the new Requests page, fetch all pending requests for the currentUser:
+       receiverId = currentUserId AND status = "pending"
+   - Sort by createdAt DESC.
+
+5. Accept Request (Confirm button):
+   - Update request.status = “accepted”
+   - Add each user to the other’s followers/following lists
+   - Emit a socket event back to the sender notifying acceptance
+
+6. Delete Request:
+   - Update request.status = “declined” OR delete the record
+   - Remove from UI instantly
+
+7. Realtime Notifications:
+   - When a follow request is created:
+       emit socket event “friendRequest:new” to receiver
+   - When accepted:
+       emit “friendRequest:accepted” to sender
+
+8. Place this section inside the Vizo Feed layout:
+   - Add a tab or navigation link labeled **Requests**
+   - Users can now view:
+        • Followers
+        • Following
+        • Requests (NEW – the section you’re building)
+   - This must integrate with your existing Vizo social UI.
+
+9. Styling:
+   - Keep the entire UI glass-themed to match EvoSync
+   - Buttons should be:
+       Confirm → light neon blue glass button
+       Delete → subtle red/gray glass button
+   - Use rounded corners and slight shadows
+
+This MUST create a full Instagram-style “Follow Requests” screen inside Vizo, allowing users to see, confirm, or delete follow requests.
+
+Do not skip any part of this implementation.
