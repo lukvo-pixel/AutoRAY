@@ -1,0 +1,98 @@
+The follow request system is NOT working.  
+Follow requests are NOT being created, NOT being saved, and NOT being sent to the receiver.  
+Fix the ENTIRE follow request communication pipeline.
+
+You MUST implement the following:
+
+---------------------------------------------------
+1. BACKEND — CREATE FOLLOW REQUEST ON FOLLOW
+---------------------------------------------------
+When User A taps “Follow” on User B:
+
+→ Create a friendRequest entry:
+{
+  id: uuid(),
+  senderId: A,
+  receiverId: B,
+  status: "pending",
+  createdAt: new Date()
+}
+
+Save this to the friendRequests table.
+
+---------------------------------------------------
+2. BACKEND — PREVENT DUPLICATES
+---------------------------------------------------
+Before creating a request, check:
+- If status = pending → do NOT create a second one.
+- If status = accepted → do NOT create a request.
+
+---------------------------------------------------
+3. BACKEND — NOTIFICATION EVENT FOR RECEIVER
+---------------------------------------------------
+After saving the request, emit a socket event:
+
+io.to(receiverId).emit("followRequest:new", {
+  id,
+  senderId,
+  receiverId,
+  message: "sent you a follow request"
+});
+
+This MUST fire instantly.
+
+---------------------------------------------------
+4. FRONTEND — LISTEN FOR REALTIME FOLLOW REQUESTS
+---------------------------------------------------
+In the notification drawer provider or navbar provider, add:
+
+socket.on("followRequest:new", (data) => {
+  setFollowRequests(prev => [data, ...prev]);
+});
+
+This makes the request appear IMMEDIATELY.
+
+---------------------------------------------------
+5. FRONTEND — FETCH REQUESTS WHEN OPENING DRAWER
+---------------------------------------------------
+Fix the API call:
+
+GET /api/friendRequests?receiverId=currentUserId&status=pending
+
+Backend must return:
+[
+  {
+    id,
+    senderId,
+    sender: { username, avatar },
+    createdAt
+  }
+]
+
+If sender info is missing, JOIN or EXPAND the user.
+
+---------------------------------------------------
+6. FRONTEND — RENDER REQUESTS PROPERLY
+---------------------------------------------------
+Follow Requests section should show ALL pending requests returned from the API.
+
+---------------------------------------------------
+7. TEST BOTH DIRECTIONS
+---------------------------------------------------
+User A follows User B:
+- User B MUST see a request instantly via socket event
+- User B MUST see it when reopening the drawer (API fetch)
+
+User B follows User A:
+- User A MUST see a request instantly
+- User A MUST see it when reopening the drawer
+
+---------------------------------------------------
+8. SUMMARY (MUST IMPLEMENT)
+---------------------------------------------------
+• Create friend request in DB  
+• Send socket event to receiver  
+• Receiver listens and updates UI  
+• Fetch requests on drawer open  
+• Both users see request in the Follow Requests section  
+• No UI should ever show “No follow requests” unless DB is actually empty

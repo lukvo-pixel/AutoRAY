@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { UserBadge } from "./user-badge";
 import { MessageCircle, UserPlus } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface ProfileHoverCardProps {
   user: {
@@ -22,6 +23,43 @@ interface ProfileHoverCardProps {
 
 export function ProfileHoverCard({ user, isOpen, onClose }: ProfileHoverCardProps) {
   const [isFollowing, setIsFollowing] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
+
+  const handleFollow = async () => {
+    try {
+      setIsLoading(true);
+      const response = await fetch('/api/friends/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ receiverId: user.id })
+      });
+
+      if (response.ok) {
+        setIsFollowing(true);
+        toast({
+          title: "Follow request sent",
+          description: `Follow request sent to ${user.firstName}`,
+        });
+      } else {
+        const error = await response.json();
+        toast({
+          title: "Error",
+          description: error.error || "Failed to send follow request",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error sending follow request:", error);
+      toast({
+        title: "Error",
+        description: "Failed to send follow request",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -77,12 +115,13 @@ export function ProfileHoverCard({ user, isOpen, onClose }: ProfileHoverCardProp
           <Button
             size="sm"
             variant={isFollowing ? "secondary" : "default"}
-            onClick={() => setIsFollowing(!isFollowing)}
+            onClick={handleFollow}
+            disabled={isLoading}
             className="flex-1 text-xs"
             data-testid={`button-follow-profile-${user.id}`}
           >
             <UserPlus className="h-3 w-3 mr-1" />
-            {isFollowing ? "Following" : "Follow"}
+            {isLoading ? "Sending..." : isFollowing ? "Following" : "Follow"}
           </Button>
           <Button
             size="sm"

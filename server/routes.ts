@@ -3347,6 +3347,78 @@ You behave EXACTLY like a real professional mechanic.
   });
 
   // Friend request endpoints
+  app.post("/api/friends/requests", isAuthenticated, async (req: any, res) => {
+    try {
+      const senderId = req.user?.claims?.sub || req.user?.id;
+      if (!senderId) return res.status(401).json({ error: "Unauthorized" });
+      
+      const { receiverId } = req.body;
+      if (!receiverId) return res.status(400).json({ error: "receiverId is required" });
+      
+      const sender = await storage.getUser(senderId);
+      const receiver = await storage.getUser(receiverId);
+      
+      if (!sender || !receiver) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Check for duplicates: prevent creating request if already pending or accepted
+      const receiverPending = (receiver.pending_requests || []) as string[];
+      const senderFollowing = (sender.following || []) as string[];
+      
+      if (receiverPending.includes(senderId)) {
+        return res.status(409).json({ error: "Follow request already pending" });
+      }
+      
+      if (senderFollowing.includes(receiverId)) {
+        return res.status(409).json({ error: "Already following this user" });
+      }
+
+      // Create follow request: add senderId to receiver's pending_requests and following arrays
+      const updatedPendingRequests = Array.from(new Set([...receiverPending, senderId]));
+      const senderSentRequests = (sender.sent_requests || []) as string[];
+      const updatedSentRequests = Array.from(new Set([...senderSentRequests, receiverId]));
+
+      // Update receiver's pending requests
+      await storage.updateUser(receiverId, {
+        pending_requests: updatedPendingRequests as any,
+      } as any);
+
+      // Update sender's sent requests
+      await storage.updateUser(senderId, {
+        sent_requests: updatedSentRequests as any,
+      } as any);
+
+      const senderUsername = sender.username || sender.firstName || "User";
+      
+      // Emit real-time socket event to receiver
+      messageWss.notifyFollowRequest(receiverId, {
+        id: senderId,
+        senderId,
+        receiverId,
+        senderUsername,
+        message: `${senderUsername} sent you a follow request`,
+        createdAt: new Date().toISOString(),
+      });
+
+      console.log("Follow request created:", { senderId, receiverId, senderUsername });
+      
+      res.json({ 
+        success: true, 
+        request: {
+          id: senderId,
+          senderId,
+          receiverId,
+          senderUsername,
+          createdAt: new Date().toISOString(),
+        }
+      });
+    } catch (error) {
+      console.error("Error creating follow request:", error);
+      res.status(500).json({ error: "Failed to create follow request" });
+    }
+  });
+
   app.get("/api/friends/requests", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;

@@ -204,6 +204,21 @@ class MessageWebSocketServer {
     return delivered;
   }
 
+  notifyFollowRequest(userId: string, followRequest: any) {
+    const event: MessageEvent = {
+      type: 'new_notification',
+      payload: {
+        ...followRequest,
+        type: 'followRequest:new',
+        timestamp: new Date().toISOString()
+      }
+    };
+
+    const delivered = this.broadcastToUser(userId, event);
+    console.log(`[WebSocket] Follow request to ${userId}: ${delivered ? 'delivered' : 'offline'}`);
+    return delivered;
+  }
+
   isUserOnline(userId: string): boolean {
     const clients = this.clients.get(userId);
     return !!clients && clients.length > 0 && clients.some(c => c.ws.readyState === WebSocket.OPEN);

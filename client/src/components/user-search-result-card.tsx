@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { UserBadge } from "./user-badge";
 import { ProfileHoverCard } from "./profile-hover-card";
 import { UserPlus, MessageCircle } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface UserSearchResultCardProps {
   user: {
@@ -24,6 +25,45 @@ interface UserSearchResultCardProps {
 export function UserSearchResultCard({ user, onFollow, onMessage }: UserSearchResultCardProps) {
   const [hoverOpen, setHoverOpen] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const { toast } = useToast();
+
+  const handleFollow = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      setIsLoading(true);
+      const response = await fetch('/api/friends/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ receiverId: user.id })
+      });
+
+      if (response.ok) {
+        setIsFollowing(true);
+        onFollow?.(user.id);
+        toast({
+          title: "Follow request sent",
+          description: `Follow request sent to ${user.firstName}`,
+        });
+      } else {
+        const error = await response.json();
+        toast({
+          title: "Error",
+          description: error.error || "Failed to send follow request",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error sending follow request:", error);
+      toast({
+        title: "Error",
+        description: "Failed to send follow request",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <>
@@ -67,15 +107,12 @@ export function UserSearchResultCard({ user, onFollow, onMessage }: UserSearchRe
           <Button
             size="sm"
             variant={isFollowing ? "secondary" : "default"}
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsFollowing(!isFollowing);
-              onFollow?.(user.id);
-            }}
+            onClick={handleFollow}
+            disabled={isLoading}
             className="flex-shrink-0 text-xs"
             data-testid={`button-follow-card-${user.id}`}
           >
-            {isFollowing ? "Following" : "Follow"}
+            {isLoading ? "..." : isFollowing ? "Following" : "Follow"}
           </Button>
         </div>
       </div>

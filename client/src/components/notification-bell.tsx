@@ -363,12 +363,50 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
   // Listen to real-time events
   useEffect(() => {
     const ws = new WebSocket(
-      `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/api/ws`
+      `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/ws/messages?userId=${localStorage.getItem('userId') || ''}`
     );
 
     ws.onmessage = (event) => {
       try {
         const message = JSON.parse(event.data);
+        console.log("[NotificationBell] WebSocket message:", message);
+
+        // Handle follow requests from the new notification system
+        if (message.type === 'new_notification') {
+          const payload = message.payload;
+          
+          // Handle follow request events
+          if (payload.type === 'followRequest:new') {
+            console.log("[NotificationBell] New follow request:", payload);
+            const newRequest: FollowRequest = {
+              id: payload.senderId,
+              firstName: payload.senderUsername,
+              profileImage: null,
+              createdAt: payload.createdAt,
+              status: 'pending',
+            };
+            setFollowRequests(prev => [newRequest, ...prev]);
+            setHasUnread(true);
+            toast({
+              title: "New Follow Request",
+              description: `${payload.senderUsername} sent you a follow request`,
+            });
+            return;
+          }
+          
+          // Handle other notification types
+          if (payload.type === 'follow' || payload.type === 'follow_accepted') {
+            addNotification({
+              id: `follow-${payload.fromUserId}-${Date.now()}`,
+              type: "message",
+              title: payload.type === 'follow' ? "New Follower" : "Follow Accepted",
+              message: payload.message,
+              timestamp: new Date(),
+            });
+            setHasUnread(true);
+            return;
+          }
+        }
 
         // Filter for mechanic-specific notifications (exclude chat messages)
         if (message.type === "notification") {
