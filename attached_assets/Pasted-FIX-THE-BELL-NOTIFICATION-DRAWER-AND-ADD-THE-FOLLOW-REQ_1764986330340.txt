@@ -1,0 +1,95 @@
+FIX THE BELL NOTIFICATION DRAWER AND ADD THE FOLLOW REQUEST SYSTEM INSIDE IT.
+
+You MUST update the EXISTING Notification Drawer component.  
+Do NOT create a new page.  
+Do NOT create a new route.  
+Everything must appear inside the current right-side bell drawer panel.
+
+-----------------------------------------
+STEP 1 — ADD TWO NEW SECTIONS INSIDE THE DRAWER
+-----------------------------------------
+
+Inside the Notification Drawer, create:
+
+1. A section called “Follow Requests”
+2. A section called “Notifications”
+
+These sections MUST be visible even if empty.
+
+-----------------------------------------
+STEP 2 — DISPLAY PENDING FOLLOW REQUESTS
+-----------------------------------------
+
+Fetch all friendRequests where:
+
+receiverId = currentUserId  
+AND status = "pending"
+
+For each request, display a row with:
+
+- User avatar  
+- Username  
+- Text: “requested to follow you”  
+- Timestamp (e.g., “2m ago”)  
+- Confirm button (accept the request)  
+- Delete button (decline the request)
+
+Rows should be glass-themed and fit the current drawer styling.
+
+-----------------------------------------
+STEP 3 — BUTTON ACTIONS
+-----------------------------------------
+
+When the user presses Confirm:
+- Update the request status to "accepted"
+- Add each user to the other’s followers/following list
+- Remove the request row from the UI immediately
+
+When the user presses Delete:
+- Update status to "declined" OR delete the request
+- Remove from UI immediately
+
+-----------------------------------------
+STEP 4 — DISPLAY REGULAR NOTIFICATIONS
+-----------------------------------------
+
+Under the “Notifications” section, list all general alerts:
+- Message previews
+- System messages
+- Booking alerts
+- Activity notifications
+
+If none exist, show: “No notifications yet.”
+
+-----------------------------------------
+STEP 5 — ENSURE THE DRAWER ACTUALLY RENDERS THESE SECTIONS
+-----------------------------------------
+
+Update the JSX inside the Notification Drawer component so that it renders:
+
+Follow Requests  
+   - List of follow requests  
+
+Notifications  
+   - List of normal notifications  
+
+Make sure BOTH appear when the drawer opens.
+
+-----------------------------------------
+STEP 6 — DO NOT SKIP THIS
+-----------------------------------------
+
+You MUST place this code inside the component used by the bell icon notification drawer.
+
+Example:
+<NotificationDrawer>
+    <Section title="Follow Requests"> ... </Section>
+    <Section title="Notifications"> ... </Section>
+</NotificationDrawer>
+
+If the component uses a different name, insert the same structure.
+
+-----------------------------------------
+
+Implement all of the above directly into the existing bell notification drawer.  
+It must now show follow requests, allow accepting/deleting, and show normal notifications.
