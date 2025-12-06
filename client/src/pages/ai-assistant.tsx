@@ -62,7 +62,6 @@ export default function AIAssistant() {
     return localStorage.getItem("evosync-context-collapsed") === "true";
   });
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [showSuggestions, setShowSuggestions] = useState(true);
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -350,9 +349,6 @@ export default function AIAssistant() {
     e.preventDefault();
     if (!chatMessage.trim()) return;
     
-    // Hide suggestions after first message
-    setShowSuggestions(false);
-    
     // Optimistically add user message to display immediately
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
@@ -471,28 +467,12 @@ export default function AIAssistant() {
     }, 200);
   };
 
-  const suggestionPool = [
+  const smartPrompts = [
     { text: "How much life is left in my brake pads?", icon: AlertTriangle },
     { text: "Estimate repair cost for a bad O₂ sensor", icon: DollarSign },
     { text: "Analyze my fuel efficiency trends", icon: Gauge },
     { text: "Should I switch to synthetic oil?", icon: Droplet },
-    { text: "When is my next scheduled maintenance?", icon: Clock },
-    { text: "What's my vehicle's health score?", icon: Heart },
-    { text: "Estimate tire wear based on mileage", icon: Activity },
-    { text: "Check my battery health status", icon: Zap },
-    { text: "Calculate fuel efficiency improvement", icon: TrendingUp },
-    { text: "What transmission fluid should I use?", icon: Droplet },
-    { text: "Explain my recent diagnostic codes", icon: AlertCircle },
-    { text: "Estimate cost for upcoming repairs", icon: DollarSign },
-    { text: "Schedule my next oil change", icon: Clock },
-    { text: "What's included in my warranty?", icon: BookOpen },
-    { text: "Compare repair vs replace options", icon: Calculator },
   ];
-
-  const smartPrompts = useMemo(() => {
-    const shuffled = [...suggestionPool].sort(() => Math.random() - 0.5);
-    return shuffled.slice(0, 4);
-  }, []);
 
   const quickActions = [
     { label: "Oil Interval", icon: Droplet, prompt: "When is my next oil change due?" },
@@ -519,9 +499,6 @@ export default function AIAssistant() {
   const handleQuickAction = (prompt: string) => {
     console.log('[EvoSync Debug] handleQuickAction CALLED with prompt:', prompt);
     if (!prompt.trim()) return;
-    
-    // Hide suggestions after first message
-    setShowSuggestions(false);
     
     console.log('[EvoSync Debug] Creating user message...');
     // Optimistically add user message to display immediately
@@ -1087,8 +1064,8 @@ export default function AIAssistant() {
             </ScrollArea>
 
             {/* Smart Prompts (when empty) - Above Input Bar */}
-            {chatHistory.length === 0 && !streamingMessage && !isStreaming && showSuggestions && (
-              <div className="flex-shrink-0 px-6 py-4 border-t border-primary/10 space-y-3 transition-all duration-300" style={{ maxHeight: showSuggestions ? '200px' : '0px', overflow: 'hidden', opacity: showSuggestions ? 1 : 0 }}>
+            {chatHistory.length === 0 && !streamingMessage && !isStreaming && (
+              <div className="flex-shrink-0 px-6 py-4 border-t border-primary/10 space-y-3">
                 <p className="text-sm font-semibold text-muted-foreground">Try Asking Me About...</p>
                 <div className="flex gap-3 overflow-x-auto pb-2 -mx-2 px-2 scroll-smooth">
                   {smartPrompts.map((prompt) => (
