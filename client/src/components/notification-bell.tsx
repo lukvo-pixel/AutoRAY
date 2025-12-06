@@ -23,6 +23,8 @@ function getNotificationIcon(type: string) {
       return <Zap className="h-4 w-4 text-blue-400" />;
     case "message":
       return <MessageSquare className="h-4 w-4 text-blue-400" />;
+    case "followRequest":
+      return <UserPlus className="h-4 w-4 text-green-400" />;
     default:
       return <Bell className="h-4 w-4 text-primary" />;
   }
@@ -30,7 +32,7 @@ function getNotificationIcon(type: string) {
 
 export interface MechanicNotification {
   id: string;
-  type: "booking_created" | "booking_canceled" | "appointment_updated" | "system_alert" | "maintenance_reminder" | "message";
+  type: "booking_created" | "booking_canceled" | "appointment_updated" | "system_alert" | "maintenance_reminder" | "message" | "followRequest";
   title: string;
   message: string;
   timestamp: Date;

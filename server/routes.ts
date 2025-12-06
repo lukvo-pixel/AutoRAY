@@ -6330,24 +6330,31 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       const { targetUserId } = req.body;
       const userId = req.user?.claims?.sub || req.user?.id;
       
+      console.log("[/api/vizo/send-friend-request] Called with senderId:", userId, "targetUserId:", targetUserId);
+      
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (!targetUserId) return res.status(400).json({ error: "Target user ID required" });
       if (userId === targetUserId) return res.status(400).json({ error: "Cannot send request to yourself" });
       
       // Create friend request record
       const friendRequest = await storage.createFriendRequest(userId, targetUserId);
+      console.log("[/api/vizo/send-friend-request] Friend request created:", friendRequest.id);
       
       // Get or create conversation
       const conversation = await storage.getOrCreateVizoConversation(userId, targetUserId);
+      console.log("[/api/vizo/send-friend-request] Conversation ready:", conversation.id);
       
       // Send friend request message
       const sender = await storage.getUser(userId);
       const friendRequestMessage = `Hey! I'd like to connect with you!`;
       
       const message = await storage.sendFriendMessage(conversation.id, userId, friendRequestMessage, "text", null);
+      console.log("[/api/vizo/send-friend-request] Message sent");
       
       // Notify the other user via WebSocket with friend request event
       const receiverId = conversation.user1Id === userId ? conversation.user2Id : conversation.user1Id;
+      console.log("[/api/vizo/send-friend-request] Notifying receiverId:", receiverId, "with friendRequest:", friendRequest.id);
+      
       messageWss.notifyFollowRequest(receiverId, {
         id: friendRequest.id,
         senderId: userId,
@@ -6355,6 +6362,7 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
         senderImage: sender?.profileImage
       });
       
+      console.log("[/api/vizo/send-friend-request] Complete - success");
       res.json({ success: true, conversationId: conversation.id, message, friendRequest });
     } catch (error) {
       console.error("[/api/vizo/send-friend-request] Error:", error);
