@@ -1,0 +1,120 @@
+THE NOTIFICATION SYSTEM IS NOT WORKING AT ALL.
+
+Follow requests, new followers, and follow acceptance notifications are NOT appearing because THE BACKEND IS NOT CREATING OR RETURNING ANY NOTIFICATION DATA.
+
+You MUST fix the entire follow + notification pipeline.
+
+------------------------------------------------------------
+STEP 1 — FIX FOLLOW REQUEST CREATION
+------------------------------------------------------------
+When a user taps the Follow button:
+- Create a friendRequest entry in the database:
+  {
+    id: uuid(),
+    senderId,
+    receiverId,
+    status: "pending",
+    createdAt: new Date()
+  }
+
+- Do NOT skip this step.
+- Do NOT return empty data.
+
+If senderId+receiverId already has a pending request → return it instead of creating a new one.
+
+------------------------------------------------------------
+STEP 2 — SEND REALTIME FOLLOW REQUEST TO RECEIVER
+------------------------------------------------------------
+After saving the friendRequest,
+emit a socket event:
+
+io.to(receiverId).emit("followRequest:new", {
+  id,
+  senderId,
+  receiverId,
+  status: "pending",
+  createdAt
+});
+
+The receiver MUST be able to see this instantly.
+
+------------------------------------------------------------
+STEP 3 — FIX THE API THAT RETURNS PENDING FOLLOW REQUESTS
+------------------------------------------------------------
+GET /api/friendRequests?receiverId=<id>&status=pending
+
+This must return:
+[
+  {
+    id,
+    senderId,
+    sender: { username, avatar },
+    createdAt
+  }
+]
+
+If this endpoint returns an empty array even when a request exists, FIX IT.
+
+------------------------------------------------------------
+STEP 4 — FIX FOLLOW ACCEPT LOGIC
+------------------------------------------------------------
+When the receiver taps Confirm:
+- Update status = "accepted"
+- Add both users to each other's followers table
+- Create two notifications:
+
+1) For receiver:
+   {
+     userId: receiverId,
+     type: "follow_accepted",
+     fromUserId: senderId,
+     message: `${sender.username} is now following you`,
+     createdAt: new Date()
+   }
+
+2) For sender:
+   {
+     userId: senderId,
+     type: "follow_approved",
+     fromUserId: receiverId,
+     message: `You are now following ${receiver.username}`,
+     createdAt: new Date()
+   }
+
+------------------------------------------------------------
+STEP 5 — FIX GENERAL NOTIFICATIONS FETCH
+------------------------------------------------------------
+GET /api/notifications?userId=<id>
+
+This MUST return:
+- follow_accepted notifications
+- follow_approved notifications
+- any other notifications
+
+If this is returning [], FIX IT.
+
+------------------------------------------------------------
+STEP 6 — FRONTEND: UPDATE STATE WHEN SOCKET EVENT ARRIVES
+------------------------------------------------------------
+When socket receives:
+socket.on("followRequest:new", (data) => {
+  setFollowRequests(prev => [data, ...prev]);
+});
+
+When notifications are fetched:
+setNotifications(data);
+
+------------------------------------------------------------
+STEP 7 — TEST BOTH DIRECTIONS
+------------------------------------------------------------
+User A follows User B:
+- User B MUST receive a follow request in drawer
+
+User B confirms:
+- Both MUST get new notifications under GENERAL NOTIFICATIONS
+
+User A follows again:
+- No duplicates should appear
+
+THIS NEEDS TO BE FIXED NOW.  
+THE PROBLEM IS NOT THE UI — THE BACKEND IS NEVER CREATING OR RETURNING NOTIFICATIONS.

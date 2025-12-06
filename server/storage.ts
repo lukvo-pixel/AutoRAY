@@ -1876,7 +1876,9 @@ export class DatabaseStorage implements IStorage {
 
   // Notification operations
   async createNotification(notification: InsertNotification): Promise<Notification> {
-    const [result] = await db.insert(notifications).values(notification).returning();
+    console.log("[Storage] Creating notification:", notification);
+    const [result] = await db.insert(notifications).values({ ...notification, read: false }).returning();
+    console.log("[Storage] Notification created:", result);
     return result;
   }
 

@@ -3496,42 +3496,49 @@ You behave EXACTLY like a real professional mechanic.
         const requesterUsername = requester.username || requester.firstName || "User";
         const currentUsername = currentUser.username || currentUser.firstName || "User";
 
+        console.log("[Accept] Creating notifications for:", { userId, requesterId, requesterUsername, currentUsername });
+
         // Notification for receiver: "User X started following you"
-        await storage.createNotification({
+        const notif1 = await storage.createNotification({
           userId: userId,
           senderId: requesterId,
           title: "New Follower",
           message: `${requesterUsername} started following you`,
           type: "follow",
         });
+        console.log("[Accept] Notif1 created:", notif1);
 
         // Notification for sender: "You are now following User Y"
-        await storage.createNotification({
+        const notif2 = await storage.createNotification({
           userId: requesterId,
           senderId: userId,
           title: "Follow Accepted",
           message: `You are now following ${currentUsername}`,
           type: "follow_accepted",
         });
+        console.log("[Accept] Notif2 created:", notif2);
 
         // Emit real-time WebSocket notification to both users
-        messageWss.notifyNewNotification(userId, {
+        const deliveredToReceiver = messageWss.notifyNewNotification(userId, {
           type: "follow",
           fromUserId: requesterId,
           fromUsername: requesterUsername,
           message: `${requesterUsername} started following you`,
         });
+        console.log("[Accept] Socket notif to receiver:", { userId, delivered: deliveredToReceiver });
 
-        messageWss.notifyNewNotification(requesterId, {
+        const deliveredToSender = messageWss.notifyNewNotification(requesterId, {
           type: "follow_accepted",
           fromUserId: userId,
           fromUsername: currentUsername,
           message: `You are now following ${currentUsername}`,
         });
+        console.log("[Accept] Socket notif to sender:", { requesterId, delivered: deliveredToSender });
 
-        console.log("Follow notifications created:", { userId, requesterId });
+        console.log("[Accept] Follow notifications completed successfully");
       } catch (notifError) {
-        console.warn("Failed to create follow notifications:", notifError);
+        console.error("[Accept] Error creating follow notifications:", notifError);
+        throw notifError;
       }
 
       // Re-fetch both users to verify

@@ -1315,6 +1315,7 @@ export const notifications = pgTable("notifications", {
 export const insertNotificationSchema = createInsertSchema(notifications).omit({
   id: true,
   createdAt: true,
+  read: true,
 });
 
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
