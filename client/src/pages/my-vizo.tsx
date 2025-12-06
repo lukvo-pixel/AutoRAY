@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Heart, MessageCircle, Trash2, Play, Music2, Eye, Lock } from "lucide-react";
+import { Heart, MessageCircle, Trash2, Play, Music2, Eye, Lock, Plus } from "lucide-react";
+import { VizoUploadModal } from "@/components/vizo-upload-modal";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -18,6 +19,7 @@ type UserVizo = BaseUserVizo & {
 export default function MyVizo() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedVizoId, setSelectedVizoId] = useState<string | null>(null);
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -80,23 +82,28 @@ export default function MyVizo() {
 
   if (myVizos.length === 0) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-center max-w-md p-8">
-          <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-            <Play className="w-12 h-12 text-primary" />
+      <>
+        <div className="flex items-center justify-center h-screen">
+          <div className="text-center max-w-md p-8">
+            <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+              <Play className="w-12 h-12 text-primary" />
+            </div>
+            <h2 className="text-2xl font-bold mb-2">No Vizo Clips Yet</h2>
+            <p className="text-muted-foreground mb-6">
+              You haven't posted any Vizo Clips yet. Upload your first one!
+            </p>
+            <Button
+              onClick={() => setUploadModalOpen(true)}
+              className="bg-gradient-to-r from-primary to-accent text-white font-semibold"
+              data-testid="button-upload-first-vizo"
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              Upload Your First Clip
+            </Button>
           </div>
-          <h2 className="text-2xl font-bold mb-2">No Vizo Clips Yet</h2>
-          <p className="text-muted-foreground mb-6">
-            You haven't posted any Vizo Clips yet. Head to the Vizo Clips feed to create your first one!
-          </p>
-          <Button
-            onClick={() => window.location.href = "/vizo"}
-            data-testid="button-goto-vizo"
-          >
-            Go to Vizo Clips Feed
-          </Button>
         </div>
-      </div>
+        <VizoUploadModal open={uploadModalOpen} onOpenChange={setUploadModalOpen} />
+      </>
     );
   }
 
@@ -104,13 +111,23 @@ export default function MyVizo() {
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-accent/5 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-2">
-            My Vizo Clips
-          </h1>
-          <p className="text-muted-foreground">
-            {myVizos.length} {myVizos.length === 1 ? 'Vizo Clip' : 'Vizo Clips'}
-          </p>
+        <div className="mb-8 flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-2">
+              My Vizo Clips
+            </h1>
+            <p className="text-muted-foreground">
+              {myVizos.length} {myVizos.length === 1 ? 'Vizo Clip' : 'Vizo Clips'}
+            </p>
+          </div>
+          <Button
+            onClick={() => setUploadModalOpen(true)}
+            className="bg-gradient-to-r from-primary to-accent text-white font-semibold"
+            data-testid="button-upload-vizo"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            Upload
+          </Button>
         </div>
 
         {/* Vizos Grid */}
@@ -221,6 +238,9 @@ export default function MyVizo() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Upload Modal */}
+      <VizoUploadModal open={uploadModalOpen} onOpenChange={setUploadModalOpen} />
     </div>
   );
 }
