@@ -36,7 +36,6 @@ export default function ExploreCarFinder() {
   const { isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState<MarketplaceTab>("used");
   
-  // Filter states
   const [selectedMake, setSelectedMake] = useState("");
   const [selectedModel, setSelectedModel] = useState("");
   const [priceRange, setPriceRange] = useState([0, 500000]);
@@ -47,7 +46,6 @@ export default function ExploreCarFinder() {
   const [selectedTransmissions, setSelectedTransmissions] = useState<string[]>([]);
   const [location, setLocation] = useState("");
 
-  // Fetch listings
   const { data: allListings = [], isLoading: listingsLoading } = useQuery({
     queryKey: ["/api/car-listings"],
     queryFn: async () => {
@@ -57,7 +55,6 @@ export default function ExploreCarFinder() {
     },
   });
 
-  // Derive filters from listings (DYNAMIC)
   const { makes, modelsByMake, bodyTypes, years, fuelTypes, transmissions } = useMemo(() => {
     const makes = Array.from(new Set(allListings.map((c: CarListing) => c.make))).sort() as string[];
     const bodyTypes = Array.from(new Set(allListings.map((c: CarListing) => c.bodyType))).sort() as string[];
@@ -78,7 +75,6 @@ export default function ExploreCarFinder() {
 
   const availableModels = selectedMake && modelsByMake[selectedMake] ? modelsByMake[selectedMake] : [];
 
-  // FILTER LOGIC
   const filteredCars = useMemo(() => {
     return allListings.filter((car: CarListing) => {
       if (selectedMake && car.make !== selectedMake) return false;
@@ -115,7 +111,6 @@ export default function ExploreCarFinder() {
     });
   }, [allListings, selectedMake, selectedModel, priceRange, selectedYears, selectedBodyTypes, selectedMileage, selectedFuelTypes, selectedTransmissions, location]);
 
-  // Count active filters
   const activeFilterCount = [
     selectedMake ? 1 : 0,
     selectedModel ? 1 : 0,
@@ -151,11 +146,12 @@ export default function ExploreCarFinder() {
   const FilterButton = ({ isSelected, onClick, children }: { isSelected: boolean; onClick: () => void; children: React.ReactNode }) => (
     <button
       onClick={onClick}
-      className="px-4 py-2.5 rounded-full text-sm font-light transition-all duration-200 border"
+      className="px-4 py-2.5 rounded-full text-sm font-light transition-all duration-200 hover:scale-105"
       style={{
-        background: isSelected ? "rgba(255, 255, 255, 0.15)" : "rgba(255, 255, 255, 0.06)",
-        border: isSelected ? "1px solid rgba(255, 255, 255, 0.3)" : "1px solid rgba(255, 255, 255, 0.12)",
-        color: isSelected ? "#FFFFFF" : "rgba(255, 255, 255, 0.65)",
+        background: isSelected ? "rgba(0, 200, 255, 0.25)" : "rgba(100, 180, 255, 0.1)",
+        border: isSelected ? "1px solid rgba(0, 200, 255, 0.6)" : "1px solid rgba(100, 180, 255, 0.3)",
+        color: isSelected ? "#00E5FF" : "rgba(150, 200, 255, 0.8)",
+        boxShadow: isSelected ? "0 0 15px rgba(0, 200, 255, 0.3)" : "none"
       }}
     >
       {children}
@@ -163,30 +159,71 @@ export default function ExploreCarFinder() {
   );
 
   return (
-    <div className="min-h-screen bg-[#0D0D0D]" style={{
-      background: "radial-gradient(ellipse at center, #0D0D0D 0%, #080808 100%)",
+    <div className="min-h-screen relative overflow-hidden" style={{
+      background: "linear-gradient(135deg, #0a1128 0%, #1a0f3c 50%, #0f1a35 100%)",
       backgroundAttachment: "fixed"
     }}>
+      {/* Animated Gradient Orbs */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div style={{
+          position: "absolute",
+          width: "400px",
+          height: "400px",
+          background: "radial-gradient(circle, rgba(0, 200, 255, 0.12) 0%, transparent 70%)",
+          borderRadius: "50%",
+          top: "-100px",
+          left: "-100px",
+          animation: "float 8s ease-in-out infinite"
+        }} />
+        <div style={{
+          position: "absolute",
+          width: "350px",
+          height: "350px",
+          background: "radial-gradient(circle, rgba(150, 100, 255, 0.1) 0%, transparent 70%)",
+          borderRadius: "50%",
+          bottom: "50px",
+          right: "100px",
+          animation: "float 10s ease-in-out infinite"
+        }} />
+        <div style={{
+          position: "absolute",
+          width: "300px",
+          height: "300px",
+          background: "radial-gradient(circle, rgba(100, 200, 255, 0.08) 0%, transparent 70%)",
+          borderRadius: "50%",
+          top: "40%",
+          right: "-50px",
+          animation: "float 12s ease-in-out infinite"
+        }} />
+      </div>
+
       {/* Header */}
       <div className="sticky top-0 z-40" style={{
-        background: "rgba(255, 255, 255, 0.03)",
+        background: "linear-gradient(90deg, rgba(10, 17, 40, 0.8) 0%, rgba(26, 15, 60, 0.8) 100%)",
         backdropFilter: "blur(25px)",
-        borderBottom: "1px solid rgba(255, 255, 255, 0.06)"
+        borderBottom: "1px solid rgba(0, 200, 255, 0.15)"
       }}>
         <div className="max-w-full px-8 py-6">
-          <h1 className="text-4xl font-light text-white mb-1" style={{ letterSpacing: "0.02em" }}>
+          <h1 className="text-4xl font-light mb-1" style={{
+            letterSpacing: "0.02em",
+            background: "linear-gradient(90deg, #00E5FF 0%, #00B8E6 100%)",
+            backgroundClip: "text",
+            WebkitBackgroundClip: "text",
+            color: "transparent",
+            textShadow: "0 0 30px rgba(0, 200, 255, 0.3)"
+          }}>
             Car Finder
           </h1>
-          <p className="text-sm text-white/60 font-light">Discover and compare vehicles</p>
+          <p className="text-sm text-blue-200/60 font-light">Discover and compare vehicles</p>
         </div>
       </div>
 
       {/* Tab Navigation */}
-      <div className="sticky top-[88px] z-40" style={{
-        background: "rgba(255, 255, 255, 0.02)",
+      <div style={{
+        background: "rgba(10, 17, 40, 0.4)",
         backdropFilter: "blur(20px)",
-        borderBottom: "1px solid rgba(255, 255, 255, 0.05)"
-      }}>
+        borderBottom: "1px solid rgba(0, 200, 255, 0.1)"
+      }} className="sticky top-[88px] z-40">
         <div className="max-w-full px-8 flex gap-12">
           {["used", "new", ...(isAuthenticated ? ["seller"] : [])].map(tab => (
             <button
@@ -194,8 +231,9 @@ export default function ExploreCarFinder() {
               onClick={() => setActiveTab(tab as MarketplaceTab)}
               className="py-4 font-light text-sm transition-all relative"
               style={{
-                color: activeTab === tab ? "#FFFFFF" : "rgba(255, 255, 255, 0.4)",
-                borderBottom: activeTab === tab ? "1px solid rgba(255, 255, 255, 0.3)" : "1px solid transparent"
+                color: activeTab === tab ? "#00E5FF" : "rgba(150, 200, 255, 0.6)",
+                borderBottom: activeTab === tab ? "2px solid #00E5FF" : "2px solid transparent",
+                boxShadow: activeTab === tab ? "0 -10px 20px rgba(0, 200, 255, 0.2)" : "none"
               }}
               data-testid={`button-${tab}-tab`}
             >
@@ -207,36 +245,49 @@ export default function ExploreCarFinder() {
         </div>
       </div>
 
-      {/* Main Content - Two Column Layout */}
+      {/* Main Content */}
       <div className="flex h-[calc(100vh-176px)] relative z-0">
-        {/* LEFT PANEL - Modernized Filter Panel */}
-        <div className="w-96 overflow-y-auto p-6" style={{
-          borderRight: "1px solid rgba(255, 255, 255, 0.05)"
+        {/* LEFT PANEL - Filter */}
+        <div className="w-96 overflow-y-auto p-6 relative" style={{
+          borderRight: "1px solid rgba(0, 200, 255, 0.1)"
         }}>
-          {/* Modernized Filter Container */}
+          {/* Gradient glow behind filter panel */}
           <div style={{
-            background: "rgba(255, 255, 255, 0.04)",
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: "300px",
+            background: "linear-gradient(180deg, rgba(0, 200, 255, 0.1) 0%, transparent 100%)",
+            pointerEvents: "none"
+          }} />
+
+          {/* Filter Container */}
+          <div style={{
+            background: "rgba(15, 25, 50, 0.5)",
             backdropFilter: "blur(24px)",
-            border: "1px solid rgba(255, 255, 255, 0.08)",
+            border: "1px solid rgba(0, 200, 255, 0.2)",
             borderRadius: "20px",
-            padding: "24px"
+            padding: "24px",
+            boxShadow: "0 0 30px rgba(0, 200, 255, 0.1), inset 0 0 20px rgba(0, 200, 255, 0.05)",
+            position: "relative",
+            zIndex: 10
           }} className="space-y-6">
-            {/* Filter Header with Reset */}
+            {/* Header */}
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-light text-white">Filters</h2>
-                <p className="text-xs text-white/50 font-light mt-0.5">{activeFilterCount} active</p>
+                <h2 className="text-lg font-light" style={{ color: "#00E5FF" }}>Filters</h2>
+                <p className="text-xs text-blue-200/50 font-light mt-0.5">{activeFilterCount} active</p>
               </div>
               {activeFilterCount > 0 && (
                 <button
                   onClick={resetFilters}
-                  className="p-2 rounded-lg transition-all"
+                  className="p-2 rounded-lg transition-all hover:scale-110"
                   style={{
-                    background: "rgba(255, 255, 255, 0.08)",
-                    color: "rgba(255, 255, 255, 0.6)",
-                    border: "1px solid rgba(255, 255, 255, 0.1)"
+                    background: "rgba(0, 200, 255, 0.1)",
+                    border: "1px solid rgba(0, 200, 255, 0.3)",
+                    color: "rgba(0, 200, 255, 0.8)"
                   }}
-                  title="Reset all filters"
                   data-testid="button-reset-filters"
                 >
                   <RotateCcw className="h-4 w-4" />
@@ -244,10 +295,10 @@ export default function ExploreCarFinder() {
               )}
             </div>
 
-            {/* Make & Model Section */}
+            {/* Make & Model */}
             <div className="space-y-3">
-              <h3 className="text-sm font-light text-white flex items-center gap-2">
-                <Car className="h-4 w-4 text-white/60" />
+              <h3 className="text-sm font-light text-blue-200 flex items-center gap-2">
+                <Car className="h-4 w-4 text-cyan-400" />
                 Make & Model
               </h3>
               <div className="space-y-2">
@@ -257,7 +308,12 @@ export default function ExploreCarFinder() {
                     setSelectedMake(e.target.value);
                     setSelectedModel("");
                   }}
-                  className="w-full px-3.5 py-2.5 bg-white/8 border border-white/10 rounded-lg text-white text-sm font-light focus:outline-none transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-lg text-sm font-light focus:outline-none transition-all"
+                  style={{
+                    background: "rgba(50, 100, 150, 0.2)",
+                    border: "1px solid rgba(0, 200, 255, 0.3)",
+                    color: "#E0E7FF"
+                  }}
                   data-testid="select-filter-make"
                 >
                   <option value="">All Makes</option>
@@ -269,7 +325,12 @@ export default function ExploreCarFinder() {
                   value={selectedModel}
                   onChange={(e) => setSelectedModel(e.target.value)}
                   disabled={!selectedMake}
-                  className="w-full px-3.5 py-2.5 bg-white/8 border border-white/10 rounded-lg text-white text-sm font-light focus:outline-none transition-all disabled:opacity-50"
+                  className="w-full px-3.5 py-2.5 rounded-lg text-sm font-light focus:outline-none transition-all disabled:opacity-50"
+                  style={{
+                    background: "rgba(50, 100, 150, 0.2)",
+                    border: "1px solid rgba(0, 200, 255, 0.3)",
+                    color: "#E0E7FF"
+                  }}
                   data-testid="select-filter-model"
                 >
                   <option value="">All Models</option>
@@ -281,12 +342,12 @@ export default function ExploreCarFinder() {
             </div>
 
             {/* Divider */}
-            <div style={{ height: "1px", background: "rgba(255, 255, 255, 0.08)" }} />
+            <div style={{ height: "1px", background: "rgba(0, 200, 255, 0.1)" }} />
 
-            {/* Year & Mileage Section */}
+            {/* Year & Mileage */}
             <div className="space-y-4">
               <div className="space-y-3">
-                <h3 className="text-sm font-light text-white">Year</h3>
+                <h3 className="text-sm font-light text-blue-200">Year</h3>
                 <div className="flex flex-wrap gap-2">
                   {["2015–2018", "2019–2021", "2022+"].map(year => (
                     <FilterButton
@@ -301,8 +362,8 @@ export default function ExploreCarFinder() {
               </div>
 
               <div className="space-y-3">
-                <h3 className="text-sm font-light text-white flex items-center gap-2">
-                  <Gauge className="h-4 w-4 text-white/60" />
+                <h3 className="text-sm font-light text-blue-200 flex items-center gap-2">
+                  <Gauge className="h-4 w-4 text-cyan-400" />
                   Mileage
                 </h3>
                 <div className="flex flex-wrap gap-2">
@@ -320,14 +381,13 @@ export default function ExploreCarFinder() {
             </div>
 
             {/* Divider */}
-            <div style={{ height: "1px", background: "rgba(255, 255, 255, 0.08)" }} />
+            <div style={{ height: "1px", background: "rgba(0, 200, 255, 0.1)" }} />
 
-            {/* Vehicle Specs Section */}
+            {/* Vehicle Specs */}
             <div className="space-y-4">
-              {/* Body Type */}
               <div className="space-y-3">
-                <h3 className="text-sm font-light text-white flex items-center gap-2">
-                  <PaletteIcon className="h-4 w-4 text-white/60" />
+                <h3 className="text-sm font-light text-blue-200 flex items-center gap-2">
+                  <PaletteIcon className="h-4 w-4 text-cyan-400" />
                   Body Type
                 </h3>
                 <div className="flex flex-wrap gap-2">
@@ -343,11 +403,10 @@ export default function ExploreCarFinder() {
                 </div>
               </div>
 
-              {/* Fuel Type */}
               {fuelTypes.length > 0 && (
                 <div className="space-y-3">
-                  <h3 className="text-sm font-light text-white flex items-center gap-2">
-                    <Zap className="h-4 w-4 text-white/60" />
+                  <h3 className="text-sm font-light text-blue-200 flex items-center gap-2">
+                    <Zap className="h-4 w-4 text-cyan-400" />
                     Fuel Type
                   </h3>
                   <div className="flex flex-wrap gap-2">
@@ -364,11 +423,10 @@ export default function ExploreCarFinder() {
                 </div>
               )}
 
-              {/* Transmission */}
               {transmissions.length > 0 && (
                 <div className="space-y-3">
-                  <h3 className="text-sm font-light text-white flex items-center gap-2">
-                    <Cog className="h-4 w-4 text-white/60" />
+                  <h3 className="text-sm font-light text-blue-200 flex items-center gap-2">
+                    <Cog className="h-4 w-4 text-cyan-400" />
                     Transmission
                   </h3>
                   <div className="flex flex-wrap gap-2">
@@ -387,12 +445,12 @@ export default function ExploreCarFinder() {
             </div>
 
             {/* Divider */}
-            <div style={{ height: "1px", background: "rgba(255, 255, 255, 0.08)" }} />
+            <div style={{ height: "1px", background: "rgba(0, 200, 255, 0.1)" }} />
 
-            {/* Price Range Section */}
+            {/* Price Range */}
             <div className="space-y-4">
-              <h3 className="text-sm font-light text-white flex items-center gap-2">
-                <DollarSign className="h-4 w-4 text-white/60" />
+              <h3 className="text-sm font-light text-blue-200 flex items-center gap-2">
+                <DollarSign className="h-4 w-4 text-cyan-400" />
                 Price Range
               </h3>
               <div className="space-y-3">
@@ -402,34 +460,44 @@ export default function ExploreCarFinder() {
                     min="0"
                     value={priceRange[0]}
                     onChange={(e) => setPriceRange([Math.min(Number(e.target.value), priceRange[1]), priceRange[1]])}
-                    className="flex-1 px-3 py-2.5 bg-white/8 border border-white/10 rounded-lg text-white text-xs font-light focus:outline-none"
+                    className="flex-1 px-3 py-2.5 rounded-lg text-xs font-light focus:outline-none"
+                    style={{
+                      background: "rgba(50, 100, 150, 0.2)",
+                      border: "1px solid rgba(0, 200, 255, 0.3)",
+                      color: "#E0E7FF"
+                    }}
                     placeholder="Min"
                     data-testid="input-price-min"
                   />
-                  <span className="text-white/40 text-xs font-light">–</span>
+                  <span className="text-cyan-400/60 text-xs font-light">–</span>
                   <input
                     type="number"
                     max="500000"
                     value={priceRange[1]}
                     onChange={(e) => setPriceRange([priceRange[0], Math.max(Number(e.target.value), priceRange[0])])}
-                    className="flex-1 px-3 py-2.5 bg-white/8 border border-white/10 rounded-lg text-white text-xs font-light focus:outline-none"
+                    className="flex-1 px-3 py-2.5 rounded-lg text-xs font-light focus:outline-none"
+                    style={{
+                      background: "rgba(50, 100, 150, 0.2)",
+                      border: "1px solid rgba(0, 200, 255, 0.3)",
+                      color: "#E0E7FF"
+                    }}
                     placeholder="Max"
                     data-testid="input-price-max"
                   />
                 </div>
-                <div className="px-3 py-2 rounded-lg" style={{ background: "rgba(255, 255, 255, 0.04)" }}>
-                  <p className="text-xs text-white/50 font-light text-center">${priceRange[0].toLocaleString()} – ${priceRange[1].toLocaleString()}</p>
+                <div className="px-3 py-2 rounded-lg" style={{ background: "rgba(0, 200, 255, 0.05)" }}>
+                  <p className="text-xs text-cyan-300/70 font-light text-center">${priceRange[0].toLocaleString()} – ${priceRange[1].toLocaleString()}</p>
                 </div>
               </div>
             </div>
 
             {/* Divider */}
-            <div style={{ height: "1px", background: "rgba(255, 255, 255, 0.08)" }} />
+            <div style={{ height: "1px", background: "rgba(0, 200, 255, 0.1)" }} />
 
-            {/* Location Section */}
+            {/* Location */}
             <div className="space-y-3">
-              <h3 className="text-sm font-light text-white flex items-center gap-2">
-                <MapPinIcon className="h-4 w-4 text-white/60" />
+              <h3 className="text-sm font-light text-blue-200 flex items-center gap-2">
+                <MapPinIcon className="h-4 w-4 text-cyan-400" />
                 Location
               </h3>
               <input
@@ -437,32 +505,51 @@ export default function ExploreCarFinder() {
                 placeholder="City, State..."
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-white/8 border border-white/10 rounded-lg text-white text-sm font-light focus:outline-none transition-all placeholder:text-white/40"
+                className="w-full px-3.5 py-2.5 rounded-lg text-sm font-light focus:outline-none transition-all"
+                style={{
+                  background: "rgba(50, 100, 150, 0.2)",
+                  border: "1px solid rgba(0, 200, 255, 0.3)",
+                  color: "#E0E7FF"
+                }}
                 data-testid="input-location"
               />
             </div>
           </div>
         </div>
 
-        {/* RIGHT PANEL - Results Grid */}
-        <div className="flex-1 overflow-y-auto p-8">
-          <div className="space-y-8">
-            {/* Header Row */}
+        {/* RIGHT PANEL - Results */}
+        <div className="flex-1 overflow-y-auto p-8 relative">
+          {/* Spotlight effect */}
+          <div style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "500px",
+            height: "500px",
+            background: "radial-gradient(circle, rgba(0, 200, 255, 0.15) 0%, transparent 70%)",
+            filter: "blur(60px)",
+            pointerEvents: "none"
+          }} />
+
+          <div className="space-y-8 relative z-10">
+            {/* Header */}
             <div className="flex items-center justify-between gap-8">
               <div>
-                <h2 className="text-4xl font-light text-white">
+                <h2 className="text-4xl font-light" style={{ color: "#E0E7FF" }}>
                   {filteredCars.length}
                 </h2>
-                <p className="text-sm text-white/60 font-light mt-2">
+                <p className="text-sm text-blue-200/60 font-light mt-2">
                   {filteredCars.length === 1 ? "Vehicle" : "Vehicles"} {activeTab === "used" ? "Available" : "Found"}
                 </p>
               </div>
               <button
                 onClick={() => navigate("/marketplace/list-car")}
-                className="px-6 py-3 font-light text-sm text-white rounded-full transition-all flex items-center gap-2"
+                className="px-6 py-3 font-light text-sm rounded-full transition-all flex items-center gap-2 hover:scale-105"
                 style={{
-                  background: "rgba(255, 255, 255, 0.08)",
-                  border: "1px solid rgba(255, 255, 255, 0.15)"
+                  background: "rgba(0, 200, 255, 0.15)",
+                  border: "1px solid rgba(0, 200, 255, 0.4)",
+                  color: "#00E5FF",
+                  boxShadow: "0 0 20px rgba(0, 200, 255, 0.2)"
                 }}
                 data-testid="button-list-car"
               >
@@ -471,10 +558,10 @@ export default function ExploreCarFinder() {
               </button>
             </div>
 
-            {/* Results Grid */}
+            {/* Results */}
             {listingsLoading ? (
               <div className="text-center py-20">
-                <p className="text-white/60 font-light">Loading vehicles...</p>
+                <p className="text-blue-200/60 font-light">Loading vehicles...</p>
               </div>
             ) : filteredCars.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -482,77 +569,75 @@ export default function ExploreCarFinder() {
                   <div
                     key={car.id}
                     onClick={() => navigate(`/car/${car.id}`)}
-                    className="cursor-pointer group rounded-xl overflow-hidden flex flex-col h-full transition-all"
+                    className="cursor-pointer group rounded-xl overflow-hidden flex flex-col h-full transition-all hover:scale-105"
                     style={{
-                      background: "rgba(255, 255, 255, 0.03)",
-                      border: "1px solid rgba(255, 255, 255, 0.08)",
-                      backdropFilter: "blur(20px)"
+                      background: "linear-gradient(135deg, rgba(15, 25, 50, 0.6) 0%, rgba(30, 20, 60, 0.6) 100%)",
+                      border: "1px solid rgba(0, 200, 255, 0.2)",
+                      backdropFilter: "blur(22px)",
+                      boxShadow: "0 0 25px rgba(0, 200, 255, 0.1), inset 0 0 15px rgba(0, 200, 255, 0.05)"
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "rgba(255, 255, 255, 0.05)";
-                      e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.15)";
-                      e.currentTarget.style.boxShadow = "0 0 30px rgba(255, 255, 255, 0.1)";
+                      e.currentTarget.style.borderColor = "rgba(0, 200, 255, 0.5)";
+                      e.currentTarget.style.boxShadow = "0 0 40px rgba(0, 200, 255, 0.25), inset 0 0 20px rgba(0, 200, 255, 0.1)";
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "rgba(255, 255, 255, 0.03)";
-                      e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.08)";
-                      e.currentTarget.style.boxShadow = "none";
+                      e.currentTarget.style.borderColor = "rgba(0, 200, 255, 0.2)";
+                      e.currentTarget.style.boxShadow = "0 0 25px rgba(0, 200, 255, 0.1), inset 0 0 15px rgba(0, 200, 255, 0.05)";
                     }}
                     data-testid={`card-car-${car.id}`}
                   >
-                    {/* Image - Fixed Height */}
-                    <div className="w-full h-48 bg-white/5 flex items-center justify-center overflow-hidden relative flex-shrink-0">
+                    <div className="w-full h-48 bg-gradient-to-br from-cyan-500/10 to-purple-500/10 flex items-center justify-center overflow-hidden relative flex-shrink-0">
                       {car.photos?.[0] ? (
                         <img src={car.photos[0]} alt={`${car.year} ${car.make} ${car.model}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                       ) : (
-                        <Car className="h-24 w-24 text-white/10" />
+                        <Car className="h-24 w-24 text-cyan-500/20" />
                       )}
                     </div>
 
-                    {/* Content - Flex Grow */}
                     <div className="p-5 space-y-4 flex-1 flex flex-col justify-between">
-                      {/* Title */}
                       <div>
-                        <h3 className="font-light text-white group-hover:text-white/90 transition-colors line-clamp-2 text-base">
+                        <h3 className="font-light group-hover:text-cyan-300 transition-colors line-clamp-2 text-base" style={{ color: "#E0E7FF" }}>
                           {car.year} {car.make} {car.model}
                         </h3>
-                        {car.trim && <p className="text-xs text-white/40 mt-1 font-light">{car.trim}</p>}
+                        {car.trim && <p className="text-xs text-blue-200/40 mt-1 font-light">{car.trim}</p>}
                       </div>
 
-                      {/* Details */}
-                      <div className="space-y-2 text-xs text-white/50 font-light">
+                      <div className="space-y-2 text-xs font-light" style={{ color: "rgba(150, 200, 255, 0.7)" }}>
                         <div className="flex items-center gap-2">
-                          <Gauge className="h-3 w-3 text-white/40 flex-shrink-0" />
+                          <Gauge className="h-3 w-3 text-cyan-400/60 flex-shrink-0" />
                           <span>{car.mileage.toLocaleString()} miles</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <MapPin className="h-3 w-3 text-white/40 flex-shrink-0" />
+                          <MapPin className="h-3 w-3 text-cyan-400/60 flex-shrink-0" />
                           <span className="truncate">{car.city}, {car.state}</span>
                         </div>
                       </div>
 
-                      {/* Tags */}
                       <div className="flex flex-wrap gap-2 pt-2">
-                        <span className="px-3 py-1 text-xs bg-white/8 text-white rounded-full border border-white/10 font-light">
+                        <span className="px-3 py-1 text-xs bg-cyan-500/20 text-cyan-300 rounded-full border border-cyan-500/40 font-light">
                           {car.condition}
                         </span>
                         {car.fuelType && (
-                          <span className="px-3 py-1 text-xs bg-white/8 text-white rounded-full border border-white/10 font-light">
+                          <span className="px-3 py-1 text-xs bg-blue-500/20 text-blue-300 rounded-full border border-blue-500/40 font-light">
                             {car.fuelType}
                           </span>
                         )}
                         {car.bodyType && (
-                          <span className="px-3 py-1 text-xs bg-white/8 text-white rounded-full border border-white/10 font-light">
+                          <span className="px-3 py-1 text-xs bg-purple-500/20 text-purple-300 rounded-full border border-purple-500/40 font-light">
                             {car.bodyType}
                           </span>
                         )}
                       </div>
 
-                      {/* Price - Bottom Section */}
                       <div className="pt-4" style={{
-                        borderTop: "1px solid rgba(255, 255, 255, 0.1)"
+                        borderTop: "1px solid rgba(0, 200, 255, 0.1)"
                       }}>
-                        <div className="text-2xl font-light text-white">
+                        <div className="text-2xl font-light" style={{
+                          background: "linear-gradient(90deg, #00E5FF 0%, #00B8E6 100%)",
+                          backgroundClip: "text",
+                          WebkitBackgroundClip: "text",
+                          color: "transparent"
+                        }}>
                           ${(car.price / 100).toLocaleString()}
                         </div>
                       </div>
@@ -562,22 +647,31 @@ export default function ExploreCarFinder() {
               </div>
             ) : (
               <div className="text-center py-32 rounded-xl" style={{
-                background: "rgba(255, 255, 255, 0.03)",
-                border: "1px solid rgba(255, 255, 255, 0.08)",
-                backdropFilter: "blur(20px)"
+                background: "rgba(15, 25, 50, 0.4)",
+                border: "1px solid rgba(0, 200, 255, 0.15)",
+                backdropFilter: "blur(22px)",
+                boxShadow: "0 0 25px rgba(0, 200, 255, 0.1)"
               }}>
                 <div className="inline-block mb-4 p-4 rounded-full" style={{
-                  background: "rgba(255, 255, 255, 0.06)"
+                  background: "rgba(0, 200, 255, 0.1)"
                 }}>
-                  <AlertCircle className="h-8 w-8 text-white/30" strokeWidth={1.5} />
+                  <AlertCircle className="h-8 w-8 text-cyan-400/50" strokeWidth={1.5} />
                 </div>
-                <p className="text-white/80 text-lg font-light">No vehicles match your filters</p>
-                <p className="text-white/50 text-sm mt-2 font-light">Try adjusting your search criteria</p>
+                <p className="text-blue-100/80 text-lg font-light">No vehicles match your filters</p>
+                <p className="text-blue-200/50 text-sm mt-2 font-light">Try adjusting your search criteria</p>
               </div>
             )}
           </div>
         </div>
       </div>
+
+      <style>{`
+        @keyframes float {
+          0%, 100% { transform: translateY(0px) translateX(0px); }
+          33% { transform: translateY(-20px) translateX(10px); }
+          66% { transform: translateY(10px) translateX(-10px); }
+        }
+      `}</style>
     </div>
   );
 }
