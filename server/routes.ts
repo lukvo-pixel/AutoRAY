@@ -3362,55 +3362,42 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(404).json({ error: "User not found" });
       }
 
-      // Check for duplicates: prevent creating request if already pending or accepted
-      const receiverPending = (receiver.pending_requests || []) as string[];
-      const senderFollowing = (sender.following || []) as string[];
-      
-      if (receiverPending.includes(senderId)) {
+      // Check for duplicates: prevent creating request if already exists
+      const existingRequest = await storage.getFriendRequestStatus(senderId, receiverId);
+      if (existingRequest) {
         return res.status(409).json({ error: "Follow request already pending" });
       }
       
+      const senderFollowing = (sender.following || []) as string[];
       if (senderFollowing.includes(receiverId)) {
         return res.status(409).json({ error: "Already following this user" });
       }
 
-      // Create follow request: add senderId to receiver's pending_requests and following arrays
-      const updatedPendingRequests = Array.from(new Set([...receiverPending, senderId]));
-      const senderSentRequests = (sender.sent_requests || []) as string[];
-      const updatedSentRequests = Array.from(new Set([...senderSentRequests, receiverId]));
-
-      // Update receiver's pending requests
-      await storage.updateUser(receiverId, {
-        pending_requests: updatedPendingRequests as any,
-      } as any);
-
-      // Update sender's sent requests
-      await storage.updateUser(senderId, {
-        sent_requests: updatedSentRequests as any,
-      } as any);
+      // Create friend request database record
+      const friendRequest = await storage.createFriendRequest(senderId, receiverId);
 
       const senderUsername = sender.username || sender.firstName || "User";
       
       // Emit real-time socket event to receiver
       messageWss.notifyFollowRequest(receiverId, {
-        id: senderId,
+        id: friendRequest.id,
         senderId,
         receiverId,
         senderUsername,
         message: `${senderUsername} sent you a follow request`,
-        createdAt: new Date().toISOString(),
+        createdAt: friendRequest.createdAt?.toISOString(),
       });
 
-      console.log("Follow request created:", { senderId, receiverId, senderUsername });
+      console.log("Follow request created:", { senderId, receiverId, senderUsername, requestId: friendRequest.id });
       
       res.json({ 
         success: true, 
         request: {
-          id: senderId,
+          id: friendRequest.id,
           senderId,
           receiverId,
           senderUsername,
-          createdAt: new Date().toISOString(),
+          createdAt: friendRequest.createdAt?.toISOString(),
         }
       });
     } catch (error) {
@@ -3423,21 +3410,20 @@ You behave EXACTLY like a real professional mechanic.
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
-      const user = await storage.getUser(userId);
-      if (!user) return res.status(404).json({ error: "User not found" });
       
-      const pendingRequestIds = (user.pending_requests || []) as string[];
-      console.log("Fetching friend requests for user:", { userId, pendingRequestIds, count: pendingRequestIds.length });
+      // Fetch pending friend requests from database
+      const friendRequests = await storage.getFriendRequestsByReceiver(userId);
+      console.log("Fetching friend requests for user:", { userId, count: friendRequests.length });
       
-      if (pendingRequestIds.length === 0) {
+      if (friendRequests.length === 0) {
         return res.json([]);
       }
       
+      // Get sender details for each request
       const requests = await Promise.all(
-        pendingRequestIds.map(async (id) => {
-          const u = await storage.getUser(id);
-          console.log("Fetched requester:", { id, user: u?.email });
-          return u;
+        friendRequests.map(async (req) => {
+          const sender = await storage.getUser(req.senderId);
+          return sender;
         })
       );
       const filtered = requests.filter(u => u);
@@ -3465,19 +3451,16 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(404).json({ error: "User not found" });
       }
 
+      // Update friend request status to accepted in database
+      await storage.acceptFriendRequest(requesterId, userId);
+
       // Get arrays, ensuring they exist
-      const pendingRequests = (currentUser.pending_requests || []) as string[];
-      const sentRequests = (requester.sent_requests || []) as string[];
       const friends1 = (currentUser.friends || []) as string[];
       const friends2 = (requester.friends || []) as string[];
       const followers1 = (currentUser.followers || []) as string[];
       const followers2 = (requester.followers || []) as string[];
       const following1 = (currentUser.following || []) as string[];
       const following2 = (requester.following || []) as string[];
-
-      // Remove request
-      const updatedPendingRequests = pendingRequests.filter(id => id !== requesterId);
-      const updatedSentRequests = sentRequests.filter(id => id !== userId);
       
       // Add to friends/followers/following (avoid duplicates)
       const newFriends1 = Array.from(new Set([...friends1, requesterId]));
@@ -3489,7 +3472,6 @@ You behave EXACTLY like a real professional mechanic.
 
       // Update current user - CRITICAL: ensure arrays are stored correctly
       await storage.updateUser(userId, {
-        pending_requests: updatedPendingRequests as any,
         friends: newFriends1 as any,
         followers: newFollowers1 as any,
         following: newFollowing1 as any,
@@ -3497,7 +3479,6 @@ You behave EXACTLY like a real professional mechanic.
 
       // Update requester
       await storage.updateUser(requesterId, {
-        sent_requests: updatedSentRequests as any,
         friends: newFriends2 as any,
         followers: newFollowers2 as any,
         following: newFollowing2 as any,
@@ -3584,19 +3565,8 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(404).json({ error: "User not found" });
       }
 
-      const pendingRequests = (currentUser.pending_requests || []) as string[];
-      const sentRequests = (requester.sent_requests || []) as string[];
-
-      const updatedPendingRequests = pendingRequests.filter(id => id !== requesterId);
-      const updatedSentRequests = sentRequests.filter(id => id !== userId);
-
-      await storage.updateUser(userId, {
-        pending_requests: updatedPendingRequests as any,
-      } as any);
-
-      await storage.updateUser(requesterId, {
-        sent_requests: updatedSentRequests as any,
-      } as any);
+      // Delete friend request from database
+      await storage.rejectFriendRequest(requesterId, userId);
 
       res.json({ success: true });
     } catch (error) {

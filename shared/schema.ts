@@ -466,6 +466,26 @@ export const userFollows = pgTable("user_follows", {
 
 export type UserFollow = typeof userFollows.$inferSelect;
 
+// Friend Requests table - for managing follow/friend requests
+export const friendRequests = pgTable("friend_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  senderId: varchar("sender_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  receiverId: varchar("receiver_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  status: varchar("status", { length: 20 }).default("pending").notNull(), // pending, accepted, rejected
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  uniqueIndex("idx_friend_request_unique").on(table.senderId, table.receiverId),
+  index("idx_friend_requests_receiver_id").on(table.receiverId),
+  index("idx_friend_requests_sender_id").on(table.senderId),
+]);
+
+export type FriendRequest = typeof friendRequests.$inferSelect;
+export const insertFriendRequestSchema = createInsertSchema(friendRequests).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertFriendRequest = z.infer<typeof insertFriendRequestSchema>;
+
 // Vizo Conversations table - separate from mechanic messages
 export const vizoConversations = pgTable("vizo_conversations", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

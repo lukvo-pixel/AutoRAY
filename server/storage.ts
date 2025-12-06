@@ -23,6 +23,7 @@ import {
   vizoConversations,
   vizoMessages,
   userFollows,
+  friendRequests,
   sellerProfiles,
   servicePricing,
   dismissedMaintenance,
@@ -43,6 +44,8 @@ import {
   // type InsertVehicleMileageLog, // REMOVED
   type MaintenanceTemplate,
   type InsertMaintenanceTemplate,
+  type FriendRequest,
+  type InsertFriendRequest,
   // type AiChatMessage, // REMOVED
   // type InsertAiChatMessage, // REMOVED
   // type AiInsight, // REMOVED
@@ -302,6 +305,13 @@ export interface IStorage {
   // Vehicle Browsing History operations
   trackVehicleView(userId: string, vehicleId: string): Promise<VehicleBrowsingHistory>;
   getRecommendedVehicles(userId: string, limit?: number): Promise<Vehicle[]>;
+
+  // Friend Request operations
+  createFriendRequest(senderId: string, receiverId: string): Promise<FriendRequest>;
+  getFriendRequestsByReceiver(receiverId: string): Promise<FriendRequest[]>;
+  getFriendRequestStatus(senderId: string, receiverId: string): Promise<FriendRequest | undefined>;
+  acceptFriendRequest(senderId: string, receiverId: string): Promise<void>;
+  rejectFriendRequest(senderId: string, receiverId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1975,6 +1985,38 @@ export class DatabaseStorage implements IStorage {
       .limit(limit);
     
     return recommendations;
+  }
+
+  // Friend Request operations
+  async createFriendRequest(senderId: string, receiverId: string): Promise<FriendRequest> {
+    const [request] = await db.insert(friendRequests).values({
+      senderId,
+      receiverId,
+      status: "pending",
+    }).returning();
+    return request;
+  }
+
+  async getFriendRequestsByReceiver(receiverId: string): Promise<FriendRequest[]> {
+    return db.select().from(friendRequests)
+      .where(and(eq(friendRequests.receiverId, receiverId), eq(friendRequests.status, "pending")));
+  }
+
+  async getFriendRequestStatus(senderId: string, receiverId: string): Promise<FriendRequest | undefined> {
+    const [request] = await db.select().from(friendRequests)
+      .where(and(eq(friendRequests.senderId, senderId), eq(friendRequests.receiverId, receiverId)));
+    return request;
+  }
+
+  async acceptFriendRequest(senderId: string, receiverId: string): Promise<void> {
+    await db.update(friendRequests)
+      .set({ status: "accepted" })
+      .where(and(eq(friendRequests.senderId, senderId), eq(friendRequests.receiverId, receiverId)));
+  }
+
+  async rejectFriendRequest(senderId: string, receiverId: string): Promise<void> {
+    await db.delete(friendRequests)
+      .where(and(eq(friendRequests.senderId, senderId), eq(friendRequests.receiverId, receiverId)));
   }
 }
 
