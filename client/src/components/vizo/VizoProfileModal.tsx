@@ -1,15 +1,34 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 
 export default function VizoProfileModal({ user, onClose }) {
   const [location, navigate] = useLocation();
   const [isFollowing, setIsFollowing] = useState(false);
+  const [hasPendingRequest, setHasPendingRequest] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   if (!user) return null;
 
-  async function handleFollow() {
-    if (!user?.id) return;
+  useEffect(() => {
+    async function checkFollowStatus() {
+      try {
+        const response = await fetch(`/api/follows/is-following/${user.id}`);
+        if (response.ok) {
+          const data = await response.json();
+          setIsFollowing(data.isFollowing);
+          setHasPendingRequest(data.hasPendingRequest);
+        }
+      } catch (error) {
+        console.error("Error checking follow status:", error);
+      }
+    }
+    checkFollowStatus();
+  }, [user?.id]);
 
+  async function handleFollow() {
+    if (!user?.id || isLoading) return;
+
+    setIsLoading(true);
     try {
       const response = await fetch(`/api/follows/${user.id}`, {
         method: "POST",
@@ -17,10 +36,12 @@ export default function VizoProfileModal({ user, onClose }) {
       });
 
       if (response.ok) {
-        setIsFollowing(true);
+        setHasPendingRequest(true);
       }
     } catch (error) {
       console.error("Error following user:", error);
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -76,21 +97,7 @@ export default function VizoProfileModal({ user, onClose }) {
           </div>
 
           {/* FOLLOW BUTTON */}
-          {!isFollowing ? (
-            <button
-              onClick={handleFollow}
-              className="
-                mt-5 px-6 py-2 rounded-full
-                bg-blue-500/20 text-blue-300
-                border border-blue-500/40
-                backdrop-blur-md
-                hover:bg-blue-500/40 hover:text-white
-                transition font-medium
-              "
-            >
-              Follow
-            </button>
-          ) : (
+          {isFollowing ? (
             <button
               disabled
               className="
@@ -102,7 +109,36 @@ export default function VizoProfileModal({ user, onClose }) {
                 transition font-medium
               "
             >
-              Following ✓
+              Friends
+            </button>
+          ) : hasPendingRequest ? (
+            <button
+              disabled
+              className="
+                mt-5 px-6 py-2 rounded-full
+                bg-yellow-500/20 text-yellow-300
+                border border-yellow-500/40
+                backdrop-blur-md
+                cursor-default
+                transition font-medium
+              "
+            >
+              Requested
+            </button>
+          ) : (
+            <button
+              onClick={handleFollow}
+              disabled={isLoading}
+              className="
+                mt-5 px-6 py-2 rounded-full
+                bg-blue-500/20 text-blue-300
+                border border-blue-500/40
+                backdrop-blur-md
+                hover:bg-blue-500/40 hover:text-white
+                transition font-medium disabled:opacity-50
+              "
+            >
+              {isLoading ? "Following..." : "Follow"}
             </button>
           )}
         </div>

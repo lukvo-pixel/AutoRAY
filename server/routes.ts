@@ -3500,7 +3500,44 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(400).json({ message: "You cannot follow yourself" });
       }
 
+      // 1. Create follow record
       const follow = await storage.followUser(followerId, followingId);
+      
+      // 2. Create friend request
+      const follower = await storage.getUser(followerId);
+      const target = await storage.getUser(followingId);
+      
+      if (!target) {
+        return res.status(404).json({ message: "Target user not found" });
+      }
+
+      // Check if request already exists
+      const existingPendingRequests = (target.pending_requests || []) as string[];
+      const existingSentRequests = (follower?.sent_requests || []) as string[];
+      
+      if (!existingPendingRequests.includes(followerId)) {
+        // Add to target's pending_requests
+        const updatedPendingRequests = [...existingPendingRequests, followerId];
+        await storage.updateUser(followingId, {
+          pending_requests: updatedPendingRequests as any,
+        } as any);
+
+        // Add to follower's sent_requests
+        const updatedSentRequests = [...existingSentRequests, followingId];
+        await storage.updateUser(followerId, {
+          sent_requests: updatedSentRequests as any,
+        } as any);
+
+        // 3. Emit real-time notification to target user via WebSocket
+        messageWss.notifyNewMessage(followingId, {
+          type: "friendRequest:new",
+          senderId: followerId,
+          senderName: `${follower?.firstName || ""} ${follower?.lastName || ""}`.trim() || "User",
+          senderImage: follower?.profileImage,
+          timestamp: new Date().toISOString(),
+        }, follower);
+      }
+
       res.status(201).json(follow);
     } catch (error: any) {
       console.error("Error following user:", error);
@@ -3531,7 +3568,11 @@ You behave EXACTLY like a real professional mechanic.
       const followingId = req.params.userId;
       
       const isFollowing = await storage.isFollowing(followerId, followingId);
-      res.json({ isFollowing });
+      const requester = await storage.getUser(followerId);
+      const sentRequests = (requester?.sent_requests || []) as string[];
+      const hasPendingRequest = sentRequests.includes(followingId);
+      
+      res.json({ isFollowing, hasPendingRequest });
     } catch (error) {
       console.error("Error checking follow status:", error);
       res.status(500).json({ message: "Failed to check follow status" });
