@@ -1,0 +1,74 @@
+Fix the Vizo Reels layout to include a proper folder-style Car Info tab on the LEFT SIDE of the reel.
+
+🔹 Do NOT resize, shrink, or move the reel at all.  
+🔹 The tab must sit OUTSIDE the reel, visually attached like a binder/folder tab.  
+🔹 The tab must SLIDE OUT smoothly when hovered.  
+🔹 The slide-out animation expands the width, but does NOT push the reel.
+
+--------------------------------------
+ADD THIS INSIDE THE REEL WRAPPER:
+--------------------------------------
+
+<div className="car-info-tab">
+  Car Info
+</div>
+
+--------------------------------------
+ADD THESE STYLES (Tailwind or CSS file):
+--------------------------------------
+
+/* Base tab */
+.car-info-tab {
+  position: absolute;
+  left: -80px;               /* tab sticks out from the left side */
+  top: 50%;
+  transform: translateY(-50%);
+  width: 80px;
+  height: 42px;
+  background: rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-right: none;
+  border-radius: 0 10px 10px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: .5px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 20px rgba(0,255,255,0.35);
+}
+
+/* Slide-out animation */
+.car-info-tab:hover {
+  width: 150px;              /* expands when hovered */
+  left: -150px;              /* keeps it from hitting the reel */
+  background: rgba(255,255,255,0.18);
+  box-shadow: 0 0 25px rgba(0,255,255,0.55);
+}
+
+--------------------------------------
+IMPORTANT RULES:
+--------------------------------------
+✔ Do NOT place the tab inside the video element.  
+✔ Do NOT overlap the video with the tab.  
+✔ Do NOT cause the reel to shrink or reposition.  
+✔ The reel stays centered exactly where it is.  
+✔ The tab just visually “attaches” to the left side like a folder tab.
+
+--------------------------------------
+CONNECTION LOGIC:
+--------------------------------------
+Replace the text "Car Info" dynamically:
+- If the reel owner has a car for sale → "For Sale"
+- If no listing exists → "Not Listed"
+- If car model exists → "BMW M5" (example)
+
+But still keep the same tab style and slide-out behavior.
+
+--------------------------------------
+DO NOT CHANGE ANYTHING ELSE ON THE VIZO PAGE.
+--------------------------------------

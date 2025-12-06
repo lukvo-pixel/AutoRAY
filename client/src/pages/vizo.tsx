@@ -17,7 +17,7 @@ import { VizoClipInfo } from "@/components/vizo-clip-info";
 import { VizoSaveButton } from "@/components/vizo-save-button";
 import { VizoAIAssistModal } from "@/components/vizo-ai-assist-modal";
 import VizoProfileModal from "@/components/vizo/VizoProfileModal";
-import { CarSalePanelWithData } from "@/components/car-sale-panel-with-data";
+import { CarInfoFolderTab } from "@/components/car-info-folder-tab";
 import { useLocation } from "wouter";
 import type { UserVizo as BaseUserVizo, ClipMod, Vehicle, CarListing } from "@shared/schema";
 
@@ -1594,25 +1594,8 @@ export default function Vizo() {
                       })()}
                     </button>
 
-                    {/* CAR SALE TAB AND PANEL */}
-                    <CarSalePanelWithData
-                      vizoId={vizo.id}
-                      userId={vizo.userId}
-                      isOpen={showVehicleInfoByVizoId.has(vizo.id)}
-                      onOpenChange={(open) => {
-                        if (open) {
-                          setShowVehicleInfoByVizoId(prev => new Set(prev).add(vizo.id));
-                        } else {
-                          setShowVehicleInfoByVizoId(prev => {
-                            const newSet = new Set(prev);
-                            newSet.delete(vizo.id);
-                            return newSet;
-                          });
-                        }
-                      }}
-                      carListingsByVizo={carListingsByVizo}
-                      setCarListingsByVizo={setCarListingsByVizo}
-                    />
+                    {/* CAR INFO FOLDER TAB */}
+                    <CarInfoFolderTab userId={vizo.userId} />
                   </div>
 
                   {/* Profile + Username + Caption + Follow Button - Clean TikTok style bottom-left */}
