@@ -3591,6 +3591,18 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  app.get("/api/follows/followers", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      const followers = await storage.getFollowers(userId);
+      res.json(followers);
+    } catch (error) {
+      console.error("Error fetching followers:", error);
+      res.status(500).json({ message: "Failed to fetch followers" });
+    }
+  });
+
   app.get("/api/follows/counts/:userId", async (req, res) => {
     try {
       const userId = req.params.userId;
