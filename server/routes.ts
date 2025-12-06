@@ -3438,6 +3438,49 @@ You behave EXACTLY like a real professional mechanic.
         console.warn("Failed to create conversation on accept:", convError);
       }
 
+      // Create follow notifications for both users
+      try {
+        const requesterUsername = requester.username || requester.firstName || "User";
+        const currentUsername = currentUser.username || currentUser.firstName || "User";
+
+        // Notification for receiver: "User X started following you"
+        await storage.createNotification({
+          userId: userId,
+          senderId: requesterId,
+          title: "New Follower",
+          message: `${requesterUsername} started following you`,
+          type: "follow",
+        });
+
+        // Notification for sender: "You are now following User Y"
+        await storage.createNotification({
+          userId: requesterId,
+          senderId: userId,
+          title: "Follow Accepted",
+          message: `You are now following ${currentUsername}`,
+          type: "follow_accepted",
+        });
+
+        // Emit real-time WebSocket notification to both users
+        messageWss.notifyNewNotification(userId, {
+          type: "follow",
+          fromUserId: requesterId,
+          fromUsername: requesterUsername,
+          message: `${requesterUsername} started following you`,
+        });
+
+        messageWss.notifyNewNotification(requesterId, {
+          type: "follow_accepted",
+          fromUserId: userId,
+          fromUsername: currentUsername,
+          message: `You are now following ${currentUsername}`,
+        });
+
+        console.log("Follow notifications created:", { userId, requesterId });
+      } catch (notifError) {
+        console.warn("Failed to create follow notifications:", notifError);
+      }
+
       // Re-fetch both users to verify
       const updatedCurrentUser = await storage.getUser(userId);
       const updatedRequester = await storage.getUser(requesterId);

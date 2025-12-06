@@ -9,7 +9,7 @@ interface ConnectedClient {
 }
 
 interface MessageEvent {
-  type: 'new_message' | 'message_read' | 'conversation_update';
+  type: 'new_message' | 'message_read' | 'conversation_update' | 'new_notification';
   payload: any;
 }
 
@@ -188,6 +188,20 @@ class MessageWebSocketServer {
     };
 
     this.broadcastToUser(userId, event);
+  }
+
+  notifyNewNotification(userId: string, notification: any) {
+    const event: MessageEvent = {
+      type: 'new_notification',
+      payload: {
+        ...notification,
+        timestamp: new Date().toISOString()
+      }
+    };
+
+    const delivered = this.broadcastToUser(userId, event);
+    console.log(`[WebSocket] New notification to ${userId}: ${delivered ? 'delivered' : 'offline'}`);
+    return delivered;
   }
 
   isUserOnline(userId: string): boolean {

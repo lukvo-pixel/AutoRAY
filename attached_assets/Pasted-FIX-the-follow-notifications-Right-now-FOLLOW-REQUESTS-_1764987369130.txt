@@ -1,0 +1,83 @@
+FIX the follow notifications.
+
+Right now FOLLOW REQUESTS are working, but FOLLOWING NOTIFICATIONS are not. When someone follows another user, no notification is created and nothing appears in the bell drawer.
+
+Implement the following changes:
+
+-----------------------------------------------------
+1. When a follow request is ACCEPTED:
+-----------------------------------------------------
+After updating the friendRequest.status = "accepted":
+
+→ Create a new notification record for the receiver:
+{
+  userId: receiverId,
+  type: "follow",
+  fromUserId: senderId,
+  message: `${senderUsername} started following you`,
+  createdAt: now()
+}
+
+→ Create a notification for the sender:
+{
+  userId: senderId,
+  type: "follow_accepted",
+  fromUserId: receiverId,
+  message: `You are now following ${receiverUsername}`,
+  createdAt: now()
+}
+
+Save these notifications in your notifications table or collection.
+
+-----------------------------------------------------
+2. Add an API endpoint to fetch follow notifications:
+-----------------------------------------------------
+
+GET /api/notifications?userId=<id>
+
+This must now return:
+- follow notifications
+- follow_accepted notifications
+- system notifications
+
+-----------------------------------------------------
+3. Update the frontend notification drawer to read these:
+-----------------------------------------------------
+
+In the drawer component:
+- Fetch notifications from GET /api/notifications
+- Map follow-type notifications into GENERAL NOTIFICATIONS
+
+Example display:
+[avatar] Laust Vo started following you · 13 days ago
+
+-----------------------------------------------------
+4. Trigger real-time updates:
+-----------------------------------------------------
+Emit a socket event when a follow is accepted:
+
+io.to(receiverId).emit("notification:new", {
+  type: "follow",
+  fromUser: senderUserObject,
+  message: `${senderUsername} started following you`
+});
+
+Emit the reverse for the sender once accepted.
+
+-----------------------------------------------------
+5. DO NOT PUT 'follow notifications' inside Follow Requests
+-----------------------------------------------------
+Follow Requests = PENDING only  
+General Notifications = ACCEPTED follow actions
+
+This matches Instagram.
+
+-----------------------------------------------------
+6. TEST CASE
+-----------------------------------------------------
+User A requests to follow User B → appears in FOLLOW REQUESTS  
+User B confirms → FOLLOW REQUEST disappears  
+Then:  
+User A AND User B both get notifications in GENERAL NOTIFICATIONS:
+- A: “You are now following B”  
+- B: “A started following you”
