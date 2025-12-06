@@ -1,5 +1,5 @@
 // AI Assistant Page - EvoSync-powered maintenance insights with context-aware intelligence
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -1091,7 +1091,7 @@ export default function AIAssistant() {
               <div className="flex-shrink-0 px-6 py-4 border-t border-primary/10 space-y-3 transition-all duration-300" style={{ maxHeight: showSuggestions ? '200px' : '0px', overflow: 'hidden', opacity: showSuggestions ? 1 : 0 }}>
                 <p className="text-sm font-semibold text-muted-foreground">Try Asking Me About...</p>
                 <div className="flex gap-3 overflow-x-auto pb-2 -mx-2 px-2 scroll-smooth">
-                  {smartPrompts.map((prompt) => (
+                  {smartPrompts.map((prompt: { text: string; icon: any }) => (
                     <button
                       key={prompt.text}
                       onClick={() => handleQuickAction(prompt.text)}
