@@ -3,12 +3,28 @@ import { X } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 
 export function NotificationContainer() {
-  const { notifications, removeNotification } = useNotification();
+  const { notifications, removeNotification, addNotification } = useNotification();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const timerRef = useRef<Record<string, NodeJS.Timeout>>({});
+  const testTriggeredRef = useRef(false);
 
   console.log('[NotificationContainer] Rendered. Current notifications count:', notifications.length);
-  console.log('[NotificationContainer] Notifications:', notifications);
+  
+  // Test notification on first mount - remove after debugging
+  useEffect(() => {
+    if (!testTriggeredRef.current) {
+      testTriggeredRef.current = true;
+      console.log('[NotificationContainer] Testing notification system...');
+      setTimeout(() => {
+        addNotification({
+          title: 'Notification System Test',
+          description: 'If you see this, notifications are working!',
+          type: 'info',
+          duration: 5000
+        });
+      }, 2000);
+    }
+  }, [addNotification]);
 
   // Auto-dismiss with hover pause
   useEffect(() => {
@@ -60,7 +76,19 @@ export function NotificationContainer() {
         gap: "10px",
         maxWidth: "380px",
       }}
+      data-testid="notification-container"
     >
+      {/* DEBUG: Remove this after fixing */}
+      <div style={{
+        background: 'rgba(255,0,0,0.8)',
+        color: 'white',
+        padding: '8px 12px',
+        borderRadius: '8px',
+        fontSize: '12px',
+        fontWeight: 'bold'
+      }}>
+        DEBUG: Notifications ({notifications.length})
+      </div>
       {notifications.map((notification) => (
         <div
           key={notification.id}
