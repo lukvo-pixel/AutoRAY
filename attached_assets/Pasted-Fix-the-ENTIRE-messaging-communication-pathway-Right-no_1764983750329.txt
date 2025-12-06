@@ -1,0 +1,44 @@
+Fix the ENTIRE messaging communication pathway. Right now messages only appear on the sender’s side and do NOT get delivered to the other user. The notification pop up also does NOT trigger for the receiver.
+
+You MUST fix this with the following requirements:
+
+1. **Correct message routing:**
+   - When User A sends a message to User B, the backend must correctly detect the recipientId (User B’s userId).
+   - Make sure the API route saves the message with BOTH senderId and receiverId.
+   - Ensure the DB write includes: senderId, receiverId, message, timestamp, read status.
+
+2. **Fix socket events / realtime updates:**
+   - Emit "message:send" to the specific recipient, NOT globally and NOT back to the sender.
+   - Example logic:
+       io.to(receiverId).emit("message:receive", messageData);
+   - Make sure each user joins a room equal to their own userId.
+
+3. **Fix notification delivery:**
+   - When a message is sent, the backend should also emit a "notification:new" event to the receiver.
+   - The receiver must get the popup message immediately.
+   - Ensure the popup uses the updated glass UI we requested earlier.
+
+4. **Fix message retrieval logic:**
+   - When loading a conversation between A and B, fetch BOTH directions:
+       (senderId = A AND receiverId = B) OR (senderId = B AND receiverId = A)
+   - Messages should appear properly separated (left for received, right for sent).
+
+5. **Fix user socket registration:**
+   - On login, the user MUST register their socket with their userId:
+       socket.join(currentUserId)
+   - Otherwise messages cannot be routed to them.
+
+6. **Test with two users:**
+   - User A sends → User B MUST receive instantly with popup notification.
+   - User B sends → User A MUST receive instantly with popup notification.
+
+7. **Do NOT allow the sender to receive their own notification.**
+   - Only the receiving user gets a popup.
+
+8. **Final requirement:**
+   The messaging system should work exactly like Instagram or iMessage:
+   - Real-time delivery
+   - Correct sender/receiver messages
+   - Notification pop-up on receiver side
+   - Proper saving to DB
+   - Correct chat bubble placement
