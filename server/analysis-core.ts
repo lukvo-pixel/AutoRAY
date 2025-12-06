@@ -574,3 +574,58 @@ export function generateLongTermForecasts(
   // Sort by mileage (closest first)
   return forecasts.sort((a, b) => a.forecastMileage - b.forecastMileage);
 }
+
+// ============================================================================
+// RESALE VALUE ESTIMATION
+// ============================================================================
+
+export interface ResaleValueContext {
+  baseMsrp?: number;
+  ageYears: number;
+  mileage: number;
+  segment?: "sedan" | "suv" | "truck" | "coupe" | "hatchback";
+  condition?: "excellent" | "good" | "fair" | "poor";
+}
+
+/**
+ * Estimate private-party resale value based on age, mileage, and condition
+ * Uses industry-standard depreciation curves
+ */
+export function estimateResaleValue(
+  vehicle: Vehicle,
+  currentDate: Date = new Date()
+): number {
+  const ageYears = currentDate.getFullYear() - vehicle.year;
+  const mileage = vehicle.currentMileage || 0;
+  
+  // Baseline MSRP estimation (conservative baseline, can be enhanced with make/model data)
+  // Using vehicle type to estimate: SUV ~$40k, sedan ~$30k, truck ~$35k
+  let baseMsrp = 30000;
+  if (vehicle.vehicleType === "suv" || vehicle.vehicleType === "electric") baseMsrp = 40000;
+  else if (vehicle.vehicleType === "truck") baseMsrp = 35000;
+  
+  // 1. Base depreciation curve by age (~12% per year)
+  const ageFactor = Math.max(0.1, 1 - ageYears * 0.12);
+  
+  // 2. Mileage penalty (assume 12k miles/year is "normal")
+  const expectedMiles = Math.max(ageYears * 12000, 1);
+  const mileageRatio = mileage / expectedMiles;
+  const mileageFactor = mileageRatio <= 1
+    ? 1 + (1 - mileageRatio) * 0.05  // Bonus for low mileage
+    : 1 - (mileageRatio - 1) * 0.08; // Penalty for high mileage
+  
+  // 3. Condition adjustment (good is baseline 1.0)
+  const conditionMap: Record<string, number> = {
+    excellent: 1.05,
+    good: 1.0,
+    fair: 0.9,
+    poor: 0.8,
+  };
+  const conditionFactor = conditionMap[vehicle.condition || "good"] || 1.0;
+  
+  // Calculate resale value
+  const estimatedValue = baseMsrp * ageFactor * mileageFactor * conditionFactor;
+  
+  // Never below 10% of MSRP
+  return Math.max(estimatedValue, baseMsrp * 0.1);
+}

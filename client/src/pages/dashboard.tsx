@@ -31,6 +31,7 @@ import { EvosyncRecommendationPanel } from "@/components/evosync-recommendation-
 import { NextBookingTile } from "@/components/next-booking-tile";
 import { SystemHealthTooltip } from "@/components/system-health-tooltip";
 import { EvoSyncPredictiveMaintenance } from "@/components/evosync-predictive-maintenance";
+import { ResaleValueForecast } from "@/components/resale-value-forecast";
 
 // Performance Insights Component - Premium Glassmorphism Design
 function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
@@ -959,6 +960,14 @@ export default function Dashboard() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Resale Value Forecast Card */}
+      <div className="w-full max-w-sm">
+        <ResaleValueForecast 
+          resaleValue={activeVehicle?.resaleValue} 
+          isLoading={vehiclesLoading}
+        />
+      </div>
 
       {/* Season Bar - New Redesigned Component */}
       <div className="w-full">

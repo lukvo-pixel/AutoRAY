@@ -10,7 +10,7 @@ import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance, runEvoSyncAI } from "./ai-service";
 import { orchestratePredictions, addSSEClient, removeSSEClient } from "./prediction-orchestrator";
 import { calculateSystemHealthScores } from "./system-health-calculator";
-import { calculateSystemHealth, generateSystemHealthScores, generateSmartAnalytics, generateLongTermForecasts } from "./analysis-core";
+import { calculateSystemHealth, generateSystemHealthScores, generateSmartAnalytics, generateLongTermForecasts, estimateResaleValue } from "./analysis-core";
 import { orchestrateDeepAnalysis } from "./deep-analysis-orchestrator";
 import { notificationService } from "./notification-service";
 import { generatePartListings, findNearbyMechanics } from "./parts-service";
@@ -915,6 +915,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get maintenance recommendations based on new mileage
       const maintenanceRecommendations = calculateMaintenanceRecommendations(mileage);
 
+      // Estimate resale value with fresh mileage
+      const resaleValue = estimateResaleValue(vehicleWithFreshMileage);
+
       // Persist analytics to database asynchronously (fire-and-forget)
       setImmediate(async () => {
         try {
@@ -974,6 +977,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           estimatedCostCents: f.estimatedCostCents,
         })),
         maintenanceRecommendations: maintenanceRecommendations,
+        resaleValue: Math.round(resaleValue),
         timestamp: new Date().toISOString(),
       });
     } catch (error) {
