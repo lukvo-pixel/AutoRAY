@@ -1,0 +1,111 @@
+You MUST fix the bell notification drawer correctly. Right now the Follow Requests section disappeared because the component is missing the required state, API calls, and rendering logic.
+
+FOLLOW THESE STEPS EXACTLY — DO NOT DELETE ANY EXISTING SECTIONS:
+
+------------------------------------------------------
+STEP 1 — LOCATE THE CORRECT FILE
+------------------------------------------------------
+Search the entire codebase for the component that renders:
+“No notifications”
+AND slides in from the right when the bell icon is clicked.
+
+This is the ONLY component you must modify.
+Do NOT create a new file.
+
+------------------------------------------------------
+STEP 2 — ADD MISSING STATE
+------------------------------------------------------
+Inside this notification drawer component, add:
+
+const [followRequests, setFollowRequests] = useState([]);
+
+const [notifications, setNotifications] = useState([]);
+
+------------------------------------------------------
+STEP 3 — FETCH DATA WHEN THE DRAWER OPENS
+------------------------------------------------------
+Inside a useEffect that runs when the drawer becomes open:
+
+- Fetch followRequests:
+  GET /api/followRequests?receiverId=currentUserId&status=pending
+  → setFollowRequests(response.data)
+
+- Fetch general notifications:
+  GET /api/notifications?userId=currentUserId
+  → setNotifications(response.data)
+
+Make sure BOTH API responses exist before rendering.
+
+------------------------------------------------------
+STEP 4 — RENDER THE FOLLOW REQUESTS SECTION
+------------------------------------------------------
+Insert THIS EXACT JSX ABOVE the "General Notifications" section:
+
+<div className="mb-6">
+  <h3 className="text-white font-semibold text-sm mb-3">Follow Requests</h3>
+
+  {followRequests.length === 0 ? (
+    <p className="text-gray-400 text-xs">No follow requests yet</p>
+  ) : (
+    <ul className="space-y-3">
+      {followRequests.map(req => (
+        <li key={req.id} className="p-3 rounded-lg bg-white/10 backdrop-blur-md flex items-center justify-between border border-white/10">
+          <div className="flex items-center space-x-3">
+            <img src={req.sender.avatar} className="w-10 h-10 rounded-full" />
+            <div>
+              <p className="text-white">{req.sender.username}</p>
+              <p className="text-gray-400 text-xs">requested to follow you</p>
+            </div>
+          </div>
+          <div className="flex space-x-2">
+            <button onClick={() => handleAccept(req.id)} className="px-3 py-1 bg-blue-500 rounded-md text-white text-xs">Confirm</button>
+            <button onClick={() => handleDecline(req.id)} className="px-3 py-1 bg-gray-600 rounded-md text-white text-xs">Delete</button>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )}
+</div>
+
+------------------------------------------------------
+STEP 5 — IMPLEMENT BUTTON HANDLERS
+------------------------------------------------------
+Add these inside the component:
+
+async function handleAccept(id) {
+  await fetch(`/api/followRequests/${id}/accept`, { method: "POST" });
+  setFollowRequests(prev => prev.filter(r => r.id !== id));
+
+  // Add acceptance to general notifications
+  setNotifications(prev => [
+    { id: Date.now(), message: "You accepted a follow request" },
+    ...prev
+  ]);
+}
+
+async function handleDecline(id) {
+  await fetch(`/api/followRequests/${id}/decline`, { method: "POST" });
+  setFollowRequests(prev => prev.filter(r => r.id !== id));
+}
+
+------------------------------------------------------
+STEP 6 — DO NOT REMOVE GENERAL NOTIFICATIONS
+------------------------------------------------------
+KEEP the existing “No notifications” section.
+Do not delete it.
+Do not overwrite it.
+
+Simply place Follow Requests ABOVE it.
+
+------------------------------------------------------
+STEP 7 — FINAL RESULT
+------------------------------------------------------
+When the bell drawer opens, you must now see:
+
+Follow Requests
+  - Confirm / Delete options if pending
+  - Instantly update after action
+
+General Notifications
+  - Normal system alerts
+  - Accepted request message after confirming

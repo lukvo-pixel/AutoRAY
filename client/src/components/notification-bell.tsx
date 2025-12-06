@@ -673,10 +673,12 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
             ) : (
               <>
                 {/* Follow Requests Section */}
-                {followRequests.length > 0 && (
-                  <div style={{ marginBottom: '16px' }}>
-                    <p style={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', margin: '0 0 8px 0', paddingLeft: '4px' }}>Follow Requests</p>
-                    {followRequests.map((req) => (
+                <div style={{ marginBottom: '16px' }}>
+                  <p style={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', margin: '0 0 8px 0', paddingLeft: '4px' }}>Follow Requests</p>
+                  {followRequests.length === 0 ? (
+                    <p style={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '13px' }}>No follow requests yet</p>
+                  ) : (
+                    followRequests.map((req) => (
                       <div key={req.id} style={{ padding: '12px', marginBottom: '8px', background: 'rgba(0, 229, 255, 0.08)', border: '1px solid rgba(0, 229, 255, 0.15)', borderRadius: '12px', transition: 'all 0.2s ease' }} data-testid={`follow-request-${req.id}`}>
                         <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start', marginBottom: '8px' }}>
                           <Avatar style={{ width: '40px', height: '40px', flexShrink: 0 }}>
@@ -744,14 +746,12 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
                           </button>
                         </div>
                       </div>
-                    ))}
-                  </div>
-                )}
+                    ))
+                  )}
+                </div>
 
                 {/* General Notifications Section */}
-                {(followRequests.length > 0 || notifications.length > 0) && (
-                  <p style={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', margin: '0 0 8px 0', paddingLeft: '4px' }}>General Notifications</p>
-                )}
+                <p style={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', margin: '0 0 8px 0', paddingLeft: '4px' }}>General Notifications</p>
 
                 {notifications.length === 0 && followRequests.length === 0 ? (
                   <p style={{ color: 'rgba(255, 255, 255, 0.6)', textAlign: 'center', paddingTop: '24px' }}>No notifications</p>
