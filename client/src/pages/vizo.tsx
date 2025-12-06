@@ -1633,17 +1633,17 @@ export default function Vizo() {
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => {
-                                  sendFriendRequestMutation.mutate(vizo.userId, {
+                                  followMutation.mutate(vizo.userId, {
                                     onSuccess: () => {
                                       setFollowedReelIds(prev => new Set(prev).add(vizo.id));
                                     }
                                   });
                                 }}
-                                disabled={sendFriendRequestMutation.isPending}
+                                disabled={followMutation.isPending}
                                 className="h-6 px-3 text-xs font-bold border border-white/70 rounded-full text-white hover:bg-white/20 transition-all active:scale-95"
                                 data-testid={`button-follow-reel-${vizo.id}`}
                               >
-                                {sendFriendRequestMutation.isPending ? 'Sending...' : 'Follow'}
+                                {followMutation.isPending ? 'Sending...' : 'Follow'}
                               </Button>
                             ) : (
                               <Button
