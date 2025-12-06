@@ -345,7 +345,16 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
         
         if (followResponse.ok) {
           const requests = await followResponse.json();
-          const pendingOnly = requests.filter((r: any) => r.status === 'pending');
+          const pendingOnly = requests
+            .filter((r: any) => r.status === 'pending')
+            .map((r: any) => ({
+              id: r.senderId || r.id,
+              firstName: r.sender?.firstName || r.firstName,
+              lastName: r.sender?.lastName || r.lastName,
+              profileImage: r.sender?.profileImage || r.profileImage || null,
+              createdAt: r.createdAt,
+              status: r.status,
+            }));
           setFollowRequests(pendingOnly);
           if (pendingOnly.length > 0) {
             setHasUnread(true);
