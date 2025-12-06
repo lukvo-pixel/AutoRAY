@@ -1,4 +1,7 @@
-import { createContext, useContext, useState, useCallback, ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, useEffect, useRef, ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
+import { useBannerNotification } from "@/contexts/notification-banner-context";
 
 export interface Notification {
   id: string;
@@ -6,6 +9,12 @@ export interface Notification {
   description: string;
   type?: "default" | "success" | "error" | "info";
   duration?: number;
+}
+
+interface MessageEvent {
+  type: 'connected' | 'new_message' | 'conversation_update' | 'message_read';
+  payload?: any;
+  userId?: string;
 }
 
 interface NotificationContextType {
@@ -16,6 +25,8 @@ interface NotificationContextType {
   setActiveTab: (tab: "vizo" | "mechanic") => void;
   activeConversation: string | null;
   activeTab: "vizo" | "mechanic";
+  wsConnected: boolean;
+  sendMarkRead: (conversationId: string) => void;
 }
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
@@ -24,12 +35,23 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [activeConversation, setActiveConversation] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"vizo" | "mechanic">("vizo");
+  const [wsConnected, setWsConnected] = useState(false);
+  
+  const wsRef = useRef<WebSocket | null>(null);
+  const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const reconnectAttemptsRef = useRef(0);
+  const activeConversationRef = useRef<string | null>(null);
+  const activeTabRef = useRef<"vizo" | "mechanic">("vizo");
+  const addBannerRef = useRef<any>(null);
+
+  useEffect(() => {
+    activeConversationRef.current = activeConversation;
+    activeTabRef.current = activeTab;
+  }, [activeConversation, activeTab]);
 
   const addNotification = useCallback((notification: Omit<Notification, "id">, options?: { skipIfConversationOpen?: boolean; conversationId?: string; activeTab?: "vizo" | "mechanic" }) => {
-    // Skip if user is already in this conversation AND on the same tab
     if (options?.skipIfConversationOpen && options?.conversationId) {
-      // Only skip if conversation ID matches AND tab matches
-      if (activeConversation === options.conversationId && options?.activeTab === activeTab) {
+      if (activeConversationRef.current === options.conversationId && options?.activeTab === activeTabRef.current) {
         return "";
       }
     }
@@ -37,13 +59,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     const id = `notif-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
     const fullNotification: Notification = { ...notification, id, type: notification.type || "default" };
     
-    console.log('[Notification] Adding notification:', { title: fullNotification.title, id });
-    setNotifications((prev) => {
-      console.log('[Notification] State update - adding to notifications array. Prev length:', prev.length);
-      return [...prev, fullNotification];
-    });
+    setNotifications((prev) => [...prev, fullNotification]);
     
-    // Send browser notification for messages
     if ("Notification" in window && Notification.permission === "granted") {
       if (notification.title.includes("message")) {
         new Notification(notification.title, {
@@ -62,17 +79,228 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     }
     
     return id;
-  }, [activeConversation, activeTab]);
+  }, []);
 
   const removeNotification = useCallback((id: string) => {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
   }, []);
 
+  const handleIncomingMessage = useCallback(async (event: MessageEvent) => {
+    if (event.type === 'new_message' && event.payload) {
+      const { message, sender } = event.payload;
+      const channel = message.channel || 'vizo';
+      
+      const isCurrentConversation = activeConversationRef.current === message.conversationId;
+      
+      if (isCurrentConversation && channel === activeTabRef.current) {
+        queryClient.invalidateQueries({ 
+          queryKey: channel === 'vizo' 
+            ? ["/api/vizo/messages", message.conversationId]
+            : ["/api/chat/conversations", message.conversationId, "messages"]
+        });
+      } else {
+        if (addBannerRef.current) {
+          addBannerRef.current({
+            senderId: sender?.id || '',
+            senderName: sender?.firstName || 'Someone',
+            senderAvatar: sender?.profileImageUrl || null,
+            messagePreview: message.content?.substring(0, 100) || 'New message',
+            conversationId: message.conversationId,
+            channel: channel as "vizo" | "mechanic"
+          });
+        }
+        
+        const id = `notif-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+        const fullNotification: Notification = {
+          id,
+          title: `New message from ${sender?.firstName || 'Someone'}`,
+          description: message.content?.substring(0, 50) + (message.content?.length > 50 ? '...' : ''),
+          type: 'info',
+          duration: 4000
+        };
+        
+        setNotifications((prev) => [...prev, fullNotification]);
+        
+        setTimeout(() => {
+          setNotifications((prev) => prev.filter((n) => n.id !== id));
+        }, 4000);
+        
+        if (sender?.id) {
+          try {
+            await fetch('/api/notifications', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                title: `New message from ${sender?.firstName || 'Someone'}`,
+                message: message.content?.substring(0, 100) || 'New message',
+                type: 'message',
+                senderId: sender?.id,
+                read: false
+              })
+            });
+          } catch (err) {
+            console.error('Failed to persist notification:', err);
+          }
+        }
+      }
+      
+      if (channel === 'vizo') {
+        queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/vizo"] });
+      } else {
+        queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/mechanic"] });
+      }
+      
+      queryClient.invalidateQueries({ queryKey: ["/api/follows/following-with-profile"] });
+    } else if (event.type === 'conversation_update') {
+      const { updateType } = event.payload || {};
+      
+      if (updateType === 'unread_cleared') {
+        queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/vizo"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/mechanic"] });
+        queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
+        queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
+      }
+    }
+  }, []);
+
+  const disconnect = useCallback(() => {
+    if (reconnectTimeoutRef.current) {
+      clearTimeout(reconnectTimeoutRef.current);
+      reconnectTimeoutRef.current = null;
+    }
+    if (wsRef.current) {
+      wsRef.current.onclose = null;
+      wsRef.current.close(1000, 'User logout');
+      wsRef.current = null;
+    }
+    setWsConnected(false);
+    reconnectAttemptsRef.current = 0;
+  }, []);
+
+  const connect = useCallback((userId: string) => {
+    if (!userId) return;
+    
+    const currentState = wsRef.current?.readyState;
+    if (currentState === WebSocket.OPEN || currentState === WebSocket.CONNECTING) {
+      return;
+    }
+    
+    if (wsRef.current) {
+      wsRef.current.onclose = null;
+      wsRef.current.close(1000, 'Reconnecting');
+      wsRef.current = null;
+    }
+    
+    if (reconnectTimeoutRef.current) {
+      clearTimeout(reconnectTimeoutRef.current);
+      reconnectTimeoutRef.current = null;
+    }
+    
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}/ws/messages?userId=${userId}`;
+    
+    try {
+      const ws = new WebSocket(wsUrl);
+      wsRef.current = ws;
+
+      ws.onopen = () => {
+        setWsConnected(true);
+        reconnectAttemptsRef.current = 0;
+      };
+
+      ws.onmessage = (e) => {
+        try {
+          const event: MessageEvent = JSON.parse(e.data);
+          handleIncomingMessage(event);
+        } catch (err) {
+          console.error('[WebSocket] Parse error:', err);
+        }
+      };
+
+      ws.onclose = (e) => {
+        setWsConnected(false);
+        wsRef.current = null;
+        
+        if (e.code !== 1000 && reconnectAttemptsRef.current < 5) {
+          const delay = Math.min(1000 * Math.pow(2, reconnectAttemptsRef.current), 30000);
+          reconnectTimeoutRef.current = setTimeout(() => {
+            reconnectAttemptsRef.current++;
+            connect(userId);
+          }, delay);
+        }
+      };
+
+      ws.onerror = () => {};
+    } catch (err) {
+      console.error('[WebSocket] Connection failed:', err);
+    }
+  }, [handleIncomingMessage]);
+
+  const sendMarkRead = useCallback((conversationId: string) => {
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({
+        type: 'mark_read',
+        conversationId
+      }));
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (reconnectTimeoutRef.current) {
+        clearTimeout(reconnectTimeoutRef.current);
+      }
+      if (wsRef.current) {
+        wsRef.current.close(1000, 'Provider unmount');
+      }
+    };
+  }, []);
+
   return (
-    <NotificationContext.Provider value={{ notifications, addNotification, removeNotification, setActiveConversation, setActiveTab, activeConversation, activeTab }}>
+    <NotificationContext.Provider value={{ 
+      notifications, 
+      addNotification, 
+      removeNotification, 
+      setActiveConversation, 
+      setActiveTab, 
+      activeConversation, 
+      activeTab,
+      wsConnected,
+      sendMarkRead
+    }}>
+      <WebSocketConnector connect={connect} disconnect={disconnect} addBannerRef={addBannerRef} />
       {children}
     </NotificationContext.Provider>
   );
+}
+
+function WebSocketConnector({ connect, disconnect, addBannerRef }: { connect: (userId: string) => void; disconnect: () => void; addBannerRef: React.MutableRefObject<any> }) {
+  const { addBannerNotification } = useBannerNotification();
+  const connectedUserIdRef = useRef<string | null>(null);
+  
+  const { data: user } = useQuery<{ id: string }>({
+    queryKey: ["/api/auth/user"],
+  });
+
+  useEffect(() => {
+    addBannerRef.current = addBannerNotification;
+  }, [addBannerNotification, addBannerRef]);
+
+  useEffect(() => {
+    if (user?.id) {
+      if (connectedUserIdRef.current !== user.id) {
+        connectedUserIdRef.current = user.id;
+        connect(user.id);
+      }
+    } else if (connectedUserIdRef.current !== null) {
+      connectedUserIdRef.current = null;
+      disconnect();
+    }
+  }, [user?.id, connect, disconnect]);
+
+  return null;
 }
 
 export function useNotification() {

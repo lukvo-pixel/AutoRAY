@@ -21,7 +21,6 @@ import { FollowCircles } from "@/components/follow-circles";
 import { EmojiPicker } from "@/components/emoji-picker";
 import { BookingConfirmationMessageBox } from "@/components/booking-confirmation-message-box";
 import { BookingReceiptMessage } from "@/components/booking-receipt-message";
-import { useMessageWebSocket } from "@/hooks/useMessageWebSocket";
 
 type MessageTab = "vizo" | "mechanic";
 
@@ -170,12 +169,8 @@ export default function ChatPage() {
     queryKey: ["/api/auth/user"],
   });
 
-  // Initialize WebSocket for real-time message updates
-  const { isConnected: wsConnected, sendMarkRead } = useMessageWebSocket({
-    userId: user?.id ?? null,
-    activeConversationId: selectedConversation,
-    activeTab
-  });
+  // WebSocket connection is handled by NotificationContext
+  const { wsConnected, sendMarkRead } = useNotification();
 
   // SEPARATE QUERIES: Vizo conversations (removed polling - use manual refresh)
   const { data: vizoConversations = [], isLoading: loadingVizoConversations, refetch: refetchVizoConversations } = useQuery<any[]>({
