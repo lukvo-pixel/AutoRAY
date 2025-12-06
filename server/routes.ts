@@ -3640,13 +3640,16 @@ You behave EXACTLY like a real professional mechanic.
     try {
       const senderId = req.user.claims.sub;
       const receiverId = req.params.userId;
+      console.log("[POST /api/follows/:userId] Route called with:", { senderId, receiverId });
 
       if (senderId === receiverId) {
+        console.log("[POST /api/follows/:userId] Self-follow rejected");
         return res.status(400).json({ message: "You cannot follow yourself" });
       }
 
       const sender = await storage.getUser(senderId);
       const receiver = await storage.getUser(receiverId);
+      console.log("[POST /api/follows/:userId] Users loaded:", { senderExists: !!sender, receiverExists: !!receiver });
       
       if (!receiver) {
         return res.status(404).json({ message: "Target user not found" });
@@ -3654,18 +3657,23 @@ You behave EXACTLY like a real professional mechanic.
 
       // Check for existing friend request in the database
       const existingRequest = await storage.getFriendRequestStatus(senderId, receiverId);
+      console.log("[POST /api/follows/:userId] Existing request check:", { exists: !!existingRequest, status: existingRequest?.status });
       if (existingRequest && existingRequest.status === "pending") {
+        console.log("[POST /api/follows/:userId] Request already pending");
         return res.status(409).json({ message: "Follow request already pending", hasPendingRequest: true });
       }
 
       // Check if already following
       const alreadyFollowing = await storage.isFollowing(senderId, receiverId);
+      console.log("[POST /api/follows/:userId] Already following check:", { alreadyFollowing });
       if (alreadyFollowing) {
         return res.status(409).json({ message: "You are already following this user" });
       }
 
+      console.log("[POST /api/follows/:userId] About to create friend request...");
       // Create friend request record in the friendRequests table
       const friendRequest = await storage.createFriendRequest(senderId, receiverId);
+      console.log("[POST /api/follows/:userId] Friend request created:", { requestId: friendRequest?.id });
       
       const senderUsername = sender?.username || sender?.firstName || "User";
       
@@ -6326,6 +6334,9 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       if (!targetUserId) return res.status(400).json({ error: "Target user ID required" });
       if (userId === targetUserId) return res.status(400).json({ error: "Cannot send request to yourself" });
       
+      // Create friend request record
+      const friendRequest = await storage.createFriendRequest(userId, targetUserId);
+      
       // Get or create conversation
       const conversation = await storage.getOrCreateVizoConversation(userId, targetUserId);
       
@@ -6335,25 +6346,16 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       
       const message = await storage.sendFriendMessage(conversation.id, userId, friendRequestMessage, "text", null);
       
-      // Notify the other user via WebSocket
+      // Notify the other user via WebSocket with friend request event
       const receiverId = conversation.user1Id === userId ? conversation.user2Id : conversation.user1Id;
-      messageWss.notifyNewMessage(receiverId, {
-        id: message.id,
-        conversationId: conversation.id,
-        content: friendRequestMessage,
+      messageWss.notifyFollowRequest(receiverId, {
+        id: friendRequest.id,
         senderId: userId,
-        type: "text",
-        imageUrl: null,
-        createdAt: message.createdAt,
-        channel: "vizo"
-      }, {
-        id: userId,
-        firstName: sender?.firstName || "User",
-        lastName: sender?.lastName || "",
-        profileImage: sender?.profileImage
+        senderName: `${sender?.firstName || "User"} ${sender?.lastName || ""}`.trim(),
+        senderImage: sender?.profileImage
       });
       
-      res.json({ success: true, conversationId: conversation.id, message });
+      res.json({ success: true, conversationId: conversation.id, message, friendRequest });
     } catch (error) {
       console.error("[/api/vizo/send-friend-request] Error:", error);
       res.status(500).json({ error: "Failed to send friend request" });

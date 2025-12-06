@@ -1991,12 +1991,19 @@ export class DatabaseStorage implements IStorage {
 
   // Friend Request operations
   async createFriendRequest(senderId: string, receiverId: string): Promise<FriendRequest> {
-    const [request] = await db.insert(friendRequests).values({
-      senderId,
-      receiverId,
-      status: "pending",
-    }).returning();
-    return request;
+    console.log("[DEBUG] createFriendRequest called with:", { senderId, receiverId });
+    try {
+      const [request] = await db.insert(friendRequests).values({
+        senderId,
+        receiverId,
+        status: "pending",
+      }).returning();
+      console.log("[DEBUG] createFriendRequest inserted:", { id: request?.id, senderId: request?.senderId, receiverId: request?.receiverId, status: request?.status });
+      return request;
+    } catch (error) {
+      console.error("[DEBUG] createFriendRequest error:", error);
+      throw error;
+    }
   }
 
   async getFriendRequestsByReceiver(receiverId: string): Promise<FriendRequest[]> {
