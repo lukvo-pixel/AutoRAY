@@ -1046,6 +1046,7 @@ export default function Dashboard() {
           vehicleId={activeVehicle?.id}
           predictions={aiPredictions?.predictions || aiPredictions || comprehensivePredictions}
           analytics={aiAnalytics || vehicleAnalytics}
+          isMaintenanceMissingRisk={isMaintenanceMissingRisk}
         />
       </div>
 

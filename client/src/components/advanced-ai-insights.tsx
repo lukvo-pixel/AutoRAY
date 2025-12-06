@@ -8,9 +8,10 @@ interface AdvancedAIInsightsProps {
   vehicleId?: string;
   predictions?: any[];
   analytics?: any;
+  isMaintenanceMissingRisk?: boolean;
 }
 
-export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analytics }: AdvancedAIInsightsProps) {
+export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analytics, isMaintenanceMissingRisk }: AdvancedAIInsightsProps) {
   const { data: smartAnalytics } = useQuery({
     queryKey: ["smart-analytics", vehicleId, vehicle?.currentMileage],
     queryFn: async () => {
@@ -123,6 +124,17 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
 
   return (
     <div data-testid="section-ai-insights" className="space-y-6">
+      {isMaintenanceMissingRisk && (
+        <div className="mb-6 p-4 rounded-xl bg-gradient-to-r from-red-500/20 to-orange-500/20 border border-red-500/30" data-testid="alert-maintenance-missing-ai">
+          <div className="flex items-center gap-3">
+            <AlertTriangle className="h-5 w-5 text-red-400" />
+            <div>
+              <p className="text-red-300 font-medium">Insufficient Data for AI Analysis</p>
+              <p className="text-red-400/70 text-sm">Add maintenance records to enable accurate predictions and insights.</p>
+            </div>
+          </div>
+        </div>
+      )}
       <div>
         <h2 className="text-2xl font-bold text-gray-100 mb-2">
           Smart Analytics
