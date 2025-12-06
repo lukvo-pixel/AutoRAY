@@ -11,13 +11,14 @@ export default function VizoProfileModal({ user, onClose }) {
     if (!user?.id) return;
 
     try {
-      await fetch(`/api/follow`, {
+      const response = await fetch(`/api/follows/${user.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ targetUserId: user.id }),
       });
 
-      setIsFollowing(true);
+      if (response.ok) {
+        setIsFollowing(true);
+      }
     } catch (error) {
       console.error("Error following user:", error);
     }
