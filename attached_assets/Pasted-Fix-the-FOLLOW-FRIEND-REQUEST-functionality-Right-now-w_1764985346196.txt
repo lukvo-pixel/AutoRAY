@@ -1,0 +1,58 @@
+Fix the FOLLOW → FRIEND REQUEST functionality.  
+Right now when a user follows someone, the other user does NOT receive a friend request notification.  
+The system MUST create a real friend request and deliver it to the target user.
+
+You must implement and repair the following:
+
+1. FOLLOW ACTION MUST TRIGGER A FRIEND REQUEST:
+   - When User A clicks “Follow” on User B,
+     the backend MUST create a new friendRequest record:
+       {
+         senderId: A,
+         receiverId: B,
+         status: "pending",
+         createdAt: timestamp
+       }
+
+2. BACKEND ENDPOINT FIX:
+   - Ensure the follow endpoint calls the friendRequest creation function.
+   - If a request already exists, do NOT duplicate it.
+   - Make sure user IDs are correct and not reversed.
+
+3. REALTIME NOTIFICATION:
+   - Emit a socket event to User B ONLY:
+       io.to(receiverId).emit("friendRequest:new", requestData)
+   - User B MUST see the request pop up immediately in the notifications center.
+
+4. SHOW THE REQUEST IN THE UI:
+   - The receiving user’s notification panel MUST show:
+       "[username] has requested to follow/be friends"
+   - Include avatar, username, and Accept/Decline buttons.
+
+5. AFTER FOLLOW IS SENT:
+   - Change the UI for User A’s button to:
+       “Requested” (disabled)
+   - Do not allow duplicate follow → friend request actions.
+
+6. ACCEPTING A FRIEND REQUEST:
+   - When User B accepts:
+       - Update DB record to status: "accepted"
+       - Add both users to each other's friend list
+       - Emit "friendRequest:accepted" to User A
+       - Update UI to “Friends”
+
+7. DECLINING A REQUEST:
+   - Delete or mark the request as "rejected"
+   - Update UI accordingly
+
+8. FIX DATABASE QUERIES:
+   Ensure the tables exist:
+     - users
+     - friends or friendships
+     - friendRequests (senderId, receiverId, status)
+   and that sender/receiver columns match your schema.
+
+9. ENSURE THE NOTIFICATION POPUP USES THE NEW GLASS STYLE:
+   No white backgrounds. It must match the glass theme.
+
+The main issue is that the FOLLOW event currently does NOT create a friendRequest entry and does NOT notify the receiver. Fix the backend, socket events, and UI so following someone sends a real friend request that appears instantly on the other user’s account.
