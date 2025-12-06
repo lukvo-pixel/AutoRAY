@@ -859,6 +859,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Vehicle mileage routes
+  // COMPREHENSIVE MILEAGE UPDATE: Recalculates ALL dashboard metrics synchronously
   app.patch("/api/vehicles/:id/mileage", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
@@ -885,19 +886,98 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "New mileage cannot be less than current mileage" });
       }
 
+      // Update mileage in database
       const updatedVehicle = await storage.updateVehicleMileage(id, mileage);
 
       // CRITICAL FIX: Reload full vehicle context after mileage update
-      // This ensures orchestratePredictions has complete vehicle data (year, make, model, etc.)
       const fullVehicleContext = await storage.getVehicle(id);
-
-      // TRIGGER: Re-run all AI engines when mileage changes
-      if (fullVehicleContext) {
-        orchestratePredictions(userId, id)
-          .catch(error => console.error("Prediction orchestration after mileage update failed:", error));
+      if (!fullVehicleContext) {
+        return res.status(500).json({ message: "Failed to reload vehicle after mileage update" });
       }
 
-      res.json(updatedVehicle);
+      // ENSURE fresh mileage is used for calculations
+      // Explicitly set the new mileage on the vehicle object to guarantee fresh data
+      const vehicleWithFreshMileage = {
+        ...fullVehicleContext,
+        currentMileage: mileage, // Force the new mileage value
+      };
+
+      // Get maintenance records for calculations
+      const maintenanceRecords = await storage.getMaintenanceRecords(userId, id);
+
+      // Import analysis functions
+      const { calculateSystemHealth, generateSystemHealthScores, generateSmartAnalytics, generateLongTermForecasts } = require("./analysis-core");
+
+      // SYNCHRONOUS CALCULATION: Run ALL analytics NOW with FRESH mileage
+      const systemHealth = calculateSystemHealth(vehicleWithFreshMileage, maintenanceRecords);
+      const componentHealthScores = generateSystemHealthScores(vehicleWithFreshMileage, maintenanceRecords);
+      const smartAnalytics = generateSmartAnalytics(vehicleWithFreshMileage, maintenanceRecords);
+      const forecasts = generateLongTermForecasts(vehicleWithFreshMileage, maintenanceRecords);
+
+      // Get maintenance recommendations based on new mileage
+      const maintenanceRecommendations = calculateMaintenanceRecommendations(mileage);
+
+      // Persist analytics to database asynchronously (fire-and-forget)
+      setImmediate(async () => {
+        try {
+          await Promise.all([
+            storage.updateSystemHealthScores(
+              id,
+              componentHealthScores.map((score: any) => ({ ...score, userId })),
+              userId
+            ),
+            storage.upsertPredictiveAnalytics(smartAnalytics, userId),
+            storage.updateMaintenanceForecasts(
+              id,
+              forecasts.map((forecast: any) => ({ ...forecast, userId })),
+              userId
+            ),
+          ]);
+          console.log(`✓ Analytics persisted after mileage update for vehicle ${id}`);
+        } catch (persistError) {
+          console.error(`❌ Failed to persist analytics after mileage update:`, persistError);
+        }
+      });
+
+      // TRIGGER: Also run prediction orchestration in background for AI refinement
+      orchestratePredictions(userId, id)
+        .catch(error => console.error("Prediction orchestration after mileage update failed:", error));
+
+      // Return comprehensive dashboard snapshot with FRESH mileage
+      res.json({
+        vehicle: vehicleWithFreshMileage,
+        mileage: mileage, // Use the new mileage value directly
+        systemHealth: {
+          overallScore: systemHealth.overallHealthScore,
+          degradationRate: systemHealth.degradationRate,
+          confidence: systemHealth.confidence,
+          recommendedServiceWindow: systemHealth.recommendedServiceWindow,
+          componentWeakness: systemHealth.componentWeakness,
+        },
+        componentHealth: componentHealthScores.map((score: any) => ({
+          systemName: score.systemName,
+          healthScore: score.healthScore,
+          issues: score.issues,
+          recommendations: score.recommendations,
+        })),
+        analytics: {
+          drivingBehavior: smartAnalytics.drivingBehaviorAnalysis,
+          wearPatterns: smartAnalytics.wearPatterns,
+          efficiency: smartAnalytics.fuelEfficiencyTrends,
+          anomalies: smartAnalytics.anomaliesDetected,
+          recommendedActions: smartAnalytics.recommendedActions,
+          summary: smartAnalytics.summaryInsight,
+        },
+        forecasts: forecasts.slice(0, 10).map((f: any) => ({
+          serviceName: f.serviceName,
+          forecastMileage: f.forecastMileage,
+          timing: f.timing,
+          severity: f.severity,
+          estimatedCostCents: f.estimatedCostCents,
+        })),
+        maintenanceRecommendations: maintenanceRecommendations,
+        timestamp: new Date().toISOString(),
+      });
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid mileage data", errors: error.errors });

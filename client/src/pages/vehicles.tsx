@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Car, Plus, Edit, Trash2, Fuel, Zap, Gauge, Layers, FileText, Image, Download, X, ChevronDown, ChevronUp } from "lucide-react";
+import { Car, Plus, Edit, Trash2, Fuel, Zap, Gauge, Layers, FileText, Image, Download, X, ChevronDown, ChevronUp, Loader2 } from "lucide-react";
 import { Link } from "wouter";
 import type { Vehicle, VehicleMileageLog, VehicleDocument } from "@shared/schema";
 import { useState, useEffect } from "react";
@@ -314,13 +314,36 @@ export default function Vehicles() {
     onSuccess: (_data, variables) => {
       // Ensure active vehicle is set to the updated vehicle
       localStorage.setItem("dashboard-activeVehicleId", variables.vehicleId);
+      
+      // TARGETED CACHE INVALIDATION: Only refresh queries that exist and are affected by mileage change
+      // Vehicle data (critical - mileage is on the vehicle object)
       queryClient.invalidateQueries({ queryKey: ["/api/vehicles"] });
       queryClient.invalidateQueries({ queryKey: ["/api/vehicle-specs", variables.vehicleId] });
+      
+      // Maintenance data (affected by mileage thresholds)
       queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recommendations", variables.vehicleId] });
       queryClient.invalidateQueries({ queryKey: ["/api/maintenance/upcoming"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recent"] });
+      
+      // AI & Analytics data (scoped by vehicle ID)
+      queryClient.invalidateQueries({ queryKey: ["/api/predictions", variables.vehicleId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/system-health", variables.vehicleId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/forecasts", variables.vehicleId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/analytics", variables.vehicleId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/ai/predictions-cache", variables.vehicleId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/ai/analytics-cache", variables.vehicleId] });
+      
+      // Smart analytics uses mileage in query key, so invalidate with partial match
+      queryClient.invalidateQueries({ 
+        predicate: (query) => 
+          Array.isArray(query.queryKey) && 
+          query.queryKey[0] === "smart-analytics" && 
+          query.queryKey[1] === variables.vehicleId
+      });
+      
       toast({
-        title: "Success",
-        description: "Vehicle mileage updated successfully",
+        title: "Dashboard Updated",
+        description: "All vehicle health metrics have been recalculated",
       });
       setMileageDialogOpen(false);
       setNewMileage("");
@@ -561,8 +584,16 @@ export default function Vehicles() {
       )}
 
       {/* Mileage Dialog */}
-      <Dialog open={mileageDialogOpen} onOpenChange={setMileageDialogOpen}>
-        <DialogContent>
+      <Dialog open={mileageDialogOpen} onOpenChange={(open) => !updateMileageMutation.isPending && setMileageDialogOpen(open)}>
+        <DialogContent className="relative">
+          {/* Loading Overlay */}
+          {updateMileageMutation.isPending && (
+            <div className="absolute inset-0 bg-background/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center rounded-lg">
+              <Loader2 className="h-8 w-8 animate-spin text-primary mb-3" />
+              <p className="text-sm font-medium">Recalculating Dashboard...</p>
+              <p className="text-xs text-muted-foreground mt-1">Updating all vehicle health metrics</p>
+            </div>
+          )}
           <DialogHeader>
             <DialogTitle>Update Mileage</DialogTitle>
             <DialogDescription>
@@ -578,6 +609,7 @@ export default function Vehicles() {
                 placeholder="Enter new mileage"
                 value={newMileage}
                 onChange={(e) => setNewMileage(e.target.value)}
+                disabled={updateMileageMutation.isPending}
                 data-testid="input-new-mileage"
               />
               {loadingHistory && <p className="text-xs text-muted-foreground mt-2">Loading history...</p>}
@@ -593,7 +625,7 @@ export default function Vehicles() {
               )}
             </div>
             <div className="flex gap-2 justify-end">
-              <Button variant="outline" onClick={() => setMileageDialogOpen(false)}>
+              <Button variant="outline" onClick={() => setMileageDialogOpen(false)} disabled={updateMileageMutation.isPending}>
                 Cancel
               </Button>
               <Button
@@ -601,7 +633,12 @@ export default function Vehicles() {
                 disabled={updateMileageMutation.isPending || !newMileage}
                 data-testid="button-confirm-mileage"
               >
-                {updateMileageMutation.isPending ? "Updating..." : "Update"}
+                {updateMileageMutation.isPending ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Updating...
+                  </>
+                ) : "Update"}
               </Button>
             </div>
           </div>
