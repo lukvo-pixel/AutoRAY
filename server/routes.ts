@@ -10,6 +10,7 @@ import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance, runEvoSyncAI } from "./ai-service";
 import { orchestratePredictions, addSSEClient, removeSSEClient } from "./prediction-orchestrator";
 import { calculateSystemHealthScores } from "./system-health-calculator";
+import { calculateSystemHealth, generateSystemHealthScores, generateSmartAnalytics, generateLongTermForecasts } from "./analysis-core";
 import { orchestrateDeepAnalysis } from "./deep-analysis-orchestrator";
 import { notificationService } from "./notification-service";
 import { generatePartListings, findNearbyMechanics } from "./parts-service";
@@ -904,9 +905,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Get maintenance records for calculations
       const maintenanceRecords = await storage.getMaintenanceRecords(userId, id);
-
-      // Import analysis functions
-      const { calculateSystemHealth, generateSystemHealthScores, generateSmartAnalytics, generateLongTermForecasts } = require("./analysis-core");
 
       // SYNCHRONOUS CALCULATION: Run ALL analytics NOW with FRESH mileage
       const systemHealth = calculateSystemHealth(vehicleWithFreshMileage, maintenanceRecords);
