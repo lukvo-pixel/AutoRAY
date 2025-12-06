@@ -1,0 +1,112 @@
+REPLIT PROMPT — Light-Black Apple Glass Car Finder Redesign
+
+“Redesign the entire Car Finder page with a light-black Apple-style glass aesthetic. Remove all purple or blue gradients. The background must be a soft matte black (#0D0D0D) with a very subtle vignette. The UI should feel clean, futuristic, minimal, and premium — like Apple VisionOS Dark Mode. Apply the following changes:
+
+1. Background
+
+Set the entire page background to #0D0D0D, no purple/blue tint.
+
+Add an extremely subtle radial fade (barely visible).
+
+Avoid gradients. Keep it flat, elegant, matte.
+
+2. Filters Panel (Left Side)
+
+Convert the filters into one single frosted glass panel:
+
+Background: rgba(255, 255, 255, 0.04)
+
+Border: rgba(255, 255, 255, 0.08)
+
+Blur: 24px
+
+Corners: 22px rounded
+
+Increase spacing between elements (Apple style).
+
+Replace dropdowns with clean segmented selectors.
+
+Remove neon glow — just soft white glow on hover.
+
+Typography should be thin and brighter (not greyed out).
+
+3. Car Results Area (Right Side)
+
+Remove purple background.
+
+Replace with a large, simple frosted rectangle:
+
+rgba(255, 255, 255, 0.03)
+
+Strong blur
+
+Minimal border
+
+Subtle soft shadow to lift it off the background
+
+Center the empty state vertically.
+
+Make the empty icon thin-line Apple-style, not bulky.
+
+4. Header Bar
+
+Make it completely glass:
+
+Transparent
+
+Frosted blur (20–30px)
+
+Very thin white border (opacity 0.06)
+
+No colors
+
+Text must be pure white, thin (font-weight 300).
+
+Tabs (“Used Cars”, “New Cars”, etc.) should be:
+
+Slim
+
+Clean
+
+Underline animation like Apple settings
+
+5. Buttons
+
+The “List Car” button should be:
+
+A floating glass pill
+
+Light white border
+
+Transparent fill (rgba(255,255,255,0.08))
+
+Soft white glow on hover
+
+Remove neon colors entirely.
+
+6. Typography
+
+Use Apple-style rules:
+
+Titles: weight 300 (slim, elegant)
+
+Body text: weight 400
+
+Use pure white (#FFFFFF) or soft grey (#D8D8D8)
+
+Remove all purple-blue text tints
+
+7. Layout & Spacing
+
+Add more padding around sections
+
+Make the page feel airy, not compressed
+
+Use consistent spacing grid (8px or 12px steps)
+
+Center the layout more visually
+
+Final Style
+
+Make everything look like Apple Vision Pro dark glass mode:
+simple, light black, frosted white glass, soft glows, elegant spacing, no neon, no harsh colors, no purple.”**
