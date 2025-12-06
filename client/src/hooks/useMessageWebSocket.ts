@@ -38,6 +38,7 @@ export function useMessageWebSocket({ userId, activeConversationId, activeTab }:
         });
       } else {
         // Show Mac-style banner notification
+        console.log('[WebSocket] New message not in current conversation, adding notifications');
         addBannerNotification({
           senderId: sender?.id || '',
           senderName: sender?.firstName || 'Someone',
@@ -47,12 +48,14 @@ export function useMessageWebSocket({ userId, activeConversationId, activeTab }:
           channel: channel as "vizo" | "mechanic"
         });
         
+        console.log('[WebSocket] Calling addNotification for message from', sender?.firstName);
         const notificationId = addNotification({
           title: `New message from ${sender?.firstName || 'Someone'}`,
           description: message.content?.substring(0, 50) + (message.content?.length > 50 ? '...' : ''),
           type: 'info',
           duration: 4000
         });
+        console.log('[WebSocket] addNotification returned:', notificationId);
         
         // Persist notification to database
         if (notificationId) {

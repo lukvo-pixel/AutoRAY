@@ -37,7 +37,11 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     const id = `notif-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
     const fullNotification: Notification = { ...notification, id, type: notification.type || "default" };
     
-    setNotifications((prev) => [...prev, fullNotification]);
+    console.log('[Notification] Adding notification:', { title: fullNotification.title, id });
+    setNotifications((prev) => {
+      console.log('[Notification] State update - adding to notifications array. Prev length:', prev.length);
+      return [...prev, fullNotification];
+    });
     
     // Send browser notification for messages
     if ("Notification" in window && Notification.permission === "granted") {
