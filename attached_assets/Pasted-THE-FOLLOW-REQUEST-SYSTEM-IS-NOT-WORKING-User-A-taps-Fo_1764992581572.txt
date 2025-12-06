@@ -1,0 +1,120 @@
+THE FOLLOW REQUEST SYSTEM IS NOT WORKING.  
+User A taps “Follow” but NO follow request is created in the backend,  
+NO follow request is stored in the database,  
+and the other user NEVER receives a notification.
+
+You MUST implement the full follow request pipeline.
+
+===============================================
+STEP 1 — CREATE FOLLOW REQUEST API ENDPOINT
+===============================================
+Create or fix this route:
+
+POST /api/follow/request
+
+Body:
+{
+  senderId,
+  receiverId
+}
+
+Backend logic:
+
+1. Check if a request already exists:
+   SELECT * FROM friendRequests 
+   WHERE senderId = senderId AND receiverId = receiverId;
+
+2. If found with status = "pending":
+   → return existing request
+
+3. If not found:
+   INSERT INTO friendRequests:
+   {
+     id: uuid(),
+     senderId,
+     receiverId,
+     status: "pending",
+     createdAt: NOW()
+   }
+
+4. Return the newly created request including sender profile:
+{
+  id,
+  senderId,
+  receiverId,
+  status,
+  sender: {
+    id,
+    username,
+    avatar
+  },
+  createdAt
+}
+
+===============================================
+STEP 2 — EMIT SOCKET EVENT TO RECEIVER
+===============================================
+After creating the request, send real-time notification:
+
+io.to(receiverId).emit("followRequest:new", {
+  id,
+  senderId,
+  receiverId,
+  status: "pending",
+  sender: { username, avatar },
+  createdAt
+});
+
+User B MUST receive this instantly.
+
+===============================================
+STEP 3 — FRONTEND SOCKET LISTENER
+===============================================
+In the global socket listener or notification provider:
+
+socket.on("followRequest:new", (req) => {
+  setFollowRequests(prev => [req, ...prev]);
+  setNotifications(prev => [
+    {
+      id: req.id,
+      type: "follow_request",
+      message: `${req.sender.username} requested to follow you`,
+      createdAt: req.createdAt,
+      sender: req.sender
+    },
+    ...prev
+  ]);
+  showPopup(req.sender.username + " requested to follow you");
+});
+
+===============================================
+STEP 4 — FIX FETCH ENDPOINT
+===============================================
+GET /api/friendRequests?receiverId=<id>&status=pending
+
+This MUST return ALL pending requests with sender details.
+
+===============================================
+STEP 5 — ADD REQUEST TO NOTIFICATION DRAWER
+===============================================
+In the drawer UI:
+
+If followRequests.length > 0:
+  render:
+    Avatar + Username
+    "requested to follow you"
+    Confirm + Delete buttons
+
+===============================================
+STEP 6 — TEST SCENARIO
+===============================================
+User A taps Follow on Vizo.
+
+EXPECTED:
+- friendRequests table gets 1 row
+- User B receives socket event
+- User B sees request under FOLLOW REQUESTS instantly
+
+Right now NONE of this happens because the backend follow-request creation endpoint is missing or broken.
+
+YOU MUST IMPLEMENT THIS FULL PIPELINE NOW.

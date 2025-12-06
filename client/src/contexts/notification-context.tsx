@@ -162,6 +162,39 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
         queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
       }
+    } else if (event.type === 'new_notification' && event.payload?.type === 'followRequest:new') {
+      const payload = event.payload;
+      const sender = payload.sender || {};
+      const senderName = sender.username || sender.firstName || payload.senderUsername || 'Someone';
+      
+      if (addBannerRef.current) {
+        addBannerRef.current({
+          senderId: payload.senderId || sender.id || '',
+          senderName: senderName,
+          senderAvatar: sender.profileImage || payload.senderAvatar || null,
+          messagePreview: `${senderName} sent you a follow request`,
+          conversationId: null,
+          channel: 'vizo' as "vizo" | "mechanic"
+        });
+      }
+      
+      const id = `notif-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+      const fullNotification: Notification = {
+        id,
+        title: 'Follow Request',
+        description: `${senderName} sent you a follow request`,
+        type: 'info',
+        duration: 5000
+      };
+      
+      setNotifications((prev) => [...prev, fullNotification]);
+      
+      setTimeout(() => {
+        setNotifications((prev) => prev.filter((n) => n.id !== id));
+      }, 5000);
+      
+      queryClient.invalidateQueries({ queryKey: ["/api/friends/requests"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
     }
   }, []);
 

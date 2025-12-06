@@ -3433,14 +3433,28 @@ You behave EXACTLY like a real professional mechanic.
         return res.json([]);
       }
       
-      // Get sender details for each request
+      // Get sender details for each request and return full request objects
       const requests = await Promise.all(
-        friendRequests.map(async (req) => {
-          const sender = await storage.getUser(req.senderId);
-          return sender;
+        friendRequests.map(async (request) => {
+          const sender = await storage.getUser(request.senderId);
+          if (!sender) return null;
+          return {
+            id: request.id,
+            senderId: request.senderId,
+            receiverId: request.receiverId,
+            status: request.status,
+            createdAt: request.createdAt?.toISOString(),
+            sender: {
+              id: sender.id,
+              username: sender.username || sender.firstName || 'User',
+              firstName: sender.firstName,
+              lastName: sender.lastName,
+              profileImage: sender.profileImage,
+            }
+          };
         })
       );
-      const filtered = requests.filter(u => u);
+      const filtered = requests.filter(r => r !== null);
       console.log("Returning friend requests:", filtered.length);
       res.json(filtered);
     } catch (error) {
@@ -3467,6 +3481,16 @@ You behave EXACTLY like a real professional mechanic.
 
       // Update friend request status to accepted in database
       await storage.acceptFriendRequest(requesterId, userId);
+      
+      // Create the actual follow relationship in user_follows table
+      try {
+        await storage.followUser(requesterId, userId);
+        console.log("[Accept] Created follow record: requester follows current user");
+      } catch (followErr: any) {
+        if (!followErr.message?.includes('duplicate')) {
+          console.error("[Accept] Failed to create follow record:", followErr);
+        }
+      }
 
       // Get arrays, ensuring they exist
       const friends1 = (currentUser.friends || []) as string[];
@@ -3614,57 +3638,106 @@ You behave EXACTLY like a real professional mechanic.
   // Follow API routes (alternate paths for frontend compatibility)
   app.post("/api/follows/:userId", isAuthenticated, async (req: any, res) => {
     try {
-      const followerId = req.user.claims.sub;
-      const followingId = req.params.userId;
+      const senderId = req.user.claims.sub;
+      const receiverId = req.params.userId;
 
-      if (followerId === followingId) {
+      if (senderId === receiverId) {
         return res.status(400).json({ message: "You cannot follow yourself" });
       }
 
-      // 1. Create follow record
-      const follow = await storage.followUser(followerId, followingId);
+      const sender = await storage.getUser(senderId);
+      const receiver = await storage.getUser(receiverId);
       
-      // 2. Create friend request
-      const follower = await storage.getUser(followerId);
-      const target = await storage.getUser(followingId);
-      
-      if (!target) {
+      if (!receiver) {
         return res.status(404).json({ message: "Target user not found" });
       }
 
-      // Check if request already exists
-      const existingPendingRequests = (target.pending_requests || []) as string[];
-      const existingSentRequests = (follower?.sent_requests || []) as string[];
-      
-      if (!existingPendingRequests.includes(followerId)) {
-        // Add to target's pending_requests
-        const updatedPendingRequests = [...existingPendingRequests, followerId];
-        await storage.updateUser(followingId, {
-          pending_requests: updatedPendingRequests as any,
-        } as any);
-
-        // Add to follower's sent_requests
-        const updatedSentRequests = [...existingSentRequests, followingId];
-        await storage.updateUser(followerId, {
-          sent_requests: updatedSentRequests as any,
-        } as any);
-
-        // 3. Emit real-time notification to target user via WebSocket
-        messageWss.notifyNewMessage(followingId, {
-          type: "friendRequest:new",
-          senderId: followerId,
-          senderName: `${follower?.firstName || ""} ${follower?.lastName || ""}`.trim() || "User",
-          senderImage: follower?.profileImage,
-          timestamp: new Date().toISOString(),
-        }, follower);
+      // Check for existing friend request in the database
+      const existingRequest = await storage.getFriendRequestStatus(senderId, receiverId);
+      if (existingRequest && existingRequest.status === "pending") {
+        return res.status(409).json({ message: "Follow request already pending", hasPendingRequest: true });
       }
 
-      res.status(201).json(follow);
+      // Check if already following
+      const alreadyFollowing = await storage.isFollowing(senderId, receiverId);
+      if (alreadyFollowing) {
+        return res.status(409).json({ message: "You are already following this user" });
+      }
+
+      // Create friend request record in the friendRequests table
+      const friendRequest = await storage.createFriendRequest(senderId, receiverId);
+      
+      const senderUsername = sender?.username || sender?.firstName || "User";
+      
+      // Create notification in database
+      try {
+        await storage.createNotification({
+          userId: receiverId,
+          senderId,
+          title: "Follow Request",
+          message: `${senderUsername} sent you a follow request`,
+          type: "followRequest",
+        });
+        console.log("[Follow Request] Notification created for", receiverId);
+      } catch (notifErr) {
+        console.error("[Follow Request] Failed to create notification:", notifErr);
+      }
+
+      // Update user arrays for compatibility
+      const existingPendingRequests = (receiver.pending_requests || []) as string[];
+      const existingSentRequests = (sender?.sent_requests || []) as string[];
+      
+      if (!existingPendingRequests.includes(senderId)) {
+        await storage.updateUser(receiverId, {
+          pending_requests: [...existingPendingRequests, senderId] as any,
+        } as any);
+        await storage.updateUser(senderId, {
+          sent_requests: [...existingSentRequests, receiverId] as any,
+        } as any);
+      }
+
+      // Emit real-time socket event to receiver using the proper method
+      const socketDelivered = messageWss.notifyFollowRequest(receiverId, {
+        id: friendRequest.id,
+        senderId,
+        receiverId,
+        senderUsername,
+        senderAvatar: sender?.profileImage || null,
+        message: `${senderUsername} sent you a follow request`,
+        createdAt: friendRequest.createdAt?.toISOString(),
+        sender: {
+          id: senderId,
+          username: senderUsername,
+          firstName: sender?.firstName,
+          lastName: sender?.lastName,
+          profileImage: sender?.profileImage,
+        }
+      });
+
+      console.log("[Follow Request] Created:", { senderId, receiverId, senderUsername, requestId: friendRequest.id, socketDelivered });
+
+      res.status(201).json({ 
+        success: true, 
+        hasPendingRequest: true,
+        request: {
+          id: friendRequest.id,
+          senderId,
+          receiverId,
+          status: "pending",
+          createdAt: friendRequest.createdAt?.toISOString(),
+          sender: {
+            id: senderId,
+            username: senderUsername,
+            firstName: sender?.firstName,
+            lastName: sender?.lastName,
+            profileImage: sender?.profileImage,
+          }
+        }
+      });
     } catch (error: any) {
       console.error("Error following user:", error);
-      // Check if it's a unique constraint violation (duplicate follow)
       if (error.code === '23505' || error.message?.includes('duplicate')) {
-        return res.status(409).json({ message: "You are already following this user" });
+        return res.status(409).json({ message: "Follow request already exists", hasPendingRequest: true });
       }
       res.status(500).json({ message: "Failed to follow user" });
     }
@@ -3689,9 +3762,10 @@ You behave EXACTLY like a real professional mechanic.
       const followingId = req.params.userId;
       
       const isFollowing = await storage.isFollowing(followerId, followingId);
-      const requester = await storage.getUser(followerId);
-      const sentRequests = (requester?.sent_requests || []) as string[];
-      const hasPendingRequest = sentRequests.includes(followingId);
+      
+      // Check for pending request in the database (primary source of truth)
+      const pendingRequest = await storage.getFriendRequestStatus(followerId, followingId);
+      const hasPendingRequest = pendingRequest?.status === "pending";
       
       res.json({ isFollowing, hasPendingRequest });
     } catch (error) {
