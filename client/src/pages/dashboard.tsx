@@ -372,20 +372,11 @@ export default function Dashboard() {
   });
 
   // Fetch health scores with normal caching - invalidated on maintenance create
-  const { data: systemHealth, isLoading: systemHealthLoading, refetch: refetchHealth } = useQuery<any[]>({
+  const { data: systemHealth, isLoading: systemHealthLoading } = useQuery<any[]>({
     queryKey: ["/api/system-health", activeVehicle?.id],
     enabled: !!activeVehicle?.id,
+    staleTime: 5000, // Cache for 5 seconds to prevent excessive refetches
   });
-
-  // Listen for maintenance cache invalidation to refetch health
-  useEffect(() => {
-    const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
-      if (event?.query?.queryKey?.[0] === "/api/maintenance" && activeVehicle?.id) {
-        refetchHealth();
-      }
-    });
-    return () => unsubscribe();
-  }, [activeVehicle?.id, refetchHealth]);
 
   // Detect health score changes and show notification
   useEffect(() => {
