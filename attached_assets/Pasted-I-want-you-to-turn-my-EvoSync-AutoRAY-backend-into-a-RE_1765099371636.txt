@@ -1,0 +1,230 @@
+I want you to turn my EvoSync/AutoRAY backend into a REAL intelligence pipeline for the dashboard.
+
+Right now, the dashboard insight cards (Summary, Efficiency Trends, Recommended Actions, Resale Value Forecast, Driving Risk & Insurance, Fraud & History Integrity, Safety & Recall Alerts, Anomalies Detected) are mostly fake / hardcoded. I need you to make them use computed, dynamic data from the backend.
+
+Follow these steps carefully.
+
+====================================================
+1) CREATE A VEHICLE_INSIGHTS TABLE
+====================================================
+
+In my Drizzle/Postgres schema, create a new table called `vehicle_insights`.
+
+Use the same conventions already used in my other schema files (pgTable, uuid, etc.). The schema should look like:
+
+- id (uuid, primary key, defaultRandom)
+- vehicleId (uuid, foreign key to vehicles.id, unique)
+- resaleValue (integer, nullable initially)
+- maintenanceRiskScore (integer)           // 0–100
+- nextMaintenanceType (text)               // e.g. "Oil Change", "Brake Service"
+- nextMaintenanceMiles (integer)           // miles until due
+- efficiencyScore (integer)                // 0–100, for now a simple metric
+- anomalyFlag (boolean, default false)     // mileage anomaly or not
+- summary (text)                           // textual summary of the vehicle’s health/value
+- updatedAt (timestamp, default now)
+
+Make sure to:
+- add this table to the index/export barrel where other tables are exported
+- run/prepare the migration if my setup uses Drizzle migrations
+
+If a mileage logs table does NOT already exist, create a simple `mileage_logs` table too:
+
+- id (uuid, pk)
+- vehicleId (uuid, fk → vehicles.id)
+- mileage (integer)
+- createdAt (timestamp, default now)
+
+Whenever mileage is updated, we will append a row into this table so we can detect anomalies.
+
+====================================================
+2) IMPLEMENT recalculateVehicleInsights(vehicleId)
+====================================================
+
+Create a new service file (or use an existing one if you prefer), e.g.:
+
+- `server/services/vehicleInsightsService.ts` (or whatever matches my structure)
+
+Inside it, implement an async function:
+
+`export async function recalculateVehicleInsights(vehicleId: string) { ... }`
+
+Logic it should perform:
+
+a) Fetch the vehicle:
+- year
+- make
+- model
+- current mileage
+
+b) Fetch maintenance events for that vehicle (from my maintenance table)
+- find the last oil change (type: "oil_change" or similar)
+- (if there’s no explicit type field, use a placeholder approach and comment clearly)
+
+c) Fetch mileage logs for that vehicle (from `mileage_logs` if it exists) to check anomaly patterns.
+
+d) Compute the following metrics with simple but reasonable formulas:
+
+----------------------------------------------------
+Resale Value (resaleValue)
+----------------------------------------------------
+- Create a helper function `estimateMsrp(make, model, year)`:
+  - For now, use a simple mapping or fallback (e.g. sedan: 40k, suv: 50k).
+- ageYears = currentYear - year
+- mileagePenalty = mileage / 1000 * 50         // $50 per 1k miles
+- agePenalty = ageYears * 2000
+- baseMsrp from helper
+- resaleValue = max(1000, baseMsrp - mileagePenalty - agePenalty)
+
+----------------------------------------------------
+Maintenance Risk Score (maintenanceRiskScore)
+----------------------------------------------------
+- Find milesSinceLastOilChange:
+  - If we have a maintenance event of type "oil_change": mileage - lastOilChange.mileage
+  - Else: mileage (assume never changed)
+- Start with risk = 20
+- If milesSinceLastOilChange > 5000 → +20
+- If milesSinceLastOilChange > 8000 → +30
+- Clamp between 0 and 100
+
+----------------------------------------------------
+Next Maintenance (nextMaintenanceType, nextMaintenanceMiles)
+----------------------------------------------------
+- For now, only focus on oil change:
+  - dueEveryMiles = 7000
+  - nextMaintenanceType = "Oil Change"
+  - nextMaintenanceMiles = max(0, dueEveryMiles - milesSinceLastOilChange)
+
+(Leave clear TODO comments for future brake/tire/other modules.)
+
+----------------------------------------------------
+Efficiency Score (efficiencyScore)
+----------------------------------------------------
+- For now, set efficiencyScore based on mileage:
+  - if mileage < 50k → 85
+  - if mileage between 50k and 120k → 75
+  - if mileage > 120k → 65
+
+(Again, comment so we can swap to a real model later.)
+
+----------------------------------------------------
+Anomaly Flag (anomalyFlag)
+----------------------------------------------------
+- Use mileage_logs:
+  - Sort logs by createdAt
+  - If any consecutive entries jump by more than 3,000 miles in less than 7 days, set anomalyFlag = true.
+
+If we don’t have enough logs, keep anomalyFlag = false.
+
+----------------------------------------------------
+Summary (summary)
+----------------------------------------------------
+- Generate a simple human-readable summary string without calling any external LLM:
+
+Example:
+`Based on ${mileage.toLocaleString()} miles and age ${ageYears} years, EvoSync estimates your vehicle is worth about $${resaleValue.toLocaleString()} with a maintenance risk score of ${maintenanceRiskScore}/100. Next recommended service: ${nextMaintenanceType} in approximately ${nextMaintenanceMiles.toLocaleString()} miles.`
+
+e) Upsert into vehicle_insights:
+- If a row for this vehicleId exists, update it.
+- If not, insert a new row.
+
+Use Postgres/Drizzle upsert pattern (onConflictDoUpdate with target = vehicleId).
+
+====================================================
+3) HOOK THE PIPELINE INTO MILEAGE + MAINTENANCE EVENTS
+====================================================
+
+Find the API route / server handler that updates a vehicle’s mileage (e.g. “update mileage”, “UpdateVehicleMileage”, etc.).
+
+Update it so that when mileage is changed:
+
+- It writes the new mileage to the vehicles table.
+- It also inserts a new row into `mileage_logs` with the new mileage.
+- Then call: `await recalculateVehicleInsights(vehicleId);`
+- Optionally, fetch the new insights and include them in the API response.
+
+Similarly, in the endpoint that creates a new maintenance entry:
+
+- After you insert the maintenance record, call:
+  `await recalculateVehicleInsights(vehicleId);`
+
+This ensures that any real-world action (mileage change, maintenance) recomputes all insights.
+
+====================================================
+4) EXPOSE AN API TO FETCH INSIGHTS
+====================================================
+
+Create an endpoint like:
+
+GET `/api/vehicles/:vehicleId/insights`
+
+It should:
+- Validate the user has access to that vehicle.
+- Fetch the row from `vehicle_insights` by vehicleId.
+- Return a JSON structure like:
+
+{
+  vehicleId,
+  resaleValue,
+  maintenanceRiskScore,
+  nextMaintenanceType,
+  nextMaintenanceMiles,
+  efficiencyScore,
+  anomalyFlag,
+  summary,
+  updatedAt
+}
+
+Optionally, you can embed it in an existing GET /api/vehicles/:id endpoint as `vehicle.insights`.
+
+====================================================
+5) WIRE THE DASHBOARD FRONTEND TO USE REAL INSIGHTS
+====================================================
+
+Go to the dashboard page/component where the insight cards are rendered (Summary, Efficiency Trends, Recommended Actions, Resale Value Forecast, Driving Risk & Insurance, Fraud & History Integrity, Safety & Recall Alerts, Anomalies Detected).
+
+Currently most of these use static data or placeholders. Replace those with data from the new API.
+
+Implement a React hook or React Query setup, for example:
+
+- `useVehicleInsights(vehicleId)` that calls `/api/vehicles/:vehicleId/insights`.
+
+Then map:
+
+- Summary card → `summary`
+- Resale Value Forecast → `resaleValue`
+- Recommended Actions → use `nextMaintenanceType` and `nextMaintenanceMiles`
+- Efficiency Trends → `efficiencyScore`
+- Driving Risk & Insurance → `maintenanceRiskScore`
+- Anomalies Detected → `anomalyFlag` (display "0 detected" or "Possible anomaly" accordingly)
+- Fraud & History Integrity and Safety & Recall Alerts:
+  - For now, use simple derived states:
+    - If anomalyFlag is true → fraud card: "Needs Review"
+    - Else → "Clean"
+    - Safety & Recall Alerts can stay "0 recalls" or "Not connected yet" with a clear label that recall data is estimated / placeholder.
+
+Very important:
+- After mileage update OR maintenance creation, refetch the `vehicle_insights` query so the dashboard updates immediately without page reload.
+
+====================================================
+6) CLEAN UP PLACEHOLDERS
+====================================================
+
+Remove any obviously fake hardcoded numbers in the dashboard that conflict with the new computed values.
+
+Examples:
+- Hardcoded "+5%" efficiency
+- Hardcoded "$16,500" resale value
+- Fake "0 detected" anomalies that ignore anomalyFlag
+- Always "Clean" fraud status with no logic
+
+Everything should now be powered by `vehicle_insights`.
+
+====================================================
+GOAL
+====================================================
+
+After you finish these steps:
+
+- My dashboard cards MUST pull only from the `vehicle_insights` table.
+- Whenever mileage is updated or maintenance is added, `recalculateVehicleInsights` runs and the UI refreshes.
+- The product behaves like a real backend intelligence engine, not static mock data.

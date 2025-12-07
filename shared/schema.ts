@@ -1373,3 +1373,46 @@ export const insertVehicleBrowsingHistorySchema = createInsertSchema(vehicleBrow
 
 export type InsertVehicleBrowsingHistory = z.infer<typeof insertVehicleBrowsingHistorySchema>;
 export type VehicleBrowsingHistory = typeof vehicleBrowsingHistory.$inferSelect;
+
+// Mileage Logs table - track mileage history for anomaly detection
+export const mileageLogs = pgTable("mileage_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+  mileage: integer("mileage").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_mileage_logs_vehicle_id").on(table.vehicleId),
+  index("idx_mileage_logs_created_at").on(table.createdAt),
+]);
+
+export const insertMileageLogSchema = createInsertSchema(mileageLogs).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertMileageLog = z.infer<typeof insertMileageLogSchema>;
+export type MileageLog = typeof mileageLogs.$inferSelect;
+
+// Vehicle Insights table - computed intelligence data for dashboard
+export const vehicleInsights = pgTable("vehicle_insights", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }).unique(),
+  resaleValue: integer("resale_value"), // estimated value in cents
+  maintenanceRiskScore: integer("maintenance_risk_score").notNull().default(20), // 0-100
+  nextMaintenanceType: text("next_maintenance_type"), // e.g. "Oil Change", "Brake Service"
+  nextMaintenanceMiles: integer("next_maintenance_miles"), // miles until due
+  efficiencyScore: integer("efficiency_score").notNull().default(75), // 0-100
+  anomalyFlag: boolean("anomaly_flag").notNull().default(false), // mileage anomaly detected
+  summary: text("summary"), // textual summary of vehicle health/value
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_vehicle_insights_vehicle_id").on(table.vehicleId),
+]);
+
+export const insertVehicleInsightsSchema = createInsertSchema(vehicleInsights).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export type InsertVehicleInsights = z.infer<typeof insertVehicleInsightsSchema>;
+export type VehicleInsights = typeof vehicleInsights.$inferSelect;
