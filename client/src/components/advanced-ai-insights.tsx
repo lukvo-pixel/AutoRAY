@@ -65,8 +65,27 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
   const nextMaintenanceType = vehicleInsights?.nextMaintenanceType ?? "Oil Change";
   const nextMaintenanceMiles = vehicleInsights?.nextMaintenanceMiles ?? null;
   const summaryText = vehicleInsights?.summary ?? null;
+  
+  const conditionIssues = vehicleInsights?.conditionIssues ?? [];
+  const conditionSeverityScore = vehicleInsights?.conditionSeverityScore ?? 0;
+  const conditionImpactOnRisk = vehicleInsights?.conditionImpactOnRisk ?? 0;
+  const conditionImpactOnResale = vehicleInsights?.conditionImpactOnResale ?? 0;
 
   const summaryLabel = getSummaryLabel(riskScore, efficiencyScore);
+  
+  const getSeverityColor = (severity: number): string => {
+    if (severity >= 70) return "bg-red-500";
+    if (severity >= 50) return "bg-orange-500";
+    if (severity >= 30) return "bg-amber-500";
+    return "bg-yellow-500";
+  };
+  
+  const getSeverityLabel = (severity: number): string => {
+    if (severity >= 70) return "Critical";
+    if (severity >= 50) return "High";
+    if (severity >= 30) return "Moderate";
+    return "Low";
+  };
 
   const analyticsData = [
     { 
@@ -216,6 +235,66 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
           );
         })}
       </div>
+
+      {conditionIssues.length > 0 && (
+        <div className="mt-8" data-testid="section-condition-diagnostics">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-purple-700 to-purple-900 flex items-center justify-center">
+              <Stethoscope className="h-5 w-5 text-purple-300" />
+            </div>
+            <div>
+              <h3 className="text-xl font-semibold text-gray-100">Condition Diagnostics</h3>
+              <p className="text-sm text-gray-400">Issues detected from your vehicle condition notes</p>
+            </div>
+          </div>
+          
+          <div className="bg-gradient-to-b from-[#111827]/40 to-[#0d121c]/60 border border-white/10 rounded-2xl p-6">
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-gray-300">Overall Severity Score</span>
+              <span className={`font-semibold ${conditionSeverityScore >= 70 ? 'text-red-400' : conditionSeverityScore >= 50 ? 'text-orange-400' : conditionSeverityScore >= 30 ? 'text-amber-400' : 'text-yellow-400'}`}>
+                {conditionSeverityScore}/100
+              </span>
+            </div>
+            <Progress value={conditionSeverityScore} className="h-2 mb-2" />
+            
+            <div className="flex gap-4 mt-4 mb-6 text-sm">
+              <div className="flex items-center gap-2">
+                <span className="text-gray-400">Risk Impact:</span>
+                <span className={`font-medium ${conditionImpactOnRisk > 0 ? 'text-orange-400' : 'text-gray-300'}`}>
+                  +{conditionImpactOnRisk} pts
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-gray-400">Resale Impact:</span>
+                <span className={`font-medium ${conditionImpactOnResale < 0 ? 'text-red-400' : 'text-gray-300'}`}>
+                  ${conditionImpactOnResale.toLocaleString()}
+                </span>
+              </div>
+            </div>
+            
+            <div className="border-t border-white/10 pt-4">
+              <h4 className="text-gray-300 font-medium mb-3">Detected Issues</h4>
+              <div className="space-y-3">
+                {conditionIssues.map((issue: { issue: string; category: string; severity: number }, idx: number) => (
+                  <div key={idx} className="flex items-center justify-between" data-testid={`condition-issue-${idx}`}>
+                    <div className="flex items-center gap-3">
+                      <div className={`h-2 w-2 rounded-full ${getSeverityColor(issue.severity)}`} />
+                      <span className="text-gray-200">{issue.issue}</span>
+                      <span className="text-xs text-gray-500 uppercase">{issue.category}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className={`text-xs px-2 py-0.5 rounded ${getSeverityColor(issue.severity)} text-white`}>
+                        {getSeverityLabel(issue.severity)}
+                      </span>
+                      <span className="text-gray-400 text-sm">{issue.severity}%</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
