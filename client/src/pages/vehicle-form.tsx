@@ -320,9 +320,9 @@ export default function VehicleForm() {
     );
     
     const normalizedServiceMileage = hideServiceHistory ? null : (
-      typeof data.lastServiceMileage === 'string' && data.lastServiceMileage.trim() !== ''
-        ? parseInt(data.lastServiceMileage as any)
-        : (typeof data.lastServiceMileage === 'number' ? data.lastServiceMileage : null)
+      typeof data.lastServiceMileage === 'number'
+        ? data.lastServiceMileage
+        : null
     );
     
     const vehicleData = {
@@ -339,7 +339,7 @@ export default function VehicleForm() {
   };
 
   const handleFieldBlur = (fieldName: string) => {
-    setTouchedFields(prev => new Set([...prev, fieldName]));
+    setTouchedFields(prev => new Set([...Array.from(prev), fieldName]));
   };
 
   const acceptedFileTypes = [
@@ -838,42 +838,52 @@ export default function VehicleForm() {
                       <FormField
                         control={form.control}
                         name="lastServiceMileage"
-                        render={({ field }) => (
-                          <FormItem data-field="lastServiceMileage">
-                            <FormLabel>Last Service Mileage</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                placeholder="e.g., 45000"
-                                data-testid="input-last-service-mileage"
-                                {...field}
-                                value={field.value ?? ""}
-                                onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : null)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
+                        render={({ field }) => {
+                          // Only show error if field has a value that fails validation
+                          const hasValue = field.value !== null && field.value !== undefined;
+                          const hasError = form.formState.errors.lastServiceMileage && hasValue;
+                          return (
+                            <FormItem data-field="lastServiceMileage">
+                              <FormLabel>Last Service Mileage</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  placeholder="e.g., 45000"
+                                  data-testid="input-last-service-mileage"
+                                  {...field}
+                                  value={field.value ?? ""}
+                                  onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : null)}
+                                />
+                              </FormControl>
+                              {hasError && <FormMessage />}
+                            </FormItem>
+                          );
+                        }}
                       />
 
                       <FormField
                         control={form.control}
                         name="lastServiceDate"
-                        render={({ field }) => (
-                          <FormItem data-field="lastServiceDate">
-                            <FormLabel>Last Service Date</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="date"
-                                data-testid="input-last-service-date"
-                                {...field}
-                                value={field.value ? (typeof field.value === 'string' ? field.value : new Date(field.value).toISOString().split('T')[0]) : ""}
-                                onChange={(e) => field.onChange(e.target.value || null)}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
+                        render={({ field }) => {
+                          // Only show error if field has a value that fails validation
+                          const hasValue = field.value !== null && field.value !== undefined;
+                          const hasError = form.formState.errors.lastServiceDate && hasValue;
+                          return (
+                            <FormItem data-field="lastServiceDate">
+                              <FormLabel>Last Service Date</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="date"
+                                  data-testid="input-last-service-date"
+                                  {...field}
+                                  value={field.value ? (typeof field.value === 'string' ? field.value : new Date(field.value).toISOString().split('T')[0]) : ""}
+                                  onChange={(e) => field.onChange(e.target.value || null)}
+                                />
+                              </FormControl>
+                              {hasError && <FormMessage />}
+                            </FormItem>
+                          );
+                        }}
                       />
                     </div>
                     
