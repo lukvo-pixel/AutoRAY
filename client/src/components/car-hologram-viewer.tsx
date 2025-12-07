@@ -111,7 +111,8 @@ export function CarHologramViewer({
           0.1,
           1000
         );
-        camera.position.set(1.0 * initialDistance, 1.2 * initialDistance, 2.0 * initialDistance);
+        camera.position.set(0, 1.4, 3);
+        camera.lookAt(0, 0.5, 0);
         // [Hologram] Camera initialized');
 
         renderer = new THREE.WebGLRenderer({
@@ -164,7 +165,7 @@ export function CarHologramViewer({
         
         // Add holographic platform grid with better glow
         const gridHelper = new THREE.GridHelper(8, 20, 0x00ffff, 0x0044aa);
-        gridHelper.position.y = -1;
+        gridHelper.position.y = 0;
         gridHelper.material.transparent = true;
         gridHelper.material.opacity = 0.25;
         scene.add(gridHelper);
@@ -179,7 +180,7 @@ export function CarHologramViewer({
         });
         const platform = new THREE.Mesh(platformGeometry, platformMaterial);
         platform.rotation.x = -Math.PI / 2;
-        platform.position.y = -0.99;
+        platform.position.y = 0;
         scene.add(platform);
 
           // Parse hologram color
@@ -446,16 +447,10 @@ export function CarHologramViewer({
           sceneRef.current!.model = model;
           sceneRef.current!.vehicleZones = vehicleZones;
           
-          // Center and scale - ensure full car is visible with proper margins
-          const box = new THREE.Box3().setFromObject(model);
-          const center = box.getCenter(new THREE.Vector3());
-          const size = box.getSize(new THREE.Vector3());
-          const maxDim = Math.max(size.x, size.y, size.z);
-          const scale = 1.6 / maxDim; // Slightly smaller scale to fit better in frame
-          
-          model.scale.setScalar(scale);
-          model.position.sub(center.multiplyScalar(scale));
-          model.position.y += 0.1; // Raise model slightly above ground plane
+          // Reset model transforms to exact specifications
+          model.position.set(0, 0.4, 0);
+          model.rotation.set(0, 0, 0);
+          model.scale.set(1.2, 1.2, 1.2);
           
           scene.add(model);
         },
@@ -634,7 +629,10 @@ export function CarHologramViewer({
     <div 
       ref={containerRef}
       className="relative w-full overflow-visible z-50"
-      style={{ height: "500px" }}
+      style={{ 
+        height: "460px",
+        aspectRatio: "16 / 9"
+      }}
       data-testid="container-hologram-viewer"
     >
       {/* Glassmorphism background with vignette */}
@@ -659,7 +657,7 @@ export function CarHologramViewer({
       <canvas
         ref={canvasRef}
         className={`${className || ""}`}
-        style={{ width: "100%", height: "100%", minHeight: "400px", minWidth: "400px", display: "block", position: "relative", zIndex: 60 }}
+        style={{ width: "100%", height: "100%", display: "block", position: "relative", zIndex: 60 }}
         data-testid="canvas-hologram"
       />
     </div>

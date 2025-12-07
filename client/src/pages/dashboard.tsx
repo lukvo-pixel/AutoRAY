@@ -983,7 +983,6 @@ export default function Dashboard() {
           <div className="hologram-grid" />
           <div className="hologram-viewer-container group">
             <CarHologramViewer 
-              className="w-full h-full min-h-[200px] max-h-[400px]"
               autoRotate={true}
               initialDistance={0.65}
               modelPath={hologramModelPath || undefined}
