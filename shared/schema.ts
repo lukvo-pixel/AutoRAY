@@ -1448,3 +1448,58 @@ export const insertVehicleConditionAnalysisSchema = createInsertSchema(vehicleCo
 
 export type InsertVehicleConditionAnalysis = z.infer<typeof insertVehicleConditionAnalysisSchema>;
 export type VehicleConditionAnalysis = typeof vehicleConditionAnalysis.$inferSelect;
+
+// Vehicle Valuations table - market-driven valuation data from pricing APIs
+export const vehicleValuations = pgTable("vehicle_valuations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }).unique(),
+  
+  // Core market values (stored in cents for precision)
+  marketValueNow: integer("market_value_now"), // Current fair market value
+  rangeLow: integer("range_low"), // Worst-case/below-market value
+  rangeHigh: integer("range_high"), // Best-case/above-market value
+  dealerRetailValue: integer("dealer_retail_value"), // Buying from dealer
+  privatePartyValue: integer("private_party_value"), // Selling person-to-person
+  tradeInValue: integer("trade_in_value"), // Selling to dealer
+  
+  // Comparables data
+  comparablesCount: integer("comparables_count").default(0), // Number of similar vehicles used
+  avgComparablePrice: integer("avg_comparable_price"), // Average price of comparables
+  avgComparableMiles: integer("avg_comparable_miles"), // Average mileage of comparables
+  
+  // Forecast data
+  forecast3Month: integer("forecast_3_month"), // Predicted value in 3 months
+  forecast12Month: integer("forecast_12_month"), // Predicted value in 12 months
+  forecastTrend: varchar("forecast_trend", { length: 10 }), // 'up', 'down', 'stable'
+  monthlyDepreciation: integer("monthly_depreciation"), // Average monthly depreciation in cents
+  
+  // Mileage-adjusted curve data
+  mileageAtValuation: integer("mileage_at_valuation"), // Mileage when valuation was computed
+  mileageAdjustmentPerMile: integer("mileage_adjustment_per_mile"), // Value change per mile (in cents)
+  
+  // Provider metadata
+  dataProvider: varchar("data_provider", { length: 50 }).default("internal"), // 'marketcheck', 'internal', etc
+  providerConfidence: integer("provider_confidence"), // 0-100 confidence score
+  rawProviderResponse: jsonb("raw_provider_response"), // Raw API response for debugging
+  
+  // Refresh tracking
+  lastRefreshAt: timestamp("last_refresh_at").defaultNow(),
+  lastRefreshMileage: integer("last_refresh_mileage"), // Mileage at last refresh
+  nextRefreshDue: timestamp("next_refresh_due"), // When to refresh next
+  refreshError: text("refresh_error"), // Last error message if refresh failed
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_vehicle_valuations_vehicle_id").on(table.vehicleId),
+  index("idx_vehicle_valuations_next_refresh").on(table.nextRefreshDue),
+]);
+
+export const insertVehicleValuationSchema = createInsertSchema(vehicleValuations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertVehicleValuation = z.infer<typeof insertVehicleValuationSchema>;
+export type VehicleValuation = typeof vehicleValuations.$inferSelect;

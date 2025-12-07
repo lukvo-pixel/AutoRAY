@@ -97,6 +97,9 @@ import {
   type InsertSavedReel,
   type VehicleBrowsingHistory,
   type InsertVehicleBrowsingHistory,
+  vehicleValuations,
+  type VehicleValuation,
+  type InsertVehicleValuation,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count, gte, not, asc } from "drizzle-orm";
@@ -313,6 +316,11 @@ export interface IStorage {
   getFriendRequestStatus(senderId: string, receiverId: string): Promise<FriendRequest | undefined>;
   acceptFriendRequest(senderId: string, receiverId: string): Promise<void>;
   rejectFriendRequest(senderId: string, receiverId: string): Promise<void>;
+
+  // Vehicle Valuation operations
+  getVehicleValuation(vehicleId: string): Promise<VehicleValuation | undefined>;
+  upsertVehicleValuation(valuation: InsertVehicleValuation): Promise<VehicleValuation>;
+  getValuationsNeedingRefresh(): Promise<VehicleValuation[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2105,6 +2113,39 @@ export class DatabaseStorage implements IStorage {
   async rejectFriendRequest(senderId: string, receiverId: string): Promise<void> {
     await db.delete(friendRequests)
       .where(and(eq(friendRequests.senderId, senderId), eq(friendRequests.receiverId, receiverId)));
+  }
+
+  // Vehicle Valuation operations
+  async getVehicleValuation(vehicleId: string): Promise<VehicleValuation | undefined> {
+    const [valuation] = await db.select().from(vehicleValuations)
+      .where(eq(vehicleValuations.vehicleId, vehicleId));
+    return valuation;
+  }
+
+  async upsertVehicleValuation(valuation: InsertVehicleValuation): Promise<VehicleValuation> {
+    const [result] = await db.insert(vehicleValuations)
+      .values(valuation)
+      .onConflictDoUpdate({
+        target: vehicleValuations.vehicleId,
+        set: {
+          ...valuation,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return result;
+  }
+
+  async getValuationsNeedingRefresh(): Promise<VehicleValuation[]> {
+    const now = new Date();
+    return await db.select().from(vehicleValuations)
+      .where(
+        or(
+          sql`${vehicleValuations.nextRefreshDue} < ${now}`,
+          sql`${vehicleValuations.nextRefreshDue} IS NULL`
+        )
+      )
+      .limit(50);
   }
 }
 
