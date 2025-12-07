@@ -150,9 +150,11 @@ export default function MechanicMessagesPage() {
           <div className="flex items-center gap-3 mb-4">
             <MessageCircle className="h-7 w-7 text-cyan-400" />
             <h1 className="text-2xl font-bold">Messages</h1>
-            <Badge variant="outline" className="ml-2 border-cyan-400/30 text-cyan-400">
-              {conversations?.reduce((acc, c) => acc + c.unreadCount, 0) || 0} unread
-            </Badge>
+            {(conversations?.reduce((acc, c) => acc + c.unreadCount, 0) || 0) > 0 && (
+              <Badge variant="outline" className="ml-2 border-cyan-400/30 text-cyan-400">
+                {conversations?.reduce((acc, c) => acc + c.unreadCount, 0)} unread
+              </Badge>
+            )}
           </div>
           
           {/* Info Banner */}
