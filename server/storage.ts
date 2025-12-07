@@ -227,6 +227,7 @@ export interface IStorage {
   getPredictiveAnalytics(vehicleId: string): Promise<PredictiveAnalytics[]>;
   updatePredictiveAnalytics(id: string, data: Partial<PredictiveAnalytics>): Promise<PredictiveAnalytics | undefined>;
   deletePredictiveAnalytics(id: string): Promise<void>;
+  recalculateVehicleAnalytics(userId: string, vehicleId: string): Promise<PredictiveAnalytics | null>;
 
   // Vehicle document operations
   createVehicleDocument(document: InsertVehicleDocument): Promise<VehicleDocument>;
@@ -1233,6 +1234,70 @@ export class DatabaseStorage implements IStorage {
 
   async deletePredictiveAnalytics(id: string): Promise<void> {
     await db.delete(predictiveAnalytics).where(eq(predictiveAnalytics.id, id));
+  }
+
+  async recalculateVehicleAnalytics(userId: string, vehicleId: string): Promise<PredictiveAnalytics | null> {
+    const vehicle = await this.getVehicle(vehicleId);
+    if (!vehicle) return null;
+
+    const maintenanceRecords = await this.getMaintenanceRecords(userId, vehicleId);
+    
+    const currentMileage = vehicle.currentMileage || 0;
+    const vehicleAge = new Date().getFullYear() - vehicle.year;
+    
+    const drivingBehavior = vehicle.drivingBehavior || 'normal';
+    const drivingBehaviorAnalysis = drivingBehavior === 'aggressive' ? 'Aggressive driving detected' :
+      drivingBehavior === 'highway' ? 'Mostly highway driving' : 'Normal driving patterns';
+    
+    const fuelEfficiencyTrends = currentMileage > 100000 ? 'Slight decrease expected' :
+      currentMileage > 50000 ? 'Optimal efficiency maintained' : 'Excellent efficiency';
+    
+    const knownWeakPoints = vehicleAge > 10 ? 'Age-related wear on suspension and seals' :
+      vehicleAge > 5 ? 'Monitor timing belt and water pump' : 'No significant weak points';
+    
+    const anomalies: string[] = [];
+    if (currentMileage > 150000) anomalies.push('High mileage vehicle');
+    if (vehicleAge > 15) anomalies.push('Aging vehicle components');
+    
+    const recentMaintenanceCount = maintenanceRecords.filter(r => {
+      const recordDate = new Date(r.date);
+      const sixMonthsAgo = new Date();
+      sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+      return recordDate > sixMonthsAgo;
+    }).length;
+    
+    const recommendedActions = recentMaintenanceCount === 0 
+      ? ['Schedule routine inspection', 'Check fluid levels']
+      : ['Continue regular maintenance schedule'];
+    
+    const baseRisk = Math.min(100, Math.round((vehicleAge * 3) + (currentMileage / 5000)));
+    const summaryInsight = baseRisk < 30 ? 'Excellent' : baseRisk < 50 ? 'Good' : baseRisk < 70 ? 'Fair' : 'Needs Attention';
+    
+    const performanceFlags = [];
+    if (currentMileage > 100000) performanceFlags.push('high-mileage');
+    if (vehicleAge > 10) performanceFlags.push('aging-vehicle');
+
+    const analyticsData: InsertPredictiveAnalytics = {
+      vehicleId,
+      drivingBehaviorAnalysis,
+      wearPatterns: { mileage: currentMileage, age: vehicleAge },
+      fuelEfficiencyTrends,
+      knownWeakPoints,
+      anomaliesDetected: anomalies,
+      recommendedActions,
+      summaryInsight,
+      performanceFlags,
+      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    };
+    
+    const existing = await this.getPredictiveAnalytics(vehicleId);
+    if (existing && existing.length > 0) {
+      const updated = await this.updatePredictiveAnalytics(existing[0].id, analyticsData);
+      return updated || null;
+    } else {
+      const created = await this.createPredictiveAnalytics(analyticsData);
+      return created;
+    }
   }
 
   // Vehicle document operations
