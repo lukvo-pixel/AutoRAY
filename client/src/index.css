@@ -132,17 +132,10 @@
   --gradient-to: var(--accent);
 }
 
-/* Apply Global Theme to ALL elements */
-* {
-  background-color: inherit;
-  color: inherit;
-}
-
-html, body {
+/* Apply Global Theme to main elements */
+html {
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  width: 100%;
-  height: 100%;
 }
 
 body {
@@ -154,8 +147,6 @@ body {
 #root {
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  width: 100%;
-  height: 100%;
 }
 
 /* Navbar uses secondary background */
