@@ -1,0 +1,113 @@
+Continue the NHTSA integration sprint. Tasks 1–2 are completed, so now finish Tasks 3–7.
+
+====================================================
+Task 3 — COMPLETE BACKGROUND JOB ORCHESTRATION
+====================================================
+The background job must automatically fetch and update NHTSA data when:
+- A vehicle is created
+- A VIN is added or changed
+- The user updates the vehicle year/make/model
+- The user triggers a manual refresh
+
+Implement this flow:
+
+1. On vehicle creation:
+   call updateNhtsaVehicleData(vehicleId)
+
+2. On VIN or vehicle detail change:
+   call updateNhtsaVehicleData(vehicleId)
+
+3. updateNhtsaVehicleData(vehicleId):
+   - Fetch VIN, year, make, model from DB
+   - Call nhtsaService.decodeVin()
+   - Call nhtsaService.getRecalls()
+   - Call nhtsaService.getSafetyRatings()
+   - Save results into DB fields:
+        nhtsaMake
+        nhtsaModel
+        nhtsaYear
+        nhtsaRecalls (JSON)
+        nhtsaSafetyRatings (JSON)
+        nhtsaSpecs (JSON)
+   - Then call recalculateVehicleInsights(vehicleId)
+
+Make sure this job is resilient to missing data (NHTSA returns empty results sometimes).
+
+====================================================
+Task 4 — CREATE API ENDPOINT FOR FRONTEND
+====================================================
+
+Create:
+
+GET /api/nhtsa/vehicle/:vehicleId
+
+This endpoint must:
+- Fetch the stored NHTSA data from DB
+- If stale or missing, run updateNhtsaVehicleData(vehicleId)
+- Return:
+  {
+    specs,
+    recalls,
+    recallCount,
+    safetyRatings,
+  }
+
+Also return the latest vehicle_insights so the dashboard can update immediately.
+
+====================================================
+Task 5 — UPDATE DASHBOARD UI
+====================================================
+
+Replace placeholder values with real NHTSA data:
+
+1. Safety & Recall Alerts Card:
+   - Show recallCount (nhtsaRecalls.length)
+   - List the top 1–3 recalls with title + remedy
+   - Use recall severity to color-code the card
+
+2. Fraud & History Integrity:
+   - Compare VIN-decoded year/make/model against user-entered fields
+   - If mismatched, drop the integrity score and show a warning
+
+3. Smart Analytics:
+   - If there are recalls, add a recommended action:
+       “Official recall available — schedule repair.”
+
+4. Driving Risk / Safety Rating:
+   - Use nhtsaSafetyRatings to compute a safetyScore
+   - Update UI to reflect low/medium/high safety class
+
+====================================================
+Task 6 — ADD MANUAL REFRESH BUTTON
+====================================================
+
+In the vehicle settings panel, add:
+
+Button: “Refresh Vehicle Data (NHTSA)”
+
+On click:
+- Call POST /api/nhtsa/refresh/:vehicleId
+- This should run updateNhtsaVehicleData(vehicleId)
+- Show a toast: “Vehicle data updated.”
+
+====================================================
+Task 7 — TESTING + FIXES
+====================================================
+
+Verify:
+- VIN decoding works with missing fields
+- Recalls return correctly
+- Dashboard auto-refreshes after updates
+- Insights recompute based on recall severity and safety ratings
+- Frontend does not break if NHTSA returns an empty array
+
+====================================================
+GOAL
+====================================================
+
+Finish the NHTSA Intelligence pipeline end-to-end so that:
+- Real recall data appears on the dashboard
+- VIN-decoded specs are stored and displayed
+- Safety ratings influence the intelligence scores
+- A refresh button updates everything
+- No more placeholder data remains in Safety/Recall/Fraud cards
