@@ -1,0 +1,89 @@
+I need you to fix the messaging notifications so they work correctly. Follow these instructions exactly:
+
+1. New message notifications MUST show in the floating grey toast box — NOT in the notifications drawer.
+
+Right now incoming messages are being added to general notifications.
+STOP doing that.
+Remove any code that calls:
+
+createNotification({
+  type: "message",
+  ...
+});
+
+
+Message alerts should not go into the drawer.
+
+2. Use the toast component directly for incoming messages.
+
+Add this listener:
+
+import { showToast } from "@/components/ui/toast"; // adjust import if needed
+
+socket.on("message:received", (msg) => {
+  showToast({
+    title: `New Message from ${msg.senderName}`,
+    description: msg.preview || "Tap to open",
+    position: "top-right",
+    onClick: () => {
+      navigate(`/messages/${msg.senderId}`);
+      loadConversation(msg.senderId);
+      scrollToBottom();
+    },
+  });
+});
+
+
+This toast should look identical to the “Dashboard Updated” grey notification.
+
+3. Do NOT log message events into the notification drawer.
+
+Only these types go into the drawer:
+
+Vehicle Added
+
+Follower notifications
+
+Maintenance reminders
+
+System alerts
+
+Never add messages to the general notification list.
+
+4. When the user clicks the toast, open the correct chat.
+
+When the toast is clicked, do all of the following:
+
+navigate(`/messages/${msg.senderId}`);
+loadConversation(msg.senderId);
+scrollToBottom();
+
+5. Fix unread counts:
+
+unreadCount should increase when a message arrives
+
+unreadCount should reset to 0 when the chat is opened
+
+unreadCount badge should NOT show if it equals 0
+
+Use:
+
+{unreadCount > 0 && (
+  <span className="unread-badge">{unreadCount}</span>
+)}
+
+6. Remove any leftover “0” badges anywhere in the UI.
+
+If unreadCount is 0, render nothing.
+
+Summary of required changes
+
+Remove message notifications from notification drawer
+
+Add new toast popup for incoming messages
+
+Clicking the toast opens that specific chat
+
+Fix unreadCount behavior
+
+Never show unreadCount = 0
