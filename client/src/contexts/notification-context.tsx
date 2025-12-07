@@ -99,16 +99,12 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
             : ["/api/chat/conversations", message.conversationId, "messages"]
         });
       } else {
-        if (addBannerRef.current) {
-          addBannerRef.current({
-            senderId: sender?.id || '',
-            senderName: sender?.firstName || 'Someone',
-            senderAvatar: sender?.profileImage || sender?.profileImageUrl || null,
-            messagePreview: message.content?.substring(0, 100) || 'New message',
-            conversationId: message.conversationId,
-            channel: channel as "vizo" | "mechanic"
-          });
-        }
+        const id = addNotification({
+          title: `New message from ${sender?.firstName || 'Someone'}`,
+          description: message.content?.substring(0, 100) || 'New message',
+          type: 'info',
+          duration: 5000
+        }, { skipIfConversationOpen: true, conversationId: message.conversationId, activeTab: channel });
       }
       
       if (channel === 'vizo') {
