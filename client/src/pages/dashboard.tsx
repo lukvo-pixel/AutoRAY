@@ -256,20 +256,19 @@ export default function Dashboard() {
     ? vehicles?.find(v => v.id === activeVehicleId) || vehicles?.[0]
     : vehicles?.[0];
 
-  // Calculate if vehicle is high-risk due to missing maintenance history
+  // Calculate if vehicle is missing service history
   const vehicleMaintenanceRecords = allMaintenance.filter(
     (m: MaintenanceRecord) => m.vehicleId === activeVehicle?.id
   );
   const currentYear = new Date().getFullYear();
   const vehicleAge = activeVehicle?.year ? currentYear - activeVehicle.year : 0;
-  // Check if lastServiceMileage or lastServiceDate is null/undefined (no history)
-  const hasNoServiceHistory = activeVehicle && (
-    activeVehicle.lastServiceMileage == null || activeVehicle.lastServiceDate == null
+  // Check if user explicitly selected "no service history"
+  const missingServiceHistory = activeVehicle && (
+    activeVehicle.lastServiceMileage == null && activeVehicle.lastServiceDate == null
   );
-  // Only show risk if: no service history AND (high mileage OR old vehicle OR no maintenance records)
-  // This prevents over-alerting for new vehicles where user just doesn't have history yet
+  // Show maintenance risk warning if user HAS service history but it's outdated/high risk
   const isMaintenanceMissingRisk = 
-    activeVehicle && hasNoServiceHistory && (
+    activeVehicle && !missingServiceHistory && (
       (activeVehicle.currentMileage || 0) > 50000 || 
       vehicleAge >= 5 || 
       vehicleMaintenanceRecords.length === 0
@@ -1036,6 +1035,26 @@ export default function Dashboard() {
       <div className="w-full">
         <EvoSyncPredictiveMaintenance systemHealth={systemHealth} />
       </div>
+
+      {/* Missing Service History Banner */}
+      {missingServiceHistory && (
+        <Card className="border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent">
+          <CardContent className="pt-6 flex items-start gap-3">
+            <AlertTriangle className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <h3 className="font-semibold text-amber-700 dark:text-amber-400 mb-1">Limited Data Available</h3>
+              <p className="text-sm text-amber-600 dark:text-amber-300 mb-3">
+                This vehicle has no service history. EvoSync predictions will be less accurate. Add maintenance records to improve AI insights.
+              </p>
+              <Button asChild variant="outline" size="sm" className="border-amber-500/30 hover:bg-amber-500/10">
+                <Link href="/add-maintenance" data-testid="button-add-maintenance-history-banner">
+                  Add Maintenance Records
+                </Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Advanced AI Insights Panel - Now Below Predictive Maintenance */}
       <div className="w-full">

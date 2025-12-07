@@ -124,8 +124,8 @@ export const insertVehicleSchema = createInsertSchema(vehicles).omit({
   make: z.string().min(1, "Make is required for EvoSync").trim(),
   model: z.string().min(1, "Model is required for EvoSync").trim(),
   currentMileage: z.number().int().min(0, "Mileage is required for EvoSync").refine(val => val !== undefined && val !== null, "Mileage is required for EvoSync"),
-  lastServiceMileage: z.number().int().min(0).optional().nullable(),
-  lastServiceDate: z.date().or(z.string()).optional().nullable(),
+  lastServiceMileage: z.number().int().min(0, "Last Service Mileage is required").refine(val => val !== undefined && val !== null, "Last Service Mileage is required"),
+  lastServiceDate: z.date().or(z.string()).refine(val => val !== undefined && val !== null, "Last Service Date is required"),
   vehicleType: z.enum(["gas", "diesel", "electric", "hybrid"], { errorMap: () => ({ message: "Fuel Type is required for EvoSync" }) }),
   vin: z.string().max(17).optional(), // VIN is optional for convenience only
   oilType: z.string().optional(), // Will be required conditionally for non-EV
