@@ -1,0 +1,131 @@
+PROMPT FOR REPLIT AI:
+
+Implement a complete NHTSA (National Highway Traffic Safety Administration) data pipeline into EvoSync.
+This API is public, free, and legally allowed for commercial use.
+Use the official endpoints from https://vpic.nhtsa.dot.gov/api/
+
+GOALS
+
+Decode vehicles using VPIC
+
+Fetch active recalls
+
+Fetch safety ratings
+
+Connect all of this data into Smart Analytics, Maintenance Plan, and Dashboard Insights
+
+Refresh the dashboard when mileage or vehicle info updates
+
+REQUIREMENTS
+1. Create a new backend service: /server/services/nhtsaService.ts
+
+Include:
+
+decodeVin(vin: string)
+
+getRecalls(vin: string)
+
+getSafetyRatings(make, model, year)
+
+Use fetch with the NHTSA JSON format.
+
+Endpoints to use:
+
+VIN decode:
+https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValuesExtended/{vin}?format=json
+
+Recalls:
+https://api.nhtsa.gov/recalls/vehicles?vin={vin}
+
+Safety Ratings:
+https://api.nhtsa.gov/SafetyRatings/modelyear/{year}/make/{make}/model/{model}
+
+2. Extend the database vehicle table
+
+Add fields:
+
+nhtsaMake
+
+nhtsaModel
+
+nhtsaYear
+
+recalls JSON
+
+safetyRatings JSON
+
+specs JSON
+These are stored for faster dashboard loading.
+
+3. Create a background job to update NHTSA data
+
+Trigger updates when:
+
+A vehicle is added
+
+VIN is added
+
+User updates mileage
+
+After updating, refresh:
+
+Smart Analytics
+
+Fraud & History Integrity
+
+Safety & Recall Alerts section
+
+Driving Risk
+
+4. Update Dashboard UI
+
+Replace placeholder values with real NHTSA data:
+
+Safety & Recall Alerts → show live NHTSA recall count
+
+Fraud & History Integrity → verify VIN consistency
+
+Efficiency Score / Maintenance Risk → factor in recall severity
+
+Smart Analytics → Next Service → recommend recall repairs
+
+5. Add ability to re-fetch data manually
+
+In vehicle settings, add a button:
+“Refresh Vehicle Data (NHTSA)”
+
+This calls /api/nhtsa/refreshVehicle/{vehicleId}
+and updates all insights.
+
+6. Make dashboard auto-refresh
+
+When mileage updates or NHTSA data changes:
+
+Recompute smart analytics
+
+Recompute maintenance risk
+
+Recompute resale value
+
+Update UI live
+
+7. Ensure all API calls are safe
+
+VPIC & NHTSA APIs require no keys, are public, and are legal for commercial use.
+Do not store personally identifiable info — only vehicle metadata, which is allowed.
+
+EXPECTED OUTCOME
+
+After implementation, EvoSync should show real government-sourced data, including:
+
+Live recalls
+
+Safety ratings
+
+Real vehicle specifications
+
+VIN decoding
+
+Improved analytics
+
+Make sure all modules that previously used placeholder values now use real NHTSA-backed values.

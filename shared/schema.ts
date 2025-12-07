@@ -102,6 +102,14 @@ export const vehicles = pgTable("vehicles", {
   condition: varchar("condition", { length: 20 }), // Required: vehicle condition rating (Excellent, Good, Fair, Poor, Needs Repair)
   vehicleConditionNotes: text("vehicle_condition_notes"), // Optional: user notes about vehicle condition
   lastServiceType: varchar("last_service_type", { length: 50 }), // Track last service type for AI context
+  // NHTSA data fields
+  nhtsaMake: varchar("nhtsa_make", { length: 100 }), // Decoded make from NHTSA VIN decoder
+  nhtsaModel: varchar("nhtsa_model", { length: 100 }), // Decoded model from NHTSA VIN decoder
+  nhtsaYear: integer("nhtsa_year"), // Decoded year from NHTSA VIN decoder
+  nhtsaRecalls: jsonb("nhtsa_recalls"), // Active recalls from NHTSA
+  nhtsaSafetyRatings: jsonb("nhtsa_safety_ratings"), // Safety ratings from NHTSA
+  nhtsaSpecs: jsonb("nhtsa_specs"), // Vehicle specifications from NHTSA VIN decoder
+  nhtsaLastUpdated: timestamp("nhtsa_last_updated"), // Last time NHTSA data was refreshed
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

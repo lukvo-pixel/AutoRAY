@@ -33,6 +33,7 @@ import multer from "multer";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import OpenAI from "openai";
 import { recalculateVehicleInsights, logMileage, getVehicleInsights, getVehicleConditionAnalysis } from "./services/vehicleInsightsService";
+import { fetchAllNhtsaData, calculateRecallSeverity, calculateSafetyScore } from "./services/nhtsaService";
 
 // Configure multer for in-memory file uploads (images for AI analysis)
 const upload = multer({ 
@@ -705,6 +706,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
       orchestratePredictions(userId, vehicle.id)
         .then(() => console.log(`✓ Fast predictions generated for new vehicle ${vehicle.id}`))
         .catch(error => console.error("Auto-prediction orchestration failed:", error));
+      
+      // Background NHTSA data fetch (non-blocking)
+      if (vehicle.vin || (vehicle.make && vehicle.model && vehicle.year)) {
+        (async () => {
+          try {
+            console.log(`[NHTSA] Fetching data for new vehicle ${vehicle.id}...`);
+            const nhtsaData = await fetchAllNhtsaData(
+              vehicle.vin || null,
+              vehicle.make,
+              vehicle.model,
+              vehicle.year
+            );
+            
+            await storage.updateVehicle(vehicle.id, {
+              nhtsaMake: nhtsaData.vinDecoded?.make || null,
+              nhtsaModel: nhtsaData.vinDecoded?.model || null,
+              nhtsaYear: nhtsaData.vinDecoded?.year || null,
+              nhtsaRecalls: nhtsaData.recalls,
+              nhtsaSafetyRatings: nhtsaData.safetyRatings,
+              nhtsaSpecs: nhtsaData.vinDecoded,
+              nhtsaLastUpdated: new Date(),
+            });
+            console.log(`[NHTSA] Data fetched and saved for vehicle ${vehicle.id}`);
+          } catch (nhtsaError) {
+            console.error(`[NHTSA] Error fetching data for vehicle ${vehicle.id}:`, nhtsaError);
+          }
+        })();
+      }
       
       res.status(201).json(vehicle);
     } catch (error) {
