@@ -7167,6 +7167,15 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       if (!targetUserId) return res.status(400).json({ error: "Target user ID required" });
       if (userId === targetUserId) return res.status(400).json({ error: "Cannot send request to yourself" });
       
+      // Check if a friend request already exists to prevent duplicates
+      const existingRequest = await storage.getFriendRequestStatus(userId, targetUserId);
+      if (existingRequest) {
+        console.log("[/api/vizo/send-friend-request] Friend request already exists:", existingRequest.id);
+        // Return existing request without creating duplicate message
+        const conversation = await storage.getOrCreateVizoConversation(userId, targetUserId);
+        return res.json({ success: true, conversationId: conversation.id, friendRequest: existingRequest, alreadyExists: true });
+      }
+      
       // Create friend request record
       const friendRequest = await storage.createFriendRequest(userId, targetUserId);
       console.log("[/api/vizo/send-friend-request] Friend request created:", friendRequest.id);

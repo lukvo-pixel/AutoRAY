@@ -1079,10 +1079,17 @@ export class DatabaseStorage implements IStorage {
 
   async markConversationAsRead(conversationId: string, userId: string): Promise<void> {
     const { chatMessages } = await import("@shared/schema");
+    // Only mark messages as read if they were NOT sent by the current user
+    // This ensures proper unread count tracking per-user
     await db
       .update(chatMessages)
       .set({ isRead: 1, read: 1, readAt: new Date(), status: "read" })
-      .where(eq(chatMessages.conversationId, conversationId));
+      .where(
+        and(
+          eq(chatMessages.conversationId, conversationId),
+          not(eq(chatMessages.senderId, userId))
+        )
+      );
   }
 
   async getUnreadConversationCount(conversationId: string, userId: string): Promise<number> {
@@ -2077,6 +2084,24 @@ export class DatabaseStorage implements IStorage {
   async createFriendRequest(senderId: string, receiverId: string): Promise<FriendRequest> {
     console.log("[DEBUG] createFriendRequest called with:", { senderId, receiverId });
     try {
+      // Check if a pending or accepted friend request already exists to prevent duplicates
+      const [existing] = await db.select().from(friendRequests)
+        .where(
+          and(
+            eq(friendRequests.senderId, senderId),
+            eq(friendRequests.receiverId, receiverId),
+            or(
+              eq(friendRequests.status, "pending"),
+              eq(friendRequests.status, "accepted")
+            )
+          )
+        );
+      
+      if (existing) {
+        console.log("[DEBUG] createFriendRequest - returning existing request:", existing.id);
+        return existing;
+      }
+      
       const [request] = await db.insert(friendRequests).values({
         senderId,
         receiverId,
