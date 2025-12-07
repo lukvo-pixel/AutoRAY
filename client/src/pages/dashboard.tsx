@@ -1082,7 +1082,7 @@ export default function Dashboard() {
       ) && vehicleMaintenanceRecords.length > 0 && 
       vehicleMaintenanceRecords.some((record: MaintenanceRecord) => 
         (typeof record.mileage === 'number' && record.mileage > 0) || 
-        (typeof record.date === 'string' && record.date.length > 0)
+        (record.date != null)
       ) && (
         <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
           <CheckCircle2 className="h-4 w-4 text-emerald-400" />
@@ -1135,9 +1135,9 @@ export default function Dashboard() {
               const topFactors = system?.topFactors ? (Array.isArray(system.topFactors) ? system.topFactors : [system.topFactors]) : [];
               
               // Check if we should show "No Data Available" state
-              const showNoData = isMaintenanceMissingRisk || 
-                (healthPercent === 0 && vehicleMaintenanceRecords.length === 0) ||
-                (!system && vehicleMaintenanceRecords.length === 0);
+              // Only show "No Data" when backend truly has no health data for this system
+              // Baseline mode still provides health estimates, so don't use isMaintenanceMissingRisk here
+              const showNoData = !system && vehicleMaintenanceRecords.length === 0;
               
               let statusLabel = "Routine";
               let barColor = "bg-yellow-500";
