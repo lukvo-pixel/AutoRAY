@@ -1418,3 +1418,25 @@ export const insertVehicleInsightsSchema = createInsertSchema(vehicleInsights).o
 
 export type InsertVehicleInsights = z.infer<typeof insertVehicleInsightsSchema>;
 export type VehicleInsights = typeof vehicleInsights.$inferSelect;
+
+// Vehicle Condition Analysis table - AI-powered condition notes analysis
+export const vehicleConditionAnalysis = pgTable("vehicle_condition_analysis", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }).unique(),
+  rawNotes: text("raw_notes"),
+  parsedIssues: jsonb("parsed_issues").$type<Array<{ issue: string; category: string; severity: number }>>(),
+  severityScore: integer("severity_score").notNull().default(0),
+  impactOnRisk: integer("impact_on_risk").notNull().default(0),
+  impactOnResale: integer("impact_on_resale").notNull().default(0),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_condition_analysis_vehicle_id").on(table.vehicleId),
+]);
+
+export const insertVehicleConditionAnalysisSchema = createInsertSchema(vehicleConditionAnalysis).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export type InsertVehicleConditionAnalysis = z.infer<typeof insertVehicleConditionAnalysisSchema>;
+export type VehicleConditionAnalysis = typeof vehicleConditionAnalysis.$inferSelect;
