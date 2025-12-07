@@ -852,7 +852,7 @@ export default function Dashboard() {
                     className="border-red-500/30"
                     data-testid="button-import-maintenance"
                   >
-                    <Link href="/import-maintenance">
+                    <Link href="/maintenance/new">
                       Import Records
                     </Link>
                   </Button>
@@ -888,14 +888,15 @@ export default function Dashboard() {
                       Ask EvoSync
                     </Link>
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
+                  <button
+                    type="button"
                     onClick={() => setAiHealthAlert(null)}
+                    className="p-1 hover:bg-red-500/20 rounded transition-colors z-10 relative"
                     data-testid="button-dismiss-health-alert"
+                    aria-label="Dismiss alert"
                   >
-                    <X className="h-4 w-4" />
-                  </Button>
+                    <X className="h-4 w-4 text-red-400" />
+                  </button>
                 </div>
               </div>
             </div>
