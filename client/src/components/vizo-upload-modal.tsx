@@ -66,9 +66,14 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
   const queryClient = useQueryClient();
 
   // Fetch user's vehicles
-  const { data: vehicles = [], isLoading: isLoadingVehicles } = useQuery<Vehicle[]>({
+  const { data: vehicles = [], isLoading: isLoadingVehicles, error: vehiclesError } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
   });
+
+  // Log vehicles for debugging
+  useEffect(() => {
+    console.log("[Vizo Modal] Vehicles loaded:", { count: vehicles.length, isLoading: isLoadingVehicles, error: vehiclesError, vehicles });
+  }, [vehicles, isLoadingVehicles, vehiclesError]);
 
   // Create vizo mutation
   const createVizoMutation = useMutation({
@@ -339,25 +344,41 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
         {/* STEP 2: Tag Vehicle */}
         {step === 2 && (
           <div className="space-y-4">
+            {vehiclesError && (
+              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-md text-sm text-red-400">
+                Error loading vehicles: {vehiclesError?.message || "Unknown error"}
+              </div>
+            )}
+            
             <div>
               <Label htmlFor="vehicle-select" className="text-sm font-medium">
                 Select Your Vehicle
               </Label>
-              <Select value={selectedVehicleId} onValueChange={setSelectedVehicleId}>
-                <SelectTrigger id="vehicle-select" className="mt-1" data-testid="select-vehicle">
-                  <SelectValue placeholder={isLoadingVehicles ? "Loading..." : "Choose a vehicle..."} />
-                </SelectTrigger>
-                <SelectContent>
-                  {vehicles.length === 0 && !isLoadingVehicles && (
-                    <div className="p-2 text-sm text-muted-foreground">No vehicles found</div>
-                  )}
-                  {vehicles.map((v) => (
-                    <SelectItem key={v.id} value={v.id} data-testid={`option-vehicle-${v.id}`}>
-                      {v.year} {v.make} {v.model}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              
+              {vehicles.length === 0 && !isLoadingVehicles && !vehiclesError ? (
+                <div className="mt-2 p-4 bg-blue-500/10 border border-blue-500/30 rounded-md text-sm text-blue-400">
+                  <p className="mb-2">No vehicles found. Please add a vehicle first in your profile to create a Vizo clip.</p>
+                  <Button size="sm" variant="outline" onClick={() => setStep(1)} data-testid="button-add-vehicle-first">
+                    Go Back
+                  </Button>
+                </div>
+              ) : (
+                <Select value={selectedVehicleId} onValueChange={setSelectedVehicleId} disabled={vehicles.length === 0 || isLoadingVehicles}>
+                  <SelectTrigger id="vehicle-select" className="mt-1" data-testid="select-vehicle">
+                    <SelectValue placeholder={isLoadingVehicles ? "Loading vehicles..." : vehicles.length === 0 ? "No vehicles available" : "Choose a vehicle..."} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {isLoadingVehicles && (
+                      <div className="p-2 text-sm text-muted-foreground">Loading vehicles...</div>
+                    )}
+                    {!isLoadingVehicles && vehicles.length > 0 && vehicles.map((v) => (
+                      <SelectItem key={v.id} value={v.id} data-testid={`option-vehicle-${v.id}`}>
+                        {v.year} {v.make} {v.model}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
 
             {selectedVehicle && (
