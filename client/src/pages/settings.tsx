@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ChevronRight, Lock, Eye, Bell, Shield, Smartphone, AlertTriangle, Zap, Users, Link2 } from "lucide-react";
+import { ChevronRight, Lock, Eye, Bell, Shield, Smartphone, AlertTriangle, Zap, Users, Link2, CreditCard, DollarSign } from "lucide-react";
 
 export default function Settings() {
   const { user } = useAuth();
@@ -193,7 +193,7 @@ export default function Settings() {
         </div>
 
         {/* PRIVACY SECTION */}
-        <div className="space-y-6">
+        <div className="space-y-6 mb-8">
           <div>
             <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
               <span className="text-cyan-400">PRIVACY</span>
@@ -249,6 +249,53 @@ export default function Settings() {
                   <div>
                     <p className="font-medium text-white">Sync Contacts & Facebook Friends</p>
                     <p className="text-sm text-slate-400">Connect with people you know</p>
+                  </div>
+                </div>
+                <ChevronRight className="w-5 h-5 text-slate-500" />
+              </CardContent>
+            </Card>
+          </div>
+
+          <Separator className="bg-slate-700/50" />
+        </div>
+
+        {/* MEMBERSHIP SECTION */}
+        <div className="space-y-6">
+          <div>
+            <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+              <span className="text-cyan-400">MEMBERSHIP</span>
+            </h2>
+
+            {/* Membership Plan */}
+            <Card 
+              className="bg-slate-800/50 border-slate-700/50 mb-3 cursor-pointer hover-elevate" 
+              data-testid="card-membership-plan"
+              onClick={() => navigate("/membership")}
+            >
+              <CardContent className="flex items-center justify-between p-4">
+                <div className="flex items-center gap-3">
+                  <CreditCard className="w-5 h-5 text-cyan-400" />
+                  <div>
+                    <p className="font-medium text-white">Membership Plan</p>
+                    <p className="text-sm text-slate-400">View or manage your membership plan.</p>
+                  </div>
+                </div>
+                <ChevronRight className="w-5 h-5 text-slate-500" />
+              </CardContent>
+            </Card>
+
+            {/* Payment & Billing */}
+            <Card 
+              className="bg-slate-800/50 border-slate-700/50 cursor-pointer hover-elevate" 
+              data-testid="card-payment-billing"
+              onClick={() => navigate("/payment")}
+            >
+              <CardContent className="flex items-center justify-between p-4">
+                <div className="flex items-center gap-3">
+                  <DollarSign className="w-5 h-5 text-cyan-400" />
+                  <div>
+                    <p className="font-medium text-white">Payment & Billing</p>
+                    <p className="text-sm text-slate-400">Manage billing, invoices, and subscription payments.</p>
                   </div>
                 </div>
                 <ChevronRight className="w-5 h-5 text-slate-500" />

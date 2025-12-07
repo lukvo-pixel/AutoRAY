@@ -11,7 +11,6 @@ export function SidebarUserCard() {
     queryKey: ["/api/profile"],
   });
   const [, setLocation] = useLocation();
-  const [membershipOpen, setMembershipOpen] = useState(false);
 
   if (isLoading) {
     return (
@@ -58,50 +57,6 @@ export function SidebarUserCard() {
         <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0 ml-2" />
       </div>
 
-      {/* Membership Collapsible Section */}
-      <div className="space-y-1 w-full">
-        <button
-          onClick={() => setMembershipOpen(!membershipOpen)}
-          className="w-full flex items-center justify-between px-3 py-2 text-sm text-blue-400 hover:text-blue-300 hover:bg-primary/5 cursor-pointer transition-all rounded-lg"
-          data-testid="button-membership-toggle"
-        >
-          <span className="font-medium">Membership</span>
-          <ChevronDown
-            className={`h-4 w-4 transition-transform duration-200 ${
-              membershipOpen ? "rotate-180" : ""
-            }`}
-          />
-        </button>
-
-        {membershipOpen && (
-          <div className="pl-4 pr-3 py-2 space-y-2 text-xs">
-            <div className="flex items-center justify-between text-muted-foreground">
-              <span>Current Plan:</span>
-              <span className="text-blue-400 font-medium capitalize" data-testid="text-subscription-tier">
-                {displayTier}
-              </span>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full text-xs hover-elevate"
-              onClick={() => setLocation("/membership")}
-              data-testid="button-manage-membership"
-            >
-              Manage Membership
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="w-full text-xs hover-elevate"
-              onClick={() => setLocation("/payment")}
-              data-testid="button-payment"
-            >
-              Payment
-            </Button>
-          </div>
-        )}
-      </div>
     </div>
   );
 }

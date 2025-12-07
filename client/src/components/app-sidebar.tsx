@@ -188,14 +188,14 @@ const sidebarStyles = `
     height: 16px;
     flex-shrink: 0;
     stroke-width: 1.5;
-    color: var(--sidebar-icon-color);
-    filter: drop-shadow(0 0 4px rgba(0,220,255,0.25));
+    color: #4FD1C5;
+    filter: drop-shadow(0 0 6px rgba(79, 209, 197, 0.6));
     transition: all 0.2s ease;
   }
 
   .nav-item-premium:hover svg {
     color: #00E5FF;
-    filter: drop-shadow(0 0 8px rgba(0,220,255,0.45));
+    filter: drop-shadow(0 0 10px rgba(79, 209, 197, 0.8));
   }
 
   .nav-item-premium.active {
@@ -208,7 +208,7 @@ const sidebarStyles = `
 
   .nav-item-premium.active svg {
     color: #00E5FF;
-    filter: drop-shadow(0 0 8px rgba(0,220,255,0.5));
+    filter: drop-shadow(0 0 10px rgba(79, 209, 197, 0.8));
   }
 
   .section-collapse-btn {
