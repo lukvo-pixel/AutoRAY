@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { Brain, Gauge, TrendingUp, AlertTriangle, Zap, Shield, DollarSign, Activity, Wrench } from "lucide-react";
+import { Brain, Gauge, TrendingUp, AlertTriangle, Zap, Shield, DollarSign, Activity, Wrench, Stethoscope } from "lucide-react";
 import { generateAnalyticsDescription } from "@/lib/analytics-descriptions";
 import type { Vehicle } from "@shared/schema";
+import { Progress } from "@/components/ui/progress";
 
 interface AdvancedAIInsightsProps {
   vehicle?: Vehicle | null;

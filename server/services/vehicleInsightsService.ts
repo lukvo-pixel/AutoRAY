@@ -1,6 +1,140 @@
 import { db } from "../db";
-import { vehicles, maintenanceRecords, mileageLogs, vehicleInsights } from "@shared/schema";
+import { vehicles, maintenanceRecords, mileageLogs, vehicleInsights, vehicleConditionAnalysis } from "@shared/schema";
 import { eq, desc, and, gte } from "drizzle-orm";
+
+interface ParsedIssue {
+  issue: string;
+  category: string;
+  severity: number;
+}
+
+interface ConditionAnalysisResult {
+  rawNotes: string | null;
+  parsedIssues: ParsedIssue[];
+  severityScore: number;
+  impactOnRisk: number;
+  impactOnResale: number;
+}
+
+const ISSUE_KEYWORDS: Record<string, { keywords: string[]; severity: number }[]> = {
+  ENGINE: [
+    { keywords: ["knock", "misfire", "stall", "overheat", "overheating", "blown", "seized"], severity: 80 },
+    { keywords: ["tick", "rattle", "rough idle", "hesitation", "loss of power"], severity: 60 },
+    { keywords: ["noise", "vibration", "smoke"], severity: 50 },
+  ],
+  TRANSMISSION: [
+    { keywords: ["slip", "slipping", "delay", "hard shift", "grinding", "won't shift", "stuck"], severity: 85 },
+    { keywords: ["rough shift", "jerky", "clunk"], severity: 60 },
+  ],
+  BRAKES: [
+    { keywords: ["screech", "grinding", "soft pedal", "spongy", "pulls", "no brakes", "brake failure"], severity: 70 },
+    { keywords: ["squeak", "squealing", "pulsing", "vibration"], severity: 40 },
+  ],
+  SUSPENSION: [
+    { keywords: ["vibration", "pulling", "clunk", "knocking", "bottoming out", "bouncy"], severity: 50 },
+    { keywords: ["worn shocks", "worn struts", "alignment"], severity: 40 },
+  ],
+  BODY: [
+    { keywords: ["rust", "corrosion", "frame damage", "structural"], severity: 50 },
+    { keywords: ["dent", "scratch", "paint", "crack", "chips"], severity: 30 },
+  ],
+  ELECTRICAL: [
+    { keywords: ["short", "fire", "melting", "burning smell"], severity: 70 },
+    { keywords: ["battery", "alternator", "light flicker", "dead", "won't start"], severity: 55 },
+    { keywords: ["fuse", "lights out", "sensor"], severity: 40 },
+  ],
+  COOLING: [
+    { keywords: ["leak", "overheating", "radiator", "coolant"], severity: 60 },
+    { keywords: ["thermostat", "fan"], severity: 45 },
+  ],
+  EXHAUST: [
+    { keywords: ["leak", "loud", "catalytic converter", "muffler"], severity: 45 },
+    { keywords: ["rattle", "drone"], severity: 30 },
+  ],
+};
+
+function parseConditionNotes(notes: string | null | undefined): ParsedIssue[] {
+  if (!notes || notes.trim() === "") return [];
+  
+  const lowerNotes = notes.toLowerCase();
+  const foundIssues: ParsedIssue[] = [];
+  
+  for (const [category, severityGroups] of Object.entries(ISSUE_KEYWORDS)) {
+    for (const { keywords, severity } of severityGroups) {
+      for (const keyword of keywords) {
+        if (lowerNotes.includes(keyword)) {
+          const existingCategoryIssue = foundIssues.find(i => i.category === category && i.severity === severity);
+          if (!existingCategoryIssue) {
+            foundIssues.push({
+              issue: keyword.charAt(0).toUpperCase() + keyword.slice(1),
+              category,
+              severity,
+            });
+          }
+          break;
+        }
+      }
+    }
+  }
+  
+  return foundIssues;
+}
+
+function computeConditionSeverity(issues: ParsedIssue[]): number {
+  if (issues.length === 0) return 0;
+  const maxSeverity = Math.max(...issues.map(i => i.severity));
+  const avgSeverity = issues.reduce((sum, i) => sum + i.severity, 0) / issues.length;
+  return Math.round((maxSeverity * 0.7) + (avgSeverity * 0.3));
+}
+
+export async function analyzeVehicleConditionNotes(vehicleId: string): Promise<ConditionAnalysisResult> {
+  const vehicle = await db
+    .select()
+    .from(vehicles)
+    .where(eq(vehicles.id, vehicleId))
+    .limit(1);
+  
+  if (!vehicle.length) {
+    return { rawNotes: null, parsedIssues: [], severityScore: 0, impactOnRisk: 0, impactOnResale: 0 };
+  }
+  
+  const rawNotes = vehicle[0].vehicleConditionNotes || null;
+  const parsedIssues = parseConditionNotes(rawNotes);
+  const severityScore = computeConditionSeverity(parsedIssues);
+  const impactOnRisk = Math.round(severityScore / 3);
+  const impactOnResale = -(severityScore * 40);
+  
+  const existing = await db
+    .select()
+    .from(vehicleConditionAnalysis)
+    .where(eq(vehicleConditionAnalysis.vehicleId, vehicleId))
+    .limit(1);
+  
+  if (existing.length > 0) {
+    await db
+      .update(vehicleConditionAnalysis)
+      .set({
+        rawNotes,
+        parsedIssues,
+        severityScore,
+        impactOnRisk,
+        impactOnResale,
+        updatedAt: new Date(),
+      })
+      .where(eq(vehicleConditionAnalysis.vehicleId, vehicleId));
+  } else {
+    await db.insert(vehicleConditionAnalysis).values({
+      vehicleId,
+      rawNotes,
+      parsedIssues,
+      severityScore,
+      impactOnRisk,
+      impactOnResale,
+    });
+  }
+  
+  return { rawNotes, parsedIssues, severityScore, impactOnRisk, impactOnResale };
+}
 
 function estimateMsrp(make: string, model: string, year: number): number {
   const baseByType: Record<string, number> = {
@@ -183,12 +317,19 @@ export async function recalculateVehicleInsights(vehicleId: string): Promise<voi
   const hasOilRecord = oilChanges.length > 0 && oilChanges[0].mileage != null;
   const lastOilMileage = hasOilRecord ? oilChanges[0].mileage! : 0;
   const milesSinceOil = mileage - lastOilMileage;
-  const resaleValue = computeResaleValue(v.make, v.model, v.year, mileage);
-  const riskScore = computeMaintenanceRiskScore(milesSinceOil, hasOilRecord, v.condition || undefined);
+  
+  let baseResaleValue = computeResaleValue(v.make, v.model, v.year, mileage);
+  let baseRiskScore = computeMaintenanceRiskScore(milesSinceOil, hasOilRecord, v.condition || undefined);
   const { type: nextType, miles: nextMiles } = computeNextMaintenance(milesSinceOil, hasOilRecord);
   const efficiencyScore = computeEfficiencyScore(mileage);
   const anomalyFlag = await detectMileageAnomaly(vehicleId);
-  const summary = generateSummary(resaleValue, riskScore, efficiencyScore, anomalyFlag, nextMiles, hasOilRecord);
+  
+  const conditionAnalysis = await analyzeVehicleConditionNotes(vehicleId);
+  
+  const finalRiskScore = Math.min(100, Math.max(0, baseRiskScore + conditionAnalysis.impactOnRisk));
+  const finalResaleValue = Math.max(100, baseResaleValue + conditionAnalysis.impactOnResale);
+  
+  const summary = generateSummary(finalResaleValue, finalRiskScore, efficiencyScore, anomalyFlag, nextMiles, hasOilRecord);
 
   const existing = await db
     .select()
@@ -200,8 +341,8 @@ export async function recalculateVehicleInsights(vehicleId: string): Promise<voi
     await db
       .update(vehicleInsights)
       .set({
-        resaleValue,
-        maintenanceRiskScore: riskScore,
+        resaleValue: finalResaleValue,
+        maintenanceRiskScore: finalRiskScore,
         nextMaintenanceType: nextType,
         nextMaintenanceMiles: nextMiles,
         efficiencyScore,
@@ -213,8 +354,8 @@ export async function recalculateVehicleInsights(vehicleId: string): Promise<voi
   } else {
     await db.insert(vehicleInsights).values({
       vehicleId,
-      resaleValue,
-      maintenanceRiskScore: riskScore,
+      resaleValue: finalResaleValue,
+      maintenanceRiskScore: finalRiskScore,
       nextMaintenanceType: nextType,
       nextMaintenanceMiles: nextMiles,
       efficiencyScore,
@@ -233,6 +374,15 @@ export async function getVehicleInsights(vehicleId: string) {
     .select()
     .from(vehicleInsights)
     .where(eq(vehicleInsights.vehicleId, vehicleId))
+    .limit(1);
+  return rows.length > 0 ? rows[0] : null;
+}
+
+export async function getVehicleConditionAnalysis(vehicleId: string) {
+  const rows = await db
+    .select()
+    .from(vehicleConditionAnalysis)
+    .where(eq(vehicleConditionAnalysis.vehicleId, vehicleId))
     .limit(1);
   return rows.length > 0 ? rows[0] : null;
 }

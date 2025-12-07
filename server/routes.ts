@@ -32,7 +32,7 @@ import Stripe from "stripe";
 import multer from "multer";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import OpenAI from "openai";
-import { recalculateVehicleInsights, logMileage, getVehicleInsights } from "./services/vehicleInsightsService";
+import { recalculateVehicleInsights, logMileage, getVehicleInsights, getVehicleConditionAnalysis } from "./services/vehicleInsightsService";
 
 // Configure multer for in-memory file uploads (images for AI analysis)
 const upload = multer({ 
@@ -631,7 +631,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Could not compute insights" });
       }
 
-      res.json(insights);
+      // Get condition analysis data
+      const conditionAnalysis = await getVehicleConditionAnalysis(id);
+
+      res.json({
+        ...insights,
+        conditionIssues: conditionAnalysis?.parsedIssues || [],
+        conditionSeverityScore: conditionAnalysis?.severityScore || 0,
+        conditionImpactOnRisk: conditionAnalysis?.impactOnRisk || 0,
+        conditionImpactOnResale: conditionAnalysis?.impactOnResale || 0,
+      });
     } catch (error: any) {
       console.error("Error fetching vehicle insights:", error);
       res.status(500).json({ error: error.message || "Failed to fetch vehicle insights" });
