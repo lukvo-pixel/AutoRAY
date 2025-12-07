@@ -830,6 +830,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const updatedVehicle = await storage.updateVehicle(id, finalUpdateData);
 
+      // Background NHTSA data refresh if VIN or vehicle details changed
+      const vinChanged = validatedVehicleData.vin && validatedVehicleData.vin !== vehicle.vin;
+      const detailsChanged = (validatedVehicleData.make && validatedVehicleData.make !== vehicle.make) ||
+                             (validatedVehicleData.model && validatedVehicleData.model !== vehicle.model) ||
+                             (validatedVehicleData.year && validatedVehicleData.year !== vehicle.year);
+
+      if (vinChanged || detailsChanged) {
+        (async () => {
+          try {
+            console.log(`[NHTSA] Refreshing data for vehicle ${id}...`);
+            const nhtsaData = await fetchAllNhtsaData(
+              updatedVehicle.vin || null,
+              updatedVehicle.make,
+              updatedVehicle.model,
+              updatedVehicle.year
+            );
+            await storage.updateVehicle(id, {
+              nhtsaMake: nhtsaData.vinDecoded?.make || null,
+              nhtsaModel: nhtsaData.vinDecoded?.model || null,
+              nhtsaYear: nhtsaData.vinDecoded?.year || null,
+              nhtsaRecalls: nhtsaData.recalls,
+              nhtsaSafetyRatings: nhtsaData.safetyRatings,
+              nhtsaSpecs: nhtsaData.vinDecoded,
+              nhtsaLastUpdated: new Date(),
+            });
+            console.log(`[NHTSA] Data refreshed for vehicle ${id}`);
+          } catch (nhtsaError) {
+            console.error(`[NHTSA] Error refreshing data for vehicle ${id}:`, nhtsaError);
+          }
+        })();
+      }
+
       // Re-trigger predictions if mileage changed (fast predictions + background AI)
       if (validatedVehicleData.currentMileage && validatedVehicleData.currentMileage !== vehicle.currentMileage) {
         // CRITICAL: Recalculate analytics SYNCHRONOUSLY before returning response
@@ -1164,6 +1196,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching mileage history:", error);
       res.status(500).json({ message: "Failed to fetch mileage history" });
+    }
+  });
+
+  // NHTSA Data Endpoints
+  // GET stored NHTSA data for a vehicle
+  app.get("/api/nhtsa/vehicle/:vehicleId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { vehicleId } = req.params;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle) {
+        return res.status(404).json({ error: "Vehicle not found" });
+      }
+
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ error: "Forbidden" });
+      }
+
+      // Calculate severity and safety score from stored data
+      const recalls = vehicle.nhtsaRecalls as any[] || [];
+      const safetyRatings = vehicle.nhtsaSafetyRatings as any;
+      const recallSeverity = calculateRecallSeverity(recalls);
+      const safetyScore = calculateSafetyScore(safetyRatings);
+
+      res.json({
+        vehicleId: vehicle.id,
+        nhtsaMake: vehicle.nhtsaMake,
+        nhtsaModel: vehicle.nhtsaModel,
+        nhtsaYear: vehicle.nhtsaYear,
+        recalls: recalls,
+        recallCount: recalls.length,
+        recallSeverity: recallSeverity,
+        safetyRatings: safetyRatings,
+        safetyScore: safetyScore,
+        specs: vehicle.nhtsaSpecs,
+        lastUpdated: vehicle.nhtsaLastUpdated,
+      });
+    } catch (error) {
+      console.error("Error fetching NHTSA data:", error);
+      res.status(500).json({ error: "Failed to fetch NHTSA data" });
+    }
+  });
+
+  // POST trigger manual NHTSA data refresh
+  app.post("/api/nhtsa/refresh/:vehicleId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { vehicleId } = req.params;
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle) {
+        return res.status(404).json({ error: "Vehicle not found" });
+      }
+
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ error: "Forbidden" });
+      }
+
+      console.log(`[NHTSA] Manual refresh triggered for vehicle ${vehicleId}`);
+
+      const nhtsaData = await fetchAllNhtsaData(
+        vehicle.vin || null,
+        vehicle.make,
+        vehicle.model,
+        vehicle.year
+      );
+
+      await storage.updateVehicle(vehicleId, {
+        nhtsaMake: nhtsaData.vinDecoded?.make || null,
+        nhtsaModel: nhtsaData.vinDecoded?.model || null,
+        nhtsaYear: nhtsaData.vinDecoded?.year || null,
+        nhtsaRecalls: nhtsaData.recalls,
+        nhtsaSafetyRatings: nhtsaData.safetyRatings,
+        nhtsaSpecs: nhtsaData.vinDecoded,
+        nhtsaLastUpdated: new Date(),
+      });
+
+      // Calculate severity and safety score
+      const recallSeverity = calculateRecallSeverity(nhtsaData.recalls);
+      const safetyScore = calculateSafetyScore(nhtsaData.safetyRatings);
+
+      console.log(`[NHTSA] Manual refresh completed for vehicle ${vehicleId}`);
+
+      res.json({
+        success: true,
+        vehicleId: vehicleId,
+        nhtsaMake: nhtsaData.vinDecoded?.make || null,
+        nhtsaModel: nhtsaData.vinDecoded?.model || null,
+        nhtsaYear: nhtsaData.vinDecoded?.year || null,
+        recalls: nhtsaData.recalls,
+        recallCount: nhtsaData.recalls.length,
+        recallSeverity: recallSeverity,
+        safetyRatings: nhtsaData.safetyRatings,
+        safetyScore: safetyScore,
+        specs: nhtsaData.vinDecoded,
+        lastUpdated: new Date(),
+      });
+    } catch (error) {
+      console.error("Error refreshing NHTSA data:", error);
+      res.status(500).json({ error: "Failed to refresh NHTSA data" });
     }
   });
 

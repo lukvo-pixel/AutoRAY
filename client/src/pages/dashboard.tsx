@@ -303,6 +303,174 @@ function ConditionDiagnosticsCard({ insights, isLoading }: { insights: any; isLo
   );
 }
 
+// NHTSA Safety & Recalls Card - Shows official recall and safety rating data
+function NHTSASafetyCard({ vehicleId }: { vehicleId: string }) {
+  const { data: nhtsaData, isLoading } = useQuery<any>({
+    queryKey: ["/api/nhtsa/vehicle", vehicleId],
+    enabled: !!vehicleId,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="space-y-7">
+        <Skeleton className="h-6 w-48" />
+        <Skeleton className="h-40 rounded-[14px]" />
+      </div>
+    );
+  }
+
+  if (!nhtsaData) {
+    return null;
+  }
+
+  const recalls = nhtsaData.recalls || [];
+  const recallCount = recalls.length;
+  const recallSeverity = nhtsaData.recallSeverity || { severity: 'none', impactScore: 0 };
+  const safetyRatings = nhtsaData.safetyRatings;
+  const safetyScore = nhtsaData.safetyScore || 50;
+
+  const getSeverityColor = (severity: string) => {
+    switch (severity) {
+      case 'critical': return { bg: 'bg-red-500/20', text: 'text-red-400', border: 'border-red-500/30' };
+      case 'high': return { bg: 'bg-orange-500/20', text: 'text-orange-400', border: 'border-orange-500/30' };
+      case 'medium': return { bg: 'bg-yellow-500/20', text: 'text-yellow-400', border: 'border-yellow-500/30' };
+      case 'low': return { bg: 'bg-blue-500/20', text: 'text-blue-400', border: 'border-blue-500/30' };
+      default: return { bg: 'bg-emerald-500/20', text: 'text-emerald-400', border: 'border-emerald-500/30' };
+    }
+  };
+
+  const severityColors = getSeverityColor(recallSeverity.severity);
+
+  const getSafetyStars = (rating: string) => {
+    const num = parseInt(rating);
+    if (isNaN(num)) return '—';
+    return '★'.repeat(num) + '☆'.repeat(5 - num);
+  };
+
+  return (
+    <div className="space-y-7">
+      <div className="flex items-center gap-2.5">
+        <ShieldAlert className="h-5 w-5 text-cyan-400" />
+        <h2 className="text-base font-semibold text-white tracking-tight">Safety & Recall Alerts</h2>
+        {recallCount > 0 && (
+          <span className={`text-xs px-2 py-0.5 rounded-full ${severityColors.bg} ${severityColors.text} border ${severityColors.border} uppercase tracking-wider font-medium`}>
+            {recallCount} Recall{recallCount !== 1 ? 's' : ''}
+          </span>
+        )}
+      </div>
+
+      <div
+        className="transition-all duration-300"
+        style={{
+          background: 'rgba(15, 20, 35, 0.45)',
+          backdropFilter: 'blur(12px)',
+          borderRadius: '14px',
+          border: recallCount > 0 ? '1px solid rgba(239, 68, 68, 0.2)' : '1px solid rgba(40, 255, 240, 0.15)',
+          boxShadow: recallCount > 0 ? '0 0 12px rgba(239, 68, 68, 0.05)' : '0 0 12px rgba(0, 255, 255, 0.05)',
+          padding: '20px'
+        }}
+        data-testid="card-nhtsa-safety"
+      >
+        <div className="space-y-5">
+          {/* Safety Ratings Section */}
+          {safetyRatings && (
+            <div className="space-y-3">
+              <span className="text-[10px] text-cyan-400/60 uppercase tracking-widest">NHTSA Safety Ratings</span>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="flex flex-col gap-1">
+                  <span className="text-[10px] text-white/40 uppercase">Overall</span>
+                  <span className="text-lg font-bold text-amber-400" data-testid="text-safety-overall">
+                    {getSafetyStars(safetyRatings.overallRating)}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-[10px] text-white/40 uppercase">Front Crash</span>
+                  <span className="text-lg font-bold text-amber-400" data-testid="text-safety-front">
+                    {getSafetyStars(safetyRatings.frontCrashRating)}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-[10px] text-white/40 uppercase">Side Crash</span>
+                  <span className="text-lg font-bold text-amber-400" data-testid="text-safety-side">
+                    {getSafetyStars(safetyRatings.sideCrashRating)}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-[10px] text-white/40 uppercase">Rollover</span>
+                  <span className="text-lg font-bold text-amber-400" data-testid="text-safety-rollover">
+                    {getSafetyStars(safetyRatings.rolloverRating)}
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center justify-between pt-2">
+                <span className="text-xs text-white/60">Safety Score</span>
+                <span className="text-sm font-bold text-white">{safetyScore}/100</span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-white/5 border border-white/10 overflow-hidden">
+                <div 
+                  className={`h-full transition-all duration-700 ${safetyScore >= 80 ? 'bg-emerald-500' : safetyScore >= 60 ? 'bg-yellow-500' : 'bg-orange-500'}`}
+                  style={{ width: `${safetyScore}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Recalls Section */}
+          {recallCount > 0 ? (
+            <div className="border-t border-white/10 pt-4">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs text-white/60 uppercase tracking-widest">Active Recalls</span>
+                <span className={`text-xs px-2 py-0.5 rounded-full ${severityColors.bg} ${severityColors.text} border ${severityColors.border} font-medium`}>
+                  {recallSeverity.severity.toUpperCase()}
+                </span>
+              </div>
+              <div className="space-y-2 max-h-48 overflow-y-auto">
+                {recalls.slice(0, 3).map((recall: any, idx: number) => (
+                  <div 
+                    key={idx} 
+                    className={`p-3 rounded-lg ${severityColors.bg} border ${severityColors.border}`}
+                    data-testid={`recall-item-${idx}`}
+                  >
+                    <div className="flex items-start gap-2">
+                      <AlertTriangle className={`h-4 w-4 ${severityColors.text} flex-shrink-0 mt-0.5`} />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm text-white font-medium truncate">{recall.component}</p>
+                        <p className="text-xs text-white/60 line-clamp-2 mt-1">{recall.summary}</p>
+                        {recall.remedy && (
+                          <p className="text-xs text-emerald-400/80 mt-1">Remedy: {recall.remedy.slice(0, 100)}...</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                {recalls.length > 3 && (
+                  <p className="text-xs text-white/40 text-center pt-2">+ {recalls.length - 3} more recalls</p>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="border-t border-white/10 pt-4">
+              <div className="flex items-center gap-2 text-emerald-400">
+                <CheckCircle2 className="h-4 w-4" />
+                <span className="text-sm font-medium">No Active Recalls</span>
+              </div>
+              <p className="text-xs text-white/60 mt-1">Your vehicle has no outstanding safety recalls.</p>
+            </div>
+          )}
+
+          {/* Last Updated */}
+          {nhtsaData.lastUpdated && (
+            <div className="flex items-center justify-between pt-2 border-t border-white/10">
+              <span className="text-[10px] text-white/40">Last checked: {new Date(nhtsaData.lastUpdated).toLocaleDateString()}</span>
+              <span className="text-[10px] text-cyan-400/60">Data from NHTSA</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
 export default function Dashboard() {
@@ -1225,6 +1393,13 @@ export default function Dashboard() {
             insights={vehicleInsights} 
             isLoading={vehicleInsightsLoading} 
           />
+        </div>
+      )}
+
+      {/* NHTSA Safety & Recalls - Official government recall and safety data */}
+      {activeVehicle && (
+        <div className="w-full">
+          <NHTSASafetyCard vehicleId={activeVehicle.id} />
         </div>
       )}
 
