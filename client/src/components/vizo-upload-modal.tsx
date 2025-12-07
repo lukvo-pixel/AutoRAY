@@ -238,15 +238,15 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0">
-        <DialogHeader className="px-6 pt-6 pb-4 border-b">
+      <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-6">
+        <DialogHeader className="mb-4">
           <DialogTitle>Create Vizo Clip</DialogTitle>
           <DialogDescription>
             Step {step} of 4 • {step === 1 ? "Upload Media" : step === 2 ? "Tag Vehicle" : step === 3 ? "Add Mods" : "Publish"}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="overflow-y-auto flex-1 px-6 py-4">
+        <div className="flex-1 overflow-y-auto">
           {/* STEP 1: Upload */}
           {step === 1 && (
             <div className="space-y-4">
@@ -569,7 +569,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
         )}
         </div>
 
-        <DialogFooter className="flex gap-2 px-6 py-4 border-t">
+        <DialogFooter className="flex gap-2 mt-4 pt-4 border-t">
           <Button
             variant="outline"
             onClick={() => setStep(Math.max(1, step - 1))}
