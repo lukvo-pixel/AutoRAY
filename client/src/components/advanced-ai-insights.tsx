@@ -13,7 +13,7 @@ interface AdvancedAIInsightsProps {
 
 export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analytics, isMaintenanceMissingRisk }: AdvancedAIInsightsProps) {
   const { data: smartAnalytics } = useQuery({
-    queryKey: ["smart-analytics", vehicleId, vehicle?.currentMileage],
+    queryKey: ["/api/analytics", vehicleId],
     queryFn: async () => {
       const res = await fetch(`/api/analytics/${vehicleId}`);
       return res.json();

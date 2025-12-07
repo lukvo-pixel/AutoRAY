@@ -333,14 +333,6 @@ export default function Vehicles() {
       queryClient.invalidateQueries({ queryKey: ["/api/ai/predictions-cache", variables.vehicleId] });
       queryClient.invalidateQueries({ queryKey: ["/api/ai/analytics-cache", variables.vehicleId] });
       
-      // Smart analytics uses mileage in query key, so invalidate with partial match
-      queryClient.invalidateQueries({ 
-        predicate: (query) => 
-          Array.isArray(query.queryKey) && 
-          query.queryKey[0] === "smart-analytics" && 
-          query.queryKey[1] === variables.vehicleId
-      });
-      
       toast({
         title: "Dashboard Updated",
         description: "All vehicle health metrics have been recalculated",
