@@ -416,6 +416,7 @@ export const userVizos = pgTable("user_vizos", {
   spotifyExternalUrl: text("spotify_external_url"),
   spotifyAlbumArt: text("spotify_album_art"),
   vehicleId: varchar("vehicle_id"),
+  listingId: varchar("listing_id").references(() => carListings.id, { onDelete: "set null" }),
   location: varchar("location"),
   clipMods: jsonb("clip_mods"),
   tags: text("tags").array(),
@@ -425,6 +426,7 @@ export const userVizos = pgTable("user_vizos", {
   index("idx_user_vizos_user_id").on(table.userId),
   index("idx_user_vizos_created_at").on(table.createdAt),
   index("idx_user_vizos_view_count").on(table.viewCount),
+  index("idx_user_vizos_listing_id").on(table.listingId),
 ]);
 
 export const insertUserVizoSchema = createInsertSchema(userVizos).omit({
@@ -434,6 +436,8 @@ export const insertUserVizoSchema = createInsertSchema(userVizos).omit({
   likeCount: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  listingId: z.string().optional(),
 });
 
 export type InsertUserVizo = z.infer<typeof insertUserVizoSchema>;

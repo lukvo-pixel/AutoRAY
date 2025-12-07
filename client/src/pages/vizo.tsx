@@ -18,6 +18,7 @@ import { VizoSaveButton } from "@/components/vizo-save-button";
 import { VizoAIAssistModal } from "@/components/vizo-ai-assist-modal";
 import VizoProfileModal from "@/components/vizo/VizoProfileModal";
 import { CarInfoFolderTab } from "@/components/car-info-folder-tab";
+import { CarListingDrawer } from "@/components/car-listing-drawer";
 import { useLocation } from "wouter";
 import type { UserVizo as BaseUserVizo, ClipMod, Vehicle, CarListing } from "@shared/schema";
 
@@ -121,6 +122,8 @@ export default function Vizo() {
   const [followedReelIds, setFollowedReelIds] = useState<Set<string>>(new Set());
   const [showVehicleInfoByVizoId, setShowVehicleInfoByVizoId] = useState<Set<string>>(new Set());
   const [carListingsByVizo, setCarListingsByVizo] = useState<Map<string, CarListing | null>>(new Map());
+  const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
+  const [isListingDrawerOpen, setIsListingDrawerOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
   const activePhotoIdRef = useRef<string | null>(null); // Track which photo's audio is playing
@@ -1594,63 +1597,75 @@ export default function Vizo() {
                       })()}
                     </button>
 
-                    {/* DARK-GLASS TAB - LEFT SIDE */}
-                    <div
-                      className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 hidden md:flex z-40"
-                      style={{
-                        width: '16px',
-                        height: '110px',
-                        background: 'rgba(0, 0, 0, 0.35)',
-                        backdropFilter: 'blur(12px)',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
-                        borderRadius: '20px',
-                        boxShadow: '0 0 12px rgba(0, 0, 0, 0.5)',
-                        transition: 'all 300ms ease-out',
-                        cursor: 'pointer',
-                      }}
-                      onMouseEnter={(e) => {
-                        const el = e.currentTarget as HTMLElement;
-                        el.style.transform = 'translateY(-50%) scale(1.05)';
-                        el.style.boxShadow = `0 0 8px var(--accent-color, rgba(0, 229, 255, 0.6)), 0 0 12px rgba(0, 0, 0, 0.5)`;
-                        el.style.background = 'rgba(0, 0, 0, 0.45)';
-                      }}
-                      onMouseLeave={(e) => {
-                        const el = e.currentTarget as HTMLElement;
-                        el.style.transform = 'translateY(-50%) scale(1)';
-                        el.style.boxShadow = '0 0 12px rgba(0, 0, 0, 0.5)';
-                        el.style.background = 'rgba(0, 0, 0, 0.35)';
-                      }}
-                      data-testid={`tab-dark-glass-${vizo.id}`}
-                    />
+                    {/* DARK-GLASS TAB - LEFT SIDE - CLICKABLE TO OPEN LISTING DRAWER */}
+                    {vizo.listingId && (
+                      <div
+                        className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 hidden md:flex z-40"
+                        style={{
+                          width: '16px',
+                          height: '110px',
+                          background: 'rgba(0, 0, 0, 0.35)',
+                          backdropFilter: 'blur(12px)',
+                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          borderRadius: '20px',
+                          boxShadow: '0 0 12px rgba(0, 0, 0, 0.5)',
+                          transition: 'all 300ms ease-out',
+                          cursor: 'pointer',
+                        }}
+                        onClick={() => {
+                          setSelectedListingId(vizo.listingId);
+                          setIsListingDrawerOpen(true);
+                        }}
+                        onMouseEnter={(e) => {
+                          const el = e.currentTarget as HTMLElement;
+                          el.style.transform = 'translateY(-50%) scale(1.05)';
+                          el.style.boxShadow = `0 0 8px var(--accent-color, rgba(0, 229, 255, 0.6)), 0 0 12px rgba(0, 0, 0, 0.5)`;
+                          el.style.background = 'rgba(0, 0, 0, 0.45)';
+                        }}
+                        onMouseLeave={(e) => {
+                          const el = e.currentTarget as HTMLElement;
+                          el.style.transform = 'translateY(-50%) scale(1)';
+                          el.style.boxShadow = '0 0 12px rgba(0, 0, 0, 0.5)';
+                          el.style.background = 'rgba(0, 0, 0, 0.35)';
+                        }}
+                        data-testid={`tab-dark-glass-${vizo.id}`}
+                      />
+                    )}
 
-                    {/* DARK-GLASS TAB - MOBILE VERSION */}
-                    <div
-                      className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 md:hidden z-40"
-                      style={{
-                        width: '12px',
-                        height: '80px',
-                        background: 'rgba(0, 0, 0, 0.35)',
-                        backdropFilter: 'blur(12px)',
-                        border: '1px solid rgba(255, 255, 255, 0.12)',
-                        borderRadius: '20px',
-                        boxShadow: '0 0 12px rgba(0, 0, 0, 0.5)',
-                        transition: 'all 300ms ease-out',
-                        cursor: 'pointer',
-                      }}
-                      onMouseEnter={(e) => {
-                        const el = e.currentTarget as HTMLElement;
-                        el.style.transform = 'translateY(-50%) scale(1.05)';
-                        el.style.boxShadow = `0 0 8px var(--accent-color, rgba(0, 229, 255, 0.6)), 0 0 12px rgba(0, 0, 0, 0.5)`;
-                        el.style.background = 'rgba(0, 0, 0, 0.45)';
-                      }}
-                      onMouseLeave={(e) => {
-                        const el = e.currentTarget as HTMLElement;
-                        el.style.transform = 'translateY(-50%) scale(1)';
-                        el.style.boxShadow = '0 0 12px rgba(0, 0, 0, 0.5)';
-                        el.style.background = 'rgba(0, 0, 0, 0.35)';
-                      }}
-                      data-testid={`tab-dark-glass-mobile-${vizo.id}`}
-                    />
+                    {/* DARK-GLASS TAB - MOBILE VERSION - CLICKABLE TO OPEN LISTING DRAWER */}
+                    {vizo.listingId && (
+                      <div
+                        className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 md:hidden z-40"
+                        style={{
+                          width: '12px',
+                          height: '80px',
+                          background: 'rgba(0, 0, 0, 0.35)',
+                          backdropFilter: 'blur(12px)',
+                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          borderRadius: '20px',
+                          boxShadow: '0 0 12px rgba(0, 0, 0, 0.5)',
+                          transition: 'all 300ms ease-out',
+                          cursor: 'pointer',
+                        }}
+                        onClick={() => {
+                          setSelectedListingId(vizo.listingId);
+                          setIsListingDrawerOpen(true);
+                        }}
+                        onMouseEnter={(e) => {
+                          const el = e.currentTarget as HTMLElement;
+                          el.style.transform = 'translateY(-50%) scale(1.05)';
+                          el.style.boxShadow = `0 0 8px var(--accent-color, rgba(0, 229, 255, 0.6)), 0 0 12px rgba(0, 0, 0, 0.5)`;
+                          el.style.background = 'rgba(0, 0, 0, 0.45)';
+                        }}
+                        onMouseLeave={(e) => {
+                          const el = e.currentTarget as HTMLElement;
+                          el.style.transform = 'translateY(-50%) scale(1)';
+                          el.style.boxShadow = '0 0 12px rgba(0, 0, 0, 0.5)';
+                          el.style.background = 'rgba(0, 0, 0, 0.35)';
+                        }}
+                        data-testid={`tab-dark-glass-mobile-${vizo.id}`}
+                      />
+                    )}
 
                     {/* CAR INFO FOLDER TAB */}
                     <CarInfoFolderTab userId={vizo.userId} />
@@ -2534,6 +2549,9 @@ export default function Vizo() {
           vizoDescription={currentVizo.description}
         />
       )}
+
+      {/* Car Listing Drawer */}
+      <CarListingDrawer listingId={selectedListingId} isOpen={isListingDrawerOpen} onOpenChange={setIsListingDrawerOpen} />
     </div>
   );
 }

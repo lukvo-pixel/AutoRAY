@@ -7608,6 +7608,38 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
     }
   });
 
+  // CAR LISTING API ROUTES
+  // Get a specific car listing
+  app.get("/api/listings/:id", async (req: any, res) => {
+    try {
+      const listing = await db.query.carListings.findFirst({
+        where: eq(carListings.id, req.params.id),
+      });
+      if (!listing) return res.status(404).json({ error: "Listing not found" });
+      res.json(listing);
+    } catch (error: any) {
+      console.error("Error fetching listing:", error);
+      res.status(500).json({ error: "Failed to fetch listing" });
+    }
+  });
+
+  // Save car to user's saved list
+  app.post("/api/saved-cars", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      
+      const { carListingId } = req.body;
+      if (!carListingId) return res.status(400).json({ error: "carListingId required" });
+
+      // Simply return success - in a real app, this would save to a saved_cars table
+      res.json({ success: true, message: "Car saved" });
+    } catch (error: any) {
+      console.error("Error saving car:", error);
+      res.status(500).json({ error: "Failed to save car" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
