@@ -11,7 +11,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { insertVehicleSchema, type Vehicle, type InsertVehicle } from "@shared/schema";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Car, Loader2, Check, ChevronsUpDown, Sparkles, AlertCircle, Upload, X, FileText, Image } from "lucide-react";
+import { ArrowLeft, Car, Loader2, Check, ChevronsUpDown, Sparkles, AlertCircle, Upload, X, FileText, Image, RefreshCw } from "lucide-react";
 import { Link } from "wouter";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -35,6 +35,7 @@ export default function VehicleForm() {
   const [missingServiceHistory, setMissingServiceHistory] = useState(false);
   const [showCalibrationWizard, setShowCalibrationWizard] = useState(false);
   const [createdVehicle, setCreatedVehicle] = useState<{ id: string; name: string } | null>(null);
+  const [isRefreshingNhtsa, setIsRefreshingNhtsa] = useState(false);
 
   const { data: vehicle, isLoading: vehicleLoading } = useQuery<Vehicle>({
     queryKey: ["/api/vehicles", params?.id],
@@ -1308,6 +1309,43 @@ export default function VehicleForm() {
                 >
                   <Link href="/vehicles">Cancel</Link>
                 </Button>
+                {isEditing && params?.id && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={isRefreshingNhtsa}
+                    onClick={async () => {
+                      setIsRefreshingNhtsa(true);
+                      try {
+                        await apiRequest("POST", `/api/nhtsa/refresh/${params.id}`);
+                        toast({
+                          title: "Safety Data Refreshed",
+                          description: "NHTSA safety and recall data has been updated.",
+                        });
+                        queryClient.invalidateQueries({ queryKey: ["/api/nhtsa/vehicle", params.id] });
+                        queryClient.invalidateQueries({ queryKey: ["/api/vehicles", params.id] });
+                      } catch (error) {
+                        toast({
+                          title: "Refresh Failed",
+                          description: "Could not refresh NHTSA data. Please try again.",
+                          variant: "destructive",
+                        });
+                      } finally {
+                        setIsRefreshingNhtsa(false);
+                      }
+                    }}
+                    data-testid="button-refresh-nhtsa"
+                  >
+                    {isRefreshingNhtsa ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <>
+                        <RefreshCw className="h-4 w-4 mr-2" />
+                        Refresh Safety Data
+                      </>
+                    )}
+                  </Button>
+                )}
               </div>
             </form>
           </Form>

@@ -1,0 +1,84 @@
+Context has been cleared. Continue the NHTSA integration sprint using the persisted task list.
+
+Complete Tasks 3–7 with the following requirements:
+
+====================================================
+TASK 3 — Finish Background Job Orchestration
+====================================================
+
+Implement a single orchestration function:
+updateNhtsaVehicleData(vehicleId)
+
+Flow:
+1. Fetch current VIN/year/make/model from DB
+2. Call:
+   - nhtsaService.decodeVin()
+   - nhtsaService.getRecalls()
+   - nhtsaService.getSafetyRatings()
+3. Save NHTSA results into vehicle fields:
+   - nhtsaSpecs
+   - nhtsaRecalls
+   - nhtsaSafetyRatings
+4. After writing NHTSA data:
+   call recalculateVehicleInsights(vehicleId)
+5. Wire this orchestration into:
+   - vehicle creation
+   - VIN updates
+   - make/model/year updates
+   - manual refresh
+
+====================================================
+TASK 4 — API Endpoint
+====================================================
+
+Create:
+GET /api/nhtsa/vehicle/:vehicleId
+
+Return JSON:
+{
+  specs,
+  recalls,
+  recallCount,
+  safetyRatings,
+  insights
+}
+
+If data is stale or missing, run updateNhtsaVehicleData before responding.
+
+====================================================
+TASK 5 — Dashboard Integration
+====================================================
+
+Replace placeholders on the dashboard with real NHTSA data:
+
+- Safety & Recall Alerts → use recallCount and recall details
+- Fraud & History Integrity → compare VIN-decoded vs user-entered fields
+- Smart Recommendations → add recall-based recommendations
+- Insights → incorporate safety data
+
+====================================================
+TASK 6 — Manual Refresh Button
+====================================================
+
+Add button in vehicle settings:
+“Refresh Vehicle Data (NHTSA)”
+
+On click:
+POST /api/nhtsa/refresh/:vehicleId
+→ call updateNhtsaVehicleData(vehicleId)
+→ return updated results
+
+====================================================
+TASK 7 — Testing & Validation
+====================================================
+
+Verify:
+- VIN decode works on valid and partial VINs
+- Recalls load correctly
+- Safety ratings appear
+- Insights recalc after recall changes
+- Dashboard refresh does not break
+
+====================================================
+Goal:
+Complete full NHTSA integration so dashboard uses REAL recall, VIN, and safety data.

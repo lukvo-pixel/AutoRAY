@@ -35,6 +35,62 @@ import OpenAI from "openai";
 import { recalculateVehicleInsights, logMileage, getVehicleInsights, getVehicleConditionAnalysis } from "./services/vehicleInsightsService";
 import { fetchAllNhtsaData, calculateRecallSeverity, calculateSafetyScore } from "./services/nhtsaService";
 
+// NHTSA Data Orchestrator - single function for fetch + persist + insights recalculation
+async function updateNhtsaVehicleData(vehicleId: string): Promise<{
+  success: boolean;
+  recalls: any[];
+  safetyRatings: any;
+  specs: any;
+  recallSeverity: any;
+  safetyScore: number;
+}> {
+  const vehicle = await storage.getVehicle(vehicleId);
+  if (!vehicle) {
+    throw new Error(`Vehicle ${vehicleId} not found`);
+  }
+
+  console.log(`[NHTSA Orchestrator] Fetching data for vehicle ${vehicleId}...`);
+  
+  const nhtsaData = await fetchAllNhtsaData(
+    vehicle.vin || null,
+    vehicle.make,
+    vehicle.model,
+    vehicle.year
+  );
+
+  await storage.updateVehicle(vehicleId, {
+    nhtsaMake: nhtsaData.vinDecoded?.make || null,
+    nhtsaModel: nhtsaData.vinDecoded?.model || null,
+    nhtsaYear: nhtsaData.vinDecoded?.year || null,
+    nhtsaRecalls: nhtsaData.recalls,
+    nhtsaSafetyRatings: nhtsaData.safetyRatings,
+    nhtsaSpecs: nhtsaData.vinDecoded,
+    nhtsaLastUpdated: new Date(),
+  });
+
+  // Recalculate vehicle insights after NHTSA data update
+  try {
+    await recalculateVehicleInsights(vehicleId);
+    console.log(`[NHTSA Orchestrator] Insights recalculated for vehicle ${vehicleId}`);
+  } catch (insightError) {
+    console.error(`[NHTSA Orchestrator] Insights recalculation failed:`, insightError);
+  }
+
+  const recallSeverity = calculateRecallSeverity(nhtsaData.recalls);
+  const safetyScore = calculateSafetyScore(nhtsaData.safetyRatings);
+
+  console.log(`[NHTSA Orchestrator] Completed for vehicle ${vehicleId}`);
+
+  return {
+    success: true,
+    recalls: nhtsaData.recalls,
+    safetyRatings: nhtsaData.safetyRatings,
+    specs: nhtsaData.vinDecoded,
+    recallSeverity,
+    safetyScore,
+  };
+}
+
 // Configure multer for in-memory file uploads (images for AI analysis)
 const upload = multer({ 
   storage: multer.memoryStorage(),
@@ -707,32 +763,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .then(() => console.log(`✓ Fast predictions generated for new vehicle ${vehicle.id}`))
         .catch(error => console.error("Auto-prediction orchestration failed:", error));
       
-      // Background NHTSA data fetch (non-blocking)
+      // Background NHTSA data fetch (non-blocking) - uses orchestrator with insights recalculation
       if (vehicle.vin || (vehicle.make && vehicle.model && vehicle.year)) {
-        (async () => {
-          try {
-            console.log(`[NHTSA] Fetching data for new vehicle ${vehicle.id}...`);
-            const nhtsaData = await fetchAllNhtsaData(
-              vehicle.vin || null,
-              vehicle.make,
-              vehicle.model,
-              vehicle.year
-            );
-            
-            await storage.updateVehicle(vehicle.id, {
-              nhtsaMake: nhtsaData.vinDecoded?.make || null,
-              nhtsaModel: nhtsaData.vinDecoded?.model || null,
-              nhtsaYear: nhtsaData.vinDecoded?.year || null,
-              nhtsaRecalls: nhtsaData.recalls,
-              nhtsaSafetyRatings: nhtsaData.safetyRatings,
-              nhtsaSpecs: nhtsaData.vinDecoded,
-              nhtsaLastUpdated: new Date(),
-            });
-            console.log(`[NHTSA] Data fetched and saved for vehicle ${vehicle.id}`);
-          } catch (nhtsaError) {
-            console.error(`[NHTSA] Error fetching data for vehicle ${vehicle.id}:`, nhtsaError);
-          }
-        })();
+        updateNhtsaVehicleData(vehicle.id)
+          .then(() => console.log(`[NHTSA] Data fetched for vehicle ${vehicle.id}`))
+          .catch(nhtsaError => console.error(`[NHTSA] Error fetching data for vehicle ${vehicle.id}:`, nhtsaError));
       }
       
       res.status(201).json(vehicle);
@@ -837,29 +872,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
                              (validatedVehicleData.year && validatedVehicleData.year !== vehicle.year);
 
       if (vinChanged || detailsChanged) {
-        (async () => {
-          try {
-            console.log(`[NHTSA] Refreshing data for vehicle ${id}...`);
-            const nhtsaData = await fetchAllNhtsaData(
-              updatedVehicle.vin || null,
-              updatedVehicle.make,
-              updatedVehicle.model,
-              updatedVehicle.year
-            );
-            await storage.updateVehicle(id, {
-              nhtsaMake: nhtsaData.vinDecoded?.make || null,
-              nhtsaModel: nhtsaData.vinDecoded?.model || null,
-              nhtsaYear: nhtsaData.vinDecoded?.year || null,
-              nhtsaRecalls: nhtsaData.recalls,
-              nhtsaSafetyRatings: nhtsaData.safetyRatings,
-              nhtsaSpecs: nhtsaData.vinDecoded,
-              nhtsaLastUpdated: new Date(),
-            });
-            console.log(`[NHTSA] Data refreshed for vehicle ${id}`);
-          } catch (nhtsaError) {
-            console.error(`[NHTSA] Error refreshing data for vehicle ${id}:`, nhtsaError);
-          }
-        })();
+        // Use orchestrator for NHTSA data refresh (handles fetch + persist + insights)
+        updateNhtsaVehicleData(id)
+          .then(() => console.log(`[NHTSA] Data refreshed for vehicle ${id}`))
+          .catch(nhtsaError => console.error(`[NHTSA] Error refreshing data for vehicle ${id}:`, nhtsaError));
       }
 
       // Re-trigger predictions if mileage changed (fast predictions + background AI)
@@ -1216,6 +1232,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ error: "Forbidden" });
       }
 
+      // Check if data is stale (null or > 7 days old) and refresh if needed
+      const lastUpdated = vehicle.nhtsaLastUpdated ? new Date(vehicle.nhtsaLastUpdated) : null;
+      const isStale = !lastUpdated || (Date.now() - lastUpdated.getTime() > 7 * 24 * 60 * 60 * 1000);
+
+      if (isStale) {
+        console.log(`[NHTSA GET] Data stale for vehicle ${vehicleId}, triggering refresh...`);
+        try {
+          const result = await updateNhtsaVehicleData(vehicleId);
+          return res.json({
+            vehicleId: vehicle.id,
+            nhtsaMake: result.specs?.make || null,
+            nhtsaModel: result.specs?.model || null,
+            nhtsaYear: result.specs?.year || null,
+            recalls: result.recalls,
+            recallCount: result.recalls.length,
+            recallSeverity: result.recallSeverity,
+            safetyRatings: result.safetyRatings,
+            safetyScore: result.safetyScore,
+            specs: result.specs,
+            lastUpdated: new Date(),
+          });
+        } catch (refreshError) {
+          console.error(`[NHTSA GET] Refresh failed, returning cached data:`, refreshError);
+          // Fall through to return cached data
+        }
+      }
+
       // Calculate severity and safety score from stored data
       const recalls = vehicle.nhtsaRecalls as any[] || [];
       const safetyRatings = vehicle.nhtsaSafetyRatings as any;
@@ -1259,41 +1302,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log(`[NHTSA] Manual refresh triggered for vehicle ${vehicleId}`);
 
-      const nhtsaData = await fetchAllNhtsaData(
-        vehicle.vin || null,
-        vehicle.make,
-        vehicle.model,
-        vehicle.year
-      );
-
-      await storage.updateVehicle(vehicleId, {
-        nhtsaMake: nhtsaData.vinDecoded?.make || null,
-        nhtsaModel: nhtsaData.vinDecoded?.model || null,
-        nhtsaYear: nhtsaData.vinDecoded?.year || null,
-        nhtsaRecalls: nhtsaData.recalls,
-        nhtsaSafetyRatings: nhtsaData.safetyRatings,
-        nhtsaSpecs: nhtsaData.vinDecoded,
-        nhtsaLastUpdated: new Date(),
-      });
-
-      // Calculate severity and safety score
-      const recallSeverity = calculateRecallSeverity(nhtsaData.recalls);
-      const safetyScore = calculateSafetyScore(nhtsaData.safetyRatings);
+      // Use orchestrator for NHTSA data refresh (handles fetch + persist + insights)
+      const result = await updateNhtsaVehicleData(vehicleId);
 
       console.log(`[NHTSA] Manual refresh completed for vehicle ${vehicleId}`);
 
       res.json({
         success: true,
         vehicleId: vehicleId,
-        nhtsaMake: nhtsaData.vinDecoded?.make || null,
-        nhtsaModel: nhtsaData.vinDecoded?.model || null,
-        nhtsaYear: nhtsaData.vinDecoded?.year || null,
-        recalls: nhtsaData.recalls,
-        recallCount: nhtsaData.recalls.length,
-        recallSeverity: recallSeverity,
-        safetyRatings: nhtsaData.safetyRatings,
-        safetyScore: safetyScore,
-        specs: nhtsaData.vinDecoded,
+        nhtsaMake: result.specs?.make || null,
+        nhtsaModel: result.specs?.model || null,
+        nhtsaYear: result.specs?.year || null,
+        recalls: result.recalls,
+        recallCount: result.recalls.length,
+        recallSeverity: result.recallSeverity,
+        safetyRatings: result.safetyRatings,
+        safetyScore: result.safetyScore,
+        specs: result.specs,
         lastUpdated: new Date(),
       });
     } catch (error) {
