@@ -60,6 +60,7 @@ export default function VehicleForm() {
       warningLights: vehicle?.warningLights || "",
       drivingEnvironment: (vehicle?.drivingEnvironment as "city" | "mixed" | "highway") || undefined,
       climate: vehicle?.climate || "",
+      condition: (vehicle?.condition as "Excellent" | "Good" | "Fair" | "Poor" | "Needs Repair") || undefined,
       vehicleConditionNotes: vehicle?.vehicleConditionNotes || "",
     },
   });
@@ -634,6 +635,49 @@ export default function VehicleForm() {
                       <div className="validation-error-message">
                         <AlertCircle className="h-4 w-4 validation-invalid-icon" />
                         EvoSync needs this information to analyze your vehicle accurately
+                      </div>
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                  );
+                }}
+              />
+
+              {/* Vehicle Condition */}
+              <FormField
+                control={form.control}
+                name="condition"
+                render={({ field }) => {
+                  const isInvalid = touchedFields.has("condition") && form.formState.errors.condition;
+                  return (
+                  <FormItem data-field="condition">
+                    <FormLabel className={form.formState.errors.condition ? "text-red-500 font-semibold" : ""}>Vehicle Condition * {form.formState.errors.condition && <span className="text-red-500">— Required</span>}</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger 
+                          data-testid="select-vehicle-condition"
+                          className={isInvalid ? "validation-invalid" : ""}
+                          onBlur={() => handleFieldBlur("condition")}
+                          aria-invalid={!!isInvalid}
+                        >
+                          <SelectValue placeholder="Select vehicle condition" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="Excellent">Excellent</SelectItem>
+                        <SelectItem value="Good">Good</SelectItem>
+                        <SelectItem value="Fair">Fair</SelectItem>
+                        <SelectItem value="Poor">Poor</SelectItem>
+                        <SelectItem value="Needs Repair">Needs Repair</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {isInvalid && (
+                      <div className="validation-error-message">
+                        <AlertCircle className="h-4 w-4 validation-invalid-icon" />
+                        Please select a vehicle condition
                       </div>
                     )}
                     <FormMessage />

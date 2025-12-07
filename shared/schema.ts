@@ -99,6 +99,7 @@ export const vehicles = pgTable("vehicles", {
   warningLights: text("warning_lights"), // Optional: indicator lights status (e.g., "check engine, battery warning")
   drivingEnvironment: varchar("driving_environment", { length: 50 }), // Optional: 'city', 'mixed', or 'highway' - maps to 80/20, 50/50, 20/80 ratios
   climate: varchar("climate", { length: 100 }), // Optional: climate/weather conditions (e.g., "hot/humid", "cold/snowy")
+  condition: varchar("condition", { length: 20 }), // Required: vehicle condition rating (Excellent, Good, Fair, Poor, Needs Repair)
   vehicleConditionNotes: text("vehicle_condition_notes"), // Optional: user notes about vehicle condition
   lastServiceType: varchar("last_service_type", { length: 50 }), // Track last service type for AI context
   createdAt: timestamp("created_at").defaultNow(),
@@ -135,6 +136,7 @@ export const insertVehicleSchema = createInsertSchema(vehicles).omit({
   warningLights: z.string().max(500).optional(),
   drivingEnvironment: z.enum(["city", "mixed", "highway"]).optional(),
   climate: z.string().max(100).optional(),
+  condition: z.enum(["Excellent", "Good", "Fair", "Poor", "Needs Repair"], { errorMap: () => ({ message: "Vehicle Condition is required" }) }),
   vehicleConditionNotes: z.string().max(1000).optional(),
   nickname: z.string().max(100).optional(),
   color: z.string().max(50).optional(),

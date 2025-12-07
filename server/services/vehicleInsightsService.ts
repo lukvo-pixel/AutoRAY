@@ -64,7 +64,7 @@ function computeResaleValue(make: string, model: string, year: number, mileage: 
   return Math.max(1000, Math.round(resale));
 }
 
-function computeMaintenanceRiskScore(milesSinceLastOilChange: number, hasOilRecord: boolean): number {
+function computeMaintenanceRiskScore(milesSinceLastOilChange: number, hasOilRecord: boolean, vehicleCondition?: string): number {
   // If no oil change record exists, return moderate risk (not extreme)
   if (!hasOilRecord) {
     return 35; // "Unknown" - encourage adding records but don't alarm
@@ -75,6 +75,22 @@ function computeMaintenanceRiskScore(milesSinceLastOilChange: number, hasOilReco
   } else if (milesSinceLastOilChange > 5000) {
     risk = 40;
   }
+  
+  // Apply condition adjustment
+  let conditionAdjustment = 0;
+  if (vehicleCondition === "Excellent") {
+    conditionAdjustment = -5;
+  } else if (vehicleCondition === "Good") {
+    conditionAdjustment = 0;
+  } else if (vehicleCondition === "Fair") {
+    conditionAdjustment = 10;
+  } else if (vehicleCondition === "Poor") {
+    conditionAdjustment = 20;
+  } else if (vehicleCondition === "Needs Repair") {
+    conditionAdjustment = 30;
+  }
+  
+  risk += conditionAdjustment;
   return Math.min(100, Math.max(0, risk));
 }
 
@@ -168,7 +184,7 @@ export async function recalculateVehicleInsights(vehicleId: string): Promise<voi
   const lastOilMileage = hasOilRecord ? oilChanges[0].mileage! : 0;
   const milesSinceOil = mileage - lastOilMileage;
   const resaleValue = computeResaleValue(v.make, v.model, v.year, mileage);
-  const riskScore = computeMaintenanceRiskScore(milesSinceOil, hasOilRecord);
+  const riskScore = computeMaintenanceRiskScore(milesSinceOil, hasOilRecord, v.condition || undefined);
   const { type: nextType, miles: nextMiles } = computeNextMaintenance(milesSinceOil, hasOilRecord);
   const efficiencyScore = computeEfficiencyScore(mileage);
   const anomalyFlag = await detectMileageAnomaly(vehicleId);
