@@ -1079,7 +1079,11 @@ export default function Dashboard() {
       {/* Precision Mode Indicator - For Vehicles With Real Service Data */}
       {!missingServiceHistory && activeVehicle && (
         activeVehicle.lastServiceMileage !== null || activeVehicle.lastServiceDate !== null
-      ) && vehicleMaintenanceRecords.length > 0 && (
+      ) && vehicleMaintenanceRecords.length > 0 && 
+      vehicleMaintenanceRecords.some((record: MaintenanceRecord) => 
+        (typeof record.mileage === 'number' && record.mileage > 0) || 
+        (typeof record.date === 'string' && record.date.length > 0)
+      ) && (
         <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
           <CheckCircle2 className="h-4 w-4 text-emerald-400" />
           <span className="text-sm text-emerald-400 font-medium">Precision Mode Active</span>
