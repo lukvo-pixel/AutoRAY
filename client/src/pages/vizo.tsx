@@ -1671,6 +1671,64 @@ export default function Vizo() {
                     <CarInfoFolderTab userId={vizo.userId} />
                   </div>
 
+                  {/* WHITE ROUNDED VERTICAL SIDE TAB - LEFT SIDE */}
+                  <div
+                    className="absolute top-1/2 hidden md:block z-30"
+                    style={{
+                      left: '-20px',
+                      transform: 'translateY(-50%)',
+                      width: '16px',
+                      height: '120px',
+                      backgroundColor: 'rgba(255, 255, 255, 0.5)',
+                      borderRadius: '20px',
+                      boxShadow: '0 4px 12px rgba(255, 255, 255, 0.15)',
+                      transition: 'all 300ms cubic-bezier(0.4, 0, 0.2, 1)',
+                      cursor: 'pointer',
+                    }}
+                    onMouseEnter={(e) => {
+                      const el = e.currentTarget as HTMLElement;
+                      el.style.transform = 'translateY(-50%) translateX(4px)';
+                      el.style.backgroundColor = 'rgba(255, 255, 255, 0.7)';
+                      el.style.boxShadow = '0 6px 20px rgba(255, 255, 255, 0.25)';
+                    }}
+                    onMouseLeave={(e) => {
+                      const el = e.currentTarget as HTMLElement;
+                      el.style.transform = 'translateY(-50%)';
+                      el.style.backgroundColor = 'rgba(255, 255, 255, 0.5)';
+                      el.style.boxShadow = '0 4px 12px rgba(255, 255, 255, 0.15)';
+                    }}
+                    data-testid={`tab-white-accent-desktop-${vizo.id}`}
+                  />
+
+                  {/* WHITE ROUNDED VERTICAL SIDE TAB - MOBILE VERSION */}
+                  <div
+                    className="absolute top-1/2 md:hidden z-30"
+                    style={{
+                      left: '-16px',
+                      transform: 'translateY(-50%)',
+                      width: '10px',
+                      height: '60px',
+                      backgroundColor: 'rgba(255, 255, 255, 0.5)',
+                      borderRadius: '20px',
+                      boxShadow: '0 4px 12px rgba(255, 255, 255, 0.15)',
+                      transition: 'all 300ms cubic-bezier(0.4, 0, 0.2, 1)',
+                      cursor: 'pointer',
+                    }}
+                    onMouseEnter={(e) => {
+                      const el = e.currentTarget as HTMLElement;
+                      el.style.transform = 'translateY(-50%) translateX(3px)';
+                      el.style.backgroundColor = 'rgba(255, 255, 255, 0.7)';
+                      el.style.boxShadow = '0 6px 20px rgba(255, 255, 255, 0.25)';
+                    }}
+                    onMouseLeave={(e) => {
+                      const el = e.currentTarget as HTMLElement;
+                      el.style.transform = 'translateY(-50%)';
+                      el.style.backgroundColor = 'rgba(255, 255, 255, 0.5)';
+                      el.style.boxShadow = '0 4px 12px rgba(255, 255, 255, 0.15)';
+                    }}
+                    data-testid={`tab-white-accent-mobile-${vizo.id}`}
+                  />
+
                   {/* Profile + Username + Caption + Follow Button - Clean TikTok style bottom-left */}
                   <div className="absolute bottom-6 left-5 z-20 flex flex-col gap-2 max-w-[70%]">
                     <div className="flex items-center gap-2">
