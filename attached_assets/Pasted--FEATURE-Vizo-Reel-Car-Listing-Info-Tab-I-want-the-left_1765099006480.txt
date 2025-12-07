@@ -1,0 +1,75 @@
+### FEATURE: Vizo Reel Car Listing Info Tab
+
+I want the left-side tab on the Vizo Reel to function as an external, dark glass information drawer that stays OUTSIDE the reel container.
+
+### 1. POSITION FIX
+Move the tab completely outside the reel:
+- position: absolute;
+- left: -40px;   // must be outside, not overlapping video
+- top: 50%;
+- transform: translateY(-50%);
+
+The tab should attach visually to the reel frame but NOT cover any part of the video.
+
+Keep the design as dark transparent glass:
+- background: rgba(0, 0, 0, 0.35);
+- backdrop-filter: blur(12px);
+- border-radius: 20px;
+- width: 18px;
+- height: 120px;
+- border: 1px solid rgba(255,255,255,0.12);
+- box-shadow: 0 0 8px rgba(0,0,0,0.45);
+
+### 2. ADD CAR LISTING INFO DRAWER
+When the user hovers or clicks the tab, a drawer should slide open from the left side of the reel container.
+
+Drawer style:
+- width: 280px
+- height: 70% of reel height
+- background: rgba(0,0,0,0.55)
+- backdrop-filter: blur(14px)
+- border-radius: 20px
+- border: 1px solid rgba(255,255,255,0.1)
+- position: absolute
+- left: -320px   // slides in when tab is activated
+- top: 50%
+- transform: translateY(-50%)
+- transition: 0.25s ease
+
+### 3. DRAWER CONTENTS:
+The drawer should display car listing data for the reel's associated vehicle:
+- Main photo (thumbnail)
+- Year, Make, Model, Trim
+- Mileage
+- Condition
+- Fuel type
+- Drivetrain
+- Title status
+- Price OR "Negotiable"
+- City, State
+
+Buttons:
+- “View Full Listing”  → link to Car Finder details page
+- “Save Car”          → saves to user list
+- “Add to Garage”     → adds vehicle to user vehicles if they purchase or want to track it
+
+### 4. LINK REELS TO LISTINGS
+Each Vizo Reel should have an associated listingId.
+When loading the reel:
+- Fetch the car listing data using listingId
+- Populate the drawer with real information
+
+If the reel does not have a listingId, the drawer should not appear.
+
+### 5. AUTOMATIC CONNECTION
+When a user uploads a reel for a car they are selling:
+- The system should ask: “Is this reel related to one of your listings?”
+- User can select a listing
+- The reel should store listingId in the database
+
+### 6. FINAL BEHAVIOR
+- Tab sits fully outside the reel
+- Hover → drawer peeks out
+- Click → drawer fully slides open
+- User can view car details without leaving the reel feed
+- “View Listing” opens Car Finder details page
