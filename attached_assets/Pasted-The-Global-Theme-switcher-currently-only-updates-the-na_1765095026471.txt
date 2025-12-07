@@ -1,0 +1,91 @@
+The Global Theme switcher currently only updates the navbar colors. 
+Fix the theme system so that changing a global theme updates the ENTIRE website color palette, not just the nav bar.
+
+### REQUIRED FIXES
+
+### 1. MOVE THEME VARIABLES TO :root
+Create CSS variables at the global level (root) such as:
+:root {
+  --bg-primary: #0b0f19;
+  --bg-secondary: #131a28;
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255,255,255,0.7);
+  --accent-color: #6a5af9;   // default Electric Purple
+  --card-bg: rgba(255,255,255,0.03);
+  --card-border: rgba(255,255,255,0.08);
+}
+
+### 2. WHEN THE USER CHANGES THE THEME:
+Update ALL global variables, not just navbar colors.
+Example:
+document.documentElement.style.setProperty("--accent-color", newAccentColor);
+
+Also update:
+--bg-primary  
+--bg-secondary  
+--card-bg  
+--card-border  
+--text-primary  
+--text-secondary  
+
+Each theme preset must define a full color palette.
+
+### 3. APPLY VARIABLES ACROSS ALL COMPONENTS
+Make sure the following use the new CSS variables:
+- sidebar
+- dashboard background
+- cards
+- buttons
+- hologram container
+- maintenance plan cards
+- insights cards
+- the entire UI shell
+
+Any static colors must be replaced with var(--variable-name).
+
+### 4. CLEAN UP THEME SWITCHER LOGIC
+The theme switcher currently only calls a function that updates navbar styles.
+Extend this logic so each theme changes global style tokens like:
+
+THEME_PRESETS = {
+  electricPurple: {
+    accent: "#6a5af9",
+    bgPrimary: "#0b0f19",
+    bgSecondary: "#131a28",
+    cardBg: "rgba(255,255,255,0.04)",
+    cardBorder: "rgba(255,255,255,0.08)",
+    textPrimary: "#ffffff",
+    textSecondary: "rgba(255,255,255,0.7)"
+  },
+  neonCyan: {
+    accent: "#4fd1c5",
+    bgPrimary: "#041315",
+    bgSecondary: "#0b1d20",
+    cardBg: "rgba(79,209,197,0.06)",
+    cardBorder: "rgba(79,209,197,0.18)",
+    textPrimary: "#e6ffff",
+    textSecondary: "rgba(230,255,255,0.7)"
+  },
+  forestGreen: { ... },
+  orange: { ... }
+}
+
+### 5. APPLY THEME ON LOAD
+When the site loads, pull the saved theme (from localStorage/user settings)
+and apply all CSS variables immediately.
+
+### FINAL GOAL
+Changing the Global Theme should recolor:
+- navbar
+- sidebar
+- background gradients
+- cards
+- buttons
+- icons
+- hologram container border/frame
+- dashboard text
+- maintenance cards
+- notifications panel
+- settings page cards
+
+In short: ALL UI elements must use CSS variables so themes affect the entire site.

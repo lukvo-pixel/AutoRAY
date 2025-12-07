@@ -2,25 +2,16 @@ import { useState, useRef, useEffect } from "react";
 import { Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  BOX_THEMES,
   GLOBAL_THEMES,
-  applyBoxTheme,
   applyGlobalTheme,
-  getSavedBoxTheme,
   getSavedGlobalTheme,
 } from "@/lib/theme-system";
 
 export function CombinedThemeSettings() {
   const [isOpen, setIsOpen] = useState(false);
-  const [boxTheme, setBoxTheme] = useState(() => getSavedBoxTheme());
   const [globalTheme, setGlobalTheme] = useState(() => getSavedGlobalTheme());
   const dropdownRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-
-  const handleBoxTheme = (themeName: string) => {
-    setBoxTheme(themeName);
-    applyBoxTheme(themeName);
-  };
 
   const handleGlobalTheme = (themeName: string) => {
     setGlobalTheme(themeName);
@@ -63,35 +54,11 @@ export function CombinedThemeSettings() {
           className={`theme-panel space-y-4 ${isOpen ? "open" : ""}`}
         >
           <div className="text-xs font-semibold text-white/80 uppercase tracking-wider">
-            Theme Settings
+            Global Theme
           </div>
-
-          {/* Box Theme Section */}
-          <div className="space-y-3">
-            <div className="text-xs font-medium text-white/70">Box Theme</div>
-            <div className="grid grid-cols-2 gap-2">
-              {Object.entries(BOX_THEMES).map(([key, theme]) => (
-                <button
-                  key={key}
-                  onClick={() => handleBoxTheme(key)}
-                  className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
-                    boxTheme === key
-                      ? "theme-option-selected text-white"
-                      : "border border-white/10 text-white/70 hover:text-white/90"
-                  }`}
-                  data-testid={`button-box-theme-${key}`}
-                >
-                  {theme.name} {key === "frostedGlass" && "(default)"}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="border-t border-white/10" />
 
           {/* Global Theme Section */}
           <div className="space-y-3">
-            <div className="text-xs font-medium text-white/70">Global Theme</div>
             <div className="grid grid-cols-2 gap-2">
               {Object.entries(GLOBAL_THEMES).map(([key, theme]) => (
                 <button
