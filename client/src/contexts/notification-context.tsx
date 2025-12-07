@@ -12,7 +12,7 @@ export interface Notification {
 }
 
 interface MessageEvent {
-  type: 'connected' | 'new_message' | 'conversation_update' | 'message_read';
+  type: 'connected' | 'new_message' | 'conversation_update' | 'message_read' | 'new_notification';
   payload?: any;
   userId?: string;
 }
@@ -108,39 +108,6 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
             conversationId: message.conversationId,
             channel: channel as "vizo" | "mechanic"
           });
-        }
-        
-        const id = `notif-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
-        const fullNotification: Notification = {
-          id,
-          title: `New message from ${sender?.firstName || 'Someone'}`,
-          description: message.content?.substring(0, 50) + (message.content?.length > 50 ? '...' : ''),
-          type: 'info',
-          duration: 4000
-        };
-        
-        setNotifications((prev) => [...prev, fullNotification]);
-        
-        setTimeout(() => {
-          setNotifications((prev) => prev.filter((n) => n.id !== id));
-        }, 4000);
-        
-        if (sender?.id) {
-          try {
-            await fetch('/api/notifications', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                title: `New message from ${sender?.firstName || 'Someone'}`,
-                message: message.content?.substring(0, 100) || 'New message',
-                type: 'message',
-                senderId: sender?.id,
-                read: false
-              })
-            });
-          } catch (err) {
-            console.error('Failed to persist notification:', err);
-          }
         }
       }
       
