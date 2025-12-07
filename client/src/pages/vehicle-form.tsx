@@ -184,12 +184,16 @@ export default function VehicleForm() {
         }
       }
 
-      // Invalidate queries to refresh vehicle data
+      // Invalidate queries to refresh vehicle data - scoped to prevent cascading reloads
       queryClient.invalidateQueries({ queryKey: ["/api/vehicles"] });
+      // Invalidate vehicle-specific analytics and predictions on vehicle change
       queryClient.invalidateQueries({ 
-        predicate: (query) => query.queryKey[0] === "/api/maintenance/recommendations"
+        predicate: (query) => {
+          const key = query.queryKey;
+          return (key[0] === "/api/ai/predictions-cache" || key[0] === "/api/ai/analytics-cache") && key.includes(newVehicle.id);
+        }
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/maintenance/upcoming"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/maintenance/upcoming", newVehicle.id] });
       
       // Show success and navigate ONLY on successful update
       toast({

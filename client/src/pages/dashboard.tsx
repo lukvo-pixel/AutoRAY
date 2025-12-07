@@ -276,14 +276,11 @@ export default function Dashboard() {
       vehicleMaintenanceRecords.length === 0
     );
 
-  // Persist activeVehicleId when it changes and invalidate old cache
+  // Persist activeVehicleId when it changes
   useEffect(() => {
     if (activeVehicle?.id) {
       setActiveVehicleId(activeVehicle.id);
       localStorage.setItem("dashboard-activeVehicleId", activeVehicle.id);
-      // Force refresh analytics for the new vehicle
-      queryClient.invalidateQueries({ queryKey: ["/api/ai/predictions-cache"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/ai/analytics-cache"] });
     }
   }, [activeVehicle?.id]);
 
@@ -374,12 +371,10 @@ export default function Dashboard() {
     enabled: !!activeVehicle?.id,
   });
 
-  // Fetch health scores with fresh data - invalidated on maintenance create
+  // Fetch health scores with normal caching - invalidated on maintenance create
   const { data: systemHealth, isLoading: systemHealthLoading, refetch: refetchHealth } = useQuery<any[]>({
     queryKey: ["/api/system-health", activeVehicle?.id],
     enabled: !!activeVehicle?.id,
-    staleTime: 0, // Always refetch on mount
-    gcTime: 0, // Don't cache
   });
 
   // Listen for maintenance cache invalidation to refetch health
