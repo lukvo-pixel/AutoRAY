@@ -4870,7 +4870,7 @@ You behave EXACTLY like a real professional mechanic.
       
       const bookedTimes = allBookings
         .filter(b => {
-          if (b.status === "canceled" || b.status === "deleted") return false;
+          if (b.status === "cancelled" || b.status === "deleted") return false;
           const bookingDate = new Date(b.preferredDate);
           return bookingDate >= weekStartDate && bookingDate < weekEnd;
         })
@@ -5941,24 +5941,24 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       }
 
       // Handle cancellation based on current status
-      if (["completed", "canceled", "rejected"].includes(booking.status)) {
+      if (["completed", "cancelled", "rejected"].includes(booking.status)) {
         // Cannot cancel these statuses
         return res.status(400).json({ error: `Cannot cancel ${booking.status} appointments` });
       }
 
       // All cancellable statuses (pending, confirmed, in_progress) → Direct cancel with full audit trail
       const updated = await storage.updateBooking(bookingId, { 
-        status: "canceled", 
+        status: "cancelled", 
         canceledAt: new Date(),
         canceledBy: "customer"
       });
 
-      // Update calendar event to canceled
+      // Update calendar event to cancelled
       try {
         const calendarEvent = await storage.getScheduledMaintenanceEventByBookingId(bookingId);
         if (calendarEvent) {
           await storage.updateScheduledMaintenanceEvent(calendarEvent.id, {
-            status: "canceled"
+            status: "cancelled"
           });
         }
       } catch (error) {
@@ -6057,9 +6057,9 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
         return res.status(404).json({ error: "Booking not found" });
       }
       
-      // Verify this is a canceled booking before allowing deletion
-      if (booking.status !== "canceled") {
-        return res.status(400).json({ error: "Can only delete canceled bookings" });
+      // Verify this is a cancelled booking before allowing deletion
+      if (booking.status !== "cancelled") {
+        return res.status(400).json({ error: "Can only delete cancelled bookings" });
       }
       
       // Verify user is the mechanic for this booking
@@ -6086,7 +6086,7 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       
       // Get all bookings for this user with mechanic and vehicle data, exclude canceled
       const allBookings = await storage.getBookingsByUserId(userId);
-      const activeBookings = allBookings.filter((b: any) => b.status !== "canceled" && b.status !== "deleted");
+      const activeBookings = allBookings.filter((b: any) => b.status !== "cancelled" && b.status !== "deleted");
       res.json(activeBookings);
     } catch (error: any) {
       console.error("Error fetching user bookings:", error);
@@ -6105,7 +6105,7 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       
       // Get all bookings to check which ones are canceled
       const allBookings = await storage.getBookingsByUserId(userId);
-      const canceledBookingIds = new Set(allBookings.filter((b: any) => b.status === "canceled").map((b: any) => b.id));
+      const canceledBookingIds = new Set(allBookings.filter((b: any) => b.status === "cancelled").map((b: any) => b.id));
       
       // Filter out canceled bookings from calendar
       const activeCalendarEvents = calendarEvents.filter((event: any) => !canceledBookingIds.has(event.bookingId));

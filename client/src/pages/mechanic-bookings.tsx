@@ -95,7 +95,7 @@ export default function MechanicBookingsPage() {
   const filteredBookings = useMemo(() => {
     let filtered = [...bookings];
 
-    // Filter by status
+    // Filter by status - normalize both "cancelled" and "canceled" spellings
     if (filterStatus !== "all") {
       const statusMap: Record<FilterType, BookingStatus[]> = {
         all: ["pending", "accepted", "in_service", "completed", "cancelled"],
@@ -105,7 +105,11 @@ export default function MechanicBookingsPage() {
         completed: ["completed"],
         cancelled: ["cancelled"],
       };
-      filtered = filtered.filter((b: any) => statusMap[filterStatus].includes(b.status));
+      filtered = filtered.filter((b: any) => {
+        const normalizedStatus = b.status?.toLowerCase();
+        const targetStatuses = statusMap[filterStatus];
+        return targetStatuses.some(s => s.toLowerCase() === normalizedStatus);
+      });
     }
 
     // Filter by search
@@ -132,6 +136,22 @@ export default function MechanicBookingsPage() {
         return true;
       });
     }
+
+    // Global sort order: pending → confirmed (accepted) → in_service → completed → cancelled
+    const sortPriority: Record<string, number> = {
+      pending: 1,
+      accepted: 2,
+      in_service: 3,
+      completed: 4,
+      cancelled: 5,
+      canceled: 5,
+    };
+
+    filtered.sort((a: any, b: any) => {
+      const aPriority = sortPriority[a.status?.toLowerCase()] ?? 99;
+      const bPriority = sortPriority[b.status?.toLowerCase()] ?? 99;
+      return aPriority - bPriority;
+    });
 
     return filtered;
   }, [bookings, filterStatus, searchQuery, dateRange]);
