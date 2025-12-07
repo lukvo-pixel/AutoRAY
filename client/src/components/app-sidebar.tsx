@@ -94,35 +94,31 @@ const menuItems = [
 // Premium sidebar style system - Enhanced glass aesthetic matching navbar
 const sidebarStyles = `
   :root {
-    --sidebar-text-color: rgba(255,255,255,0.75);
+    --sidebar-text-color: var(--text-primary);
     --sidebar-text-active: #ffffff;
     --sidebar-icon-color: rgba(255,255,255,0.65);
-    --accent: #00E5FF;
-    --accent-soft: #12B8D9;
-    --accent-purple: #6C4DFF;
-    --text-primary: rgba(255,255,255,0.9);
-    --text-secondary: rgba(190,210,230,0.55);
-    --text-muted: rgba(150,170,200,0.35);
-    --sidebar-bg: var(--sidebar-bg, #0B0F14);
+    --sidebar-bg: var(--bg-primary);
     --sidebar-border: rgba(255,255,255,0.06);
-    --hover-bg: rgba(0,229,255,0.07);
-    --active-bg: linear-gradient(135deg, rgba(0, 229, 255, 0.25), rgba(108, 77, 255, 0.20));
+    --hover-bg: var(--accent-glow);
+    --active-bg: var(--accent-glow);
   }
 
   .sidebar-premium {
-    background: rgba(15, 23, 42, 0.35);
+    background: var(--bg-primary);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-right: 1px solid rgba(255,255,255,0.08);
     box-shadow: 8px 0 24px rgba(0, 0, 0, 0.25);
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   .sidebar-brand {
     position: relative;
     padding: 24px 20px;
     margin-bottom: 8px;
-    background: linear-gradient(135deg, rgba(0, 229, 255, 0.12), rgba(108, 77, 255, 0.08));
+    background: var(--accent-glow);
     border-bottom: 1px solid rgba(255,255,255,0.08);
+    transition: background 0.3s ease;
     overflow: hidden;
   }
 
