@@ -52,7 +52,7 @@ export function NotificationBanner({ notification, onDismiss }: NotificationBann
         {/* Avatar - smaller */}
         <Avatar className="h-10 w-10 flex-shrink-0 border border-gray-500/30">
           <AvatarImage src={notification.senderAvatar || undefined} alt={notification.senderName} />
-          <AvatarFallback className="bg-gray-600 text-white text-xs font-bold text-center flex items-center justify-center">
+          <AvatarFallback className="bg-gray-600 text-white text-xs font-bold">
             {notification.senderName
               .split(" ")
               .map((n) => n[0])
