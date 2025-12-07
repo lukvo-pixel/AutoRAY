@@ -350,9 +350,28 @@ function AppContent() {
   // SSE listener for real-time prediction updates (continues even when tab changes)
   usePredictionSSE(isAuthenticated);
 
-  // Load saved themes on mount
+  // Load saved themes on mount and whenever they change
   useEffect(() => {
     loadSavedThemes();
+    
+    // Apply theme to document element
+    const html = document.documentElement;
+    html.style.transition = 'background-color 0.3s ease, color 0.3s ease';
+    
+    // Force browser repaint to apply theme
+    html.offsetHeight;
+  }, []);
+  
+  // Watch for theme changes in localStorage
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'global-theme' || e.key === 'box-theme') {
+        loadSavedThemes();
+      }
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
   // Apply color mode to document with proper scoping
