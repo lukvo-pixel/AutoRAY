@@ -13,11 +13,17 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { ChevronLeft, ChevronRight, Trash2, Plus } from "lucide-react";
 import type { Vehicle } from "@shared/schema";
-import type { ClipModInput } from "@shared/schema";
 
 interface VizoUploadModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+}
+
+interface ClipModInput {
+  type: string;
+  brand: string;
+  name: string;
+  link?: string;
 }
 
 const MOD_TYPES = [

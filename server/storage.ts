@@ -1273,8 +1273,8 @@ export class DatabaseStorage implements IStorage {
         currentMileage > 50000 ? 'Optimal efficiency maintained' : 'Excellent efficiency'
     };
     
-    const knownWeakPoints = vehicleAge > 10 ? 'Age-related wear on suspension and seals' :
-      vehicleAge > 5 ? 'Monitor timing belt and water pump' : 'No significant weak points';
+    const knownWeakPoints = vehicleAge > 10 ? ['Age-related wear on suspension and seals', 'Component degradation'] :
+      vehicleAge > 5 ? ['Monitor timing belt and water pump'] : [];
     
     const anomalies: string[] = [];
     if (currentMileage > 150000) anomalies.push('High mileage vehicle');
