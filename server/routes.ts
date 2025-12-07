@@ -34,6 +34,7 @@ import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import OpenAI from "openai";
 import { recalculateVehicleInsights, logMileage, getVehicleInsights, getVehicleConditionAnalysis } from "./services/vehicleInsightsService";
 import { fetchAllNhtsaData, calculateRecallSeverity, calculateSafetyScore } from "./services/nhtsaService";
+import { getVehicleValuation, shouldRefreshValuation, calculateNextRefreshDate } from "./services/marketCheckService";
 
 // NHTSA Data Orchestrator - single function for fetch + persist + insights recalculation
 async function updateNhtsaVehicleData(vehicleId: string): Promise<{
@@ -926,6 +927,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .then(() => console.log(`✓ Predictions updated for vehicle mileage change`))
           .catch(error => console.error("Prediction update failed:", error));
         
+        // Background valuation refresh if mileage was updated and threshold exceeded (+3000 miles)
+        const newMileage = validatedVehicleData.currentMileage;
+        if (newMileage != null && newMileage > 0) {
+          (async () => {
+            try {
+              const existingValuation = await storage.getVehicleValuation(id);
+              if (!existingValuation || shouldRefreshValuation(existingValuation, newMileage)) {
+                const result = await getVehicleValuation(updatedVehicle);
+                await storage.upsertVehicleValuation({
+                  vehicleId: id,
+                  marketValueNow: result.marketValueNow,
+                  rangeLow: result.rangeLow,
+                  rangeHigh: result.rangeHigh,
+                  dealerRetailValue: result.dealerRetailValue,
+                  privatePartyValue: result.privatePartyValue,
+                  tradeInValue: result.tradeInValue,
+                  comparablesCount: result.comparablesCount,
+                  avgComparablePrice: result.avgComparablePrice,
+                  avgComparableMiles: result.avgComparableMiles,
+                  forecast3Month: result.forecast3Month,
+                  forecast12Month: result.forecast12Month,
+                  forecastTrend: result.forecastTrend,
+                  monthlyDepreciation: result.monthlyDepreciation,
+                  mileageAdjustmentPerMile: result.mileageAdjustmentPerMile,
+                  dataProvider: result.dataProvider,
+                  providerConfidence: result.providerConfidence,
+                  lastRefreshAt: new Date(),
+                  lastRefreshMileage: newMileage,
+                  nextRefreshDue: calculateNextRefreshDate(),
+                });
+                console.log(`✓ Valuation refreshed for vehicle ${id} after mileage update`);
+              }
+            } catch (valError) {
+              console.error(`Valuation refresh failed for vehicle ${id}:`, valError);
+            }
+          })();
+        }
+        
         // Fetch and return updated predictions immediately with vehicle AND analytics
         try {
           const predictions = await storage.getPredictiveMaintenancePredictions(id);
@@ -1324,6 +1363,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error refreshing NHTSA data:", error);
       res.status(500).json({ error: "Failed to refresh NHTSA data" });
+    }
+  });
+
+  // Market Valuation Endpoints
+  // GET /api/valuation/:vehicleId - Get current market valuation
+  app.get("/api/valuation/:vehicleId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      const { vehicleId } = req.params;
+      
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle || vehicle.userId !== userId) {
+        return res.status(404).json({ error: "Vehicle not found" });
+      }
+      
+      let valuation = await storage.getVehicleValuation(vehicleId);
+      
+      // Always refresh if no valuation exists or if staleness threshold exceeded
+      if (!valuation || shouldRefreshValuation(valuation, vehicle.currentMileage || 0)) {
+        console.log(`[Valuation] ${valuation ? 'Refreshing' : 'Creating'} valuation for vehicle ${vehicleId}`);
+        try {
+          const result = await getVehicleValuation(vehicle);
+          valuation = await storage.upsertVehicleValuation({
+            vehicleId,
+            marketValueNow: result.marketValueNow,
+            rangeLow: result.rangeLow,
+            rangeHigh: result.rangeHigh,
+            dealerRetailValue: result.dealerRetailValue,
+            privatePartyValue: result.privatePartyValue,
+            tradeInValue: result.tradeInValue,
+            comparablesCount: result.comparablesCount,
+            avgComparablePrice: result.avgComparablePrice,
+            avgComparableMiles: result.avgComparableMiles,
+            forecast3Month: result.forecast3Month,
+            forecast12Month: result.forecast12Month,
+            forecastTrend: result.forecastTrend,
+            monthlyDepreciation: result.monthlyDepreciation,
+            mileageAdjustmentPerMile: result.mileageAdjustmentPerMile,
+            dataProvider: result.dataProvider,
+            providerConfidence: result.providerConfidence,
+            lastRefreshAt: new Date(),
+            lastRefreshMileage: vehicle.currentMileage || 0,
+            nextRefreshDue: calculateNextRefreshDate(),
+          });
+        } catch (refreshError) {
+          console.error(`[Valuation] Refresh failed for vehicle ${vehicleId}:`, refreshError);
+          // If we have an existing stale valuation, return it; otherwise error out
+          if (!valuation) {
+            return res.status(500).json({ error: "Failed to calculate valuation" });
+          }
+        }
+      }
+      
+      res.json(valuation);
+    } catch (error: any) {
+      console.error("Error getting valuation:", error);
+      res.status(500).json({ error: error.message || "Failed to get valuation" });
+    }
+  });
+
+  // POST /api/valuation/refresh/:vehicleId - Force refresh valuation
+  app.post("/api/valuation/refresh/:vehicleId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      const { vehicleId } = req.params;
+      
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle || vehicle.userId !== userId) {
+        return res.status(404).json({ error: "Vehicle not found" });
+      }
+      
+      console.log(`[Valuation] Force refresh for vehicle ${vehicleId}`);
+      const result = await getVehicleValuation(vehicle);
+      const valuation = await storage.upsertVehicleValuation({
+        vehicleId,
+        marketValueNow: result.marketValueNow,
+        rangeLow: result.rangeLow,
+        rangeHigh: result.rangeHigh,
+        dealerRetailValue: result.dealerRetailValue,
+        privatePartyValue: result.privatePartyValue,
+        tradeInValue: result.tradeInValue,
+        comparablesCount: result.comparablesCount,
+        avgComparablePrice: result.avgComparablePrice,
+        avgComparableMiles: result.avgComparableMiles,
+        forecast3Month: result.forecast3Month,
+        forecast12Month: result.forecast12Month,
+        forecastTrend: result.forecastTrend,
+        monthlyDepreciation: result.monthlyDepreciation,
+        mileageAdjustmentPerMile: result.mileageAdjustmentPerMile,
+        dataProvider: result.dataProvider,
+        providerConfidence: result.providerConfidence,
+        lastRefreshAt: new Date(),
+        lastRefreshMileage: vehicle.currentMileage || 0,
+        nextRefreshDue: calculateNextRefreshDate(),
+      });
+      
+      res.json(valuation);
+    } catch (error: any) {
+      console.error("Error refreshing valuation:", error);
+      res.status(500).json({ error: error.message || "Failed to refresh valuation" });
     }
   });
 
