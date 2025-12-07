@@ -315,7 +315,7 @@ export default function Vehicles() {
       // Ensure active vehicle is set to the updated vehicle
       localStorage.setItem("dashboard-activeVehicleId", variables.vehicleId);
       
-      // TARGETED CACHE INVALIDATION: Only refresh queries that exist and are affected by mileage change
+      // COMPREHENSIVE CACHE INVALIDATION: Force refresh of ALL dashboard metrics
       // Vehicle data (critical - mileage is on the vehicle object)
       queryClient.invalidateQueries({ queryKey: ["/api/vehicles"] });
       queryClient.invalidateQueries({ queryKey: ["/api/vehicle-specs", variables.vehicleId] });
@@ -324,14 +324,16 @@ export default function Vehicles() {
       queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recommendations", variables.vehicleId] });
       queryClient.invalidateQueries({ queryKey: ["/api/maintenance/upcoming"] });
       queryClient.invalidateQueries({ queryKey: ["/api/maintenance/recent"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/maintenance"] });
       
-      // AI & Analytics data (scoped by vehicle ID)
+      // AI & Analytics data (scoped by vehicle ID) - ALL dashboard insight sources
       queryClient.invalidateQueries({ queryKey: ["/api/predictions", variables.vehicleId] });
       queryClient.invalidateQueries({ queryKey: ["/api/system-health", variables.vehicleId] });
       queryClient.invalidateQueries({ queryKey: ["/api/forecasts", variables.vehicleId] });
       queryClient.invalidateQueries({ queryKey: ["/api/analytics", variables.vehicleId] });
       queryClient.invalidateQueries({ queryKey: ["/api/ai/predictions-cache", variables.vehicleId] });
       queryClient.invalidateQueries({ queryKey: ["/api/ai/analytics-cache", variables.vehicleId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/ai/proactive-insights", variables.vehicleId] });
       
       toast({
         title: "Dashboard Updated",
