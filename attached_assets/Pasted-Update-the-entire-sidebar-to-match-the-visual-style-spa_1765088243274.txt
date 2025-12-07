@@ -1,0 +1,51 @@
+Update the entire sidebar to match the visual style, spacing, typography, and elegance of the new top navbar.
+
+### GOALS
+1. Make the sidebar use the SAME font, weight, and sizing as the navbar items.
+2. Replace the current sidebar spacing with much cleaner vertical padding and consistent alignment.
+3. Apply the same “glass-themed / soft gradient / subtle glow” aesthetic used in the navbar.
+4. Add full support for **theme-based text colors**:
+   - Sidebar labels must change color depending on the global theme.
+   - Use CSS variables (e.g., --sidebar-text-color) so themes can override text color smoothly.
+5. Remove the bulky, outdated look — make it thin, modern, elegant, Apple-like, and premium.
+
+### STYLE SPECIFICATIONS
+- Sidebar width: slightly narrower (around 230–250px).
+- Background: transparent → glass blur → subtle gradient similar to navbar.
+- Text:
+  - Use the exact font from the navbar.
+  - Same letter spacing, same smooth hover transitions.
+  - Highlighted/active item should match navbar active state styling.
+- Icons:
+  - Reduce icon size by 10–15%.
+  - Apply a soft neon glow on hover (matching global theme color).
+- Dividers and category headers should be softer and more minimal.
+
+### THEMING SYSTEM (IMPORTANT)
+Implement CSS variables so themes can modify sidebar text color:
+
+:root {
+  --sidebar-text-color: rgba(255,255,255,0.75);
+  --sidebar-text-active: #fff;
+  --sidebar-icon-color: rgba(255,255,255,0.65);
+}
+
+When user chooses a theme:
+- Update these variables dynamically.
+- Sidebar should instantly recolor (just like navbar already does).
+
+### FUNCTIONAL REQUIREMENTS
+- Sidebar should not shift layout of the dashboard.
+- Mobile view: collapsible hamburger menu still works.
+- No distortion of existing components.
+
+### FINAL LOOK DESCRIPTION
+Make the sidebar:
+- Clean
+- Elegant
+- Premium
+- Matching the navbar aesthetic
+- With theme-color support for icons + text
+- Smooth animations and hover states
+
+Apply the design consistently across all sidebar items, categories, and links.
