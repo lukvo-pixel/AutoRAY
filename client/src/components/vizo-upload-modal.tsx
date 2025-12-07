@@ -342,28 +342,21 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
               <Label htmlFor="vehicle-select" className="text-sm font-medium">
                 Select Your Vehicle
               </Label>
-              {isLoadingVehicles ? (
-                <div className="mt-1 p-2 text-sm text-muted-foreground">
-                  Loading your vehicles...
-                </div>
-              ) : vehicles.length === 0 ? (
-                <div className="mt-1 p-2 text-sm text-muted-foreground">
-                  No vehicles found. Please add a vehicle first.
-                </div>
-              ) : (
-                <Select value={selectedVehicleId} onValueChange={setSelectedVehicleId}>
-                  <SelectTrigger id="vehicle-select" className="mt-1" data-testid="select-vehicle">
-                    <SelectValue placeholder="Choose a vehicle..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {vehicles.map((v) => (
-                      <SelectItem key={v.id} value={v.id} data-testid={`option-vehicle-${v.id}`}>
-                        {v.year} {v.make} {v.model}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
+              <Select value={selectedVehicleId} onValueChange={setSelectedVehicleId}>
+                <SelectTrigger id="vehicle-select" className="mt-1" data-testid="select-vehicle">
+                  <SelectValue placeholder={isLoadingVehicles ? "Loading..." : "Choose a vehicle..."} />
+                </SelectTrigger>
+                <SelectContent>
+                  {vehicles.length === 0 && !isLoadingVehicles && (
+                    <div className="p-2 text-sm text-muted-foreground">No vehicles found</div>
+                  )}
+                  {vehicles.map((v) => (
+                    <SelectItem key={v.id} value={v.id} data-testid={`option-vehicle-${v.id}`}>
+                      {v.year} {v.make} {v.model}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {selectedVehicle && (
