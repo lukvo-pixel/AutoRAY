@@ -259,7 +259,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
                   <SelectTrigger className="mt-1">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="z-[100]">
                     <SelectItem value="video">Video</SelectItem>
                     <SelectItem value="photo">Photo</SelectItem>
                   </SelectContent>
@@ -367,7 +367,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
                   <SelectTrigger id="vehicle-select" className="mt-1" data-testid="select-vehicle">
                     <SelectValue placeholder={isLoadingVehicles ? "Loading vehicles..." : vehicles.length === 0 ? "No vehicles available" : "Choose a vehicle..."} />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="z-[100]">
                     {isLoadingVehicles && (
                       <div className="p-2 text-sm text-muted-foreground">Loading vehicles...</div>
                     )}
@@ -426,7 +426,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
                       <SelectTrigger id="mod-type" className="mt-1 h-9 text-sm">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="z-[100]">
                         {MOD_TYPES.map((type) => (
                           <SelectItem key={type} value={type}>
                             {type}
