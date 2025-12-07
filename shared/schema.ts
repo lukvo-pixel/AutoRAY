@@ -895,6 +895,8 @@ export const chatConversations = pgTable("chat_conversations", {
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   bookingId: varchar("booking_id").references(() => bookings.id, { onDelete: "set null" }),
   lastMessageAt: timestamp("last_message_at").defaultNow(),
+  lastReadAt: timestamp("last_read_at"),
+  hasUnreadBookingConfirmation: boolean("has_unread_booking_confirmation").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   // UNIQUE CONSTRAINT: ONE conversation per user-mechanic pair (prevents duplicates)
@@ -1303,13 +1305,16 @@ export const notifications = pgTable("notifications", {
   senderId: varchar("sender_id").references(() => users.id, { onDelete: "set null" }),
   title: varchar("title", { length: 255 }).notNull(),
   message: text("message").notNull(),
-  type: varchar("type", { length: 50 }).default("info"), // 'info', 'error', 'success', 'message'
+  type: varchar("type", { length: 50 }).default("info"), // 'info', 'error', 'success', 'message', 'booking_confirmed'
+  bookingId: varchar("booking_id"),
+  conversationId: varchar("conversation_id"),
   read: boolean("read").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   index("idx_notifications_user_id").on(table.userId),
   index("idx_notifications_read").on(table.read),
   index("idx_notifications_created_at").on(table.createdAt),
+  index("idx_notifications_booking_id").on(table.bookingId),
 ]);
 
 export const insertNotificationSchema = createInsertSchema(notifications).omit({
