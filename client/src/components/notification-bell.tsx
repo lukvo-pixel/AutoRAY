@@ -13,6 +13,8 @@ function getNotificationIcon(type: string) {
   switch (type) {
     case "booking_created":
       return <Calendar className="h-4 w-4 text-cyan-400" />;
+    case "booking_confirmed":
+      return <Calendar className="h-4 w-4 text-cyan-400" style={{ filter: 'drop-shadow(0 0 4px rgba(0, 225, 255, 0.6))' }} />;
     case "booking_canceled":
       return <AlertCircle className="h-4 w-4 text-red-400" />;
     case "appointment_updated":
@@ -32,11 +34,12 @@ function getNotificationIcon(type: string) {
 
 export interface MechanicNotification {
   id: string;
-  type: "booking_created" | "booking_canceled" | "appointment_updated" | "system_alert" | "maintenance_reminder" | "message" | "followRequest";
+  type: "booking_created" | "booking_confirmed" | "booking_canceled" | "appointment_updated" | "system_alert" | "maintenance_reminder" | "message" | "followRequest";
   title: string;
   message: string;
   timestamp: Date;
   bookingId?: string;
+  conversationId?: string;
   userId?: string;
   actionLabel?: string;
   actionHref?: string;

@@ -4739,6 +4739,38 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  // Mark booking confirmation as read (clears glow effect and syncs notification)
+  app.post("/api/chat/:conversationId/mark-booking-read", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      
+      const { conversationId } = req.params;
+      
+      // 1. Clear hasUnreadBookingConfirmation flag on conversation
+      await db.update(chatConversations)
+        .set({ hasUnreadBookingConfirmation: false, lastReadAt: new Date() })
+        .where(eq(chatConversations.id, conversationId));
+      console.log(`[Mark-Booking-Read] Cleared hasUnreadBookingConfirmation for conversation ${conversationId}`);
+      
+      // 2. Mark any booking_confirmed notifications as read for this user and conversation
+      const userNotifications = await storage.getNotifications(userId);
+      const matchingNotifications = userNotifications.filter(
+        n => n.conversationId === conversationId && n.type === "booking_confirmed" && !n.read
+      );
+      
+      for (const notif of matchingNotifications) {
+        await storage.markNotificationAsRead(notif.id);
+        console.log(`[Mark-Booking-Read] Marked notification ${notif.id} as read`);
+      }
+      
+      res.json({ success: true, notificationsMarked: matchingNotifications.length });
+    } catch (error) {
+      console.error("[/api/chat/mark-booking-read] Error:", error);
+      res.status(500).json({ error: "Failed to mark booking as read" });
+    }
+  });
+
   // Get unread message count for current user
   app.get("/api/chat/unread", isAuthenticated, async (req: any, res) => {
     try {
@@ -5834,6 +5866,29 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
               // Send formatted message with booking receipt type
               await storage.createMessage(conversation.id, mechanic.userId, JSON.stringify(bookingReceiptData), "booking_receipt");
               console.log(`[Booking→Chat] Auto-sent booking confirmation for booking ${bookingId}`);
+              
+              // Create notification for the user about booking confirmation
+              try {
+                await storage.createNotification({
+                  userId: booking.userId,
+                  senderId: mechanic.userId,
+                  title: "Booking Confirmed",
+                  message: `Your booking with ${shopName} on ${appointmentDate} at ${appointmentTime} has been confirmed.`,
+                  type: "booking_confirmed",
+                  bookingId: bookingId,
+                  conversationId: conversation.id,
+                });
+                console.log(`[Booking→Notification] Created booking_confirmed notification for user ${booking.userId}`);
+                
+                // Mark conversation as having unread booking confirmation
+                await db.update(chatConversations)
+                  .set({ hasUnreadBookingConfirmation: true })
+                  .where(eq(chatConversations.id, conversation.id));
+                console.log(`[Booking→Chat] Marked conversation ${conversation.id} with unread booking confirmation`);
+              } catch (notifError) {
+                console.error("[Booking→Notification] Failed to create notification:", notifError);
+              }
+              
               // Skip the normal message sending below
               messageContent = "";
             } else {

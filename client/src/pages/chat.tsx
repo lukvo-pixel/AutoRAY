@@ -40,6 +40,7 @@ interface Conversation {
   createdAt: string;
   mechanic: Mechanic | null;
   unreadCount: number;
+  hasUnreadBookingConfirmation?: boolean;
 }
 
 interface Message {
@@ -720,26 +721,54 @@ export default function ChatPage() {
                 {conversations.map((conv) => (
                   <div
                     key={conv.id}
-                    className={`w-full px-4 py-3 text-left transition-colors hover:bg-card/40 group ${
+                    className={`w-full px-4 py-3 text-left transition-all duration-300 hover:bg-card/40 group ${
                       selectedConversation === conv.id ? "bg-card/60" : ""
                     }`}
+                    style={conv.hasUnreadBookingConfirmation ? {
+                      boxShadow: '0 0 12px rgba(0, 225, 255, 0.33)',
+                      background: 'rgba(0, 225, 255, 0.05)'
+                    } : undefined}
                     data-testid={`conversation-item-${conv.id}`}
                   >
                     <button
-                      onClick={() => setMechanicConversationId(conv.id)}
+                      onClick={() => {
+                        setMechanicConversationId(conv.id);
+                        // Clear booking confirmation glow when clicking conversation
+                        if (conv.hasUnreadBookingConfirmation) {
+                          apiRequest("POST", `/api/chat/${conv.id}/mark-booking-read`, {})
+                            .then(() => {
+                              // Update local state to remove glow immediately
+                              queryClient.setQueryData(["/messages/mechanics"], (old: any) => {
+                                if (!Array.isArray(old)) return old;
+                                return old.map((c: any) => 
+                                  c.id === conv.id ? { ...c, hasUnreadBookingConfirmation: false } : c
+                                );
+                              });
+                            })
+                            .catch(() => {});
+                        }
+                      }}
                       className="w-full text-left"
                     >
                       <div className="flex items-center gap-3">
-                        <Avatar className="h-12 w-12 border border-border/30 flex-shrink-0">
-                          <AvatarImage src={conv.mechanic?.logoUrl || undefined} />
-                          <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                            <Wrench className="h-5 w-5 text-cyan-400" />
-                          </AvatarFallback>
-                        </Avatar>
+                        <div className="relative flex-shrink-0">
+                          <Avatar className="h-12 w-12 border border-border/30">
+                            <AvatarImage src={conv.mechanic?.logoUrl || undefined} />
+                            <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                              <Wrench className="h-5 w-5 text-cyan-400" />
+                            </AvatarFallback>
+                          </Avatar>
+                          {conv.hasUnreadBookingConfirmation && (
+                            <div 
+                              className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full animate-pulse"
+                              style={{ backgroundColor: '#00E1FF' }}
+                            />
+                          )}
+                        </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2 mb-0.5">
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className={`text-sm truncate ${conv.unreadCount > 0 ? "font-semibold" : "font-medium"}`}>
+                              <span className={`text-sm truncate ${conv.unreadCount > 0 || conv.hasUnreadBookingConfirmation ? "font-semibold" : "font-medium"}`}>
                                 {conv.mechanic?.businessName || "Mechanic"}
                               </span>
                               {conv.unreadCount > 0 && (
@@ -752,7 +781,9 @@ export default function ChatPage() {
                               {formatConversationDate(new Date(conv.lastMessageAt))}
                             </span>
                           </div>
-                          <p className="text-xs text-muted-foreground truncate">Last message preview...</p>
+                          <p className={`text-xs truncate ${conv.hasUnreadBookingConfirmation ? "text-cyan-400 font-medium" : "text-muted-foreground"}`}>
+                            {conv.hasUnreadBookingConfirmation ? "New booking confirmation" : "Last message preview..."}
+                          </p>
                         </div>
                       </div>
                     </button>
