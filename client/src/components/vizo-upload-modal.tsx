@@ -233,15 +233,15 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0">
-        <DialogHeader className="px-6 pt-6 pb-4 border-b">
+      <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0 relative">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b flex-shrink-0">
           <DialogTitle>Create Vizo Clip</DialogTitle>
           <DialogDescription>
             Step {step} of 4 • {step === 1 ? "Upload Media" : step === 2 ? "Tag Vehicle" : step === 3 ? "Add Mods" : "Publish"}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="overflow-y-auto flex-1 px-6 py-4">
+        <div className="overflow-y-auto flex-1 px-6 py-4 relative">
           {/* STEP 1: Upload */}
           {step === 1 && (
             <div className="space-y-4">
@@ -347,7 +347,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
                 <SelectTrigger id="vehicle-select" className="mt-1" data-testid="select-vehicle">
                   <SelectValue placeholder={isLoadingVehicles ? "Loading..." : "Choose a vehicle..."} />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="z-50">
                   {vehicles.length === 0 && !isLoadingVehicles && (
                     <div className="p-2 text-sm text-muted-foreground">No vehicles found</div>
                   )}
