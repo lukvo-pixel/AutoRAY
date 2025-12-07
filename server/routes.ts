@@ -756,11 +756,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Re-trigger predictions if mileage changed (fast predictions + background AI)
       if (validatedVehicleData.currentMileage && validatedVehicleData.currentMileage !== vehicle.currentMileage) {
+        // CRITICAL: Recalculate analytics SYNCHRONOUSLY before returning response
+        // This ensures frontend gets fresh data when it refetches after mileage update
+        let freshAnalytics = null;
+        try {
+          await storage.recalculateVehicleAnalytics(userId, id);
+          console.log(`✓ Analytics recalculated synchronously for vehicle ${id}`);
+          
+          // Fetch the freshly calculated analytics to include in response
+          const analyticsArray = await storage.getPredictiveAnalytics(id);
+          if (analyticsArray && analyticsArray.length > 0) {
+            const dbAnalytics = analyticsArray[0];
+            // Transform to frontend expected format
+            const vehicleAge = new Date().getFullYear() - updatedVehicle.year;
+            const mileage = updatedVehicle.currentMileage || 0;
+            const baseRisk = Math.min(100, Math.round((vehicleAge * 3) + (mileage / 5000)));
+            const anomalies = dbAnalytics?.anomaliesDetected;
+            const drivingAnalysis = typeof dbAnalytics?.drivingBehaviorAnalysis === 'string' ? dbAnalytics.drivingBehaviorAnalysis : '';
+            const efficiencyAnalysis = typeof dbAnalytics?.fuelEfficiencyTrends === 'string' ? dbAnalytics.fuelEfficiencyTrends : '';
+            
+            freshAnalytics = {
+              vehicleId: id,
+              summary: (typeof dbAnalytics?.summaryInsight === 'string' ? dbAnalytics.summaryInsight : null) || 
+                (baseRisk < 30 ? "Excellent" : baseRisk < 50 ? "Good" : baseRisk < 70 ? "Fair" : "Needs Attention"),
+              drivingBehavior: drivingAnalysis.toLowerCase().includes("aggressive") ? "Aggressive" :
+                drivingAnalysis.toLowerCase().includes("highway") ? "Highway" : "Safe",
+              efficiencyTrend: efficiencyAnalysis.toLowerCase().includes("decrease") ? "-3%" :
+                efficiencyAnalysis.toLowerCase().includes("optimal") ? "+5%" : "+2%",
+              anomaliesDetected: anomalies || [],
+              recommendedAction: Array.isArray(dbAnalytics?.recommendedActions) 
+                ? dbAnalytics.recommendedActions[0] 
+                : (dbAnalytics?.recommendedActions || "Maintain regular service schedule"),
+              fraudStatus: "Clean",
+              recallsCount: 0,
+              riskScore: baseRisk,
+            };
+          }
+        } catch (analyticsError) {
+          console.error("Analytics recalculation failed:", analyticsError);
+          // Non-fatal: continue with response even if analytics fail
+        }
+        
+        // Trigger predictions in background (non-blocking) - SKIP analytics recalculation since we already did it
         orchestratePredictions(userId, id)
           .then(() => console.log(`✓ Predictions updated for vehicle mileage change`))
           .catch(error => console.error("Prediction update failed:", error));
         
-        // Fetch and return updated predictions immediately with vehicle
+        // Fetch and return updated predictions immediately with vehicle AND analytics
         try {
           const predictions = await storage.getPredictiveMaintenancePredictions(id);
           const maintenanceRecords = await storage.getMaintenanceRecords(userId, id);
@@ -789,9 +831,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
             };
           });
           
-          return res.json({ vehicle: updatedVehicle, predictions: enrichedPredictions });
+          // Include freshAnalytics in response so frontend doesn't need to refetch
+          return res.json({ vehicle: updatedVehicle, predictions: enrichedPredictions, analytics: freshAnalytics });
         } catch (predError) {
           console.warn("Could not fetch predictions immediately, returning vehicle only:", predError);
+          // Still return analytics even if predictions fail
+          return res.json({ vehicle: updatedVehicle, analytics: freshAnalytics });
         }
       }
       res.json(updatedVehicle);
@@ -931,33 +976,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Estimate resale value with fresh mileage
       const resaleValue = estimateResaleValue(vehicleWithFreshMileage);
 
-      // Persist analytics to database asynchronously (fire-and-forget)
-      setImmediate(async () => {
-        try {
-          await Promise.all([
-            storage.updateSystemHealthScores(
-              id,
-              componentHealthScores.map((score: any) => ({ ...score, userId })),
-              userId
-            ),
-            storage.upsertPredictiveAnalytics(smartAnalytics, userId),
-            storage.updateMaintenanceForecasts(
-              id,
-              forecasts.map((forecast: any) => ({ ...forecast, userId })),
-              userId
-            ),
-          ]);
-          console.log(`✓ Analytics persisted after mileage update for vehicle ${id}`);
-        } catch (persistError) {
-          console.error(`❌ Failed to persist analytics after mileage update:`, persistError);
-        }
-      });
+      // SYNCHRONOUS PERSISTENCE: Persist analytics to database BEFORE returning response
+      // This ensures frontend refetches get the latest data
+      try {
+        await Promise.all([
+          storage.updateSystemHealthScores(
+            id,
+            componentHealthScores.map((score: any) => ({ ...score, userId })),
+            userId
+          ),
+          storage.upsertPredictiveAnalytics(smartAnalytics, userId),
+          storage.updateMaintenanceForecasts(
+            id,
+            forecasts.map((forecast: any) => ({ ...forecast, userId })),
+            userId
+          ),
+        ]);
+        console.log(`✓ Analytics persisted after mileage update for vehicle ${id}`);
+      } catch (persistError) {
+        console.error(`❌ Failed to persist analytics after mileage update:`, persistError);
+        // Continue anyway - we still have fresh calculated data to return
+      }
 
       // TRIGGER: Also run prediction orchestration in background for AI refinement
       orchestratePredictions(userId, id)
         .catch(error => console.error("Prediction orchestration after mileage update failed:", error));
 
+      // Calculate risk score from mileage/age for frontend format
+      const vehicleAge = new Date().getFullYear() - vehicleWithFreshMileage.year;
+      const baseRisk = Math.min(100, Math.round((vehicleAge * 3) + (mileage / 5000)));
+      const drivingAnalysis = typeof smartAnalytics?.drivingBehaviorAnalysis === 'string' ? smartAnalytics.drivingBehaviorAnalysis : '';
+      const efficiencyAnalysis = typeof smartAnalytics?.fuelEfficiencyTrends === 'string' ? smartAnalytics.fuelEfficiencyTrends : '';
+
       // Return comprehensive dashboard snapshot with FRESH mileage
+      // Analytics formatted to match frontend expectations (same as /api/analytics/:vehicleId)
       res.json({
         vehicle: vehicleWithFreshMileage,
         mileage: mileage, // Use the new mileage value directly
@@ -974,13 +1026,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
           issues: score.issues,
           recommendations: score.recommendations,
         })),
+        // TRANSFORMED analytics matching frontend format (same as /api/analytics/:vehicleId)
         analytics: {
-          drivingBehavior: smartAnalytics.drivingBehaviorAnalysis,
-          wearPatterns: smartAnalytics.wearPatterns,
-          efficiency: smartAnalytics.fuelEfficiencyTrends,
-          anomalies: smartAnalytics.anomaliesDetected,
-          recommendedActions: smartAnalytics.recommendedActions,
-          summary: smartAnalytics.summaryInsight,
+          vehicleId: id,
+          summary: (typeof smartAnalytics?.summaryInsight === 'string' ? smartAnalytics.summaryInsight : null) || 
+            (baseRisk < 30 ? "Excellent" : baseRisk < 50 ? "Good" : baseRisk < 70 ? "Fair" : "Needs Attention"),
+          drivingBehavior: drivingAnalysis.toLowerCase().includes("aggressive") ? "Aggressive" :
+            drivingAnalysis.toLowerCase().includes("highway") ? "Highway" : "Safe",
+          efficiencyTrend: efficiencyAnalysis.toLowerCase().includes("decrease") ? "-3%" :
+            efficiencyAnalysis.toLowerCase().includes("optimal") ? "+5%" : "+2%",
+          anomaliesDetected: smartAnalytics.anomaliesDetected || [],
+          recommendedAction: Array.isArray(smartAnalytics?.recommendedActions) 
+            ? smartAnalytics.recommendedActions[0] 
+            : (smartAnalytics?.recommendedActions || "Maintain regular service schedule"),
+          fraudStatus: "Clean",
+          recallsCount: 0,
+          riskScore: baseRisk,
         },
         forecasts: forecasts.slice(0, 10).map((f: any) => ({
           serviceName: f.serviceName,
@@ -2611,30 +2672,63 @@ You behave EXACTLY like a real professional mechanic.
       }
 
       // Try to get from DB first (latest recalculated data)
-      let analytics = await storage.getPredictiveAnalytics(vehicleId);
+      const analyticsArray = await storage.getPredictiveAnalytics(vehicleId);
+      let dbAnalytics = analyticsArray && analyticsArray.length > 0 ? analyticsArray[0] : null;
 
       // If none yet, generate and store immediately
-      if (!analytics) {
+      if (!dbAnalytics) {
         await storage.recalculateVehicleAnalytics(userId, vehicleId);
-        analytics = await storage.getPredictiveAnalytics(vehicleId);
+        const refreshedArray = await storage.getPredictiveAnalytics(vehicleId);
+        dbAnalytics = refreshedArray && refreshedArray.length > 0 ? refreshedArray[0] : null;
       }
 
-      // If still none, generate on the fly
-      if (!analytics) {
-        const smartAnalytics = await storage.generateSmartAnalytics(vehicle);
-        analytics = {
-          vehicleId,
-          summaryInsight: smartAnalytics.summary,
-          drivingBehaviorAnalysis: smartAnalytics.drivingBehavior,
-          fuelEfficiencyTrends: smartAnalytics.efficiencyTrend,
-          anomaliesDetected: smartAnalytics.anomaliesDetected,
-          recommendedActions: smartAnalytics.recommendedAction,
-          performanceFlags: `Risk: ${smartAnalytics.riskScore}/100`,
-          knownWeakPoints: `Recalls: ${smartAnalytics.recallsCount}`,
-        };
+      // If still none, generate on the fly using fresh vehicle data
+      if (!dbAnalytics) {
+        const maintenanceRecords = await storage.getMaintenanceRecords(userId, vehicleId);
+        const freshAnalytics = generateSmartAnalytics(vehicle, maintenanceRecords);
+        dbAnalytics = freshAnalytics as any;
       }
 
-      res.json(analytics);
+      // Calculate risk score from mileage/age
+      const vehicleAge = new Date().getFullYear() - vehicle.year;
+      const mileage = vehicle.currentMileage || 0;
+      const baseRisk = Math.min(100, Math.round((vehicleAge * 3) + (mileage / 5000)));
+      
+      // Parse anomalies - handle both array and string formats
+      const anomalies = dbAnalytics?.anomaliesDetected;
+      const anomalyCount = Array.isArray(anomalies) ? anomalies.length : 
+        (typeof anomalies === 'string' ? (anomalies.split(',').filter(Boolean).length || 0) : 0);
+
+      // Transform to frontend expected format with correct field names
+      const drivingAnalysis = typeof dbAnalytics?.drivingBehaviorAnalysis === 'string' ? dbAnalytics.drivingBehaviorAnalysis : '';
+      const efficiencyAnalysis = typeof dbAnalytics?.fuelEfficiencyTrends === 'string' ? dbAnalytics.fuelEfficiencyTrends : '';
+      
+      const formattedAnalytics = {
+        vehicleId,
+        summary: (typeof dbAnalytics?.summaryInsight === 'string' ? dbAnalytics.summaryInsight : null) || 
+          (baseRisk < 30 ? "Excellent" : baseRisk < 50 ? "Good" : baseRisk < 70 ? "Fair" : "Needs Attention"),
+        drivingBehavior: drivingAnalysis.toLowerCase().includes("aggressive") ? "Aggressive" :
+          drivingAnalysis.toLowerCase().includes("highway") ? "Highway" : "Safe",
+        efficiencyTrend: efficiencyAnalysis.toLowerCase().includes("decrease") ? "-3%" :
+          efficiencyAnalysis.toLowerCase().includes("optimal") ? "+5%" : "+2%",
+        anomaliesDetected: anomalies || [],
+        recommendedAction: Array.isArray(dbAnalytics?.recommendedActions) 
+          ? dbAnalytics.recommendedActions[0] 
+          : (dbAnalytics?.recommendedActions || "Maintain regular service schedule"),
+        fraudStatus: "Clean",
+        recallsCount: 0,
+        riskScore: baseRisk,
+        // Also include raw DB fields for compatibility
+        summaryInsight: dbAnalytics?.summaryInsight,
+        drivingBehaviorAnalysis: dbAnalytics?.drivingBehaviorAnalysis,
+        fuelEfficiencyTrends: dbAnalytics?.fuelEfficiencyTrends,
+        recommendedActions: dbAnalytics?.recommendedActions,
+        performanceFlags: dbAnalytics?.performanceFlags,
+        knownWeakPoints: dbAnalytics?.knownWeakPoints,
+        wearPatterns: dbAnalytics?.wearPatterns,
+      };
+
+      res.json(formattedAnalytics);
     } catch (error) {
       console.error("Error fetching analytics:", error);
       res.status(500).json({ message: "Failed to fetch vehicle analytics" });
