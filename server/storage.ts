@@ -165,6 +165,7 @@ export interface IStorage {
     limit?: number,
     offset?: number
   ): Promise<UserVizoWithAggregates[]>;
+  getUserVizosByUserId(userId: string): Promise<UserVizoWithAggregates[]>;
   getVizo(vizoId: string): Promise<UserVizoWithAggregates | undefined>;
   updateVizoViews(vizoId: string): Promise<void>;
   deleteUserVizo(vizoId: string): Promise<void>;
@@ -627,6 +628,10 @@ export class DatabaseStorage implements IStorage {
     
     // Apply pagination after sorting
     return vizosWithScores.slice(offset, offset + limit);
+  }
+
+  async getUserVizosByUserId(userId: string): Promise<UserVizoWithAggregates[]> {
+    return this.getUserVizos(userId);
   }
 
   async getVizo(vizoId: string): Promise<UserVizoWithAggregates | undefined> {
