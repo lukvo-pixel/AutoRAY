@@ -552,6 +552,12 @@ export default function Dashboard() {
     enabled: !!activeVehicle?.id,
   });
 
+  // Fetch vehicle condition insights (notes-based diagnostics)
+  const { data: vehicleInsights, isLoading: vehicleInsightsLoading } = useQuery<any>({
+    queryKey: ["/api/vehicles", activeVehicle?.id, "insights"],
+    enabled: !!activeVehicle?.id,
+  });
+
   // Auto-trigger deep analysis when analytics are missing
   const analyticsTriggeredRef = useRef<Set<string>>(new Set());
   useEffect(() => {
