@@ -191,6 +191,118 @@ function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
   );
 }
 
+// Condition Diagnostics Card - Shows issues detected from vehicle notes
+function ConditionDiagnosticsCard({ insights, isLoading }: { insights: any; isLoading: boolean }) {
+  if (isLoading) {
+    return (
+      <div className="space-y-7">
+        <Skeleton className="h-6 w-48" />
+        <Skeleton className="h-32 rounded-[14px]" />
+      </div>
+    );
+  }
+
+  const conditionIssues = insights?.conditionIssues || [];
+  const severityScore = insights?.conditionSeverityScore || 0;
+  const riskImpact = insights?.conditionImpactOnRisk || 0;
+  const resaleImpact = insights?.conditionImpactOnResale || 0;
+
+  if (conditionIssues.length === 0) {
+    return null;
+  }
+
+  const getSeverityColor = (severity: number) => {
+    if (severity >= 8) return { bg: "bg-red-500/20", text: "text-red-400", border: "border-red-500/30" };
+    if (severity >= 5) return { bg: "bg-orange-500/20", text: "text-orange-400", border: "border-orange-500/30" };
+    return { bg: "bg-yellow-500/20", text: "text-yellow-400", border: "border-yellow-500/30" };
+  };
+
+  const getSeverityLabel = (severity: number) => {
+    if (severity >= 8) return "Critical";
+    if (severity >= 5) return "Moderate";
+    return "Minor";
+  };
+
+  const overallSeverityColor = severityScore >= 60 ? "from-red-500 to-red-600" :
+    severityScore >= 30 ? "from-orange-400 to-orange-500" : "from-yellow-400 to-yellow-500";
+
+  return (
+    <div className="space-y-7">
+      <div className="flex items-center gap-2.5">
+        <AlertTriangle className="h-5 w-5 text-orange-400" />
+        <h2 className="text-base font-semibold text-white tracking-tight">Condition Diagnostics</h2>
+        <span className="text-xs px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 uppercase tracking-wider font-medium">
+          {conditionIssues.length} Issue{conditionIssues.length !== 1 ? 's' : ''} Detected
+        </span>
+      </div>
+
+      <div
+        className="transition-all duration-300"
+        style={{
+          background: 'rgba(15, 20, 35, 0.45)',
+          backdropFilter: 'blur(12px)',
+          borderRadius: '14px',
+          border: '1px solid rgba(251, 146, 60, 0.2)',
+          boxShadow: '0 0 12px rgba(251, 146, 60, 0.05)',
+          padding: '20px'
+        }}
+        data-testid="card-condition-diagnostics"
+      >
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-white/60">Overall Condition Severity</span>
+            <span className="text-sm font-bold text-white">{Math.round(severityScore)}%</span>
+          </div>
+          <div className="w-full h-2 rounded-full bg-white/5 border border-white/10 overflow-hidden">
+            <div 
+              className={`h-full bg-gradient-to-r ${overallSeverityColor} transition-all duration-700`}
+              style={{ width: `${severityScore}%` }}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 pt-2">
+            <div className="flex flex-col gap-1">
+              <span className="text-[10px] text-red-400/60 uppercase tracking-widest">Risk Impact</span>
+              <span className="text-sm font-semibold text-red-400">+{riskImpact.toFixed(1)}% risk</span>
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="text-[10px] text-amber-400/60 uppercase tracking-widest">Resale Impact</span>
+              <span className="text-sm font-semibold text-amber-400">${Math.abs(resaleImpact).toLocaleString()}</span>
+            </div>
+          </div>
+
+          <div className="border-t border-white/10 pt-4 mt-4">
+            <span className="text-xs text-white/60 uppercase tracking-widest mb-3 block">Detected Issues</span>
+            <div className="space-y-2">
+              {conditionIssues.map((issue: { issue: string; category: string; severity: number }, idx: number) => {
+                const colors = getSeverityColor(issue.severity);
+                return (
+                  <div 
+                    key={idx} 
+                    className={`flex items-center justify-between p-3 rounded-lg ${colors.bg} border ${colors.border}`}
+                    data-testid={`condition-issue-${idx}`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <AlertCircle className={`h-4 w-4 ${colors.text}`} />
+                      <span className="text-sm text-white">{issue.issue}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-white/40 uppercase">{issue.category}</span>
+                      <span className={`text-xs px-2 py-0.5 rounded-full ${colors.bg} ${colors.text} border ${colors.border} font-medium`}>
+                        {getSeverityLabel(issue.severity)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 type BackgroundTheme = "default" | "neon" | "cyberpunk" | "matrix" | "sunset";
 
 export default function Dashboard() {
@@ -554,7 +666,7 @@ export default function Dashboard() {
 
   // Fetch vehicle condition insights (notes-based diagnostics)
   const { data: vehicleInsights, isLoading: vehicleInsightsLoading } = useQuery<any>({
-    queryKey: ["/api/vehicles", activeVehicle?.id, "insights"],
+    queryKey: [`/api/vehicles/${activeVehicle?.id}/insights`],
     enabled: !!activeVehicle?.id,
   });
 
@@ -1105,6 +1217,16 @@ export default function Dashboard() {
           isMaintenanceMissingRisk={isMaintenanceMissingRisk}
         />
       </div>
+
+      {/* Condition Diagnostics - Issues detected from vehicle notes */}
+      {activeVehicle && (
+        <div className="w-full">
+          <ConditionDiagnosticsCard 
+            insights={vehicleInsights} 
+            isLoading={vehicleInsightsLoading} 
+          />
+        </div>
+      )}
 
       {/* Vehicle System Health Grid - Three Column Responsive Layout */}
       <div id="vehicle-system-health">
