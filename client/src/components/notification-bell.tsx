@@ -41,6 +41,7 @@ export interface MechanicNotification {
   bookingId?: string;
   conversationId?: string;
   userId?: string;
+  senderId?: string;
   actionLabel?: string;
   actionHref?: string;
 }
@@ -122,6 +123,9 @@ function NotificationPanel({
       notification.type === "appointment_updated"
     ) {
       window.location.href = `/mechanic/bookings`;
+    } else if (notification.type === "message" && notification.conversationId) {
+      // Navigate to messages with conversation ID
+      window.location.href = `/messages?conversationId=${notification.conversationId}`;
     }
     onClose();
   };
@@ -447,6 +451,23 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
                 timestamp: new Date(),
               });
               setHasUnread(true);
+              return;
+            }
+            
+            // Handle message notifications from chat
+            if (payload.type === 'message' && payload.conversationId) {
+              addNotification({
+                id: `msg-${payload.senderId}-${payload.conversationId}-${Date.now()}`,
+                type: "message",
+                title: payload.senderName || "New Message",
+                message: payload.content || payload.message || "New message",
+                timestamp: new Date(),
+                conversationId: payload.conversationId,
+                senderId: payload.senderId,
+                actionLabel: "Open Chat",
+              });
+              setHasUnread(true);
+              setIsOpen(true);
               return;
             }
           }

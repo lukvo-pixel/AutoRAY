@@ -163,12 +163,19 @@ class MessageWebSocketServer {
   }
 
   notifyNewMessage(receiverId: string, message: any, senderInfo: any) {
+    const senderName = `${senderInfo.firstName || 'User'} ${senderInfo.lastName || ''}`.trim();
+    
     const event: MessageEvent = {
-      type: 'new_message',
+      type: 'new_notification',
       payload: {
-        message,
-        sender: senderInfo,
-        timestamp: new Date().toISOString()
+        type: 'message',
+        conversationId: message.conversationId,
+        senderId: message.senderId,
+        senderName: senderName,
+        content: message.content,
+        message: message.content,
+        timestamp: new Date().toISOString(),
+        sender: senderInfo
       }
     };
 
