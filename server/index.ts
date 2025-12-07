@@ -96,13 +96,29 @@ async function initStripe() {
     console.log(`Webhook configured: ${webhook.url} (UUID: ${uuid})`);
 
     console.log('Syncing Stripe data...');
-    stripeSync.syncBackfill()
-      .then(() => {
-        console.log('Stripe data synced');
-      })
-      .catch((err) => {
-        console.error('Error syncing Stripe data:', err);
-      });
+    // Wrap syncBackfill with a timeout to prevent hanging on startup
+    const syncPromise = new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        console.warn('Stripe sync timeout - continuing startup');
+        resolve();
+      }, 10000); // 10 second timeout
+      
+      stripeSync.syncBackfill()
+        .then(() => {
+          clearTimeout(timeout);
+          console.log('Stripe data synced');
+          resolve();
+        })
+        .catch((err) => {
+          clearTimeout(timeout);
+          console.error('Error syncing Stripe data:', err);
+          resolve(); // Don't reject to allow startup to continue
+        });
+    });
+    
+    syncPromise.catch(() => {
+      console.error('Fatal error in Stripe sync');
+    });
   } catch (error) {
     console.error('Failed to initialize Stripe:', error);
   }
