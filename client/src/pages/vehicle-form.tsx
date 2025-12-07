@@ -18,7 +18,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { carMakes, getModelsForMake } from "@/data/car-makes-models";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function VehicleForm() {
   const [, params] = useRoute("/vehicles/:id/edit");
@@ -31,6 +31,7 @@ export default function VehicleForm() {
   const [touchedFields, setTouchedFields] = useState<Set<string>>(new Set());
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isDragging, setIsDragging] = useState(false);
+  const [hideServiceHistory, setHideServiceHistory] = useState(false);
 
   const { data: vehicle, isLoading: vehicleLoading } = useQuery<Vehicle>({
     queryKey: ["/api/vehicles", params?.id],
@@ -59,6 +60,17 @@ export default function VehicleForm() {
       vehicleConditionNotes: vehicle?.vehicleConditionNotes || "",
     },
   });
+
+  // Set hideServiceHistory when editing vehicle with null/undefined service data
+  useEffect(() => {
+    if (isEditing && vehicle) {
+      // Treat null OR undefined as "no history" for backward compatibility
+      const hasNoServiceHistory = 
+        (vehicle.lastServiceMileage === null || vehicle.lastServiceMileage === undefined) &&
+        (vehicle.lastServiceDate === null || vehicle.lastServiceDate === undefined);
+      setHideServiceHistory(hasNoServiceHistory);
+    }
+  }, [isEditing, vehicle]);
 
   // VIN decoder function
   const decodeVIN = async () => {
@@ -242,7 +254,7 @@ export default function VehicleForm() {
     },
   });
 
-  const requiredFields = ["vehicleType", "make", "model", "year", "currentMileage", "lastServiceMileage", "lastServiceDate", "oilType", "drivingBehavior"];
+  const requiredFields = ["vehicleType", "make", "model", "year", "currentMileage", "oilType", "drivingBehavior"];
   
   const getInvalidFields = () => {
     return requiredFields.filter(field => {
@@ -260,10 +272,12 @@ export default function VehicleForm() {
       ...data,
       // Clamp year to current year (prevent future years breaking OEM data)
       year: Math.min(data.year || currentYear, currentYear),
-      // Clamp service date to today (prevent future dates breaking wear calculations)
-      lastServiceDate: data.lastServiceDate && new Date(data.lastServiceDate) > now 
-        ? now.toISOString().split('T')[0]
-        : data.lastServiceDate,
+      // Keep null service dates as null (user doesn't have history), only clamp if date exists and is in future
+      lastServiceDate: data.lastServiceDate 
+        ? (new Date(data.lastServiceDate) > now ? now.toISOString().split('T')[0] : data.lastServiceDate)
+        : null,
+      // Keep null service mileage as null
+      lastServiceMileage: data.lastServiceMileage ?? null,
     };
   };
 
@@ -295,15 +309,26 @@ export default function VehicleForm() {
       return;
     }
     
-    // Convert date strings to Date objects if needed
+    // Convert date strings to Date objects if needed, handle null service history
+    // Always coerce undefined and empty strings to null to ensure database receives explicit nulls
+    
+    // Normalize service history values - treat undefined, null, empty strings as null
+    const normalizedServiceDate = hideServiceHistory ? null : (
+      data.lastServiceDate && typeof data.lastServiceDate === 'string' && data.lastServiceDate.trim() !== ''
+        ? new Date(data.lastServiceDate)
+        : (data.lastServiceDate instanceof Date ? data.lastServiceDate : null)
+    );
+    
+    const normalizedServiceMileage = hideServiceHistory ? null : (
+      typeof data.lastServiceMileage === 'string' && data.lastServiceMileage.trim() !== ''
+        ? parseInt(data.lastServiceMileage as any)
+        : (typeof data.lastServiceMileage === 'number' ? data.lastServiceMileage : null)
+    );
+    
     const vehicleData = {
       ...data,
-      lastServiceDate: typeof data.lastServiceDate === 'string' 
-        ? new Date(data.lastServiceDate) 
-        : data.lastServiceDate,
-      lastServiceMileage: typeof data.lastServiceMileage === 'string'
-        ? parseInt(data.lastServiceMileage as any)
-        : data.lastServiceMileage,
+      lastServiceDate: normalizedServiceDate,
+      lastServiceMileage: normalizedServiceMileage,
       currentMileage: typeof data.currentMileage === 'string'
         ? parseInt(data.currentMileage as any)
         : data.currentMileage,
@@ -798,74 +823,95 @@ export default function VehicleForm() {
                 />
               </div>
 
-              {/* Service History Section - Required for EvoSync AI Accuracy */}
+              {/* Service History Section - Optional but helps EvoSync accuracy */}
               <div className="space-y-4 border-t pt-6">
-                <h3 className="text-sm font-semibold text-primary">Service History (Required for EvoSync AI Accuracy)</h3>
-                <p className="text-xs text-muted-foreground">This information helps EvoSync predict maintenance needs accurately</p>
-                
-                <div className="grid gap-6 md:grid-cols-2">
-                  <FormField
-                    control={form.control}
-                    name="lastServiceMileage"
-                    render={({ field }) => {
-                      const isInvalid = touchedFields.has("lastServiceMileage") && form.formState.errors.lastServiceMileage;
-                      return (
-                      <FormItem data-field="lastServiceMileage">
-                        <FormLabel className={form.formState.errors.lastServiceMileage ? "text-red-500 font-semibold" : ""}>Last Service Mileage * {form.formState.errors.lastServiceMileage && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            placeholder="0"
-                            data-testid="input-last-service-mileage"
-                            className={isInvalid ? "validation-invalid" : ""}
-                            onBlur={() => handleFieldBlur("lastServiceMileage")}
-                            aria-invalid={!!isInvalid}
-                            {...field}
-                            onChange={(e) => field.onChange(parseInt(e.target.value))}
-                          />
-                        </FormControl>
-                        {isInvalid && (
-                          <div className="validation-error-message">
-                            <AlertCircle className="h-4 w-4 validation-invalid-icon" />
-                            EvoSync needs this information to analyze your vehicle accurately
-                          </div>
-                        )}
-                        <FormMessage />
-                      </FormItem>
-                      );
-                    }}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="lastServiceDate"
-                    render={({ field }) => {
-                      const isInvalid = touchedFields.has("lastServiceDate") && form.formState.errors.lastServiceDate;
-                      return (
-                      <FormItem data-field="lastServiceDate">
-                        <FormLabel className={form.formState.errors.lastServiceDate ? "text-red-500 font-semibold" : ""}>Last Service Date * {form.formState.errors.lastServiceDate && <span className="text-red-500">— EvoSync needs this information</span>}</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="date"
-                            data-testid="input-last-service-date"
-                            className={isInvalid ? "validation-invalid" : ""}
-                            onBlur={() => handleFieldBlur("lastServiceDate")}
-                            aria-invalid={!!isInvalid}
-                            {...field}
-                          />
-                        </FormControl>
-                        {isInvalid && (
-                          <div className="validation-error-message">
-                            <AlertCircle className="h-4 w-4 validation-invalid-icon" />
-                            EvoSync needs this information to analyze your vehicle accurately
-                          </div>
-                        )}
-                        <FormMessage />
-                      </FormItem>
-                      );
-                    }}
-                  />
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm font-semibold text-primary">Service History (Optional)</h3>
+                    <p className="text-xs text-muted-foreground">Helps EvoSync predict maintenance needs more accurately</p>
+                  </div>
                 </div>
+                
+                {!hideServiceHistory ? (
+                  <>
+                    <div className="grid gap-6 md:grid-cols-2">
+                      <FormField
+                        control={form.control}
+                        name="lastServiceMileage"
+                        render={({ field }) => (
+                          <FormItem data-field="lastServiceMileage">
+                            <FormLabel>Last Service Mileage</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="number"
+                                placeholder="e.g., 45000"
+                                data-testid="input-last-service-mileage"
+                                {...field}
+                                value={field.value ?? ""}
+                                onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : null)}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="lastServiceDate"
+                        render={({ field }) => (
+                          <FormItem data-field="lastServiceDate">
+                            <FormLabel>Last Service Date</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="date"
+                                data-testid="input-last-service-date"
+                                {...field}
+                                value={field.value ? (typeof field.value === 'string' ? field.value : new Date(field.value).toISOString().split('T')[0]) : ""}
+                                onChange={(e) => field.onChange(e.target.value || null)}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                    
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="text-muted-foreground"
+                      onClick={() => {
+                        setHideServiceHistory(true);
+                        form.setValue("lastServiceMileage", null);
+                        form.setValue("lastServiceDate", null);
+                      }}
+                      data-testid="button-no-maintenance-history"
+                    >
+                      I Don't Have My Maintenance History
+                    </Button>
+                  </>
+                ) : (
+                  <div className="bg-muted/50 rounded-lg p-4 space-y-3">
+                    <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
+                      <AlertCircle className="h-4 w-4" />
+                      <span className="text-sm font-medium">No maintenance history provided</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      EvoSync will use limited data for predictions. You can add maintenance records later to improve accuracy.
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setHideServiceHistory(false)}
+                      data-testid="button-add-maintenance-history"
+                    >
+                      Add Service History
+                    </Button>
+                  </div>
+                )}
               </div>
 
               {/* Optional Information for Enhanced AI Accuracy */}

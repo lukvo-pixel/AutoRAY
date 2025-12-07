@@ -262,11 +262,18 @@ export default function Dashboard() {
   );
   const currentYear = new Date().getFullYear();
   const vehicleAge = activeVehicle?.year ? currentYear - activeVehicle.year : 0;
+  // Check if lastServiceMileage or lastServiceDate is null/undefined (no history)
+  const hasNoServiceHistory = activeVehicle && (
+    activeVehicle.lastServiceMileage == null || activeVehicle.lastServiceDate == null
+  );
+  // Only show risk if: no service history AND (high mileage OR old vehicle OR no maintenance records)
+  // This prevents over-alerting for new vehicles where user just doesn't have history yet
   const isMaintenanceMissingRisk = 
-    activeVehicle && 
-    (activeVehicle.currentMileage || 0) > 80000 && 
-    vehicleAge >= 8 && 
-    vehicleMaintenanceRecords.length === 0;
+    activeVehicle && hasNoServiceHistory && (
+      (activeVehicle.currentMileage || 0) > 50000 || 
+      vehicleAge >= 5 || 
+      vehicleMaintenanceRecords.length === 0
+    );
 
   // Persist activeVehicleId when it changes and invalidate old cache
   useEffect(() => {
@@ -564,7 +571,7 @@ export default function Dashboard() {
     if (!activeVehicle?.id) return;
     
     // Check if analytics are missing
-    const hasSystemHealth = systemHealth && !!systemHealth.id;
+    const hasSystemHealth = systemHealth && Array.isArray(systemHealth) && systemHealth.length > 0;
     const hasSmartAnalytics = vehicleAnalytics && Object.keys(vehicleAnalytics).length > 0;
     const hasForecasts = forecasts && forecasts.length > 0;
     
@@ -989,11 +996,10 @@ export default function Dashboard() {
           <div className="hologram-grid" />
           <div className="hologram-viewer-container group">
             <CarHologramViewer 
-              className="w-full h-full"
+              className="w-full h-full min-h-[200px] max-h-[400px]"
               autoRotate={true}
               initialDistance={0.65}
               modelPath={hologramModelPath || undefined}
-              style={{ height: "auto", minHeight: "200px", maxHeight: "400px" }}
             />
             {/* Circular Play/Pause Button on Hover */}
             <button 
