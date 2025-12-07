@@ -2700,8 +2700,16 @@ You behave EXACTLY like a real professional mechanic.
         (typeof anomalies === 'string' ? (anomalies.split(',').filter(Boolean).length || 0) : 0);
 
       // Transform to frontend expected format with correct field names
-      const drivingAnalysis = typeof dbAnalytics?.drivingBehaviorAnalysis === 'string' ? dbAnalytics.drivingBehaviorAnalysis : '';
-      const efficiencyAnalysis = typeof dbAnalytics?.fuelEfficiencyTrends === 'string' ? dbAnalytics.fuelEfficiencyTrends : '';
+      // Handle both JSONB object format and legacy string format
+      const drivingBehaviorData = dbAnalytics?.drivingBehaviorAnalysis;
+      const drivingAnalysis = typeof drivingBehaviorData === 'object' && drivingBehaviorData?.description 
+        ? drivingBehaviorData.description 
+        : (typeof drivingBehaviorData === 'string' ? drivingBehaviorData : '');
+      
+      const efficiencyData = dbAnalytics?.fuelEfficiencyTrends;
+      const efficiencyAnalysis = typeof efficiencyData === 'object' && efficiencyData?.description
+        ? efficiencyData.description
+        : (typeof efficiencyData === 'string' ? efficiencyData : '');
       
       const formattedAnalytics = {
         vehicleId,

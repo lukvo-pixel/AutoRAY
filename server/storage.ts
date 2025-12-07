@@ -1246,11 +1246,17 @@ export class DatabaseStorage implements IStorage {
     const vehicleAge = new Date().getFullYear() - vehicle.year;
     
     const drivingBehavior = vehicle.drivingBehavior || 'normal';
-    const drivingBehaviorAnalysis = drivingBehavior === 'aggressive' ? 'Aggressive driving detected' :
-      drivingBehavior === 'highway' ? 'Mostly highway driving' : 'Normal driving patterns';
+    const drivingBehaviorAnalysis = {
+      pattern: drivingBehavior,
+      description: drivingBehavior === 'aggressive' ? 'Aggressive driving detected' :
+        drivingBehavior === 'highway' ? 'Mostly highway driving' : 'Normal driving patterns'
+    };
     
-    const fuelEfficiencyTrends = currentMileage > 100000 ? 'Slight decrease expected' :
-      currentMileage > 50000 ? 'Optimal efficiency maintained' : 'Excellent efficiency';
+    const fuelEfficiencyTrends = {
+      trend: currentMileage > 100000 ? 'decreasing' : currentMileage > 50000 ? 'stable' : 'optimal',
+      description: currentMileage > 100000 ? 'Slight decrease expected' :
+        currentMileage > 50000 ? 'Optimal efficiency maintained' : 'Excellent efficiency'
+    };
     
     const knownWeakPoints = vehicleAge > 10 ? 'Age-related wear on suspension and seals' :
       vehicleAge > 5 ? 'Monitor timing belt and water pump' : 'No significant weak points';
@@ -1273,11 +1279,11 @@ export class DatabaseStorage implements IStorage {
     const baseRisk = Math.min(100, Math.round((vehicleAge * 3) + (currentMileage / 5000)));
     const summaryInsight = baseRisk < 30 ? 'Excellent' : baseRisk < 50 ? 'Good' : baseRisk < 70 ? 'Fair' : 'Needs Attention';
     
-    const performanceFlags = [];
+    const performanceFlags: string[] = [];
     if (currentMileage > 100000) performanceFlags.push('high-mileage');
     if (vehicleAge > 10) performanceFlags.push('aging-vehicle');
 
-    const analyticsData: InsertPredictiveAnalytics = {
+    const analyticsData = {
       vehicleId,
       drivingBehaviorAnalysis,
       wearPatterns: { mileage: currentMileage, age: vehicleAge },
@@ -1295,7 +1301,12 @@ export class DatabaseStorage implements IStorage {
       const updated = await this.updatePredictiveAnalytics(existing[0].id, analyticsData);
       return updated || null;
     } else {
-      const created = await this.createPredictiveAnalytics(analyticsData);
+      // Add userId for the insert since it's required by the database
+      const insertData = {
+        ...analyticsData,
+        userId,
+      };
+      const [created] = await db.insert(predictiveAnalytics).values(insertData as any).returning();
       return created;
     }
   }
