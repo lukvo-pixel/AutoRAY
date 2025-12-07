@@ -31,6 +31,7 @@ import { EvosyncRecommendationPanel } from "@/components/evosync-recommendation-
 import { NextBookingTile } from "@/components/next-booking-tile";
 import { SystemHealthTooltip } from "@/components/system-health-tooltip";
 import { EvoSyncPredictiveMaintenance } from "@/components/evosync-predictive-maintenance";
+import { CalibrationWizard } from "@/components/calibration-wizard";
 
 // Performance Insights Component - Premium Glassmorphism Design
 function PerformanceInsightsCard({ vehicleId }: { vehicleId: string }) {
@@ -208,6 +209,7 @@ export default function Dashboard() {
   const [previousHealth, setPreviousHealth] = useState<Record<string, number> | null>(null);
   const [highlightedSystems, setHighlightedSystems] = useState<Set<string>>(new Set());
   const [aiHealthAlert, setAiHealthAlert] = useState<{ system: string; score: number } | null>(null);
+  const [showCalibrationWizard, setShowCalibrationWizard] = useState(false);
   const notificationShownRef = useRef<Set<string>>(new Set());
   const [lastMessageTime, setLastMessageTime] = useState<number>(Date.now());
   const [lastServiceTime, setLastServiceTime] = useState<number>(Date.now());
@@ -1036,24 +1038,65 @@ export default function Dashboard() {
         <EvoSyncPredictiveMaintenance systemHealth={systemHealth} />
       </div>
 
-      {/* Missing Service History Banner */}
-      {missingServiceHistory && (
-        <Card className="border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent">
+      {/* Baseline Mode Banner - For Vehicles Without Service History */}
+      {missingServiceHistory && activeVehicle && (
+        <Card className="border-cyan-500/30 bg-gradient-to-r from-cyan-500/10 via-blue-500/5 to-transparent">
           <CardContent className="pt-6 flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" />
+            <Brain className="h-5 w-5 text-cyan-400 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <h3 className="font-semibold text-amber-700 dark:text-amber-400 mb-1">Limited Data Available</h3>
-              <p className="text-sm text-amber-600 dark:text-amber-300 mb-3">
-                This vehicle has no service history. EvoSync predictions will be less accurate. Add maintenance records to improve AI insights.
+              <div className="flex items-center gap-2 mb-1">
+                <h3 className="font-semibold text-cyan-700 dark:text-cyan-300">Baseline AI Mode</h3>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 uppercase tracking-wider font-medium">
+                  Smart Estimates
+                </span>
+              </div>
+              <p className="text-sm text-cyan-600 dark:text-cyan-400/80 mb-3">
+                EvoSync is using baseline estimates based on your vehicle's age ({new Date().getFullYear() - (activeVehicle.year || 2020)} years) and mileage ({activeVehicle.currentMileage?.toLocaleString() || '0'} mi). 
+                Run a quick calibration to improve accuracy, or add maintenance records for precision mode.
               </p>
-              <Button asChild variant="outline" size="sm" className="border-amber-500/30 hover:bg-amber-500/10">
-                <Link href="/add-maintenance" data-testid="button-add-maintenance-history-banner">
-                  Add Maintenance Records
-                </Link>
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button 
+                  variant="default" 
+                  size="sm" 
+                  onClick={() => setShowCalibrationWizard(true)}
+                  className="bg-cyan-600 hover:bg-cyan-700"
+                  data-testid="button-quick-calibration"
+                >
+                  <Sparkles className="h-3.5 w-3.5 mr-1.5" />
+                  Quick Calibration
+                </Button>
+                <Button asChild variant="outline" size="sm" className="border-cyan-500/30 hover:bg-cyan-500/10">
+                  <Link href="/add-maintenance" data-testid="button-add-maintenance-history-banner">
+                    Add Maintenance Records
+                  </Link>
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>
+      )}
+
+      {/* Precision Mode Indicator - For Vehicles With Real Service Data */}
+      {!missingServiceHistory && activeVehicle && (
+        activeVehicle.lastServiceMileage !== null || activeVehicle.lastServiceDate !== null
+      ) && vehicleMaintenanceRecords.length > 0 && (
+        <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+          <span className="text-sm text-emerald-400 font-medium">Precision Mode Active</span>
+          <span className="text-xs text-emerald-400/60">
+            — {vehicleMaintenanceRecords.length} service record{vehicleMaintenanceRecords.length !== 1 ? 's' : ''} analyzed
+          </span>
+        </div>
+      )}
+
+      {/* Calibration Wizard Dialog */}
+      {activeVehicle && (
+        <CalibrationWizard
+          vehicleId={activeVehicle.id}
+          vehicleName={`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`}
+          open={showCalibrationWizard}
+          onOpenChange={setShowCalibrationWizard}
+        />
       )}
 
       {/* Advanced AI Insights Panel - Now Below Predictive Maintenance */}

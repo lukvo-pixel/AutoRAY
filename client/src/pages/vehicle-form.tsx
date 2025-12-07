@@ -19,6 +19,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { carMakes, getModelsForMake } from "@/data/car-makes-models";
 import { useState, useEffect } from "react";
+import { CalibrationWizard } from "@/components/calibration-wizard";
 
 export default function VehicleForm() {
   const [, params] = useRoute("/vehicles/:id/edit");
@@ -32,6 +33,8 @@ export default function VehicleForm() {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [missingServiceHistory, setMissingServiceHistory] = useState(false);
+  const [showCalibrationWizard, setShowCalibrationWizard] = useState(false);
+  const [createdVehicle, setCreatedVehicle] = useState<{ id: string; name: string } | null>(null);
 
   const { data: vehicle, isLoading: vehicleLoading } = useQuery<Vehicle>({
     queryKey: ["/api/vehicles", params?.id],
@@ -196,7 +199,16 @@ export default function VehicleForm() {
       
       // Reset form only after confirmed success
       form.reset();
-      setLocation("/vehicles");
+      
+      // For new vehicles without service history, show calibration wizard
+      if (!isEditing && missingServiceHistory && newVehicle?.id) {
+        const vehicleName = `${form.getValues("year")} ${form.getValues("make")} ${form.getValues("model")}`;
+        setCreatedVehicle({ id: newVehicle.id, name: vehicleName });
+        setShowCalibrationWizard(true);
+        // Don't navigate yet - let them complete calibration first
+      } else {
+        setLocation("/vehicles");
+      }
     },
     onError: (error: Error) => {
       // On error, DO NOT clear form data - keep existing values for retry
@@ -1253,6 +1265,29 @@ export default function VehicleForm() {
           </Form>
         </CardContent>
       </Card>
+
+      {/* Calibration Wizard - Shows after adding vehicle without service history */}
+      {createdVehicle && (
+        <CalibrationWizard
+          vehicleId={createdVehicle.id}
+          vehicleName={createdVehicle.name}
+          open={showCalibrationWizard}
+          onOpenChange={(open) => {
+            // Only handle when dialog closes without completion (user skipped)
+            // onComplete handles the success case
+            if (!open && showCalibrationWizard) {
+              setShowCalibrationWizard(false);
+              // Don't show any toast here - the user might have completed calibration
+              // and onComplete already handled it
+              setLocation("/vehicles");
+            }
+          }}
+          onComplete={() => {
+            setShowCalibrationWizard(false);
+            setLocation("/vehicles");
+          }}
+        />
+      )}
     </div>
   );
 }

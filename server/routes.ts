@@ -2362,6 +2362,203 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  // Baseline Health Estimation API - AI estimates for vehicles without service history
+  app.get("/api/vehicles/:vehicleId/baseline-health", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      const { vehicleId } = req.params;
+
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+
+      // Check if vehicle has real service history
+      const maintenanceRecords = await storage.getMaintenanceRecords(userId, vehicleId);
+      const hasServiceHistory = vehicle.lastServiceMileage !== null || 
+                                vehicle.lastServiceDate !== null ||
+                                (maintenanceRecords && maintenanceRecords.length > 0);
+
+      if (hasServiceHistory) {
+        // Vehicle has real data - return precision mode indicator
+        return res.json({
+          mode: "precision",
+          message: "Using real service data for accurate predictions.",
+          hasRealData: true,
+          systemHealth: null // Use the regular system-health endpoint instead
+        });
+      }
+
+      // Generate AI baseline estimates based on year + mileage + typical wear patterns
+      const currentYear = new Date().getFullYear();
+      const vehicleAge = currentYear - vehicle.year;
+      const mileage = vehicle.currentMileage || 0;
+
+      // Base health calculation formula:
+      // - Start at 95% (new vehicle baseline)
+      // - Subtract age penalty: (age * 2%) - caps at 20%
+      // - Subtract mileage penalty: (mileage / 10000) * 1.5% - caps at 30%
+      // - Apply vehicle type modifiers
+      // - Never go below 40% (minimum floor)
+      const agePenalty = Math.min(vehicleAge * 2, 20);
+      const mileagePenalty = Math.min((mileage / 10000) * 1.5, 30);
+      
+      // Vehicle type modifiers (EVs age differently)
+      const typeModifier = vehicle.vehicleType === "electric" ? 0.8 : 1.0;
+
+      const calculateBaselineScore = (systemDegradeFactor: number): number => {
+        const baseScore = 95;
+        const degradation = (agePenalty + mileagePenalty) * systemDegradeFactor * typeModifier;
+        const score = Math.round(baseScore - degradation);
+        // Floor at 40%, ceiling at 95%
+        return Math.max(40, Math.min(95, score));
+      };
+
+      // System-specific degradation factors (some systems wear faster)
+      const baselineHealth = [
+        { systemName: "Engine", healthScore: calculateBaselineScore(1.0), confidence: "low" as const, isBaseline: true },
+        { systemName: "Transmission", healthScore: calculateBaselineScore(0.9), confidence: "low" as const, isBaseline: true },
+        { systemName: "Brakes", healthScore: calculateBaselineScore(1.2), confidence: "low" as const, isBaseline: true },
+        { systemName: "Tires", healthScore: calculateBaselineScore(1.3), confidence: "low" as const, isBaseline: true },
+        { systemName: "Cooling", healthScore: calculateBaselineScore(0.8), confidence: "low" as const, isBaseline: true },
+        { systemName: "Electrical", healthScore: calculateBaselineScore(0.7), confidence: "low" as const, isBaseline: true },
+        { systemName: "Suspension", healthScore: calculateBaselineScore(1.1), confidence: "low" as const, isBaseline: true },
+        { systemName: "Fuel", healthScore: calculateBaselineScore(0.6), confidence: "low" as const, isBaseline: true },
+        { systemName: "Exhaust", healthScore: calculateBaselineScore(0.85), confidence: "low" as const, isBaseline: true },
+        { systemName: "Air Filters", healthScore: calculateBaselineScore(1.4), confidence: "low" as const, isBaseline: true },
+        { systemName: "Battery", healthScore: calculateBaselineScore(1.0), confidence: "low" as const, isBaseline: true },
+        { systemName: "Steering", healthScore: calculateBaselineScore(0.75), confidence: "low" as const, isBaseline: true },
+      ];
+
+      res.json({
+        mode: "baseline",
+        message: "AI baseline estimates generated. Add service history for more accuracy.",
+        hasRealData: false,
+        vehicleAge,
+        mileage,
+        systemHealth: baselineHealth
+      });
+    } catch (error) {
+      console.error("Error generating baseline health:", error);
+      res.status(500).json({ message: "Failed to generate baseline health estimates" });
+    }
+  });
+
+  // Quick Calibration API - apply user calibration adjustments to baseline health
+  app.post("/api/vehicles/:vehicleId/calibrate", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      const { vehicleId } = req.params;
+      const { 
+        maintenanceQuality, // "well" | "poorly" | "average"
+        recentOilChange,    // boolean
+        majorRepairSystem   // string | null (system name like "Engine", "Brakes", etc.)
+      } = req.body;
+
+      const vehicle = await storage.getVehicle(vehicleId);
+      if (!vehicle) {
+        return res.status(404).json({ message: "Vehicle not found" });
+      }
+
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+
+      // Get baseline health first
+      const currentYear = new Date().getFullYear();
+      const vehicleAge = currentYear - vehicle.year;
+      const mileage = vehicle.currentMileage || 0;
+      const agePenalty = Math.min(vehicleAge * 2, 20);
+      const mileagePenalty = Math.min((mileage / 10000) * 1.5, 30);
+      const typeModifier = vehicle.vehicleType === "electric" ? 0.8 : 1.0;
+
+      const calculateBaselineScore = (systemDegradeFactor: number): number => {
+        const baseScore = 95;
+        const degradation = (agePenalty + mileagePenalty) * systemDegradeFactor * typeModifier;
+        return Math.max(40, Math.min(95, Math.round(baseScore - degradation)));
+      };
+
+      // Apply calibration adjustments
+      const globalAdjustment = maintenanceQuality === "well" ? 10 : 
+                               maintenanceQuality === "poorly" ? -10 : 0;
+      
+      const oilChangeBoost = recentOilChange ? { "Engine": 10, "Fuel": 5 } : { "Engine": -15 };
+
+      const majorRepairBoost = majorRepairSystem ? { [majorRepairSystem]: 20 } : {};
+
+      // Build calibrated health scores
+      const systems = [
+        { name: "Engine", factor: 1.0 },
+        { name: "Transmission", factor: 0.9 },
+        { name: "Brakes", factor: 1.2 },
+        { name: "Tires", factor: 1.3 },
+        { name: "Cooling", factor: 0.8 },
+        { name: "Electrical", factor: 0.7 },
+        { name: "Suspension", factor: 1.1 },
+        { name: "Fuel", factor: 0.6 },
+        { name: "Exhaust", factor: 0.85 },
+        { name: "Air Filters", factor: 1.4 },
+        { name: "Battery", factor: 1.0 },
+        { name: "Steering", factor: 0.75 },
+      ];
+
+      const calibratedHealth = systems.map(system => {
+        let score = calculateBaselineScore(system.factor);
+        
+        // Apply global maintenance quality adjustment
+        score += globalAdjustment;
+        
+        // Apply oil change adjustment
+        if (oilChangeBoost[system.name as keyof typeof oilChangeBoost]) {
+          score += oilChangeBoost[system.name as keyof typeof oilChangeBoost];
+        }
+        
+        // Apply major repair boost
+        if (majorRepairBoost[system.name]) {
+          score += majorRepairBoost[system.name];
+        }
+        
+        // Clamp to valid range
+        score = Math.max(40, Math.min(100, score));
+        
+        return {
+          systemName: system.name,
+          healthScore: score,
+          confidence: "medium" as const,
+          isCalibrated: true
+        };
+      });
+
+      // Store calibrated health scores in database
+      for (const health of calibratedHealth) {
+        await storage.upsertSystemHealthScore({
+          vehicleId,
+          systemName: health.systemName,
+          healthScore: health.healthScore,
+          baseline: calculateBaselineScore(systems.find(s => s.name === health.systemName)?.factor || 1.0),
+          lastAssessedAt: new Date(),
+          expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
+        }, userId);
+      }
+
+      res.json({
+        success: true,
+        mode: "calibrated",
+        message: "Calibration applied successfully. Health estimates have been updated.",
+        systemHealth: calibratedHealth
+      });
+    } catch (error) {
+      console.error("Error applying calibration:", error);
+      res.status(500).json({ message: "Failed to apply calibration" });
+    }
+  });
+
   app.get("/api/forecasts/:vehicleId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
