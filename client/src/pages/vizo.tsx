@@ -1594,6 +1594,64 @@ export default function Vizo() {
                       })()}
                     </button>
 
+                    {/* DARK-GLASS TAB - LEFT SIDE */}
+                    <div
+                      className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 hidden md:flex z-40"
+                      style={{
+                        width: '16px',
+                        height: '110px',
+                        background: 'rgba(0, 0, 0, 0.35)',
+                        backdropFilter: 'blur(12px)',
+                        border: '1px solid rgba(255, 255, 255, 0.12)',
+                        borderRadius: '20px',
+                        boxShadow: '0 0 12px rgba(0, 0, 0, 0.5)',
+                        transition: 'all 300ms ease-out',
+                        cursor: 'pointer',
+                      }}
+                      onMouseEnter={(e) => {
+                        const el = e.currentTarget as HTMLElement;
+                        el.style.transform = 'translateY(-50%) scale(1.05)';
+                        el.style.boxShadow = `0 0 8px var(--accent-color, rgba(0, 229, 255, 0.6)), 0 0 12px rgba(0, 0, 0, 0.5)`;
+                        el.style.background = 'rgba(0, 0, 0, 0.45)';
+                      }}
+                      onMouseLeave={(e) => {
+                        const el = e.currentTarget as HTMLElement;
+                        el.style.transform = 'translateY(-50%) scale(1)';
+                        el.style.boxShadow = '0 0 12px rgba(0, 0, 0, 0.5)';
+                        el.style.background = 'rgba(0, 0, 0, 0.35)';
+                      }}
+                      data-testid={`tab-dark-glass-${vizo.id}`}
+                    />
+
+                    {/* DARK-GLASS TAB - MOBILE VERSION */}
+                    <div
+                      className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 md:hidden z-40"
+                      style={{
+                        width: '12px',
+                        height: '80px',
+                        background: 'rgba(0, 0, 0, 0.35)',
+                        backdropFilter: 'blur(12px)',
+                        border: '1px solid rgba(255, 255, 255, 0.12)',
+                        borderRadius: '20px',
+                        boxShadow: '0 0 12px rgba(0, 0, 0, 0.5)',
+                        transition: 'all 300ms ease-out',
+                        cursor: 'pointer',
+                      }}
+                      onMouseEnter={(e) => {
+                        const el = e.currentTarget as HTMLElement;
+                        el.style.transform = 'translateY(-50%) scale(1.05)';
+                        el.style.boxShadow = `0 0 8px var(--accent-color, rgba(0, 229, 255, 0.6)), 0 0 12px rgba(0, 0, 0, 0.5)`;
+                        el.style.background = 'rgba(0, 0, 0, 0.45)';
+                      }}
+                      onMouseLeave={(e) => {
+                        const el = e.currentTarget as HTMLElement;
+                        el.style.transform = 'translateY(-50%) scale(1)';
+                        el.style.boxShadow = '0 0 12px rgba(0, 0, 0, 0.5)';
+                        el.style.background = 'rgba(0, 0, 0, 0.35)';
+                      }}
+                      data-testid={`tab-dark-glass-mobile-${vizo.id}`}
+                    />
+
                     {/* CAR INFO FOLDER TAB */}
                     <CarInfoFolderTab userId={vizo.userId} />
                   </div>
