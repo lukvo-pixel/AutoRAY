@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Brain, Gauge, TrendingUp, AlertTriangle, Zap, Shield, DollarSign, Activity } from "lucide-react";
+import { Brain, Gauge, TrendingUp, AlertTriangle, Zap, Shield, DollarSign, Activity, Wrench } from "lucide-react";
 import { generateAnalyticsDescription } from "@/lib/analytics-descriptions";
 import type { Vehicle } from "@shared/schema";
 
@@ -21,82 +21,120 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
     enabled: !!vehicleId,
   });
 
-  const { data: marketValue } = useQuery({
-    queryKey: ["market-value", vehicleId],
+  const { data: vehicleInsights } = useQuery({
+    queryKey: ["/api/vehicles", vehicleId, "insights"],
     queryFn: async () => {
-      const res = await fetch(`/api/valuation/${vehicleId}`);
+      const res = await fetch(`/api/vehicles/${vehicleId}/insights`);
+      if (!res.ok) return null;
       return res.json();
     },
     enabled: !!vehicleId,
   });
 
-  const analyticsData = smartAnalytics ? [
+  const getSummaryLabel = (riskScore: number, efficiencyScore: number): string => {
+    if (riskScore >= 70) return "Needs Attention";
+    if (riskScore >= 40) return "Fair";
+    if (efficiencyScore >= 80) return "Excellent";
+    return "Good";
+  };
+
+  const getSummaryColor = (label: string): string => {
+    if (label === "Excellent") return "emerald";
+    if (label === "Good") return "emerald";
+    if (label === "Fair") return "amber";
+    return "red";
+  };
+
+  const getEfficiencyLabel = (score: number): string => {
+    if (score >= 80) return `${score}% - Excellent`;
+    if (score >= 70) return `${score}% - Good`;
+    return `${score}% - Declining`;
+  };
+
+  const getEfficiencyColor = (score: number): string => {
+    if (score >= 80) return "emerald";
+    if (score >= 70) return "amber";
+    return "orange";
+  };
+
+  const riskScore = vehicleInsights?.maintenanceRiskScore ?? smartAnalytics?.riskScore ?? 20;
+  const efficiencyScore = vehicleInsights?.efficiencyScore ?? 75;
+  const resaleValue = vehicleInsights?.resaleValue ?? null;
+  const anomalyFlag = vehicleInsights?.anomalyFlag ?? false;
+  const nextMaintenanceType = vehicleInsights?.nextMaintenanceType ?? "Oil Change";
+  const nextMaintenanceMiles = vehicleInsights?.nextMaintenanceMiles ?? null;
+  const summaryText = vehicleInsights?.summary ?? null;
+
+  const summaryLabel = getSummaryLabel(riskScore, efficiencyScore);
+
+  const analyticsData = [
     { 
       title: "Summary", 
       icon: Brain, 
-      value: smartAnalytics.summary || "Good",
+      value: summaryLabel,
       type: "summary",
-      color: smartAnalytics.summary === "Excellent" ? "emerald" : smartAnalytics.summary === "Good" ? "emerald" : smartAnalytics.summary === "Fair" ? "amber" : "red" 
+      color: getSummaryColor(summaryLabel),
+      description: summaryText || undefined,
     },
     { 
-      title: "Driving Behavior", 
-      icon: Gauge, 
-      value: smartAnalytics.drivingBehavior || "Safe",
-      type: "drivingBehavior",
-      color: smartAnalytics.drivingBehavior === "Safe" ? "emerald" : smartAnalytics.drivingBehavior === "Moderate" ? "amber" : "orange" 
+      title: "Maintenance Risk", 
+      icon: Wrench, 
+      value: `${riskScore}/100`,
+      type: "maintenanceRisk",
+      color: riskScore >= 70 ? "red" : riskScore >= 40 ? "amber" : "emerald",
     },
     { 
-      title: "Efficiency Trends", 
+      title: "Efficiency Score", 
       icon: TrendingUp, 
-      value: smartAnalytics.efficiencyTrend || "+5%",
+      value: getEfficiencyLabel(efficiencyScore),
       type: "efficiencyTrends",
-      color: smartAnalytics.efficiencyTrend?.includes("+") ? "emerald" : "orange" 
+      color: getEfficiencyColor(efficiencyScore),
     },
     { 
       title: "Anomalies Detected", 
       icon: AlertTriangle, 
-      value: Array.isArray(smartAnalytics?.anomaliesDetected)
-        ? `${smartAnalytics.anomaliesDetected.length} detected`
-        : smartAnalytics?.anomaliesDetected ?? "0 detected",
+      value: anomalyFlag ? "1 detected" : "None",
       type: "anomaliesDetected",
-      color: Array.isArray(smartAnalytics?.anomaliesDetected) && smartAnalytics.anomaliesDetected.length > 0 ? "orange" : "emerald" 
+      color: anomalyFlag ? "orange" : "emerald",
     },
     { 
-      title: "Recommended Actions", 
+      title: "Next Service", 
       icon: Zap, 
-      value: smartAnalytics.recommendedAction?.split(" ")[0] || "Maintain",
-      type: "recommendedActions",
-      color: "blue" 
+      value: nextMaintenanceMiles !== null 
+        ? `${nextMaintenanceType} in ${nextMaintenanceMiles.toLocaleString()} mi`
+        : nextMaintenanceType,
+      type: "nextService",
+      color: nextMaintenanceMiles !== null && nextMaintenanceMiles < 1000 ? "orange" : "blue",
     },
     { 
       title: "Fraud & History Integrity", 
       icon: Shield, 
-      value: smartAnalytics.fraudStatus || "Clean",
+      value: anomalyFlag ? "Review needed" : "Clean",
       type: "fraudStatus",
-      color: smartAnalytics.fraudStatus === "Clean" ? "sky" : "orange" 
+      color: anomalyFlag ? "orange" : "sky",
     },
     { 
       title: "Resale Value Forecast", 
       icon: DollarSign, 
-      value: marketValue ? `$${Math.round(marketValue).toLocaleString()}` : "Estimating...",
+      value: resaleValue !== null ? `$${resaleValue.toLocaleString()}` : "Estimating...",
       type: "resaleValue",
-      color: "amber" 
+      color: "amber",
     },
     { 
       title: "Safety & Recall Alerts", 
       icon: Shield, 
-      value: `${smartAnalytics.recallsCount || 0} recalls`,
+      value: `${smartAnalytics?.recallsCount || 0} recalls`,
       type: "safetyRecalls",
-      color: (smartAnalytics.recallsCount || 0) === 0 ? "emerald" : "orange" 
+      color: (smartAnalytics?.recallsCount || 0) === 0 ? "emerald" : "orange",
     },
     { 
       title: "Driving Risk & Insurance", 
       icon: Activity, 
-      value: `${smartAnalytics.riskScore || 50}/100`,
+      value: `${riskScore}/100`,
       type: "drivingRisk",
-      color: (smartAnalytics.riskScore || 50) > 70 ? "orange" : "emerald" 
+      color: riskScore > 70 ? "orange" : "emerald",
     },
-  ] : [];
+  ];
 
   const getValueColor = (color: string) => {
     switch (color) {
@@ -147,15 +185,14 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
       <div className="grid grid-cols-2 gap-6 w-full">
         {analyticsData.map((item, idx) => {
           const ItemIcon = item.icon;
-          const description = generateAnalyticsDescription(item.type, item.value);
+          const description = (item as any).description || generateAnalyticsDescription(item.type, item.value);
           
           return (
             <div 
               key={idx}
               className="bg-gradient-to-b from-[#111827]/40 to-[#0d121c]/60 border border-white/10 rounded-2xl backdrop-blur-xl shadow-[0_0_20px_rgba(0,0,0,0.4)] hover:shadow-[0_0_30px_rgba(0,0,0,0.5)] hover:translate-y-[-3px] hover:border-white/20 hover:bg-white/5 transition-all duration-1000 p-6"
-              data-testid={`analytics-card-${item.title.toLowerCase()}`}
+              data-testid={`analytics-card-${item.title.toLowerCase().replace(/\s+/g, '-')}`}
             >
-              {/* Icon and Title Row */}
               <div className="flex items-center gap-4 mb-3">
                 <div className={`h-12 w-12 rounded-lg bg-gradient-to-br from-gray-700 to-gray-800 flex items-center justify-center drop-shadow-[0_0_6px_rgba(0,0,0,0.4)]`}>
                   <ItemIcon className={`h-6 w-6 ${getIconColor(item.color)}`} />
@@ -165,15 +202,12 @@ export function AdvancedAIInsights({ vehicle, vehicleId, predictions = [], analy
                 </h3>
               </div>
 
-              {/* Divider */}
               <div className="border-b border-white/5 my-3" />
 
-              {/* Status Value */}
               <p className={`text-[17px] font-semibold ${getValueColor(item.color)} mb-2`}>
                 {item.value}
               </p>
 
-              {/* Dynamic AI Description */}
               <p className="text-[14px] text-gray-400 leading-relaxed">
                 {description}
               </p>

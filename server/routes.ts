@@ -32,6 +32,7 @@ import Stripe from "stripe";
 import multer from "multer";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import OpenAI from "openai";
+import { recalculateVehicleInsights, logMileage, getVehicleInsights } from "./services/vehicleInsightsService";
 
 // Configure multer for in-memory file uploads (images for AI analysis)
 const upload = multer({ 
@@ -600,6 +601,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get vehicle insights (computed intelligence data)
+  app.get("/api/vehicles/:id/insights", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      if (!id) return res.status(400).json({ error: "Vehicle ID is required" });
+      
+      const vehicle = await storage.getVehicle(id);
+      if (!vehicle) {
+        return res.status(404).json({ error: "Vehicle not found" });
+      }
+
+      const userId = req.user?.claims?.sub || req.user?.id;
+      if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      if (vehicle.userId !== userId) {
+        return res.status(403).json({ error: "Not authorized to view this vehicle" });
+      }
+
+      // Get or compute insights
+      let insights = await getVehicleInsights(id);
+      
+      // If no insights exist, calculate them now
+      if (!insights) {
+        await recalculateVehicleInsights(id);
+        insights = await getVehicleInsights(id);
+      }
+
+      if (!insights) {
+        return res.status(404).json({ error: "Could not compute insights" });
+      }
+
+      res.json(insights);
+    } catch (error: any) {
+      console.error("Error fetching vehicle insights:", error);
+      res.status(500).json({ error: error.message || "Failed to fetch vehicle insights" });
+    }
+  });
+
   app.post("/api/vehicles", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
@@ -947,6 +985,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Update mileage in database
       const updatedVehicle = await storage.updateVehicleMileage(id, mileage);
+
+      // Log mileage for anomaly detection and recalculate insights
+      await logMileage(id, mileage);
+      await recalculateVehicleInsights(id);
 
       // CRITICAL FIX: Reload full vehicle context after mileage update
       const fullVehicleContext = await storage.getVehicle(id);
@@ -1627,6 +1669,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         recordData.partName || undefined
       );
       console.log(`[System Health] Updated ${healthUpdate.category}: ${healthUpdate.previousHealth}% → ${healthUpdate.newHealth}%`);
+      
+      // Recalculate vehicle insights after maintenance
+      await recalculateVehicleInsights(recordData.vehicleId);
       
       // Return record with health update info for client notification
       res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
