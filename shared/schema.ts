@@ -1305,7 +1305,7 @@ export const notifications = pgTable("notifications", {
   senderId: varchar("sender_id").references(() => users.id, { onDelete: "set null" }),
   title: varchar("title", { length: 255 }).notNull(),
   message: text("message").notNull(),
-  type: varchar("type", { length: 50 }).default("info"), // 'info', 'error', 'success', 'message', 'booking_confirmed'
+  type: varchar("type", { length: 50 }).default("info"), // 'info', 'error', 'success', 'message', 'booking_confirmed', 'vehicle_added'
   bookingId: varchar("booking_id"),
   conversationId: varchar("conversation_id"),
   read: boolean("read").default(false),

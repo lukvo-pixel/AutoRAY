@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { Bell, Calendar, AlertCircle, Clock, Zap, X, MessageSquare, Check, Trash2, UserPlus } from "lucide-react";
+import { Bell, Calendar, AlertCircle, Clock, Zap, X, MessageSquare, Check, Trash2, UserPlus, Car } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
@@ -27,6 +27,8 @@ function getNotificationIcon(type: string) {
       return <MessageSquare className="h-4 w-4 text-blue-400" />;
     case "followRequest":
       return <UserPlus className="h-4 w-4 text-green-400" />;
+    case "vehicle_added":
+      return <Car className="h-4 w-4 text-green-400" />;
     default:
       return <Bell className="h-4 w-4 text-primary" />;
   }
@@ -34,7 +36,7 @@ function getNotificationIcon(type: string) {
 
 export interface MechanicNotification {
   id: string;
-  type: "booking_created" | "booking_confirmed" | "booking_canceled" | "appointment_updated" | "system_alert" | "maintenance_reminder" | "message" | "followRequest";
+  type: "booking_created" | "booking_confirmed" | "booking_canceled" | "appointment_updated" | "system_alert" | "maintenance_reminder" | "message" | "followRequest" | "vehicle_added";
   title: string;
   message: string;
   timestamp: Date;
@@ -111,6 +113,8 @@ function NotificationPanel({
         return <Zap className="h-4 w-4 text-blue-400" />;
       case "message":
         return <MessageSquare className="h-4 w-4 text-blue-400" />;
+      case "vehicle_added":
+        return <Car className="h-4 w-4 text-green-400" />;
       default:
         return <Bell className="h-4 w-4 text-primary" />;
     }

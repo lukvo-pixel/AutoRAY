@@ -640,6 +640,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const vehicle = await storage.createVehicle(finalVehicleData);
       
+      // Create vehicle_added notification
+      try {
+        await storage.createNotification({
+          userId,
+          title: "Vehicle Added",
+          message: `Congratulations! You added your ${vehicle.year} ${vehicle.make} ${vehicle.model}.`,
+          type: "vehicle_added",
+        });
+        console.log(`[Vehicle] Vehicle added notification created for user ${userId}, vehicle ${vehicle.id}`);
+      } catch (notifError) {
+        console.error("[Vehicle] Error creating vehicle_added notification:", notifError);
+      }
+      
       // Auto-trigger fast predictions (Phase 1: ≤250ms fallback + Phase 2: background AI)
       // orchestratePredictions returns immediately with fallback, AI refines in background
       orchestratePredictions(userId, vehicle.id)
