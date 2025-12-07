@@ -5160,6 +5160,15 @@ You behave EXACTLY like a real professional mechanic.
           lastName: sender?.lastName || "",
           profileImage: sender?.profileImage
         });
+        
+        // ✅ Add notification to database (appears in Notifications panel)
+        await storage.createNotification({
+          userId: actualReceiverId,
+          title: `Message from ${sender?.firstName || "User"}`,
+          description: content.trim().substring(0, 50) + (content.trim().length > 50 ? "..." : ""),
+          type: "message",
+          relatedId: conversationId
+        }).catch(err => console.error("Failed to create notification:", err));
       }
       
       res.json({ ...message, conversationId });
@@ -7116,6 +7125,15 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
           lastName: sender?.lastName || "",
           profileImage: sender?.profileImage
         });
+        
+        // ✅ Add notification to database (appears in Notifications panel)
+        await storage.createNotification({
+          userId: receiverId,
+          title: `Message from ${sender?.firstName || "User"}`,
+          description: content.substring(0, 50) + (content.length > 50 ? "..." : ""),
+          type: "message",
+          relatedId: conversationId
+        }).catch(err => console.error("Failed to create notification:", err));
       }
       
       res.json(message);
