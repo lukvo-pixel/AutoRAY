@@ -343,7 +343,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
                   <SelectTrigger id="vehicle-select" className="mt-1" data-testid="select-vehicle">
                     <SelectValue placeholder={isLoadingVehicles ? "Loading vehicles..." : vehicles.length === 0 ? "No vehicles available" : "Choose a vehicle..."} />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="z-[9999]">
                     {isLoadingVehicles && (
                       <div className="p-2 text-sm text-muted-foreground">Loading vehicles...</div>
                     )}
