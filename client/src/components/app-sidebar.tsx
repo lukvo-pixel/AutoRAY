@@ -93,6 +93,17 @@ const menuItems = [
 
 // Premium sidebar style system - Enhanced glass aesthetic matching navbar
 const sidebarStyles = `
+  .sidebar-premium {
+    --sidebar: rgba(10, 10, 14, 0.55);
+    --sidebar-foreground: rgba(255, 255, 255, 0.9);
+    --sidebar-primary: var(--theme-accent, #00E5FF);
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: rgba(255, 255, 255, 0.08);
+    --sidebar-accent-foreground: var(--theme-accent, #00E5FF);
+    --sidebar-ring: var(--theme-accent, #00E5FF);
+    --sidebar-border: rgba(255, 255, 255, 0.06);
+  }
+
   :root {
     --sidebar-text-color: rgba(255,255,255,0.75);
     --sidebar-text-active: #ffffff;
@@ -336,7 +347,7 @@ export function AppSidebar() {
   return (
     <>
       <style>{sidebarStyles}</style>
-      <Sidebar className="fixed left-0 top-0 h-full w-64 bg-[rgba(10,10,14,0.55)] backdrop-blur-2xl border-r border-white/10 shadow-[inset_-1px_0px_1px_rgba(255,255,255,0.03)] flex flex-col text-white z-50">
+      <Sidebar className="fixed left-0 top-0 h-full w-64 bg-[rgba(10,10,14,0.55)] backdrop-blur-2xl border-r border-white/10 shadow-[inset_-1px_0px_1px_rgba(255,255,255,0.03)] flex flex-col text-white z-50 sidebar-premium">
         <SidebarHeader className="p-0">
           <div className="sidebar-brand">
             <div className="brand-glow"></div>
