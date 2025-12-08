@@ -531,7 +531,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden" style={{
+    <div className="flex flex-row h-screen overflow-hidden" style={{
       background: 'linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%)'
     }}>
       <FriendRequestModal
@@ -543,8 +543,8 @@ export default function ChatPage() {
         isLoading={acceptRequestMutation.isPending || declineRequestMutation.isPending}
       />
 
-      <div className="flex flex-row h-screen">
-        <div style={{ width: '360px', minWidth: '360px', maxWidth: '360px', height: '100vh', position: 'relative', overflow: 'auto', flexShrink: 0 }} className="border-r border-border/20 flex flex-col bg-background/50">
+      <div className="flex flex-row flex-1">
+        <div style={{ width: '360px', minWidth: '360px', maxWidth: '360px', height: '100%', position: 'relative', overflow: 'auto', flexShrink: 0 }} className="border-r border-border/20 flex flex-col bg-background/50">
           {activeTab === "vizo" && (
             <FollowCircles
               circles={followCircles}
@@ -820,7 +820,7 @@ export default function ChatPage() {
         </div>
 
         {/* Right Panel - Chat Window */}
-        <div className="flex-1 flex flex-col h-screen" style={{ padding: '16px' }}>
+        <div className="flex-1 flex flex-col" style={{ padding: '16px' }}>
           {!selectedConversation ? (
             <div className="flex-1 flex items-center justify-center text-muted-foreground">
               <div className="text-center">
