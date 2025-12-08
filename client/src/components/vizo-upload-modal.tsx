@@ -189,12 +189,40 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
       if (location.trim()) vizoPayload.location = location.trim();
       if (mods && mods.length > 0) vizoPayload.clipMods = mods;
       
+      console.log("[Vizo Publish] Payload:", JSON.stringify(vizoPayload, null, 2));
+      console.log("[Vizo Publish] Making mutateAsync call...");
+      
       await createVizoMutation.mutateAsync(vizoPayload);
+      console.log("[Vizo Publish] Success!");
     } catch (err: any) {
-      console.error("[Vizo Upload] Error:", err);
+      console.error("[Vizo Upload] Catch block error:", err);
+      console.error("[Vizo Upload] Error message:", err?.message);
+      console.error("[Vizo Upload] Error data:", err?.data);
+      console.error("[Vizo Upload] Error status:", err?.status);
+      
+      // Extract error message from server response
+      let errorMessage = "Failed to publish clip. Please try again.";
+      if (err?.data?.message) {
+        errorMessage = err.data.message;
+      } else if (err?.message) {
+        // Parse out just the message if it's in format "400: {json}"
+        try {
+          const match = err.message.match(/^\d+:\s*(.+)$/);
+          if (match) {
+            const jsonStr = match[1];
+            const parsed = JSON.parse(jsonStr);
+            errorMessage = parsed.message || err.message;
+          } else {
+            errorMessage = err.message;
+          }
+        } catch {
+          errorMessage = err.message;
+        }
+      }
+      
       toast({
         title: "Publishing Failed",
-        description: err.message || "Failed to publish clip. Please try again.",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
