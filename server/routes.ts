@@ -3891,8 +3891,9 @@ You behave EXACTLY like a real professional mechanic.
       res.status(201).json(vizo);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        console.error("[Vizo Validation Error] Errors:", error.errors);
-        return res.status(400).json({ message: "Field validation failed", errors: error.errors });
+        const fieldErrors = error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join('; ');
+        console.error("[Vizo Validation Error] Fields:", fieldErrors);
+        return res.status(400).json({ message: `Validation failed: ${fieldErrors}`, errors: error.errors });
       }
       console.error("Error creating vizo:", error);
       res.status(500).json({ message: "Failed to create vizo" });
