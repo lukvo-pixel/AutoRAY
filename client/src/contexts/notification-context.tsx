@@ -86,16 +86,20 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const handleIncomingMessage = useCallback(async (event: MessageEvent) => {
-    if (event.type === 'new_message' && event.payload) {
-      const { message, sender } = event.payload;
+    // Handle both 'new_message' and 'new_notification' event types for message delivery
+    if ((event.type === 'new_message' || (event.type === 'new_notification' && event.payload?.type === 'message')) && event.payload) {
+      const payload = event.type === 'new_message' ? event.payload : event.payload;
+      const message = payload.message || payload;
+      const sender = payload.sender;
       const channel = message.channel || 'vizo';
       
       const isCurrentConversation = activeConversationRef.current === message.conversationId;
       
       if (isCurrentConversation && channel === activeTabRef.current) {
-        queryClient.invalidateQueries({ 
+        // User is viewing this conversation - refetch messages to show the new message immediately
+        await queryClient.refetchQueries({ 
           queryKey: channel === 'vizo' 
-            ? ["/api/vizo/messages", message.conversationId]
+            ? ["/api/vizo/messages", message.conversationId, "messages"]
             : ["/api/chat/conversations", message.conversationId, "messages"]
         });
       } else {
@@ -107,15 +111,14 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         }, { skipIfConversationOpen: true, conversationId: message.conversationId, activeTab: channel });
       }
       
+      // Always update conversation lists and unread counts
       if (channel === 'vizo') {
-        queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/vizo"] });
+        await queryClient.refetchQueries({ queryKey: ["/messages/vizo"] });
+        await queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/vizo"] });
       } else {
-        queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/mechanic"] });
+        await queryClient.refetchQueries({ queryKey: ["/messages/mechanics"] });
+        await queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/mechanic"] });
       }
-      
-      queryClient.invalidateQueries({ queryKey: ["/api/follows/following-with-profile"] });
     } else if (event.type === 'conversation_update') {
       const { updateType } = event.payload || {};
       
