@@ -49,7 +49,7 @@ export interface NhtsaData {
   lastUpdated: Date;
 }
 
-const NHTSA_VIN_DECODE_URL = 'https://vpic.nhtsa.dot.gov/api/vehicles/decodevinvaluesextended';
+const NHTSA_VIN_DECODE_URL = 'https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValuesExtended';
 const NHTSA_RECALLS_URL = 'https://api.nhtsa.gov/recalls/vehicles';
 const NHTSA_SAFETY_RATINGS_URL = 'https://api.nhtsa.gov/SafetyRatings';
 
