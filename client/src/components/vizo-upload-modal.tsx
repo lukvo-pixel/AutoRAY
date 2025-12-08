@@ -164,15 +164,21 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
       }
 
       // Step 2: Upload file to presigned URL (direct to storage)
+      console.log("[Vizo Upload] Uploading to presigned URL...");
+      console.log("[Vizo Upload] File size:", mediaFile.size, "bytes");
+      console.log("[Vizo Upload] File type:", mediaFile.type);
+      
       const uploadResponse = await fetch(uploadURL, {
         method: "PUT",
         body: mediaFile,
       });
 
+      const uploadText = await uploadResponse.text();
+      console.log("UPLOAD STATUS:", uploadResponse.status);
+      console.log("UPLOAD RESPONSE:", uploadText);
+
       if (!uploadResponse.ok) {
-        const msg = await uploadResponse.text();
-        console.log("UploadError", uploadResponse.status, msg);
-        throw new Error(`Storage upload failed: ${uploadResponse.status}`);
+        throw new Error(`Upload failed: ${uploadResponse.status} - ${uploadText}`);
       }
 
       // Step 3: Create vizo record in database
