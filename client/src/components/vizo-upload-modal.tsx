@@ -333,7 +333,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
 
         {/* STEP 2: Tag Vehicle */}
         {step === 2 && (
-          <div className="space-y-4 max-h-[calc(90vh-160px)] overflow-y-auto">
+          <div className="space-y-4">
             {vehiclesError && (
               <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-md text-sm text-red-400">
                 Error loading vehicles: {vehiclesError?.message || "Unknown error"}
