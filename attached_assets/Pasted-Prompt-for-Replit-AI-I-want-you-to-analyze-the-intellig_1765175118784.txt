@@ -1,0 +1,83 @@
+Prompt for Replit AI:
+
+I want you to analyze the intelligence of EvoSync AI across the entire codebase – not just UI.
+
+1. Files to inspect
+
+Go through (or the closest equivalents in this repo):
+
+server/ai-service.ts or any AI service / OpenAI client files
+
+server/routes/ai or API routes like /api/ai-chat, /api/assistant, /api/vizos if they use AI
+
+Any files named like EvoSyncAssistant.tsx, EvoAssistant.tsx, AIAssistant.tsx, AutoRAYAssistant.tsx
+
+Vehicle intelligence / predictive maintenance logic: services/vehicleContext, predictiveMaintenance, nhtsa-service, etc.
+
+Any prompt templates, system prompts, or “tool” definitions used for AI.
+
+2. What I want you to evaluate
+
+For each area, analyze and answer in detail:
+
+Context & Memory
+
+What context does EvoSync give to the AI (vehicle, user, maintenance history, NHTSA data, Vizo data, etc.)?
+
+Does the assistant remember previous messages / sessions or is it stateless per request?
+
+Is there any user- or vehicle-level long-term memory?
+
+Intelligence & Reasoning
+
+What kinds of questions can EvoSync realistically answer today?
+
+How “smart” is it about maintenance, bookings, recalls, and Vizo content?
+
+Does it chain tools or logic (e.g., fetch vehicle data → run analysis → generate explanation), or is it just a fancy chat wrapper around an LLM?
+
+Tools & Integrations
+
+List all external data sources it uses (NHTSA, database tables, Vizo clips, bookings, mechanics, etc.).
+
+How does EvoSync combine these sources to answer a user?
+
+Does it have proper error handling and fallbacks when data is missing?
+
+Prompting & Safety
+
+Show me the actual system prompts or templates used.
+
+Are they clear, structured, and constrained, or vague?
+
+Any obvious hallucination risks (e.g., “act like a mechanic” without grounding in real data)?
+
+UX of the AI
+
+How are AI responses surfaced in the UI (cards, follow-up actions, quick suggestions, etc.)?
+
+Does the assistant feel integrated into the dashboard, or just like a separate chat pop-up?
+
+Does it suggest concrete next actions (bookings, adding maintenance, viewing Vizo clips)?
+
+Technical Quality
+
+Comment on code quality: separation of concerns, duplication, clarity, and maintainability.
+
+Any obvious performance or cost issues (e.g., sending huge prompts every time)?
+
+3. Output format
+
+Respond with a structured report:
+
+Overview: 1–2 paragraphs summarizing how intelligent EvoSync currently is.
+
+Strengths: Bullet list of what’s already impressive / well-designed.
+
+Weaknesses / Gaps: Bullet list of what limits the intelligence today.
+
+Concrete Upgrades (Short Term): 5–10 specific changes we can make in this repo to noticeably improve EvoSync’s intelligence and usefulness. Reference files and functions.
+
+Longer-Term Ideas: 3–5 bigger features (e.g., long-term memory, multi-step tool use, proactive alerts, etc.) that would make EvoSync feel like a true automotive copilot.
+
+Be brutally honest and specific. Treat this like an internal technical review of EvoSync’s AI capabilities.
