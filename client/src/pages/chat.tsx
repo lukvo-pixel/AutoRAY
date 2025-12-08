@@ -272,7 +272,7 @@ export default function ChatPage() {
     },
     onSuccess: async (message: any) => {
       setMessageInput("");
-      // Optimistically add message to cache first
+      // Optimistically add message to cache - DO NOT refetch as it will overwrite this
       queryClient.setQueryData([activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"], (old: any) => {
         if (!old || !old.messages) return old;
         return {
@@ -280,15 +280,11 @@ export default function ChatPage() {
           messages: [...old.messages, { ...message, channel: activeTab === "vizo" ? "vizo" : "mechanic" }]
         };
       });
-      // Then refetch to ensure server state is consistent
-      await queryClient.refetchQueries({ 
-        queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"] 
-      });
-      // Also refetch conversation list to update lastMessageAt and unread counts
+      // Invalidate conversation list so it refreshes next time (updates lastMessageAt, unread counts)
       if (activeTab === "vizo") {
-        await queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
+        queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
       } else {
-        await queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
+        queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
       }
     },
     onError: (error: any) => {
