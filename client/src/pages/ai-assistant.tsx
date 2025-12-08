@@ -824,7 +824,7 @@ export default function AIAssistant() {
             </div>
 
             {/* Chat Messages - Scrollable Content */}
-            <ScrollArea className="flex-1 px-6 py-4 chat-scroll-area overflow-y-auto" data-testid="scroll-chat-messages">
+            <ScrollArea className="flex-1 px-6 py-2 chat-scroll-area overflow-y-auto" data-testid="scroll-chat-messages">
               <div className="chat-container chat-messages pt-0">
                 {loadingHistory ? (
                   <div className="flex items-center justify-center min-h-96">
