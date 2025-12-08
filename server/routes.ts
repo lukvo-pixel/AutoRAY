@@ -3865,8 +3865,11 @@ You behave EXACTLY like a real professional mechanic.
         mediaUrl: mediaPath,
         mediaType: req.body.mediaType || "video",
         thumbnailUrl: req.body.mediaType === "video" ? generateThumbnailUrl(mediaPath) : mediaPath,
-        title: req.body.title || "Untitled Clip",
-        description: req.body.description || "",
+        title: (req.body.title && req.body.title.trim()) || "Untitled Clip",
+        description: (req.body.description && req.body.description.trim()) || undefined,
+        location: req.body.location || undefined,
+        vehicleId: req.body.vehicleId || undefined,
+        clipMods: req.body.clipMods || [],
         tags: req.body.tags || [],
         isPublic: 1,
       };
