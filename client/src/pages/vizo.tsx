@@ -2046,6 +2046,8 @@ export default function Vizo() {
                 </Button>
               </div>
 
+                </div>
+              </div>
             </div>
           ))
         )}
