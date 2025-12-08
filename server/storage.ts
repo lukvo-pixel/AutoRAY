@@ -100,6 +100,19 @@ import {
   vehicleValuations,
   type VehicleValuation,
   type InsertVehicleValuation,
+  // EvoSync L4 Intelligence tables
+  userAiProfiles,
+  vehicleAiProfiles,
+  aiAlerts,
+  maintenancePredictions,
+  type UserAiProfile,
+  type InsertUserAiProfile,
+  type VehicleAiProfile,
+  type InsertVehicleAiProfile,
+  type AiAlert,
+  type InsertAiAlert,
+  type MaintenancePrediction,
+  type InsertMaintenancePrediction,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, sql as drizzleSql, sql, count, gte, not, asc } from "drizzle-orm";
@@ -322,6 +335,26 @@ export interface IStorage {
   getVehicleValuation(vehicleId: string): Promise<VehicleValuation | undefined>;
   upsertVehicleValuation(valuation: InsertVehicleValuation): Promise<VehicleValuation>;
   getValuationsNeedingRefresh(): Promise<VehicleValuation[]>;
+
+  // EvoSync L4 AI Profile operations
+  getUserAiProfile(userId: string): Promise<UserAiProfile | undefined>;
+  upsertUserAiProfile(profile: InsertUserAiProfile): Promise<UserAiProfile>;
+  getVehicleAiProfile(vehicleId: string): Promise<VehicleAiProfile | undefined>;
+  upsertVehicleAiProfile(profile: InsertVehicleAiProfile): Promise<VehicleAiProfile>;
+
+  // AI Alerts operations
+  getActiveAiAlerts(userId: string): Promise<AiAlert[]>;
+  getAiAlertsByVehicle(vehicleId: string): Promise<AiAlert[]>;
+  createAiAlert(alert: InsertAiAlert): Promise<AiAlert>;
+  dismissAiAlert(alertId: string): Promise<void>;
+  actionAiAlert(alertId: string): Promise<void>;
+  expireOldAlerts(): Promise<number>;
+
+  // Maintenance Predictions operations
+  createMaintenancePrediction(prediction: InsertMaintenancePrediction): Promise<MaintenancePrediction>;
+  confirmPrediction(predictionId: string, maintenanceRecordId: string, actualMileage: number, actualDate: Date): Promise<MaintenancePrediction>;
+  getPendingPredictions(vehicleId: string): Promise<MaintenancePrediction[]>;
+  getPredictionAccuracyStats(vehicleId: string): Promise<{ total: number; accurate: number; avgMileageError: number; avgDaysError: number }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2176,6 +2209,220 @@ export class DatabaseStorage implements IStorage {
         )
       )
       .limit(50);
+  }
+
+  // =====================================================
+  // EVOSYNC L4 AI PROFILE OPERATIONS
+  // =====================================================
+
+  async getUserAiProfile(userId: string): Promise<UserAiProfile | undefined> {
+    const [profile] = await db.select().from(userAiProfiles)
+      .where(eq(userAiProfiles.userId, userId));
+    return profile;
+  }
+
+  async upsertUserAiProfile(profile: InsertUserAiProfile): Promise<UserAiProfile> {
+    const [result] = await db.insert(userAiProfiles)
+      .values(profile)
+      .onConflictDoUpdate({
+        target: userAiProfiles.userId,
+        set: {
+          ...profile,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return result;
+  }
+
+  async getVehicleAiProfile(vehicleId: string): Promise<VehicleAiProfile | undefined> {
+    const [profile] = await db.select().from(vehicleAiProfiles)
+      .where(eq(vehicleAiProfiles.vehicleId, vehicleId));
+    return profile;
+  }
+
+  async upsertVehicleAiProfile(profile: InsertVehicleAiProfile): Promise<VehicleAiProfile> {
+    const [result] = await db.insert(vehicleAiProfiles)
+      .values(profile)
+      .onConflictDoUpdate({
+        target: vehicleAiProfiles.vehicleId,
+        set: {
+          ...profile,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return result;
+  }
+
+  // =====================================================
+  // AI ALERTS OPERATIONS
+  // =====================================================
+
+  async getActiveAiAlerts(userId: string): Promise<AiAlert[]> {
+    return await db.select().from(aiAlerts)
+      .where(
+        and(
+          eq(aiAlerts.userId, userId),
+          eq(aiAlerts.status, "active")
+        )
+      )
+      .orderBy(desc(aiAlerts.createdAt));
+  }
+
+  async getAiAlertsByVehicle(vehicleId: string): Promise<AiAlert[]> {
+    return await db.select().from(aiAlerts)
+      .where(
+        and(
+          eq(aiAlerts.vehicleId, vehicleId),
+          eq(aiAlerts.status, "active")
+        )
+      )
+      .orderBy(desc(aiAlerts.createdAt));
+  }
+
+  async createAiAlert(alert: InsertAiAlert): Promise<AiAlert> {
+    const [result] = await db.insert(aiAlerts)
+      .values(alert)
+      .returning();
+    return result;
+  }
+
+  async dismissAiAlert(alertId: string): Promise<void> {
+    await db.update(aiAlerts)
+      .set({
+        status: "dismissed",
+        dismissedAt: new Date(),
+      })
+      .where(eq(aiAlerts.id, alertId));
+  }
+
+  async actionAiAlert(alertId: string): Promise<void> {
+    await db.update(aiAlerts)
+      .set({
+        status: "actioned",
+        actionedAt: new Date(),
+      })
+      .where(eq(aiAlerts.id, alertId));
+  }
+
+  async expireOldAlerts(): Promise<number> {
+    const now = new Date();
+    const result = await db.update(aiAlerts)
+      .set({ status: "expired" })
+      .where(
+        and(
+          eq(aiAlerts.status, "active"),
+          sql`${aiAlerts.expiresAt} < ${now}`
+        )
+      )
+      .returning();
+    return result.length;
+  }
+
+  // =====================================================
+  // MAINTENANCE PREDICTIONS OPERATIONS
+  // =====================================================
+
+  async createMaintenancePrediction(prediction: InsertMaintenancePrediction): Promise<MaintenancePrediction> {
+    const [result] = await db.insert(maintenancePredictions)
+      .values(prediction)
+      .returning();
+    return result;
+  }
+
+  async confirmPrediction(
+    predictionId: string,
+    maintenanceRecordId: string,
+    actualMileage: number,
+    actualDate: Date
+  ): Promise<MaintenancePrediction> {
+    // Get the prediction to calculate error metrics
+    const [prediction] = await db.select().from(maintenancePredictions)
+      .where(eq(maintenancePredictions.id, predictionId));
+    
+    if (!prediction) {
+      throw new Error(`Prediction ${predictionId} not found`);
+    }
+
+    // Calculate error metrics
+    const mileageError = prediction.predictedDueMileage
+      ? actualMileage - prediction.predictedDueMileage
+      : null;
+    
+    const daysError = prediction.predictedDueDate
+      ? Math.round((actualDate.getTime() - prediction.predictedDueDate.getTime()) / (1000 * 60 * 60 * 24))
+      : null;
+    
+    // Consider accurate if within 500 miles or 14 days
+    const wasAccurate = (
+      (mileageError !== null && Math.abs(mileageError) <= 500) ||
+      (daysError !== null && Math.abs(daysError) <= 14)
+    );
+
+    const [updated] = await db.update(maintenancePredictions)
+      .set({
+        status: "confirmed",
+        maintenanceRecordId,
+        actualServiceMileage: actualMileage,
+        actualServiceDate: actualDate,
+        mileageError,
+        daysError,
+        wasAccurate,
+        confirmedAt: new Date(),
+      })
+      .where(eq(maintenancePredictions.id, predictionId))
+      .returning();
+    
+    return updated;
+  }
+
+  async getPendingPredictions(vehicleId: string): Promise<MaintenancePrediction[]> {
+    return await db.select().from(maintenancePredictions)
+      .where(
+        and(
+          eq(maintenancePredictions.vehicleId, vehicleId),
+          eq(maintenancePredictions.status, "pending")
+        )
+      )
+      .orderBy(desc(maintenancePredictions.createdAt));
+  }
+
+  async getPredictionAccuracyStats(vehicleId: string): Promise<{
+    total: number;
+    accurate: number;
+    avgMileageError: number;
+    avgDaysError: number;
+  }> {
+    const confirmed = await db.select().from(maintenancePredictions)
+      .where(
+        and(
+          eq(maintenancePredictions.vehicleId, vehicleId),
+          eq(maintenancePredictions.status, "confirmed")
+        )
+      );
+    
+    if (confirmed.length === 0) {
+      return { total: 0, accurate: 0, avgMileageError: 0, avgDaysError: 0 };
+    }
+
+    const accurate = confirmed.filter(p => p.wasAccurate).length;
+    const mileageErrors = confirmed.filter(p => p.mileageError !== null).map(p => Math.abs(p.mileageError!));
+    const daysErrors = confirmed.filter(p => p.daysError !== null).map(p => Math.abs(p.daysError!));
+    
+    const avgMileageError = mileageErrors.length > 0
+      ? mileageErrors.reduce((a, b) => a + b, 0) / mileageErrors.length
+      : 0;
+    const avgDaysError = daysErrors.length > 0
+      ? daysErrors.reduce((a, b) => a + b, 0) / daysErrors.length
+      : 0;
+
+    return {
+      total: confirmed.length,
+      accurate,
+      avgMileageError: Math.round(avgMileageError),
+      avgDaysError: Math.round(avgDaysError),
+    };
   }
 }
 
