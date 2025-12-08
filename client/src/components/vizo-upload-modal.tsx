@@ -282,7 +282,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
         <DialogHeader className="mb-4">
           <DialogTitle>Create Vizo Clip</DialogTitle>
           <DialogDescription>
-            Step {step} of 4 • {step === 1 ? "Upload Media" : step === 2 ? "Select Vehicle" : step === 3 ? "Add Mods" : "Publish"}
+            Step {step} of 4 • {step === 1 ? "Upload Media" : step === 2 ? "Select Vehicle" : step === 3 ? "Add Mods & Car Listing" : "Publish"}
           </DialogDescription>
         </DialogHeader>
 
