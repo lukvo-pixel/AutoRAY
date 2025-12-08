@@ -110,18 +110,18 @@ const sidebarStyles = `
   }
 
   .sidebar-premium {
-    background: rgba(10, 10, 14, 0.55);
-    backdrop-filter: blur(28px);
-    -webkit-backdrop-filter: blur(28px);
-    border-right: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow: inset -1px 0px 1px rgba(255,255,255,0.03);
+    background: rgba(10, 10, 14, 0.55) !important;
+    backdrop-filter: blur(28px) !important;
+    -webkit-backdrop-filter: blur(28px) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: inset -1px 0px 1px rgba(255,255,255,0.03) !important;
   }
 
   .sidebar-brand {
     position: relative;
     padding: 24px 20px;
     margin-bottom: 8px;
-    background: rgba(20, 20, 28, 0.6);
+    background: transparent;
     border-bottom: 1px solid rgba(255,255,255,0.05);
     overflow: hidden;
   }
@@ -129,8 +129,8 @@ const sidebarStyles = `
   .sidebar-brand .brand-glow {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01), rgba(0,0,0,0));
-    filter: blur(30px);
+    background: none;
+    filter: none;
     z-index: 1;
   }
 
@@ -179,7 +179,7 @@ const sidebarStyles = `
   }
 
   .nav-item-premium:hover {
-    background: var(--theme-secondary, rgba(30, 30, 40, 0.5));
+    background: rgba(255, 255, 255, 0.05);
     color: rgba(255,255,255,0.9);
   }
 
@@ -199,16 +199,16 @@ const sidebarStyles = `
   }
 
   .nav-item-premium.active {
-    background: color-mix(in srgb, var(--theme-accent, #00E5FF) 15%, transparent);
-    border: 1px solid color-mix(in srgb, var(--theme-accent, #00E5FF) 30%, transparent);
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
     color: var(--sidebar-text-active);
-    box-shadow: 0 0 12px var(--theme-accent-glow, rgba(0, 229, 255, 0.15));
-    padding: 10px 15px;
+    box-shadow: inset 2px 0 0 var(--theme-accent, #00E5FF);
+    padding: 10px 16px;
   }
 
   .nav-item-premium.active svg {
     color: var(--theme-accent, #00E5FF);
-    filter: drop-shadow(0 0 10px var(--theme-accent-glow, rgba(79, 209, 197, 0.8)));
+    filter: drop-shadow(0 0 8px var(--theme-accent-glow, rgba(0, 229, 255, 0.6)));
   }
 
   .section-collapse-btn {
@@ -240,8 +240,8 @@ const sidebarStyles = `
   }
 
   .dropdown-menu {
-    background: rgba(255,255,255,0.02);
-    border-left: 2px solid color-mix(in srgb, var(--theme-accent, #00E5FF) 20%, transparent);
+    background: transparent;
+    border-left: 2px solid rgba(255, 255, 255, 0.1);
     margin-left: 12px;
     padding-left: 8px;
     border-radius: 6px;
@@ -258,8 +258,8 @@ const sidebarStyles = `
   }
 
   .dropdown-item:hover {
-    background: var(--theme-secondary, rgba(30, 30, 40, 0.5));
-    color: var(--theme-accent, #00E5FF);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.95);
   }
 
   .sidebar-profile {
