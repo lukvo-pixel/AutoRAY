@@ -87,8 +87,11 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
       onOpenChange(false);
     },
     onError: (error: any) => {
+      console.log("[Vizo Mutation Error Object]", error);
+      console.log("[Vizo Mutation Error Data]", error?.data);
+      console.log("[Vizo Mutation Error Message]", error?.message);
       const errorMsg = error?.data?.message || error?.message || "Failed to publish Vizo clip.";
-      console.error("[Vizo Mutation Error]", errorMsg, error);
+      console.error("[Vizo Mutation Error Final]", errorMsg);
       toast({
         title: "Error",
         description: errorMsg,
@@ -174,15 +177,19 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
       }
 
       // Step 3: Create vizo record in database
-      await createVizoMutation.mutateAsync({
+      const vizoPayload: any = {
         mediaUrl: fileURL,
         mediaType,
         title: title.trim() || "Untitled Clip",
-        description: description.trim() || undefined,
-        location: location.trim() || undefined,
         vehicleId: selectedVehicleId,
-        clipMods: mods && mods.length > 0 ? mods : undefined,
-      });
+      };
+      
+      // Add optional fields only if they have values
+      if (description.trim()) vizoPayload.description = description.trim();
+      if (location.trim()) vizoPayload.location = location.trim();
+      if (mods && mods.length > 0) vizoPayload.clipMods = mods;
+      
+      await createVizoMutation.mutateAsync(vizoPayload);
     } catch (err: any) {
       console.error("[Vizo Upload] Error:", err);
       toast({

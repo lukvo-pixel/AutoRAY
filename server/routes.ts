@@ -3874,7 +3874,12 @@ You behave EXACTLY like a real professional mechanic.
         isPublic: 1,
       };
 
-      const vizoData = insertUserVizoSchema.parse(vizoDataWithDefaults);
+      // Filter out undefined values so Zod doesn't reject them
+      const cleanedVizoData = Object.fromEntries(
+        Object.entries(vizoDataWithDefaults).filter(([_, v]) => v !== undefined)
+      );
+
+      const vizoData = insertUserVizoSchema.parse(cleanedVizoData);
 
       const vizo = await storage.createUserVizo({
         ...vizoData,
