@@ -10,6 +10,7 @@ interface VizoClipInfoProps {
   currentMileage?: number;
   mods: any[];
   carListing?: any;
+  hashtags?: string[];
   onViewBuild: () => void;
 }
 
@@ -21,9 +22,10 @@ export function VizoClipInfo({
   currentMileage,
   mods,
   carListing,
+  hashtags,
   onViewBuild,
 }: VizoClipInfoProps) {
-  if (!vehicleMake && !carListing) return null;
+  if (!vehicleMake && !carListing && (!hashtags || hashtags.length === 0)) return null;
 
   return (
     <div className="space-y-2 mt-3 p-3 rounded-lg bg-white/5 border border-cyan-400/20">
@@ -98,6 +100,17 @@ export function VizoClipInfo({
           >
             <Eye className="h-3 w-3 mr-1" /> View Build
           </Button>
+        </div>
+      )}
+
+      {/* Hashtags */}
+      {hashtags && hashtags.length > 0 && (
+        <div className="flex flex-wrap gap-2 pt-2 border-t border-white/10">
+          {hashtags.map((tag, idx) => (
+            <Badge key={idx} variant="outline" className="text-xs">
+              #{tag}
+            </Badge>
+          ))}
         </div>
       )}
     </div>

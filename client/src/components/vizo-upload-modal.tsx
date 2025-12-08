@@ -70,6 +70,8 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
   const [listingState, setListingState] = useState("");
   const [listingPhotos, setListingPhotos] = useState<File[]>([]);
 
+  const [hashtagsInput, setHashtagsInput] = useState("");
+
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { user } = useAuth();
@@ -145,6 +147,15 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
       return;
     }
 
+    if (!title.trim()) {
+      toast({
+        title: "Error",
+        description: "Title is required",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (!selectedVehicleId) {
       toast({
         title: "Error",
@@ -188,7 +199,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
       const vizoPayload: any = {
         mediaUrl,
         mediaType,
-        title: title.trim() || "Untitled Clip",
+        title: title.trim(),
         vehicleId: selectedVehicleId,
       };
       
@@ -208,6 +219,17 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
           city: listingCity.trim() || undefined,
           state: listingState.trim() || undefined,
         };
+      }
+      
+      // Parse hashtags
+      if (hashtagsInput.trim()) {
+        const hashtags = hashtagsInput
+          .split(/[\s,]+/)
+          .map(tag => tag.trim().toLowerCase())
+          .filter(tag => tag.length > 0);
+        if (hashtags.length > 0) {
+          vizoPayload.hashtags = hashtags;
+        }
       }
       
       console.log("[Vizo Publish] Payload:", JSON.stringify(vizoPayload, null, 2));
@@ -258,6 +280,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
     setTitle("");
     setDescription("");
     setLocation("");
+    setHashtagsInput("");
     setSelectedVehicleId("");
     setMods([]);
     setNewMod({ type: "", brand: "", name: "", link: "" });
@@ -327,9 +350,9 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
             </div>
 
             {mediaPreview && (
-              <div className="rounded-lg overflow-hidden border border-white/10 bg-black/20">
+              <div className="rounded-lg overflow-hidden bg-transparent border-none">
                 {mediaType === "video" ? (
-                  <video src={mediaPreview} className="w-full max-h-48 object-cover" />
+                  <video src={mediaPreview} className="w-full max-h-48 object-cover" playsInline muted />
                 ) : (
                   <img src={mediaPreview} alt="Preview" className="w-full max-h-48 object-cover" />
                 )}
@@ -376,6 +399,21 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
                 className="mt-1"
                 data-testid="input-vizo-location"
               />
+            </div>
+
+            <div>
+              <Label htmlFor="hashtags" className="text-sm font-medium">
+                Hashtags (Optional)
+              </Label>
+              <Input
+                id="hashtags"
+                placeholder="e.g., 'turbo drift racing' or 'turbo,drift,racing'"
+                value={hashtagsInput}
+                onChange={(e) => setHashtagsInput(e.target.value)}
+                className="mt-1"
+                data-testid="input-vizo-hashtags"
+              />
+              <p className="text-xs text-muted-foreground mt-1">Separate with spaces or commas</p>
             </div>
           </div>
         )}
@@ -739,9 +777,19 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
 
           {step < 4 ? (
             <Button
-              onClick={() => setStep(step + 1)}
+              onClick={() => {
+                if (step === 1 && !title.trim()) {
+                  toast({
+                    title: "Error",
+                    description: "Title is required",
+                    variant: "destructive",
+                  });
+                  return;
+                }
+                setStep(step + 1);
+              }}
               disabled={
-                (step === 1 && !mediaFile) ||
+                (step === 1 && (!mediaFile || !title.trim())) ||
                 (step === 2 && !selectedVehicleId && vehicles.length > 0) ||
                 (step === 3 && false)
               }

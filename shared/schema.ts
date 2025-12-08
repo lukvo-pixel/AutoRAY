@@ -430,6 +430,7 @@ export const userVizos = pgTable("user_vizos", {
   location: varchar("location"),
   clipMods: jsonb("clip_mods"),
   carListing: jsonb("car_listing"),
+  hashtags: text("hashtags").array(),
   tags: text("tags").array(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -460,6 +461,7 @@ export const insertUserVizoSchema = createInsertSchema(userVizos).omit({
     city: z.string().max(100).optional(),
     state: z.string().max(100).optional(),
   }).optional(),
+  hashtags: z.array(z.string()).optional(),
 });
 
 export type InsertUserVizo = z.infer<typeof insertUserVizoSchema>;
