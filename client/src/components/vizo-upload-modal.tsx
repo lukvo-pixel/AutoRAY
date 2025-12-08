@@ -184,8 +184,10 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
         throw new Error(`Storage upload failed: ${uploadResponse.status}`);
       }
 
-      // Step 3: Create vizo record in database
-      const vizoResponse = await createVizoMutation.mutateAsync({
+      // Step 3: Create vizo record in database (using direct fetch for debugging)
+      console.log("[Vizo Upload] Creating vizo record with fileURL:", fileURL);
+      
+      const vizoData = {
         mediaUrl: fileURL,
         mediaType,
         title: title.trim() || "Untitled Clip",
@@ -193,7 +195,29 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
         location: location.trim() || undefined,
         vehicleId: selectedVehicleId,
         clipMods: mods && mods.length > 0 ? mods : undefined,
+      };
+      
+      console.log("[Vizo Upload] Sending POST /api/vizos with data:", vizoData);
+      
+      const vizoResponse = await fetch("/api/vizos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(vizoData),
       });
+      
+      console.log("[Vizo Upload] Response status:", vizoResponse.status);
+      
+      if (!vizoResponse.ok) {
+        const errorData = await vizoResponse.json();
+        console.error("[Vizo Upload] Server error:", errorData);
+        throw new Error(errorData.message || `Server error: ${vizoResponse.status}`);
+      }
+      
+      const result = await vizoResponse.json();
+      console.log("[Vizo Upload] Success! Created vizo:", result);
+      
+      queryClient.invalidateQueries({ queryKey: ["/api/vizos"] });
 
       toast({
         title: "Success!",
