@@ -146,72 +146,36 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
     setIsUploading(true);
 
     try {
-      // Step 1: Get presigned upload URL from backend
-      const urlResponse = await fetch("/api/vizos/upload", {
-        method: "POST",
-        credentials: "include",
-      });
-
-      if (!urlResponse.ok) {
-        const error = await urlResponse.json();
-        throw new Error(error.message || "Failed to get upload URL");
-      }
-
-      const { uploadURL, fileURL } = await urlResponse.json();
-
-      if (!uploadURL || !fileURL) {
-        throw new Error("Invalid upload URL response");
-      }
-
-      // Step 2: Upload file to presigned URL (direct to storage)
-      console.log("[Vizo Upload] Uploading to presigned URL...");
-      console.log("[Vizo Upload] URL:", uploadURL);
+      // Step 1: Upload file to server via /api/upload (server handles GCS upload)
+      console.log("[Vizo Upload] Uploading via /api/upload...");
       console.log("[Vizo Upload] File size:", mediaFile.size, "bytes");
       console.log("[Vizo Upload] File type:", mediaFile.type);
       
-      let uploadResponse;
-      try {
-        console.log("[Vizo Upload] Starting fetch to presigned URL...");
-        uploadResponse = await fetch(uploadURL, {
-          method: "PUT",
-          body: mediaFile,
-          headers: {
-            "Content-Type": mediaFile.type || "application/octet-stream",
-          },
-        });
-        console.log("[Vizo Upload] Fetch completed, status:", uploadResponse.status);
-      } catch (fetchError: any) {
-        console.error("[Vizo Upload] Fetch threw error:", fetchError);
-        console.error("[Vizo Upload] Error name:", fetchError?.name);
-        console.error("[Vizo Upload] Error message:", fetchError?.message);
-        console.error("[Vizo Upload] Error stack:", fetchError?.stack);
-        throw new Error(`Network error: ${fetchError?.message || "Unknown fetch error"}`);
-      }
-
-      let uploadText = "";
-      try {
-        uploadText = await uploadResponse.text();
-      } catch (textError: any) {
-        console.error("[Vizo Upload] Could not read response text:", textError);
-        uploadText = `[Could not read: ${textError?.message}]`;
-      }
+      const formData = new FormData();
+      formData.append("file", mediaFile);
       
-      console.log("[UPLOAD] Status:", uploadResponse.status);
-      console.log("[UPLOAD] Text:", uploadText || "(empty)");
-      try {
-        const headers = Object.fromEntries(uploadResponse.headers.entries());
-        console.log("[UPLOAD] Headers:", headers);
-      } catch (e) {
-        console.log("[UPLOAD] Could not read headers");
-      }
+      const uploadResponse = await fetch("/api/upload", {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
 
       if (!uploadResponse.ok) {
-        throw new Error(`Upload failed with status ${uploadResponse.status}: ${uploadText || "No response body"}`);
+        const errorData = await uploadResponse.json().catch(() => ({}));
+        throw new Error(errorData.error || `Upload failed with status ${uploadResponse.status}`);
       }
 
-      // Step 3: Create vizo record in database
+      const { url: mediaUrl } = await uploadResponse.json();
+      
+      if (!mediaUrl) {
+        throw new Error("No media URL returned from upload");
+      }
+      
+      console.log("[Vizo Upload] Upload successful, mediaUrl:", mediaUrl);
+
+      // Step 2: Create vizo record in database
       const vizoPayload: any = {
-        mediaUrl: fileURL,
+        mediaUrl,
         mediaType,
         title: title.trim() || "Untitled Clip",
         vehicleId: selectedVehicleId,
