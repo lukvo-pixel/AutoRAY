@@ -147,7 +147,7 @@
   --accent: #4BB8F0;
   --accent-rgb: 75, 184, 240;
   --glow: rgba(75, 184, 240, 0.45);
-  --glass-bg: rgba(75, 184, 240, 0.08);
+  --glass-bg: rgba(255, 255, 255, 0.08);
   
   --bg-primary: #0D1117;
   --bg-secondary: #1A2433;
