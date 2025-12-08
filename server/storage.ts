@@ -159,7 +159,7 @@ export interface IStorage {
   deleteMaintenanceTemplate(id: string): Promise<void>;
 
   // Vizo operations
-  createUserVizo(vizo: InsertUserVizo): Promise<UserVizo>;
+  createUserVizo(vizo: InsertUserVizo & { userId: string }): Promise<UserVizo>;
   getUserVizos(
     userId?: string,
     limit?: number,
@@ -575,7 +575,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Vizo operations
-  async createUserVizo(vizo: InsertUserVizo): Promise<UserVizo> {
+  async createUserVizo(vizo: InsertUserVizo & { userId: string }): Promise<UserVizo> {
     const [newVizo] = await db.insert(userVizos).values(vizo).returning();
     return newVizo;
   }
