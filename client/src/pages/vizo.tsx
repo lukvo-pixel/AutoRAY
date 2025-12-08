@@ -1958,7 +1958,6 @@ export default function Vizo() {
                     )}
                   </div>
                 </div>
-                </div>
               </div>
 
               {/* Right Action Bar - Enhanced Glassmorphic */}
