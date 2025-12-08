@@ -171,6 +171,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
       
       let uploadResponse;
       try {
+        console.log("[Vizo Upload] Starting fetch to presigned URL...");
         uploadResponse = await fetch(uploadURL, {
           method: "PUT",
           body: mediaFile,
@@ -178,24 +179,34 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
             "Content-Type": mediaFile.type || "application/octet-stream",
           },
         });
+        console.log("[Vizo Upload] Fetch completed, status:", uploadResponse.status);
       } catch (fetchError: any) {
-        console.error("[Vizo Upload] Fetch error (network/CORS):", fetchError);
-        throw new Error(`Network error during upload: ${fetchError?.message || "Unknown error"}`);
+        console.error("[Vizo Upload] Fetch threw error:", fetchError);
+        console.error("[Vizo Upload] Error name:", fetchError?.name);
+        console.error("[Vizo Upload] Error message:", fetchError?.message);
+        console.error("[Vizo Upload] Error stack:", fetchError?.stack);
+        throw new Error(`Network error: ${fetchError?.message || "Unknown fetch error"}`);
       }
 
       let uploadText = "";
       try {
         uploadText = await uploadResponse.text();
-      } catch (textError) {
+      } catch (textError: any) {
         console.error("[Vizo Upload] Could not read response text:", textError);
+        uploadText = `[Could not read: ${textError?.message}]`;
       }
       
-      console.log("UPLOAD STATUS:", uploadResponse.status);
-      console.log("UPLOAD RESPONSE:", uploadText || "(empty)");
-      console.log("UPLOAD HEADERS:", Object.fromEntries(uploadResponse.headers.entries()));
+      console.log("[UPLOAD] Status:", uploadResponse.status);
+      console.log("[UPLOAD] Text:", uploadText || "(empty)");
+      try {
+        const headers = Object.fromEntries(uploadResponse.headers.entries());
+        console.log("[UPLOAD] Headers:", headers);
+      } catch (e) {
+        console.log("[UPLOAD] Could not read headers");
+      }
 
       if (!uploadResponse.ok) {
-        throw new Error(`Upload failed: ${uploadResponse.status} - ${uploadText || "No response body"}`);
+        throw new Error(`Upload failed with status ${uploadResponse.status}: ${uploadText || "No response body"}`);
       }
 
       // Step 3: Create vizo record in database
