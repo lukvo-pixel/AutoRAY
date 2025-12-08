@@ -472,7 +472,7 @@ export default function Vehicles() {
       </div>
 
       {isLoading ? (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {[1, 2, 3].map((i) => (
             <Card key={i}>
               <CardHeader>
@@ -495,7 +495,7 @@ export default function Vehicles() {
                 <p className="text-muted-foreground">Vehicles similar to ones you've viewed</p>
               </div>
               {recommendationsLoading ? (
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                   {[1, 2, 3].map((i) => (
                     <Card key={i}>
                       <CardHeader>
@@ -509,7 +509,7 @@ export default function Vehicles() {
                   ))}
                 </div>
               ) : (
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                   {recommendations.map((vehicle) => (
                     <Card key={vehicle.id} className="glass hover-elevate opacity-75" data-testid={`card-recommended-${vehicle.id}`}>
                       <CardHeader className="pb-3">
@@ -540,7 +540,7 @@ export default function Vehicles() {
           {/* User Vehicles Section */}
           <div>
             <h2 className="text-2xl font-semibold mb-4">My Vehicles</h2>
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {vehicles.map((vehicle) => (
             <VehicleCard
               key={vehicle.id}
