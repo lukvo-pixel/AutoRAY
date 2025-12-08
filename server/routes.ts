@@ -3879,6 +3879,8 @@ You behave EXACTLY like a real professional mechanic.
         Object.entries(vizoDataWithDefaults).filter(([_, v]) => v !== undefined)
       );
 
+      console.log("[Vizo Creation] Cleaned data:", JSON.stringify(cleanedVizoData, null, 2));
+
       const vizoData = insertUserVizoSchema.parse(cleanedVizoData);
 
       const vizo = await storage.createUserVizo({
@@ -3889,7 +3891,8 @@ You behave EXACTLY like a real professional mechanic.
       res.status(201).json(vizo);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid vizo data", errors: error.errors });
+        console.error("[Vizo Validation Error] Errors:", error.errors);
+        return res.status(400).json({ message: "Field validation failed", errors: error.errors });
       }
       console.error("Error creating vizo:", error);
       res.status(500).json({ message: "Failed to create vizo" });
