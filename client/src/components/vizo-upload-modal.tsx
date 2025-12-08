@@ -70,10 +70,6 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
     queryKey: ["/api/vehicles"],
   });
 
-  // Log vehicles for debugging
-  useEffect(() => {
-    console.log("[Vizo Modal] Vehicles loaded:", { count: vehicles.length, isLoading: isLoadingVehicles, error: vehiclesError, vehicles });
-  }, [vehicles, isLoadingVehicles, vehiclesError]);
 
   // Create vizo mutation
   const createVizoMutation = useMutation({
@@ -249,7 +245,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
                   <SelectTrigger className="mt-1">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="z-[100]">
+                  <SelectContent>
                     <SelectItem value="video">Video</SelectItem>
                     <SelectItem value="photo">Photo</SelectItem>
                   </SelectContent>
@@ -357,7 +353,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
                   <SelectTrigger id="vehicle-select" className="mt-1" data-testid="select-vehicle">
                     <SelectValue placeholder={isLoadingVehicles ? "Loading vehicles..." : vehicles.length === 0 ? "No vehicles available" : "Choose a vehicle..."} />
                   </SelectTrigger>
-                  <SelectContent position="popper" sideOffset={4} className="z-[100]">
+                  <SelectContent>
                     {isLoadingVehicles && (
                       <div className="p-2 text-sm text-muted-foreground">Loading vehicles...</div>
                     )}
@@ -416,7 +412,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
                       <SelectTrigger id="mod-type" className="mt-1 h-9 text-sm">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent position="popper" sideOffset={4} className="z-[100]">
+                      <SelectContent>
                         {MOD_TYPES.map((type) => (
                           <SelectItem key={type} value={type}>
                             {type}
