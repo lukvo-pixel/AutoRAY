@@ -603,6 +603,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user?.claims?.sub || req.user?.id;
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
+      
+      // Support VIN query parameter with case-insensitive matching
+      const vinQuery = req.query.vin;
+      if (vinQuery && typeof vinQuery === 'string') {
+        const trimmedVin = vinQuery.trim();
+        const vehiclesList = await storage.getVehicles(userId);
+        const matchedVehicles = vehiclesList.filter(v => 
+          v.vin && v.vin.toLowerCase() === trimmedVin.toLowerCase()
+        );
+        return res.json(matchedVehicles);
+      }
+      
       const vehiclesList = await storage.getVehicles(userId);
       res.json(vehiclesList);
     } catch (error: any) {
@@ -712,6 +724,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let vehicleData = req.body;
       const currentYear = new Date().getFullYear();
       
+      // Trim VIN whitespace before saving
+      if (vehicleData.vin && typeof vehicleData.vin === 'string') {
+        vehicleData.vin = vehicleData.vin.trim();
+      }
+      
       // Level 6: Auto-correct future year to current year
       if (vehicleData.year && vehicleData.year > currentYear) {
         vehicleData.year = currentYear;
@@ -799,6 +816,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       let vehicleData = req.body;
       const currentYear = new Date().getFullYear();
+      
+      // Trim VIN whitespace before saving
+      if (vehicleData.vin && typeof vehicleData.vin === 'string') {
+        vehicleData.vin = vehicleData.vin.trim();
+      }
       
       // Server-side validation - return specific field errors instead of generic 500
       if (!vehicleData.make || !vehicleData.model) {
