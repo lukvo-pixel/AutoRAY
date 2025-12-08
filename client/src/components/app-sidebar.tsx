@@ -110,11 +110,11 @@ const sidebarStyles = `
   }
 
   .sidebar-premium {
-    background: linear-gradient(135deg, #0099ff 0%, #0077cc 100%);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-right: 1px solid rgba(255,255,255,0.08);
-    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.25);
+    background: rgba(10, 10, 14, 0.55);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: inset -1px 0px 1px rgba(255,255,255,0.03);
   }
 
   .sidebar-brand {
@@ -179,7 +179,7 @@ const sidebarStyles = `
   }
 
   .nav-item-premium:hover {
-    background: rgba(0,229,255,0.08);
+    background: var(--theme-secondary, rgba(30, 30, 40, 0.5));
     color: rgba(255,255,255,0.9);
   }
 
@@ -199,16 +199,16 @@ const sidebarStyles = `
   }
 
   .nav-item-premium.active {
-    background: rgba(0, 229, 255, 0.15);
-    border: 1px solid rgba(0, 229, 255, 0.3);
+    background: color-mix(in srgb, var(--theme-accent, #00E5FF) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--theme-accent, #00E5FF) 30%, transparent);
     color: var(--sidebar-text-active);
-    box-shadow: 0 0 12px rgba(0, 229, 255, 0.15);
+    box-shadow: 0 0 12px var(--theme-accent-glow, rgba(0, 229, 255, 0.15));
     padding: 10px 15px;
   }
 
   .nav-item-premium.active svg {
-    color: #00E5FF;
-    filter: drop-shadow(0 0 10px rgba(79, 209, 197, 0.8));
+    color: var(--theme-accent, #00E5FF);
+    filter: drop-shadow(0 0 10px var(--theme-accent-glow, rgba(79, 209, 197, 0.8)));
   }
 
   .section-collapse-btn {
@@ -229,7 +229,7 @@ const sidebarStyles = `
   }
 
   .section-collapse-btn:hover {
-    color: #00E5FF;
+    color: var(--theme-accent, #00E5FF);
   }
 
   .section-collapse-chevron {
@@ -240,8 +240,8 @@ const sidebarStyles = `
   }
 
   .dropdown-menu {
-    background: rgba(0,229,255,0.03);
-    border-left: 2px solid rgba(0,229,255,0.2);
+    background: rgba(255,255,255,0.02);
+    border-left: 2px solid color-mix(in srgb, var(--theme-accent, #00E5FF) 20%, transparent);
     margin-left: 12px;
     padding-left: 8px;
     border-radius: 6px;
@@ -258,8 +258,8 @@ const sidebarStyles = `
   }
 
   .dropdown-item:hover {
-    background: rgba(0,229,255,0.08);
-    color: #00E5FF;
+    background: var(--theme-secondary, rgba(30, 30, 40, 0.5));
+    color: var(--theme-accent, #00E5FF);
   }
 
   .sidebar-profile {
