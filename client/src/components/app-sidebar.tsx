@@ -121,15 +121,15 @@ const sidebarStyles = `
     position: relative;
     padding: 24px 20px;
     margin-bottom: 8px;
-    background: linear-gradient(135deg, rgba(0, 229, 255, 0.12), rgba(108, 77, 255, 0.08));
-    border-bottom: 1px solid rgba(255,255,255,0.08);
+    background: rgba(20, 20, 28, 0.6);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
     overflow: hidden;
   }
 
   .sidebar-brand .brand-glow {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 30% 40%, rgba(0, 229, 255, 0.15), rgba(108, 77, 255, 0.1), rgba(0,0,0,0));
+    background: radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01), rgba(0,0,0,0));
     filter: blur(30px);
     z-index: 1;
   }
