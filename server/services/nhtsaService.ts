@@ -49,7 +49,7 @@ export interface NhtsaData {
   lastUpdated: Date;
 }
 
-const NHTSA_VIN_DECODE_URL = 'https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValuesExtended';
+const NHTSA_VIN_DECODE_URL = 'https://vpic.nhtsa.dot.gov/api/vehicles/decodevinvaluesextended';
 const NHTSA_RECALLS_URL = 'https://api.nhtsa.gov/recalls/vehicles';
 const NHTSA_SAFETY_RATINGS_URL = 'https://api.nhtsa.gov/SafetyRatings';
 
@@ -99,6 +99,7 @@ export async function decodeVin(vin: string): Promise<NhtsaVinDecodeResult | nul
     
     if (result.ErrorCode && result.ErrorCode !== '0') {
       console.log('VIN decode error:', result.ErrorText);
+      return null;
     }
 
     return {
@@ -119,7 +120,7 @@ export async function decodeVin(vin: string): Promise<NhtsaVinDecodeResult | nul
       errorCode: result.ErrorCode || '0',
       errorText: result.ErrorText || '',
     };
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error decoding VIN:', error);
     return null;
   }

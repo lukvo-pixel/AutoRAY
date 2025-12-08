@@ -21,6 +21,13 @@ import { carMakes, getModelsForMake } from "@/data/car-makes-models";
 import { useState, useEffect } from "react";
 import { CalibrationWizard } from "@/components/calibration-wizard";
 
+// VIN formatting helper: uppercase letters, keep numbers, strip spaces/invalid chars
+const formatVIN = (value: string): string =>
+  value
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .trim();
+
 export default function VehicleForm() {
   const [, params] = useRoute("/vehicles/:id/edit");
   const [, setLocation] = useLocation();
@@ -92,25 +99,37 @@ export default function VehicleForm() {
     setIsDecodingVin(true);
 
     try {
-      const res = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVin/${vin}?format=json`);
+      const res = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/decodevinvaluesextended/${vin}?format=json`);
+      
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+      }
+      
       const data = await res.json();
 
       if (data.Results && data.Results.length > 0) {
-        const results = data.Results;
-        const getResult = (variableId: number) => 
-          results.find((r: any) => r.VariableId === variableId)?.Value || "";
+        const result = data.Results[0];
+        
+        // Check for NHTSA error code
+        if (result.ErrorCode && result.ErrorCode !== '0') {
+          toast({
+            title: "Invalid VIN",
+            description: result.ErrorText || "Unable to decode this VIN. Please verify the VIN is correct.",
+            variant: "destructive",
+          });
+          return;
+        }
 
-        const make = getResult(26) || getResult(27); // Make or Manufacturer Name
-        const model = getResult(28); // Model
-        const year = parseInt(getResult(29)) || new Date().getFullYear(); // Model Year
+        const make = result.Make || result.Manufacturer || "";
+        const model = result.Model || "";
+        const year = parseInt(result.ModelYear) || new Date().getFullYear();
 
         if (make && model) {
           form.setValue("make", make);
           form.setValue("model", model);
           form.setValue("year", year);
-          // Clear the VIN field after decoding - only the specs are saved, not the VIN
-          form.setValue("vin", "");
-
+          // Keep the VIN field value so it gets saved
+          
           toast({
             title: "VIN decoded successfully!",
             description: `Found: ${year} ${make} ${model}`,
@@ -122,12 +141,18 @@ export default function VehicleForm() {
             variant: "destructive",
           });
         }
+      } else {
+        toast({
+          title: "Could not decode VIN",
+          description: "No results found for this VIN. Please verify it is correct.",
+          variant: "destructive",
+        });
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("VIN decode error:", error);
       toast({
         title: "Error decoding VIN",
-        description: "Failed to connect to VIN decoder service",
+        description: error.message || "Failed to connect to VIN decoder service",
         variant: "destructive",
       });
     } finally {
@@ -1258,6 +1283,7 @@ export default function VehicleForm() {
                               data-testid="input-vin"
                               maxLength={17}
                               {...field}
+                              onChange={(e) => field.onChange(formatVIN(e.target.value))}
                             />
                           </FormControl>
                           <Button
