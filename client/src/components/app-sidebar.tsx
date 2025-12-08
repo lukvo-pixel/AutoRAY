@@ -110,7 +110,7 @@ const sidebarStyles = `
   }
 
   .sidebar-premium {
-    background: rgba(15, 23, 42, 0.35);
+    background: var(--theme-primary, rgba(15, 23, 42, 0.35));
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-right: 1px solid rgba(255,255,255,0.08);

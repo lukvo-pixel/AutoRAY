@@ -462,6 +462,13 @@ export function applyGlobalTheme(themeName: string) {
   Object.entries(theme.vars).forEach(([key, value]) => {
     document.documentElement.style.setProperty(key, value);
   });
+  
+  // Apply theme primary and secondary colors for sidebar
+  document.documentElement.style.setProperty("--theme-primary", theme.primary);
+  document.documentElement.style.setProperty("--theme-secondary", theme.secondary);
+  document.documentElement.style.setProperty("--theme-accent", theme.accent);
+  document.documentElement.style.setProperty("--theme-accent-glow", theme.glow);
+  
   localStorage.setItem("global-theme", themeName);
 }
 

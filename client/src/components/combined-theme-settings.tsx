@@ -7,6 +7,25 @@ import {
   getSavedGlobalTheme,
 } from "@/lib/theme-system";
 
+const THEME_SECTIONS = [
+  {
+    title: "CORE THEMES",
+    themes: ["midnightHyperglass", "deepGalaxy", "sapphireNight", "electricPurple"],
+  },
+  {
+    title: "CYBERNEON",
+    themes: ["neonCyan", "glacierBlue", "cosmicCyanPurple"],
+  },
+  {
+    title: "LUXURY WARM",
+    themes: ["goldAurora", "sunsetEmber", "crimsonObsidian", "sunsetNeon"],
+  },
+  {
+    title: "SPECIAL ART",
+    themes: ["forestEmerald", "mintGlow", "infernoRed", "cloudSilver"],
+  },
+];
+
 export function CombinedThemeSettings() {
   const [isOpen, setIsOpen] = useState(false);
   const [globalTheme, setGlobalTheme] = useState(() => getSavedGlobalTheme());
@@ -51,49 +70,85 @@ export function CombinedThemeSettings() {
       {isOpen && (
         <div
           ref={dropdownRef}
-          className={`theme-panel space-y-4 ${isOpen ? "open" : ""}`}
+          className="fixed md:absolute bottom-0 md:bottom-auto right-0 md:right-0 md:top-12 md:left-auto w-full md:w-96 max-h-[80vh] md:max-h-none md:max-w-md p-5 rounded-t-2xl md:rounded-2xl space-y-5 overflow-y-auto"
+          style={{
+            background: "rgba(0, 0, 0, 0.35)",
+            backdropFilter: "blur(20px)",
+            WebkitBackdropFilter: "blur(20px)",
+            border: "1px solid rgba(255, 255, 255, 0.08)",
+            boxShadow:
+              "0 20px 60px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+          }}
         >
           <div className="text-xs font-semibold text-white/80 uppercase tracking-wider">
-            Global Theme
+            Theme Collections
           </div>
 
-          {/* Global Theme Section */}
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
-              {Object.entries(GLOBAL_THEMES).map(([key, theme]) => (
-                <button
-                  key={key}
-                  onClick={() => handleGlobalTheme(key)}
-                  className={`relative overflow-hidden rounded-lg transition-all ${
-                    globalTheme === key
-                      ? "ring-2 ring-white/60"
-                      : "hover:ring-1 hover:ring-white/30"
-                  }`}
-                  data-testid={`button-global-theme-${key}`}
-                >
-                  {/* Card body with primary/secondary gradient */}
-                  <div
-                    className="h-20 flex flex-col items-center justify-center gap-2 p-3"
-                    style={{
-                      background: `linear-gradient(135deg, ${theme.primary} 0%, ${theme.secondary} 100%)`,
-                    }}
-                  >
-                    {/* Accent color preview dot */}
-                    <div
-                      className="w-3 h-3 rounded-full shadow-lg"
-                      style={{ backgroundColor: theme.accent }}
-                    />
-                    {/* Theme name */}
-                    <div className="text-xs font-semibold text-white/90 text-center leading-tight">
-                      {theme.name}
-                    </div>
-                  </div>
-                </button>
-              ))}
+          {/* Theme Sections */}
+          {THEME_SECTIONS.map((section) => (
+            <div key={section.title} className="space-y-2.5">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-white/60">
+                {section.title}
+              </h3>
+              <div className="grid grid-cols-2 gap-2.5">
+                {section.themes.map((themeKey) => {
+                  const theme =
+                    GLOBAL_THEMES[themeKey as keyof typeof GLOBAL_THEMES];
+                  if (!theme) return null;
+
+                  return (
+                    <button
+                      key={themeKey}
+                      onClick={() => handleGlobalTheme(themeKey)}
+                      className="relative group overflow-hidden rounded-xl transition-all duration-200"
+                      data-testid={`button-global-theme-${themeKey}`}
+                      style={{
+                        boxShadow:
+                          globalTheme === themeKey
+                            ? `0 0 20px ${theme.accent}40`
+                            : "none",
+                        border: "1px solid rgba(255, 255, 255, 0.05)",
+                      }}
+                    >
+                      {/* Card body with primary/secondary gradient */}
+                      <div
+                        className="h-24 flex flex-col items-center justify-center gap-2 p-3 relative overflow-hidden"
+                        style={{
+                          background: `linear-gradient(135deg, ${theme.primary} 0%, ${theme.secondary} 100%)`,
+                        }}
+                      >
+                        {/* Accent dot preview in top-right corner */}
+                        <div
+                          className="absolute top-2 right-2 w-2 h-2 rounded-full shadow-lg"
+                          style={{
+                            backgroundColor: theme.accent,
+                            boxShadow: `0 0 8px ${theme.accent}`,
+                          }}
+                        />
+
+                        {/* Theme name */}
+                        <div className="text-xs font-bold text-white/95 text-center leading-tight">
+                          {theme.name}
+                        </div>
+
+                        {/* Selected indicator ring */}
+                        {globalTheme === themeKey && (
+                          <div
+                            className="absolute inset-0 rounded-xl"
+                            style={{
+                              border: `2px solid ${theme.accent}`,
+                            }}
+                          />
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          ))}
 
-          <div className="text-xs text-white/40 text-center pt-2">
+          <div className="text-xs text-white/40 text-center pt-3 border-t border-white/5">
             Changes apply instantly
           </div>
         </div>
