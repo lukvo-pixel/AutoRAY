@@ -7027,12 +7027,15 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
       const following = await storage.getFollowing(userId);
       if (following.length === 0) return res.json([]);
       
+      // OPTIMIZATION: Fetch all conversations ONCE before the loop
+      const allConversations = await storage.getFriendConversations(userId);
+      
       // Get messages for each person I follow
       const followingWithMessages = await Promise.all(
         following.map(async (person) => {
           try {
-            const convs = await storage.getFriendConversations(userId);
-            const conv = convs.find(c => c.user1Id === person.id || c.user2Id === person.id);
+            // Find conversation for this person (O(1) from allConversations)
+            const conv = allConversations.find(c => c.user1Id === person.id || c.user2Id === person.id);
             let lastMsg = '';
             let unreadCount = 0;
             if (conv) {
