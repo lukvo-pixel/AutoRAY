@@ -133,15 +133,6 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
       return;
     }
 
-    if (!title.trim()) {
-      toast({
-        title: "Error",
-        description: "Please enter a title for your clip.",
-        variant: "destructive",
-      });
-      return;
-    }
-
     if (!selectedVehicleId) {
       toast({
         title: "Error",
