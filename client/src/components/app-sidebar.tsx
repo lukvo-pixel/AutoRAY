@@ -336,7 +336,7 @@ export function AppSidebar() {
   return (
     <>
       <style>{sidebarStyles}</style>
-      <Sidebar className="flex flex-col h-screen sidebar-premium">
+      <Sidebar className="fixed left-0 top-0 h-full w-64 bg-[rgba(10,10,14,0.55)] backdrop-blur-2xl border-r border-white/10 shadow-[inset_-1px_0px_1px_rgba(255,255,255,0.03)] flex flex-col text-white z-50">
         <SidebarHeader className="p-0">
           <div className="sidebar-brand">
             <div className="brand-glow"></div>
