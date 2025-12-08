@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -73,6 +74,7 @@ function formatConversationDate(date: Date) {
 }
 
 export default function ChatPage() {
+  const { toast } = useToast();
   const [location] = useLocation();
   const [, setLocation] = useLocation();
   const { addNotification, setActiveConversation, setActiveTab: setNotificationActiveTab } = useNotification();
@@ -271,6 +273,12 @@ export default function ChatPage() {
       }
     },
     onSuccess: async (message: any) => {
+      const preview = messageInput.trim().slice(0, 50);
+      toast({
+        title: "Message Sent",
+        description: preview,
+        duration: 3000,
+      });
       setMessageInput("");
       // Optimistically add message to cache - DO NOT refetch as it will overwrite this
       queryClient.setQueryData([activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"], (old: any) => {
