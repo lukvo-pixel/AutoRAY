@@ -425,10 +425,12 @@ function AppContent() {
               <div className="flex flex-col flex-1">
                 <nav className="w-full px-8 py-4 flex items-center justify-between backdrop-blur-2xl bg-white/5 border-b border-white/10 shadow-[0_0_25px_rgba(0,0,0,0.25)] sticky top-0 z-50">
                   {/* LEFT GROUP — AUTOMOTIVE TOOLS */}
-                  <div className="flex items-center gap-6">
+                  <div className="flex items-center gap-3">
                     <SidebarTrigger data-testid="button-sidebar-toggle" className="text-white/60 hover:text-white" />
                     <button className="nav-pill" data-testid="button-find-mechanics" onClick={() => navigate("/explore/mechanics")}>Find Mechanics</button>
+                    <div className="w-px h-5 bg-white/15 rounded-full"></div>
                     <button className="nav-pill" data-testid="button-parts-finder" onClick={() => navigate("/explore/parts")}>Parts Finder</button>
+                    <div className="w-px h-5 bg-white/15 rounded-full"></div>
                     <button className="nav-pill" data-testid="button-car-finder" onClick={() => navigate("/explore/cars")}>Car Finder</button>
                   </div>
 
@@ -446,11 +448,11 @@ function AppContent() {
                       Vizo
                     </button>
 
-                    {/* THEME CHANGER BUTTON */}
-                    <CombinedThemeSettings />
-
                     {/* NOTIFICATIONS */}
                     <NotificationBell />
+
+                    {/* THEME CHANGER BUTTON */}
+                    <CombinedThemeSettings />
 
                     {/* SETTINGS */}
                     <button className="icon-btn" data-testid="button-settings" onClick={() => navigate("/settings")}>
