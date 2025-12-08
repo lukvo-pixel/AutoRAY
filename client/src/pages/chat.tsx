@@ -272,11 +272,11 @@ export default function ChatPage() {
     },
     onSuccess: async () => {
       setMessageInput("");
-      // Use refetch to keep data in cache instead of invalidating
-      // This prevents messages from disappearing while ensuring freshness
-      if (refetchMessages) {
-        await refetchMessages();
-      }
+      // Refetch messages to keep them in UI while ensuring freshness
+      // This prevents messages from disappearing
+      await queryClient.refetchQueries({ 
+        queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"] 
+      });
       // Also refetch conversation list to update lastMessageAt and unread counts
       if (activeTab === "vizo") {
         await queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
