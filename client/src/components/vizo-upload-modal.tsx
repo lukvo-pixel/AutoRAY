@@ -175,11 +175,11 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
       const vizoResponse = await createVizoMutation.mutateAsync({
         mediaUrl: fileURL,
         mediaType,
-        title: title.trim(),
-        description: description.trim() || "",
+        title: title.trim() || "Untitled Clip",
+        description: description.trim() || undefined,
         location: location.trim() || undefined,
         vehicleId: selectedVehicleId,
-        clipMods: mods,
+        clipMods: mods && mods.length > 0 ? mods : undefined,
       });
 
       toast({
