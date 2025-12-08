@@ -7,11 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MessageCircle, Send, ArrowLeft, User, Clock, Users, Search, Trash2 } from "lucide-react";
+import { MessageCircle, Send, ArrowLeft, User, Clock, Search, Trash2, Inbox } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
 import { BookingConfirmationCard } from "@/components/booking-confirmation-card";
-
-type MessageTab = "vizo" | "mechanic";
 
 interface ConversationUser {
   id: string;
@@ -39,6 +37,7 @@ interface Message {
   isRead: number;
   createdAt: string;
   sender: ConversationUser | null;
+  type?: string;
 }
 
 function formatMessageDate(date: Date) {
@@ -52,7 +51,6 @@ function formatConversationDate(date: Date) {
 }
 
 export default function MechanicMessagesPage() {
-  const [activeTab, setActiveTab] = useState<MessageTab>("mechanic");
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [messageInput, setMessageInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -125,7 +123,7 @@ export default function MechanicMessagesPage() {
         );
       });
     }
-  }, [selectedConversation, activeTab]);
+  }, [selectedConversation]);
 
   const handleSendMessage = () => {
     if (messageInput.trim() && selectedConversation) {
@@ -143,68 +141,29 @@ export default function MechanicMessagesPage() {
   const currentUser = chatData?.conversation?.mechanic;
   const messages = chatData?.messages || [];
 
+  // Categorize conversations
+  const directMessages = filteredConversations.filter(c => !c.bookingId);
+  const bookingUpdates = filteredConversations.filter(c => c.bookingId);
+
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto h-screen flex flex-col">
         <div className="p-4 border-b border-border/30">
-          <div className="flex items-center gap-3 mb-4">
-            <MessageCircle className="h-7 w-7 text-cyan-400" />
-            <h1 className="text-2xl font-bold">Messages</h1>
+          <div className="flex items-center gap-3">
+            <Inbox className="h-7 w-7 text-cyan-400" />
+            <h1 className="text-2xl font-bold">Customer Inbox</h1>
             {(conversations?.reduce((acc, c) => acc + c.unreadCount, 0) || 0) > 0 && (
               <Badge variant="outline" className="ml-2 border-cyan-400/30 text-cyan-400">
                 {conversations?.reduce((acc, c) => acc + c.unreadCount, 0)} unread
               </Badge>
             )}
           </div>
-          
-          {/* Info Banner */}
-          <div className="px-4 py-2 bg-cyan-400/5 border-b border-cyan-400/20">
-            <p className="text-xs text-cyan-400 text-center">
-              Mechanic Messages: Booking confirmations, approvals, and service updates appear here
-            </p>
-          </div>
-
-          {/* Tab Buttons */}
-          <div className="flex gap-3 px-4 pt-4">
-            <Button
-              onClick={() => { setActiveTab("vizo"); setSelectedConversation(null); }}
-              disabled
-              className={`rounded-lg transition-all opacity-50 cursor-not-allowed backdrop-blur-sm border ${
-                activeTab === "vizo"
-                  ? "bg-cyan-500/20 border-cyan-500/50 text-cyan-100 shadow-lg shadow-cyan-500/20"
-                  : "bg-white/5 border-white/10"
-              }`}
-              data-testid="tab-vizo-messages"
-              title="Vizo Messages are for social feed interactions - use the main Messages page for those"
-            >
-              <Users className="h-4 w-4 mr-2" />
-              Vizo Messages
-            </Button>
-            <Button
-              onClick={() => { setActiveTab("mechanic"); setSelectedConversation(null); }}
-              className={`rounded-lg transition-all backdrop-blur-sm border ${
-                activeTab === "mechanic"
-                  ? "bg-cyan-500/20 border-cyan-500/50 text-cyan-100 shadow-lg shadow-cyan-500/20"
-                  : "bg-white/5 border-white/10 hover-elevate"
-              }`}
-              data-testid="tab-mechanic-messages"
-            >
-              <MessageCircle className="h-4 w-4 mr-2" />
-              Mechanic Messages
-            </Button>
-          </div>
         </div>
 
         <div className="flex flex-1 overflow-hidden">
           <div className="w-80 border-r border-border/30 flex flex-col bg-card/30">
-            <div className="p-3 border-b border-border/20">
-              <Input 
-                placeholder="Search conversations..." 
-                className="bg-background/50"
-                data-testid="input-search-conversations"
-              />
-            </div>
-            <div className="p-3 border-b border-border/20">
+            <div className="p-4 border-b border-border/20">
+              <h2 className="text-sm font-semibold text-white/80 mb-3">Customer Conversations</h2>
               <div className="flex gap-2 items-center">
                 <Search className="h-4 w-4 text-muted-foreground" />
                 <Input
@@ -226,70 +185,150 @@ export default function MechanicMessagesPage() {
                   <p className="text-sm mt-1">{searchQuery ? "Try adjusting your search" : "Customer conversations will appear here"}</p>
                 </div>
               ) : (
-                filteredConversations.map((conv) => (
-                  <div
-                    key={conv.id}
-                    className={`w-full p-4 text-left hover-elevate transition-all duration-300 group flex items-start gap-3 ${
-                      selectedConversation === conv.id 
-                        ? "bg-primary/10 border-l-2 border-primary" 
-                        : conv.unreadCount > 0
-                        ? "bg-cyan-500/5 border-l-2 border-cyan-500/50"
-                        : ""
-                    }`}
-                    data-testid={`conversation-item-${conv.id}`}
-                  >
-                    <button
-                      onClick={() => setSelectedConversation(conv.id)}
-                      className="flex-1 flex items-start gap-3 text-left"
-                    >
-                      <div className="relative">
-                        <Avatar className="h-10 w-10 border border-border/30">
-                          <AvatarImage src={conv.user?.profileImageUrl || undefined} />
-                          <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                            <User className="h-5 w-5 text-cyan-400" />
-                          </AvatarFallback>
-                        </Avatar>
-                        {conv.unreadCount > 0 && (
-                          <div className="absolute -top-1 -right-1 w-3 h-3 bg-cyan-500 rounded-full animate-pulse" data-testid={`unread-dot-${conv.id}`} />
-                        )}
+                <div>
+                  {directMessages.length > 0 && (
+                    <>
+                      <div className="px-4 pt-4 pb-2">
+                        <h3 className="text-xs font-semibold text-white/50 uppercase tracking-wide">Direct Messages</h3>
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className={`truncate transition-all duration-300 ${conv.unreadCount > 0 ? "font-bold text-white" : "font-medium"}`}>
-                            {conv.user?.firstName || "Customer"} {conv.user?.lastName || ""}
-                          </span>
-                          <span className="text-xs text-muted-foreground flex-shrink-0">
-                            {formatConversationDate(new Date(conv.lastMessageAt))}
-                          </span>
+                      {directMessages.map((conv) => (
+                        <div
+                          key={conv.id}
+                          className={`w-full p-4 text-left hover-elevate transition-all duration-300 group flex items-start gap-3 ${
+                            selectedConversation === conv.id 
+                              ? "bg-primary/10 border-l-2 border-primary" 
+                              : conv.unreadCount > 0
+                              ? "bg-cyan-500/5 border-l-2 border-cyan-500/50"
+                              : ""
+                          }`}
+                          data-testid={`conversation-item-${conv.id}`}
+                        >
+                          <button
+                            onClick={() => setSelectedConversation(conv.id)}
+                            className="flex-1 flex items-start gap-3 text-left"
+                          >
+                            <div className="relative">
+                              <Avatar className="h-10 w-10 border border-border/30">
+                                <AvatarImage src={conv.user?.profileImageUrl || undefined} />
+                                <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                                  <User className="h-5 w-5 text-cyan-400" />
+                                </AvatarFallback>
+                              </Avatar>
+                              {conv.unreadCount > 0 && (
+                                <div className="absolute -top-1 -right-1 w-3 h-3 bg-cyan-500 rounded-full animate-pulse" data-testid={`unread-dot-${conv.id}`} />
+                              )}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className={`truncate transition-all duration-300 ${conv.unreadCount > 0 ? "font-bold text-white" : "font-medium"}`}>
+                                  {conv.user?.firstName || "Customer"} {conv.user?.lastName || ""}
+                                </span>
+                                <span className="text-xs text-muted-foreground flex-shrink-0">
+                                  {formatConversationDate(new Date(conv.lastMessageAt))}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between mt-1">
+                                <span className={`text-sm transition-all duration-300 ${conv.unreadCount > 0 ? "text-cyan-400 font-medium" : "text-muted-foreground"} truncate`}>
+                                  {conv.unreadCount > 0 ? `${conv.unreadCount} new message${conv.unreadCount > 1 ? "s" : ""}` : "Click to view messages"}
+                                </span>
+                                {conv.unreadCount > 0 && (
+                                  <Badge className="bg-cyan-500 text-white h-5 min-w-5 flex items-center justify-center text-xs animate-pulse">
+                                    {conv.unreadCount}
+                                  </Badge>
+                                )}
+                              </div>
+                            </div>
+                          </button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedConversation(conv.id);
+                              deleteConversationMutation.mutate();
+                            }}
+                            disabled={deleteConversationMutation.isPending}
+                            className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-red-400 flex-shrink-0"
+                            data-testid={`button-delete-chat-${conv.id}`}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
                         </div>
-                        <div className="flex items-center justify-between mt-1">
-                          <span className={`text-sm transition-all duration-300 ${conv.unreadCount > 0 ? "text-cyan-400 font-medium" : "text-muted-foreground"} truncate`}>
-                            {conv.unreadCount > 0 ? `${conv.unreadCount} new message${conv.unreadCount > 1 ? "s" : ""}` : "Click to view messages"}
-                          </span>
-                          {conv.unreadCount > 0 && (
-                            <Badge className="bg-cyan-500 text-white h-5 min-w-5 flex items-center justify-center text-xs animate-pulse">
-                              {conv.unreadCount}
-                            </Badge>
-                          )}
-                        </div>
+                      ))}
+                    </>
+                  )}
+                  {bookingUpdates.length > 0 && (
+                    <>
+                      <div className="px-4 pt-4 pb-2">
+                        <h3 className="text-xs font-semibold text-white/50 uppercase tracking-wide">Booking Updates</h3>
                       </div>
-                    </button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedConversation(conv.id);
-                        deleteConversationMutation.mutate();
-                      }}
-                      disabled={deleteConversationMutation.isPending}
-                      className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-red-400 flex-shrink-0"
-                      data-testid={`button-delete-chat-${conv.id}`}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                ))
+                      {bookingUpdates.map((conv) => (
+                        <div
+                          key={conv.id}
+                          className={`w-full p-4 text-left hover-elevate transition-all duration-300 group flex items-start gap-3 ${
+                            selectedConversation === conv.id 
+                              ? "bg-primary/10 border-l-2 border-primary" 
+                              : conv.unreadCount > 0
+                              ? "bg-cyan-500/5 border-l-2 border-cyan-500/50"
+                              : ""
+                          }`}
+                          data-testid={`conversation-item-${conv.id}`}
+                        >
+                          <button
+                            onClick={() => setSelectedConversation(conv.id)}
+                            className="flex-1 flex items-start gap-3 text-left"
+                          >
+                            <div className="relative">
+                              <Avatar className="h-10 w-10 border border-border/30">
+                                <AvatarImage src={conv.user?.profileImageUrl || undefined} />
+                                <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                                  <User className="h-5 w-5 text-cyan-400" />
+                                </AvatarFallback>
+                              </Avatar>
+                              {conv.unreadCount > 0 && (
+                                <div className="absolute -top-1 -right-1 w-3 h-3 bg-cyan-500 rounded-full animate-pulse" data-testid={`unread-dot-${conv.id}`} />
+                              )}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className={`truncate transition-all duration-300 ${conv.unreadCount > 0 ? "font-bold text-white" : "font-medium"}`}>
+                                  {conv.user?.firstName || "Customer"} {conv.user?.lastName || ""}
+                                </span>
+                                <span className="text-xs text-muted-foreground flex-shrink-0">
+                                  {formatConversationDate(new Date(conv.lastMessageAt))}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between mt-1">
+                                <span className={`text-sm transition-all duration-300 ${conv.unreadCount > 0 ? "text-cyan-400 font-medium" : "text-muted-foreground"} truncate`}>
+                                  {conv.unreadCount > 0 ? `${conv.unreadCount} new message${conv.unreadCount > 1 ? "s" : ""}` : "Click to view messages"}
+                                </span>
+                                {conv.unreadCount > 0 && (
+                                  <Badge className="bg-cyan-500 text-white h-5 min-w-5 flex items-center justify-center text-xs animate-pulse">
+                                    {conv.unreadCount}
+                                  </Badge>
+                                )}
+                              </div>
+                            </div>
+                          </button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedConversation(conv.id);
+                              deleteConversationMutation.mutate();
+                            }}
+                            disabled={deleteConversationMutation.isPending}
+                            className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-red-400 flex-shrink-0"
+                            data-testid={`button-delete-chat-${conv.id}`}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                </div>
               )}
             </ScrollArea>
           </div>
@@ -385,7 +424,7 @@ export default function MechanicMessagesPage() {
                             className={`flex gap-2 mb-4 ${isMe ? "justify-end" : "justify-start"}`}
                             data-testid={`message-${msg.id}`}
                           >
-                            <div className={`max-w-xs`}>
+                            <div className={`max-w-[60%] lg:max-w-[70%]`}>
                               <div
                                 className={`rounded-2xl px-4 py-2 text-sm break-words backdrop-blur-sm border ${
                                   isMe
