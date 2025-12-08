@@ -1,0 +1,78 @@
+We have a bug in the messaging system:
+When the mechanic sends a message from the mechanic inbox, the message is incorrectly routed as if it came from the USER. The user receives their own message instead of receiving it from the mechanic.
+
+Fix the message routing logic with the following rules:
+
+------------------------------------------------------------
+1. CORRECT ROLE IDENTIFICATION
+------------------------------------------------------------
+• If the logged-in account is a MECHANIC, outgoing messages must always:
+   senderRole = "mechanic"
+   senderId = mechanicId
+   recipientRole = "user"
+   recipientId = customerId
+
+• If the logged-in account is a USER:
+   senderRole = "user"
+   senderId = userId
+   recipientRole = "mechanic"
+   recipientId = mechanicId
+
+Make sure the frontend AND backend pass the correct `senderRole` and `senderId`.
+
+------------------------------------------------------------
+2. STORE MESSAGES IN THE CORRECT THREAD
+------------------------------------------------------------
+Messages should be saved using a composite key:
+   conversationId = `${userId}-${mechanicId}`
+
+This prevents:
+✓ User messages from appearing in mechanic threads
+✓ Mechanic messages from appearing in user threads
+✓ Duplicate threads
+
+------------------------------------------------------------
+3. FIX THE SEND MESSAGE ENDPOINT
+------------------------------------------------------------
+Verify the message creation API does NOT infer the role incorrectly.
+
+It must use:
+- Authenticated account type (user or mechanic)
+- Correct senderRole
+- Correct senderId
+
+Make sure the backend is NOT doing:
+   senderId = currentUser.id (blindly)
+Instead, it must check the user’s role before assigning senderId.
+
+------------------------------------------------------------
+4. UI BEHAVIOR
+------------------------------------------------------------
+• Mechanic inbox: messages should appear as mechanic messages (right-aligned if needed).
+• User inbox: messages should appear as mechanic messages coming TO the user.
+• Do NOT mirror messages into the wrong conversation.
+
+------------------------------------------------------------
+5. FINAL CHECK
+------------------------------------------------------------
+Run these tests:
+
+Test A — Mechanic Inbox:
+1. Log in as mechanic
+2. Open customer conversation
+3. Send message
+EXPECTED: Customer receives message from mechanic, not from themselves.
+
+Test B — User Inbox:
+1. Log in as user
+2. Reply to mechanic
+EXPECTED: Mechanic receives message in their inbox, not in the user thread.
+
+Test C — Message Logs:
+Ensure each message carries:
+   senderId
+   senderRole
+   conversationId
+   timestamp
+
+Messages must never create duplicate conversation rows.

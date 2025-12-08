@@ -5196,22 +5196,27 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(403).json({ error: "Unauthorized - cannot send message in this conversation" });
       }
       
-      // Determine sender role and receiver
+      // Determine sender role, sender ID, and receiver ID
+      // ✅ CRITICAL FIX: Use mechanicId/customerId as senderId, NOT the auth userId
+      // This ensures messages align with the conversation's mechanicId/userId structure
       let senderRole = "client";
+      let senderId = customerId; // Default to customer
       let receiverId = mechanicId;
       
-      // If sender is the mechanic, senderRole = "mechanic", receiverId = customerId
+      // If sender is the mechanic, senderRole = "mechanic", senderId = mechanicId, receiverId = customerId
       if (isMechanic) {
         senderRole = "mechanic";
+        senderId = mechanicId;  // ✅ Use mechanicId, NOT userId
         receiverId = customerId;
       } else if (isCustomer) {
-        // If sender is customer, senderRole = "client", receiverId = mechanicUserId
+        // If sender is customer, senderRole = "client", senderId = customerId, receiverId = mechanicId
         senderRole = "client";
-        receiverId = mechanicUserId;
+        senderId = customerId;  // ✅ Use customerId (same as conversation.userId)
+        receiverId = mechanicId;
       }
       
-      // ✅ Create message - will be visible to BOTH sides
-      const message = await storage.createMessage(conversationId, userId, content.trim(), "text", receiverId, senderRole);
+      // ✅ Create message with correct senderId based on role
+      const message = await storage.createMessage(conversationId, senderId, content.trim(), "text", receiverId, senderRole);
       
       // ✅ Broadcast real-time notification to receiver via WebSocket
       const sender = await storage.getUser(userId);
@@ -5221,13 +5226,13 @@ You behave EXACTLY like a real professional mechanic.
           id: message.id,
           conversationId,
           content: content.trim(),
-          senderId: userId,
+          senderId: senderId, // ✅ Use correct senderId
           senderRole,
           type: "text",
           createdAt: message.createdAt,
           channel: "mechanic"
         }, {
-          id: userId,
+          id: senderId,
           firstName: sender?.firstName || "User",
           lastName: sender?.lastName || "",
           profileImage: sender?.profileImage
