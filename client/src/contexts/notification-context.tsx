@@ -128,13 +128,42 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         }
       }
       
+      // Directly update the message cache for the conversation
+      const queryKey = channel === 'vizo' 
+        ? ["/api/vizo/messages", message.conversationId, "messages"]
+        : ["/api/chat/conversations", message.conversationId, "messages"];
+      
+      queryClient.setQueryData(queryKey, (old: any) => {
+        if (!old || !old.messages) return old;
+        
+        // Check if message already exists to avoid duplicates
+        const exists = old.messages.some((m: any) => m.id === payload.id);
+        if (exists) return old;
+        
+        return {
+          ...old,
+          messages: [...old.messages, {
+            id: payload.id,
+            conversationId: payload.conversationId,
+            content: payload.content,
+            senderId: payload.senderId,
+            type: payload.type || "text",
+            imageUrl: payload.imageUrl,
+            channel: channel,
+            createdAt: payload.timestamp || new Date().toISOString(),
+            sender: payload.sender,
+            isRead: 0
+          }]
+        };
+      });
+      
       // Always update conversation lists and unread counts
       if (channel === 'vizo') {
-        await queryClient.refetchQueries({ queryKey: ["/messages/vizo"] });
-        await queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/vizo"] });
+        queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/vizo"] });
       } else {
-        await queryClient.refetchQueries({ queryKey: ["/messages/mechanics"] });
-        await queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/mechanic"] });
+        queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/mechanic"] });
       }
     } else if (event.type === 'conversation_update') {
       const { updateType } = event.payload || {};
