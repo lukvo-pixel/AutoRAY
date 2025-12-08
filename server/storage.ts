@@ -1460,7 +1460,7 @@ export class DatabaseStorage implements IStorage {
   async sendFriendMessage(conversationId: string, senderId: string, content: string, type: string = "text", imageUrl?: string): Promise<any> {
     const [message] = await db
       .insert(vizoMessages)
-      .values({ conversationId, senderId, content, type, imageUrl })
+      .values({ conversationId, senderId, content, type, imageUrl, channel: "vizo" })
       .returning();
     
     await db

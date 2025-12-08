@@ -270,10 +270,17 @@ export default function ChatPage() {
         return res.json();
       }
     },
-    onSuccess: async () => {
+    onSuccess: async (message: any) => {
       setMessageInput("");
-      // Refetch messages to keep them in UI while ensuring freshness
-      // This prevents messages from disappearing
+      // Optimistically add message to cache first
+      queryClient.setQueryData([activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"], (old: any) => {
+        if (!old || !old.messages) return old;
+        return {
+          ...old,
+          messages: [...old.messages, { ...message, channel: activeTab === "vizo" ? "vizo" : "mechanic" }]
+        };
+      });
+      // Then refetch to ensure server state is consistent
       await queryClient.refetchQueries({ 
         queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"] 
       });
