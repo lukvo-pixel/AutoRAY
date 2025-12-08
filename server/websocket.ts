@@ -175,7 +175,10 @@ class MessageWebSocketServer {
         content: message.content,
         message: message.content,
         timestamp: new Date().toISOString(),
-        sender: senderInfo
+        sender: senderInfo,
+        channel: message.channel || 'vizo',
+        id: message.id,
+        imageUrl: message.imageUrl
       }
     };
 
