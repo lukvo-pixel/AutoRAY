@@ -5200,7 +5200,7 @@ You behave EXACTLY like a real professional mechanic.
       // ✅ senderId MUST be the authenticated user's ID (valid user in users table)
       // Use senderRole to track if message is from mechanic or customer
       let senderRole = "client";
-      let receiverId = mechanicId;
+      let receiverId = mechanicUserId;
       
       // Determine actual receiver user ID
       if (isMechanic) {
@@ -5208,7 +5208,7 @@ You behave EXACTLY like a real professional mechanic.
         receiverId = customerId;
       } else {
         senderRole = "client";
-        receiverId = mechanicId;
+        receiverId = mechanicUserId;
       }
       
       // ✅ Create message with authenticated user's ID as senderId
@@ -5216,7 +5216,7 @@ You behave EXACTLY like a real professional mechanic.
       
       // ✅ Broadcast real-time notification to receiver via WebSocket
       const sender = await storage.getUser(userId);
-      const actualReceiverId = isMechanic ? customerId : mechanicUserId;
+      const actualReceiverId = receiverId;
       if (actualReceiverId) {
         messageWss.notifyNewMessage(actualReceiverId, {
           id: message.id,
