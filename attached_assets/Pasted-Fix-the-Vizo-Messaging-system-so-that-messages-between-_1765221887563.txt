@@ -1,0 +1,129 @@
+Fix the Vizo Messaging system so that messages between two real users work correctly across browsers.
+These bugs must be fixed and verified:
+
+🔴 Current Issues
+
+When a user sends a message → it briefly appears, then disappears and is not saved in the chat.
+
+The receiving user does not get notifications.
+
+The message does not show in the receiver’s chat thread.
+
+Multiple duplicated chat threads appear for the same two users.
+
+Read receipts / delivered status do not update.
+
+🛠 Required Fixes
+✔ 1️⃣ Make messages persist to the database
+
+Ensure /api/messages/send:
+
+Writes a Message record correctly
+
+Links to a single existing Conversation between the two users
+
+✔ 2️⃣ Conversation creation must be unique
+
+Only one thread per pair of users
+
+When sending a message, automatically create the conversation if it does not exist
+
+Normalize user IDs so ordering doesn’t matter:
+
+(min(senderId, receiverId), max(senderId, receiverId))
+
+Add a unique constraint so duplicates are impossible
+
+✔ 3️⃣ Update UI instantly after sending
+
+Optimistic render should not vanish
+
+After server confirmation, update message list
+
+✔ 4️⃣ Real-time delivery should work both ways
+
+Fix WebSocket or SSE subscription so:
+
+Sender sees their message instantly
+
+Receiver gets the message without refresh
+
+Update unread counters on receiver
+
+✔ 5️⃣ Notifications Panel Sync
+
+When a new message arrives:
+
+Add a notification event
+
+Increment unread badge counts
+
+Show preview text of latest message
+
+✔ 6️⃣ Mark messages as read correctly
+
+If receiver opens the chat:
+
+isRead = true
+
+readAt = NOW()
+
+Clear notification counter for that thread
+
+📌 Technical Requirements
+
+Unify database fields (example):
+
+Message
+
+id
+conversationId
+senderId
+receiverId
+content
+isRead (boolean)
+readAt (timestamp or null)
+createdAt
+
+
+Conversation
+
+id
+userAId
+userBId
+lastMessage
+lastMessageAt
+unreadCountForA
+unreadCountForB
+createdAt
+
+
+APIs to fix or verify
+
+POST /api/messages/send
+GET /api/messages/conversation/:id
+POST /api/conversations/start/:userId
+
+
+Frontend files to fix
+
+client/src/pages/messages/
+
+client/src/hooks/useMessages.ts (or similar messaging hook)
+
+client/src/components/chat/* UI auto-update
+
+🧪 Final Testing Steps (Do these before finishing)
+
+Use two users in two different browsers:
+
+Action	Expected Result
+User A sends “Hello”	Message stays visible instantly
+User B chat opens	“Hello” appears immediately
+User B notifications	Shows new message alert
+User B replies	User A receives instantly
+Close & reopen app	Full chat history loads
+
+NO disappearing messages.
+NO duplicate conversations.
+Notifications always update.
