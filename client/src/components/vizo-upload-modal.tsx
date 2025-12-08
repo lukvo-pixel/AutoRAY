@@ -74,22 +74,10 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
   // Create vizo mutation
   const createVizoMutation = useMutation({
     mutationFn: async (data: any) => {
-      console.log("[Vizo Mutation] Starting with data:", data);
-      try {
-        const response = await apiRequest("POST", "/api/vizos", data);
-        const result = await response.json();
-        console.log("[Vizo Mutation] Success response:", result);
-        return result;
-      } catch (error: any) {
-        console.error("[Vizo Mutation] Error during request:", error);
-        if (error.data?.message) {
-          throw new Error(error.data.message);
-        }
-        throw error;
-      }
+      const response = await apiRequest("POST", "/api/vizos", data);
+      return response.json();
     },
     onSuccess: () => {
-      console.log("[Vizo Mutation] onSuccess called");
       queryClient.invalidateQueries({ queryKey: ["/api/vizos"] });
       toast({
         title: "Success!",
@@ -99,10 +87,11 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
       onOpenChange(false);
     },
     onError: (error: any) => {
-      console.error("[Vizo Mutation] onError called:", error);
+      const errorMsg = error?.data?.message || error?.message || "Failed to publish Vizo clip.";
+      console.error("[Vizo Mutation Error]", errorMsg, error);
       toast({
         title: "Error",
-        description: error.message || "Failed to publish Vizo clip.",
+        description: errorMsg,
         variant: "destructive",
       });
     },
@@ -184,10 +173,8 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
         throw new Error(`Storage upload failed: ${uploadResponse.status}`);
       }
 
-      // Step 3: Create vizo record in database (using direct fetch for debugging)
-      console.log("[Vizo Upload] Creating vizo record with fileURL:", fileURL);
-      
-      const vizoData = {
+      // Step 3: Create vizo record in database
+      await createVizoMutation.mutateAsync({
         mediaUrl: fileURL,
         mediaType,
         title: title.trim() || "Untitled Clip",
@@ -195,37 +182,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
         location: location.trim() || undefined,
         vehicleId: selectedVehicleId,
         clipMods: mods && mods.length > 0 ? mods : undefined,
-      };
-      
-      console.log("[Vizo Upload] Sending POST /api/vizos with data:", vizoData);
-      
-      const vizoResponse = await fetch("/api/vizos", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(vizoData),
       });
-      
-      console.log("[Vizo Upload] Response status:", vizoResponse.status);
-      
-      if (!vizoResponse.ok) {
-        const errorData = await vizoResponse.json();
-        console.error("[Vizo Upload] Server error:", errorData);
-        throw new Error(errorData.message || `Server error: ${vizoResponse.status}`);
-      }
-      
-      const result = await vizoResponse.json();
-      console.log("[Vizo Upload] Success! Created vizo:", result);
-      
-      queryClient.invalidateQueries({ queryKey: ["/api/vizos"] });
-
-      toast({
-        title: "Success!",
-        description: "Your clip has been published to the feed!",
-      });
-
-      resetForm();
-      onOpenChange(false);
     } catch (err: any) {
       console.error("[Vizo Upload] Error:", err);
       toast({
