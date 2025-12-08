@@ -769,7 +769,7 @@ export default function AIAssistant() {
         onClick={closeDrawer}
       />
 
-      <div className="min-h-full flex flex-col overflow-hidden">
+      <div className="h-screen flex flex-col overflow-hidden">
         {/* Animated background effects */}
         <div className="fixed inset-0 pointer-events-none overflow-hidden rounded-lg">
           <div className="absolute inset-0" style={{
@@ -779,7 +779,7 @@ export default function AIAssistant() {
         </div>
 
         {/* Three-Column Layout */}
-        <div className="relative z-10 h-full flex flex-col">
+        <div className="relative z-10 flex-1 flex flex-col">
         {/* Header */}
         <div className="flex-shrink-0 border-b border-primary/10 bg-background backdrop-blur-sm px-6 py-4">
           <div className="flex items-center justify-between">
