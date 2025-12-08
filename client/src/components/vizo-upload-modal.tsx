@@ -237,10 +237,9 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto">
-          {/* STEP 1: Upload */}
+        {/* STEP 1: Upload */}
           {step === 1 && (
-            <div className="space-y-4">
+            <div className="space-y-4 max-h-[calc(90vh-160px)] overflow-y-auto">
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="media-type" className="text-sm font-medium">
@@ -334,7 +333,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
 
         {/* STEP 2: Tag Vehicle */}
         {step === 2 && (
-          <div className="space-y-4">
+          <div className="space-y-4 max-h-[calc(90vh-160px)] overflow-y-auto">
             {vehiclesError && (
               <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-md text-sm text-red-400">
                 Error loading vehicles: {vehiclesError?.message || "Unknown error"}
@@ -403,7 +402,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
 
         {/* STEP 3: Add Mods */}
         {step === 3 && (
-          <div className="space-y-4">
+          <div className="space-y-4 max-h-[calc(90vh-160px)] overflow-y-auto">
             <div className="bg-white/5 border border-cyan-400/20 rounded-lg p-4">
               <h4 className="font-semibold text-sm mb-3">Add Mods to Your Build</h4>
 
@@ -417,7 +416,7 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
                       <SelectTrigger id="mod-type" className="mt-1 h-9 text-sm">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent className="z-[100]">
+                      <SelectContent position="popper" sideOffset={4} className="z-[100]">
                         {MOD_TYPES.map((type) => (
                           <SelectItem key={type} value={type}>
                             {type}
@@ -558,7 +557,6 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
             </Card>
           </div>
         )}
-        </div>
 
         <DialogFooter className="flex gap-2 mt-4 pt-4 border-t">
           <Button
