@@ -59,19 +59,35 @@ export function CombinedThemeSettings() {
 
           {/* Global Theme Section */}
           <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-3">
               {Object.entries(GLOBAL_THEMES).map(([key, theme]) => (
                 <button
                   key={key}
                   onClick={() => handleGlobalTheme(key)}
-                  className={`px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                  className={`relative overflow-hidden rounded-lg transition-all ${
                     globalTheme === key
-                      ? "theme-option-selected text-white"
-                      : "border border-white/10 text-white/70 hover:text-white/90"
+                      ? "ring-2 ring-white/60"
+                      : "hover:ring-1 hover:ring-white/30"
                   }`}
                   data-testid={`button-global-theme-${key}`}
                 >
-                  {theme.name} {key === "electricPurple" && "(default)"}
+                  {/* Card body with primary/secondary gradient */}
+                  <div
+                    className="h-20 flex flex-col items-center justify-center gap-2 p-3"
+                    style={{
+                      background: `linear-gradient(135deg, ${theme.primary} 0%, ${theme.secondary} 100%)`,
+                    }}
+                  >
+                    {/* Accent color preview dot */}
+                    <div
+                      className="w-3 h-3 rounded-full shadow-lg"
+                      style={{ backgroundColor: theme.accent }}
+                    />
+                    {/* Theme name */}
+                    <div className="text-xs font-semibold text-white/90 text-center leading-tight">
+                      {theme.name}
+                    </div>
+                  </div>
                 </button>
               ))}
             </div>
