@@ -3878,6 +3878,7 @@ You behave EXACTLY like a real professional mechanic.
         location: req.body.location?.trim() || undefined,
         vehicleId: req.body.vehicleId || undefined,
         clipMods: req.body.clipMods || undefined,
+        carListing: req.body.carListing || undefined,
         tags: req.body.tags || undefined,
         isPublic: 1,
       };

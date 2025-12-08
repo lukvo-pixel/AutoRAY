@@ -429,6 +429,7 @@ export const userVizos = pgTable("user_vizos", {
   listingId: varchar("listing_id").references(() => carListings.id, { onDelete: "set null" }),
   location: varchar("location"),
   clipMods: jsonb("clip_mods"),
+  carListing: jsonb("car_listing"),
   tags: text("tags").array(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -448,6 +449,17 @@ export const insertUserVizoSchema = createInsertSchema(userVizos).omit({
   updatedAt: true,
 }).extend({
   listingId: z.string().optional(),
+  carListing: z.object({
+    price: z.number().positive().optional(),
+    negotiable: z.boolean().optional(),
+    photos: z.array(z.string()).optional(),
+    condition: z.enum(["excellent", "good", "fair"]).optional(),
+    mileage: z.number().int().nonnegative().optional(),
+    vin: z.string().max(17).optional(),
+    description: z.string().max(2000).optional(),
+    city: z.string().max(100).optional(),
+    state: z.string().max(100).optional(),
+  }).optional(),
 });
 
 export type InsertUserVizo = z.infer<typeof insertUserVizoSchema>;

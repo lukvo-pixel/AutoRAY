@@ -9,6 +9,7 @@ interface VizoClipInfoProps {
   vehicleType?: string;
   currentMileage?: number;
   mods: any[];
+  carListing?: any;
   onViewBuild: () => void;
 }
 
@@ -19,30 +20,53 @@ export function VizoClipInfo({
   vehicleType,
   currentMileage,
   mods,
+  carListing,
   onViewBuild,
 }: VizoClipInfoProps) {
-  if (!vehicleMake) return null;
+  if (!vehicleMake && !carListing) return null;
 
   return (
     <div className="space-y-2 mt-3 p-3 rounded-lg bg-white/5 border border-cyan-400/20">
+      {/* Car Listing Info */}
+      {carListing && (
+        <div className="space-y-2 pb-2 border-b border-white/10">
+          <div className="text-sm font-semibold">For Sale</div>
+          <div className="text-lg font-bold text-green-400">${carListing.price?.toLocaleString()}</div>
+          {carListing.negotiable && (
+            <Badge variant="outline" className="text-xs">Negotiable</Badge>
+          )}
+          <div className="text-xs text-muted-foreground">
+            {carListing.mileage?.toLocaleString()} miles • {carListing.condition}
+          </div>
+          {carListing.city && (
+            <div className="text-xs text-muted-foreground">{carListing.city}, {carListing.state}</div>
+          )}
+          {carListing.description && (
+            <p className="text-xs text-white/70">{carListing.description}</p>
+          )}
+        </div>
+      )}
+
       {/* Vehicle Info */}
-      <div className="flex items-center justify-between">
-        <div className="text-sm font-semibold">
-          {vehicleYear} {vehicleMake} {vehicleModel}
+      {vehicleMake && (
+        <div className="flex items-center justify-between">
+          <div className="text-sm font-semibold">
+            {vehicleYear} {vehicleMake} {vehicleModel}
+          </div>
+          <div className="flex gap-1">
+            {vehicleType && (
+              <Badge variant="outline" className="capitalize text-xs">
+                {vehicleType}
+              </Badge>
+            )}
+            {currentMileage !== undefined && (
+              <Badge variant="outline" className="text-xs">
+                {currentMileage.toLocaleString()} mi
+              </Badge>
+            )}
+          </div>
         </div>
-        <div className="flex gap-1">
-          {vehicleType && (
-            <Badge variant="outline" className="capitalize text-xs">
-              {vehicleType}
-            </Badge>
-          )}
-          {currentMileage !== undefined && (
-            <Badge variant="outline" className="text-xs">
-              {currentMileage.toLocaleString()} mi
-            </Badge>
-          )}
-        </div>
-      </div>
+      )}
 
       {/* Mods Preview */}
       {mods.length > 0 && (

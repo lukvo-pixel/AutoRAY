@@ -59,6 +59,17 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
     link: "",
   });
 
+  const [listingEnabled, setListingEnabled] = useState(false);
+  const [listingPrice, setListingPrice] = useState("");
+  const [listingNegotiable, setListingNegotiable] = useState(false);
+  const [listingCondition, setListingCondition] = useState<"excellent" | "good" | "fair">("good");
+  const [listingMileage, setListingMileage] = useState("");
+  const [listingVin, setListingVin] = useState("");
+  const [listingDescription, setListingDescription] = useState("");
+  const [listingCity, setListingCity] = useState("");
+  const [listingState, setListingState] = useState("");
+  const [listingPhotos, setListingPhotos] = useState<File[]>([]);
+
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { user } = useAuth();
@@ -185,6 +196,19 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
       if (description.trim()) vizoPayload.description = description.trim();
       if (location.trim()) vizoPayload.location = location.trim();
       if (mods && mods.length > 0) vizoPayload.clipMods = mods;
+      if (listingEnabled) {
+        vizoPayload.carListing = {
+          price: listingPrice ? parseFloat(listingPrice) : undefined,
+          negotiable: listingNegotiable,
+          photos: [],
+          condition: listingCondition,
+          mileage: listingMileage ? parseInt(listingMileage) : undefined,
+          vin: listingVin || undefined,
+          description: listingDescription.trim() || undefined,
+          city: listingCity.trim() || undefined,
+          state: listingState.trim() || undefined,
+        };
+      }
       
       console.log("[Vizo Publish] Payload:", JSON.stringify(vizoPayload, null, 2));
       console.log("[Vizo Publish] Making mutateAsync call...");
@@ -237,6 +261,16 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
     setSelectedVehicleId("");
     setMods([]);
     setNewMod({ type: "", brand: "", name: "", link: "" });
+    setListingEnabled(false);
+    setListingPrice("");
+    setListingNegotiable(false);
+    setListingCondition("good");
+    setListingMileage("");
+    setListingVin("");
+    setListingDescription("");
+    setListingCity("");
+    setListingState("");
+    setListingPhotos([]);
   };
 
   const selectedVehicle = vehicles.find((v) => v.id === selectedVehicleId);
@@ -519,6 +553,129 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
                 </div>
               </div>
             )}
+
+            {/* CAR LISTING SECTION */}
+            <div className="space-y-4 mt-6 pt-6 border-t border-white/10">
+              <div className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  id="listing-toggle"
+                  checked={listingEnabled}
+                  onChange={(e) => setListingEnabled(e.target.checked)}
+                  className="h-4 w-4"
+                  data-testid="toggle-listing-enabled"
+                />
+                <Label htmlFor="listing-toggle" className="text-sm font-medium cursor-pointer">
+                  List this car for sale
+                </Label>
+              </div>
+
+              {listingEnabled && (
+                <div className="space-y-3 bg-white/5 border border-white/10 rounded-lg p-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label htmlFor="listing-price" className="text-xs font-medium">Price ($)</Label>
+                      <Input
+                        id="listing-price"
+                        type="number"
+                        placeholder="0"
+                        value={listingPrice}
+                        onChange={(e) => setListingPrice(e.target.value)}
+                        className="mt-1 h-9 text-sm"
+                        data-testid="input-listing-price"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="listing-condition" className="text-xs font-medium">Condition</Label>
+                      <Select value={listingCondition} onValueChange={(v: any) => setListingCondition(v)}>
+                        <SelectTrigger id="listing-condition" className="mt-1 h-9">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="z-[100]">
+                          <SelectItem value="excellent">Excellent</SelectItem>
+                          <SelectItem value="good">Good</SelectItem>
+                          <SelectItem value="fair">Fair</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="listing-mileage" className="text-xs font-medium">Mileage</Label>
+                    <Input
+                      id="listing-mileage"
+                      type="number"
+                      placeholder="0"
+                      value={listingMileage}
+                      onChange={(e) => setListingMileage(e.target.value)}
+                      className="mt-1 h-9 text-sm"
+                      data-testid="input-listing-mileage"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="listing-vin" className="text-xs font-medium">VIN (Optional)</Label>
+                    <Input
+                      id="listing-vin"
+                      placeholder="17-character VIN"
+                      value={listingVin}
+                      onChange={(e) => setListingVin(e.target.value)}
+                      className="mt-1 h-9 text-sm"
+                      data-testid="input-listing-vin"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="listing-description" className="text-xs font-medium">Description</Label>
+                    <Textarea
+                      id="listing-description"
+                      placeholder="Tell buyers about your car..."
+                      value={listingDescription}
+                      onChange={(e) => setListingDescription(e.target.value)}
+                      className="mt-1 min-h-20 text-sm"
+                      data-testid="input-listing-description"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label htmlFor="listing-city" className="text-xs font-medium">City</Label>
+                      <Input
+                        id="listing-city"
+                        placeholder="City"
+                        value={listingCity}
+                        onChange={(e) => setListingCity(e.target.value)}
+                        className="mt-1 h-9 text-sm"
+                        data-testid="input-listing-city"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="listing-state" className="text-xs font-medium">State</Label>
+                      <Input
+                        id="listing-state"
+                        placeholder="State"
+                        value={listingState}
+                        onChange={(e) => setListingState(e.target.value)}
+                        className="mt-1 h-9 text-sm"
+                        data-testid="input-listing-state"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      id="listing-negotiable"
+                      checked={listingNegotiable}
+                      onChange={(e) => setListingNegotiable(e.target.checked)}
+                      className="h-4 w-4"
+                      data-testid="toggle-listing-negotiable"
+                    />
+                    <Label htmlFor="listing-negotiable" className="text-xs font-medium cursor-pointer">Price negotiable</Label>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
