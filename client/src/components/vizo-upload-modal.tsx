@@ -167,12 +167,11 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
       const uploadResponse = await fetch(uploadURL, {
         method: "PUT",
         body: mediaFile,
-        headers: {
-          "Content-Type": mediaFile.type,
-        },
       });
 
       if (!uploadResponse.ok) {
+        const msg = await uploadResponse.text();
+        console.log("UploadError", uploadResponse.status, msg);
         throw new Error(`Storage upload failed: ${uploadResponse.status}`);
       }
 
