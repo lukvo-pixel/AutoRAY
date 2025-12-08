@@ -222,78 +222,12 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
         <DialogHeader className="mb-4">
           <DialogTitle>Create Vizo Clip</DialogTitle>
           <DialogDescription>
-            Step {step} of 4 • {step === 1 ? "Select Vehicle" : step === 2 ? "Upload Media" : step === 3 ? "Add Mods" : "Publish"}
+            Step {step} of 4 • {step === 1 ? "Upload Media" : step === 2 ? "Select Vehicle" : step === 3 ? "Add Mods" : "Publish"}
           </DialogDescription>
         </DialogHeader>
 
-        {/* STEP 1: Tag Vehicle */}
+        {/* STEP 1: Upload Media */}
           {step === 1 && (
-          <div className="space-y-4">
-            {vehiclesError && (
-              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-md text-sm text-red-400">
-                Error loading vehicles: {vehiclesError?.message || "Unknown error"}
-              </div>
-            )}
-            
-            <div>
-              <Label htmlFor="vehicle-select" className="text-sm font-medium">
-                Select Your Vehicle
-              </Label>
-              
-              {vehicles.length === 0 && !isLoadingVehicles && !vehiclesError ? (
-                <div className="mt-2 p-4 bg-blue-500/10 border border-blue-500/30 rounded-md text-sm text-blue-400">
-                  <p className="mb-2">No vehicles found. Please add a vehicle first in your profile to create a Vizo clip.</p>
-                </div>
-              ) : (
-                <Select value={selectedVehicleId} onValueChange={setSelectedVehicleId} disabled={vehicles.length === 0 || isLoadingVehicles}>
-                  <SelectTrigger id="vehicle-select" className="mt-1" data-testid="select-vehicle">
-                    <SelectValue placeholder={isLoadingVehicles ? "Loading vehicles..." : vehicles.length === 0 ? "No vehicles available" : "Choose a vehicle..."} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {isLoadingVehicles && (
-                      <div className="p-2 text-sm text-muted-foreground">Loading vehicles...</div>
-                    )}
-                    {!isLoadingVehicles && vehicles.length > 0 && vehicles.map((v) => (
-                      <SelectItem key={v.id} value={v.id} data-testid={`option-vehicle-${v.id}`}>
-                        {v.year} {v.make} {v.model}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            </div>
-
-            {selectedVehicle && (
-              <Card className="bg-white/5 border-cyan-400/20">
-                <CardContent className="pt-6">
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Vehicle:</span>
-                      <span className="font-semibold">
-                        {selectedVehicle.year} {selectedVehicle.make} {selectedVehicle.model}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Fuel Type:</span>
-                      <Badge variant="outline" className="capitalize">
-                        {selectedVehicle.vehicleType}
-                      </Badge>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Mileage:</span>
-                      <span className="font-semibold">
-                        {selectedVehicle.currentMileage.toLocaleString()} mi
-                      </span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </div>
-        )}
-
-        {/* STEP 2: Upload Media */}
-          {step === 2 && (
             <div className="space-y-4 max-h-[calc(90vh-160px)] overflow-y-auto">
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -386,6 +320,71 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
           </div>
         )}
 
+        {/* STEP 2: Select Vehicle */}
+        {step === 2 && (
+          <div className="space-y-4">
+            {vehiclesError && (
+              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-md text-sm text-red-400">
+                Error loading vehicles: {vehiclesError?.message || "Unknown error"}
+              </div>
+            )}
+            
+            <div>
+              <Label htmlFor="vehicle-select" className="text-sm font-medium">
+                Select Your Vehicle
+              </Label>
+              
+              {vehicles.length === 0 && !isLoadingVehicles && !vehiclesError ? (
+                <div className="mt-2 p-4 bg-blue-500/10 border border-blue-500/30 rounded-md text-sm text-blue-400">
+                  <p className="mb-2">No vehicles found. Please add a vehicle first in your profile to create a Vizo clip.</p>
+                </div>
+              ) : (
+                <Select value={selectedVehicleId} onValueChange={setSelectedVehicleId} disabled={vehicles.length === 0 || isLoadingVehicles}>
+                  <SelectTrigger id="vehicle-select" className="mt-1" data-testid="select-vehicle">
+                    <SelectValue placeholder={isLoadingVehicles ? "Loading vehicles..." : vehicles.length === 0 ? "No vehicles available" : "Choose a vehicle..."} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {isLoadingVehicles && (
+                      <div className="p-2 text-sm text-muted-foreground">Loading vehicles...</div>
+                    )}
+                    {!isLoadingVehicles && vehicles.length > 0 && vehicles.map((v) => (
+                      <SelectItem key={v.id} value={v.id} data-testid={`option-vehicle-${v.id}`}>
+                        {v.year} {v.make} {v.model}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
+
+            {selectedVehicle && (
+              <Card className="bg-white/5 border-cyan-400/20">
+                <CardContent className="pt-6">
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Vehicle:</span>
+                      <span className="font-semibold">
+                        {selectedVehicle.year} {selectedVehicle.make} {selectedVehicle.model}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Fuel Type:</span>
+                      <Badge variant="outline" className="capitalize">
+                        {selectedVehicle.vehicleType}
+                      </Badge>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Mileage:</span>
+                      <span className="font-semibold">
+                        {selectedVehicle.currentMileage.toLocaleString()} mi
+                      </span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        )}
 
         {/* STEP 3: Add Mods */}
         {step === 3 && (
@@ -559,8 +558,8 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
             <Button
               onClick={() => setStep(step + 1)}
               disabled={
-                (step === 1 && !selectedVehicleId && vehicles.length > 0) ||
-                (step === 2 && !mediaFile) ||
+                (step === 1 && !mediaFile) ||
+                (step === 2 && !selectedVehicleId && vehicles.length > 0) ||
                 (step === 3 && false)
               }
               data-testid="button-next-step"
