@@ -522,6 +522,48 @@ export default function VehicleForm() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              {/* VIN Section - At the top */}
+              <div className="space-y-3">
+                <FormField
+                  control={form.control}
+                  name="vin"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>VIN (Optional)</FormLabel>
+                      <div className="flex gap-2">
+                        <FormControl>
+                          <Input
+                            placeholder="Enter 17-character VIN (optional)"
+                            data-testid="input-vin"
+                            maxLength={17}
+                            {...field}
+                            onChange={(e) => field.onChange(formatVIN(e.target.value))}
+                          />
+                        </FormControl>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={decodeVIN}
+                          disabled={isDecodingVin || !field.value || field.value.length !== 17}
+                          data-testid="button-decode-vin"
+                          className="flex-shrink-0"
+                        >
+                          {isDecodingVin ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Sparkles className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </div>
+                      <FormMessage />
+                      <p className="text-xs text-muted-foreground">
+                        VIN is optional and is only used to auto-fill vehicle specifications. It is not stored and not used to access ownership or history information.
+                      </p>
+                    </FormItem>
+                  )}
+                />
+              </div>
+
               {/* Vehicle Type */}
               <FormField
                 control={form.control}
@@ -1259,60 +1301,6 @@ export default function VehicleForm() {
                   )}
                 </div>
 
-                {/* VIN Section */}
-                <div className="space-y-3 border-t pt-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-sm font-medium">Auto-fill with VIN (Optional)</h4>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => form.setValue("vin", "")}
-                      data-testid="button-skip-vin"
-                      className="text-xs"
-                    >
-                      Skip VIN
-                    </Button>
-                  </div>
-
-                  <FormField
-                    control={form.control}
-                    name="vin"
-                    render={({ field }) => (
-                      <FormItem>
-                        <div className="flex gap-2">
-                          <FormControl>
-                            <Input
-                              placeholder="Enter 17-character VIN (optional)"
-                              data-testid="input-vin"
-                              maxLength={17}
-                              {...field}
-                              onChange={(e) => field.onChange(formatVIN(e.target.value))}
-                            />
-                          </FormControl>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            onClick={decodeVIN}
-                            disabled={isDecodingVin || !field.value || field.value.length !== 17}
-                            data-testid="button-decode-vin"
-                            className="flex-shrink-0"
-                          >
-                            {isDecodingVin ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <Sparkles className="h-4 w-4" />
-                            )}
-                          </Button>
-                        </div>
-                        <FormMessage />
-                        <p className="text-xs text-muted-foreground">
-                          VIN is optional and is only used to auto-fill vehicle specifications. It is not stored and not used to access ownership or history information.
-                        </p>
-                      </FormItem>
-                    )}
-                  />
-                </div>
               </div>
 
               <div className="flex gap-4 pt-4">
