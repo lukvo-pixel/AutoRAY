@@ -124,6 +124,7 @@ export default function Vizo() {
   const [carListingsByVizo, setCarListingsByVizo] = useState<Map<string, CarListing | null>>(new Map());
   const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
   const [isListingDrawerOpen, setIsListingDrawerOpen] = useState(false);
+  const [showCarListingPanel, setShowCarListingPanel] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
   const activePhotoIdRef = useRef<string | null>(null); // Track which photo's audio is playing
@@ -1467,6 +1468,170 @@ export default function Vizo() {
                 display: 'flex'
               }}
             >
+              {/* Flex wrapper for reel + sliding panel */}
+              <div className="flex relative h-full w-full">
+                {/* Sliding Left Panel - Car Listing Details */}
+                {vizo.listingId && (
+                  <div 
+                    className={`absolute left-0 top-0 h-full transition-transform duration-500 ease-in-out z-50 ${
+                      showCarListingPanel ? 'translate-x-0' : '-translate-x-full'
+                    }`}
+                    style={{
+                      width: '350px',
+                      background: 'rgba(0, 0, 0, 0.4)',
+                      backdropFilter: 'blur(20px)',
+                      borderRight: '1px solid rgba(255, 255, 255, 0.12)',
+                      boxShadow: '0 0 30px rgba(0, 0, 0, 0.5)',
+                      overflowY: 'auto'
+                    }}
+                    data-testid={`car-listing-panel-${vizo.id}`}
+                  >
+                    {/* Close Button */}
+                    <button
+                      onClick={() => setShowCarListingPanel(false)}
+                      className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 transition-all border border-white/20"
+                      data-testid="button-close-car-panel"
+                    >
+                      <X className="h-4 w-4 text-white" />
+                    </button>
+
+                    {/* Panel Content - Car Details */}
+                    {carListingsByVizo.get(vizo.id) ? (
+                      (() => {
+                        const listing = carListingsByVizo.get(vizo.id);
+                        if (!listing) return null;
+                        return (
+                          <div className="p-6 space-y-6">
+                            {/* Car Images */}
+                            {listing.photos && listing.photos.length > 0 && (
+                              <div className="space-y-2">
+                                <h3 className="text-white font-semibold text-sm">Photos</h3>
+                                <div className="flex gap-2 overflow-x-auto pb-2">
+                                  {listing.photos.map((photo, idx) => (
+                                    <img
+                                      key={idx}
+                                      src={photo}
+                                      alt={`Car ${idx}`}
+                                      className="h-20 w-20 rounded-lg object-cover flex-shrink-0 border border-white/20"
+                                    />
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Title */}
+                            {listing.title && (
+                              <div>
+                                <h2 className="text-white font-bold text-lg" data-testid={`text-listing-title-${vizo.id}`}>
+                                  {listing.title}
+                                </h2>
+                              </div>
+                            )}
+
+                            {/* Price */}
+                            {listing.price && (
+                              <div className="bg-white/5 rounded-lg p-3 border border-white/10">
+                                <p className="text-white/70 text-xs mb-1">Price</p>
+                                <p className="text-cyan-400 font-bold text-lg" data-testid={`text-listing-price-${vizo.id}`}>
+                                  ${listing.price.toLocaleString()}
+                                </p>
+                              </div>
+                            )}
+
+                            {/* Details Grid */}
+                            <div className="grid grid-cols-2 gap-3">
+                              {listing.year && (
+                                <div className="bg-white/5 rounded-lg p-3 border border-white/10">
+                                  <p className="text-white/70 text-xs mb-1">Year</p>
+                                  <p className="text-white font-semibold" data-testid={`text-listing-year-${vizo.id}`}>
+                                    {listing.year}
+                                  </p>
+                                </div>
+                              )}
+                              {listing.mileage && (
+                                <div className="bg-white/5 rounded-lg p-3 border border-white/10">
+                                  <p className="text-white/70 text-xs mb-1">Mileage</p>
+                                  <p className="text-white font-semibold" data-testid={`text-listing-mileage-${vizo.id}`}>
+                                    {listing.mileage.toLocaleString()} mi
+                                  </p>
+                                </div>
+                              )}
+                              {listing.condition && (
+                                <div className="bg-white/5 rounded-lg p-3 border border-white/10">
+                                  <p className="text-white/70 text-xs mb-1">Condition</p>
+                                  <Badge variant="outline" className="text-white/80">
+                                    {listing.condition}
+                                  </Badge>
+                                </div>
+                              )}
+                              {listing.transmission && (
+                                <div className="bg-white/5 rounded-lg p-3 border border-white/10">
+                                  <p className="text-white/70 text-xs mb-1">Transmission</p>
+                                  <p className="text-white font-semibold" data-testid={`text-listing-transmission-${vizo.id}`}>
+                                    {listing.transmission}
+                                  </p>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Location */}
+                            {listing.location && (
+                              <div className="bg-white/5 rounded-lg p-3 border border-white/10">
+                                <p className="text-white/70 text-xs mb-1">Location</p>
+                                <p className="text-white text-sm" data-testid={`text-listing-location-${vizo.id}`}>
+                                  {listing.location}
+                                </p>
+                              </div>
+                            )}
+
+                            {/* Description */}
+                            {listing.description && (
+                              <div className="bg-white/5 rounded-lg p-3 border border-white/10">
+                                <p className="text-white/70 text-xs mb-2">Description</p>
+                                <p className="text-white/90 text-sm leading-relaxed" data-testid={`text-listing-description-${vizo.id}`}>
+                                  {listing.description}
+                                </p>
+                              </div>
+                            )}
+
+                            {/* Negotiable Badge */}
+                            {listing.negotiable && (
+                              <Badge className="w-full justify-center bg-green-500/20 text-green-300 border-green-500/40">
+                                Price Negotiable
+                              </Badge>
+                            )}
+
+                            {/* View Full Listing Button */}
+                            <Button 
+                              onClick={() => {
+                                setSelectedListingId(vizo.listingId);
+                                setIsListingDrawerOpen(true);
+                              }}
+                              className="w-full bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40"
+                              data-testid={`button-view-listing-${vizo.id}`}
+                            >
+                              View Full Listing
+                            </Button>
+                          </div>
+                        );
+                      })()
+                    ) : (
+                      <div className="p-6 text-center text-white/60">
+                        <p>Loading car details...</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Reel Container - Shifts right when panel opens */}
+                <div 
+                  className={`relative flex items-center justify-center flex-1 transition-all duration-500 ease-in-out ${
+                    showCarListingPanel ? '' : ''
+                  }`}
+                  style={{
+                    marginLeft: showCarListingPanel ? '350px' : '0'
+                  }}
+                >
               {/* TikTok-Style Vertical Reel Container - Responsive size for all devices */}
               <div 
                 className="relative flex items-center justify-center w-full h-full px-4"
@@ -1598,7 +1763,7 @@ export default function Vizo() {
                       })()}
                     </button>
 
-                    {/* DARK-GLASS TAB - LEFT SIDE - CLICKABLE TO OPEN LISTING DRAWER */}
+                    {/* DARK-GLASS TAB - LEFT SIDE - CLICKABLE TO TOGGLE LISTING PANEL */}
                     {vizo.listingId && (
                       <div
                         className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 hidden md:flex z-40"
@@ -1613,10 +1778,7 @@ export default function Vizo() {
                           transition: 'all 300ms ease-out',
                           cursor: 'pointer',
                         }}
-                        onClick={() => {
-                          setSelectedListingId(vizo.listingId);
-                          setIsListingDrawerOpen(true);
-                        }}
+                        onClick={() => setShowCarListingPanel(!showCarListingPanel)}
                         onMouseEnter={(e) => {
                           const el = e.currentTarget as HTMLElement;
                           el.style.transform = 'translateY(-50%) scale(1.05)';
@@ -1633,7 +1795,7 @@ export default function Vizo() {
                       />
                     )}
 
-                    {/* DARK-GLASS TAB - MOBILE VERSION - CLICKABLE TO OPEN LISTING DRAWER */}
+                    {/* DARK-GLASS TAB - MOBILE VERSION - CLICKABLE TO TOGGLE LISTING PANEL */}
                     {vizo.listingId && (
                       <div
                         className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 md:hidden z-40"
@@ -1648,10 +1810,7 @@ export default function Vizo() {
                           transition: 'all 300ms ease-out',
                           cursor: 'pointer',
                         }}
-                        onClick={() => {
-                          setSelectedListingId(vizo.listingId);
-                          setIsListingDrawerOpen(true);
-                        }}
+                        onClick={() => setShowCarListingPanel(!showCarListingPanel)}
                         onMouseEnter={(e) => {
                           const el = e.currentTarget as HTMLElement;
                           el.style.transform = 'translateY(-50%) scale(1.05)';
@@ -1798,6 +1957,7 @@ export default function Vizo() {
                       </p>
                     )}
                   </div>
+                </div>
                 </div>
               </div>
 
