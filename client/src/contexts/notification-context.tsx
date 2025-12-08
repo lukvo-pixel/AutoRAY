@@ -88,10 +88,14 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const handleIncomingMessage = useCallback(async (event: MessageEvent) => {
     // Handle both 'new_message' and 'new_notification' event types for message delivery
     if ((event.type === 'new_message' || (event.type === 'new_notification' && event.payload?.type === 'message')) && event.payload) {
-      const payload = event.type === 'new_message' ? event.payload : event.payload;
-      const message = payload.message || payload;
+      const payload = event.payload;
+      const message = {
+        conversationId: payload.conversationId,
+        content: payload.content,
+        channel: payload.channel || 'vizo'
+      };
       const sender = payload.sender;
-      const channel = message.channel || 'vizo';
+      const channel = message.channel;
       
       const isCurrentConversation = activeConversationRef.current === message.conversationId;
       
@@ -103,12 +107,25 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
             : ["/api/chat/conversations", message.conversationId, "messages"]
         });
       } else {
-        const id = addNotification({
+        // Add toast notification
+        addNotification({
           title: `New message from ${sender?.firstName || 'Someone'}`,
           description: message.content?.substring(0, 100) || 'New message',
           type: 'info',
           duration: 5000
         }, { skipIfConversationOpen: true, conversationId: message.conversationId, activeTab: channel });
+        
+        // Add banner notification
+        if (addBannerRef.current) {
+          addBannerRef.current({
+            senderId: payload.senderId || sender?.id || '',
+            senderName: payload.senderName || sender?.firstName || 'Someone',
+            senderAvatar: sender?.profileImage || null,
+            messagePreview: message.content?.substring(0, 100) || 'New message',
+            conversationId: message.conversationId,
+            channel: channel as "vizo" | "mechanic"
+          });
+        }
       }
       
       // Always update conversation lists and unread counts
