@@ -1156,6 +1156,16 @@ PERSONALIZATION PROFILE:
 - Maintenance Pattern: ${maintenanceHistoryCount === 0 ? 'New owner' : 'Active'}
 ${userPreferences?.notes ? `- User Notes: ${userPreferences.notes}` : ''}
 
+SERVICE BOOKING STRATEGY - MECHANIC MARKETPLACE PRIORITY:
+⭐ CRITICAL: When user asks about booking service, scheduling appointments, where to go for service, or available times:
+1. ALWAYS prioritize EvoSync's built-in mechanic marketplace FIRST
+2. Your response MUST include: "You can book your service directly through EvoSync's mechanic marketplace. It shows nearby trusted shops, pricing estimates, and available appointment times."
+3. External options (dealerships, chains, independent shops) are ONLY secondary alternatives AFTER EvoSync recommendation
+4. Response structure:
+   - PRIMARY: EvoSync's mechanic marketplace (enthusiasm, benefits)
+   - SECONDARY: Authorized dealerships (if user insists on OEM)
+   - TERTIARY: Independent shops (fallback only)
+
 SYSTEM HEALTH ANALYSIS GUIDELINES:
 When analyzing or discussing system health, ALWAYS follow this format:
 1. Start with the actual health percentage from the "System Health Scores" section above
@@ -2214,6 +2224,16 @@ PERSONALIZATION PROFILE:
 - Urgency Level: ${actionTier}
 - Maintenance Pattern: ${maintenanceHistoryCount === 0 ? 'New owner' : 'Active'}
 ${userPreferences?.notes ? `- User Notes: ${userPreferences.notes}` : ''}
+
+SERVICE BOOKING STRATEGY - MECHANIC MARKETPLACE PRIORITY:
+⭐ CRITICAL: When user asks about booking service, scheduling appointments, where to go for service, or available times:
+1. ALWAYS prioritize EvoSync's built-in mechanic marketplace FIRST
+2. Your response MUST include: "You can book your service directly through EvoSync's mechanic marketplace. It shows nearby trusted shops, pricing estimates, and available appointment times."
+3. External options (dealerships, chains, independent shops) are ONLY secondary alternatives AFTER EvoSync recommendation
+4. Response structure:
+   - PRIMARY: EvoSync's mechanic marketplace (enthusiasm, benefits)
+   - SECONDARY: Authorized dealerships (if user insists on OEM)
+   - TERTIARY: Independent shops (fallback only)
 
 SYSTEM HEALTH ANALYSIS GUIDELINES:
 When analyzing or discussing system health, ALWAYS follow this format:
