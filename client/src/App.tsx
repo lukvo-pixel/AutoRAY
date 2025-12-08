@@ -350,6 +350,17 @@ function AppContent() {
   // SSE listener for real-time prediction updates (continues even when tab changes)
   usePredictionSSE(isAuthenticated);
 
+  // Prefetch Vizo clips as soon as user is authenticated for instant loading
+  useEffect(() => {
+    if (isAuthenticated) {
+      queryClient.prefetchQuery({
+        queryKey: ["/api/vizos"],
+        queryFn: () => fetch("/api/vizos", { credentials: "include" }).then(r => r.json()),
+        staleTime: 1000 * 60 * 5, // 5 minutes
+      });
+    }
+  }, [isAuthenticated]);
+
   // Load saved themes on mount and whenever they change
   useEffect(() => {
     loadSavedThemes();

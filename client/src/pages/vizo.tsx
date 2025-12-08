@@ -160,11 +160,12 @@ export default function Vizo() {
     }
   }, [location]);
 
-  // Fetch user vizos
+  // Fetch user vizos - use cached data for instant loading
   const { data: userVizos = [], isLoading, refetch } = useQuery<UserVizo[]>({
     queryKey: ["/api/vizos"],
-    staleTime: 0,
-    gcTime: 0,
+    queryFn: () => fetch("/api/vizos", { credentials: "include" }).then(r => r.json()),
+    initialData: () => queryClient.getQueryData<UserVizo[]>(["/api/vizos"]) || [],
+    staleTime: 1000 * 30, // 30 seconds
     refetchInterval: 5000,
   });
 
