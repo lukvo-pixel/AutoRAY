@@ -99,10 +99,14 @@ export default function VehicleForm() {
     setIsDecodingVin(true);
 
     try {
-      const res = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValuesExtended/${vin}?format=json`);
+      // Use backend proxy to avoid CORS issues with NHTSA API
+      const res = await fetch(`/api/nhtsa/decode-vin/${vin}`, {
+        credentials: 'include',
+      });
       
       if (!res.ok) {
-        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.message || `HTTP ${res.status}: ${res.statusText}`);
       }
       
       const data = await res.json();

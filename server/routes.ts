@@ -1388,6 +1388,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // VIN Decode endpoint - proxies NHTSA API to avoid CORS issues
+  app.get("/api/nhtsa/decode-vin/:vin", isAuthenticated, async (req: any, res) => {
+    try {
+      const { vin } = req.params;
+      
+      if (!vin || vin.length !== 17) {
+        return res.status(400).json({ error: "Invalid VIN. Must be 17 characters." });
+      }
+
+      const url = `https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValuesExtended/${vin}?format=json`;
+      const response = await fetch(url, {
+        headers: {
+          'Accept': 'application/json',
+          'User-Agent': 'EvoSync/1.0 (AutoRAY Automotive Platform)',
+        },
+      });
+      
+      if (!response.ok) {
+        throw new Error(`NHTSA API error: ${response.status} ${response.statusText}`);
+      }
+      
+      const data = await response.json();
+      res.json(data);
+    } catch (error: any) {
+      console.error("Error decoding VIN:", error);
+      res.status(500).json({ error: "Failed to decode VIN", message: error.message });
+    }
+  });
+
   // Market Valuation Endpoints
   // GET /api/valuation/:vehicleId - Get current market valuation
   app.get("/api/valuation/:vehicleId", isAuthenticated, async (req: any, res) => {
