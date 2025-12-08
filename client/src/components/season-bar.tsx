@@ -156,10 +156,10 @@ export function SeasonBar() {
               {/* WINTER SNOWFLAKES - Large, multi-shaped, layered */}
               {season.id === "winter" && (
                 <div className="absolute inset-0 overflow-hidden">
-                  {[...Array(20)].map((_, i) => {
+                  {[...Array(14)].map((_, i) => {
                     const size = 6 + Math.random() * 8; // 6-14px
-                    const delay = Math.random() * 4;
-                    const duration = 12 + Math.random() * 6; // 12-18s
+                    const delay = Math.random() * 6;
+                    const duration = 16 + Math.random() * 8; // 16-24s
                     const txAmount = (Math.random() - 0.5) * 40; // Random horizontal drift
                     const isLarge = i % 3 === 0;
                     const shapeType = i % 3; // 0: 4-point, 1: 6-point, 2: dot
@@ -203,10 +203,10 @@ export function SeasonBar() {
               {/* SPRING PETALS - Soft, pastel, floating */}
               {season.id === "spring" && (
                 <div className="absolute inset-0 overflow-hidden">
-                  {[...Array(18)].map((_, i) => {
+                  {[...Array(12)].map((_, i) => {
                     const size = 3 + (i % 3) * 2; // 3px, 5px, 7px
-                    const delay = Math.random() * 5;
-                    const duration = 14 + Math.random() * 6; // 14-20s
+                    const delay = Math.random() * 8;
+                    const duration = 18 + Math.random() * 8; // 18-26s
                     const txAmount = (Math.random() - 0.5) * 50;
                     const colors = [
                       "rgba(236, 72, 153, 0.6)", // pink
@@ -239,7 +239,7 @@ export function SeasonBar() {
               {season.id === "summer" && (
                 <div className="absolute inset-0 overflow-hidden">
                   {/* Heat wave layers */}
-                  {[...Array(5)].map((_, i) => (
+                  {[...Array(4)].map((_, i) => (
                     <div
                       key={`heat-${i}`}
                       className="absolute"
@@ -248,14 +248,14 @@ export function SeasonBar() {
                         height: "20px",
                         top: `${20 + i * 25}%`,
                         background: "linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(251, 191, 36, 0.3) 50%, rgba(255,255,255,0) 100%)",
-                        animation: `heat-shimmer 8s ease-in-out infinite`,
-                        animationDelay: `${i * 0.8}s`
+                        animation: `heat-shimmer 12s ease-in-out infinite`,
+                        animationDelay: `${i * 1.2}s`
                       }}
                     />
                   ))}
                   
                   {/* Sun ray glints behind icon */}
-                  {[...Array(8)].map((_, i) => (
+                  {[...Array(6)].map((_, i) => (
                     <div
                       key={`ray-${i}`}
                       className="absolute pointer-events-none"
@@ -265,9 +265,9 @@ export function SeasonBar() {
                         width: "2px",
                         height: "40px",
                         backgroundColor: "rgba(251, 191, 36, 0.4)",
-                        transform: `translate(-50%, -50%) rotate(${(i / 8) * 360}deg)`,
-                        animation: `sun-ray-pulse 6s ease-in-out infinite`,
-                        animationDelay: `${i * 0.4}s`,
+                        transform: `translate(-50%, -50%) rotate(${(i / 6) * 360}deg)`,
+                        animation: `sun-ray-pulse 9s ease-in-out infinite`,
+                        animationDelay: `${i * 0.6}s`,
                         filter: "blur(1px)"
                       }}
                     />
@@ -278,31 +278,31 @@ export function SeasonBar() {
               {/* FALL LEAVES - Large, rotating, falling */}
               {season.id === "fall" && (
                 <div className="absolute inset-0 overflow-hidden">
-                  {[...Array(14)].map((_, i) => {
-                    const size = 8 + (i % 2) * 8; // 8px or 16px
-                    const delay = Math.random() * 4;
-                    const duration = 14 + Math.random() * 6; // 14-20s
+                  {[...Array(10)].map((_, i) => {
+                    const size = 18 + (i % 2) * 6; // 18px or 24px
+                    const delay = Math.random() * 6;
+                    const duration = 18 + Math.random() * 8; // 18-26s
                     const rotation = Math.random() * 720;
                     const tilt = 30 + Math.random() * 30; // 30-60deg
-                    const leafTypes = ["🍂", "🍁"];
                     
                     return (
                       <div
                         key={`leaf-${i}`}
-                        className={`absolute text-center transition-none ${i < 7 ? "opacity-80" : "opacity-60"}`}
+                        className={`absolute transition-none ${i < 5 ? "opacity-70" : "opacity-50"}`}
                         style={{
                           left: `${Math.random() * 100}%`,
                           top: "-20px",
-                          fontSize: `${size}px`,
+                          width: `${size}px`,
+                          height: `${size}px`,
                           animation: `leaf-fall ${duration}s ease-in infinite`,
                           animationDelay: `${delay}s`,
                           "--rotation": `${rotation}deg`,
                           "--tilt": `${tilt}deg`,
-                          textShadow: "0 0 4px rgba(234, 88, 12, 0.3)",
-                          willChange: "transform"
+                          willChange: "transform",
+                          color: i % 3 === 0 ? "rgb(234, 88, 12)" : "rgb(249, 115, 22)"
                         } as React.CSSProperties}
                       >
-                        {leafTypes[i % leafTypes.length]}
+                        <Leaf className="w-full h-full" />
                       </div>
                     );
                   })}
@@ -351,7 +351,7 @@ export function SeasonBar() {
                     className="absolute inset-0 rounded-xl pointer-events-none overflow-hidden z-0"
                     style={{
                       background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)",
-                      animation: "sweep 4s ease-in-out infinite"
+                      animation: "sweep 6s ease-in-out infinite"
                     }}
                   />
                   <style>{`
