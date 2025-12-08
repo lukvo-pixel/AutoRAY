@@ -165,20 +165,37 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
 
       // Step 2: Upload file to presigned URL (direct to storage)
       console.log("[Vizo Upload] Uploading to presigned URL...");
+      console.log("[Vizo Upload] URL:", uploadURL);
       console.log("[Vizo Upload] File size:", mediaFile.size, "bytes");
       console.log("[Vizo Upload] File type:", mediaFile.type);
       
-      const uploadResponse = await fetch(uploadURL, {
-        method: "PUT",
-        body: mediaFile,
-      });
+      let uploadResponse;
+      try {
+        uploadResponse = await fetch(uploadURL, {
+          method: "PUT",
+          body: mediaFile,
+          headers: {
+            "Content-Type": mediaFile.type || "application/octet-stream",
+          },
+        });
+      } catch (fetchError: any) {
+        console.error("[Vizo Upload] Fetch error (network/CORS):", fetchError);
+        throw new Error(`Network error during upload: ${fetchError?.message || "Unknown error"}`);
+      }
 
-      const uploadText = await uploadResponse.text();
+      let uploadText = "";
+      try {
+        uploadText = await uploadResponse.text();
+      } catch (textError) {
+        console.error("[Vizo Upload] Could not read response text:", textError);
+      }
+      
       console.log("UPLOAD STATUS:", uploadResponse.status);
-      console.log("UPLOAD RESPONSE:", uploadText);
+      console.log("UPLOAD RESPONSE:", uploadText || "(empty)");
+      console.log("UPLOAD HEADERS:", Object.fromEntries(uploadResponse.headers.entries()));
 
       if (!uploadResponse.ok) {
-        throw new Error(`Upload failed: ${uploadResponse.status} - ${uploadText}`);
+        throw new Error(`Upload failed: ${uploadResponse.status} - ${uploadText || "No response body"}`);
       }
 
       // Step 3: Create vizo record in database
