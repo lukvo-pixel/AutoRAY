@@ -197,6 +197,159 @@ export async function buildSystemHealthContext(vehicleId: string): Promise<strin
   }
 }
 
+// Build AI profile context from user and vehicle AI profiles (L4 Intelligence)
+// Returns personalization data for EvoSync system prompt injection
+export async function buildAiProfileContext(userId: string, vehicleId?: string): Promise<{
+  userProfile: {
+    maintenanceStyle: string;
+    riskTolerance: string;
+    costSensitivity: string;
+    communicationStyle: string;
+    partsPreference: string;
+    diyLevel: string;
+    actionBiasCreateReminder: number;
+    actionBiasScheduleService: number;
+    actionBiasOrderParts: number;
+    actionBiasViewHistory: number;
+    primaryClimate: string | null;
+    typicalDrivingMix: string;
+    notes: string | null;
+  };
+  vehicleProfile: {
+    avgMilesPerMonth: number | null;
+    usageIntensity: string | null;
+    partsPreference: string | null;
+    knownIssues: string[] | null;
+    primaryUseEnvironment: string | null;
+    storedOutdoors: boolean;
+    maintenancePatternNotes: string | null;
+  } | null;
+  seasonContext: string;
+}> {
+  // Default user profile
+  const defaultUserProfile = {
+    maintenanceStyle: "balanced",
+    riskTolerance: "moderate",
+    costSensitivity: "moderate",
+    communicationStyle: "balanced",
+    partsPreference: "balanced",
+    diyLevel: "none",
+    actionBiasCreateReminder: 50,
+    actionBiasScheduleService: 60,
+    actionBiasOrderParts: 30,
+    actionBiasViewHistory: 20,
+    primaryClimate: null as string | null,
+    typicalDrivingMix: "mixed",
+    notes: null as string | null,
+  };
+
+  try {
+    // Load user AI profile
+    const userAiProfile = await storage.getUserAiProfile(userId);
+    
+    const userProfile = userAiProfile ? {
+      maintenanceStyle: userAiProfile.maintenanceStyle || "balanced",
+      riskTolerance: userAiProfile.riskTolerance || "moderate",
+      costSensitivity: userAiProfile.costSensitivity || "moderate",
+      communicationStyle: userAiProfile.communicationStyle || "balanced",
+      partsPreference: userAiProfile.partsPreference || "balanced",
+      diyLevel: userAiProfile.diyLevel || "none",
+      actionBiasCreateReminder: userAiProfile.actionBiasCreateReminder ?? 50,
+      actionBiasScheduleService: userAiProfile.actionBiasScheduleService ?? 60,
+      actionBiasOrderParts: userAiProfile.actionBiasOrderParts ?? 30,
+      actionBiasViewHistory: userAiProfile.actionBiasViewHistory ?? 20,
+      primaryClimate: userAiProfile.primaryClimate || null,
+      typicalDrivingMix: userAiProfile.typicalDrivingMix || "mixed",
+      notes: userAiProfile.notes || null,
+    } : defaultUserProfile;
+
+    // Load vehicle AI profile if vehicleId provided
+    let vehicleProfile = null;
+    if (vehicleId) {
+      const vehicleAiProfile = await storage.getVehicleAiProfile(vehicleId);
+      if (vehicleAiProfile) {
+        vehicleProfile = {
+          avgMilesPerMonth: vehicleAiProfile.avgMilesPerMonth || null,
+          usageIntensity: vehicleAiProfile.usageIntensity || null,
+          partsPreference: vehicleAiProfile.partsPreference || null, // Overrides user preference
+          knownIssues: vehicleAiProfile.knownIssues || null,
+          primaryUseEnvironment: vehicleAiProfile.primaryUseEnvironment || null,
+          storedOutdoors: vehicleAiProfile.storedOutdoors || false,
+          maintenancePatternNotes: vehicleAiProfile.maintenancePatternNotes || null,
+        };
+      }
+    }
+
+    // Compute season context based on current date
+    const now = new Date();
+    const month = now.getMonth(); // 0-11
+    let season = "mild";
+    if (month >= 11 || month <= 2) {
+      season = "winter";
+    } else if (month >= 3 && month <= 5) {
+      season = "spring";
+    } else if (month >= 6 && month <= 8) {
+      season = "summer";
+    } else {
+      season = "fall";
+    }
+
+    // Build season context string with climate considerations
+    let seasonContext = `Current Season: ${season}`;
+    if (userProfile.primaryClimate) {
+      const climateSeasonAdvice: Record<string, Record<string, string>> = {
+        cold_snow: {
+          winter: "Check battery, antifreeze, tire pressure. Salt exposure accelerates corrosion.",
+          spring: "Inspect for winter damage, wash undercarriage to remove salt.",
+          summer: "Good time for major maintenance, AC inspection.",
+          fall: "Prepare for winter: battery test, coolant check, winter tires.",
+        },
+        hot_dry: {
+          winter: "Mild weather, good for outdoor work.",
+          spring: "AC check before summer heat.",
+          summer: "Monitor coolant, battery stress from heat. Check tire pressure (heat expansion).",
+          fall: "Post-summer inspection, coolant flush if needed.",
+        },
+        hot_humid: {
+          winter: "Minimal cold stress, check AC for mold.",
+          spring: "AC service, check for rust from humidity.",
+          summer: "AC crucial, battery stress, humidity affects electrical.",
+          fall: "Inspect for rust, clean AC system.",
+        },
+        coastal: {
+          winter: "Salt air corrosion year-round. Wash frequently.",
+          spring: "Inspect for corrosion, especially brake components.",
+          summer: "Continue corrosion vigilance, check AC.",
+          fall: "Undercarriage wash, rust prevention.",
+        },
+        mild: {
+          winter: "Minimal weather stress.",
+          spring: "Standard maintenance schedule.",
+          summer: "Monitor coolant and AC.",
+          fall: "Prepare for any weather changes.",
+        },
+      };
+      const climateAdvice = climateSeasonAdvice[userProfile.primaryClimate]?.[season] || "";
+      if (climateAdvice) {
+        seasonContext += ` (${userProfile.primaryClimate} climate: ${climateAdvice})`;
+      }
+    }
+
+    return {
+      userProfile,
+      vehicleProfile,
+      seasonContext,
+    };
+  } catch (error) {
+    console.error("Error building AI profile context:", error);
+    return {
+      userProfile: defaultUserProfile,
+      vehicleProfile: null,
+      seasonContext: "Current Season: unknown",
+    };
+  }
+}
+
 // Build vehicle context from user's vehicle and maintenance history
 // Now returns both string format and structured JSON with system health data
 export async function buildVehicleContext(userId: string, activeVehicleId?: string): Promise<string> {
@@ -939,17 +1092,14 @@ export async function chatWithAIStream(
       urgencyScore >= 1 ? "MONITOR" :
       "ROUTINE";
 
-    // Level 6: Default user preferences (fallback for missing user profile)
-    const userPreferences = {
-      maintenanceStyle: "balanced",
-      actionBiasCreateReminder: 50,
-      actionBiasScheduleService: 60,
-      actionBiasOrderParts: 30,
-      actionBiasViewHistory: 20,
-      costSensitivity: "moderate",
-      communicationStyle: "balanced",
-      riskTolerance: "moderate",
-    };
+    // L4 INTELLIGENCE: Load real user/vehicle AI profiles from database
+    const aiProfileContext = await buildAiProfileContext(userId, activeVehicleId);
+    const userPreferences = aiProfileContext.userProfile;
+    const vehicleAiProfile = aiProfileContext.vehicleProfile;
+    const seasonContext = aiProfileContext.seasonContext;
+    
+    // Parts preference: vehicle-specific overrides user preference
+    const effectivePartsPreference = vehicleAiProfile?.partsPreference || userPreferences.partsPreference;
 
     // LEVEL 8.5: Try to auto-create reminder if urgency is high
     let autoReminderCreated = false;
@@ -965,11 +1115,24 @@ export async function chatWithAIStream(
       console.warn("[EvoSync L8.5] Auto-reminder creation skipped");
     }
 
+    // Build L4 vehicle profile context for system prompt
+    const vehicleProfileSection = vehicleAiProfile ? `
+VEHICLE AI PROFILE:
+- Avg Miles/Month: ${vehicleAiProfile.avgMilesPerMonth || 'unknown'}
+- Usage Intensity: ${vehicleAiProfile.usageIntensity || 'unknown'}
+- Parts Preference: ${effectivePartsPreference}
+- Storage: ${vehicleAiProfile.storedOutdoors ? 'Outdoor (exposure to elements)' : 'Indoor/Covered'}
+- Known Issues: ${vehicleAiProfile.knownIssues?.join(', ') || 'None tracked'}
+${vehicleAiProfile.maintenancePatternNotes ? `- Pattern Notes: ${vehicleAiProfile.maintenancePatternNotes}` : ''}` : '';
+
     // Build system prompt with conditional vehicle context - PERSONALIZED WITH URGENCY TIERS
     const systemPromptContent = vehicleContext
       ? `You are EvoSync, an intelligent automotive assistant personalized for this user's vehicle.
 
 ${vehicleContext}
+${vehicleProfileSection}
+
+${seasonContext}
 
 GUARDRAIL - SYSTEM HEALTH DATA USAGE:
 When user asks about specific systems (brakes, tires, battery, engine, etc.):
@@ -986,8 +1149,12 @@ PERSONALIZATION PROFILE:
 - Cost Sensitivity: ${userPreferences?.costSensitivity || 'moderate'}
 - Communication Style: ${userPreferences?.communicationStyle || 'balanced'}
 - Risk Tolerance: ${userPreferences?.riskTolerance || 'moderate'}
+- Parts Preference: ${effectivePartsPreference} (OEM = premium/original, balanced = mix, aftermarket = budget-friendly)
+- DIY Level: ${userPreferences?.diyLevel || 'none'} (none = full service, basic = simple jobs, intermediate = moderate, advanced = self-service)
+- Driving Mix: ${userPreferences?.typicalDrivingMix || 'mixed'}
 - Urgency Level: ${actionTier}
 - Maintenance Pattern: ${maintenanceHistoryCount === 0 ? 'New owner' : 'Active'}
+${userPreferences?.notes ? `- User Notes: ${userPreferences.notes}` : ''}
 
 SYSTEM HEALTH ANALYSIS GUIDELINES:
 When analyzing or discussing system health, ALWAYS follow this format:
@@ -1984,17 +2151,14 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
       urgencyScore >= 1 ? "MONITOR" :
       "ROUTINE";
 
-    // Level 6: Default user preferences (fallback for missing user profile)
-    const userPreferences = {
-      maintenanceStyle: "balanced",
-      actionBiasCreateReminder: 50,
-      actionBiasScheduleService: 60,
-      actionBiasOrderParts: 30,
-      actionBiasViewHistory: 20,
-      costSensitivity: "moderate",
-      communicationStyle: "balanced",
-      riskTolerance: "moderate",
-    };
+    // L4 INTELLIGENCE: Load real user/vehicle AI profiles from database
+    const aiProfileContext = await buildAiProfileContext(userId, activeVehicleId);
+    const userPreferences = aiProfileContext.userProfile;
+    const vehicleAiProfile = aiProfileContext.vehicleProfile;
+    const seasonContext = aiProfileContext.seasonContext;
+    
+    // Parts preference: vehicle-specific overrides user preference
+    const effectivePartsPreference = vehicleAiProfile?.partsPreference || userPreferences.partsPreference;
 
     // LEVEL 8.5: Try to auto-create reminder if urgency is high
     let autoReminderCreated = false;
@@ -2010,11 +2174,24 @@ export async function chatWithAI(userId: string, message: string, imageFiles?: A
       console.warn("[EvoSync L8.5] Auto-reminder creation skipped");
     }
 
+    // Build L4 vehicle profile context for system prompt
+    const vehicleProfileSection = vehicleAiProfile ? `
+VEHICLE AI PROFILE:
+- Avg Miles/Month: ${vehicleAiProfile.avgMilesPerMonth || 'unknown'}
+- Usage Intensity: ${vehicleAiProfile.usageIntensity || 'unknown'}
+- Parts Preference: ${effectivePartsPreference}
+- Storage: ${vehicleAiProfile.storedOutdoors ? 'Outdoor (exposure to elements)' : 'Indoor/Covered'}
+- Known Issues: ${vehicleAiProfile.knownIssues?.join(', ') || 'None tracked'}
+${vehicleAiProfile.maintenancePatternNotes ? `- Pattern Notes: ${vehicleAiProfile.maintenancePatternNotes}` : ''}` : '';
+
     // Build system prompt with conditional vehicle context - PERSONALIZED WITH URGENCY TIERS
     const systemPromptContent = vehicleContext
       ? `You are EvoSync, an intelligent automotive assistant personalized for this user's vehicle.
 
 ${vehicleContext}
+${vehicleProfileSection}
+
+${seasonContext}
 
 GUARDRAIL - SYSTEM HEALTH DATA USAGE:
 When user asks about specific systems (brakes, tires, battery, engine, etc.):
@@ -2031,8 +2208,12 @@ PERSONALIZATION PROFILE:
 - Cost Sensitivity: ${userPreferences?.costSensitivity || 'moderate'}
 - Communication Style: ${userPreferences?.communicationStyle || 'balanced'}
 - Risk Tolerance: ${userPreferences?.riskTolerance || 'moderate'}
+- Parts Preference: ${effectivePartsPreference} (OEM = premium/original, balanced = mix, aftermarket = budget-friendly)
+- DIY Level: ${userPreferences?.diyLevel || 'none'} (none = full service, basic = simple jobs, intermediate = moderate, advanced = self-service)
+- Driving Mix: ${userPreferences?.typicalDrivingMix || 'mixed'}
 - Urgency Level: ${actionTier}
 - Maintenance Pattern: ${maintenanceHistoryCount === 0 ? 'New owner' : 'Active'}
+${userPreferences?.notes ? `- User Notes: ${userPreferences.notes}` : ''}
 
 SYSTEM HEALTH ANALYSIS GUIDELINES:
 When analyzing or discussing system health, ALWAYS follow this format:
