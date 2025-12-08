@@ -3844,14 +3844,22 @@ You behave EXACTLY like a real professional mechanic.
       // Normalize the presigned URL to get the canonical object path
       const normalizedPath = objectStorageService.normalizeObjectEntityPath(req.body.mediaUrl);
       
-      // Set ACL policy for the uploaded object
-      const mediaPath = await objectStorageService.trySetObjectEntityAclPolicy(
-        normalizedPath,
-        {
-          owner: userId,
-          visibility: "public",
-        }
-      );
+      let mediaPath = normalizedPath;
+      
+      // Try to set ACL policy for the uploaded object, but don't fail if it can't be accessed yet
+      try {
+        mediaPath = await objectStorageService.trySetObjectEntityAclPolicy(
+          normalizedPath,
+          {
+            owner: userId,
+            visibility: "public",
+          }
+        );
+      } catch (aclError) {
+        console.warn("[Vizo] Warning: Could not set ACL policy, using normalized path:", normalizedPath, aclError);
+        // Use the normalized path even if ACL setting fails
+        mediaPath = normalizedPath;
+      }
 
       // Map frontend fields to database schema
       // Generate thumbnail URL by appending ?w=480&h=720&fit=cover&auto=format to optimize preview loading
