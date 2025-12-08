@@ -287,6 +287,7 @@ function Router() {
                 <Route path="/payment" component={withTransition(Payment)} />
                 <Route path="/profile" component={withTransition(Profile)} />
                 <Route path="/chat" component={withTransition(ChatPage)} />
+                <Route path="/messages" component={withTransition(ChatPage)} />
                 <Route path="/messages/vizo" component={withTransition(ChatPage)} />
                 <Route path="/messages/mechanic" component={withTransition(ChatPage)} />
                 <Route path="/settings" component={withTransition(Settings)} />
