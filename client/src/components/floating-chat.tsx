@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
-import { MessageCircle, X, Send, Loader2, Minimize2, ThumbsUp, ThumbsDown, ChevronDown } from "lucide-react";
+import { MessageCircle, X, Send, Loader2, Minimize2, ThumbsUp, ThumbsDown, ChevronDown, Calendar } from "lucide-react";
 import { EvoAvatar } from "@/components/evo-avatar";
 import { useCommentsContext } from "@/contexts/comments-context";
 import { useRecommendationContext } from "@/contexts/recommendation-context";
@@ -58,6 +58,26 @@ function MarkdownMessage({ content }: { content: string }) {
       </ReactMarkdown>
     </div>
   );
+}
+
+function isBookingRecommendation(content: string): boolean {
+  const bookingKeywords = [
+    /schedule.*appointment/i,
+    /book.*appointment/i,
+    /book.*now/i,
+    /would you like to book/i,
+    /let me.*set up.*service/i,
+    /time to book.*appointment/i,
+    /go ahead.*book/i,
+    /schedule.*maintenance/i,
+    /book.*service/i,
+    /schedule.*service/i,
+    /ready to book/i,
+    /ready to schedule/i,
+    /make an appointment/i,
+    /arrange.*service/i,
+  ];
+  return bookingKeywords.some(pattern => pattern.test(content));
 }
 
 export function FloatingChat() {
@@ -341,6 +361,20 @@ export function FloatingChat() {
                 <div className={`rounded-2xl px-3 py-2 ${msg.role === "user" ? "bg-primary/60 text-white rounded-br-sm" : "bg-accent/10 border border-accent/20 text-foreground rounded-bl-sm"}`}>
                   <MarkdownMessage content={msg.content} />
                 </div>
+                
+                {msg.role === "assistant" && isBookingRecommendation(msg.content) && (
+                  <Link href="/dashboard">
+                    <Button
+                      variant="default"
+                      size="sm"
+                      className="w-full mt-2 bg-primary hover:bg-primary/90"
+                      data-testid="button-book-appointment"
+                    >
+                      <Calendar className="h-3.5 w-3.5 mr-2" />
+                      Book Appointment
+                    </Button>
+                  </Link>
+                )}
                 
                 {msg.role === "assistant" && (
                   <div className="flex items-center gap-1 px-1">
