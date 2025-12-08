@@ -89,7 +89,7 @@ function VehicleCard({
       <CardContent className="space-y-4">
         {/* 3D Hologram Preview */}
         <Link href={`/car-hologram?car=${encodeURIComponent(`${vehicle.year} ${vehicle.make} ${vehicle.model}`)}`}>
-          <div className="hologram-container h-48 relative cursor-pointer group" data-testid={`hologram-preview-${vehicle.id}`}>
+          <div className="hologram-container h-40 relative cursor-pointer group overflow-hidden rounded-lg" data-testid={`hologram-preview-${vehicle.id}`}>
             <CarHologramViewer 
               modelPath={getVehicleModelPath(vehicle)}
               autoRotate={true}
