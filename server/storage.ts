@@ -2337,12 +2337,17 @@ export class DatabaseStorage implements IStorage {
     actualMileage: number,
     actualDate: Date
   ): Promise<MaintenancePrediction> {
-    // Get the prediction to calculate error metrics
+    // Get the prediction to calculate error metrics - must be pending
     const [prediction] = await db.select().from(maintenancePredictions)
-      .where(eq(maintenancePredictions.id, predictionId));
+      .where(
+        and(
+          eq(maintenancePredictions.id, predictionId),
+          eq(maintenancePredictions.status, "pending")
+        )
+      );
     
     if (!prediction) {
-      throw new Error(`Prediction ${predictionId} not found`);
+      throw new Error(`Prediction ${predictionId} not found or already confirmed/expired`);
     }
 
     // Calculate error metrics
@@ -2360,7 +2365,8 @@ export class DatabaseStorage implements IStorage {
       (daysError !== null && Math.abs(daysError) <= 14)
     );
 
-    const [updated] = await db.update(maintenancePredictions)
+    // Guard update with status check to prevent double-confirm
+    const updated = await db.update(maintenancePredictions)
       .set({
         status: "confirmed",
         maintenanceRecordId,
@@ -2371,10 +2377,19 @@ export class DatabaseStorage implements IStorage {
         wasAccurate,
         confirmedAt: new Date(),
       })
-      .where(eq(maintenancePredictions.id, predictionId))
+      .where(
+        and(
+          eq(maintenancePredictions.id, predictionId),
+          eq(maintenancePredictions.status, "pending")
+        )
+      )
       .returning();
     
-    return updated;
+    if (updated.length === 0) {
+      throw new Error(`Prediction ${predictionId} was already confirmed by another process`);
+    }
+    
+    return updated[0];
   }
 
   async getPendingPredictions(vehicleId: string): Promise<MaintenancePrediction[]> {
