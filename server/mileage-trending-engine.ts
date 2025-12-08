@@ -1,8 +1,9 @@
 // PHASE 2: Real Mileage Trending Engine
 // Replaces hardcoded 1,200 miles/month with actual user driving patterns
 // Reference: EVOSYNC_AI_INTELLIGENCE_ANALYSIS.md - Problem 4
+// L4 Enhancement: Direct mileageLogs table support for more accurate trends
 
-import { MaintenanceRecord } from "@shared/schema";
+import { MileageLog } from "@shared/schema";
 
 export interface MileageTrend {
   avgMonthlyMiles: number;
@@ -123,5 +124,111 @@ export function estimateMilesToNextService(
     milesRemaining,
     daysRemaining,
     confidence: mileageTrend.confidence,
+  };
+}
+
+/**
+ * L4 Enhancement: Compute mileage trends directly from mileageLogs table
+ * More accurate than maintenance-based estimation since logs are recorded more frequently
+ */
+export function computeTrendFromMileageLogs(
+  logs: MileageLog[],
+  currentDate: Date = new Date()
+): MileageTrend {
+  const validLogs = logs
+    .filter((log) => log.mileage > 0 && log.createdAt)
+    .sort((a, b) => new Date(a.createdAt!).getTime() - new Date(b.createdAt!).getTime());
+
+  if (validLogs.length < 2) {
+    return {
+      avgMonthlyMiles: 1200,
+      trend: "stable",
+      monthsOfData: 0,
+      confidence: "low",
+      lastMileageUpdate: validLogs[validLogs.length - 1]?.createdAt || null,
+    };
+  }
+
+  const firstLog = validLogs[0];
+  const lastLog = validLogs[validLogs.length - 1];
+  const totalMileageDiff = lastLog.mileage - firstLog.mileage;
+  const totalTimeDays =
+    (new Date(lastLog.createdAt!).getTime() - new Date(firstLog.createdAt!).getTime()) / (1000 * 60 * 60 * 24);
+  const totalTimeMonths = totalTimeDays / 30.44;
+
+  const avgMonthlyMiles =
+    totalTimeMonths > 0.5
+      ? Math.round(totalMileageDiff / totalTimeMonths)
+      : 1200;
+
+  let trend: "increasing" | "stable" | "decreasing" = "stable";
+  if (validLogs.length >= 4) {
+    const midpoint = Math.floor(validLogs.length / 2);
+    const recentLogs = validLogs.slice(midpoint);
+    const olderLogs = validLogs.slice(0, midpoint);
+
+    if (recentLogs.length >= 2 && olderLogs.length >= 2) {
+      const recentMilesDiff = recentLogs[recentLogs.length - 1].mileage - recentLogs[0].mileage;
+      const recentTimeDiff = (new Date(recentLogs[recentLogs.length - 1].createdAt!).getTime() - 
+                              new Date(recentLogs[0].createdAt!).getTime()) / (1000 * 60 * 60 * 24 * 30.44);
+      const recentRate = recentTimeDiff > 0.1 ? recentMilesDiff / recentTimeDiff : 0;
+
+      const olderMilesDiff = olderLogs[olderLogs.length - 1].mileage - olderLogs[0].mileage;
+      const olderTimeDiff = (new Date(olderLogs[olderLogs.length - 1].createdAt!).getTime() - 
+                             new Date(olderLogs[0].createdAt!).getTime()) / (1000 * 60 * 60 * 24 * 30.44);
+      const olderRate = olderTimeDiff > 0.1 ? olderMilesDiff / olderTimeDiff : 0;
+
+      if (olderRate > 0) {
+        if (recentRate > olderRate * 1.15) trend = "increasing";
+        else if (recentRate < olderRate * 0.85) trend = "decreasing";
+      }
+    }
+  }
+
+  let confidence: "high" | "medium" | "low" = "low";
+  const lastLogAgeDays =
+    (currentDate.getTime() - new Date(lastLog.createdAt!).getTime()) / (1000 * 60 * 60 * 24);
+  
+  if (validLogs.length >= 12 && lastLogAgeDays < 14) {
+    confidence = "high";
+  } else if (validLogs.length >= 6 && lastLogAgeDays < 30) {
+    confidence = "medium";
+  } else if (validLogs.length >= 3 && lastLogAgeDays < 60) {
+    confidence = "medium";
+  }
+
+  return {
+    avgMonthlyMiles: Math.max(200, Math.min(5000, avgMonthlyMiles)),
+    trend,
+    monthsOfData: Math.round(totalTimeMonths),
+    confidence,
+    lastMileageUpdate: lastLog.createdAt,
+  };
+}
+
+/**
+ * Determine usage intensity category from monthly mileage
+ */
+export function getUsageIntensity(avgMonthlyMiles: number): "low" | "moderate" | "high" {
+  if (avgMonthlyMiles < 500) return "low";
+  if (avgMonthlyMiles <= 1200) return "moderate";
+  return "high";
+}
+
+/**
+ * Get complete mileage trend for a vehicle using mileage logs
+ * Pass logs directly since storage access varies by caller
+ */
+export function getVehicleMileageTrendFromLogs(logs: MileageLog[]): MileageTrend {
+  if (logs.length >= 2) {
+    return computeTrendFromMileageLogs(logs);
+  }
+  
+  return {
+    avgMonthlyMiles: 1200,
+    trend: "stable",
+    monthsOfData: 0,
+    confidence: "low",
+    lastMileageUpdate: null,
   };
 }
