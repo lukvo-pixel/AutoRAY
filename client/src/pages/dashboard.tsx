@@ -489,6 +489,7 @@ export default function Dashboard() {
   const [previousHealth, setPreviousHealth] = useState<Record<string, number> | null>(null);
   const [highlightedSystems, setHighlightedSystems] = useState<Set<string>>(new Set());
   const [aiHealthAlert, setAiHealthAlert] = useState<{ system: string; score: number } | null>(null);
+  const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(new Set());
   const [showCalibrationWizard, setShowCalibrationWizard] = useState(false);
   const notificationShownRef = useRef<Set<string>>(new Set());
   const [lastMessageTime, setLastMessageTime] = useState<number>(Date.now());
@@ -750,15 +751,15 @@ export default function Dashboard() {
     
     // Check for systems below 50% that need AI attention
     Object.entries(currentHealth).forEach(([system, score]) => {
-      if (score < 50 && !aiHealthAlert) {
-        // Only trigger if we don't already have an alert
+      if (score < 50 && !aiHealthAlert && !dismissedAlerts.has(system)) {
+        // Only trigger if we don't already have an alert and it wasn't recently dismissed
         setAiHealthAlert({ system, score });
       }
     });
 
     // Update previous health for next comparison
     setPreviousHealth(currentHealth);
-  }, [systemHealth, activeVehicle?.id, toast, previousHealth, aiHealthAlert]);
+  }, [systemHealth, activeVehicle?.id, toast, previousHealth, aiHealthAlert, dismissedAlerts]);
 
   // Notify on new messages
   useEffect(() => {
@@ -784,6 +785,11 @@ export default function Dashboard() {
       setLastMessageTime(Date.now());
     }
   }, [mechanicConversations, lastMessageTime, toast]);
+
+  // Clear dismissed alerts when vehicle changes (new vehicle added or switched)
+  useEffect(() => {
+    setDismissedAlerts(new Set());
+  }, [activeVehicle?.id]);
 
   // Notify on new service requests
   useEffect(() => {
@@ -1170,7 +1176,17 @@ export default function Dashboard() {
                   </Button>
                   <button
                     type="button"
-                    onClick={() => setAiHealthAlert(null)}
+                    onClick={() => {
+                      if (aiHealthAlert) {
+                        // Add to dismissed set
+                        setDismissedAlerts(prev => {
+                          const updated = new Set(prev);
+                          updated.add(aiHealthAlert.system);
+                          return updated;
+                        });
+                      }
+                      setAiHealthAlert(null);
+                    }}
                     className="p-1 hover:bg-red-500/20 rounded transition-colors z-10 relative"
                     data-testid="button-dismiss-health-alert"
                     aria-label="Dismiss alert"
