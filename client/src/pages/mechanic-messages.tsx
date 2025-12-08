@@ -387,8 +387,8 @@ export default function MechanicMessagesPage() {
                   ) : (
                     <div className="space-y-4">
                       {messages.map((msg: any) => {
-                        // In mechanic inbox: mechanic's messages have senderId === mechanicId
-                        const isMe = msg.senderId === selectedConv?.mechanicId;
+                        // Check senderRole to determine if this message is from the current mechanic
+                        const isMe = msg.senderRole === "mechanic";
                         let bookingData: any = null;
                         
                         // Check if this is a booking receipt message - either by type field or by content structure
