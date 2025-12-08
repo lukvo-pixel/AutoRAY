@@ -1517,3 +1517,191 @@ export const insertVehicleValuationSchema = createInsertSchema(vehicleValuations
 
 export type InsertVehicleValuation = z.infer<typeof insertVehicleValuationSchema>;
 export type VehicleValuation = typeof vehicleValuations.$inferSelect;
+
+// =====================================================
+// EVOSYNC L4 INTELLIGENCE UPGRADE TABLES
+// =====================================================
+
+// User AI Profiles - persistent preferences for EvoSync personalization
+export const userAiProfiles = pgTable("user_ai_profiles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }).unique(),
+  
+  // Maintenance style preferences
+  maintenanceStyle: varchar("maintenance_style", { length: 20 }).default("balanced"), // minimal, balanced, proactive
+  riskTolerance: varchar("risk_tolerance", { length: 20 }).default("moderate"), // low, moderate, high
+  costSensitivity: varchar("cost_sensitivity", { length: 20 }).default("moderate"), // budget, moderate, premium
+  communicationStyle: varchar("communication_style", { length: 20 }).default("balanced"), // casual, balanced, detailed
+  
+  // Part/service preferences
+  partsPreference: varchar("parts_preference", { length: 20 }).default("balanced"), // oem, balanced, aftermarket
+  preferredShops: text("preferred_shops").array(), // array of mechanic IDs
+  diyLevel: varchar("diy_level", { length: 20 }).default("none"), // none, basic, intermediate, advanced
+  
+  // Action bias weights (learned from user behavior)
+  actionBiasCreateReminder: integer("action_bias_create_reminder").default(50),
+  actionBiasScheduleService: integer("action_bias_schedule_service").default(60),
+  actionBiasOrderParts: integer("action_bias_order_parts").default(30),
+  actionBiasViewHistory: integer("action_bias_view_history").default(20),
+  
+  // Location/environment context
+  primaryClimate: varchar("primary_climate", { length: 30 }), // cold_snow, hot_dry, hot_humid, mild, coastal
+  typicalDrivingMix: varchar("typical_driving_mix", { length: 20 }).default("mixed"), // city, mixed, highway
+  
+  // Notes for AI context
+  notes: text("notes"), // user-provided notes about their driving habits
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_user_ai_profiles_user_id").on(table.userId),
+]);
+
+export const insertUserAiProfileSchema = createInsertSchema(userAiProfiles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertUserAiProfile = z.infer<typeof insertUserAiProfileSchema>;
+export type UserAiProfile = typeof userAiProfiles.$inferSelect;
+
+// Vehicle AI Profiles - vehicle-specific preferences and learned patterns
+export const vehicleAiProfiles = pgTable("vehicle_ai_profiles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }).unique(),
+  
+  // Computed mileage trends
+  avgMilesPerMonth: integer("avg_miles_per_month"), // computed from mileageLogs
+  usageIntensity: varchar("usage_intensity", { length: 20 }), // low (<500/mo), moderate (500-1200), high (>1200)
+  lastTrendComputedAt: timestamp("last_trend_computed_at"),
+  
+  // Vehicle-specific preferences
+  partsPreference: varchar("parts_preference", { length: 20 }), // oem, balanced, aftermarket (overrides user)
+  preferredMechanic: varchar("preferred_mechanic").references(() => mechanics.id, { onDelete: "set null" }),
+  
+  // Learned patterns
+  maintenancePatternNotes: text("maintenance_pattern_notes"), // AI-generated summary of maintenance habits
+  knownIssues: text("known_issues").array(), // tracked issues for this vehicle
+  
+  // Environment context (can differ from user default for this vehicle)
+  primaryUseEnvironment: varchar("primary_use_environment", { length: 20 }), // city, mixed, highway
+  storedOutdoors: boolean("stored_outdoors").default(false),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_vehicle_ai_profiles_vehicle_id").on(table.vehicleId),
+]);
+
+export const insertVehicleAiProfileSchema = createInsertSchema(vehicleAiProfiles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertVehicleAiProfile = z.infer<typeof insertVehicleAiProfileSchema>;
+export type VehicleAiProfile = typeof vehicleAiProfiles.$inferSelect;
+
+// AI Alerts - proactive maintenance notifications
+export const aiAlerts = pgTable("ai_alerts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+  
+  // Alert content
+  alertType: varchar("alert_type", { length: 30 }).notNull(), // maintenance_due, high_risk, recall, health_degradation
+  urgency: varchar("urgency", { length: 20 }).notNull(), // urgent_now, plan_soon, monitor, info
+  title: varchar("title", { length: 200 }).notNull(),
+  message: text("message").notNull(),
+  
+  // Related data
+  systemName: varchar("system_name", { length: 50 }), // which system (brakes, engine, etc)
+  riskScore: integer("risk_score"), // 0-100 if applicable
+  estimatedCost: integer("estimated_cost"), // in cents
+  dueMileage: integer("due_mileage"), // miles until due
+  dueDate: timestamp("due_date"), // date when due
+  
+  // Deep linking
+  deepLink: varchar("deep_link", { length: 200 }), // e.g., /maintenance/schedule, /mechanic-finder
+  actionLabel: varchar("action_label", { length: 50 }), // e.g., "Schedule Service", "View Details"
+  
+  // Status tracking
+  status: varchar("status", { length: 20 }).default("active"), // active, dismissed, actioned, expired
+  dismissedAt: timestamp("dismissed_at"),
+  actionedAt: timestamp("actioned_at"),
+  expiresAt: timestamp("expires_at"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_ai_alerts_user_id").on(table.userId),
+  index("idx_ai_alerts_vehicle_id").on(table.vehicleId),
+  index("idx_ai_alerts_status").on(table.status),
+  index("idx_ai_alerts_urgency").on(table.urgency),
+  index("idx_ai_alerts_created_at").on(table.createdAt),
+]);
+
+export const insertAiAlertSchema = createInsertSchema(aiAlerts).omit({
+  id: true,
+  createdAt: true,
+  dismissedAt: true,
+  actionedAt: true,
+});
+
+export type InsertAiAlert = z.infer<typeof insertAiAlertSchema>;
+export type AiAlert = typeof aiAlerts.$inferSelect;
+
+// Maintenance Predictions - track prediction accuracy for learning
+export const maintenancePredictions = pgTable("maintenance_predictions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  vehicleId: varchar("vehicle_id").notNull().references(() => vehicles.id, { onDelete: "cascade" }),
+  
+  // Prediction details
+  systemName: varchar("system_name", { length: 50 }).notNull(), // brakes, oil, tires, etc.
+  serviceName: varchar("service_name", { length: 100 }).notNull(),
+  urgencyAtPrediction: varchar("urgency_at_prediction", { length: 20 }).notNull(), // urgent_now, plan_soon, monitor
+  riskScoreAtPrediction: integer("risk_score_at_prediction").notNull(), // 0-100
+  
+  // Predicted values
+  predictedDueMileage: integer("predicted_due_mileage"),
+  predictedDueDate: timestamp("predicted_due_date"),
+  mileageAtPrediction: integer("mileage_at_prediction").notNull(),
+  
+  // Outcome tracking (filled when maintenance is performed)
+  actualServiceDate: timestamp("actual_service_date"),
+  actualServiceMileage: integer("actual_service_mileage"),
+  maintenanceRecordId: varchar("maintenance_record_id").references(() => maintenanceRecords.id, { onDelete: "set null" }),
+  
+  // Accuracy metrics (computed when outcome is recorded)
+  mileageError: integer("mileage_error"), // actual - predicted (positive = late, negative = early)
+  daysError: integer("days_error"), // actual - predicted in days
+  wasAccurate: boolean("was_accurate"), // within acceptable threshold
+  
+  // Status
+  status: varchar("status", { length: 20 }).default("pending"), // pending, confirmed, expired, false_positive
+  confirmedAt: timestamp("confirmed_at"),
+  
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_maint_predictions_user_id").on(table.userId),
+  index("idx_maint_predictions_vehicle_id").on(table.vehicleId),
+  index("idx_maint_predictions_system_name").on(table.systemName),
+  index("idx_maint_predictions_status").on(table.status),
+  index("idx_maint_predictions_created_at").on(table.createdAt),
+]);
+
+export const insertMaintenancePredictionSchema = createInsertSchema(maintenancePredictions).omit({
+  id: true,
+  createdAt: true,
+  actualServiceDate: true,
+  actualServiceMileage: true,
+  maintenanceRecordId: true,
+  mileageError: true,
+  daysError: true,
+  wasAccurate: true,
+  confirmedAt: true,
+});
+
+export type InsertMaintenancePrediction = z.infer<typeof insertMaintenancePredictionSchema>;
+export type MaintenancePrediction = typeof maintenancePredictions.$inferSelect;
