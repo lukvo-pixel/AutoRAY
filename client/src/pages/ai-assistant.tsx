@@ -65,6 +65,7 @@ export default function AIAssistant() {
   const [showSuggestions, setShowSuggestions] = useState(true);
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Save collapse state to localStorage
   const toggleContextCollapse = () => {
@@ -75,6 +76,15 @@ export default function AIAssistant() {
 
   // Close drawer when clicking overlay
   const closeDrawer = () => setIsDrawerOpen(false);
+
+  // Handle image upload
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.currentTarget.files;
+    if (files && files.length > 0) {
+      // Image upload handler - to be implemented
+      console.log('Image selected:', files[0].name);
+    }
+  };
 
   // Initialize draggable hook with default bottom-right position
   const { position, containerRef, handleMouseDown, isDragging } = useDraggable({
@@ -855,8 +865,8 @@ export default function AIAssistant() {
                       });
                       return deduplicated.map((msg, idx) => (
                       <div key={msg.id || `msg-${idx}`} className="chat-message-wrapper">
-                        <div className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                          <div className={msg.role === 'user' ? 'user-message' : 'ai-message'}>
+                        <div className={`flex w-full ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                          <div className={`max-w-[70%] p-3 rounded-2xl text-sm ${msg.role === 'user' ? 'bg-cyan-500/20 border border-cyan-500/40' : 'bg-white/10 border border-white/20'}`}>
                             <MarkdownMessage content={msg.content} />
                             {msg.createdAt && !isNaN(new Date(msg.createdAt).getTime()) && (
                               <p className="text-xs opacity-70 mt-1">
@@ -890,8 +900,8 @@ export default function AIAssistant() {
                     
                     {streamingMessage && (
                       <div className="chat-message-wrapper">
-                        <div className="flex justify-start">
-                          <div className="ai-message">
+                        <div className="flex w-full justify-start">
+                          <div className="max-w-[70%] p-3 rounded-2xl text-sm bg-white/10 border border-white/20">
                             <MarkdownMessage content={streamingMessage} />
                             {isStreaming && (
                               <div className="flex gap-1 mt-2">
@@ -953,6 +963,22 @@ export default function AIAssistant() {
             {/* Chat Input - Fixed at Bottom with High Z-Index */}
             <div className="flex-shrink-0 relative z-20 border-t border-white/8 bg-background px-6 py-4">
               <form onSubmit={handleSendMessage} className="flex gap-2">
+                <button 
+                  type="button"
+                  className="mr-3 h-10 w-10 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition"
+                  onClick={() => fileInputRef.current?.click()}
+                  data-testid="button-upload-image"
+                >
+                  +
+                </button>
+                <input 
+                  type="file"
+                  accept="image/*"
+                  ref={fileInputRef}
+                  onChange={handleImageUpload}
+                  className="hidden"
+                  data-testid="input-image-upload"
+                />
                 <input
                   value={chatMessage}
                   onChange={(e) => setChatMessage(e.target.value)}
