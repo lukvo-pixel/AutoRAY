@@ -272,8 +272,17 @@ export default function ChatPage() {
     },
     onSuccess: async () => {
       setMessageInput("");
-      await queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"] });
-      await queryClient.invalidateQueries({ queryKey: [activeTab === "vizo" ? "/messages/vizo" : "/messages/mechanics"] });
+      // Use refetch to keep data in cache instead of invalidating
+      // This prevents messages from disappearing while ensuring freshness
+      if (refetchMessages) {
+        await refetchMessages();
+      }
+      // Also refetch conversation list to update lastMessageAt and unread counts
+      if (activeTab === "vizo") {
+        await queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
+      } else {
+        await queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
+      }
     },
     onError: (error: any) => {
       const errorMsg = error?.data?.error || error?.message || "Failed to send message";
