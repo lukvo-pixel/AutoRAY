@@ -75,6 +75,10 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
   const createVizoMutation = useMutation({
     mutationFn: async (data: any) => {
       const response = await apiRequest("POST", "/api/vizos", data);
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to create vizo");
+      }
       return response.json();
     },
     onSuccess: () => {
@@ -86,10 +90,11 @@ export function VizoUploadModal({ open, onOpenChange }: VizoUploadModalProps) {
       resetForm();
       onOpenChange(false);
     },
-    onError: () => {
+    onError: (error: any) => {
+      console.error("[Vizo Mutation Error]", error);
       toast({
         title: "Error",
-        description: "Failed to publish Vizo clip.",
+        description: error.message || "Failed to publish Vizo clip.",
         variant: "destructive",
       });
     },
