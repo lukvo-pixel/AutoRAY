@@ -976,8 +976,23 @@ export class DatabaseStorage implements IStorage {
 
   async getMechanicConversations(mechanicId: string): Promise<any[]> {
     const { chatConversations } = await import("@shared/schema");
-    const conversations = await db.select().from(chatConversations).where(eq(chatConversations.mechanicId, mechanicId));
-    return conversations.map(conv => ({
+    const allConversations = await db.select().from(chatConversations).where(eq(chatConversations.mechanicId, mechanicId));
+    
+    // Group conversations by userId to get only ONE conversation per unique customer
+    const conversationsByCustomer = new Map<string, typeof allConversations[0]>();
+    for (const conv of allConversations) {
+      const existing = conversationsByCustomer.get(conv.userId);
+      // Keep the conversation with the latest message timestamp
+      if (!existing || new Date(conv.lastMessageAt) > new Date(existing.lastMessageAt)) {
+        conversationsByCustomer.set(conv.userId, conv);
+      }
+    }
+    
+    // Sort by lastMessageAt descending (latest first)
+    const sorted = Array.from(conversationsByCustomer.values())
+      .sort((a, b) => new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime());
+    
+    return sorted.map(conv => ({
       ...conv,
       participants: [
         { id: conv.userId, role: "user" },
