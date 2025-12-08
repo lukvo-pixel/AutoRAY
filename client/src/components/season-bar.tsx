@@ -158,8 +158,8 @@ export function SeasonBar() {
                 <div className="absolute inset-0 overflow-hidden">
                   {[...Array(20)].map((_, i) => {
                     const size = 6 + Math.random() * 8; // 6-14px
-                    const delay = Math.random() * 2;
-                    const duration = 6 + Math.random() * 3; // 6-9s
+                    const delay = Math.random() * 4;
+                    const duration = 12 + Math.random() * 6; // 12-18s
                     const txAmount = (Math.random() - 0.5) * 40; // Random horizontal drift
                     const isLarge = i % 3 === 0;
                     const shapeType = i % 3; // 0: 4-point, 1: 6-point, 2: dot
@@ -205,8 +205,8 @@ export function SeasonBar() {
                 <div className="absolute inset-0 overflow-hidden">
                   {[...Array(18)].map((_, i) => {
                     const size = 3 + (i % 3) * 2; // 3px, 5px, 7px
-                    const delay = Math.random() * 2.5;
-                    const duration = 7 + Math.random() * 3; // 7-10s
+                    const delay = Math.random() * 5;
+                    const duration = 14 + Math.random() * 6; // 14-20s
                     const txAmount = (Math.random() - 0.5) * 50;
                     const colors = [
                       "rgba(236, 72, 153, 0.6)", // pink
@@ -248,8 +248,8 @@ export function SeasonBar() {
                         height: "20px",
                         top: `${20 + i * 25}%`,
                         background: "linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(251, 191, 36, 0.3) 50%, rgba(255,255,255,0) 100%)",
-                        animation: `heat-shimmer 4s ease-in-out infinite`,
-                        animationDelay: `${i * 0.4}s`
+                        animation: `heat-shimmer 8s ease-in-out infinite`,
+                        animationDelay: `${i * 0.8}s`
                       }}
                     />
                   ))}
@@ -266,8 +266,8 @@ export function SeasonBar() {
                         height: "40px",
                         backgroundColor: "rgba(251, 191, 36, 0.4)",
                         transform: `translate(-50%, -50%) rotate(${(i / 8) * 360}deg)`,
-                        animation: `sun-ray-pulse 3s ease-in-out infinite`,
-                        animationDelay: `${i * 0.2}s`,
+                        animation: `sun-ray-pulse 6s ease-in-out infinite`,
+                        animationDelay: `${i * 0.4}s`,
                         filter: "blur(1px)"
                       }}
                     />
@@ -280,8 +280,8 @@ export function SeasonBar() {
                 <div className="absolute inset-0 overflow-hidden">
                   {[...Array(14)].map((_, i) => {
                     const size = 8 + (i % 2) * 8; // 8px or 16px
-                    const delay = Math.random() * 2;
-                    const duration = 7 + Math.random() * 3; // 7-10s
+                    const delay = Math.random() * 4;
+                    const duration = 14 + Math.random() * 6; // 14-20s
                     const rotation = Math.random() * 720;
                     const tilt = 30 + Math.random() * 30; // 30-60deg
                     const leafTypes = ["🍂", "🍁"];
@@ -351,7 +351,7 @@ export function SeasonBar() {
                     className="absolute inset-0 rounded-xl pointer-events-none overflow-hidden z-0"
                     style={{
                       background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)",
-                      animation: "sweep 2s ease-in-out infinite"
+                      animation: "sweep 4s ease-in-out infinite"
                     }}
                   />
                   <style>{`
