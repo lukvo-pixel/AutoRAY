@@ -355,7 +355,7 @@ export default function MaintenanceForm() {
 
   return (
     <>
-      <div className="max-w-3xl mx-auto pb-32 overflow-visible">
+      <div className="max-w-3xl mx-auto pb-32 overflow-visible pt-2">
         <Button asChild variant="ghost" size="sm" data-testid="button-back">
           <Link href="/history">
             <ArrowLeft className="h-4 w-4 mr-2" />
@@ -363,7 +363,7 @@ export default function MaintenanceForm() {
           </Link>
         </Button>
 
-        <Card className="mt-6 overflow-visible">
+        <Card className="mt-4 overflow-visible">
           <CardHeader>
             <div className="flex items-center gap-3">
               <Wrench className="h-8 w-8 text-primary" />
@@ -377,7 +377,7 @@ export default function MaintenanceForm() {
           </CardHeader>
           <CardContent className="overflow-visible">
             <Tabs defaultValue="manual" className="w-full">
-              <TabsList className="grid w-full grid-cols-3 mb-6">
+              <TabsList className="grid w-full grid-cols-3 mb-4 h-9">
                 <TabsTrigger value="manual" data-testid="tab-manual">
                   <FileText className="w-4 h-4 mr-2" />
                   Manual
@@ -395,7 +395,7 @@ export default function MaintenanceForm() {
               {/* Manual Entry */}
               <TabsContent value="manual">
                 <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 relative pb-20">
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2 relative pb-20">
                     {/* AI Estimate Card */}
                     {aiSuggestion && (
                       <Alert className="border-accent/50 bg-accent/5">
@@ -411,12 +411,12 @@ export default function MaintenanceForm() {
                     )}
 
                     {/* SECTION 1: Service Information */}
-                    <div className="space-y-3">
-                      <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
-                        <Gauge className="h-4 w-4 text-primary" />
+                    <div className="space-y-2">
+                      <h3 className="text-xs font-semibold text-white/70 flex items-center gap-2 mb-2">
+                        <Gauge className="h-4 w-4 text-cyan-300/50" />
                         Service Information
                       </h3>
-                      <div className="space-y-3 p-4 rounded-lg border border-primary/10 bg-gradient-to-br from-card/50 to-card/30">
+                      <div className="space-y-3 p-4 rounded-2xl backdrop-blur-md bg-white/5 border border-white/10 shadow-[0_0_20px_rgba(0,200,255,0.1)]">
                         
                         <FormField
                           control={form.control}
@@ -542,12 +542,12 @@ export default function MaintenanceForm() {
                     </div>
 
                     {/* SECTION 2: Service Type */}
-                    <div className="space-y-3">
-                      <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
-                        <Zap className="h-4 w-4 text-primary" />
+                    <div className="space-y-2">
+                      <h3 className="text-xs font-semibold text-white/70 flex items-center gap-2 mb-2">
+                        <Zap className="h-4 w-4 text-cyan-300/50" />
                         Service Type
                       </h3>
-                      <div className="space-y-3 p-4 rounded-lg border border-primary/10 bg-gradient-to-br from-card/50 to-card/30">
+                      <div className="space-y-3 p-4 rounded-2xl backdrop-blur-md bg-white/5 border border-white/10 shadow-[0_0_20px_rgba(0,200,255,0.1)]">
 
                         <FormField
                           control={form.control}
@@ -689,12 +689,12 @@ export default function MaintenanceForm() {
                     </div>
 
                     {/* SECTION 3: Details & Notes */}
-                    <div className="space-y-3">
-                      <h3 className="text-sm font-semibold text-foreground flex items-center gap-2 mb-3">
-                        <DollarSign className="h-4 w-4 text-primary" />
+                    <div className="space-y-2">
+                      <h3 className="text-xs font-semibold text-white/70 flex items-center gap-2 mb-2">
+                        <DollarSign className="h-4 w-4 text-cyan-300/50" />
                         Details & Notes
                       </h3>
-                      <div className="space-y-3 p-4 rounded-lg border border-primary/10 bg-gradient-to-br from-card/50 to-card/30">
+                      <div className="space-y-3 p-4 rounded-2xl backdrop-blur-md bg-white/5 border border-white/10 shadow-[0_0_20px_rgba(0,200,255,0.1)]">
 
                         <FormField
                           control={form.control}
@@ -786,7 +786,7 @@ export default function MaintenanceForm() {
                       <Button
                         type="submit"
                         disabled={mutation.isPending}
-                        className="gap-2 shadow-lg hover-elevate bg-gradient-to-r from-accent to-primary"
+                        className="gap-2 rounded-full px-6 py-3 bg-cyan-400/10 hover:bg-cyan-400/20 border border-cyan-300/30 text-cyan-100 shadow-[0_0_15px_rgba(0,200,255,0.35)] transition-all"
                         data-testid="button-submit"
                       >
                         {mutation.isPending ? (
