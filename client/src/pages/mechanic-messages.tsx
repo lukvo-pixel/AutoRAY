@@ -86,9 +86,10 @@ export default function MechanicMessagesPage() {
 
   const sendMutation = useMutation({
     mutationFn: async (content: string) => {
-      return apiRequest("POST", `/api/chat/conversations/${selectedConversation}/messages`, { 
-        content,
-        mechanicId: selectedConv?.mechanicId
+      return apiRequest("POST", `/api/mechanic/messages/send`, { 
+        conversationId: selectedConversation,
+        receiverId: selectedConv?.userId,
+        content
       });
     },
     onSuccess: () => {

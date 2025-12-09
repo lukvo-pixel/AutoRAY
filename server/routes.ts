@@ -5258,6 +5258,67 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  // NEW: Mechanic-specific message send endpoint
+  app.post("/api/mechanic/messages/send", isAuthenticated, async (req: any, res) => {
+    try {
+      const mechanicUserId = req.user?.claims?.sub || req.user?.id;
+      if (!mechanicUserId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      
+      const { conversationId, receiverId, content } = req.body;
+      
+      if (!conversationId || !receiverId || !content?.trim()) {
+        return res.status(400).json({ error: "conversationId, receiverId, and content are required" });
+      }
+      
+      // Verify mechanic owns this conversation
+      const conversation = await storage.getConversationById(conversationId);
+      if (!conversation) {
+        return res.status(404).json({ error: "Conversation not found" });
+      }
+      
+      const mechanic = await storage.getMechanicById(conversation.mechanicId);
+      if (!mechanic || mechanic.userId !== mechanicUserId) {
+        return res.status(403).json({ error: "Not authorized to send message in this conversation" });
+      }
+      
+      // Store message with mechanic as sender
+      const message = await storage.createMessage(
+        conversationId,
+        mechanicUserId,
+        content.trim(),
+        "text",
+        receiverId,
+        "mechanic",
+        "customer"
+      );
+      
+      // Broadcast to customer
+      const sender = await storage.getUser(mechanicUserId);
+      messageWss.notifyNewMessage(receiverId, {
+        id: message.id,
+        conversationId,
+        content: content.trim(),
+        senderId: mechanicUserId,
+        senderRole: "mechanic",
+        type: "text",
+        createdAt: message.createdAt,
+        channel: "mechanic"
+      }, {
+        id: mechanicUserId,
+        firstName: sender?.firstName || "Mechanic",
+        lastName: sender?.lastName || "",
+        profileImage: sender?.profileImage
+      });
+      
+      res.json({ ...message, conversationId });
+    } catch (error: any) {
+      console.error("[/api/mechanic/messages/send] Error:", error);
+      res.status(500).json({ error: "Failed to send message" });
+    }
+  });
+
   // Delete a chat message
   app.delete("/api/chat/messages/:messageId", isAuthenticated, async (req: any, res) => {
     try {
