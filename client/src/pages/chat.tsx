@@ -169,7 +169,7 @@ export default function ChatPage() {
   });
 
   // Get activeRole from mechanic context for message alignment
-  const { activeRole, setActiveRole, hasShop } = useMechanicContext();
+  const { activeRole, setActiveRole, hasShop, customerId } = useMechanicContext();
   
   // Update activeRole when switching tabs in chat page
   useEffect(() => {
@@ -994,7 +994,7 @@ export default function ChatPage() {
                     <div className="space-y-1 flex flex-col">
                       {messages.map((msg: any, idx: number) => {
                         // Align right if the message was sent by the current logged-in user
-                        const isSentByCurrentUser = msg.senderId === user?.id;
+                        const isSentByCurrentUser = msg.senderId === customerId;
                         
                         // Grouping logic: check if same sender within 2 minutes
                         const isGrouped = idx > 0 && 
