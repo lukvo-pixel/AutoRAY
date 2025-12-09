@@ -412,11 +412,11 @@ export default function MaintenanceForm() {
 
                     {/* SECTION 1: Service Information */}
                     <div className="space-y-2">
-                      <h3 className="text-xs font-semibold text-white/70 flex items-center gap-2 mb-2">
+                      <h3 className="text-sm font-medium text-white/70 flex items-center gap-2 mb-2">
                         <Gauge className="h-4 w-4 text-cyan-300/50" />
                         Service Information
                       </h3>
-                      <div className="space-y-3 p-4 rounded-2xl backdrop-blur-md bg-white/5 border border-white/10 shadow-[0_0_20px_rgba(0,200,255,0.1)]">
+                      <div className="space-y-3 p-4 rounded-2xl backdrop-blur-md bg-white/5 border border-white/10 border-l-2 border-l-cyan-300/40 shadow-[0_0_20px_rgba(0,200,255,0.08)]">
                         
                         <FormField
                           control={form.control}
@@ -432,7 +432,7 @@ export default function MaintenanceForm() {
                                 defaultValue={field.value}
                               >
                                 <FormControl>
-                                  <SelectTrigger data-testid="select-vehicle" className="text-sm">
+                                  <SelectTrigger data-testid="select-vehicle" className="text-sm rounded-xl bg-white/5 border border-white/10 focus:ring-2 ring-cyan-300/40 text-white/80 placeholder-white/40">
                                     <SelectValue placeholder="Select a vehicle" />
                                   </SelectTrigger>
                                 </FormControl>
@@ -467,8 +467,8 @@ export default function MaintenanceForm() {
                                       <Button
                                         variant="outline"
                                         className={cn(
-                                          "w-full pl-3 text-left font-normal text-sm",
-                                          !field.value && "text-muted-foreground",
+                                          "w-full pl-3 text-left font-normal text-sm rounded-xl bg-white/5 border border-white/10 text-white/80",
+                                          !field.value && "text-white/40",
                                           isInvalid && "validation-invalid"
                                         )}
                                         data-testid="button-date-picker"
@@ -521,7 +521,7 @@ export default function MaintenanceForm() {
                                     type="number"
                                     placeholder="0"
                                     data-testid="input-mileage"
-                                    className={cn("text-sm", isInvalid && "validation-invalid")}
+                                    className={cn("text-sm rounded-xl bg-white/5 border border-white/10 focus:ring-2 ring-cyan-300/40 text-white/80 placeholder-white/40", isInvalid && "validation-invalid")}
                                     {...field}
                                     onChange={(e) => field.onChange(parseInt(e.target.value))}
                                   />
@@ -543,11 +543,11 @@ export default function MaintenanceForm() {
 
                     {/* SECTION 2: Service Type */}
                     <div className="space-y-2">
-                      <h3 className="text-xs font-semibold text-white/70 flex items-center gap-2 mb-2">
+                      <h3 className="text-sm font-medium text-white/70 flex items-center gap-2 mb-2">
                         <Zap className="h-4 w-4 text-cyan-300/50" />
                         Service Type
                       </h3>
-                      <div className="space-y-3 p-4 rounded-2xl backdrop-blur-md bg-white/5 border border-white/10 shadow-[0_0_20px_rgba(0,200,255,0.1)]">
+                      <div className="space-y-3 p-4 rounded-2xl backdrop-blur-md bg-white/5 border border-white/10 border-l-2 border-l-cyan-300/40 shadow-[0_0_20px_rgba(0,200,255,0.08)]">
 
                         <FormField
                           control={form.control}
@@ -571,7 +571,7 @@ export default function MaintenanceForm() {
                                 <FormControl>
                                   <SelectTrigger 
                                     data-testid="select-category"
-                                    className={cn("text-sm", isInvalid && "validation-invalid")}
+                                    className={cn("text-sm rounded-xl bg-white/5 border border-white/10 focus:ring-2 ring-cyan-300/40 text-white/80", isInvalid && "validation-invalid")}
                                     onBlur={() => handleFieldBlur("category")}
                                   >
                                     <SelectValue placeholder="Select a category" />
@@ -612,7 +612,7 @@ export default function MaintenanceForm() {
                                   defaultValue={field.value}
                                 >
                                   <FormControl>
-                                    <SelectTrigger data-testid="select-part" className="text-sm">
+                                    <SelectTrigger data-testid="select-part" className="text-sm rounded-xl bg-white/5 border border-white/10 focus:ring-2 ring-cyan-300/40 text-white/80">
                                       <SelectValue placeholder="Select an item" />
                                     </SelectTrigger>
                                   </FormControl>
@@ -629,7 +629,7 @@ export default function MaintenanceForm() {
                                   <Input
                                     placeholder="Enter item name or select a category first"
                                     data-testid="input-part-name"
-                                    className="text-sm"
+                                    className="text-sm rounded-xl bg-white/5 border border-white/10 focus:ring-2 ring-cyan-300/40 text-white/80 placeholder-white/40"
                                     {...field}
                                   />
                                 </FormControl>
@@ -660,7 +660,7 @@ export default function MaintenanceForm() {
                                 <FormControl>
                                   <SelectTrigger 
                                     data-testid="select-service-type"
-                                    className={cn("text-sm", isInvalid && "validation-invalid")}
+                                    className={cn("text-sm rounded-xl bg-white/5 border border-white/10 focus:ring-2 ring-cyan-300/40 text-white/80", isInvalid && "validation-invalid")}
                                     onBlur={() => handleFieldBlur("serviceType")}
                                   >
                                     <SelectValue placeholder="Select service type" />
@@ -690,11 +690,11 @@ export default function MaintenanceForm() {
 
                     {/* SECTION 3: Details & Notes */}
                     <div className="space-y-2">
-                      <h3 className="text-xs font-semibold text-white/70 flex items-center gap-2 mb-2">
+                      <h3 className="text-sm font-medium text-white/70 flex items-center gap-2 mb-2">
                         <DollarSign className="h-4 w-4 text-cyan-300/50" />
                         Details & Notes
                       </h3>
-                      <div className="space-y-3 p-4 rounded-2xl backdrop-blur-md bg-white/5 border border-white/10 shadow-[0_0_20px_rgba(0,200,255,0.1)]">
+                      <div className="space-y-3 p-4 rounded-2xl backdrop-blur-md bg-white/5 border border-white/10 border-l-2 border-l-cyan-300/40 shadow-[0_0_20px_rgba(0,200,255,0.08)]">
 
                         <FormField
                           control={form.control}
@@ -710,7 +710,7 @@ export default function MaintenanceForm() {
                                   type="text"
                                   placeholder="0"
                                   data-testid="input-cost"
-                                  className="text-sm"
+                                  className="text-sm rounded-xl bg-white/5 border border-white/10 focus:ring-2 ring-cyan-300/40 text-white/80 placeholder-white/40"
                                   value={field.value !== null && field.value !== undefined && field.value !== 0 ? (field.value / 100).toString().replace(/\.0+$/, '') : ""}
                                   onChange={(e) => {
                                     const value = e.target.value.replace(/[^0-9.]/g, '');
@@ -743,7 +743,7 @@ export default function MaintenanceForm() {
                               <FormControl>
                                 <Textarea
                                   placeholder="Add any notes about this service..."
-                                  className="min-h-[80px] text-sm resize-none"
+                                  className="min-h-[80px] text-sm rounded-xl bg-white/5 border border-white/10 focus:ring-2 ring-cyan-300/40 text-white/80 placeholder-white/40 resize-none"
                                   data-testid="textarea-notes"
                                   {...field}
                                   value={field.value || ""}
