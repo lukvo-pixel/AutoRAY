@@ -6,9 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain, TrendingDown, X, ChevronRight, AlertOctagon } from "lucide-react";
+import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain, TrendingDown, X, ChevronRight, AlertOctagon, ShoppingCart } from "lucide-react";
+import { generatePartRecommendations } from "@/lib/recommendations";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { Link, useLocation } from "wouter";
+import type { PartRecommendation } from "@/lib/recommendations";
 import { SYSTEM_MAP } from "@/data/systemMap";
 import type { Vehicle, MaintenanceRecord } from "@shared/schema";
 import { StatusBadge } from "@/components/status-badge";
@@ -1694,6 +1696,72 @@ export default function Dashboard() {
 
       {/* Performance Insights Card - Real Data Fetching */}
       {activeVehicle && <PerformanceInsightsCard key={activeVehicle.id} vehicleId={activeVehicle.id} />}
+
+      {/* EvoSync AI Recommendations Card */}
+      {activeVehicle && recentMaintenance && (() => {
+        const recommendations = generatePartRecommendations(activeVehicle, recentMaintenance);
+        if (recommendations.length === 0) return null;
+
+        return (
+          <div className="space-y-7">
+            {/* Section Title */}
+            <div className="flex items-center gap-2.5">
+              <Sparkles className="h-5 w-5 text-cyan-400" />
+              <h2 className="text-base font-semibold text-white tracking-tight">EvoSync AI Recommendations</h2>
+            </div>
+
+            {/* Recommendations Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {recommendations.map((rec, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-[14px] p-4 border border-white/12 transition-all hover:border-cyan-400/35 hover:shadow-[0_0_20px_rgba(0,255,255,0.08)]"
+                  style={{
+                    background: 'rgba(15, 20, 35, 0.45)',
+                    backdropFilter: 'blur(12px)',
+                  }}
+                  data-testid={`recommendation-card-${idx}`}
+                >
+                  {/* Header */}
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex-1">
+                      <h3 className="text-sm font-semibold text-white">{rec.partName}</h3>
+                      <p className="text-xs text-white/50 mt-1">{rec.reason}</p>
+                    </div>
+
+                    {/* Urgency Badge */}
+                    <div
+                      className={`ml-2 px-2 py-1 rounded-full text-xs font-medium whitespace-nowrap flex-shrink-0 ${
+                        rec.urgency === 'high'
+                          ? 'bg-red-500/20 border border-red-400/30 text-red-300'
+                          : rec.urgency === 'medium'
+                          ? 'bg-amber-500/20 border border-amber-400/30 text-amber-300'
+                          : 'bg-emerald-500/20 border border-emerald-400/30 text-emerald-300'
+                      }`}
+                      data-testid={`urgency-${rec.urgency}`}
+                    >
+                      {rec.urgency.charAt(0).toUpperCase() + rec.urgency.slice(1)}
+                    </div>
+                  </div>
+
+                  {/* Button */}
+                  <Link href={rec.redirectUrl}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full gap-2 h-8 text-xs bg-cyan-500/10 border-cyan-400/30 text-cyan-300 hover:bg-cyan-500/20"
+                      data-testid={`button-find-price-${idx}`}
+                    >
+                      <ShoppingCart className="w-3 h-3" />
+                      Find Best Price
+                    </Button>
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Vehicle Stats Section - 3 Cards Top Row, 1 Card Bottom */}
       <div className="space-y-7">

@@ -1,8 +1,9 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Search, MapPin, Sparkles, ShoppingCart } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 import type { Vehicle } from "@shared/schema";
 
 interface Part {
@@ -49,11 +50,21 @@ const FILTERS = [
 ];
 
 export default function Marketplace() {
+  const [, navigate] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [location, setLocation] = useState("");
   const [activeSuppliers, setActiveSuppliers] = useState<Set<string>>(new Set(SUPPLIERS.map(s => s.id)));
   const [activeFilters, setActiveFilters] = useState<Set<string>>(new Set());
   const { toast } = useToast();
+
+  // Read search from URL params on mount
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const searchParam = params.get("search");
+    if (searchParam) {
+      setSearchQuery(decodeURIComponent(searchParam));
+    }
+  }, []);
 
   const { data: vehicles = [] } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
