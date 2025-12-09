@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Search, MapPin, Sparkles } from "lucide-react";
+import { Search, MapPin, Sparkles, ShoppingCart } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -14,325 +14,288 @@ interface Part {
   rating: number;
   inStock: boolean;
   link: string;
-  image?: string;
 }
 
-// Sample parts for demonstration
 const SAMPLE_PARTS: Part[] = [
-  {
-    id: "1",
-    name: "Battery",
-    category: "Electrical",
-    price: 119,
-    retailer: "AutoZone",
-    rating: 4.8,
-    inStock: true,
-    link: "https://www.autozone.com",
-  },
-  {
-    id: "2",
-    name: "Oil Filter",
-    category: "Oil & Filters",
-    price: 9,
-    retailer: "Walmart",
-    rating: 4.5,
-    inStock: true,
-    link: "https://www.walmart.com",
-  },
-  {
-    id: "3",
-    name: "Brake Pads",
-    category: "Brakes",
-    price: 54,
-    retailer: "O'Reilly",
-    rating: 4.7,
-    inStock: true,
-    link: "https://www.oreillyauto.com",
-  },
-  {
-    id: "4",
-    name: "Air Filter",
-    category: "Air Filters",
-    price: 15,
-    retailer: "NAPA",
-    rating: 4.6,
-    inStock: true,
-    link: "https://www.napaonline.com",
-  },
-  {
-    id: "5",
-    name: "Spark Plugs",
-    category: "Spark Plugs",
-    price: 22,
-    retailer: "RockAuto",
-    rating: 4.4,
-    inStock: true,
-    link: "https://www.rockauto.com",
-  },
-  {
-    id: "6",
-    name: "Windshield Wipers",
-    category: "Wipers",
-    price: 18,
-    retailer: "Amazon",
-    rating: 4.3,
-    inStock: true,
-    link: "https://www.amazon.com",
-  },
-  {
-    id: "7",
-    name: "Transmission Fluid",
-    category: "Fluids",
-    price: 28,
-    retailer: "NAPA",
-    rating: 4.6,
-    inStock: true,
-    link: "https://www.napaonline.com",
-  },
-  {
-    id: "8",
-    name: "Cabin Air Filter",
-    category: "Air Filters",
-    price: 24,
-    retailer: "Walmart",
-    rating: 4.4,
-    inStock: true,
-    link: "https://www.walmart.com",
-  },
-  {
-    id: "9",
-    name: "Coolant",
-    category: "Fluids",
-    price: 32,
-    retailer: "AutoZone",
-    rating: 4.7,
-    inStock: true,
-    link: "https://www.autozone.com",
-  },
+  { id: "1", name: "Battery", category: "Electrical", price: 119, retailer: "AutoZone", rating: 4.8, inStock: true, link: "#" },
+  { id: "2", name: "Oil Filter", category: "Filters", price: 9, retailer: "Walmart", rating: 4.5, inStock: true, link: "#" },
+  { id: "3", name: "Brake Pads", category: "Brakes", price: 54, retailer: "O'Reilly", rating: 4.7, inStock: true, link: "#" },
+  { id: "4", name: "Air Filter", category: "Filters", price: 15, retailer: "NAPA", rating: 4.6, inStock: true, link: "#" },
+  { id: "5", name: "Spark Plugs", category: "Ignition", price: 22, retailer: "RockAuto", rating: 4.4, inStock: true, link: "#" },
+  { id: "6", name: "Windshield Wipers", category: "Wipers", price: 18, retailer: "Amazon", rating: 4.3, inStock: true, link: "#" },
+  { id: "7", name: "Transmission Fluid", category: "Fluids", price: 28, retailer: "NAPA", rating: 4.6, inStock: true, link: "#" },
+  { id: "8", name: "Cabin Air Filter", category: "Filters", price: 24, retailer: "Walmart", rating: 4.4, inStock: true, link: "#" },
+  { id: "9", name: "Coolant", category: "Fluids", price: 32, retailer: "AutoZone", rating: 4.7, inStock: true, link: "#" },
+  { id: "10", name: "Brake Fluid", category: "Fluids", price: 12, retailer: "O'Reilly", rating: 4.5, inStock: true, link: "#" },
+  { id: "11", name: "Power Steering Fluid", category: "Fluids", price: 14, retailer: "NAPA", rating: 4.6, inStock: true, link: "#" },
+  { id: "12", name: "Engine Oil", category: "Oil", price: 35, retailer: "Walmart", rating: 4.6, inStock: true, link: "#" },
 ];
 
-const EXAMPLE_SEARCHES = ["battery", "brakes", "oil filter", "spark plugs", "air filter", "wipers"];
-const FILTER_OPTIONS = [
-  { id: "price", label: "Price: Low to High" },
+const SUPPLIERS = [
+  { id: "autozone", name: "AutoZone", icon: "AZ" },
+  { id: "oreilly", name: "O'Reilly", icon: "OR" },
+  { id: "napa", name: "NAPA", icon: "NA" },
+  { id: "amazon", name: "Amazon", icon: "AM" },
+  { id: "rockauto", name: "RockAuto", icon: "RA" },
+  { id: "walmart", name: "Walmart", icon: "WM" },
+];
+
+const FILTERS = [
+  { id: "price", label: "Price" },
   { id: "instock", label: "In Stock" },
-  { id: "oem", label: "OEM" },
+  { id: "oem", label: "OEM Only" },
   { id: "allsources", label: "All Sources" },
-  { id: "nearby", label: "Nearby Deals" },
+  { id: "deals", label: "Deals" },
 ];
 
 export default function Marketplace() {
   const [searchQuery, setSearchQuery] = useState("");
   const [location, setLocation] = useState("");
-  const [selectedFilters, setSelectedFilters] = useState<Set<string>>(new Set());
+  const [activeSuppliers, setActiveSuppliers] = useState<Set<string>>(new Set(SUPPLIERS.map(s => s.id)));
+  const [activeFilters, setActiveFilters] = useState<Set<string>>(new Set());
   const { toast } = useToast();
 
-  // Fetch user vehicles
   const { data: vehicles = [] } = useQuery<Vehicle[]>({
     queryKey: ["/api/vehicles"],
   });
 
-  // Fetch marketplace parts
   const { data: allParts = [] } = useQuery<Part[]>({
     queryKey: ["/api/marketplace/parts"],
   });
 
   const displayParts = allParts.length > 0 ? allParts : SAMPLE_PARTS;
 
-  // Filter parts based on search and filters
   const filteredParts = useMemo(() => {
     let result = displayParts.filter((part) => {
-      const matchesSearch =
-        searchQuery === "" ||
+      const matchesSearch = !searchQuery || 
         part.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         part.category.toLowerCase().includes(searchQuery.toLowerCase());
+      
+      const matchesSupplier = activeSuppliers.has(part.retailer.toLowerCase().replace(/[']/g, "").replace(/\s+/g, ""));
+      
+      const matchesInStock = !activeFilters.has("instock") || part.inStock;
 
-      const matchesInStock = !selectedFilters.has("instock") || part.inStock;
-
-      return matchesSearch && matchesInStock;
+      return matchesSearch && matchesSupplier && matchesInStock;
     });
 
-    if (selectedFilters.has("price")) {
+    if (activeFilters.has("price")) {
       result.sort((a, b) => a.price - b.price);
     }
 
     return result;
-  }, [displayParts, searchQuery, selectedFilters]);
+  }, [displayParts, searchQuery, activeSuppliers, activeFilters]);
 
-  // Find a featured part (highest rated)
-  const featuredPart = displayParts.reduce((best, current) =>
+  const topPick = displayParts.reduce((best, current) => 
     current.rating > (best?.rating || 0) ? current : best
   );
 
   const handleShopClick = (part: Part) => {
-    window.open(part.link, "_blank");
     toast({
       title: "Opening retailer",
-      description: `Redirecting to ${part.retailer}...`,
+      description: `${part.name} from ${part.retailer}`,
     });
   };
 
+  const toggleSupplier = (supplierId: string) => {
+    const newSuppliers = new Set(activeSuppliers);
+    if (newSuppliers.has(supplierId)) {
+      newSuppliers.delete(supplierId);
+    } else {
+      newSuppliers.add(supplierId);
+    }
+    setActiveSuppliers(newSuppliers);
+  };
+
   const toggleFilter = (filterId: string) => {
-    const newFilters = new Set(selectedFilters);
+    const newFilters = new Set(activeFilters);
     if (newFilters.has(filterId)) {
       newFilters.delete(filterId);
     } else {
       newFilters.add(filterId);
     }
-    setSelectedFilters(newFilters);
-  };
-
-  const handleExampleSearch = (example: string) => {
-    setSearchQuery(example);
+    setActiveFilters(newFilters);
   };
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 p-3 md:p-4">
-      {/* Header */}
-      <div className="mb-3">
-        <h1 className="text-xl font-semibold text-white">Parts Finder</h1>
-        <p className="text-xs text-white/50 mt-0.5">Find the right parts at the best prices</p>
+    <div className="min-h-screen w-full bg-gradient-to-b from-slate-950 via-slate-920 to-slate-950 p-4 md:p-6">
+      {/* Compact Header */}
+      <div className="mb-5">
+        <h1 className="text-lg font-semibold text-white">Parts Finder</h1>
       </div>
 
-      {/* Search & Location Bar - Compact Marketplace Style */}
-      <div className="mb-3 flex gap-2">
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 pointer-events-none" />
-          <Input
-            placeholder="Search parts…"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 pr-3 py-2 bg-white/8 border border-white/12 text-white placeholder-white/40 text-sm rounded-xl focus:border-white/25 focus:bg-white/12 transition-all"
-            style={{ backdropFilter: "blur(20px)" }}
-            data-testid="input-marketplace-search"
-          />
-        </div>
-        <div className="relative w-32">
-          <MapPin className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40 pointer-events-none" />
-          <Input
-            placeholder="Location"
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            className="pl-8 pr-3 py-2 bg-white/8 border border-white/12 text-white placeholder-white/40 text-sm rounded-xl focus:border-white/25 focus:bg-white/12 transition-all"
-            style={{ backdropFilter: "blur(20px)" }}
-            data-testid="input-marketplace-location"
-          />
-        </div>
-      </div>
-
-      {/* Example Searches - Centered Chips */}
-      <div className="mb-4 flex justify-center flex-wrap gap-1.5">
-        {EXAMPLE_SEARCHES.map((example) => (
-          <button
-            key={example}
-            onClick={() => handleExampleSearch(example)}
-            className="px-2.5 py-1 rounded-full text-xs bg-white/6 hover:bg-white/12 border border-white/10 text-white/70 transition-colors"
-            style={{ backdropFilter: "blur(12px)" }}
-            data-testid={`chip-example-${example}`}
+      {/* Unified Search Bar - 70-80% width, pill shape, height ~52px */}
+      <div className="mb-4 flex justify-center">
+        <div className="w-full max-w-2xl flex gap-2 items-center">
+          <div
+            className="flex-1 flex items-center gap-2 px-4 py-3 rounded-full border border-white/7 transition-all hover:border-white/12 focus-within:border-white/15"
+            style={{
+              background: "rgba(255, 255, 255, 0.05)",
+              backdropFilter: "blur(12px)",
+              boxShadow: "inset 0 1px 2px rgba(59, 130, 246, 0.1)",
+            }}
+            data-testid="search-bar-container"
           >
-            {example}
-          </button>
-        ))}
-      </div>
+            <Search className="w-4 h-4 text-white/40 flex-shrink-0" />
+            <input
+              type="text"
+              placeholder="Search parts…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="flex-1 bg-transparent text-white placeholder-white/40 text-sm outline-none"
+              data-testid="input-search-parts"
+            />
+          </div>
 
-      {/* Filter Chips - Compact Row */}
-      <div className="mb-3 flex flex-wrap gap-1.5">
-        {FILTER_OPTIONS.map((filter) => (
-          <button
-            key={filter.id}
-            onClick={() => toggleFilter(filter.id)}
-            className={`px-2.5 py-1 rounded-full text-xs transition-all ${
-              selectedFilters.has(filter.id)
-                ? "bg-white/15 border border-white/30 text-white"
-                : "bg-white/6 border border-white/10 text-white/70 hover:bg-white/10"
-            }`}
-            style={{ backdropFilter: "blur(12px)" }}
-            data-testid={`chip-filter-${filter.id}`}
+          <div
+            className="flex items-center gap-2 px-4 py-3 rounded-full border border-white/7 w-40 transition-all hover:border-white/12 focus-within:border-white/15"
+            style={{
+              background: "rgba(255, 255, 255, 0.05)",
+              backdropFilter: "blur(12px)",
+            }}
+            data-testid="location-bar-container"
           >
-            {filter.label}
-          </button>
-        ))}
+            <MapPin className="w-4 h-4 text-white/40 flex-shrink-0" />
+            <input
+              type="text"
+              placeholder="Location"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              className="flex-1 bg-transparent text-white placeholder-white/40 text-sm outline-none"
+              data-testid="input-location"
+            />
+          </div>
+        </div>
       </div>
 
-      {/* EvoSync Recommends - Featured Card */}
-      {featuredPart && (
+      {/* Filter Chips Row */}
+      <div className="mb-4 flex justify-center">
+        <div className="flex flex-wrap gap-2 justify-center">
+          {FILTERS.map((filter) => (
+            <button
+              key={filter.id}
+              onClick={() => toggleFilter(filter.id)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                activeFilters.has(filter.id)
+                  ? "bg-white/15 border border-white/25 text-white"
+                  : "bg-white/5 border border-white/8 text-white/70 hover:bg-white/10 hover:border-white/12"
+              }`}
+              style={{ backdropFilter: "blur(12px)" }}
+              data-testid={`filter-chip-${filter.id}`}
+            >
+              {filter.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Supplier Pills - Compact Horizontal Row (40-48px height) */}
+      <div className="mb-4 flex justify-center">
+        <div className="flex gap-2 flex-wrap justify-center">
+          {SUPPLIERS.map((supplier) => (
+            <button
+              key={supplier.id}
+              onClick={() => toggleSupplier(supplier.id)}
+              className={`w-12 h-12 rounded-full flex items-center justify-center text-xs font-semibold transition-all duration-200 ${
+                activeSuppliers.has(supplier.id)
+                  ? "border border-white/20 text-white scale-105"
+                  : "border border-white/8 text-white/60 hover:scale-105 hover:border-white/12"
+              }`}
+              style={{
+                background: activeSuppliers.has(supplier.id) 
+                  ? "rgba(255, 255, 255, 0.12)" 
+                  : "rgba(255, 255, 255, 0.05)",
+                backdropFilter: "blur(12px)",
+              }}
+              title={supplier.name}
+              data-testid={`supplier-pill-${supplier.id}`}
+            >
+              {supplier.icon}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* EvoSync Recommendations - Compact Horizontal Card */}
+      {topPick && (
         <div
-          className="mb-4 p-3 rounded-xl border border-white/12 hover:border-white/20 transition-all group cursor-pointer"
-          style={{ background: "rgba(30, 41, 59, 0.35)", backdropFilter: "blur(20px)" }}
-          onClick={() => handleShopClick(featuredPart)}
-          data-testid="card-evosync-featured"
+          className="mb-4 mx-auto max-w-2xl p-3 rounded-xl border border-white/8 transition-all hover:border-white/15"
+          style={{
+            background: "rgba(255, 255, 255, 0.05)",
+            backdropFilter: "blur(12px)",
+            boxShadow: "0 2px 8px rgba(0, 0, 0, 0.2)",
+          }}
+          data-testid="evosync-recommendations"
         >
-          <div className="flex items-start gap-3">
-            {/* Icon */}
-            <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-white/10 flex items-center justify-center border border-white/10 group-hover:bg-white/15 transition-colors">
-              <Sparkles className="w-5 h-5 text-white/70" />
-            </div>
-
-            {/* Content */}
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs text-white/50 font-medium">EvoSync Recommends</span>
-              </div>
-              <h3 className="text-sm font-semibold text-white truncate">{featuredPart.name}</h3>
-              <p className="text-xs text-white/50 mb-2">{featuredPart.category}</p>
-
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-base font-bold text-white">${featuredPart.price}</span>
-                  <span className="text-xs px-1.5 py-0.5 rounded-full bg-white/10 border border-white/10 text-white/70">
-                    {featuredPart.retailer}
-                  </span>
-                </div>
-                <span className="text-xs text-white/60">★ {featuredPart.rating}</span>
+          <div className="flex items-center gap-3">
+            <Sparkles className="w-4 h-4 text-white/60 flex-shrink-0" />
+            <span className="text-xs text-white/50 font-medium">EvoSync Recommendations</span>
+            <div className="flex-1 h-px bg-gradient-to-r from-white/5 to-transparent"></div>
+            <div className="text-right">
+              <p className="text-xs text-white/70 font-medium">{topPick.name}</p>
+              <p className="text-sm font-semibold text-white">${topPick.price}</p>
+              <div className="flex items-center justify-end gap-2 mt-1">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-white/70">
+                  {topPick.retailer}
+                </span>
+                <span className="text-xs text-white/60">★ {topPick.rating}</span>
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Results Grid - 3 Columns */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-        {filteredParts.map((part) => (
-          <div
-            key={part.id}
-            className="rounded-xl p-3 border border-white/12 hover:border-white/20 transition-all group cursor-pointer"
-            style={{ background: "rgba(30, 41, 59, 0.35)", backdropFilter: "blur(20px)" }}
-            onClick={() => handleShopClick(part)}
-            data-testid={`card-part-${part.id}`}
-          >
-            {/* Image Placeholder */}
-            <div className="w-full aspect-square rounded-lg bg-gradient-to-br from-white/10 to-white/5 border border-white/10 flex items-center justify-center mb-2 group-hover:border-white/15 transition-colors">
-              <div className="text-white/30 text-2xl">⚙</div>
-            </div>
+      {/* Results Grid - 3-4 Columns, Compact Cards (230-250px) */}
+      <div className="mx-auto max-w-7xl">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          {filteredParts.map((part) => (
+            <div
+              key={part.id}
+              onClick={() => handleShopClick(part)}
+              className="rounded-lg p-3 border border-white/8 transition-all hover:border-white/15 cursor-pointer group"
+              style={{
+                background: "rgba(255, 255, 255, 0.05)",
+                backdropFilter: "blur(12px)",
+                boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
+                minHeight: "280px",
+              }}
+              data-testid={`part-card-${part.id}`}
+            >
+              {/* Image Placeholder */}
+              <div className="w-full aspect-square rounded-md bg-gradient-to-br from-white/10 to-white/5 border border-white/8 flex items-center justify-center mb-3 group-hover:from-white/15 group-hover:to-white/10 transition-colors">
+                <ShoppingCart className="w-6 h-6 text-white/30" />
+              </div>
 
-            {/* Part Info */}
-            <h3 className="text-sm font-semibold text-white truncate group-hover:text-white/90 transition">{part.name}</h3>
-            <p className="text-xs text-white/50 mb-2 truncate">{part.category}</p>
+              {/* Part Name */}
+              <h3 className="text-sm font-semibold text-white mb-1 truncate group-hover:text-white/90 transition">
+                {part.name}
+              </h3>
+              <p className="text-xs text-white/50 mb-2 truncate">{part.category}</p>
 
-            {/* Price & Supplier */}
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-base font-bold text-white">${part.price}</span>
-              <span className="text-xs px-1.5 py-0.5 rounded-full bg-white/10 border border-white/10 text-white/70 truncate">
-                {part.retailer}
-              </span>
-            </div>
+              {/* Price */}
+              <p className="text-base font-bold text-white mb-2">${part.price}</p>
 
-            {/* Rating & Availability */}
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-white/60">★ {part.rating}</span>
-              <span className={part.inStock ? "text-emerald-400" : "text-red-400/70"}>
+              {/* Supplier & Rating */}
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 border border-white/12 text-white/70 truncate">
+                  {part.retailer}
+                </span>
+                <span className="text-xs text-white/60 flex-shrink-0">★ {part.rating}</span>
+              </div>
+
+              {/* Stock Status */}
+              <span className={`text-xs font-medium ${part.inStock ? "text-emerald-400" : "text-red-400/70"}`}>
                 {part.inStock ? "In Stock" : "Out of Stock"}
               </span>
             </div>
-          </div>
-        ))}
-      </div>
-
-      {/* No Results */}
-      {filteredParts.length === 0 && (
-        <div className="text-center py-8">
-          <p className="text-white/50 text-sm">No parts found matching your search</p>
+          ))}
         </div>
-      )}
+
+        {filteredParts.length === 0 && (
+          <div className="text-center py-12">
+            <p className="text-white/50 text-sm">No parts found</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
