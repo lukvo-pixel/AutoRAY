@@ -59,6 +59,11 @@ export default function MechanicMessagesPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // Get current logged-in mechanic's user ID (NOT mechanic profile ID)
+  const { data: currentMechanic } = useQuery<{ id: string }>({
+    queryKey: ["/api/auth/user"],
+  });
+
   const { data: conversations, isLoading: loadingConversations } = useQuery<Conversation[]>({
     queryKey: ["/api/chat/mechanic/conversations"],
     refetchInterval: 2000, // Real-time updates every 2 seconds
@@ -397,7 +402,7 @@ export default function MechanicMessagesPage() {
                     <div className="space-y-1 flex flex-col">
                       {messages.map((msg: any, idx: number) => {
                         // Compare senderId to current mechanic ID for proper alignment
-                        const isSentByCurrentUser = msg.senderId === chatData?.conversation?.mechanicId;
+                        const isSentByCurrentUser = msg.senderId === currentMechanic?.id;
                         
                         // Grouping logic: check if same sender within 2 minutes
                         const isGrouped = idx > 0 && 
