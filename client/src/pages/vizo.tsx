@@ -2128,10 +2128,10 @@ export default function Vizo() {
         )}
       </div>
 
-      {/* Comments Panel Backdrop - Click Outside to Close */}
+      {/* Comments Panel Backdrop - Click Outside to Close (No blur on reel) */}
       {commentsDrawerOpen && (
         <div
-          className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 transition-opacity duration-300"
+          className="fixed inset-0 bg-black/10 z-40 transition-opacity duration-300"
           onClick={() => setCommentsDrawerOpen(false)}
           data-testid="comments-backdrop"
         />
@@ -2139,7 +2139,7 @@ export default function Vizo() {
       
       {/* Right-Side Comments Panel - Glassmorphic Overlay (Absolute Positioned) */}
       <div
-        className={`fixed top-0 right-0 overflow-hidden transition-[transform] duration-500 ease-in-out ${
+        className={`fixed top-0 right-0 overflow-hidden transition-[transform] duration-300 ease-out ${
           commentsDrawerOpen ? 'translate-x-0 z-50' : 'translate-x-full z-0'
         }`}
         style={{
@@ -2149,19 +2149,24 @@ export default function Vizo() {
         }}
         data-testid="comments-panel-container"
       >
-        {/* Inner fixed-width content wrapper with flex column layout - Minimal TikTok style */}
+        {/* Inner fixed-width content wrapper with flex column layout - Glassmorphic */}
         <div
-          className="w-[350px] h-full backdrop-blur-[8px] bg-[#0D0D0D]/90 border-l border-white/15 flex flex-col relative transition-opacity duration-300"
+          className="w-[350px] h-full backdrop-blur-[20px] flex flex-col relative transition-opacity duration-300"
           style={{
-            boxShadow: '0 0 30px rgba(0, 212, 255, 0.2), inset -1px 0 0 rgba(0, 212, 255, 0.4)'
+            background: 'rgba(255, 255, 255, 0.05)',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            borderRadius: '20px',
+            boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.37), inset 0 0 20px rgba(0, 212, 255, 0.1)'
           }}
           data-testid="comments-panel"
         >
-          {/* Subtle neon accent glow (no colored edge) */}
-          <div className="absolute left-0 top-0 bottom-0 w-px bg-gradient-to-b from-cyan-500/40 to-transparent pointer-events-none" />
+          {/* Subtle neon inner glow */}
+          <div className="absolute inset-0 rounded-[20px] pointer-events-none" style={{
+            boxShadow: 'inset 0 0 30px rgba(0, 212, 255, 0.15)'
+          }} />
           
           {/* Panel Header - Clean minimal style */}
-          <div className="flex-shrink-0 px-6 py-4 border-b border-white/10 bg-transparent">
+          <div className="flex-shrink-0 px-6 py-5 border-b border-white/10 bg-transparent relative z-10">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-white text-lg font-bold">Comments</h3>
@@ -2169,11 +2174,20 @@ export default function Vizo() {
                   {comments.length} {comments.length === 1 ? 'comment' : 'comments'}
                 </p>
               </div>
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => setCommentsDrawerOpen(false)}
+                className="h-8 w-8 rounded-full text-white/60 hover:text-white hover:bg-white/10"
+                data-testid="button-close-comments"
+              >
+                <X className="h-5 w-5" />
+              </Button>
             </div>
           </div>
 
         {/* Comments Scrollable Area - with padding for fixed input at bottom */}
-        <div className="flex-1 overflow-hidden flex flex-col pb-32">
+        <div className="flex-1 overflow-hidden flex flex-col pb-32 relative z-0">
           <ScrollArea className="flex-1 px-4 py-4">
             <div className="space-y-4">
               {comments.length === 0 ? (
@@ -2284,12 +2298,12 @@ export default function Vizo() {
           </ScrollArea>
         </div>
 
-        {/* Comment Input Area - Fixed to bottom of panel, above AI chat dock */}
+        {/* Comment Input Area - Fixed to bottom of panel */}
         <div 
-          className="absolute bottom-0 left-0 right-0 px-4 py-3 z-40"
+          className="absolute bottom-0 left-0 right-0 px-4 py-4 z-40 border-t border-white/10"
           style={{
-            background: 'rgba(0, 0, 0, 0.35)',
-            backdropFilter: 'blur(10px)'
+            background: 'rgba(255, 255, 255, 0.07)',
+            backdropFilter: 'blur(15px)'
           }}
         >
           {/* Reply Indicator */}
@@ -2314,13 +2328,13 @@ export default function Vizo() {
             </div>
           )}
 
-          {/* Input Row - No bubble styling */}
+          {/* Input Row - Glassmorphic input */}
           <div className="flex items-center gap-2" style={{
-            background: 'rgba(0, 0, 0, 0.35)',
-            border: '1.5px solid rgba(0, 212, 255, 0.6)',
+            background: 'rgba(255, 255, 255, 0.08)',
+            border: '1px solid rgba(0, 212, 255, 0.4)',
             borderRadius: '12px',
             padding: '10px 14px',
-            boxShadow: '0 0 20px rgba(0, 212, 255, 0.4), inset 0 0 20px rgba(0, 212, 255, 0.1)'
+            boxShadow: 'inset 0 0 15px rgba(0, 212, 255, 0.08)'
           }}>
             <Input
               value={commentText}
