@@ -65,7 +65,6 @@ export default function AIAssistant() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(true);
   const [pendingAttachments, setPendingAttachments] = useState<Array<{ file: File; preview: string }>>([]);
-  const [isUploadingImages, setIsUploadingImages] = useState(false);
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -109,45 +108,6 @@ export default function AIAssistant() {
     });
   };
 
-  // Upload pending images and return URLs
-  const uploadPendingImages = async (): Promise<string[]> => {
-    if (pendingAttachments.length === 0) return [];
-
-    const uploadedUrls: string[] = [];
-    setIsUploadingImages(true);
-
-    try {
-      for (const attachment of pendingAttachments) {
-        const formData = new FormData();
-        formData.append('file', attachment.file);
-
-        const response = await fetch('/api/evosync/upload', {
-          method: 'POST',
-          credentials: 'include',
-          body: formData,
-        });
-
-        if (!response.ok) {
-          const error = await response.text();
-          throw new Error(error || 'Upload failed');
-        }
-
-        const data = await response.json();
-        uploadedUrls.push(data.url);
-      }
-
-      return uploadedUrls;
-    } catch (error: any) {
-      toast({
-        title: 'Upload Failed',
-        description: error.message || 'Failed to upload images',
-        variant: 'destructive',
-      });
-      throw error;
-    } finally {
-      setIsUploadingImages(false);
-    }
-  };
 
   // Initialize draggable hook with default bottom-right position
   const { position, containerRef, handleMouseDown, isDragging } = useDraggable({
@@ -426,42 +386,33 @@ export default function AIAssistant() {
     // Hide suggestions after first message
     setShowSuggestions(false);
     
-    try {
-      // Upload pending images first
-      let imageUrls: string[] = [];
-      if (pendingAttachments.length > 0) {
-        imageUrls = await uploadPendingImages();
-        // Clean up preview URLs
-        pendingAttachments.forEach(att => URL.revokeObjectURL(att.preview));
-        setPendingAttachments([]);
-      }
+    // Get the file objects from pending attachments
+    const files = pendingAttachments.map(att => att.file);
 
-      // Optimistically add user message to display immediately
-      const userMsg: ChatMessage = {
-        id: `user-${Date.now()}`,
-        role: 'user',
-        content: chatMessage || (imageUrls.length > 0 ? `Shared ${imageUrls.length} image(s)` : ''),
-        createdAt: new Date().toISOString(),
-        imageUrl: imageUrls.length === 1 ? imageUrls[0] : undefined,
-      };
-      
-      setDisplayMessages(prev => {
-        // Type guard: ensure prev is always an array
-        if (!Array.isArray(prev)) return [userMsg];
-        return [...prev, userMsg];
-      });
-      
-      // Send mutation
-      chatMutation.mutate({ 
-        message: chatMessage || `I've uploaded ${imageUrls.length} image(s). Please analyze them.`, 
-        files: [] 
-      });
-      
-      // Clear input immediately
-      setChatMessage("");
-    } catch (error) {
-      // Error already shown in uploadPendingImages
-    }
+    // Optimistically add user message to display immediately
+    const userMsg: ChatMessage = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      content: chatMessage || (files.length > 0 ? `Shared ${files.length} image(s)` : ''),
+      createdAt: new Date().toISOString(),
+    };
+    
+    setDisplayMessages(prev => {
+      // Type guard: ensure prev is always an array
+      if (!Array.isArray(prev)) return [userMsg];
+      return [...prev, userMsg];
+    });
+    
+    // Send mutation with files directly
+    chatMutation.mutate({ 
+      message: chatMessage || (files.length > 0 ? `I've uploaded ${files.length} image(s). Please analyze them.` : ''), 
+      files 
+    });
+    
+    // Clear input and attachments
+    setChatMessage("");
+    pendingAttachments.forEach(att => URL.revokeObjectURL(att.preview));
+    setPendingAttachments([]);
   };
 
   const handleSuggestedAction = (action: string) => {
@@ -1117,7 +1068,7 @@ export default function AIAssistant() {
                   type="button"
                   className="mr-3 h-10 w-10 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition disabled:opacity-50"
                   onClick={() => fileInputRef.current?.click()}
-                  disabled={isAIActive || isUploadingImages}
+                  disabled={isAIActive}
                   data-testid="button-upload-image"
                 >
                   +
@@ -1145,7 +1096,7 @@ export default function AIAssistant() {
                     }
                   }}
                   placeholder="Ask about maintenance, costs, or vehicle health..."
-                  disabled={isAIActive || isUploadingImages}
+                  disabled={isAIActive}
                   style={{
                     background: 'rgba(255,255,255,0.05)',
                     backdropFilter: 'blur(12px)',
@@ -1169,11 +1120,11 @@ export default function AIAssistant() {
                 />
                 <Button
                   type="submit"
-                  disabled={isAIActive || isUploadingImages || (chatMessage.trim().length === 0 && pendingAttachments.length === 0)}
+                  disabled={isAIActive || (chatMessage.trim().length === 0 && pendingAttachments.length === 0)}
                   className="px-4 bg-gradient-to-r from-accent to-primary hover:opacity-90 transition-all duration-200 hover:scale-105 active:scale-95 rounded-lg shadow-lg hover:shadow-[0_0_20px_rgba(0,200,255,0.5)]"
                   data-testid="button-send-message"
                 >
-                  {isAIActive || isUploadingImages ? (
+                  {isAIActive ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <Send className="h-4 w-4" />
