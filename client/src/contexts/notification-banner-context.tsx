@@ -1,5 +1,9 @@
 import { createContext, useContext, useState, useCallback, ReactNode } from "react";
 
+// GLOBAL: Track recent banner notifications to prevent duplicates
+let recentBannerKeys = new Map<string, number>();
+const BANNER_DEDUP_WINDOW_MS = 1000; // Only allow one banner per (senderId, conversationId) within 1000ms
+
 export interface BannerNotification {
   id: string;
   senderId: string;
@@ -24,6 +28,26 @@ export function BannerNotificationProvider({ children }: { children: ReactNode }
   const [notifications, setNotifications] = useState<BannerNotification[]>([]);
 
   const addBannerNotification = useCallback((notification: Omit<BannerNotification, "id" | "timestamp">) => {
+    // DEDUP: Check if same sender/conversation notified recently
+    const bannerKey = `${notification.senderId}:${notification.conversationId}`;
+    const lastTime = recentBannerKeys.get(bannerKey);
+    const now = Date.now();
+    
+    if (lastTime && (now - lastTime) < BANNER_DEDUP_WINDOW_MS) {
+      // Skip - too recent
+      return;
+    }
+    
+    // Record this notification
+    recentBannerKeys.set(bannerKey, now);
+    
+    // Cleanup old entries
+    recentBannerKeys.forEach((time, key) => {
+      if (now - time > 5000) {
+        recentBannerKeys.delete(key);
+      }
+    });
+
     const id = `banner-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
     const newNotification: BannerNotification = {
       ...notification,
