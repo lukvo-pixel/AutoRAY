@@ -1042,13 +1042,6 @@ export default function ChatPage() {
                         // For mechanic tab: use senderRole for proper bubble alignment
                         // Customer messages show on right, mechanic messages on left
                         const isMe = msg.senderRole === "customer" || msg.senderRole === "client";
-                        
-                        // Check if message is grouped with previous message (within 2 minutes)
-                        const prevMsg = idx > 0 ? messages[idx - 1] : null;
-                        const isGrouped = prevMsg &&
-                          prevMsg.senderRole === msg.senderRole &&
-                          (new Date(msg.createdAt).getTime() - new Date(prevMsg.createdAt).getTime()) < 120000;
-                        
                         const showTimestamp = idx === 0 || (messages[idx-1] && new Date(messages[idx-1].createdAt).getTime() - new Date(msg.createdAt).getTime() > 600000);
                         
                         // Check for booking receipt messages - either by type field or by content structure
@@ -1087,16 +1080,7 @@ export default function ChatPage() {
                                 <span className="message-timestamp">{format(new Date(msg.createdAt), "h:mm a")}</span>
                               </div>
                             )}
-                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-2 py-2 group items-end gap-2`} style={{ marginBottom: "0" }}>
-                              {!isMe && !isGrouped && (
-                                <Avatar className="h-6 w-6 border border-border/30 flex-shrink-0">
-                                  <AvatarImage src={msg.sender?.profileImageUrl || undefined} />
-                                  <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20 text-xs">
-                                    <User className="h-3 w-3 text-cyan-400" />
-                                  </AvatarFallback>
-                                </Avatar>
-                              )}
-                              {!isMe && isGrouped && <div className="w-6 flex-shrink-0" />}
+                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-2 py-2 group`}>
                               <div className={`${isMe ? "user-message" : "ai-message"}`}>
                                 {msg.type === "image" && msg.imageUrl ? (
                                   <img src={msg.imageUrl} alt="Message" className="max-w-xs rounded-lg" style={{ maxHeight: '300px', objectFit: 'contain' }} />
@@ -1133,7 +1117,7 @@ export default function ChatPage() {
                                 <Button
                                   size="icon"
                                   variant="ghost"
-                                  className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                                  className="h-6 w-6 ml-2 opacity-0 group-hover:opacity-100 transition-opacity"
                                   onClick={() => deleteMessageMutation.mutate(msg.id)}
                                   disabled={deleteMessageMutation.isPending}
                                   data-testid={`button-delete-message-${msg.id}`}
