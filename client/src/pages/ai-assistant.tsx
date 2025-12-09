@@ -946,7 +946,7 @@ export default function AIAssistant() {
                         <div className={`flex w-full ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                           <div className={`max-w-[70%] p-3 rounded-2xl text-sm ${msg.role === 'user' ? 'bg-cyan-500/20 border border-cyan-500/40' : 'bg-white/10 border border-white/20'}`}>
                             {msg.imageUrl && (
-                              <img src={msg.imageUrl} alt="uploaded" className="max-w-full h-auto rounded-lg mb-2" data-testid={`image-message-${msg.id}`} />
+                              <img src={msg.imageUrl} alt="uploaded" className="max-w-[240px] h-auto rounded-lg mb-2" data-testid={`image-message-${msg.id}`} />
                             )}
                             <MarkdownMessage content={msg.content} />
                             {msg.createdAt && !isNaN(new Date(msg.createdAt).getTime()) && (
