@@ -260,6 +260,8 @@ export default function AIAssistant() {
         formData.append('images', file);
       });
       
+      console.log('[EvoSync Debug] FormData created with', files.length, 'file(s)');
+      
       setIsStreaming(true);
       setStreamingMessage("");
       setStreamingActions([]);
@@ -407,6 +409,7 @@ export default function AIAssistant() {
       role: 'user',
       content: currentMessage || (files.length > 0 ? `Shared ${files.length} image(s)` : ''),
       createdAt: new Date().toISOString(),
+      imageUrl: currentAttachments.length > 0 ? currentAttachments[0].preview : undefined,
     };
     
     setDisplayMessages(prev => {
