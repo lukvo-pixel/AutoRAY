@@ -1,0 +1,127 @@
+TASK: Fully separate the messaging logic between:
+
+Mechanic → Customer messages
+
+Customer → Mechanic messages
+
+Right now both sides are using the same query + API endpoint, which causes messages to not show in the correct inbox. The mechanic messages MUST show up under the user's Mechanic inbox (2nd screenshot), but currently they do not.
+
+Please fix the messaging architecture using the following rules:
+
+🔵 1. Create two SEPARATE messaging routes
+Customer sending message → mechanic
+POST /api/messages/send
+
+
+Payload:
+
+senderId = currentUser.id
+
+senderRole = "customer"
+
+receiverId = mechanic.id
+
+receiverRole = "mechanic"
+
+Mechanic sending message → customer
+POST /api/mechanic/messages/send
+
+
+Payload:
+
+senderId = mechanic.id
+
+senderRole = "mechanic"
+
+receiverId = customer.id
+
+receiverRole = "customer"
+
+These cannot use the same endpoint anymore.
+
+🔵 2. Update the database model to contain role-based fields
+
+Add:
+
+senderRole: "customer" | "mechanic"
+receiverRole: "customer" | "mechanic"
+
+
+This is REQUIRED so that queries know which messages belong to which inbox.
+
+🔵 3. Fix queries so each inbox pulls ONLY the correct messages
+User (Customer) inbox — Mechanics tab
+
+Fetch only messages where:
+
+receiverId = currentUser.id
+AND receiverRole = 'customer'
+
+
+AND group by senderId WHERE senderRole = 'mechanic'
+
+This ensures the user sees:
+
+Only mechanics who messaged them
+
+Messages sent by mechanics
+
+Messages sent by user back to mechanics
+
+Mechanic “Customer Inbox”
+
+Fetch messages where:
+
+senderId = mechanic.id OR receiverId = mechanic.id
+
+
+AND limit to users (customers):
+
+(senderRole = 'customer' OR receiverRole = 'customer')
+
+
+This ensures mechanics only see customers, not Vizo messages or regular users.
+
+🔵 4. Fix message rendering in the UI
+For the CUSTOMER side (user side):
+
+If message.senderRole === "mechanic" → show on left
+If message.senderRole === "customer" → show on right
+
+For the MECHANIC side:
+
+If message.senderRole === "mechanic" → show on right
+If message.senderRole === "customer" → show on left
+
+This fixes the bubble alignment issue where both sides look like the same person.
+
+🔵 5. Mechanic messages should ALWAYS appear in the customer’s “Mechanic Messages” tab
+
+Make sure the user's Messages page splits into:
+
+Vizo tab (user → user messages)
+
+Mechanic tab (mechanic ↔ customer messages)
+
+Mechanic messages MUST NOT appear in the Vizo tab.
+
+🔵 6. Add real-time UI update
+
+After the mechanic sends a message:
+
+refreshCustomerInbox();
+addMessageToUI();
+
+
+So the message appears immediately in the customer’s mechanic inbox.
+
+🔵 EXPECTED FIX
+
+After applying these changes:
+
+✔ Mechanics send messages → Customer receives them in Mechanic tab (screenshot #2)
+✔ Customers can reply → Mechanic inbox (screenshot #1) shows it
+✔ No cross-contamination between Vizo chats and mechanic chats
+✔ Correct sender/receiver bubble alignment
+✔ Each system has its own clean querying + routing
+✔ No more broken threads

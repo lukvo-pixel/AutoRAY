@@ -5209,23 +5209,26 @@ You behave EXACTLY like a real professional mechanic.
         return res.status(403).json({ error: "Unauthorized - cannot send message in this conversation" });
       }
       
-      // Determine sender role and receiver ID
+      // Determine sender/receiver roles and IDs
       // ✅ senderId MUST be the authenticated user's ID (valid user in users table)
-      // Use senderRole to track if message is from mechanic or customer
-      let senderRole = "client";
+      // Use senderRole/receiverRole to track message direction
+      let senderRole = "customer";
+      let receiverRole = "mechanic";
       let receiverId = mechanicUserId;
       
-      // Determine actual receiver user ID
+      // Determine actual receiver user ID and roles
       if (isMechanic) {
         senderRole = "mechanic";
+        receiverRole = "customer";
         receiverId = customerId;
       } else {
-        senderRole = "client";
+        senderRole = "customer";
+        receiverRole = "mechanic";
         receiverId = mechanicUserId;
       }
       
-      // ✅ Create message with authenticated user's ID as senderId
-      const message = await storage.createMessage(conversationId, userId, content.trim(), "text", receiverId, senderRole);
+      // ✅ Create message with authenticated user's ID as senderId and proper roles
+      const message = await storage.createMessage(conversationId, userId, content.trim(), "text", receiverId, senderRole, receiverRole);
       
       // ✅ Broadcast real-time notification to receiver via WebSocket
       const sender = await storage.getUser(userId);

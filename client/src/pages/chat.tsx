@@ -1039,7 +1039,9 @@ export default function ChatPage() {
                   ) : (
                     <div className="space-y-1 flex flex-col">
                       {messages.map((msg: any, idx: number) => {
-                        const isMe = msg.senderId === user?.id;
+                        // For mechanic tab: use senderRole for proper bubble alignment
+                        // Customer messages show on right, mechanic messages on left
+                        const isMe = msg.senderRole === "customer" || msg.senderRole === "client";
                         const showTimestamp = idx === 0 || (messages[idx-1] && new Date(messages[idx-1].createdAt).getTime() - new Date(msg.createdAt).getTime() > 600000);
                         
                         // Check for booking receipt messages - either by type field or by content structure

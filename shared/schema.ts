@@ -951,7 +951,8 @@ export const chatMessages = pgTable("chat_messages", {
   content: text("content").notNull(),
   type: varchar("type", { length: 20 }).default("text").notNull(), // text, image, system, booking_receipt
   channel: varchar("channel", { length: 20 }).default("mechanic").notNull(), // ALWAYS "mechanic" for this table
-  senderRole: varchar("sender_role", { length: 20 }).default("client"), // client or mechanic
+  senderRole: varchar("sender_role", { length: 20 }).default("client"), // customer or mechanic
+  receiverRole: varchar("receiver_role", { length: 20 }).default("mechanic"), // customer or mechanic
   imageUrl: varchar("image_url", { length: 500 }),
   isRead: integer("is_read").default(0).notNull(),
   status: varchar("status", { length: 20 }).default("sent").notNull(), // sent, delivered, read
@@ -968,6 +969,8 @@ export const chatMessages = pgTable("chat_messages", {
   index("idx_chat_messages_is_read").on(table.isRead),
   index("idx_chat_messages_status").on(table.status),
   index("idx_chat_messages_channel").on(table.channel),
+  index("idx_chat_messages_sender_role").on(table.senderRole),
+  index("idx_chat_messages_receiver_role").on(table.receiverRole),
 ]);
 
 export const chatMessagesRelations = relations(chatMessages, ({ one }) => ({

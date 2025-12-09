@@ -1026,7 +1026,7 @@ export class DatabaseStorage implements IStorage {
     return messages;
   }
 
-  async createMessage(conversationId: string, senderId: string, content: string, type: string = "text", receiverId?: string, senderRole: string = "client"): Promise<any> {
+  async createMessage(conversationId: string, senderId: string, content: string, type: string = "text", receiverId?: string, senderRole: string = "client", receiverRole: string = "mechanic"): Promise<any> {
     try {
       const { chatMessages, chatConversations } = await import("@shared/schema");
       // Allow special types like "booking_receipt" 
@@ -1040,6 +1040,7 @@ export class DatabaseStorage implements IStorage {
           content,
           type: messageType as any,
           senderRole,
+          receiverRole,
           createdAt: new Date(),
         })
         .returning();
