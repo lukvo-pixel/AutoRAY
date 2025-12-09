@@ -1,0 +1,135 @@
+Make the Add Vehicle form cleaner, more premium, easier to scan, and more visually structured—similar to Apple-style forms.
+
+🔧 REQUIRED CHANGES
+1. Add Section Headers to break the long form visually
+
+Add subtle section titles inside the form card, each with a tiny horizontal divider:
+
+Vehicle Identification (contains VIN only)
+
+Vehicle Basics (Fuel, Oil, Driving Behavior, Vehicle Condition, Make, Model, Year, Mileage)
+
+Usage Details (Warning Lights, Climate, Mostly Drive In)
+
+Condition & Notes (Condition Notes + Upload Documents)
+
+Optional Enhancements (Nickname, Color, etc.)
+
+Use soft opacity, e.g. text-white/60 text-sm tracking-wide.
+
+2. Change overly-wide inputs into cleaner side-by-side pairs
+
+Update layout so these fields are 1 row with 2 half-width inputs:
+
+Nickname & Color
+
+Climate & Mostly Drive In
+
+Warning Lights & (Leave second box empty or span full width if needed)
+
+Keep Vehicle Condition Notes as full width.
+
+3. Convert "Warning Light Indicators" into tag-style chips
+
+Replace free-text input with a multi-select chip group, ex:
+
+[ Check Engine ] [ Battery ] [ Tire Pressure ] [ Oil ] [ ABS ]
+
+
+Chips should toggle selection and store the values in the same field as a comma-separated array or list.
+
+4. Add micro-interactions
+
+Add subtle premium UX touches:
+
+VIN input auto-uppercase (for letters only, not numbers).
+
+When VIN is valid → input border glows neon-cyan (ring-1 ring-cyan-400/40).
+
+When hovering calendar or lock icons → slight bright hover.
+
+When selecting Make → Model field fades in smoothly (opacity-0 → opacity-100 transition).
+
+5. Ensure the form does NOT scroll endlessly
+
+Implement minimal vertical padding and group sections. Reduce wasted empty space.
+
+6. DO NOT break any existing logic
+
+Keep all same field names
+
+Keep same submission handlers
+
+Keep same API calls
+
+Keep VIN decoding logic untouched
+
+Only modify layout + component structure + styling
+
+🧱 Example Layout Structure (for Replit to follow)
+<FormSection title="Vehicle Identification">
+   <VINInput />
+</FormSection>
+
+<FormSection title="Vehicle Basics">
+   <Row>
+      <FuelType />
+      <OilType />
+   </Row>
+   <Row>
+      <DrivingBehavior />
+      <VehicleCondition />
+   </Row>
+   <Row>
+      <Make />
+      <Model />
+   </Row>
+   <Row>
+      <Year />
+      <Mileage />
+   </Row>
+</FormSection>
+
+<FormSection title="Usage Details">
+   <Row>
+      <WarningLightsChipSelector />
+      <Climate />
+   </Row>
+   <Row>
+      <MostlyDriveIn />
+   </Row>
+</FormSection>
+
+<FormSection title="Condition & Notes">
+   <VehicleNotes />
+   <DocumentUploader />
+</FormSection>
+
+<FormSection title="Optional Enhancements">
+   <Row>
+      <Nickname />
+      <Color />
+   </Row>
+</FormSection>
+
+7. Maintain all responsive behavior
+
+Ensure the layout collapses to single-column on mobile without breaking chip selector UI.
+
+🎨 Styling Notes
+
+Use existing theme tokens/glassmorphism:
+
+bg-white/5
+
+rounded-xl
+
+border-white/10
+
+shadow-xl shadow-cyan-500/5
+
+backdrop-blur-xl
+
+Make the form feel premium, consistent, and easy to scan.
+
+📌 END OF PROMPT
