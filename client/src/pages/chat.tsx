@@ -1092,12 +1092,12 @@ export default function ChatPage() {
                                   <p>{msg.content || ''}</p>
                                 )}
                               </div>
+                              {isSentByCurrentUser && (
+                                <div className="msg-time" style={{ marginLeft: '8px', display: 'flex', alignItems: 'flex-end' }}>
+                                  {format(new Date(msg.createdAt), "h:mm a")}
+                                </div>
+                              )}
                             </div>
-                            {isSentByCurrentUser && (
-                              <div className={`msg-time ${isSentByCurrentUser ? "text-right pr-2" : ""}`}>
-                                {format(new Date(msg.createdAt), "h:mm a")}
-                              </div>
-                            )}
                           </div>
                         );
                       })}
