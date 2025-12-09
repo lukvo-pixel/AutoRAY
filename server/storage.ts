@@ -228,6 +228,8 @@ export interface IStorage {
   markConversationAsRead(conversationId: string, userId: string): Promise<void>;
   getUnreadConversationCount(conversationId: string, userId: string): Promise<number>;
   getUnreadCount(mechanicId: string, limit?: number): Promise<number>;
+  markMessageAsNotified(messageId: string): Promise<void>;
+  getUnnotifiedMessages(userId: string): Promise<any[]>;
 
   // Predictive maintenance operations
   createPredictiveMaintenancePrediction(prediction: InsertPredictiveMaintenancePrediction): Promise<PredictiveMaintenancePrediction>;
@@ -1145,6 +1147,28 @@ export class DatabaseStorage implements IStorage {
           not(eq(chatMessages.senderId, userId))
         )
       );
+  }
+
+  async markMessageAsNotified(messageId: string): Promise<void> {
+    const { chatMessages } = await import("@shared/schema");
+    await db
+      .update(chatMessages)
+      .set({ isNotified: 1 })
+      .where(eq(chatMessages.id, messageId));
+  }
+
+  async getUnnotifiedMessages(userId: string): Promise<any[]> {
+    const { chatMessages } = await import("@shared/schema");
+    return db
+      .select()
+      .from(chatMessages)
+      .where(
+        and(
+          not(eq(chatMessages.senderId, userId)),
+          eq(chatMessages.isNotified, 0)
+        )
+      )
+      .orderBy(desc(chatMessages.createdAt));
   }
 
   async getUnreadConversationCount(conversationId: string, userId: string): Promise<number> {

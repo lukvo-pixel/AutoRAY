@@ -3,11 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { useBannerNotification } from "@/contexts/notification-banner-context";
 
-// GLOBAL: Track notified messages to prevent duplicates
-let lastNotifiedMessageIds = new Set<string>();
-// SECONDARY DEDUP: Track recent notifications to prevent spam within same millisecond
-let recentNotificationKeys = new Map<string, number>();
-const DEDUP_WINDOW_MS = 500; // Only allow one notification per (senderId, conversationId) within 500ms
+// Deduplication is now handled via database isNotified field
+// No in-memory tracking needed
 
 export interface Notification {
   id: string;
@@ -94,40 +91,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         return;
       }
       
-      // PRIMARY DEDUP: Check if message ID already processed
-      if (lastNotifiedMessageIds.has(payload.id)) {
-        // Message already processed - stop here
-        return;
-      }
-      
-      // SECONDARY DEDUP: Check if same sender/conversation notified within last 500ms
-      const notificationKey = `${payload.senderId}:${payload.conversationId}`;
-      const lastNotificationTime = recentNotificationKeys.get(notificationKey);
-      const now = Date.now();
-      
-      if (lastNotificationTime && (now - lastNotificationTime) < DEDUP_WINDOW_MS) {
-        // Too recent - skip this notification
-        return;
-      }
-      
-      // Add to primary dedup set
-      lastNotifiedMessageIds.add(payload.id);
-      
-      // Add to secondary dedup map
-      recentNotificationKeys.set(notificationKey, now);
-      
-      // Cleanup: Remove old entries from secondary dedup map
-      recentNotificationKeys.forEach((time, key) => {
-        if (now - time > 5000) {
-          recentNotificationKeys.delete(key);
-        }
-      });
-      
-      // Keep primary set size manageable (max 1000 entries)
-      if (lastNotifiedMessageIds.size > 1000) {
-        const idsArray = Array.from(lastNotifiedMessageIds);
-        lastNotifiedMessageIds = new Set(idsArray.slice(-500));
-      }
+      // Deduplication via database: will mark as notified after showing notification
+      // This prevents duplicate notifications on page refresh
       
       // For chat messages (mechanic channel), default to 'mechanic' if channel is missing
       // This ensures messages route to the correct conversation list
@@ -154,6 +119,17 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
             conversationId: message.conversationId,
             channel: channel as "vizo" | "mechanic"
           });
+        }
+        
+        // Mark message as notified in database to prevent duplicate notifications on refresh
+        try {
+          await fetch('/api/chat/mark-notified', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messageId: payload.id })
+          });
+        } catch (err) {
+          console.error('Error marking message as notified:', err);
         }
       }
       

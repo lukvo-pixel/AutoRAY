@@ -5426,6 +5426,21 @@ You behave EXACTLY like a real professional mechanic.
     }
   });
 
+  // Mark a message as notified to prevent duplicate notifications on page refresh
+  app.post("/api/chat/mark-notified", isAuthenticated, async (req: any, res) => {
+    try {
+      const { messageId } = req.body;
+      if (!messageId) {
+        return res.status(400).json({ error: "messageId required" });
+      }
+      await storage.markMessageAsNotified(messageId);
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("[/api/chat/mark-notified] Error:", error);
+      res.status(500).json({ error: "Failed to mark message as notified" });
+    }
+  });
+
   // Get unread message count for current user
   app.get("/api/chat/unread", isAuthenticated, async (req: any, res) => {
     try {
