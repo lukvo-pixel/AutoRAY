@@ -224,7 +224,7 @@ export interface IStorage {
   getMechanicConversations(mechanicId: string): Promise<any[]>;
   getUserConversations(userId: string): Promise<any[]>;
   getConversationMessages(conversationId: string): Promise<any[]>;
-  createMessage(conversationId: string, senderId: string, content: string): Promise<any>;
+  createMessage(conversationId: string, senderId: string, content: string, type?: string, receiverId?: string, senderRole?: string, receiverRole?: string): Promise<any>;
   markConversationAsRead(conversationId: string, userId: string): Promise<void>;
   getUnreadConversationCount(conversationId: string, userId: string): Promise<number>;
   getUnreadCount(mechanicId: string, limit?: number): Promise<number>;
