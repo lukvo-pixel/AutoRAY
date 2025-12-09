@@ -6114,7 +6114,7 @@ You behave EXACTLY like a real professional mechanic.
       };
       
       // Create message with booking_receipt type
-      await storage.createMessage(conversation.id, userId, JSON.stringify(bookingReceiptData), "booking_receipt", mechanicId, "client");
+      await storage.createMessage(conversation.id, userId, JSON.stringify(bookingReceiptData), "booking_receipt", mechanicId, "client", "mechanic");
 
       // Send SMS notification to mechanic if Pro/Premium tier
       if (mechanic.subscriptionTier !== "free" && mechanic.phone && mechanic.leadNotificationsEnabled) {
@@ -6290,7 +6290,7 @@ You behave EXACTLY like a real professional mechanic.
         // ✅ DUPLICATE CHECK: Prevent sending the same booking receipt twice
         const bookingReceiptExists = await storage.bookingConfirmationExists(conversation.id, booking.id);
         if (!bookingReceiptExists) {
-          await storage.createMessage(conversation.id, userId, JSON.stringify(bookingReceiptData), "booking_receipt", mechanicUserId, "client");
+          await storage.createMessage(conversation.id, userId, JSON.stringify(bookingReceiptData), "booking_receipt", mechanicUserId, "client", "mechanic");
           console.log("[Booking] Created successfully:", booking.id, "conversation:", conversation.id, "confirmation message sent");
         } else {
           console.log("[Booking] Booking receipt already sent for booking", booking.id, "- skipping duplicate");
@@ -6450,7 +6450,7 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
               };
               
               // Send formatted message with booking receipt type
-              await storage.createMessage(conversation.id, mechanic.userId, JSON.stringify(bookingReceiptData), "booking_receipt");
+              await storage.createMessage(conversation.id, mechanic.userId, JSON.stringify(bookingReceiptData), "booking_receipt", booking.userId, "mechanic", "customer");
               console.log(`[Booking→Chat] Auto-sent booking confirmation for booking ${bookingId}`);
               
               // Create notification for the user about booking confirmation
@@ -6490,7 +6490,7 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
             
             if (messageContent) {
               // Send system message from mechanic's user ID
-              await storage.createMessage(conversation.id, mechanic.userId, messageContent, "system");
+              await storage.createMessage(conversation.id, mechanic.userId, messageContent, "system", booking.userId, "mechanic", "customer");
               console.log(`[Booking→Chat] Auto-sent ${status} confirmation message for booking ${bookingId}`);
             }
           }
@@ -6584,7 +6584,7 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
           // 1. Send system message to mechanic's inbox
           if (conversation && conversation.id) {
             const messageContent = `Your customer has canceled their appointment scheduled for ${appointmentDate} for the service: ${serviceName}. This appointment has been removed from your schedule.`;
-            await storage.createMessage(conversation.id, userId, messageContent, "system", mechanic.userId, "client");
+            await storage.createMessage(conversation.id, userId, messageContent, "system", mechanic.userId, "client", "mechanic");
             console.log(`[Booking→Cancel] Auto-sent cancellation message for booking ${bookingId}`);
           }
 
