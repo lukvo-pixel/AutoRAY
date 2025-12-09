@@ -64,6 +64,8 @@ export default function AIAssistant() {
   });
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(true);
+  const [pendingAttachments, setPendingAttachments] = useState<Array<{ file: File; preview: string }>>([]);
+  const [isUploadingImages, setIsUploadingImages] = useState(false);
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -78,59 +80,72 @@ export default function AIAssistant() {
   // Close drawer when clicking overlay
   const closeDrawer = () => setIsDrawerOpen(false);
 
-  // Handle image upload
+  // Handle image upload - just add to pending attachments
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.currentTarget.files;
     if (!files || files.length === 0) return;
 
     const file = files[0];
-    const formData = new FormData();
-    formData.append('file', file);
+    
+    // Create a preview URL
+    const preview = URL.createObjectURL(file);
+    
+    setPendingAttachments(prev => [...prev, { file, preview }]);
+    setShowSuggestions(false);
+
+    // Clear the input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  // Remove attachment before sending
+  const removeAttachment = (index: number) => {
+    setPendingAttachments(prev => {
+      const newAttachments = [...prev];
+      URL.revokeObjectURL(newAttachments[index].preview);
+      newAttachments.splice(index, 1);
+      return newAttachments;
+    });
+  };
+
+  // Upload pending images and return URLs
+  const uploadPendingImages = async (): Promise<string[]> => {
+    if (pendingAttachments.length === 0) return [];
+
+    const uploadedUrls: string[] = [];
+    setIsUploadingImages(true);
 
     try {
-      setIsStreaming(true);
-      const response = await fetch('/api/evosync/upload', {
-        method: 'POST',
-        credentials: 'include',
-        body: formData,
-      });
+      for (const attachment of pendingAttachments) {
+        const formData = new FormData();
+        formData.append('file', attachment.file);
 
-      if (!response.ok) {
-        const error = await response.text();
-        throw new Error(error || 'Upload failed');
+        const response = await fetch('/api/evosync/upload', {
+          method: 'POST',
+          credentials: 'include',
+          body: formData,
+        });
+
+        if (!response.ok) {
+          const error = await response.text();
+          throw new Error(error || 'Upload failed');
+        }
+
+        const data = await response.json();
+        uploadedUrls.push(data.url);
       }
 
-      const data = await response.json();
-      const imageUrl = data.url;
-
-      // Create image message
-      const imageMessage: ChatMessage = {
-        id: `user-${Date.now()}`,
-        role: 'user',
-        content: `[Image: ${file.name}]`,
-        imageUrl,
-        createdAt: new Date().toISOString(),
-      };
-
-      setDisplayMessages(prev => [...prev, imageMessage]);
-      setShowSuggestions(false);
-
-      // Clear the input
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-
-      // Auto-send image to AI for analysis
-      const analysisPrompt = `Please analyze this image and provide relevant insights for my vehicle maintenance.`;
-      chatMutation.mutate({ message: analysisPrompt, files: [] });
+      return uploadedUrls;
     } catch (error: any) {
       toast({
         title: 'Upload Failed',
-        description: error.message || 'Failed to upload image',
+        description: error.message || 'Failed to upload images',
         variant: 'destructive',
       });
+      throw error;
     } finally {
-      setIsStreaming(false);
+      setIsUploadingImages(false);
     }
   };
 
@@ -404,34 +419,49 @@ export default function AIAssistant() {
     },
   });
 
-  const handleSendMessage = (e: React.FormEvent) => {
+  const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!chatMessage.trim()) return;
+    if (!chatMessage.trim() && pendingAttachments.length === 0) return;
     
     // Hide suggestions after first message
     setShowSuggestions(false);
     
-    // Optimistically add user message to display immediately
-    const userMsg: ChatMessage = {
-      id: `user-${Date.now()}`,
-      role: 'user',
-      content: chatMessage,
-      createdAt: new Date().toISOString(),
-    };
-    setDisplayMessages(prev => {
-      // Type guard: ensure prev is always an array
-      if (!Array.isArray(prev)) return [userMsg];
-      return [...prev, userMsg];
-    });
-    
-    // Send mutation
-    chatMutation.mutate({ 
-      message: chatMessage, 
-      files: [] 
-    });
-    
-    // Clear input immediately
-    setChatMessage("");
+    try {
+      // Upload pending images first
+      let imageUrls: string[] = [];
+      if (pendingAttachments.length > 0) {
+        imageUrls = await uploadPendingImages();
+        // Clean up preview URLs
+        pendingAttachments.forEach(att => URL.revokeObjectURL(att.preview));
+        setPendingAttachments([]);
+      }
+
+      // Optimistically add user message to display immediately
+      const userMsg: ChatMessage = {
+        id: `user-${Date.now()}`,
+        role: 'user',
+        content: chatMessage || (imageUrls.length > 0 ? `Shared ${imageUrls.length} image(s)` : ''),
+        createdAt: new Date().toISOString(),
+        imageUrl: imageUrls.length === 1 ? imageUrls[0] : undefined,
+      };
+      
+      setDisplayMessages(prev => {
+        // Type guard: ensure prev is always an array
+        if (!Array.isArray(prev)) return [userMsg];
+        return [...prev, userMsg];
+      });
+      
+      // Send mutation
+      chatMutation.mutate({ 
+        message: chatMessage || `I've uploaded ${imageUrls.length} image(s). Please analyze them.`, 
+        files: [] 
+      });
+      
+      // Clear input immediately
+      setChatMessage("");
+    } catch (error) {
+      // Error already shown in uploadPendingImages
+    }
   };
 
   const handleSuggestedAction = (action: string) => {
@@ -1013,11 +1043,35 @@ export default function AIAssistant() {
 
             {/* Chat Input - Fixed at Bottom with High Z-Index */}
             <div className="flex-shrink-0 relative z-20 border-t border-white/8 bg-background px-6 py-4">
+              {/* Image Attachments Preview */}
+              {pendingAttachments.length > 0 && (
+                <div className="mb-4 flex gap-3 overflow-x-auto pb-2">
+                  {pendingAttachments.map((attachment, idx) => (
+                    <div key={idx} className="relative flex-shrink-0 group" data-testid={`attachment-preview-${idx}`}>
+                      <img 
+                        src={attachment.preview} 
+                        alt={`attachment-${idx}`}
+                        className="h-20 w-20 object-cover rounded-lg border border-white/20"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeAttachment(idx)}
+                        className="absolute -top-2 -right-2 rounded-full bg-red-500 hover:bg-red-600 p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                        data-testid={`button-remove-attachment-${idx}`}
+                      >
+                        <X className="h-3 w-3 text-white" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              
               <form onSubmit={handleSendMessage} className="flex gap-2">
                 <button 
                   type="button"
-                  className="mr-3 h-10 w-10 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition"
+                  className="mr-3 h-10 w-10 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition disabled:opacity-50"
                   onClick={() => fileInputRef.current?.click()}
+                  disabled={isAIActive || isUploadingImages}
                   data-testid="button-upload-image"
                 >
                   +
@@ -1029,12 +1083,13 @@ export default function AIAssistant() {
                   onChange={handleImageUpload}
                   className="hidden"
                   data-testid="input-image-upload"
+                  multiple
                 />
                 <input
                   value={chatMessage}
                   onChange={(e) => setChatMessage(e.target.value)}
                   placeholder="Ask about maintenance, costs, or vehicle health..."
-                  disabled={isAIActive}
+                  disabled={isAIActive || isUploadingImages}
                   style={{
                     background: 'rgba(255,255,255,0.05)',
                     backdropFilter: 'blur(12px)',
@@ -1058,11 +1113,11 @@ export default function AIAssistant() {
                 />
                 <Button
                   type="submit"
-                  disabled={isAIActive || !chatMessage.trim()}
+                  disabled={isAIActive || (chatMessage.trim() === '' && pendingAttachments.length === 0) || isUploadingImages}
                   className="px-4 bg-gradient-to-r from-accent to-primary hover:opacity-90 transition-all duration-200 hover:scale-105 active:scale-95 rounded-lg shadow-lg hover:shadow-[0_0_20px_rgba(0,200,255,0.5)]"
                   data-testid="button-send-message"
                 >
-                  {isAIActive ? (
+                  {isAIActive || isUploadingImages ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <Send className="h-4 w-4" />
