@@ -1043,23 +1043,23 @@ export default function AIAssistant() {
 
             {/* Chat Input - Fixed at Bottom with High Z-Index */}
             <div className="flex-shrink-0 relative z-20 border-t border-white/8 bg-background px-6 py-4">
-              {/* Image Attachments Preview - Glass-Themed */}
+              {/* Image Attachments Preview - Compact Glass-Themed */}
               {pendingAttachments.length > 0 && (
-                <div className="mb-4 flex gap-2.5 overflow-x-auto pb-2 items-center" style={{ scrollBehavior: 'smooth' }}>
+                <div className="mb-2 flex gap-2 overflow-x-auto items-center flex-wrap" style={{ scrollBehavior: 'smooth', maxHeight: '100px' }}>
                   {pendingAttachments.map((attachment, idx) => (
                     <div 
                       key={idx} 
-                      className="relative flex-shrink-0 group animate-in fade-in scale-in duration-200"
+                      className="relative flex-shrink-0 group"
                       data-testid={`attachment-preview-${idx}`}
                       style={{
-                        animation: 'slideIn 200ms ease-out',
+                        animation: 'slideIn 150ms cubic-bezier(0.34, 1.56, 0.64, 1)',
                       }}
                     >
                       <style>{`
                         @keyframes slideIn {
                           from {
                             opacity: 0;
-                            transform: scale(0.9);
+                            transform: scale(0.8);
                           }
                           to {
                             opacity: 1;
@@ -1068,14 +1068,14 @@ export default function AIAssistant() {
                         }
                       `}</style>
                       
-                      {/* Glass Thumbnail Container */}
+                      {/* Compact Glass Thumbnail (60x60px) */}
                       <div 
-                        className="relative h-24 w-24 rounded-[12px] overflow-hidden transition-all duration-200 hover:shadow-lg"
+                        className="relative w-[60px] h-[60px] rounded-[10px] overflow-hidden transition-all duration-200"
                         style={{
-                          background: 'rgba(255, 255, 255, 0.05)',
-                          backdropFilter: 'blur(12px)',
-                          border: '1px solid rgba(0, 200, 255, 0.15)',
-                          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.1)',
+                          background: 'rgba(255, 255, 255, 0.04)',
+                          backdropFilter: 'blur(10px)',
+                          border: '1px solid rgba(0, 200, 255, 0.12)',
+                          boxShadow: '0 1px 4px rgba(0, 0, 0, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.08)',
                         }}
                       >
                         <img 
@@ -1084,28 +1084,28 @@ export default function AIAssistant() {
                           className="h-full w-full object-cover group-hover:brightness-110 transition-all duration-200"
                         />
                         
-                        {/* Overlay on Hover */}
+                        {/* Subtle Overlay on Hover */}
                         <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none" 
                           style={{
-                            background: 'linear-gradient(135deg, rgba(0, 255, 255, 0.1) 0%, rgba(0, 200, 255, 0.05) 100%)',
+                            background: 'linear-gradient(135deg, rgba(0, 255, 255, 0.08) 0%, rgba(0, 200, 255, 0.04) 100%)',
                           }}
                         />
                       </div>
                       
-                      {/* Glass Circle Remove Button */}
+                      {/* Compact Remove Button */}
                       <button
                         type="button"
                         onClick={() => removeAttachment(idx)}
-                        className="absolute -top-2 -right-2 rounded-full h-6 w-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 hover:scale-110 active:scale-95"
+                        className="absolute -top-1.5 -right-1.5 rounded-full h-5 w-5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 hover:scale-105 active:scale-95"
                         style={{
-                          background: 'rgba(255, 255, 255, 0.1)',
-                          backdropFilter: 'blur(8px)',
-                          border: '1px solid rgba(0, 200, 255, 0.2)',
-                          boxShadow: '0 2px 6px rgba(0, 0, 0, 0.2)',
+                          background: 'rgba(255, 255, 255, 0.12)',
+                          backdropFilter: 'blur(6px)',
+                          border: '1px solid rgba(0, 200, 255, 0.15)',
+                          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.15)',
                         }}
                         data-testid={`button-remove-attachment-${idx}`}
                       >
-                        <X className="h-3.5 w-3.5 text-white" style={{ opacity: 0.7 }} />
+                        <X className="h-3 w-3 text-white" style={{ opacity: 0.7 }} />
                       </button>
                     </div>
                   ))}
