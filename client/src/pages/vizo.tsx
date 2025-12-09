@@ -39,6 +39,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Slider } from "@/components/ui/slider";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useAuth } from "@/hooks/useAuth";
+import { useVideoPreloader } from "@/hooks/useVideoPreloader";
 
 const POPULAR_TRACKS = [
   { id: "none", track: "No Music", artist: "" },
@@ -125,6 +126,7 @@ export default function Vizo() {
   const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
   const [isListingDrawerOpen, setIsListingDrawerOpen] = useState(false);
   const [showCarListingPanel, setShowCarListingPanel] = useState(false);
+  const [videoReadyStates, setVideoReadyStates] = useState<Set<string>>(new Set()); // Track which videos are ready to play
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const vizoAudioRef = useRef<HTMLAudioElement | null>(null);
   const activePhotoIdRef = useRef<string | null>(null); // Track which photo's audio is playing
@@ -192,6 +194,34 @@ export default function Vizo() {
   const followedUserIds = useMemo(() => {
     return new Set(followingList.map(f => f.id));
   }, [followingList]);
+
+  // Preload next videos in background for instant playback
+  const preloadableItems = useMemo(() => 
+    userVizos.map(v => ({
+      id: v.id,
+      mediaUrl: v.mediaUrl,
+      mediaType: v.mediaType as 'video' | 'photo',
+      thumbnailUrl: v.thumbnailUrl
+    })),
+    [userVizos]
+  );
+  
+  useVideoPreloader({
+    items: preloadableItems,
+    currentIndex,
+    preloadCount: 3
+  });
+
+  // Virtualized rendering - only render visible reels for performance
+  // Use a Set for O(1) visibility lookup
+  const visibleIndicesSet = useMemo(() => {
+    const indices = new Set<number>();
+    // Render: previous, current, and next 2 reels
+    for (let i = Math.max(0, currentIndex - 1); i <= Math.min(userVizos.length - 1, currentIndex + 2); i++) {
+      indices.add(i);
+    }
+    return indices;
+  }, [userVizos.length, currentIndex]);
 
   // Update userLikes when likedVizoIds changes
   useEffect(() => {
@@ -1451,7 +1481,11 @@ export default function Vizo() {
             </div>
           </div>
         ) : (
-          userVizos.map((vizo, index) => (
+          userVizos.map((vizo, index) => {
+            // Virtualization: Only render full content for visible reels (O(1) lookup)
+            const isVisible = visibleIndicesSet.has(index);
+            
+            return (
             <div
               key={vizo.id}
               data-vizo-id={vizo.id}
@@ -1468,7 +1502,20 @@ export default function Vizo() {
                 display: 'flex'
               }}
             >
-              {/* Flex wrapper for reel + sliding panel */}
+              {/* Placeholder for non-visible reels - lightweight for performance */}
+              {!isVisible ? (
+                <div 
+                  className="w-full h-full flex items-center justify-center"
+                  style={{
+                    background: vizo.thumbnailUrl 
+                      ? `url(${vizo.thumbnailUrl}) center/cover no-repeat`
+                      : 'linear-gradient(135deg, rgba(15,20,35,0.9), rgba(30,40,60,0.9))'
+                  }}
+                >
+                  <div className="absolute inset-0 backdrop-blur-xl bg-black/40" />
+                </div>
+              ) : (
+              /* Flex wrapper for reel + sliding panel */
               <div className="flex relative h-full w-full">
                 {/* Sliding Left Panel - Car Listing Details */}
                 {vizo.listingId && (
@@ -1658,53 +1705,72 @@ export default function Vizo() {
 
                     {/* Media - Full Bleed with object-fit: cover (TikTok-style) */}
                     {vizo.mediaType === "video" ? (
-                      <video
-                        ref={(el) => {
-                          if (el) {
-                            videoRefs.current.set(vizo.id, el);
-                            // Safari iOS compatibility - set playsinline attribute
-                            el.setAttribute('playsinline', 'true');
-                            el.setAttribute('webkit-playsinline', 'true');
-                            console.log('[Vizo] Video element registered:', vizo.id, 'index:', index);
-                            
-                            // CRITICAL: Trigger playback for the first video immediately after ref registers
-                            if (index === 0 && !initialActivationDone.current) {
-                              console.log('[Vizo] First video registered, triggering initial playback');
-                              // Use setTimeout to ensure the ref is fully registered
-                              setTimeout(() => {
-                                console.log('[Vizo] Executing delayed activateClip for first video');
-                                activateClip(0);
-                                initialActivationDone.current = true;
-                              }, 100);
+                      <>
+                        {/* Blurred preview placeholder - shows while video loads */}
+                        {!videoReadyStates.has(vizo.id) && vizo.thumbnailUrl && (
+                          <div 
+                            className="absolute inset-0 z-10 transition-opacity duration-300"
+                            style={{
+                              backgroundImage: `url(${vizo.thumbnailUrl})`,
+                              backgroundSize: 'cover',
+                              backgroundPosition: 'center',
+                              filter: 'blur(20px)',
+                              transform: 'scale(1.1)'
+                            }}
+                          />
+                        )}
+                        <video
+                          ref={(el) => {
+                            if (el) {
+                              videoRefs.current.set(vizo.id, el);
+                              // Safari iOS compatibility - set playsinline attribute
+                              el.setAttribute('playsinline', 'true');
+                              el.setAttribute('webkit-playsinline', 'true');
+                              console.log('[Vizo] Video element registered:', vizo.id, 'index:', index);
+                              
+                              // CRITICAL: Trigger playback for the first video immediately after ref registers
+                              if (index === 0 && !initialActivationDone.current) {
+                                console.log('[Vizo] First video registered, triggering initial playback');
+                                // Use setTimeout to ensure the ref is fully registered
+                                setTimeout(() => {
+                                  console.log('[Vizo] Executing delayed activateClip for first video');
+                                  activateClip(0);
+                                  initialActivationDone.current = true;
+                                }, 100);
+                              }
                             }
-                          }
-                        }}
-                        poster={vizo.thumbnailUrl || undefined}
-                        src={vizo.mediaUrl}
-                        className="relative w-full h-full cursor-pointer"
-                        style={{ 
-                          objectFit: 'cover'
-                        }}
-                        muted={volumeLevels.get(vizo.id) === 0}
-                        loop
-                        playsInline
-                        preload="auto"
-                        autoPlay={index === currentIndex}
-                        onClick={() => handleVideoClick(vizo.id)}
-                        onEnded={() => {
-                          // FIX 3: Track play count and auto-scroll after 2 loops
-                          const currentCount = playCountRef.current.get(vizo.id) || 0;
-                          const newCount = currentCount + 1;
-                          playCountRef.current.set(vizo.id, newCount);
-                          
-                          if (newCount >= 2 && currentIndex < userVizos.length - 1) {
-                            // Auto-scroll to next reel
-                            setCurrentIndex(currentIndex + 1);
-                            playCountRef.current.delete(vizo.id); // Reset count
-                          }
-                        }}
-                        data-testid={`video-vizo-${vizo.id}`}
-                      />
+                          }}
+                          poster={vizo.thumbnailUrl || undefined}
+                          src={vizo.mediaUrl}
+                          className="relative w-full h-full cursor-pointer"
+                          style={{ 
+                            objectFit: 'cover'
+                          }}
+                          muted={volumeLevels.get(vizo.id) === 0}
+                          loop
+                          playsInline
+                          preload="auto"
+                          autoPlay={index === currentIndex}
+                          onClick={() => handleVideoClick(vizo.id)}
+                          onCanPlay={() => {
+                            // Mark video as ready when it can play
+                            setVideoReadyStates(prev => new Set(prev).add(vizo.id));
+                          }}
+                          onEnded={() => {
+                            // FIX 3: Track play count and auto-scroll after 2 loops
+                            const currentCount = playCountRef.current.get(vizo.id) || 0;
+                            const newCount = currentCount + 1;
+                            playCountRef.current.set(vizo.id, newCount);
+                            
+                            if (newCount >= 2 && currentIndex < userVizos.length - 1) {
+                              // Auto-scroll to next reel
+                              setCurrentIndex(currentIndex + 1);
+                              playCountRef.current.delete(vizo.id); // Reset count
+                            }
+                          }}
+                          data-testid={`video-vizo-${vizo.id}`}
+                        />
+                      </>
                     ) : (
                       <img
                         src={vizo.mediaUrl}
@@ -2048,8 +2114,10 @@ export default function Vizo() {
 
                 </div>
               </div>
+              )}
             </div>
-          ))
+          );
+          })
         )}
       </div>
 
