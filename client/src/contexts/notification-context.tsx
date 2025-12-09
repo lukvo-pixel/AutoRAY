@@ -128,38 +128,19 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         hasBannerRef: !!addBannerRef.current
       });
       
-      if (!isCurrentConversation || channel !== activeTabRef.current) {
-        // Show ONLY banner notification (no toast to avoid duplicates)
-        if (addBannerRef.current) {
-          console.log('[NotificationContext] Calling addBannerNotification with:', {
-            senderId: payload.senderId || sender?.id || '',
-            senderName: payload.senderName || sender?.firstName || 'Someone',
-            conversationId: message.conversationId,
-            channel
-          });
-          addBannerRef.current({
-            senderId: payload.senderId || sender?.id || '',
-            senderName: payload.senderName || sender?.firstName || 'Someone',
-            senderAvatar: sender?.profileImage || null,
-            messagePreview: message.content?.substring(0, 100) || 'New message',
-            conversationId: message.conversationId,
-            channel: channel as "vizo" | "mechanic",
-            messageId: payload.id // Pass message ID for robust deduplication
-          });
-        } else {
-          console.error('[NotificationContext] addBannerRef.current is null!');
-        }
-        
-        // Mark message as notified in database to prevent duplicate notifications on refresh
-        try {
-          await fetch('/api/chat/mark-notified', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ messageId: payload.id })
-          });
-        } catch (err) {
-          console.error('Error marking message as notified:', err);
-        }
+      // DISABLED: Glass banner notification for messages
+      // Messages now ONLY show compact top-right notification via notification-bell.tsx
+      // The compact notification is more appropriate for message alerts
+      
+      // Mark message as notified in database to prevent duplicate notifications on refresh
+      try {
+        await fetch('/api/chat/mark-notified', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messageId: payload.id })
+        });
+      } catch (err) {
+        console.error('Error marking message as notified:', err);
       }
       
       // Always refetch if user is viewing the conversation to show message immediately

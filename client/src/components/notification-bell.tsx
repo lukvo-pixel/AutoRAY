@@ -547,7 +547,13 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
             });
             setHasUnread(true);
             
-            // Note: Toast/banner is handled by notification-context.tsx, so we skip toast here
+            // Show ONLY compact top-right notification (no banner)
+            // Toast will trigger when notification is clicked via the bell panel
+            toast({
+              title: senderName,
+              description: messagePreview,
+              duration: 5000,
+            });
             console.log('[NotificationBell] Added new_message to bell notifications:', notifId);
             return;
           }
@@ -606,7 +612,10 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
               return;
             }
             
-            // Handle message notifications from chat
+            // DISABLED: Duplicate message handler
+            // Messages are now handled by the 'new_message' event type handler above
+            // to prevent duplicate notifications
+            /*
             if (payload.type === 'message' && payload.conversationId) {
               const notifId = `msg-${payload.senderId}-${payload.conversationId}-${Date.now()}`;
               shownToastIdsRef.current.add(notifId);
@@ -632,6 +641,7 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
               });
               return;
             }
+            */
           }
 
           // Filter for mechanic-specific notifications (exclude chat messages)
