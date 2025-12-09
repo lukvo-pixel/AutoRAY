@@ -352,18 +352,21 @@ function WebSocketConnector({ connect, disconnect, currentUserIdRef }: { connect
   });
 
   useEffect(() => {
-    if (user?.id) {
-      currentUserIdRef.current = user.id;
-      if (connectedUserIdRef.current !== user.id) {
-        connectedUserIdRef.current = user.id;
-        connect(user.id);
-      }
-    } else if (connectedUserIdRef.current !== null) {
-      currentUserIdRef.current = null;
-      connectedUserIdRef.current = null;
-      disconnect();
-    }
-  }, [user?.id, connect, disconnect]);
+    // DISABLED: WebSocket connection moved to notification-bell.tsx
+    // Having WebSocket in both contexts caused duplicate notifications
+    // notification-bell.tsx handles all WebSocket messages now
+    // if (user?.id) {
+    //   currentUserIdRef.current = user.id;
+    //   if (connectedUserIdRef.current !== user.id) {
+    //     connectedUserIdRef.current = user.id;
+    //     connect(user.id);
+    //   }
+    // } else if (connectedUserIdRef.current !== null) {
+    //   currentUserIdRef.current = null;
+    //   connectedUserIdRef.current = null;
+    //   disconnect();
+    // }
+  }, [user?.id]);
 
   return null;
 }
