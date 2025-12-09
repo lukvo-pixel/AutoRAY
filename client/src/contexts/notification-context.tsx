@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useCallback, useEffect, useRef, Re
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { useBannerNotification } from "@/contexts/notification-banner-context";
+import { useToast } from "@/hooks/use-toast";
 
 // Deduplication is now handled via database isNotified field
 // No in-memory tracking needed
@@ -47,6 +48,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const activeTabRef = useRef<"vizo" | "mechanic">("vizo");
   const addBannerRef = useRef<any>(null);
   const currentUserIdRef = useRef<string | null>(null);
+  const toastRef = useRef<any>(null);
 
   useEffect(() => {
     activeConversationRef.current = activeConversation;
@@ -81,7 +83,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
   }, []);
 
-  const handleIncomingMessage = useCallback(async (event: MessageEvent) => {
+  const handleIncomingMessage = useCallback(async (event: MessageEvent, toastFn?: any) => {
     console.log('[NotificationContext] handleIncomingMessage:', event.type, event.payload);
     
     // Handle ONLY 'new_message' events - skip 'new_notification' to prevent duplicate notifications
@@ -100,6 +102,17 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       if (!payload.id || payload.senderId === currentUserIdRef.current) {
         console.log('[NotificationContext] Skipping - own message or no ID');
         return;
+      }
+      
+      // Show brief toast notification
+      if (toastFn) {
+        const senderName = payload.senderName || 'New Message';
+        const messagePreview = payload.content?.substring(0, 50) || 'New message';
+        toastFn({
+          title: senderName,
+          description: messagePreview,
+          duration: 3000,
+        });
       }
       
       // Deduplication via database: will mark as notified after showing notification
@@ -299,7 +312,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       ws.onmessage = (e) => {
         try {
           const event: MessageEvent = JSON.parse(e.data);
-          handleIncomingMessage(event);
+          handleIncomingMessage(event, toastRef.current);
         } catch (err) {
           console.error('[WebSocket] Parse error:', err);
         }
@@ -356,14 +369,15 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       wsConnected,
       sendMarkRead
     }}>
-      <WebSocketConnector connect={connect} disconnect={disconnect} addBannerRef={addBannerRef} currentUserIdRef={currentUserIdRef} />
+      <WebSocketConnector connect={connect} disconnect={disconnect} addBannerRef={addBannerRef} currentUserIdRef={currentUserIdRef} toastRef={toastRef} />
       {children}
     </NotificationContext.Provider>
   );
 }
 
-function WebSocketConnector({ connect, disconnect, addBannerRef, currentUserIdRef }: { connect: (userId: string) => void; disconnect: () => void; addBannerRef: React.MutableRefObject<any>; currentUserIdRef: React.MutableRefObject<string | null> }) {
+function WebSocketConnector({ connect, disconnect, addBannerRef, currentUserIdRef, toastRef }: { connect: (userId: string) => void; disconnect: () => void; addBannerRef: React.MutableRefObject<any>; currentUserIdRef: React.MutableRefObject<string | null>; toastRef: React.MutableRefObject<any> }) {
   const { addBannerNotification } = useBannerNotification();
+  const { toast } = useToast();
   const connectedUserIdRef = useRef<string | null>(null);
   
   const { data: user } = useQuery<{ id: string }>({
@@ -372,7 +386,8 @@ function WebSocketConnector({ connect, disconnect, addBannerRef, currentUserIdRe
 
   useEffect(() => {
     addBannerRef.current = addBannerNotification;
-  }, [addBannerNotification, addBannerRef]);
+    toastRef.current = toast;
+  }, [addBannerNotification, addBannerRef, toast, toastRef]);
 
   useEffect(() => {
     if (user?.id) {
