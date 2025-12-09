@@ -1,0 +1,97 @@
+PROBLEM:
+The messaging fixes are only applied for ONE user account.
+The other user accounts still show the old broken behavior (wrong bubble alignment, wrong message placement, wrong roles).
+This means the fix was applied ONLY inside one component instead of the entire messaging system.
+
+I need you to fix this for ALL user accounts AND ALL messaging views, including:
+
+1. The Customer → Messages screen
+
+Vizo tab
+
+Mechanic tab
+
+2. The Mechanic → Customer Inbox screen
+
+Customer conversations
+
+Direct messaging UI
+
+3. ANY shared message components used by both sides.
+✅ STEP 1 — Find every file that renders message bubbles
+
+Search for all components that loop through messages (React .map) such as:
+
+MessagesList
+ConversationThread
+MechanicMessages
+UserMessages
+MessageBubble
+VizoMessages
+CustomerInboxMessages
+
+
+In EACH of these files, update the bubble alignment logic to:
+
+const isSentByCurrentUser = message.senderId === currentUser.id;
+
+
+This must replace ANY role-based or incorrect logic.
+
+✅ STEP 2 — Remove all old alignment logic system-wide
+
+Remove ANY of these conditions wherever they appear:
+
+message.senderRole === "customer"
+message.senderRole === "mechanic"
+message.senderRole === currentUserRole
+receiverRole checks
+role-based bubble styling
+
+
+These must be removed from ALL messaging components.
+
+✅ STEP 3 — Apply the new bubble layout and CSS to ALL message views
+
+The modern bubble CSS must be applied globally:
+
+.msg-row
+.msg-bubble
+.msg-left
+.msg-right
+.msg-time
+.grouped bubble logic
+
+
+Make sure ALL messaging UIs import/use these styles.
+
+✅ STEP 4 — Fix message fetching logic system-wide
+
+Ensure BOTH user and mechanic views fetch messages correctly:
+
+Customer side:
+messages where receiverId = currentUser.id or senderId = currentUser.id
+
+Mechanic side:
+messages where receiverId = mechanic.id or senderId = mechanic.id
+
+
+Make sure BOTH screens use consistent fetching logic so that messaging works for every account, not just one.
+
+✅ STEP 5 — Test both accounts
+
+After applying changes:
+
+Test A (Customer account):
+
+Customer sends → RIGHT
+
+Mechanic receives → LEFT
+
+Test B (Mechanic account):
+
+Mechanic sends → RIGHT
+
+Customer messages → LEFT
+
+Fix any remaining component that does not follow this.
