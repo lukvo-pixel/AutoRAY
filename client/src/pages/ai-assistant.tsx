@@ -1106,7 +1106,7 @@ export default function AIAssistant() {
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
-                      formRef.current?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                      sendMessage();
                     }
                   }}
                   placeholder="Ask about maintenance, costs, or vehicle health..."
