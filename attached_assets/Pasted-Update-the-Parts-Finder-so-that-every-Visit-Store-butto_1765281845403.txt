@@ -1,0 +1,109 @@
+Update the Parts Finder so that every Visit Store button opens the correct product search page on the retailer’s site.
+Do NOT change anything outside the Parts Finder functionality.
+Only modify the Visit Store URL logic.
+
+1. Add URL builders inside the Parts Finder logic:
+
+Create a urlBuilders.ts file (or inside the existing utils folder) with functions that generate real store search URLs based on the part name + vehicle info:
+
+export function buildAutoZoneURL(query, vehicle) {
+  const q = encodeURIComponent(`${query} ${vehicle.year} ${vehicle.make} ${vehicle.model}`);
+  return `https://www.autozone.com/search?q=${q}`;
+}
+
+export function buildOReillyURL(query, vehicle) {
+  const q = encodeURIComponent(`${query} ${vehicle.year} ${vehicle.make} ${vehicle.model}`);
+  return `https://www.oreillyauto.com/search?q=${q}`;
+}
+
+export function buildWalmartURL(query, vehicle) {
+  const q = encodeURIComponent(`${query} ${vehicle.year} ${vehicle.make} ${vehicle.model}`);
+  return `https://www.walmart.com/search?q=${q}`;
+}
+
+export function buildAmazonURL(query, vehicle) {
+  const q = encodeURIComponent(`${vehicle.year} ${vehicle.make} ${vehicle.model} ${query}`);
+  return `https://www.amazon.com/s?k=${q}`;
+}
+
+export function buildRockAutoURL(vehicle) {
+  const year = vehicle.year;
+  const make = encodeURIComponent(vehicle.make);
+  const model = encodeURIComponent(vehicle.model);
+  return `https://www.rockauto.com/en/catalog/${make}/${model}/${year}`;
+}
+
+export function buildLKQURL(query, vehicle) {
+  const q = encodeURIComponent(query);
+  return `https://www.lkqonline.com/Search?keyword=${q}&make=${vehicle.make}&model=${vehicle.model}&year=${vehicle.year}`;
+}
+
+2. Inside the Parts Finder results mapping:
+
+Replace the current placeholder link with:
+
+import {
+  buildAutoZoneURL,
+  buildOReillyURL,
+  buildWalmartURL,
+  buildAmazonURL,
+  buildRockAutoURL,
+  buildLKQURL
+} from "@/utils/urlBuilders";
+
+
+Then update the link builder:
+
+function getStoreURL(store, query, vehicle) {
+  switch (store.toLowerCase()) {
+    case "autozone":
+      return buildAutoZoneURL(query, vehicle);
+    case "o'reilly":
+    case "oreilly":
+      return buildOReillyURL(query, vehicle);
+    case "walmart":
+      return buildWalmartURL(query, vehicle);
+    case "amazon":
+      return buildAmazonURL(query, vehicle);
+    case "rockauto":
+      return buildRockAutoURL(vehicle);
+    case "lkq":
+      return buildLKQURL(query, vehicle);
+    default:
+      return "#";
+  }
+}
+
+3. Update the Visit Store button ONLY:
+<a
+  href={getStoreURL(result.store, searchQuery, selectedVehicle)}
+  target="_blank"
+  rel="noopener noreferrer"
+  className="visit-store-btn"
+>
+  Visit Store
+</a>
+
+4. Important rules:
+
+Do NOT modify the UI layout
+
+Do NOT change fetch logic
+
+Do NOT modify any dashboard code
+
+Only fix the Visit Store URLs inside Parts Finder
+
+After this change, every card in Parts Finder will correctly open the retailer’s product page for the searched part + the user’s vehicle."**
+
+✅ Result After Replit Runs This
+
+Your Parts Finder will now:
+
+Send users to real AutoZone, O’Reilly, Walmart, Amazon, LKQ, and RockAuto pages
+
+Use accurate search queries tuned to the user’s vehicle
+
+Make “Visit Store” actually functional
+
+Make your marketplace real and not just UI

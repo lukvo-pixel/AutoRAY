@@ -1,10 +1,11 @@
 import { useState, useMemo, useEffect } from "react";
-import { Search, MapPin, Sparkles, ShoppingCart } from "lucide-react";
+import { Search, MapPin, Sparkles, ShoppingCart, ExternalLink } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import type { Vehicle, MaintenanceRecord } from "@shared/schema";
 import { generatePartRecommendations } from "@/lib/recommendations";
+import { getStoreURL } from "@/lib/urlBuilders";
 
 interface Part {
   id: string;
@@ -305,6 +306,19 @@ export default function ExplorePartsFinder() {
               <span className={`text-xs font-medium ${part.inStock ? "text-emerald-400" : "text-red-400/70"}`}>
                 {part.inStock ? "In Stock" : "Out of Stock"}
               </span>
+
+              {/* Visit Store Button */}
+              <a
+                href={getStoreURL(part.retailer, part.name, activeVehicle ? { year: activeVehicle.year, make: activeVehicle.make, model: activeVehicle.model } : undefined)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="mt-3 w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-xs font-medium transition-all bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 hover:bg-cyan-500/25 hover:border-cyan-400/50"
+                data-testid={`button-visit-store-${part.id}`}
+              >
+                <ExternalLink className="w-3 h-3" />
+                Visit Store
+              </a>
             </div>
           ))}
         </div>
