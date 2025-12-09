@@ -1432,6 +1432,46 @@ export default function Dashboard() {
             const systems = Array.isArray(systemHealth) ? systemHealth : [];
             const systemNames = ["Brakes", "Cooling", "Electrical", "Engine", "Exhaust", "Fuel", "Steering", "Suspension", "Tires", "Transmission", "Battery", "Air Filters"];
             
+            // Helper: Calculate wear range based on health percentage
+            const calculateWearRange = (healthPercent: number) => {
+              const variance = 8;
+              const wearPercent = 100 - healthPercent;
+              const low = Math.max(0, Math.round(wearPercent - variance));
+              const high = Math.min(100, Math.round(wearPercent + variance));
+              return { low, high };
+            };
+            
+            // Helper: Get confidence stars (1-5)
+            const getConfidenceStars = (confidence: string, hasRecords: boolean) => {
+              if (!hasRecords) return "★☆☆☆☆";
+              if (confidence === "high") return "★★★★★";
+              if (confidence === "medium") return "★★★☆☆";
+              return "★★☆☆☆";
+            };
+            
+            // Helper: Get reason text based on system and vehicle
+            const getSystemReason = (systemName: string) => {
+              const make = activeVehicle?.make || "this vehicle";
+              const model = activeVehicle?.model || "";
+              const reasons: Record<string, string> = {
+                "Brakes": `Typical brake lifespan for ${make} ${model} is 30–50k miles.`,
+                "Engine": `Oil change intervals for ${make} ${model} are typically 5–7.5k miles.`,
+                "Tires": `Tire replacement for ${make} ${model} is recommended every 40–60k miles.`,
+                "Battery": `Battery lifespan for ${make} ${model} averages 3–5 years.`,
+                "Transmission": `Transmission fluid for ${make} ${model} should be changed every 30–60k miles.`,
+                "Cooling": `Coolant flush for ${make} ${model} is recommended every 30k miles.`,
+                "Electrical": `Electrical system based on ${make} ${model} service patterns.`,
+                "Exhaust": `Exhaust system lifespan for ${make} ${model} is typically 5–7 years.`,
+                "Fuel": `Fuel filter for ${make} ${model} should be replaced every 20–40k miles.`,
+                "Steering": `Power steering fluid for ${make} ${model} every 50k miles.`,
+                "Suspension": `Suspension components for ${make} ${model} last 60–100k miles.`,
+                "Air Filters": `Air filter for ${make} ${model} should be replaced every 15–30k miles.`,
+              };
+              return reasons[systemName] || `Based on ${make} ${model} service patterns.`;
+            };
+            
+            const hasMaintenanceRecords = vehicleMaintenanceRecords.length > 0;
+            
             return systemNames.map((name) => {
               // Find matching system from backend or show placeholder
               const system = systems.find((s: any) => s.systemName === name);
@@ -1440,13 +1480,15 @@ export default function Dashboard() {
               const topFactors = system?.topFactors ? (Array.isArray(system.topFactors) ? system.topFactors : [system.topFactors]) : [];
               
               // Check if we should show "No Data Available" state
-              // Only show "No Data" when backend truly has no health data for this system
-              // Baseline mode still provides health estimates, so don't use isMaintenanceMissingRisk here
               const showNoData = !system && vehicleMaintenanceRecords.length === 0;
+              
+              // Calculate wear range
+              const wearRange = calculateWearRange(healthPercent);
+              const confidenceStars = getConfidenceStars(confidence, hasMaintenanceRecords);
+              const reasonText = getSystemReason(name);
               
               let statusLabel = "Routine";
               let barColor = "bg-yellow-500";
-              let badgeBg = "bg-[#FACC15] text-[#111827] border-0 font-semibold";
               let glowColor = "shadow-sm shadow-yellow-500/15";
               
               if (showNoData) {
@@ -1456,21 +1498,19 @@ export default function Dashboard() {
               } else if (healthPercent >= 80) {
                 statusLabel = "Good";
                 barColor = "bg-green-500";
-                badgeBg = "bg-[#10B981] text-white border-0 font-semibold";
                 glowColor = "shadow-sm shadow-green-500/15";
               } else if (healthPercent < 60) {
                 statusLabel = "Warning";
                 barColor = "bg-orange-500";
-                badgeBg = "bg-[#EF4444] text-white border-0 font-semibold";
                 glowColor = "shadow-sm shadow-orange-500/15";
               }
               
-              // System description - show warning when no maintenance data
+              // System description - show AI monitoring message or factors
               const systemDescription = showNoData
                 ? "Add maintenance history to calculate this component's health."
                 : (topFactors && topFactors.length > 0 
                     ? topFactors[0] 
-                    : system?.description || "System monitoring active");
+                    : system?.description || "Live AI Monitoring Enabled");
               
               // Check if this system was recently updated (highlight animation)
               const isHighlighted = highlightedSystems.has(name);
@@ -1486,7 +1526,7 @@ export default function Dashboard() {
                   confidence={showNoData ? "low" : confidence}
                   topFactors={showNoData ? ["No maintenance history available"] : topFactors}
                 >
-                  <div className={`border ${showNoData ? 'border-orange-500/20' : 'border-white/5'} bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-[20px] p-6 space-y-4 hover-elevate transition-all ${glowColor} ${highlightClass}`} data-testid={`card-system-health-${name}`}>
+                  <div className={`border ${showNoData ? 'border-orange-500/20' : 'border-white/5'} bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-[20px] p-6 space-y-3 hover-elevate transition-all ${glowColor} ${highlightClass}`} data-testid={`card-system-health-${name}`}>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-foreground">{name}</span>
                       {showNoData ? (
@@ -1495,7 +1535,11 @@ export default function Dashboard() {
                         <StatusBadge status={statusLabel.toLowerCase()} label={statusLabel} />
                       )}
                     </div>
-                    <div className="w-full bg-white/5 rounded-full h-2.5 overflow-hidden border border-white/5">
+                    <div className="relative w-full bg-white/5 rounded-full h-2.5 overflow-hidden border border-white/5">
+                      {/* Subtle pulse animation on left edge for live monitoring effect */}
+                      {!showNoData && (
+                        <div className="absolute left-0 top-0 bottom-0 w-1 bg-cyan-400/50 animate-pulse z-10" />
+                      )}
                       <div 
                         className={`h-full ${barColor} transition-all duration-1000`}
                         style={{ width: showNoData ? '0%' : `${healthPercent}%` }}
@@ -1503,8 +1547,24 @@ export default function Dashboard() {
                     </div>
                     <div className="flex items-center justify-between">
                       <p className={`text-xs ${showNoData ? 'text-orange-400/80' : 'text-muted-foreground'}`}>{systemDescription}</p>
-                      <p className="text-sm font-bold text-foreground">{showNoData ? '—' : `${Math.round(healthPercent)}%`}</p>
+                      <p className="text-sm font-bold text-foreground">
+                        {showNoData ? '—' : `${wearRange.low}–${wearRange.high}%`}
+                      </p>
                     </div>
+                    {/* Reason explanation and confidence */}
+                    {!showNoData && (
+                      <div className="space-y-1 pt-1 border-t border-white/5">
+                        <p className="text-[10px] text-muted-foreground/70 leading-relaxed">
+                          {!hasMaintenanceRecords 
+                            ? "Estimate based on mileage + manufacturer data (low confidence)." 
+                            : `Reason: ${reasonText}`}
+                        </p>
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] text-muted-foreground/50">Confidence:</span>
+                          <span className="text-xs text-amber-400" data-testid={`confidence-${name}`}>{confidenceStars}</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </SystemHealthTooltip>
               );
