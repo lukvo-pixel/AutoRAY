@@ -1093,9 +1093,11 @@ export default function ChatPage() {
                                 )}
                               </div>
                             </div>
-                            <div className={`msg-time ${isSentByCurrentUser ? "text-right" : ""}`}>
-                              {format(new Date(msg.createdAt), "h:mm a")}
-                            </div>
+                            {isSentByCurrentUser && (
+                              <div className="msg-time">
+                                {format(new Date(msg.createdAt), "h:mm a")}
+                              </div>
+                            )}
                           </div>
                         );
                       })}

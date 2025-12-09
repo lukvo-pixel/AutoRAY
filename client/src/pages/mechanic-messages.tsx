@@ -456,9 +456,11 @@ export default function MechanicMessagesPage() {
                                 )}
                               </div>
                             </div>
-                            <div className="msg-time">
-                              {format(new Date(msg.createdAt), "h:mm a")}
-                            </div>
+                            {isSentByCurrentUser && (
+                              <div className="msg-time">
+                                {format(new Date(msg.createdAt), "h:mm a")}
+                              </div>
+                            )}
                           </div>
                         );
                       })}
