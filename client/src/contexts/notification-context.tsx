@@ -2,7 +2,6 @@ import { createContext, useContext, useState, useCallback, useEffect, useRef, Re
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { useBannerNotification } from "@/contexts/notification-banner-context";
-import { useToast } from "@/hooks/use-toast";
 
 // Deduplication is now handled via database isNotified field
 // No in-memory tracking needed
@@ -48,7 +47,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const activeTabRef = useRef<"vizo" | "mechanic">("vizo");
   const addBannerRef = useRef<any>(null);
   const currentUserIdRef = useRef<string | null>(null);
-  const toastRef = useRef<any>(null);
+  // Removed toastRef - we only show banner notifications to avoid duplicates
 
   useEffect(() => {
     activeConversationRef.current = activeConversation;
@@ -83,7 +82,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
   }, []);
 
-  const handleIncomingMessage = useCallback(async (event: MessageEvent, toastFn?: any) => {
+  const handleIncomingMessage = useCallback(async (event: MessageEvent) => {
     console.log('[NotificationContext] handleIncomingMessage:', event.type, event.payload);
     
     // Handle ONLY 'new_message' events - skip 'new_notification' to prevent duplicate notifications
@@ -301,7 +300,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       ws.onmessage = (e) => {
         try {
           const event: MessageEvent = JSON.parse(e.data);
-          handleIncomingMessage(event, toastRef.current);
+          handleIncomingMessage(event);
         } catch (err) {
           console.error('[WebSocket] Parse error:', err);
         }
@@ -358,15 +357,14 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       wsConnected,
       sendMarkRead
     }}>
-      <WebSocketConnector connect={connect} disconnect={disconnect} addBannerRef={addBannerRef} currentUserIdRef={currentUserIdRef} toastRef={toastRef} />
+      <WebSocketConnector connect={connect} disconnect={disconnect} addBannerRef={addBannerRef} currentUserIdRef={currentUserIdRef} />
       {children}
     </NotificationContext.Provider>
   );
 }
 
-function WebSocketConnector({ connect, disconnect, addBannerRef, currentUserIdRef, toastRef }: { connect: (userId: string) => void; disconnect: () => void; addBannerRef: React.MutableRefObject<any>; currentUserIdRef: React.MutableRefObject<string | null>; toastRef: React.MutableRefObject<any> }) {
+function WebSocketConnector({ connect, disconnect, addBannerRef, currentUserIdRef }: { connect: (userId: string) => void; disconnect: () => void; addBannerRef: React.MutableRefObject<any>; currentUserIdRef: React.MutableRefObject<string | null> }) {
   const { addBannerNotification } = useBannerNotification();
-  const { toast } = useToast();
   const connectedUserIdRef = useRef<string | null>(null);
   
   const { data: user } = useQuery<{ id: string }>({
@@ -375,8 +373,7 @@ function WebSocketConnector({ connect, disconnect, addBannerRef, currentUserIdRe
 
   useEffect(() => {
     addBannerRef.current = addBannerNotification;
-    toastRef.current = toast;
-  }, [addBannerNotification, addBannerRef, toast, toastRef]);
+  }, [addBannerNotification, addBannerRef]);
 
   useEffect(() => {
     if (user?.id) {
