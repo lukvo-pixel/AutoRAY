@@ -993,8 +993,8 @@ export default function ChatPage() {
                   ) : (
                     <div className="space-y-1 flex flex-col">
                       {messages.map((msg: any, idx: number) => {
-                        // For mechanic tab: align right if senderRole matches activeRole
-                        const isSentByCurrentUser = msg.senderRole === activeRole;
+                        // Align right if the message was sent by the current logged-in user
+                        const isSentByCurrentUser = msg.senderId === user?.id;
                         
                         // Grouping logic: check if same sender within 2 minutes
                         const isGrouped = idx > 0 && 
