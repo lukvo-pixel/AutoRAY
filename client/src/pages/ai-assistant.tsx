@@ -22,6 +22,7 @@ interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   createdAt: string;
+  imageUrl?: string;
   suggestedActions?: SuggestedAction[];
 }
 
@@ -78,11 +79,54 @@ export default function AIAssistant() {
   const closeDrawer = () => setIsDrawerOpen(false);
 
   // Handle image upload
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.currentTarget.files;
-    if (files && files.length > 0) {
-      // Image upload handler - to be implemented
-      console.log('Image selected:', files[0].name);
+    if (!files || files.length === 0) return;
+
+    const file = files[0];
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      setIsStreaming(true);
+      const response = await fetch('/api/evosync/upload', {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(error || 'Upload failed');
+      }
+
+      const data = await response.json();
+      const imageUrl = data.url;
+
+      // Create image message
+      const imageMessage: ChatMessage = {
+        id: `user-${Date.now()}`,
+        role: 'user',
+        content: `[Image: ${file.name}]`,
+        imageUrl,
+        createdAt: new Date().toISOString(),
+      };
+
+      setDisplayMessages(prev => [...prev, imageMessage]);
+      setShowSuggestions(false);
+
+      // Clear the input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    } catch (error: any) {
+      toast({
+        title: 'Upload Failed',
+        description: error.message || 'Failed to upload image',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsStreaming(false);
     }
   };
 
@@ -867,6 +911,9 @@ export default function AIAssistant() {
                       <div key={msg.id || `msg-${idx}`} className="chat-message-wrapper">
                         <div className={`flex w-full ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                           <div className={`max-w-[70%] p-3 rounded-2xl text-sm ${msg.role === 'user' ? 'bg-cyan-500/20 border border-cyan-500/40' : 'bg-white/10 border border-white/20'}`}>
+                            {msg.imageUrl && (
+                              <img src={msg.imageUrl} alt="uploaded" className="max-w-full h-auto rounded-lg mb-2" data-testid={`image-message-${msg.id}`} />
+                            )}
                             <MarkdownMessage content={msg.content} />
                             {msg.createdAt && !isNaN(new Date(msg.createdAt).getTime()) && (
                               <p className="text-xs opacity-70 mt-1">

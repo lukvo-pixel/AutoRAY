@@ -1718,6 +1718,7 @@ export const aiMessages = pgTable("ai_messages", {
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   role: varchar("role", { length: 20 }).notNull(), // "user" | "assistant"
   content: text("content").notNull(),
+  imageUrl: varchar("image_url"), // Optional image URL for image messages
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   index("idx_ai_messages_user_id").on(table.userId),
