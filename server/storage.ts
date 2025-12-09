@@ -1701,13 +1701,14 @@ export class DatabaseStorage implements IStorage {
     return messages;
   }
 
-  async createAiChatMessage(message: { role: string; content: string }, userId: string): Promise<any> {
+  async createAiChatMessage(message: { role: string; content: string; imageUrl?: string }, userId: string): Promise<any> {
     const [created] = await db
       .insert(aiMessages)
       .values({
         userId,
         role: message.role,
         content: message.content,
+        imageUrl: message.imageUrl || null,
       })
       .returning();
     return created;
