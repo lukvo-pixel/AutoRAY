@@ -1076,7 +1076,55 @@ export default function ChatPage() {
                   </Button>
                 </div>
               </div>
-              <style>{`@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }`}</style>
+              <style>{`
+                @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+                
+                .msg-row {
+                  display: flex;
+                  align-items: flex-end;
+                  margin-bottom: 6px;
+                  gap: 8px;
+                }
+                
+                .msg-row.right {
+                  justify-content: flex-end;
+                }
+                
+                .msg-row.left {
+                  justify-content: flex-start;
+                }
+                
+                .msg-bubble {
+                  max-width: 70%;
+                  padding: 8px 12px;
+                  border-radius: 12px;
+                  word-wrap: break-word;
+                  line-height: 1.4;
+                  font-size: 14px;
+                  animation: fadeIn 0.3s ease-in-out;
+                }
+                
+                .msg-row.right .msg-bubble {
+                  background-color: #0084ff;
+                  color: white;
+                  border-bottom-right-radius: 4px;
+                }
+                
+                .msg-row.left .msg-bubble {
+                  background-color: rgba(100, 100, 120, 0.3);
+                  color: #e0e0e0;
+                  border-bottom-left-radius: 4px;
+                }
+                
+                .msg-bubble.grouped {
+                  margin-bottom: 2px;
+                }
+                
+                .msg-time {
+                  font-size: 12px;
+                  color: #888;
+                }
+              `}</style>
             </div>
           )}
         </div>
