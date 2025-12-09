@@ -420,67 +420,9 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
     loadData();
   }, []);
 
-  // Polling for new notifications - shows toast for all new notification types
-  useEffect(() => {
-    const pollForNotifications = async () => {
-      try {
-        const response = await fetch('/api/notifications', { credentials: 'include' });
-        if (!response.ok) return;
-        
-        const dbNotifications = await response.json();
-        
-        // Check for new notifications since last check
-        for (const n of dbNotifications) {
-          const notifTimestamp = new Date(n.createdAt).getTime();
-          const notifId = n.id?.toString() || `notif-${notifTimestamp}`;
-          
-          // Skip if we've already shown a toast for this notification
-          if (shownToastIdsRef.current.has(notifId)) {
-            continue;
-          }
-          
-          // Skip if notification is older than when we started tracking
-          if (notifTimestamp <= lastSeenTimestampRef.current) {
-            continue;
-          }
-          
-          // Show toast for this new notification
-          shownToastIdsRef.current.add(notifId);
-          setHasUnread(true);
-          
-          toast({
-            title: n.title || getNotificationToastTitle(n.type || 'message'),
-            description: n.message || 'You have a new notification',
-            duration: 3000,
-          });
-          
-          // Add to notifications list if not already there
-          setNotifications(prev => {
-            if (prev.some(existing => existing.id === notifId)) {
-              return prev;
-            }
-            return [{
-              id: notifId,
-              type: n.type || 'message',
-              title: n.title,
-              message: n.message,
-              timestamp: new Date(n.createdAt),
-            }, ...prev].slice(0, 30);
-          });
-        }
-        
-        // Update last seen timestamp to now
-        lastSeenTimestampRef.current = Date.now();
-      } catch (err) {
-        console.error('[NotificationBell] Polling error:', err);
-      }
-    };
-    
-    // Poll every 7 seconds
-    const pollInterval = setInterval(pollForNotifications, 7000);
-    
-    return () => clearInterval(pollInterval);
-  }, [toast]);
+  // DISABLED: Polling mechanism removed to prevent duplicate notifications
+  // WebSocket in the effect below (lines 486+) handles ALL real-time notifications
+  // This prevents duplicate toasts from both polling and WebSocket
 
   // Listen to real-time events
   useEffect(() => {

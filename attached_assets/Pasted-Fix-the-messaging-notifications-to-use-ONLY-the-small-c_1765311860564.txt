@@ -1,0 +1,42 @@
+Fix the messaging notifications to use ONLY the small compact toast, with no glass banner, no duplicates, and clicking it should open the notifications sidebar.
+
+Current problem:
+- I am seeing multiple notifications for a single message.
+- The large glass banner notification is showing.
+- I only want the small toast-style box that briefly appears in the top-right with a timestamp (the old version).
+
+Required behavior for NEW MESSAGES:
+
+1. Use ONLY the small toast notification:
+   - Restore the previous small toast box that appears in the top-right (with sender, short preview, and timestamp).
+   - This is the only visual notification that should show when a new message arrives.
+   - It should auto-dismiss after a few seconds.
+
+2. Completely disable the glass/banner notification for messages:
+   - Do NOT render or call any "banner" or "glass" notification components for message events.
+   - If there is a `NotificationBanner`, `GlassNotification`, or similar component used for messages, remove those calls or guard them so they never run for message type.
+
+3. Stop duplicate notifications:
+   - Find where the message notification is triggered (WebSocket/message listener).
+   - Make sure the notification is only created in ONE place (e.g., inside `handleIncomingMessage` in the notification or messaging context).
+   - Remove any extra notification calls from the chat UI components or send/receive handlers that cause duplicates.
+   - Add a simple dedupe check before adding a new notification, e.g.:
+
+     if (notifications.some(n => n.messageId === incoming.messageId)) return;
+
+4. Click behavior:
+   - When the small toast is clicked, it should:
+     - Open the notifications sidebar (call whatever function is used, e.g. `openNotificationSidebar()` or `setNotificationsOpen(true)`).
+     - Optionally mark that notification as read, but DO NOT show another popup.
+
+5. Do NOT change the overall styling/theme of the app.
+   - Just:
+     - Re-enable the small toast notification as the ONLY message notification,
+     - Remove the glass/banner notification for messages,
+     - Ensure a single toast per message,
+     - Make clicking the toast open the notification sidebar.
+
+After this change:
+- A new message should produce ONE small toast in the top-right with a timestamp.
+- No glass notification should appear.
+- Clicking that toast opens the sidebar notifications panel.
