@@ -227,6 +227,7 @@ export interface IStorage {
   createMessage(conversationId: string, senderId: string, content: string, type?: string, receiverId?: string, senderRole?: string, receiverRole?: string): Promise<any>;
   markConversationAsRead(conversationId: string, userId: string): Promise<void>;
   getUnreadConversationCount(conversationId: string, userId: string): Promise<number>;
+  getVizoUnreadConversationCount(conversationId: string, userId: string): Promise<number>;
   getUnreadCount(mechanicId: string, limit?: number): Promise<number>;
   markMessageAsNotified(messageId: string): Promise<void>;
   getUnnotifiedMessages(userId: string): Promise<any[]>;
@@ -1181,6 +1182,20 @@ export class DatabaseStorage implements IStorage {
           eq(chatMessages.conversationId, conversationId), 
           not(eq(chatMessages.senderId, userId)),
           eq(chatMessages.isRead, 0)
+        )
+      );
+    return result?.count || 0;
+  }
+
+  async getVizoUnreadConversationCount(conversationId: string, userId: string): Promise<number> {
+    const [result] = await db
+      .select({ count: count() })
+      .from(vizoMessages)
+      .where(
+        and(
+          eq(vizoMessages.conversationId, conversationId), 
+          not(eq(vizoMessages.senderId, userId)),
+          eq(vizoMessages.isRead, 0)
         )
       );
     return result?.count || 0;

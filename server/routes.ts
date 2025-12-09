@@ -7199,7 +7199,7 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
             if (conv) {
               const messages = await storage.getFriendMessages(conv.id, 1);
               lastMsg = messages.length > 0 ? messages[0]?.content : '';
-              unreadCount = await storage.getUnreadConversationCount(conv.id, userId);
+              unreadCount = await storage.getVizoUnreadConversationCount(conv.id, userId);
             }
             return {
               id: person.id,
