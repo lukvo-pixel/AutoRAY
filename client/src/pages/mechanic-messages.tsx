@@ -88,7 +88,7 @@ export default function MechanicMessagesPage() {
     mutationFn: async (content: string) => {
       return apiRequest("POST", `/api/mechanic/messages/send`, { 
         conversationId: selectedConversation,
-        receiverId: selectedConv?.userId,
+        receiverId: selectedConv?.user?.id,
         content
       });
     },

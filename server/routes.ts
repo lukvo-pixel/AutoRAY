@@ -5284,6 +5284,14 @@ You behave EXACTLY like a real professional mechanic.
       }
       
       // Store message with mechanic as sender
+      console.log("🔧 MECHANIC MESSAGE STORED:", { 
+        conversationId, 
+        senderId: mechanicUserId, 
+        receiverId, 
+        senderRole: "mechanic", 
+        receiverRole: "customer",
+        content: content.trim().slice(0, 50)
+      });
       const message = await storage.createMessage(
         conversationId,
         mechanicUserId,

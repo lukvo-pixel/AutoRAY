@@ -1,0 +1,94 @@
+ISSUE:
+Messages sent from the mechanic dashboard are NOT appearing in the user’s Messages → Mechanic tab.
+This means the mechanic messages are either:
+
+being saved with the wrong sender/receiver IDs
+
+being saved with the wrong roles
+
+or the customer inbox query is not fetching them
+
+I need you to diagnose the entire pipeline and fix the correct location.
+
+✅ STEP 1 — Check the Message schema
+
+Inspect the Messages table/model and confirm it includes:
+
+senderId
+senderRole
+receiverId
+receiverRole
+content
+createdAt
+
+
+If ANY field is missing, wrong, or unused → fix the schema + migrations.
+
+✅ STEP 2 — Fix the mechanic send route
+
+Find the mechanic messaging send function (backend).
+
+Mechanic messages MUST be saved like this:
+
+senderId: mechanic.id,
+senderRole: "mechanic",
+
+receiverId: selectedCustomer.id,
+receiverRole: "customer",
+
+content: messageText
+
+
+If the mechanic is accidentally being saved as the receiver OR the wrong endpoint is used, FIX IT.
+
+Also add a console log to confirm what is being saved:
+
+console.log("MECHANIC MESSAGE STORED:", { senderId, senderRole, receiverId, receiverRole });
+
+✅ STEP 3 — Verify the saved database entry
+
+After fixing the route, query the last message saved and show its data.
+
+It should show:
+
+senderRole = mechanic
+receiverRole = customer
+receiverId = the actual customer id
+
+
+If not → adjust the route again until correct.
+
+✅ STEP 4 — Fix the USER inbox query (Mechanic tab)
+
+User → Messages → Mechanic tab MUST fetch messages using:
+
+WHERE receiverId = currentUser.id
+AND receiverRole = 'customer'
+
+
+Mechanic messages must be included:
+
+AND senderRole = 'mechanic'
+
+
+If the query filters by wrong roles or wrong ids → FIX IT.
+
+✅ STEP 5 — Fix message mapping in the UI
+
+Make sure the user inbox displays:
+
+messages where senderRole === "mechanic" OR receiverRole === "customer"
+
+
+And bubble alignment:
+
+mechanic messages → left
+
+customer messages → right
+
+🎯 FINAL GOAL
+
+Mechanic → Customer messages MUST correctly appear in the customer’s Mechanic Messages tab, fully separated from Vizo/user messages.
+
+Do not guess or rewrite unrelated components.
+Follow each step and verify the stored data.
