@@ -1,0 +1,58 @@
+Fix role switching in the EvoSync app.
+
+Problem:
+The currently logged-in user session always uses userId = Luat Vo with role = "customer". When opening Mechanic Dashboard or Mechanic Customer Inbox, the role does NOT change to mechanic. This causes all messages to appear as if they were sent by the same user, and both sides of the chat appear on the right.
+
+Solution:
+
+1. Add full role switching based on the dashboard being viewed.
+
+2. When the user opens anything under "MECHANIC" (Dashboard, Bookings, Customer Inbox, Vehicles, Reviews, Settings):
+   - Set activeRole = "mechanic"
+   - Set activeMechanicId = the shop’s mechanicId
+   - Use mechanicId as senderId when sending messages.
+
+3. When the user opens anything under the normal customer sidebar (Dashboard, My Vehicles, Messages, Vizo):
+   - Set activeRole = "customer"
+   - Set activeCustomerId = the account’s customerId
+   - Use customerId as senderId when sending messages.
+
+4. Create a global context or store (auth/session store) with:
+   - currentUserId
+   - customerId
+   - mechanicId
+   - activeRole ("customer" or "mechanic")
+
+5. Update message sending:
+   If activeRole === "customer":
+       senderId = customerId
+       senderRole = "customer"
+       receiverId = mechanicId
+
+   If activeRole === "mechanic":
+       senderId = mechanicId
+       senderRole = "mechanic"
+       receiverId = customerId
+
+6. Update message fetching for each role:
+   If activeRole === "customer":
+       Load messages where:
+           senderId = customerId OR receiverId = customerId
+
+   If activeRole === "mechanic":
+       Load messages where:
+           senderId = mechanicId OR receiverId = mechanicId
+
+7. Update alignment:
+   If message.senderRole === activeRole:
+       align right
+   Else:
+       align left
+
+8. IMPORTANT:
+   Do NOT use the same userId for both customer and mechanic identities. The user must have two identities:
+       - customerId
+       - mechanicId
+   Replit must switch between them based on which dashboard the user is viewing.
+
+This will finally separate customer messaging from mechanic messaging and eliminate any mirrored or duplicate bubbles.
