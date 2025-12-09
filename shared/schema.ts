@@ -955,7 +955,6 @@ export const chatMessages = pgTable("chat_messages", {
   receiverRole: varchar("receiver_role", { length: 20 }).default("mechanic"), // customer or mechanic
   imageUrl: varchar("image_url", { length: 500 }),
   isRead: integer("is_read").default(0).notNull(),
-  isNotified: integer("is_notified").default(0).notNull(), // Track if notification has been shown
   status: varchar("status", { length: 20 }).default("sent").notNull(), // sent, delivered, read
   delivered: integer("delivered").default(0).notNull(),
   read: integer("read").default(0).notNull(),
@@ -1015,7 +1014,6 @@ export const insertChatConversationSchema = createInsertSchema(chatConversations
 export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   id: true,
   isRead: true,
-  isNotified: true,
   status: true,
   delivered: true,
   read: true,
