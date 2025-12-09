@@ -76,9 +76,6 @@ export function MechanicProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    // Don't auto-detect role on /messages pages - let chat page handle it
-    if (location?.startsWith("/messages")) return;
-    
     const mechanicPaths = [
       "/mechanic",
       "/mechanics/dashboard",

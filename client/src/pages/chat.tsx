@@ -169,16 +169,7 @@ export default function ChatPage() {
   });
 
   // Get activeRole from mechanic context for message alignment
-  const { activeRole, setActiveRole, hasShop, customerId } = useMechanicContext();
-  
-  // Update activeRole when switching tabs in chat page
-  useEffect(() => {
-    if (activeTab === "mechanic" && hasShop) {
-      setActiveRole("mechanic");
-    } else {
-      setActiveRole("customer");
-    }
-  }, [activeTab, hasShop, setActiveRole]);
+  const { activeRole, hasShop, customerId } = useMechanicContext();
 
   // WebSocket connection is handled by NotificationContext
   const { wsConnected, sendMarkRead } = useNotification();
