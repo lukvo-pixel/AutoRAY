@@ -380,13 +380,19 @@ export default function AIAssistant() {
   });
 
   const sendMessage = () => {
-    if (!chatMessage.trim() && pendingAttachments.length === 0) return;
+    console.log('[EvoSync Debug] sendMessage called. chatMessage:', chatMessage, 'pendingAttachments:', pendingAttachments.length);
+    
+    if (!chatMessage.trim() && pendingAttachments.length === 0) {
+      console.log('[EvoSync Debug] sendMessage returning early - no message and no attachments');
+      return;
+    }
     
     // Hide suggestions after first message
     setShowSuggestions(false);
     
     // Get the file objects from pending attachments
     const files = pendingAttachments.map(att => att.file);
+    console.log('[EvoSync Debug] Files to send:', files.length);
 
     // Optimistically add user message to display immediately
     const userMsg: ChatMessage = {
@@ -402,6 +408,7 @@ export default function AIAssistant() {
       return [...prev, userMsg];
     });
     
+    console.log('[EvoSync Debug] About to mutate with message and files');
     // Send mutation with files directly
     chatMutation.mutate({ 
       message: chatMessage || (files.length > 0 ? `I've uploaded ${files.length} image(s). Please analyze them.` : ''), 
