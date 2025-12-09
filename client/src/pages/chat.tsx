@@ -993,8 +993,8 @@ export default function ChatPage() {
                   ) : (
                     <div className="space-y-1 flex flex-col">
                       {messages.map((msg: any, idx: number) => {
-                        // Align right if the message was sent by the current logged-in user
-                        const isSentByCurrentUser = msg.senderId === customerId;
+                        // Align right if message sender role matches active role (mechanic or customer)
+                        const isSentByCurrentUser = msg.senderRole === activeRole;
                         
                         // Grouping logic: check if same sender within 2 minutes
                         const isGrouped = idx > 0 && 
