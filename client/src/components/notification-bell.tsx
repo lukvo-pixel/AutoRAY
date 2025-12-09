@@ -330,6 +330,26 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
   // Refs for click-outside detection
   const drawerRef = useRef<HTMLDivElement>(null);
   const bellButtonRef = useRef<HTMLButtonElement>(null);
+  
+  // Track last seen timestamp to avoid duplicate toasts
+  const lastSeenTimestampRef = useRef<number>(Date.now());
+  const shownToastIdsRef = useRef<Set<string>>(new Set());
+  
+  // Helper to get toast title based on notification type
+  const getNotificationToastTitle = (type: string): string => {
+    switch (type) {
+      case "booking_created": return "New Booking";
+      case "booking_confirmed": return "Booking Confirmed";
+      case "booking_canceled": return "Booking Canceled";
+      case "appointment_updated": return "Appointment Updated";
+      case "system_alert": return "System Alert";
+      case "maintenance_reminder": return "Maintenance Reminder";
+      case "message": return "New Message";
+      case "followRequest": return "Follow Request";
+      case "vehicle_added": return "Vehicle Added";
+      default: return "New Notification";
+    }
+  };
 
   // Load notifications and follow requests on mount
   useEffect(() => {
@@ -390,6 +410,68 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
     loadData();
   }, []);
 
+  // Polling for new notifications - shows toast for all new notification types
+  useEffect(() => {
+    const pollForNotifications = async () => {
+      try {
+        const response = await fetch('/api/notifications', { credentials: 'include' });
+        if (!response.ok) return;
+        
+        const dbNotifications = await response.json();
+        
+        // Check for new notifications since last check
+        for (const n of dbNotifications) {
+          const notifTimestamp = new Date(n.createdAt).getTime();
+          const notifId = n.id?.toString() || `notif-${notifTimestamp}`;
+          
+          // Skip if we've already shown a toast for this notification
+          if (shownToastIdsRef.current.has(notifId)) {
+            continue;
+          }
+          
+          // Skip if notification is older than when we started tracking
+          if (notifTimestamp <= lastSeenTimestampRef.current) {
+            continue;
+          }
+          
+          // Show toast for this new notification
+          shownToastIdsRef.current.add(notifId);
+          setHasUnread(true);
+          
+          toast({
+            title: n.title || getNotificationToastTitle(n.type || 'message'),
+            description: n.message || 'You have a new notification',
+            duration: 3000,
+          });
+          
+          // Add to notifications list if not already there
+          setNotifications(prev => {
+            if (prev.some(existing => existing.id === notifId)) {
+              return prev;
+            }
+            return [{
+              id: notifId,
+              type: n.type || 'message',
+              title: n.title,
+              message: n.message,
+              timestamp: new Date(n.createdAt),
+            }, ...prev].slice(0, 30);
+          });
+        }
+        
+        // Update last seen timestamp to now
+        lastSeenTimestampRef.current = Date.now();
+      } catch (err) {
+        console.error('[NotificationBell] Polling error:', err);
+      }
+    };
+    
+    // Poll every 7 seconds
+    const pollInterval = setInterval(pollForNotifications, 7000);
+    
+    return () => clearInterval(pollInterval);
+  }, [toast]);
+
   // Listen to real-time events
   useEffect(() => {
     // Retry logic to wait for userId to be set in localStorage
@@ -425,6 +507,10 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
             // Handle follow request events
             if (payload.type === 'followRequest:new') {
               console.log("[NotificationBell] New follow request:", payload);
+              const notifId = `follow-req-${payload.senderId}-${Date.now()}`;
+              shownToastIdsRef.current.add(notifId);
+              lastSeenTimestampRef.current = Date.now();
+              
               const newRequest: FollowRequest = {
                 id: payload.senderId,
                 firstName: payload.sender?.firstName || payload.senderUsername || '',
@@ -447,31 +533,51 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
             
             // Handle other notification types
             if (payload.type === 'follow' || payload.type === 'follow_accepted') {
+              const notifId = `follow-${payload.fromUserId}-${Date.now()}`;
+              shownToastIdsRef.current.add(notifId);
+              lastSeenTimestampRef.current = Date.now();
+              
+              const title = payload.type === 'follow' ? "New Follower" : "Follow Accepted";
               addNotification({
-                id: `follow-${payload.fromUserId}-${Date.now()}`,
+                id: notifId,
                 type: "message",
-                title: payload.type === 'follow' ? "New Follower" : "Follow Accepted",
+                title,
                 message: payload.message,
                 timestamp: new Date(),
               });
               setHasUnread(true);
+              toast({
+                title,
+                description: payload.message || 'Someone interacted with your profile',
+                duration: 3000,
+              });
               return;
             }
             
             // Handle message notifications from chat
             if (payload.type === 'message' && payload.conversationId) {
+              const notifId = `msg-${payload.senderId}-${payload.conversationId}-${Date.now()}`;
+              shownToastIdsRef.current.add(notifId);
+              lastSeenTimestampRef.current = Date.now();
+              
+              const title = payload.senderName || "New Message";
+              const message = payload.content || payload.message || "New message";
               addNotification({
-                id: `msg-${payload.senderId}-${payload.conversationId}-${Date.now()}`,
+                id: notifId,
                 type: "message",
-                title: payload.senderName || "New Message",
-                message: payload.content || payload.message || "New message",
+                title,
+                message,
                 timestamp: new Date(),
                 conversationId: payload.conversationId,
                 senderId: payload.senderId,
                 actionLabel: "Open Chat",
               });
               setHasUnread(true);
-              setIsOpen(true);
+              toast({
+                title,
+                description: message,
+                duration: 3000,
+              });
               return;
             }
           }
@@ -479,55 +585,93 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
           // Filter for mechanic-specific notifications (exclude chat messages)
           if (message.type === "notification") {
             const notificationType = message.notificationType;
+            let title = "";
+            let notifMessage = "";
+            let notifId = "";
 
             // FILTER: Only include system, maintenance, booking, and appointment events
             // Exclude "customerMessage" type which is chat
             if (notificationType === "appointmentCreated") {
+              notifId = `booking-${message.notification.bookingId}-${Date.now()}`;
+              shownToastIdsRef.current.add(notifId);
+              lastSeenTimestampRef.current = Date.now();
+              
+              title = "New Booking Created";
+              notifMessage = `${message.notification.customerName} booked ${message.notification.serviceName}`;
               addNotification({
-                id: `booking-${message.notification.bookingId}-${Date.now()}`,
+                id: notifId,
                 type: "booking_created",
-                title: "New Booking Created",
-                message: `${message.notification.customerName} booked ${message.notification.serviceName}`,
+                title,
+                message: notifMessage,
                 timestamp: new Date(),
                 bookingId: message.notification.bookingId,
                 actionLabel: "Open Booking",
               });
+              toast({ title, description: notifMessage, duration: 3000 });
             } else if (notificationType === "appointmentCanceled") {
+              notifId = `cancel-${message.notification.bookingId}-${Date.now()}`;
+              shownToastIdsRef.current.add(notifId);
+              lastSeenTimestampRef.current = Date.now();
+              
+              title = "Appointment Canceled";
+              notifMessage = `${message.notification.customerName}'s ${message.notification.serviceName} appointment was canceled`;
               addNotification({
-                id: `cancel-${message.notification.bookingId}-${Date.now()}`,
+                id: notifId,
                 type: "booking_canceled",
-                title: "Appointment Canceled",
-                message: `${message.notification.customerName}'s ${message.notification.serviceName} appointment was canceled`,
+                title,
+                message: notifMessage,
                 timestamp: new Date(),
                 bookingId: message.notification.bookingId,
                 actionLabel: "View Details",
               });
+              toast({ title, description: notifMessage, duration: 3000 });
             } else if (notificationType === "appointmentUpdated") {
+              notifId = `update-${message.notification.bookingId}-${Date.now()}`;
+              shownToastIdsRef.current.add(notifId);
+              lastSeenTimestampRef.current = Date.now();
+              
+              title = "Appointment Updated";
+              notifMessage = `${message.notification.serviceName} appointment details have changed`;
               addNotification({
-                id: `update-${message.notification.bookingId}-${Date.now()}`,
+                id: notifId,
                 type: "appointment_updated",
-                title: "Appointment Updated",
-                message: `${message.notification.serviceName} appointment details have changed`,
+                title,
+                message: notifMessage,
                 timestamp: new Date(),
                 bookingId: message.notification.bookingId,
                 actionLabel: "View Booking",
               });
+              toast({ title, description: notifMessage, duration: 3000 });
             } else if (notificationType === "systemAlert") {
+              notifId = `alert-${Date.now()}`;
+              shownToastIdsRef.current.add(notifId);
+              lastSeenTimestampRef.current = Date.now();
+              
+              title = "System Alert";
+              notifMessage = message.notification.message || "System update required";
               addNotification({
-                id: `alert-${Date.now()}`,
+                id: notifId,
                 type: "system_alert",
-                title: "System Alert",
-                message: message.notification.message || "System update required",
+                title,
+                message: notifMessage,
                 timestamp: new Date(),
               });
+              toast({ title, description: notifMessage, duration: 3000 });
             } else if (notificationType === "maintenanceReminder") {
+              notifId = `maint-${Date.now()}`;
+              shownToastIdsRef.current.add(notifId);
+              lastSeenTimestampRef.current = Date.now();
+              
+              title = "Maintenance Reminder";
+              notifMessage = message.notification.message || "Schedule maintenance";
               addNotification({
-                id: `maint-${Date.now()}`,
+                id: notifId,
                 type: "maintenance_reminder",
-                title: "Maintenance Reminder",
-                message: message.notification.message || "Schedule maintenance",
+                title,
+                message: notifMessage,
                 timestamp: new Date(),
               });
+              toast({ title, description: notifMessage, duration: 3000 });
             }
             // NOTE: "customerMessage" notifications are intentionally NOT included
             // Chat messages should only appear in the Messages page, not the notification bell
