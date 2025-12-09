@@ -1,0 +1,131 @@
+TASK:
+Redesign the message bubbles for both customer and mechanic messaging UIs.
+The current bubbles look stacked and plain.
+Create a modern, clean chat bubble system with glass-style bubbles similar to iMessage/Instagram DMs.
+
+Apply ALL of the following improvements:
+
+🔵 1. Keep correct alignment logic
+
+Use:
+
+const isSentByCurrentUser = message.senderId === currentUser.id;
+
+
+Then:
+
+<div className={`msg-row ${isSentByCurrentUser ? "right" : "left"}`}>
+  <div className="msg-bubble">{message.content}</div>
+</div>
+
+🔵 2. Add grouping logic
+
+If two messages are from the same sender within 2 minutes, group them:
+
+const isGrouped =
+  index > 0 &&
+  messages[index - 1].senderId === message.senderId &&
+  Math.abs(new Date(message.createdAt) - new Date(messages[index - 1].createdAt)) < 120000;
+
+
+If isGrouped:
+
+Remove top margin
+
+Reduce bubble border radius (stacked look)
+
+🔵 3. Replace bubble UI with modern design
+
+Add the following CSS:
+
+.msg-row {
+  display: flex;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.msg-row.left {
+  justify-content: flex-start;
+}
+
+.msg-row.right {
+  justify-content: flex-end;
+}
+
+.msg-bubble {
+  max-width: 70%;
+  padding: 12px 18px;
+  border-radius: 18px;
+  font-size: 15px;
+  line-height: 1.45;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  animation: bubbleFade 0.2s ease-in-out;
+}
+
+.msg-row.left .msg-bubble {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.msg-row.right .msg-bubble {
+  background: rgba(0, 200, 255, 0.32);
+  border: 1px solid rgba(0, 220, 255, 0.45);
+}
+
+.msg-bubble.grouped {
+  margin-top: 2px;
+  border-radius: 10px;
+}
+
+@keyframes bubbleFade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+This gives a glass, neon, floating bubble look.
+
+🔵 4. Add timestamps under each bubble
+<div className="msg-time">
+  {format(new Date(message.createdAt), "h:mm a")}
+</div>
+
+
+CSS:
+
+.msg-time {
+  font-size: 10px;
+  opacity: 0.55;
+  margin-top: 4px;
+  margin-left: 4px;
+}
+
+🔵 5. Add spacing between send/receive messages
+
+If the sender changes:
+
+if (index === 0 || messages[index - 1].senderId !== message.senderId) {
+  rowStyle.marginTop = "10px";
+}
+
+🔵 6. Make long conversations scroll smoothly
+
+Ensure:
+
+messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+
+
+Runs after each send and each new message render.
+
+🎯 EXPECTED RESULT
+
+After this change:
+
+✔ Bubbles look modern, rounded, clean
+✔ Glass + neon glow (matching your theme)
+✔ Sent messages have glowing cyan style
+✔ Received messages have soft grey glass style
+✔ Bubble stacking is smooth and grouped
+✔ Alignment always correct (right for me, left for them)
+✔ Messages animate in for a premium feel

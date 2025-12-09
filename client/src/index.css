@@ -785,6 +785,71 @@ body {
     text-align: left;
   }
 
+  /* Message bubble redesign */
+  @keyframes bubbleFade {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg-row {
+    display: flex;
+    width: 100%;
+    margin-bottom: 8px;
+  }
+
+  .msg-row.left {
+    justify-content: flex-start;
+  }
+
+  .msg-row.right {
+    justify-content: flex-end;
+  }
+
+  .msg-bubble {
+    max-width: 70%;
+    padding: 12px 18px;
+    border-radius: 18px;
+    font-size: 15px;
+    line-height: 1.45;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    animation: bubbleFade 0.2s ease-in-out;
+    word-wrap: break-word;
+  }
+
+  .msg-row.left .msg-bubble {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .msg-row.right .msg-bubble {
+    background: rgba(0, 200, 255, 0.32);
+    border: 1px solid rgba(0, 220, 255, 0.45);
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  .msg-bubble.grouped {
+    margin-top: 2px;
+    border-radius: 10px;
+  }
+
+  .msg-time {
+    font-size: 11px;
+    opacity: 0.55;
+    margin-top: 4px;
+    padding: 0 4px;
+  }
+
+  .msg-row.left .msg-time {
+    margin-left: 4px;
+  }
+
+  .msg-row.right .msg-time {
+    text-align: right;
+    margin-right: 4px;
+  }
+
   .hover-elevate {
     transition: all 0.2s ease-in-out;
   }

@@ -394,10 +394,22 @@ export default function MechanicMessagesPage() {
                       </div>
                     </div>
                   ) : (
-                    <div className="space-y-4">
-                      {messages.map((msg: any) => {
+                    <div className="space-y-1 flex flex-col">
+                      {messages.map((msg: any, idx: number) => {
                         // Compare senderId to current mechanic ID for proper alignment
                         const isSentByCurrentUser = msg.senderId === chatData?.conversation?.mechanicId;
+                        
+                        // Grouping logic: check if same sender within 2 minutes
+                        const isGrouped = idx > 0 && 
+                          messages[idx - 1].senderId === msg.senderId &&
+                          Math.abs(new Date(msg.createdAt).getTime() - new Date(messages[idx - 1].createdAt).getTime()) < 120000;
+                        
+                        // Add spacing when sender changes
+                        const rowStyle = {};
+                        if (idx === 0 || messages[idx - 1].senderId !== msg.senderId) {
+                          (rowStyle as any).marginTop = "10px";
+                        }
+                        
                         let bookingData: any = null;
                         
                         // Check if this is a booking receipt message - either by type field or by content structure
@@ -429,24 +441,18 @@ export default function MechanicMessagesPage() {
                         }
                         
                         return (
-                          <div
-                            key={msg.id}
-                            className={`flex gap-2 mb-4 ${isSentByCurrentUser ? "justify-end" : "justify-start"}`}
-                            data-testid={`message-${msg.id}`}
-                          >
-                            <div className={`max-w-[60%] lg:max-w-[70%]`}>
-                              <div
-                                className={`rounded-2xl px-4 py-2 text-sm break-words backdrop-blur-sm border ${
-                                  isSentByCurrentUser
-                                    ? "bg-cyan-500/15 border-cyan-500/40 text-cyan-100 shadow-lg shadow-cyan-500/20"
-                                    : "bg-white/10 border-white/20 text-white/90 shadow-lg shadow-white/10"
-                                }`}
-                              >
-                                <p className="leading-snug">{msg.content}</p>
+                          <div key={msg.id} data-testid={`message-${msg.id}`} style={rowStyle}>
+                            <div className={`msg-row ${isSentByCurrentUser ? "right" : "left"}`}>
+                              <div className={`msg-bubble ${isGrouped ? "grouped" : ""}`}>
+                                {msg.type === "image" && msg.imageUrl ? (
+                                  <img src={msg.imageUrl} alt="Message" className="max-w-xs rounded-lg" style={{ maxHeight: '300px', objectFit: 'contain' }} />
+                                ) : (
+                                  <p>{msg.content}</p>
+                                )}
                               </div>
-                              <div className={`text-xs text-white/50 mt-1 px-2 ${isSentByCurrentUser ? "text-right" : ""}`}>
-                                {formatMessageDate(new Date(msg.createdAt))}
-                              </div>
+                            </div>
+                            <div className="msg-time">
+                              {format(new Date(msg.createdAt), "h:mm a")}
                             </div>
                           </div>
                         );

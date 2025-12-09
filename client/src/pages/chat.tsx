@@ -1041,7 +1041,17 @@ export default function ChatPage() {
                       {messages.map((msg: any, idx: number) => {
                         // For mechanic tab: compare senderId to current user ID for alignment
                         const isSentByCurrentUser = msg.senderId === user?.id;
-                        const showTimestamp = idx === 0 || (messages[idx-1] && new Date(messages[idx-1].createdAt).getTime() - new Date(msg.createdAt).getTime() > 600000);
+                        
+                        // Grouping logic: check if same sender within 2 minutes
+                        const isGrouped = idx > 0 && 
+                          messages[idx - 1].senderId === msg.senderId &&
+                          Math.abs(new Date(msg.createdAt).getTime() - new Date(messages[idx - 1].createdAt).getTime()) < 120000;
+                        
+                        // Add spacing when sender changes
+                        const rowStyle = {};
+                        if (idx === 0 || messages[idx - 1].senderId !== msg.senderId) {
+                          (rowStyle as any).marginTop = "10px";
+                        }
                         
                         // Check for booking receipt messages - either by type field or by content structure
                         let bookingData: any = null;
@@ -1073,57 +1083,18 @@ export default function ChatPage() {
                         }
                         
                         return (
-                          <div key={msg.id} data-testid={`message-${msg.id}`} className="message-bubble">
-                            {showTimestamp && (
-                              <div className="flex justify-center py-2">
-                                <span className="message-timestamp">{format(new Date(msg.createdAt), "h:mm a")}</span>
-                              </div>
-                            )}
-                            <div className={`flex ${isSentByCurrentUser ? "justify-end" : "justify-start"} px-2 py-2 group`}>
-                              <div className={`${isSentByCurrentUser ? "user-message" : "ai-message"}`}>
+                          <div key={msg.id} data-testid={`message-${msg.id}`} style={rowStyle}>
+                            <div className={`msg-row ${isSentByCurrentUser ? "right" : "left"}`}>
+                              <div className={`msg-bubble ${isGrouped ? "grouped" : ""}`}>
                                 {msg.type === "image" && msg.imageUrl ? (
                                   <img src={msg.imageUrl} alt="Message" className="max-w-xs rounded-lg" style={{ maxHeight: '300px', objectFit: 'contain' }} />
                                 ) : (
-                                  <p className="break-words">{msg.content || ''}</p>
-                                )}
-                                {isSentByCurrentUser && (
-                                  <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
-                                    {msg.readAt ? (
-                                      <>
-                                        <CheckCheck className="h-2.5 w-2.5" />
-                                        <span className="text-xs opacity-50">Seen at {format(new Date(msg.readAt), 'h:mm a')}</span>
-                                      </>
-                                    ) : msg.deliveredAt ? (
-                                      <Check className="h-2.5 w-2.5" />
-                                    ) : (
-                                      <Clock className="h-2.5 w-2.5" />
-                                    )}
-                                  </div>
-                                )}
-                                {!isSentByCurrentUser && msg.createdAt && (
-                                  <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
-                                    {msg.readAt ? (
-                                      <CheckCheck className="h-2.5 w-2.5" data-testid={`read-receipt-${msg.id}`} />
-                                    ) : msg.deliveredAt ? (
-                                      <Check className="h-2.5 w-2.5" data-testid={`delivered-receipt-${msg.id}`} />
-                                    ) : (
-                                      <Check className="h-2.5 w-2.5" data-testid={`sent-receipt-${msg.id}`} />
-                                    )}
-                                  </div>
+                                  <p>{msg.content || ''}</p>
                                 )}
                               </div>
-                              {isSentByCurrentUser && (
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  className="h-6 w-6 ml-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                                  onClick={() => deleteMessageMutation.mutate(msg.id)}
-                                  disabled={deleteMessageMutation.isPending}
-                                  data-testid={`button-delete-message-${msg.id}`}
-                                >
-                                  <Trash2 className="h-3.5 w-3.5 text-red-400" />
-                                </Button>
-                              )}
+                            </div>
+                            <div className={`msg-time ${isSentByCurrentUser ? "text-right" : ""}`}>
+                              {format(new Date(msg.createdAt), "h:mm a")}
                             </div>
                           </div>
                         );
