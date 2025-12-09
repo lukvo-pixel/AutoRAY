@@ -1,0 +1,120 @@
+Fix the chat so mechanic and customer messages show on opposite sides depending on WHO is viewing.
+
+Right now:
+- Mechanic messages are only showing on the LEFT.
+- Messages NEVER show on the RIGHT correctly.
+
+We need a SIMPLE, CONSISTENT system like WhatsApp:
+
+  • When the CUSTOMER is viewing:
+      - Customer’s own messages → RIGHT
+      - Mechanic’s messages → LEFT
+
+  • When the MECHANIC is viewing:
+      - Mechanic’s own messages → RIGHT
+      - Customer’s messages → LEFT
+
+DO THIS IN TWO PARTS: BACKEND + FRONTEND.
+
+==================================================
+1) BACKEND – ENSURE senderRole IS CORRECT
+==================================================
+
+Every message in the database MUST have these fields:
+  - senderRole: "customer" or "mechanic"
+  - receiverRole: "customer" or "mechanic"
+
+When a CUSTOMER sends a message (from the normal user Messages UI):
+  - senderRole = "customer"
+  - receiverRole = "mechanic"
+
+When a MECHANIC sends a message (from the Mechanic Customer Inbox UI):
+  - senderRole = "mechanic"
+  - receiverRole = "customer"
+
+Make sure the API that returns messages includes:
+  - senderRole
+  - receiverRole
+  - content
+  - createdAt
+  - etc.
+
+Add a quick log on the backend when saving a message:
+  console.log("Saved message:", { senderRole, receiverRole, senderId, receiverId });
+
+==================================================
+2) FRONTEND – ALIGNMENT MUST USE senderRole + perspective
+==================================================
+
+Stop guessing based on senderId or currentUser.id.
+We need a clean, explicit "perspective" for each chat view.
+
+In the CUSTOMER Messages view:
+  - perspective = "customer"
+
+In the MECHANIC Customer Inbox view:
+  - perspective = "mechanic"
+
+Pass this perspective down to the chat component as a prop.
+
+Example:
+
+  <ChatWindow
+    perspective="customer"
+    messages={messages}
+  />
+
+  <ChatWindow
+    perspective="mechanic"
+    messages={messages}
+  />
+
+Inside the ChatWindow where you map messages, compute isOwnMessage like this:
+
+  function isOwnMessage(message, perspective) {
+    if (perspective === "customer") {
+      return message.senderRole === "customer";
+    }
+    if (perspective === "mechanic") {
+      return message.senderRole === "mechanic";
+    }
+    return false;
+  }
+
+Then in the JSX:
+
+  {messages.map((message) => {
+    const own = isOwnMessage(message, perspective);
+
+    return (
+      <div
+        key={message.id}
+        className={own ? "message-row right" : "message-row left"}
+      >
+        {/* bubble, text, etc */}
+      </div>
+    );
+  })}
+
+IMPORTANT:
+  • Remove ANY logic that uses:
+        message.senderId === currentUser.id
+    or anything similar. That logic is wrong in a dual-role system and is causing the same-side issue.
+
+  • Make sure the mechanic inbox actually passes perspective="mechanic" and the user inbox passes perspective="customer".
+
+Add a temporary debug log in the ChatWindow render:
+
+  console.log("Perspective:", perspective, "msg:", message.id, "senderRole:", message.senderRole);
+
+Then test:
+
+  - Send a message as CUSTOMER:
+      • In customer view → that message should be RIGHT.
+      • In mechanic view → that same message should be LEFT.
+
+  - Send a message as MECHANIC:
+      • In mechanic view → that message should be RIGHT.
+      • In customer view → that same message should be LEFT.
+
+Do NOT stop until it behaves exactly like above.
