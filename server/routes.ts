@@ -10,6 +10,7 @@ import { z } from "zod";
 import { predictMaintenance, chatWithAI, chatWithAIStream, analyzeMaintenanceData, generateComprehensivePredictiveMaintenance, runEvoSyncAI } from "./ai-service";
 import { orchestratePredictions, addSSEClient, removeSSEClient } from "./prediction-orchestrator";
 import { calculateSystemHealthScores } from "./system-health-calculator";
+import { buildSystemHealthForVehicle, convertToLegacyFormat } from "./services/systemHealthModel";
 import { calculateSystemHealth, generateSystemHealthScores, generateSmartAnalytics, generateLongTermForecasts, estimateResaleValue } from "./analysis-core";
 import { orchestrateDeepAnalysis } from "./deep-analysis-orchestrator";
 import { notificationService } from "./notification-service";
@@ -2898,8 +2899,9 @@ You behave EXACTLY like a real professional mechanic.
       orchestratePredictions(userId, vehicleId)
         .catch(error => console.error("Background prediction update failed:", error));
 
-      // DYNAMIC: Calculate real system health based on mileage + vehicle age + maintenance history
-      const healthScores = calculateSystemHealthScores(vehicle, maintenanceRecords);
+      // NEW: Use enhanced system health model with NHTSA + mileage/age calculations
+      const enhancedHealthData = await buildSystemHealthForVehicle(vehicle, maintenanceRecords);
+      const legacyFormatHealth = convertToLegacyFormat(enhancedHealthData);
       
       // Fetch stored health scores from database (boosted by maintenance)
       const storedHealthScores = await storage.getAllSystemHealthScores(vehicleId);
@@ -2911,15 +2913,19 @@ You behave EXACTLY like a real professional mechanic.
       });
       
       // Merge calculated and stored values - use MAX of both (stored boost takes precedence if higher)
-      const systemHealth = Object.entries(healthScores).map(([systemName, data]) => {
-        const storedScore = storedHealthMap[systemName];
-        const calculatedScore = Math.round(data.healthScore);
+      const systemHealth = legacyFormatHealth.map((data: any) => {
+        const storedScore = storedHealthMap[data.system];
+        const calculatedScore = data.score;
         // Use stored score if it exists and is higher, otherwise use calculated
         const finalScore = storedScore !== undefined ? Math.max(storedScore, calculatedScore) : calculatedScore;
         return {
-          systemName,
+          systemName: data.system,
           healthScore: Math.min(100, finalScore),
-          confidence: data.confidence as "high" | "medium" | "low"
+          confidence: data.confidence as "high" | "medium" | "low",
+          description: data.description,
+          dataMode: data.dataMode,
+          healthRange: data.healthRange,
+          confidenceStars: data.confidenceStars,
         };
       });
       

@@ -1,0 +1,184 @@
+Upgrade the System Health engine so it uses NHTSA data + AI estimation to compute realistic health scores EVEN when the user has no maintenance history.
+
+Context:
+- NHTSA integration is already in the app (recalls, safety info, etc.).
+- The System Health UI cards already exist (Brakes, Engine, Cooling, Electrical, Fuel, Steering, Suspension, Transmission, Battery, Tires, Air Filters).
+- Right now the numbers are basically fake. We want a real, data-driven model.
+
+TASKS:
+
+1) CREATE A NEW HEALTH MODEL SERVICE
+Create a new module, e.g. `services/systemHealthModel.ts`, that exports a function:
+
+`buildSystemHealthForVehicle(vehicleId: string): Promise<SystemHealth[]>`
+
+Where `SystemHealth` looks like:
+
+```ts
+type SystemComponent =
+  | "brakes"
+  | "engine"
+  | "cooling"
+  | "electrical"
+  | "fuel"
+  | "steering"
+  | "suspension"
+  | "transmission"
+  | "battery"
+  | "tires"
+  | "airFilters";
+
+interface SystemHealth {
+  component: SystemComponent;
+  healthRange: [number, number]; // 0-100 wear estimate
+  confidence: 1 | 2 | 3 | 4 | 5;
+  reason: string;
+  dataMode: "full" | "estimated-low-data";
+}
+INPUT DATA SOURCES
+buildSystemHealthForVehicle should pull:
+
+vehicle basic info (year, make, model, mileage, in-service date)
+
+any maintenance records (if they exist)
+
+NHTSA data for this VIN/model/year:
+
+recalls
+
+defect / complaint counts by system if available
+
+OEM-like maintenance intervals (you can hardcode reasonable defaults per system)
+
+DEFINE EXPECTED LIFESPANS (ROUGH OEM AVERAGES)
+Use constants for expected lifespan in miles / years:
+
+ts
+Copy code
+const EXPECTED_LIFESPAN = {
+  brakes: { miles: 40000 },
+  tires: { miles: 40000 },
+  suspension: { miles: 100000 },
+  engine: { miles: 200000 },
+  transmission: { miles: 160000 },
+  cooling: { miles: 120000 },
+  electrical: { years: 12 },
+  fuel: { miles: 150000 },
+  battery: { years: 5 },
+  steering: { miles: 120000 },
+  airFilters: { miles: 15000 },
+};
+COMPUTE MILEAGE/AGE WEAR
+For each component, compute a basic wear estimate from mileage/age:
+
+ts
+Copy code
+function computeWearFromMileage(mileage: number, expectedMiles?: number) {
+  if (!expectedMiles) return 0;
+  return Math.min(100, (mileage / expectedMiles) * 100);
+}
+
+function computeWearFromAge(ageYears: number, expectedYears?: number) {
+  if (!expectedYears) return 0;
+  return Math.min(100, (ageYears / expectedYears) * 100);
+}
+Combine both when relevant (e.g. battery uses years, brakes use miles, suspension uses miles, etc.).
+
+MAP NHTSA RISK TO A SCORE
+Create a helper that translates NHTSA data into a 0–100 “risk score” per system:
+
+ts
+Copy code
+interface NhtsaSystemRisk {
+  component: SystemComponent;
+  complaintCount: number;
+  recallCount: number;
+}
+
+function computeNhtsaRiskScore(risk: NhtsaSystemRisk): number {
+  // simple heuristic:
+  // more complaints/recalls => higher risk, capped at 100
+  const complaintScore = Math.min(60, risk.complaintCount * 2);
+  const recallScore = Math.min(40, risk.recallCount * 10);
+  return Math.min(100, complaintScore + recallScore);
+}
+If we don’t have system-specific risk, use a small default (e.g. 10–20).
+
+BLEND MILEAGE WEAR + NHTSA RISK + OEM INTERVAL
+For each component, compute a final wear estimate like:
+
+ts
+Copy code
+function computeFinalWear({
+  mileageWear,
+  ageWear,
+  nhtsaRisk,
+  overdueFactor, // >0 if past OEM interval
+}: {
+  mileageWear: number;
+  ageWear: number;
+  nhtsaRisk: number;
+  overdueFactor: number;
+}) {
+  const baseWear = Math.max(mileageWear, ageWear);
+
+  // Blend:
+  // 60% base wear, 25% NHTSA risk, 15% OEM overdue multiplier
+  const blended =
+    0.6 * baseWear + 0.25 * nhtsaRisk + 0.15 * overdueFactor * 100;
+
+  return Math.max(0, Math.min(100, blended));
+}
+CREATE HEALTH RANGES + CONFIDENCE
+
+Convert the single wear value into a range: [value - 7, value + 7] clamped to 0–100.
+
+Confidence rules:
+
+If recent maintenance data exists for that component → confidence 4–5.
+
+If NO maintenance history → confidence 2 and dataMode = "estimated-low-data".
+
+If NHTSA risk is high but no maintenance history → confidence 3 (we know the model is risky).
+
+REASON STRING
+For each component, populate reason with something like:
+
+If no maintenance history:
+"Estimate based on mileage, vehicle age, and NHTSA failure data for this model year."
+
+If there is maintenance history:
+"Based on last recorded service at X miles plus NHTSA risk patterns for this model year."
+
+If overdue:
+"Past typical service interval for this system; NHTSA data shows elevated complaints around this mileage."
+
+INTEGRATE WITH EXISTING DASHBOARD
+In the dashboard backend/controller:
+
+Replace the old hardcoded health logic with a call to buildSystemHealthForVehicle(vehicleId).
+
+Return SystemHealth[] to the frontend.
+
+In the frontend:
+
+Show healthRange as min–max% on the bar.
+
+Show confidence as 1–5 star icons.
+
+Show reason below the “Live AI Monitoring Enabled” line.
+
+If dataMode === "estimated-low-data", display a small pill:
+"Low data mode — using AI estimation"
+
+DO NOT CHANGE UI LAYOUT
+Keep the current System Health cards, bars, and layout. Only replace:
+
+where the % numbers come from
+
+the text detail under each card
+
+add confidence + low-data pill
+
+Goal:
+Make System Health look genuinely data-driven using NHTSA + mileage + age, while still working even if the user never logs maintenance.

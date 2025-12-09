@@ -1482,10 +1482,22 @@ export default function Dashboard() {
               // Check if we should show "No Data Available" state
               const showNoData = !system && vehicleMaintenanceRecords.length === 0;
               
-              // Calculate wear range
-              const wearRange = calculateWearRange(healthPercent);
-              const confidenceStars = getConfidenceStars(confidence, hasMaintenanceRecords);
-              const reasonText = getSystemReason(name);
+              // Use backend health range if available, otherwise calculate locally
+              const wearRange = system?.healthRange 
+                ? { low: system.healthRange[0], high: system.healthRange[1] }
+                : calculateWearRange(healthPercent);
+              
+              // Use backend confidence stars (1-5) if available, otherwise derive from text
+              const backendConfidenceStars = system?.confidenceStars;
+              const confidenceStars = backendConfidenceStars 
+                ? "★".repeat(backendConfidenceStars) + "☆".repeat(5 - backendConfidenceStars)
+                : getConfidenceStars(confidence, hasMaintenanceRecords);
+              
+              // Use backend description as reason text if available
+              const reasonText = system?.description || getSystemReason(name);
+              
+              // Check if this is low-data mode (estimated)
+              const isLowDataMode = system?.dataMode === "estimated-low-data";
               
               let statusLabel = "Routine";
               let barColor = "bg-yellow-500";
@@ -1529,11 +1541,18 @@ export default function Dashboard() {
                   <div className={`border ${showNoData ? 'border-orange-500/20' : 'border-white/5'} bg-gradient-to-br from-white/4 to-white/[0.01] backdrop-blur-xl rounded-[20px] p-6 space-y-3 hover-elevate transition-all ${glowColor} ${highlightClass}`} data-testid={`card-system-health-${name}`}>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-foreground">{name}</span>
-                      {showNoData ? (
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-gray-500/20 text-gray-400 border border-gray-500/30">No Data</span>
-                      ) : (
-                        <StatusBadge status={statusLabel.toLowerCase()} label={statusLabel} />
-                      )}
+                      <div className="flex items-center gap-1.5">
+                        {isLowDataMode && !showNoData && (
+                          <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30" data-testid={`pill-low-data-${name}`}>
+                            Estimated
+                          </span>
+                        )}
+                        {showNoData ? (
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-gray-500/20 text-gray-400 border border-gray-500/30">No Data</span>
+                        ) : (
+                          <StatusBadge status={statusLabel.toLowerCase()} label={statusLabel} />
+                        )}
+                      </div>
                     </div>
                     <div className="relative w-full bg-white/5 rounded-full h-2.5 overflow-hidden border border-white/5">
                       {/* Subtle pulse animation on left edge for live monitoring effect */}
@@ -1554,10 +1573,10 @@ export default function Dashboard() {
                     {/* Reason explanation and confidence */}
                     {!showNoData && (
                       <div className="space-y-1 pt-1 border-t border-white/5">
-                        <p className="text-[10px] text-muted-foreground/70 leading-relaxed">
-                          {!hasMaintenanceRecords 
-                            ? "Estimate based on mileage + manufacturer data (low confidence)." 
-                            : `Reason: ${reasonText}`}
+                        <p className="text-[10px] text-muted-foreground/70 leading-relaxed line-clamp-2">
+                          {isLowDataMode 
+                            ? "Estimate based on mileage + manufacturer data." 
+                            : reasonText}
                         </p>
                         <div className="flex items-center justify-between">
                           <span className="text-[10px] text-muted-foreground/50">Confidence:</span>
