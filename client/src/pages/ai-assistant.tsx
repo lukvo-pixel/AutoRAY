@@ -1088,11 +1088,7 @@ export default function AIAssistant() {
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
-                      const form = e.currentTarget.closest('form');
-                      if (form) {
-                        const submitEvent = new Event('submit', { bubbles: true });
-                        form.dispatchEvent(submitEvent);
-                      }
+                      handleSendMessage(e as any);
                     }
                   }}
                   placeholder="Ask about maintenance, costs, or vehicle health..."
