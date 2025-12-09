@@ -379,8 +379,7 @@ export default function AIAssistant() {
     },
   });
 
-  const handleSendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const sendMessage = () => {
     if (!chatMessage.trim() && pendingAttachments.length === 0) return;
     
     // Hide suggestions after first message
@@ -413,6 +412,11 @@ export default function AIAssistant() {
     setChatMessage("");
     pendingAttachments.forEach(att => URL.revokeObjectURL(att.preview));
     setPendingAttachments([]);
+  };
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    sendMessage();
   };
 
   const handleSuggestedAction = (action: string) => {
@@ -1088,7 +1092,7 @@ export default function AIAssistant() {
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                       e.preventDefault();
-                      handleSendMessage(e as any);
+                      sendMessage();
                     }
                   }}
                   placeholder="Ask about maintenance, costs, or vehicle health..."
