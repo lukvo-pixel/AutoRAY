@@ -442,7 +442,8 @@ export default function MechanicMessagesPage() {
                         return (
                           <div
                             key={msg.id}
-                            className={`flex gap-2 mb-${isGroupedWithNext ? "1" : "4"} ${isMe ? "justify-end" : "justify-start"}`}
+                            className={`flex gap-2 ${isMe ? "justify-end" : "justify-start"}`}
+                            style={{ marginBottom: isGroupedWithNext ? "4px" : "16px" }}
                             data-testid={`message-${msg.id}`}
                           >
                             {!isMe && !isGrouped && (

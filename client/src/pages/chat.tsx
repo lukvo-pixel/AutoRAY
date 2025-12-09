@@ -1087,7 +1087,7 @@ export default function ChatPage() {
                                 <span className="message-timestamp">{format(new Date(msg.createdAt), "h:mm a")}</span>
                               </div>
                             )}
-                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-2 py-2 group items-end gap-2`}>
+                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-2 py-2 group items-end gap-2`} style={{ marginBottom: "0" }}>
                               {!isMe && !isGrouped && (
                                 <Avatar className="h-6 w-6 border border-border/30 flex-shrink-0">
                                   <AvatarImage src={msg.sender?.profileImageUrl || undefined} />
