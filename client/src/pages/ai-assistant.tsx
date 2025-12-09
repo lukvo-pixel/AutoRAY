@@ -1134,6 +1134,16 @@ export default function AIAssistant() {
                 <input
                   value={chatMessage}
                   onChange={(e) => setChatMessage(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      const form = e.currentTarget.closest('form');
+                      if (form) {
+                        const submitEvent = new Event('submit', { bubbles: true });
+                        form.dispatchEvent(submitEvent);
+                      }
+                    }
+                  }}
                   placeholder="Ask about maintenance, costs, or vehicle health..."
                   disabled={isAIActive || isUploadingImages}
                   style={{
