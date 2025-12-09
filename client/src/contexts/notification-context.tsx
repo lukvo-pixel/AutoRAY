@@ -104,17 +104,6 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         return;
       }
       
-      // Show brief toast notification
-      if (toastFn) {
-        const senderName = payload.senderName || 'New Message';
-        const messagePreview = payload.content?.substring(0, 50) || 'New message';
-        toastFn({
-          title: senderName,
-          description: messagePreview,
-          duration: 3000,
-        });
-      }
-      
       // Deduplication via database: will mark as notified after showing notification
       // This prevents duplicate notifications on page refresh
       
