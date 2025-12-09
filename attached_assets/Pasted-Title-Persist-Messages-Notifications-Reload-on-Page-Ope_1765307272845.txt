@@ -1,0 +1,93 @@
+Title: Persist Messages + Notifications & Reload on Page Open
+
+Prompt:
+
+Update the messaging and notification system so that all messages and notifications persist in the database and reload anytime the user opens the Messages page.
+
+Current Issues (from screenshots):
+
+Messages show immediately when sent, but disappear after refresh or logout → not loading from DB.
+- Only UI state updates.
+
+Notification panel also clears on refresh → notifications are not persisted or loaded.
+- Missing unread count sync.
+
+Required Backend Fixes:
+1️⃣ On message send:
+
+Save to DB with fields:
+
+messageId, senderId, receiverId, content, timestamp, read=false
+
+Create notification entry for the recipient:
+
+notificationId, userId, type="message", fromUserId, timestamp, read=false
+
+2️⃣ Add API endpoints:
+
+GET /api/messages/thread/:userId/:friendId → return full sorted chat history
+
+GET /api/messages/unread-count/:userId → return count for sidebar badge
+
+GET /api/notifications/:userId → return stored notifications
+
+PATCH /api/notifications/read/:notificationId → mark as read
+
+Required Frontend Fixes:
+🎯 When Messages page opens:
+
+Fetch from /api/messages/thread/... and render chat history
+
+Fetch unread count → update sidebar badge
+
+Fetch notifications → persist across refresh
+
+💬 After sending a message:
+
+Optimistic UI update (already working)
+
+Also refetch thread from server to guarantee DB sync
+
+🔔 When a message is received via WebSocket:
+
+Add message to UI
+
+Add unread notification if chat not open
+
+Data Lifecycles to Validate:
+
+Refresh page → messages and notifications should still show
+
+Logout/login → history remains
+
+Opening thread marks messages read → DB updates → unread count decreases
+
+Files to modify:
+
+server/messages.ts (or backend routes)
+
+server/notifications.ts
+
+client/services/messages.ts
+
+client/services/notifications.ts
+
+Chat UI component (thread reload & unread sync)
+
+Test Integration:
+
+Send message from Account A → refresh → message still visible
+
+Switch to Account B → refresh → notification still visible
+
+Reply → both sides persist after refresh
+
+📌 After AI updates code — IMPORTANT
+
+You must restart the server inside Replit:
+
+Click Build → Run
+or
+Stop ▶️ then Start again
+
+Then test again with both accounts.
