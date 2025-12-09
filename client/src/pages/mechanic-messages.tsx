@@ -446,7 +446,7 @@ export default function MechanicMessagesPage() {
                         }
                         
                         return (
-                          <div key={msg.id} data-testid={`message-${msg.id}`} style={rowStyle}>
+                          <div key={msg.id} data-testid={`message-${msg.id}`} style={rowStyle} className="flex flex-col">
                             <div className={`msg-row ${isSentByCurrentUser ? "right" : "left"}`}>
                               <div className={`msg-bubble ${isGrouped ? "grouped" : ""}`}>
                                 {msg.type === "image" && msg.imageUrl ? (
@@ -457,7 +457,7 @@ export default function MechanicMessagesPage() {
                               </div>
                             </div>
                             {isSentByCurrentUser && (
-                              <div className="msg-time">
+                              <div className={`msg-time ${isSentByCurrentUser ? "text-right pr-2" : ""}`}>
                                 {format(new Date(msg.createdAt), "h:mm a")}
                               </div>
                             )}
