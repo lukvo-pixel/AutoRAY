@@ -89,13 +89,16 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     // Handle both 'new_message' and 'new_notification' event types for message delivery
     if ((event.type === 'new_message' || (event.type === 'new_notification' && event.payload?.type === 'message')) && event.payload) {
       const payload = event.payload;
+      // For chat messages (mechanic channel), default to 'mechanic' if channel is missing
+      // This ensures messages route to the correct conversation list
+      const messageChannel = payload.channel || (payload.conversationId ? 'mechanic' : 'vizo');
       const message = {
         conversationId: payload.conversationId,
         content: payload.content,
-        channel: payload.channel || 'vizo'
+        channel: messageChannel
       };
       const sender = payload.sender;
-      const channel = message.channel;
+      const channel = messageChannel;
       
       const isCurrentConversation = activeConversationRef.current === message.conversationId;
       

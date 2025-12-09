@@ -176,7 +176,7 @@ class MessageWebSocketServer {
         message: message.content,
         timestamp: new Date().toISOString(),
         sender: senderInfo,
-        channel: message.channel || 'vizo',
+        channel: message.channel || 'mechanic',
         id: message.id,
         imageUrl: message.imageUrl
       }
