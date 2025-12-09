@@ -85,8 +85,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const handleIncomingMessage = useCallback(async (event: MessageEvent) => {
-    // Handle both 'new_message' and 'new_notification' event types for message delivery
-    if ((event.type === 'new_message' || (event.type === 'new_notification' && event.payload?.type === 'message')) && event.payload) {
+    // Handle ONLY 'new_message' events - skip 'new_notification' to prevent duplicate notifications
+    if (event.type === 'new_message' && event.payload) {
       const payload = event.payload;
       
       // Skip if payload ID is missing or from current user
