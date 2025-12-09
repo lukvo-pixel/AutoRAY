@@ -274,11 +274,14 @@ export default function ChatPage() {
     },
     onSuccess: async (message: any) => {
       const preview = messageInput.trim().slice(0, 50);
-      toast({
-        title: "Message Sent",
-        description: preview,
-        duration: 3000,
-      });
+      // Show "Message Sent" toast only for mechanic messages, not vizo
+      if (activeTab !== "vizo") {
+        toast({
+          title: "Message Sent",
+          description: preview,
+          duration: 3000,
+        });
+      }
       setMessageInput("");
       // Optimistically add message to cache - DO NOT refetch as it will overwrite this
       queryClient.setQueryData([activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"], (old: any) => {
