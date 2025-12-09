@@ -277,9 +277,10 @@ export default function ChatPage() {
       setMessageInput("");
       
       if (activeTab === "vizo") {
-        // For Vizo: show brief notification, don't update conversation list
+        // For Vizo: show brief notification without message content
         toast({
           title: "Sent",
+          description: undefined,
           duration: 2000,
         });
         // Only add to current message thread, don't refresh conversation list
