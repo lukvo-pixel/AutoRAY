@@ -1,7 +1,6 @@
 import { createContext, useContext, useState, useCallback, useEffect, useRef, ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
-import { useBannerNotification } from "@/contexts/notification-banner-context";
 
 // Deduplication is now handled via database isNotified field
 // No in-memory tracking needed
@@ -339,23 +338,18 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       wsConnected,
       sendMarkRead
     }}>
-      <WebSocketConnector connect={connect} disconnect={disconnect} addBannerRef={addBannerRef} currentUserIdRef={currentUserIdRef} />
+      <WebSocketConnector connect={connect} disconnect={disconnect} currentUserIdRef={currentUserIdRef} />
       {children}
     </NotificationContext.Provider>
   );
 }
 
-function WebSocketConnector({ connect, disconnect, addBannerRef, currentUserIdRef }: { connect: (userId: string) => void; disconnect: () => void; addBannerRef: React.MutableRefObject<any>; currentUserIdRef: React.MutableRefObject<string | null> }) {
-  const { addBannerNotification } = useBannerNotification();
+function WebSocketConnector({ connect, disconnect, currentUserIdRef }: { connect: (userId: string) => void; disconnect: () => void; currentUserIdRef: React.MutableRefObject<string | null> }) {
   const connectedUserIdRef = useRef<string | null>(null);
   
   const { data: user } = useQuery<{ id: string }>({
     queryKey: ["/api/auth/user"],
   });
-
-  useEffect(() => {
-    addBannerRef.current = addBannerNotification;
-  }, [addBannerNotification, addBannerRef]);
 
   useEffect(() => {
     if (user?.id) {

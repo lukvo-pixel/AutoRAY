@@ -19,8 +19,6 @@ import { RecommendationProvider } from "@/contexts/recommendation-context";
 import { MechanicProvider } from "@/contexts/mechanic-context";
 import { NotificationProvider } from "@/contexts/notification-context";
 import { NotificationContainer } from "@/components/notification-container";
-import { BannerNotificationProvider } from "@/contexts/notification-banner-context";
-import { NotificationBannersContainer } from "@/components/notification-banners-container";
 import { useAuth } from "@/hooks/useAuth";
 import { usePredictionSSE } from "@/hooks/usePredictionSSE";
 import { PageTransition } from "@/components/page-transition";
@@ -415,12 +413,11 @@ function AppContent() {
   return (
     <>
       <style>{navbarStyles}</style>
-      <BannerNotificationProvider>
-        <NotificationProvider>
-          <CommentsProvider>
-            <RecommendationProvider>
-              <MechanicProvider>
-                <SidebarProvider style={style as React.CSSProperties}>
+      <NotificationProvider>
+        <CommentsProvider>
+          <RecommendationProvider>
+            <MechanicProvider>
+              <SidebarProvider style={style as React.CSSProperties}>
               <div className="flex h-screen w-full">
                 <AppSidebar />
               <div className="flex flex-col flex-1">
@@ -470,12 +467,10 @@ function AppContent() {
               <NotificationContainer />
             </SidebarProvider>
             <FloatingChat />
-            <NotificationBannersContainer />
           </MechanicProvider>
         </RecommendationProvider>
       </CommentsProvider>
-        </NotificationProvider>
-      </BannerNotificationProvider>
+      </NotificationProvider>
     </>
   );
 }
