@@ -876,8 +876,6 @@ export default function ChatPage() {
                       {messages.map((msg: any, idx: number) => {
                         const isMe = msg.senderId === user?.id;
                         const isSystem = msg.type === "system";
-                        const showTimestamp = idx === 0 || (messages[idx-1] && new Date(messages[idx-1].createdAt).getTime() - new Date(msg.createdAt).getTime() > 600000);
-                        const msgTime = new Date(msg.createdAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
                         
                         if (isSystem || msg.type === "booking_receipt") {
                           let isBookingReceipt = false;
@@ -918,13 +916,8 @@ export default function ChatPage() {
                         }
                         
                         return (
-                          <div key={msg.id} data-testid={`message-${msg.id}`} className="my-1">
-                            {showTimestamp && (
-                              <div className="flex justify-center py-2 mb-2">
-                                <span className="text-xs text-muted-foreground">{format(new Date(msg.createdAt), "h:mm a")}</span>
-                              </div>
-                            )}
-                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-3 py-1 group`}>
+                          <div key={msg.id} data-testid={`message-${msg.id}`} className="my-1 flex flex-col">
+                            <div className={`msg-row ${isMe ? "right" : "left"}`}>
                               <div
                                 className={`max-w-xs break-words rounded-2xl px-4 py-2 text-sm message-card-gradient text-white`}
                               >
@@ -935,16 +928,9 @@ export default function ChatPage() {
                                 )}
                               </div>
                               {isMe && (
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  className="h-6 w-6 ml-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                                  onClick={() => deleteMessageMutation.mutate(msg.id)}
-                                  disabled={deleteMessageMutation.isPending}
-                                  data-testid={`button-delete-message-${msg.id}`}
-                                >
-                                  <Trash2 className="h-3.5 w-3.5 text-red-400" />
-                                </Button>
+                                <div className="msg-time" style={{ marginLeft: '8px', display: 'flex', alignItems: 'flex-end' }}>
+                                  {format(new Date(msg.createdAt), "h:mm a")}
+                                </div>
                               )}
                             </div>
                             {isMe && msg.readAt && (
