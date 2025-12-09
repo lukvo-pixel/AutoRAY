@@ -273,16 +273,9 @@ export default function ChatPage() {
       }
     },
     onSuccess: async (message: any) => {
-      const preview = messageInput.trim().slice(0, 50);
       setMessageInput("");
       
       if (activeTab === "vizo") {
-        // For Vizo: show brief notification without message content
-        toast({
-          title: "Sent",
-          description: undefined,
-          duration: 2000,
-        });
         // Only add to current message thread, don't refresh conversation list
         queryClient.setQueryData(["/api/vizo/messages", selectedConversation, "messages"], (old: any) => {
           if (!old || !old.messages) return old;
@@ -292,12 +285,7 @@ export default function ChatPage() {
           };
         });
       } else {
-        // For mechanic: show detailed notification and update conversation list
-        toast({
-          title: "Message Sent",
-          description: preview,
-          duration: 3000,
-        });
+        // For mechanic: update conversation list
         queryClient.setQueryData(["/api/chat/conversations", selectedConversation, "messages"], (old: any) => {
           if (!old || !old.messages) return old;
           return {
