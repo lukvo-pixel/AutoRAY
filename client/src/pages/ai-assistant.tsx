@@ -1159,7 +1159,7 @@ export default function AIAssistant() {
                 />
                 <Button
                   type="submit"
-                  disabled={isAIActive || (chatMessage.trim() === '' && pendingAttachments.length === 0) || isUploadingImages}
+                  disabled={isAIActive || isUploadingImages || (chatMessage.trim().length === 0 && pendingAttachments.length === 0)}
                   className="px-4 bg-gradient-to-r from-accent to-primary hover:opacity-90 transition-all duration-200 hover:scale-105 active:scale-95 rounded-lg shadow-lg hover:shadow-[0_0_20px_rgba(0,200,255,0.5)]"
                   data-testid="button-send-message"
                 >
