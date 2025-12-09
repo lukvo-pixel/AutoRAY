@@ -163,7 +163,15 @@ class MessageWebSocketServer {
   }
 
   notifyNewMessage(receiverId: string, message: any, senderInfo: any) {
-    const senderName = `${senderInfo.firstName || 'User'} ${senderInfo.lastName || ''}`.trim();
+    let senderName: string;
+    
+    if (message.senderRole === 'mechanic' && senderInfo.shopName) {
+      senderName = `Mechanic: ${senderInfo.shopName}`;
+    } else if (message.senderRole === 'mechanic') {
+      senderName = `Mechanic: ${senderInfo.firstName || 'Shop'}`;
+    } else {
+      senderName = `${senderInfo.firstName || 'User'} ${senderInfo.lastName || ''}`.trim();
+    }
     
     const event: MessageEvent = {
       type: 'new_notification',
@@ -172,6 +180,7 @@ class MessageWebSocketServer {
         conversationId: message.conversationId,
         senderId: message.senderId,
         senderName: senderName,
+        senderRole: message.senderRole || 'customer',
         content: message.content,
         message: message.content,
         timestamp: new Date().toISOString(),

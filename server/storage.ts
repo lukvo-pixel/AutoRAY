@@ -1028,7 +1028,7 @@ export class DatabaseStorage implements IStorage {
     return messages;
   }
 
-  async createMessage(conversationId: string, senderId: string, content: string, type: string = "text", receiverId?: string, senderRole: string = "client", receiverRole: string = "mechanic"): Promise<any> {
+  async createMessage(conversationId: string, senderId: string, content: string, type: string = "text", receiverId?: string, senderRole: string = "customer", receiverRole: string = "mechanic"): Promise<any> {
     try {
       const { chatMessages, chatConversations } = await import("@shared/schema");
       // Allow special types like "booking_receipt" 

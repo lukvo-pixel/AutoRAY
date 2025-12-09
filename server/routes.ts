@@ -5352,7 +5352,7 @@ You behave EXACTLY like a real professional mechanic.
         "customer"
       );
       
-      // Broadcast to customer
+      // Broadcast to customer with shop name for proper notification display
       const sender = await storage.getUser(mechanicUserId);
       messageWss.notifyNewMessage(receiverId, {
         id: message.id,
@@ -5367,7 +5367,8 @@ You behave EXACTLY like a real professional mechanic.
         id: mechanicUserId,
         firstName: sender?.firstName || "Mechanic",
         lastName: sender?.lastName || "",
-        profileImage: sender?.profileImage
+        profileImage: mechanic?.logoUrl || sender?.profileImage,
+        shopName: mechanic?.businessName || "Mechanic Shop"
       });
       
       res.json({ ...message, conversationId });
