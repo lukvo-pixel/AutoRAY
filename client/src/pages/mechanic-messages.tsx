@@ -396,8 +396,8 @@ export default function MechanicMessagesPage() {
                   ) : (
                     <div className="space-y-4">
                       {messages.map((msg: any) => {
-                        // Compare senderId to current user ID for proper alignment
-                        const isSentByCurrentUser = msg.senderId === currentUser?.id;
+                        // Compare senderId to current mechanic ID for proper alignment
+                        const isSentByCurrentUser = msg.senderId === chatData?.conversation?.mechanicId;
                         let bookingData: any = null;
                         
                         // Check if this is a booking receipt message - either by type field or by content structure
