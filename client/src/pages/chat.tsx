@@ -984,6 +984,15 @@ export default function ChatPage() {
                   ) : (
                     <div className="space-y-1 flex flex-col">
                       {messages.map((msg: any, idx: number) => {
+                        // DEBUG: Log perspective and message data
+                        console.log("PERSPECTIVE:", activeRole);
+                        console.log("MESSAGE DEBUG:", {
+                          id: msg.id,
+                          content: msg.content,
+                          senderRole: msg.senderRole,
+                          receiverRole: msg.receiverRole,
+                        });
+                        
                         // Align based on senderRole vs activeRole:
                         // If activeRole is "mechanic", mechanic messages go RIGHT, customer messages go LEFT
                         // If activeRole is "customer", customer messages go RIGHT, mechanic messages go LEFT
@@ -1034,6 +1043,9 @@ export default function ChatPage() {
                           <div key={msg.id} data-testid={`message-${msg.id}`} style={rowStyle} className="flex flex-col">
                             <div className={`msg-row ${isSentByCurrentUser ? "right" : "left"}`}>
                               <div className={`msg-bubble ${isGrouped ? "grouped" : ""}`}>
+                                <div className="debug-role" style={{ fontSize: '10px', color: '#ff00ff', fontWeight: 'bold', marginBottom: '4px', padding: '2px 4px', backgroundColor: 'rgba(255, 0, 255, 0.1)', borderRadius: '2px' }}>
+                                  senderRole: {msg.senderRole || 'UNDEFINED'}
+                                </div>
                                 {msg.type === "image" && msg.imageUrl ? (
                                   <img src={msg.imageUrl} alt="Message" className="max-w-xs rounded-lg" style={{ maxHeight: '300px', objectFit: 'contain' }} />
                                 ) : (
