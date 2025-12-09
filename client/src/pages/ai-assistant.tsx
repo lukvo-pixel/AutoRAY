@@ -1,5 +1,5 @@
 // AI Assistant Page - EvoSync-powered maintenance insights with context-aware intelligence
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -379,11 +379,17 @@ export default function AIAssistant() {
     },
   });
 
-  const sendMessage = () => {
-    console.log('[EvoSync Debug] sendMessage called. chatMessage:', chatMessage, 'pendingAttachments:', pendingAttachments.length);
+  const sendMessage = useCallback(() => {
+    console.log('[EvoSync Debug] sendMessage called');
     
-    if (!chatMessage.trim() && pendingAttachments.length === 0) {
-      console.log('[EvoSync Debug] sendMessage returning early - no message and no attachments');
+    // Read current state values at time of execution
+    const currentMessage = chatMessage;
+    const currentAttachments = pendingAttachments;
+    
+    console.log('[EvoSync Debug] Current state - message:', currentMessage, 'attachments:', currentAttachments.length);
+    
+    if (!currentMessage.trim() && currentAttachments.length === 0) {
+      console.log('[EvoSync Debug] Returning early - no message and no attachments');
       return;
     }
     
@@ -391,14 +397,14 @@ export default function AIAssistant() {
     setShowSuggestions(false);
     
     // Get the file objects from pending attachments
-    const files = pendingAttachments.map(att => att.file);
-    console.log('[EvoSync Debug] Files to send:', files.length);
+    const files = currentAttachments.map(att => att.file);
+    console.log('[EvoSync Debug] Extracted files:', files.length);
 
     // Optimistically add user message to display immediately
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
       role: 'user',
-      content: chatMessage || (files.length > 0 ? `Shared ${files.length} image(s)` : ''),
+      content: currentMessage || (files.length > 0 ? `Shared ${files.length} image(s)` : ''),
       createdAt: new Date().toISOString(),
     };
     
@@ -408,18 +414,18 @@ export default function AIAssistant() {
       return [...prev, userMsg];
     });
     
-    console.log('[EvoSync Debug] About to mutate with message and files');
+    console.log('[EvoSync Debug] Calling mutation with message and', files.length, 'file(s)');
     // Send mutation with files directly
     chatMutation.mutate({ 
-      message: chatMessage || (files.length > 0 ? `I've uploaded ${files.length} image(s). Please analyze them.` : ''), 
+      message: currentMessage || (files.length > 0 ? `I've uploaded ${files.length} image(s). Please analyze them.` : ''), 
       files 
     });
     
     // Clear input and attachments
     setChatMessage("");
-    pendingAttachments.forEach(att => URL.revokeObjectURL(att.preview));
+    currentAttachments.forEach(att => URL.revokeObjectURL(att.preview));
     setPendingAttachments([]);
-  };
+  }, [chatMessage, pendingAttachments, chatMutation]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1097,8 +1103,11 @@ export default function AIAssistant() {
                   value={chatMessage}
                   onChange={(e) => setChatMessage(e.target.value)}
                   onKeyDown={(e) => {
+                    console.log('[EvoSync Debug] onKeyDown triggered. key:', e.key, 'shiftKey:', e.shiftKey);
                     if (e.key === 'Enter' && !e.shiftKey) {
+                      console.log('[EvoSync Debug] Enter key detected! Preventing default and calling sendMessage');
                       e.preventDefault();
+                      console.log('[EvoSync Debug] Current state - chatMessage:', chatMessage, 'pendingAttachments.length:', pendingAttachments.length);
                       sendMessage();
                     }
                   }}
