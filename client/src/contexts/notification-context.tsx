@@ -93,9 +93,24 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     // Handle both 'new_message' and 'new_notification' event types for message delivery
     if ((event.type === 'new_message' || (event.type === 'new_notification' && event.payload?.type === 'message')) && event.payload) {
       const payload = event.payload;
-      // Only process incoming messages (not messages from current user)
-      if (payload.senderId === currentUserIdRef.current) {
+      
+      // Skip if payload ID is missing or from current user
+      if (!payload.id || payload.senderId === currentUserIdRef.current) {
         return;
+      }
+      
+      // CRITICAL: Add message to dedup set IMMEDIATELY - this is the only place we track notified messages
+      // Check if already notified to prevent any duplicate notifications
+      if (lastNotifiedMessageIds.has(payload.id)) {
+        // Message already processed - stop here
+        return;
+      }
+      lastNotifiedMessageIds.add(payload.id);
+      
+      // Keep set size manageable (max 1000 entries)
+      if (lastNotifiedMessageIds.size > 1000) {
+        const idsArray = Array.from(lastNotifiedMessageIds);
+        lastNotifiedMessageIds = new Set(idsArray.slice(-500));
       }
       
       // For chat messages (mechanic channel), default to 'mechanic' if channel is missing
@@ -111,44 +126,36 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       
       const isCurrentConversation = activeConversationRef.current === message.conversationId;
       
+      // ONLY show toast if user is NOT currently viewing this conversation
+      if (!isCurrentConversation || channel !== activeTabRef.current) {
+        // Add toast notification
+        addNotification({
+          title: `New message from ${sender?.firstName || 'Someone'}`,
+          description: message.content?.substring(0, 100) || 'New message',
+          type: 'info',
+          duration: 5000
+        }, { skipIfConversationOpen: true, conversationId: message.conversationId, activeTab: channel });
+        
+        // Add banner notification
+        if (addBannerRef.current) {
+          addBannerRef.current({
+            senderId: payload.senderId || sender?.id || '',
+            senderName: payload.senderName || sender?.firstName || 'Someone',
+            senderAvatar: sender?.profileImage || null,
+            messagePreview: message.content?.substring(0, 100) || 'New message',
+            conversationId: message.conversationId,
+            channel: channel as "vizo" | "mechanic"
+          });
+        }
+      }
+      
+      // Always refetch if user is viewing the conversation to show message immediately
       if (isCurrentConversation && channel === activeTabRef.current) {
-        // User is viewing this conversation - refetch messages to show the new message immediately
         await queryClient.refetchQueries({ 
           queryKey: channel === 'vizo' 
             ? ["/api/vizo/messages", message.conversationId, "messages"]
             : ["/api/chat/conversations", message.conversationId, "messages"]
         });
-      } else {
-        // Only notify if we haven't already notified for this message
-        if (!lastNotifiedMessageIds.has(payload.id)) {
-          lastNotifiedMessageIds.add(payload.id);
-          
-          // Keep set size manageable (max 1000 entries)
-          if (lastNotifiedMessageIds.size > 1000) {
-            const idsArray = Array.from(lastNotifiedMessageIds);
-            lastNotifiedMessageIds = new Set(idsArray.slice(-500));
-          }
-          
-          // Add toast notification
-          addNotification({
-            title: `New message from ${sender?.firstName || 'Someone'}`,
-            description: message.content?.substring(0, 100) || 'New message',
-            type: 'info',
-            duration: 5000
-          }, { skipIfConversationOpen: true, conversationId: message.conversationId, activeTab: channel });
-          
-          // Add banner notification
-          if (addBannerRef.current) {
-            addBannerRef.current({
-              senderId: payload.senderId || sender?.id || '',
-              senderName: payload.senderName || sender?.firstName || 'Someone',
-              senderAvatar: sender?.profileImage || null,
-              messagePreview: message.content?.substring(0, 100) || 'New message',
-              conversationId: message.conversationId,
-              channel: channel as "vizo" | "mechanic"
-            });
-          }
-        }
       }
       
       // Directly update the message cache for the conversation

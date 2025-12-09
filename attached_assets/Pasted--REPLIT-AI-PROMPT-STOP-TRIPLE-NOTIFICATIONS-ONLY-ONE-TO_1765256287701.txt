@@ -1,0 +1,103 @@
+🚨 REPLIT AI PROMPT — STOP TRIPLE NOTIFICATIONS (ONLY ONE TOAST PER MESSAGE)
+
+We still have multiple duplicate notifications.
+I need you to FIX THIS COMPLETELY.
+
+✔ Only ONE notification should show for each new incoming message.
+✔ NO notifications should appear when I send a message.
+
+Here is what you MUST do:
+
+✅ 1. ENSURE ONLY ONE MESSAGE LISTENER IS ACTIVE
+
+Search for ALL message listeners like:
+
+socket.on("message")
+realtime.on("insert")
+supabase.channel
+pusher.subscribe
+useMessages()
+
+
+You MUST make sure only ONE listener triggers notifications.
+
+If multiple listeners exist, DISABLE notification logic in all but one.
+
+✅ 2. Wrap notification logic in a GLOBAL duplicate filter
+
+At the TOP of the message handler file (NOT inside a component), add:
+
+const notifiedMessageIds = new Set();
+
+
+Then wrap the toast code with:
+
+if (
+  incomingMessage.senderId !== currentUser.id &&
+  !notifiedMessageIds.has(incomingMessage.id)
+) {
+    notifiedMessageIds.add(incomingMessage.id);
+
+    showToast({
+        title: incomingMessage.senderName,
+        description: incomingMessage.content,
+    });
+}
+
+
+This prevents ANY duplicate notifications even if multiple listeners fire.
+
+✅ 3. REMOVE notification triggers in ALL other places
+
+Search the entire repo for:
+
+showToast(
+toast(
+notify(
+
+
+REMOVE these from:
+
+sendMessage()
+
+optimistic update functions
+
+message refetch calls
+
+message list useEffect
+
+component mount events
+
+polling intervals
+
+The ONLY allowed toast trigger must be in ONE realtime listener.
+
+✅ 4. FIX useEffect so it does NOT re-register listeners
+
+If you see:
+
+useEffect(() => { subscribeToMessages(); }, [messages]);
+
+
+CHANGE IT TO:
+
+useEffect(() => {
+  const unsubscribe = subscribeToMessages();
+  return () => unsubscribe();
+}, []); // EMPTY array – registers only once
+
+
+This stops React from creating duplicate listeners.
+
+❌ 5. DO NOT trigger toast on message refetches
+
+If refetch or pagination loads older messages, do NOT fire notifications.
+
+Ensure refetch logic does NOT call the toast function.
+
+🎯 EXPECTED RESULT AFTER THIS FIX
+✔ Only ONE notification appears for each incoming message
+✔ ZERO notifications appear when I send a message
+✔ No more triple notifications
+✔ No more ghost listeners
+✔ No more spam

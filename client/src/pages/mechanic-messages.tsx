@@ -64,13 +64,11 @@ export default function MechanicMessagesPage() {
 
   const { data: conversations, isLoading: loadingConversations } = useQuery<Conversation[]>({
     queryKey: ["/api/chat/mechanic/conversations"],
-    refetchInterval: 2000, // Real-time updates every 2 seconds
   });
 
   const { data: chatData, isLoading: loadingMessages } = useQuery<{ conversation: any; messages: Message[] }>({
     queryKey: ["/api/chat/conversations", selectedConversation, "messages"],
     enabled: !!selectedConversation,
-    refetchInterval: 2000, // Real-time updates every 2 seconds
   });
 
   const selectedConv = conversations?.find(c => c.id === selectedConversation);

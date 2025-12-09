@@ -180,7 +180,6 @@ export default function ChatPage() {
   const { data: rawMechanicConversations = [], isLoading: loadingMechanicConversations, refetch: refetchMechanicConversations } = useQuery<any[]>({
     queryKey: ["/messages/mechanics"],
     enabled: activeTab === "mechanic",
-    refetchInterval: 5000,
   });
 
   // DEDUPLICATION: Frontend deduplication to ensure only ONE conversation per mechanicId
