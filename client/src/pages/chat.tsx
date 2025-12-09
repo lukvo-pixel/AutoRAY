@@ -175,7 +175,7 @@ export default function ChatPage() {
   useEffect(() => {
     if (activeTab === "mechanic" && hasShop) {
       setActiveRole("mechanic");
-    } else if (activeTab === "vizo") {
+    } else {
       setActiveRole("customer");
     }
   }, [activeTab, hasShop, setActiveRole]);
