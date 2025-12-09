@@ -1522,12 +1522,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getFriendMessages(conversationId: string, limit = 50): Promise<any[]> {
-    return db
+    // Get the most recent messages (ordered DESC) then reverse to display chronologically
+    const messages = await db
       .select()
       .from(vizoMessages)
       .where(eq(vizoMessages.conversationId, conversationId))
-      .orderBy(asc(vizoMessages.createdAt))
+      .orderBy(desc(vizoMessages.createdAt))
       .limit(limit);
+    
+    // Reverse to show oldest-to-newest order for display
+    return messages.reverse();
   }
 
 
