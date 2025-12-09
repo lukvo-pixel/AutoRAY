@@ -1,0 +1,99 @@
+Fix the messaging notification system so that:
+
+✅ 1. Outgoing messages (messages I send) NEVER trigger a toast
+
+Remove EVERY toast call in ALL sendMessage() related code.
+
+Search the ENTIRE project for:
+
+showToast(
+toast(
+messageToast(
+
+
+DELETE all instances inside:
+
+sendMessage()
+
+mutations / API calls
+
+optimistic updates
+
+handlers that run immediately after sending
+
+There must be ZERO toast triggers for messages I send.
+
+✅ 2. Toast should ONLY fire inside the incoming message listener AND ONLY for messages not sent by currentUser
+
+Inside the realtime listener (WebSocket, Supabase, Pusher, Firestore, etc.), replace ANY toast logic with:
+
+if (incomingMessage.senderId !== currentUser.id) {
+    if (incomingMessage.id !== lastNotifiedMessageId) {
+        lastNotifiedMessageId = incomingMessage.id;
+
+        showToast({
+            title: incomingMessage.senderName || "New Message",
+            description: incomingMessage.content,
+        });
+    }
+}
+
+
+This ensures:
+
+✔ ONLY incoming messages fire toasts
+✔ Only one toast per message
+✅ 3. Make lastNotifiedMessageId GLOBAL
+
+Place this OUTSIDE any component:
+
+let lastNotifiedMessageId = null;
+
+
+Do NOT put this inside a component or a hook —
+it MUST live in module scope so it does NOT reset on re-renders.
+
+✅ 4. ENSURE the incoming message listener ONLY mounts once
+
+If you see something like:
+
+useEffect(() => {
+   subscribeToMessages();
+}, [messages]);
+
+
+This is WRONG — it will cause duplicate listeners.
+
+Change to:
+
+useEffect(() => {
+   const unsubscribe = subscribeToMessages();
+   return () => unsubscribe();
+}, []);
+
+
+Dependency array MUST be empty.
+
+❌ 5. Remove ANY other code that triggers notifications for messages
+
+Search and remove:
+
+notifications triggered on refetch
+
+notifications triggered on cache updates
+
+notifications triggered on UI updates
+
+notifications inside "onMessageSent"
+
+notifications inside message list mutations
+
+There should be only one place where notifications fire:
+👉 the incoming realtime listener.
+
+🎯 EXPECTED FINAL BEHAVIOR
+✔ When I send a message → NO toast
+✔ When someone else sends me a message → ONE toast only
+✔ No duplicates
+✔ No stacked notifications
+✔ Clean, correct, real-time UI

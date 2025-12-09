@@ -2,7 +2,6 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useLocation } from "wouter";
-import { useToast } from "@/hooks/use-toast";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -74,7 +73,6 @@ function formatConversationDate(date: Date) {
 }
 
 export default function ChatPage() {
-  const { toast } = useToast();
   const [location] = useLocation();
   const [, setLocation] = useLocation();
   const { addNotification, setActiveConversation, setActiveTab: setNotificationActiveTab } = useNotification();
@@ -143,7 +141,6 @@ export default function ChatPage() {
 
   // Clear caches and reset state when tab switches
   useEffect(() => {
-    setPrevMessagesCount(0);
     setVizoConversationId(null);
     setMechanicConversationId(null);
     queryClient.removeQueries({ queryKey: ["/api/vizo/messages"] });
@@ -152,7 +149,6 @@ export default function ChatPage() {
 
   const [messageInput, setMessageInput] = useState("");
   const [mechanicOnline, setMechanicOnline] = useState(true);
-  const [prevMessagesCount, setPrevMessagesCount] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [followingMap, setFollowingMap] = useState<Record<string, boolean>>({});
@@ -166,7 +162,6 @@ export default function ChatPage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const { data: user } = useQuery<{ id: string }>({
     queryKey: ["/api/auth/user"],
@@ -325,46 +320,9 @@ export default function ChatPage() {
     },
   });
 
-  // NOTIFICATION: Tab-aware with correct tab filtering and deduplication
-  useEffect(() => {
-    const messages = Array.isArray(chatData?.messages) ? chatData.messages : [];
-    if (messages && messages.length > prevMessagesCount) {
-      const newMessages = messages.slice(prevMessagesCount);
-      const seenIds = new Set<string>();
-      
-      newMessages.forEach((msg: any) => {
-        if (msg.senderId !== user?.id && !seenIds.has(msg.id)) {
-          seenIds.add(msg.id);
-          const senderName = msg.sender?.firstName || (msg.senderName || "Someone");
-          addNotification({
-            title: `Message from ${senderName}`,
-            description: msg.content.substring(0, 50) + (msg.content.length > 50 ? "..." : ""),
-            type: "info",
-            duration: 4000,
-          }, {
-            skipIfConversationOpen: true,
-            conversationId: selectedConversation || undefined,
-            activeTab: activeTab,
-          });
-
-          if (!audioRef.current) {
-            audioRef.current = new Audio("data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==");
-          }
-          audioRef.current.play().catch(() => {});
-        }
-      });
-
-      setPrevMessagesCount(messages.length);
-    }
-    
-    // Cleanup audio ref to prevent memory leaks
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
-    };
-  }, [chatData?.messages, user?.id, addNotification, prevMessagesCount, activeTab]);
+  // NOTE: Incoming message notifications are now handled ONLY by the WebSocket listener in notification-context.tsx
+  // This useEffect is removed to prevent duplicate notifications
+  // The WebSocket listener triggers notifications with deduplication logic
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });

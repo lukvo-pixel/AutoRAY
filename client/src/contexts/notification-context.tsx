@@ -3,6 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { useBannerNotification } from "@/contexts/notification-banner-context";
 
+// GLOBAL: Track notified messages to prevent duplicates
+let lastNotifiedMessageIds = new Set<string>();
+
 export interface Notification {
   id: string;
   title: string;
@@ -116,24 +119,35 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
             : ["/api/chat/conversations", message.conversationId, "messages"]
         });
       } else {
-        // Add toast notification
-        addNotification({
-          title: `New message from ${sender?.firstName || 'Someone'}`,
-          description: message.content?.substring(0, 100) || 'New message',
-          type: 'info',
-          duration: 5000
-        }, { skipIfConversationOpen: true, conversationId: message.conversationId, activeTab: channel });
-        
-        // Add banner notification
-        if (addBannerRef.current) {
-          addBannerRef.current({
-            senderId: payload.senderId || sender?.id || '',
-            senderName: payload.senderName || sender?.firstName || 'Someone',
-            senderAvatar: sender?.profileImage || null,
-            messagePreview: message.content?.substring(0, 100) || 'New message',
-            conversationId: message.conversationId,
-            channel: channel as "vizo" | "mechanic"
-          });
+        // Only notify if we haven't already notified for this message
+        if (!lastNotifiedMessageIds.has(payload.id)) {
+          lastNotifiedMessageIds.add(payload.id);
+          
+          // Keep set size manageable (max 1000 entries)
+          if (lastNotifiedMessageIds.size > 1000) {
+            const idsArray = Array.from(lastNotifiedMessageIds);
+            lastNotifiedMessageIds = new Set(idsArray.slice(-500));
+          }
+          
+          // Add toast notification
+          addNotification({
+            title: `New message from ${sender?.firstName || 'Someone'}`,
+            description: message.content?.substring(0, 100) || 'New message',
+            type: 'info',
+            duration: 5000
+          }, { skipIfConversationOpen: true, conversationId: message.conversationId, activeTab: channel });
+          
+          // Add banner notification
+          if (addBannerRef.current) {
+            addBannerRef.current({
+              senderId: payload.senderId || sender?.id || '',
+              senderName: payload.senderName || sender?.firstName || 'Someone',
+              senderAvatar: sender?.profileImage || null,
+              messagePreview: message.content?.substring(0, 100) || 'New message',
+              conversationId: message.conversationId,
+              channel: channel as "vizo" | "mechanic"
+            });
+          }
         }
       }
       
