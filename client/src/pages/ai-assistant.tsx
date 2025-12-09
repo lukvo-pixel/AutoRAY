@@ -68,6 +68,7 @@ export default function AIAssistant() {
   const { toast } = useToast();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   // Save collapse state to localStorage
   const toggleContextCollapse = () => {
@@ -1080,7 +1081,7 @@ export default function AIAssistant() {
                 </div>
               )}
               
-              <form onSubmit={handleSendMessage} className="flex gap-2">
+              <form onSubmit={handleSendMessage} className="flex gap-2" ref={formRef}>
                 <button 
                   type="button"
                   className="mr-3 h-10 w-10 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition disabled:opacity-50"
@@ -1103,12 +1104,9 @@ export default function AIAssistant() {
                   value={chatMessage}
                   onChange={(e) => setChatMessage(e.target.value)}
                   onKeyDown={(e) => {
-                    console.log('[EvoSync Debug] onKeyDown triggered. key:', e.key, 'shiftKey:', e.shiftKey);
                     if (e.key === 'Enter' && !e.shiftKey) {
-                      console.log('[EvoSync Debug] Enter key detected! Preventing default and calling sendMessage');
                       e.preventDefault();
-                      console.log('[EvoSync Debug] Current state - chatMessage:', chatMessage, 'pendingAttachments.length:', pendingAttachments.length);
-                      sendMessage();
+                      formRef.current?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
                     }
                   }}
                   placeholder="Ask about maintenance, costs, or vehicle health..."
