@@ -142,17 +142,9 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       
       const isCurrentConversation = activeConversationRef.current === message.conversationId;
       
-      // ONLY show toast if user is NOT currently viewing this conversation
+      // ONLY show ONE notification if user is NOT currently viewing this conversation
       if (!isCurrentConversation || channel !== activeTabRef.current) {
-        // Add toast notification
-        addNotification({
-          title: `New message from ${sender?.firstName || 'Someone'}`,
-          description: message.content?.substring(0, 100) || 'New message',
-          type: 'info',
-          duration: 5000
-        }, { skipIfConversationOpen: true, conversationId: message.conversationId, activeTab: channel });
-        
-        // Add banner notification
+        // Show ONLY banner notification (no toast to avoid duplicates)
         if (addBannerRef.current) {
           addBannerRef.current({
             senderId: payload.senderId || sender?.id || '',
