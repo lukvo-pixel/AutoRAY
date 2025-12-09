@@ -395,7 +395,7 @@ export default function MechanicMessagesPage() {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {messages.map((msg: any) => {
+                      {messages.map((msg: any, index: number) => {
                         // Check senderRole to determine if this message is from the current mechanic
                         const isMe = msg.senderRole === "mechanic";
                         let bookingData: any = null;
@@ -428,12 +428,33 @@ export default function MechanicMessagesPage() {
                           );
                         }
                         
+                        // Check if message is grouped with previous message
+                        const prevMsg = index > 0 ? messages[index - 1] : null;
+                        const isGrouped = prevMsg &&
+                          prevMsg.senderRole === msg.senderRole &&
+                          (new Date(msg.createdAt).getTime() - new Date(prevMsg.createdAt).getTime()) < 120000; // 2 minutes
+                        
+                        const nextMsg = index < messages.length - 1 ? messages[index + 1] : null;
+                        const isGroupedWithNext = nextMsg &&
+                          nextMsg.senderRole === msg.senderRole &&
+                          (new Date(nextMsg.createdAt).getTime() - new Date(msg.createdAt).getTime()) < 120000;
+                        
                         return (
                           <div
                             key={msg.id}
-                            className={`flex gap-2 mb-4 ${isMe ? "justify-end" : "justify-start"}`}
+                            className={`flex gap-2 mb-${isGroupedWithNext ? "1" : "4"} ${isMe ? "justify-end" : "justify-start"}`}
                             data-testid={`message-${msg.id}`}
                           >
+                            {!isMe && !isGrouped && (
+                              <Avatar className="h-8 w-8 border border-border/30 flex-shrink-0 mt-1">
+                                <AvatarImage src={msg.sender?.profileImageUrl || undefined} />
+                                <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20 text-xs">
+                                  <User className="h-4 w-4 text-cyan-400" />
+                                </AvatarFallback>
+                              </Avatar>
+                            )}
+                            {!isMe && isGrouped && <div className="w-8 flex-shrink-0" />}
+                            
                             <div className={`max-w-[60%] lg:max-w-[70%]`}>
                               <div
                                 className={`rounded-2xl px-4 py-2 text-sm break-words backdrop-blur-sm border ${
@@ -444,9 +465,11 @@ export default function MechanicMessagesPage() {
                               >
                                 <p className="leading-snug">{msg.content}</p>
                               </div>
-                              <div className={`text-xs text-white/50 mt-1 px-2 ${isMe ? "text-right" : ""}`}>
-                                {formatMessageDate(new Date(msg.createdAt))}
-                              </div>
+                              {!isGroupedWithNext && (
+                                <div className={`text-xs text-white/50 mt-1 px-2 ${isMe ? "text-right" : ""}`}>
+                                  {formatMessageDate(new Date(msg.createdAt))}
+                                </div>
+                              )}
                             </div>
                           </div>
                         );

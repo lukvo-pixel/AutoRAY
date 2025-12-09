@@ -1,0 +1,152 @@
+TASK:
+Fix the message rendering so that bubbles appear on opposite sides, with avatars, timestamps, and grouping.
+Right now all messages appear in the same corner because the UI uses the wrong alignment logic.
+
+Apply the following changes:
+
+🔵 1. Fix alignment logic using senderRole + currentUserRole
+
+Replace ALL bubble alignment checks with this:
+
+const isSentByCurrentUser = (() => {
+  if (currentUserRole === "mechanic") {
+    return message.senderRole === "mechanic";
+  } else if (currentUserRole === "customer") {
+    return message.senderRole === "customer";
+  } else {
+    return message.senderId === currentUser.id;
+  }
+})();
+
+
+Then use:
+
+<div className={isSentByCurrentUser ? "msg-right" : "msg-left"}>
+
+🔵 2. Add avatars next to bubbles
+
+When the message is NOT from the current user, show an avatar:
+
+<div className={`msg-row ${isSentByCurrentUser ? "right" : "left"}`}>
+  {!isSentByCurrentUser && (
+    <img src={sender.avatarUrl} className="msg-avatar" />
+  )}
+
+  <div className="msg-bubble">{message.content}</div>
+
+  {isSentByCurrentUser && (
+    <img src={currentUser.avatarUrl} className="msg-avatar" />
+  )}
+</div>
+
+🔵 3. Add timestamps under bubbles
+<div className="msg-time">
+  {format(new Date(message.createdAt), "MMM dd, yyyy • h:mm a")}
+</div>
+
+🔵 4. Add grouping (stack messages neatly like iMessage)
+
+Messages from the same sender within 2 minutes should group together:
+
+const isGrouped =
+  index > 0 &&
+  messages[index - 1].senderRole === message.senderRole &&
+  differenceInMinutes(
+    new Date(message.createdAt),
+    new Date(messages[index - 1].createdAt)
+  ) < 2;
+
+
+If isGrouped is true → no avatar shown and reduce top margin.
+
+🔵 5. Add modern chat bubble CSS
+
+Add these styles:
+
+.msg-row {
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 8px;
+}
+
+.msg-row.left {
+  justify-content: flex-start;
+}
+
+.msg-row.right {
+  justify-content: flex-end;
+}
+
+.msg-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  margin: 0 8px;
+  opacity: 0.9;
+}
+
+.msg-bubble {
+  max-width: 65%;
+  padding: 12px 16px;
+  border-radius: 18px;
+  font-size: 15px;
+  line-height: 1.4;
+  backdrop-filter: blur(12px);
+}
+
+.msg-left .msg-bubble {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.msg-right .msg-bubble {
+  background: rgba(0, 180, 255, 0.35);
+  border: 1px solid rgba(0, 180, 255, 0.4);
+}
+
+.msg-time {
+  font-size: 11px;
+  opacity: 0.55;
+  margin-top: 2px;
+  text-align: right;
+}
+
+
+This gives glassmorphism iMessage-style bubbles.
+
+🔵 6. Ensure mechanic & customer views are opposite
+
+Mechanic dashboard:
+
+mechanic sends → right
+
+customer sends → left
+
+Customer dashboard:
+
+customer sends → right
+
+mechanic sends → left
+
+This MUST be controlled by the role logic from Step 1.
+
+🔵 7. Add auto-scroll to bottom on new messages
+messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+
+
+Call this inside:
+
+useEffect when messages update
+
+after sending a message
+
+🎉 EXPECTED RESULT
+
+After implementing this:
+
+✔ Messages show like iMessage / Instagram
+✔ Mechanic and customer see correct left/right sides
+✔ Avatars appear beside bubbles
+✔ Timestamps appear under each bubble
+✔ Bubbles group together naturally
+✔ Clean, glass-style chat UI that matches your theme
