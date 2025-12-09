@@ -1043,23 +1043,69 @@ export default function AIAssistant() {
 
             {/* Chat Input - Fixed at Bottom with High Z-Index */}
             <div className="flex-shrink-0 relative z-20 border-t border-white/8 bg-background px-6 py-4">
-              {/* Image Attachments Preview */}
+              {/* Image Attachments Preview - Glass-Themed */}
               {pendingAttachments.length > 0 && (
-                <div className="mb-4 flex gap-3 overflow-x-auto pb-2">
+                <div className="mb-4 flex gap-2.5 overflow-x-auto pb-2 items-center" style={{ scrollBehavior: 'smooth' }}>
                   {pendingAttachments.map((attachment, idx) => (
-                    <div key={idx} className="relative flex-shrink-0 group" data-testid={`attachment-preview-${idx}`}>
-                      <img 
-                        src={attachment.preview} 
-                        alt={`attachment-${idx}`}
-                        className="h-20 w-20 object-cover rounded-lg border border-white/20"
-                      />
+                    <div 
+                      key={idx} 
+                      className="relative flex-shrink-0 group animate-in fade-in scale-in duration-200"
+                      data-testid={`attachment-preview-${idx}`}
+                      style={{
+                        animation: 'slideIn 200ms ease-out',
+                      }}
+                    >
+                      <style>{`
+                        @keyframes slideIn {
+                          from {
+                            opacity: 0;
+                            transform: scale(0.9);
+                          }
+                          to {
+                            opacity: 1;
+                            transform: scale(1);
+                          }
+                        }
+                      `}</style>
+                      
+                      {/* Glass Thumbnail Container */}
+                      <div 
+                        className="relative h-24 w-24 rounded-[12px] overflow-hidden transition-all duration-200 hover:shadow-lg"
+                        style={{
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          backdropFilter: 'blur(12px)',
+                          border: '1px solid rgba(0, 200, 255, 0.15)',
+                          boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.1)',
+                        }}
+                      >
+                        <img 
+                          src={attachment.preview} 
+                          alt={`attachment-${idx}`}
+                          className="h-full w-full object-cover group-hover:brightness-110 transition-all duration-200"
+                        />
+                        
+                        {/* Overlay on Hover */}
+                        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none" 
+                          style={{
+                            background: 'linear-gradient(135deg, rgba(0, 255, 255, 0.1) 0%, rgba(0, 200, 255, 0.05) 100%)',
+                          }}
+                        />
+                      </div>
+                      
+                      {/* Glass Circle Remove Button */}
                       <button
                         type="button"
                         onClick={() => removeAttachment(idx)}
-                        className="absolute -top-2 -right-2 rounded-full bg-red-500 hover:bg-red-600 p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute -top-2 -right-2 rounded-full h-6 w-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 hover:scale-110 active:scale-95"
+                        style={{
+                          background: 'rgba(255, 255, 255, 0.1)',
+                          backdropFilter: 'blur(8px)',
+                          border: '1px solid rgba(0, 200, 255, 0.2)',
+                          boxShadow: '0 2px 6px rgba(0, 0, 0, 0.2)',
+                        }}
                         data-testid={`button-remove-attachment-${idx}`}
                       >
-                        <X className="h-3 w-3 text-white" />
+                        <X className="h-3.5 w-3.5 text-white" style={{ opacity: 0.7 }} />
                       </button>
                     </div>
                   ))}
