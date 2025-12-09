@@ -1,0 +1,90 @@
+Title: Fix Vizo Messaging Delivery, Storage & UI Update
+
+Prompt:
+
+Fix the messaging system so that messages:
+✔ Persist in database correctly
+✔ Show immediately in the sender’s chat window
+✔ Deliver to the recipient in real-time
+✔ Show unread message notifications for the recipient
+✔ Display correctly when reopening the Messages page
+
+Current bugs shown in screenshots:
+
+Messages appear briefly on sender UI but disappear (not stored).
+
+Recipient (Vizo user) does not receive messages — no UI update, no notifications.
+
+No messages are loaded when chat is reopened.
+
+Required fixes:
+1️⃣ Backend
+
+Ensure /api/messages/send saves message to DB with fields:
+
+messageId, senderId, receiverId, content, read:false, timestamp
+
+Ensure /api/messages/thread/{userId}/{friendId} returns full chat history sorted by time ASC
+
+WebSocket or SSE must broadcast new messages to both sender & recipient rooms
+
+Emit notifications event for unread messages
+
+2️⃣ Frontend
+
+After sending a message:
+
+Push message immediately into local chat state (optimistic update)
+
+Do not wipe it out when re-rendering
+
+Subscribe to WebSocket message events:
+
+If current chat is open → append new bubble live
+
+If not open → increase unread counter & show notification
+
+When user selects a chat:
+
+Fetch chat history and render messages from DB
+
+Mark messages as read=true via API
+
+3️⃣ Data consistency validation
+
+Prevent duplicates in UI
+
+Ensure message timestamps are formatted correct (e.g. “10:23 AM”)
+
+Assign messages correct alignment:
+
+left = received
+
+right = sent
+
+4️⃣ Tests to run
+
+User A sends text → should stay visible in UI
+
+User B receives it instantly + notification badge
+
+Refresh both pages → messages persist & load from DB
+
+When B replies → A sees instantly
+
+Apply changes to:
+
+backend/routes/messages.ts
+
+useMessageWebSocket.ts
+
+api/messages/*
+
+components/chat/ChatThread.tsx (or current file managing UI state)
+
+Once done, restart the server and verify messaging works across two different accounts like in screenshots.
+
+🚀 What to do next
+
+Copy that exact text → paste into your Replit AI Agent → click Run / Apply Changes
+Then test messages again between your two accounts.

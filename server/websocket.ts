@@ -173,26 +173,26 @@ class MessageWebSocketServer {
       senderName = `${senderInfo.firstName || 'User'} ${senderInfo.lastName || ''}`.trim();
     }
     
+    // Use 'new_message' type so frontend handles message cache updates correctly
     const event: MessageEvent = {
-      type: 'new_notification',
+      type: 'new_message',
       payload: {
-        type: 'message',
+        id: message.id,
         conversationId: message.conversationId,
         senderId: message.senderId,
         senderName: senderName,
         senderRole: message.senderRole || 'customer',
         content: message.content,
-        message: message.content,
+        type: message.type || 'text',
         timestamp: new Date().toISOString(),
         sender: senderInfo,
         channel: message.channel || 'mechanic',
-        id: message.id,
         imageUrl: message.imageUrl
       }
     };
 
     const delivered = this.broadcastToUser(receiverId, event);
-    console.log(`[WebSocket] New message notification to ${receiverId}: ${delivered ? 'delivered' : 'offline'}`);
+    console.log(`[WebSocket] New message to ${receiverId}: ${delivered ? 'delivered' : 'offline'}`);
     return delivered;
   }
 
