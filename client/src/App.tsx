@@ -418,10 +418,10 @@ function AppContent() {
           <RecommendationProvider>
             <MechanicProvider>
               <SidebarProvider style={style as React.CSSProperties}>
-              <div className="flex h-screen w-full">
+              <div className="flex w-screen h-screen overflow-hidden">
                 <AppSidebar />
-              <div className="flex flex-col flex-1">
-                <nav className="w-full px-8 py-4 flex items-center justify-between backdrop-blur-2xl bg-white/5 border-b border-white/10 shadow-[0_0_25px_rgba(0,0,0,0.25)] sticky top-0 z-50">
+              <div className="flex flex-col flex-1 min-h-0">
+                <nav className="w-full px-8 py-4 flex items-center justify-between backdrop-blur-2xl bg-white/5 border-b border-white/10 shadow-[0_0_25px_rgba(0,0,0,0.25)] sticky top-0 z-50 flex-shrink-0">
                   {/* LEFT GROUP — AUTOMOTIVE TOOLS */}
                   <div className="flex items-center gap-3">
                     <SidebarTrigger data-testid="button-sidebar-toggle" className="text-white/60 hover:text-white" />
@@ -458,7 +458,7 @@ function AppContent() {
                     </button>
                   </div>
                 </nav>
-              <main className="flex-1 overflow-y-auto">
+              <main className="flex-1 overflow-y-auto min-h-0 w-full">
                 <Router />
               </main>
               </div>
