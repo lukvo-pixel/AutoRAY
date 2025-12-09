@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain, TrendingDown, X, ChevronRight } from "lucide-react";
+import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain, TrendingDown, X, ChevronRight, AlertOctagon } from "lucide-react";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { Link, useLocation } from "wouter";
 import { SYSTEM_MAP } from "@/data/systemMap";
@@ -1104,8 +1104,8 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* CRITICAL: Missing Maintenance History Alert for High-Mileage/Old Vehicles */}
-          {isMaintenanceMissingRisk && (
+          {/* CRITICAL: Missing Maintenance History Alert for High-Mileage/Old Vehicles - HIDDEN: Replaced by System Status Card */}
+          {false && isMaintenanceMissingRisk && (
             <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-red-600/30 via-orange-500/20 to-red-500/15 border border-red-500/50" data-testid="alert-missing-maintenance">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center gap-3">
@@ -1325,6 +1325,105 @@ export default function Dashboard() {
       <div className="w-full">
         <EvoSyncPredictiveMaintenance systemHealth={systemHealth} />
       </div>
+
+      {/* System Status Card - Consolidated Data Issues Alert */}
+      {(() => {
+        const hasNoMaintenance = vehicleMaintenanceRecords.length === 0;
+        const lastMaintenanceDate = vehicleMaintenanceRecords.length > 0 
+          ? Math.max(...vehicleMaintenanceRecords.map(r => new Date(r.date || 0).getTime()))
+          : null;
+        const daysSinceLastMaintenance = lastMaintenanceDate 
+          ? Math.floor((Date.now() - lastMaintenanceDate) / (1000 * 60 * 60 * 24))
+          : null;
+        const isStaleData = daysSinceLastMaintenance && daysSinceLastMaintenance > 180; // 6 months
+        const hasLowDataMode = systemHealth?.some((s: any) => s.dataMode === "estimated-low-data");
+
+        // Determine which status to show
+        let statusType = null;
+        if (hasNoMaintenance) {
+          statusType = "no-data";
+        } else if (hasLowDataMode) {
+          statusType = "low-confidence";
+        } else if (isStaleData) {
+          statusType = "stale-data";
+        }
+
+        if (!statusType) return null;
+
+        const statusConfig: Record<string, { title: string; message: string; icon: React.ReactNode; colorBg: string; colorBorder: string; colorIcon: string }> = {
+          "no-data": {
+            title: "Critical Issue: No Maintenance Data Detected",
+            message: "EvoSync cannot generate accurate health predictions without service history.",
+            icon: <AlertOctagon className="h-5 w-5" />,
+            colorBg: "bg-red-500/10",
+            colorBorder: "border-red-500/30",
+            colorIcon: "text-red-400"
+          },
+          "low-confidence": {
+            title: "Low Confidence AI Estimates",
+            message: "Current values are based only on mileage, vehicle age, and NHTSA datasets.",
+            icon: <AlertCircle className="h-5 w-5" />,
+            colorBg: "bg-amber-500/10",
+            colorBorder: "border-amber-500/30",
+            colorIcon: "text-amber-400"
+          },
+          "stale-data": {
+            title: "Stale Maintenance Data",
+            message: "Your maintenance data is outdated. Please update for accurate analysis.",
+            icon: <Clock className="h-5 w-5" />,
+            colorBg: "bg-blue-500/10",
+            colorBorder: "border-blue-500/30",
+            colorIcon: "text-blue-400"
+          }
+        };
+
+        const config = statusConfig[statusType];
+
+        return (
+          <div className={`rounded-2xl p-6 ${config.colorBg} border ${config.colorBorder} backdrop-blur-xl`} style={{
+            background: statusType === "no-data" 
+              ? 'rgba(239, 68, 68, 0.05)'
+              : statusType === "low-confidence"
+              ? 'rgba(217, 119, 6, 0.05)'
+              : 'rgba(59, 130, 246, 0.05)',
+            backdropFilter: 'blur(12px)',
+          }} data-testid={`card-system-status-${statusType}`}>
+            <div className="space-y-4">
+              <div className="flex items-start gap-4">
+                <div className={`p-2.5 rounded-lg ${config.colorBg} border ${config.colorBorder}`}>
+                  <div className={config.colorIcon}>
+                    {config.icon}
+                  </div>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className={`text-sm font-semibold mb-1 ${statusType === "no-data" ? "text-red-400" : statusType === "low-confidence" ? "text-amber-400" : "text-blue-400"}`}>
+                    {config.title}
+                  </h3>
+                  <p className="text-xs text-white/60">
+                    {config.message}
+                  </p>
+                </div>
+              </div>
+              <Button 
+                asChild
+                size="sm"
+                className={statusType === "no-data" 
+                  ? "w-full bg-gradient-to-r from-red-500/30 to-orange-500/30 border border-red-500/30 hover:bg-red-500/40 text-red-400 hover:text-red-300"
+                  : statusType === "low-confidence"
+                  ? "w-full bg-gradient-to-r from-amber-500/30 to-orange-500/30 border border-amber-500/30 hover:bg-amber-500/40 text-amber-400 hover:text-amber-300"
+                  : "w-full bg-gradient-to-r from-blue-500/30 to-cyan-500/30 border border-blue-500/30 hover:bg-blue-500/40 text-blue-400 hover:text-blue-300"
+                }
+                data-testid="button-add-maintenance-status"
+              >
+                <Link href="/maintenance/add" className="flex items-center justify-center gap-2 w-full">
+                  <Plus className="h-4 w-4" />
+                  Add Maintenance
+                </Link>
+              </Button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Baseline Mode Banner - For Vehicles Without Service History */}
       {missingServiceHistory && activeVehicle && (
