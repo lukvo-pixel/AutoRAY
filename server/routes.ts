@@ -2459,7 +2459,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         mimeType: file.mimetype,
       }));
 
+      // Save user message to persistent history
+      await storage.createAiChatMessage({
+        role: "user",
+        content: message,
+      }, userId);
+
       const result = await chatWithAI(userId, message, imageFiles, activeVehicleId);
+
+      // Save assistant response to persistent history
+      await storage.createAiChatMessage({
+        role: "assistant",
+        content: result.response || result.message || JSON.stringify(result),
+      }, userId);
+
       res.json(result);
     } catch (error) {
       console.error("Error in AI chat:", error);

@@ -31,6 +31,7 @@ import {
   notifications,
   savedReels,
   vehicleBrowsingHistory,
+  aiMessages,
   PREDEFINED_SERVICES,
   SERVICE_CATEGORIES,
   PREDEFINED_SERVICE_ITEMS,
@@ -1664,23 +1665,27 @@ export class DatabaseStorage implements IStorage {
 
   async deleteServicePricing() {}
 
-  // AI Chat operations
-  async getAiChatMessages(userId: string, limit = 10): Promise<any[]> {
-    const messages = this.aiChatSessions.get(userId) || [];
-    return messages.slice(-limit);
+  // AI Chat operations - now persistent in database
+  async getAiChatMessages(userId: string, limit = 50): Promise<any[]> {
+    const messages = await db
+      .select()
+      .from(aiMessages)
+      .where(eq(aiMessages.userId, userId))
+      .orderBy(asc(aiMessages.createdAt))
+      .limit(limit);
+    return messages;
   }
 
   async createAiChatMessage(message: { role: string; content: string }, userId: string): Promise<any> {
-    if (!this.aiChatSessions.has(userId)) {
-      this.aiChatSessions.set(userId, []);
-    }
-    const messages = this.aiChatSessions.get(userId)!;
-    messages.push(message);
-    // Keep only last 50 messages per session to avoid memory bloat
-    if (messages.length > 50) {
-      messages.shift();
-    }
-    return message;
+    const [created] = await db
+      .insert(aiMessages)
+      .values({
+        userId,
+        role: message.role,
+        content: message.content,
+      })
+      .returning();
+    return created;
   }
 
   async getUserUnreadCount(userId: string): Promise<number> {
@@ -1846,6 +1851,7 @@ export class DatabaseStorage implements IStorage {
 
   // Clear AI chat history for a user
   async clearAiChatHistory(userId: string): Promise<void> {
+    await db.delete(aiMessages).where(eq(aiMessages.userId, userId));
     this.aiChatSessions.delete(userId);
   }
 

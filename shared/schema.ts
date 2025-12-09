@@ -6,6 +6,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  serial,
   text,
   timestamp,
   uniqueIndex,
@@ -1705,3 +1706,23 @@ export const insertMaintenancePredictionSchema = createInsertSchema(maintenanceP
 
 export type InsertMaintenancePrediction = z.infer<typeof insertMaintenancePredictionSchema>;
 export type MaintenancePrediction = typeof maintenancePredictions.$inferSelect;
+
+// AI Chat History - persistent conversation storage
+export const aiMessages = pgTable("ai_messages", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  role: varchar("role", { length: 20 }).notNull(), // "user" | "assistant"
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_ai_messages_user_id").on(table.userId),
+  index("idx_ai_messages_created_at").on(table.createdAt),
+]);
+
+export const insertAiMessageSchema = createInsertSchema(aiMessages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertAiMessage = z.infer<typeof insertAiMessageSchema>;
+export type AiMessage = typeof aiMessages.$inferSelect;
