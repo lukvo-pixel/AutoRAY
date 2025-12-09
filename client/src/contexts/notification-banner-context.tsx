@@ -28,12 +28,15 @@ export function BannerNotificationProvider({ children }: { children: ReactNode }
   const [notifications, setNotifications] = useState<BannerNotification[]>([]);
 
   const addBannerNotification = useCallback((notification: Omit<BannerNotification, "id" | "timestamp">) => {
+    console.log('[BannerContext] addBannerNotification called:', notification);
+    
     // DEDUP: Check if same sender/conversation notified recently
     const bannerKey = `${notification.senderId}:${notification.conversationId}`;
     const lastTime = recentBannerKeys.get(bannerKey);
     const now = Date.now();
     
     if (lastTime && (now - lastTime) < BANNER_DEDUP_WINDOW_MS) {
+      console.log('[BannerContext] Skipping - duplicate within dedup window');
       // Skip - too recent
       return;
     }
@@ -58,6 +61,7 @@ export function BannerNotificationProvider({ children }: { children: ReactNode }
     setNotifications((prev) => {
       // Keep max 3 notifications, remove oldest
       const updated = [newNotification, ...prev];
+      console.log('[BannerContext] Updated notifications state:', updated.length, 'notifications');
       return updated.slice(0, 3);
     });
   }, []);

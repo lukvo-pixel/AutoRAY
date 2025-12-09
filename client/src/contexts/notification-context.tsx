@@ -82,12 +82,23 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const handleIncomingMessage = useCallback(async (event: MessageEvent) => {
+    console.log('[NotificationContext] handleIncomingMessage:', event.type, event.payload);
+    
     // Handle ONLY 'new_message' events - skip 'new_notification' to prevent duplicate notifications
     if (event.type === 'new_message' && event.payload) {
       const payload = event.payload;
       
+      console.log('[NotificationContext] Processing new_message:', {
+        id: payload.id,
+        senderId: payload.senderId,
+        currentUser: currentUserIdRef.current,
+        conversationId: payload.conversationId,
+        channel: payload.channel
+      });
+      
       // Skip if payload ID is missing or from current user
       if (!payload.id || payload.senderId === currentUserIdRef.current) {
+        console.log('[NotificationContext] Skipping - own message or no ID');
         return;
       }
       
@@ -108,9 +119,23 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       const isCurrentConversation = activeConversationRef.current === message.conversationId;
       
       // ONLY show ONE notification if user is NOT currently viewing this conversation
+      console.log('[NotificationContext] Check banner:', {
+        isCurrentConversation,
+        channel,
+        activeTab: activeTabRef.current,
+        shouldShowBanner: !isCurrentConversation || channel !== activeTabRef.current,
+        hasBannerRef: !!addBannerRef.current
+      });
+      
       if (!isCurrentConversation || channel !== activeTabRef.current) {
         // Show ONLY banner notification (no toast to avoid duplicates)
         if (addBannerRef.current) {
+          console.log('[NotificationContext] Calling addBannerNotification with:', {
+            senderId: payload.senderId || sender?.id || '',
+            senderName: payload.senderName || sender?.firstName || 'Someone',
+            conversationId: message.conversationId,
+            channel
+          });
           addBannerRef.current({
             senderId: payload.senderId || sender?.id || '',
             senderName: payload.senderName || sender?.firstName || 'Someone',
@@ -119,6 +144,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
             conversationId: message.conversationId,
             channel: channel as "vizo" | "mechanic"
           });
+        } else {
+          console.error('[NotificationContext] addBannerRef.current is null!');
         }
         
         // Mark message as notified in database to prevent duplicate notifications on refresh

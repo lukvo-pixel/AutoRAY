@@ -510,6 +510,48 @@ export function NotificationBell({ mechanicId }: NotificationBellProps) {
           const message = JSON.parse(event.data);
           console.log("[NotificationBell] WebSocket message:", message);
 
+          // Handle new_message events for chat messages (Vizo and Mechanic)
+          if (message.type === 'new_message' && message.payload) {
+            const payload = message.payload;
+            const currentUserId = localStorage.getItem('userId');
+            
+            // Skip if from current user
+            if (payload.senderId === currentUserId) {
+              return;
+            }
+            
+            const notifId = `msg-${payload.id || Date.now()}`;
+            
+            // Skip if already shown
+            if (shownToastIdsRef.current.has(notifId)) {
+              return;
+            }
+            
+            shownToastIdsRef.current.add(notifId);
+            lastSeenTimestampRef.current = Date.now();
+            
+            const senderName = payload.senderName || 'New Message';
+            const messagePreview = payload.content?.substring(0, 100) || 'New message';
+            const channel = payload.channel || 'vizo';
+            
+            // Add to bell notifications list
+            addNotification({
+              id: notifId,
+              type: "message",
+              title: senderName,
+              message: messagePreview,
+              timestamp: new Date(),
+              conversationId: payload.conversationId,
+              senderId: payload.senderId,
+              actionLabel: channel === 'vizo' ? "Open Vizo Chat" : "Open Chat",
+            });
+            setHasUnread(true);
+            
+            // Note: Toast/banner is handled by notification-context.tsx, so we skip toast here
+            console.log('[NotificationBell] Added new_message to bell notifications:', notifId);
+            return;
+          }
+
           // Handle follow requests from the new notification system
           if (message.type === 'new_notification') {
             const payload = message.payload;
