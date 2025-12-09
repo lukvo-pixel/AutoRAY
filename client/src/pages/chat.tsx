@@ -980,8 +980,8 @@ export default function ChatPage() {
                   ) : (
                     <div className="space-y-1 flex flex-col">
                       {messages.map((msg: any, idx: number) => {
-                        // For mechanic tab: compare senderId to current user ID for alignment
-                        const isSentByCurrentUser = msg.senderId === user?.id;
+                        // For mechanic tab: use senderRole for alignment (mechanic=right, customer=left)
+                        const isSentByCurrentUser = msg.senderRole === "mechanic";
                         
                         // Grouping logic: check if same sender within 2 minutes
                         const isGrouped = idx > 0 && 
