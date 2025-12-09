@@ -1691,7 +1691,7 @@ export default function Vizo() {
                   }}
                 >
                   {/* Main Glass Card Frame - Premium Glassmorphic */}
-                  <div className="relative w-full h-full rounded-3xl overflow-hidden border border-white/15 bg-[rgba(15,20,35,0.45)] backdrop-blur-[12px] shadow-[0_0_30px_rgba(0,212,255,0.2),0_25px_50px_rgba(0,0,0,0.7)]">
+                  <div className="relative w-full h-full rounded-3xl overflow-hidden border border-white/15 backdrop-blur-[12px] shadow-[0_0_30px_rgba(0,212,255,0.2),0_25px_50px_rgba(0,0,0,0.7)]" style={{ background: 'rgba(15,20,35,0.25)' }}>
                       {/* Top-Center Clear Glass Button - Apple Vision Pro Style */}
                     <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30">
                       <button
@@ -1706,16 +1706,17 @@ export default function Vizo() {
                     {/* Media - Full Bleed with object-fit: cover (TikTok-style) */}
                     {vizo.mediaType === "video" ? (
                       <>
-                        {/* Blurred preview placeholder - shows while video loads */}
+                        {/* Blurred preview placeholder - shows ONLY while video loads, then hides completely */}
                         {!videoReadyStates.has(vizo.id) && vizo.thumbnailUrl && (
                           <div 
-                            className="absolute inset-0 z-10 transition-opacity duration-300"
+                            className="absolute inset-0 z-10 transition-opacity duration-300 opacity-100"
                             style={{
                               backgroundImage: `url(${vizo.thumbnailUrl})`,
                               backgroundSize: 'cover',
                               backgroundPosition: 'center',
                               filter: 'blur(20px)',
-                              transform: 'scale(1.1)'
+                              transform: 'scale(1.1)',
+                              pointerEvents: 'none'
                             }}
                           />
                         )}
@@ -1742,9 +1743,11 @@ export default function Vizo() {
                           }}
                           poster={vizo.thumbnailUrl || undefined}
                           src={vizo.mediaUrl}
-                          className="relative w-full h-full cursor-pointer"
+                          className="relative w-full h-full cursor-pointer bg-black"
                           style={{ 
-                            objectFit: 'cover'
+                            objectFit: 'cover',
+                            visibility: 'visible',
+                            opacity: 1
                           }}
                           muted={volumeLevels.get(vizo.id) === 0}
                           loop
@@ -1753,7 +1756,11 @@ export default function Vizo() {
                           autoPlay={index === currentIndex}
                           onClick={() => handleVideoClick(vizo.id)}
                           onCanPlay={() => {
-                            // Mark video as ready when it can play
+                            // Mark video as ready when it can play - blur overlay will fade away
+                            setVideoReadyStates(prev => new Set(prev).add(vizo.id));
+                          }}
+                          onLoadedMetadata={() => {
+                            // Ensure video is in ready state when metadata loads
                             setVideoReadyStates(prev => new Set(prev).add(vizo.id));
                           }}
                           onEnded={() => {
