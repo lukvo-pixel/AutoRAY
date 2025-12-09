@@ -993,8 +993,11 @@ export default function ChatPage() {
                   ) : (
                     <div className="space-y-1 flex flex-col">
                       {messages.map((msg: any, idx: number) => {
-                        // Align right if message sender role matches active role (mechanic or customer)
-                        const isSentByCurrentUser = msg.senderRole === activeRole;
+                        // Align based on senderRole vs activeRole:
+                        // If activeRole is "mechanic", mechanic messages go RIGHT, customer messages go LEFT
+                        // If activeRole is "customer", customer messages go RIGHT, mechanic messages go LEFT
+                        const isSentByCurrentUser = (activeRole === "mechanic" && msg.senderRole === "mechanic") || 
+                                                   (activeRole === "customer" && msg.senderRole === "customer");
                         
                         // Grouping logic: check if same sender within 2 minutes
                         const isGrouped = idx > 0 && 
