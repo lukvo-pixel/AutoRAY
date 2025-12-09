@@ -1,0 +1,117 @@
+PROBLEM:
+Notifications, unread counts, and duplicate filtering DO NOT persist after refresh because everything is stored in memory only.
+I need you to implement persistent notification state that survives:
+
+page refresh
+
+navigation
+
+browser close
+
+logout/login
+
+✅ 1. Add a notifications table OR extend the messages table
+
+Add fields:
+
+id
+senderId
+receiverId
+messageId
+content
+createdAt
+isRead (boolean)
+isNotified (boolean)
+
+
+This allows the UI to know:
+
+whether a notification was already shown
+
+whether the message was read or unread
+
+whether the notification was dismissed
+
+✅ 2. Save notification state IN THE DATABASE, not in variables
+
+Whenever a new message arrives:
+
+if (incomingMessage.senderId !== currentUser.id) {
+   if (!incomingMessage.isNotified) {
+       showToast(...)
+       update message in DB: isNotified = true
+   }
+}
+
+
+This prevents duplicates permanently, across refresh.
+
+✅ 3. On page load, fetch unread + unnotified messages
+
+On app start:
+
+const unseen = await db.messages.findMany({
+   where: {
+      receiverId: currentUser.id,
+      isNotified: false
+   }
+});
+
+
+For each unseen message → show toast ONCE, then mark as notified.
+
+✅ 4. Persist unread message count
+
+Update unread logic to use the database:
+
+unreadCount = messages.filter(m => !m.isRead).length;
+
+
+Mark read when user opens the conversation:
+
+db.messages.updateMany({
+   where: { receiverId: currentUser.id, isRead: false },
+   data: { isRead: true }
+});
+
+
+Unread count now survives refresh.
+
+✅ 5. Persist duplicate filtering in the database
+
+Delete all in-memory variables like:
+
+lastNotifiedMessageId
+notifiedMessageIds (Set)
+
+
+Replace with:
+
+if (!message.isNotified) {
+   showToast(...)
+   mark message.isNotified = true
+}
+
+
+You now have TRUE persistence.
+
+✅ 6. Ensure the realtime listener only fires notification logic AFTER checking database state
+
+This prevents:
+
+✔ duplicate notifications
+✔ notifications on your own messages
+✔ late notifications after refresh
+✔ duplicate triggers across tabs
+
+🎯 FINAL RESULT (WHAT YOU WANT)
+
+After applying this:
+
+✔ Notifications persist after refresh
+✔ Toasts never duplicate
+✔ Unread badges persist
+✔ No notification for messages you send
+✔ Notification state is saved across sessions
+✔ Filtering no longer resets when the page reloads
+✔ The entire messaging system behaves like Instagram/iMessage
