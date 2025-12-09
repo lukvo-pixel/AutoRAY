@@ -2,6 +2,9 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 
 interface CarHologramViewerProps {
   autoRotate?: boolean;
@@ -117,7 +120,8 @@ export function CarHologramViewer({
         renderer = new THREE.WebGLRenderer({
           canvas: canvasRef.current!,
           antialias: true,
-          alpha: true
+          alpha: true,
+          powerPreference: 'high-performance'
         });
         
         if (!renderer.domElement) {
@@ -128,6 +132,20 @@ export function CarHologramViewer({
         renderer.setSize(width, height);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setClearColor(0x000000, 0.1);
+        
+        // Post-processing: Add bloom for premium neon glow effect
+        const composer = new EffectComposer(renderer);
+        const renderPass = new RenderPass(scene, camera);
+        composer.addPass(renderPass);
+        
+        const bloomPass = new UnrealBloomPass(
+          new THREE.Vector2(width, height),
+          1.5,  // strength - increased for stronger glow
+          0.4,  // radius - larger bloom effect
+          0.85  // threshold - glowing materials
+        );
+        composer.addPass(bloomPass);
+        
         // [Hologram] Renderer initialized');
 
         const controls = new OrbitControls(camera, renderer.domElement);
@@ -143,24 +161,29 @@ export function CarHologramViewer({
         // Store references for camera control
         sceneRef.current = { camera, controls };
 
-        // Cyberpunk lighting setup with glow emphasis
-        const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+        // Premium cyberpunk lighting with enhanced glow
+        const ambient = new THREE.AmbientLight(0xffffff, 0.6);
         scene.add(ambient);
         
-        // Key light with cyan accent
-        const keyLight = new THREE.DirectionalLight(0xffffff, 1.3);
+        // Key light with cyan accent - brighter for neon effect
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
         keyLight.position.set(8, 10, 5);
         scene.add(keyLight);
         
-        // Cyan accent light for cyberpunk feel
-        const accentLight = new THREE.DirectionalLight(0x00ffff, 0.5);
+        // Cyan accent light for cyberpunk feel - increased intensity
+        const accentLight = new THREE.DirectionalLight(0x00ffff, 0.8);
         accentLight.position.set(-8, 5, 8);
         scene.add(accentLight);
         
-        // Rim light for edge definition
-        const rimLight = new THREE.DirectionalLight(0x00ccff, 0.6);
+        // Rim light for edge definition - enhanced
+        const rimLight = new THREE.DirectionalLight(0x00ccff, 0.9);
         rimLight.position.set(0, -5, -10);
         scene.add(rimLight);
+        
+        // Additional fill light for dashboard appearance
+        const fillLight = new THREE.DirectionalLight(0x0066ff, 0.4);
+        fillLight.position.set(5, 2, -8);
+        scene.add(fillLight);
         
         // Add holographic platform grid with better glow
         const gridHelper = new THREE.GridHelper(8, 20, 0x00ffff, 0x0044aa);
@@ -310,9 +333,10 @@ export function CarHologramViewer({
         initialPositions[i * 3] = positions[i * 3];
         initialPositions[i * 3 + 1] = positions[i * 3 + 1];
         initialPositions[i * 3 + 2] = positions[i * 3 + 2];
-        velocities[i * 3] = (Math.random() - 0.5) * 0.01;
-        velocities[i * 3 + 1] = Math.random() * 0.01;
-        velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.01;
+        // Enhanced velocity for more dynamic floating effect
+        velocities[i * 3] = (Math.random() - 0.5) * 0.02;
+        velocities[i * 3 + 1] = Math.random() * 0.015;
+        velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.02;
       }
       particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
       const particleMaterial = new THREE.PointsMaterial({
@@ -489,6 +513,7 @@ export function CarHologramViewer({
             camera.aspect = newWidth / newHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(newWidth, newHeight);
+            composer.setSize(newWidth, newHeight);
           }
         };
 
@@ -550,14 +575,19 @@ export function CarHologramViewer({
             material.opacity = 0.3 + Math.sin(timeRef.current * 0.8) * 0.15;
           }
           
-          // Model hovering and zone detection
+          // Model hovering and zone detection with premium animation
           if (sceneRef.current?.model) {
             const model = sceneRef.current.model;
-            model.position.y = Math.sin(timeRef.current * 0.7) * 0.08;
+            // Enhanced bobbing effect with subtle tilting
+            model.position.y = Math.sin(timeRef.current * 0.7) * 0.15 + Math.sin(timeRef.current * 0.3) * 0.05;
+            // Add subtle side-to-side sway
+            model.position.x = Math.sin(timeRef.current * 0.5) * 0.03;
             
-            // Auto rotation
+            // Auto rotation - smoother and faster for premium feel
             if (autoRotate) {
-              model.rotation.y += 0.002 * animationSpeed;
+              model.rotation.y += 0.003 * animationSpeed;
+              // Add subtle pitch motion for liveliness
+              model.rotation.x = Math.sin(timeRef.current * 0.4) * 0.02;
             }
           }
           
@@ -567,7 +597,7 @@ export function CarHologramViewer({
           }
           
           controls.update();
-          renderer.render(scene, camera);
+          composer.render();
           
           if (renderCount === 1) {
             // [Hologram] First render call completed');
@@ -635,24 +665,26 @@ export function CarHologramViewer({
       style={{ height: "500px" }}
       data-testid="container-hologram-viewer"
     >
-      {/* Glassmorphism background with vignette */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 pointer-events-none">
-        {/* Vignette effect */}
-        <div className="absolute inset-0 bg-radial-gradient opacity-40 pointer-events-none" 
+      {/* Premium automotive dashboard background */}
+      <div className="absolute inset-0 pointer-events-none" style={{
+        background: 'linear-gradient(135deg, rgba(10,15,35,0.95) 0%, rgba(15,30,60,0.95) 50%, rgba(10,20,40,0.95) 100%)'
+      }}>
+        {/* Vignette effect with neon tint */}
+        <div className="absolute inset-0 pointer-events-none" 
           style={{
-            background: 'radial-gradient(circle at center, rgba(0,255,255,0.1) 0%, rgba(0,0,0,0.8) 100%)'
+            background: 'radial-gradient(circle at center, rgba(0,255,255,0.15) 0%, rgba(0,0,0,0.9) 100%)'
           }}
         />
-        {/* Soft glow ring */}
+        {/* Animated neon inner glow */}
         <div className="absolute inset-0 pointer-events-none"
           style={{
-            background: 'radial-gradient(circle at center, transparent 20%, rgba(0,204,255,0.05) 50%, transparent 100%)'
+            background: 'radial-gradient(circle at center, transparent 15%, rgba(0,200,255,0.1) 40%, transparent 100%)'
           }}
         />
       </div>
 
-      {/* Enhanced glassmorphism panel */}
-      <div className="absolute inset-0 backdrop-blur-xl bg-white/[0.02] pointer-events-none border border-white/[0.08] rounded-lg" />
+      {/* Premium glassmorphic frame with neon glow */}
+      <div className="absolute inset-0 backdrop-blur-2xl bg-white/[0.03] pointer-events-none border border-cyan-400/20 rounded-xl shadow-[inset_0_0_30px_rgba(0,255,255,0.15),0_0_50px_rgba(0,255,255,0.1)]" />
       
       <canvas
         ref={canvasRef}
