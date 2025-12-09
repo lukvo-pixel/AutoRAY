@@ -505,7 +505,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex flex-row h-screen overflow-hidden" style={{
+    <div className="flex flex-row h-full w-full overflow-hidden" style={{
       background: 'linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%)'
     }}>
       <FriendRequestModal
