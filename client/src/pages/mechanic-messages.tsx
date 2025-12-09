@@ -119,13 +119,18 @@ export default function MechanicMessagesPage() {
       inputRef.current.focus();
       // Mark all messages as read when opening conversation
       apiRequest("POST", `/api/chat/conversations/${selectedConversation}/mark-read`, {}).catch(() => {});
-      // Immediately invalidate conversations to reset unread count
+      
+      // Immediately update UI state to clear unread count
       queryClient.setQueryData(["/api/chat/mechanic/conversations"], (old: any) => {
         if (!Array.isArray(old)) return old;
         return old.map((conv: any) => 
           conv.id === selectedConversation ? { ...conv, unreadCount: 0 } : conv
         );
       });
+      
+      // Force immediate refetch to sync sidebar badge with server
+      queryClient.setQueryData(["/api/chat/unread/mechanic"], 0);
+      queryClient.refetchQueries({ queryKey: ["/api/chat/unread/mechanic"] });
     }
   }, [selectedConversation]);
 

@@ -113,8 +113,10 @@ export default function ChatPage() {
     // Clear unread badge when opening conversation
     if (selectedConversation) {
       try {
+        // Mark as read on backend
         apiRequest(`/api/chat/conversations/${selectedConversation}/mark-read`, "POST", {}).catch(() => {});
-        // Immediately update UI state to clear unread count
+        
+        // Immediately update UI state to clear unread count in sidebar
         if (activeTab === "mechanic") {
           queryClient.setQueryData(["/messages/mechanics"], (old: any) => {
             if (!Array.isArray(old)) return old;
@@ -122,8 +124,9 @@ export default function ChatPage() {
               conv.id === selectedConversation ? { ...conv, unreadCount: 0 } : conv
             );
           });
-          // Refetch unread count to ensure accuracy
-          queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/mechanic"] });
+          // Force immediate refetch to sync with server
+          queryClient.setQueryData(["/api/chat/unread/mechanic"], 0);
+          queryClient.refetchQueries({ queryKey: ["/api/chat/unread/mechanic"] });
         } else {
           queryClient.setQueryData(["/messages/vizo"], (old: any) => {
             if (!Array.isArray(old)) return old;
@@ -131,8 +134,9 @@ export default function ChatPage() {
               conv.conversationId === selectedConversation ? { ...conv, unreadCount: 0 } : conv
             );
           });
-          // Refetch unread count to ensure accuracy
-          queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/vizo"] });
+          // Force immediate refetch to sync with server
+          queryClient.setQueryData(["/api/chat/unread/vizo"], 0);
+          queryClient.refetchQueries({ queryKey: ["/api/chat/unread/vizo"] });
         }
       } catch (e) {
         // Silently fail if endpoint doesn't exist
