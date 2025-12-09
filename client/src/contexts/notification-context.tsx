@@ -5,6 +5,9 @@ import { useBannerNotification } from "@/contexts/notification-banner-context";
 
 // GLOBAL: Track notified messages to prevent duplicates
 let lastNotifiedMessageIds = new Set<string>();
+// SECONDARY DEDUP: Track recent notifications to prevent spam within same millisecond
+let recentNotificationKeys = new Map<string, number>();
+const DEDUP_WINDOW_MS = 500; // Only allow one notification per (senderId, conversationId) within 500ms
 
 export interface Notification {
   id: string;
@@ -65,16 +68,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     
     setNotifications((prev) => [...prev, fullNotification]);
     
-    if ("Notification" in window && Notification.permission === "granted") {
-      if (notification.title.includes("message")) {
-        new Notification(notification.title, {
-          body: notification.description,
-          icon: "/logo.png",
-          tag: "message-notification",
-          requireInteraction: false,
-        });
-      }
-    }
+    // Note: Browser notifications are DISABLED to avoid duplicate notifications
+    // We use toast + banner notifications instead, which are deduplicated
     
     if (notification.duration !== 0) {
       setTimeout(() => {
@@ -99,15 +94,36 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         return;
       }
       
-      // CRITICAL: Add message to dedup set IMMEDIATELY - this is the only place we track notified messages
-      // Check if already notified to prevent any duplicate notifications
+      // PRIMARY DEDUP: Check if message ID already processed
       if (lastNotifiedMessageIds.has(payload.id)) {
         // Message already processed - stop here
         return;
       }
+      
+      // SECONDARY DEDUP: Check if same sender/conversation notified within last 500ms
+      const notificationKey = `${payload.senderId}:${payload.conversationId}`;
+      const lastNotificationTime = recentNotificationKeys.get(notificationKey);
+      const now = Date.now();
+      
+      if (lastNotificationTime && (now - lastNotificationTime) < DEDUP_WINDOW_MS) {
+        // Too recent - skip this notification
+        return;
+      }
+      
+      // Add to primary dedup set
       lastNotifiedMessageIds.add(payload.id);
       
-      // Keep set size manageable (max 1000 entries)
+      // Add to secondary dedup map
+      recentNotificationKeys.set(notificationKey, now);
+      
+      // Cleanup: Remove old entries from secondary dedup map
+      recentNotificationKeys.forEach((time, key) => {
+        if (now - time > 5000) {
+          recentNotificationKeys.delete(key);
+        }
+      });
+      
+      // Keep primary set size manageable (max 1000 entries)
       if (lastNotifiedMessageIds.size > 1000) {
         const idsArray = Array.from(lastNotifiedMessageIds);
         lastNotifiedMessageIds = new Set(idsArray.slice(-500));
