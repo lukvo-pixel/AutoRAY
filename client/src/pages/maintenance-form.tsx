@@ -395,7 +395,7 @@ export default function MaintenanceForm() {
               {/* Manual Entry */}
               <TabsContent value="manual">
                 <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 relative pb-20">
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 relative pb-20">
                     {/* AI Estimate Card */}
                     {aiSuggestion && (
                       <Alert className="border-accent/50 bg-accent/5">

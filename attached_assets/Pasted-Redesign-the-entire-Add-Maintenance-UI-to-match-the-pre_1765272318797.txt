@@ -1,0 +1,81 @@
+Redesign the entire Add Maintenance UI to match the premium EvoSync aesthetic (glassmorphism, minimal borders, soft glows, compact spacing, Apple-style clean layout). The current layout is too tall, too spaced out, and visually flat. Make the form look modern and beautiful.
+
+APPLY THESE EXACT CHANGES:
+
+====================================================
+1. GLOBAL FORM LAYOUT — MAKE IT COMPACT & MODULAR
+====================================================
+Break the form into THREE separate glass cards instead of one giant block:
+
+ • Card 1 — Service Information
+ • Card 2 — Service Type
+ • Card 3 — Details & Notes
+
+Each card must use:
+  - rounded-2xl
+  - backdrop-blur-md
+  - bg-white/5 or bg-slate-900/20
+  - border border-white/10
+  - shadow-[0_0_20px_rgba(0,200,255,0.1)]
+  - p-4 or p-5 (NOT p-8)
+
+The cards should have consistent spacing between them with a clean vertical flow. No huge empty spaces.
+
+====================================================
+2. INPUT FIELDS — MAKE THEM FUTURISTIC AND CLEAN
+====================================================
+All inputs (dropdowns, text fields, date pickers, number fields) must use:
+
+  rounded-xl
+  bg-white/5
+  border border-white/10
+  text-white/80
+  focus:ring-2 ring-cyan-300/40
+  transition-all ease-in-out
+
+Spacing:
+  Use tighter spacing on labels & fields.
+  Remove overly large margins.
+
+====================================================
+3. TITLES AND HEADERS — MAKE THEM SUBTLE & MINIMAL
+====================================================
+Section titles inside cards should use:
+  text-white/70
+  text-sm or text-base
+  font-semibold
+
+Not large or heavy — keep the style subtle and modern like Apple Settings.
+
+====================================================
+4. BUTTONS — PREMIUM SAVE BUTTON
+====================================================
+Redesign the “Save Maintenance” button:
+
+  rounded-full
+  px-6 py-3
+  bg-cyan-400/10
+  hover:bg-cyan-400/20
+  border border-cyan-300/30
+  text-cyan-100
+  shadow-[0_0_15px_rgba(0,200,255,0.35)]
+  transition-all
+
+This should look premium and match the EvoSync theme.
+
+====================================================
+5. OVERALL PAGE — MAKE EVERYTHING FEEL MODERN
+====================================================
+ • Reduce vertical padding at the top of the page.
+ • Align the cards cleanly in the center.
+ • Reduce the height of the top tab bar (Manual / Photo / Text).
+ • Add subtle hover states for all interactive elements.
+
+The final UI should feel:
+  - Minimal
+  - Compact
+  - Futuristic
+  - Glassy
+  - High-end (Apple / Tesla / Arc Browser style)
+
+Make it visually consistent with the rest of the EvoSync dashboard.
