@@ -1,0 +1,114 @@
+TASK:
+Fix the bug where messages sent from the mechanic dashboard do NOT appear in the customer’s Messages → Mechanic tab.
+This is happening because the mechanic messaging system is using the wrong sender/receiver IDs and roles, and the backend is not routing the messages to the correct pipeline.
+
+Apply ALL of the following fixes:
+
+1. Create a separate mechanic message send endpoint
+
+The mechanic must use its OWN endpoint, NOT the regular user messaging route.
+
+Create or update:
+
+POST /api/mechanic/messages/send
+
+
+The endpoint MUST store messages as:
+
+senderId: mechanic.id,
+senderRole: "mechanic",
+
+receiverId: customer.id,
+receiverRole: "customer",
+
+message: text
+
+
+Do NOT assign the mechanic as the receiver.
+Do NOT save mechanic messages under the Vizo/user→user message system.
+
+2. Fix the mechanic sendMessage function (IMPORTANT)
+
+In the mechanic messaging UI, update the send function so it calls:
+
+await fetch("/api/mechanic/messages/send", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    senderId: mechanic.id,
+    senderRole: "mechanic",
+    receiverId: selectedCustomer.id,   // THIS MUST BE CORRECT
+    receiverRole: "customer",
+    content: messageText,
+  }),
+});
+
+
+Right now it is sending messages with the wrong IDs or the wrong endpoint.
+
+3. FIX CUSTOMER INBOX QUERY (User side)
+
+On the USER’s Messages Page → Mechanic tab, update the fetch query so it ONLY loads mechanic messages:
+
+WHERE receiverId = currentUser.id
+AND receiverRole = 'customer'
+
+
+AND ensure messages sent from mechanics are included:
+
+AND senderRole = 'mechanic'
+
+
+This guarantees mechanic messages appear in the user inbox.
+
+4. FIX BUBBLE ALIGNMENT BASED ON ROLES
+
+For the USER side:
+
+senderRole === "mechanic" → show on LEFT
+
+senderRole === "customer" → show on RIGHT
+
+For the MECHANIC side:
+
+senderRole === "mechanic" → show on RIGHT
+
+senderRole === "customer" → show on LEFT
+
+This ensures both inboxes display messages correctly.
+
+5. Ensure mechanic and user messaging remain fully separate
+
+Mechanic messages must NOT appear in:
+
+Vizo messages
+
+User-to-user messages
+
+Customer's normal inbox
+
+They must only appear in the Mechanic → Customer inbox tab.
+
+6. After sending a message, update both sides
+
+Mechanic side:
+
+appendMessageToUI();
+
+
+Customer side:
+
+refreshMechanicMessages();
+
+
+This ensures real-time update.
+
+✅ EXPECTED FIX
+
+After implementing all changes:
+
+✔ Mechanic messages will correctly appear in the user's “Mechanic Messages” inbox
+✔ User will be able to reply back to the mechanic
+✔ No more messages stuck on the mechanic side only
+✔ No more role confusion or wrong conversation IDs
+✔ Messaging pipelines stay fully separated and clean
