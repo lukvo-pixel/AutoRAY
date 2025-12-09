@@ -396,8 +396,8 @@ export default function MechanicMessagesPage() {
                   ) : (
                     <div className="space-y-4">
                       {messages.map((msg: any) => {
-                        // Check senderRole to determine if this message is from the current mechanic
-                        const isMe = msg.senderRole === "mechanic";
+                        // Compare senderId to current user ID for proper alignment
+                        const isSentByCurrentUser = msg.senderId === currentUser?.id;
                         let bookingData: any = null;
                         
                         // Check if this is a booking receipt message - either by type field or by content structure
@@ -431,20 +431,20 @@ export default function MechanicMessagesPage() {
                         return (
                           <div
                             key={msg.id}
-                            className={`flex gap-2 mb-4 ${isMe ? "justify-end" : "justify-start"}`}
+                            className={`flex gap-2 mb-4 ${isSentByCurrentUser ? "justify-end" : "justify-start"}`}
                             data-testid={`message-${msg.id}`}
                           >
                             <div className={`max-w-[60%] lg:max-w-[70%]`}>
                               <div
                                 className={`rounded-2xl px-4 py-2 text-sm break-words backdrop-blur-sm border ${
-                                  isMe
+                                  isSentByCurrentUser
                                     ? "bg-cyan-500/15 border-cyan-500/40 text-cyan-100 shadow-lg shadow-cyan-500/20"
                                     : "bg-white/10 border-white/20 text-white/90 shadow-lg shadow-white/10"
                                 }`}
                               >
                                 <p className="leading-snug">{msg.content}</p>
                               </div>
-                              <div className={`text-xs text-white/50 mt-1 px-2 ${isMe ? "text-right" : ""}`}>
+                              <div className={`text-xs text-white/50 mt-1 px-2 ${isSentByCurrentUser ? "text-right" : ""}`}>
                                 {formatMessageDate(new Date(msg.createdAt))}
                               </div>
                             </div>

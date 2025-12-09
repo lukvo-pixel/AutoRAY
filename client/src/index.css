@@ -775,6 +775,16 @@ body {
 }
 
 @layer components {
+  .bubble-right {
+    align-self: flex-end;
+    text-align: right;
+  }
+
+  .bubble-left {
+    align-self: flex-start;
+    text-align: left;
+  }
+
   .hover-elevate {
     transition: all 0.2s ease-in-out;
   }

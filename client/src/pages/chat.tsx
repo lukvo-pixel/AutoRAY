@@ -1039,9 +1039,8 @@ export default function ChatPage() {
                   ) : (
                     <div className="space-y-1 flex flex-col">
                       {messages.map((msg: any, idx: number) => {
-                        // For mechanic tab: use senderRole for proper bubble alignment
-                        // Customer messages show on right, mechanic messages on left
-                        const isMe = msg.senderRole === "customer" || msg.senderRole === "client";
+                        // For mechanic tab: compare senderId to current user ID for alignment
+                        const isSentByCurrentUser = msg.senderId === user?.id;
                         const showTimestamp = idx === 0 || (messages[idx-1] && new Date(messages[idx-1].createdAt).getTime() - new Date(msg.createdAt).getTime() > 600000);
                         
                         // Check for booking receipt messages - either by type field or by content structure
@@ -1080,14 +1079,14 @@ export default function ChatPage() {
                                 <span className="message-timestamp">{format(new Date(msg.createdAt), "h:mm a")}</span>
                               </div>
                             )}
-                            <div className={`flex ${isMe ? "justify-end" : "justify-start"} px-2 py-2 group`}>
-                              <div className={`${isMe ? "user-message" : "ai-message"}`}>
+                            <div className={`flex ${isSentByCurrentUser ? "justify-end" : "justify-start"} px-2 py-2 group`}>
+                              <div className={`${isSentByCurrentUser ? "user-message" : "ai-message"}`}>
                                 {msg.type === "image" && msg.imageUrl ? (
                                   <img src={msg.imageUrl} alt="Message" className="max-w-xs rounded-lg" style={{ maxHeight: '300px', objectFit: 'contain' }} />
                                 ) : (
                                   <p className="break-words">{msg.content || ''}</p>
                                 )}
-                                {isMe && (
+                                {isSentByCurrentUser && (
                                   <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
                                     {msg.readAt ? (
                                       <>
@@ -1101,7 +1100,7 @@ export default function ChatPage() {
                                     )}
                                   </div>
                                 )}
-                                {!isMe && msg.createdAt && (
+                                {!isSentByCurrentUser && msg.createdAt && (
                                   <div className="flex items-center justify-end gap-1 mt-0.5 text-xs opacity-70">
                                     {msg.readAt ? (
                                       <CheckCheck className="h-2.5 w-2.5" data-testid={`read-receipt-${msg.id}`} />
@@ -1113,7 +1112,7 @@ export default function ChatPage() {
                                   </div>
                                 )}
                               </div>
-                              {isMe && (
+                              {isSentByCurrentUser && (
                                 <Button
                                   size="icon"
                                   variant="ghost"
