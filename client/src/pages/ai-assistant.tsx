@@ -1104,7 +1104,9 @@ export default function AIAssistant() {
                   value={chatMessage}
                   onChange={(e) => setChatMessage(e.target.value)}
                   onKeyDown={(e) => {
+                    console.log('[EvoSync] onKeyDown triggered, key:', e.key);
                     if (e.key === 'Enter' && !e.shiftKey) {
+                      console.log('[EvoSync] Enter key pressed - calling sendMessage()');
                       e.preventDefault();
                       sendMessage();
                     }
