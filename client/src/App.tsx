@@ -418,7 +418,7 @@ function AppContent() {
           <RecommendationProvider>
             <MechanicProvider>
               <SidebarProvider style={style as React.CSSProperties}>
-              <div className="flex w-screen h-screen overflow-hidden">
+              <div className="flex w-full h-full overflow-hidden">
                 <AppSidebar />
               <div className="flex flex-col flex-1 min-h-0">
                 <nav className="w-full px-8 py-4 flex items-center justify-between backdrop-blur-2xl bg-white/5 border-b border-white/10 shadow-[0_0_25px_rgba(0,0,0,0.25)] sticky top-0 z-50 flex-shrink-0">
