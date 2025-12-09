@@ -143,7 +143,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
             senderAvatar: sender?.profileImage || null,
             messagePreview: message.content?.substring(0, 100) || 'New message',
             conversationId: message.conversationId,
-            channel: channel as "vizo" | "mechanic"
+            channel: channel as "vizo" | "mechanic",
+            messageId: payload.id // Pass message ID for robust deduplication
           });
         } else {
           console.error('[NotificationContext] addBannerRef.current is null!');

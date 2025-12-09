@@ -4,6 +4,11 @@ import { createContext, useContext, useState, useCallback, ReactNode } from "rea
 let recentBannerKeys = new Map<string, number>();
 const BANNER_DEDUP_WINDOW_MS = 1000; // Only allow one banner per (senderId, conversationId) within 1000ms
 
+// GLOBAL: Track message IDs that have already triggered notifications
+// This provides robust deduplication even if the same message event arrives multiple times
+const notifiedMessageIds = new Set<string>();
+const MAX_NOTIFIED_IDS = 500; // Limit size to prevent memory growth
+
 export interface BannerNotification {
   id: string;
   senderId: string;
@@ -13,6 +18,7 @@ export interface BannerNotification {
   conversationId: string;
   channel: "vizo" | "mechanic";
   timestamp: Date;
+  messageId?: string; // Original message ID for deduplication
 }
 
 interface BannerNotificationContextType {
@@ -30,7 +36,25 @@ export function BannerNotificationProvider({ children }: { children: ReactNode }
   const addBannerNotification = useCallback((notification: Omit<BannerNotification, "id" | "timestamp">) => {
     console.log('[BannerContext] addBannerNotification called:', notification);
     
-    // DEDUP: Check if same sender/conversation notified recently
+    // DEDUP LAYER 1: Check if this exact message ID was already notified
+    if (notification.messageId) {
+      if (notifiedMessageIds.has(notification.messageId)) {
+        console.log('[BannerContext] Skipping - message ID already notified:', notification.messageId);
+        return;
+      }
+      
+      // Add to notified set
+      notifiedMessageIds.add(notification.messageId);
+      
+      // Prevent memory growth - if too many entries, clear oldest half
+      if (notifiedMessageIds.size > MAX_NOTIFIED_IDS) {
+        const idsArray = Array.from(notifiedMessageIds);
+        const toRemove = idsArray.slice(0, Math.floor(MAX_NOTIFIED_IDS / 2));
+        toRemove.forEach(id => notifiedMessageIds.delete(id));
+      }
+    }
+    
+    // DEDUP LAYER 2: Check if same sender/conversation notified recently
     const bannerKey = `${notification.senderId}:${notification.conversationId}`;
     const lastTime = recentBannerKeys.get(bannerKey);
     const now = Date.now();
