@@ -119,6 +119,10 @@ export default function AIAssistant() {
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
+
+      // Auto-send image to AI for analysis
+      const analysisPrompt = `Please analyze this image and provide relevant insights for my vehicle maintenance.`;
+      chatMutation.mutate({ message: analysisPrompt, files: [] });
     } catch (error: any) {
       toast({
         title: 'Upload Failed',
