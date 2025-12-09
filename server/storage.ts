@@ -228,6 +228,7 @@ export interface IStorage {
   markConversationAsRead(conversationId: string, userId: string): Promise<void>;
   getUnreadConversationCount(conversationId: string, userId: string): Promise<number>;
   getVizoUnreadConversationCount(conversationId: string, userId: string): Promise<number>;
+  markVizoMessagesAsRead(conversationId: string, userId: string): Promise<void>;
   getUnreadCount(mechanicId: string, limit?: number): Promise<number>;
   markMessageAsNotified(messageId: string): Promise<void>;
   getUnnotifiedMessages(userId: string): Promise<any[]>;
@@ -1233,12 +1234,17 @@ export class DatabaseStorage implements IStorage {
       .where(eq(vizoMessages.conversationId, conversationId));
   }
 
-  // Mark vizo messages as read
-  async markVizoMessagesAsRead(conversationId: string): Promise<void> {
+  // Mark vizo messages as read - only mark messages sent TO the user
+  async markVizoMessagesAsRead(conversationId: string, userId: string): Promise<void> {
     await db
       .update(vizoMessages)
       .set({ read: 1, isRead: 1, status: "read", readAt: new Date() })
-      .where(eq(vizoMessages.conversationId, conversationId));
+      .where(
+        and(
+          eq(vizoMessages.conversationId, conversationId),
+          not(eq(vizoMessages.senderId, userId))
+        )
+      );
   }
 
   // Mark chat messages as delivered
