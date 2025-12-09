@@ -126,7 +126,7 @@ export default function ChatPage() {
           });
           // Force immediate refetch to sync with server
           queryClient.setQueryData(["/api/chat/unread/mechanic"], 0);
-          queryClient.refetchQueries({ queryKey: ["/api/chat/unread/mechanic"] });
+          refetchMechanicConversations();
         } else {
           queryClient.setQueryData(["/messages/vizo"], (old: any) => {
             if (!Array.isArray(old)) return old;
@@ -136,13 +136,13 @@ export default function ChatPage() {
           });
           // Force immediate refetch to sync with server
           queryClient.setQueryData(["/api/chat/unread/vizo"], 0);
-          queryClient.refetchQueries({ queryKey: ["/api/chat/unread/vizo"] });
+          refetchVizoConversations();
         }
       } catch (e) {
         // Silently fail if endpoint doesn't exist
       }
     }
-  }, [selectedConversation, activeTab, setActiveConversation, setNotificationActiveTab]);
+  }, [selectedConversation, activeTab, setActiveConversation, setNotificationActiveTab, refetchMechanicConversations, refetchVizoConversations]);
 
   // Clear caches and reset state when tab switches
   useEffect(() => {
