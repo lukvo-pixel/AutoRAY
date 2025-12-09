@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,7 +51,6 @@ function formatConversationDate(date: Date) {
 }
 
 export default function MechanicMessagesPage() {
-  const { toast } = useToast();
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [messageInput, setMessageInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -98,12 +96,6 @@ export default function MechanicMessagesPage() {
       });
     },
     onSuccess: () => {
-      const preview = messageInput.trim().slice(0, 50);
-      toast({
-        title: "Message Sent",
-        description: preview,
-        duration: 3000,
-      });
       queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations", selectedConversation, "messages"] });
       queryClient.invalidateQueries({ queryKey: ["/api/chat/mechanic/conversations"] });
       setMessageInput("");

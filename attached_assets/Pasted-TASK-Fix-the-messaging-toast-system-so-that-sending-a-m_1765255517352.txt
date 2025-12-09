@@ -1,0 +1,122 @@
+TASK:
+Fix the messaging toast system so that sending a message NEVER triggers a toast, and only incoming messages trigger a toast.
+
+The current behavior still shows a toast when I send a message, which is incorrect.
+
+Make the following required changes:
+
+🔥 1. REMOVE all toast calls from ANY sendMessage() function
+
+Search the entire project for ANY code like:
+
+showToast({ title: "Message Sent", ... });
+
+
+or
+
+showToast(...)
+
+
+inside message sending code.
+
+DELETE EVERY INSTANCE of toast usage inside:
+
+user sendMessage
+
+mechanic sendMessage
+
+unified sendMessage
+
+any mutation handler
+
+any optimistic update block
+
+Sending a message MUST NEVER fire a toast.
+
+🔥 2. Toasts MUST ONLY be triggered in the “message received” event listener
+
+Find the part of the code that listens for new messages coming from the server, usually:
+
+WebSocket onmessage
+
+useMessages subscription
+
+Supabase/Firestore realtime listener
+
+Pusher/Ably listener
+
+backend event stream
+
+Inside that listener, wrap the toast call with this:
+
+if (incomingMessage.senderId !== currentUser.id) {
+  showToast({
+    title: incomingMessage.senderName || "New Message",
+    description: incomingMessage.content,
+  });
+}
+
+
+This ensures:
+
+✔ Toast only fires when someone ELSE sends a message
+❌ Toast never fires when currentUser sends a message
+🔥 3. FORCE the check to use !== currentUser.id everywhere
+
+If any previous logic used:
+
+senderRole
+
+receiverRole
+
+userType
+
+currentUserRole
+
+DELETE them.
+
+Replace them ALL with:
+
+incomingMessage.senderId !== currentUser.id
+
+
+This is the only reliable check.
+
+🔥 4. Disable ALL “local echo” toast triggers
+
+Some codebases trigger toast on local echo before storing message.
+
+Search & remove:
+
+showToast(...)
+
+
+in:
+
+message mutation handlers
+
+optimistic UI updates
+
+local caching code
+
+These MUST be removed.
+
+🔥 5. Apply this fix to BOTH UIs
+
+You MUST update:
+
+✔ Customer Messages
+✔ Mechanic Messages
+✔ Any shared messaging hook or component
+
+No part of the system should show a toast for outgoing messages.
+
+🎯 FINAL EXPECTED RESULT
+
+After applying this fix:
+
+✔ When I send a message → NO toast appears
+✔ When someone else sends ME a message → toast appears
+✔ Toasts no longer duplicate
+✔ Fix works for every account and every messaging screen
+✔ Messaging behaves like a real chat app (WhatsApp / Instagram / Messenger)

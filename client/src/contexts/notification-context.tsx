@@ -43,6 +43,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   const activeConversationRef = useRef<string | null>(null);
   const activeTabRef = useRef<"vizo" | "mechanic">("vizo");
   const addBannerRef = useRef<any>(null);
+  const currentUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     activeConversationRef.current = activeConversation;
@@ -89,6 +90,11 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     // Handle both 'new_message' and 'new_notification' event types for message delivery
     if ((event.type === 'new_message' || (event.type === 'new_notification' && event.payload?.type === 'message')) && event.payload) {
       const payload = event.payload;
+      // Only process incoming messages (not messages from current user)
+      if (payload.senderId === currentUserIdRef.current) {
+        return;
+      }
+      
       // For chat messages (mechanic channel), default to 'mechanic' if channel is missing
       // This ensures messages route to the correct conversation list
       const messageChannel = payload.channel || (payload.conversationId ? 'mechanic' : 'vizo');
@@ -318,13 +324,13 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       wsConnected,
       sendMarkRead
     }}>
-      <WebSocketConnector connect={connect} disconnect={disconnect} addBannerRef={addBannerRef} />
+      <WebSocketConnector connect={connect} disconnect={disconnect} addBannerRef={addBannerRef} currentUserIdRef={currentUserIdRef} />
       {children}
     </NotificationContext.Provider>
   );
 }
 
-function WebSocketConnector({ connect, disconnect, addBannerRef }: { connect: (userId: string) => void; disconnect: () => void; addBannerRef: React.MutableRefObject<any> }) {
+function WebSocketConnector({ connect, disconnect, addBannerRef, currentUserIdRef }: { connect: (userId: string) => void; disconnect: () => void; addBannerRef: React.MutableRefObject<any>; currentUserIdRef: React.MutableRefObject<string | null> }) {
   const { addBannerNotification } = useBannerNotification();
   const connectedUserIdRef = useRef<string | null>(null);
   
@@ -338,11 +344,13 @@ function WebSocketConnector({ connect, disconnect, addBannerRef }: { connect: (u
 
   useEffect(() => {
     if (user?.id) {
+      currentUserIdRef.current = user.id;
       if (connectedUserIdRef.current !== user.id) {
         connectedUserIdRef.current = user.id;
         connect(user.id);
       }
     } else if (connectedUserIdRef.current !== null) {
+      currentUserIdRef.current = null;
       connectedUserIdRef.current = null;
       disconnect();
     }
