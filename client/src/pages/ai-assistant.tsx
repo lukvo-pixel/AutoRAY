@@ -382,7 +382,7 @@ export default function AIAssistant() {
     },
   });
 
-  const sendMessage = useCallback(() => {
+  const sendMessage = useCallback(async () => {
     console.log('[EvoSync Debug] sendMessage called');
     
     // Read current state values at time of execution
@@ -403,13 +403,24 @@ export default function AIAssistant() {
     const files = currentAttachments.map(att => att.file);
     console.log('[EvoSync Debug] Extracted files:', files.length);
 
+    // Convert first image to data URL for persistent display in chat bubble
+    let persistentImageUrl: string | undefined;
+    if (currentAttachments.length > 0) {
+      const file = currentAttachments[0].file;
+      persistentImageUrl = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.readAsDataURL(file);
+      });
+    }
+
     // Optimistically add user message to display immediately
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
       role: 'user',
       content: currentMessage || (files.length > 0 ? `Shared ${files.length} image(s)` : ''),
       createdAt: new Date().toISOString(),
-      imageUrl: currentAttachments.length > 0 ? currentAttachments[0].preview : undefined,
+      imageUrl: persistentImageUrl,
     };
     
     setDisplayMessages(prev => {
@@ -425,7 +436,7 @@ export default function AIAssistant() {
       files 
     });
     
-    // Clear input and attachments
+    // Clear input and attachments - safe to revoke blob URLs now since we use data URL in message
     setChatMessage("");
     currentAttachments.forEach(att => URL.revokeObjectURL(att.preview));
     setPendingAttachments([]);
