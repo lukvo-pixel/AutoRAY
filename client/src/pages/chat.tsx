@@ -274,27 +274,36 @@ export default function ChatPage() {
     },
     onSuccess: async (message: any) => {
       const preview = messageInput.trim().slice(0, 50);
-      // Show "Message Sent" toast only for mechanic messages, not vizo
-      if (activeTab !== "vizo") {
+      setMessageInput("");
+      
+      if (activeTab === "vizo") {
+        // For Vizo: show brief notification, don't update conversation list
+        toast({
+          title: "Sent",
+          duration: 2000,
+        });
+        // Only add to current message thread, don't refresh conversation list
+        queryClient.setQueryData(["/api/vizo/messages", selectedConversation, "messages"], (old: any) => {
+          if (!old || !old.messages) return old;
+          return {
+            ...old,
+            messages: [...old.messages, { ...message, channel: "vizo" }]
+          };
+        });
+      } else {
+        // For mechanic: show detailed notification and update conversation list
         toast({
           title: "Message Sent",
           description: preview,
           duration: 3000,
         });
-      }
-      setMessageInput("");
-      // Optimistically add message to cache - DO NOT refetch as it will overwrite this
-      queryClient.setQueryData([activeTab === "vizo" ? "/api/vizo/messages" : "/api/chat/conversations", selectedConversation, "messages"], (old: any) => {
-        if (!old || !old.messages) return old;
-        return {
-          ...old,
-          messages: [...old.messages, { ...message, channel: activeTab === "vizo" ? "vizo" : "mechanic" }]
-        };
-      });
-      // Invalidate conversation list so it refreshes next time (updates lastMessageAt, unread counts)
-      if (activeTab === "vizo") {
-        queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
-      } else {
+        queryClient.setQueryData(["/api/chat/conversations", selectedConversation, "messages"], (old: any) => {
+          if (!old || !old.messages) return old;
+          return {
+            ...old,
+            messages: [...old.messages, { ...message, channel: "mechanic" }]
+          };
+        });
         queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
       }
     },
