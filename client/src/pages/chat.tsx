@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useNotification } from "@/contexts/notification-context";
+import { useMechanicContext } from "@/contexts/mechanic-context";
 import { MessageCircle, Send, ArrowLeft, Wrench, Clock, Star, Users, Film, Check, CheckCheck, Plus, Trash2, TrashIcon, Wifi, WifiOff } from "lucide-react";
 import { format, isToday, isYesterday } from "date-fns";
 import { MentionAutocomplete } from "@/components/mention-autocomplete";
@@ -166,6 +167,18 @@ export default function ChatPage() {
   const { data: user } = useQuery<{ id: string }>({
     queryKey: ["/api/auth/user"],
   });
+
+  // Get activeRole from mechanic context for message alignment
+  const { activeRole, setActiveRole, hasShop } = useMechanicContext();
+  
+  // Update activeRole when switching tabs in chat page
+  useEffect(() => {
+    if (activeTab === "mechanic" && hasShop) {
+      setActiveRole("mechanic");
+    } else if (activeTab === "vizo") {
+      setActiveRole("customer");
+    }
+  }, [activeTab, hasShop, setActiveRole]);
 
   // WebSocket connection is handled by NotificationContext
   const { wsConnected, sendMarkRead } = useNotification();
@@ -980,8 +993,8 @@ export default function ChatPage() {
                   ) : (
                     <div className="space-y-1 flex flex-col">
                       {messages.map((msg: any, idx: number) => {
-                        // For mechanic tab: use senderRole for alignment (mechanic=right, customer=left)
-                        const isSentByCurrentUser = msg.senderRole === "mechanic";
+                        // For mechanic tab: align right if senderRole matches activeRole
+                        const isSentByCurrentUser = msg.senderRole === activeRole;
                         
                         // Grouping logic: check if same sender within 2 minutes
                         const isGrouped = idx > 0 && 
