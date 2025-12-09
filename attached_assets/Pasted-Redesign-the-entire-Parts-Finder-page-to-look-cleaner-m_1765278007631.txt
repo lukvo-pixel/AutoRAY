@@ -1,0 +1,86 @@
+Redesign the entire Parts Finder page to look cleaner, more modern, and premium, using a dark + glass aesthetic that matches the rest of EvoSync. The current layout feels flat and outdated—make it look like a futuristic Apple-style dashboard.
+
+GOALS:
+- Make everything dark, glassy, and elegant
+- Reduce visual clutter
+- Improve spacing and structure
+- Make the hero section premium and minimal
+- Make search filters easier to read and interact with
+- Remove oversized elements that stretch too wide
+
+APPLY THESE CHANGES:
+
+1. PAGE BACKGROUND:
+- Use a dark gradient background with subtle vignette
+  Example: radial-gradient(ellipse at top, #0f1115, #07080c 80%)
+- Add very soft noise/texture for realism.
+
+2. HERO SECTION (Find Your Perfect Part):
+- Convert into a glass card centered horizontally.
+- Glass card style:
+  background: rgba(20, 25, 30, 0.55)
+  backdrop-blur: 14px
+  border: 1px solid rgba(255,255,255,0.06)
+  border-radius: 18px
+- Replace large search icon with a minimal thin-line icon.
+- Make text smaller and more elegant.
+- Reduce vertical padding by 25%.
+
+3. POPULAR SEARCHES:
+- Convert tags into glass pills:
+  background: rgba(255,255,255,0.05)
+  border: 1px solid rgba(255,255,255,0.08)
+  border-radius: 999px
+  padding: 6px 16px
+- Add hover animation: subtle glow or lift.
+
+4. FILTERS SECTION:
+- Move filters into a single glass panel instead of a wide horizontal section.
+- Each filter (City, Year, Mileage, Body Type, Fuel, Transmission) should be grouped with a clean title.
+- Inputs should be small glass fields:
+  background: rgba(255,255,255,0.06)
+  border-radius: 10px
+  backdrop-blur: 10px
+- Remove thick borders.
+
+5. RETAILER BUTTON ROW (AutoZone, O’Reilly, etc.):
+- Turn each retailer icon into:
+  background: rgba(255,255,255,0.05)
+  border: 1px solid rgba(255,255,255,0.08)
+  border-radius: 12px
+  padding: 12px
+- Slight hover highlight.
+- Space them evenly using a grid, not a horizontal overflow.
+
+6. SEARCH BAR:
+- Make the search bar a wide glass pill.
+- Add a subtle inner glow.
+- Placeholder text should be brighter white with 50% opacity.
+
+7. RESULTS SECTION:
+- Convert results area into a semi-transparent glass container.
+- If no results are found, display a modern empty state:
+  - minimal icon
+  - soft text
+  - suggestion text smaller and muted
+
+8. SUGGESTED CATEGORIES:
+- Turn the category boxes into:
+  background: rgba(255,255,255,0.05)
+  border-radius: 12px
+  border: 1px solid rgba(255,255,255,0.05)
+- Use a 2-row, clean grid layout.
+- Remove bulky spacing.
+
+9. COLOR RULES:
+- No bright colors.
+- Only use subtle cyan (10–20% saturation) for accents.
+- Keep everything dark glass + minimal glow.
+
+Make the final design feel like:
+- macOS Control Center
+- Tesla UI
+- BMW iDrive
+- Apple’s frosted-glass design
+
+Do not change functionality or backend logic—just completely overhaul the visual layout, spacing, typography, and component styling.

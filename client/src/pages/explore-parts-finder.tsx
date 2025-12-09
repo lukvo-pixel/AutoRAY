@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Zap, Loader2, ExternalLink, Star, Truck, MapPin, AlertTriangle, Wrench, Shield, HelpCircle, ChevronDown } from "lucide-react";
+import { Search, Zap, Loader2, ExternalLink, Star, Truck, MapPin, AlertTriangle, Wrench, Shield, HelpCircle } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { motion } from "framer-motion";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -212,73 +212,79 @@ export default function ExplorePartsFinder() {
   const isTrustedRetailer = (tier: string) => tier === "A" || tier === "B";
 
   return (
-    <div className="min-h-screen p-4 md:p-6 max-w-7xl mx-auto space-y-6">
-      {/* Header with Tagline */}
-      <motion.div className="space-y-1 md:space-y-2" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-        <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-cyan-400 to-blue-400 bg-clip-text text-transparent">
-          Parts Finder
-        </h1>
-        <p className="text-muted-foreground text-sm md:text-base">
-          Real-time comparison across national stores, online retailers, and local marketplaces
-        </p>
-      </motion.div>
-
-      {/* Supplier Logos Carousel */}
-      {!submitted && (
-        <motion.div className="overflow-hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
-          <div className="flex gap-4 md:gap-6 pb-4 overflow-x-auto scrollbar-hide">
-            {SUPPLIERS.map((supplier, idx) => (
-              <motion.div
-                key={idx}
-                className="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-lg bg-background/50 border border-primary/20 hover:border-primary/50 transition-colors"
-                whileHover={{ scale: 1.05 }}
-              >
-                <span className="text-lg md:text-xl">{supplier.logo}</span>
-                <span className="text-xs md:text-sm text-muted-foreground whitespace-nowrap">{supplier.name}</span>
-              </motion.div>
-            ))}
-          </div>
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-4 md:p-6 max-w-7xl mx-auto space-y-6 relative overflow-hidden">
+      {/* Vignette background */}
+      <div className="fixed inset-0 bg-radial-gradient pointer-events-none" style={{
+        backgroundImage: 'radial-gradient(circle at center, transparent 0%, rgba(15,23,42,0.8) 100%)'
+      }} />
+      
+      <div className="relative z-10">
+        {/* Header with Tagline */}
+        <motion.div className="space-y-1 md:space-y-2" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+          <h1 className="text-3xl md:text-4xl font-bold text-white/90">
+            Parts Finder
+          </h1>
+          <p className="text-slate-400 text-sm md:text-base">
+            Real-time comparison across national stores, online retailers, and local marketplaces
+          </p>
         </motion.div>
-      )}
+
+        {/* Supplier Logos Carousel */}
+        {!submitted && (
+          <motion.div className="overflow-hidden mt-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
+            <div className="flex gap-3 md:gap-4 pb-4 overflow-x-auto scrollbar-hide">
+              {SUPPLIERS.map((supplier, idx) => (
+                <motion.div
+                  key={idx}
+                  className="flex-shrink-0 flex items-center gap-2 px-3 py-2 rounded-xl backdrop-blur-md border border-white/5 bg-white/[0.03] hover:bg-white/[0.08] transition-colors"
+                  whileHover={{ scale: 1.05 }}
+                >
+                  <span className="text-lg md:text-xl">{supplier.logo}</span>
+                  <span className="text-xs md:text-sm text-slate-300 whitespace-nowrap">{supplier.name}</span>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        )}
 
       {/* Location Section */}
       <motion.div className="space-y-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
         {!userLocation || isEditingLocation ? (
-          <Card className="p-4 bg-background/50 border-primary/20">
+          <div className="p-4 rounded-xl backdrop-blur-md border border-white/10 bg-white/[0.05]">
             <div className="space-y-3">
               <div className="flex items-center gap-2 mb-3">
-                <MapPin className="h-4 w-4 text-primary" />
-                <label className="text-sm font-semibold text-foreground">Search Location</label>
+                <MapPin className="h-4 w-4 text-slate-300" />
+                <label className="text-sm font-semibold text-white/80">Search Location</label>
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <label className="text-xs text-muted-foreground mb-1 block">City</label>
+                  <label className="text-xs text-slate-400 mb-1 block">City</label>
                   <Input
                     placeholder="San Jose"
                     value={editCity}
                     onChange={(e) => setEditCity(e.target.value)}
-                    className="text-sm"
+                    className="text-sm bg-white/[0.05] border-white/10 text-white placeholder:text-slate-500"
                     data-testid="input-location-city"
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-muted-foreground mb-1 block">State</label>
+                  <label className="text-xs text-slate-400 mb-1 block">State</label>
                   <Input
                     placeholder="CA"
                     value={editState}
                     onChange={(e) => setEditState(e.target.value)}
                     maxLength={2}
-                    className="text-sm"
+                    className="text-sm bg-white/[0.05] border-white/10 text-white placeholder:text-slate-500"
                     data-testid="input-location-state"
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-muted-foreground mb-1 block">ZIP</label>
+                  <label className="text-xs text-slate-400 mb-1 block">ZIP</label>
                   <Input
                     placeholder="95112"
                     value={editZip}
                     onChange={(e) => setEditZip(e.target.value)}
-                    className="text-sm"
+                    className="text-sm bg-white/[0.05] border-white/10 text-white placeholder:text-slate-500"
                     data-testid="input-location-zip"
                   />
                 </div>
@@ -293,13 +299,13 @@ export default function ExplorePartsFinder() {
                 Set Location
               </Button>
             </div>
-          </Card>
+          </div>
         ) : (
-          <motion.div className="flex items-center justify-between gap-3 px-4 py-3 bg-green-500/10 border border-green-500/20 rounded-lg" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+          <motion.div className="flex items-center justify-between gap-3 px-4 py-3 backdrop-blur-md border border-white/10 bg-white/[0.05] rounded-xl" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-green-400" />
-              <span className="text-sm text-muted-foreground">
-                Using your location: <span className="font-semibold text-foreground">{userLocation.city}, {userLocation.state} {userLocation.zip}</span>
+              <MapPin className="h-4 w-4 text-slate-300" />
+              <span className="text-sm text-slate-300">
+                Using your location: <span className="font-semibold text-white/90">{userLocation.city}, {userLocation.state} {userLocation.zip}</span>
               </span>
             </div>
             <Button
@@ -322,7 +328,7 @@ export default function ExplorePartsFinder() {
             <motion.div
               animate={{ scale: searchQuery ? 1.1 : 1 }}
               transition={{ duration: 0.3 }}
-              className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary pointer-events-none"
+              className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300 pointer-events-none"
             >
               <Search className="h-5 w-5" />
             </motion.div>
@@ -330,7 +336,7 @@ export default function ExplorePartsFinder() {
               placeholder={POPULAR_SEARCHES[currentPlaceholder]}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 h-11 md:h-12 text-base border-primary/30 focus:border-primary/60 hover:border-primary/50 transition-colors bg-background/50 backdrop-blur-sm shadow-lg"
+              className="pl-10 h-11 md:h-12 text-base border-white/10 focus:border-white/30 hover:border-white/20 transition-colors bg-white/[0.05] backdrop-blur-md text-white placeholder:text-slate-500"
               data-testid="input-part-search"
             />
           </div>
@@ -350,30 +356,29 @@ export default function ExplorePartsFinder() {
           className="space-y-6"
         >
           {/* Premium Empty State Card */}
-          <Card className="relative overflow-hidden p-8 md:p-12 text-center space-y-6 bg-gradient-to-br from-primary/10 via-purple-500/5 to-background border border-primary/30 shadow-xl">
-            <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/5 to-blue-500/5 pointer-events-none" />
+          <div className="relative overflow-hidden p-8 md:p-12 text-center space-y-6 bg-white/[0.04] backdrop-blur-md border border-white/10 rounded-2xl">
             <div className="relative space-y-6">
               <motion.div className="flex justify-center" animate={{ y: [0, -8, 0] }} transition={{ duration: 3, repeat: Infinity }}>
-                <div className="p-6 bg-primary/20 rounded-full backdrop-blur-sm border border-primary/30 shadow-lg">
-                  <Search className="h-12 w-12 text-cyan-400" />
+                <div className="p-6 bg-white/[0.08] rounded-full backdrop-blur-md border border-white/15">
+                  <Search className="h-12 w-12 text-slate-300" />
                 </div>
               </motion.div>
               <div className="space-y-2">
-                <h2 className="text-2xl md:text-3xl font-bold">Find Your Perfect Part</h2>
-                <p className="text-sm md:text-base text-muted-foreground max-w-md mx-auto">
+                <h2 className="text-2xl md:text-3xl font-bold text-white/90">Find Your Perfect Part</h2>
+                <p className="text-sm md:text-base text-slate-400 max-w-md mx-auto">
                   EvoSync analyzes cost, availability, delivery speed, and store reliability across 21+ suppliers
                 </p>
               </div>
 
               {/* Popular Searches */}
               <div className="space-y-3">
-                <p className="text-xs md:text-sm text-muted-foreground font-semibold">Popular Searches</p>
+                <p className="text-xs md:text-sm text-slate-400 font-semibold">Popular Searches</p>
                 <div className="flex flex-wrap justify-center gap-2">
                   {POPULAR_SEARCHES.map((search, idx) => (
                     <motion.button
                       key={idx}
                       onClick={() => handlePopularSearch(search)}
-                      className="px-3 md:px-4 py-1.5 md:py-2 text-xs md:text-sm rounded-full bg-background/50 border border-primary/30 hover:border-primary/60 hover:bg-primary/10 transition-all cursor-pointer backdrop-blur-sm"
+                      className="px-3 md:px-4 py-1.5 md:py-2 text-xs md:text-sm rounded-full bg-white/[0.05] border border-white/10 hover:border-white/20 hover:bg-white/[0.08] transition-all cursor-pointer backdrop-blur-sm text-slate-300"
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
                       data-testid={`button-popular-${search}`}
@@ -385,13 +390,13 @@ export default function ExplorePartsFinder() {
               </div>
 
               {/* How EvoSync Scores */}
-              <div className="pt-4 border-t border-primary/20">
-                <div className="inline-flex items-center gap-2 text-xs md:text-sm text-muted-foreground mb-3">
+              <div className="pt-4 border-t border-white/10">
+                <div className="inline-flex items-center gap-2 text-xs md:text-sm text-slate-400 mb-3">
                   <span>How EvoSync Scores</span>
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <HelpCircle className="h-4 w-4 cursor-help text-primary/60 hover:text-primary/100 transition-colors" />
+                        <HelpCircle className="h-4 w-4 cursor-help text-slate-500 hover:text-slate-300 transition-colors" />
                       </TooltipTrigger>
                       <TooltipContent className="max-w-xs">
                         <div className="space-y-2 text-xs">
@@ -406,17 +411,17 @@ export default function ExplorePartsFinder() {
                 </div>
               </div>
             </div>
-          </Card>
+          </div>
 
           {/* Suggested Categories */}
-          <Card className="p-6 md:p-8 bg-background/50 border border-primary/20 space-y-4">
-            <h3 className="font-semibold text-sm md:text-base">Suggested Categories</h3>
+          <div className="p-6 md:p-8 bg-white/[0.04] backdrop-blur-md border border-white/10 rounded-2xl space-y-4">
+            <h3 className="font-semibold text-sm md:text-base text-white/90">Suggested Categories</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {["Brakes", "Oil & Filters", "Batteries", "Tires", "Spark Plugs", "Wipers", "Coolant", "Air Filters"].map((cat, idx) => (
                 <motion.button
                   key={idx}
                   onClick={() => handlePopularSearch(cat.toLowerCase())}
-                  className="p-3 rounded-lg bg-primary/5 border border-primary/20 hover:bg-primary/10 hover:border-primary/40 transition-all text-xs md:text-sm font-medium"
+                  className="p-3 rounded-xl bg-white/[0.05] border border-white/10 hover:bg-white/[0.08] hover:border-white/20 transition-all text-xs md:text-sm font-medium text-slate-300"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
@@ -424,7 +429,7 @@ export default function ExplorePartsFinder() {
                 </motion.button>
               ))}
             </div>
-          </Card>
+          </div>
         </motion.div>
       ) : isLoading ? (
         <motion.div className="flex justify-center py-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -440,137 +445,139 @@ export default function ExplorePartsFinder() {
         </motion.div>
       ) : error || !response?.results?.length ? (
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <Card className="p-8 md:p-12 text-center bg-destructive/5 border-destructive/20 space-y-4">
-            <h2 className="text-xl md:text-2xl font-bold text-destructive">No Results Found</h2>
-            <p className="text-sm md:text-base text-muted-foreground">This part is often model-specific. Try adding your vehicle model or refining your search.</p>
+          <div className="p-8 md:p-12 text-center bg-white/[0.04] backdrop-blur-md border border-white/10 rounded-2xl space-y-4">
+            <h2 className="text-xl md:text-2xl font-bold text-white/90">No Results Found</h2>
+            <p className="text-sm md:text-base text-slate-400">This part is often model-specific. Try adding your vehicle model or refining your search.</p>
             <Button onClick={() => setSubmitted(false)} variant="outline" className="mt-4">
               Try Another Search
             </Button>
-          </Card>
+          </div>
         </motion.div>
       ) : (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
           {/* Best Deal Summary */}
           {response?.bestDealSummary && (
             <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-              <Card className="p-4 bg-gradient-to-r from-green-500/20 to-cyan-500/10 border-green-500/30 flex items-start gap-3 shadow-lg">
-                <Zap className="h-5 w-5 text-green-400 flex-shrink-0 mt-0.5" />
-                <p className="text-sm text-green-300">{response.bestDealSummary}</p>
-              </Card>
+              <div className="p-4 bg-white/[0.05] backdrop-blur-md border border-white/10 rounded-xl flex items-start gap-3">
+                <Zap className="h-5 w-5 text-slate-300 flex-shrink-0 mt-0.5" />
+                <p className="text-sm text-slate-300">{response.bestDealSummary}</p>
+              </div>
             </motion.div>
           )}
 
           {/* Marketplace Warning */}
           {response?.marketplaceWarning && (
             <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-              <Card className="p-4 bg-gradient-to-r from-yellow-500/20 to-orange-500/10 border-yellow-500/30 flex items-start gap-3 shadow-lg">
-                <AlertTriangle className="h-5 w-5 text-yellow-400 flex-shrink-0 mt-0.5" />
-                <p className="text-sm text-yellow-300">Most options are peer-to-peer – verify seller ratings carefully.</p>
-              </Card>
+              <div className="p-4 bg-white/[0.05] backdrop-blur-md border border-white/10 rounded-xl flex items-start gap-3">
+                <AlertTriangle className="h-5 w-5 text-slate-300 flex-shrink-0 mt-0.5" />
+                <p className="text-sm text-slate-300">Most options are peer-to-peer – verify seller ratings carefully.</p>
+              </div>
             </motion.div>
           )}
 
           {/* EvoSync Recommendations */}
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-            <Card className="p-6 md:p-8 bg-gradient-to-br from-cyan-500/20 via-blue-500/10 to-transparent border-cyan-500/30 space-y-4 shadow-xl">
+            <div className="p-6 md:p-8 bg-white/[0.04] backdrop-blur-md border border-white/10 rounded-2xl space-y-4">
               <div className="flex items-center gap-2">
                 <motion.div animate={{ rotate: [0, 15, -15, 0] }} transition={{ duration: 3, repeat: Infinity }}>
-                  <Zap className="h-5 w-5 text-cyan-400" />
+                  <Zap className="h-5 w-5 text-slate-300" />
                 </motion.div>
-                <h3 className="text-lg font-bold">EvoSync Recommendations</h3>
+                <h3 className="text-lg font-bold text-white/90">EvoSync Recommendations</h3>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                 {response?.topPick && (
-                  <motion.div className="bg-background/50 p-4 rounded-lg border border-cyan-500/40 space-y-2" whileHover={{ scale: 1.02 }}>
-                    <div className="text-xs font-semibold text-cyan-400">✨ Top Pick</div>
-                    <div className="font-bold">{response.topPick.store}</div>
-                    <div className="text-sm text-muted-foreground">Score: {response.topPick.evoScore}/100</div>
+                  <motion.div className="bg-white/[0.05] p-4 rounded-xl border border-white/10 space-y-2" whileHover={{ scale: 1.02 }}>
+                    <div className="text-xs font-semibold text-slate-300">Top Pick</div>
+                    <div className="font-bold text-white/90">{response.topPick.store}</div>
+                    <div className="text-sm text-slate-400">Score: {response.topPick.evoScore}/100</div>
                   </motion.div>
                 )}
                 {response?.bestValue && (
-                  <motion.div className="bg-background/50 p-4 rounded-lg border border-green-500/30 space-y-2" whileHover={{ scale: 1.02 }}>
-                    <div className="text-xs font-semibold text-green-400">💰 Best Value</div>
-                    <div className="font-bold">{response.bestValue.store}</div>
-                    <div className="text-sm text-cyan-400">${response.bestValue.price}</div>
+                  <motion.div className="bg-white/[0.05] p-4 rounded-xl border border-white/10 space-y-2" whileHover={{ scale: 1.02 }}>
+                    <div className="text-xs font-semibold text-slate-300">Best Value</div>
+                    <div className="font-bold text-white/90">{response.bestValue.store}</div>
+                    <div className="text-sm text-slate-300">${response.bestValue.price}</div>
                   </motion.div>
                 )}
                 {response?.bestQuality && (
-                  <motion.div className="bg-background/50 p-4 rounded-lg border border-purple-500/30 space-y-2" whileHover={{ scale: 1.02 }}>
-                    <div className="text-xs font-semibold text-purple-400">⭐ Best Quality</div>
-                    <div className="font-bold">{response.bestQuality.store}</div>
-                    <div className="text-sm text-purple-400">{response.bestQuality.rating}/5 • {response.bestQuality.warrantyType}</div>
+                  <motion.div className="bg-white/[0.05] p-4 rounded-xl border border-white/10 space-y-2" whileHover={{ scale: 1.02 }}>
+                    <div className="text-xs font-semibold text-slate-300">Best Quality</div>
+                    <div className="font-bold text-white/90">{response.bestQuality.store}</div>
+                    <div className="text-sm text-slate-400">{response.bestQuality.rating}/5 • {response.bestQuality.warrantyType}</div>
                   </motion.div>
                 )}
                 {response?.fastestDelivery && (
-                  <motion.div className="bg-background/50 p-4 rounded-lg border border-orange-500/30 space-y-2" whileHover={{ scale: 1.02 }}>
-                    <div className="text-xs font-semibold text-orange-400">🚀 Fastest</div>
-                    <div className="font-bold">{response.fastestDelivery.store}</div>
-                    <div className="text-sm text-orange-400">{response.fastestDelivery.pickupEtaHours ? `${response.fastestDelivery.pickupEtaHours}h pickup` : `${response.fastestDelivery.deliveryDays}d delivery`}</div>
+                  <motion.div className="bg-white/[0.05] p-4 rounded-xl border border-white/10 space-y-2" whileHover={{ scale: 1.02 }}>
+                    <div className="text-xs font-semibold text-slate-300">Fastest</div>
+                    <div className="font-bold text-white/90">{response.fastestDelivery.store}</div>
+                    <div className="text-sm text-slate-400">{response.fastestDelivery.pickupEtaHours ? `${response.fastestDelivery.pickupEtaHours}h pickup` : `${response.fastestDelivery.deliveryDays}d delivery`}</div>
                   </motion.div>
                 )}
               </div>
-            </Card>
+            </div>
           </motion.div>
 
           {/* Filters & Sort */}
-          <motion.div className="flex flex-wrap gap-2 md:gap-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="w-40 h-10" data-testid="select-sort">
-                <SelectValue placeholder="Sort by..." />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="evoScore">AI Score (Best)</SelectItem>
-                <SelectItem value="price">Price (Low to High)</SelectItem>
-                <SelectItem value="rating">Rating (High to Low)</SelectItem>
-                <SelectItem value="delivery">Fastest Delivery</SelectItem>
-              </SelectContent>
-            </Select>
+          <motion.div className="p-4 bg-white/[0.04] backdrop-blur-md border border-white/10 rounded-xl space-y-3" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="flex flex-wrap gap-2">
+              <Select value={sortBy} onValueChange={setSortBy}>
+                <SelectTrigger className="w-40 h-10 bg-white/[0.05] border-white/10 text-white" data-testid="select-sort">
+                  <SelectValue placeholder="Sort by..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="evoScore">AI Score (Best)</SelectItem>
+                  <SelectItem value="price">Price (Low to High)</SelectItem>
+                  <SelectItem value="rating">Rating (High to Low)</SelectItem>
+                  <SelectItem value="delivery">Fastest Delivery</SelectItem>
+                </SelectContent>
+              </Select>
 
-            <Select value={filterType} onValueChange={setFilterType}>
-              <SelectTrigger className="w-40 h-10" data-testid="select-type">
-                <SelectValue placeholder="Filter by type..." />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Sources</SelectItem>
-                <SelectItem value="retailer">Retailers</SelectItem>
-                <SelectItem value="specialty">Specialty</SelectItem>
-                <SelectItem value="marketplace">Marketplaces</SelectItem>
-              </SelectContent>
-            </Select>
+              <Select value={filterType} onValueChange={setFilterType}>
+                <SelectTrigger className="w-40 h-10 bg-white/[0.05] border-white/10 text-white" data-testid="select-type">
+                  <SelectValue placeholder="Filter by type..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Sources</SelectItem>
+                  <SelectItem value="retailer">Retailers</SelectItem>
+                  <SelectItem value="specialty">Specialty</SelectItem>
+                  <SelectItem value="marketplace">Marketplaces</SelectItem>
+                </SelectContent>
+              </Select>
 
-            <Input
-              type="number"
-              placeholder="Max price"
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(e.target.value)}
-              className="w-28 h-10"
-              data-testid="input-max-price"
-            />
-            {maxPrice && (
-              <Button variant="ghost" size="sm" onClick={() => setMaxPrice("")} data-testid="button-clear-price">
-                Clear
+              <Input
+                type="number"
+                placeholder="Max price"
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(e.target.value)}
+                className="w-28 h-10 bg-white/[0.05] border-white/10 text-white placeholder:text-slate-500"
+                data-testid="input-max-price"
+              />
+              {maxPrice && (
+                <Button variant="ghost" size="sm" onClick={() => setMaxPrice("")} data-testid="button-clear-price">
+                  Clear
+                </Button>
+              )}
+
+              <Button
+                variant={showStockOnly ? "default" : "outline"}
+                size="sm"
+                onClick={() => setShowStockOnly(!showStockOnly)}
+                data-testid="button-in-stock-only"
+                className="h-10"
+              >
+                {showStockOnly ? "✓ In Stock" : "In Stock"}
               </Button>
-            )}
 
-            <Button
-              variant={showStockOnly ? "default" : "outline"}
-              size="sm"
-              onClick={() => setShowStockOnly(!showStockOnly)}
-              data-testid="button-in-stock-only"
-              className="h-10"
-            >
-              {showStockOnly ? "✓ In Stock" : "In Stock"}
-            </Button>
-
-            <Button
-              variant={nearbyOnly ? "default" : "outline"}
-              size="sm"
-              onClick={() => setNearbyOnly(!nearbyOnly)}
-              data-testid="button-nearby"
-              className="h-10"
-            >
-              {nearbyOnly ? "✓ Nearby" : "Nearby Deals"}
-            </Button>
+              <Button
+                variant={nearbyOnly ? "default" : "outline"}
+                size="sm"
+                onClick={() => setNearbyOnly(!nearbyOnly)}
+                data-testid="button-nearby"
+                className="h-10"
+              >
+                {nearbyOnly ? "✓ Nearby" : "Nearby Deals"}
+              </Button>
+            </div>
           </motion.div>
 
           {/* Results Grid */}
@@ -588,14 +595,14 @@ export default function ExplorePartsFinder() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.05 }}
                 >
-                  <Card
-                    className={`p-5 space-y-3 hover-elevate transition-all flex flex-col ${isSoldOut ? "opacity-60 bg-muted/30" : ""}`}
+                  <div
+                    className={`p-5 space-y-3 hover-elevate transition-all flex flex-col rounded-xl border border-white/10 bg-white/[0.05] backdrop-blur-md ${isSoldOut ? "opacity-60" : ""}`}
                     data-testid={`card-store-${idx}`}
                   >
                     {/* Header */}
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="font-bold text-lg">{result.store}</h3>
+                        <h3 className="font-bold text-lg text-white/90">{result.store}</h3>
                         <div className="flex gap-2 mt-1 flex-wrap">
                           <Badge variant="outline" className="text-xs capitalize">
                             {result.type}
@@ -612,10 +619,10 @@ export default function ExplorePartsFinder() {
                         </div>
                       </div>
                       {isSoldOut && (
-                        <Badge className="bg-red-600/90 text-white text-xs">Sold Out</Badge>
+                        <Badge className="bg-slate-700 text-white text-xs">Sold Out</Badge>
                       )}
                       {result.isLocal && !isSoldOut && (
-                        <Badge className="bg-orange-600/80 text-white text-xs">
+                        <Badge className="bg-slate-700 text-white text-xs">
                           <MapPin className="h-3 w-3 mr-1" />
                           Local
                         </Badge>
@@ -623,33 +630,33 @@ export default function ExplorePartsFinder() {
                     </div>
 
                     {/* Stock Status */}
-                    <div className={`text-sm font-semibold flex items-center gap-1 ${stockStatus.color}`}>
+                    <div className="text-sm font-semibold flex items-center gap-1 text-slate-300">
                       <span>{stockStatus.icon}</span>
                       <span>{stockStatus.label}</span>
                     </div>
 
                     {/* Price & Rating */}
                     <div className="space-y-2">
-                      <div className="text-2xl font-bold text-cyan-400">{result.priceRange}</div>
+                      <div className="text-2xl font-bold text-slate-200">{result.priceRange}</div>
                       {result.belowAverage && (
-                        <div className="text-xs text-green-400">Below 90-day average</div>
+                        <div className="text-xs text-slate-400">Below 90-day average</div>
                       )}
                       <div className="flex items-center gap-2">
-                        <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                        <span className="text-sm text-muted-foreground">{result.rating}/5 rating</span>
+                        <Star className="h-4 w-4 fill-slate-400 text-slate-400" />
+                        <span className="text-sm text-slate-400">{result.rating}/5 rating</span>
                       </div>
                     </div>
 
                     {/* Warranty & Installation */}
                     <div className="space-y-2 text-sm">
                       {result.warrantyType && (
-                        <div className="text-xs text-blue-400 flex items-center gap-1">
+                        <div className="text-xs text-slate-400 flex items-center gap-1">
                           <Shield className="h-3 w-3" />
                           Warranty: {result.warrantyType}
                         </div>
                       )}
                       {result.installationAvailable && (
-                        <div className="text-xs text-purple-400 flex items-center gap-1">
+                        <div className="text-xs text-slate-400 flex items-center gap-1">
                           <Wrench className="h-3 w-3" />
                           Installation available
                         </div>
@@ -658,21 +665,21 @@ export default function ExplorePartsFinder() {
 
                     {/* Quality & Delivery */}
                     <div className="space-y-2 text-sm">
-                      <Badge variant="outline" className={`${getQualityColor(result.quality)} text-xs w-fit`}>
+                      <Badge variant="outline" className="text-slate-300 text-xs w-fit border-white/10">
                         {result.quality}
                       </Badge>
-                      <div className="flex items-center gap-2 text-muted-foreground">
+                      <div className="flex items-center gap-2 text-slate-400">
                         <Truck className="h-4 w-4" />
                         <span>{result.pickupEtaHours ? `Pickup in ${result.pickupEtaHours}h` : `${result.deliveryDays}d delivery`}</span>
                       </div>
                       {result.pickup && !isSoldOut && (
-                        <div className="text-xs text-green-400">✓ Pickup available</div>
+                        <div className="text-xs text-slate-400">✓ Pickup available</div>
                       )}
                     </div>
 
                     {/* Risk Warning */}
                     {riskFlags > 0 && result.isLocal && (
-                      <div className="text-xs text-yellow-400 p-2 bg-yellow-500/10 rounded border border-yellow-500/20 flex items-start gap-1">
+                      <div className="text-xs text-slate-300 p-2 bg-white/[0.05] rounded border border-white/10 flex items-start gap-1">
                         <AlertTriangle className="h-3 w-3 mt-0.5 flex-shrink-0" />
                         <span>Potential risk: check seller rating</span>
                       </div>
@@ -680,17 +687,9 @@ export default function ExplorePartsFinder() {
 
                     {/* EvoScore */}
                     {!isSoldOut && (
-                      <div className={`p-2 rounded border text-center ${
-                        evoScore >= 80 ? "bg-green-500/10 border-green-500/20" :
-                        evoScore >= 50 ? "bg-yellow-500/10 border-yellow-500/20" :
-                        "bg-red-500/10 border-red-500/20"
-                      }`}>
-                        <div className="text-xs text-muted-foreground">EvoSync Score</div>
-                        <div className={`font-bold text-lg ${
-                          evoScore >= 80 ? "text-green-400" :
-                          evoScore >= 50 ? "text-yellow-400" :
-                          "text-red-400"
-                        }`}>
+                      <div className="p-2 rounded border border-white/10 bg-white/[0.05] text-center">
+                        <div className="text-xs text-slate-400">EvoSync Score</div>
+                        <div className="font-bold text-lg text-slate-300">
                           {evoScore}/100
                         </div>
                       </div>
@@ -699,12 +698,12 @@ export default function ExplorePartsFinder() {
                     {/* Fitment & Location Badges */}
                     <div className="flex flex-wrap gap-2">
                       {result.fitmentBadge && (
-                        <Badge className="bg-cyan-600/80 text-white text-xs">
+                        <Badge className="bg-slate-700 text-white text-xs">
                           {result.fitmentBadge}
                         </Badge>
                       )}
                       {result.locationBadge && (
-                        <Badge className="bg-green-600/80 text-white text-xs">
+                        <Badge className="bg-slate-700 text-white text-xs">
                           {result.locationBadge}
                         </Badge>
                       )}
@@ -721,10 +720,10 @@ export default function ExplorePartsFinder() {
                       <ExternalLink className="h-4 w-4 mr-2" />
                       {isSoldOut ? "Unavailable" : "Visit Store"}
                     </Button>
-                    <div className="text-xs text-muted-foreground text-center">
+                    <div className="text-xs text-slate-400 text-center">
                       {result.isLocal ? "Local results" : `Vehicle-specific search`}
                     </div>
-                  </Card>
+                  </div>
                 </motion.div>
               );
             })}
@@ -732,12 +731,13 @@ export default function ExplorePartsFinder() {
 
           {/* Summary */}
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-            <Card className="p-4 bg-background/50 border-muted-foreground/20 text-center text-sm text-muted-foreground">
+            <div className="p-4 bg-white/[0.04] backdrop-blur-md border border-white/10 rounded-xl text-center text-sm text-slate-400">
               Showing {sortedResults.length} of {response?.totalSources} • EvoSync analyzed {response?.totalSources} suppliers
-            </Card>
+            </div>
           </motion.div>
         </motion.div>
       )}
+        </div>
     </div>
   );
 }
