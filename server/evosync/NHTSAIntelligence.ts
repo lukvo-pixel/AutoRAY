@@ -1,5 +1,7 @@
 import { 
   fetchAllNhtsaData,
+  isValidVin,
+  getEmptyNhtsaData,
   NhtsaData,
   NhtsaRecall,
   NhtsaComplaint,
@@ -89,6 +91,8 @@ export interface RecommendedAction {
 }
 
 export interface NHTSAIntelligenceReport {
+  available: boolean;
+  message?: string;
   vehicleId: string;
   make: string;
   model: string;
@@ -108,6 +112,77 @@ export interface NHTSAIntelligenceReport {
   rawData: NhtsaData;
 }
 
+function getEmptyIntelligenceReport(
+  vehicleId: string,
+  vin: string | null,
+  make: string,
+  model: string,
+  year: number,
+  message: string
+): NHTSAIntelligenceReport {
+  return {
+    available: false,
+    message,
+    vehicleId,
+    make,
+    model,
+    year,
+    vin,
+    generatedAt: new Date(),
+    recallSummary: {
+      totalCount: 0,
+      activeCount: 0,
+      criticalCount: 0,
+      categories: [],
+      recentRecalls: [],
+      severityLevel: 'none',
+    },
+    complaintTrends: {
+      totalComplaints: 0,
+      crashesReported: 0,
+      firesReported: 0,
+      injuriesReported: 0,
+      deathsReported: 0,
+      topComponents: [],
+      trendDirection: 'stable',
+      recentComplaints: [],
+    },
+    investigationRisk: {
+      activeInvestigations: 0,
+      closedInvestigations: 0,
+      totalUnitsAffected: 0,
+      riskLevel: 'none',
+      investigations: [],
+    },
+    tsbImpact: {
+      totalBulletins: 0,
+      categories: [],
+      recentBulletins: [],
+      impactLevel: 'none',
+    },
+    safetyScoreImpact: {
+      overallScore: 0,
+      frontCrashScore: 0,
+      sideCrashScore: 0,
+      rolloverScore: 0,
+      weakestArea: '',
+      rating: null,
+    },
+    crashTestInsights: {
+      overallRating: 'Not Available',
+      vulnerabilities: [],
+      strengths: [],
+      rolloverRisk: 0,
+      crashTest: null,
+    },
+    systemRiskBreakdown: [],
+    predictedFailures: [],
+    severityScore: 0,
+    recommendedActions: [],
+    rawData: getEmptyNhtsaData(),
+  };
+}
+
 export async function buildNHTSAIntelligence(
   vehicleId: string,
   vin: string | null,
@@ -115,7 +190,19 @@ export async function buildNHTSAIntelligence(
   model: string,
   year: number
 ): Promise<NHTSAIntelligenceReport> {
-  console.log(`[NHTSA Intelligence] Building report for ${year} ${make} ${model}`);
+  if (!isValidVin(vin)) {
+    console.log(`[NHTSA Intelligence] Skipping report - VIN required (got: ${vin || 'null'})`);
+    return getEmptyIntelligenceReport(
+      vehicleId,
+      vin,
+      make,
+      model,
+      year,
+      'VIN required for NHTSA Safety Intelligence. Enter a valid 17-character VIN to enable real recall data and safety analysis.'
+    );
+  }
+
+  console.log(`[NHTSA Intelligence] Building report for ${year} ${make} ${model} (VIN: ${vin})`);
   
   const rawData = await fetchAllNhtsaData(vin, make, model, year);
   
@@ -146,6 +233,7 @@ export async function buildNHTSAIntelligence(
   );
 
   return {
+    available: true,
     vehicleId,
     make,
     model,

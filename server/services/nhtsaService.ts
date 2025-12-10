@@ -445,12 +445,34 @@ export async function getCrashTests(
   }
 }
 
+export function isValidVin(vin: string | null | undefined): boolean {
+  return !!vin && vin.length === 17 && /^[A-HJ-NPR-Z0-9]{17}$/i.test(vin);
+}
+
+export function getEmptyNhtsaData(): NhtsaData {
+  return {
+    vinDecoded: null,
+    recalls: [],
+    safetyRatings: null,
+    complaints: [],
+    investigations: [],
+    communications: [],
+    crashTests: null,
+    lastUpdated: new Date(),
+  };
+}
+
 export async function fetchAllNhtsaData(
   vin: string | null,
   make: string,
   model: string,
   year: number
 ): Promise<NhtsaData> {
+  if (!isValidVin(vin)) {
+    console.log(`[NHTSA] Skipping fetch - no valid VIN provided (got: ${vin || 'null'})`);
+    return getEmptyNhtsaData();
+  }
+
   const safeCall = async <T>(fn: () => Promise<T>, fallback: T): Promise<T> => {
     try {
       return await fn();
@@ -461,8 +483,8 @@ export async function fetchAllNhtsaData(
   };
 
   const [vinDecoded, recalls, safetyRatings, complaints, investigations, communications, crashTests] = await Promise.all([
-    safeCall(() => vin ? decodeVin(vin) : Promise.resolve(null), null),
-    safeCall(() => vin ? getRecalls(vin) : Promise.resolve([]), []),
+    safeCall(() => decodeVin(vin!), null),
+    safeCall(() => getRecalls(vin!), []),
     safeCall(() => getSafetyRatings(make, model, year), null),
     safeCall(() => getComplaints(make, model, year), []),
     safeCall(() => getInvestigations(make, model, year), []),

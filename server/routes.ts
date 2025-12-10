@@ -1302,6 +1302,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log(`[NHTSA GET] Data stale for vehicle ${vehicleId}, triggering refresh...`);
         try {
           const result = await updateNhtsaVehicleData(vehicleId);
+          const refreshedVehicle = await storage.getVehicle(vehicleId);
           return res.json({
             vehicleId: vehicle.id,
             nhtsaMake: result.specs?.make || null,
@@ -1313,6 +1314,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             safetyRatings: result.safetyRatings,
             safetyScore: result.safetyScore,
             specs: result.specs,
+            intelligence: refreshedVehicle?.nhtsaIntelligence || null,
             lastUpdated: new Date(),
           });
         } catch (refreshError) {

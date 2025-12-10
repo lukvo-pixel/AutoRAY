@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain, TrendingDown, X, ChevronRight, AlertOctagon } from "lucide-react";
+import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain, TrendingDown, X, ChevronRight, AlertOctagon, Info } from "lucide-react";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { Link, useLocation } from "wouter";
 import { SYSTEM_MAP } from "@/data/systemMap";
@@ -326,6 +326,50 @@ function NHTSAIntelligenceCard({ vehicleId }: { vehicleId: string }) {
   }
 
   const intelligence = nhtsaData?.intelligence;
+  
+  if (!intelligence || intelligence.available === false) {
+    return (
+      <div className="space-y-7">
+        <div className="flex items-center gap-2.5">
+          <Brain className="h-5 w-5 text-cyan-400/50" />
+          <h2 className="text-base font-semibold text-white/60 tracking-tight">NHTSA Intelligence Analysis</h2>
+          <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 font-medium">
+            VIN Required
+          </span>
+        </div>
+        <div
+          style={{
+            background: 'rgba(15, 20, 35, 0.45)',
+            backdropFilter: 'blur(12px)',
+            borderRadius: '14px',
+            border: '1px solid rgba(251, 191, 36, 0.2)',
+            boxShadow: '0 0 12px rgba(251, 191, 36, 0.05)',
+            padding: '20px'
+          }}
+          data-testid="card-nhtsa-intelligence-vin-required"
+        >
+          <div className="flex items-center gap-3">
+            <div className="p-3 rounded-full bg-amber-500/10 border border-amber-500/20">
+              <AlertTriangle className="h-6 w-6 text-amber-400" />
+            </div>
+            <div>
+              <h3 className="text-sm font-medium text-white">VIN Required for Safety Intelligence</h3>
+              <p className="text-xs text-white/60 mt-1">
+                {intelligence?.message || 'Enter a valid 17-character VIN to enable NHTSA Safety Intelligence and access real recall data, complaint analysis, investigation tracking, and predictive risk scoring.'}
+              </p>
+            </div>
+          </div>
+          <div className="mt-4 p-3 rounded-lg bg-white/5 border border-white/10">
+            <div className="flex items-center gap-2 text-xs text-white/50">
+              <Info className="h-4 w-4" />
+              <span>Add your VIN in vehicle settings to unlock comprehensive safety analysis</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  
   if (!intelligence) return null;
 
   const { 
@@ -538,6 +582,8 @@ function NHTSASafetyCard({ vehicleId, showNewRecallAnimation = false }: { vehicl
     refetchOnWindowFocus: true,
   });
 
+  const intelligence = nhtsaData?.intelligence;
+  const vinAvailable = intelligence?.available !== false;
   const recalls = nhtsaData?.recalls || [];
   const recallCount = recalls.length;
 
@@ -565,8 +611,41 @@ function NHTSASafetyCard({ vehicleId, showNewRecallAnimation = false }: { vehicl
     );
   }
 
-  if (!nhtsaData) {
-    return null;
+  if (!nhtsaData || !vinAvailable) {
+    return (
+      <div className="space-y-7">
+        <div className="flex items-center gap-2.5">
+          <ShieldAlert className="h-5 w-5 text-cyan-400/50" />
+          <h2 className="text-base font-semibold text-white/60 tracking-tight">Safety & Recall Alerts</h2>
+          <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30 font-medium">
+            VIN Required
+          </span>
+        </div>
+        <div
+          style={{
+            background: 'rgba(15, 20, 35, 0.45)',
+            backdropFilter: 'blur(12px)',
+            borderRadius: '14px',
+            border: '1px solid rgba(251, 191, 36, 0.2)',
+            boxShadow: '0 0 12px rgba(251, 191, 36, 0.05)',
+            padding: '20px'
+          }}
+          data-testid="card-nhtsa-safety-vin-required"
+        >
+          <div className="flex items-center gap-3">
+            <div className="p-3 rounded-full bg-amber-500/10 border border-amber-500/20">
+              <ShieldAlert className="h-6 w-6 text-amber-400" />
+            </div>
+            <div>
+              <h3 className="text-sm font-medium text-white">Enter VIN for Recall Data</h3>
+              <p className="text-xs text-white/60 mt-1">
+                Add a valid 17-character VIN to check for active recalls and safety ratings specific to your vehicle.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const recallSeverity = nhtsaData.recallSeverity || { severity: 'none', impactScore: 0 };

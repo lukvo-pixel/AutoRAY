@@ -1,6 +1,6 @@
 import cron from "node-cron";
 import { storage } from "./storage";
-import { fetchAllNhtsaData, calculateRecallSeverity, calculateSafetyScore } from "./services/nhtsaService";
+import { fetchAllNhtsaData, calculateRecallSeverity, calculateSafetyScore, isValidVin } from "./services/nhtsaService";
 import { buildNHTSAIntelligence } from "./evosync/NHTSAIntelligence";
 
 export interface NHTSASyncResult {
@@ -100,7 +100,20 @@ export async function syncNHTSADataForVehicle(vehicleId: string): Promise<NHTSAS
       };
     }
 
-    console.log(`[NHTSA Sync] Fetching data for ${year} ${make} ${model} (VIN: ${vehicle.vin || "N/A"})`);
+    if (!isValidVin(vehicle.vin)) {
+      console.log(`[NHTSA Sync] Skipping vehicle ${vehicleId} - no valid VIN (VIN required for NHTSA data)`);
+      return {
+        vehicleId,
+        userId,
+        success: false,
+        recallCount: 0,
+        previousRecallCount,
+        newRecalls: false,
+        error: "VIN required for NHTSA data",
+      };
+    }
+
+    console.log(`[NHTSA Sync] Fetching data for ${year} ${make} ${model} (VIN: ${vehicle.vin})`);
 
     const intelligence = await buildNHTSAIntelligence(
       vehicleId,
