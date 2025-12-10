@@ -1,0 +1,265 @@
+Implement a complete, color-coded Dashboard Warning Light System inside the “Warning Lights” section of the Add Vehicle page. This system must include all major vehicle dashboard indicators (warning, critical, info, drivetrain, lighting, hybrid/EV, ADAS, and safety indicators).
+
+✅ FEATURE REQUIREMENTS
+1. Add ALL Dashboard Light Icons
+
+You must create a scrollable, responsive grid that includes every common dashboard light, grouped by severity:
+
+🔴 Critical / Severe (Red)
+
+Check Engine (MIL)
+
+Oil Pressure
+
+Engine Overheat
+
+Engine Coolant Low
+
+Engine Malfunction / Powertrain Fault
+
+Low Oil Level
+
+Brake System Warning
+
+ABS Fault
+
+Airbag / SRS Warning
+
+Steering Lock
+
+Brake Pad Wear
+
+EBD Fault
+
+Battery / Alternator Charging Warning
+
+Transmission Overheat
+
+Transmission Fault
+
+Hybrid/EV System Fault
+
+High Voltage Battery Fault
+
+Inverter Cooling Fault
+
+🟡 Warning / Attention Needed (Yellow)
+
+Tire Pressure (TPMS)
+
+Traction Control
+
+Stability Control
+
+Hill Descent Control Fault
+
+Suspension Warning
+
+Chassis Control Warning
+
+Mass Airflow Sensor Warning
+
+Diesel Glow Plug Warning
+
+DPF (Diesel Particulate Filter) Warning
+
+DEF / AdBlue Low
+
+Fuel Level Low
+
+Washer Fluid Low
+
+Power Steering Fluid Low
+
+Catalytic Converter Warning
+
+Exhaust Overtemperature
+
+Emission System Warning
+
+🟢 Information / Normal Indicators (Green or Blue)
+
+ECO Mode
+
+Sport Mode
+
+EV Mode
+
+Snow Mode
+
+4WD / AWD Active
+
+Differential Lock
+
+Headlights On
+
+High Beams
+
+Front Fog Lights
+
+Rear Fog Lights
+
+DRL (Daytime Running Lights)
+
+Cruise Control
+
+Adaptive Cruise Control
+
+Speed Limiter Active
+
+Key Not Detected
+
+Key Battery Low
+
+Start/Stop Active
+
+Start/Stop Unavailable
+
+🔷 ADAS (Advanced Driver Assist)
+
+Lane Departure Alert
+
+Lane Keep Assist
+
+Forward Collision Alert
+
+Automatic Emergency Braking Disabled
+
+Blind Spot Monitoring
+
+Rear Cross Traffic Warning
+
+Parking Sensor Fault
+
+Camera System Fault
+
+Radar Blocked
+
+Lidar Blocked
+
+🔶 Hybrid / Electric Vehicle Lights
+
+High Voltage Battery Temperature
+
+Charging Cable Connected
+
+Charging in Progress
+
+Fast Charging Indicator
+
+Battery Cooling Fault
+
+Motor Overheat
+
+Regenerative Braking Limited
+
+Power Reduction (Turtle Icon)
+
+⚙️ Drivetrain/Mechanical
+
+Air Suspension Fault
+
+4WD Low / 4WD High
+
+Differential Lock Warning
+
+Drivetrain Malfunction
+
+Trailer Tow Mode
+
+Trailer Wiring Fault
+
+🟣 Body / Doors / Security
+
+Door Open
+
+Hood Open
+
+Trunk Open
+
+Convertible Roof Not Secured
+
+Immobilizer Active
+
+Security System Indicator
+
+✅ 2. UI REQUIREMENTS
+Grid Layout
+
+4–5 column responsive grid
+
+Icons color-coded by severity
+
+Each card must show:
+
+Small icon
+
+Warning name
+
+Severity label (Critical, Warning, Info)
+
+On Click → Modal Popup
+
+Each warning light must open a modal that includes:
+
+Large icon (correct color)
+
+Warning name
+
+Severity label
+
+Meaning
+
+Common causes
+
+Recommended action
+
+Safety level (Stop driving, Service soon, Normal)
+
+Button: “Ask AutoRAY to diagnose this issue”
+
+User Selection
+
+When a user selects a light:
+
+Save it to the vehicle profile
+
+Persist after refresh
+
+Show the selected lights in:
+
+Vehicle overview
+
+Maintenance Plan
+
+Mechanic Finder (mechanic sees the warnings)
+
+Messaging (AI auto-sends warning summaries)
+
+✅ 3. DEVELOPMENT RULES
+
+Use the same dark theme and color palette as existing UI.
+
+Icons must be SVG or vector-based for clean scaling.
+
+Make all selections persistent via backend database.
+
+Selected indicators must update the vehicle’s condition and influence automated maintenance recommendations.
+
+Ensure mobile responsiveness.
+
+✅ 4. Final Output Expected
+
+The AI must produce:
+
+Full dashboard light dataset (JSON or schema)
+
+UI components for the grid
+
+Modal component for each light
+
+Data-saving logic
+
+Integration with Maintenance Plan + Mechanic Finder + Messaging
+
+All icons correctly styled and color-coded
