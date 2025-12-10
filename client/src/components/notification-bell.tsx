@@ -215,14 +215,17 @@ function NotificationPanel({
                       background: "rgba(30, 30, 35, 0.45)",
                       border: "1px solid rgba(255, 255, 255, 0.06)",
                       backdropFilter: "blur(10px)",
+                      boxShadow: "0 0 8px rgba(0, 255, 255, 0.35)",
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.background = "rgba(30, 30, 35, 0.55)";
                       e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.08)";
+                      e.currentTarget.style.boxShadow = "0 0 12px rgba(0, 255, 255, 0.55)";
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.background = "rgba(30, 30, 35, 0.45)";
                       e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.06)";
+                      e.currentTarget.style.boxShadow = "0 0 8px rgba(0, 255, 255, 0.35)";
                     }}
                     data-testid={`notification-item-${notification.id}`}
                   >
