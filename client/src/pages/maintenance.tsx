@@ -4,11 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/status-badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertTriangle, Calendar, Car, CheckCircle2, Clock, Gauge, Plus, Wrench, MapPin, Star, Phone, ExternalLink, ChevronDown } from "lucide-react";
+import { AlertTriangle, Calendar, Car, CheckCircle2, Clock, Gauge, Plus, Wrench, MapPin, Star, Phone, ExternalLink, ChevronDown, TrendingDown } from "lucide-react";
 import { Link } from "wouter";
 import { useState } from "react";
 import type { Vehicle } from "@shared/schema";
 import MaintenanceCostComparison from "@/components/maintenance-cost-comparison";
+import { useVehicleHealth } from "@/hooks/useVehicleHealth";
 
 type MaintenanceRecommendation = {
   task: string;
@@ -253,6 +254,11 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
     queryKey: ["/api/mechanics"],
   });
 
+  // Use shared vehicle health hook for syncing with dashboard
+  // Note: Cache invalidation for maintenance queries is handled by usePredictionSSE on SSE events
+  // This hook provides shared health data that can be used for enhanced UI display
+  const { systemHealth, predictions, proactiveInsights, isLoading: healthLoading } = useVehicleHealth(vehicle.id);
+
   if (isLoading) {
     return (
       <Card>
@@ -455,7 +461,7 @@ function VehicleMaintenancePlan({ vehicle }: { vehicle: Vehicle }) {
                       <div>
                         <p className="text-muted-foreground mb-2">Services Due</p>
                         <div className="space-y-2">
-                          {whyDetails.recommendations.slice(0, 5).map((rec, i) => (
+                          {whyDetails.recommendations.slice(0, 5).map((rec: MaintenanceRecommendation, i: number) => (
                             <div key={i} className="p-2 rounded bg-muted/20 border border-muted/30">
                               <p className="text-xs font-medium">{rec.task}</p>
                             </div>

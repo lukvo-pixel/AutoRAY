@@ -34,8 +34,9 @@ export function usePredictionSSE(isAuthenticated: boolean) {
                       firstKey.startsWith("/api/system-health") ||
                       firstKey.startsWith("/api/forecasts") ||
                       firstKey.startsWith("/api/analytics") ||
+                      firstKey.startsWith("/api/maintenance") ||
                       firstKey.startsWith("/api/ai/")) &&
-                    (query.queryKey.includes(data.vehicleId) || firstKey.startsWith("/api/ai/"))
+                    (query.queryKey.includes(data.vehicleId) || firstKey.startsWith("/api/ai/") || firstKey.startsWith("/api/maintenance"))
                   );
                 }
                 // Fall back to invalidating all prediction/analytics queries if no vehicleId
@@ -45,6 +46,7 @@ export function usePredictionSSE(isAuthenticated: boolean) {
                     firstKey.startsWith("/api/system-health") ||
                     firstKey.startsWith("/api/forecasts") ||
                     firstKey.startsWith("/api/analytics") ||
+                    firstKey.startsWith("/api/maintenance") ||
                     firstKey.startsWith("/api/ai/"))
                 );
               },
@@ -72,8 +74,9 @@ export function usePredictionSSE(isAuthenticated: boolean) {
                       firstKey.startsWith("/api/system-health") ||
                       firstKey.startsWith("/api/forecasts") ||
                       firstKey.startsWith("/api/analytics") ||
+                      firstKey.startsWith("/api/maintenance") ||
                       firstKey.startsWith("/api/ai/")) &&
-                    (query.queryKey.includes(data.vehicleId) || firstKey.startsWith("/api/ai/"))
+                    (query.queryKey.includes(data.vehicleId) || firstKey.startsWith("/api/ai/") || firstKey.startsWith("/api/maintenance"))
                   );
                 }
                 // Fall back to invalidating all prediction/analytics queries if no vehicleId
@@ -83,6 +86,7 @@ export function usePredictionSSE(isAuthenticated: boolean) {
                     firstKey.startsWith("/api/system-health") ||
                     firstKey.startsWith("/api/forecasts") ||
                     firstKey.startsWith("/api/analytics") ||
+                    firstKey.startsWith("/api/maintenance") ||
                     firstKey.startsWith("/api/ai/"))
                 );
               },
@@ -117,8 +121,9 @@ export function usePredictionSSE(isAuthenticated: boolean) {
                     (firstKey.startsWith("/api/system-health") ||
                       firstKey.startsWith("/api/forecasts") ||
                       firstKey.startsWith("/api/analytics") ||
+                      firstKey.startsWith("/api/maintenance") ||
                       firstKey.startsWith("/api/ai/")) &&
-                    (query.queryKey.includes(data.vehicleId) || firstKey.startsWith("/api/ai/"))
+                    (query.queryKey.includes(data.vehicleId) || firstKey.startsWith("/api/ai/") || firstKey.startsWith("/api/maintenance"))
                   );
                 }
                 return (
@@ -126,6 +131,7 @@ export function usePredictionSSE(isAuthenticated: boolean) {
                   (firstKey.startsWith("/api/system-health") ||
                     firstKey.startsWith("/api/forecasts") ||
                     firstKey.startsWith("/api/analytics") ||
+                    firstKey.startsWith("/api/maintenance") ||
                     firstKey.startsWith("/api/ai/"))
                 );
               },
@@ -150,8 +156,9 @@ export function usePredictionSSE(isAuthenticated: boolean) {
                     (firstKey.startsWith("/api/system-health") ||
                       firstKey.startsWith("/api/forecasts") ||
                       firstKey.startsWith("/api/analytics") ||
+                      firstKey.startsWith("/api/maintenance") ||
                       firstKey.startsWith("/api/ai/")) &&
-                    (query.queryKey.includes(data.vehicleId) || firstKey.startsWith("/api/ai/"))
+                    (query.queryKey.includes(data.vehicleId) || firstKey.startsWith("/api/ai/") || firstKey.startsWith("/api/maintenance"))
                   );
                 }
                 return (
@@ -159,6 +166,7 @@ export function usePredictionSSE(isAuthenticated: boolean) {
                   (firstKey.startsWith("/api/system-health") ||
                     firstKey.startsWith("/api/forecasts") ||
                     firstKey.startsWith("/api/analytics") ||
+                    firstKey.startsWith("/api/maintenance") ||
                     firstKey.startsWith("/api/ai/"))
                 );
               },
