@@ -167,7 +167,7 @@ const sidebarStyles = `
   .sidebar-section-title {
     font-size: 11px;
     letter-spacing: 0.6px;
-    color: var(--sidebar-text-color);
+    color: rgba(255, 255, 255, 0.4);
     margin: 20px 0 10px 20px;
     text-transform: uppercase;
     font-weight: 600;
@@ -180,23 +180,24 @@ const sidebarStyles = `
     gap: 12px;
     padding: 10px 16px;
     border-radius: 8px;
-    color: var(--sidebar-text-color);
+    color: rgba(255, 255, 255, 0.8);
     cursor: pointer;
     transition: all 0.2s ease;
     position: relative;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 500;
     letter-spacing: -0.1px;
   }
 
   .nav-item-premium:hover {
     background: rgba(255, 255, 255, 0.05);
-    color: rgba(255,255,255,0.9);
+    color: rgba(255, 255, 255, 1);
+    text-shadow: 0 0 6px rgba(0, 255, 255, 0.3);
   }
 
   .nav-item-premium svg {
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
     flex-shrink: 0;
     stroke-width: 1.5;
     color: #4FD1C5;
@@ -210,9 +211,9 @@ const sidebarStyles = `
   }
 
   .nav-item-premium.active {
-    background: rgba(255, 255, 255, 0.08);
-    border: none;
-    color: var(--sidebar-text-active);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 1);
     box-shadow: inset 2px 0 0 var(--theme-accent, #00E5FF);
     padding: 10px 16px;
   }
@@ -262,15 +263,16 @@ const sidebarStyles = `
     padding: 10px 16px;
     border-radius: 6px;
     transition: all 0.2s ease;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 500;
-    color: var(--sidebar-text-color);
+    color: rgba(255, 255, 255, 0.8);
     letter-spacing: -0.1px;
   }
 
   .dropdown-item:hover {
     background: rgba(255, 255, 255, 0.05);
-    color: rgba(255, 255, 255, 0.95);
+    color: rgba(255, 255, 255, 1);
+    text-shadow: 0 0 6px rgba(0, 255, 255, 0.3);
   }
 
   .sidebar-profile {
@@ -347,7 +349,7 @@ export function AppSidebar() {
   return (
     <>
       <style>{sidebarStyles}</style>
-      <Sidebar className="fixed left-0 top-0 h-full w-64 bg-[rgba(10,10,14,0.55)] backdrop-blur-2xl border-r border-white/10 shadow-[inset_-1px_0px_1px_rgba(255,255,255,0.03)] flex flex-col text-white z-50 sidebar-premium">
+      <Sidebar className="fixed left-0 top-0 h-full w-60 bg-[rgba(10,10,14,0.55)] backdrop-blur-2xl border-r border-white/10 shadow-[inset_-1px_0px_1px_rgba(255,255,255,0.03)] flex flex-col text-white z-50 sidebar-premium">
         <SidebarHeader className="p-0">
           <div className="sidebar-brand">
             <div className="brand-glow"></div>
@@ -395,7 +397,7 @@ export function AppSidebar() {
           {/* Main Navigation */}
           <div className="py-1">
             <div className="sidebar-section-title">{t('sidebar.main')}</div>
-            <SidebarMenu className="space-y-1">
+            <SidebarMenu className="space-y-4">
               {mainItems.map((item) => {
                 const active = isActive(item.url);
                 const isMessagesItem = item.url === "/chat";
@@ -439,7 +441,7 @@ export function AppSidebar() {
           {/* Maintenance Section */}
           <div className="py-1">
             <div className="sidebar-section-title">{t('sidebar.maintenance')}</div>
-            <SidebarMenu className="space-y-1">
+            <SidebarMenu className="space-y-4">
               {maintenanceItems.map((item) => {
                 const active = isActive(item.url);
                 return (
@@ -475,14 +477,14 @@ export function AppSidebar() {
                   />
                 </button>
               </CollapsibleTrigger>
-              <CollapsibleContent className="mt-2 space-y-1 dropdown-menu">
+              <CollapsibleContent className="mt-2 space-y-4 dropdown-menu">
                 <Button
                   variant="ghost"
                   className="dropdown-item w-full justify-start px-0 h-auto"
                   asChild
                 >
                   <Link href="/vizo" data-testid="link-vizo-feed">
-                    <FiFilm className="w-4.5 h-4.5 flex-shrink-0" />
+                    <FiFilm className="w-5 h-5 flex-shrink-0" />
                     <span>Vizo Feed</span>
                   </Link>
                 </Button>
@@ -493,7 +495,7 @@ export function AppSidebar() {
                   asChild
                 >
                   <Link href="/my-vizo" data-testid="link-my-vizo">
-                    <FiUser className="w-4.5 h-4.5 flex-shrink-0" />
+                    <FiUser className="w-5 h-5 flex-shrink-0" />
                     <span>{t('navigation.myVizo')}</span>
                   </Link>
                 </Button>
@@ -504,7 +506,7 @@ export function AppSidebar() {
                   asChild
                 >
                   <Link href="/saved-reels" data-testid="link-saved-reels">
-                    <Bookmark className="w-4.5 h-4.5 flex-shrink-0" />
+                    <Bookmark className="w-5 h-5 flex-shrink-0" />
                     <span>Saved Reels</span>
                   </Link>
                 </Button>
@@ -525,7 +527,7 @@ export function AppSidebar() {
                   />
                 </button>
               </CollapsibleTrigger>
-              <CollapsibleContent className="mt-2 space-y-1 dropdown-menu">
+              <CollapsibleContent className="mt-2 space-y-4 dropdown-menu">
                 <div 
                   ref={toolsDropdownRef}
                 >
@@ -537,7 +539,7 @@ export function AppSidebar() {
                       asChild
                     >
                       <Link href={item.url} data-testid={item.testId}>
-                        <item.icon className="w-4.5 h-4.5 flex-shrink-0" />
+                        <item.icon className="w-5 h-5 flex-shrink-0" />
                         <span>{t(item.translationKey)}</span>
                       </Link>
                     </Button>
@@ -560,7 +562,7 @@ export function AppSidebar() {
                   />
                 </button>
               </CollapsibleTrigger>
-              <CollapsibleContent className="mt-2 space-y-1 dropdown-menu">
+              <CollapsibleContent className="mt-2 space-y-4 dropdown-menu">
                 <div 
                   ref={mechanicDropdownRef}
                 >
@@ -570,7 +572,7 @@ export function AppSidebar() {
                     asChild
                   >
                     <Link href="/mechanic" data-testid="link-mechanic-dashboard">
-                      <BarChart3 className="w-4.5 h-4.5 flex-shrink-0" />
+                      <BarChart3 className="w-5 h-5 flex-shrink-0" />
                       <span>Dashboard</span>
                     </Link>
                   </Button>
@@ -581,7 +583,7 @@ export function AppSidebar() {
                     asChild
                   >
                     <Link href="/mechanics/new" data-testid="link-mechanic-setup">
-                      <Store className="w-4.5 h-4.5 flex-shrink-0" />
+                      <Store className="w-5 h-5 flex-shrink-0" />
                       <span>Setup Pricing</span>
                     </Link>
                   </Button>
@@ -593,7 +595,7 @@ export function AppSidebar() {
                     data-testid="link-mechanic-bookings"
                   >
                     <Link href="/mechanic/bookings">
-                      <Calendar className="w-4.5 h-4.5 flex-shrink-0" />
+                      <Calendar className="w-5 h-5 flex-shrink-0" />
                       <span>Bookings</span>
                     </Link>
                   </Button>
@@ -605,7 +607,7 @@ export function AppSidebar() {
                     data-testid="link-mechanic-messages"
                   >
                     <Link href="/mechanic/messages">
-                      <MessageCircle className="w-4.5 h-4.5 flex-shrink-0" />
+                      <MessageCircle className="w-5 h-5 flex-shrink-0" />
                       <span>Customer Inbox</span>
                     </Link>
                   </Button>
@@ -617,7 +619,7 @@ export function AppSidebar() {
                     data-testid="link-mechanic-vehicles"
                   >
                     <Link href="/mechanic/vehicles">
-                      <Car className="w-4.5 h-4.5 flex-shrink-0" />
+                      <Car className="w-5 h-5 flex-shrink-0" />
                       <span>Vehicles</span>
                     </Link>
                   </Button>
@@ -629,7 +631,7 @@ export function AppSidebar() {
                     data-testid="link-mechanic-reviews"
                   >
                     <Link href="/mechanic/reviews">
-                      <Star className="w-4.5 h-4.5 flex-shrink-0" />
+                      <Star className="w-5 h-5 flex-shrink-0" />
                       <span>Reviews</span>
                     </Link>
                   </Button>
@@ -641,7 +643,7 @@ export function AppSidebar() {
                     data-testid="link-mechanic-settings"
                   >
                     <Link href="/mechanic/settings">
-                      <Settings className="w-4.5 h-4.5 flex-shrink-0" />
+                      <Settings className="w-5 h-5 flex-shrink-0" />
                       <span>Settings</span>
                     </Link>
                   </Button>
