@@ -7,8 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { CollapsibleGlassCard } from "@/components/collapsible-glass-card";
-import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain, TrendingDown, X, ChevronRight, AlertOctagon, Info, MoreVertical } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Car, Wrench, Calendar, TrendingUp, Plus, ArrowRight, Zap, Bot, Sparkles, Activity, Gauge, DollarSign, BarChart3, Flame, ExternalLink, Eye, Palette, AlertTriangle, AlertCircle, CheckCircle2, Clock, Brain, TrendingDown, X, ChevronRight, AlertOctagon, Info } from "lucide-react";
 import { SiTiktok, SiInstagram, SiYoutube } from "react-icons/si";
 import { Link, useLocation } from "wouter";
 import { SYSTEM_MAP } from "@/data/systemMap";
@@ -1403,26 +1402,18 @@ export default function Dashboard() {
       {/* Command Center - Vehicle monitoring and quick actions */}
       {activeVehicle && (
         <div className="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-[0_0_60px_rgba(0,255,255,0.05)] p-6 flex flex-col gap-4">
-          {/* Header with Title and Dropdown */}
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-xl text-white/90 font-semibold">Command Center</h2>
               <p className="text-sm text-white/40">EvoSync AI monitoring your vehicle in real time</p>
             </div>
             
-            {/* Options Dropdown Menu */}
-            <DropdownMenu>
-              <DropdownMenuTrigger className="text-white/70 hover:text-white text-sm px-3 py-1 bg-white/5 rounded-xl border border-white/10 backdrop-blur-md hover:bg-white/10 transition-colors">
-                <MoreVertical className="h-4 w-4" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="bg-black/40 text-white border border-white/10 backdrop-blur-xl rounded-xl">
-                <DropdownMenuItem className="cursor-pointer hover:bg-white/10">View Full Report</DropdownMenuItem>
-                <DropdownMenuItem className="cursor-pointer hover:bg-white/10">Refresh Data</DropdownMenuItem>
-                <DropdownMenuItem asChild className="cursor-pointer hover:bg-white/10">
-                  <Link href={`/vehicles/${activeVehicle.id}/edit`}>Vehicle Settings</Link>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {/* VIN Glass Pill */}
+            {activeVehicle.vin && (
+              <div className="bg-white/5 backdrop-blur-md border border-white/10 px-4 py-1 rounded-full text-[11px] text-white/60 tracking-widest whitespace-nowrap">
+                VIN • {activeVehicle.vin.slice(0, 4)}***{activeVehicle.vin.slice(-4)}
+              </div>
+            )}
           </div>
 
           {/* Vehicle Title and Specs */}
@@ -1431,7 +1422,7 @@ export default function Dashboard() {
               {activeVehicle.year} {activeVehicle.make} {activeVehicle.model}
               {activeVehicle.nickname && ` - ${activeVehicle.nickname}`}
             </h3>
-            <div className="flex gap-4 text-white/50 text-sm items-center">
+            <div className="flex gap-4 text-white/50 text-sm">
               <span>Mileage: {activeVehicle.currentMileage?.toLocaleString() || '0'} mi</span>
               {activeVehicle.vehicleType && <span>•</span>}
               {activeVehicle.vehicleType === 'electric' ? (
@@ -1442,12 +1433,6 @@ export default function Dashboard() {
                 <span>Diesel</span>
               ) : (
                 <span>Gas</span>
-              )}
-              {activeVehicle.vin && (
-                <>
-                  <span>•</span>
-                  <span className="text-white/40 font-mono text-xs">VIN: {activeVehicle.vin.slice(0, 4)}***{activeVehicle.vin.slice(-4)}</span>
-                </>
               )}
             </div>
           </div>
@@ -1464,47 +1449,14 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* AI Health Alert - Inline if present */}
-          {aiHealthAlert && (
-            <div className="bg-red-500/10 border border-red-500/30 rounded-2xl p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
-                  <AlertTriangle className="h-5 w-5 text-red-400 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-semibold text-red-400">System Health Alert</p>
-                    <p className="text-xs text-white/60 mt-1">
-                      Your {aiHealthAlert.system} health dropped to {aiHealthAlert.score}%.
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setAiHealthAlert(null)}
-                  className="text-red-400 hover:text-red-300 flex-shrink-0"
-                  aria-label="Dismiss alert"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Appointment Glass Card */}
-          <div className="bg-white/5 border border-white/10 backdrop-blur-2xl rounded-2xl p-5 text-white/80">
-            <h3 className="text-lg font-semibold text-white/90">No upcoming appointments</h3>
-            <p className="text-sm text-white/50 mb-3">Stay on top of your maintenance schedule.</p>
-            <Button asChild size="sm" className="bg-purple-500 hover:bg-purple-600 text-white shadow-[0_0_20px_rgba(150,0,255,0.4)]">
-              <Link href="/maintenance-plan">Book Your Next Appointment</Link>
-            </Button>
-          </div>
-
           {/* Quick Action Buttons */}
-          <div className="flex gap-3 flex-wrap">
-            <button className="px-4 py-2 rounded-xl text-white font-medium bg-gradient-to-r from-[#6A5ACD] to-[#8A2BE2] shadow-[0_0_20px_rgba(120,80,255,0.45)] hover:shadow-[0_0_30px_rgba(120,80,255,0.7)] backdrop-blur-xl border border-white/10 transition-all">
-              <Link href="/ai-assistant" className="flex items-center">
-                <Sparkles className="h-3 w-3 mr-2" />
+          <div className="flex gap-3">
+            <Button asChild size="sm" className="bg-gradient-to-r from-purple-500 to-primary hover-elevate shadow-sm">
+              <Link href="/ai-assistant">
+                <Sparkles className="h-3 w-3 mr-1" />
                 Talk to EvoSync
               </Link>
-            </button>
+            </Button>
             <Button asChild variant="outline" size="sm" className="border-primary/20 hover-elevate shadow-sm">
               <Link href={activeVehicle 
                 ? `/car-hologram?car=${encodeURIComponent(`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`)}`
@@ -1523,6 +1475,177 @@ export default function Dashboard() {
         </div>
       )}
 
+      {/* Header with EvoSync presence - Command Center Content */}
+      <div className="command-bar relative overflow-hidden rounded-2xl p-6 premium-transition">
+        <div className="absolute -top-16 -right-16 w-80 h-80 bg-primary/5 rounded-full blur-2xl -z-10" />
+        <div className="absolute -bottom-8 -left-8 w-56 h-56 bg-purple-500/5 rounded-full blur-2xl -z-10" />
+        
+        <div className="relative z-10 space-y-3">
+          {/* EvoSync System Status */}
+          <div className="flex items-start gap-2">
+            <div className="relative flex-shrink-0">
+              <Bot className="h-8 w-8 text-purple-500" />
+              <div className="absolute -bottom-0.5 -right-0.5 h-2 w-2 bg-primary rounded-full animate-pulse" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h1 className="text-lg font-bold bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent leading-tight">
+                {t('dashboard.title')}
+              </h1>
+              <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
+                <Activity className="h-3 w-3 text-primary flex-shrink-0" />
+                {t('dashboard.subtitle')}
+              </p>
+            </div>
+          </div>
+
+          {/* CRITICAL: Missing Maintenance History Alert for High-Mileage/Old Vehicles - HIDDEN: Replaced by System Status Card */}
+          {false && isMaintenanceMissingRisk && (
+            <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-red-600/30 via-orange-500/20 to-red-500/15 border border-red-500/50" data-testid="alert-missing-maintenance">
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-red-500/30 animate-pulse">
+                    <ShieldAlert className="h-6 w-6 text-red-400" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-red-400">Critical: No Maintenance History Detected</p>
+                    <p className="text-xs text-muted-foreground">
+                      Your {activeVehicle?.year} {activeVehicle?.make} {activeVehicle?.model} has {(activeVehicle?.currentMileage || 0).toLocaleString()} miles and is {vehicleAge} years old, but has no maintenance records. EvoSync cannot accurately predict component health without service history.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button 
+                    asChild 
+                    size="sm" 
+                    className="neon-critical-glow bg-gradient-to-r from-red-500 to-orange-500 hover-elevate"
+                    data-testid="button-add-maintenance-critical"
+                  >
+                    <Link href="/maintenance/new">
+                      <Plus className="h-3 w-3 mr-1" />
+                      Add Maintenance
+                    </Link>
+                  </Button>
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="border-red-500/30"
+                    data-testid="button-import-maintenance"
+                  >
+                    <Link href="/maintenance/new">
+                      Import Records
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* AI Health Alert - Auto-triggered when system drops below 50% */}
+          {aiHealthAlert && (
+            <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-red-500/20 via-orange-500/15 to-transparent border border-red-500/30 animate-pulse">
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-red-500/20">
+                    <AlertTriangle className="h-5 w-5 text-red-400" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-red-400">System Health Alert</p>
+                    <p className="text-xs text-muted-foreground">
+                      Your {aiHealthAlert.system} health dropped to {aiHealthAlert.score}%. Want help figuring out next steps?
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button 
+                    asChild 
+                    size="sm" 
+                    className="bg-gradient-to-r from-red-500 to-orange-500 hover-elevate"
+                    data-testid="button-ai-health-alert"
+                  >
+                    <Link href={`/ai-assistant?alert=${encodeURIComponent(`My ${aiHealthAlert.system} health is at ${aiHealthAlert.score}%. What should I do?`)}`}>
+                      <Sparkles className="h-3 w-3 mr-1" />
+                      Ask EvoSync
+                    </Link>
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (aiHealthAlert) {
+                        // Add to dismissed set
+                        setDismissedAlerts(prev => {
+                          const updated = new Set(prev);
+                          updated.add(aiHealthAlert.system);
+                          return updated;
+                        });
+                      }
+                      setAiHealthAlert(null);
+                    }}
+                    className="p-1 hover:bg-red-500/20 rounded transition-colors z-10 relative"
+                    data-testid="button-dismiss-health-alert"
+                    aria-label="Dismiss alert"
+                  >
+                    <X className="h-4 w-4 text-red-400" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* LEVEL 8.5: EvoSync Recommendations Card - Inline */}
+          {proactiveInsights && !proactiveLoading && showProactiveCard && (proactiveInsights.upcoming?.length || proactiveInsights.overdue?.length || proactiveInsights.predicted?.length) > 0 && (
+            <div className="w-full border-t border-primary/10 pt-2.5">
+              <ProactiveMaintenanceCard
+                upcoming={proactiveInsights.upcoming}
+                overdue={proactiveInsights.overdue}
+                predicted={proactiveInsights.predicted}
+                isLoading={proactiveLoading}
+                backgroundTheme={backgroundTheme}
+                onDismiss={() => setShowProactiveCard(false)}
+              />
+            </div>
+          )}
+
+          {/* Next Booking Tile - Compact square tile under Maintenance */}
+          <div className="w-full border-t border-primary/10 pt-2.5">
+            <div className="max-w-xs">
+              <NextBookingTile />
+            </div>
+          </div>
+          
+          {/* Bottom Row: Vehicle Selector + Description */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 pt-1 border-t border-primary/10">
+            {vehicles && vehicles.length > 0 && (
+              <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                <Select 
+                  value={activeVehicle?.id || ""} 
+                  onValueChange={(vehicleId) => {
+                    setActiveVehicleId(vehicleId);
+                    localStorage.setItem("dashboard-activeVehicleId", vehicleId);
+                  }}
+                >
+                  <SelectTrigger className="h-9 text-sm border-primary/20" data-testid="select-vehicle-main">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {vehicles.map((vehicle) => (
+                      <SelectItem key={vehicle.id} value={vehicle.id} data-testid={`vehicle-option-${vehicle.id}`}>
+                        {vehicle.year} {vehicle.make} {vehicle.model}
+                        {vehicle.nickname && ` - ${vehicle.nickname}`}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+            
+            <p className="text-muted-foreground text-xs flex-1">
+              {t('dashboard.description')}
+
+            </p>
+          </div>
+        </div>
+      </div>
 
       {/* Insight Detail Drawer */}
       <InsightDetailDrawer
