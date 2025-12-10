@@ -112,34 +112,23 @@ export default function ChatPage() {
     
     // Clear unread badge when opening conversation
     if (selectedConversation) {
-      try {
-        // Mark as read on backend
-        apiRequest("POST", `/api/chat/conversations/${selectedConversation}/mark-read`, {}).catch(() => {});
-        
-        // Immediately update UI state to clear unread count in sidebar
-        if (activeTab === "mechanic") {
-          queryClient.setQueryData(["/messages/mechanics"], (old: any) => {
-            if (!Array.isArray(old)) return old;
-            return old.map((conv: any) => 
-              conv.id === selectedConversation ? { ...conv, unreadCount: 0 } : conv
-            );
-          });
-          // Force immediate refetch to sync with server
-          queryClient.setQueryData(["/api/chat/unread/mechanic"], 0);
-          queryClient.refetchQueries({ queryKey: ["/api/chat/unread/mechanic"] });
-        } else {
-          queryClient.setQueryData(["/messages/vizo"], (old: any) => {
-            if (!Array.isArray(old)) return old;
-            return old.map((conv: any) => 
-              conv.conversationId === selectedConversation ? { ...conv, unreadCount: 0 } : conv
-            );
-          });
-          // Force immediate refetch to sync with server
-          queryClient.setQueryData(["/api/chat/unread/vizo"], 0);
-          queryClient.refetchQueries({ queryKey: ["/api/chat/unread/vizo"] });
-        }
-      } catch (e) {
-        // Silently fail if endpoint doesn't exist
+      // Mark as read on backend AND immediately invalidate cache
+      if (activeTab === "mechanic") {
+        apiRequest("POST", `/api/chat/conversations/${selectedConversation}/mark-read`, {})
+          .then(() => {
+            // Properly invalidate cache to force fresh fetch
+            queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/mechanic"] });
+            queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
+          })
+          .catch(() => {});
+      } else {
+        apiRequest("POST", `/api/vizo/messages/${selectedConversation}/mark-read`, {})
+          .then(() => {
+            // Properly invalidate cache to force fresh fetch
+            queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/vizo"] });
+            queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
+          })
+          .catch(() => {});
       }
     }
   }, [selectedConversation, activeTab, setActiveConversation, setNotificationActiveTab]);
