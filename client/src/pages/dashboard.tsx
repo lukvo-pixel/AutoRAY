@@ -1610,35 +1610,41 @@ export default function Dashboard() {
         impact={selectedInsight?.impact}
       />
 
-      {/* Vehicle Info Card - Display VIN and key specs */}
+      {/* Vehicle Info Card - Clean, Modern Header with VIN Pill */}
       {activeVehicle && (
-        <div className="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-[0_0_30px_rgba(0,255,255,0.06)] p-6">
-          <div className="space-y-3">
-            <h3 className="text-lg font-semibold text-white">
+        <div className="relative bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-[0_0_30px_rgba(0,255,255,0.06)] p-8">
+          {/* VIN Glass Pill - Top Right Corner */}
+          {activeVehicle.vin && (
+            <div className="absolute top-4 right-4 bg-white/5 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-full text-[11px] text-white/60 tracking-wide font-mono">
+              VIN • {activeVehicle.vin.slice(0, 4)}***{activeVehicle.vin.slice(-4)}
+            </div>
+          )}
+
+          <div className="space-y-4">
+            {/* Vehicle Title */}
+            <h3 className="text-lg font-semibold text-white pr-32">
               {activeVehicle.year} {activeVehicle.make} {activeVehicle.model}
               {activeVehicle.nickname && ` - ${activeVehicle.nickname}`}
             </h3>
-            {activeVehicle.vin ? (
-              <div className="space-y-2">
-                <div className="text-sm text-white/60 tracking-wide font-mono">
-                  VIN: {activeVehicle.vin}
-                </div>
-                <div className="text-sm text-white/70 flex flex-wrap gap-2">
-                  <span>Mileage: {activeVehicle.currentMileage?.toLocaleString() || '0'} mi</span>
-                  {activeVehicle.vehicleType && <span>•</span>}
-                  {activeVehicle.vehicleType === 'electric' ? (
-                    <span>Electric</span>
-                  ) : activeVehicle.vehicleType === 'hybrid' ? (
-                    <span>Hybrid</span>
-                  ) : activeVehicle.vehicleType === 'diesel' ? (
-                    <span>Diesel</span>
-                  ) : (
-                    <span>Gas</span>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="bg-amber-500/20 border border-amber-500/30 rounded-lg p-4">
+
+            {/* Specs Row */}
+            <div className="flex gap-4 text-white/50 text-sm">
+              <span>Mileage: {activeVehicle.currentMileage?.toLocaleString() || '0'} mi</span>
+              {activeVehicle.vehicleType && <span>•</span>}
+              {activeVehicle.vehicleType === 'electric' ? (
+                <span>Electric</span>
+              ) : activeVehicle.vehicleType === 'hybrid' ? (
+                <span>Hybrid</span>
+              ) : activeVehicle.vehicleType === 'diesel' ? (
+                <span>Diesel</span>
+              ) : (
+                <span>Gas</span>
+              )}
+            </div>
+
+            {/* VIN Required Banner - Only show if no VIN */}
+            {!activeVehicle.vin && (
+              <div className="bg-amber-500/20 border border-amber-500/30 rounded-lg p-4 mt-2">
                 <p className="text-sm text-amber-300 font-medium mb-3">Add your VIN to enable NHTSA Safety Intelligence</p>
                 <Button asChild size="sm" variant="outline" className="border-amber-500/30 text-amber-300 hover:bg-amber-500/10">
                   <Link href={`/vehicles/${activeVehicle.id}/edit`}>
