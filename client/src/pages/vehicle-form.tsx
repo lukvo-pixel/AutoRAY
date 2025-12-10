@@ -166,7 +166,7 @@ export default function VehicleForm() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const mutation = useMutation({
-    mutationFn: async (data: InsertVehicle) => {
+    mutationFn: async (data: any) => {
       try {
         if (isEditing) {
           return await apiRequest("PATCH", `/api/vehicles/${params.id}`, data);
@@ -277,6 +277,7 @@ export default function VehicleForm() {
           warningLights: vehicle.warningLights || "",
           drivingEnvironment: (vehicle.drivingEnvironment as "city" | "mixed" | "highway") || undefined,
           climate: vehicle.climate || "",
+          condition: (vehicle?.condition as "Excellent" | "Good" | "Fair" | "Poor" | "Needs Repair") || undefined,
           vehicleConditionNotes: vehicle.vehicleConditionNotes || "",
         });
       }
@@ -295,6 +296,14 @@ export default function VehicleForm() {
   };
 
   const onSubmit = async (data: InsertVehicle) => {
+    // For PATCH requests, only send fields that are not undefined/empty
+    let submitData: any = data;
+    if (isEditing) {
+      submitData = Object.fromEntries(
+        Object.entries(data).filter(([, value]) => value !== undefined && value !== "")
+      );
+    }
+
     if (missingServiceHistory) {
       const nonServiceFields = ["vehicleType", "make", "model", "year", "currentMileage", "oilType", "drivingBehavior"];
       const invalidFields = nonServiceFields.filter(field => {
