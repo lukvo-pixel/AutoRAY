@@ -7,10 +7,7 @@ import { useMechanicContext } from "@/contexts/mechanic-context";
 import type { MechanicReview } from "@shared/schema";
 
 export default function MechanicReviews() {
-  const { user } = useAuth();
-  const { mechanicState } = useMechanicContext();
-
-  const mechanicId = mechanicState?.id || user?.mechanicListingId;
+  const { mechanicId } = useMechanicContext();
 
   const { data: reviewsData = { reviews: [] }, isLoading } = useQuery<{ reviews: MechanicReview[] }>({
     queryKey: ["/api/mechanics", mechanicId, "reviews"],
