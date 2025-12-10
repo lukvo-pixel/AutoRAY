@@ -416,7 +416,7 @@ export function AppSidebar() {
                             <span>{t(item.translationKey)}</span>
                             {/* Notification Dot Above LAST S */}
                             <span
-                              className={`absolute -top-2 right-2 h-2 w-2 rounded-full transition-all duration-300 ${
+                              className={`absolute -top-2 -right-1 h-2 w-2 rounded-full transition-all duration-300 ${
                                 hasUnread 
                                   ? "bg-cyan-400 shadow-[0_0_8px_#22d3ee]" 
                                   : "bg-[#233040]/60 shadow-none"
