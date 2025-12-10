@@ -73,40 +73,26 @@ export default function MechanicMessagesPage() {
 
   const selectedConv = conversations?.find(c => c.id === selectedConversation);
 
-  // Filter conversations based on search query
-  const filteredConversations = useMemo(() => {
-    if (!conversations) return [];
-    if (!searchQuery.trim()) return conversations;
-    
-    const query = searchQuery.toLowerCase();
-    return conversations.filter(conv => 
-      (conv.user?.firstName?.toLowerCase() || '').includes(query) ||
-      (conv.user?.lastName?.toLowerCase() || '').includes(query)
-    );
-  }, [conversations, searchQuery]);
-
   const sendMutation = useMutation({
     mutationFn: async (content: string) => {
-      return apiRequest("POST", `/api/mechanic/messages/send`, { 
-        conversationId: selectedConversation,
-        receiverId: selectedConv?.user?.id,
-        content
-      });
+      if (!selectedConversation) throw new Error("No conversation selected");
+      return apiRequest("POST", `/api/chat/conversations/${selectedConversation}/messages`, { content });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations", selectedConversation, "messages"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/chat/mechanic/conversations"] });
       setMessageInput("");
+      queryClient.invalidateQueries({ queryKey: ["/api/chat/conversations", selectedConversation, "messages"] });
+      setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
     },
   });
 
   const deleteConversationMutation = useMutation({
     mutationFn: async () => {
-      return fetch(`/api/chat/conversations/${selectedConversation}`, { method: "DELETE" }).then(r => r.json());
+      if (!selectedConversation) return;
+      return apiRequest("DELETE", `/api/chat/conversations/${selectedConversation}`, {});
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/chat/mechanic/conversations"] });
       setSelectedConversation(null);
+      queryClient.invalidateQueries({ queryKey: ["/api/chat/mechanic/conversations"] });
     },
   });
 
@@ -115,22 +101,8 @@ export default function MechanicMessagesPage() {
   }, [chatData?.messages]);
 
   useEffect(() => {
-    if (selectedConversation && inputRef.current) {
+    if (inputRef.current && selectedConversation && !loadingMessages) {
       inputRef.current.focus();
-      // Mark all messages as read when opening conversation
-      apiRequest("POST", `/api/chat/conversations/${selectedConversation}/mark-read`, {}).catch(() => {});
-      
-      // Immediately update UI state to clear unread count
-      queryClient.setQueryData(["/api/chat/mechanic/conversations"], (old: any) => {
-        if (!Array.isArray(old)) return old;
-        return old.map((conv: any) => 
-          conv.id === selectedConversation ? { ...conv, unreadCount: 0 } : conv
-        );
-      });
-      
-      // Force immediate refetch to sync sidebar badge with server
-      queryClient.setQueryData(["/api/chat/unread/mechanic"], 0);
-      queryClient.refetchQueries({ queryKey: ["/api/chat/unread/mechanic"] });
     }
   }, [selectedConversation]);
 
@@ -151,343 +123,296 @@ export default function MechanicMessagesPage() {
   const messages = chatData?.messages || [];
 
   // Categorize conversations
-  const directMessages = filteredConversations.filter(c => !c.bookingId);
-  const bookingUpdates = filteredConversations.filter(c => c.bookingId);
+  const directMessages = (conversations || []).filter(c => !c.bookingId);
+  const bookingUpdates = (conversations || []).filter(c => c.bookingId);
+
+  const filteredConversations = (conversations || []).filter(c =>
+    !searchQuery || 
+    `${c.user?.firstName} ${c.user?.lastName}`.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
-    <div className="w-full h-full flex flex-col bg-background text-foreground overflow-hidden">
-      <div className="flex-shrink-0 p-4 border-b border-border/30">
-          <div className="flex items-center gap-3 text-foreground">
-            <Inbox className="h-7 w-7 text-cyan-400" />
-            <h1 className="text-2xl font-bold text-foreground">Customer Inbox</h1>
-            {(conversations?.reduce((acc, c) => acc + c.unreadCount, 0) || 0) > 0 && (
-              <Badge variant="outline" className="ml-2 border-cyan-400/30 text-cyan-400">
-                {conversations?.reduce((acc, c) => acc + c.unreadCount, 0)} unread
-              </Badge>
-            )}
+    <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr', height: '100%', width: '100%', gap: 0 }} className="bg-background text-foreground overflow-hidden">
+      {/* LEFT SIDEBAR */}
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }} className="border-r border-border/30 bg-card/30">
+        {/* Header */}
+        <div style={{ flexShrink: 0, padding: '1rem', borderBottom: '1px solid hsl(var(--border)/0.3)' }}>
+          <h2 className="text-sm font-semibold text-white/80 mb-3">Customer Conversations</h2>
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <Search className="h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search customers..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="bg-background/50 border-border/30 h-8"
+              data-testid="input-search-customers"
+            />
           </div>
+        </div>
+
+        {/* Conversations List */}
+        <ScrollArea style={{ flex: 1, overflow: 'auto' }}>
+          {loadingConversations ? (
+            <div style={{ padding: '1rem', textAlign: 'center' }} className="text-muted-foreground">Loading conversations...</div>
+          ) : filteredConversations.length === 0 ? (
+            <div style={{ padding: '1.5rem', textAlign: 'center' }} className="text-muted-foreground">
+              <MessageCircle className="h-10 w-10 mx-auto mb-3 opacity-30" />
+              <p>{searchQuery ? "No customers found" : "No messages yet"}</p>
+              <p className="text-sm mt-1">{searchQuery ? "Try adjusting your search" : "Customer conversations will appear here"}</p>
+            </div>
+          ) : (
+            <div>
+              {directMessages.length > 0 && (
+                <>
+                  <div style={{ padding: '1rem 1rem 0.5rem' }}>
+                    <h3 className="text-xs font-semibold text-white/50 uppercase tracking-wide">Direct Messages</h3>
+                  </div>
+                  {directMessages.map((conv) => (
+                    <button
+                      key={conv.id}
+                      onClick={() => setSelectedConversation(conv.id)}
+                      className={`w-full p-4 text-left hover-elevate transition-all duration-300 group flex items-start gap-3 ${
+                        selectedConversation === conv.id 
+                          ? "bg-primary/10 border-l-2 border-primary" 
+                          : conv.unreadCount > 0
+                          ? "bg-cyan-500/5 border-l-2 border-cyan-500/50"
+                          : "border-l-2 border-transparent"
+                      }`}
+                      data-testid={`button-conversation-${conv.id}`}
+                    >
+                      <Avatar className="h-9 w-9 flex-shrink-0 border border-border/30">
+                        <AvatarImage src={conv.user?.profileImageUrl || undefined} />
+                        <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                          <User className="h-4 w-4 text-cyan-400" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div className="flex items-center justify-between">
+                          <span className="font-medium truncate">
+                            {conv.user?.firstName} {conv.user?.lastName}
+                          </span>
+                          {conv.unreadCount > 0 && (
+                            <Badge variant="outline" className="ml-2 border-cyan-400/30 text-cyan-400 flex-shrink-0">
+                              {conv.unreadCount}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground truncate">{formatConversationDate(new Date(conv.lastMessageAt))}</p>
+                      </div>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedConversation(conv.id);
+                          deleteConversationMutation.mutate();
+                        }}
+                        disabled={deleteConversationMutation.isPending}
+                        className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-red-400 flex-shrink-0"
+                        data-testid={`button-delete-chat-${conv.id}`}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </button>
+                  ))}
+                </>
+              )}
+              {bookingUpdates.length > 0 && (
+                <>
+                  <div style={{ padding: '1rem 1rem 0.5rem' }}>
+                    <h3 className="text-xs font-semibold text-white/50 uppercase tracking-wide">Booking Updates</h3>
+                  </div>
+                  {bookingUpdates.map((conv) => (
+                    <button
+                      key={conv.id}
+                      onClick={() => setSelectedConversation(conv.id)}
+                      className={`w-full p-4 text-left hover-elevate transition-all duration-300 group flex items-start gap-3 ${
+                        selectedConversation === conv.id 
+                          ? "bg-primary/10 border-l-2 border-primary" 
+                          : conv.unreadCount > 0
+                          ? "bg-amber-500/5 border-l-2 border-amber-500/50"
+                          : "border-l-2 border-transparent"
+                      }`}
+                      data-testid={`button-conversation-${conv.id}`}
+                    >
+                      <Avatar className="h-9 w-9 flex-shrink-0 border border-border/30">
+                        <AvatarImage src={conv.user?.profileImageUrl || undefined} />
+                        <AvatarFallback className="bg-gradient-to-br from-amber-500/20 to-orange-500/20">
+                          <User className="h-4 w-4 text-amber-400" />
+                        </AvatarFallback>
+                      </Avatar>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div className="flex items-center justify-between">
+                          <span className="font-medium truncate">
+                            {conv.user?.firstName} {conv.user?.lastName}
+                          </span>
+                          {conv.unreadCount > 0 && (
+                            <Badge variant="outline" className="ml-2 border-amber-400/30 text-amber-400 flex-shrink-0">
+                              {conv.unreadCount}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground truncate">{formatConversationDate(new Date(conv.lastMessageAt))}</p>
+                      </div>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedConversation(conv.id);
+                          deleteConversationMutation.mutate();
+                        }}
+                        disabled={deleteConversationMutation.isPending}
+                        className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-red-400 flex-shrink-0"
+                        data-testid={`button-delete-chat-${conv.id}`}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </button>
+                  ))}
+                </>
+              )}
+            </div>
+          )}
+        </ScrollArea>
       </div>
 
-      <div className="flex flex-1 overflow-hidden min-h-0">
-        <div className="w-80 border-r border-border/30 flex flex-col bg-card/30 flex-shrink-0">
-            <div className="p-4 border-b border-border/20">
-              <h2 className="text-sm font-semibold text-white/80 mb-3">Customer Conversations</h2>
-              <div className="flex gap-2 items-center">
-                <Search className="h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search customers..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="bg-background/50 border-border/30 h-8"
-                  data-testid="input-search-customers"
-                />
+      {/* RIGHT MAIN AREA */}
+      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+        {!selectedConversation ? (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1 }} className="text-muted-foreground">
+            <div className="text-center">
+              <MessageCircle className="h-16 w-16 mx-auto mb-4 opacity-20" />
+              <p className="text-lg">Select a conversation</p>
+              <p className="text-sm mt-1">Choose a customer to view messages</p>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* HEADER */}
+            <div style={{ flexShrink: 0, padding: '1rem', borderBottom: '1px solid hsl(var(--border)/0.3)', display: 'flex', alignItems: 'center', gap: '0.75rem' }} className="bg-card/50">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="md:hidden"
+                onClick={() => setSelectedConversation(null)}
+                data-testid="button-back-to-list"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
+              <Avatar className="h-9 w-9 border border-border/30 flex-shrink-0">
+                <AvatarImage src={chatData?.conversation?.user?.profileImageUrl || undefined} />
+                <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
+                  <User className="h-4 w-4 text-cyan-400" />
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <span className="font-medium">
+                  {chatData?.conversation?.user?.firstName || "Customer"} {chatData?.conversation?.user?.lastName || ""}
+                </span>
+                <div className="text-xs text-muted-foreground flex items-center gap-1">
+                  <Clock className="h-3 w-3" />
+                  Last active {formatConversationDate(new Date(chatData?.conversation?.lastMessageAt || Date.now()))}
+                </div>
               </div>
             </div>
-            <ScrollArea className="flex-1">
-              {loadingConversations ? (
-                <div className="p-4 text-center text-muted-foreground">Loading conversations...</div>
-              ) : !filteredConversations?.length ? (
-                <div className="p-6 text-center text-muted-foreground">
-                  <MessageCircle className="h-10 w-10 mx-auto mb-3 opacity-30" />
-                  <p>{searchQuery ? "No customers found" : "No messages yet"}</p>
-                  <p className="text-sm mt-1">{searchQuery ? "Try adjusting your search" : "Customer conversations will appear here"}</p>
+
+            {/* MESSAGES AREA */}
+            <ScrollArea style={{ flex: 1, padding: '1rem', overflow: 'auto' }}>
+              {loadingMessages ? (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+                  <div className="animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full" />
+                </div>
+              ) : messages.length === 0 ? (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }} className="text-muted-foreground">
+                  <div className="text-center">
+                    <MessageCircle className="h-12 w-12 mx-auto mb-3 opacity-20" />
+                    <p>No messages yet</p>
+                    <p className="text-sm">Start the conversation!</p>
+                  </div>
                 </div>
               ) : (
-                <div>
-                  {directMessages.length > 0 && (
-                    <>
-                      <div className="px-4 pt-4 pb-2">
-                        <h3 className="text-xs font-semibold text-white/50 uppercase tracking-wide">Direct Messages</h3>
-                      </div>
-                      {directMessages.map((conv) => (
-                        <div
-                          key={conv.id}
-                          className={`w-full p-4 text-left hover-elevate transition-all duration-300 group flex items-start gap-3 ${
-                            selectedConversation === conv.id 
-                              ? "bg-primary/10 border-l-2 border-primary" 
-                              : conv.unreadCount > 0
-                              ? "bg-cyan-500/5 border-l-2 border-cyan-500/50"
-                              : ""
-                          }`}
-                          data-testid={`conversation-item-${conv.id}`}
-                        >
-                          <button
-                            onClick={() => setSelectedConversation(conv.id)}
-                            className="flex-1 flex items-start gap-3 text-left"
-                          >
-                            <div className="relative">
-                              <Avatar className="h-10 w-10 border border-border/30">
-                                <AvatarImage src={conv.user?.profileImageUrl || undefined} />
-                                <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                                  <User className="h-5 w-5 text-cyan-400" />
-                                </AvatarFallback>
-                              </Avatar>
-                              {conv.unreadCount > 0 && (
-                                <div className="absolute -top-1 -right-1 w-3 h-3 bg-cyan-500 rounded-full animate-pulse" data-testid={`unread-dot-${conv.id}`} />
-                              )}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className={`truncate transition-all duration-300 ${conv.unreadCount > 0 ? "font-bold text-white" : "font-medium"}`}>
-                                  {conv.user?.firstName || "Customer"} {conv.user?.lastName || ""}
-                                </span>
-                                <span className="text-xs text-muted-foreground flex-shrink-0">
-                                  {formatConversationDate(new Date(conv.lastMessageAt))}
-                                </span>
-                              </div>
-                              <div className="flex items-center justify-between mt-1">
-                                <span className={`text-sm transition-all duration-300 ${conv.unreadCount > 0 ? "text-cyan-400 font-medium" : "text-muted-foreground"} truncate`}>
-                                  {conv.unreadCount > 0 ? `${conv.unreadCount} new message${conv.unreadCount > 1 ? "s" : ""}` : "Click to view messages"}
-                                </span>
-                                {conv.unreadCount > 0 && (
-                                  <Badge className="bg-cyan-500 text-white h-5 min-w-5 flex items-center justify-center text-xs animate-pulse">
-                                    {conv.unreadCount}
-                                  </Badge>
-                                )}
-                              </div>
-                            </div>
-                          </button>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedConversation(conv.id);
-                              deleteConversationMutation.mutate();
-                            }}
-                            disabled={deleteConversationMutation.isPending}
-                            className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-red-400 flex-shrink-0"
-                            data-testid={`button-delete-chat-${conv.id}`}
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                  {messages.map((msg: any, idx: number) => {
+                    const isSentByCurrentUser = msg.senderId === currentMechanic?.id;
+                    const isGrouped = idx > 0 && 
+                      messages[idx - 1].senderId === msg.senderId &&
+                      Math.abs(new Date(msg.createdAt).getTime() - new Date(messages[idx - 1].createdAt).getTime()) < 120000;
+                    
+                    let bookingData: any = null;
+                    
+                    if (msg.type === "booking_receipt" || msg.content?.startsWith('{"type":"booking_receipt"')) {
+                      try {
+                        const parsed = JSON.parse(msg.content);
+                        if (parsed.type === "booking_receipt") {
+                          bookingData = parsed;
+                        }
+                      } catch (e) {}
+                    }
+                    
+                    if (bookingData) {
+                      return (
+                        <div key={msg.id} data-testid={`message-booking-${msg.id}`} style={{ display: 'flex', justifyContent: 'flex-start', margin: '0.75rem 0.5rem' }}>
+                          <BookingConfirmationCard
+                            shop={bookingData.shop}
+                            address={bookingData.address}
+                            service={bookingData.service}
+                            vehicle={bookingData.vehicle}
+                            date={bookingData.date}
+                            time={bookingData.time}
+                            createdAt={msg.createdAt}
+                          />
                         </div>
-                      ))}
-                    </>
-                  )}
-                  {bookingUpdates.length > 0 && (
-                    <>
-                      <div className="px-4 pt-4 pb-2">
-                        <h3 className="text-xs font-semibold text-white/50 uppercase tracking-wide">Booking Updates</h3>
-                      </div>
-                      {bookingUpdates.map((conv) => (
-                        <div
-                          key={conv.id}
-                          className={`w-full p-4 text-left hover-elevate transition-all duration-300 group flex items-start gap-3 ${
-                            selectedConversation === conv.id 
-                              ? "bg-primary/10 border-l-2 border-primary" 
-                              : conv.unreadCount > 0
-                              ? "bg-cyan-500/5 border-l-2 border-cyan-500/50"
-                              : ""
-                          }`}
-                          data-testid={`conversation-item-${conv.id}`}
-                        >
-                          <button
-                            onClick={() => setSelectedConversation(conv.id)}
-                            className="flex-1 flex items-start gap-3 text-left"
-                          >
-                            <div className="relative">
-                              <Avatar className="h-10 w-10 border border-border/30">
-                                <AvatarImage src={conv.user?.profileImageUrl || undefined} />
-                                <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                                  <User className="h-5 w-5 text-cyan-400" />
-                                </AvatarFallback>
-                              </Avatar>
-                              {conv.unreadCount > 0 && (
-                                <div className="absolute -top-1 -right-1 w-3 h-3 bg-cyan-500 rounded-full animate-pulse" data-testid={`unread-dot-${conv.id}`} />
-                              )}
+                      );
+                    }
+                    
+                    return (
+                      <div key={msg.id} data-testid={`message-${msg.id}`} style={{ display: 'flex', justifyContent: isSentByCurrentUser ? 'flex-end' : 'flex-start', marginTop: idx === 0 || messages[idx - 1].senderId !== msg.senderId ? '10px' : undefined }}>
+                        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-end', maxWidth: '70%' }}>
+                          <div className={`px-4 py-2 rounded-lg ${isSentByCurrentUser ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'}`}>
+                            {msg.type === "image" && msg.imageUrl ? (
+                              <img src={msg.imageUrl} alt="Message" className="max-w-xs rounded-lg" style={{ maxHeight: '300px', objectFit: 'contain' }} />
+                            ) : (
+                              <p>{msg.content}</p>
+                            )}
+                          </div>
+                          {isSentByCurrentUser && (
+                            <div className="text-xs text-muted-foreground" style={{ whiteSpace: 'nowrap' }}>
+                              {format(new Date(msg.createdAt), "h:mm a")}
                             </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className={`truncate transition-all duration-300 ${conv.unreadCount > 0 ? "font-bold text-white" : "font-medium"}`}>
-                                  {conv.user?.firstName || "Customer"} {conv.user?.lastName || ""}
-                                </span>
-                                <span className="text-xs text-muted-foreground flex-shrink-0">
-                                  {formatConversationDate(new Date(conv.lastMessageAt))}
-                                </span>
-                              </div>
-                              <div className="flex items-center justify-between mt-1">
-                                <span className={`text-sm transition-all duration-300 ${conv.unreadCount > 0 ? "text-cyan-400 font-medium" : "text-muted-foreground"} truncate`}>
-                                  {conv.unreadCount > 0 ? `${conv.unreadCount} new message${conv.unreadCount > 1 ? "s" : ""}` : "Click to view messages"}
-                                </span>
-                                {conv.unreadCount > 0 && (
-                                  <Badge className="bg-cyan-500 text-white h-5 min-w-5 flex items-center justify-center text-xs animate-pulse">
-                                    {conv.unreadCount}
-                                  </Badge>
-                                )}
-                              </div>
-                            </div>
-                          </button>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedConversation(conv.id);
-                              deleteConversationMutation.mutate();
-                            }}
-                            disabled={deleteConversationMutation.isPending}
-                            className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-red-400 flex-shrink-0"
-                            data-testid={`button-delete-chat-${conv.id}`}
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
+                          )}
                         </div>
-                      ))}
-                    </>
-                  )}
+                      </div>
+                    );
+                  })}
+                  <div ref={messagesEndRef} />
                 </div>
               )}
             </ScrollArea>
-          </div>
 
-          <div className="flex-1 flex flex-col">
-            {!selectedConversation ? (
-              <div className="flex-1 flex items-center justify-center text-muted-foreground">
-                <div className="text-center">
-                  <MessageCircle className="h-16 w-16 mx-auto mb-4 opacity-20" />
-                  <p className="text-lg">Select a conversation</p>
-                  <p className="text-sm mt-1">Choose a customer to view messages</p>
-                </div>
-              </div>
-            ) : (
-              <>
-                <div className="p-4 border-b border-border/30 bg-card/50 flex items-center gap-3">
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    className="md:hidden"
-                    onClick={() => setSelectedConversation(null)}
-                    data-testid="button-back-to-list"
-                  >
-                    <ArrowLeft className="h-5 w-5" />
-                  </Button>
-                  <Avatar className="h-9 w-9 border border-border/30">
-                    <AvatarImage src={chatData?.conversation?.user?.profileImageUrl || undefined} />
-                    <AvatarFallback className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-                      <User className="h-4 w-4 text-cyan-400" />
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <span className="font-medium">
-                      {chatData?.conversation?.user?.firstName || "Customer"} {chatData?.conversation?.user?.lastName || ""}
-                    </span>
-                    <div className="text-xs text-muted-foreground flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
-                      Last active {formatConversationDate(new Date(chatData?.conversation?.lastMessageAt || Date.now()))}
-                    </div>
-                  </div>
-                </div>
-
-                <ScrollArea className="flex-1 p-4">
-                  {loadingMessages ? (
-                    <div className="flex items-center justify-center h-full">
-                      <div className="animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full" />
-                    </div>
-                  ) : messages.length === 0 ? (
-                    <div className="flex items-center justify-center h-full text-muted-foreground">
-                      <div className="text-center">
-                        <MessageCircle className="h-12 w-12 mx-auto mb-3 opacity-20" />
-                        <p>No messages yet</p>
-                        <p className="text-sm">Start the conversation!</p>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-1 flex flex-col">
-                      {messages.map((msg: any, idx: number) => {
-                        // Compare senderId to current mechanic ID for proper alignment
-                        const isSentByCurrentUser = msg.senderId === currentMechanic?.id;
-                        
-                        // Grouping logic: check if same sender within 2 minutes
-                        const isGrouped = idx > 0 && 
-                          messages[idx - 1].senderId === msg.senderId &&
-                          Math.abs(new Date(msg.createdAt).getTime() - new Date(messages[idx - 1].createdAt).getTime()) < 120000;
-                        
-                        // Add spacing when sender changes
-                        const rowStyle = {};
-                        if (idx === 0 || messages[idx - 1].senderId !== msg.senderId) {
-                          (rowStyle as any).marginTop = "10px";
-                        }
-                        
-                        let bookingData: any = null;
-                        
-                        // Check if this is a booking receipt message - either by type field or by content structure
-                        if (msg.type === "booking_receipt" || msg.content?.startsWith('{"type":"booking_receipt"')) {
-                          try {
-                            const parsed = JSON.parse(msg.content);
-                            if (parsed.type === "booking_receipt") {
-                              bookingData = parsed;
-                            }
-                          } catch (e) {
-                            // Not JSON, render as regular message
-                          }
-                        }
-                        
-                        if (bookingData) {
-                          return (
-                            <div key={msg.id} data-testid={`message-booking-${msg.id}`} className="flex justify-start my-3 px-2">
-                              <BookingConfirmationCard
-                                shop={bookingData.shop}
-                                address={bookingData.address}
-                                service={bookingData.service}
-                                vehicle={bookingData.vehicle}
-                                date={bookingData.date}
-                                time={bookingData.time}
-                                createdAt={msg.createdAt}
-                              />
-                            </div>
-                          );
-                        }
-                        
-                        return (
-                          <div key={msg.id} data-testid={`message-${msg.id}`} style={rowStyle} className="flex flex-col">
-                            <div className={`msg-row ${isSentByCurrentUser ? "right" : "left"}`}>
-                              <div className={`msg-bubble ${isGrouped ? "grouped" : ""}`}>
-                                {msg.type === "image" && msg.imageUrl ? (
-                                  <img src={msg.imageUrl} alt="Message" className="max-w-xs rounded-lg" style={{ maxHeight: '300px', objectFit: 'contain' }} />
-                                ) : (
-                                  <p>{msg.content}</p>
-                                )}
-                              </div>
-                              {isSentByCurrentUser && (
-                                <div className="msg-time" style={{ marginLeft: '8px', display: 'flex', alignItems: 'flex-end' }}>
-                                  {format(new Date(msg.createdAt), "h:mm a")}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                      <div ref={messagesEndRef} />
-                    </div>
-                  )}
-                </ScrollArea>
-
-                <div className="p-4 border-t border-white/10 bg-white/5 backdrop-blur-sm">
-                  <div className="flex gap-3">
-                    <Input
-                      ref={inputRef}
-                      value={messageInput}
-                      onChange={(e) => setMessageInput(e.target.value)}
-                      onKeyDown={handleKeyDown}
-                      placeholder="Type a message..."
-                      className="flex-1 bg-white/10 border-white/20 rounded-xl text-white placeholder:text-white/50 backdrop-blur-sm"
-                      disabled={sendMutation.isPending}
-                      data-testid="input-message"
-                    />
-                    <Button
-                      onClick={handleSendMessage}
-                      disabled={!messageInput.trim() || sendMutation.isPending}
-                      className="bg-cyan-500/30 hover:bg-cyan-500/40 border border-cyan-500/50 text-cyan-100 rounded-xl shadow-lg shadow-cyan-500/20"
-                      data-testid="button-send-message"
-                    >
-                      <Send className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              </>
-            )}
-        </div>
+            {/* INPUT AREA */}
+            <div style={{ flexShrink: 0, padding: '1rem', borderTop: '1px solid hsl(var(--border)/0.1)', display: 'flex', gap: '0.75rem' }} className="bg-white/5 backdrop-blur-sm">
+              <Input
+                ref={inputRef}
+                value={messageInput}
+                onChange={(e) => setMessageInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Type a message..."
+                className="flex-1 bg-white/10 border-white/20 rounded-xl text-white placeholder:text-white/50 backdrop-blur-sm"
+                disabled={sendMutation.isPending}
+                data-testid="input-message"
+              />
+              <Button
+                onClick={handleSendMessage}
+                disabled={!messageInput.trim() || sendMutation.isPending}
+                className="bg-cyan-500/30 hover:bg-cyan-500/40 border border-cyan-500/50 text-cyan-100 rounded-xl shadow-lg shadow-cyan-500/20 flex-shrink-0"
+                data-testid="button-send-message"
+              >
+                <Send className="h-4 w-4" />
+              </Button>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
