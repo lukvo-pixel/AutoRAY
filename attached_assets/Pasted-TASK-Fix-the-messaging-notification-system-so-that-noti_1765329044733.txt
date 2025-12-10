@@ -1,0 +1,84 @@
+TASK:
+Fix the messaging + notification system so that notifications, unread counts, and notification filters persist after a page refresh or navigation.
+Right now everything is stored in-memory and resets when I reload.
+I need FULL PERSISTENCE using the database.
+
+✅ 1. Add or update database fields
+
+In the messages table, ensure these fields exist:
+
+isRead: boolean (default false)
+isNotified: boolean (default false)
+
+
+These fields must be saved in the database for every message.
+
+✅ 2. When a new incoming message arrives, check DB before showing toast
+
+ONLY show a toast if:
+
+senderId !== currentUser.id
+
+AND the message’s isNotified field is false
+
+After showing the toast, immediately update the message record:
+
+isNotified = true
+
+
+This ensures a notification is NEVER shown twice — even after refresh.
+
+✅ 3. When the user opens a conversation, mark all messages as read
+
+When entering a chat:
+
+update messages set isRead = true where receiverId = currentUser.id AND isRead = false
+
+
+Unread count MUST come from the database:
+
+unreadCount = messages.filter(m => !m.isRead).length;
+
+
+This makes unread count persist across refresh.
+
+✅ 4. On page load, fetch all unnotified messages and trigger toast ONCE
+
+When the app initializes:
+
+Query messages where receiverId = currentUser.id AND isNotified = false
+
+For each message, show a toast
+
+Then update each message: isNotified = true
+
+This ensures:
+✔ missed notifications show when user logs in
+✔ notifications never repeat
+
+✅ 5. Remove ANY toast calls from sendMessage() or outgoing message logic
+
+Sending a message must NEVER trigger a toast.
+Delete all outgoing message toast calls.
+
+✅ 6. Ensure only ONE realtime listener triggers notifications
+
+If multiple listeners exist (socket, useEffect, refetch triggers), disable notification logic in all but ONE listener.
+
+Add:
+
+useEffect(() => {
+  const unsub = subscribeToMessages();
+  return () => unsub();
+}, []); // IMPORTANT: empty dependency array
+
+
+This prevents duplicate listeners.
+
+🎯 EXPECTED BEHAVIOR AFTER FIX
+✔ Notifications persist after refresh / browser close
+✔ Unread messages persist
+✔ Toast appears ONLY once for each message
+✔ No duplicate notifications
+✔ No toast when I send a message
+✔ All fixes remain consistent across sessions
