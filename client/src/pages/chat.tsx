@@ -114,7 +114,7 @@ export default function ChatPage() {
     if (selectedConversation) {
       try {
         // Mark as read on backend
-        apiRequest(`/api/chat/conversations/${selectedConversation}/mark-read`, "POST", {}).catch(() => {});
+        apiRequest("POST", `/api/chat/conversations/${selectedConversation}/mark-read`, {}).catch(() => {});
         
         // Immediately update UI state to clear unread count in sidebar
         if (activeTab === "mechanic") {
