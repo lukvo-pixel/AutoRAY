@@ -7363,8 +7363,16 @@ Thank you for booking with EvoSync! Your mechanic will reach out if additional i
   // Mark vizo messages as read
   app.post("/api/vizo/messages/:conversationId/mark-read", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user?.claims?.sub || req.user?.id;
       const { conversationId } = req.params;
-      await storage.markVizoMessagesAsRead(conversationId);
+      
+      if (!userId || !conversationId) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+      
+      console.log(`[vizo-mark-read] Marking conversation ${conversationId} as read for user ${userId}`);
+      await storage.markVizoMessagesAsRead(conversationId, userId);
+      console.log(`[vizo-mark-read] Successfully marked conversation ${conversationId} as read`);
       res.json({ success: true });
     } catch (error) {
       console.error("[/api/vizo/messages/mark-read] Error:", error);

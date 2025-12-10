@@ -1233,12 +1233,17 @@ export class DatabaseStorage implements IStorage {
       .where(eq(vizoMessages.conversationId, conversationId));
   }
 
-  // Mark vizo messages as read
-  async markVizoMessagesAsRead(conversationId: string): Promise<void> {
+  // Mark vizo messages as read - only mark messages NOT sent by the current user
+  async markVizoMessagesAsRead(conversationId: string, userId: string): Promise<void> {
     await db
       .update(vizoMessages)
       .set({ read: 1, isRead: 1, status: "read", readAt: new Date() })
-      .where(eq(vizoMessages.conversationId, conversationId));
+      .where(
+        and(
+          eq(vizoMessages.conversationId, conversationId),
+          not(eq(vizoMessages.senderId, userId))
+        )
+      );
   }
 
   // Mark chat messages as delivered
