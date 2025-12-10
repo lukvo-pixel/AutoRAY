@@ -1,0 +1,105 @@
+Refactor the Dashboard page for EvoSync to fix the layout and modernize the UI in the dark-glass theme.
+
+1. Replace the current Command Center container with this new design
+
+Create a new Command Center panel styled like a dark glass card:
+
+<div className="
+  bg-white/5
+  backdrop-blur-2xl
+  border border-white/10
+  rounded-3xl
+  p-6
+  shadow-[0_0_60px_rgba(0,255,255,0.05)]
+  flex flex-col gap-4
+">
+  <div className="flex items-center justify-between">
+    <div>
+      <h2 className="text-xl text-white/90 font-semibold">
+        Command Center
+      </h2>
+      <p className="text-sm text-white/40">
+        EvoSync AI monitoring your vehicle in real time.
+      </p>
+    </div>
+
+    {/* VIN PILL */}
+    <div className="
+      bg-white/5
+      backdrop-blur-md
+      border border-white/10
+      px-4 py-1
+      rounded-full
+      text-[11px]
+      text-white/60
+      tracking-widest
+    ">
+      VIN • {vehicle.vinMasked}
+    </div>
+  </div>
+
+  {/* Health alert section */}
+  {alerts.length > 0 && (
+    <div className="
+      bg-red-500/10 border border-red-500/30
+      rounded-2xl p-4 text-white/70
+    ">
+      <h3 className="font-semibold text-red-300">System Health Alert</h3>
+      <p className="text-sm">{alerts[0].message}</p>
+    </div>
+  )}
+
+  {/* Quick action buttons */}
+  <div className="flex gap-3">
+    <ButtonGlass label="Talk to EvoSync" />
+    <ButtonGlass label="3D Hologram" />
+    <ButtonGlass label="Maintenance" />
+  </div>
+</div>
+
+2. Delete the duplicate vehicle card
+
+Remove the extra block showing:
+
+2012 INFINITI G37
+Mileage…
+Gas…
+
+
+Only keep the Command Center and then the 3D Holographic Preview.
+
+3. Do NOT show the vehicle header twice
+
+Keep only:
+
+In Command Center → the VIN pill
+
+In the 3D section → keep as-is or lightly restyle to match the theme
+
+4. Ensure spacing is clean
+
+Use:
+
+max-w-[1600px] mx-auto px-10 py-6 space-y-10
+
+5. Remove the old VIN box on the right side
+
+Delete any VIN rendering outside the new Command Center.
+
+6. Everything must match the dark EvoSync glass theme
+
+Use:
+
+bg-white/5
+
+border-white/10
+
+backdrop-blur-xl
+
+Soft glow shadows
+
+No harsh borders
+
+Smooth rounded corners (rounded-3xl)
+
+REPLIT PROMPT END

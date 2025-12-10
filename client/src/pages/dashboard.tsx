@@ -1394,60 +1394,107 @@ export default function Dashboard() {
 
   // Main dashboard return with all content
   return (
-    <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-1000`} style={{
+    <div className={`min-h-screen max-w-[1600px] mx-auto px-10 py-6 space-y-10 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-1000`} style={{
       background: "linear-gradient(145deg, #0A0F18 0%, #111826 60%, #0F0F19 100%)",
       backdropFilter: "blur(20px)",
     }}>
 
-      {/* Header with EvoSync presence - Command Center */}
+      {/* Command Center - Vehicle monitoring and quick actions */}
+      {activeVehicle && (
+        <div className="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-[0_0_60px_rgba(0,255,255,0.05)] p-6 flex flex-col gap-4">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-xl text-white/90 font-semibold">Command Center</h2>
+              <p className="text-sm text-white/40">EvoSync AI monitoring your vehicle in real time</p>
+            </div>
+            
+            {/* VIN Glass Pill */}
+            {activeVehicle.vin && (
+              <div className="bg-white/5 backdrop-blur-md border border-white/10 px-4 py-1 rounded-full text-[11px] text-white/60 tracking-widest whitespace-nowrap">
+                VIN • {activeVehicle.vin.slice(0, 4)}***{activeVehicle.vin.slice(-4)}
+              </div>
+            )}
+          </div>
+
+          {/* Vehicle Title and Specs */}
+          <div className="space-y-2">
+            <h3 className="text-lg font-semibold text-white">
+              {activeVehicle.year} {activeVehicle.make} {activeVehicle.model}
+              {activeVehicle.nickname && ` - ${activeVehicle.nickname}`}
+            </h3>
+            <div className="flex gap-4 text-white/50 text-sm">
+              <span>Mileage: {activeVehicle.currentMileage?.toLocaleString() || '0'} mi</span>
+              {activeVehicle.vehicleType && <span>•</span>}
+              {activeVehicle.vehicleType === 'electric' ? (
+                <span>Electric</span>
+              ) : activeVehicle.vehicleType === 'hybrid' ? (
+                <span>Hybrid</span>
+              ) : activeVehicle.vehicleType === 'diesel' ? (
+                <span>Diesel</span>
+              ) : (
+                <span>Gas</span>
+              )}
+            </div>
+          </div>
+
+          {/* VIN Required Banner */}
+          {!activeVehicle.vin && (
+            <div className="bg-amber-500/20 border border-amber-500/30 rounded-2xl p-4">
+              <p className="text-sm text-amber-300 font-medium mb-3">Add your VIN to enable NHTSA Safety Intelligence</p>
+              <Button asChild size="sm" variant="outline" className="border-amber-500/30 text-amber-300 hover:bg-amber-500/10">
+                <Link href={`/vehicles/${activeVehicle.id}/edit`}>
+                  Add VIN
+                </Link>
+              </Button>
+            </div>
+          )}
+
+          {/* Quick Action Buttons */}
+          <div className="flex gap-3">
+            <Button asChild size="sm" className="bg-gradient-to-r from-purple-500 to-primary hover-elevate shadow-sm">
+              <Link href="/ai-assistant">
+                <Sparkles className="h-3 w-3 mr-1" />
+                Talk to EvoSync
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="sm" className="border-primary/20 hover-elevate shadow-sm">
+              <Link href={activeVehicle 
+                ? `/car-hologram?car=${encodeURIComponent(`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`)}`
+                : "/car-hologram"}>
+                <Gauge className="h-3 w-3 mr-1" />
+                3D Hologram
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="sm" className="border-primary/20 hover-elevate shadow-sm">
+              <Link href="/maintenance-plan">
+                <Calendar className="h-3 w-3 mr-1" />
+                Maintenance
+              </Link>
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Header with EvoSync presence - Command Center Content */}
       <div className="command-bar relative overflow-hidden rounded-2xl p-6 premium-transition">
         <div className="absolute -top-16 -right-16 w-80 h-80 bg-primary/5 rounded-full blur-2xl -z-10" />
         <div className="absolute -bottom-8 -left-8 w-56 h-56 bg-purple-500/5 rounded-full blur-2xl -z-10" />
         
         <div className="relative z-10 space-y-3">
-          {/* Top Row: Title + Quick Actions */}
-          <div className="flex items-start justify-between gap-4 flex-wrap">
-            <div className="flex items-start gap-2 flex-1 min-w-0">
-              <div className="relative flex-shrink-0">
-                <Bot className="h-8 w-8 text-purple-500" />
-                <div className="absolute -bottom-0.5 -right-0.5 h-2 w-2 bg-primary rounded-full animate-pulse" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <h1 className="text-lg font-bold bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent leading-tight">
-                  {t('dashboard.title')}
-                </h1>
-                <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-                  <Activity className="h-3 w-3 text-primary flex-shrink-0" />
-                  {t('dashboard.subtitle')}
-                </p>
-              </div>
+          {/* EvoSync System Status */}
+          <div className="flex items-start gap-2">
+            <div className="relative flex-shrink-0">
+              <Bot className="h-8 w-8 text-purple-500" />
+              <div className="absolute -bottom-0.5 -right-0.5 h-2 w-2 bg-primary rounded-full animate-pulse" />
             </div>
-            
-            {/* Action Buttons - Compact Row */}
-            <div className="flex flex-row gap-1.5 flex-wrap justify-end items-center">
-              <Button asChild size="sm" className="bg-gradient-to-r from-purple-500 to-primary hover-elevate shadow-sm">
-                <Link href="/ai-assistant" className="whitespace-nowrap">
-                  <Sparkles className="h-3 w-3 mr-1" />
-                  <span className="hidden sm:inline">{t('dashboard.talkToEvoSync')}</span>
-                  <span className="sm:hidden">EvoSync</span>
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="sm" className="border-primary/20 hover-elevate shadow-sm" data-testid="button-3d-hologram">
-                <Link href={activeVehicle 
-                  ? `/car-hologram?car=${encodeURIComponent(`${activeVehicle.year} ${activeVehicle.make} ${activeVehicle.model}`)}`
-                  : "/car-hologram"} className="whitespace-nowrap">
-                  <Gauge className="h-3 w-3 mr-1" />
-                  <span className="hidden sm:inline">{t('dashboard.hologramButton')}</span>
-                  <span className="sm:hidden">3D</span>
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="sm" className="border-primary/20 hover-elevate shadow-sm" data-testid="button-upcoming-maintenance">
-                <Link href="/maintenance-plan" className="whitespace-nowrap bg-gradient-to-r from-primary/10 to-purple-500/10">
-                  <Calendar className="h-3 w-3 mr-1" />
-                  <span className="hidden sm:inline">Maintenance</span>
-                  <span className="sm:hidden">Plan</span>
-                </Link>
-              </Button>
+            <div className="flex-1 min-w-0">
+              <h1 className="text-lg font-bold bg-gradient-to-r from-foreground via-primary to-purple-500 bg-clip-text text-transparent leading-tight">
+                {t('dashboard.title')}
+              </h1>
+              <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
+                <Activity className="h-3 w-3 text-primary flex-shrink-0" />
+                {t('dashboard.subtitle')}
+              </p>
             </div>
           </div>
 
@@ -1610,52 +1657,6 @@ export default function Dashboard() {
         impact={selectedInsight?.impact}
       />
 
-      {/* Vehicle Info Card - Clean, Modern Header with VIN Pill */}
-      {activeVehicle && (
-        <div className="relative bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-[0_0_30px_rgba(0,255,255,0.06)] p-8">
-          {/* VIN Glass Pill - Top Right Corner */}
-          {activeVehicle.vin && (
-            <div className="absolute top-4 right-4 bg-white/5 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-full text-[11px] text-white/60 tracking-wide font-mono">
-              VIN • {activeVehicle.vin.slice(0, 4)}***{activeVehicle.vin.slice(-4)}
-            </div>
-          )}
-
-          <div className="space-y-4">
-            {/* Vehicle Title */}
-            <h3 className="text-lg font-semibold text-white pr-32">
-              {activeVehicle.year} {activeVehicle.make} {activeVehicle.model}
-              {activeVehicle.nickname && ` - ${activeVehicle.nickname}`}
-            </h3>
-
-            {/* Specs Row */}
-            <div className="flex gap-4 text-white/50 text-sm">
-              <span>Mileage: {activeVehicle.currentMileage?.toLocaleString() || '0'} mi</span>
-              {activeVehicle.vehicleType && <span>•</span>}
-              {activeVehicle.vehicleType === 'electric' ? (
-                <span>Electric</span>
-              ) : activeVehicle.vehicleType === 'hybrid' ? (
-                <span>Hybrid</span>
-              ) : activeVehicle.vehicleType === 'diesel' ? (
-                <span>Diesel</span>
-              ) : (
-                <span>Gas</span>
-              )}
-            </div>
-
-            {/* VIN Required Banner - Only show if no VIN */}
-            {!activeVehicle.vin && (
-              <div className="bg-amber-500/20 border border-amber-500/30 rounded-lg p-4 mt-2">
-                <p className="text-sm text-amber-300 font-medium mb-3">Add your VIN to enable NHTSA Safety Intelligence</p>
-                <Button asChild size="sm" variant="outline" className="border-amber-500/30 text-amber-300 hover:bg-amber-500/10">
-                  <Link href={`/vehicles/${activeVehicle.id}/edit`}>
-                    Add VIN
-                  </Link>
-                </Button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
 
       {/* 3D Holographic Preview - Moved to top */}
       <Card className="hologram-container dashboard-card">
