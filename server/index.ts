@@ -116,9 +116,8 @@ async function initStripe() {
         });
     });
     
-    syncPromise.catch(() => {
-      console.error('Fatal error in Stripe sync');
-    });
+    // Properly await the sync promise
+    await syncPromise;
   } catch (error) {
     console.error('Failed to initialize Stripe:', error);
   }
