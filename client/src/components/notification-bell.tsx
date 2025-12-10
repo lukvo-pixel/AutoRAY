@@ -214,28 +214,37 @@ function NotificationPanel({
                     onClick={() => handleNotificationClick(notification)}
                     className="w-full px-3.5 py-3 rounded-xl transition-all duration-200 text-left group"
                     style={{
-                      background: "rgba(30, 30, 35, 0.45)",
-                      border: "1px solid rgba(255, 255, 255, 0.06)",
-                      backdropFilter: "blur(10px)",
-                      filter: isMessage ? "drop-shadow(0 0 12px rgba(0, 255, 255, 0.35))" : "none",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "rgba(30, 30, 35, 0.55)";
-                      e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.08)";
-                      if (isMessage) {
-                        e.currentTarget.style.filter = "drop-shadow(0 0 18px rgba(0, 255, 255, 0.55))";
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = "rgba(30, 30, 35, 0.45)";
-                      e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.06)";
-                      if (isMessage) {
-                        e.currentTarget.style.filter = "drop-shadow(0 0 12px rgba(0, 255, 255, 0.35))";
-                      }
+                      background: "transparent",
+                      border: "none",
+                      backdropFilter: "none",
+                      padding: 0,
                     }}
                     data-testid={`notification-item-${notification.id}`}
                   >
-                    <div className="flex items-start gap-3">
+                    <div 
+                      className="px-3.5 py-3 rounded-xl transition-all duration-300 backdrop-blur-md border flex items-start gap-3"
+                      style={{
+                        background: "rgba(30, 30, 35, 0.45)",
+                        border: "1px solid rgba(255, 255, 255, 0.06)",
+                        filter: isMessage ? "drop-shadow(0 0 14px rgba(0, 255, 255, 0.45))" : "none",
+                      }}
+                      onMouseEnter={(e) => {
+                        if (isMessage) {
+                          e.currentTarget.style.filter = "drop-shadow(0 0 22px rgba(0, 255, 255, 0.7))";
+                        } else {
+                          e.currentTarget.style.background = "rgba(30, 30, 35, 0.55)";
+                          e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.08)";
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (isMessage) {
+                          e.currentTarget.style.filter = "drop-shadow(0 0 14px rgba(0, 255, 255, 0.45))";
+                        } else {
+                          e.currentTarget.style.background = "rgba(30, 30, 35, 0.45)";
+                          e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.06)";
+                        }
+                      }}
+                    >
                       <div className="mt-0.5 flex-shrink-0">{getNotificationIcon(notification.type)}</div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
