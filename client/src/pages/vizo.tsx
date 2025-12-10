@@ -217,8 +217,12 @@ export default function Vizo() {
   // Use a Set for O(1) visibility lookup
   const visibleIndicesSet = useMemo(() => {
     const indices = new Set<number>();
-    // Render: previous, current, and next 4 reels (preload further ahead for faster loading)
+    // Always render first 3 reels to ensure second reel loads, plus ahead
     for (let i = Math.max(0, currentIndex - 1); i <= Math.min(userVizos.length - 1, currentIndex + 4); i++) {
+      indices.add(i);
+    }
+    // Always include first 3 reels
+    for (let i = 0; i < Math.min(3, userVizos.length); i++) {
       indices.add(i);
     }
     return indices;
@@ -1439,12 +1443,12 @@ export default function Vizo() {
     <div 
       className="fixed inset-0 w-full h-full bg-gradient-to-br from-[#06121E] to-[#0A1930]"
     >
-      {/* Animated Background Canvas */}
-      <canvas 
+      {/* Animated Background Canvas - disabled to prevent conflicts with gradient */}
+      {/* <canvas 
         ref={backgroundCanvasRef}
         className="absolute inset-0 w-full h-full pointer-events-none"
         style={{ zIndex: 0 }}
-      />
+      /> */}
 
       {/* Top Navigation */}
       <div className="absolute top-0 left-0 right-0 z-50 flex items-center justify-between px-4 pt-4">
