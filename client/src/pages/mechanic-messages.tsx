@@ -155,9 +155,8 @@ export default function MechanicMessagesPage() {
   const bookingUpdates = filteredConversations.filter(c => c.bookingId);
 
   return (
-    <div className="w-full h-full bg-background text-foreground flex flex-col">
-      <div className="flex-1 flex flex-col overflow-hidden min-h-0">
-        <div className="p-4 border-b border-border/30">
+    <div className="w-full flex flex-col bg-background text-foreground">
+      <div className="p-4 border-b border-border/30">
           <div className="flex items-center gap-3 text-foreground">
             <Inbox className="h-7 w-7 text-cyan-400" />
             <h1 className="text-2xl font-bold text-foreground">Customer Inbox</h1>
@@ -167,10 +166,10 @@ export default function MechanicMessagesPage() {
               </Badge>
             )}
           </div>
-        </div>
+      </div>
 
-        <div className="flex flex-1 overflow-hidden">
-          <div className="w-80 border-r border-border/30 flex flex-col bg-card/30">
+      <div className="flex flex-1 overflow-hidden">
+        <div className="w-80 border-r border-border/30 flex flex-col bg-card/30 min-h-0">
             <div className="p-4 border-b border-border/20">
               <h2 className="text-sm font-semibold text-white/80 mb-3">Customer Conversations</h2>
               <div className="flex gap-2 items-center">
@@ -488,7 +487,6 @@ export default function MechanicMessagesPage() {
                 </div>
               </>
             )}
-          </div>
         </div>
       </div>
     </div>
