@@ -211,6 +211,14 @@ export default function VehicleForm() {
       }
 
       queryClient.invalidateQueries({ queryKey: ["/api/vehicles"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/vehicles", newVehicle.id] });
+      // Invalidate NHTSA queries when VIN is present
+      if (newVehicle.vin) {
+        queryClient.invalidateQueries({ queryKey: ["/api/nhtsa/intelligence", newVehicle.id] });
+        queryClient.invalidateQueries({ queryKey: ["/api/nhtsa/safety", newVehicle.id] });
+        queryClient.invalidateQueries({ queryKey: ["/api/vehicle-health", newVehicle.id] });
+        queryClient.invalidateQueries({ queryKey: ["/api/predictive-maintenance", newVehicle.id] });
+      }
       queryClient.invalidateQueries({ 
         predicate: (query) => {
           const key = query.queryKey;
