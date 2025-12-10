@@ -65,7 +65,7 @@ export default function MechanicReviews() {
                 <div>
                   <p className="font-semibold text-white/80">{review.userId}</p>
                   <p className="text-xs text-white/40">
-                    {new Date(review.createdAt).toLocaleDateString()}
+                    {review.createdAt ? new Date(review.createdAt).toLocaleDateString() : "Unknown date"}
                   </p>
                 </div>
                 <div className="flex gap-1">

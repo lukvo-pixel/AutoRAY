@@ -124,11 +124,11 @@ export default function MechanicReviewsPage() {
                     <div className="flex-1">
                       <p className="font-semibold text-white/90">{review.userId}</p>
                       <p className="text-xs text-white/40">
-                        {new Date(review.createdAt).toLocaleDateString("en-US", {
+                        {review.createdAt ? new Date(review.createdAt).toLocaleDateString("en-US", {
                           year: "numeric",
                           month: "long",
                           day: "numeric",
-                        })}
+                        }) : "Unknown date"}
                       </p>
                     </div>
                     <div className="flex gap-1">
