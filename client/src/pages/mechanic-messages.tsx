@@ -155,12 +155,12 @@ export default function MechanicMessagesPage() {
   const bookingUpdates = filteredConversations.filter(c => c.bookingId);
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto h-screen flex flex-col">
+    <div className="h-screen w-full bg-background text-foreground flex flex-col">
+      <div className="flex-1 flex flex-col overflow-hidden">
         <div className="p-4 border-b border-border/30">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 text-foreground">
             <Inbox className="h-7 w-7 text-cyan-400" />
-            <h1 className="text-2xl font-bold">Customer Inbox</h1>
+            <h1 className="text-2xl font-bold text-foreground">Customer Inbox</h1>
             {(conversations?.reduce((acc, c) => acc + c.unreadCount, 0) || 0) > 0 && (
               <Badge variant="outline" className="ml-2 border-cyan-400/30 text-cyan-400">
                 {conversations?.reduce((acc, c) => acc + c.unreadCount, 0)} unread
