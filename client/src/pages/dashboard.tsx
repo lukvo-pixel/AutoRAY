@@ -1401,6 +1401,12 @@ export default function Dashboard() {
 
       {/* Command Center - EvoSync System Monitoring */}
       <div className="rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 p-6 space-y-4 text-white command-bar relative overflow-hidden premium-transition">
+        {/* VIN Pill - Top Right */}
+        {activeVehicle?.vin && (
+          <div className="absolute top-4 right-6 bg-white/5 text-white/70 border border-white/10 px-4 py-1 rounded-full backdrop-blur-xl text-sm font-mono">
+            VIN • {activeVehicle.vin.slice(0, 4)}***{activeVehicle.vin.slice(-4)}
+          </div>
+        )}
         <div className="relative z-10 space-y-3">
           {/* EvoSync System Status */}
           <div className="flex items-start gap-2">
@@ -1525,8 +1531,8 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* Next Booking Tile - Glass card */}
-          <div className="bg-white/5 border border-white/10 backdrop-blur-xl rounded-xl p-5 text-white/80 space-y-2">
+          {/* Next Booking Tile - Square glass card */}
+          <div className="w-[360px] min-h-[220px] rounded-2xl bg-white/3 backdrop-blur-md border border-white/5 shadow-[0_4px_20px_rgba(0,0,0,0.25)] p-5 flex flex-col justify-between text-white/80">
             <NextBookingTile />
           </div>
           
