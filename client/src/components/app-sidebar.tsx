@@ -413,12 +413,13 @@ export function AppSidebar() {
                         <item.icon className="flex-shrink-0" />
                         {isMessagesItem ? (
                           <div className="relative flex items-center">
-                            <span className="ml-2">{t(item.translationKey)}</span>
+                            <span>{t(item.translationKey)}</span>
+                            {/* Notification Dot Above LAST S */}
                             <span
-                              className={`absolute -top-2 left-[36px] h-2 w-2 rounded-full transition-all duration-300 ${
+                              className={`absolute -top-2 right-2 h-2 w-2 rounded-full transition-all duration-300 ${
                                 hasUnread 
-                                  ? "bg-cyan-400 shadow-[0_0_8px_rgba(0,200,255,0.9)] animate-pulse" 
-                                  : "bg-[#3a3a3a]/60 shadow-none"
+                                  ? "bg-cyan-400 shadow-[0_0_8px_#22d3ee]" 
+                                  : "bg-[#233040]/60 shadow-none"
                               }`}
                               data-testid="indicator-messages-dot"
                             />
