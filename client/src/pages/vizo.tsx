@@ -123,6 +123,7 @@ export default function Vizo() {
   const [followedReelIds, setFollowedReelIds] = useState<Set<string>>(new Set());
   const [showVehicleInfoByVizoId, setShowVehicleInfoByVizoId] = useState<Set<string>>(new Set());
   const [carListingsByVizo, setCarListingsByVizo] = useState<Map<string, CarListing | null>>(new Map());
+  const [bufferingVizoIds, setBufferingVizoIds] = useState<Set<string>>(new Set());
   const [selectedListingId, setSelectedListingId] = useState<string | null>(null);
   const [isListingDrawerOpen, setIsListingDrawerOpen] = useState(false);
   const [showCarListingPanel, setShowCarListingPanel] = useState(false);
@@ -1775,10 +1776,27 @@ export default function Vizo() {
                           onCanPlay={() => {
                             // Mark video as ready when it can play - blur overlay will fade away
                             setVideoReadyStates(prev => new Set(prev).add(vizo.id));
+                            setBufferingVizoIds(prev => {
+                              const newSet = new Set(prev);
+                              newSet.delete(vizo.id);
+                              return newSet;
+                            });
                           }}
                           onLoadedMetadata={() => {
                             // Ensure video is in ready state when metadata loads
                             setVideoReadyStates(prev => new Set(prev).add(vizo.id));
+                          }}
+                          onWaiting={() => {
+                            // Show loading spinner when video is buffering
+                            setBufferingVizoIds(prev => new Set(prev).add(vizo.id));
+                          }}
+                          onPlaying={() => {
+                            // Hide loading spinner when video starts playing
+                            setBufferingVizoIds(prev => {
+                              const newSet = new Set(prev);
+                              newSet.delete(vizo.id);
+                              return newSet;
+                            });
                           }}
                           onEnded={() => {
                             // FIX 3: Track play count and auto-scroll after 2 loops
@@ -1808,8 +1826,17 @@ export default function Vizo() {
                       />
                     )}
                     
+                    {/* Loading Spinner - shows during buffering */}
+                    {bufferingVizoIds.has(vizo.id) && vizo.mediaType === 'video' && (
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30">
+                        <div className="bg-black/40 backdrop-blur-md rounded-full p-4 shadow-2xl">
+                          <div className="w-10 h-10 border-3 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
+                        </div>
+                      </div>
+                    )}
+
                     {/* Play/Pause Overlay Icon */}
-                    {playOverlayVizoId === vizo.id && vizo.mediaType === 'video' && (
+                    {playOverlayVizoId === vizo.id && vizo.mediaType === 'video' && !bufferingVizoIds.has(vizo.id) && (
                       <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30 animate-in fade-in duration-200">
                         <div className="bg-black/40 backdrop-blur-md rounded-full p-4 shadow-2xl animate-out fade-out duration-500 delay-1000">
                           {videoPlayStates.get(vizo.id) ? (
