@@ -205,62 +205,45 @@ function NotificationPanel({
                 <p style={{ color: "rgba(255, 255, 255, 0.5)", fontSize: "14px" }}>No new notifications</p>
               </div>
             ) : (
-              <div className="px-4 py-4 space-y-2">
+              <div className="space-y-4 px-4 pt-4 overflow-visible">
                 {notifications.map((notification) => {
-                  const isMessage = notification.type === "message";
                   return (
                   <button
                     key={notification.id}
                     onClick={() => handleNotificationClick(notification)}
-                    className="w-full px-3.5 py-3 rounded-xl transition-all duration-200 text-left group"
+                    className="w-full text-left"
                     style={{
                       background: "transparent",
                       border: "none",
-                      backdropFilter: "none",
                       padding: 0,
                     }}
                     data-testid={`notification-item-${notification.id}`}
                   >
                     <div 
-                      className="px-3.5 py-3 rounded-xl transition-all duration-300 backdrop-blur-md border flex items-start gap-3"
-                      style={{
-                        background: "rgba(30, 30, 35, 0.45)",
-                        border: "1px solid rgba(255, 255, 255, 0.06)",
-                        filter: isMessage ? "drop-shadow(0 0 14px rgba(0, 255, 255, 0.45))" : "none",
-                      }}
+                      className="rounded-xl p-4 transition-all duration-300 backdrop-blur-lg border flex items-start gap-3 bg-white/10 border-white/25 shadow-[0_0_18px_4px_rgba(0,200,255,0.45)] hover:shadow-[0_0_25px_8px_rgba(0,225,255,0.75)]"
                       onMouseEnter={(e) => {
-                        if (isMessage) {
-                          e.currentTarget.style.filter = "drop-shadow(0 0 22px rgba(0, 255, 255, 0.7))";
-                        } else {
-                          e.currentTarget.style.background = "rgba(30, 30, 35, 0.55)";
-                          e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.08)";
-                        }
+                        e.currentTarget.style.shadow = "0_0_25px_8px_rgba(0,225,255,0.75)";
                       }}
                       onMouseLeave={(e) => {
-                        if (isMessage) {
-                          e.currentTarget.style.filter = "drop-shadow(0 0 14px rgba(0, 255, 255, 0.45))";
-                        } else {
-                          e.currentTarget.style.background = "rgba(30, 30, 35, 0.45)";
-                          e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.06)";
-                        }
+                        e.currentTarget.style.shadow = "0_0_18px_4px_rgba(0,200,255,0.45)";
                       }}
                     >
                       <div className="mt-0.5 flex-shrink-0">{getNotificationIcon(notification.type)}</div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-sm font-medium text-white" style={{ opacity: 0.85 }}>
+                          <p className="text-sm font-medium text-gray-200">
                             {notification.title}
                           </p>
-                          <span className="text-xs whitespace-nowrap ml-2" style={{ color: "rgba(255, 255, 255, 0.35)" }}>
+                          <span className="text-xs whitespace-nowrap ml-2 text-gray-400">
                             {formatDistanceToNow(notification.timestamp, { addSuffix: true })}
                           </span>
                         </div>
-                        <p className="text-xs mt-2 line-clamp-2" style={{ color: "rgba(255, 255, 255, 0.6)" }}>
+                        <p className="text-xs mt-2 line-clamp-2 text-gray-300">
                           {notification.message}
                         </p>
                         {notification.actionLabel && (
                           <div className="mt-2">
-                            <span className="text-xs font-medium" style={{ color: "rgba(255, 255, 255, 0.6)" }}>
+                            <span className="text-xs font-medium text-gray-300">
                               {notification.actionLabel} →
                             </span>
                           </div>
