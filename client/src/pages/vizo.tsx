@@ -209,15 +209,15 @@ export default function Vizo() {
   useVideoPreloader({
     items: preloadableItems,
     currentIndex,
-    preloadCount: 5
+    preloadCount: 10
   });
 
   // Virtualized rendering - only render visible reels for performance
   // Use a Set for O(1) visibility lookup
   const visibleIndicesSet = useMemo(() => {
     const indices = new Set<number>();
-    // Render: previous, current, and next 3 reels (increased to prevent black screens during scroll)
-    for (let i = Math.max(0, currentIndex - 1); i <= Math.min(userVizos.length - 1, currentIndex + 3); i++) {
+    // Render: previous, current, and next 4 reels (preload further ahead for faster loading)
+    for (let i = Math.max(0, currentIndex - 1); i <= Math.min(userVizos.length - 1, currentIndex + 4); i++) {
       indices.add(i);
     }
     return indices;
