@@ -937,7 +937,7 @@ export default function Vizo() {
     };
 
     const callback: IntersectionObserverCallback = (entries) => {
-      // Find the most visible video and update state for virtualization
+      // Find the most visible video without updating state
       entries.forEach((entry) => {
         if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
           const vizoId = (entry.target as HTMLElement).dataset.vizoId;
@@ -945,9 +945,8 @@ export default function Vizo() {
           
           const newIndex = userVizos.findIndex(v => v.id === vizoId);
           if (newIndex !== -1 && newIndex !== currentIndexRef.current) {
-            // Update BOTH ref and state so virtualization range expands
+            // Use ref to trigger activation WITHOUT state update
             currentIndexRef.current = newIndex;
-            setCurrentIndex(newIndex); // This updates visibleIndicesSet
             activateClip(newIndex);
           }
         }
@@ -1453,22 +1452,20 @@ export default function Vizo() {
       {/* Content Container - Vizo Feed */}
       <div
         ref={vizosContainerRef}
-        className="absolute left-0 right-0 w-full overflow-y-scroll scrollbar-hide"
+        className="absolute left-0 right-0 bottom-0 w-full overflow-y-scroll scrollbar-hide"
         style={{ 
           top: '64px',
-          bottom: 0,
           height: 'calc(100vh - 64px)',
-          scrollBehavior: 'smooth',
-          scrollSnapType: 'y proximity',
+          scrollBehavior: 'auto',
+          scrollSnapType: 'y mandatory',
           scrollPaddingTop: 0,
           zIndex: 10,
           margin: 0,
           padding: 0,
           border: 'none',
           touchAction: 'auto',
-          overflowX: 'hidden',
-          overflowY: 'scroll',
-          WebkitOverflowScrolling: 'touch'
+          display: 'flex',
+          flexDirection: 'column'
         }}
       >
         {userVizos.length === 0 ? (
@@ -1497,6 +1494,7 @@ export default function Vizo() {
                 height: '100vh',
                 width: '100%',
                 scrollSnapAlign: 'start',
+                scrollSnapStop: 'always',
                 flexShrink: 0,
                 margin: 0,
                 padding: 0,
