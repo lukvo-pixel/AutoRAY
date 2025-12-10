@@ -233,6 +233,16 @@ export default function Vizo() {
     currentIndexRef.current = currentIndex;
   }, [currentIndex]);
 
+  // Pause all non-current videos - ensure only one reel plays at a time
+  useEffect(() => {
+    videoRefs.current.forEach((video, vizoId) => {
+      const vizoIndex = userVizos.findIndex(v => v.id === vizoId);
+      if (vizoIndex !== currentIndex && !video.paused) {
+        video.pause();
+      }
+    });
+  }, [currentIndex, userVizos]);
+
   // Auto-play first reel with sound on page load
   useEffect(() => {
     if (userVizos.length > 0 && initializedRef.current) {
