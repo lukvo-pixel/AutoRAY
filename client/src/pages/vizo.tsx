@@ -1458,8 +1458,8 @@ export default function Vizo() {
           top: '64px',
           bottom: 0,
           height: 'calc(100vh - 64px)',
-          scrollBehavior: 'auto',
-          scrollSnapType: 'y mandatory',
+          scrollBehavior: 'smooth',
+          scrollSnapType: 'y proximity',
           scrollPaddingTop: 0,
           zIndex: 10,
           margin: 0,
@@ -1467,7 +1467,8 @@ export default function Vizo() {
           border: 'none',
           touchAction: 'auto',
           overflowX: 'hidden',
-          overflowY: 'scroll'
+          overflowY: 'scroll',
+          WebkitOverflowScrolling: 'touch'
         }}
       >
         {userVizos.length === 0 ? (
@@ -1496,7 +1497,6 @@ export default function Vizo() {
                 height: '100vh',
                 width: '100%',
                 scrollSnapAlign: 'start',
-                scrollSnapStop: 'always',
                 flexShrink: 0,
                 margin: 0,
                 padding: 0,
