@@ -505,7 +505,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex flex-row h-screen overflow-hidden" style={{
+    <div className="flex flex-row h-full w-full overflow-hidden" style={{
       background: 'linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%)'
     }}>
       <FriendRequestModal
@@ -517,7 +517,7 @@ export default function ChatPage() {
         isLoading={acceptRequestMutation.isPending || declineRequestMutation.isPending}
       />
 
-      <div className="flex flex-row flex-1">
+      <div className="flex flex-row flex-1 min-h-0">
         <div style={{ width: '360px', minWidth: '360px', maxWidth: '360px', height: '100%', position: 'relative', overflow: 'auto', flexShrink: 0 }} className="border-r border-border/20 flex flex-col bg-background/50">
           {activeTab === "vizo" && (
             <FollowCircles
@@ -794,16 +794,16 @@ export default function ChatPage() {
         </div>
 
         {/* Right Panel - Chat Window */}
-        <div className="flex-1 flex flex-col" style={{ padding: '16px' }}>
+        <div className="flex-1 flex flex-col min-h-0" style={{ padding: '16px' }}>
           {!selectedConversation ? (
-            <div className="flex-1 flex items-center justify-center text-muted-foreground">
+            <div className="flex-1 flex items-center justify-center text-muted-foreground min-h-0">
               <div className="text-center">
                 <p className="text-lg">{activeTab === "vizo" ? "Vizo Messages" : "Mechanic Messages"}</p>
                 <p className="text-sm mt-2">{activeTab === "vizo" ? "Select a friend to start messaging" : "Select a mechanic to start messaging"}</p>
               </div>
             </div>
-          ) : activeTab === "vizo" && selectedConversation ? (
-            <div style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(15,23,42,0.8), rgba(30,41,59,0.6))', border: '1px solid rgba(100,200,255,0.15)', borderRadius: '24px', boxShadow: '0 0 50px rgba(0,0,0,0.5) inset, 0 0 20px rgba(59,130,246,0.08)', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', minHeight: 0 }}>
+          ) : activeTab === "vizo" && selectedConversation && selectedFriend ? (
+            <div style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(15,23,42,0.8), rgba(30,41,59,0.6))', border: '1px solid rgba(100,200,255,0.15)', borderRadius: '24px', boxShadow: '0 0 50px rgba(0,0,0,0.5) inset, 0 0 20px rgba(59,130,246,0.08)', display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden', minHeight: 0 }}>
               <div className="flex items-center justify-between pb-3 border-b border-blue-500/10 flex-shrink-0">
                 <div className="flex items-center gap-2">
                   <Avatar className="h-8 w-8">
@@ -814,7 +814,7 @@ export default function ChatPage() {
                   </Avatar>
                   <div>
                     <p className="text-xs font-semibold">
-                      {selectedFriend?.firstName} {selectedFriend?.lastName}
+                      {selectedFriend?.firstName || "Friend"} {selectedFriend?.lastName || ""}
                     </p>
                     {selectedFriend?.isVerified && (
                       <p className="text-xs text-cyan-400">Verified</p>
@@ -940,8 +940,8 @@ export default function ChatPage() {
               </div>
               <style>{`@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }`}</style>
             </div>
-          ) : (
-            <div style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(15,23,42,0.8), rgba(30,41,59,0.6))', border: '1px solid rgba(100,200,255,0.15)', borderRadius: '24px', boxShadow: '0 0 50px rgba(0,0,0,0.5) inset, 0 0 20px rgba(59,130,246,0.08)', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', minHeight: 0 }}>
+          ) : chatData?.conversation ? (
+            <div style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(15,23,42,0.8), rgba(30,41,59,0.6))', border: '1px solid rgba(100,200,255,0.15)', borderRadius: '24px', boxShadow: '0 0 50px rgba(0,0,0,0.5) inset, 0 0 20px rgba(59,130,246,0.08)', display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden', minHeight: 0 }}>
               <div className="flex items-center justify-between pb-3 border-b border-blue-500/10 flex-shrink-0">
                 <div className="flex items-center gap-2">
                   <div className="relative">
