@@ -416,12 +416,12 @@ export function AppSidebar() {
                             <span>{t(item.translationKey)}</span>
                             {hasUnread ? (
                               <span
-                                className="absolute -top-1 left-[36px] h-[7px] w-[7px] rounded-full bg-cyan-300 shadow-[0_0_8px_3px_rgba(0,255,255,0.9)] animate-pulse-glow z-50"
+                                className="absolute -top-1 left-[36px] h-[7px] w-[7px] rounded-full bg-cyan-300 shadow-[0_0_10px_4px_rgba(0,255,255,0.9)] animate-pulse-glow z-50"
                                 data-testid="indicator-unread-messages"
                               />
                             ) : (
                               <span
-                                className="absolute -top-1 left-[36px] h-[6px] w-[6px] rounded-full bg-white/10 border border-white/20 backdrop-blur-md shadow-[0_0_4px_rgba(255,255,255,0.2)] z-50"
+                                className="absolute -top-1 left-[36px] h-[6px] w-[6px] rounded-full bg-white/10 border border-white/10 backdrop-blur-md shadow-[0_0_3px_rgba(255,255,255,0.15)] z-50"
                                 data-testid="indicator-read-messages"
                               />
                             )}

@@ -138,9 +138,9 @@
 }
 
 @keyframes pulse-glow {
-  0% { box-shadow: 0 0 4px rgba(0, 200, 255, 0.6); transform: scale(1); }
-  50% { box-shadow: 0 0 10px rgba(0, 230, 255, 1); transform: scale(1.25); }
-  100% { box-shadow: 0 0 4px rgba(0, 200, 255, 0.6); transform: scale(1); }
+  0% { box-shadow: 0 0 4px rgba(0, 255, 255, 0.6); transform: scale(1); }
+  50% { box-shadow: 0 0 12px rgba(0, 255, 255, 1); transform: scale(1.25); }
+  100% { box-shadow: 0 0 4px rgba(0, 255, 255, 0.6); transform: scale(1); }
 }
 
 .animate-pulse-glow {
