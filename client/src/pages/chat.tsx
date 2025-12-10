@@ -114,21 +114,29 @@ export default function ChatPage() {
     if (selectedConversation) {
       // Mark as read on backend AND immediately invalidate cache
       if (activeTab === "mechanic") {
+        console.log(`[ChatPage] Opening mechanic conversation: ${selectedConversation}, marking as read...`);
         apiRequest("POST", `/api/chat/conversations/${selectedConversation}/mark-read`, {})
           .then(() => {
+            console.log(`[ChatPage] Successfully marked conversation as read, invalidating cache...`);
             // Properly invalidate cache to force fresh fetch
             queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/mechanic"] });
             queryClient.invalidateQueries({ queryKey: ["/messages/mechanics"] });
           })
-          .catch(() => {});
+          .catch((err) => {
+            console.log(`[ChatPage] Failed to mark conversation as read:`, err);
+          });
       } else {
+        console.log(`[ChatPage] Opening vizo conversation: ${selectedConversation}, marking as read...`);
         apiRequest("POST", `/api/vizo/messages/${selectedConversation}/mark-read`, {})
           .then(() => {
+            console.log(`[ChatPage] Successfully marked conversation as read, invalidating cache...`);
             // Properly invalidate cache to force fresh fetch
             queryClient.invalidateQueries({ queryKey: ["/api/chat/unread/vizo"] });
             queryClient.invalidateQueries({ queryKey: ["/messages/vizo"] });
           })
-          .catch(() => {});
+          .catch((err) => {
+            console.log(`[ChatPage] Failed to mark conversation as read:`, err);
+          });
       }
     }
   }, [selectedConversation, activeTab, setActiveConversation, setNotificationActiveTab]);
