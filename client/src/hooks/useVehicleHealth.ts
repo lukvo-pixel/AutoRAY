@@ -134,9 +134,11 @@ export function useVehicleHealth(vehicleId: string | undefined): VehicleHealthDa
   } = useQuery<NHTSAData>({
     queryKey: ["/api/nhtsa", vehicleId],
     enabled: !!vehicleId,
-    staleTime: 0,
-    refetchInterval: 1000 * 60 * 60 * 6,
-    refetchOnWindowFocus: true,
+    staleTime: 1000 * 60 * 60, // 1 hour - don't refetch if data is fresh
+    gcTime: 1000 * 60 * 60 * 24, // 24 hours - keep in cache
+    refetchOnWindowFocus: false, // Don't refetch on window focus to prevent rate limiting
+    retry: 1, // Only retry once on failure
+    retryDelay: 3000, // Wait 3 seconds before retry
   });
 
   const isLoading = systemHealthLoading || insightsLoading || predictionsLoading || proactiveLoading || nhtsaLoading;

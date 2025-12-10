@@ -39,6 +39,7 @@ import { buildNHTSAIntelligence } from "./evosync/NHTSAIntelligence";
 import { getVehicleValuation, shouldRefreshValuation, calculateNextRefreshDate } from "./services/marketCheckService";
 
 // NHTSA Data Orchestrator - single function for fetch + persist + insights recalculation
+// Catches all errors and returns safe fallback to prevent 500 errors and white screens
 async function updateNhtsaVehicleData(vehicleId: string): Promise<{
   success: boolean;
   recalls: any[];
@@ -48,93 +49,126 @@ async function updateNhtsaVehicleData(vehicleId: string): Promise<{
   safetyScore: number;
   intelligence: any;
 }> {
-  const vehicle = await storage.getVehicle(vehicleId);
-  if (!vehicle) {
-    throw new Error(`Vehicle ${vehicleId} not found`);
-  }
-
-  const vin = vehicle.vin?.trim() || null;
-  
-  if (!isValidVin(vin)) {
-    console.log(`[NHTSA Orchestrator] Skipping vehicle ${vehicleId} - VIN required for NHTSA data`);
-    const emptyIntelligence = {
+  const emptyFallback = {
+    success: false,
+    recalls: [],
+    safetyRatings: null,
+    specs: null,
+    recallSeverity: { count: 0, severity: 'none', impactScore: 0 },
+    safetyScore: 0,
+    intelligence: {
       available: false,
-      message: 'VIN required for NHTSA Safety Intelligence. Enter a valid 17-character VIN to enable real recall data and safety analysis.',
+      message: 'NHTSA data temporarily unavailable. Please try again later.',
       vehicleId,
-      make: vehicle.make,
-      model: vehicle.model,
-      year: vehicle.year,
-      vin: null,
       generatedAt: new Date(),
       severityScore: 0,
       recommendedActions: [],
-    };
+    },
+  };
+
+  try {
+    const vehicle = await storage.getVehicle(vehicleId);
+    if (!vehicle) {
+      console.error(`[NHTSA Orchestrator] Vehicle ${vehicleId} not found`);
+      return emptyFallback;
+    }
+
+    const vin = vehicle.vin?.trim() || null;
     
+    if (!isValidVin(vin)) {
+      console.log(`[NHTSA Orchestrator] Skipping vehicle ${vehicleId} - VIN required for NHTSA data`);
+      const emptyIntelligence = {
+        available: false,
+        message: 'VIN required for NHTSA Safety Intelligence. Enter a valid 17-character VIN to enable real recall data and safety analysis.',
+        vehicleId,
+        make: vehicle.make,
+        model: vehicle.model,
+        year: vehicle.year,
+        vin: null,
+        generatedAt: new Date(),
+        severityScore: 0,
+        recommendedActions: [],
+      };
+      
+      await storage.updateVehicle(vehicleId, {
+        nhtsaIntelligence: emptyIntelligence as any,
+        nhtsaLastUpdated: new Date(),
+      });
+      
+      return {
+        success: false,
+        recalls: [],
+        safetyRatings: null,
+        specs: null,
+        recallSeverity: { count: 0, severity: 'none', impactScore: 0 },
+        safetyScore: 0,
+        intelligence: emptyIntelligence,
+      };
+    }
+
+    console.log(`[NHTSA Orchestrator] Fetching data for vehicle ${vehicleId} (VIN: ${vin})...`);
+    
+    const intelligence = await buildNHTSAIntelligence(
+      vehicleId,
+      vin,
+      vehicle.make,
+      vehicle.model,
+      vehicle.year
+    );
+
+    const nhtsaData = intelligence.rawData;
+
     await storage.updateVehicle(vehicleId, {
-      nhtsaIntelligence: emptyIntelligence as any,
+      nhtsaMake: nhtsaData.vinDecoded?.make || null,
+      nhtsaModel: nhtsaData.vinDecoded?.model || null,
+      nhtsaYear: nhtsaData.vinDecoded?.year || null,
+      nhtsaRecalls: nhtsaData.recalls,
+      nhtsaSafetyRatings: nhtsaData.safetyRatings,
+      nhtsaSpecs: nhtsaData.vinDecoded,
+      nhtsaComplaints: nhtsaData.complaints as any,
+      nhtsaInvestigations: nhtsaData.investigations as any,
+      nhtsaCommunications: nhtsaData.communications as any,
+      nhtsaCrashTests: nhtsaData.crashTests as any,
+      nhtsaIntelligence: intelligence as any,
       nhtsaLastUpdated: new Date(),
     });
-    
+
+    // Recalculate vehicle insights after NHTSA data update
+    try {
+      await recalculateVehicleInsights(vehicleId);
+      console.log(`[NHTSA Orchestrator] Insights recalculated for vehicle ${vehicleId}`);
+    } catch (insightError) {
+      console.error(`[NHTSA Orchestrator] Insights recalculation failed:`, insightError);
+    }
+
+    const recallSeverity = calculateRecallSeverity(nhtsaData.recalls);
+    const safetyScore = calculateSafetyScore(nhtsaData.safetyRatings);
+
+    console.log(`[NHTSA Orchestrator] Completed for vehicle ${vehicleId}`);
+
     return {
-      success: false,
-      recalls: [],
-      safetyRatings: null,
-      specs: null,
-      recallSeverity: { count: 0, severity: 'none', impactScore: 0 },
-      safetyScore: 0,
-      intelligence: emptyIntelligence,
+      success: true,
+      recalls: nhtsaData.recalls,
+      safetyRatings: nhtsaData.safetyRatings,
+      specs: nhtsaData.vinDecoded,
+      recallSeverity,
+      safetyScore,
+      intelligence,
     };
+  } catch (error: any) {
+    console.error(`[NHTSA Orchestrator] Error for vehicle ${vehicleId}:`, error?.message || error);
+    
+    // Still update nhtsaLastUpdated to prevent constant retries on failure
+    try {
+      await storage.updateVehicle(vehicleId, {
+        nhtsaLastUpdated: new Date(),
+      });
+    } catch (updateError) {
+      console.error(`[NHTSA Orchestrator] Failed to update timestamp:`, updateError);
+    }
+    
+    return emptyFallback;
   }
-
-  console.log(`[NHTSA Orchestrator] Fetching data for vehicle ${vehicleId} (VIN: ${vin})...`);
-  
-  const intelligence = await buildNHTSAIntelligence(
-    vehicleId,
-    vin,
-    vehicle.make,
-    vehicle.model,
-    vehicle.year
-  );
-
-  const nhtsaData = intelligence.rawData;
-
-  await storage.updateVehicle(vehicleId, {
-    nhtsaMake: nhtsaData.vinDecoded?.make || null,
-    nhtsaModel: nhtsaData.vinDecoded?.model || null,
-    nhtsaYear: nhtsaData.vinDecoded?.year || null,
-    nhtsaRecalls: nhtsaData.recalls,
-    nhtsaSafetyRatings: nhtsaData.safetyRatings,
-    nhtsaSpecs: nhtsaData.vinDecoded,
-    nhtsaComplaints: nhtsaData.complaints as any,
-    nhtsaInvestigations: nhtsaData.investigations as any,
-    nhtsaCommunications: nhtsaData.communications as any,
-    nhtsaCrashTests: nhtsaData.crashTests as any,
-    nhtsaIntelligence: intelligence as any,
-    nhtsaLastUpdated: new Date(),
-  });
-
-  // Recalculate vehicle insights after NHTSA data update
-  try {
-    await recalculateVehicleInsights(vehicleId);
-    console.log(`[NHTSA Orchestrator] Insights recalculated for vehicle ${vehicleId}`);
-  } catch (insightError) {
-    console.error(`[NHTSA Orchestrator] Insights recalculation failed:`, insightError);
-  }
-
-  const recallSeverity = calculateRecallSeverity(nhtsaData.recalls);
-  const safetyScore = calculateSafetyScore(nhtsaData.safetyRatings);
-
-  console.log(`[NHTSA Orchestrator] Completed for vehicle ${vehicleId}`);
-
-  return {
-    success: true,
-    recalls: nhtsaData.recalls,
-    safetyRatings: nhtsaData.safetyRatings,
-    specs: nhtsaData.vinDecoded,
-    recallSeverity,
-    safetyScore,
-    intelligence,
-  };
 }
 
 // Configure multer for in-memory file uploads (images for AI analysis)
@@ -1412,7 +1446,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error fetching NHTSA data:", error);
-      res.status(500).json({ error: "Failed to fetch NHTSA data" });
+      // Return safe fallback data instead of 500 error to prevent white screen
+      res.json({
+        vehicleId: req.params.vehicleId,
+        nhtsaMake: null,
+        nhtsaModel: null,
+        nhtsaYear: null,
+        recalls: [],
+        recallCount: 0,
+        recallSeverity: { count: 0, severity: 'none', impactScore: 0 },
+        safetyRatings: null,
+        safetyScore: 0,
+        specs: null,
+        complaints: [],
+        investigations: [],
+        communications: [],
+        crashTests: null,
+        intelligence: {
+          available: false,
+          message: 'NHTSA data temporarily unavailable. Please try again later.',
+          vehicleId: req.params.vehicleId,
+          severityScore: 0,
+          recommendedActions: [],
+        },
+        lastUpdated: null,
+        error: 'temporarily_unavailable',
+      });
     }
   });
 
@@ -1455,7 +1514,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error refreshing NHTSA data:", error);
-      res.status(500).json({ error: "Failed to refresh NHTSA data" });
+      // Return safe fallback on error instead of 500
+      res.json({
+        success: false,
+        vehicleId: req.params.vehicleId,
+        recalls: [],
+        recallCount: 0,
+        recallSeverity: { count: 0, severity: 'none', impactScore: 0 },
+        safetyRatings: null,
+        safetyScore: 0,
+        specs: null,
+        lastUpdated: null,
+        error: 'refresh_failed',
+        message: 'NHTSA refresh temporarily unavailable. Please try again later.',
+      });
     }
   });
 

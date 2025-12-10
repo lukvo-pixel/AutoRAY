@@ -650,9 +650,9 @@ function NHTSASafetyCard({ vehicleId, showNewRecallAnimation = false }: { vehicl
     );
   }
 
-  const recallSeverity = nhtsaData.recallSeverity || { severity: 'none', impactScore: 0 };
-  const safetyRatings = nhtsaData.safetyRatings;
-  const safetyScore = nhtsaData.safetyScore || 50;
+  const recallSeverity = nhtsaData?.recallSeverity || { severity: 'none', impactScore: 0 };
+  const safetyRatings = nhtsaData?.safetyRatings;
+  const safetyScore = nhtsaData?.safetyScore || 50;
 
   const getSeverityColor = (severity: string) => {
     switch (severity) {
@@ -793,9 +793,9 @@ function NHTSASafetyCard({ vehicleId, showNewRecallAnimation = false }: { vehicl
           )}
 
           {/* Last Updated */}
-          {nhtsaData.lastUpdated && (
+          {nhtsaData?.lastUpdated && (
             <div className="flex items-center justify-between pt-2 border-t border-white/10">
-              <span className="text-[10px] text-white/40">Last checked: {new Date(nhtsaData.lastUpdated).toLocaleDateString()}</span>
+              <span className="text-[10px] text-white/40">Last checked: {new Date(nhtsaData?.lastUpdated).toLocaleDateString()}</span>
               <span className="text-[10px] text-cyan-400/60">Data from NHTSA</span>
             </div>
           )}

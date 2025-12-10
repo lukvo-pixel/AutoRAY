@@ -1,7 +1,17 @@
 import cron from "node-cron";
 import { storage } from "./storage";
-import { fetchAllNhtsaData, calculateRecallSeverity, calculateSafetyScore, isValidVin } from "./services/nhtsaService";
+import { fetchAllNhtsaData, calculateRecallSeverity, calculateSafetyScore, isValidVin, getEmptyNhtsaData } from "./services/nhtsaService";
 import { buildNHTSAIntelligence } from "./evosync/NHTSAIntelligence";
+
+// 24 hours in milliseconds
+const NHTSA_CACHE_TTL_MS = 1000 * 60 * 60 * 24;
+
+function isNHTSACacheValid(lastUpdated: Date | null | undefined): boolean {
+  if (!lastUpdated) return false;
+  const now = new Date();
+  const lastUpdateTime = new Date(lastUpdated);
+  return (now.getTime() - lastUpdateTime.getTime()) < NHTSA_CACHE_TTL_MS;
+}
 
 export interface NHTSASyncResult {
   vehicleId: string;
@@ -64,7 +74,7 @@ export function broadcastNHTSAUpdate(event: NHTSASyncEvent) {
   });
 }
 
-export async function syncNHTSADataForVehicle(vehicleId: string): Promise<NHTSASyncResult> {
+export async function syncNHTSADataForVehicle(vehicleId: string, forceRefresh: boolean = false): Promise<NHTSASyncResult> {
   try {
     const vehicle = await storage.getVehicle(vehicleId);
     if (!vehicle) {
@@ -110,6 +120,19 @@ export async function syncNHTSADataForVehicle(vehicleId: string): Promise<NHTSAS
         previousRecallCount,
         newRecalls: false,
         error: "VIN required for NHTSA data",
+      };
+    }
+
+    // Check if cache is still valid (less than 24 hours old) and not forcing refresh
+    if (!forceRefresh && isNHTSACacheValid(vehicle.nhtsaLastUpdated)) {
+      console.log(`[NHTSA Sync] Using cached data for vehicle ${vehicleId} (last updated: ${vehicle.nhtsaLastUpdated})`);
+      return {
+        vehicleId,
+        userId,
+        success: true,
+        recallCount: previousRecallCount,
+        previousRecallCount,
+        newRecalls: false,
       };
     }
 
@@ -179,7 +202,8 @@ export async function syncAllNHTSAData(): Promise<NHTSASyncEvent> {
     const result = await syncNHTSADataForVehicle(vehicle.id);
     results.push(result);
     
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    // Wait 2 seconds between vehicles to avoid rate limiting
+    await new Promise((resolve) => setTimeout(resolve, 2000));
   }
 
   const successCount = results.filter((r) => r.success).length;
@@ -205,26 +229,31 @@ export async function syncAllNHTSAData(): Promise<NHTSASyncEvent> {
 }
 
 export function scheduleNHTSASync() {
-  cron.schedule("0 */12 * * *", async () => {
+  // Run once per day at 3 AM to minimize API load and rate limiting issues
+  cron.schedule("0 3 * * *", async () => {
     console.log("[NHTSA Cron] Running scheduled NHTSA auto-sync...");
     try {
       await syncAllNHTSAData();
     } catch (error) {
-      console.error("[NHTSA Cron] Sync failed:", error);
+      console.error("[NHTSA Cron] Sync failed (non-critical):", error);
     }
   });
 
-  console.log("[NHTSA Cron] Scheduled NHTSA sync every 12 hours");
+  console.log("[NHTSA Cron] Scheduled NHTSA sync once daily at 3 AM");
 }
 
 export async function runInitialNHTSASync() {
-  console.log("[NHTSA] Running initial sync on app load...");
+  // Delay initial sync to 60 seconds after startup to prevent hammering the API
+  // The 24-hour cache will prevent unnecessary refetches anyway
+  console.log("[NHTSA] Scheduling initial sync in 60 seconds...");
   
   setTimeout(async () => {
+    console.log("[NHTSA] Running initial sync...");
     try {
       await syncAllNHTSAData();
     } catch (error) {
-      console.error("[NHTSA] Initial sync failed:", error);
+      console.error("[NHTSA] Initial sync failed (non-critical):", error);
+      // Don't rethrow - NHTSA sync failures are non-critical
     }
-  }, 5000);
+  }, 60000); // 60 seconds delay
 }

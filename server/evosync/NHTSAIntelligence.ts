@@ -202,56 +202,68 @@ export async function buildNHTSAIntelligence(
     );
   }
 
-  console.log(`[NHTSA Intelligence] Building report for ${year} ${make} ${model} (VIN: ${vin})`);
-  
-  const rawData = await fetchAllNhtsaData(vin, make, model, year);
-  
-  const recallSummary = summarizeRecalls(rawData.recalls);
-  const complaintTrends = analyzeComplaintPatterns(rawData.complaints);
-  const investigationRisk = evaluateInvestigationHazards(rawData.investigations);
-  const tsbImpact = interpretTSBs(rawData.communications);
-  const safetyScoreImpact = computeSafetyRatingScore(rawData.safetyRatings);
-  const crashTestInsights = extractCrashTestVulnerabilities(rawData.crashTests);
-  const systemRiskBreakdown = assessSystemFailures(
-    rawData.complaints,
-    rawData.recalls,
-    rawData.investigations,
-    rawData.communications
-  );
-  const predictedFailures = predictFutureFailures(rawData.complaints, rawData.recalls);
-  const severityScore = computeOverallRiskScore(
-    recallSummary,
-    complaintTrends,
-    investigationRisk,
-    safetyScoreImpact
-  );
-  const recommendedActions = generateRecommendedMaintenance(
-    systemRiskBreakdown,
-    predictedFailures,
-    recallSummary,
-    complaintTrends
-  );
+  try {
+    console.log(`[NHTSA Intelligence] Building report for ${year} ${make} ${model} (VIN: ${vin})`);
+    
+    const rawData = await fetchAllNhtsaData(vin, make, model, year);
+    
+    const recallSummary = summarizeRecalls(rawData.recalls);
+    const complaintTrends = analyzeComplaintPatterns(rawData.complaints);
+    const investigationRisk = evaluateInvestigationHazards(rawData.investigations);
+    const tsbImpact = interpretTSBs(rawData.communications);
+    const safetyScoreImpact = computeSafetyRatingScore(rawData.safetyRatings);
+    const crashTestInsights = extractCrashTestVulnerabilities(rawData.crashTests);
+    const systemRiskBreakdown = assessSystemFailures(
+      rawData.complaints,
+      rawData.recalls,
+      rawData.investigations,
+      rawData.communications
+    );
+    const predictedFailures = predictFutureFailures(rawData.complaints, rawData.recalls);
+    const severityScore = computeOverallRiskScore(
+      recallSummary,
+      complaintTrends,
+      investigationRisk,
+      safetyScoreImpact
+    );
+    const recommendedActions = generateRecommendedMaintenance(
+      systemRiskBreakdown,
+      predictedFailures,
+      recallSummary,
+      complaintTrends
+    );
 
-  return {
-    available: true,
-    vehicleId,
-    make,
-    model,
-    year,
-    vin,
-    generatedAt: new Date(),
-    recallSummary,
-    complaintTrends,
-    investigationRisk,
-    tsbImpact,
-    safetyScoreImpact,
-    crashTestInsights,
-    systemRiskBreakdown,
-    predictedFailures,
-    severityScore,
-    recommendedActions,
-    rawData,
-  };
+    return {
+      available: true,
+      vehicleId,
+      make,
+      model,
+      year,
+      vin,
+      generatedAt: new Date(),
+      recallSummary,
+      complaintTrends,
+      investigationRisk,
+      tsbImpact,
+      safetyScoreImpact,
+      crashTestInsights,
+      systemRiskBreakdown,
+      predictedFailures,
+      severityScore,
+      recommendedActions,
+      rawData,
+    };
+  } catch (error: any) {
+    console.error(`[NHTSA Intelligence] Error building report for ${year} ${make} ${model}:`, error?.message || error);
+    return getEmptyIntelligenceReport(
+      vehicleId,
+      vin,
+      make,
+      model,
+      year,
+      'NHTSA data temporarily unavailable. Safety analysis will be available when the service is restored.'
+    );
+  }
 }
 
 function summarizeRecalls(recalls: NhtsaRecall[]): RecallSummary {

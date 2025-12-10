@@ -1,4 +1,25 @@
 import pRetry from 'p-retry';
+import pLimit from 'p-limit';
+
+// Rate limiter: max 2 concurrent NHTSA requests
+const nhtsaRateLimiter = pLimit(2);
+
+// Simple in-memory cache to prevent duplicate requests within same session
+const requestCache = new Map<string, { data: any; timestamp: number }>();
+const CACHE_TTL_MS = 1000 * 60 * 60; // 1 hour in-memory cache
+
+function getCachedRequest(key: string): any | null {
+  const cached = requestCache.get(key);
+  if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+    return cached.data;
+  }
+  requestCache.delete(key);
+  return null;
+}
+
+function setCachedRequest(key: string, data: any): void {
+  requestCache.set(key, { data, timestamp: Date.now() });
+}
 
 export interface NhtsaVinDecodeResult {
   make: string;
@@ -117,31 +138,59 @@ const NHTSA_COMPLAINTS_URL = 'https://api.nhtsa.gov/complaints/complaintsByVehic
 const NHTSA_INVESTIGATIONS_URL = 'https://api.nhtsa.gov/recalls/investigationsByMakeModel';
 const NHTSA_COMMUNICATIONS_URL = 'https://api.nhtsa.gov/recalls/communicationsByMakeModel';
 
-async function fetchWithRetry(url: string): Promise<any> {
-  return pRetry(
-    async () => {
-      const response = await fetch(url, {
-        headers: {
-          'Accept': 'application/json',
-          'User-Agent': 'EvoSync/1.0 (AutoRAY Automotive Platform)',
-        },
-      });
-      
-      if (!response.ok) {
-        throw new Error(`NHTSA API error: ${response.status} ${response.statusText}`);
-      }
-      
-      return response.json();
-    },
-    {
-      retries: 3,
-      minTimeout: 1000,
-      maxTimeout: 5000,
-      onFailedAttempt: (error) => {
-        console.log(`NHTSA API attempt ${error.attemptNumber} failed. ${error.retriesLeft} retries left.`);
-      },
+async function fetchWithRetry(url: string, cacheKey?: string): Promise<any> {
+  // Check in-memory cache first
+  if (cacheKey) {
+    const cached = getCachedRequest(cacheKey);
+    if (cached) {
+      console.log(`[NHTSA] Using cached response for: ${cacheKey}`);
+      return cached;
     }
-  );
+  }
+
+  // Use rate limiter to prevent overwhelming the API
+  return nhtsaRateLimiter(async () => {
+    return pRetry(
+      async () => {
+        const response = await fetch(url, {
+          headers: {
+            'Accept': 'application/json',
+            'User-Agent': 'EvoSync/1.0 (AutoRAY Automotive Platform)',
+          },
+          signal: AbortSignal.timeout(15000), // 15 second timeout
+        });
+        
+        // Handle rate limiting specifically
+        if (response.status === 403 || response.status === 429) {
+          console.log(`[NHTSA] Rate limited (${response.status}), will retry with backoff`);
+          throw new Error(`NHTSA API rate limited: ${response.status}`);
+        }
+        
+        if (!response.ok) {
+          throw new Error(`NHTSA API error: ${response.status} ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        
+        // Cache successful response
+        if (cacheKey) {
+          setCachedRequest(cacheKey, data);
+        }
+        
+        return data;
+      },
+      {
+        retries: 2, // Reduced retries to avoid hammering the API
+        minTimeout: 2000, // Start with 2 second delay
+        maxTimeout: 10000, // Max 10 second delay
+        factor: 3, // Exponential backoff factor
+        randomize: true, // Add jitter
+        onFailedAttempt: (error) => {
+          console.log(`[NHTSA] API attempt ${error.attemptNumber} failed. ${error.retriesLeft} retries left.`);
+        },
+      }
+    );
+  });
 }
 
 export async function decodeVin(vin: string): Promise<NhtsaVinDecodeResult | null> {
@@ -152,7 +201,7 @@ export async function decodeVin(vin: string): Promise<NhtsaVinDecodeResult | nul
 
   try {
     const url = `${NHTSA_VIN_DECODE_URL}/${vin}?format=json`;
-    const data = await fetchWithRetry(url);
+    const data = await fetchWithRetry(url, `vin-decode:${vin}`);
     
     if (!data.Results || data.Results.length === 0) {
       console.log('No results from VIN decode for:', vin);
@@ -198,7 +247,7 @@ export async function getRecalls(vin: string): Promise<NhtsaRecall[]> {
 
   try {
     const url = `${NHTSA_RECALLS_URL}?vin=${vin}`;
-    const data = await fetchWithRetry(url);
+    const data = await fetchWithRetry(url, `recalls:${vin}`);
     
     if (!data.results || data.results.length === 0) {
       return [];
@@ -234,7 +283,8 @@ export async function getSafetyRatings(
     const encodedModel = encodeURIComponent(model.toLowerCase());
     const url = `${NHTSA_SAFETY_RATINGS_URL}/modelyear/${year}/make/${encodedMake}/model/${encodedModel}`;
     
-    const data = await fetchWithRetry(url);
+    const cacheKey = `safety:${make}:${model}:${year}`;
+    const data = await fetchWithRetry(url, cacheKey);
     
     if (!data.Results || data.Results.length === 0) {
       console.log(`No safety ratings found for ${year} ${make} ${model}`);
@@ -247,7 +297,7 @@ export async function getSafetyRatings(
     }
 
     const detailUrl = `${NHTSA_SAFETY_RATINGS_URL}/VehicleId/${vehicleId}`;
-    const detailData = await fetchWithRetry(detailUrl);
+    const detailData = await fetchWithRetry(detailUrl, `safety-detail:${vehicleId}`);
     
     if (!detailData.Results || detailData.Results.length === 0) {
       return null;
@@ -287,7 +337,7 @@ export async function getComplaints(
     const encodedModel = encodeURIComponent(model);
     const url = `${NHTSA_COMPLAINTS_URL}?make=${encodedMake}&model=${encodedModel}&modelYear=${year}`;
     
-    const data = await fetchWithRetry(url);
+    const data = await fetchWithRetry(url, `complaints:${make}:${model}:${year}`);
     
     if (!data.results || data.results.length === 0) {
       return [];
@@ -326,7 +376,7 @@ export async function getInvestigations(
     const encodedModel = encodeURIComponent(model);
     const url = `${NHTSA_INVESTIGATIONS_URL}?make=${encodedMake}&model=${encodedModel}&modelYear=${year}`;
     
-    const data = await fetchWithRetry(url);
+    const data = await fetchWithRetry(url, `investigations:${make}:${model}:${year}`);
     
     if (!data.results || data.results.length === 0) {
       return [];
@@ -365,7 +415,7 @@ export async function getCommunications(
     const encodedModel = encodeURIComponent(model);
     const url = `${NHTSA_COMMUNICATIONS_URL}?make=${encodedMake}&model=${encodedModel}&modelYear=${year}`;
     
-    const data = await fetchWithRetry(url);
+    const data = await fetchWithRetry(url, `communications:${make}:${model}:${year}`);
     
     if (!data.results || data.results.length === 0) {
       return [];
@@ -400,7 +450,8 @@ export async function getCrashTests(
     const encodedModel = encodeURIComponent(model.toLowerCase());
     const url = `${NHTSA_SAFETY_RATINGS_URL}/modelyear/${year}/make/${encodedMake}/model/${encodedModel}`;
     
-    const data = await fetchWithRetry(url);
+    const cacheKey = `crashtest:${make}:${model}:${year}`;
+    const data = await fetchWithRetry(url, cacheKey);
     
     if (!data.Results || data.Results.length === 0) {
       return null;
@@ -412,7 +463,7 @@ export async function getCrashTests(
     }
 
     const detailUrl = `${NHTSA_SAFETY_RATINGS_URL}/VehicleId/${vehicleId}`;
-    const detailData = await fetchWithRetry(detailUrl);
+    const detailData = await fetchWithRetry(detailUrl, `crashtest-detail:${vehicleId}`);
     
     if (!detailData.Results || detailData.Results.length === 0) {
       return null;
