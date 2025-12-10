@@ -601,6 +601,8 @@ export const mechanics: any = pgTable("mechanics", {
   serviceCategories: text("service_categories").array(),
   servicesOfferedCount: integer("services_offered_count").default(0),
   views: integer("views").default(0),
+  coverImageUrl: varchar("cover_image_url", { length: 500 }),
+  gallery: text("gallery").array().default([]),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
