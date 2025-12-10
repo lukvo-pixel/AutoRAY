@@ -1423,7 +1423,12 @@ export default function Vizo() {
   }
 
   return (
-    <div className="fixed inset-0 w-full h-full bg-black">
+    <div 
+      className="fixed inset-0 w-full h-full"
+      style={{
+        background: 'linear-gradient(135deg, rgba(20,35,55,0.95) 0%, rgba(35,20,55,0.95) 100%)',
+      }}
+    >
       {/* Animated Background Canvas */}
       <canvas 
         ref={backgroundCanvasRef}
@@ -1694,12 +1699,12 @@ export default function Vizo() {
                   }}
                 >
                   {/* Main Glass Card Frame - Premium Glassmorphic */}
-                  <div className="relative w-full h-full rounded-3xl overflow-hidden border border-white/15 backdrop-blur-[12px] shadow-[0_0_30px_rgba(0,212,255,0.2),0_25px_50px_rgba(0,0,0,0.7)]" style={{ background: 'rgba(15,20,35,0.25)' }}>
+                  <div className="relative w-full h-full rounded-3xl overflow-hidden backdrop-blur-xl bg-white/5 border border-white/10 shadow-2xl">
                       {/* Top-Center Clear Glass Button - Apple Vision Pro Style */}
-                    <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30">
+                    <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30">
                       <button
                         onClick={() => navigate('/vizo/live')}
-                        className="px-6 py-2 rounded-full backdrop-blur-md bg-white/5 border border-white/20 text-white text-sm shadow-[0_0_20px_rgba(0,200,255,0.35)] hover:bg-white/10 hover:border-white/30 hover:shadow-[0_0_25px_rgba(0,200,255,0.5)] transition-all"
+                        className="px-4 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-white/70 text-sm hover:bg-white/15 hover:text-white transition-all"
                         data-testid="button-vizo-mode-switch"
                       >
                         Vizo | Live
@@ -2036,8 +2041,8 @@ export default function Vizo() {
                 </div>
               </div>
 
-              {/* Right Action Bar - Enhanced Glassmorphic */}
-              <div className="absolute right-6 bottom-32 flex flex-col items-center gap-4 z-40 p-3 rounded-full bg-white/5 backdrop-blur-xl border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.5)]">
+              {/* Right Action Bar - Enhanced Glassmorphic Vertical Bar */}
+              <div className="absolute right-6 bottom-32 flex flex-col items-center gap-4 z-40 p-4 rounded-3xl bg-white/5 backdrop-blur-md border border-white/10 shadow-lg hover:shadow-[0_0_30px_rgba(0,229,255,0.2)] transition-all">
                 {/* Like */}
                 <div className="flex flex-col items-center gap-1.5">
                   <Button
@@ -2134,7 +2139,7 @@ export default function Vizo() {
       {/* Comments Panel Backdrop - Click Outside to Close (No blur on reel) */}
       {commentsDrawerOpen && (
         <div
-          className="fixed inset-0 bg-black/10 z-40 transition-opacity duration-300"
+          className="fixed inset-0 z-40 transition-opacity duration-300"
           onClick={() => setCommentsDrawerOpen(false)}
           data-testid="comments-backdrop"
         />
