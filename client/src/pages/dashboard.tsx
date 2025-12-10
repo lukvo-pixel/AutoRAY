@@ -1394,12 +1394,10 @@ export default function Dashboard() {
 
   // Main dashboard return with all content
   return (
-    <div className={`min-h-screen ${getBackgroundClasses(backgroundTheme)} transition-colors duration-1000`} style={{
+    <div className={`min-h-screen space-y-6 p-4 md:p-6 lg:p-8 ${getBackgroundClasses(backgroundTheme)} transition-colors duration-1000`} style={{
       background: "linear-gradient(145deg, #0A0F18 0%, #111826 60%, #0F0F19 100%)",
       backdropFilter: "blur(20px)",
     }}>
-      {/* Centered container */}
-      <div className="max-w-[1600px] mx-auto px-10 py-6 space-y-6">
 
       {/* Header with EvoSync presence - Command Center */}
       <div className="command-bar relative overflow-hidden rounded-2xl p-6 premium-transition">
@@ -1612,27 +1610,27 @@ export default function Dashboard() {
         impact={selectedInsight?.impact}
       />
 
-      {/* Vehicle Info Card - Premium Glass Header with VIN Pill */}
+      {/* Vehicle Info Card - Clean, Modern Header with VIN Pill */}
       {activeVehicle && (
-        <div className="relative bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl p-6 shadow-[0_0_50px_rgba(0,255,255,0.05)] transition-all duration-300">
+        <div className="relative bg-white/5 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-[0_0_30px_rgba(0,255,255,0.06)] p-8">
           {/* VIN Glass Pill - Top Right Corner */}
           {activeVehicle.vin && (
-            <div className="absolute top-4 right-4 bg-white/5 backdrop-blur-md border border-white/10 px-4 py-1 rounded-full text-[11px] text-white/60 tracking-widest font-mono">
+            <div className="absolute top-4 right-4 bg-white/5 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-full text-[11px] text-white/60 tracking-wide font-mono">
               VIN • {activeVehicle.vin.slice(0, 4)}***{activeVehicle.vin.slice(-4)}
             </div>
           )}
 
-          <div className="space-y-3">
+          <div className="space-y-4">
             {/* Vehicle Title */}
-            <h2 className="text-2xl font-semibold text-white/90 pr-40">
+            <h3 className="text-lg font-semibold text-white pr-32">
               {activeVehicle.year} {activeVehicle.make} {activeVehicle.model}
               {activeVehicle.nickname && ` - ${activeVehicle.nickname}`}
-            </h2>
+            </h3>
 
-            {/* Specs Row - Horizontal Layout */}
-            <div className="flex gap-4 text-white/50 text-sm mt-2">
+            {/* Specs Row */}
+            <div className="flex gap-4 text-white/50 text-sm">
               <span>Mileage: {activeVehicle.currentMileage?.toLocaleString() || '0'} mi</span>
-              <span>•</span>
+              {activeVehicle.vehicleType && <span>•</span>}
               {activeVehicle.vehicleType === 'electric' ? (
                 <span>Electric</span>
               ) : activeVehicle.vehicleType === 'hybrid' ? (
@@ -1646,7 +1644,7 @@ export default function Dashboard() {
 
             {/* VIN Required Banner - Only show if no VIN */}
             {!activeVehicle.vin && (
-              <div className="bg-amber-500/20 border border-amber-500/30 rounded-lg p-4 mt-3">
+              <div className="bg-amber-500/20 border border-amber-500/30 rounded-lg p-4 mt-2">
                 <p className="text-sm text-amber-300 font-medium mb-3">Add your VIN to enable NHTSA Safety Intelligence</p>
                 <Button asChild size="sm" variant="outline" className="border-amber-500/30 text-amber-300 hover:bg-amber-500/10">
                   <Link href={`/vehicles/${activeVehicle.id}/edit`}>
@@ -1886,7 +1884,7 @@ export default function Dashboard() {
         />
       )}
 
-      {/* Smart Analytics Section */}
+      {/* AI Recommendations */}
       <CollapsibleGlassCard 
         title="Smart Analytics" 
         icon={<Brain className="h-5 w-5 text-purple-400" />}
@@ -2240,7 +2238,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      </div>
     </div>
   );
 }
