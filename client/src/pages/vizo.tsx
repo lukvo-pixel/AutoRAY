@@ -1505,11 +1505,14 @@ export default function Vizo() {
               {/* Placeholder for non-visible reels - lightweight for performance */}
               {!isVisible ? (
                 <div 
-                  className="w-full h-full flex items-center justify-center"
+                  className="w-full h-full flex items-center justify-center bg-black"
                   style={{
-                    background: vizo.thumbnailUrl 
-                      ? `url(${vizo.thumbnailUrl}) center/cover no-repeat`
-                      : 'linear-gradient(135deg, rgba(15,20,35,0.9), rgba(30,40,60,0.9))'
+                    backgroundImage: vizo.thumbnailUrl 
+                      ? `url(${vizo.thumbnailUrl})`
+                      : undefined,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat'
                   }}
                 >
                   <div className="absolute inset-0 backdrop-blur-xl bg-black/40" />
